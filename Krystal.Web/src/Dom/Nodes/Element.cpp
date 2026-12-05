@@ -10,6 +10,7 @@
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/ComputedStylePropertyMapReadOnly.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/StylePropertyMap.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Dom/Collections/DOMStringMap.hpp"
 #include "Krystal.Web/Dom/Collections/DOMTokenList.hpp"
@@ -105,7 +106,6 @@
 #include "Krystal.Web/Style/Resolver.hpp"
 #include "Krystal.Web/Style/Scope/Scope.hpp"
 #include "Krystal.Web/Style/TreeResolver.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include <ranges>
 

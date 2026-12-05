@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/Modules/Motion/Computed/RayFunction.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 
 namespace krys::web::style
 {

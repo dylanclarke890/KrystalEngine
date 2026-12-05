@@ -36,7 +36,7 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Css/Calc/Tree.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Values/Primitives/Range.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Range.hpp"
 
 namespace krys::web
 {

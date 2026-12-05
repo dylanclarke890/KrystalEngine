@@ -30,6 +30,7 @@
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Css/Modules/Backgrounds/BackgroundsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/LengthPercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Quads.hpp"
@@ -52,7 +53,6 @@
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/VisibleRectContext.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 #include <algorithm>
 
 namespace krys::web

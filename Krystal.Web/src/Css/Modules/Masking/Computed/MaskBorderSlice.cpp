@@ -25,14 +25,14 @@
 
 #include "Krystal.Web/Css/Modules/Masking/Computed/MaskBorderSlice.hpp"
 
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Values/BorderImageSliceValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesBlending.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueCreation.hpp"
 
 namespace krys::web::style
 {

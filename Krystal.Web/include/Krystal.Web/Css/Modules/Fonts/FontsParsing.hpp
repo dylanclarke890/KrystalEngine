@@ -34,7 +34,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypes.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 #include "Krystal.Web/Graphics/Fonts/SystemFonts.hpp"
 

@@ -27,9 +27,9 @@
 
 #include "Krystal.Web/Css/Values/FilterImageValue.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypesComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypesValueVisitation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 #include "Krystal.Web/Rendering/Style/StyleFilterImage.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 

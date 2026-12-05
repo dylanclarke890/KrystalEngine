@@ -24,8 +24,8 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Values/Specified/Symbol.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Primitives/Symbol.hpp"
 
 namespace krys::web::css
 {

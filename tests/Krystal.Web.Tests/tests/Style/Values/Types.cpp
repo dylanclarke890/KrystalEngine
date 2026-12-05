@@ -1,9 +1,9 @@
 ﻿#include "Krystal.Web/Style/Values/Types.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesBlending.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesConversions.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 
 namespace krys::web::style::tests
 {

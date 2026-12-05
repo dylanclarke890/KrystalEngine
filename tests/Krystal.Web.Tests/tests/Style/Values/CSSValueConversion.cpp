@@ -1,17 +1,17 @@
 ﻿#include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperDeprecatedCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Ratio.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/LengthWrapperCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/LengthWrapperDeprecatedCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueCreation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/Ratio.hpp"
 
 namespace krys::web::style::tests
 {

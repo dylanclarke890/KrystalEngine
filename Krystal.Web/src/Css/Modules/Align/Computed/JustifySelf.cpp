@@ -28,9 +28,9 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Style/AnchorPositionEvaluator.hpp"
 
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
 
 namespace krys::web::css::computed
 {

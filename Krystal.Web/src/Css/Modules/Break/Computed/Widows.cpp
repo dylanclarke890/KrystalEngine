@@ -24,8 +24,8 @@
 
 #include "Krystal.Web/Css/Modules/Break/Computed/Widows.hpp"
 
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesBlending.hpp"
 
 namespace krys::web::style
 {

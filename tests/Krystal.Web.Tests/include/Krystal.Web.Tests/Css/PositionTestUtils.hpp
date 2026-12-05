@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/Values/Primitives/Position.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Position.hpp"
 
 namespace krys::web::css::tests
 {

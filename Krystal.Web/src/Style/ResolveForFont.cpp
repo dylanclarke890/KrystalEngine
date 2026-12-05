@@ -34,8 +34,10 @@
 #include "Krystal.Web/Css/Modules/Fonts/FontSelectionValueInlines.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesEvaluateCalc.hpp"
 #include "Krystal.Web/Css/Values/FontStyleWithAngleValue.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypesEvaluateCalc.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
@@ -43,8 +45,6 @@
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Style/Builder/FontSizeFunctions.hpp"
-#include "Krystal.Web/Style/Values/Primitives/LengthResolution.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesConversions.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 #include <algorithm>
 

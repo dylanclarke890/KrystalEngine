@@ -9,7 +9,7 @@ namespace krys::web::css::tests
 {
   namespace
   {
-    using Type = CustomPropertySyntax::Type;
+    using SyntaxType = CustomPropertySyntax::Type;
     using Multiplier = CustomPropertySyntax::Multiplier;
 
     Maybe<CustomPropertySyntax::Component> Single(CSSOMStringView syntax)
@@ -54,28 +54,28 @@ namespace krys::web::css::tests
       struct Case
       {
         const char8 *Syntax;
-        Type Expected;
+        SyntaxType Expected;
       };
 
       for (auto [syntax, expected] : {
-             Case {u8"<angle>", Type::Angle},
-             Case {u8"<color>", Type::Color},
-             Case {u8"<custom-ident>", Type::CustomIdent},
-             Case {u8"<image>", Type::Image},
-             Case {u8"<integer>", Type::Integer},
-             Case {u8"<length>", Type::Length},
-             Case {u8"<length-percentage>", Type::LengthPercentage},
-             Case {u8"<number>", Type::Number},
-             Case {u8"<percentage>", Type::Percentage},
-             Case {u8"<resolution>", Type::Resolution},
-             Case {u8"<string>", Type::String},
-             Case {u8"<time>", Type::Time},
-             Case {u8"<transform-function>", Type::TransformFunction},
-             Case {u8"<transform-list>", Type::TransformList},
-             Case {u8"<url>", Type::Url},
-             Case {u8"<foo>", Type::Unknown},
-             // Type names are case-sensitive.
-             Case {u8"<Length>", Type::Unknown},
+             Case {u8"<angle>", SyntaxType::Angle},
+             Case {u8"<color>", SyntaxType::Color},
+             Case {u8"<custom-ident>", SyntaxType::CustomIdent},
+             Case {u8"<image>", SyntaxType::Image},
+             Case {u8"<integer>", SyntaxType::Integer},
+             Case {u8"<length>", SyntaxType::Length},
+             Case {u8"<length-percentage>", SyntaxType::LengthPercentage},
+             Case {u8"<number>", SyntaxType::Number},
+             Case {u8"<percentage>", SyntaxType::Percentage},
+             Case {u8"<resolution>", SyntaxType::Resolution},
+             Case {u8"<string>", SyntaxType::String},
+             Case {u8"<time>", SyntaxType::Time},
+             Case {u8"<transform-function>", SyntaxType::TransformFunction},
+             Case {u8"<transform-list>", SyntaxType::TransformList},
+             Case {u8"<url>", SyntaxType::Url},
+             Case {u8"<foo>", SyntaxType::Unknown},
+             // SyntaxType names are case-sensitive.
+             Case {u8"<Length>", SyntaxType::Unknown},
            })
       {
         auto component = Single(syntax);
@@ -99,7 +99,7 @@ namespace krys::web::css::tests
       // <transform-list> is pre-multiplied.
       auto transformList = Single(u8"<transform-list>+");
       REQUIRE(transformList);
-      CHECK(transformList->Type == Type::Unknown);
+      CHECK(transformList->Type == SyntaxType::Unknown);
 
       CHECK_FALSE(CustomPropertySyntax::Parse(u8"<length>++"));
       CHECK_FALSE(CustomPropertySyntax::Parse(u8"<length> +"));
@@ -109,7 +109,7 @@ namespace krys::web::css::tests
     {
       auto component = Single(u8"foo");
       REQUIRE(component);
-      CHECK(component->Type == Type::CustomIdent);
+      CHECK(component->Type == SyntaxType::CustomIdent);
       CHECK(component->Ident == u8"foo");
 
       auto list = Single(u8"foo#");
@@ -130,10 +130,10 @@ namespace krys::web::css::tests
       auto parsed = CustomPropertySyntax::Parse(u8" <length> | auto | <color>#");
       REQUIRE(parsed);
       REQUIRE(parsed->Definition.size() == 3uz);
-      CHECK(parsed->Definition[0].Type == Type::Length);
-      CHECK(parsed->Definition[1].Type == Type::CustomIdent);
+      CHECK(parsed->Definition[0].Type == SyntaxType::Length);
+      CHECK(parsed->Definition[1].Type == SyntaxType::CustomIdent);
       CHECK(parsed->Definition[1].Ident == u8"auto");
-      CHECK(parsed->Definition[2].Type == Type::Color);
+      CHECK(parsed->Definition[2].Type == SyntaxType::Color);
       CHECK(parsed->Definition[2].Multiplier == Multiplier::CommaList);
       CHECK_FALSE(parsed->IsUniversal());
       CHECK_FALSE(parsed->ContainsUnknownType());
@@ -166,7 +166,7 @@ namespace krys::web::css::tests
       auto [type, rest] = ConsumeType(u8"<length>, 1px");
       REQUIRE(type);
       REQUIRE(type->Definition.size() == 1uz);
-      CHECK(type->Definition[0].Type == Type::Length);
+      CHECK(type->Definition[0].Type == SyntaxType::Length);
       CHECK(rest == u8", 1px");
     }
 
@@ -188,7 +188,7 @@ namespace krys::web::css::tests
       auto [type, rest] = ConsumeType(u8"TYPE(<length> | <percentage>) x");
       REQUIRE(type);
       REQUIRE(type->Definition.size() == 2uz);
-      CHECK(type->Definition[1].Type == Type::Percentage);
+      CHECK(type->Definition[1].Type == SyntaxType::Percentage);
       CHECK(rest == u8"x");
 
       auto [universal, universalRest] = ConsumeType(u8"type(*)");

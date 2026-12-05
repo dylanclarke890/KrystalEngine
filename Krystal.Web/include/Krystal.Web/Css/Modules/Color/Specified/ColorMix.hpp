@@ -29,8 +29,8 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/Color.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypes.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
 
 namespace krys::web::css
 {

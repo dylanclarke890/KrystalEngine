@@ -25,9 +25,9 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Style/Computed/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Style/Computed/ComputedStyle+InitialInlines.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 
 #define KRYS_COMPUTED_STYLE_PROPERTIES_SETTERS_INLINES_INCLUDE_TRAP 1
 #include "Krystal.Web/Style/Computed/ComputedStyleProperties+SettersInlines.hpp"

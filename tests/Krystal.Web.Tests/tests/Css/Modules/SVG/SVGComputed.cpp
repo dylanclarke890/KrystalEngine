@@ -5,13 +5,13 @@
 #include "Krystal.Web/Css/Modules/SVG/Computed/SVGPaint.hpp"
 #include "Krystal.Web/Css/Modules/SVG/Computed/SVGPaintOrder.hpp"
 #include "Krystal.Web/Css/Modules/SVG/Computed/SVGPathData.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueCreation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesSerialisation.hpp"
 
 namespace krys::web::style::tests
 {

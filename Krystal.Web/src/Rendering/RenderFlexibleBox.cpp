@@ -31,6 +31,7 @@
 
 #include "Krystal.Web/Rendering/RenderFlexibleBox.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Layout/Integration/Flex/LayoutIntegrationFlexLayout.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
@@ -49,7 +50,6 @@
 #include "Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Web/Style/Computed/ComputedStyle.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 #include <cmath>
 #include <limits>
 

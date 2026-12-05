@@ -3,12 +3,12 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/RuleTestUtils.hpp"
 #include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Style/Builder/Builder.hpp"
 #include "Krystal.Web/Style/Builder/BuilderGenerated.hpp"
 #include "Krystal.Web/Style/Rules/MatchResult.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesSerialisation.hpp"
 
 namespace krys::web::style::tests
 {

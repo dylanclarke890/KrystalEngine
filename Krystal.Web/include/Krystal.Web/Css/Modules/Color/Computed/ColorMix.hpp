@@ -31,7 +31,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/ColorMix.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 
 namespace krys::web::style
 {

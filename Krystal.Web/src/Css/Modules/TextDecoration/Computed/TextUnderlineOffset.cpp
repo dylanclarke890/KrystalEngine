@@ -25,8 +25,8 @@
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextUnderlineOffset.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 
 namespace krys::web::css::computed
 {

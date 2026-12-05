@@ -25,9 +25,9 @@
 #include "Krystal.Web/Css/Modules/Shapes/Specified/PathFunction.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypesComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypesValueVisitation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathUtilities.hpp"
 
 namespace krys::web::css

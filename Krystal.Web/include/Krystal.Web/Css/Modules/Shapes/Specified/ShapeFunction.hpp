@@ -26,8 +26,8 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/Specified/FillRule.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Primitives/Position.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Position.hpp"
 
 namespace krys::web::css::specified
 {

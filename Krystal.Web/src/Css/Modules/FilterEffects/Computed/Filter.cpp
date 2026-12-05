@@ -36,13 +36,13 @@
 #include "Krystal.Web/Css/Modules/FilterEffects/Computed/OpacityFunction.hpp"
 #include "Krystal.Web/Css/Modules/FilterEffects/Computed/SaturateFunction.hpp"
 #include "Krystal.Web/Css/Modules/FilterEffects/Computed/SepiaFunction.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/FilterValue.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterFunctions.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesSerialisation.hpp"
 #include <algorithm>
 #include <ranges>
 

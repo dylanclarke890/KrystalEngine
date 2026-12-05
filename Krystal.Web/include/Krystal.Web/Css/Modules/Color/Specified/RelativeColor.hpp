@@ -32,10 +32,10 @@
 #include "Krystal.Web/Css/Modules/Color/PlatformColorResolutionState.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/RelativeColorResolver.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypesComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypesEvaluateCalc.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypesValueVisitation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesEvaluateCalc.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 
 namespace krys::web::css::specified
 {

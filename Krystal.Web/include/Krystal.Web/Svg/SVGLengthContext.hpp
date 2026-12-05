@@ -24,8 +24,8 @@
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Css/Values/Primitives/PrimitiveNumeric.hpp"
-#include "Krystal.Web/Css/Values/Primitives/Units.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumeric.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Units.hpp"
 #include "Krystal.Web/Svg/SVGLengthValue.hpp"
 #include "Krystal.Web/Svg/SVGUnitTypes.hpp"
 

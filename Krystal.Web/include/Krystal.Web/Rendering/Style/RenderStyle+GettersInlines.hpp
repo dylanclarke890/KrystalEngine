@@ -25,9 +25,9 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestRequest.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
-#include "Krystal.Web/Style/Values/Primitives/LengthResolution.hpp"
 
 #define KRYS_RENDER_STYLE_PROPERTIES_GETTERS_INLINES_INCLUDE_TRAP 1
 #include "Krystal.Web/Rendering/Style/RenderStyleProperties+GettersInlines.hpp"

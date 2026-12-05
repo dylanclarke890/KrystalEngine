@@ -72,6 +72,7 @@
 #include "Krystal.Web/Css/Modules/Transforms/Computed/Rotate.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/Computed/Scale.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/Computed/Translate.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 #include "Krystal.Web/Css/Modules/Viewport/Computed/Zoom.hpp"
 #include "Krystal.Web/Css/Modules/WillChange/Computed/WillChange.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
@@ -79,7 +80,6 @@
 #include "Krystal.Web/Rendering/Style/CounterDirectives.hpp"
 #include "Krystal.Web/Style/Scope/NameScope.hpp"
 #include "Krystal.Web/Style/Scope/ScopedName.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 #include <memory>
 
 namespace krys::web

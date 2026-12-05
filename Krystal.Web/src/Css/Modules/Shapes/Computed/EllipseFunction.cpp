@@ -28,11 +28,11 @@
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/Gradient.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperBlending.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Position.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
-#include "Krystal.Web/Style/Values/Primitives/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesBlending.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/Position.hpp"
 
 namespace krys::web::style
 {

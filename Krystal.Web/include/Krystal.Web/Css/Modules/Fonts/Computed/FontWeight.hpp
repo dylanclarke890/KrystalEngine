@@ -25,8 +25,8 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelectionAlgorithm.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed

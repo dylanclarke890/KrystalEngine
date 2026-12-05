@@ -25,10 +25,10 @@
  */
 
 #include "Krystal.Web/Rendering/Style/StyleGradientImage.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/GradientValue.hpp"
 #include "Krystal.Web/Graphics/Images/GradientImage.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesConversions.hpp"
 
 namespace krys::web
 {

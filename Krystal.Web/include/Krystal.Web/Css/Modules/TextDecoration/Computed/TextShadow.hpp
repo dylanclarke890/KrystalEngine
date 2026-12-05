@@ -29,7 +29,7 @@
 #include "Krystal.Web/Css/Modules/Borders/Shadow.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextShadow.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 
 namespace krys::web::css::computed
 {

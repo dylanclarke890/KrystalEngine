@@ -29,8 +29,8 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Motion/Specified/RayFunction.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
-#include "Krystal.Web/Style/Values/Primitives/Position.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Position.hpp"
 
 namespace krys::web::css::computed
 {

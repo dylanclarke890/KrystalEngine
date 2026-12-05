@@ -25,8 +25,8 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Values/Computed/PrimitiveNumeric.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
-#include "Krystal.Web/Style/Values/Primitives/PrimitiveNumeric.hpp"
 #include <cmath>
 
 namespace krys::web

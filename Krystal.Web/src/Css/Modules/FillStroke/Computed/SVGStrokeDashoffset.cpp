@@ -24,11 +24,11 @@
 
 #include "Krystal.Web/Css/Modules/FillStroke/Computed/SVGStrokeDashoffset.hpp"
 
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Values/Primitives/LengthWrapperCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
 
 namespace krys::web::style
 {

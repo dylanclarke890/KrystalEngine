@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web

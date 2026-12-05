@@ -27,7 +27,7 @@
 #include "Krystal.Web/Css/Modules/Images/Specified/Gradient.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
 
 namespace krys::web::css
 {

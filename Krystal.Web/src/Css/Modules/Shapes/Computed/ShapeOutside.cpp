@@ -25,13 +25,13 @@
 #include "Krystal.Web/Css/Modules/Shapes/Computed/ShapeOutside.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Values/BasicShapeValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesBlending.hpp"
 
 namespace krys::web::css::computed
 {

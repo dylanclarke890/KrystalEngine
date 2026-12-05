@@ -304,6 +304,21 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/TypedOM/Transform/CSSTransformValue.cpp
   tests/Css/Modules/UI/UIComputed.cpp
   tests/Css/Modules/UI/UIParsing.cpp
+  tests/Css/Modules/Values/Computed/CoordinatedValueList.cpp
+  tests/Css/Modules/Values/Computed/LengthResolution.cpp
+  tests/Css/Modules/Values/Computed/LengthWrapper.cpp
+  tests/Css/Modules/Values/Computed/NumericTypesConversions.cpp
+  tests/Css/Modules/Values/Computed/NumericTypesEvaluation.cpp
+  tests/Css/Modules/Values/Computed/Position.cpp
+  tests/Css/Modules/Values/Computed/PrimitiveNumeric.cpp
+  tests/Css/Modules/Values/Computed/Url.cpp
+  tests/Css/Modules/Values/Specified/NumericRaw.cpp
+  tests/Css/Modules/Values/Specified/NumericTypesSerialisation.cpp
+  tests/Css/Modules/Values/Specified/Position.cpp
+  tests/Css/Modules/Values/Specified/PrimitiveNumeric.cpp
+  tests/Css/Modules/Values/Specified/Ratio.cpp
+  tests/Css/Modules/Values/Specified/Units.cpp
+  tests/Css/Modules/Values/Specified/Url.cpp
   tests/Css/Modules/Viewport/ViewportComputed.cpp
   tests/Css/Modules/WillChange/WillChangeComputed.cpp
   tests/Css/Modules/WillChange/WillChangeParsing.cpp
@@ -362,13 +377,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Syntax/Token.cpp
   tests/Css/Syntax/Tokenizer.cpp
   tests/Css/Syntax/VariableParser.cpp
-  tests/Css/Values/Primitives/NumericRaw.cpp
-  tests/Css/Values/Primitives/NumericTypesSerialisation.cpp
-  tests/Css/Values/Primitives/Position.cpp
-  tests/Css/Values/Primitives/PrimitiveNumeric.cpp
-  tests/Css/Values/Primitives/Ratio.cpp
-  tests/Css/Values/Primitives/Units.cpp
-  tests/Css/Values/Primitives/Url.cpp
   tests/Css/Values/Aggregates.cpp
   tests/Css/Values/AttrValue.cpp
   tests/Css/Values/BackgroundRepeatValue.cpp
@@ -904,14 +912,6 @@ set(KRYSTAL_WEB_TESTS_STYLE_SOURCES
   tests/Style/Scope/NameScope.cpp
   tests/Style/Scope/Scope.cpp
   tests/Style/Scope/ScopedName.cpp
-  tests/Style/Values/Primitives/CoordinatedValueList.cpp
-  tests/Style/Values/Primitives/LengthResolution.cpp
-  tests/Style/Values/Primitives/LengthWrapper.cpp
-  tests/Style/Values/Primitives/NumericTypesConversions.cpp
-  tests/Style/Values/Primitives/NumericTypesEvaluation.cpp
-  tests/Style/Values/Primitives/Position.cpp
-  tests/Style/Values/Primitives/PrimitiveNumeric.cpp
-  tests/Style/Values/Primitives/Url.cpp
   tests/Style/Values/CSSValueConversion.cpp
   tests/Style/Values/Types.cpp
   tests/Style/Adjuster.cpp

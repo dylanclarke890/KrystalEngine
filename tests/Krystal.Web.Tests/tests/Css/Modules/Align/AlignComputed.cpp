@@ -7,10 +7,10 @@
 #include "Krystal.Web/Css/Modules/Align/Computed/JustifyContent.hpp"
 #include "Krystal.Web/Css/Modules/Align/Computed/JustifyItems.hpp"
 #include "Krystal.Web/Css/Modules/Align/Computed/JustifySelf.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/LengthWrapperCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesSerialisation.hpp"
 
 namespace krys::web::style::tests
 {

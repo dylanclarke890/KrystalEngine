@@ -30,12 +30,12 @@
 #include "Krystal.Web/Css/Calc/TreeEvaluation.hpp"
 #include "Krystal.Web/Css/Calc/TreeMappings.hpp"
 #include "Krystal.Web/Css/Calc/TreeSimplification.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericCategory.hpp"
-#include "Krystal.Web/Css/Values/Primitives/UnevaluatedCalc.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericCategory.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/UnevaluatedCalc.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Calc/Tree.hpp"
-#include "Krystal.Web/Style/Values/Primitives/LengthResolution.hpp"
 
 namespace krys::web::style::calc
 {

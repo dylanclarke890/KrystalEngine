@@ -28,6 +28,7 @@
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Web/Accessibility/AXObject.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableCaptionElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableCellElement.hpp"
@@ -41,7 +42,6 @@
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 #include <array>
 
 namespace krys::web::ax

@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Primitives/Ratio.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Ratio.hpp"
 
 namespace krys::web::css::computed
 {

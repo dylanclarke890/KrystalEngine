@@ -26,9 +26,9 @@
 
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderRadius.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 
 namespace krys::web::css::computed
 {

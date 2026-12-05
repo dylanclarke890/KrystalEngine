@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 
 namespace krys::web::css
 {

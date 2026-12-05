@@ -26,10 +26,12 @@
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorInterpolationMethodParsing.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
+#include "Krystal.Web/Css/Modules/FilterEffects/FilterEffectsParsing.hpp"
+#include "Krystal.Web/Css/Modules/FilterEffects/Specified/Filter.hpp"
 #include "Krystal.Web/Css/Modules/Images/Specified/Gradient.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AnglePercentageDefinitions.hpp"
-#include "Krystal.Web/Css/Modules/FilterEffects/FilterEffectsParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/LengthDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/LengthPercentageDefinitions.hpp"
@@ -46,14 +48,12 @@
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/CrossFadeValue.hpp"
-#include "Krystal.Web/Css/Modules/FilterEffects/Specified/Filter.hpp"
 #include "Krystal.Web/Css/Values/FilterImageValue.hpp"
 #include "Krystal.Web/Css/Values/GradientValue.hpp"
 #include "Krystal.Web/Css/Values/ImageSetOptionValue.hpp"
 #include "Krystal.Web/Css/Values/ImageSetValue.hpp"
 #include "Krystal.Web/Css/Values/ImageValue.hpp"
 #include "Krystal.Web/Css/Values/PaintImageValue.hpp"
-#include "Krystal.Web/Css/Values/Primitives/Url.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
 #include "Krystal.Web/Css/Values/VariableData.hpp"
@@ -258,9 +258,10 @@ namespace krys::web::css
     }
 
     template <typename TStop>
-    KRYS_NODISCARD static css::specified::GradientColorInterpolationMethod ComputeGradientColorInterpolationMethod(
-      Maybe<ColourInterpolationMethod> parsedColorInterpolationMethod,
-      const css::specified::GradientColorStopList<TStop> &stops) noexcept
+    KRYS_NODISCARD static css::specified::GradientColorInterpolationMethod
+      ComputeGradientColorInterpolationMethod(
+        Maybe<ColourInterpolationMethod> parsedColorInterpolationMethod,
+        const css::specified::GradientColorStopList<TStop> &stops) noexcept
     {
       // We detect whether stops use legacy vs. non-legacy CSS color syntax using the following rules:
       //  - A ValueId is always considered legacy since all keyword based colors are considered legacy by the

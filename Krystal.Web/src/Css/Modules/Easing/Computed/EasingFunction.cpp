@@ -32,10 +32,10 @@
 #include "Krystal.Web/Css/Modules/Easing/Computed/SpringEasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Easing/Computed/StepsEasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Easing/Specified/EasingFunction.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/EasingFunctionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesSerialisation.hpp"
 
 namespace krys::web::css::computed
 {

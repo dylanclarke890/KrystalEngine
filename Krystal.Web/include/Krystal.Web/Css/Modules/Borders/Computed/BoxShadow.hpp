@@ -29,8 +29,8 @@
 #include "Krystal.Web/Css/Modules/Borders/Shadow.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Specified/BoxShadow.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
-#include "Krystal.Web/Css/Values/Primitives/PrimitiveNumeric.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumeric.hpp"
 
 namespace krys::web::css::computed
 {

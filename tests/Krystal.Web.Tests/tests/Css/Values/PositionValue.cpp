@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Css/Values/PositionValue.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Primitives/Position.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Position.hpp"
 
 namespace krys::web::css::tests
 {

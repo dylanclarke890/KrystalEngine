@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Modules/Color/Specified/Color.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypes.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 
 namespace krys::web::css::specified

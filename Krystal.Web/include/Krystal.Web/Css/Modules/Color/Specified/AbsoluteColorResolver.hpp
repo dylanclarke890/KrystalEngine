@@ -30,7 +30,7 @@
 #include "Krystal.Web/Css/Modules/Color/ColorDescriptors.hpp"
 #include "Krystal.Web/Css/Modules/Color/Convert/ToColor.hpp"
 #include "Krystal.Web/Css/Modules/Color/Convert/ToTypedColor.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 
 namespace krys::web::css::specified
 {

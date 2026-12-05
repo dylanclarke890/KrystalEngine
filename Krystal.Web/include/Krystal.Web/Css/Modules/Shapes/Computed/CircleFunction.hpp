@@ -26,8 +26,8 @@
 
 #include "Krystal.Web/Css/Modules/Shapes/PathComputation.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/Specified/CircleFunction.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
-#include "Krystal.Web/Style/Values/Primitives/Position.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Position.hpp"
 
 namespace krys::web::css::computed
 {

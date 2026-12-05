@@ -35,14 +35,14 @@
 #endif
 
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperBlending.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Style/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Style/Interpolation/InterpolationFunctions.hpp"
 #include "Krystal.Web/Style/Interpolation/InterpolationWrapperBase.hpp"
-#include "Krystal.Web/Style/Values/Primitives/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesBlending.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 #include <algorithm>
 

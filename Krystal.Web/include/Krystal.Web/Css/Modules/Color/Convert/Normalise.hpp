@@ -29,7 +29,7 @@
 #include "Krystal.Colour/ColourNormalization.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorDescriptors.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypes.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
 #include <limits>
 
 namespace krys::web::css

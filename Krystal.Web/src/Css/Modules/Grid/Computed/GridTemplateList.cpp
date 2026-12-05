@@ -26,6 +26,8 @@
 
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Modules/Grid/Computed/GridPosition.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Values/GridAutoRepeatValue.hpp"
 #include "Krystal.Web/Css/Values/GridIntegerRepeatValue.hpp"
 #include "Krystal.Web/Css/Values/GridLineNamesValue.hpp"
@@ -33,8 +35,6 @@
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesBlending.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
 
 namespace krys::web::css::computed
 {

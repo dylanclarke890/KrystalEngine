@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Primitives/PrimitiveNumeric.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/PrimitiveNumeric.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed

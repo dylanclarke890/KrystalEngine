@@ -25,12 +25,12 @@
 
 #include "Krystal.Web/Css/Values/GradientValue.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypesComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypesValueVisitation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 #include "Krystal.Web/Rendering/Style/StyleGradientImage.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesConversions.hpp"
 
 namespace krys::web::css
 {

@@ -30,9 +30,9 @@
 #include "Krystal.Web/Css/Modules/Color/ColorDescriptors.hpp"
 #include "Krystal.Web/Css/Modules/Color/Convert/ToColor.hpp"
 #include "Krystal.Web/Css/Modules/Color/Convert/ToTypedColor.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypesSymbolReplacement.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSymbolReplacement.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesConversions.hpp"
 
 namespace krys::web::css::specified
 {

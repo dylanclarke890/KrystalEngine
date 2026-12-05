@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Modules/Transitions/Computed/Transition.hpp"
-#include "Krystal.Web/Style/Values/Primitives/CoordinatedValueList.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/CoordinatedValueList.hpp"
 
 namespace krys::web::css::computed
 {

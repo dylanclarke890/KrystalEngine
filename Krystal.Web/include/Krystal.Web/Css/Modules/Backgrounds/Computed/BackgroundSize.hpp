@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp"
 
 namespace krys::web::css::computed
 {

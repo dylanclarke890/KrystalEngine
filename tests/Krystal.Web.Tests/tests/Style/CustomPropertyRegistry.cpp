@@ -4,6 +4,7 @@
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
 #include "Krystal.Web.Tests/Style/StyleTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
@@ -14,13 +15,12 @@
 #include "Krystal.Web/Style/CustomProperty.hpp"
 #include "Krystal.Web/Style/Resolver.hpp"
 #include "Krystal.Web/Style/Scope/Scope.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesSerialisation.hpp"
 
 namespace krys::web::style::tests
 {
+  using css::tests::ToNarrow;
   using web::tests::ParseDocument;
   using web::tests::RunTasks;
-  using css::tests::ToNarrow;
 
   namespace
   {

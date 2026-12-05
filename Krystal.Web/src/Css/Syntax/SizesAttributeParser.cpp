@@ -29,19 +29,19 @@
 
 #include "Krystal.Web/Css/Syntax/SizesAttributeParser.hpp"
 #include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Units.hpp"
+#include "Krystal.Web/Css/Queries/MediaQueryEvaluator.hpp"
+#include "Krystal.Web/Css/Queries/MediaQueryParser.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/SizesCalcParser.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Queries/MediaQueryEvaluator.hpp"
-#include "Krystal.Web/Css/Queries/MediaQueryParser.hpp"
-#include "Krystal.Web/Css/Values/Primitives/Units.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Style/Values/Primitives/LengthResolution.hpp"
 
 namespace krys::web::css
 {

@@ -33,6 +33,11 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontSelectionValueInlines.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/CoordinatedValueListValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Properties/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp"
@@ -58,13 +63,8 @@
 #include "Krystal.Web/Style/Extractor/ExtractorState.hpp"
 #include "Krystal.Web/Style/OrderedNamedLinesCollector.hpp"
 #include "Krystal.Web/Style/TransformResolver.hpp"
-#include "Krystal.Web/Style/Values/Primitives/CoordinatedValueListValue.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesConversions.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueCreation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesSerialisation.hpp"
 #include <algorithm>
 
 namespace krys::web::style

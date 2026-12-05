@@ -31,11 +31,11 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/TypeList.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypesEvaluateCalc.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypesSymbolReplacement.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesEvaluateCalc.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSymbolReplacement.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 
 namespace krys::web::css
 {

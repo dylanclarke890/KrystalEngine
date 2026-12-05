@@ -4,14 +4,14 @@
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Calc/Value.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypesComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
-#include "Krystal.Web/Style/Values/Primitives/LengthResolution.hpp"
 #include <cmath>
 
 namespace krys::web::css

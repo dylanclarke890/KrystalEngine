@@ -27,7 +27,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Values/Primitives/Range.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Range.hpp"
 
 namespace krys::web::css
 {

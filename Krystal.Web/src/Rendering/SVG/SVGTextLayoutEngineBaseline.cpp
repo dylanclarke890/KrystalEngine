@@ -21,11 +21,11 @@
 
 #include "Krystal.Web/Rendering/SVG/SVGTextLayoutEngineBaseline.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGTextMetrics.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 #include <cmath>
 
 namespace krys::web

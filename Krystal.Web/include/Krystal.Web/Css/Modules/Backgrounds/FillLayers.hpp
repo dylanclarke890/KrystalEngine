@@ -29,10 +29,10 @@
 #include "Krystal.Web/Css/Modules/Backgrounds/Computed/FillBox.hpp"
 #include "Krystal.Web/Css/Modules/Backgrounds/Computed/RepeatStyle.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/ImageOrNone.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/CoordinatedValueList.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Position.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Primitives/CoordinatedValueList.hpp"
-#include "Krystal.Web/Style/Values/Primitives/Position.hpp"
 #include <ranges>
 
 namespace krys::web

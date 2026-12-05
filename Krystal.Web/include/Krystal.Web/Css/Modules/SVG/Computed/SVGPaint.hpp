@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
-#include "Krystal.Web/Style/Values/Primitives/Url.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Url.hpp"
 
 namespace krys::web::css::computed
 {

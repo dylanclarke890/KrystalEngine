@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 
 namespace krys::web::css::computed
 {
@@ -33,7 +33,8 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-viewport/#propdef-zoom
   struct Zoom
   {
-    using Representation = style::NumberOrPercentageResolvedToNumber<css::NonNegative, css::NonNegative, float>;
+    using Representation =
+      style::NumberOrPercentageResolvedToNumber<css::NonNegative, css::NonNegative, float>;
     using Number = Representation::Number;
     using Percentage = Representation::Percentage;
 

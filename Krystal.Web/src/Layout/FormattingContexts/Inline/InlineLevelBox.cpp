@@ -26,10 +26,10 @@
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLevelBox.hpp"
 #include "Krystal.Web/Css/Modules/Inline/Computed/VerticalAlign.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 
 namespace krys::web::layout
 {

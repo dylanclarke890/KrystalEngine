@@ -28,9 +28,9 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Url.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
-#include "Krystal.Web/Style/Values/Primitives/Url.hpp"
 
 namespace krys::web
 {

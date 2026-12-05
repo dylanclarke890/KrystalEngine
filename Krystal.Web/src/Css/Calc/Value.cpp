@@ -33,7 +33,7 @@
 #include "Krystal.Web/Css/Calc/Value.hpp"
 #include "Krystal.Web/Css/Calc/TreeComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Calc/TreeSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericCategory.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericCategory.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"
 #include <algorithm>
 #include <cmath>

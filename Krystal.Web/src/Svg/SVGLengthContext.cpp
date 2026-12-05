@@ -31,6 +31,8 @@
 #include "Krystal.Web/Css/Modules/SVG/Computed/SVGCoordinateComponent.hpp"
 #include "Krystal.Web/Css/Modules/SVG/Computed/SVGRadius.hpp"
 #include "Krystal.Web/Css/Modules/SVG/Computed/SVGRadiusComponent.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Css/Modules/Viewport/ZoomPrimitives.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -39,8 +41,6 @@
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
-#include "Krystal.Web/Style/Values/Primitives/LengthResolution.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGSvgElement.hpp"
 #include <cmath>

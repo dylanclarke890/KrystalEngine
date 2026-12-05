@@ -28,13 +28,13 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Calc/AllowedSymbols.hpp"
-#include "Krystal.Web/Css/Syntax/Token.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumeric.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Range.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserOptions.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Primitives/PrimitiveNumeric.hpp"
-#include "Krystal.Web/Css/Values/Primitives/Range.hpp"
+#include "Krystal.Web/Css/Syntax/Token.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 
 namespace krys::web::css
 {

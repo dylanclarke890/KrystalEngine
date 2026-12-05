@@ -24,10 +24,10 @@
 
 #include "Krystal.Web/Css/Modules/SVG/Computed/SVGGlyphOrientationVertical.hpp"
 
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
 #include <cmath>
 
 namespace krys::web::style

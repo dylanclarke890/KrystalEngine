@@ -4,7 +4,7 @@
 #include "Krystal.Web.Tests/Css/CalcTestUtils.hpp"
 #include "Krystal.Web/Css/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Calc/Tree.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericCategory.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericCategory.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"
 #include <cmath>
 #include <numbers>

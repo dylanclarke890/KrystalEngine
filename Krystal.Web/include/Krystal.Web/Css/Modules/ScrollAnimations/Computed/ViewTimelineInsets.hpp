@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web
@@ -53,8 +53,7 @@ namespace krys::web::css::computed
 
     css::MinimallySerialisingSpaceSeparatedPair<Length> Value;
 
-    ViewTimelineInsetItem(css::keywords::Auto keyword) noexcept
-        : Value {Length {keyword}, Length {keyword}}
+    ViewTimelineInsetItem(css::keywords::Auto keyword) noexcept : Value {Length {keyword}, Length {keyword}}
     {
     }
 

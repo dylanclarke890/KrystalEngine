@@ -30,11 +30,11 @@
 #include "Krystal.Web/Css/Modules/Backgrounds/Computed/RepeatStyle.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/ImageOrNone.hpp"
 #include "Krystal.Web/Css/Modules/Masking/Computed/MaskMode.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/CoordinatedValueListValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Position.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Primitives/CoordinatedValueListValue.hpp"
-#include "Krystal.Web/Style/Values/Primitives/Position.hpp"
 #include <tuple>
 
 namespace krys::web

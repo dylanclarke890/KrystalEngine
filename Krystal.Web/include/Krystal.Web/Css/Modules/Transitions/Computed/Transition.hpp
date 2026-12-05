@@ -31,9 +31,9 @@
 #include "Krystal.Web/Css/Modules/Transitions/Computed/SingleTransitionDuration.hpp"
 #include "Krystal.Web/Css/Modules/Transitions/Computed/SingleTransitionProperty.hpp"
 #include "Krystal.Web/Css/Modules/Transitions/Computed/TransitionBehavior.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/CoordinatedValueListValue.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Primitives/CoordinatedValueListValue.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed

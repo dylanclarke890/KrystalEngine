@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Rendering/Painting/OutlinePainter.hpp"
 #include "Krystal.Maths/Geometry/PointGraph.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
@@ -43,7 +44,6 @@
 #include "Krystal.Web/Rendering/Style/OutlineValue.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGModelObject.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 
 namespace krys::web
 {

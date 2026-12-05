@@ -24,10 +24,10 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesCanonicalization.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypesCanonicalization.hpp"
 
 namespace krys::web::css
 {

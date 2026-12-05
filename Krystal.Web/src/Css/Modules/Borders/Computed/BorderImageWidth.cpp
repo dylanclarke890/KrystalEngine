@@ -25,16 +25,16 @@
 
 #include "Krystal.Web/Css/Modules/Borders/Computed/BorderImageWidth.hpp"
 
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperBlending.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Values/BorderImageWidthValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Values/Primitives/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Style/Values/Primitives/LengthWrapperCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesBlending.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueCreation.hpp"
 
 namespace krys::web::style
 {
@@ -126,11 +126,12 @@ namespace krys::web::style
       return context.Progress ? b : a;
     }
 
-    return std::visit(krys::CreateVisitor([&]<typename T>(const T &a, const T &b) -> css::computed::BorderImageWidthValue
-                                          { return style::Blend(a, b, context); },
-                                          [&](const auto &, const auto &) -> css::computed::BorderImageWidthValue
-                                          { krys_unreachable(); }),
-                      a._value, b._value);
+    return std::visit(
+      krys::CreateVisitor([&]<typename T>(const T &a, const T &b) -> css::computed::BorderImageWidthValue
+                          { return style::Blend(a, b, context); },
+                          [&](const auto &, const auto &) -> css::computed::BorderImageWidthValue
+                          { krys_unreachable(); }),
+      a._value, b._value);
   }
 
   bool Blending<css::computed::BorderImageWidth>::CanBlend(const css::computed::BorderImageWidth &a,

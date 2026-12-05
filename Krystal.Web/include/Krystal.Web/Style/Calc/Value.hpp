@@ -34,7 +34,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/Values/Primitives/Range.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Range.hpp"
 #include "Krystal.Web/Style/Calc/Tree.hpp"
 
 namespace krys::web::css

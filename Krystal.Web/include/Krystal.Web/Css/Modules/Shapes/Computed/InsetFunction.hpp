@@ -27,7 +27,7 @@
 #include "Krystal.Web/Css/Modules/Borders/Computed/BorderRadius.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/PathComputation.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/Specified/InsetFunction.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 
 namespace krys::web
 {

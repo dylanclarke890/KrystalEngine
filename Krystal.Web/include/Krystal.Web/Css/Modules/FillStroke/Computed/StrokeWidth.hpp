@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp"
 
 namespace krys::web::css::computed
 {

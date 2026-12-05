@@ -5,9 +5,9 @@
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/Computed/Perspective.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
-#include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 
 namespace krys::web
 {

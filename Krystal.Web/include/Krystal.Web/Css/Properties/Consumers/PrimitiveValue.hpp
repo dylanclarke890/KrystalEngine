@@ -2,11 +2,11 @@
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Css/Calc/Value.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/UnevaluatedCalc.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/MetaResolver.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserOptions.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Primitives/UnevaluatedCalc.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 
 namespace krys::web::css

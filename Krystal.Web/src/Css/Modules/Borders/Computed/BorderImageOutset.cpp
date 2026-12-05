@@ -25,14 +25,14 @@
 
 #include "Krystal.Web/Css/Modules/Borders/Computed/BorderImageOutset.hpp"
 
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/QuadValue.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesBlending.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueCreation.hpp"
 
 namespace krys::web::style
 {
@@ -117,11 +117,12 @@ namespace krys::web::style
       return b;
     }
 
-    return std::visit(krys::CreateVisitor([&]<typename T>(const T &a, const T &b) -> css::computed::BorderImageOutsetValue
-                                          { return style::Blend(a, b, context); },
-                                          [&](const auto &, const auto &) -> css::computed::BorderImageOutsetValue
-                                          { krys_unreachable(); }),
-                      a._value, b._value);
+    return std::visit(
+      krys::CreateVisitor([&]<typename T>(const T &a, const T &b) -> css::computed::BorderImageOutsetValue
+                          { return style::Blend(a, b, context); },
+                          [&](const auto &, const auto &) -> css::computed::BorderImageOutsetValue
+                          { krys_unreachable(); }),
+      a._value, b._value);
   }
 
   bool

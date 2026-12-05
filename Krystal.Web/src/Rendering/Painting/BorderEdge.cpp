@@ -25,8 +25,8 @@
 
 #include "Krystal.Web/Rendering/Painting/BorderEdge.hpp"
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 #include <cmath>
 
 namespace krys::web

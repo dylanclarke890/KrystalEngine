@@ -36,8 +36,8 @@
 #include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Paint/FilterFunction.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Url.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
-#include "Krystal.Web/Style/Values/Primitives/Url.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web

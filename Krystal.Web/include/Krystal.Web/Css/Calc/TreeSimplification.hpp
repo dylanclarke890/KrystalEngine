@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Calc/SymbolTable.hpp"
-#include "Krystal.Web/Css/Values/Primitives/Range.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Range.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 
 namespace krys::web::css

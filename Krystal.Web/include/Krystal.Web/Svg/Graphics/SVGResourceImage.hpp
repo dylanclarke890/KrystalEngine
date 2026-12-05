@@ -27,8 +27,8 @@
 #pragma once
 
 #include "Krystal.Core/Memory/WeakPtr.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Url.hpp"
 #include "Krystal.Web/Graphics/Images/GeneratedImage.hpp"
-#include "Krystal.Web/Style/Values/Primitives/Url.hpp"
 
 namespace krys::web
 {

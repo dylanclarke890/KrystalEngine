@@ -2,12 +2,12 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/PrimitiveNumeric.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Style/CustomProperty.hpp"
 #include "Krystal.Web/Style/Extractor/Extractor.hpp"
 #include "Krystal.Web/Style/Interpolation/ChangedAnimatableProperties.hpp"
 #include "Krystal.Web/Style/Interpolation/InterpolationClient.hpp"
-#include "Krystal.Web/Style/Values/Primitives/PrimitiveNumeric.hpp"
 
 namespace krys::web::style::tests
 {

@@ -30,6 +30,7 @@
 #include "Krystal.Paint/PathMeasure.hpp"
 #include "Krystal.Web/Css/Modules/Motion/Computed/OffsetPath.hpp"
 #include "Krystal.Web/Css/Modules/Motion/Computed/OffsetPosition.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Position.hpp"
 #include "Krystal.Web/Graphics/Geometry/RayIntersection.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
@@ -37,7 +38,6 @@
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
-#include "Krystal.Web/Style/Values/Primitives/Position.hpp"
 #include <algorithm>
 #include <cmath>
 

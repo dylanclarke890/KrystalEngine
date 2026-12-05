@@ -35,12 +35,12 @@
 #include "Krystal.Web/Css/Calc/TreeMappings.hpp"
 #include "Krystal.Web/Css/Calc/TreeNumericIdentity.hpp"
 #include "Krystal.Web/Css/Calc/TreeTraversal.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericCategory.hpp"
-#include "Krystal.Web/Css/Values/Primitives/Units.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericCategory.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Units.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"
 #include "Krystal.Web/Style/AnchorPositionEvaluator.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Values/Primitives/LengthResolution.hpp"
 #include <algorithm>
 #include <array>
 #include <utility>
