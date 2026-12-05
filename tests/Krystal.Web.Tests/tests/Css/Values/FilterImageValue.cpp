@@ -1,24 +1,26 @@
 ﻿#include "Krystal.Web/Css/Values/FilterImageValue.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
-#include "Krystal.Web/Css/Values/FilterEffects/Filter.hpp"
+#include "Krystal.Web/Css/Modules/FilterEffects/Specified/Filter.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 
 namespace krys::web::css::tests
 {
   namespace
   {
-    Filter BlurFilter(Blur::Parameter radius)
+    css::specified::Filter BlurFilter(css::specified::Blur::Parameter radius)
     {
-      return Filter {FilterValueList {FilterValueList::Container {BlurFunction {.Parameters = {radius}}}}};
+      return css::specified::Filter {css::specified::FilterValueList {
+        css::specified::FilterValueList::Container {css::specified::BlurFunction {.Parameters = {radius}}}}};
     }
 
-    Filter SepiaFilter()
+    css::specified::Filter SepiaFilter()
     {
-      return Filter {FilterValueList {FilterValueList::Container {SepiaFunction {}}}};
+      return css::specified::Filter {css::specified::FilterValueList {
+        css::specified::FilterValueList::Container {css::specified::SepiaFunction {}}}};
     }
 
-    Ref<FilterImageValue> FilterImage(utf8_stringview name, Filter filter)
+    Ref<FilterImageValue> FilterImage(utf8_stringview name, css::specified::Filter filter)
     {
       return FilterImageValue::Create(TestImage(name), krys::move(filter));
     }

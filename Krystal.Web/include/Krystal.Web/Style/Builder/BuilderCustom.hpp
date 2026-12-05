@@ -340,7 +340,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline Filter ForwardInheritedValue(const Filter &value) noexcept
+  KRYS_NODISCARD inline css::computed::Filter
+    ForwardInheritedValue(const css::computed::Filter &value) noexcept
   {
     auto copy = value;
     return copy;

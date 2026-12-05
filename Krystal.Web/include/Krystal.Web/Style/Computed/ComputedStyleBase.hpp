@@ -158,6 +158,7 @@ namespace krys::web
     struct CornerShapeValue;
     struct Cursor;
     struct DynamicRangeLimit;
+    struct Filter;
     struct GapGutter;
     struct GridPosition;
     struct GridTemplateAreas;
@@ -232,7 +233,6 @@ namespace krys::web
     struct ClipPath;
     struct ColumnCount;
     struct ColumnWidth;
-    struct Filter;
     struct FlexBasis;
     struct FontFamilies;
     struct FontFamiliesView;

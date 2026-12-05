@@ -29,6 +29,7 @@
  */
 
 #include "Krystal.Web/Rendering/Layers/RenderLayerFilters.hpp"
+#include "Krystal.Web/Css/Modules/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Dom/Mixins/NonElementParentNode.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -40,7 +41,6 @@
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceFilter.hpp"
-#include "Krystal.Web/Style/Values/FilterEffects/Filter.hpp"
 
 namespace krys::web
 {
@@ -79,7 +79,7 @@ namespace krys::web
     return _targetSwitcher && _targetSwitcher->HasSourceImage();
   }
 
-  void RenderLayerFilters::UpdateReferenceFilterClients(const style::Filter &filter) noexcept
+  void RenderLayerFilters::UpdateReferenceFilterClients(const css::computed::Filter &filter) noexcept
   {
     RemoveReferenceFilterClients();
 

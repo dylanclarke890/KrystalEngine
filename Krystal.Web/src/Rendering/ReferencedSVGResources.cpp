@@ -26,13 +26,13 @@
 
 #include "Krystal.Web/Rendering/ReferencedSVGResources.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
+#include "Krystal.Web/Css/Modules/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Dom/Mixins/DocumentOrShadowRoot.hpp"
 #include "Krystal.Web/Dom/Mixins/NonElementParentNode.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceClipper.hpp"
-#include "Krystal.Web/Style/Values/FilterEffects/Filter.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGFilterElement.hpp"
 #include "Krystal.Web/Svg/SVGResourceElementClient.hpp"
@@ -213,9 +213,8 @@ namespace krys::web
     return nullptr;
   }
 
-  RefPtr<SVGFilterElement>
-    ReferencedSVGResources::ReferencedFilterElement(DocumentOrShadowRoot &treeScope,
-                                                    const style::FilterReference &referenceFilter) noexcept
+  RefPtr<SVGFilterElement> ReferencedSVGResources::ReferencedFilterElement(
+    DocumentOrShadowRoot &treeScope, const css::computed::FilterReference &referenceFilter) noexcept
   {
     if (referenceFilter.Fragment.View().empty())
     {

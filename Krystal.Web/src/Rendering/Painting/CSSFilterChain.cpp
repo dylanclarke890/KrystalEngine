@@ -1,9 +1,9 @@
 ﻿#include "Krystal.Web/Rendering/Painting/CSSFilterChain.hpp"
 #include "Krystal.Colour/ColourMatrix.hpp"
+#include "Krystal.Web/Css/Modules/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Rendering/ReferencedSVGResources.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Values/FilterEffects/Filter.hpp"
 #include "Krystal.Web/Svg/Elements/SVGFilterElement.hpp"
 #include "Krystal.Web/Svg/Graphics/Filters/SVGFilterPrimitives.hpp"
 #include <algorithm>
@@ -86,13 +86,14 @@ namespace krys::web
   {
     /// @brief The SVG filter @p reference names; null when there's none (yet).
     KRYS_NODISCARD RefPtr<SVGFilterElement>
-      ReferencedFilterElement(RenderElement &renderer, const style::FilterReference &reference) noexcept
+      ReferencedFilterElement(RenderElement &renderer,
+                              const css::computed::FilterReference &reference) noexcept
     {
       return ReferencedSVGResources::ReferencedFilterElement(renderer.TreeScopeForSVGReferences(), reference);
     }
   }
 
-  Maybe<FilterChain> BuildFilterChain(RenderElement &renderer, const style::Filter &filter,
+  Maybe<FilterChain> BuildFilterChain(RenderElement &renderer, const css::computed::Filter &filter,
                                       const FilterGeometry &geometry,
                                       const GraphicsContext &destinationContext) noexcept
   {
@@ -133,7 +134,7 @@ namespace krys::web
     return chain;
   }
 
-  IntOutsets FilterOutsets(RenderElement &renderer, const style::Filter &filter,
+  IntOutsets FilterOutsets(RenderElement &renderer, const css::computed::Filter &filter,
                            const RectF &targetBoundingBox) noexcept
   {
     IntOutsets outsets;
@@ -152,14 +153,14 @@ namespace krys::web
     return outsets;
   }
 
-  bool IsIdentityFilter(RenderElement &renderer, const style::Filter &filter) noexcept
+  bool IsIdentityFilter(RenderElement &renderer, const css::computed::Filter &filter) noexcept
   {
     if (filter.HasFilterThatShouldBeRestrictedBySecurityOrigin())
     {
       return false;
     }
     return std::ranges::all_of(filter,
-                               [&](const style::FilterValue &value)
+                               [&](const css::computed::FilterValue &value)
                                {
                                  const auto *reference = value.Reference();
                                  if (!reference)

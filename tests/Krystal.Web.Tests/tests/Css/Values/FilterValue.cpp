@@ -7,21 +7,21 @@ namespace krys::web::css::tests
 {
   namespace
   {
-    FilterReference Reference(utf8_stringview url)
+    css::specified::FilterReference Reference(utf8_stringview url)
     {
       ParserContext context {ParserMode::HTMLStandard};
       context.BaseUrl = net::Url {u8"https://example.com/"};
-      return FilterReference {*CompleteUrl(CSSOMString {url}, context)};
+      return css::specified::FilterReference {*CompleteUrl(CSSOMString {url}, context)};
     }
 
-    Filter Filters(FilterValueList::Container &&values)
+    css::specified::Filter Filters(css::specified::FilterValueList::Container &&values)
     {
-      return Filter {FilterValueList {krys::move(values)}};
+      return css::specified::Filter {css::specified::FilterValueList {krys::move(values)}};
     }
 
-    BlurFunction MakeBlur(Blur::Parameter parameter)
+    css::specified::BlurFunction MakeBlur(css::specified::Blur::Parameter parameter)
     {
-      return BlurFunction {.Parameters = {krys::move(parameter)}};
+      return css::specified::BlurFunction {.Parameters = {krys::move(parameter)}};
     }
   }
 
@@ -34,23 +34,24 @@ namespace krys::web::css::tests
 
   TEST_CASE_METHOD(ValueFixture, "FilterValue serialisation", "[CSS][Values][FilterValue]")
   {
-    CHECK(CssText(*FilterValue::Create(Filter {keywords::None {}})) == "none");
+    CHECK(CssText(*FilterValue::Create(css::specified::Filter {keywords::None {}})) == "none");
     CHECK(CssText(*FilterValue::Create(Filters({MakeBlur(2_css_px)}))) == "blur(2px)");
-    CHECK(CssText(*FilterValue::Create(Filters({Reference(u8"#a"), SepiaFunction {}, MakeBlur(1_css_px)})))
+    CHECK(CssText(*FilterValue::Create(
+            Filters({Reference(u8"#a"), css::specified::SepiaFunction {}, MakeBlur(1_css_px)})))
           == "url(\"#a\") sepia() blur(1px)");
   }
 
   TEST_CASE_METHOD(ValueFixture, "FilterValue equality and hashing", "[CSS][Values][FilterValue]")
   {
-    auto a = FilterValue::Create(Filters({SepiaFunction {}, MakeBlur(1_css_px)}));
-    auto b = FilterValue::Create(Filters({SepiaFunction {}, MakeBlur(1_css_px)}));
-    auto reordered = FilterValue::Create(Filters({MakeBlur(1_css_px), SepiaFunction {}}));
-    auto none = FilterValue::Create(Filter {keywords::None {}});
+    auto a = FilterValue::Create(Filters({css::specified::SepiaFunction {}, MakeBlur(1_css_px)}));
+    auto b = FilterValue::Create(Filters({css::specified::SepiaFunction {}, MakeBlur(1_css_px)}));
+    auto reordered = FilterValue::Create(Filters({MakeBlur(1_css_px), css::specified::SepiaFunction {}}));
+    auto none = FilterValue::Create(css::specified::Filter {keywords::None {}});
 
     CHECK(*a == *b);
     CHECK_FALSE(*a == *reordered);
     CHECK_FALSE(*a == *none);
-    CHECK(*none == *FilterValue::Create(Filter {keywords::None {}}));
+    CHECK(*none == *FilterValue::Create(css::specified::Filter {keywords::None {}}));
 
     // `FilterValue` has no hash of its own.
     size_t seed = 0uz;

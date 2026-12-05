@@ -29,12 +29,12 @@
 
 namespace krys::web::css
 {
-  Ref<FilterValue> FilterValue::Create(web::css::Filter filter) noexcept
+  Ref<FilterValue> FilterValue::Create(web::css::specified::Filter filter) noexcept
   {
     return AdoptRef(*new FilterValue(krys::move(filter)));
   }
 
-  FilterValue::FilterValue(web::css::Filter &&filter) noexcept
+  FilterValue::FilterValue(web::css::specified::Filter &&filter) noexcept
       : Value(ValueType::Filter), _filter(krys::move(filter))
   {
   }

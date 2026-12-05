@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/Values/FilterEffects/Filter.hpp"
+#include "Krystal.Web/Css/Modules/FilterEffects/Specified/Filter.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
 
 namespace krys::web::css
@@ -34,14 +34,14 @@ namespace krys::web::css
   class FilterValue final : public Value
   {
   private:
-    web::css::Filter _filter;
+    web::css::specified::Filter _filter;
 
-    explicit FilterValue(web::css::Filter &&filter) noexcept;
+    explicit FilterValue(web::css::specified::Filter &&filter) noexcept;
 
   public:
-    KRYS_NODISCARD static Ref<FilterValue> Create(web::css::Filter filter) noexcept;
+    KRYS_NODISCARD static Ref<FilterValue> Create(web::css::specified::Filter filter) noexcept;
 
-    KRYS_NODISCARD const web::css::Filter &GetFilter() const noexcept
+    KRYS_NODISCARD const web::css::specified::Filter &GetFilter() const noexcept
     {
       return _filter;
     }

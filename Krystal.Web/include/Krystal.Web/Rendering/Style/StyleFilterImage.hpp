@@ -26,10 +26,10 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImageClient.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceHandle.hpp"
 #include "Krystal.Web/Rendering/Style/StyleGeneratedImage.hpp"
-#include "Krystal.Web/Style/Values/FilterEffects/Filter.hpp"
 
 namespace krys::web
 {
@@ -41,7 +41,7 @@ namespace krys::web
   {
   private:
     RefPtr<StyleImage> _image;
-    style::Filter _filter;
+    css::computed::Filter _filter;
     CachedResourceHandle<CachedImage> _cachedImage;
     bool _inputImageIsReady {false};
 
@@ -49,7 +49,7 @@ namespace krys::web
     constexpr static bool IsFixedSize = true;
 
     KRYS_NODISCARD static Ref<StyleFilterImage> Create(RefPtr<StyleImage> image,
-                                                       style::Filter filter) noexcept
+                                                       css::computed::Filter filter) noexcept
     {
       return AdoptRef(*new StyleFilterImage(krys::move(image), krys::move(filter)));
     }
@@ -67,13 +67,13 @@ namespace krys::web
       return _image;
     }
 
-    KRYS_NODISCARD const style::Filter &GetFilter() const noexcept
+    KRYS_NODISCARD const css::computed::Filter &GetFilter() const noexcept
     {
       return _filter;
     }
 
   private:
-    StyleFilterImage(RefPtr<StyleImage> &&, style::Filter &&) noexcept;
+    StyleFilterImage(RefPtr<StyleImage> &&, css::computed::Filter &&) noexcept;
 
     KRYS_NODISCARD Ref<css::Value> ComputedStyleValue(const RenderStyle &) const noexcept final;
 

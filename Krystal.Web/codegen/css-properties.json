@@ -4603,7 +4603,7 @@
       },
       "specification": {
         "module": "svg",
-        "url": "https://www.w3.org/TR/SVG/filters.html#FloodColorProperty"
+        "url": "https://drafts.csswg.org/filter-effects-1/#propdef-flood-color"
       }
     },
     "flood-opacity": {
@@ -4618,7 +4618,7 @@
       },
       "specification": {
         "module": "css-filters",
-        "url": "https://www.w3.org/TR/filter-effects/#FloodOpacityProperty"
+        "url": "https://drafts.csswg.org/filter-effects-1/#propdef-flood-opacity"
       }
     },
     "glyph-orientation-horizontal": {
@@ -4978,7 +4978,7 @@
       },
       "specification": {
         "module": "css-filters",
-        "url": "https://www.w3.org/TR/filter-effects/#LightingColorProperty"
+        "url": "https://drafts.csswg.org/filter-effects-1/#propdef-lighting-color"
       }
     },
     "line-fit-edge": {
@@ -8840,7 +8840,7 @@
           "Filter"
         ],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::Filter",
+        "render-style-type": "css::computed::Filter",
         "parser-function": "ConsumeFilter",
         "parser-grammar": "none | <filter-value-list>",
         "parser-grammar-unused": true,
@@ -8848,7 +8848,7 @@
       },
       "specification": {
         "module": "css-filters",
-        "url": "https://www.w3.org/TR/filter-effects/#FilterProperty"
+        "url": "https://drafts.csswg.org/filter-effects-1/#propdef-filter"
       }
     },
     "align-content": {
@@ -9137,7 +9137,7 @@
           "BackdropFilter"
         ],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::Filter",
+        "render-style-type": "css::computed::Filter",
         "parser-function": "ConsumeFilter",
         "parser-grammar": "none | <filter-value-list>",
         "parser-grammar-unused": true,
@@ -9148,7 +9148,7 @@
       },
       "specification": {
         "module": "css-filters",
-        "url": "https://drafts.fxtf.org/filters-2/#BackdropFilterProperty"
+        "url": "https://drafts.csswg.org/filter-effects-2/#propdef-backdrop-filter"
       }
     },
     "justify-self": {
@@ -11671,7 +11671,7 @@
     "css-filters": {
       "shortname": "CSS Filter Effects",
       "longname": "CSS Filter Effects Module",
-      "url": "https://www.w3.org/TR/filter-effects/"
+      "url": "https://drafts.csswg.org/filter-effects-1/"
     },
     "css-flexbox": {
       "shortname": "CSS Flexbox",
@@ -12335,84 +12335,84 @@
       "grammar": "[ <filter-function> | <url> ]+",
       "specification": {
         "module": "css-filters",
-        "url": "https://www.w3.org/TR/filter-effects/#typedef-filter-value-list"
+        "url": "https://drafts.csswg.org/filter-effects-1/#typedef-filter-value-list"
       }
     },
     "<filter-function>": {
       "grammar": "<blur()> | <brightness()> | <contrast()> | <drop-shadow()> | <grayscale()> | <hue-rotate()> | <invert()> | <opacity()> | <sepia()> | <saturate()>",
       "specification": {
         "module": "css-filters",
-        "url": "https://www.w3.org/TR/filter-effects/#typedef-filter-function"
+        "url": "https://drafts.csswg.org/filter-effects-1/#typedef-filter-function"
       }
     },
     "<blur()>": {
       "grammar": "blur( <length [0,inf]>? )",
       "specification": {
         "module": "css-filters",
-        "url": "https://www.w3.org/TR/filter-effects/#funcdef-filter-blur"
+        "url": "https://drafts.csswg.org/filter-effects-1/#funcdef-filter-blur"
       }
     },
     "<brightness()>": {
       "grammar": "brightness( [ <number [0,inf]> | <percentage [0,inf]> ]? )",
       "specification": {
         "module": "css-filters",
-        "url": "https://www.w3.org/TR/filter-effects/#funcdef-filter-brightness"
+        "url": "https://drafts.csswg.org/filter-effects-1/#funcdef-filter-brightness"
       }
     },
     "<contrast()>": {
       "grammar": "contrast( [ <number [0,inf]> |  <percentage [0,inf]> ]? )",
       "specification": {
         "module": "css-filters",
-        "url": "https://www.w3.org/TR/filter-effects/#funcdef-filter-contrast"
+        "url": "https://drafts.csswg.org/filter-effects-1/#funcdef-filter-contrast"
       }
     },
     "<drop-shadow()>": {
       "grammar": "drop-shadow( <color>? && <length>{2,3} )",
       "specification": {
         "module": "css-filters",
-        "url": "https://www.w3.org/TR/filter-effects/#funcdef-filter-drop-shadow"
+        "url": "https://drafts.csswg.org/filter-effects-1/#funcdef-filter-drop-shadow"
       }
     },
     "<grayscale()>": {
       "grammar": "grayscale( [ <number [0,inf]> |  <percentage [0,inf]> ]? )",
       "specification": {
         "module": "css-filters",
-        "url": "https://www.w3.org/TR/filter-effects/#funcdef-filter-grayscale"
+        "url": "https://drafts.csswg.org/filter-effects-1/#funcdef-filter-grayscale"
       }
     },
     "<hue-rotate()>": {
       "grammar": "hue-rotate( <angle unitless-zero=allowed>? )",
       "specification": {
         "module": "css-filters",
-        "url": "https://www.w3.org/TR/filter-effects/#funcdef-filter-hue-rotate"
+        "url": "https://drafts.csswg.org/filter-effects-1/#funcdef-filter-hue-rotate"
       }
     },
     "<invert()>": {
       "grammar": "invert( [ <number [0,inf]> |  <percentage [0,inf]> ]? )",
       "specification": {
         "module": "css-filters",
-        "url": "https://www.w3.org/TR/filter-effects/#funcdef-filter-invert"
+        "url": "https://drafts.csswg.org/filter-effects-1/#funcdef-filter-invert"
       }
     },
     "<opacity()>": {
       "grammar": "opacity( [ <number [0,inf]> |  <percentage [0,inf]> ]? )",
       "specification": {
         "module": "css-filters",
-        "url": "https://www.w3.org/TR/filter-effects/#funcdef-filter-opacity"
+        "url": "https://drafts.csswg.org/filter-effects-1/#funcdef-filter-opacity"
       }
     },
     "<saturate()>": {
       "grammar": "saturate( [ <number [0,inf]> |  <percentage [0,inf]> ]? )",
       "specification": {
         "module": "css-filters",
-        "url": "https://www.w3.org/TR/filter-effects/#funcdef-filter-saturate"
+        "url": "https://drafts.csswg.org/filter-effects-1/#funcdef-filter-saturate"
       }
     },
     "<sepia()>": {
       "grammar": "sepia( [ <number [0,inf]> |  <percentage [0,inf]> ]? )",
       "specification": {
         "module": "css-filters",
-        "url": "https://www.w3.org/TR/filter-effects/#funcdef-filter-sepia"
+        "url": "https://drafts.csswg.org/filter-effects-1/#funcdef-filter-sepia"
       }
     },
     "<baseline-position>": {

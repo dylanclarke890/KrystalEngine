@@ -39,7 +39,7 @@
 
 namespace krys::web
 {
-  StyleFilterImage::StyleFilterImage(RefPtr<StyleImage> &&image, style::Filter &&filter) noexcept
+  StyleFilterImage::StyleFilterImage(RefPtr<StyleImage> &&image, css::computed::Filter &&filter) noexcept
       : StyleGeneratedImage {Type::FilterImage, StyleFilterImage::IsFixedSize}, _image {krys::move(image)},
         _filter {krys::move(filter)}
   {

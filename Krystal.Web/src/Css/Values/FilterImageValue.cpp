@@ -35,14 +35,15 @@
 
 namespace krys::web::css
 {
-  FilterImageValue::FilterImageValue(Ref<Value> &&imageValueOrNone, web::css::Filter &&filter) noexcept
+  FilterImageValue::FilterImageValue(Ref<Value> &&imageValueOrNone,
+                                     web::css::specified::Filter &&filter) noexcept
       : Value(ValueType::FilterImage), _imageValueOrNone(krys::move(imageValueOrNone)),
         _filter(krys::move(filter))
   {
   }
 
   Ref<FilterImageValue> FilterImageValue::Create(Ref<Value> &&imageValueOrNone,
-                                                 web::css::Filter &&filter) noexcept
+                                                 web::css::specified::Filter &&filter) noexcept
   {
     return AdoptRef(*new FilterImageValue(krys::move(imageValueOrNone), krys::move(filter)));
   }

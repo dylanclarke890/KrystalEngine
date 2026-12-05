@@ -28,7 +28,7 @@
 
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Style/Values/FilterEffects/Filter.hpp"
+#include "Krystal.Web/Css/Modules/FilterEffects/Computed/Filter.hpp"
 
 namespace krys::web
 {
@@ -44,7 +44,7 @@ namespace krys::web
 
     bool operator==(const StyleFilterData &) const noexcept;
 
-    style::Filter Filter;
+    css::computed::Filter Filter;
 
   private:
     StyleFilterData() noexcept;

@@ -3860,7 +3860,8 @@ namespace krys::web
       }
 
       // Filters referring to SVG filters, and shadows in the current colour, are animated as they're painted.
-      auto keyframeFilterFunctions = [&](const style::Filter &filter) -> Maybe<List<krys::FilterFunction>>
+      auto keyframeFilterFunctions =
+        [&](const css::computed::Filter &filter) -> Maybe<List<krys::FilterFunction>>
       {
         if (filter.HasFilterThatRequiresRepaintForCurrentColorChange())
         {

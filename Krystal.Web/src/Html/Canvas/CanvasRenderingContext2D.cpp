@@ -31,12 +31,12 @@
  */
 
 #include "Krystal.Web/Html/Canvas/CanvasRenderingContext2D.hpp"
+#include "Krystal.Web/Css/Modules/FilterEffects/FilterEffectsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/CSSFontSelector.hpp"
-#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Syntax/ParserMode.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Filter.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Font.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/ParserMode.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -269,7 +269,7 @@ namespace krys::web::html
     return &GetState().Font;
   }
 
-  Maybe<style::Filter>
+  Maybe<css::computed::Filter>
     CanvasRenderingContext2D::SetFilterStringWithoutUpdatingStyle(DOMStringView filterString) noexcept
   {
     auto &canvas = Canvas();

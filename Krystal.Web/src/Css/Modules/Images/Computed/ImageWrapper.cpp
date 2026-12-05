@@ -76,11 +76,12 @@ namespace krys::web::style
     }
 
     KRYS_NODISCARD css::computed::ImageWrapper FilterBlend(RefPtr<StyleImage> inputImage,
-                                                           const style::Filter &from, const style::Filter &to,
+                                                           const css::computed::Filter &from,
+                                                           const css::computed::Filter &to,
                                                            const BlendingContext &context) noexcept
     {
       return css::computed::ImageWrapper {StyleFilterImage::Create(
-        krys::move(inputImage), Blending<style::Filter> {}.Blend(from, to, context))};
+        krys::move(inputImage), Blending<css::computed::Filter> {}.Blend(from, to, context))};
     }
   }
 
@@ -153,7 +154,7 @@ namespace krys::web::style
       if (aFilterCachedInputImage && bCachedImage->Equals(*aFilterCachedInputImage))
       {
         return FilterBlend(krys::move(aFilterInputImage), aFilter->GetFilter(),
-                           style::Filter {css::keywords::None {}}, context);
+                           css::computed::Filter {css::keywords::None {}}, context);
       }
     }
     else if (aCachedImage && bFilter)
@@ -163,7 +164,7 @@ namespace krys::web::style
         bFilterInputImage ? DynamicDowncast<StyleCachedImage>(*bFilterInputImage) : nullptr;
       if (bFilterCachedInputImage && aCachedImage->Equals(*bFilterCachedInputImage))
       {
-        return FilterBlend(krys::move(bFilterInputImage), style::Filter {css::keywords::None {}},
+        return FilterBlend(krys::move(bFilterInputImage), css::computed::Filter {css::keywords::None {}},
                            bFilter->GetFilter(), context);
       }
     }

@@ -234,6 +234,9 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Easing/EasingComputed.cpp
   tests/Css/Modules/Easing/EasingParsing.cpp
   tests/Css/Modules/Easing/EasingSpecified.cpp
+  tests/Css/Modules/FilterEffects/FilterEffectsComputed.cpp
+  tests/Css/Modules/FilterEffects/FilterEffectsParsing.cpp
+  tests/Css/Modules/FilterEffects/FilterEffectsSpecified.cpp
   tests/Css/Modules/Fonts/CSSFontSelector.cpp
   tests/Css/Modules/Fonts/FontFace.cpp
   tests/Css/Modules/Grid/GridParsing.cpp
@@ -281,7 +284,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Properties/Consumers/Animations.cpp
   tests/Css/Properties/Consumers/Attr.cpp
   tests/Css/Properties/Consumers/Definitions.cpp
-  tests/Css/Properties/Consumers/Filter.cpp
   tests/Css/Properties/Consumers/Font.cpp
   tests/Css/Properties/Consumers/Ident.cpp
   tests/Css/Properties/Consumers/Inline.cpp
@@ -340,7 +342,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Syntax/Token.cpp
   tests/Css/Syntax/Tokenizer.cpp
   tests/Css/Syntax/VariableParser.cpp
-  tests/Css/Values/FilterEffects/Filter.cpp
   tests/Css/Values/Primitives/NumericRaw.cpp
   tests/Css/Values/Primitives/NumericTypesSerialisation.cpp
   tests/Css/Values/Primitives/Position.cpp
@@ -888,7 +889,6 @@ set(KRYSTAL_WEB_TESTS_STYLE_SOURCES
   tests/Style/Scope/ScopedName.cpp
   tests/Style/Values/AnchorPosition/AnchorPosition.cpp
   tests/Style/Values/Animations/AnimationGroups.cpp
-  tests/Style/Values/FilterEffects/Filters.cpp
   tests/Style/Values/Fonts/Fonts.cpp
   tests/Style/Values/Masking/Masking.cpp
   tests/Style/Values/Primitives/CoordinatedValueList.cpp

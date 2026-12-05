@@ -28,7 +28,7 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/Values/FilterEffects/Filter.hpp"
+#include "Krystal.Web/Css/Modules/FilterEffects/Specified/Filter.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
 
 namespace krys::web
@@ -48,13 +48,13 @@ namespace krys::web::css
   {
   private:
     const Ref<Value> _imageValueOrNone;
-    web::css::Filter _filter;
+    web::css::specified::Filter _filter;
 
-    FilterImageValue(Ref<Value> &&imageValueOrNone, web::css::Filter &&filter) noexcept;
+    FilterImageValue(Ref<Value> &&imageValueOrNone, web::css::specified::Filter &&filter) noexcept;
 
   public:
     KRYS_NODISCARD static Ref<FilterImageValue> Create(Ref<Value> &&imageValueOrNone,
-                                                       web::css::Filter &&filter) noexcept;
+                                                       web::css::specified::Filter &&filter) noexcept;
 
     KRYS_NODISCARD bool Equals(const FilterImageValue &other) const noexcept;
 
