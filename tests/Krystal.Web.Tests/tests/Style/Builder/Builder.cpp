@@ -91,7 +91,7 @@ namespace krys::web::style::tests
       Matched->AuthorDeclarations.push_back(Block(u8"opacity: 0.25"));
       Build();
       CHECK(Style.Display() == DisplayType::Block);
-      CHECK(Style.Opacity() == Opacity {0.25f});
+      CHECK(Style.Opacity() == css::computed::Opacity {0.25f});
     }
 
     SECTION("Font properties apply before the properties that depend on them")
@@ -103,9 +103,9 @@ namespace krys::web::style::tests
 
     SECTION("Global keywords")
     {
-      ParentStyle.SetOpacity(Opacity {0.75f});
+      ParentStyle.SetOpacity(css::computed::Opacity {0.75f});
       BuildAuthor(u8"opacity: inherit; visibility: hidden");
-      CHECK(Style.Opacity() == Opacity {0.75f});
+      CHECK(Style.Opacity() == css::computed::Opacity {0.75f});
 
       Style = RenderStyle::Clone(ParentStyle);
       Matched = MatchResult::Create();
@@ -171,7 +171,7 @@ namespace krys::web::style::tests
       Matched->AuthorDeclarations.push_back(Block(u8"opacity: 0.25", {.CascadeLayerPriority = 1}));
       Matched->AuthorDeclarations.push_back(Block(u8"opacity: revert-layer", {.CascadeLayerPriority = 2}));
       Build();
-      CHECK(Style.Opacity() == Opacity {0.25f});
+      CHECK(Style.Opacity() == css::computed::Opacity {0.25f});
     }
 
     SECTION("revert on a custom property")

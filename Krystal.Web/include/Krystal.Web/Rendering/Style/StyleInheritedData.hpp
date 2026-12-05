@@ -25,10 +25,10 @@
 #pragma once
 
 #include "Krystal.Core/Memory/DataRef.hpp"
+#include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/BorderSpacing.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Rendering/Style/StyleFontData.hpp"
-#include "Krystal.Web/Style/Values/Color/Color.hpp"
 #include "Krystal.Web/Style/Values/Inline/LineHeight.hpp"
 
 namespace krys::web

@@ -27,8 +27,8 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Values/Images/Gradient.hpp"
-#include "Krystal.Web/Style/Values/Color/Color.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 #include "Krystal.Web/Style/Values/Primitives/Position.hpp"
 
@@ -86,13 +86,13 @@ namespace krys::web
       }
     }
 
-    using GradientAngularColorStopColor = Markable<Color>;
+    using GradientAngularColorStopColor = Markable<css::computed::Color>;
     using GradientAngularColorStopPosition = Maybe<AnglePercentage<>>;
     using GradientAngularColorStop =
       GradientColorStop<GradientAngularColorStopColor, GradientAngularColorStopPosition>;
     using GradientAngularColorStopList = GradientColorStopList<GradientAngularColorStop>;
 
-    using GradientLinearColorStopColor = Markable<Color>;
+    using GradientLinearColorStopColor = Markable<css::computed::Color>;
     using GradientLinearColorStopPosition = Maybe<LengthPercentage<>>;
     using GradientLinearColorStop =
       GradientColorStop<GradientLinearColorStopColor, GradientLinearColorStopPosition>;

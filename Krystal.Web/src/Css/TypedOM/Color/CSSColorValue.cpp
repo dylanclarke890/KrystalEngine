@@ -25,12 +25,13 @@
 
 #include "Krystal.Web/Css/TypedOM/Color/CSSColorValue.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
+#include "Krystal.Web/Css/Modules/Color/ColorParsingInlines.hpp"
+#include "Krystal.Web/Css/Modules/Color/Specified/KeywordColor.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Color.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/ColorInlines.hpp"
-#include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/TypedOM/Color/CSSColor.hpp"
 #include "Krystal.Web/Css/TypedOM/Color/CSSHSL.hpp"
 #include "Krystal.Web/Css/TypedOM/Color/CSSHWB.hpp"
@@ -40,7 +41,6 @@
 #include "Krystal.Web/Css/TypedOM/Color/CSSOKLCH.hpp"
 #include "Krystal.Web/Css/TypedOM/Color/CSSRGB.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
-#include "Krystal.Web/Css/Values/Color/KeywordColor.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
@@ -428,7 +428,7 @@ namespace krys::web
     else if (first.Type() == css::TokenType::Ident)
     {
       // 9. If value is a named color or the transparent keyword, return a new CSSRGB with its color.
-      if (css::IsAbsoluteColorKeyword(first.ValueId()))
+      if (css::specified::IsAbsoluteColorKeyword(first.ValueId()))
       {
         if (auto reified = ReifySRGBColor(css::parse_property::ParseColorRaw(cssText, parserContext)))
         {

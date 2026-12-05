@@ -292,9 +292,11 @@ namespace krys::web::style::interpolation
     }
   };
 
-  class CaretColorWrapper final : public StyleTypeWrapper<style::Color, const style::Color &, style::Color &&>
+  class CaretColorWrapper final
+      : public StyleTypeWrapper<css::computed::Color, const css::computed::Color &, css::computed::Color &&>
   {
-    using Base = StyleTypeWrapper<style::Color, const style::Color &, style::Color &&>;
+    using Base =
+      StyleTypeWrapper<css::computed::Color, const css::computed::Color &, css::computed::Color &&>;
 
   public:
     CaretColorWrapper() noexcept
@@ -330,7 +332,7 @@ namespace krys::web::style::interpolation
       }
       else
       {
-        destination.SetCaretColor(style::Color {blendingRenderStyle.CaretColor()});
+        destination.SetCaretColor(css::computed::Color {blendingRenderStyle.CaretColor()});
       }
     }
   };

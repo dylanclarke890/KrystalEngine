@@ -25,8 +25,7 @@
 
 #include "Krystal.Web/Css/Properties/Consumers/Background.hpp"
 #include "Krystal.Web/Css/Calc/TreeParser.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Color.hpp"
+#include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Image.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/LengthDefinitions.hpp"
@@ -38,6 +37,7 @@
 #include "Krystal.Web/Css/Properties/Consumers/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/BackgroundRepeatValue.hpp"
 #include "Krystal.Web/Css/Values/BorderImageSliceValue.hpp"
 #include "Krystal.Web/Css/Values/BorderImageWidthValue.hpp"
@@ -413,7 +413,7 @@ namespace krys::web::css::parse_property
 
     auto rangeCopy = tokens;
 
-    Maybe<Color> color;
+    Maybe<css::specified::Color> color;
     Maybe<Length<AllUnzoomed>> x;
     Maybe<Length<AllUnzoomed>> y;
     Maybe<Length<NonNegativeUnzoomed>> blur;

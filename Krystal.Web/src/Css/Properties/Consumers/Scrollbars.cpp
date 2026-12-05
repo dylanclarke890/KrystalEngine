@@ -24,10 +24,10 @@
  */
 
 #include "Krystal.Web/Css/Properties/Consumers/Scrollbars.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Color.hpp"
+#include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
 
 namespace krys::web::css::parse_property

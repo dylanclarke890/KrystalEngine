@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Color/Color.hpp"
+#include "Krystal.Web/Css/Modules/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypes.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 
@@ -35,7 +35,7 @@ namespace krys::web::css
   // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-drop-shadow
   struct DropShadow
   {
-    Markable<web::css::Color> Color;
+    Markable<web::css::specified::Color> Color;
     SpaceSeparatedPoint<Length<AllUnzoomed>> Location;
     Markable<Length<NonNegativeUnzoomed>> StdDeviation;
 

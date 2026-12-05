@@ -29,13 +29,13 @@
 
 namespace krys::web::style
 {
-  const Color &AccentColor::ColorOrCurrentColor() const
+  const css::computed::Color &AccentColor::ColorOrCurrentColor() const
   {
     if (_value)
     {
       return *_value;
     }
-    return Color::GetCurrentColor();
+    return css::computed::Color::GetCurrentColor();
   }
 
   // MARK: - Blending

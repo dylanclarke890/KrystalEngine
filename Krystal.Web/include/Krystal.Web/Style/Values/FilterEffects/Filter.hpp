@@ -35,8 +35,8 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Paint/FilterFunction.hpp"
+#include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
-#include "Krystal.Web/Style/Values/Color/Color.hpp"
 #include "Krystal.Web/Style/Values/Primitives/Url.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -56,7 +56,7 @@ namespace krys::web
     {
       PointI Location;
       int32 StdDeviation {0};
-      style::Color Colour;
+      css::computed::Color Colour;
 
       /// @brief The shadow, its colour resolved against @p currentColour.
       KRYS_NODISCARD krys::FilterFunction Resolved(const krys::Colour &currentColour) const noexcept;

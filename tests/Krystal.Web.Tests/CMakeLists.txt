@@ -175,6 +175,11 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Align/AlignParsing.cpp
   tests/Css/Modules/Box/BoxComputed.cpp
   tests/Css/Modules/Box/BoxParsing.cpp
+  tests/Css/Modules/Color/ColorComputed.cpp
+  tests/Css/Modules/Color/ColorConversion.cpp
+  tests/Css/Modules/Color/ColorParsing.cpp
+  tests/Css/Modules/Color/ColorSpecified.cpp
+  tests/Css/Modules/ColorHDR/ColorHDRComputed.cpp
   tests/Css/Modules/Contain/ContainComputed.cpp
   tests/Css/Modules/Contain/ContentVisibilityDocumentState.cpp
   tests/Css/CSSOM/CSSComputedStyleDeclaration.cpp
@@ -225,7 +230,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Properties/Consumers/Animations.cpp
   tests/Css/Properties/Consumers/Attr.cpp
   tests/Css/Properties/Consumers/Background.cpp
-  tests/Css/Properties/Consumers/Color.cpp
   tests/Css/Properties/Consumers/ColorAdjust.cpp
   tests/Css/Properties/Consumers/Content.cpp
   tests/Css/Properties/Consumers/CounterStyles.cpp
@@ -307,7 +311,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/TypedOM/StylePropertyMap.cpp
   tests/Css/Values/Borders/BorderRadius.cpp
   tests/Css/Values/Borders/BoxShadow.cpp
-  tests/Css/Values/Color/Color.cpp
   tests/Css/Values/Easing/EasingFunction.cpp
   tests/Css/Values/FilterEffects/Filter.cpp
   tests/Css/Values/Grid/GridTemplateAreas.cpp
@@ -863,9 +866,6 @@ set(KRYSTAL_WEB_TESTS_STYLE_SOURCES
   tests/Style/Values/Animations/AnimationGroups.cpp
   tests/Style/Values/Backgrounds/Backgrounds.cpp
   tests/Style/Values/Borders/Borders.cpp
-  tests/Style/Values/Color/Color.cpp
-  tests/Style/Values/Color/ColorConversion.cpp
-  tests/Style/Values/Color/DynamicRangeLimit.cpp
   tests/Style/Values/Content/Content.cpp
   tests/Style/Values/FilterEffects/Filters.cpp
   tests/Style/Values/Fonts/Fonts.cpp

@@ -16,6 +16,7 @@
 #include "Krystal.Web/Css/Calc/RandomCachingKeyMap.hpp"
 #include "Krystal.Web/Css/CSSOM/MediaQueryList.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetList.hpp"
+#include "Krystal.Web/Css/Modules/Color/Specified/KeywordColor.hpp"
 #include "Krystal.Web/Css/Modules/Contain/ContentVisibilityDocumentState.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/DocumentFontLoader.hpp"
@@ -24,7 +25,6 @@
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Queries/MediaQueryMatcher.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Values/Color/KeywordColor.hpp"
 #include "Krystal.Web/Css/Values/ColorAdjust/ColorScheme.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Dom/Collections/HTMLCollection.hpp"
@@ -1634,7 +1634,7 @@ namespace krys::web
     {
       return _linkColor;
     }
-    return css::ColorFromKeyword(css::ValueId::WebkitLink, StyleColorOptions(&style));
+    return css::specified::ColorFromKeyword(css::ValueId::WebkitLink, StyleColorOptions(&style));
   }
 
   DOMString Document::VlinkColor() const noexcept
@@ -5125,7 +5125,7 @@ namespace krys::web
     {
       return _activeLinkColor;
     }
-    return css::ColorFromKeyword(css::ValueId::WebkitActivelink, StyleColorOptions(&style));
+    return css::specified::ColorFromKeyword(css::ValueId::WebkitActivelink, StyleColorOptions(&style));
   }
 
   void Document::ResetLinkColor() noexcept

@@ -15,7 +15,7 @@ namespace krys::web::css::tests
 
     TextShadow Full()
     {
-      return TextShadow {.Color = Color {KeywordColor {ValueId::Blue}},
+      return TextShadow {.Color = css::specified::Color {css::specified::KeywordColor {ValueId::Blue}},
                          .Location = {L {1_css_px}, L {-2_css_px}},
                          .Blur = NL {3_css_px}};
     }

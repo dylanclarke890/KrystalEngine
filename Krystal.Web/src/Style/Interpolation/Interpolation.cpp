@@ -101,14 +101,14 @@ namespace krys::web::style::interpolation
         krys::CreateVisitor(
           [&]<Numeric T>(const T &fromNumeric) -> Maybe<CustomProperty::Value>
           { return CustomProperty::Value {style::Blend(fromNumeric, std::get<T>(to), context)}; },
-          [&](const Color &fromStyleColor) -> Maybe<CustomProperty::Value>
+          [&](const css::computed::Color &fromStyleColor) -> Maybe<CustomProperty::Value>
           {
-            const auto &toStyleColor = std::get<Color>(to);
+            const auto &toStyleColor = std::get<css::computed::Color>(to);
             if (!fromStyleColor.IsCurrentColor() || !toStyleColor.IsCurrentColor())
             {
               return CustomProperty::Value {
-                Color {BlendFunc(fromStyle.ColorResolvingCurrentColor(fromStyleColor),
-                                 toStyle.ColorResolvingCurrentColor(toStyleColor), context)}};
+                css::computed::Color {BlendFunc(fromStyle.ColorResolvingCurrentColor(fromStyleColor),
+                                                toStyle.ColorResolvingCurrentColor(toStyleColor), context)}};
             }
             return null;
           },
@@ -282,18 +282,18 @@ namespace krys::web::style::interpolation
                                    && style::RequiresInterpolationForAccumulativeIteration(
                                      aLengthPercentage, std::get<LengthPercentage<>>(b));
                           },
-                          [](const TransformFunction &) { return true; }, [](const Color &) { return true; },
-                          [](const auto &) { return false; }),
+                          [](const TransformFunction &) { return true; }, [](const css::computed::Color &)
+                          { return true; }, [](const auto &) { return false; }),
                         a);
     }
 
     KRYS_NODISCARD bool TypeOfSyntaxValueCanBeInterpolated(const CustomProperty::Value &syntaxValue) noexcept
     {
       return std::visit(krys::CreateVisitor([]<Numeric T>(const T &) { return true; },
-                                            [](const ImageWrapper &) { return false; }, [](const Color &)
-                                            { return true; }, [](const Url &) { return false; },
-                                            [](const css::CustomIdentifier &) { return false; },
-                                            [](const CSSOMString &) { return false; },
+                                            [](const ImageWrapper &) { return false; },
+                                            [](const css::computed::Color &) { return true; }, [](const Url &)
+                                            { return false; }, [](const css::CustomIdentifier &)
+                                            { return false; }, [](const CSSOMString &) { return false; },
                                             [](const TransformFunction &) { return true; }),
                         syntaxValue);
     }

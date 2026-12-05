@@ -364,6 +364,49 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Box/Computed/Margin.hpp
   include/Krystal.Web/Css/Modules/Box/Computed/MarginTrim.hpp
   include/Krystal.Web/Css/Modules/Box/Computed/Padding.hpp
+  include/Krystal.Web/Css/Modules/Color/ColorDescriptors.hpp
+  include/Krystal.Web/Css/Modules/Color/ColorInterpolationMethodParsing.hpp
+  include/Krystal.Web/Css/Modules/Color/ColorOptions.hpp
+  include/Krystal.Web/Css/Modules/Color/ColorParsing.hpp
+  include/Krystal.Web/Css/Modules/Color/ColorParsingInlines.hpp
+  include/Krystal.Web/Css/Modules/Color/ColorResolutionState.hpp
+  include/Krystal.Web/Css/Modules/Color/ColorType.hpp
+  include/Krystal.Web/Css/Modules/Color/Computed/AbsoluteColor.hpp
+  include/Krystal.Web/Css/Modules/Color/Computed/Color.hpp
+  include/Krystal.Web/Css/Modules/Color/Computed/ColorLayers.hpp
+  include/Krystal.Web/Css/Modules/Color/Computed/ColorMix.hpp
+  include/Krystal.Web/Css/Modules/Color/Computed/ContrastColor.hpp
+  include/Krystal.Web/Css/Modules/Color/Computed/CurrentColor.hpp
+  include/Krystal.Web/Css/Modules/Color/Computed/HexColor.hpp
+  include/Krystal.Web/Css/Modules/Color/Computed/KeywordColor.hpp
+  include/Krystal.Web/Css/Modules/Color/Computed/LightDarkColor.hpp
+  include/Krystal.Web/Css/Modules/Color/Computed/Opacity.hpp
+  include/Krystal.Web/Css/Modules/Color/Computed/RelativeColor.hpp
+  include/Krystal.Web/Css/Modules/Color/Computed/ResolvedColor.hpp
+  include/Krystal.Web/Css/Modules/Color/Convert/Normalise.hpp
+  include/Krystal.Web/Css/Modules/Color/Convert/ToColor.hpp
+  include/Krystal.Web/Css/Modules/Color/Convert/ToTypedColor.hpp
+  include/Krystal.Web/Css/Modules/Color/PlatformColorResolutionState.hpp
+  include/Krystal.Web/Css/Modules/Color/Specified/AbsoluteColor.hpp
+  include/Krystal.Web/Css/Modules/Color/Specified/AbsoluteColorResolver.hpp
+  include/Krystal.Web/Css/Modules/Color/Specified/Color.hpp
+  include/Krystal.Web/Css/Modules/Color/Specified/ColorLayers.hpp
+  include/Krystal.Web/Css/Modules/Color/Specified/ColorLayersResolver.hpp
+  include/Krystal.Web/Css/Modules/Color/Specified/ColorMix.hpp
+  include/Krystal.Web/Css/Modules/Color/Specified/ColorMixResolver.hpp
+  include/Krystal.Web/Css/Modules/Color/Specified/ContrastColor.hpp
+  include/Krystal.Web/Css/Modules/Color/Specified/ContrastColorResolver.hpp
+  include/Krystal.Web/Css/Modules/Color/Specified/CurrentColor.hpp
+  include/Krystal.Web/Css/Modules/Color/Specified/HexColor.hpp
+  include/Krystal.Web/Css/Modules/Color/Specified/KeywordColor.hpp
+  include/Krystal.Web/Css/Modules/Color/Specified/LightDarkColor.hpp
+  include/Krystal.Web/Css/Modules/Color/Specified/RelativeColor.hpp
+  include/Krystal.Web/Css/Modules/Color/Specified/RelativeColorResolver.hpp
+  include/Krystal.Web/Css/Modules/Color/Specified/ResolvedColor.hpp
+  include/Krystal.Web/Css/Modules/ColorHDR/Computed/DynamicRangeLimit.hpp
+  include/Krystal.Web/Css/Modules/ColorHDR/Computed/DynamicRangeLimitMix.hpp
+  include/Krystal.Web/Css/Modules/ColorHDR/Specified/DynamicRangeLimit.hpp
+  include/Krystal.Web/Css/Modules/ColorHDR/Specified/DynamicRangeLimitMix.hpp
   include/Krystal.Web/Css/Modules/Contain/Computed/Contain.hpp
   include/Krystal.Web/Css/Modules/Contain/Computed/ContainerName.hpp
   include/Krystal.Web/Css/Modules/Contain/Computed/ContainerType.hpp
@@ -484,10 +527,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Properties/Consumers/Animations.hpp
   include/Krystal.Web/Css/Properties/Consumers/Attr.hpp
   include/Krystal.Web/Css/Properties/Consumers/Background.hpp
-  include/Krystal.Web/Css/Properties/Consumers/Color.hpp
   include/Krystal.Web/Css/Properties/Consumers/ColorAdjust.hpp
-  include/Krystal.Web/Css/Properties/Consumers/ColorInlines.hpp
-  include/Krystal.Web/Css/Properties/Consumers/ColorInterpolationMethod.hpp
   include/Krystal.Web/Css/Properties/Consumers/Content.hpp
   include/Krystal.Web/Css/Properties/Consumers/CounterStyles.hpp
   include/Krystal.Web/Css/Properties/Consumers/Display.hpp
@@ -648,30 +688,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Borders/BoxShadow.hpp
   include/Krystal.Web/Css/Values/Borders/BoxShadowProperty.hpp
   include/Krystal.Web/Css/Values/BoxShadowPropertyValue.hpp
-  include/Krystal.Web/Css/Values/Color/AbsoluteColor.hpp
-  include/Krystal.Web/Css/Values/Color/AbsoluteColorResolver.hpp
-  include/Krystal.Web/Css/Values/Color/Color.hpp
-  include/Krystal.Web/Css/Values/Color/ColorDescriptors.hpp
-  include/Krystal.Web/Css/Values/Color/ColorLayers.hpp
-  include/Krystal.Web/Css/Values/Color/ColorLayersResolver.hpp
-  include/Krystal.Web/Css/Values/Color/ColorMix.hpp
-  include/Krystal.Web/Css/Values/Color/ColorMixResolver.hpp
-  include/Krystal.Web/Css/Values/Color/ColorType.hpp
-  include/Krystal.Web/Css/Values/Color/ContrastColor.hpp
-  include/Krystal.Web/Css/Values/Color/ContrastColorResolver.hpp
-  include/Krystal.Web/Css/Values/Color/Convert/Normalise.hpp
-  include/Krystal.Web/Css/Values/Color/Convert/ToColor.hpp
-  include/Krystal.Web/Css/Values/Color/Convert/ToTypedColor.hpp
-  include/Krystal.Web/Css/Values/Color/CurrentColor.hpp
-  include/Krystal.Web/Css/Values/Color/DynamicRangeLimit.hpp
-  include/Krystal.Web/Css/Values/Color/DynamicRangeLimitMix.hpp
-  include/Krystal.Web/Css/Values/Color/HexColor.hpp
-  include/Krystal.Web/Css/Values/Color/KeywordColor.hpp
-  include/Krystal.Web/Css/Values/Color/LightDarkColor.hpp
-  include/Krystal.Web/Css/Values/Color/PlatformColorResolutionState.hpp
-  include/Krystal.Web/Css/Values/Color/RelativeColor.hpp
-  include/Krystal.Web/Css/Values/Color/RelativeColorResolver.hpp
-  include/Krystal.Web/Css/Values/Color/ResolvedColor.hpp
   include/Krystal.Web/Css/Values/ColorAdjust/ColorScheme.hpp
   include/Krystal.Web/Css/Values/ColorSchemeValue.hpp
   include/Krystal.Web/Css/Values/ColorValue.hpp
@@ -814,6 +830,33 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Box/BoxParsing.cpp
   src/Css/Modules/Box/Computed/Margin.cpp
   src/Css/Modules/Box/Computed/MarginTrim.cpp
+  src/Css/Modules/Color/ColorInterpolationMethodParsing.cpp
+  src/Css/Modules/Color/ColorParsing.cpp
+  src/Css/Modules/Color/Computed/Color.cpp
+  src/Css/Modules/Color/Computed/ColorLayers.cpp
+  src/Css/Modules/Color/Computed/ColorMix.cpp
+  src/Css/Modules/Color/Computed/ContrastColor.cpp
+  src/Css/Modules/Color/Computed/CurrentColor.cpp
+  src/Css/Modules/Color/Computed/HexColor.cpp
+  src/Css/Modules/Color/Computed/KeywordColor.cpp
+  src/Css/Modules/Color/Computed/LightDarkColor.cpp
+  src/Css/Modules/Color/Computed/Opacity.cpp
+  src/Css/Modules/Color/Computed/ResolvedColor.cpp
+  src/Css/Modules/Color/PlatformColorResolutionState.cpp
+  src/Css/Modules/Color/Specified/Color.cpp
+  src/Css/Modules/Color/Specified/ColorLayers.cpp
+  src/Css/Modules/Color/Specified/ColorLayersResolver.cpp
+  src/Css/Modules/Color/Specified/ColorMix.cpp
+  src/Css/Modules/Color/Specified/ColorMixResolver.cpp
+  src/Css/Modules/Color/Specified/ContrastColor.cpp
+  src/Css/Modules/Color/Specified/ContrastColorResolver.cpp
+  src/Css/Modules/Color/Specified/HexColor.cpp
+  src/Css/Modules/Color/Specified/KeywordColor.cpp
+  src/Css/Modules/Color/Specified/LightDarkColor.cpp
+  src/Css/Modules/Color/Specified/ResolvedColor.cpp
+  src/Css/Modules/ColorHDR/Computed/DynamicRangeLimit.cpp
+  src/Css/Modules/ColorHDR/Computed/DynamicRangeLimitMix.cpp
+  src/Css/Modules/ColorHDR/Specified/DynamicRangeLimit.cpp
   src/Css/Modules/Contain/Computed/Contain.cpp
   src/Css/Modules/Contain/ContainParsing.cpp
   src/Css/Modules/Contain/ContentVisibilityAutoStateChangeEvent.cpp
@@ -886,9 +929,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Properties/Consumers/Animations.cpp
   src/Css/Properties/Consumers/Attr.cpp
   src/Css/Properties/Consumers/Background.cpp
-  src/Css/Properties/Consumers/Color.cpp
   src/Css/Properties/Consumers/ColorAdjust.cpp
-  src/Css/Properties/Consumers/ColorInterpolationMethod.cpp
   src/Css/Properties/Consumers/Content.cpp
   src/Css/Properties/Consumers/CounterStyles.cpp
   src/Css/Properties/Consumers/Display.cpp
@@ -1021,19 +1062,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/Borders/BorderImage.cpp
   src/Css/Values/Borders/BorderRadius.cpp
   src/Css/Values/BoxShadowPropertyValue.cpp
-  src/Css/Values/Color/Color.cpp
-  src/Css/Values/Color/ColorLayers.cpp
-  src/Css/Values/Color/ColorLayersResolver.cpp
-  src/Css/Values/Color/ColorMix.cpp
-  src/Css/Values/Color/ColorMixResolver.cpp
-  src/Css/Values/Color/ContrastColor.cpp
-  src/Css/Values/Color/ContrastColorResolver.cpp
-  src/Css/Values/Color/DynamicRangeLimit.cpp
-  src/Css/Values/Color/HexColor.cpp
-  src/Css/Values/Color/KeywordColor.cpp
-  src/Css/Values/Color/LightDarkColor.cpp
-  src/Css/Values/Color/PlatformColorResolutionState.cpp
-  src/Css/Values/Color/ResolvedColor.cpp
   src/Css/Values/ColorAdjust/ColorScheme.cpp
   src/Css/Values/ColorSchemeValue.cpp
   src/Css/Values/ColorValue.cpp
@@ -3198,22 +3226,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/Borders/ShadowInterpolation.hpp
   include/Krystal.Web/Style/Values/Break/Orphans.hpp
   include/Krystal.Web/Style/Values/Break/Widows.hpp
-  include/Krystal.Web/Style/Values/Color/AbsoluteColor.hpp
-  include/Krystal.Web/Style/Values/Color/Color.hpp
-  include/Krystal.Web/Style/Values/Color/ColorLayers.hpp
-  include/Krystal.Web/Style/Values/Color/ColorMix.hpp
-  include/Krystal.Web/Style/Values/Color/ColorOptions.hpp
-  include/Krystal.Web/Style/Values/Color/ColorResolutionState.hpp
-  include/Krystal.Web/Style/Values/Color/ContrastColor.hpp
-  include/Krystal.Web/Style/Values/Color/CurrentColor.hpp
-  include/Krystal.Web/Style/Values/Color/DynamicRangeLimit.hpp
-  include/Krystal.Web/Style/Values/Color/DynamicRangeLimitMix.hpp
-  include/Krystal.Web/Style/Values/Color/HexColor.hpp
-  include/Krystal.Web/Style/Values/Color/KeywordColor.hpp
-  include/Krystal.Web/Style/Values/Color/LightDarkColor.hpp
-  include/Krystal.Web/Style/Values/Color/Opacity.hpp
-  include/Krystal.Web/Style/Values/Color/RelativeColor.hpp
-  include/Krystal.Web/Style/Values/Color/ResolvedColor.hpp
   include/Krystal.Web/Style/Values/ColorAdjust/ColorScheme.hpp
   include/Krystal.Web/Style/Values/Content/Content.hpp
   include/Krystal.Web/Style/Values/Content/Quotes.hpp
@@ -3514,18 +3526,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/Borders/CornerShapeValue.cpp
   src/Style/Values/Break/Orphans.cpp
   src/Style/Values/Break/Widows.cpp
-  src/Style/Values/Color/Color.cpp
-  src/Style/Values/Color/ColorLayers.cpp
-  src/Style/Values/Color/ColorMix.cpp
-  src/Style/Values/Color/ContrastColor.cpp
-  src/Style/Values/Color/CurrentColor.cpp
-  src/Style/Values/Color/DynamicRangeLimit.cpp
-  src/Style/Values/Color/DynamicRangeLimitMix.cpp
-  src/Style/Values/Color/HexColor.cpp
-  src/Style/Values/Color/KeywordColor.cpp
-  src/Style/Values/Color/LightDarkColor.cpp
-  src/Style/Values/Color/Opacity.cpp
-  src/Style/Values/Color/ResolvedColor.cpp
   src/Style/Values/ColorAdjust/ColorScheme.cpp
   src/Style/Values/Content/Content.cpp
   src/Style/Values/Content/Quotes.cpp
@@ -4039,7 +4039,7 @@ target_precompile_headers(Krystal.Web
     include/Krystal.Web/Css/Calc/Value.hpp
     include/Krystal.Web/Css/Syntax/ParserContext.hpp
     include/Krystal.Web/Css/Syntax/TokenRange.hpp
-    include/Krystal.Web/Css/Values/Color/Color.hpp
+    include/Krystal.Web/Css/Modules/Color/Specified/Color.hpp
     include/Krystal.Web/Css/Values/PrimitiveValue.hpp
     include/Krystal.Web/Css/Values/Primitives/PrimitiveNumeric.hpp
     include/Krystal.Web/Css/Values/Value.hpp

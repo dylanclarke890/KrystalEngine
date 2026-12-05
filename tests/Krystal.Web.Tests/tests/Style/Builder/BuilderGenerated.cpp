@@ -51,7 +51,7 @@ namespace krys::web::style::tests
     SECTION("A value is converted and set")
     {
       Apply(PropertyId::Opacity, u8"0.5");
-      CHECK(Style.Opacity() == Opacity {0.5f});
+      CHECK(Style.Opacity() == css::computed::Opacity {0.5f});
       CHECK(Style.GetFontDescription() == ParentStyle.GetFontDescription());
     }
 
@@ -64,9 +64,9 @@ namespace krys::web::style::tests
 
     SECTION("The parent's value")
     {
-      ParentStyle.SetOpacity(Opacity {0.25f});
+      ParentStyle.SetOpacity(css::computed::Opacity {0.25f});
       ApplyInherit(PropertyId::Opacity);
-      CHECK(Style.Opacity() == Opacity {0.25f});
+      CHECK(Style.Opacity() == css::computed::Opacity {0.25f});
     }
 
     SECTION("Keywords")

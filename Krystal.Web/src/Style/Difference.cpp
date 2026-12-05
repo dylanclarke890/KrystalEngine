@@ -890,7 +890,8 @@ namespace krys::web::style
     return !a.ContainsCurrentColor();
   }
 
-  static bool ColorChangeRequiresRepaint(const Color &a, const Color &b, bool currentColorDiffers) noexcept
+  static bool ColorChangeRequiresRepaint(const css::computed::Color &a, const css::computed::Color &b,
+                                         bool currentColorDiffers) noexcept
   {
     if (a != b)
     {

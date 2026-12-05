@@ -36,11 +36,11 @@
 #include "Krystal.Web/Css/Modules/Align/Computed/JustifyContent.hpp"
 #include "Krystal.Web/Css/Modules/Align/Computed/JustifyItems.hpp"
 #include "Krystal.Web/Css/Modules/Align/Computed/JustifySelf.hpp"
+#include "Krystal.Web/Css/Modules/Color/Computed/Opacity.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/AspectRatio.hpp"
 #include "Krystal.Web/Style/StyleAppearance.hpp"
 #include "Krystal.Web/Style/Values/Animations/Animations.hpp"
 #include "Krystal.Web/Style/Values/Borders/BoxShadow.hpp"
-#include "Krystal.Web/Style/Values/Color/Opacity.hpp"
 #include "Krystal.Web/Style/Values/Content/Content.hpp"
 #include "Krystal.Web/Style/Values/Display/Order.hpp"
 #include "Krystal.Web/Style/Values/Images/ObjectPosition.hpp"
@@ -73,7 +73,7 @@ namespace krys::web
     KRYS_NODISCARD bool HasFilters() const noexcept;
 
     // This is here to pack in with _refCount.
-    style::Opacity Opacity;
+    css::computed::Opacity Opacity;
 
     DataRef<StyleFlexibleBoxData> FlexibleBox;
     DataRef<StyleMultiColData> MultiCol;   // CSS3 multicol properties

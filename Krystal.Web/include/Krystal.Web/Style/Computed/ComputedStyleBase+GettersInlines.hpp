@@ -467,7 +467,7 @@ namespace krys::web::style
 
   // FIXME: Add a type that encapsulates both caretColor() and hasAutoCaretColor().
 
-  inline const Color &ComputedStyleBase::CaretColor() const
+  inline const css::computed::Color &ComputedStyleBase::CaretColor() const
   {
     return _rareInheritedData->CaretColor;
   }

@@ -52,18 +52,18 @@ namespace krys::web::tests
     style.SetWidth(css::computed::PreferredSize {10_css_px});
     CHECK(style.Width() == css::computed::PreferredSize {10_css_px});
 
-    style.SetOpacity(style::Opacity {0.5f});
-    CHECK(style.Opacity() == style::Opacity {0.5f});
+    style.SetOpacity(css::computed::Opacity {0.5f});
+    CHECK(style.Opacity() == css::computed::Opacity {0.5f});
 
     style.SetMathDepth(style::MathDepth {3});
     CHECK(style.MathDepth() == style::MathDepth {3});
 
     // Border edges are stored together per edge.
     style.SetBorderTopStyle(BorderStyle::Solid);
-    style.SetBorderTopColor(style::Color {Colour {Blue}});
+    style.SetBorderTopColor(css::computed::Color {Colour {Blue}});
     CHECK(static_cast<BorderStyle>(style.BorderTopStyle()) == BorderStyle::Solid);
-    CHECK(style.BorderTopColor() == style::Color {Colour {Blue}});
-    CHECK(style.BorderTop().Color == style::Color {Colour {Blue}});
+    CHECK(style.BorderTopColor() == css::computed::Color {Colour {Blue}});
+    CHECK(style.BorderTop().Color == css::computed::Color {Colour {Blue}});
     CHECK(style.HasBorder());
 
     // Flags that aren't properties.
@@ -184,14 +184,14 @@ namespace krys::web::tests
 
     // `currentcolor` resolves to `color`.
     CHECK(style.ColorResolvingCurrentColor(css::PropertyId::BorderTopColor) == Red);
-    CHECK(style.ColorResolvingCurrentColor(style::Color::GetCurrentColor()) == Red);
+    CHECK(style.ColorResolvingCurrentColor(css::computed::Color::GetCurrentColor()) == Red);
     CHECK(style.ColorResolvingCurrentColor(css::PropertyId::Color) == Red);
 
     // Without an explicit stroke colour the stroke uses `color`.
     CHECK(style.UsedStrokeColor() == Red);
     CHECK(style.UsedStrokeWidth(SizeI {100, 100}) == 0);
 
-    style.SetBorderTopColor(style::Color {Colour {Blue}});
+    style.SetBorderTopColor(css::computed::Color {Colour {Blue}});
     CHECK(style.ColorResolvingCurrentColor(css::PropertyId::BorderTopColor) == Blue);
     // Logical properties resolve through the writing mode.
     CHECK(style.ColorResolvingCurrentColor(css::PropertyId::BorderBlockStartColor) == Blue);

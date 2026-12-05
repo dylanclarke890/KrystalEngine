@@ -31,20 +31,20 @@
 #include "Krystal.Colour/ColourUtilities.hpp"
 #include "Krystal.Colour/NamedColours.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
-#include "Krystal.Web/Css/Syntax/KeywordLookup.hpp"
-#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Syntax/ParserIdioms.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Color.hpp"
+#include "Krystal.Web/Css/Modules/Color/ColorDescriptors.hpp"
+#include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
+#include "Krystal.Web/Css/Modules/Color/Convert/ToColor.hpp"
+#include "Krystal.Web/Css/Modules/Color/Convert/ToTypedColor.hpp"
+#include "Krystal.Web/Css/Modules/Color/Specified/KeywordColor.hpp"
 #include "Krystal.Web/Css/Properties/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Properties/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Rules/RuleType.hpp"
-#include "Krystal.Web/Css/Values/Color/ColorDescriptors.hpp"
-#include "Krystal.Web/Css/Values/Color/Convert/ToColor.hpp"
-#include "Krystal.Web/Css/Values/Color/Convert/ToTypedColor.hpp"
-#include "Krystal.Web/Css/Values/Color/KeywordColor.hpp"
+#include "Krystal.Web/Css/Syntax/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Values/FunctionValue.hpp"
 #include "Krystal.Web/Css/Values/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Values/Primitives/Range.hpp"
@@ -905,7 +905,7 @@ namespace krys::web::css
       krys_debug_assert(!string.empty());
 
       auto valueId = ValueIdFromName(string);
-      if (IsColorKeyword(valueId))
+      if (css::specified::IsColorKeyword(valueId))
       {
         if (!parse_property::IsColorKeywordAllowed(valueId, context))
         {

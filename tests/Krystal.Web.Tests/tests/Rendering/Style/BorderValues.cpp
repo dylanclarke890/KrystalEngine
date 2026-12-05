@@ -10,7 +10,7 @@ namespace krys::web::tests
   TEST_CASE("Border values", "[Rendering][Style]")
   {
     BorderValue initial;
-    CHECK(initial.Color == style::Color::GetCurrentColor());
+    CHECK(initial.Color == css::computed::Color::GetCurrentColor());
     CHECK(static_cast<BorderStyle>(initial.Style) == BorderStyle::None);
     // A `none` border has no width to paint.
     CHECK_FALSE(initial.NonZero());
@@ -19,7 +19,7 @@ namespace krys::web::tests
 
     BorderValue solid;
     solid.Style = static_cast<uint8>(BorderStyle::Solid);
-    solid.Color = style::Color {Colour {Colour::black}};
+    solid.Color = css::computed::Color {Colour {Colour::black}};
     CHECK(solid.NonZero());
     CHECK(solid.HasVisibleStyle());
     CHECK(solid.IsVisible());
@@ -27,7 +27,7 @@ namespace krys::web::tests
 
     // Transparent and hidden borders aren't visible.
     auto transparent = solid;
-    transparent.Color = style::Color {Colour {Colour::transparentBlack}};
+    transparent.Color = css::computed::Color {Colour {Colour::transparentBlack}};
     CHECK(transparent.IsTransparent());
     CHECK_FALSE(transparent.IsVisible());
 
@@ -80,7 +80,7 @@ namespace krys::web::tests
 
     OutlineValue outline;
     outline.OutlineStyle = static_cast<uint8>(OutlineStyle::Auto);
-    outline.OutlineColor = style::Color {Colour {Colour::black}};
+    outline.OutlineColor = css::computed::Color {Colour {Colour::black}};
     CHECK(outline.IsVisible());
 
     CHECK(ToBorderStyle(OutlineStyle::Dashed) == BorderStyle::Dashed);

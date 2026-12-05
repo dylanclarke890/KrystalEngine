@@ -24,11 +24,9 @@
  */
 
 #include "Krystal.Web/Css/Properties/Consumers/Filter.hpp"
-#include "Krystal.Web/Css/Syntax/InputStream.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
+#include "Krystal.Web/Css/Modules/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AngleDefinitions.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Color.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/LengthDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/NumberDefinitions.hpp"
@@ -36,7 +34,9 @@
 #include "Krystal.Web/Css/Properties/Consumers/Primitives.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Url.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Color/Color.hpp"
+#include "Krystal.Web/Css/Syntax/InputStream.hpp"
+#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/FilterEffects/Filter.hpp"
 #include "Krystal.Web/Css/Values/FilterEffects/FilterFunctionDescriptor.hpp"
 #include "Krystal.Web/Css/Values/FilterValue.hpp"
@@ -134,7 +134,7 @@ namespace krys::web::css::parse_property
 
     auto args = ConsumeFunction(range);
 
-    Maybe<Color> color;
+    Maybe<css::specified::Color> color;
     Maybe<Length<AllUnzoomed>> x;
     Maybe<Length<AllUnzoomed>> y;
     Maybe<Length<NonNegativeUnzoomed>> stdDeviation;

@@ -54,8 +54,8 @@ namespace krys::web::style
     const auto &track = pair->Second();
 
     return ScrollbarColor::Parts {
-      .Thumb = ConvertCSSValueToStyle<Color>(state, thumb),
-      .Track = ConvertCSSValueToStyle<Color>(state, track),
+      .Thumb = ConvertCSSValueToStyle<css::computed::Color>(state, thumb),
+      .Track = ConvertCSSValueToStyle<css::computed::Color>(state, track),
     };
   }
 

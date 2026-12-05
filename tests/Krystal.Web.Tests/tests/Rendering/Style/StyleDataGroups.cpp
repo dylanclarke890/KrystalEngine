@@ -106,9 +106,9 @@ namespace krys::web::tests
     CHECK(border.BorderWidth().Top() == border.Top().Width);
     CHECK(border.BorderBottomWidth() == style::LineWidth {0_css_px});
 
-    border.Colors().SetLeft(style::Color {Colour {Colour::black}});
-    CHECK(border.Left().Color == style::Color {Colour {Colour::black}});
-    CHECK(std::as_const(border).Colors().Left() == style::Color {Colour {Colour::black}});
+    border.Colors().SetLeft(css::computed::Color {Colour {Colour::black}});
+    CHECK(border.Left().Color == css::computed::Color {Colour {Colour::black}});
+    CHECK(std::as_const(border).Colors().Left() == css::computed::Color {Colour {Colour::black}});
     // Only the visible top edge uses the current colour.
     CHECK(border.ContainsCurrentColor());
 

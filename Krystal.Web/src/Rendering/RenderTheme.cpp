@@ -23,9 +23,9 @@
 #include "Krystal.Colour/ColourBlending.hpp"
 #include "Krystal.Colour/ColourLuminance.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Color/Specified/ContrastColorResolver.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
-#include "Krystal.Web/Css/Values/Color/ContrastColorResolver.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
@@ -1935,8 +1935,8 @@ namespace krys::web
     auto &cache = GetColorCache(options);
     if (!cache.AnnotationHighlightForegroundColor.IsValid())
     {
-      cache.AnnotationHighlightForegroundColor =
-        css::Resolve(css::ContrastColorResolver {AnnotationHighlightBackgroundColor(options)});
+      cache.AnnotationHighlightForegroundColor = css::specified::Resolve(
+        css::specified::ContrastColorResolver {AnnotationHighlightBackgroundColor(options)});
     }
     return cache.AnnotationHighlightForegroundColor;
   }

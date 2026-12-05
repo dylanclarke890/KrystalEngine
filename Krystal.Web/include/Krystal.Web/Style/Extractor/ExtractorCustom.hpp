@@ -1134,9 +1134,9 @@ namespace krys::web::style
 
       auto textDecorationColor = state.Style.TextDecorationColor();
       bool hasTextDecorationColor = !textDecorationColor.IsCurrentColor();
-      auto textDecorationColorValue = [&]() -> Maybe<style::Color>
+      auto textDecorationColorValue = [&]() -> Maybe<css::computed::Color>
       {
-        return hasTextDecorationColor ? Maybe<style::Color>(textDecorationColor) : null;
+        return hasTextDecorationColor ? Maybe<css::computed::Color>(textDecorationColor) : null;
       };
 
       if (!hasTextDecorationLine && !hasTextDecorationStyle && !hasTextDecorationColor
@@ -1252,7 +1252,7 @@ namespace krys::web::style
     template <typename F>
     decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
     {
-      return functor(style::Color {state.Style.Color()});
+      return functor(css::computed::Color {state.Style.Color()});
     }
   };
 

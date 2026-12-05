@@ -26,17 +26,17 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Values/Borders/BoxShadow.hpp"
 #include "Krystal.Web/Css/Values/Primitives/PrimitiveNumeric.hpp"
 #include "Krystal.Web/Style/Values/Borders/Shadow.hpp"
-#include "Krystal.Web/Style/Values/Color/Color.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 
 namespace krys::web::style
 {
   struct BoxShadow
   {
-    style::Color Color;
+    css::computed::Color Color;
     css::SpaceSeparatedPoint<Length<css::AllUnzoomed>> Location;
     Length<css::NonNegativeUnzoomed> Blur;
     Length<css::AllUnzoomed> Spread;

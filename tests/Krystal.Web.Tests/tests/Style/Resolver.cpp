@@ -5,11 +5,11 @@
 #include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Style/StyleTestUtils.hpp"
 #include "Krystal.Web/Css/Calc/RandomCachingKey.hpp"
-#include "Krystal.Web/Css/Modules/CounterStyles/CounterStyleRegistry.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
-#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Modules/CounterStyles/CounterStyleRegistry.hpp"
 #include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Rules/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
@@ -26,9 +26,9 @@
 
 namespace krys::web::style::tests
 {
+  using css::tests::ToNarrow;
   using web::tests::ParseDocument;
   using web::tests::RunTasks;
-  using css::tests::ToNarrow;
 
   namespace
   {
@@ -286,7 +286,7 @@ namespace krys::web::style::tests
     {
       auto a = Resolve(ById(u8"a"));
       CHECK(Serialised(*a.Style, a.Style->Width()) == "40px");
-      CHECK(a.Style->Opacity() == Opacity {0.5f});
+      CHECK(a.Style->Opacity() == css::computed::Opacity {0.5f});
       CHECK(a.Style->Display() == DisplayType::Block);
       CHECK(a.Style->ComputedFontSize() == 20);
       CHECK(Serialised(*a.Style, a.Style->Height()) == "3px");

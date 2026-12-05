@@ -57,7 +57,7 @@ namespace krys::web::style
                                                 const BuilderState &state) noexcept
   {
     return {
-      .Color = value.Color ? ConvertToStyle(*value.Color, state) : Color::GetCurrentColor(),
+      .Color = value.Color ? ConvertToStyle(*value.Color, state) : css::computed::Color::GetCurrentColor(),
       .Location = ConvertToStyle(value.Location, state),
       .Blur = value.Blur ? ConvertToStyle(*value.Blur, state) : 0_css_px,
       .Spread = value.Spread ? ConvertToStyle(*value.Spread, state) : 0_css_px,

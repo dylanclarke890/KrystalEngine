@@ -29,12 +29,12 @@
 #include "Krystal.Core/Memory/DataRef.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
+#include "Krystal.Web/Css/Modules/ColorHDR/Computed/DynamicRangeLimit.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp"
 #include "Krystal.Web/Style/Values/Break/Orphans.hpp"
 #include "Krystal.Web/Style/Values/Break/Widows.hpp"
-#include "Krystal.Web/Style/Values/Color/Color.hpp"
-#include "Krystal.Web/Style/Values/Color/DynamicRangeLimit.hpp"
 #include "Krystal.Web/Style/Values/Content/Quotes.hpp"
 #include "Krystal.Web/Style/Values/FillStroke/StrokeMiterlimit.hpp"
 #include "Krystal.Web/Style/Values/FillStroke/StrokeWidth.hpp"
@@ -91,8 +91,8 @@ namespace krys::web
     float UsedZoom;
     float DeviceScaleFactor {1.0f};
 
-    style::Color TextEmphasisColor;
-    style::Color CaretColor;
+    css::computed::Color TextEmphasisColor;
+    css::computed::Color CaretColor;
 
     style::AccentColor AccentColor;
 
@@ -102,7 +102,7 @@ namespace krys::web
 
     style::Quotes Quotes;
 
-    style::Color StrokeColor;
+    css::computed::Color StrokeColor;
 
     style::ColorScheme ColorScheme;
 
@@ -114,7 +114,7 @@ namespace krys::web
     style::TextIndent TextIndent;
 
     style::ImageOrNone ListStyleImage;
-    style::DynamicRangeLimit DynamicRangeLimit;
+    css::computed::DynamicRangeLimit DynamicRangeLimit;
     style::TextShadows TextShadow;
     style::HyphenateCharacter HyphenateCharacter;
     DataRef<style::CustomPropertyData> CustomProperties;

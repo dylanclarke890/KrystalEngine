@@ -30,16 +30,9 @@
 
 #include "Krystal.Web/Css/Properties/PropertyParser.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
-#include "Krystal.Web/Css/Syntax/CustomPropertySyntax.hpp"
-#include "Krystal.Web/Css/Syntax/InputStream.hpp"
-#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Syntax/ParserFastPaths.hpp"
-#include "Krystal.Web/Css/Syntax/ParserIdioms.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Syntax/VariableParser.hpp"
+#include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
+#include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AngleDefinitions.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Color.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Image.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/IntegerDefinitions.hpp"
@@ -62,6 +55,14 @@
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Properties/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Rules/RuleType.hpp"
+#include "Krystal.Web/Css/Syntax/CustomPropertySyntax.hpp"
+#include "Krystal.Web/Css/Syntax/InputStream.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/ParserFastPaths.hpp"
+#include "Krystal.Web/Css/Syntax/ParserIdioms.hpp"
+#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Syntax/VariableParser.hpp"
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/FunctionValue.hpp"
@@ -74,7 +75,6 @@
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/CustomProperty.hpp"
-#include "Krystal.Web/Style/Values/Color/Color.hpp"
 #include "Krystal.Web/Style/Values/Images/ImageWrapper.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/Url.hpp"
@@ -683,7 +683,7 @@ namespace krys::web::css
           return style::ConvertCSSValueToStyle<style::Resolution<>>(builderState,
                                                                     Downcast<PrimitiveValue>(value));
         case CustomPropertySyntax::Type::Color:
-          return style::ConvertCSSValueToStyle<style::Color>(builderState, value);
+          return style::ConvertCSSValueToStyle<css::computed::Color>(builderState, value);
         case CustomPropertySyntax::Type::Image:
         {
           auto styleImage = builderState.CreateStyleImage(value);

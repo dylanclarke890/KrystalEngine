@@ -24,11 +24,10 @@
 
 #include "Krystal.Web/Css/Properties/Consumers/Image.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Color/ColorInterpolationMethodParsing.hpp"
+#include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AnglePercentageDefinitions.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Color.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/ColorInterpolationMethod.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Filter.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/LengthDefinitions.hpp"
@@ -44,6 +43,7 @@
 #include "Krystal.Web/Css/Properties/Consumers/String.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Url.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/CrossFadeValue.hpp"
 #include "Krystal.Web/Css/Values/FilterEffects/Filter.hpp"
 #include "Krystal.Web/Css/Values/FilterImageValue.hpp"
@@ -164,8 +164,8 @@ namespace krys::web::css
       Yes,
     };
 
-    KRYS_NODISCARD static Maybe<Color> ConsumeStopColor(TokenRange &tokens,
-                                                        PropertyParserState &state) noexcept
+    KRYS_NODISCARD static Maybe<css::specified::Color> ConsumeStopColor(TokenRange &tokens,
+                                                                        PropertyParserState &state) noexcept
     {
       return ConsumeUnresolvedColor(tokens, state);
     }
@@ -246,12 +246,12 @@ namespace krys::web::css
         });
     }
 
-    KRYS_NODISCARD static bool StopColorIs8Bit(const Color &color) noexcept
+    KRYS_NODISCARD static bool StopColorIs8Bit(const css::specified::Color &color) noexcept
     {
       return color.IsKeyword() || color.GetAbsoluteColor().TryGetAsSRGBABytes();
     }
 
-    KRYS_NODISCARD static bool StopColorIs8Bit(const Markable<Color> &color) noexcept
+    KRYS_NODISCARD static bool StopColorIs8Bit(const Markable<css::specified::Color> &color) noexcept
     {
       return !color || StopColorIs8Bit(*color);
     }

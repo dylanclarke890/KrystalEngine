@@ -167,19 +167,21 @@ namespace krys::web
     template <BoxSide side>
     struct ColorAccessor
     {
-      KRYS_NODISCARD static const style::Color &Get(const BorderData &data) noexcept
+      KRYS_NODISCARD static const css::computed::Color &Get(const BorderData &data) noexcept
       {
         return data.Edges[side].Color;
       }
 
-      static void Set(BorderData &data, style::Color &&color) noexcept
+      static void Set(BorderData &data, css::computed::Color &&color) noexcept
       {
         data.Edges[side].Color = krys::move(color);
       }
     };
 
-    using BorderColorsView = BorderEdgesView<false, ColorAccessor, const style::Color &, style::Color &&>;
-    using BorderColorsConstView = BorderEdgesView<true, ColorAccessor, const style::Color &, style::Color &&>;
+    using BorderColorsView =
+      BorderEdgesView<false, ColorAccessor, const css::computed::Color &, css::computed::Color &&>;
+    using BorderColorsConstView =
+      BorderEdgesView<true, ColorAccessor, const css::computed::Color &, css::computed::Color &&>;
 
     KRYS_NODISCARD BorderColorsView Colors() noexcept
     {

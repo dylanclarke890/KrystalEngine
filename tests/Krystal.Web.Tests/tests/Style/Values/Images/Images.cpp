@@ -37,7 +37,8 @@ namespace krys::web::style::tests
 
     KRYS_NODISCARD GradientLinearColorStop Stop(Colour color, Maybe<float> percentage = std::nullopt) noexcept
     {
-      GradientLinearColorStop stop {Markable<style::Color> {style::Color {krys::move(color)}}, std::nullopt};
+      GradientLinearColorStop stop {Markable<css::computed::Color> {css::computed::Color {krys::move(color)}},
+                                    std::nullopt};
       if (percentage)
       {
         stop.Position = LengthPercentage<> {LengthPercentage<>::Percentage {*percentage}};
@@ -212,8 +213,9 @@ namespace krys::web::style::tests
       LinearGradient linear {
         SRGBInterpolation(), Vertical {css::keywords::Bottom {}},
         GradientLinearColorStopList {
-          {GradientLinearColorStop {Markable<style::Color> {style::Color {css::keywords::Currentcolor {}}},
-                                    std::nullopt},
+          {GradientLinearColorStop {
+             Markable<css::computed::Color> {css::computed::Color {css::keywords::Currentcolor {}}},
+             std::nullopt},
            Stop(styleBlue)}}};
       Gradient gradient {css::FunctionNotation<css::ValueId::LinearGradient, LinearGradient> {linear}};
       CHECK_FALSE(StopsAreCacheable(gradient));

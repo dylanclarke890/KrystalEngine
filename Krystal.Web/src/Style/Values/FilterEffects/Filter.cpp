@@ -285,7 +285,7 @@ namespace krys::web::style
           web::Blend(fromShadow ? &*fromShadow : nullptr, toShadow ? &*toShadow : nullptr, context);
         return DropShadowFilter {.Location = blended.Offset,
                                  .StdDeviation = blended.ShadowStandardDeviation(),
-                                 .Colour = style::Color {blended.ShadowColour}};
+                                 .Colour = css::computed::Color {blended.ShadowColour}};
       }
       // References don't interpolate (CanBlend), so they're swapped halfway.
       return context.Progress > 0.5 && to ? *to : (from ? *from : *to);

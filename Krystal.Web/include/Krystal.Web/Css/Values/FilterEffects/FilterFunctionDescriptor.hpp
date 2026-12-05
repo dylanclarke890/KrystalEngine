@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Paint/FilterFunction.hpp"
-#include "Krystal.Web/Css/Values/Color/CurrentColor.hpp"
+#include "Krystal.Web/Css/Modules/Color/Specified/CurrentColor.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypes.hpp"
 
 namespace krys::web::css
@@ -82,7 +82,7 @@ namespace krys::web::css
     constexpr static bool IsPixelFilterFunction = true;
     constexpr static bool IsColorFilterFunction = false;
 
-    constexpr static auto DefaultColorValue = CurrentColor {};
+    constexpr static auto DefaultColorValue = css::specified::CurrentColor {};
     constexpr static auto DefaultStdDeviationValue = LengthRaw<> {LengthUnit::Px, 0};
 
     // FIXME: Expose predefined colors on Color as static members

@@ -32,7 +32,8 @@ namespace krys::web
   StyleRareInheritedData::StyleRareInheritedData() noexcept
       : UsedZoom(style::Evaluate<float>(style::ComputedStyle::InitialZoom())),
         TextEmphasisColor(style::ComputedStyle::InitialTextEmphasisColor()),
-        CaretColor(style::Color::GetCurrentColor()), AccentColor(style::ComputedStyle::InitialAccentColor()),
+        CaretColor(css::computed::Color::GetCurrentColor()),
+        AccentColor(style::ComputedStyle::InitialAccentColor()),
         ScrollbarColor(style::ComputedStyle::InitialScrollbarColor()),
         TextEmphasisStyle(style::ComputedStyle::InitialTextEmphasisStyle()),
         Quotes(style::ComputedStyle::InitialQuotes()),

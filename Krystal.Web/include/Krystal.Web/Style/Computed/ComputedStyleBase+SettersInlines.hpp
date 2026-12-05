@@ -227,7 +227,8 @@ namespace krys::web::style
     KRYS_SET_NESTED(_nonInheritedData, MiscData, UsedAppearance, static_cast<unsigned>(a));
   }
 
-  inline void ComputedStyleBase::SetUsedContentVisibility(css::computed::ContentVisibility usedContentVisibility) noexcept
+  inline void ComputedStyleBase::SetUsedContentVisibility(
+    css::computed::ContentVisibility usedContentVisibility) noexcept
   {
     KRYS_SET(_rareInheritedData, UsedContentVisibility, static_cast<unsigned>(usedContentVisibility));
   }
@@ -395,14 +396,15 @@ namespace krys::web::style
 
   // FIXME: Add a type that encapsulates both caretColor() and hasAutoCaretColor().
 
-  inline void ComputedStyleBase::SetCaretColor(Color &&color) noexcept
+  inline void ComputedStyleBase::SetCaretColor(css::computed::Color &&color) noexcept
   {
     KRYS_SET_PAIR(_rareInheritedData, CaretColor, krys::move(color), HasAutoCaretColor, false);
   }
 
   inline void ComputedStyleBase::SetHasAutoCaretColor() noexcept
   {
-    KRYS_SET_PAIR(_rareInheritedData, HasAutoCaretColor, true, CaretColor, Color::GetCurrentColor());
+    KRYS_SET_PAIR(_rareInheritedData, HasAutoCaretColor, true, CaretColor,
+                  css::computed::Color::GetCurrentColor());
   }
 }
 

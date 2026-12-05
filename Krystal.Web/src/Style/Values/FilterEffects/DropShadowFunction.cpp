@@ -26,11 +26,11 @@
 #include "Krystal.Web/Style/Values/FilterEffects/DropShadowFunction.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
+#include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Values/FilterEffects/DropShadowFunction.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Values/Color/Color.hpp"
 #include "Krystal.Web/Style/Values/FilterEffects/Filter.hpp"
 #include "Krystal.Web/Style/Values/Primitives/LengthResolution.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesConversions.hpp"
@@ -61,7 +61,8 @@ namespace krys::web::style
                          ? style::RoundForImpreciseConversion<int>(
                              ConvertToStyle(*filter.StdDeviation, state).ResolveZoom(zoomFactor))
                          : 0;
-    auto color = filter.Color ? ToStyleColor(*filter.Color, state) : style::Color {CurrentColor {}};
+    auto color = filter.Color ? ToStyleColor(*filter.Color, state)
+                              : css::computed::Color {css::computed::CurrentColor {}};
 
     return DropShadowFilter {.Location = {x, y}, .StdDeviation = stdDeviation, .Colour = krys::move(color)};
   }

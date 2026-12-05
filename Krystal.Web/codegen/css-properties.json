@@ -381,7 +381,7 @@
       },
       "specification": {
         "module": "css-color",
-        "url": "https://www.w3.org/TR/css-color-4/#the-color-property"
+        "url": "https://drafts.csswg.org/css-color-4/#propdef-color"
       }
     },
     "continue": {
@@ -2135,7 +2135,7 @@
         "disables-native-appearance": true,
         "render-style-storage-path": ["_nonInheritedData", "BackgroundData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::Color",
+        "render-style-type": "css::computed::Color",
         "parser-grammar": "<color>"
       },
       "specification": {
@@ -2651,7 +2651,7 @@
         ],
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::Color",
+        "render-style-type": "css::computed::Color",
         "parser-grammar": "<color>"
       },
       "specification": {
@@ -3257,7 +3257,7 @@
         ],
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::Color",
+        "render-style-type": "css::computed::Color",
         "parser-grammar": "<color>"
       },
       "specification": {
@@ -3385,7 +3385,7 @@
         ],
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::Color",
+        "render-style-type": "css::computed::Color",
         "parser-grammar": "<color>"
       },
       "specification": {
@@ -3564,7 +3564,7 @@
         ],
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::Color",
+        "render-style-type": "css::computed::Color",
         "parser-grammar": "<color>"
       },
       "specification": {
@@ -4463,15 +4463,15 @@
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::DynamicRangeLimit",
+        "render-style-type": "css::computed::DynamicRangeLimit",
         "parser-function": "ConsumeDynamicRangeLimit",
         "parser-grammar": "<<values>> | <dynamic-range-limit-mix()>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for the strong value representation and recursive grammars."
       },
       "specification": {
-        "module": "css-color",
-        "url": "https://drafts.csswg.org/css-color-hdr/#the-dynamic-range-limit-property"
+        "module": "css-color-hdr",
+        "url": "https://drafts.csswg.org/css-color-hdr-1/#propdef-dynamic-range-limit"
       }
     },
     "empty-cells": {
@@ -4535,7 +4535,7 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_svgStyle", "FillData"],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::Opacity",
+        "render-style-type": "css::computed::Opacity",
         "parser-grammar": "<opacity-value>"
       },
       "specification": {
@@ -4598,7 +4598,7 @@
         "color-property": true,
         "render-style-storage-path": ["_svgStyle", "MiscData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::Color",
+        "render-style-type": "css::computed::Color",
         "parser-grammar": "<color>"
       },
       "specification": {
@@ -4613,7 +4613,7 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_svgStyle", "MiscData"],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::Opacity",
+        "render-style-type": "css::computed::Opacity",
         "parser-grammar": "<opacity-value>"
       },
       "specification": {
@@ -4973,7 +4973,7 @@
         "color-property": true,
         "render-style-storage-path": ["_svgStyle", "MiscData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::Color",
+        "render-style-type": "css::computed::Color",
         "parser-grammar": "<color>"
       },
       "specification": {
@@ -6344,7 +6344,7 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_nonInheritedData", "MiscData"],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::Opacity",
+        "render-style-type": "css::computed::Opacity",
         "parser-grammar": "<opacity-value>"
       },
       "status": {
@@ -6352,7 +6352,7 @@
       },
       "specification": {
         "module": "css-color",
-        "url": "https://www.w3.org/TR/css-color-4/#propdef-opacity"
+        "url": "https://drafts.csswg.org/css-color-4/#propdef-opacity"
       }
     },
     "orphans": {
@@ -6399,7 +6399,7 @@
         ],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::Color",
+        "render-style-type": "css::computed::Color",
         "parser-grammar": "-webkit-focus-ring-color | <color>",
         "parser-grammar-comment": "Current spec grammar is 'auto | <color> | <image-1D>'"
       },
@@ -7236,7 +7236,7 @@
         "color-property": true,
         "render-style-storage-path": ["_svgStyle", "StopData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::Color",
+        "render-style-type": "css::computed::Color",
         "parser-grammar": "<color>"
       },
       "specification": {
@@ -7251,7 +7251,7 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_svgStyle", "StopData"],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::Opacity",
+        "render-style-type": "css::computed::Opacity",
         "parser-grammar": "<opacity-value>"
       },
       "specification": {
@@ -7398,7 +7398,7 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_svgStyle", "StrokeData"],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::Opacity",
+        "render-style-type": "css::computed::Opacity",
         "parser-grammar": "<opacity-value>"
       },
       "specification": {
@@ -7421,7 +7421,7 @@
         "render-style-has-explicitly-set-storage-path": ["_rareInheritedData"],
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::Color",
+        "render-style-type": "css::computed::Color",
         "color-property": true,
         "parser-grammar": "<color>"
       },
@@ -8638,7 +8638,7 @@
         ],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::Color",
+        "render-style-type": "css::computed::Color",
         "parser-grammar": "<color>"
       },
       "specification": {
@@ -9888,7 +9888,7 @@
         "color-property": true,
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::Color",
+        "render-style-type": "css::computed::Color",
         "parser-grammar": "<color>"
       },
       "specification": {
@@ -10010,7 +10010,7 @@
         "color-property": true,
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::Color",
+        "render-style-type": "css::computed::Color",
         "parser-grammar": "<color>"
       },
       "specification": {

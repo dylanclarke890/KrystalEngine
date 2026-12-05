@@ -151,7 +151,8 @@ namespace krys::web::style
     auto serialiseValue = [&](const Value &value)
     {
       krys::SwitchOn(
-        value, [&](const Color &color) { style::SerialisationForCSSTokenization(builder, context, color); },
+        value, [&](const css::computed::Color &color)
+        { css::computed::SerialisationForCSSTokenization(builder, context, color); },
         [&](const auto &alternative) { style::Serialise(builder, context, style, alternative); });
     };
 

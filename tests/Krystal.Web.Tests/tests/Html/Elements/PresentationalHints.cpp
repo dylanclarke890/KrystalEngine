@@ -263,7 +263,7 @@ namespace krys::web::html::tests
       CHECK(document->ActiveLinkColor(style) == Colour(SRGBA<uint8> {0, 255, 0}));
 
       document->Body()->RemoveAttribute(u8"link");
-      CHECK(document->LinkColor(style) == css::ColorFromKeyword(css::ValueId::WebkitLink, {}));
+      CHECK(document->LinkColor(style) == css::specified::ColorFromKeyword(css::ValueId::WebkitLink, {}));
     }
   }
 
@@ -292,6 +292,6 @@ namespace krys::web::html::tests
 
     // The user agent's `:link { color: -webkit-link }` resolves to the <body link> colour.
     auto link = fixture.Resolve(fixture.ById(u8"link"));
-    CHECK(link.Style->Color() == style::Color(Colour(SRGBA<uint8> {255, 0, 0})));
+    CHECK(link.Style->Color() == css::computed::Color(Colour(SRGBA<uint8> {255, 0, 0})));
   }
 }

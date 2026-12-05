@@ -20,7 +20,7 @@ namespace krys::web::css::tests
     SECTION("From a resolved colour")
     {
       auto value = ColorValue::Create(Colour {Colour::blue});
-      CHECK(value->GetColor() == Color {ResolvedColor {Colour::blue}});
+      CHECK(value->GetColor() == css::specified::Color {css::specified::ResolvedColor {Colour::blue}});
     }
   }
 
@@ -79,7 +79,7 @@ namespace krys::web::css::tests
         auto first = pool.CreateColorValue(color);
         auto second = other.CreateColorValue(color);
         CHECK(first.get() == second.get());
-        CHECK(first->GetColor() == Color {ResolvedColor {color}});
+        CHECK(first->GetColor() == css::specified::Color {css::specified::ResolvedColor {color}});
       }
 
       CHECK(CssText(*pool.CreateColorValue(Colour::transparentBlack))
@@ -93,7 +93,7 @@ namespace krys::web::css::tests
       auto first = pool.CreateColorValue(Colour::blue);
       auto second = pool.CreateColorValue(Colour::blue);
       CHECK(first.get() == second.get());
-      CHECK(first->GetColor() == Color {ResolvedColor {Colour::blue}});
+      CHECK(first->GetColor() == css::specified::Color {css::specified::ResolvedColor {Colour::blue}});
 
       CHECK(pool.CreateColorValue(Colour::red).get() != first.get());
 

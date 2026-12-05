@@ -24,8 +24,8 @@
 
 #include "Krystal.Web/Css/Values/ColorValue.hpp"
 #include "Krystal.Colour/Colour.hpp"
-#include "Krystal.Web/Css/Values/Color/KeywordColor.hpp"
-#include "Krystal.Web/Css/Values/Color/ResolvedColor.hpp"
+#include "Krystal.Web/Css/Modules/Color/Specified/KeywordColor.hpp"
+#include "Krystal.Web/Css/Modules/Color/Specified/ResolvedColor.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesValueVisitation.hpp"
@@ -33,7 +33,7 @@
 
 namespace krys::web::css
 {
-  Ref<ColorValue> ColorValue::Create(css::Color color) noexcept
+  Ref<ColorValue> ColorValue::Create(css::specified::Color color) noexcept
   {
     return AdoptRef(*new ColorValue(krys::move(color)));
   }
@@ -43,12 +43,13 @@ namespace krys::web::css
     return AdoptRef(*new ColorValue(krys::move(color)));
   }
 
-  ColorValue::ColorValue(css::Color color) noexcept : css::Value(ValueType::Color), _color(krys::move(color))
+  ColorValue::ColorValue(css::specified::Color color) noexcept
+      : css::Value(ValueType::Color), _color(krys::move(color))
   {
   }
 
   ColorValue::ColorValue(Colour color) noexcept
-      : ColorValue(css::Color {css::ResolvedColor {krys::move(color)}})
+      : ColorValue(css::specified::Color {css::specified::ResolvedColor {krys::move(color)}})
   {
   }
 
@@ -64,9 +65,9 @@ namespace krys::web::css
       return color->GetColor().GetAbsoluteColor();
     }
 
-    if (auto valueId = value.ValueId(); IsAbsoluteColorKeyword(valueId))
+    if (auto valueId = value.ValueId(); css::specified::IsAbsoluteColorKeyword(valueId))
     {
-      return ColorFromAbsoluteKeyword(valueId);
+      return css::specified::ColorFromAbsoluteKeyword(valueId);
     }
     return {};
   }

@@ -23,9 +23,10 @@ namespace krys::web::css::tests
 
     DropShadowFunction Shadow()
     {
-      return DropShadowFunction {.Parameters = {.Color = Color {KeywordColor {ValueId::Red}},
-                                                .Location = {L {1_css_px}, L {2_css_px}},
-                                                .StdDeviation = NL {3_css_px}}};
+      return DropShadowFunction {
+        .Parameters = {.Color = css::specified::Color {css::specified::KeywordColor {ValueId::Red}},
+                       .Location = {L {1_css_px}, L {2_css_px}},
+                       .StdDeviation = NL {3_css_px}}};
     }
 
     Filter Filters(FilterValueList::Container &&values)

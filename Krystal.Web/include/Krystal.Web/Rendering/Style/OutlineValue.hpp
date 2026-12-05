@@ -25,16 +25,16 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Backgrounds/LineWidth.hpp"
-#include "Krystal.Web/Style/Values/Color/Color.hpp"
 
 namespace krys::web
 {
   /// @brief An element's outline: its colour, width, offset and style.
   struct OutlineValue
   {
-    style::Color OutlineColor {style::Color::GetCurrentColor()};
+    css::computed::Color OutlineColor {css::computed::Color::GetCurrentColor()};
     style::LineWidth OutlineWidth {style::LineWidth::Length {3.0f}};
     style::Length<> OutlineOffset {0};
     uint8 OutlineStyle : 4 {static_cast<uint8>(web::OutlineStyle::None)};

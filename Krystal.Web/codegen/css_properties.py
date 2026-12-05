@@ -8757,7 +8757,7 @@ class GeneratePropertyParsing:
                     "Krystal.Web/Css/Properties/PropertyParserCustom.hpp",
                     "Krystal.Web/Css/Properties/PropertyParserState.hpp",
                     "Krystal.Web/Css/Properties/PropertyShorthand.hpp",
-                    "Krystal.Web/Css/Values/Color/ColorType.hpp",
+                    "Krystal.Web/Css/Modules/Color/ColorType.hpp",
                     "Krystal.Web/Css/Values/FunctionValue.hpp",
                     "Krystal.Web/Css/Values/ValuePair.hpp",
                 ],

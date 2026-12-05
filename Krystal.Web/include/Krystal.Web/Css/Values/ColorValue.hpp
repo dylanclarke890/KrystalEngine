@@ -27,7 +27,7 @@
 
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/Values/Color/Color.hpp"
+#include "Krystal.Web/Css/Modules/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
 
 namespace krys
@@ -45,20 +45,20 @@ namespace krys::web::css
     friend LazyNeverDestroyed<ColorValue>;
 
   private:
-    css::Color _color;
+    css::specified::Color _color;
 
-    explicit ColorValue(css::Color color) noexcept;
+    explicit ColorValue(css::specified::Color color) noexcept;
 
     explicit ColorValue(Colour color) noexcept;
 
     ColorValue(StaticValueTag, Colour color) noexcept;
 
   public:
-    KRYS_NODISCARD static Ref<ColorValue> Create(css::Color color) noexcept;
+    KRYS_NODISCARD static Ref<ColorValue> Create(css::specified::Color color) noexcept;
 
     KRYS_NODISCARD static Ref<ColorValue> Create(Colour color) noexcept;
 
-    KRYS_NODISCARD const css::Color &GetColor() const noexcept
+    KRYS_NODISCARD const css::specified::Color &GetColor() const noexcept
     {
       return _color;
     }

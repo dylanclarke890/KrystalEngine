@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Css/Properties/StyleProperties.hpp"
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Types/IterationStatus.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Color.hpp"
+#include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Font.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Properties/PropertyInitialValues.hpp"

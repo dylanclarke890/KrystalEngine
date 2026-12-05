@@ -27,15 +27,15 @@
 #pragma once
 
 #include "Krystal.Core/Types/Markable.hpp"
-#include "Krystal.Web/Style/Values/Color/Color.hpp"
+#include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 
 namespace krys::web::style
 {
   // <scrollbar-color-parts> = <color>{2}
   struct ScrollbarColorParts
   {
-    Color Thumb;
-    Color Track;
+    css::computed::Color Thumb;
+    css::computed::Color Track;
 
     KRYS_NODISCARD bool operator==(const ScrollbarColorParts &) const noexcept = default;
   };
@@ -57,12 +57,13 @@ namespace krys::web::style
   {
     KRYS_NODISCARD static bool IsEmptyValue(const ScrollbarColorParts &value) noexcept
     {
-      return krys::MarkableTraits<Color>::IsEmptyValue(value.Thumb);
+      return krys::MarkableTraits<css::computed::Color>::IsEmptyValue(value.Thumb);
     }
 
     KRYS_NODISCARD static ScrollbarColorParts EmptyValue() noexcept
     {
-      return {krys::MarkableTraits<Color>::EmptyValue(), krys::MarkableTraits<Color>::EmptyValue()};
+      return {krys::MarkableTraits<css::computed::Color>::EmptyValue(),
+              krys::MarkableTraits<css::computed::Color>::EmptyValue()};
     }
   };
 

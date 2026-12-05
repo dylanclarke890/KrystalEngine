@@ -25,16 +25,16 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Backgrounds/LineWidth.hpp"
-#include "Krystal.Web/Style/Values/Color/Color.hpp"
 
 namespace krys::web
 {
   /// @brief One edge of an element's border: its colour, width and style.
   struct BorderValue
   {
-    style::Color Color {style::Color::GetCurrentColor()};
+    css::computed::Color Color {css::computed::Color::GetCurrentColor()};
     style::LineWidth Width {style::LineWidth::Length {3.0f}};
     uint8 Style : 4 {static_cast<uint8>(BorderStyle::None)};
 

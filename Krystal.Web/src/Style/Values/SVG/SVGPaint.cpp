@@ -71,13 +71,13 @@ namespace krys::web::style
 
           case css::ValueId::Currentcolor:
             state.Style().SetDisallowsFastPathInheritance();
-            return SVGPaint::UrlColor {url, Color::GetCurrentColor()};
+            return SVGPaint::UrlColor {url, css::computed::Color::GetCurrentColor()};
 
           default: break;
         }
       }
 
-      return SVGPaint::UrlColor {url, ConvertCSSValueToStyle<Color>(state, (*list)[1])};
+      return SVGPaint::UrlColor {url, ConvertCSSValueToStyle<css::computed::Color>(state, (*list)[1])};
     }
 
     if (const auto *urlValue = DynamicDowncast<css::UrlValue>(value))
@@ -93,13 +93,13 @@ namespace krys::web::style
 
         case css::ValueId::Currentcolor:
           state.Style().SetDisallowsFastPathInheritance();
-          return Color {Color::GetCurrentColor()};
+          return css::computed::Color {css::computed::Color::GetCurrentColor()};
 
         default: break;
       }
     }
 
-    return ConvertCSSValueToStyle<Color>(state, value);
+    return ConvertCSSValueToStyle<css::computed::Color>(state, value);
   }
 
   // MARK: - Blending

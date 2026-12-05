@@ -30,6 +30,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Css/Modules/Box/Computed/Padding.hpp"
+#include "Krystal.Web/Css/Modules/Color/ColorOptions.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/MinimumSize.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
@@ -39,7 +40,6 @@
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Style/StyleAppearance.hpp"
 #include "Krystal.Web/Style/Values/Backgrounds/LineWidth.hpp"
-#include "Krystal.Web/Style/Values/Color/ColorOptions.hpp"
 
 namespace krys::web
 {

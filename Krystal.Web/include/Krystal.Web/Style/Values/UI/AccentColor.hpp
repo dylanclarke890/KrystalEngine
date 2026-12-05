@@ -25,14 +25,14 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Color/Color.hpp"
+#include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::style
 {
   // <'accent-color'> = auto | <color>
   // https://drafts.csswg.org/css-ui-4/#propdef-accent-color
-  struct AccentColor : css::ValueOrKeyword<Color, css::keywords::Auto>
+  struct AccentColor : css::ValueOrKeyword<css::computed::Color, css::keywords::Auto>
   {
     using Base::Base;
 
@@ -46,13 +46,13 @@ namespace krys::web::style
       return IsValue();
     }
 
-    KRYS_NODISCARD Maybe<Color> TryColor() const noexcept
+    KRYS_NODISCARD Maybe<css::computed::Color> TryColor() const noexcept
     {
       return TryValue();
     }
 
     // Returns the color or a `currentColor` singleton if `auto`.
-    const Color &ColorOrCurrentColor() const;
+    const css::computed::Color &ColorOrCurrentColor() const;
   };
 
   // MARK: - Blending

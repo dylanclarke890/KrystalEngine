@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/Values/Color/DynamicRangeLimit.hpp"
+#include "Krystal.Web/Css/Modules/ColorHDR/Specified/DynamicRangeLimit.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
 
 namespace krys::web::css
@@ -34,15 +34,15 @@ namespace krys::web::css
   class DynamicRangeLimitValue final : public Value
   {
   private:
-    css::DynamicRangeLimit _dynamicRangeLimit;
+    css::specified::DynamicRangeLimit _dynamicRangeLimit;
 
-    explicit DynamicRangeLimitValue(css::DynamicRangeLimit &&dynamicRangeLimit) noexcept;
+    explicit DynamicRangeLimitValue(css::specified::DynamicRangeLimit &&dynamicRangeLimit) noexcept;
 
   public:
     KRYS_NODISCARD static Ref<DynamicRangeLimitValue>
-      Create(css::DynamicRangeLimit dynamicRangeLimit) noexcept;
+      Create(css::specified::DynamicRangeLimit dynamicRangeLimit) noexcept;
 
-    KRYS_NODISCARD const css::DynamicRangeLimit &GetDynamicRangeLimit() const noexcept
+    KRYS_NODISCARD const css::specified::DynamicRangeLimit &GetDynamicRangeLimit() const noexcept
     {
       return _dynamicRangeLimit;
     }

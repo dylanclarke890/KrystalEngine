@@ -181,7 +181,7 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline Color ForwardInheritedValue(const Color &value) noexcept
+  KRYS_NODISCARD inline css::computed::Color ForwardInheritedValue(const css::computed::Color &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -337,7 +337,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline DynamicRangeLimit ForwardInheritedValue(const DynamicRangeLimit &value) noexcept
+  KRYS_NODISCARD inline css::computed::DynamicRangeLimit
+    ForwardInheritedValue(const css::computed::DynamicRangeLimit &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -1067,7 +1068,7 @@ namespace krys::web::style
     }
     else
     {
-      builderState.Style().SetCaretColor(ConvertCSSValueToStyle<Color>(builderState, value));
+      builderState.Style().SetCaretColor(ConvertCSSValueToStyle<css::computed::Color>(builderState, value));
     }
   }
 
@@ -1640,14 +1641,14 @@ namespace krys::web::style
 
   inline void BuilderCustom::ApplyValueStrokeColor(BuilderState &builderState, css::Value &value) noexcept
   {
-    builderState.Style().SetStrokeColor(ConvertCSSValueToStyle<Color>(builderState, value));
+    builderState.Style().SetStrokeColor(ConvertCSSValueToStyle<css::computed::Color>(builderState, value));
     builderState.Style().SetHasExplicitlySetStrokeColor(true);
   }
 
   // For the color property, "currentcolor" is actually the inherited computed color.
   inline void BuilderCustom::ApplyValueColor(BuilderState &builderState, css::Value &value) noexcept
   {
-    auto color = ConvertCSSValueToStyle<Color>(builderState, value);
+    auto color = ConvertCSSValueToStyle<css::computed::Color>(builderState, value);
     builderState.Style().SetColor(color.ResolveColor(builderState.ParentStyle().Color()));
 
     builderState.Style().SetDisallowsFastPathInheritance();

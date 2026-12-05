@@ -29,10 +29,10 @@
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
+#include "Krystal.Web/Css/Modules/Color/Specified/KeywordColor.hpp"
 #include "Krystal.Web/Css/Properties/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
-#include "Krystal.Web/Css/Values/Color/KeywordColor.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
@@ -241,7 +241,8 @@ namespace krys::web
 
   // MARK: - Color
 
-  const style::Color &RenderStyle::UnresolvedColorForProperty(css::PropertyId colorProperty) const noexcept
+  const css::computed::Color &
+    RenderStyle::UnresolvedColorForProperty(css::PropertyId colorProperty) const noexcept
   {
     switch (colorProperty)
     {
@@ -271,7 +272,7 @@ namespace krys::web
       default:                                   krys_debug_assert_msg(false, "Unreachable"); break;
     }
 
-    static NeverDestroyed<style::Color> defaultColor {};
+    static NeverDestroyed<css::computed::Color> defaultColor {};
     return defaultColor;
   }
 
@@ -304,7 +305,7 @@ namespace krys::web
     return ColorResolvingCurrentColor(result);
   }
 
-  Colour RenderStyle::ColorResolvingCurrentColor(const style::Color &color) const noexcept
+  Colour RenderStyle::ColorResolvingCurrentColor(const css::computed::Color &color) const noexcept
   {
     return color.ResolveColor(Color());
   }
@@ -448,13 +449,14 @@ namespace krys::web
   {
     return krys::SwitchOn(
       AccentColor(), [](const css::keywords::Auto &) -> Colour { return {}; },
-      [&](const style::Color &color) -> Colour
+      [&](const css::computed::Color &color) -> Colour
       {
         auto resolvedAccentColor = ColorResolvingCurrentColor(color);
 
         if (!resolvedAccentColor.IsOpaque())
         {
-          auto computedCanvasColor = css::ColorFromKeyword(css::ValueId::Canvas, styleColorOptions);
+          auto computedCanvasColor =
+            css::specified::ColorFromKeyword(css::ValueId::Canvas, styleColorOptions);
           resolvedAccentColor = BlendSourceOver(computedCanvasColor, resolvedAccentColor);
         }
 

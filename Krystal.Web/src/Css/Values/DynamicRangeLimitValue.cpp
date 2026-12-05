@@ -23,7 +23,7 @@
  */
 
 #include "Krystal.Web/Css/Values/DynamicRangeLimitValue.hpp"
-#include "Krystal.Web/Css/Values/Color/DynamicRangeLimitMix.hpp"
+#include "Krystal.Web/Css/Modules/ColorHDR/Specified/DynamicRangeLimitMix.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesValueVisitation.hpp"
@@ -31,12 +31,13 @@
 namespace krys::web::css
 {
   Ref<DynamicRangeLimitValue>
-    DynamicRangeLimitValue::Create(css::DynamicRangeLimit dynamicRangeLimit) noexcept
+    DynamicRangeLimitValue::Create(css::specified::DynamicRangeLimit dynamicRangeLimit) noexcept
   {
     return AdoptRef(*new DynamicRangeLimitValue(krys::move(dynamicRangeLimit)));
   }
 
-  DynamicRangeLimitValue::DynamicRangeLimitValue(css::DynamicRangeLimit &&dynamicRangeLimit) noexcept
+  DynamicRangeLimitValue::DynamicRangeLimitValue(
+    css::specified::DynamicRangeLimit &&dynamicRangeLimit) noexcept
       : Value(ValueType::DynamicRangeLimit), _dynamicRangeLimit(krys::move(dynamicRangeLimit))
   {
   }

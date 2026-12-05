@@ -18,7 +18,7 @@ namespace krys::web::css::tests
 
     KRYS_NODISCARD BoxShadow FullBoxShadow() noexcept
     {
-      return BoxShadow {.Color = Color {KeywordColor {ValueId::Red}},
+      return BoxShadow {.Color = css::specified::Color {css::specified::KeywordColor {ValueId::Red}},
                         .Location = {L {1_css_px}, L {2_css_px}},
                         .Blur = NL {3_css_px},
                         .Spread = L {4_css_px},

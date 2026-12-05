@@ -27,10 +27,10 @@
 #pragma once
 
 #include "Krystal.Maths/Geometry/GeometryForward.hpp"
+#include "Krystal.Web/Css/Modules/Color/ColorOptions.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintPhase.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleProperties.hpp"
-#include "Krystal.Web/Style/Values/Color/ColorOptions.hpp"
 
 namespace krys::web::style
 {
@@ -467,13 +467,13 @@ namespace krys::web
     // semantic.
     KRYS_NODISCARD Colour ColorResolvingCurrentColor(css::PropertyId colorProperty) const noexcept;
 
-    KRYS_NODISCARD Colour ColorResolvingCurrentColor(const style::Color &) const noexcept;
+    KRYS_NODISCARD Colour ColorResolvingCurrentColor(const css::computed::Color &) const noexcept;
 
   private:
     // This constructor is used to implement the replace operation.
     RenderStyle(RenderStyle &, RenderStyle &&) noexcept;
 
-    KRYS_NODISCARD const style::Color &UnresolvedColorForProperty(css::PropertyId) const noexcept;
+    KRYS_NODISCARD const css::computed::Color &UnresolvedColorForProperty(css::PropertyId) const noexcept;
 
     KRYS_NODISCARD css::PropertyId UsedStrokeColorProperty() const noexcept;
 

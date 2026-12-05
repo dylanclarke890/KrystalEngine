@@ -31,9 +31,9 @@
 
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
+#include "Krystal.Web/Css/Modules/Color/Computed/Opacity.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Color/Color.hpp"
-#include "Krystal.Web/Style/Values/Color/Opacity.hpp"
 #include "Krystal.Web/Style/Values/SVG/SVGBaselineShift.hpp"
 #include "Krystal.Web/Style/Values/SVG/SVGCenterCoordinateComponent.hpp"
 #include "Krystal.Web/Style/Values/SVG/SVGCoordinateComponent.hpp"
@@ -60,7 +60,7 @@ namespace krys::web
 
     bool operator==(const StyleFillData &) const noexcept;
 
-    style::Opacity FillOpacity;
+    css::computed::Opacity FillOpacity;
     style::SVGPaint Fill;
 
   private:
@@ -81,7 +81,7 @@ namespace krys::web
 
     bool operator==(const StyleStrokeData &) const noexcept;
 
-    style::Opacity StrokeOpacity;
+    css::computed::Opacity StrokeOpacity;
     style::SVGPaint Stroke;
     style::SVGStrokeDashoffset StrokeDashOffset;
     style::SVGStrokeDasharray StrokeDashArray;
@@ -104,8 +104,8 @@ namespace krys::web
 
     bool operator==(const StyleStopData &) const noexcept;
 
-    style::Opacity StopOpacity;
-    style::Color StopColor;
+    css::computed::Opacity StopOpacity;
+    css::computed::Color StopColor;
 
   private:
     StyleStopData() noexcept;
@@ -126,9 +126,9 @@ namespace krys::web
 
     bool operator==(const StyleMiscData &) const noexcept;
 
-    style::Opacity FloodOpacity;
-    style::Color FloodColor;
-    style::Color LightingColor;
+    css::computed::Opacity FloodOpacity;
+    css::computed::Color FloodColor;
+    css::computed::Color LightingColor;
 
     style::SVGBaselineShift BaselineShift;
 

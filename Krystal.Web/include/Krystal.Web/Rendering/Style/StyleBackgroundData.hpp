@@ -28,9 +28,9 @@
 #include "Krystal.Core/Memory/DataRef.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Rendering/Style/OutlineValue.hpp"
 #include "Krystal.Web/Style/Values/Backgrounds/BackgroundLayers.hpp"
-#include "Krystal.Web/Style/Values/Color/Color.hpp"
 
 namespace krys::web
 {
@@ -47,7 +47,7 @@ namespace krys::web
     bool operator==(const StyleBackgroundData &) const noexcept;
 
     style::BackgroundLayers Background;
-    style::Color BackgroundColor;
+    css::computed::Color BackgroundColor;
     OutlineValue Outline;
 
     KRYS_NODISCARD bool ContainsCurrentColor() const noexcept;

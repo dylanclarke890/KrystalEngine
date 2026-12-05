@@ -101,13 +101,13 @@ namespace krys::web::style
 
   // MARK: - Platform Gradient Resolution
 
-  KRYS_NODISCARD static Colour ResolveColorStopColor(const Color &styleColor,
+  KRYS_NODISCARD static Colour ResolveColorStopColor(const css::computed::Color &styleColor,
                                                      const RenderStyle &style) noexcept
   {
     return style.ColorResolvingCurrentColor(styleColor);
   }
 
-  KRYS_NODISCARD static Colour ResolveColorStopColor(const Markable<Color> &styleColor,
+  KRYS_NODISCARD static Colour ResolveColorStopColor(const Markable<css::computed::Color> &styleColor,
                                                      const RenderStyle &style) noexcept
   {
     if (!styleColor)
@@ -1174,12 +1174,12 @@ namespace krys::web::style
 
   // MARK: - stopsAreCacheable
 
-  KRYS_NODISCARD static bool StopColorIsCacheable(const Color &stopColor) noexcept
+  KRYS_NODISCARD static bool StopColorIsCacheable(const css::computed::Color &stopColor) noexcept
   {
     return !ContainsCurrentColor(stopColor);
   }
 
-  KRYS_NODISCARD static bool StopColorIsCacheable(const Markable<Color> &stopColor) noexcept
+  KRYS_NODISCARD static bool StopColorIsCacheable(const Markable<css::computed::Color> &stopColor) noexcept
   {
     return !stopColor || StopColorIsCacheable(*stopColor);
   }

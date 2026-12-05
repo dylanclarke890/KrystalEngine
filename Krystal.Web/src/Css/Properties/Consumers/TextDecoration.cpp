@@ -24,13 +24,13 @@
  */
 
 #include "Krystal.Web/Css/Properties/Consumers/TextDecoration.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Color.hpp"
+#include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/LengthDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/List.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/TextDecoration/TextShadowProperty.hpp"
 #include "Krystal.Web/Css/Values/TextShadowPropertyValue.hpp"
@@ -49,7 +49,7 @@ namespace krys::web::css::parse_property
 
     auto rangeCopy = tokens;
 
-    Maybe<Color> color;
+    Maybe<css::specified::Color> color;
     Maybe<Length<AllUnzoomed>> x;
     Maybe<Length<AllUnzoomed>> y;
     Maybe<Length<NonNegativeUnzoomed>> blur;
@@ -67,7 +67,7 @@ namespace krys::web::css::parse_property
         return false;
       }
 
-      color = Color(krys::move(*maybeColor));
+      color = css::specified::Color(krys::move(*maybeColor));
       return !!color;
     };
 

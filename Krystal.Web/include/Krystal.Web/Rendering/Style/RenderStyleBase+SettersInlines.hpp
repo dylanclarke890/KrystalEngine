@@ -171,7 +171,8 @@ namespace krys::web
     _computedStyle.SetUsedTouchAction(touchAction);
   }
 
-  inline void RenderStyleBase::SetUsedContentVisibility(css::computed::ContentVisibility usedContentVisibility) noexcept
+  inline void
+    RenderStyleBase::SetUsedContentVisibility(css::computed::ContentVisibility usedContentVisibility) noexcept
   {
     _computedStyle.SetUsedContentVisibility(usedContentVisibility);
   }
@@ -339,7 +340,7 @@ namespace krys::web
 
   // FIXME: Add a type that encapsulates both caretColor() and hasAutoCaretColor().
 
-  inline void RenderStyleBase::SetCaretColor(style::Color &&color) noexcept
+  inline void RenderStyleBase::SetCaretColor(css::computed::Color &&color) noexcept
   {
     _computedStyle.SetCaretColor(krys::move(color));
   }

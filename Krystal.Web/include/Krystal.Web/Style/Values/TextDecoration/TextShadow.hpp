@@ -26,16 +26,16 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Values/TextDecoration/TextShadow.hpp"
 #include "Krystal.Web/Style/Values/Borders/Shadow.hpp"
-#include "Krystal.Web/Style/Values/Color/Color.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 
 namespace krys::web::style
 {
   struct TextShadow
   {
-    style::Color Color;
+    css::computed::Color Color;
     css::SpaceSeparatedPoint<Length<css::AllUnzoomed>> Location;
     Length<css::NonNegativeUnzoomed> Blur;
 

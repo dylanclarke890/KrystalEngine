@@ -265,7 +265,8 @@ namespace krys::web
       {
         ts << " [border:";
 
-        auto printBorder = [&](const LayoutUnit &width, const BorderStyle &style, const style::Color &color)
+        auto printBorder =
+          [&](const LayoutUnit &width, const BorderStyle &style, const css::computed::Color &color)
         {
           if (!width)
           {

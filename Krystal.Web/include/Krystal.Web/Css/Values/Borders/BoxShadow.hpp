@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Types/Markable.hpp"
-#include "Krystal.Web/Css/Values/Color/Color.hpp"
+#include "Krystal.Web/Css/Modules/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypes.hpp"
 
 namespace krys::web::css
@@ -35,7 +35,7 @@ namespace krys::web::css
   // https://drafts.csswg.org/css-backgrounds-3/#typedef-shadow
   struct BoxShadow
   {
-    Markable<web::css::Color> Color;
+    Markable<web::css::specified::Color> Color;
     SpaceSeparatedPoint<Length<AllUnzoomed>> Location;
     Markable<Length<NonNegativeUnzoomed>> Blur;
     Markable<Length<AllUnzoomed>> Spread;

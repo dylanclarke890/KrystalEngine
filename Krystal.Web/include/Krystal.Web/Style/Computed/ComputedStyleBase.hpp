@@ -99,9 +99,11 @@ namespace krys::web
     struct AlignItems;
     struct AlignSelf;
     struct AspectRatio;
+    struct Color;
     struct Contain;
     struct ContainIntrinsicSize;
     struct ContainerNames;
+    struct DynamicRangeLimit;
     struct GapGutter;
     struct JustifyContent;
     struct JustifyItems;
@@ -110,6 +112,7 @@ namespace krys::web
     struct MarginTrim;
     struct MaximumSize;
     struct MinimumSize;
+    struct Opacity;
     struct PaddingEdge;
     struct PreferredSize;
     struct ZIndex;
@@ -143,14 +146,12 @@ namespace krys::web
     struct BoxShadow;
     struct Clip;
     struct ClipPath;
-    struct Color;
     struct ColorScheme;
     struct ColumnCount;
     struct ColumnWidth;
     struct Content;
     struct CornerShapeValue;
     struct Cursor;
-    struct DynamicRangeLimit;
     struct Filter;
     struct FlexBasis;
     struct FontFamilies;
@@ -197,7 +198,6 @@ namespace krys::web
     struct OffsetPath;
     struct OffsetPosition;
     struct OffsetRotate;
-    struct Opacity;
     struct Orphans;
     struct Perspective;
     struct Position;
@@ -697,11 +697,11 @@ namespace krys::web
       // MARK: - Properties/descriptors that are not yet generated
 
       // `caret-color`
-      inline const Color &CaretColor() const;
+      inline const css::computed::Color &CaretColor() const;
 
       KRYS_NODISCARD inline bool HasAutoCaretColor() const noexcept;
 
-      inline void SetCaretColor(Color &&) noexcept;
+      inline void SetCaretColor(css::computed::Color &&) noexcept;
 
       inline void SetHasAutoCaretColor() noexcept;
 

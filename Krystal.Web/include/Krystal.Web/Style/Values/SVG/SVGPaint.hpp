@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Color/Color.hpp"
+#include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Style/Values/Primitives/Url.hpp"
 
 namespace krys::web::style
@@ -45,7 +45,7 @@ namespace krys::web::style
     struct UrlColor
     {
       style::Url Url;
-      style::Color Color;
+      css::computed::Color Color;
 
       KRYS_NODISCARD bool operator==(const UrlColor &) const noexcept = default;
     };
@@ -54,7 +54,7 @@ namespace krys::web::style
     {
     }
 
-    SVGPaint(Color &&value) noexcept : _type {Type::Color}, _color {krys::move(value)}
+    SVGPaint(css::computed::Color &&value) noexcept : _type {Type::Color}, _color {krys::move(value)}
     {
     }
 
@@ -72,19 +72,19 @@ namespace krys::web::style
     }
 
     // Convenience constructors for common named colors supported by Color.
-    SVGPaint(css::keywords::Currentcolor keyword) noexcept : SVGPaint {Color {keyword}}
+    SVGPaint(css::keywords::Currentcolor keyword) noexcept : SVGPaint {css::computed::Color {keyword}}
     {
     }
 
-    SVGPaint(css::keywords::Transparent keyword) noexcept : SVGPaint {Color {keyword}}
+    SVGPaint(css::keywords::Transparent keyword) noexcept : SVGPaint {css::computed::Color {keyword}}
     {
     }
 
-    SVGPaint(css::keywords::Black keyword) noexcept : SVGPaint {Color {keyword}}
+    SVGPaint(css::keywords::Black keyword) noexcept : SVGPaint {css::computed::Color {keyword}}
     {
     }
 
-    SVGPaint(css::keywords::White keyword) noexcept : SVGPaint {Color {keyword}}
+    SVGPaint(css::keywords::White keyword) noexcept : SVGPaint {css::computed::Color {keyword}}
     {
     }
 
@@ -123,7 +123,7 @@ namespace krys::web::style
       return IsUrl() || IsUrlNone() || IsUrlColor();
     }
 
-    KRYS_NODISCARD Maybe<Color> TryColor() const noexcept
+    KRYS_NODISCARD Maybe<css::computed::Color> TryColor() const noexcept
     {
       return IsColor() ? Maybe(_color) : std::nullopt;
     }
@@ -143,7 +143,7 @@ namespace krys::web::style
       return IsUrlColor() ? Maybe(UrlColor {_url, _color}) : std::nullopt;
     }
 
-    KRYS_NODISCARD Maybe<Color> TryAnyColor() const noexcept
+    KRYS_NODISCARD Maybe<css::computed::Color> TryAnyColor() const noexcept
     {
       return HasColor() ? Maybe(_color) : std::nullopt;
     }
@@ -153,7 +153,7 @@ namespace krys::web::style
       return HasUrl() ? Maybe(_url) : std::nullopt;
     }
 
-    KRYS_NODISCARD const Color &ColorDisregardingType() const noexcept
+    KRYS_NODISCARD const css::computed::Color &ColorDisregardingType() const noexcept
     {
       return _color;
     }
@@ -198,7 +198,7 @@ namespace krys::web::style
 
     Type _type;
     Url _url {.Resolved = {}, .Modifiers = {}};
-    Color _color {Colour {}};
+    css::computed::Color _color {Colour {}};
   };
 
   template <size_t I>

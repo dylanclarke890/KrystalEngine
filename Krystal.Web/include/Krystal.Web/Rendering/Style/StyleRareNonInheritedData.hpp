@@ -29,6 +29,7 @@
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web/Css/Modules/Align/Computed/GapGutter.hpp"
 #include "Krystal.Web/Css/Modules/Box/Computed/MarginTrim.hpp"
+#include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/Contain.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContainerName.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/ContainIntrinsicSize.hpp"
@@ -42,7 +43,6 @@
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionArea.hpp"
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionTryFallbacks.hpp"
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionVisibility.hpp"
-#include "Krystal.Web/Style/Values/Color/Color.hpp"
 #include "Krystal.Web/Style/Values/Grid/ItemTolerance.hpp"
 #include "Krystal.Web/Style/Values/Inline/WebKitInitialLetter.hpp"
 #include "Krystal.Web/Style/Values/Masking/Clip.hpp"
@@ -175,7 +175,7 @@ namespace krys::web
     style::OffsetAnchor OffsetAnchor;
     style::OffsetRotate OffsetRotate;
 
-    style::Color TextDecorationColor;
+    css::computed::Color TextDecorationColor;
     style::TextDecorationThickness TextDecorationThickness;
 
     style::ScrollTimelines ScrollTimelines;
