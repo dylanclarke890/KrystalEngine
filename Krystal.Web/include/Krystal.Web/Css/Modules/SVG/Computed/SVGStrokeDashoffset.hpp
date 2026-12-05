@@ -26,9 +26,9 @@
 
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  struct SVGStrokeDashoffsetLength : LengthWrapperBase<LengthPercentage<>>
+  struct SVGStrokeDashoffsetLength : style::LengthWrapperBase<style::LengthPercentage<>>
   {
     using Base::Base;
   };
@@ -70,15 +70,18 @@ namespace krys::web::style
   };
 
   KRYS_DEFINE_TYPE_WRAPPER_GET(SVGStrokeDashoffset, Value);
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<SVGStrokeDashoffset>
+  struct CSSValueConversion<css::computed::SVGStrokeDashoffset>
   {
-    KRYS_NODISCARD SVGStrokeDashoffset operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::SVGStrokeDashoffset operator()(BuilderState &, const css::Value &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::SVGStrokeDashoffsetLength)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::style::SVGStrokeDashoffset)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGStrokeDashoffsetLength)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::SVGStrokeDashoffset)

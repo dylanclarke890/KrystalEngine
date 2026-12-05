@@ -38,6 +38,11 @@ namespace krys
   class AffineTransform;
 }
 
+namespace krys::web::css::computed
+{
+  enum class ColorInterpolation : uint8;
+}
+
 namespace krys::web
 {
   class SVGAnimatedProperty;
@@ -50,8 +55,6 @@ namespace krys::web
   class SVGResourceElementClient;
   class SVGSvgElement;
   class SVGUseElement;
-
-  enum class ColorInterpolation : uint8;
 
   enum class SVGElementFlag : uint8
   {
@@ -204,7 +207,7 @@ namespace krys::web
     }
 
     /// @brief The colour space the element's filter effects operate in: its `color-interpolation-filters`.
-    KRYS_NODISCARD web::ColorInterpolation GetColorInterpolation() const noexcept;
+    KRYS_NODISCARD css::computed::ColorInterpolation GetColorInterpolation() const noexcept;
 
 #pragma region HTMLOrSVGOrMathMLElement Mixin - https://html.spec.whatwg.org/#htmlorsvgormathmlelement
 

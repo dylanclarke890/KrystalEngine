@@ -64,7 +64,7 @@ namespace krys::web
 
   bool LegacyRenderSVGShape::HasNonScalingStroke() const noexcept
   {
-    return Style().VectorEffect() == VectorEffect::NonScalingStroke;
+    return Style().VectorEffect() == css::computed::VectorEffect::NonScalingStroke;
   }
 
   bool LegacyRenderSVGShape::IsEmpty() const noexcept
@@ -309,9 +309,9 @@ namespace krys::web
     {
       switch (type)
       {
-        case style::PaintType::Fill:    FillShape(Style(), childPaintInfo.Context()); break;
-        case style::PaintType::Stroke:  StrokeShape(Style(), childPaintInfo.Context()); break;
-        case style::PaintType::Markers: DrawMarkers(childPaintInfo); break;
+        case css::computed::PaintType::Fill:    FillShape(Style(), childPaintInfo.Context()); break;
+        case css::computed::PaintType::Stroke:  StrokeShape(Style(), childPaintInfo.Context()); break;
+        case css::computed::PaintType::Markers: DrawMarkers(childPaintInfo); break;
       }
     }
   }
@@ -350,7 +350,7 @@ namespace krys::web
 
       if (renderingContext.IsRenderingPrepared())
       {
-        if (Style().ShapeRendering() == ShapeRendering::CrispEdges)
+        if (Style().ShapeRendering() == css::computed::ShapeRendering::CrispEdges)
         {
           childPaintInfo.Context().SetShouldAntialias(false);
         }

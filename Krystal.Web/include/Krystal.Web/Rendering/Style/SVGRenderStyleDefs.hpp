@@ -33,17 +33,17 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/Opacity.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/SVGBaselineShift.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/SVGCenterCoordinateComponent.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/SVGCoordinateComponent.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/SVGMarkerResource.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/SVGPaint.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/SVGPathData.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/SVGRadius.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/SVGRadiusComponent.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/SVGStrokeDasharray.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/SVGStrokeDashoffset.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGBaselineShift.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGCenterCoordinateComponent.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGCoordinateComponent.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGMarkerResource.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGPaint.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGPathData.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGRadius.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGRadiusComponent.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGStrokeDasharray.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGStrokeDashoffset.hpp"
 
 namespace krys::web
 {
@@ -61,7 +61,7 @@ namespace krys::web
     bool operator==(const StyleFillData &) const noexcept;
 
     css::computed::Opacity FillOpacity;
-    style::SVGPaint Fill;
+    css::computed::SVGPaint Fill;
 
   private:
     StyleFillData() noexcept;
@@ -82,9 +82,9 @@ namespace krys::web
     bool operator==(const StyleStrokeData &) const noexcept;
 
     css::computed::Opacity StrokeOpacity;
-    style::SVGPaint Stroke;
-    style::SVGStrokeDashoffset StrokeDashOffset;
-    style::SVGStrokeDasharray StrokeDashArray;
+    css::computed::SVGPaint Stroke;
+    css::computed::SVGStrokeDashoffset StrokeDashOffset;
+    css::computed::SVGStrokeDasharray StrokeDashArray;
 
   private:
     StyleStrokeData() noexcept;
@@ -130,7 +130,7 @@ namespace krys::web
     css::computed::Color FloodColor;
     css::computed::Color LightingColor;
 
-    style::SVGBaselineShift BaselineShift;
+    css::computed::SVGBaselineShift BaselineShift;
 
   private:
     StyleMiscData() noexcept;
@@ -151,9 +151,9 @@ namespace krys::web
 
     bool operator==(const StyleInheritedResourceData &) const noexcept;
 
-    style::SVGMarkerResource MarkerStart;
-    style::SVGMarkerResource MarkerMid;
-    style::SVGMarkerResource MarkerEnd;
+    css::computed::SVGMarkerResource MarkerStart;
+    css::computed::SVGMarkerResource MarkerMid;
+    css::computed::SVGMarkerResource MarkerEnd;
 
   private:
     StyleInheritedResourceData() noexcept;
@@ -174,14 +174,14 @@ namespace krys::web
 
     bool operator==(const StyleLayoutData &) const noexcept;
 
-    style::SVGCenterCoordinateComponent Cx;
-    style::SVGCenterCoordinateComponent Cy;
-    style::SVGRadius R;
-    style::SVGRadiusComponent Rx;
-    style::SVGRadiusComponent Ry;
-    style::SVGCoordinateComponent X;
-    style::SVGCoordinateComponent Y;
-    style::SVGPathData D;
+    css::computed::SVGCenterCoordinateComponent Cx;
+    css::computed::SVGCenterCoordinateComponent Cy;
+    css::computed::SVGRadius R;
+    css::computed::SVGRadiusComponent Rx;
+    css::computed::SVGRadiusComponent Ry;
+    css::computed::SVGCoordinateComponent X;
+    css::computed::SVGCoordinateComponent Y;
+    css::computed::SVGPathData D;
 
   private:
     StyleLayoutData() noexcept;

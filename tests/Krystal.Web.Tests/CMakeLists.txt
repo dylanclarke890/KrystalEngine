@@ -284,6 +284,8 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Shapes/ShapesParsing.cpp
   tests/Css/Modules/Sizing/SizingComputed.cpp
   tests/Css/Modules/Speech/SpeechComputed.cpp
+  tests/Css/Modules/SVG/SVGComputed.cpp
+  tests/Css/Modules/SVG/SVGParsing.cpp
   tests/Css/Modules/Tables/TablesComputed.cpp
   tests/Css/Modules/Text/TextComputed.cpp
   tests/Css/Modules/TextDecoration/TextDecorationComputed.cpp
@@ -320,7 +322,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Properties/Consumers/PrimitiveValue.cpp
   tests/Css/Properties/Consumers/Ratio.cpp
   tests/Css/Properties/Consumers/String.cpp
-  tests/Css/Properties/Consumers/SVG.cpp
   tests/Css/Properties/Consumers/Syntax.cpp
   tests/Css/Properties/Consumers/UnicodeRange.cpp
   tests/Css/Properties/Consumers/Url.cpp
@@ -910,7 +911,6 @@ set(KRYSTAL_WEB_TESTS_STYLE_SOURCES
   tests/Style/Values/Primitives/Position.cpp
   tests/Style/Values/Primitives/PrimitiveNumeric.cpp
   tests/Style/Values/Primitives/Url.cpp
-  tests/Style/Values/SVG/SVG.cpp
   tests/Style/Values/CSSValueConversion.cpp
   tests/Style/Values/Types.cpp
   tests/Style/Adjuster.cpp

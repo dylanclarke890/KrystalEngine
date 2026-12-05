@@ -40,7 +40,7 @@ namespace krys::web
       [](const css::keywords::Baseline &) -> float { return 0; },
       [&](const css::keywords::Sub &) -> float { return -_font.MetricsOfPrimaryFont().Height() / 2; },
       [&](const css::keywords::Super &) -> float { return _font.MetricsOfPrimaryFont().Height() / 2; },
-      [&](const style::SVGBaselineShift::Length &length) -> float
+      [&](const css::computed::SVGBaselineShift::Length &length) -> float
       { return style::Evaluate<float>(length, _font.Size(), style::ZoomNeeded {}); });
   }
 
@@ -129,7 +129,7 @@ namespace krys::web
   {
     if (isVerticalText)
     {
-      return style::ValueRepresentation<style::SVGGlyphOrientationVertical> {}(
+      return style::ValueRepresentation<css::computed::SVGGlyphOrientationVertical> {}(
         style.GlyphOrientationVertical(),
         [&](const css::keywords::Auto &)
         {
@@ -151,7 +151,7 @@ namespace krys::web
         [](const style::Angle<> &angle) { return static_cast<float>(angle.Value); });
     }
 
-    return style::ValueRepresentation<style::SVGGlyphOrientationHorizontal> {}(
+    return style::ValueRepresentation<css::computed::SVGGlyphOrientationHorizontal> {}(
       style.GlyphOrientationHorizontal(),
       [](const style::Angle<> &angle) { return static_cast<float>(angle.Value); });
   }

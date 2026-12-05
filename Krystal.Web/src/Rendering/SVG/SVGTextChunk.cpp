@@ -62,9 +62,9 @@ namespace krys::web
 
     switch (style.TextAnchor())
     {
-      case TextAnchor::Start:  break;
-      case TextAnchor::Middle: _chunkStyle |= MiddleAnchor; break;
-      case TextAnchor::End:    _chunkStyle |= EndAnchor; break;
+      case css::computed::TextAnchor::Start:  break;
+      case css::computed::TextAnchor::Middle: _chunkStyle |= MiddleAnchor; break;
+      case css::computed::TextAnchor::End:    _chunkStyle |= EndAnchor; break;
     }
 
     if (RefPtr textContentElement =

@@ -22,34 +22,19 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/SVG/SVGStrokeDashoffset.hpp"
+#pragma once
 
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Values/Primitives/LengthWrapperCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
+#include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  using namespace css::literals;
-
-  // MARK: - Conversion
-
-  SVGStrokeDashoffset CSSValueConversion<SVGStrokeDashoffset>::operator()(BuilderState &state,
-                                                                          const css::Value &value) noexcept
+  // <'cx'/'cy'> = <length-percentage>
+  // https://svgwg.org/svg2-draft/geometry.html#CX
+  // https://svgwg.org/svg2-draft/geometry.html#CY
+  struct SVGCenterCoordinateComponent : style::LengthWrapperBase<style::LengthPercentage<>>
   {
-    auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
-    {
-      return 0_css_px;
-    }
-
-    if (primitiveValue->IsNumberOrInteger())
-    {
-      return SVGStrokeDashoffsetLength {SVGStrokeDashoffsetLength::Fixed {
-        ConvertCSSValueToStyle<Number<css::All, float>>(state, *primitiveValue).Value}};
-    }
-    return ConvertCSSValueToStyle<SVGStrokeDashoffsetLength>(state, *primitiveValue);
-  }
+    using Base::Base;
+  };
 }
+
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGCenterCoordinateComponent)

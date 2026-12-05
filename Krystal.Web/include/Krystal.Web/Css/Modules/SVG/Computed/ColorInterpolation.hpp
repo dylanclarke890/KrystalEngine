@@ -22,39 +22,34 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/SVG/SVGGlyphOrientationHorizontal.hpp"
+#pragma once
 
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
-#include <cmath>
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Values/KeywordMappings.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  SVGGlyphOrientationHorizontal
-    CSSValueConversion<SVGGlyphOrientationHorizontal>::operator()(BuilderState &state,
-                                                                  const css::Value &value) noexcept
+  /// @brief The colour space to interpolate gradients, compositing and filters in.
+  // <'color-interpolation'> = auto | sRGB | linearRGB
+  // https://svgwg.org/svg2-draft/painting.html#ColorInterpolationProperty
+  enum class ColorInterpolation : uint8
   {
-    auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
-    {
-      return SVGGlyphOrientationHorizontal::Degrees0;
-    }
+    Auto,
+    SRGB,
+    LinearRGB,
+  };
 
-    auto angle =
-      std::abs(std::fmod(ConvertCSSValueToStyle<style::Angle<>>(state, *primitiveValue).Value, 360.0f));
-    if (angle <= 45.0f || angle > 315.0f)
-    {
-      return SVGGlyphOrientationHorizontal::Degrees0;
-    }
-    if (angle > 45.0f && angle <= 135.0f)
-    {
-      return SVGGlyphOrientationHorizontal::Degrees90;
-    }
-    if (angle > 135.0f && angle <= 225.0f)
-    {
-      return SVGGlyphOrientationHorizontal::Degrees180;
-    }
-    return SVGGlyphOrientationHorizontal::Degrees270;
+  consteval ColorInterpolation MaxEnumValue(ColorInterpolation) noexcept
+  {
+    return ColorInterpolation::LinearRGB;
   }
+}
+
+namespace krys::web
+{
+#define KRYS_MAPPING_TYPE css::computed::ColorInterpolation
+#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Auto) CASE(SRGB) CASE(LinearRGB)
+  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
+#undef KRYS_MAPPING_TYPE
+#undef KRYS_MAPPING_FOR_EACH
 }

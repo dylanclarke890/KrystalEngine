@@ -25,6 +25,12 @@
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Modules/FillStroke/Computed/StrokeWidth.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/SVGCenterCoordinateComponent.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/SVGCoordinateComponent.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/SVGRadius.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/SVGRadiusComponent.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/SVGStrokeDasharray.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/SVGStrokeDashoffset.hpp"
 #include "Krystal.Web/Css/Modules/Viewport/ZoomPrimitives.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -35,12 +41,6 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Style/Values/Primitives/LengthResolution.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGCenterCoordinateComponent.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGCoordinateComponent.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGRadius.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGRadiusComponent.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGStrokeDasharray.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGStrokeDashoffset.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGSvgElement.hpp"
 #include <cmath>
@@ -187,38 +187,38 @@ namespace krys::web
     return ValueForSizeType(size, usedZoom, lengthMode);
   }
 
-  float SVGLengthContext::ValueForLength(const style::SVGCenterCoordinateComponent &size,
+  float SVGLengthContext::ValueForLength(const css::computed::SVGCenterCoordinateComponent &size,
                                          style::ZoomNeeded zoomNeeded, SVGLengthMode lengthMode) noexcept
   {
     return ValueForSizeType(size, zoomNeeded, lengthMode);
   }
 
-  float SVGLengthContext::ValueForLength(const style::SVGCoordinateComponent &size,
+  float SVGLengthContext::ValueForLength(const css::computed::SVGCoordinateComponent &size,
                                          style::ZoomNeeded zoomNeeded, SVGLengthMode lengthMode) noexcept
   {
     return ValueForSizeType(size, zoomNeeded, lengthMode);
   }
 
-  float SVGLengthContext::ValueForLength(const style::SVGRadius &size, style::ZoomNeeded zoomNeeded,
+  float SVGLengthContext::ValueForLength(const css::computed::SVGRadius &size, style::ZoomNeeded zoomNeeded,
                                          SVGLengthMode lengthMode) noexcept
   {
     return ValueForSizeType(size, zoomNeeded, lengthMode);
   }
 
-  float SVGLengthContext::ValueForLength(const style::SVGRadiusComponent &size, style::ZoomNeeded zoomNeeded,
-                                         SVGLengthMode lengthMode) noexcept
-  {
-    return ValueForSizeType(size, zoomNeeded, lengthMode);
-  }
-
-  float SVGLengthContext::ValueForLength(const style::SVGStrokeDasharrayValue &size,
+  float SVGLengthContext::ValueForLength(const css::computed::SVGRadiusComponent &size,
                                          style::ZoomNeeded zoomNeeded, SVGLengthMode lengthMode) noexcept
   {
     return ValueForSizeType(size, zoomNeeded, lengthMode);
   }
 
-  float SVGLengthContext::ValueForLength(const style::SVGStrokeDashoffset &size, style::ZoomNeeded zoomNeeded,
-                                         SVGLengthMode lengthMode) noexcept
+  float SVGLengthContext::ValueForLength(const css::computed::SVGStrokeDasharrayValue &size,
+                                         style::ZoomNeeded zoomNeeded, SVGLengthMode lengthMode) noexcept
+  {
+    return ValueForSizeType(size, zoomNeeded, lengthMode);
+  }
+
+  float SVGLengthContext::ValueForLength(const css::computed::SVGStrokeDashoffset &size,
+                                         style::ZoomNeeded zoomNeeded, SVGLengthMode lengthMode) noexcept
   {
     return ValueForSizeType(size, zoomNeeded, lengthMode);
   }

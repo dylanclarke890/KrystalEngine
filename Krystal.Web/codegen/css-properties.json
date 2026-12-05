@@ -2309,7 +2309,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_svgStyle", "MiscData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::SVGBaselineShift",
+        "render-style-type": "css::computed::SVGBaselineShift",
         "parser-grammar": "baseline | sub | super | <length-percentage>"
       },
       "specification": {
@@ -3998,7 +3998,7 @@
         "render-style-storage-path": ["_svgStyle", "InheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::ColorInterpolation",
+        "render-style-type": "css::computed::ColorInterpolation",
         "parser-grammar": "<<values>>"
       },
       "specification": {
@@ -4015,7 +4015,7 @@
         "render-style-storage-path": ["_svgStyle", "InheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::ColorInterpolation",
+        "render-style-type": "css::computed::ColorInterpolation",
         "parser-grammar": "<<values>>"
       },
       "specification": {
@@ -4389,12 +4389,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_svgStyle", "LayoutData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::SVGCenterCoordinateComponent",
+        "render-style-type": "css::computed::SVGCenterCoordinateComponent",
         "parser-grammar": "<length-percentage>"
       },
       "specification": {
         "module": "svg",
-        "url": "https://www.w3.org/TR/SVG/shapes.html"
+        "url": "https://svgwg.org/svg2-draft/geometry.html#CX"
       }
     },
     "cy": {
@@ -4403,12 +4403,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_svgStyle", "LayoutData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::SVGCenterCoordinateComponent",
+        "render-style-type": "css::computed::SVGCenterCoordinateComponent",
         "parser-grammar": "<length-percentage>"
       },
       "specification": {
         "module": "svg",
-        "url": "https://www.w3.org/TR/SVG/shapes.html"
+        "url": "https://svgwg.org/svg2-draft/geometry.html#CY"
       }
     },
     "d": {
@@ -4418,7 +4418,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_svgStyle", "LayoutData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::SVGPathData",
+        "render-style-type": "css::computed::SVGPathData",
         "parser-grammar": "none | <path()>"
       },
       "specification": {
@@ -4516,7 +4516,7 @@
         "style-builder-custom": "All",
         "render-style-storage-path": ["_svgStyle", "FillData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::SVGPaint",
+        "render-style-type": "css::computed::SVGPaint",
         "color-property": true,
         "parser-grammar": "none | <color> | [ <url> [ none | <color> ]? ]",
         "parser-grammar-comment": "Current spec grammar is 'none | <color> | [ <url> [ none | <color> ]? ] | context-fill | context-stroke'",
@@ -4631,7 +4631,7 @@
         "render-style-storage-path": ["_svgStyle", "InheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "style::SVGGlyphOrientationHorizontal",
+        "render-style-type": "css::computed::SVGGlyphOrientationHorizontal",
         "parser-grammar": "<angle unitless-zero=allowed>"
       },
       "specification": {
@@ -4649,7 +4649,7 @@
         "render-style-storage-path": ["_svgStyle", "InheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "style::SVGGlyphOrientationVertical",
+        "render-style-type": "css::computed::SVGGlyphOrientationVertical",
         "parser-grammar": "auto | <angle unitless-zero=allowed>"
       },
       "specification": {
@@ -5439,7 +5439,7 @@
       "inherited": true,
       "codegen-properties": {
         "longhands": ["marker-start", "marker-mid", "marker-end"],
-        "parser-function": "ConsumeMarkerShorthand",
+        "parser-function": "parse_property::ConsumeMarkerShorthand",
         "parser-grammar": "<'marker-start'>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
@@ -5457,7 +5457,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_svgStyle", "InheritedResourceData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::SVGMarkerResource",
+        "render-style-type": "css::computed::SVGMarkerResource",
         "parser-grammar": "none | <marker-ref>"
       },
       "specification": {
@@ -5473,7 +5473,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_svgStyle", "InheritedResourceData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::SVGMarkerResource",
+        "render-style-type": "css::computed::SVGMarkerResource",
         "parser-grammar": "none | <marker-ref>"
       },
       "specification": {
@@ -5489,7 +5489,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_svgStyle", "InheritedResourceData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::SVGMarkerResource",
+        "render-style-type": "css::computed::SVGMarkerResource",
         "parser-grammar": "none | <marker-ref>"
       },
       "specification": {
@@ -6998,7 +6998,7 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "raw",
-        "render-style-type": "style::SVGPaintOrder",
+        "render-style-type": "css::computed::SVGPaintOrder",
         "parser-function": "ConsumePaintOrder",
         "parser-grammar": "normal | [ fill || stroke || markers ]",
         "parser-grammar-unused": true,
@@ -7086,7 +7086,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_svgStyle", "LayoutData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::SVGRadius",
+        "render-style-type": "css::computed::SVGRadius",
         "parser-grammar": "<length-percentage [0,inf]>"
       },
       "specification": {
@@ -7189,7 +7189,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_svgStyle", "LayoutData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::SVGRadiusComponent",
+        "render-style-type": "css::computed::SVGRadiusComponent",
         "parser-grammar": "auto | <length-percentage [0,inf]>"
       },
       "specification": {
@@ -7204,7 +7204,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_svgStyle", "LayoutData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::SVGRadiusComponent",
+        "render-style-type": "css::computed::SVGRadiusComponent",
         "parser-grammar": "auto | <length-percentage [0,inf]>"
       },
       "specification": {
@@ -7221,7 +7221,7 @@
         "render-style-storage-path": ["_svgStyle", "InheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::ShapeRendering",
+        "render-style-type": "css::computed::ShapeRendering",
         "parser-grammar": "<<values>>"
       },
       "specification": {
@@ -7284,7 +7284,7 @@
         "style-builder-custom": "All",
         "render-style-storage-path": ["_svgStyle", "StrokeData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::SVGPaint",
+        "render-style-type": "css::computed::SVGPaint",
         "color-property": true,
         "parser-grammar": "none | <color> | [ <url> [ none | <color> ]? ]",
         "parser-grammar-comment": "Current spec grammar is 'none | <color> | [ <url> [ none | <color> ]? ] | context-fill | context-stroke'",
@@ -7305,7 +7305,7 @@
         "render-style-name-for-methods": "StrokeDashArray",
         "render-style-storage-path": ["_svgStyle", "StrokeData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::SVGStrokeDasharray",
+        "render-style-type": "css::computed::SVGStrokeDasharray",
         "parser-function": "ConsumeStrokeDasharray",
         "parser-function-allows-number-or-integer-input": true,
         "parser-grammar": "none | [ [ <length-percentage [0,inf] unitless-zero=forbidden> | <number [0,inf]> ]+ ]#",
@@ -7326,7 +7326,7 @@
         "render-style-name-for-methods": "StrokeDashOffset",
         "render-style-storage-path": ["_svgStyle", "StrokeData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::SVGStrokeDashoffset",
+        "render-style-type": "css::computed::SVGStrokeDashoffset",
         "parser-grammar": "<length-percentage> | <number>"
       },
       "specification": {
@@ -7586,7 +7586,7 @@
         "render-style-storage-path": ["_svgStyle", "InheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::TextAnchor",
+        "render-style-type": "css::computed::TextAnchor",
         "parser-grammar": "<<values>>"
       },
       "specification": {
@@ -7983,7 +7983,7 @@
         "render-style-storage-path": ["_svgStyle", "NonInheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::VectorEffect",
+        "render-style-type": "css::computed::VectorEffect",
         "parser-grammar": "<<values>>"
       },
       "specification": {
@@ -8211,7 +8211,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_svgStyle", "LayoutData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::SVGCoordinateComponent",
+        "render-style-type": "css::computed::SVGCoordinateComponent",
         "parser-grammar": "<length-percentage>"
       },
       "specification": {
@@ -8225,7 +8225,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_svgStyle", "LayoutData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::SVGCoordinateComponent",
+        "render-style-type": "css::computed::SVGCoordinateComponent",
         "parser-grammar": "<length-percentage>"
       },
       "specification": {

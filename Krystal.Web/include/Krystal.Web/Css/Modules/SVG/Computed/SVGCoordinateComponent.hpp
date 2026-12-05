@@ -26,15 +26,15 @@
 
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'x'/'y'> = <length-percentage>
   // https://svgwg.org/svg2-draft/geometry.html#X
   // https://svgwg.org/svg2-draft/geometry.html#Y
-  struct SVGCoordinateComponent : LengthWrapperBase<LengthPercentage<>>
+  struct SVGCoordinateComponent : style::LengthWrapperBase<style::LengthPercentage<>>
   {
     using Base::Base;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::SVGCoordinateComponent)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGCoordinateComponent)

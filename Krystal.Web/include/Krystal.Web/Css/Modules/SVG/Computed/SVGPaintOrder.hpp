@@ -27,7 +27,7 @@
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   enum class PaintType : uint8
   {
@@ -150,14 +150,17 @@ namespace krys::web::style
   private:
     Type _type {Type::Normal};
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<SVGPaintOrder>
+  struct CSSValueConversion<css::computed::SVGPaintOrder>
   {
-    KRYS_NODISCARD SVGPaintOrder operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::SVGPaintOrder operator()(BuilderState &, const css::Value &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::SVGPaintOrder)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGPaintOrder)

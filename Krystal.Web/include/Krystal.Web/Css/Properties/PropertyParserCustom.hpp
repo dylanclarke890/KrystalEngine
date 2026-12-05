@@ -66,6 +66,7 @@
 #include "Krystal.Web/Css/Modules/Scrollbars/ScrollbarsParsing.hpp"
 #include "Krystal.Web/Css/Modules/ScrollSnap/ScrollSnapParsing.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/ShapesParsing.hpp"
+#include "Krystal.Web/Css/Modules/SVG/SVGParsing.hpp"
 #include "Krystal.Web/Css/Modules/Text/TextParsing.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/TextDecorationParsing.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/TransformsParsing.hpp"
@@ -94,7 +95,6 @@
 #include "Krystal.Web/Css/Properties/Consumers/Ratio.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/ResolutionDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/String.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/SVG.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Syntax.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/TimeDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/UnicodeRange.hpp"
@@ -248,25 +248,6 @@ namespace krys::web::css
       result.AddPropertyForCurrentShorthand(state, longhands[3], krys::move(left), leftImplicit);
 
       return tokens.IsAtEnd();
-    }
-
-    KRYS_NODISCARD static bool ConsumeMarkerShorthand(TokenRange &tokens, PropertyParserState &state,
-                                                      const PropertyShorthand &,
-                                                      PropertyParserResult &result) noexcept
-    {
-      auto marker = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::MarkerStart, state);
-      if (!marker || !tokens.IsAtEnd())
-      {
-        return false;
-      }
-
-      Ref<Value> markerRef = krys::move(marker);
-
-      result.AddPropertyForCurrentShorthand(state, PropertyId::MarkerStart, markerRef);
-      result.AddPropertyForCurrentShorthand(state, PropertyId::MarkerMid, markerRef);
-      result.AddPropertyForCurrentShorthand(state, PropertyId::MarkerEnd, krys::move(markerRef));
-
-      return true;
     }
   };
 }

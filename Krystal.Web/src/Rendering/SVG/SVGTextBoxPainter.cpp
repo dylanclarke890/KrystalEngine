@@ -267,7 +267,7 @@ namespace krys::web
       {
         switch (type)
         {
-          case style::PaintType::Fill:
+          case css::computed::PaintType::Fill:
             if (!hasFill)
             {
               continue;
@@ -276,7 +276,7 @@ namespace krys::web
             krys_debug_assert(selectionStyle);
             PaintText(style, *selectionStyle, fragment, hasSelection, paintSelectedTextOnly);
             break;
-          case style::PaintType::Stroke:
+          case css::computed::PaintType::Stroke:
             if (!hasVisibleStroke)
             {
               continue;
@@ -286,7 +286,7 @@ namespace krys::web
             krys_debug_assert(selectionStyle);
             PaintText(style, *selectionStyle, fragment, hasSelection, paintSelectedTextOnly);
             break;
-          case style::PaintType::Markers: continue;
+          case css::computed::PaintType::Markers: continue;
         }
       }
 
@@ -359,7 +359,7 @@ namespace krys::web
 
     if (PaintingResourceMode().contains(RenderSVGResourceMode::ApplyToStroke))
     {
-      if (style.VectorEffect() == VectorEffect::NonScalingStroke)
+      if (style.VectorEffect() == css::computed::VectorEffect::NonScalingStroke)
       {
         if (style.GetFontDescription().RenderingMode == TextRenderingMode::GeometricPrecision)
         {
@@ -500,21 +500,21 @@ namespace krys::web
     {
       switch (type)
       {
-        case style::PaintType::Fill:
+        case css::computed::PaintType::Fill:
           if (decorationStyle.HasFill())
           {
             _paintingResourceMode = RenderSVGResourceMode::ApplyToFill;
             PaintDecorationWithStyle(decoration, fragment, *decorationRenderer);
           }
           break;
-        case style::PaintType::Stroke:
+        case css::computed::PaintType::Stroke:
           if (decorationStyle.HasStroke() && decorationStyle.StrokeWidth().IsPossiblyPositive())
           {
             _paintingResourceMode = RenderSVGResourceMode::ApplyToStroke;
             PaintDecorationWithStyle(decoration, fragment, *decorationRenderer);
           }
           break;
-        case style::PaintType::Markers: break;
+        case css::computed::PaintType::Markers: break;
       }
     }
   }

@@ -22,48 +22,39 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#pragma once
+#include "Krystal.Web/Css/Modules/SVG/Computed/SVGGlyphOrientationHorizontal.hpp"
 
-#include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
+#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
+#include "Krystal.Web/Style/Builder/BuilderState.hpp"
+#include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
+#include <cmath>
 
 namespace krys::web::style
 {
-  // <'glyph-orientation-horizontal'> = <angle>
-  // NOTE: The value of the angle is restricted to 0, 90, 180, and 270 degrees.
-  // https://www.w3.org/TR/SVG11/text.html#GlyphOrientationHorizontalProperty
-  enum class SVGGlyphOrientationHorizontal : uint8
+  css::computed::SVGGlyphOrientationHorizontal
+    CSSValueConversion<css::computed::SVGGlyphOrientationHorizontal>::operator()(
+      BuilderState &state, const css::Value &value) noexcept
   {
-    Degrees0,
-    Degrees90,
-    Degrees180,
-    Degrees270,
-  };
-
-  // MARK: - Value Representation
-
-  template <>
-  struct ValueRepresentation<SVGGlyphOrientationHorizontal>
-  {
-    template <typename... F>
-    decltype(auto) operator()(SVGGlyphOrientationHorizontal value, F &&...f)
+    auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
+    if (!primitiveValue)
     {
-      auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
-      switch (value)
-      {
-        case SVGGlyphOrientationHorizontal::Degrees0:   return visitor(Angle<> {0});
-        case SVGGlyphOrientationHorizontal::Degrees90:  return visitor(Angle<> {90});
-        case SVGGlyphOrientationHorizontal::Degrees180: return visitor(Angle<> {180});
-        case SVGGlyphOrientationHorizontal::Degrees270: return visitor(Angle<> {270});
-      }
-      krys_unreachable();
+      return css::computed::SVGGlyphOrientationHorizontal::Degrees0;
     }
-  };
 
-  // MARK: - Conversion
-
-  template <>
-  struct CSSValueConversion<SVGGlyphOrientationHorizontal>
-  {
-    KRYS_NODISCARD SVGGlyphOrientationHorizontal operator()(BuilderState &, const css::Value &) noexcept;
-  };
+    auto angle =
+      std::abs(std::fmod(ConvertCSSValueToStyle<style::Angle<>>(state, *primitiveValue).Value, 360.0f));
+    if (angle <= 45.0f || angle > 315.0f)
+    {
+      return css::computed::SVGGlyphOrientationHorizontal::Degrees0;
+    }
+    if (angle > 45.0f && angle <= 135.0f)
+    {
+      return css::computed::SVGGlyphOrientationHorizontal::Degrees90;
+    }
+    if (angle > 135.0f && angle <= 225.0f)
+    {
+      return css::computed::SVGGlyphOrientationHorizontal::Degrees180;
+    }
+    return css::computed::SVGGlyphOrientationHorizontal::Degrees270;
+  }
 }

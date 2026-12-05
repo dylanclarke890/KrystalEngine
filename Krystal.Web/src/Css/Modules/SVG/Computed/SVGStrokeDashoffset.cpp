@@ -22,45 +22,34 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/SVG/SVGGlyphOrientationVertical.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/SVGStrokeDashoffset.hpp"
 
+#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
+#include "Krystal.Web/Style/Values/Primitives/LengthWrapperCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
-#include <cmath>
 
 namespace krys::web::style
 {
-  SVGGlyphOrientationVertical
-    CSSValueConversion<SVGGlyphOrientationVertical>::operator()(BuilderState &state,
-                                                                const css::Value &value) noexcept
+  using namespace css::literals;
+
+  // MARK: - Conversion
+  css::computed::SVGStrokeDashoffset
+    CSSValueConversion<css::computed::SVGStrokeDashoffset>::operator()(BuilderState &state,
+                                                                       const css::Value &value) noexcept
   {
     auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
     if (!primitiveValue)
     {
-      return SVGGlyphOrientationVertical::Auto;
+      return 0_css_px;
     }
 
-    if (primitiveValue->ValueId() == css::ValueId::Auto)
+    if (primitiveValue->IsNumberOrInteger())
     {
-      return SVGGlyphOrientationVertical::Auto;
+      return css::computed::SVGStrokeDashoffsetLength {css::computed::SVGStrokeDashoffsetLength::Fixed {
+        ConvertCSSValueToStyle<Number<css::All, float>>(state, *primitiveValue).Value}};
     }
-
-    auto angle =
-      std::abs(std::fmod(ConvertCSSValueToStyle<style::Angle<>>(state, *primitiveValue).Value, 360.0f));
-    if (angle <= 45.0f || angle > 315.0f)
-    {
-      return SVGGlyphOrientationVertical::Degrees0;
-    }
-    if (angle > 45.0f && angle <= 135.0f)
-    {
-      return SVGGlyphOrientationVertical::Degrees90;
-    }
-    if (angle > 135.0f && angle <= 225.0f)
-    {
-      return SVGGlyphOrientationVertical::Degrees180;
-    }
-    return SVGGlyphOrientationVertical::Degrees270;
+    return ConvertCSSValueToStyle<css::computed::SVGStrokeDashoffsetLength>(state, *primitiveValue);
   }
 }

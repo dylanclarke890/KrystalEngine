@@ -27,10 +27,10 @@
 
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/SVGPaintOrder.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextShadow.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGPaintOrder.hpp"
 
 namespace krys::web
 {
@@ -47,7 +47,7 @@ namespace krys::web
     Colour EmphasisMarkColor;
     float StrokeWidth {0};
     bool HasExplicitlySetFillColor {false};
-    style::SVGPaintOrder PaintOrder {css::keywords::Normal {}};
+    css::computed::SVGPaintOrder PaintOrder {css::keywords::Normal {}};
     LineJoin Join {LineJoin::Miter};
     LineCap Cap {LineCap::Butt};
     float MiterLimit {DefaultMiterLimit};

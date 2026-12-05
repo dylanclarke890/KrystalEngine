@@ -26,9 +26,9 @@
 
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  struct SVGBaselineShiftLength : LengthWrapperBase<LengthPercentage<>>
+  struct SVGBaselineShiftLength : style::LengthWrapperBase<style::LengthPercentage<>>
   {
     using Base::Base;
   };
@@ -88,34 +88,39 @@ namespace krys::web::style
     KRYS_NODISCARD bool operator==(const SVGBaselineShift &) const noexcept = default;
 
   private:
-    friend struct Blending<SVGBaselineShift>;
+    friend struct style::Blending<SVGBaselineShift>;
 
     Variant<css::keywords::Baseline, css::keywords::Sub, css::keywords::Super, SVGBaselineShiftLength> _value;
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<SVGBaselineShift>
+  struct CSSValueConversion<css::computed::SVGBaselineShift>
   {
-    KRYS_NODISCARD SVGBaselineShift operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::SVGBaselineShift operator()(BuilderState &, const css::Value &) noexcept;
   };
 
   // MARK: - Blending
 
   template <>
-  struct Blending<SVGBaselineShift>
+  struct Blending<css::computed::SVGBaselineShift>
   {
-    KRYS_NODISCARD static bool CanBlend(const SVGBaselineShift &, const SVGBaselineShift &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const css::computed::SVGBaselineShift &,
+                                        const css::computed::SVGBaselineShift &) noexcept;
 
     KRYS_NODISCARD static bool
-      RequiresInterpolationForAccumulativeIteration(const SVGBaselineShift &,
-                                                    const SVGBaselineShift &) noexcept;
+      RequiresInterpolationForAccumulativeIteration(const css::computed::SVGBaselineShift &,
+                                                    const css::computed::SVGBaselineShift &) noexcept;
 
-    KRYS_NODISCARD SVGBaselineShift Blend(const SVGBaselineShift &, const SVGBaselineShift &,
-                                          const BlendingContext &) noexcept;
+    KRYS_NODISCARD css::computed::SVGBaselineShift Blend(const css::computed::SVGBaselineShift &,
+                                                         const css::computed::SVGBaselineShift &,
+                                                         const BlendingContext &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::SVGBaselineShiftLength)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::SVGBaselineShift)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGBaselineShiftLength)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGBaselineShift)

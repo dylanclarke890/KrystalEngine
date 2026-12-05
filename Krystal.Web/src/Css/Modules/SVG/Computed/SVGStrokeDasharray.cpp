@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/SVG/SVGBaselineShift.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/SVGStrokeDasharray.hpp"
 
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
@@ -35,62 +35,57 @@
 
 namespace krys::web::style
 {
-  SVGBaselineShift CSSValueConversion<SVGBaselineShift>::operator()(BuilderState &state,
-                                                                    const css::Value &value) noexcept
+  using namespace css::literals;
+
+  // MARK: - Conversion
+  css::computed::SVGStrokeDasharrayValue
+    CSSValueConversion<css::computed::SVGStrokeDasharrayValue>::operator()(BuilderState &state,
+                                                                           const css::Value &value) noexcept
   {
     auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
     if (!primitiveValue)
     {
-      return css::keywords::Baseline {};
+      return 0_css_px;
     }
 
-    if (primitiveValue->IsValueId())
+    if (primitiveValue->IsNumberOrInteger())
     {
-      switch (primitiveValue->ValueId())
-      {
-        case css::ValueId::Baseline: return css::keywords::Baseline {};
-        case css::ValueId::Sub:      return css::keywords::Sub {};
-        case css::ValueId::Super:    return css::keywords::Super {};
-        default:                     break;
-      }
-
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::Baseline {};
+      return css::computed::SVGStrokeDasharrayValueLength {
+        css::computed::SVGStrokeDasharrayValueLength::Fixed {
+          ConvertCSSValueToStyle<Number<css::All, float>>(state, *primitiveValue).Value}};
     }
-
-    return ConvertCSSValueToStyle<SVGBaselineShiftLength>(state, *primitiveValue);
+    return ConvertCSSValueToStyle<css::computed::SVGStrokeDasharrayValueLength>(state, *primitiveValue);
   }
 
   // MARK: - Blending
-
-  bool Blending<SVGBaselineShift>::CanBlend(const SVGBaselineShift &a, const SVGBaselineShift &b) noexcept
+  css::computed::SVGStrokeDasharray
+    Blending<css::computed::SVGStrokeDasharray>::Blend(const css::computed::SVGStrokeDasharray &a,
+                                                       const css::computed::SVGStrokeDasharray &b,
+                                                       const BlendingContext &context) noexcept
   {
-    return a._value.index() == b._value.index();
-  }
-
-  bool Blending<SVGBaselineShift>::RequiresInterpolationForAccumulativeIteration(
-    const SVGBaselineShift &a, const SVGBaselineShift &b) noexcept
-  {
-    if (a._value.index() != b._value.index())
-    {
-      return true;
-    }
-    if (!a.IsLength())
-    {
-      return false;
-    }
-    return style::RequiresInterpolationForAccumulativeIteration(*a.TryLength(), *b.TryLength());
-  }
-
-  SVGBaselineShift Blending<SVGBaselineShift>::Blend(const SVGBaselineShift &a, const SVGBaselineShift &b,
-                                                     const BlendingContext &context) noexcept
-  {
-    if (!a.IsLength() || !b.IsLength())
+    auto aLength = a.size();
+    auto bLength = b.size();
+    if (!aLength || !bLength)
     {
       return context.Progress < 0.5 ? a : b;
     }
 
-    krys_debug_assert(CanBlend(a, b));
-    return style::Blend(*a.TryLength(), *b.TryLength(), context);
+    auto resultLength = aLength;
+    if (aLength != bLength)
+    {
+      if (!(std::max(aLength, bLength) % std::min(aLength, bLength)))
+      {
+        resultLength = std::max(aLength, bLength);
+      }
+      else
+      {
+        resultLength = aLength * bLength;
+      }
+    }
+
+    return css::computed::SVGStrokeDasharrayList(
+      std::from_range, std::views::iota(0uz, resultLength)
+                         | std::views::transform(
+                           [&](auto i) { return style::Blend(a[i % aLength], b[i % bLength], context); }));
   }
 }

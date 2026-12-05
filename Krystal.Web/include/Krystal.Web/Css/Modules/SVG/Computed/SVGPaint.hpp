@@ -27,7 +27,7 @@
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Style/Values/Primitives/Url.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <paint> = none | <color> | <url> [none | <color>]? | context-fill | context-stroke
   // NOTE: `context-fill` and `context-stroke` are not implemented.
@@ -58,7 +58,7 @@ namespace krys::web::style
     {
     }
 
-    SVGPaint(Url &&value) noexcept : _type {Type::Url}, _url {krys::move(value)}
+    SVGPaint(style::Url &&value) noexcept : _type {Type::Url}, _url {krys::move(value)}
     {
     }
 
@@ -128,7 +128,7 @@ namespace krys::web::style
       return IsColor() ? Maybe(_color) : std::nullopt;
     }
 
-    KRYS_NODISCARD Maybe<Url> TryUrl() const noexcept
+    KRYS_NODISCARD Maybe<style::Url> TryUrl() const noexcept
     {
       return IsUrl() ? Maybe(_url) : std::nullopt;
     }
@@ -148,7 +148,7 @@ namespace krys::web::style
       return HasColor() ? Maybe(_color) : std::nullopt;
     }
 
-    KRYS_NODISCARD Maybe<Url> TryAnyUrl() const noexcept
+    KRYS_NODISCARD Maybe<style::Url> TryAnyUrl() const noexcept
     {
       return HasUrl() ? Maybe(_url) : std::nullopt;
     }
@@ -158,7 +158,7 @@ namespace krys::web::style
       return _color;
     }
 
-    KRYS_NODISCARD const Url &UrlDisregardingType() const noexcept
+    KRYS_NODISCARD const style::Url &UrlDisregardingType() const noexcept
     {
       return _url;
     }
@@ -197,7 +197,7 @@ namespace krys::web::style
     };
 
     Type _type;
-    Url _url {.Resolved = {}, .Modifiers = {}};
+    style::Url _url {.Resolved = {}, .Modifiers = {}};
     css::computed::Color _color {Colour {}};
   };
 
@@ -227,31 +227,37 @@ namespace krys::web::style
     }
   }
 
-  KRYS_NODISCARD bool ContainsCurrentColor(const style::SVGPaint &) noexcept;
+  KRYS_NODISCARD bool ContainsCurrentColor(const css::computed::SVGPaint &) noexcept;
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<SVGPaint>
+  struct CSSValueConversion<css::computed::SVGPaint>
   {
-    KRYS_NODISCARD SVGPaint operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::SVGPaint operator()(BuilderState &, const css::Value &) noexcept;
   };
 
   // MARK: - Blending
 
   template <>
-  struct Blending<SVGPaint>
+  struct Blending<css::computed::SVGPaint>
   {
-    KRYS_NODISCARD static bool Equals(const SVGPaint &, const SVGPaint &, const RenderStyle &,
-                                      const RenderStyle &) noexcept;
+    KRYS_NODISCARD static bool Equals(const css::computed::SVGPaint &, const css::computed::SVGPaint &,
+                                      const RenderStyle &, const RenderStyle &) noexcept;
 
-    KRYS_NODISCARD static bool CanBlend(const SVGPaint &, const SVGPaint &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const css::computed::SVGPaint &,
+                                        const css::computed::SVGPaint &) noexcept;
 
-    KRYS_NODISCARD static SVGPaint Blend(const SVGPaint &, const SVGPaint &, const RenderStyle &,
-                                         const RenderStyle &, const BlendingContext &) noexcept;
+    KRYS_NODISCARD static css::computed::SVGPaint Blend(const css::computed::SVGPaint &,
+                                                        const css::computed::SVGPaint &, const RenderStyle &,
+                                                        const RenderStyle &,
+                                                        const BlendingContext &) noexcept;
   };
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::style::SVGPaint::UrlNone, 2)
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::style::SVGPaint::UrlColor, 2)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::SVGPaint)
+KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::SVGPaint::UrlNone, 2)
+KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::SVGPaint::UrlColor, 2)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGPaint)

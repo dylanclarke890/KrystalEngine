@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/SVG/SVGPaint.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/SVGPaint.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
@@ -33,7 +33,7 @@
 
 namespace krys::web::style
 {
-  KRYS_NODISCARD bool ContainsCurrentColor(const style::SVGPaint &paint) noexcept
+  KRYS_NODISCARD bool ContainsCurrentColor(const css::computed::SVGPaint &paint) noexcept
   {
     if (auto color = paint.TryAnyColor())
     {
@@ -43,8 +43,9 @@ namespace krys::web::style
   }
 
   // MARK: - Conversion
-
-  SVGPaint CSSValueConversion<SVGPaint>::operator()(BuilderState &state, const css::Value &value) noexcept
+  css::computed::SVGPaint
+    CSSValueConversion<css::computed::SVGPaint>::operator()(BuilderState &state,
+                                                            const css::Value &value) noexcept
   {
     if (const auto *list = DynamicDowncast<css::ValueList>(value))
     {
@@ -67,17 +68,18 @@ namespace krys::web::style
       {
         switch (primitiveValue->ValueId())
         {
-          case css::ValueId::None: return SVGPaint::UrlNone {url, css::keywords::None {}};
+          case css::ValueId::None: return css::computed::SVGPaint::UrlNone {url, css::keywords::None {}};
 
           case css::ValueId::Currentcolor:
             state.Style().SetDisallowsFastPathInheritance();
-            return SVGPaint::UrlColor {url, css::computed::Color::GetCurrentColor()};
+            return css::computed::SVGPaint::UrlColor {url, css::computed::Color::GetCurrentColor()};
 
           default: break;
         }
       }
 
-      return SVGPaint::UrlColor {url, ConvertCSSValueToStyle<css::computed::Color>(state, (*list)[1])};
+      return css::computed::SVGPaint::UrlColor {
+        url, ConvertCSSValueToStyle<css::computed::Color>(state, (*list)[1])};
     }
 
     if (const auto *urlValue = DynamicDowncast<css::UrlValue>(value))
@@ -103,9 +105,9 @@ namespace krys::web::style
   }
 
   // MARK: - Blending
-
-  bool Blending<SVGPaint>::Equals(const SVGPaint &a, const SVGPaint &b, const RenderStyle &aStyle,
-                                  const RenderStyle &bStyle) noexcept
+  bool Blending<css::computed::SVGPaint>::Equals(const css::computed::SVGPaint &a,
+                                                 const css::computed::SVGPaint &b, const RenderStyle &aStyle,
+                                                 const RenderStyle &bStyle) noexcept
   {
     if (!a.HasSameType(b))
     {
@@ -124,7 +126,8 @@ namespace krys::web::style
     return true;
   }
 
-  bool Blending<SVGPaint>::CanBlend(const SVGPaint &a, const SVGPaint &b) noexcept
+  bool Blending<css::computed::SVGPaint>::CanBlend(const css::computed::SVGPaint &a,
+                                                   const css::computed::SVGPaint &b) noexcept
   {
     if (!a.IsColor() || !b.IsColor())
     {
@@ -133,8 +136,11 @@ namespace krys::web::style
     return style::CanBlend(a.ColorDisregardingType(), b.ColorDisregardingType());
   }
 
-  SVGPaint Blending<SVGPaint>::Blend(const SVGPaint &a, const SVGPaint &b, const RenderStyle &aStyle,
-                                     const RenderStyle &bStyle, const BlendingContext &context) noexcept
+  css::computed::SVGPaint Blending<css::computed::SVGPaint>::Blend(const css::computed::SVGPaint &a,
+                                                                   const css::computed::SVGPaint &b,
+                                                                   const RenderStyle &aStyle,
+                                                                   const RenderStyle &bStyle,
+                                                                   const BlendingContext &context) noexcept
   {
     if (context.IsDiscrete)
     {

@@ -449,43 +449,6 @@ namespace krys::web
     Self,
   };
 
-  enum class TextAnchor : uint8
-  {
-    Start,
-    Middle,
-    End,
-  };
-
-  enum class ColorInterpolation : uint8
-  {
-    Auto,
-    SRGB,
-    LinearRGB,
-  };
-
-  enum class ShapeRendering : uint8
-  {
-    Auto,
-    OptimizeSpeed,
-    CrispEdges,
-    GeometricPrecision,
-  };
-
-  enum class GlyphOrientation : uint8
-  {
-    Degrees0,
-    Degrees90,
-    Degrees180,
-    Degrees270,
-    Auto,
-  };
-
-  enum class VectorEffect : uint8
-  {
-    None,
-    NonScalingStroke,
-  };
-
   KRYS_NODISCARD CSSBoxType TransformBoxToCSSBoxType(css::computed::TransformBox) noexcept;
 
   constexpr float DefaultMiterLimit = 4;

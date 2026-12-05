@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Properties/Consumers/SVG.hpp"
+﻿#include "Krystal.Web/Css/Modules/SVG/SVGParsing.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
 

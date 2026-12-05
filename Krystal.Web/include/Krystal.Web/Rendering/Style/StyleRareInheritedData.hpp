@@ -46,6 +46,7 @@
 #include "Krystal.Web/Css/Modules/PointerEvents/Computed/TouchAction.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarColor.hpp"
 #include "Krystal.Web/Css/Modules/Speech/Computed/SpeakAs.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/SVGPaintOrder.hpp"
 #include "Krystal.Web/Css/Modules/Text/Computed/HangingPunctuation.hpp"
 #include "Krystal.Web/Css/Modules/Text/Computed/HyphenateCharacter.hpp"
 #include "Krystal.Web/Css/Modules/Text/Computed/HyphenateLimitChars.hpp"
@@ -63,7 +64,6 @@
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp"
 #include "Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGPaintOrder.hpp"
 
 #include "Krystal.Web/Css/Modules/ColorAdjust/Computed/ColorScheme.hpp"
 

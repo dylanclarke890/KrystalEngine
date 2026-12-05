@@ -21,13 +21,13 @@
 
 #include "Krystal.Web/Svg/SVGURIReference.hpp"
 #include "Krystal.Net/Url.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/SVGMarkerResource.hpp"
 #include "Krystal.Web/Dom/Mixins/DocumentOrShadowRoot.hpp"
 #include "Krystal.Web/Dom/Mixins/NonElementParentNode.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Style/Values/Primitives/Url.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGMarkerResource.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGUseElement.hpp"
 #include "Krystal.Web/Svg/Properties/SVGPropertyOwnerRegistry.hpp"
@@ -113,7 +113,7 @@ namespace krys::web
   }
 
   DOMStringAtom
-    SVGURIReference::FragmentIdentifierFromIRIString(const style::SVGMarkerResource &markerResource,
+    SVGURIReference::FragmentIdentifierFromIRIString(const css::computed::SVGMarkerResource &markerResource,
                                                      const Document &document) noexcept
   {
     if (auto url = markerResource.TryUrl())

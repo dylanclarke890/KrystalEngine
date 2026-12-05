@@ -83,6 +83,10 @@
 #include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollSnapStop.hpp"
 #include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollSnapStrictness.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/BoxSizing.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/ColorInterpolation.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/ShapeRendering.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/TextAnchor.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/VectorEffect.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/BorderCollapse.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/EmptyCells.hpp"
@@ -569,53 +573,6 @@ namespace krys::web
     krys_debug_assert_msg(false, "Unexpected value");
     return WindRule::NonZero;
   }
-
-#define KRYS_MAPPING_TYPE ColorInterpolation
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Auto) CASE(SRGB) CASE(LinearRGB)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(ShapeRendering e) noexcept
-  {
-    switch (e)
-    {
-      case ShapeRendering::Auto:               return css::ValueId::Auto;
-      case ShapeRendering::OptimizeSpeed:      return css::ValueId::OptimizeSpeed;
-      case ShapeRendering::CrispEdges:         return css::ValueId::Crispedges; // "crispedges", not "crisp-edges"
-      case ShapeRendering::GeometricPrecision: return css::ValueId::GeometricPrecision;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr ShapeRendering FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::Auto:          return ShapeRendering::Auto;
-      case css::ValueId::OptimizeSpeed: return ShapeRendering::OptimizeSpeed;
-      case css::ValueId::Crispedges: // "crispedges", not "crisp-edges"
-        return ShapeRendering::CrispEdges;
-      case css::ValueId::GeometricPrecision: return ShapeRendering::GeometricPrecision;
-      default:                               break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return ShapeRendering::Auto;
-  }
-
-#define KRYS_MAPPING_TYPE TextAnchor
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Start) CASE(Middle) CASE(End)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE VectorEffect
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(None) CASE(NonScalingStroke)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
 
   KRYS_NODISCARD constexpr css::ValueId ToValueId(CSSBoxType cssBox) noexcept
   {

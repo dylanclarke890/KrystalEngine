@@ -26,10 +26,10 @@
 
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <dasharray-value> = [ <length-percentage [0,∞]> | <number [0,∞]>@(converted-to-px) ]
-  struct SVGStrokeDasharrayValueLength : LengthWrapperBase<LengthPercentage<css::NonNegative>>
+  struct SVGStrokeDasharrayValueLength : style::LengthWrapperBase<style::LengthPercentage<css::NonNegative>>
   {
     using Base::Base;
   };
@@ -75,25 +75,30 @@ namespace krys::web::style
   {
     using css::ListOrNone<SVGStrokeDasharrayList>::ListOrNone;
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<SVGStrokeDasharrayValue>
+  struct CSSValueConversion<css::computed::SVGStrokeDasharrayValue>
   {
-    KRYS_NODISCARD SVGStrokeDasharrayValue operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::SVGStrokeDasharrayValue operator()(BuilderState &,
+                                                                     const css::Value &) noexcept;
   };
 
   // MARK: - Blending
 
   template <>
-  struct Blending<SVGStrokeDasharray>
+  struct Blending<css::computed::SVGStrokeDasharray>
   {
-    KRYS_NODISCARD static SVGStrokeDasharray Blend(const SVGStrokeDasharray &, const SVGStrokeDasharray &,
-                                                   const BlendingContext &) noexcept;
+    KRYS_NODISCARD static css::computed::SVGStrokeDasharray Blend(const css::computed::SVGStrokeDasharray &,
+                                                                  const css::computed::SVGStrokeDasharray &,
+                                                                  const BlendingContext &) noexcept;
   };
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::style::SVGStrokeDasharrayValue)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::SVGStrokeDasharrayValueLength)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::SVGStrokeDasharray)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::SVGStrokeDasharrayValue)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGStrokeDasharrayValueLength)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGStrokeDasharray)

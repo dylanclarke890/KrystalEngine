@@ -73,6 +73,10 @@
 #include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollSnapStop.hpp"
 #include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollSnapStrictness.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/BoxSizing.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/ColorInterpolation.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/ShapeRendering.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/TextAnchor.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/VectorEffect.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/BorderCollapse.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/EmptyCells.hpp"
@@ -261,6 +265,17 @@ namespace krys::web
     struct Quotes;
     struct RepeatStyle;
     struct Rotate;
+    struct SVGBaselineShift;
+    struct SVGCenterCoordinateComponent;
+    struct SVGCoordinateComponent;
+    struct SVGMarkerResource;
+    struct SVGPaint;
+    struct SVGPaintOrder;
+    struct SVGPathData;
+    struct SVGRadius;
+    struct SVGRadiusComponent;
+    struct SVGStrokeDasharray;
+    struct SVGStrokeDashoffset;
     struct Scale;
     struct ScrollMarginEdge;
     struct ScrollPaddingEdge;
@@ -305,6 +320,8 @@ namespace krys::web
     enum class ImageOrientation : bool;
     enum class PositionTryOrder : uint8;
     enum class Resize : uint8;
+    enum class SVGGlyphOrientationHorizontal : uint8;
+    enum class SVGGlyphOrientationVertical : uint8;
     enum class ScrollbarWidth : uint8;
     enum class TextAlign : uint8;
     enum class TextAlignLast : uint8;
@@ -350,17 +367,6 @@ namespace krys::web
     struct PositionX;
     struct PositionY;
     struct ScopedName;
-    struct SVGBaselineShift;
-    struct SVGCenterCoordinateComponent;
-    struct SVGCoordinateComponent;
-    struct SVGMarkerResource;
-    struct SVGPaint;
-    struct SVGPaintOrder;
-    struct SVGPathData;
-    struct SVGRadius;
-    struct SVGRadiusComponent;
-    struct SVGStrokeDasharray;
-    struct SVGStrokeDashoffset;
     struct TextSizeAdjust;
     struct WebkitLineBoxContain;
     struct WebkitLocale;
@@ -368,8 +374,6 @@ namespace krys::web
 
     enum class Change : uint8;
     enum class GridTrackSizingDirection : bool;
-    enum class SVGGlyphOrientationHorizontal : uint8;
-    enum class SVGGlyphOrientationVertical : uint8;
 
     template <typename>
     struct CoordinatedValueList;

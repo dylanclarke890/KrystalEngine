@@ -33,7 +33,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/Computed/PathFunction.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'d'> = none | <path()>
   // https://svgwg.org/svg2-draft/paths.html#DProperty
@@ -80,41 +80,46 @@ namespace krys::web::style
   private:
     Maybe<css::computed::PathFunction> _path;
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<SVGPathData>
+  struct CSSValueConversion<css::computed::SVGPathData>
   {
-    KRYS_NODISCARD SVGPathData operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::SVGPathData operator()(BuilderState &, const css::Value &) noexcept;
   };
 
   template <>
-  struct CSSValueCreation<SVGPathData>
+  struct CSSValueCreation<css::computed::SVGPathData>
   {
     KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const SVGPathData &) noexcept;
+                                              const css::computed::SVGPathData &) noexcept;
   };
 
   // MARK: - Serialization
 
   template <>
-  struct Serialiser<SVGPathData>
+  struct Serialiser<css::computed::SVGPathData>
   {
     void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
-                    const SVGPathData &) noexcept;
+                    const css::computed::SVGPathData &) noexcept;
   };
 
   // MARK: - Blending
 
   template <>
-  struct Blending<SVGPathData>
+  struct Blending<css::computed::SVGPathData>
   {
-    KRYS_NODISCARD static bool CanBlend(const SVGPathData &, const SVGPathData &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const css::computed::SVGPathData &,
+                                        const css::computed::SVGPathData &) noexcept;
 
-    KRYS_NODISCARD static SVGPathData Blend(const SVGPathData &, const SVGPathData &,
-                                            const BlendingContext &) noexcept;
+    KRYS_NODISCARD static css::computed::SVGPathData Blend(const css::computed::SVGPathData &,
+                                                           const css::computed::SVGPathData &,
+                                                           const BlendingContext &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::SVGPathData)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGPathData)

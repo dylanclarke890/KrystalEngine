@@ -698,6 +698,24 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Sizing/Computed/MinimumSize.hpp
   include/Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp
   include/Krystal.Web/Css/Modules/Speech/Computed/SpeakAs.hpp
+  include/Krystal.Web/Css/Modules/SVG/Computed/ColorInterpolation.hpp
+  include/Krystal.Web/Css/Modules/SVG/Computed/ShapeRendering.hpp
+  include/Krystal.Web/Css/Modules/SVG/Computed/SVGBaselineShift.hpp
+  include/Krystal.Web/Css/Modules/SVG/Computed/SVGCenterCoordinateComponent.hpp
+  include/Krystal.Web/Css/Modules/SVG/Computed/SVGCoordinateComponent.hpp
+  include/Krystal.Web/Css/Modules/SVG/Computed/SVGGlyphOrientationHorizontal.hpp
+  include/Krystal.Web/Css/Modules/SVG/Computed/SVGGlyphOrientationVertical.hpp
+  include/Krystal.Web/Css/Modules/SVG/Computed/SVGMarkerResource.hpp
+  include/Krystal.Web/Css/Modules/SVG/Computed/SVGPaint.hpp
+  include/Krystal.Web/Css/Modules/SVG/Computed/SVGPaintOrder.hpp
+  include/Krystal.Web/Css/Modules/SVG/Computed/SVGPathData.hpp
+  include/Krystal.Web/Css/Modules/SVG/Computed/SVGRadius.hpp
+  include/Krystal.Web/Css/Modules/SVG/Computed/SVGRadiusComponent.hpp
+  include/Krystal.Web/Css/Modules/SVG/Computed/SVGStrokeDasharray.hpp
+  include/Krystal.Web/Css/Modules/SVG/Computed/SVGStrokeDashoffset.hpp
+  include/Krystal.Web/Css/Modules/SVG/Computed/TextAnchor.hpp
+  include/Krystal.Web/Css/Modules/SVG/Computed/VectorEffect.hpp
+  include/Krystal.Web/Css/Modules/SVG/SVGParsing.hpp
   include/Krystal.Web/Css/Modules/Tables/Computed/BorderCollapse.hpp
   include/Krystal.Web/Css/Modules/Tables/Computed/BorderSpacing.hpp
   include/Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp
@@ -924,7 +942,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Properties/Consumers/Ratio.hpp
   include/Krystal.Web/Css/Properties/Consumers/ResolutionDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/String.hpp
-  include/Krystal.Web/Css/Properties/Consumers/SVG.hpp
   include/Krystal.Web/Css/Properties/Consumers/SymbolDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/Syntax.hpp
   include/Krystal.Web/Css/Properties/Consumers/TimeDefinitions.hpp
@@ -1309,6 +1326,15 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Sizing/Computed/ContainIntrinsicSize.cpp
   src/Css/Modules/Sizing/Computed/PreferredSize.cpp
   src/Css/Modules/Speech/Computed/SpeakAs.cpp
+  src/Css/Modules/SVG/Computed/SVGBaselineShift.cpp
+  src/Css/Modules/SVG/Computed/SVGGlyphOrientationHorizontal.cpp
+  src/Css/Modules/SVG/Computed/SVGGlyphOrientationVertical.cpp
+  src/Css/Modules/SVG/Computed/SVGPaint.cpp
+  src/Css/Modules/SVG/Computed/SVGPaintOrder.cpp
+  src/Css/Modules/SVG/Computed/SVGPathData.cpp
+  src/Css/Modules/SVG/Computed/SVGStrokeDasharray.cpp
+  src/Css/Modules/SVG/Computed/SVGStrokeDashoffset.cpp
+  src/Css/Modules/SVG/SVGParsing.cpp
   src/Css/Modules/Tables/Computed/BorderSpacing.cpp
   src/Css/Modules/Text/Computed/HangingPunctuation.cpp
   src/Css/Modules/Text/Computed/HyphenateLimitChars.cpp
@@ -1444,7 +1470,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Properties/Consumers/Primitives.cpp
   src/Css/Properties/Consumers/Ratio.cpp
   src/Css/Properties/Consumers/String.cpp
-  src/Css/Properties/Consumers/SVG.cpp
   src/Css/Properties/Consumers/Symbol.cpp
   src/Css/Properties/Consumers/Syntax.cpp
   src/Css/Properties/Consumers/UnicodeRange.cpp
@@ -3649,19 +3674,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/Primitives/Ratio.hpp
   include/Krystal.Web/Style/Values/Primitives/UnevaluatedCalc.hpp
   include/Krystal.Web/Style/Values/Primitives/Url.hpp
-  include/Krystal.Web/Style/Values/SVG/SVGBaselineShift.hpp
-  include/Krystal.Web/Style/Values/SVG/SVGCenterCoordinateComponent.hpp
-  include/Krystal.Web/Style/Values/SVG/SVGCoordinateComponent.hpp
-  include/Krystal.Web/Style/Values/SVG/SVGGlyphOrientationHorizontal.hpp
-  include/Krystal.Web/Style/Values/SVG/SVGGlyphOrientationVertical.hpp
-  include/Krystal.Web/Style/Values/SVG/SVGMarkerResource.hpp
-  include/Krystal.Web/Style/Values/SVG/SVGPaint.hpp
-  include/Krystal.Web/Style/Values/SVG/SVGPaintOrder.hpp
-  include/Krystal.Web/Style/Values/SVG/SVGPathData.hpp
-  include/Krystal.Web/Style/Values/SVG/SVGRadius.hpp
-  include/Krystal.Web/Style/Values/SVG/SVGRadiusComponent.hpp
-  include/Krystal.Web/Style/Values/SVG/SVGStrokeDasharray.hpp
-  include/Krystal.Web/Style/Values/SVG/SVGStrokeDashoffset.hpp
   include/Krystal.Web/Style/Values/Types.hpp
 )
 
@@ -3734,14 +3746,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/Primitives/Ratio.cpp
   src/Style/Values/Primitives/UnevaluatedCalc.cpp
   src/Style/Values/Primitives/Url.cpp
-  src/Style/Values/SVG/SVGBaselineShift.cpp
-  src/Style/Values/SVG/SVGGlyphOrientationHorizontal.cpp
-  src/Style/Values/SVG/SVGGlyphOrientationVertical.cpp
-  src/Style/Values/SVG/SVGPaint.cpp
-  src/Style/Values/SVG/SVGPaintOrder.cpp
-  src/Style/Values/SVG/SVGPathData.cpp
-  src/Style/Values/SVG/SVGStrokeDasharray.cpp
-  src/Style/Values/SVG/SVGStrokeDashoffset.cpp
 )
 
 set(KRYSTAL_WEB_SVG_HEADERS

@@ -22,12 +22,12 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/SVG/SVGPaintOrder.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/SVGPaintOrder.hpp"
 
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   std::span<const PaintType, 3> SVGPaintOrder::PaintTypes() const noexcept
   {
@@ -50,11 +50,14 @@ namespace krys::web::style
     };
     krys_unreachable();
   }
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
-
-  SVGPaintOrder CSSValueConversion<SVGPaintOrder>::operator()(BuilderState &state,
-                                                              const css::Value &value) noexcept
+  css::computed::SVGPaintOrder
+    CSSValueConversion<css::computed::SVGPaintOrder>::operator()(BuilderState &state,
+                                                                 const css::Value &value) noexcept
   {
     if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
     {

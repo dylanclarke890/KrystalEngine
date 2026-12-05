@@ -210,7 +210,7 @@ namespace krys::web
       {
         switch (paintType)
         {
-          case style::PaintType::Fill:
+          case css::computed::PaintType::Fill:
           {
             auto textDrawingModeWithoutStroke = textDrawingMode;
             textDrawingModeWithoutStroke.Remove(TextDrawingMode::Stroke);
@@ -221,7 +221,7 @@ namespace krys::web
             _context.SetTextDrawingMode(textDrawingMode);
             break;
           }
-          case style::PaintType::Stroke:
+          case css::computed::PaintType::Stroke:
           {
             auto textDrawingModeWithoutFill = textDrawingMode;
             textDrawingModeWithoutFill.Remove(TextDrawingMode::Fill);
@@ -232,7 +232,7 @@ namespace krys::web
             _context.SetTextDrawingMode(textDrawingMode);
             break;
           }
-          case style::PaintType::Markers: continue;
+          case css::computed::PaintType::Markers: continue;
         }
       }
     }

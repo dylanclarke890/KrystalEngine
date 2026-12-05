@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'glyph-orientation-vertical'> = auto | <angle>
   // NOTE: The value of the angle is restricted to 0, 90, 180, and 270 degrees.
@@ -39,23 +39,26 @@ namespace krys::web::style
     Degrees180,
     Degrees270,
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Value Representation
 
   template <>
-  struct ValueRepresentation<SVGGlyphOrientationVertical>
+  struct ValueRepresentation<css::computed::SVGGlyphOrientationVertical>
   {
     template <typename... F>
-    decltype(auto) operator()(SVGGlyphOrientationVertical value, F &&...f)
+    decltype(auto) operator()(css::computed::SVGGlyphOrientationVertical value, F &&...f)
     {
       auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
       switch (value)
       {
-        case SVGGlyphOrientationVertical::Auto:       return visitor(css::keywords::Auto {});
-        case SVGGlyphOrientationVertical::Degrees0:   return visitor(Angle<> {0});
-        case SVGGlyphOrientationVertical::Degrees90:  return visitor(Angle<> {90});
-        case SVGGlyphOrientationVertical::Degrees180: return visitor(Angle<> {180});
-        case SVGGlyphOrientationVertical::Degrees270: return visitor(Angle<> {270});
+        case css::computed::SVGGlyphOrientationVertical::Auto:       return visitor(css::keywords::Auto {});
+        case css::computed::SVGGlyphOrientationVertical::Degrees0:   return visitor(Angle<> {0});
+        case css::computed::SVGGlyphOrientationVertical::Degrees90:  return visitor(Angle<> {90});
+        case css::computed::SVGGlyphOrientationVertical::Degrees180: return visitor(Angle<> {180});
+        case css::computed::SVGGlyphOrientationVertical::Degrees270: return visitor(Angle<> {270});
       }
       krys_unreachable();
     }
@@ -64,8 +67,9 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<SVGGlyphOrientationVertical>
+  struct CSSValueConversion<css::computed::SVGGlyphOrientationVertical>
   {
-    KRYS_NODISCARD SVGGlyphOrientationVertical operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::SVGGlyphOrientationVertical operator()(BuilderState &,
+                                                                         const css::Value &) noexcept;
   };
 }

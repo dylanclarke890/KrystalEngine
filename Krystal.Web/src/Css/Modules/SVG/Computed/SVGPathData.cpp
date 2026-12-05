@@ -28,7 +28,7 @@
  * SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/SVG/SVGPathData.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/SVGPathData.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/PathValue.hpp"
@@ -40,9 +40,9 @@
 namespace krys::web::style
 {
   // MARK: - Conversion
-
-  SVGPathData CSSValueConversion<SVGPathData>::operator()(BuilderState &state,
-                                                          const css::Value &value) noexcept
+  css::computed::SVGPathData
+    CSSValueConversion<css::computed::SVGPathData>::operator()(BuilderState &state,
+                                                               const css::Value &value) noexcept
   {
     if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
     {
@@ -64,8 +64,9 @@ namespace krys::web::style
     return ConvertToStyle(pathValue->GetPath(), state);
   }
 
-  Ref<css::Value> CSSValueCreation<SVGPathData>::operator()(css::ValuePool &pool, const RenderStyle &style,
-                                                            const SVGPathData &value) noexcept
+  Ref<css::Value>
+    CSSValueCreation<css::computed::SVGPathData>::operator()(css::ValuePool &pool, const RenderStyle &style,
+                                                             const css::computed::SVGPathData &value) noexcept
   {
     if (value.IsNone())
     {
@@ -76,9 +77,10 @@ namespace krys::web::style
   }
 
   // MARK: - Serialization
-
-  void Serialiser<SVGPathData>::operator()(StringBuilder &builder, const css::SerialisationContext &context,
-                                           const RenderStyle &style, const SVGPathData &value) noexcept
+  void Serialiser<css::computed::SVGPathData>::operator()(StringBuilder &builder,
+                                                          const css::SerialisationContext &context,
+                                                          const RenderStyle &style,
+                                                          const css::computed::SVGPathData &value) noexcept
   {
     if (value.IsNone())
     {
@@ -89,16 +91,18 @@ namespace krys::web::style
   }
 
   // MARK: - Blending
-
-  bool Blending<SVGPathData>::CanBlend(const SVGPathData &a, const SVGPathData &b) noexcept
+  bool Blending<css::computed::SVGPathData>::CanBlend(const css::computed::SVGPathData &a,
+                                                      const css::computed::SVGPathData &b) noexcept
   {
     auto aPath = a.TryPath();
     auto bPath = b.TryPath();
     return aPath && bPath && style::CanBlend(*aPath, *bPath);
   }
 
-  SVGPathData Blending<SVGPathData>::Blend(const SVGPathData &a, const SVGPathData &b,
-                                           const BlendingContext &context) noexcept
+  css::computed::SVGPathData
+    Blending<css::computed::SVGPathData>::Blend(const css::computed::SVGPathData &a,
+                                                const css::computed::SVGPathData &b,
+                                                const BlendingContext &context) noexcept
   {
     if (context.IsDiscrete)
     {

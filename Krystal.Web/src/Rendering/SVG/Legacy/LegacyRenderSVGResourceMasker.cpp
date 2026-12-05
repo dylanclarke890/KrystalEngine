@@ -93,9 +93,10 @@ namespace krys::web
     {
       // The content is drawn in sRGB; with `color-interpolation: linearRGB`, a luminance mask's luminance
       // is of its colours in linear light.
-      const auto &drawColorSpace = Style().ColorInterpolation() == ColorInterpolation::LinearRGB
-                                     ? DestinationColourSpace::LinearSRGB
-                                     : DestinationColourSpace::SRGB;
+      const auto &drawColorSpace =
+        Style().ColorInterpolation() == css::computed::ColorInterpolation::LinearRGB
+          ? DestinationColourSpace::LinearSRGB
+          : DestinationColourSpace::SRGB;
       maskerData->MaskImage = context->CreateScaledImageBuffer(decoratedBounds, scale);
       if (!maskerData->MaskImage)
       {

@@ -74,10 +74,10 @@
 
 namespace krys::web::style
 {
-  constexpr SVGGlyphOrientationHorizontal
+  constexpr css::computed::SVGGlyphOrientationHorizontal
     ComputedStyleProperties::InitialGlyphOrientationHorizontal() noexcept
   {
-    return SVGGlyphOrientationHorizontal::Degrees0;
+    return css::computed::SVGGlyphOrientationHorizontal::Degrees0;
   }
 
   inline Colour ComputedStyleProperties::InitialColor() noexcept

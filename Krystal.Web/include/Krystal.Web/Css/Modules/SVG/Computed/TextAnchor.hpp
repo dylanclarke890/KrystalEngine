@@ -24,17 +24,32 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Values/KeywordMappings.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  // <'cx'/'cy'> = <length-percentage>
-  // https://svgwg.org/svg2-draft/geometry.html#CX
-  // https://svgwg.org/svg2-draft/geometry.html#CY
-  struct SVGCenterCoordinateComponent : LengthWrapperBase<LengthPercentage<>>
+  /// @brief How a run of text is aligned to its start position.
+  // <'text-anchor'> = start | middle | end
+  // https://svgwg.org/svg2-draft/text.html#TextAnchorProperty
+  enum class TextAnchor : uint8
   {
-    using Base::Base;
+    Start,
+    Middle,
+    End,
   };
+
+  consteval TextAnchor MaxEnumValue(TextAnchor) noexcept
+  {
+    return TextAnchor::End;
+  }
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::SVGCenterCoordinateComponent)
+namespace krys::web
+{
+#define KRYS_MAPPING_TYPE css::computed::TextAnchor
+#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Start) CASE(Middle) CASE(End)
+  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
+#undef KRYS_MAPPING_TYPE
+#undef KRYS_MAPPING_FOR_EACH
+}

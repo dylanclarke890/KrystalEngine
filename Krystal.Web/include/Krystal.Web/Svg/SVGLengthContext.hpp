@@ -99,22 +99,22 @@ namespace krys::web
     KRYS_NODISCARD float ValueForLength(const css::computed::PreferredSize &, style::ZoomFactor usedZoom,
                                         SVGLengthMode = SVGLengthMode::Other) noexcept;
 
-    KRYS_NODISCARD float ValueForLength(const style::SVGCenterCoordinateComponent &, style::ZoomNeeded,
+    KRYS_NODISCARD float ValueForLength(const css::computed::SVGCenterCoordinateComponent &,
+                                        style::ZoomNeeded, SVGLengthMode = SVGLengthMode::Other) noexcept;
+
+    KRYS_NODISCARD float ValueForLength(const css::computed::SVGCoordinateComponent &, style::ZoomNeeded,
                                         SVGLengthMode = SVGLengthMode::Other) noexcept;
 
-    KRYS_NODISCARD float ValueForLength(const style::SVGCoordinateComponent &, style::ZoomNeeded,
+    KRYS_NODISCARD float ValueForLength(const css::computed::SVGRadius &, style::ZoomNeeded,
                                         SVGLengthMode = SVGLengthMode::Other) noexcept;
 
-    KRYS_NODISCARD float ValueForLength(const style::SVGRadius &, style::ZoomNeeded,
+    KRYS_NODISCARD float ValueForLength(const css::computed::SVGRadiusComponent &, style::ZoomNeeded,
                                         SVGLengthMode = SVGLengthMode::Other) noexcept;
 
-    KRYS_NODISCARD float ValueForLength(const style::SVGRadiusComponent &, style::ZoomNeeded,
+    KRYS_NODISCARD float ValueForLength(const css::computed::SVGStrokeDasharrayValue &, style::ZoomNeeded,
                                         SVGLengthMode = SVGLengthMode::Other) noexcept;
 
-    KRYS_NODISCARD float ValueForLength(const style::SVGStrokeDasharrayValue &, style::ZoomNeeded,
-                                        SVGLengthMode = SVGLengthMode::Other) noexcept;
-
-    KRYS_NODISCARD float ValueForLength(const style::SVGStrokeDashoffset &, style::ZoomNeeded,
+    KRYS_NODISCARD float ValueForLength(const css::computed::SVGStrokeDashoffset &, style::ZoomNeeded,
                                         SVGLengthMode = SVGLengthMode::Other) noexcept;
 
     KRYS_NODISCARD float ValueForLength(const css::computed::StrokeWidth &, style::ZoomNeeded,

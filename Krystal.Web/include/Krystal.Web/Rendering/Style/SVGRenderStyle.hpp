@@ -25,10 +25,10 @@
 #pragma once
 
 #include "Krystal.Paint/WindRule.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/SVGGlyphOrientationHorizontal.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Computed/SVGGlyphOrientationVertical.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Rendering/Style/SVGRenderStyleDefs.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGGlyphOrientationHorizontal.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGGlyphOrientationVertical.hpp"
 
 namespace krys::web
 {

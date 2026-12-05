@@ -200,7 +200,7 @@ namespace krys::web
     }
 
     KRYS_NODISCARD LegacyRenderSVGResourceContainer *
-      PaintingResourceFromSVGPaint(DocumentOrShadowRoot &treeScope, const style::SVGPaint &paint,
+      PaintingResourceFromSVGPaint(DocumentOrShadowRoot &treeScope, const css::computed::SVGPaint &paint,
                                    DOMStringAtom &id, bool &hasPendingResource) noexcept
     {
       auto paintUrl = paint.TryAnyUrl();
@@ -313,7 +313,7 @@ namespace krys::web
 
     if (IsMarkerTag(tagName) && style.HasMarkers())
     {
-      auto buildCachedMarkerResource = [&](const style::SVGMarkerResource &markerResource,
+      auto buildCachedMarkerResource = [&](const css::computed::SVGMarkerResource &markerResource,
                                            bool (SVGResources::*setMarker)(LegacyRenderSVGResourceMarker *))
       {
         auto markerId = SVGURIReference::FragmentIdentifierFromIRIString(markerResource, document);

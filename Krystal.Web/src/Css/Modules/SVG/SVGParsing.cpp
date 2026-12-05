@@ -23,14 +23,17 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Properties/Consumers/SVG.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/SVG/SVGParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/LengthPercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Primitives.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/Css/Properties/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
@@ -150,5 +153,23 @@ namespace krys::web::css::parse_property
     } while (!tokens.IsAtEnd());
 
     return ValueList::CreateCommaSeparated(krys::move(dashes));
+  }
+
+  bool ConsumeMarkerShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
+                              PropertyParserResult &result) noexcept
+  {
+    auto marker = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::MarkerStart, state);
+    if (!marker || !tokens.IsAtEnd())
+    {
+      return false;
+    }
+
+    Ref<Value> markerRef = krys::move(marker);
+
+    result.AddPropertyForCurrentShorthand(state, PropertyId::MarkerStart, markerRef);
+    result.AddPropertyForCurrentShorthand(state, PropertyId::MarkerMid, markerRef);
+    result.AddPropertyForCurrentShorthand(state, PropertyId::MarkerEnd, krys::move(markerRef));
+
+    return true;
   }
 }

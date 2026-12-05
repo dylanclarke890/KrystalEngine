@@ -537,63 +537,71 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline SVGBaselineShift ForwardInheritedValue(const SVGBaselineShift &value) noexcept
+  KRYS_NODISCARD inline css::computed::SVGBaselineShift
+    ForwardInheritedValue(const css::computed::SVGBaselineShift &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline SVGCenterCoordinateComponent
-    ForwardInheritedValue(const SVGCenterCoordinateComponent &value) noexcept
+  KRYS_NODISCARD inline css::computed::SVGCenterCoordinateComponent
+    ForwardInheritedValue(const css::computed::SVGCenterCoordinateComponent &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline SVGCoordinateComponent
-    ForwardInheritedValue(const SVGCoordinateComponent &value) noexcept
+  KRYS_NODISCARD inline css::computed::SVGCoordinateComponent
+    ForwardInheritedValue(const css::computed::SVGCoordinateComponent &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline SVGMarkerResource ForwardInheritedValue(const SVGMarkerResource &value) noexcept
+  KRYS_NODISCARD inline css::computed::SVGMarkerResource
+    ForwardInheritedValue(const css::computed::SVGMarkerResource &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline SVGPathData ForwardInheritedValue(const SVGPathData &value) noexcept
+  KRYS_NODISCARD inline css::computed::SVGPathData
+    ForwardInheritedValue(const css::computed::SVGPathData &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline SVGPaint ForwardInheritedValue(const SVGPaint &value) noexcept
+  KRYS_NODISCARD inline css::computed::SVGPaint
+    ForwardInheritedValue(const css::computed::SVGPaint &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline SVGRadius ForwardInheritedValue(const SVGRadius &value) noexcept
+  KRYS_NODISCARD inline css::computed::SVGRadius
+    ForwardInheritedValue(const css::computed::SVGRadius &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline SVGRadiusComponent ForwardInheritedValue(const SVGRadiusComponent &value) noexcept
+  KRYS_NODISCARD inline css::computed::SVGRadiusComponent
+    ForwardInheritedValue(const css::computed::SVGRadiusComponent &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline SVGStrokeDasharray ForwardInheritedValue(const SVGStrokeDasharray &value) noexcept
+  KRYS_NODISCARD inline css::computed::SVGStrokeDasharray
+    ForwardInheritedValue(const css::computed::SVGStrokeDasharray &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline SVGStrokeDashoffset ForwardInheritedValue(const SVGStrokeDashoffset &value) noexcept
+  KRYS_NODISCARD inline css::computed::SVGStrokeDashoffset
+    ForwardInheritedValue(const css::computed::SVGStrokeDashoffset &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -1490,7 +1498,7 @@ namespace krys::web::style
   inline void BuilderCustom::ApplyValueFill(BuilderState &builderState, css::Value &value) noexcept
   {
     auto &style = builderState.Style();
-    style.SetFill(ConvertCSSValueToStyle<SVGPaint>(builderState, value));
+    style.SetFill(ConvertCSSValueToStyle<css::computed::SVGPaint>(builderState, value));
   }
 
   inline void BuilderCustom::ApplyInitialStroke(BuilderState &builderState) noexcept
@@ -1510,7 +1518,7 @@ namespace krys::web::style
   inline void BuilderCustom::ApplyValueStroke(BuilderState &builderState, css::Value &value) noexcept
   {
     auto &style = builderState.Style();
-    style.SetStroke(ConvertCSSValueToStyle<SVGPaint>(builderState, value));
+    style.SetStroke(ConvertCSSValueToStyle<css::computed::SVGPaint>(builderState, value));
   }
 
   inline void BuilderCustom::ApplyInitialFontSize(BuilderState &builderState) noexcept

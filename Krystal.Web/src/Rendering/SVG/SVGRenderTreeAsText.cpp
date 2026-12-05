@@ -286,7 +286,7 @@ namespace krys::web
       WriteIfNotDefault(ts, u8"clip rule", style.ClipRule(), WindRule::NonZero);
     }
 
-    auto writeMarker = [&](utf8_stringview name, const style::SVGMarkerResource &value)
+    auto writeMarker = [&](utf8_stringview name, const css::computed::SVGMarkerResource &value)
     {
       auto *element = renderer.GetElement();
       if (!element)
@@ -625,7 +625,7 @@ namespace krys::web
         ts << u8"chunk 1 ";
         auto anchor = style.TextAnchor();
         bool isVerticalText = textBox.Renderer().GetWritingMode().IsVertical();
-        if (anchor == TextAnchor::Middle)
+        if (anchor == css::computed::TextAnchor::Middle)
         {
           ts << u8"(middle anchor";
           if (isVerticalText)
@@ -634,7 +634,7 @@ namespace krys::web
           }
           ts << u8") ";
         }
-        else if (anchor == TextAnchor::End)
+        else if (anchor == css::computed::TextAnchor::End)
         {
           ts << u8"(end anchor";
           if (isVerticalText)

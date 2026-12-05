@@ -24,32 +24,31 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Primitives/Url.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Values/KeywordMappings.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  // <paint> = none | <url>
-  // NOTE: `context-fill` and `context-stroke` are not implemented.
-  // https://svgwg.org/svg2-draft/painting.html#SpecifyingPaint
-  struct SVGMarkerResource : css::ValueOrKeyword<Url, css::keywords::None>
+  /// @brief Effects applied in a coordinate system other than the user one.
+  // <'vector-effect'> = none | non-scaling-stroke
+  // https://svgwg.org/svg2-draft/coords.html#VectorEffectProperty
+  enum class VectorEffect : uint8
   {
-    using Base::Base;
-
-    KRYS_NODISCARD bool IsNone() const noexcept
-    {
-      return IsKeyword();
-    }
-
-    KRYS_NODISCARD bool IsUrl() const noexcept
-    {
-      return IsValue();
-    }
-
-    KRYS_NODISCARD Maybe<Url> TryUrl() const noexcept
-    {
-      return TryValue();
-    }
+    None,
+    NonScalingStroke,
   };
+
+  consteval VectorEffect MaxEnumValue(VectorEffect) noexcept
+  {
+    return VectorEffect::NonScalingStroke;
+  }
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::SVGMarkerResource)
+namespace krys::web
+{
+#define KRYS_MAPPING_TYPE css::computed::VectorEffect
+#define KRYS_MAPPING_FOR_EACH(CASE) CASE(None) CASE(NonScalingStroke)
+  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
+#undef KRYS_MAPPING_TYPE
+#undef KRYS_MAPPING_FOR_EACH
+}

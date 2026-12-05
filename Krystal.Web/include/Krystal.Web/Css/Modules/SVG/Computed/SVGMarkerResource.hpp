@@ -1,6 +1,5 @@
 ﻿/*
- * Copyright (C) 2016-2023 Apple Inc. All rights reserved.
- * Copyright (C) 2024 Samuel Weinig <sam@webkit.org>
+ * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -25,23 +24,32 @@
 
 #pragma once
 
-#include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Web/Style/Values/Primitives/Url.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::computed
 {
-  struct PropertyParserState;
-  class TokenRange;
-  class Value;
-
-  namespace parse_property
+  // <paint> = none | <url>
+  // NOTE: `context-fill` and `context-stroke` are not implemented.
+  // https://svgwg.org/svg2-draft/painting.html#SpecifyingPaint
+  struct SVGMarkerResource : css::ValueOrKeyword<style::Url, css::keywords::None>
   {
-    // MARK: <'paint-order'> consuming
-    // https://svgwg.org/svg2-draft/painting.html#PaintOrderProperty
-    KRYS_NODISCARD RefPtr<Value> ConsumePaintOrder(TokenRange &tokens, PropertyParserState &state) noexcept;
+    using Base::Base;
 
-    // MARK: <'stroke-dasharray'> consuming
-    // https://svgwg.org/svg2-draft/painting.html#StrokeDashing
-    KRYS_NODISCARD RefPtr<Value> ConsumeStrokeDasharray(TokenRange &tokens,
-                                                        PropertyParserState &state) noexcept;
-  }
+    KRYS_NODISCARD bool IsNone() const noexcept
+    {
+      return IsKeyword();
+    }
+
+    KRYS_NODISCARD bool IsUrl() const noexcept
+    {
+      return IsValue();
+    }
+
+    KRYS_NODISCARD Maybe<style::Url> TryUrl() const noexcept
+    {
+      return TryValue();
+    }
+  };
 }
+
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGMarkerResource)

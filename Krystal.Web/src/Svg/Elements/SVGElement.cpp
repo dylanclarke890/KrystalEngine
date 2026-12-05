@@ -214,7 +214,7 @@ namespace krys::web
     return !Is<SVGElement>(*parent);
   }
 
-  web::ColorInterpolation SVGElement::GetColorInterpolation() const noexcept
+  css::computed::ColorInterpolation SVGElement::GetColorInterpolation() const noexcept
   {
     if (auto *renderer = Renderer())
     {
@@ -227,7 +227,7 @@ namespace krys::web
       return style->ColorInterpolationFilters();
     }
 
-    return web::ColorInterpolation::Auto;
+    return css::computed::ColorInterpolation::Auto;
   }
 
   void SVGElement::ReportAttributeParsingError(SVGParsingError error, const QualifiedName &name,

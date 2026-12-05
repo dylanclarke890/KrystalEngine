@@ -66,7 +66,7 @@ namespace krys::web
                                                                         const Document &document) noexcept;
 
     KRYS_NODISCARD static DOMStringAtom
-      FragmentIdentifierFromIRIString(const style::SVGMarkerResource &markerResource,
+      FragmentIdentifierFromIRIString(const css::computed::SVGMarkerResource &markerResource,
                                       const Document &document) noexcept;
 
     struct TargetElementResult
