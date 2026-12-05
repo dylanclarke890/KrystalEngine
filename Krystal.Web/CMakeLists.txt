@@ -499,6 +499,10 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp
   include/Krystal.Web/Css/Modules/Overflow/Computed/TextOverflow.hpp
   include/Krystal.Web/Css/Modules/Overflow/OverflowParsing.hpp
+  include/Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepAlign.hpp
+  include/Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepInsert.hpp
+  include/Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepRound.hpp
+  include/Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepSize.hpp
   include/Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarColor.hpp
   include/Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp
   include/Krystal.Web/Css/Modules/Scrollbars/ScrollbarsParsing.hpp
@@ -985,6 +989,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Overflow/Computed/BlockEllipsis.cpp
   src/Css/Modules/Overflow/Computed/ScrollbarGutter.cpp
   src/Css/Modules/Overflow/OverflowParsing.cpp
+  src/Css/Modules/Rhythm/Computed/BlockStepSize.cpp
   src/Css/Modules/Scrollbars/Computed/ScrollbarColor.cpp
   src/Css/Modules/Scrollbars/Computed/ScrollbarWidth.cpp
   src/Css/Modules/Scrollbars/ScrollbarsParsing.cpp
@@ -3423,7 +3428,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/Primitives/Ratio.hpp
   include/Krystal.Web/Style/Values/Primitives/UnevaluatedCalc.hpp
   include/Krystal.Web/Style/Values/Primitives/Url.hpp
-  include/Krystal.Web/Style/Values/Rhythm/BlockStepSize.hpp
   include/Krystal.Web/Style/Values/ScrollAnimations/ProgressTimelineAxes.hpp
   include/Krystal.Web/Style/Values/ScrollAnimations/ProgressTimelineName.hpp
   include/Krystal.Web/Style/Values/ScrollAnimations/ScrollFunction.hpp
@@ -3640,7 +3644,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/Primitives/Ratio.cpp
   src/Style/Values/Primitives/UnevaluatedCalc.cpp
   src/Style/Values/Primitives/Url.cpp
-  src/Style/Values/Rhythm/BlockStepSize.cpp
   src/Style/Values/ScrollAnimations/ProgressTimelineName.cpp
   src/Style/Values/ScrollAnimations/ScrollFunction.cpp
   src/Style/Values/ScrollAnimations/ViewFunction.cpp

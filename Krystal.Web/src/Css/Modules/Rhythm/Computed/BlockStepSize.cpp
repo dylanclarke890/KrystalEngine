@@ -23,7 +23,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Rhythm/BlockStepSize.hpp"
+#include "Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepSize.hpp"
 
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesBlending.hpp"
@@ -31,20 +31,22 @@
 namespace krys::web::style
 {
   // MARK: - Blending
-
-  bool Blending<BlockStepSize>::CanBlend(const BlockStepSize &a, const BlockStepSize &b) noexcept
+  bool Blending<css::computed::BlockStepSize>::CanBlend(const css::computed::BlockStepSize &a,
+                                                        const css::computed::BlockStepSize &b) noexcept
   {
     return !a.IsNone() && !b.IsNone();
   }
 
-  bool Blending<BlockStepSize>::RequiresInterpolationForAccumulativeIteration(const BlockStepSize &a,
-                                                                              const BlockStepSize &b) noexcept
+  bool Blending<css::computed::BlockStepSize>::RequiresInterpolationForAccumulativeIteration(
+    const css::computed::BlockStepSize &a, const css::computed::BlockStepSize &b) noexcept
   {
     return a.IsNone() != b.IsNone();
   }
 
-  BlockStepSize Blending<BlockStepSize>::Blend(const BlockStepSize &a, const BlockStepSize &b,
-                                               const BlendingContext &context) noexcept
+  css::computed::BlockStepSize
+    Blending<css::computed::BlockStepSize>::Blend(const css::computed::BlockStepSize &a,
+                                                  const css::computed::BlockStepSize &b,
+                                                  const BlendingContext &context) noexcept
   {
     if (context.IsDiscrete)
     {

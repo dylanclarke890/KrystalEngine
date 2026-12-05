@@ -48,6 +48,9 @@
 #include "Krystal.Web/Css/Modules/Overflow/Computed/OverflowContinue.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/TextOverflow.hpp"
+#include "Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepAlign.hpp"
+#include "Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepInsert.hpp"
+#include "Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepRound.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/BoxSizing.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/BorderCollapse.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp"
@@ -126,6 +129,7 @@ namespace krys::web
     struct AlignSelf;
     struct AspectRatio;
     struct BlockEllipsis;
+    struct BlockStepSize;
     struct BorderImage;
     struct BorderImageOutset;
     struct BorderImageRepeat;
@@ -196,7 +200,6 @@ namespace krys::web
     struct Animation;
     struct BackgroundLayer;
     struct BackgroundSize;
-    struct BlockStepSize;
     struct Clip;
     struct ClipPath;
     struct ColumnCount;

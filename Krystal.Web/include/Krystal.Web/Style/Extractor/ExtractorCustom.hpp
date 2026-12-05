@@ -956,30 +956,30 @@ namespace krys::web::style
     {
       auto blockStepSize = state.Style.BlockStepSize();
       bool hasBlockStepSize = blockStepSize != ComputedStyle::InitialBlockStepSize();
-      auto blockStepSizeValue = [&]() -> Maybe<BlockStepSize>
+      auto blockStepSizeValue = [&]() -> Maybe<css::computed::BlockStepSize>
       {
-        return hasBlockStepSize ? Maybe<BlockStepSize>(blockStepSize) : null;
+        return hasBlockStepSize ? Maybe<css::computed::BlockStepSize>(blockStepSize) : null;
       };
 
       auto blockStepInsert = state.Style.BlockStepInsert();
       bool hasBlockStepInsert = blockStepInsert != ComputedStyle::InitialBlockStepInsert();
-      auto blockStepInsertValue = [&]() -> Maybe<BlockStepInsert>
+      auto blockStepInsertValue = [&]() -> Maybe<css::computed::BlockStepInsert>
       {
-        return hasBlockStepInsert ? Maybe<BlockStepInsert>(blockStepInsert) : null;
+        return hasBlockStepInsert ? Maybe<css::computed::BlockStepInsert>(blockStepInsert) : null;
       };
 
       auto blockStepAlign = state.Style.BlockStepAlign();
       bool hasBlockStepAlign = blockStepAlign != ComputedStyle::InitialBlockStepAlign();
-      auto blockStepAlignValue = [&]() -> Maybe<BlockStepAlign>
+      auto blockStepAlignValue = [&]() -> Maybe<css::computed::BlockStepAlign>
       {
-        return hasBlockStepAlign ? Maybe<BlockStepAlign>(blockStepAlign) : null;
+        return hasBlockStepAlign ? Maybe<css::computed::BlockStepAlign>(blockStepAlign) : null;
       };
 
       auto blockStepRound = state.Style.BlockStepRound();
       bool hasBlockStepRound = blockStepRound != ComputedStyle::InitialBlockStepRound();
-      auto blockStepRoundValue = [&]() -> Maybe<BlockStepRound>
+      auto blockStepRoundValue = [&]() -> Maybe<css::computed::BlockStepRound>
       {
-        return hasBlockStepRound ? Maybe<BlockStepRound>(blockStepRound) : null;
+        return hasBlockStepRound ? Maybe<css::computed::BlockStepRound>(blockStepRound) : null;
       };
 
       if (!hasBlockStepSize && !hasBlockStepInsert && !hasBlockStepAlign && !hasBlockStepRound)

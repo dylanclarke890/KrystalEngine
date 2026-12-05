@@ -7,6 +7,7 @@
 #include "Krystal.Web/Css/Modules/Overflow/Computed/MaximumLines.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollbarGutter.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp"
+#include "Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepSize.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarColor.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp"
 #include "Krystal.Web/Css/Modules/Speech/Computed/SpeakAs.hpp"
@@ -28,7 +29,6 @@
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesBlending.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Rhythm/BlockStepSize.hpp"
 
 namespace krys::web::style::tests
 {
@@ -73,9 +73,9 @@ namespace krys::web::style::tests
 
     SECTION("block-step-size")
     {
-      CHECK(Convert<BlockStepSize>(PropertyId::BlockStepSize, u8"none").IsNone());
-      CHECK(Convert<BlockStepSize>(PropertyId::BlockStepSize, u8"10px").TryLength()
-            == BlockStepSize::Length {10});
+      CHECK(Convert<css::computed::BlockStepSize>(PropertyId::BlockStepSize, u8"none").IsNone());
+      CHECK(Convert<css::computed::BlockStepSize>(PropertyId::BlockStepSize, u8"10px").TryLength()
+            == css::computed::BlockStepSize::Length {10});
     }
 
     SECTION("stroke-width converts numbers to pixels")

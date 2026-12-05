@@ -1406,14 +1406,14 @@ namespace krys::web
 
     switch (child.Style().BlockStepInsert())
     {
-      case BlockStepInsert::MarginBox:
+      case css::computed::BlockStepInsert::MarginBox:
         block_step_sizing::DistributeExtraSpaceToChildMargins(child, extraSpace, Style().GetWritingMode());
         break;
-      case BlockStepInsert::ContentBox:
+      case css::computed::BlockStepInsert::ContentBox:
         block_step_sizing::DistributeExtraSpaceToChildContentArea(child, extraSpace,
                                                                   Style().GetWritingMode());
         break;
-      case BlockStepInsert::PaddingBox:
+      case css::computed::BlockStepInsert::PaddingBox:
         block_step_sizing::DistributeExtraSpaceToChildPadding(child, extraSpace, Style().GetWritingMode());
         break;
     }

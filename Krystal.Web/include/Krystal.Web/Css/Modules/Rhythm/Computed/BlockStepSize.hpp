@@ -27,11 +27,11 @@
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'block-step-size'> = none | <length [0,∞]>
   // https://www.w3.org/TR/css-rhythm-1/#propdef-block-step-size
-  struct BlockStepSize : css::ValueOrKeyword<Length<css::NonNegative, float>, css::keywords::None>
+  struct BlockStepSize : css::ValueOrKeyword<style::Length<css::NonNegative, float>, css::keywords::None>
   {
     using Base::Base;
     using Length = typename Base::Value;
@@ -51,20 +51,26 @@ namespace krys::web::style
       return TryValue();
     }
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Blending
 
   template <>
-  struct Blending<BlockStepSize>
+  struct Blending<css::computed::BlockStepSize>
   {
-    KRYS_NODISCARD static bool CanBlend(const BlockStepSize &, const BlockStepSize &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const css::computed::BlockStepSize &,
+                                        const css::computed::BlockStepSize &) noexcept;
 
-    KRYS_NODISCARD static bool RequiresInterpolationForAccumulativeIteration(const BlockStepSize &,
-                                                                             const BlockStepSize &) noexcept;
+    KRYS_NODISCARD static bool
+      RequiresInterpolationForAccumulativeIteration(const css::computed::BlockStepSize &,
+                                                    const css::computed::BlockStepSize &) noexcept;
 
-    KRYS_NODISCARD static BlockStepSize Blend(const BlockStepSize &, const BlockStepSize &,
-                                              const BlendingContext &) noexcept;
+    KRYS_NODISCARD static css::computed::BlockStepSize Blend(const css::computed::BlockStepSize &,
+                                                             const css::computed::BlockStepSize &,
+                                                             const BlendingContext &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::BlockStepSize)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BlockStepSize)

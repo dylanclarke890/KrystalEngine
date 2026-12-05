@@ -102,7 +102,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline BlockStepSize ForwardInheritedValue(const BlockStepSize &value) noexcept
+  KRYS_NODISCARD inline css::computed::BlockStepSize
+    ForwardInheritedValue(const css::computed::BlockStepSize &value) noexcept
   {
     auto copy = value;
     return copy;

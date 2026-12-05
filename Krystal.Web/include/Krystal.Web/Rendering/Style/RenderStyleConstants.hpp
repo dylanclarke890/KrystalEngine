@@ -684,28 +684,6 @@ namespace krys::web
     NonPassiveGestureStart = 1ull << 37,
   };
 
-  enum class BlockStepAlign : uint8
-  {
-    Auto,
-    Center,
-    Start,
-    End,
-  };
-
-  enum class BlockStepInsert : uint8
-  {
-    MarginBox,
-    PaddingBox,
-    ContentBox,
-  };
-
-  enum class BlockStepRound : uint8
-  {
-    Up,
-    Down,
-    Nearest,
-  };
-
   enum class NinePieceImageRule : uint8
   {
     Stretch,

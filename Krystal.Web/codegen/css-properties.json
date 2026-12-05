@@ -261,7 +261,7 @@
       },
       "specification": {
         "module": "css-rhythm",
-        "url": "https://drafts.csswg.org/css-rhythm/#block-step"
+        "url": "https://drafts.csswg.org/css-rhythm-1/#propdef-block-step"
       },
       "status": "in development"
     },
@@ -272,13 +272,13 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::BlockStepAlign",
+        "render-style-type": "css::computed::BlockStepAlign",
         "parser-grammar": "<<values>>",
         "parser-exported": true
       },
       "specification": {
         "module": "css-rhythm",
-        "url": "https://drafts.csswg.org/css-rhythm/#block-step-align"
+        "url": "https://drafts.csswg.org/css-rhythm-1/#propdef-block-step-align"
       },
       "status": "in development"
     },
@@ -289,13 +289,13 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::BlockStepInsert",
+        "render-style-type": "css::computed::BlockStepInsert",
         "parser-grammar": "<<values>>",
         "parser-exported": true
       },
       "specification": {
         "module": "css-rhythm",
-        "url": "https://drafts.csswg.org/css-rhythm/#block-step-insert"
+        "url": "https://drafts.csswg.org/css-rhythm-1/#propdef-block-step-insert"
       },
       "status": "in development"
     },
@@ -306,13 +306,13 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::BlockStepRound",
+        "render-style-type": "css::computed::BlockStepRound",
         "parser-grammar": "<<values>>",
         "parser-exported": true
       },
       "specification": {
         "module": "css-rhythm",
-        "url": "https://drafts.csswg.org/css-rhythm/#block-step-round"
+        "url": "https://drafts.csswg.org/css-rhythm-1/#propdef-block-step-round"
       },
       "status": "in development"
     },
@@ -322,13 +322,13 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::BlockStepSize",
+        "render-style-type": "css::computed::BlockStepSize",
         "parser-grammar": "none | <length [0,inf]>",
         "parser-exported": true
       },
       "specification": {
         "module": "css-rhythm",
-        "url": "https://drafts.csswg.org/css-rhythm/#block-step-size"
+        "url": "https://drafts.csswg.org/css-rhythm-1/#propdef-block-step-size"
       },
       "status": "in development"
     },

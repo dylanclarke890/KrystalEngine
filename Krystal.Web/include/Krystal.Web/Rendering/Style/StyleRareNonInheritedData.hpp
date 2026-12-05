@@ -40,6 +40,7 @@
 #include "Krystal.Web/Css/Modules/Overflow/Computed/MaximumLines.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollbarGutter.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp"
+#include "Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepSize.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/ContainIntrinsicSize.hpp"
 #include "Krystal.Web/Css/Modules/Viewport/Computed/Zoom.hpp"
@@ -61,7 +62,6 @@
 #include "Krystal.Web/Style/Values/Masking/MaskBorder.hpp"
 #include "Krystal.Web/Style/Values/PointerEvents/TouchAction.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
-#include "Krystal.Web/Style/Values/Rhythm/BlockStepSize.hpp"
 #include "Krystal.Web/Style/Values/ScrollAnimations/ProgressTimelineAxes.hpp"
 #include "Krystal.Web/Style/Values/ScrollAnimations/ProgressTimelineName.hpp"
 #include "Krystal.Web/Style/Values/ScrollAnimations/ScrollTimelines.hpp"
@@ -203,7 +203,7 @@ namespace krys::web
     style::PositionTryFallbacks PositionTryFallbacks;
     Maybe<size_t> UsedPositionOptionIndex;
 
-    style::BlockStepSize BlockStepSize;
+    css::computed::BlockStepSize BlockStepSize;
     unsigned BlockStepAlign : 2;
     unsigned BlockStepInsert : 2;
     unsigned BlockStepRound : 2;
