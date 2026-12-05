@@ -371,7 +371,7 @@ namespace krys::web::style
     return _nonInheritedData->RareData->ViewTimelines;
   }
 
-  inline const Animations &ComputedStyleBase::Animations() const
+  inline const css::computed::Animations &ComputedStyleBase::Animations() const
   {
     return _nonInheritedData->MiscData->Animations;
   }

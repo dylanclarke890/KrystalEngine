@@ -39,6 +39,9 @@
 #include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionTryFallbackTactic.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionTryOrder.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionVisibility.hpp"
+#include "Krystal.Web/Css/Modules/Animations/Computed/AnimationDirection.hpp"
+#include "Krystal.Web/Css/Modules/Animations/Computed/AnimationFillMode.hpp"
+#include "Krystal.Web/Css/Modules/Animations/Computed/AnimationPlayState.hpp"
 #include "Krystal.Web/Css/Modules/Backgrounds/Computed/FillAttachment.hpp"
 #include "Krystal.Web/Css/Modules/Backgrounds/Computed/FillBox.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Computed/BorderStyle.hpp"
@@ -813,24 +816,6 @@ namespace krys::web
 
 #define KRYS_MAPPING_TYPE NinePieceImageRule
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(Stretch) CASE(Round) CASE(Space) CASE(Repeat)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE AnimationDirection
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Normal) CASE(Alternate) CASE(Reverse) CASE(AlternateReverse)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE AnimationFillMode
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(None) CASE(Forwards) CASE(Backwards) CASE(Both)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE AnimationPlayState
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Running) CASE(Paused)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH

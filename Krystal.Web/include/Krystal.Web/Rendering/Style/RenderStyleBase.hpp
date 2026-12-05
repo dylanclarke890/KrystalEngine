@@ -297,7 +297,7 @@ namespace krys::web
 
     // MARK: Aggregates
 
-    inline style::Animations &EnsureAnimations() noexcept;
+    inline css::computed::Animations &EnsureAnimations() noexcept;
 
     inline css::computed::BackgroundLayers &EnsureBackgroundLayers() noexcept;
 
@@ -319,7 +319,7 @@ namespace krys::web
 
     KRYS_NODISCARD inline const OutlineValue &Outline() const noexcept;
 
-    KRYS_NODISCARD inline const style::Animations &Animations() const noexcept;
+    KRYS_NODISCARD inline const css::computed::Animations &Animations() const noexcept;
 
     KRYS_NODISCARD inline const css::computed::BackgroundLayers &BackgroundLayers() const noexcept;
 

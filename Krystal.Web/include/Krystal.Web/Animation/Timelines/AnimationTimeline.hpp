@@ -39,7 +39,7 @@ namespace krys::web
   class AnimationTimelinesController;
   class WebAnimation;
 
-  namespace style
+  namespace css::computed
   {
     struct SingleAnimationRange;
   }
@@ -136,7 +136,7 @@ namespace krys::web
     }
 
     /// @brief The attachment range of animations whose range is `normal`.
-    KRYS_NODISCARD virtual style::SingleAnimationRange DefaultRange() const noexcept;
+    KRYS_NODISCARD virtual css::computed::SingleAnimationRange DefaultRange() const noexcept;
 
     /// @brief Gives @p animation its position in the global animation list, if it has none yet.
     static void UpdateGlobalPosition(WebAnimation &animation) noexcept;

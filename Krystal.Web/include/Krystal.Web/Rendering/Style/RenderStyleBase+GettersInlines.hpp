@@ -417,7 +417,7 @@ namespace krys::web
     return _computedStyle.GetViewTimelines();
   }
 
-  inline const style::Animations &RenderStyleBase::Animations() const noexcept
+  inline const css::computed::Animations &RenderStyleBase::Animations() const noexcept
   {
     return _computedStyle.Animations();
   }

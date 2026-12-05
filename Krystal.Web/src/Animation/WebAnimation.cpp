@@ -33,11 +33,11 @@
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
-#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Properties/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Properties/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
@@ -2339,7 +2339,7 @@ namespace krys::web
     }
 
     auto rangeStart = ConvertToCSSValue(krys::move(rangeStartValue), ShareRefPtr(keyframeEffect->Target()),
-                                        style::SingleAnimationRangeType::Start);
+                                        css::computed::SingleAnimationRangeType::Start);
     if (_specifiedRangeStart == rangeStart)
     {
       return;
@@ -2361,7 +2361,7 @@ namespace krys::web
     }
 
     auto rangeEnd = ConvertToCSSValue(krys::move(rangeEndValue), ShareRefPtr(keyframeEffect->Target()),
-                                      style::SingleAnimationRangeType::End);
+                                      css::computed::SingleAnimationRangeType::End);
     if (_specifiedRangeEnd == rangeEnd)
     {
       return;
@@ -2374,8 +2374,8 @@ namespace krys::web
     }
   }
 
-  void
-    WebAnimation::SetRangeStartWithoutOverridingStyle(style::SingleAnimationRangeStart &&rangeStart) noexcept
+  void WebAnimation::SetRangeStartWithoutOverridingStyle(
+    css::computed::SingleAnimationRangeStart &&rangeStart) noexcept
   {
     if (_timelineRange.Start == rangeStart)
     {
@@ -2389,7 +2389,8 @@ namespace krys::web
     }
   }
 
-  void WebAnimation::SetRangeEndWithoutOverridingStyle(style::SingleAnimationRangeEnd &&rangeEnd) noexcept
+  void WebAnimation::SetRangeEndWithoutOverridingStyle(
+    css::computed::SingleAnimationRangeEnd &&rangeEnd) noexcept
   {
     if (_timelineRange.End == rangeEnd)
     {
@@ -2403,22 +2404,23 @@ namespace krys::web
     }
   }
 
-  const style::SingleAnimationRange &WebAnimation::Range() noexcept
+  const css::computed::SingleAnimationRange &WebAnimation::Range() noexcept
   {
     if (RefPtr keyframeEffect = ShareRefPtr(GetKeyframeEffect()))
     {
       RefPtr target = ShareRefPtr(keyframeEffect->Target());
       if (_specifiedRangeStart)
       {
-        _timelineRange.Start = style::DeprecatedConvertCSSValueToStyle<style::SingleAnimationRangeStart>(
-                                 target, *_specifiedRangeStart)
-                                 .value_or(style::SingleAnimationRangeStart {css::keywords::Normal {}});
+        _timelineRange.Start =
+          style::DeprecatedConvertCSSValueToStyle<css::computed::SingleAnimationRangeStart>(
+            target, *_specifiedRangeStart)
+            .value_or(css::computed::SingleAnimationRangeStart {css::keywords::Normal {}});
       }
       if (_specifiedRangeEnd)
       {
-        _timelineRange.End =
-          style::DeprecatedConvertCSSValueToStyle<style::SingleAnimationRangeEnd>(target, *_specifiedRangeEnd)
-            .value_or(style::SingleAnimationRangeEnd {css::keywords::Normal {}});
+        _timelineRange.End = style::DeprecatedConvertCSSValueToStyle<css::computed::SingleAnimationRangeEnd>(
+                               target, *_specifiedRangeEnd)
+                               .value_or(css::computed::SingleAnimationRangeEnd {css::keywords::Normal {}});
       }
     }
 

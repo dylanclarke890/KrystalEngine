@@ -1238,7 +1238,7 @@ class StyleProperty:
     @property
     def type_name_for_coordinated_value_list(self):
         if "animation-" in self.name:
-            return "Animations"
+            return "css::computed::Animations"
         if "transition-" in self.name:
             return "css::computed::Transitions"
         if "background-" in self.name:

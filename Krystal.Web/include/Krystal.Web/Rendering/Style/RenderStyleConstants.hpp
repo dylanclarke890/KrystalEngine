@@ -259,20 +259,6 @@ namespace krys::web
     NoCloseQuote,
   };
 
-  enum class AnimationFillMode : uint8
-  {
-    None,
-    Forwards,
-    Backwards,
-    Both,
-  };
-
-  enum class AnimationPlayState : bool
-  {
-    Running,
-    Paused,
-  };
-
   enum class WhiteSpace : uint8
   {
     Normal,
@@ -454,14 +440,6 @@ namespace krys::web
     Round,
     Space,
     Repeat,
-  };
-
-  enum class AnimationDirection : uint8
-  {
-    Normal,
-    Alternate,
-    Reverse,
-    AlternateReverse,
   };
 
   enum class Scroller : uint8

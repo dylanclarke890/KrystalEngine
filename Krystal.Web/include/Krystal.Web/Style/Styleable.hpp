@@ -27,9 +27,9 @@
 
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Modules/Animations/Computed/Animations.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Style/PseudoElementIdentifier.hpp"
-#include "Krystal.Web/Style/Values/Animations/Animations.hpp"
 
 namespace krys::web
 {
@@ -186,7 +186,7 @@ namespace krys::web::style
     /// @brief Whether @p animations names an `@keyframes` rule that didn't exist when the CSS animations were
     /// last updated.
     KRYS_NODISCARD bool
-      AnimationListContainsNewlyValidAnimation(const style::Animations &animations) const noexcept;
+      AnimationListContainsNewlyValidAnimation(const css::computed::Animations &animations) const noexcept;
 
     void ElementWasRemoved() const noexcept;
 

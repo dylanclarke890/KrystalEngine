@@ -32,6 +32,9 @@
 #include "Krystal.Maths/Geometry/GeometryForward.hpp"
 #include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
+#include "Krystal.Web/Css/Modules/Animations/Computed/AnimationDirection.hpp"
+#include "Krystal.Web/Css/Modules/Animations/Computed/AnimationFillMode.hpp"
+#include "Krystal.Web/Css/Modules/Animations/Computed/AnimationPlayState.hpp"
 #include "Krystal.Web/Css/Modules/Backgrounds/Computed/FillAttachment.hpp"
 #include "Krystal.Web/Css/Modules/Backgrounds/Computed/FillBox.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Computed/BorderStyle.hpp"
@@ -165,6 +168,7 @@ namespace krys::web
     struct AlignItems;
     struct AlignSelf;
     struct AnchorNames;
+    struct Animation;
     struct AspectRatio;
     struct BackgroundLayer;
     struct BackgroundSize;
@@ -293,6 +297,7 @@ namespace krys::web
     enum class TextAlign : uint8;
     enum class TextAlignLast : uint8;
 
+    using Animations = style::CoordinatedValueList<Animation>;
     using BackgroundLayers = style::CoordinatedValueList<BackgroundLayer>;
     using BorderRadiusValue = MinimallySerialisingSpaceSeparatedSize<style::LengthPercentage<NonNegative>>;
     using BorderSpacing = MinimallySerialisingSpaceSeparatedSize<style::Length<NonNegativeUnzoomed>>;
@@ -327,7 +332,6 @@ namespace krys::web
     class CustomPropertyData;
     class CustomPropertyRegistry;
 
-    struct Animation;
     struct FontFamilies;
     struct FontFamiliesView;
     struct FontFeatureSettings;
@@ -369,8 +373,6 @@ namespace krys::web
 
     template <typename>
     struct CoordinatedValueList;
-
-    using Animations = CoordinatedValueList<Animation>;
 
     constexpr auto PublicPseudoIDBits = 13;
     constexpr auto TextDecorationLineBits = 5;
@@ -673,7 +675,7 @@ namespace krys::web
 
       // MARK: Aggregates
 
-      inline Animations &EnsureAnimations();
+      inline css::computed::Animations &EnsureAnimations();
 
       inline css::computed::BackgroundLayers &EnsureBackgroundLayers();
 
@@ -695,7 +697,7 @@ namespace krys::web
 
       inline const OutlineValue &Outline() const;
 
-      inline const Animations &Animations() const;
+      inline const css::computed::Animations &Animations() const;
 
       inline const css::computed::BackgroundLayers &BackgroundLayers() const;
 

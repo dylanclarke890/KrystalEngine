@@ -24,10 +24,33 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Animations/Animation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/CoordinatedValueList.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Values/KeywordMappings.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  using Animations = CoordinatedValueList<Animation>;
+  /// @brief Whether an animation's values apply before it starts and after it ends.
+  // <single-animation-fill-mode> = none | forwards | backwards | both
+  // https://drafts.csswg.org/css-animations-1/#propdef-animation-fill-mode
+  enum class AnimationFillMode : uint8
+  {
+    None,
+    Forwards,
+    Backwards,
+    Both,
+  };
+
+  consteval AnimationFillMode MaxEnumValue(AnimationFillMode) noexcept
+  {
+    return AnimationFillMode::Both;
+  }
+}
+
+namespace krys::web
+{
+#define KRYS_MAPPING_TYPE css::computed::AnimationFillMode
+#define KRYS_MAPPING_FOR_EACH(CASE) CASE(None) CASE(Forwards) CASE(Backwards) CASE(Both)
+  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
+#undef KRYS_MAPPING_TYPE
+#undef KRYS_MAPPING_FOR_EACH
 }

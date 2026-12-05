@@ -105,8 +105,8 @@ namespace krys::web
 
   bool BlendingKeyframe::UsesRangeOffset() const noexcept
   {
-    return _specifiedOffset.Name != style::SingleAnimationRangeName::Omitted
-           && _specifiedOffset.Name != style::SingleAnimationRangeName::Normal;
+    return _specifiedOffset.Name != css::computed::SingleAnimationRangeName::Omitted
+           && _specifiedOffset.Name != css::computed::SingleAnimationRangeName::Normal;
   }
 
 #pragma endregion

@@ -25,11 +25,11 @@
 #pragma once
 
 #include "Krystal.Web/Animation/Timelines/TimelineRangeValue.hpp"
-#include "Krystal.Web/Style/Values/Animations/SingleAnimationRangeName.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRangeName.hpp"
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <single-animation-range-[start|end]> = [ normal | <length-percentage> | <timeline-range-name>
   //   <length-percentage>? ]
@@ -42,7 +42,7 @@ namespace krys::web::style
     End,
   };
 
-  struct SingleAnimationRangeLength : LengthWrapperBase<LengthPercentage<>>
+  struct SingleAnimationRangeLength : style::LengthWrapperBase<style::LengthPercentage<>>
   {
     using Base::Base;
 
@@ -192,36 +192,41 @@ namespace krys::web::style
       return Start.IsNormal() && End.IsNormal();
     }
   };
+}
+
+namespace krys::web::style
+{
+  template <>
+  struct DeprecatedCSSValueConversion<css::computed::SingleAnimationRangeStart>
+  {
+    KRYS_NODISCARD Maybe<css::computed::SingleAnimationRangeStart> operator()(const RefPtr<Element> &,
+                                                                              const css::Value &) noexcept;
+  };
+
+  template <>
+  struct DeprecatedCSSValueConversion<css::computed::SingleAnimationRangeEnd>
+  {
+    KRYS_NODISCARD Maybe<css::computed::SingleAnimationRangeEnd> operator()(const RefPtr<Element> &,
+                                                                            const css::Value &) noexcept;
+  };
 
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<SingleAnimationRangeStart>
+  struct CSSValueConversion<css::computed::SingleAnimationRangeStart>
   {
-    KRYS_NODISCARD SingleAnimationRangeStart operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::SingleAnimationRangeStart operator()(BuilderState &,
+                                                                       const css::Value &) noexcept;
   };
 
   template <>
-  struct CSSValueConversion<SingleAnimationRangeEnd>
+  struct CSSValueConversion<css::computed::SingleAnimationRangeEnd>
   {
-    KRYS_NODISCARD SingleAnimationRangeEnd operator()(BuilderState &, const css::Value &) noexcept;
-  };
-
-  template <>
-  struct DeprecatedCSSValueConversion<SingleAnimationRangeStart>
-  {
-    KRYS_NODISCARD Maybe<SingleAnimationRangeStart> operator()(const RefPtr<Element> &,
-                                                               const css::Value &) noexcept;
-  };
-
-  template <>
-  struct DeprecatedCSSValueConversion<SingleAnimationRangeEnd>
-  {
-    KRYS_NODISCARD Maybe<SingleAnimationRangeEnd> operator()(const RefPtr<Element> &,
-                                                             const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::SingleAnimationRangeEnd operator()(BuilderState &,
+                                                                     const css::Value &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::SingleAnimationRangeLength)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::SingleAnimationRangeStart)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::SingleAnimationRangeEnd)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SingleAnimationRangeLength)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SingleAnimationRangeStart)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SingleAnimationRangeEnd)

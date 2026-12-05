@@ -23,9 +23,9 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Animations/Animation.hpp"
+#include "Krystal.Web/Css/Modules/Animations/Computed/Animation.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   Animation::Animation() noexcept : _data {AnimationData::Create()}
   {

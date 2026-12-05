@@ -93,7 +93,7 @@ namespace krys::web
     /// @brief Brings the animation up to date with the owning element's style.
     void FlushPendingStyleChanges() const noexcept;
 
-    KRYS_NODISCARD virtual AnimationPlayState BackingAnimationPlayState() const noexcept = 0;
+    KRYS_NODISCARD virtual css::computed::AnimationPlayState BackingAnimationPlayState() const noexcept = 0;
 
     KRYS_NODISCARD virtual const krys::TimingFunction &BackingAnimationTimingFunction() const noexcept = 0;
 

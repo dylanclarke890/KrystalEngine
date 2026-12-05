@@ -25,16 +25,16 @@
 
 #include "Krystal.Web/Animation/Timelines/TimelineRangeValue.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Style/Values/Animations/SingleAnimationRange.hpp"
 
 namespace krys::web
 {
   RefPtr<css::Value> ConvertToCSSValue(TimelineRangeValue value, const RefPtr<web::Element> &element,
-                                       style::SingleAnimationRangeType type) noexcept
+                                       css::computed::SingleAnimationRangeType type) noexcept
   {
     if (!element)
     {

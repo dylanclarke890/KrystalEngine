@@ -374,6 +374,17 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionTryOrder.hpp
   include/Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionVisibility.hpp
   include/Krystal.Web/Css/Modules/AnchorPosition/PositionTryParsing.hpp
+  include/Krystal.Web/Css/Modules/Animations/AnimationsParsing.hpp
+  include/Krystal.Web/Css/Modules/Animations/Computed/Animation.hpp
+  include/Krystal.Web/Css/Modules/Animations/Computed/AnimationDirection.hpp
+  include/Krystal.Web/Css/Modules/Animations/Computed/AnimationFillMode.hpp
+  include/Krystal.Web/Css/Modules/Animations/Computed/AnimationPlayState.hpp
+  include/Krystal.Web/Css/Modules/Animations/Computed/Animations.hpp
+  include/Krystal.Web/Css/Modules/Animations/Computed/SingleAnimationDelay.hpp
+  include/Krystal.Web/Css/Modules/Animations/Computed/SingleAnimationDuration.hpp
+  include/Krystal.Web/Css/Modules/Animations/Computed/SingleAnimationIterationCount.hpp
+  include/Krystal.Web/Css/Modules/Animations/Computed/SingleAnimationName.hpp
+  include/Krystal.Web/Css/Modules/Animations/Computed/SingleAnimationTimeline.hpp
   include/Krystal.Web/Css/Modules/Backgrounds/BackgroundsParsing.hpp
   include/Krystal.Web/Css/Modules/Backgrounds/Computed/BackgroundLayer.hpp
   include/Krystal.Web/Css/Modules/Backgrounds/Computed/BackgroundLayers.hpp
@@ -876,7 +887,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/PrimitiveValueMappings.hpp
   include/Krystal.Web/Css/Properties/Consumers/AngleDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/AnglePercentageDefinitions.hpp
-  include/Krystal.Web/Css/Properties/Consumers/Animations.hpp
   include/Krystal.Web/Css/Properties/Consumers/Attr.hpp
   include/Krystal.Web/Css/Properties/Consumers/FlexDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/Font.hpp
@@ -1081,6 +1091,10 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/AnchorPosition/Computed/PositionAreaTrack.cpp
   src/Css/Modules/AnchorPosition/Computed/PositionTryFallback.cpp
   src/Css/Modules/AnchorPosition/PositionTryParsing.cpp
+  src/Css/Modules/Animations/AnimationsParsing.cpp
+  src/Css/Modules/Animations/Computed/Animation.cpp
+  src/Css/Modules/Animations/Computed/SingleAnimationName.cpp
+  src/Css/Modules/Animations/Computed/SingleAnimationTimeline.cpp
   src/Css/Modules/Backgrounds/BackgroundsParsing.cpp
   src/Css/Modules/Backgrounds/Computed/BackgroundLayer.cpp
   src/Css/Modules/Backgrounds/Computed/BackgroundSize.cpp
@@ -1395,7 +1409,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/CSSOM/MediaList.cpp
   src/Css/CSSOM/MediaQueryList.cpp
   src/Css/CSSOM/MediaQueryListEvent.cpp
-  src/Css/Properties/Consumers/Animations.cpp
   src/Css/Properties/Consumers/Attr.cpp
   src/Css/Properties/Consumers/Font.cpp
   src/Css/Properties/Consumers/Ident.cpp
@@ -3575,15 +3588,8 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/TreeResolver.hpp
   include/Krystal.Web/Style/Update.hpp
   include/Krystal.Web/Style/Validity.hpp
-  include/Krystal.Web/Style/Values/Animations/Animation.hpp
-  include/Krystal.Web/Style/Values/Animations/Animations.hpp
-  include/Krystal.Web/Style/Values/Animations/SingleAnimationDelay.hpp
-  include/Krystal.Web/Style/Values/Animations/SingleAnimationDuration.hpp
-  include/Krystal.Web/Style/Values/Animations/SingleAnimationIterationCount.hpp
-  include/Krystal.Web/Style/Values/Animations/SingleAnimationName.hpp
-  include/Krystal.Web/Style/Values/Animations/SingleAnimationRange.hpp
-  include/Krystal.Web/Style/Values/Animations/SingleAnimationRangeName.hpp
-  include/Krystal.Web/Style/Values/Animations/SingleAnimationTimeline.hpp
+  include/Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.hpp
+  include/Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRangeName.hpp
   include/Krystal.Web/Style/Values/CSSValueConversion.hpp
   include/Krystal.Web/Style/Values/Fonts/FontFamily.hpp
   include/Krystal.Web/Style/Values/Fonts/FontFamilyName.hpp
@@ -3704,11 +3710,8 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/TransformResolver.cpp
   src/Style/TreeResolver.cpp
   src/Style/Update.cpp
-  src/Style/Values/Animations/Animation.cpp
-  src/Style/Values/Animations/SingleAnimationName.cpp
-  src/Style/Values/Animations/SingleAnimationRange.cpp
-  src/Style/Values/Animations/SingleAnimationRangeName.cpp
-  src/Style/Values/Animations/SingleAnimationTimeline.cpp
+  src/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.cpp
+  src/Css/Modules/ScrollAnimations/Computed/SingleAnimationRangeName.cpp
   src/Style/Values/Fonts/FontFamily.cpp
   src/Style/Values/Fonts/FontFamilyName.cpp
   src/Style/Values/Fonts/FontFeatureSettings.cpp

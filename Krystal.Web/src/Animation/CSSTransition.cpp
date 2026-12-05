@@ -105,9 +105,9 @@ namespace krys::web
     return AnimatablePropertyAsString(_property);
   }
 
-  AnimationPlayState CSSTransition::BackingAnimationPlayState() const noexcept
+  css::computed::AnimationPlayState CSSTransition::BackingAnimationPlayState() const noexcept
   {
-    return AnimationPlayState::Running;
+    return css::computed::AnimationPlayState::Running;
   }
 
   const TimingFunction &CSSTransition::BackingAnimationTimingFunction() const noexcept

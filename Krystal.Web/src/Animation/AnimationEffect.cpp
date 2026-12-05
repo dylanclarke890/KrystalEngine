@@ -510,7 +510,7 @@ namespace krys::web
   }
 
   void AnimationEffect::AnimationProgressBasedTimelineSourceDidChangeMetrics(
-    const style::SingleAnimationRange &animationAttachmentRange) noexcept
+    const css::computed::SingleAnimationRange &animationAttachmentRange) noexcept
   {
     if (!animationAttachmentRange.IsDefault())
     {

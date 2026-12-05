@@ -1682,14 +1682,14 @@
           "animation-range-start",
           "animation-range-end"
         ],
-        "parser-function": "ConsumeAnimationShorthand",
+        "parser-function": "parse_property::ConsumeAnimationShorthand",
         "parser-grammar": "<single-animation>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
         "module": "css-animations",
-        "url": "https://www.w3.org/TR/css3-animations/#animation-shorthand-property"
+        "url": "https://drafts.csswg.org/css-animations-1/#propdef-animation"
       }
     },
     "animation-composition": {
@@ -1710,7 +1710,7 @@
       },
       "specification": {
         "module": "css-animations",
-        "url": "https://drafts.csswg.org/css-animations-2/#animation-composition"
+        "url": "https://drafts.csswg.org/css-animations-2/#propdef-animation-composition"
       }
     },
     "animation-delay": {
@@ -1719,7 +1719,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "Delay",
-        "coordinated-value-list-property-item-type": "style::SingleAnimationDelay",
+        "coordinated-value-list-property-item-type": "css::computed::SingleAnimationDelay",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_nonInheritedData",
@@ -1731,7 +1731,7 @@
       },
       "specification": {
         "module": "css-animations",
-        "url": "https://www.w3.org/TR/css3-animations/#animation-delay-property"
+        "url": "https://drafts.csswg.org/css-animations-1/#propdef-animation-delay"
       }
     },
     "animation-direction": {
@@ -1741,7 +1741,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "Direction",
-        "coordinated-value-list-property-item-type": "web::AnimationDirection",
+        "coordinated-value-list-property-item-type": "css::computed::AnimationDirection",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_nonInheritedData",
@@ -1753,7 +1753,7 @@
       },
       "specification": {
         "module": "css-animations",
-        "url": "https://www.w3.org/TR/css3-animations/#animation-direction-property"
+        "url": "https://drafts.csswg.org/css-animations-1/#propdef-animation-direction"
       }
     },
     "animation-duration": {
@@ -1762,7 +1762,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "Duration",
-        "coordinated-value-list-property-item-type": "style::SingleAnimationDuration",
+        "coordinated-value-list-property-item-type": "css::computed::SingleAnimationDuration",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_nonInheritedData",
@@ -1775,7 +1775,7 @@
       },
       "specification": {
         "module": "css-animations",
-        "url": "https://drafts.csswg.org/css-animations-2/#animation-duration",
+        "url": "https://drafts.csswg.org/css-animations-2/#propdef-animation-duration",
         "documentation-url": "https://developer.mozilla.org/en-US/docs/Web/CSS/animation-duration"
       }
     },
@@ -1786,7 +1786,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "FillMode",
-        "coordinated-value-list-property-item-type": "web::AnimationFillMode",
+        "coordinated-value-list-property-item-type": "css::computed::AnimationFillMode",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_nonInheritedData",
@@ -1798,7 +1798,7 @@
       },
       "specification": {
         "module": "css-animations",
-        "url": "https://www.w3.org/TR/css3-animations/#animation-fill-mode-property"
+        "url": "https://drafts.csswg.org/css-animations-1/#propdef-animation-fill-mode"
       }
     },
     "animation-iteration-count": {
@@ -1807,7 +1807,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "IterationCount",
-        "coordinated-value-list-property-item-type": "style::SingleAnimationIterationCount",
+        "coordinated-value-list-property-item-type": "css::computed::SingleAnimationIterationCount",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_nonInheritedData",
@@ -1819,7 +1819,7 @@
       },
       "specification": {
         "module": "css-animations",
-        "url": "https://www.w3.org/TR/css3-animations/#animation-iteration-count-property"
+        "url": "https://drafts.csswg.org/css-animations-1/#propdef-animation-iteration-count"
       }
     },
     "animation-name": {
@@ -1829,7 +1829,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "Name",
-        "coordinated-value-list-property-item-type": "style::SingleAnimationName",
+        "coordinated-value-list-property-item-type": "css::computed::SingleAnimationName",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_nonInheritedData",
@@ -1841,7 +1841,7 @@
       },
       "specification": {
         "module": "css-animations",
-        "url": "https://www.w3.org/TR/css3-animations/#animation-name-property"
+        "url": "https://drafts.csswg.org/css-animations-1/#propdef-animation-name"
       }
     },
     "animation-play-state": {
@@ -1851,7 +1851,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "PlayState",
-        "coordinated-value-list-property-item-type": "web::AnimationPlayState",
+        "coordinated-value-list-property-item-type": "css::computed::AnimationPlayState",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_nonInheritedData",
@@ -1863,7 +1863,7 @@
       },
       "specification": {
         "module": "css-animations",
-        "url": "https://www.w3.org/TR/css3-animations/#animation-play-state-property"
+        "url": "https://drafts.csswg.org/css-animations-1/#propdef-animation-play-state"
       }
     },
     "animation-range": {
@@ -1871,14 +1871,14 @@
         "longhands": ["animation-range-start", "animation-range-end"],
         "coordinated-value-list-property": true,
         "separator": ",",
-        "parser-function": "ConsumeAnimationRangeShorthand",
+        "parser-function": "parse_property::ConsumeAnimationRangeShorthand",
         "parser-grammar": "[ <'animation-range-start'> <'animation-range-end'>? ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
         "module": "scroll-animations",
-        "url": "https://drafts.csswg.org/scroll-animations-1/#animation-range"
+        "url": "https://drafts.csswg.org/scroll-animations-1/#propdef-animation-range"
       }
     },
     "animation-range-start": {
@@ -1896,7 +1896,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "RangeStart",
-        "coordinated-value-list-property-item-type": "style::SingleAnimationRangeStart",
+        "coordinated-value-list-property-item-type": "css::computed::SingleAnimationRangeStart",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_nonInheritedData",
@@ -1926,7 +1926,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "RangeEnd",
-        "coordinated-value-list-property-item-type": "style::SingleAnimationRangeEnd",
+        "coordinated-value-list-property-item-type": "css::computed::SingleAnimationRangeEnd",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_nonInheritedData",
@@ -1948,7 +1948,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "Timeline",
-        "coordinated-value-list-property-item-type": "style::SingleAnimationTimeline",
+        "coordinated-value-list-property-item-type": "css::computed::SingleAnimationTimeline",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_nonInheritedData",
@@ -1959,7 +1959,7 @@
       },
       "specification": {
         "module": "css-animations",
-        "url": "https://drafts.csswg.org/css-animations-2/#animation-timeline"
+        "url": "https://drafts.csswg.org/css-animations-2/#propdef-animation-timeline"
       }
     },
     "animation-timing-function": {

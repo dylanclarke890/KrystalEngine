@@ -41,7 +41,7 @@ namespace krys::web
     class PrimitiveValue;
   }
 
-  namespace style
+  namespace css::computed
   {
     enum class SingleAnimationRangeName : uint8;
   }
@@ -159,18 +159,18 @@ namespace krys::web
 
     KRYS_NODISCARD RefPtr<web::Element> SourceIgnoringPendingStyle() const noexcept override;
 
-    KRYS_NODISCARD style::SingleAnimationRange DefaultRange() const noexcept final;
+    KRYS_NODISCARD css::computed::SingleAnimationRange DefaultRange() const noexcept final;
 
-    KRYS_NODISCARD Pair<WebAnimationTime, WebAnimationTime>
-      IntervalForAttachmentRange(const style::SingleAnimationRange &attachmentRange) const noexcept final;
+    KRYS_NODISCARD Pair<WebAnimationTime, WebAnimationTime> IntervalForAttachmentRange(
+      const css::computed::SingleAnimationRange &attachmentRange) const noexcept final;
 
     /// @brief The start and end of @p attachmentRange, as offsets (0 to 1) of this timeline.
-    KRYS_NODISCARD Pair<double, double>
-      OffsetIntervalForAttachmentRange(const style::SingleAnimationRange &attachmentRange) const noexcept;
+    KRYS_NODISCARD Pair<double, double> OffsetIntervalForAttachmentRange(
+      const css::computed::SingleAnimationRange &attachmentRange) const noexcept;
 
     /// @brief The start and end of the named timeline range @p name, as offsets (0 to 1) of this timeline.
     KRYS_NODISCARD Pair<double, double>
-      OffsetIntervalForTimelineRangeName(style::SingleAnimationRangeName name) const noexcept;
+      OffsetIntervalForTimelineRangeName(css::computed::SingleAnimationRangeName name) const noexcept;
 
   private:
     explicit ViewTimeline(ScrollAxis axis) noexcept;
@@ -183,11 +183,11 @@ namespace krys::web
 
     KRYS_NODISCARD Pair<double, double>
       IntervalForTimelineRangeName(const ScrollTimeline::Data &data,
-                                   style::SingleAnimationRangeName name) const noexcept;
+                                   css::computed::SingleAnimationRangeName name) const noexcept;
 
     template <typename F>
     KRYS_NODISCARD double MapOffsetToTimelineRange(const ScrollTimeline::Data &data,
-                                                   style::SingleAnimationRangeName name,
+                                                   css::computed::SingleAnimationRangeName name,
                                                    F valueWithinSubjectRange) const noexcept;
 
     KRYS_NODISCARD bool IsViewTimeline() const noexcept final

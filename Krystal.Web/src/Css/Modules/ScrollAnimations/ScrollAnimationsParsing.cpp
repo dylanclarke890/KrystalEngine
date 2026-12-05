@@ -24,8 +24,10 @@
  */
 
 #include "Krystal.Web/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/LengthPercentageDefinitions.hpp"
+#include "Krystal.Web/Css/Properties/Consumers/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Primitives.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserResult.hpp"
@@ -38,7 +40,6 @@
 #include "Krystal.Web/Css/Values/ScrollValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
 #include "Krystal.Web/Css/Values/ViewValue.hpp"
-#include "Krystal.Web/Style/Values/Animations/SingleAnimationRange.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -173,7 +174,7 @@ namespace krys::web::css::parse_property
   }
 
   RefPtr<Value> ConsumeSingleAnimationRange(TokenRange &tokens, PropertyParserState &state,
-                                            style::SingleAnimationRangeType type) noexcept
+                                            css::computed::SingleAnimationRangeType type) noexcept
   {
     // <'animation-range-{start|end}'> = normal | <length-percentage> | <timeline-range-name>
     // <length-percentage>? https://drafts.csswg.org/scroll-animations-1/#propdef-animation-range-start
@@ -186,7 +187,7 @@ namespace krys::web::css::parse_property
       }
 
       auto percentageValue = value.ResolveAsPercentageWithoutConversionData();
-      if (type == style::SingleAnimationRangeType::Start)
+      if (type == css::computed::SingleAnimationRangeType::Start)
       {
         return percentageValue == 0;
       }
@@ -224,16 +225,16 @@ namespace krys::web::css::parse_property
 
   RefPtr<Value> ConsumeSingleAnimationRangeStart(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    return ConsumeSingleAnimationRange(tokens, state, style::SingleAnimationRangeType::Start);
+    return ConsumeSingleAnimationRange(tokens, state, css::computed::SingleAnimationRangeType::Start);
   }
 
   RefPtr<Value> ConsumeSingleAnimationRangeEnd(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    return ConsumeSingleAnimationRange(tokens, state, style::SingleAnimationRangeType::End);
+    return ConsumeSingleAnimationRange(tokens, state, css::computed::SingleAnimationRangeType::End);
   }
 
   RefPtr<Value> ParseSingleAnimationRange(const CSSOMString &input, const ParserContext &context,
-                                          style::SingleAnimationRangeType type) noexcept
+                                          css::computed::SingleAnimationRangeType type) noexcept
   {
     auto inputStream = InputStream(input);
     auto tokenizer = Tokenizer(inputStream);
@@ -389,6 +390,80 @@ namespace krys::web::css::parse_property
                                           ValueList::CreateCommaSeparated(krys::move(axesList)));
     result.AddPropertyForCurrentShorthand(state, PropertyId::ViewTimelineInset,
                                           ValueList::CreateCommaSeparated(krys::move(insetsList)));
+
+    return true;
+  }
+
+  bool ConsumeAnimationRangeShorthand(TokenRange &tokens, PropertyParserState &state,
+                                      const PropertyShorthand &, PropertyParserResult &result) noexcept
+  {
+    ValueListBuilder startList;
+    ValueListBuilder endList;
+
+    do
+    {
+      RefPtr<Value> start = ConsumeSingleAnimationRangeStart(tokens, state);
+      if (!start)
+      {
+        return false;
+      }
+      tokens.DiscardWhitespace();
+
+      RefPtr<Value> end;
+      if (tokens.IsAtEnd() || tokens.Peek().Type() == TokenType::Comma)
+      {
+        // From the spec: If <'animation-range-end'> is omitted and <'animation-range-start'> includes a
+        // component, then animation-range-end is set to that same and 100%. Otherwise, any omitted longhand
+        // is set to its initial value.
+        auto RangeEndValueForStartValue = [](const Value &value)
+        {
+          auto IsRangeOffset = [](auto &value)
+          {
+            return value.IsLength() || value.IsPercentage() || value.IsCalcPercentageWithLength();
+          };
+
+          if (auto *primitiveValue = DynamicDowncast<PrimitiveValue>(value);
+              primitiveValue && IsRangeOffset(*primitiveValue))
+          {
+            return PrimitiveValue::Create(ValueId::Normal);
+          }
+
+          return PrimitiveValue::Create(value.ValueId());
+        };
+
+        if (auto *startPrimitiveValue = DynamicDowncast<PrimitiveValue>(start.get()))
+        {
+          end = RangeEndValueForStartValue(*startPrimitiveValue);
+        }
+        else
+        {
+          auto *startPair = Downcast<ValuePair>(start.get());
+          end = RangeEndValueForStartValue(startPair->First());
+        }
+      }
+      else
+      {
+        end = ConsumeSingleAnimationRangeEnd(tokens, state);
+        tokens.DiscardWhitespace();
+        if (!end)
+        {
+          return false;
+        }
+      }
+
+      startList.push_back(krys::move(start));
+      endList.push_back(krys::move(end));
+    } while (ConsumeComma(tokens));
+
+    if (!tokens.IsAtEnd())
+    {
+      return false;
+    }
+
+    result.AddPropertyForCurrentShorthand(state, PropertyId::AnimationRangeStart,
+                                          ValueList::CreateCommaSeparated(krys::move(startList)));
+    result.AddPropertyForCurrentShorthand(state, PropertyId::AnimationRangeEnd,
+                                          ValueList::CreateCommaSeparated(krys::move(endList)));
 
     return true;
   }

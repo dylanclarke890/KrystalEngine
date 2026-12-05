@@ -296,7 +296,7 @@ namespace krys::web::style
 
   // MARK: - Aggregates
 
-  inline Animations &ComputedStyleBase::EnsureAnimations()
+  inline css::computed::Animations &ComputedStyleBase::EnsureAnimations()
   {
     return _nonInheritedData.Access().MiscData.Access().Animations.Access();
   }

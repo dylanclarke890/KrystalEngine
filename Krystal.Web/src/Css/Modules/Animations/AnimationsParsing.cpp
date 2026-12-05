@@ -23,12 +23,20 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Properties/Consumers/Animations.hpp"
+#include "Krystal.Web/Css/Modules/Animations/AnimationsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Easing/EasingParsing.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
+#include "Krystal.Web/Css/Properties/Consumers/MetaConsumer.hpp"
+#include "Krystal.Web/Css/Properties/Consumers/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/PercentageDefinitions.hpp"
+#include "Krystal.Web/Css/Properties/Consumers/Primitives.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Properties/Consumers/TimeDefinitions.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/Css/Properties/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Syntax/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Syntax/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
@@ -186,5 +194,146 @@ namespace krys::web::css::parse_property
     }
 
     return ConsumeCustomIdent(tokens);
+  }
+
+  bool ConsumeAnimationShorthand(TokenRange &tokens, PropertyParserState &state,
+                                 const PropertyShorthand &shorthand, PropertyParserResult &result) noexcept
+  {
+    auto ConsumeAnimationValueForShorthand = [&](PropertyId property) -> RefPtr<Value>
+    {
+      switch (property)
+      {
+        case PropertyId::AnimationDelay:
+        {
+          return PrimitiveValueResolver<Time<>>::ConsumeAndResolve(tokens, state);
+        }
+        case PropertyId::AnimationDirection:
+        {
+          return PropertyParsing::ConsumeSingleAnimationDirection(tokens);
+        }
+        case PropertyId::AnimationDuration:
+        {
+          return PropertyParsing::ConsumeSingleAnimationDuration(tokens, state);
+        }
+        case PropertyId::AnimationFillMode:
+        {
+          return PropertyParsing::ConsumeSingleAnimationFillMode(tokens);
+        }
+        case PropertyId::AnimationIterationCount:
+        {
+          return PropertyParsing::ConsumeSingleAnimationIterationCount(tokens, state);
+        }
+        case PropertyId::AnimationName:
+        {
+          return PropertyParsing::ConsumeSingleAnimationName(tokens, state);
+        }
+        case PropertyId::AnimationPlayState:
+        {
+          return PropertyParsing::ConsumeSingleAnimationPlayState(tokens);
+        }
+        case PropertyId::AnimationComposition:
+        {
+          return PropertyParsing::ConsumeSingleAnimationComposition(tokens);
+        }
+        case PropertyId::AnimationTimeline:
+        case PropertyId::AnimationRangeStart:
+        case PropertyId::AnimationRangeEnd:
+        {
+          return nullptr; // reset-only longhands
+        }
+        case PropertyId::AnimationTimingFunction:
+        {
+          return ConsumeEasingFunction(tokens, state);
+        }
+        case PropertyId::TransitionBehavior:
+        {
+          return PropertyParsing::ConsumeTransitionBehaviorValue(tokens);
+        }
+        default:
+        {
+          krys_debug_assert(false);
+          return nullptr;
+        }
+      }
+    };
+
+    const size_t longhandCount = shorthand.Size();
+    const size_t maxLonghandCount = 11uz;
+    krys_debug_assert(longhandCount <= maxLonghandCount);
+
+    auto shorthandProperties = shorthand.Properties();
+    Array<ValueListBuilder, maxLonghandCount> longhands;
+
+    auto IsResetOnlyLonghand = [](PropertyId longhand)
+    {
+      switch (longhand)
+      {
+        case PropertyId::AnimationTimeline:
+        case PropertyId::AnimationRangeStart:
+        case PropertyId::AnimationRangeEnd:
+        {
+          return true;
+        }
+        default:
+        {
+          return false;
+        }
+      }
+    };
+
+    do
+    {
+      Array<bool, maxLonghandCount> parsedLonghand = {};
+      do
+      {
+        bool foundProperty = false;
+        for (size_t i = 0uz; i < longhandCount; ++i)
+        {
+          if (parsedLonghand[i])
+          {
+            continue;
+          }
+
+          if (auto value = ConsumeAnimationValueForShorthand(shorthandProperties[i]))
+          {
+            parsedLonghand[i] = true;
+            foundProperty = true;
+            longhands[i].push_back(ShareRef(*value));
+            break;
+          }
+        }
+
+        if (!foundProperty)
+        {
+          return false;
+        }
+      } while (!tokens.IsAtEnd() && tokens.Peek().Type() != TokenType::Comma);
+
+      for (size_t i = 0uz; i < longhandCount; ++i)
+      {
+        if (!parsedLonghand[i] && !IsResetOnlyLonghand(shorthandProperties[i]))
+        {
+          longhands[i].push_back(ShareRef(PrimitiveValue::ImplicitInitialValue()));
+        }
+
+        parsedLonghand[i] = false;
+      }
+    } while (ConsumeComma(tokens));
+
+    for (size_t i = 0uz; i < longhandCount; ++i)
+    {
+      auto &list = longhands[i];
+      if (list.empty()) // reset-only property
+      {
+        result.AddPropertyForCurrentShorthand(state, shorthandProperties[i], nullptr);
+      }
+      else
+      {
+        result.AddPropertyForCurrentShorthand(state, shorthandProperties[i],
+                                              ValueList::CreateCommaSeparated(krys::move(list)));
+      }
+    }
+
+    return tokens.IsAtEnd();
   }
 }

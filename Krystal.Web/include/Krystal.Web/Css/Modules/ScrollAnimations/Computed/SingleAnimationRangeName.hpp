@@ -34,37 +34,42 @@ namespace krys::web
   {
     enum class ValueId : uint16;
   }
+}
 
-  namespace style
+namespace krys::web::css::computed
+{
+  // <timeline-range-name> = cover | contain | entry | exit | entry-crossing | exit-crossing
+  // https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-cover
+  // https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-contain
+  // https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-entry
+  // https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-exit
+  // https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-entry-crossing
+  // https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-exit-crossing
+
+  enum class SingleAnimationRangeName : uint8
   {
-    // <timeline-range-name> = cover | contain | entry | exit | entry-crossing | exit-crossing
-    // https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-cover
-    // https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-contain
-    // https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-entry
-    // https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-exit
-    // https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-entry-crossing
-    // https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-exit-crossing
+    Normal,
+    Omitted,
+    Cover,
+    Contain,
+    Entry,
+    Exit,
+    EntryCrossing,
+    ExitCrossing,
+  };
+}
 
-    enum class SingleAnimationRangeName : uint8
-    {
-      Normal,
-      Omitted,
-      Cover,
-      Contain,
-      Entry,
-      Exit,
-      EntryCrossing,
-      ExitCrossing,
-    };
+namespace krys::web::style
+{
+  KRYS_NODISCARD css::ValueId
+    ConvertSingleAnimationRangeNameToValueId(css::computed::SingleAnimationRangeName) noexcept;
 
-    KRYS_NODISCARD css::ValueId ConvertSingleAnimationRangeNameToValueId(SingleAnimationRangeName) noexcept;
+  KRYS_NODISCARD css::computed::SingleAnimationRangeName
+    ConvertValueIdToSingleAnimationRangeName(css::ValueId) noexcept;
 
-    KRYS_NODISCARD SingleAnimationRangeName ConvertValueIdToSingleAnimationRangeName(css::ValueId) noexcept;
+  KRYS_NODISCARD
+  CSSOMString ConvertSingleAnimationRangeNameToRangeString(css::computed::SingleAnimationRangeName) noexcept;
 
-    KRYS_NODISCARD
-    CSSOMString ConvertSingleAnimationRangeNameToRangeString(SingleAnimationRangeName) noexcept;
-
-    KRYS_NODISCARD SingleAnimationRangeName
-      ConvertRangeStringToSingleTimelineRangeName(const CSSOMString &) noexcept;
-  }
+  KRYS_NODISCARD css::computed::SingleAnimationRangeName
+    ConvertRangeStringToSingleTimelineRangeName(const CSSOMString &) noexcept;
 }

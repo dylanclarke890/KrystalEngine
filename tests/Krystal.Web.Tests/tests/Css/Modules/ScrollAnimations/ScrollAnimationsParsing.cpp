@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
-#include "Krystal.Web/Style/Values/Animations/SingleAnimationRange.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 
 namespace krys::web::css::parse_property::tests
 {
@@ -67,11 +67,11 @@ namespace krys::web::css::parse_property::tests
 
     ParserContext context {ParserMode::HTMLStandard};
     auto value = ParseSingleAnimationRange(CSSOMString(u8" cover 10% "), context,
-                                           style::SingleAnimationRangeType::Start);
+                                           css::computed::SingleAnimationRangeType::Start);
     REQUIRE(value);
     CHECK(CssText(*value) == "cover 10%");
-    CHECK_FALSE(
-      ParseSingleAnimationRange(CSSOMString(u8"cover red"), context, style::SingleAnimationRangeType::End));
+    CHECK_FALSE(ParseSingleAnimationRange(CSSOMString(u8"cover red"), context,
+                                          css::computed::SingleAnimationRangeType::End));
   }
 
   TEST_CASE("parse_property(IsAnimationRangeKeyword)", "[CSS][Properties][Consumers]")

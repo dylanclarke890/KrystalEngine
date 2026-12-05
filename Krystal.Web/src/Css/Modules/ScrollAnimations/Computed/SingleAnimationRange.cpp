@@ -23,7 +23,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Animations/SingleAnimationRange.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 
 #include "Krystal.Web/Css/Modules/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
@@ -36,18 +36,8 @@ namespace krys::web::style
 {
   using namespace css::literals;
 
-  SingleAnimationRangeLength SingleAnimationRangeLength::DefaultValue(SingleAnimationRangeType type) noexcept
-  {
-    return type == SingleAnimationRangeType::Start ? 0_css_percentage : 100_css_percentage;
-  }
-
-  bool SingleAnimationRangeLength::IsDefault(SingleAnimationRangeType type) const noexcept
-  {
-    return *this == DefaultValue(type);
-  }
-
   KRYS_NODISCARD static RefPtr<CSSNumericValue>
-    ToCSSNumericValue(const SingleAnimationRangeLength &offset) noexcept
+    ToCSSNumericValue(const css::computed::SingleAnimationRangeLength &offset) noexcept
   {
     // FIXME: A calculated offset (calc()) has no numeric value yet, so it's left out.
     if (offset.IsCalculated())
@@ -59,50 +49,7 @@ namespace krys::web::style
              : RefPtr<CSSNumericValue> {CSSNumericFactory::Px(offset.TryFixed()->ResolveZoom(ZoomNeeded {}))};
   }
 
-  TimelineRangeValue SingleAnimationRangeStart::ToTimelineRangeValue() const noexcept
-  {
-    if (_name == SingleAnimationRangeName::Normal)
-    {
-      return ConvertSingleAnimationRangeNameToRangeString(_name);
-    }
-
-    return TimelineRangeOffset {
-      ConvertSingleAnimationRangeNameToRangeString(_name),
-      ToCSSNumericValue(_offset),
-    };
-  }
-
-  TimelineRangeValue SingleAnimationRangeEnd::ToTimelineRangeValue() const noexcept
-  {
-    if (_name == SingleAnimationRangeName::Normal)
-    {
-      return ConvertSingleAnimationRangeNameToRangeString(_name);
-    }
-
-    return TimelineRangeOffset {
-      ConvertSingleAnimationRangeNameToRangeString(_name),
-      ToCSSNumericValue(_offset),
-    };
-  }
-
-  SingleAnimationRange SingleAnimationRange::DefaultForScrollTimeline() noexcept
-  {
-    return {
-      .Start = {0_css_percentage},
-      .End = {100_css_percentage},
-    };
-  }
-
-  SingleAnimationRange SingleAnimationRange::DefaultForViewTimeline() noexcept
-  {
-    return {
-      .Start = {css::keywords::Cover {}, 0_css_percentage},
-      .End = {css::keywords::Cover {}, 100_css_percentage},
-    };
-  }
-
   // MARK: - Conversion
-
   template <typename Edge>
   KRYS_NODISCARD static Edge ConvertSingleAnimationRangeEdge(BuilderState &state,
                                                              const css::Value &value) noexcept
@@ -121,7 +68,7 @@ namespace krys::web::style
         default:                          break;
       }
 
-      return ConvertCSSValueToStyle<SingleAnimationRangeLength>(state, *primitiveValue);
+      return ConvertCSSValueToStyle<css::computed::SingleAnimationRangeLength>(state, *primitiveValue);
     }
 
     auto pair = RequiredPairDowncast<css::PrimitiveValue>(state, value);
@@ -130,7 +77,7 @@ namespace krys::web::style
       return css::keywords::Normal {};
     }
 
-    auto offset = ConvertCSSValueToStyle<SingleAnimationRangeLength>(state, *pair->second);
+    auto offset = ConvertCSSValueToStyle<css::computed::SingleAnimationRangeLength>(state, *pair->second);
 
     switch (pair->first->ValueId())
     {
@@ -147,22 +94,21 @@ namespace krys::web::style
     return css::keywords::Normal {};
   }
 
-  SingleAnimationRangeStart
-    CSSValueConversion<SingleAnimationRangeStart>::operator()(BuilderState &state,
-                                                              const css::Value &value) noexcept
+  css::computed::SingleAnimationRangeStart
+    CSSValueConversion<css::computed::SingleAnimationRangeStart>::operator()(BuilderState &state,
+                                                                             const css::Value &value) noexcept
   {
-    return ConvertSingleAnimationRangeEdge<SingleAnimationRangeStart>(state, value);
+    return ConvertSingleAnimationRangeEdge<css::computed::SingleAnimationRangeStart>(state, value);
   }
 
-  SingleAnimationRangeEnd
-    CSSValueConversion<SingleAnimationRangeEnd>::operator()(BuilderState &state,
-                                                            const css::Value &value) noexcept
+  css::computed::SingleAnimationRangeEnd
+    CSSValueConversion<css::computed::SingleAnimationRangeEnd>::operator()(BuilderState &state,
+                                                                           const css::Value &value) noexcept
   {
-    return ConvertSingleAnimationRangeEdge<SingleAnimationRangeEnd>(state, value);
+    return ConvertSingleAnimationRangeEdge<css::computed::SingleAnimationRangeEnd>(state, value);
   }
 
   // MARK: - Deprecated Conversions
-
   template <typename Edge>
   KRYS_NODISCARD static Maybe<Edge>
     DeprecatedConvertSingleAnimationRangeEdge(const RefPtr<Element> &element,
@@ -181,7 +127,8 @@ namespace krys::web::style
         default:                          break;
       }
 
-      auto offset = DeprecatedConvertCSSValueToStyle<SingleAnimationRangeLength>(element, *primitiveValue);
+      auto offset =
+        DeprecatedConvertCSSValueToStyle<css::computed::SingleAnimationRangeLength>(element, *primitiveValue);
       if (!offset)
       {
         return {};
@@ -202,7 +149,8 @@ namespace krys::web::style
       return {};
     }
 
-    auto offset = DeprecatedConvertCSSValueToStyle<SingleAnimationRangeLength>(element, *primitiveValue);
+    auto offset =
+      DeprecatedConvertCSSValueToStyle<css::computed::SingleAnimationRangeLength>(element, *primitiveValue);
     if (!offset)
     {
       return {};
@@ -222,17 +170,73 @@ namespace krys::web::style
     return {};
   }
 
-  Maybe<SingleAnimationRangeStart>
-    DeprecatedCSSValueConversion<SingleAnimationRangeStart>::operator()(const RefPtr<Element> &element,
-                                                                        const css::Value &value) noexcept
+  Maybe<css::computed::SingleAnimationRangeStart>
+    DeprecatedCSSValueConversion<css::computed::SingleAnimationRangeStart>::operator()(
+      const RefPtr<Element> &element, const css::Value &value) noexcept
   {
-    return DeprecatedConvertSingleAnimationRangeEdge<SingleAnimationRangeStart>(element, value);
+    return DeprecatedConvertSingleAnimationRangeEdge<css::computed::SingleAnimationRangeStart>(element,
+                                                                                               value);
   }
 
-  Maybe<SingleAnimationRangeEnd>
-    DeprecatedCSSValueConversion<SingleAnimationRangeEnd>::operator()(const RefPtr<Element> &element,
-                                                                      const css::Value &value) noexcept
+  Maybe<css::computed::SingleAnimationRangeEnd>
+    DeprecatedCSSValueConversion<css::computed::SingleAnimationRangeEnd>::operator()(
+      const RefPtr<Element> &element, const css::Value &value) noexcept
   {
-    return DeprecatedConvertSingleAnimationRangeEdge<SingleAnimationRangeEnd>(element, value);
+    return DeprecatedConvertSingleAnimationRangeEdge<css::computed::SingleAnimationRangeEnd>(element, value);
+  }
+}
+
+namespace krys::web::css::computed
+{
+  SingleAnimationRangeLength SingleAnimationRangeLength::DefaultValue(SingleAnimationRangeType type) noexcept
+  {
+    return type == SingleAnimationRangeType::Start ? 0_css_percentage : 100_css_percentage;
+  }
+
+  bool SingleAnimationRangeLength::IsDefault(SingleAnimationRangeType type) const noexcept
+  {
+    return *this == DefaultValue(type);
+  }
+
+  TimelineRangeValue SingleAnimationRangeStart::ToTimelineRangeValue() const noexcept
+  {
+    if (_name == SingleAnimationRangeName::Normal)
+    {
+      return style::ConvertSingleAnimationRangeNameToRangeString(_name);
+    }
+
+    return TimelineRangeOffset {
+      style::ConvertSingleAnimationRangeNameToRangeString(_name),
+      style::ToCSSNumericValue(_offset),
+    };
+  }
+
+  TimelineRangeValue SingleAnimationRangeEnd::ToTimelineRangeValue() const noexcept
+  {
+    if (_name == SingleAnimationRangeName::Normal)
+    {
+      return style::ConvertSingleAnimationRangeNameToRangeString(_name);
+    }
+
+    return TimelineRangeOffset {
+      style::ConvertSingleAnimationRangeNameToRangeString(_name),
+      style::ToCSSNumericValue(_offset),
+    };
+  }
+
+  SingleAnimationRange SingleAnimationRange::DefaultForScrollTimeline() noexcept
+  {
+    return {
+      .Start = {0_css_percentage},
+      .End = {100_css_percentage},
+    };
+  }
+
+  SingleAnimationRange SingleAnimationRange::DefaultForViewTimeline() noexcept
+  {
+    return {
+      .Start = {css::keywords::Cover {}, 0_css_percentage},
+      .End = {css::keywords::Cover {}, 100_css_percentage},
+    };
   }
 }

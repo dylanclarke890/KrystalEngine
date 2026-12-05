@@ -27,6 +27,7 @@
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/Timelines/AnimationTimelinesController.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
@@ -37,7 +38,6 @@
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Style/Computed/ComputedStyle+InitialInlines.hpp"
-#include "Krystal.Web/Style/Values/Animations/SingleAnimationRange.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -381,9 +381,9 @@ namespace krys::web
     return renderBox->HasLayer() ? renderBox->Layer()->GetScrollableArea() : nullptr;
   }
 
-  style::SingleAnimationRange ScrollTimeline::DefaultRange() const noexcept
+  css::computed::SingleAnimationRange ScrollTimeline::DefaultRange() const noexcept
   {
-    return style::SingleAnimationRange::DefaultForScrollTimeline();
+    return css::computed::SingleAnimationRange::DefaultForScrollTimeline();
   }
 
   ScrollTimeline::Data
@@ -399,7 +399,7 @@ namespace krys::web
   }
 
   Pair<WebAnimationTime, WebAnimationTime> ScrollTimeline::IntervalForAttachmentRange(
-    const style::SingleAnimationRange &attachmentRange) const noexcept
+    const css::computed::SingleAnimationRange &attachmentRange) const noexcept
   {
     auto maxScrollOffset = _cachedCurrentTimeData.MaxScrollOffset;
     if (!maxScrollOffset)
@@ -409,7 +409,8 @@ namespace krys::web
 
     auto attachmentRangeOrDefault = attachmentRange.IsDefault() ? DefaultRange() : attachmentRange;
 
-    auto computedPercentageIfNecessary = [&](const style::SingleAnimationRangeLength &rangeOffset) -> double
+    auto computedPercentageIfNecessary =
+      [&](const css::computed::SingleAnimationRangeLength &rangeOffset) -> double
     {
       if (auto percentage = rangeOffset.TryPercentage())
       {

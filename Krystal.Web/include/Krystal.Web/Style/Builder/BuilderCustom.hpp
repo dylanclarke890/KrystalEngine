@@ -640,34 +640,36 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline SingleAnimationName ForwardInheritedValue(const SingleAnimationName &value) noexcept
+  KRYS_NODISCARD inline css::computed::SingleAnimationName
+    ForwardInheritedValue(const css::computed::SingleAnimationName &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline SingleAnimationRangeStart
-    ForwardInheritedValue(const SingleAnimationRangeStart &value) noexcept
+  KRYS_NODISCARD inline css::computed::SingleAnimationRangeStart
+    ForwardInheritedValue(const css::computed::SingleAnimationRangeStart &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline SingleAnimationRangeEnd
-    ForwardInheritedValue(const SingleAnimationRangeEnd &value) noexcept
+  KRYS_NODISCARD inline css::computed::SingleAnimationRangeEnd
+    ForwardInheritedValue(const css::computed::SingleAnimationRangeEnd &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline SingleAnimationRange ForwardInheritedValue(const SingleAnimationRange &value) noexcept
+  KRYS_NODISCARD inline css::computed::SingleAnimationRange
+    ForwardInheritedValue(const css::computed::SingleAnimationRange &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline SingleAnimationTimeline
-    ForwardInheritedValue(const SingleAnimationTimeline &value) noexcept
+  KRYS_NODISCARD inline css::computed::SingleAnimationTimeline
+    ForwardInheritedValue(const css::computed::SingleAnimationTimeline &value) noexcept
   {
     auto copy = value;
     return copy;

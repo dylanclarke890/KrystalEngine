@@ -28,43 +28,43 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/CompositeOperation.hpp"
+#include "Krystal.Web/Css/Modules/Animations/Computed/SingleAnimationDelay.hpp"
+#include "Krystal.Web/Css/Modules/Animations/Computed/SingleAnimationDuration.hpp"
+#include "Krystal.Web/Css/Modules/Animations/Computed/SingleAnimationIterationCount.hpp"
+#include "Krystal.Web/Css/Modules/Animations/Computed/SingleAnimationName.hpp"
+#include "Krystal.Web/Css/Modules/Animations/Computed/SingleAnimationTimeline.hpp"
 #include "Krystal.Web/Css/Modules/Easing/Computed/EasingFunction.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Animations/SingleAnimationDelay.hpp"
-#include "Krystal.Web/Style/Values/Animations/SingleAnimationDuration.hpp"
-#include "Krystal.Web/Style/Values/Animations/SingleAnimationIterationCount.hpp"
-#include "Krystal.Web/Style/Values/Animations/SingleAnimationName.hpp"
-#include "Krystal.Web/Style/Values/Animations/SingleAnimationRange.hpp"
-#include "Krystal.Web/Style/Values/Animations/SingleAnimationTimeline.hpp"
 #include "Krystal.Web/Style/Values/Primitives/CoordinatedValueListValue.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // macro(ownerType, property, type, lowercaseName, uppercaseName)
 
   // clang-format off
 #define KRYS_FOR_EACH_ANIMATION_REFERENCE(macro)                                            \
-  macro(Animation, AnimationName, SingleAnimationName, name, Name)                          \
-  macro(Animation, AnimationTimeline, SingleAnimationTimeline, timeline, Timeline)          \
-  macro(Animation, AnimationTimingFunction, css::computed::EasingFunction, timingFunction, TimingFunction) \
-  macro(Animation, AnimationRangeStart, SingleAnimationRangeStart, rangeStart, RangeStart)  \
-  macro(Animation, AnimationRangeEnd, SingleAnimationRangeEnd, rangeEnd, RangeEnd)
+  macro(css::computed::Animation, AnimationName, css::computed::SingleAnimationName, name, Name)                          \
+  macro(css::computed::Animation, AnimationTimeline, css::computed::SingleAnimationTimeline, timeline, Timeline)          \
+  macro(css::computed::Animation, AnimationTimingFunction, css::computed::EasingFunction, timingFunction, TimingFunction) \
+  macro(css::computed::Animation, AnimationRangeStart, css::computed::SingleAnimationRangeStart, rangeStart, RangeStart)  \
+  macro(css::computed::Animation, AnimationRangeEnd, css::computed::SingleAnimationRangeEnd, rangeEnd, RangeEnd)
 
 #define KRYS_FOR_EACH_ANIMATION_VALUE(macro)                                       \
-  macro(Animation, AnimationDelay, SingleAnimationDelay, delay, Delay)             \
-  macro(Animation, AnimationDuration, SingleAnimationDuration, duration, Duration) \
-  macro(Animation, AnimationIterationCount, SingleAnimationIterationCount, iterationCount, IterationCount)
+  macro(css::computed::Animation, AnimationDelay, css::computed::SingleAnimationDelay, delay, Delay)             \
+  macro(css::computed::Animation, AnimationDuration, css::computed::SingleAnimationDuration, duration, Duration) \
+  macro(css::computed::Animation, AnimationIterationCount, css::computed::SingleAnimationIterationCount, iterationCount, IterationCount)
 
 #define KRYS_FOR_EACH_ANIMATION_ENUM(macro)                                      \
-  macro(Animation, AnimationDirection, AnimationDirection, direction, Direction) \
-  macro(Animation, AnimationFillMode, AnimationFillMode, fillMode, FillMode)     \
-  macro(Animation, AnimationPlayState, AnimationPlayState, playState, PlayState) \
-  macro(Animation, AnimationComposition, CompositeOperation, compositeOperation, CompositeOperation)
+  macro(css::computed::Animation, AnimationDirection, css::computed::AnimationDirection, direction, Direction) \
+  macro(css::computed::Animation, AnimationFillMode, css::computed::AnimationFillMode, fillMode, FillMode)     \
+  macro(css::computed::Animation, AnimationPlayState, css::computed::AnimationPlayState, playState, PlayState) \
+  macro(css::computed::Animation, AnimationComposition, CompositeOperation, compositeOperation, CompositeOperation)
 
 #define KRYS_FOR_EACH_ANIMATION_SHORTHAND(macro) \
-  macro(Animation, AnimationRange, SingleAnimationRange, range, Range)
+  macro(css::computed::Animation, AnimationRange, css::computed::SingleAnimationRange, range, Range)
 
 #define KRYS_FOR_EACH_ANIMATION_PROPERTY(macro) \
   KRYS_FOR_EACH_ANIMATION_REFERENCE(macro)      \
@@ -342,15 +342,18 @@ namespace krys::web::style
     {
     }
   };
+}
 
+namespace krys::web::style
+{
   KRYS_FOR_EACH_ANIMATION_REFERENCE(KRYS_DECLARE_COORDINATED_VALUE_LIST_PROPERTY_ACCESSOR_REFERENCE)
   KRYS_FOR_EACH_ANIMATION_VALUE(KRYS_DECLARE_COORDINATED_VALUE_LIST_PROPERTY_ACCESSOR_VALUE)
   KRYS_FOR_EACH_ANIMATION_ENUM(KRYS_DECLARE_COORDINATED_VALUE_LIST_PROPERTY_ACCESSOR_ENUM)
   KRYS_FOR_EACH_ANIMATION_SHORTHAND(KRYS_DECLARE_COORDINATED_VALUE_LIST_PROPERTY_ACCESSOR_SHORTHAND)
+}
 
 #undef KRYS_FOR_EACH_ANIMATION_REFERENCE
 #undef KRYS_FOR_EACH_ANIMATION_VALUE
 #undef KRYS_FOR_EACH_ANIMATION_ENUM
 #undef KRYS_FOR_EACH_ANIMATION_SHORTHAND
 #undef KRYS_FOR_EACH_ANIMATION_PROPERTY
-}

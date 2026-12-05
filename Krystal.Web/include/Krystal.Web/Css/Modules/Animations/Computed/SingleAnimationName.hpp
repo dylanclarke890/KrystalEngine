@@ -27,17 +27,17 @@
 #include "Krystal.Web/Style/Scope/ScopedName.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <single-animation-name> = none | <keyframes-name>
   // https://www.w3.org/TR/css-animations-1/#propdef-animation-name
   struct SingleAnimationName
   {
-    SingleAnimationName(css::keywords::None) noexcept : _value {ScopedName {null}}
+    SingleAnimationName(css::keywords::None) noexcept : _value {style::ScopedName {null}}
     {
     }
 
-    SingleAnimationName(ScopedName &&keyframesName) noexcept : _value {krys::move(keyframesName)}
+    SingleAnimationName(style::ScopedName &&keyframesName) noexcept : _value {krys::move(keyframesName)}
     {
     }
 
@@ -51,9 +51,9 @@ namespace krys::web::style
       return _value.Name != null;
     }
 
-    KRYS_NODISCARD Maybe<ScopedName> TryKeyframesName() const noexcept
+    KRYS_NODISCARD Maybe<style::ScopedName> TryKeyframesName() const noexcept
     {
-      return IsKeyframesName() ? Maybe<ScopedName> {_value} : std::nullopt;
+      return IsKeyframesName() ? Maybe<style::ScopedName> {_value} : std::nullopt;
     }
 
     template <typename... F>
@@ -71,16 +71,19 @@ namespace krys::web::style
     KRYS_NODISCARD bool operator==(const SingleAnimationName &) const noexcept = default;
 
   private:
-    ScopedName _value;
-  };
-
-  // MARK: - Conversion
-
-  template <>
-  struct CSSValueConversion<SingleAnimationName>
-  {
-    KRYS_NODISCARD SingleAnimationName operator()(BuilderState &, const css::Value &) noexcept;
+    style::ScopedName _value;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::SingleAnimationName)
+namespace krys::web::style
+{
+  // MARK: - Conversion
+
+  template <>
+  struct CSSValueConversion<css::computed::SingleAnimationName>
+  {
+    KRYS_NODISCARD css::computed::SingleAnimationName operator()(BuilderState &, const css::Value &) noexcept;
+  };
+}
+
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SingleAnimationName)

@@ -33,9 +33,11 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/Animation/Keyframes/BlendingKeyframes.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
+#include "Krystal.Web/Css/Modules/Animations/Computed/Animation.hpp"
 #include "Krystal.Web/Css/Modules/Easing/Computed/EasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRangeName.hpp"
 #include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Properties/StylePropertiesInlines.hpp"
@@ -63,8 +65,6 @@
 #include "Krystal.Web/Style/Rules/RuleSetBuilder.hpp"
 #include "Krystal.Web/Style/Rules/UserAgentStyle.hpp"
 #include "Krystal.Web/Style/Scope/Scope.hpp"
-#include "Krystal.Web/Style/Values/Animations/Animation.hpp"
-#include "Krystal.Web/Style/Values/Animations/SingleAnimationRangeName.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGSvgElement.hpp"
 
@@ -490,7 +490,8 @@ namespace krys::web::style
 
     auto compositeOperationForKeyframe = [](const css::KeyframeRule &keyframe) -> CompositeOperation
     {
-      return KeyframeRuleCompositeOperation(keyframe).value_or(Animation::InitialCompositeOperation());
+      return KeyframeRuleCompositeOperation(keyframe).value_or(
+        css::computed::Animation::InitialCompositeOperation());
     };
 
     auto timingFunctionForKeyframe = [&](const css::KeyframeRule &keyframe) -> TimingFunction

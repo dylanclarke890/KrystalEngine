@@ -28,7 +28,7 @@
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/ViewFunction.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <single-animation-timeline> = auto | none | <custom-ident> | <scroll()> | <view()>
   // https://www.w3.org/TR/css-animations-2/#typedef-single-animation-timeline
@@ -112,14 +112,18 @@ namespace krys::web::style
             css::computed::ViewFunction>
       _value;
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<SingleAnimationTimeline>
+  struct CSSValueConversion<css::computed::SingleAnimationTimeline>
   {
-    KRYS_NODISCARD SingleAnimationTimeline operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::SingleAnimationTimeline operator()(BuilderState &,
+                                                                     const css::Value &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::SingleAnimationTimeline)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SingleAnimationTimeline)

@@ -33,6 +33,8 @@
 
 namespace krys::web::css
 {
+  class PropertyShorthand;
+  struct PropertyParserResult;
   struct ParserContext;
   struct PropertyParserState;
   class TokenRange;
@@ -54,5 +56,11 @@ namespace krys::web::css
     /// @see https://drafts.csswg.org/css-animations/#typedef-keyframes-name
     KRYS_NODISCARD RefPtr<Value> ConsumeKeyframesName(TokenRange &tokens,
                                                       PropertyParserState &state) noexcept;
+
+    /// @brief Parses the `animation` shorthand into its longhands.
+    // https://drafts.csswg.org/css-animations-1/#propdef-animation
+    KRYS_NODISCARD bool ConsumeAnimationShorthand(TokenRange &tokens, PropertyParserState &state,
+                                                  const PropertyShorthand &shorthand,
+                                                  PropertyParserResult &result) noexcept;
   }
 }

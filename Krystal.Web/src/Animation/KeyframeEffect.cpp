@@ -32,15 +32,17 @@
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleProperties.hpp"
+#include "Krystal.Web/Css/Modules/Animations/AnimationsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Easing/Computed/EasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Easing/EasingParsing.hpp"
 #include "Krystal.Web/Css/Modules/FilterEffects/Computed/Filter.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRangeName.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/Computed/Rotate.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/Computed/Transform.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnitValue.hpp"
 #include "Krystal.Web/Css/Modules/WillChange/Computed/WillChange.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Animations.hpp"
 #include "Krystal.Web/Css/Properties/ImmutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Properties/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
@@ -72,8 +74,6 @@
 #include "Krystal.Web/Style/Scope/Scope.hpp"
 #include "Krystal.Web/Style/Styleable.hpp"
 #include "Krystal.Web/Style/TransformResolver.hpp"
-#include "Krystal.Web/Style/Values/Animations/SingleAnimationRange.hpp"
-#include "Krystal.Web/Style/Values/Animations/SingleAnimationRangeName.hpp"
 #include "Krystal.Web/Style/Values/Fonts/FontWeight.hpp"
 #include <algorithm>
 #include <charconv>
@@ -154,7 +154,7 @@ namespace krys::web
     KRYS_NODISCARD bool IsTimelineRangeOffsetValid(const TimelineRangeOffset &timelineRangeOffset) noexcept
     {
       if (style::ConvertRangeStringToSingleTimelineRangeName(timelineRangeOffset.RangeName)
-          == style::SingleAnimationRangeName::Normal)
+          == css::computed::SingleAnimationRangeName::Normal)
       {
         return false;
       }
@@ -194,7 +194,7 @@ namespace krys::web
 
       auto [rangeValueId, value] = offsets[0];
       auto rangeName = style::ConvertValueIdToSingleAnimationRangeName(rangeValueId);
-      if (rangeName == style::SingleAnimationRangeName::Normal)
+      if (rangeName == css::computed::SingleAnimationRangeName::Normal)
       {
         return Variant<double, TimelineRangeOffset> {value};
       }
@@ -243,12 +243,12 @@ namespace krys::web
     /// @brief The offset of @p offset in the range @p rangeName, or null without a view timeline (whose
     /// ranges they are).
     /// @see https://drafts.csswg.org/scroll-animations-1/#named-range-keyframes
-    KRYS_NODISCARD Maybe<double> ComputedOffset(style::SingleAnimationRangeName rangeName, double offset,
-                                                const ViewTimeline *viewTimeline,
+    KRYS_NODISCARD Maybe<double> ComputedOffset(css::computed::SingleAnimationRangeName rangeName,
+                                                double offset, const ViewTimeline *viewTimeline,
                                                 WebAnimation *animation) noexcept
     {
-      if (rangeName == style::SingleAnimationRangeName::Normal
-          || rangeName == style::SingleAnimationRangeName::Omitted)
+      if (rangeName == css::computed::SingleAnimationRangeName::Normal
+          || rangeName == css::computed::SingleAnimationRangeName::Omitted)
       {
         return offset;
       }
@@ -1715,8 +1715,8 @@ namespace krys::web
 
     const auto &backingStyleAnimation = DynamicDowncast<CSSAnimation>(Animation())->BackingStyleAnimation();
 
-    // NOTE: A CSSAnimation is always constructed with a backing style::Animation that has a valid, non-none,
-    // name.
+    // NOTE: A CSSAnimation is always constructed with a backing css::computed::Animation that has a valid,
+    // non-none, name.
     auto backingStyleAnimationName = backingStyleAnimation.GetName().TryKeyframesName();
     BlendingKeyframes blendingKeyframes(KeyframesIdentifier {backingStyleAnimationName->Name});
     if (_target)
@@ -3644,7 +3644,7 @@ namespace krys::web
   }
 
   void KeyframeEffect::AnimationProgressBasedTimelineSourceDidChangeMetrics(
-    const style::SingleAnimationRange &animationAttachmentRange) noexcept
+    const css::computed::SingleAnimationRange &animationAttachmentRange) noexcept
   {
     AnimationEffect::AnimationProgressBasedTimelineSourceDidChangeMetrics(animationAttachmentRange);
     _needsComputedKeyframeOffsetsUpdate = true;

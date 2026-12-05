@@ -24,32 +24,33 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Values/KeywordMappings.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  // <single-animation-iteration-count> = infinite | <number [0,∞]>
-  // https://www.w3.org/TR/css-animations-1/#typedef-single-animation-iteration-count
-  struct SingleAnimationIterationCount
-      : css::ValueOrKeyword<Number<css::NonNegative>, css::keywords::Infinite>
+  /// @brief Which way an animation runs on each iteration.
+  // <single-animation-direction> = normal | reverse | alternate | alternate-reverse
+  // https://drafts.csswg.org/css-animations-1/#propdef-animation-direction
+  enum class AnimationDirection : uint8
   {
-    using Base::Base;
-    using Number = Base::Value;
-
-    SingleAnimationIterationCount(double count) noexcept : Base {Number {count}}
-    {
-    }
-
-    KRYS_NODISCARD bool IsInfinite() const noexcept
-    {
-      return IsKeyword();
-    }
-
-    KRYS_NODISCARD bool IsNumber() const noexcept
-    {
-      return IsValue();
-    }
+    Normal,
+    Alternate,
+    Reverse,
+    AlternateReverse,
   };
+
+  consteval AnimationDirection MaxEnumValue(AnimationDirection) noexcept
+  {
+    return AnimationDirection::AlternateReverse;
+  }
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::SingleAnimationIterationCount)
+namespace krys::web
+{
+#define KRYS_MAPPING_TYPE css::computed::AnimationDirection
+#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Normal) CASE(Alternate) CASE(Reverse) CASE(AlternateReverse)
+  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
+#undef KRYS_MAPPING_TYPE
+#undef KRYS_MAPPING_FOR_EACH
+}

@@ -34,6 +34,7 @@
 #include "Krystal.Web/Css/Modules/Align/AlignParsing.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/AnchorPositionParsing.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/PositionTryParsing.hpp"
+#include "Krystal.Web/Css/Modules/Animations/AnimationsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Backgrounds/BackgroundsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Borders/BordersParsing.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderImage.hpp"
@@ -72,7 +73,6 @@
 #include "Krystal.Web/Css/Modules/WillChange/WillChangeParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AnglePercentageDefinitions.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Animations.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Attr.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/FlexDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Font.hpp"
@@ -248,148 +248,6 @@ namespace krys::web::css
       result.AddPropertyForCurrentShorthand(state, longhands[1], krys::move(right), rightImplicit);
       result.AddPropertyForCurrentShorthand(state, longhands[2], krys::move(bottom), bottomImplicit);
       result.AddPropertyForCurrentShorthand(state, longhands[3], krys::move(left), leftImplicit);
-
-      return tokens.IsAtEnd();
-    }
-
-    KRYS_NODISCARD static bool ConsumeAnimationShorthand(TokenRange &tokens, PropertyParserState &state,
-                                                         const PropertyShorthand &shorthand,
-                                                         PropertyParserResult &result) noexcept
-    {
-      auto ConsumeAnimationValueForShorthand = [&](PropertyId property) -> RefPtr<Value>
-      {
-        switch (property)
-        {
-          case PropertyId::AnimationDelay:
-          {
-            return PrimitiveValueResolver<Time<>>::ConsumeAndResolve(tokens, state);
-          }
-          case PropertyId::AnimationDirection:
-          {
-            return PropertyParsing::ConsumeSingleAnimationDirection(tokens);
-          }
-          case PropertyId::AnimationDuration:
-          {
-            return PropertyParsing::ConsumeSingleAnimationDuration(tokens, state);
-          }
-          case PropertyId::AnimationFillMode:
-          {
-            return PropertyParsing::ConsumeSingleAnimationFillMode(tokens);
-          }
-          case PropertyId::AnimationIterationCount:
-          {
-            return PropertyParsing::ConsumeSingleAnimationIterationCount(tokens, state);
-          }
-          case PropertyId::AnimationName:
-          {
-            return PropertyParsing::ConsumeSingleAnimationName(tokens, state);
-          }
-          case PropertyId::AnimationPlayState:
-          {
-            return PropertyParsing::ConsumeSingleAnimationPlayState(tokens);
-          }
-          case PropertyId::AnimationComposition:
-          {
-            return PropertyParsing::ConsumeSingleAnimationComposition(tokens);
-          }
-          case PropertyId::AnimationTimeline:
-          case PropertyId::AnimationRangeStart:
-          case PropertyId::AnimationRangeEnd:
-          {
-            return nullptr; // reset-only longhands
-          }
-          case PropertyId::AnimationTimingFunction:
-          {
-            return ConsumeEasingFunction(tokens, state);
-          }
-          case PropertyId::TransitionBehavior:
-          {
-            return PropertyParsing::ConsumeTransitionBehaviorValue(tokens);
-          }
-          default:
-          {
-            krys_debug_assert(false);
-            return nullptr;
-          }
-        }
-      };
-
-      const size_t longhandCount = shorthand.Size();
-      const size_t maxLonghandCount = 11uz;
-      krys_debug_assert(longhandCount <= maxLonghandCount);
-
-      auto shorthandProperties = shorthand.Properties();
-      Array<ValueListBuilder, maxLonghandCount> longhands;
-
-      auto IsResetOnlyLonghand = [](PropertyId longhand)
-      {
-        switch (longhand)
-        {
-          case PropertyId::AnimationTimeline:
-          case PropertyId::AnimationRangeStart:
-          case PropertyId::AnimationRangeEnd:
-          {
-            return true;
-          }
-          default:
-          {
-            return false;
-          }
-        }
-      };
-
-      do
-      {
-        Array<bool, maxLonghandCount> parsedLonghand = {};
-        do
-        {
-          bool foundProperty = false;
-          for (size_t i = 0uz; i < longhandCount; ++i)
-          {
-            if (parsedLonghand[i])
-            {
-              continue;
-            }
-
-            if (auto value = ConsumeAnimationValueForShorthand(shorthandProperties[i]))
-            {
-              parsedLonghand[i] = true;
-              foundProperty = true;
-              longhands[i].push_back(ShareRef(*value));
-              break;
-            }
-          }
-
-          if (!foundProperty)
-          {
-            return false;
-          }
-        } while (!tokens.IsAtEnd() && tokens.Peek().Type() != TokenType::Comma);
-
-        for (size_t i = 0uz; i < longhandCount; ++i)
-        {
-          if (!parsedLonghand[i] && !IsResetOnlyLonghand(shorthandProperties[i]))
-          {
-            longhands[i].push_back(ShareRef(PrimitiveValue::ImplicitInitialValue()));
-          }
-
-          parsedLonghand[i] = false;
-        }
-      } while (ConsumeComma(tokens));
-
-      for (size_t i = 0uz; i < longhandCount; ++i)
-      {
-        auto &list = longhands[i];
-        if (list.empty()) // reset-only property
-        {
-          result.AddPropertyForCurrentShorthand(state, shorthandProperties[i], nullptr);
-        }
-        else
-        {
-          result.AddPropertyForCurrentShorthand(state, shorthandProperties[i],
-                                                ValueList::CreateCommaSeparated(krys::move(list)));
-        }
-      }
 
       return tokens.IsAtEnd();
     }
@@ -709,81 +567,6 @@ namespace krys::web::css
       result.AddPropertyForCurrentShorthand(
         state, PropertyId::FontSynthesisSmallCaps,
         PrimitiveValue::Create(foundSmallCaps ? ValueId::Auto : ValueId::None));
-
-      return true;
-    }
-
-    KRYS_NODISCARD static bool ConsumeAnimationRangeShorthand(TokenRange &tokens, PropertyParserState &state,
-                                                              const PropertyShorthand &,
-                                                              PropertyParserResult &result) noexcept
-    {
-      ValueListBuilder startList;
-      ValueListBuilder endList;
-
-      do
-      {
-        RefPtr<Value> start = ConsumeSingleAnimationRangeStart(tokens, state);
-        if (!start)
-        {
-          return false;
-        }
-        tokens.DiscardWhitespace();
-
-        RefPtr<Value> end;
-        if (tokens.IsAtEnd() || tokens.Peek().Type() == TokenType::Comma)
-        {
-          // From the spec: If <'animation-range-end'> is omitted and <'animation-range-start'> includes a
-          // component, then animation-range-end is set to that same and 100%. Otherwise, any omitted longhand
-          // is set to its initial value.
-          auto RangeEndValueForStartValue = [](const Value &value)
-          {
-            auto IsRangeOffset = [](auto &value)
-            {
-              return value.IsLength() || value.IsPercentage() || value.IsCalcPercentageWithLength();
-            };
-
-            if (auto *primitiveValue = DynamicDowncast<PrimitiveValue>(value);
-                primitiveValue && IsRangeOffset(*primitiveValue))
-            {
-              return PrimitiveValue::Create(ValueId::Normal);
-            }
-
-            return PrimitiveValue::Create(value.ValueId());
-          };
-
-          if (auto *startPrimitiveValue = DynamicDowncast<PrimitiveValue>(start.get()))
-          {
-            end = RangeEndValueForStartValue(*startPrimitiveValue);
-          }
-          else
-          {
-            auto *startPair = Downcast<ValuePair>(start.get());
-            end = RangeEndValueForStartValue(startPair->First());
-          }
-        }
-        else
-        {
-          end = ConsumeSingleAnimationRangeEnd(tokens, state);
-          tokens.DiscardWhitespace();
-          if (!end)
-          {
-            return false;
-          }
-        }
-
-        startList.push_back(krys::move(start));
-        endList.push_back(krys::move(end));
-      } while (ConsumeComma(tokens));
-
-      if (!tokens.IsAtEnd())
-      {
-        return false;
-      }
-
-      result.AddPropertyForCurrentShorthand(state, PropertyId::AnimationRangeStart,
-                                            ValueList::CreateCommaSeparated(krys::move(startList)));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::AnimationRangeEnd,
-                                            ValueList::CreateCommaSeparated(krys::move(endList)));
 
       return true;
     }

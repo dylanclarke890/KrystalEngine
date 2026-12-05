@@ -26,35 +26,9 @@
 
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  // <single-animation-duration> = auto | <time [0s,∞]>
-  // https://www.w3.org/TR/css-animations-2/#propdef-animation-duration
-  struct SingleAnimationDuration : css::ValueOrKeyword<Time<css::NonNegative>, css::keywords::Auto>
-  {
-    using Base::Base;
-    using Time = Base::Value;
-
-    SingleAnimationDuration(css::ValueLiteral<css::TimeUnit::S> literal) noexcept
-        : SingleAnimationDuration {Time {literal}}
-    {
-    }
-
-    KRYS_NODISCARD bool IsAuto() const noexcept
-    {
-      return IsKeyword();
-    }
-
-    KRYS_NODISCARD bool IsTime() const noexcept
-    {
-      return IsValue();
-    }
-
-    KRYS_NODISCARD Maybe<Time> TryTime() const noexcept
-    {
-      return TryValue();
-    }
-  };
+  // <single-animation-delay> = <time>
+  // https://www.w3.org/TR/css-animations-1/#propdef-animation-delay
+  using SingleAnimationDelay = style::Time<>;
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::SingleAnimationDuration)

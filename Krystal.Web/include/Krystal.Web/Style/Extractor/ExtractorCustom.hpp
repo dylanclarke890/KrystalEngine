@@ -2280,10 +2280,9 @@ namespace krys::web::style
     ExtractGridTemplateSerialisation<GridTrackSizingDirection::Rows>(state, builder, context);
   }
 
-  KRYS_NODISCARD inline Ref<css::Value>
-    ConvertSingleAnimationDuration(ExtractorState &state, const SingleAnimationDuration &duration,
-                                   const Maybe<Animation> &animation,
-                                   const Animations &animationList) noexcept
+  KRYS_NODISCARD inline Ref<css::Value> ConvertSingleAnimationDuration(
+    ExtractorState &state, const css::computed::SingleAnimationDuration &duration,
+    const Maybe<css::computed::Animation> &animation, const css::computed::Animations &animationList) noexcept
   {
     auto animationListHasMultipleExplicitTimelines = [&]
     {
@@ -2325,12 +2324,12 @@ namespace krys::web::style
       return CreateCSSValue(state.Pool, state.Style, css::keywords::Auto {});
     }
     return CreateCSSValue(state.Pool, state.Style,
-                          duration.TryTime().value_or(SingleAnimationDuration::Time {0}));
+                          duration.TryTime().value_or(css::computed::SingleAnimationDuration::Time {0}));
   }
 
   inline Ref<css::Value> ExtractorCustom::ExtractAnimationDuration(ExtractorState &state) noexcept
   {
-    auto mapper = [](auto &state, const auto &value, const Maybe<Animation> &animation,
+    auto mapper = [](auto &state, const auto &value, const Maybe<css::computed::Animation> &animation,
                      const auto &animations) -> Ref<css::Value>
     {
       return ConvertSingleAnimationDuration(state, value, animation, animations);
@@ -2344,7 +2343,7 @@ namespace krys::web::style
                                                            const css::SerialisationContext &context) noexcept
   {
     auto mapper = [&](auto &state, auto &builder, const auto &context, const auto &value,
-                      const Maybe<Animation> &animation, const auto &animations)
+                      const Maybe<css::computed::Animation> &animation, const auto &animations)
     {
       // FIXME: Do this more efficiently without creating and destroying a css::Value object.
       builder.Append(ConvertSingleAnimationDuration(state, value, animation, animations)->CssText(context));
@@ -2366,17 +2365,18 @@ namespace krys::web::style
 
   // MARK: - Shorthands
 
-  KRYS_NODISCARD inline Ref<css::Value> ConvertSingleAnimation(ExtractorState &state,
-                                                               const Animation &animation,
-                                                               const Animations &animations) noexcept
+  KRYS_NODISCARD inline Ref<css::Value>
+    ConvertSingleAnimation(ExtractorState &state, const css::computed::Animation &animation,
+                           const css::computed::Animations &animations) noexcept
   {
-    static const css::computed::EasingFunction initialTimingFunction(Animation::InitialTimingFunction());
+    static const css::computed::EasingFunction initialTimingFunction(
+      css::computed::Animation::InitialTimingFunction());
 
     // If we have an animation-delay but no animation-duration set, we must serialise
     // the animation-duration because they're both <time> values and animation-delay
     // comes first.
-    auto showsDelay = animation.GetDelay() != Animation::InitialDelay();
-    auto showsDuration = showsDelay || animation.GetDuration() != Animation::InitialDuration();
+    auto showsDelay = animation.GetDelay() != css::computed::Animation::InitialDelay();
+    auto showsDuration = showsDelay || animation.GetDuration() != css::computed::Animation::InitialDuration();
 
     auto name = [&]() -> CSSOMStringView
     {
@@ -2399,7 +2399,7 @@ namespace krys::web::style
 
     auto showsIterationCount = [&]
     {
-      if (animation.GetIterationCount() != Animation::InitialIterationCount())
+      if (animation.GetIterationCount() != css::computed::Animation::InitialIterationCount())
       {
         return true;
       }
@@ -2408,7 +2408,7 @@ namespace krys::web::style
 
     auto showsDirection = [&]
     {
-      if (animation.GetDirection() != Animation::InitialDirection())
+      if (animation.GetDirection() != css::computed::Animation::InitialDirection())
       {
         return true;
       }
@@ -2418,7 +2418,7 @@ namespace krys::web::style
 
     auto showsFillMode = [&]
     {
-      if (animation.GetFillMode() != Animation::InitialFillMode())
+      if (animation.GetFillMode() != css::computed::Animation::InitialFillMode())
       {
         return true;
       }
@@ -2427,7 +2427,7 @@ namespace krys::web::style
 
     auto showsPlaysState = [&]
     {
-      if (animation.GetPlayState() != Animation::InitialPlayState())
+      if (animation.GetPlayState() != css::computed::Animation::InitialPlayState())
       {
         return true;
       }
@@ -2463,15 +2463,15 @@ namespace krys::web::style
     {
       list.push_back(CreateCSSValue(state.Pool, state.Style, animation.GetPlayState()));
     }
-    if (animation.GetName() != Animation::InitialName())
+    if (animation.GetName() != css::computed::Animation::InitialName())
     {
       list.push_back(CreateCSSValue(state.Pool, state.Style, animation.GetName()));
     }
-    if (animation.GetTimeline() != Animation::InitialTimeline())
+    if (animation.GetTimeline() != css::computed::Animation::InitialTimeline())
     {
       list.push_back(CreateCSSValue(state.Pool, state.Style, animation.GetTimeline()));
     }
-    if (animation.GetCompositeOperation() != Animation::InitialCompositeOperation())
+    if (animation.GetCompositeOperation() != css::computed::Animation::InitialCompositeOperation())
     {
       list.push_back(CreateCSSValue(state.Pool, state.Style, animation.GetCompositeOperation()));
     }
@@ -2534,8 +2534,8 @@ namespace krys::web::style
       u8", ");
   }
 
-  KRYS_NODISCARD inline Ref<css::ValueList> ConvertAnimationRange(ExtractorState &state,
-                                                                  const SingleAnimationRange &range) noexcept
+  KRYS_NODISCARD inline Ref<css::ValueList>
+    ConvertAnimationRange(ExtractorState &state, const css::computed::SingleAnimationRange &range) noexcept
   {
     css::ValueListBuilder list;
 
@@ -2571,7 +2571,7 @@ namespace krys::web::style
 
   inline RefPtr<css::Value> ExtractorCustom::ExtractAnimationRangeShorthand(ExtractorState &state) noexcept
   {
-    auto mapper = [](auto &state, const auto &value, const Maybe<Animation> &,
+    auto mapper = [](auto &state, const auto &value, const Maybe<css::computed::Animation> &,
                      const auto &) -> Ref<css::Value>
     {
       return ConvertAnimationRange(state, value);
@@ -2584,7 +2584,7 @@ namespace krys::web::style
     ExtractorState &state, StringBuilder &builder, const css::SerialisationContext &context) noexcept
   {
     auto mapper = [&](auto &state, auto &builder, const auto &context, const auto &value,
-                      const Maybe<Animation> &, const auto &)
+                      const Maybe<css::computed::Animation> &, const auto &)
     {
       // FIXME: Do this more efficiently without creating and destroying a css::Value object.
       builder.Append(ConvertAnimationRange(state, value)->CssText(context));

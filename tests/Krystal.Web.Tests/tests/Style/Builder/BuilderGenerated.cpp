@@ -145,7 +145,7 @@ namespace krys::web::style::tests
       Apply(PropertyId::AnimationDuration, u8"1s, 2s");
       ApplyInitial(PropertyId::AnimationDuration);
       const auto &animations = Style.Animations();
-      CHECK(animations[0].GetDuration() == Animation::InitialDuration());
+      CHECK(animations[0].GetDuration() == css::computed::Animation::InitialDuration());
       CHECK_FALSE(animations[1].IsDurationSet());
     }
 

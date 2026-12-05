@@ -70,8 +70,9 @@ namespace krys::web::css
 
     // <single-animation-range> = normal | <length-percentage> | <timeline-range-name> <length-percentage>?
     // https://drafts.csswg.org/scroll-animations-1/#propdef-animation-range-start
-    KRYS_NODISCARD RefPtr<Value> ConsumeSingleAnimationRange(TokenRange &tokens, PropertyParserState &state,
-                                                             style::SingleAnimationRangeType type) noexcept;
+    KRYS_NODISCARD RefPtr<Value>
+      ConsumeSingleAnimationRange(TokenRange &tokens, PropertyParserState &state,
+                                  css::computed::SingleAnimationRangeType type) noexcept;
 
     KRYS_NODISCARD RefPtr<Value> ConsumeSingleAnimationRangeStart(TokenRange &tokens,
                                                                   PropertyParserState &state) noexcept;
@@ -79,9 +80,9 @@ namespace krys::web::css
     KRYS_NODISCARD RefPtr<Value> ConsumeSingleAnimationRangeEnd(TokenRange &tokens,
                                                                 PropertyParserState &state) noexcept;
 
-    KRYS_NODISCARD RefPtr<Value> ParseSingleAnimationRange(const CSSOMString &input,
-                                                           const ParserContext &context,
-                                                           style::SingleAnimationRangeType type) noexcept;
+    KRYS_NODISCARD RefPtr<Value>
+      ParseSingleAnimationRange(const CSSOMString &input, const ParserContext &context,
+                                css::computed::SingleAnimationRangeType type) noexcept;
 
     /// @brief Parses the `scroll-timeline` shorthand into its longhands.
     // https://drafts.csswg.org/scroll-animations-1/#propdef-scroll-timeline
@@ -94,5 +95,11 @@ namespace krys::web::css
     KRYS_NODISCARD bool ConsumeViewTimelineShorthand(TokenRange &tokens, PropertyParserState &state,
                                                      const PropertyShorthand &shorthand,
                                                      PropertyParserResult &result) noexcept;
+
+    /// @brief Parses the `animation-range` shorthand into its longhands.
+    // https://drafts.csswg.org/scroll-animations-1/#propdef-animation-range
+    KRYS_NODISCARD bool ConsumeAnimationRangeShorthand(TokenRange &tokens, PropertyParserState &state,
+                                                       const PropertyShorthand &shorthand,
+                                                       PropertyParserResult &result) noexcept;
   }
 }

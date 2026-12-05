@@ -27,6 +27,7 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Animation/Timelines/AnimationTimelinesController.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.hpp"
 #include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollPadding.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSNumericFactory.hpp"
@@ -43,7 +44,6 @@
 #include "Krystal.Web/Rendering/RenderBoxModelObject.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGModelObject.hpp"
-#include "Krystal.Web/Style/Values/Animations/SingleAnimationRange.hpp"
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapperDeprecatedCSSValueConversion.hpp"
 #include <utility>
 
@@ -570,9 +570,9 @@ namespace krys::web
     return ShouldUpdateAnimationsAndSendEvents::No;
   }
 
-  style::SingleAnimationRange ViewTimeline::DefaultRange() const noexcept
+  css::computed::SingleAnimationRange ViewTimeline::DefaultRange() const noexcept
   {
-    return style::SingleAnimationRange::DefaultForViewTimeline();
+    return css::computed::SingleAnimationRange::DefaultForViewTimeline();
   }
 
   RefPtr<web::Element> ViewTimeline::Source() const noexcept
@@ -655,28 +655,28 @@ namespace krys::web
 
   Pair<double, double>
     ViewTimeline::IntervalForTimelineRangeName(const ScrollTimeline::Data &data,
-                                               style::SingleAnimationRangeName name) const noexcept
+                                               css::computed::SingleAnimationRangeName name) const noexcept
   {
     auto subjectRangeStart = [&]() -> double
     {
       switch (name)
       {
-        case style::SingleAnimationRangeName::Normal:
-        case style::SingleAnimationRangeName::Omitted:
-        case style::SingleAnimationRangeName::Cover:
-        case style::SingleAnimationRangeName::EntryCrossing: return data.RangeStart;
-        case style::SingleAnimationRangeName::Entry:
+        case css::computed::SingleAnimationRangeName::Normal:
+        case css::computed::SingleAnimationRangeName::Omitted:
+        case css::computed::SingleAnimationRangeName::Cover:
+        case css::computed::SingleAnimationRangeName::EntryCrossing: return data.RangeStart;
+        case css::computed::SingleAnimationRangeName::Entry:
           // https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-entry
           // 0% is equivalent to 0% of the cover range.
-          return IntervalForTimelineRangeName(data, style::SingleAnimationRangeName::Cover).first;
-        case style::SingleAnimationRangeName::Contain:
+          return IntervalForTimelineRangeName(data, css::computed::SingleAnimationRangeName::Cover).first;
+        case css::computed::SingleAnimationRangeName::Contain:
           return data.RangeStart + _cachedCurrentTimeData.SubjectSize
                  + _cachedCurrentTimeData.StickinessData.EntryDistanceAdjustment();
-        case style::SingleAnimationRangeName::Exit:
+        case css::computed::SingleAnimationRangeName::Exit:
           // https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-exit
           // 0% is equivalent to 100% of the contain range.
-          return IntervalForTimelineRangeName(data, style::SingleAnimationRangeName::Contain).second;
-        case style::SingleAnimationRangeName::ExitCrossing:
+          return IntervalForTimelineRangeName(data, css::computed::SingleAnimationRangeName::Contain).second;
+        case css::computed::SingleAnimationRangeName::ExitCrossing:
           return data.RangeEnd - _cachedCurrentTimeData.SubjectSize
                  - _cachedCurrentTimeData.StickinessData.ExitDistanceAdjustment();
       }
@@ -687,22 +687,22 @@ namespace krys::web
     {
       switch (name)
       {
-        case style::SingleAnimationRangeName::Normal:
-        case style::SingleAnimationRangeName::Omitted:
-        case style::SingleAnimationRangeName::Cover:
-        case style::SingleAnimationRangeName::ExitCrossing: return data.RangeEnd;
-        case style::SingleAnimationRangeName::Exit:
+        case css::computed::SingleAnimationRangeName::Normal:
+        case css::computed::SingleAnimationRangeName::Omitted:
+        case css::computed::SingleAnimationRangeName::Cover:
+        case css::computed::SingleAnimationRangeName::ExitCrossing: return data.RangeEnd;
+        case css::computed::SingleAnimationRangeName::Exit:
           // https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-exit
           // 100% is equivalent to 100% of the cover range.
-          return IntervalForTimelineRangeName(data, style::SingleAnimationRangeName::Cover).second;
-        case style::SingleAnimationRangeName::Contain:
+          return IntervalForTimelineRangeName(data, css::computed::SingleAnimationRangeName::Cover).second;
+        case css::computed::SingleAnimationRangeName::Contain:
           return data.RangeEnd - _cachedCurrentTimeData.SubjectSize
                  - _cachedCurrentTimeData.StickinessData.ExitDistanceAdjustment();
-        case style::SingleAnimationRangeName::Entry:
+        case css::computed::SingleAnimationRangeName::Entry:
           // https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-entry
           // 100% is equivalent to 0% of the contain range.
-          return IntervalForTimelineRangeName(data, style::SingleAnimationRangeName::Contain).first;
-        case style::SingleAnimationRangeName::EntryCrossing:
+          return IntervalForTimelineRangeName(data, css::computed::SingleAnimationRangeName::Contain).first;
+        case css::computed::SingleAnimationRangeName::EntryCrossing:
           return data.RangeStart + _cachedCurrentTimeData.SubjectSize
                  + _cachedCurrentTimeData.StickinessData.EntryDistanceAdjustment();
       }
@@ -719,7 +719,7 @@ namespace krys::web
 
   template <typename F>
   double ViewTimeline::MapOffsetToTimelineRange(const ScrollTimeline::Data &data,
-                                                style::SingleAnimationRangeName name,
+                                                css::computed::SingleAnimationRangeName name,
                                                 F valueWithinSubjectRange) const noexcept
   {
     auto timelineRange = data.RangeEnd - data.RangeStart;
@@ -732,8 +732,8 @@ namespace krys::web
     return positionWithinTimelineRange / timelineRange;
   }
 
-  Pair<double, double>
-    ViewTimeline::OffsetIntervalForTimelineRangeName(style::SingleAnimationRangeName name) const noexcept
+  Pair<double, double> ViewTimeline::OffsetIntervalForTimelineRangeName(
+    css::computed::SingleAnimationRangeName name) const noexcept
   {
     auto data = ComputeTimelineData();
     auto computeOffset = [&](double offset)
@@ -745,7 +745,7 @@ namespace krys::web
   }
 
   Pair<double, double> ViewTimeline::OffsetIntervalForAttachmentRange(
-    const style::SingleAnimationRange &attachmentRange) const noexcept
+    const css::computed::SingleAnimationRange &attachmentRange) const noexcept
   {
     auto data = ComputeTimelineData();
     auto timelineRange = data.RangeEnd - data.RangeStart;
@@ -767,7 +767,7 @@ namespace krys::web
   }
 
   Pair<WebAnimationTime, WebAnimationTime> ViewTimeline::IntervalForAttachmentRange(
-    const style::SingleAnimationRange &attachmentRange) const noexcept
+    const css::computed::SingleAnimationRange &attachmentRange) const noexcept
   {
     // https://drafts.csswg.org/scroll-animations-1/#view-timelines-ranges
     auto data = ComputeTimelineData();

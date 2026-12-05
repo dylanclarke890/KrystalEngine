@@ -35,7 +35,7 @@ namespace krys::web
 {
   class Element;
 
-  namespace style
+  namespace css::computed
   {
     enum class SingleAnimationRangeType : bool;
   }
@@ -49,5 +49,5 @@ namespace krys::web
   /// one.
   KRYS_NODISCARD RefPtr<css::Value> ConvertToCSSValue(TimelineRangeValue value,
                                                       const RefPtr<web::Element> &element,
-                                                      style::SingleAnimationRangeType type) noexcept;
+                                                      css::computed::SingleAnimationRangeType type) noexcept;
 }

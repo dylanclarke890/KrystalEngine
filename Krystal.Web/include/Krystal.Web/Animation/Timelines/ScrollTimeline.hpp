@@ -138,7 +138,7 @@ namespace krys::web
     KRYS_NODISCARD Maybe<WebAnimationTime>
       CurrentTime(UseCachedCurrentTime useCachedCurrentTime = UseCachedCurrentTime::Yes) noexcept override;
 
-    KRYS_NODISCARD style::SingleAnimationRange DefaultRange() const noexcept override;
+    KRYS_NODISCARD css::computed::SingleAnimationRange DefaultRange() const noexcept override;
 
     KRYS_NODISCARD const WeakPtr<web::Element> &TimelineScopeDeclaredElement() const noexcept
     {
@@ -154,7 +154,7 @@ namespace krys::web
 
     /// @brief The start and end of @p attachmentRange, as times (percentages) of this timeline.
     KRYS_NODISCARD virtual Pair<WebAnimationTime, WebAnimationTime>
-      IntervalForAttachmentRange(const style::SingleAnimationRange &attachmentRange) const noexcept;
+      IntervalForAttachmentRange(const css::computed::SingleAnimationRange &attachmentRange) const noexcept;
 
     void RemoveTimelineFromDocument(web::Element *element) noexcept;
 

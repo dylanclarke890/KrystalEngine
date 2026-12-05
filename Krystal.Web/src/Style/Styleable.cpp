@@ -413,7 +413,8 @@ namespace krys::web::style
     }
   }
 
-  bool Styleable::AnimationListContainsNewlyValidAnimation(const style::Animations &animations) const noexcept
+  bool Styleable::AnimationListContainsNewlyValidAnimation(
+    const css::computed::Animations &animations) const noexcept
   {
     auto &keyframeEffectStack = EnsureKeyframeEffectStack();
     if (!keyframeEffectStack.HasInvalidCSSAnimationNames())
@@ -526,8 +527,8 @@ namespace krys::web::style
 
         if (!foundMatchingAnimation && isInDisplayNoneTree == IsInDisplayNoneTree::No)
         {
-          auto cssAnimation = CSSAnimation::Create(*this, Animation {currentAnimation}, currentStyle,
-                                                   afterChangeStyle, resolutionContext);
+          auto cssAnimation = CSSAnimation::Create(*this, css::computed::Animation {currentAnimation},
+                                                   currentStyle, afterChangeStyle, resolutionContext);
           newStyleOriginatedAnimations.push_back(CreateWeakPtr<StyleOriginatedAnimation>(cssAnimation.get()));
           (void)newAnimations.insert(krys::move(cssAnimation));
         }
@@ -550,7 +551,7 @@ namespace krys::web::style
 
     SetAnimationsCreatedByMarkup(krys::move(newAnimations));
 
-    keyframeEffectStack.SetCSSAnimationList(style::Animations {currentAnimationList});
+    keyframeEffectStack.SetCSSAnimationList(css::computed::Animations {currentAnimationList});
     Element.CSSAnimationsDidUpdate(PseudoElementIdentifier);
   }
 

@@ -26,6 +26,7 @@
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Grid/GridParsing.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Font.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
@@ -47,7 +48,6 @@
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
 #include "Krystal.Web/Style/Extractor/Extractor.hpp"
-#include "Krystal.Web/Style/Values/Animations/SingleAnimationRange.hpp"
 #include <algorithm>
 
 namespace krys::web::css
@@ -272,7 +272,7 @@ namespace krys::web::css
       KRYS_NODISCARD Maybe<CSSOMString> SerialiseAnimationRange() const noexcept;
 
       KRYS_NODISCARD CSSOMString
-        SerialiseSingleAnimationRange(const Value &value, style::SingleAnimationRangeType type,
+        SerialiseSingleAnimationRange(const Value &value, css::computed::SingleAnimationRangeType type,
                                       ValueId startValueId = ValueId::Invalid) const noexcept;
     };
 
@@ -1817,11 +1817,10 @@ namespace krys::web::css
       return NameString(mode) + u8' ' + NameString(style);
     }
 
-    CSSOMString ShorthandSerialiser::SerialiseSingleAnimationRange(const Value &value,
-                                                                   style::SingleAnimationRangeType type,
-                                                                   ValueId startValueId) const noexcept
+    CSSOMString ShorthandSerialiser::SerialiseSingleAnimationRange(
+      const Value &value, css::computed::SingleAnimationRangeType type, ValueId startValueId) const noexcept
     {
-      auto isDefault = [](const PrimitiveValue &value, style::SingleAnimationRangeType type)
+      auto isDefault = [](const PrimitiveValue &value, css::computed::SingleAnimationRangeType type)
       {
         if (!value.IsPercentage() || value.IsCalc())
         {
@@ -1829,7 +1828,7 @@ namespace krys::web::css
         }
 
         auto percentageValue = value.ResolveAsPercentageWithoutConversionData<double>();
-        if (type == style::SingleAnimationRangeType::Start)
+        if (type == css::computed::SingleAnimationRangeType::Start)
         {
           return percentageValue == 0;
         }
@@ -1845,9 +1844,9 @@ namespace krys::web::css
       if (auto *pair = DynamicDowncast<ValuePair>(value))
       {
         bool isSameNameAsStart = pair->First().ValueId() == startValueId;
-        bool isStartValue = type == style::SingleAnimationRangeType::Start;
+        bool isStartValue = type == css::computed::SingleAnimationRangeType::Start;
         bool isDefaultValue =
-          isDefault(Downcast<PrimitiveValue>(pair->Second()), style::SingleAnimationRangeType::Start);
+          isDefault(Downcast<PrimitiveValue>(pair->Second()), css::computed::SingleAnimationRangeType::Start);
         if (isDefaultValue && (isStartValue || !isSameNameAsStart))
         {
           return NameString(pair->First().ValueId());
@@ -1865,7 +1864,7 @@ namespace krys::web::css
 
         bool isNormal = primitiveValue->ValueId() == ValueId::Normal;
         bool isSameNameAsStart = primitiveValue->ValueId() == startValueId;
-        bool isStartValue = type == style::SingleAnimationRangeType::Start;
+        bool isStartValue = type == css::computed::SingleAnimationRangeType::Start;
         if (isStartValue || (!isNormal && !isSameNameAsStart))
         {
           return NameString(primitiveValue->ValueId());
@@ -1897,9 +1896,9 @@ namespace krys::web::css
           auto startId = startPair ? startPair->First().ValueId() : start->ValueId();
 
           auto serialisedStart =
-            SerialiseSingleAnimationRange(*start, style::SingleAnimationRangeType::Start);
-          auto serialisedEnd =
-            SerialiseSingleAnimationRange((*endList)[i], style::SingleAnimationRangeType::End, startId);
+            SerialiseSingleAnimationRange(*start, css::computed::SingleAnimationRangeType::Start);
+          auto serialisedEnd = SerialiseSingleAnimationRange(
+            (*endList)[i], css::computed::SingleAnimationRangeType::End, startId);
           result.Append(serialisedStart);
           if (!serialisedEnd.empty())
           {
@@ -1920,9 +1919,9 @@ namespace krys::web::css
       auto startId = startPair ? startPair->First().ValueId() : startValue.ValueId();
 
       auto serialisedStart =
-        SerialiseSingleAnimationRange(startValue, style::SingleAnimationRangeType::Start);
+        SerialiseSingleAnimationRange(startValue, css::computed::SingleAnimationRangeType::Start);
       auto serialisedEnd =
-        SerialiseSingleAnimationRange(endValue, style::SingleAnimationRangeType::End, startId);
+        SerialiseSingleAnimationRange(endValue, css::computed::SingleAnimationRangeType::End, startId);
       if (serialisedEnd.empty())
       {
         return serialisedStart;

@@ -32,7 +32,7 @@
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
-#include "Krystal.Web/Style/Values/Animations/Animations.hpp"
+#include "Krystal.Web/Css/Modules/Animations/Computed/Animations.hpp"
 
 namespace krys::web::style
 {
@@ -59,7 +59,7 @@ namespace krys::web
     List<WeakPtr<KeyframeEffect>> _effects;
     HashSet<CSSOMString> _invalidCSSAnimationNames;
     AnimatableCSSPropertySet _acceleratedPropertiesOverriddenByCascade;
-    Maybe<style::Animations> _cssAnimationList;
+    Maybe<css::computed::Animations> _cssAnimationList;
     bool _isSorted {true};
 
   public:
@@ -80,12 +80,12 @@ namespace krys::web
     KRYS_NODISCARD const List<WeakPtr<KeyframeEffect>> &SortedEffects() noexcept;
 
     /// @brief The `animation` list of the target's last style change event, which orders its CSS animations.
-    KRYS_NODISCARD const Maybe<style::Animations> &CSSAnimationList() const noexcept
+    KRYS_NODISCARD const Maybe<css::computed::Animations> &CSSAnimationList() const noexcept
     {
       return _cssAnimationList;
     }
 
-    void SetCSSAnimationList(Maybe<style::Animations> &&cssAnimationList) noexcept;
+    void SetCSSAnimationList(Maybe<css::computed::Animations> &&cssAnimationList) noexcept;
 
     KRYS_NODISCARD bool ContainsProperty(css::PropertyId property) const noexcept;
 

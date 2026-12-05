@@ -36,6 +36,7 @@
 #include "Krystal.Web/Css/Modules/Align/Computed/JustifyContent.hpp"
 #include "Krystal.Web/Css/Modules/Align/Computed/JustifyItems.hpp"
 #include "Krystal.Web/Css/Modules/Align/Computed/JustifySelf.hpp"
+#include "Krystal.Web/Css/Modules/Animations/Computed/Animations.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Computed/BoxShadow.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/Opacity.hpp"
 #include "Krystal.Web/Css/Modules/Content/Computed/Content.hpp"
@@ -46,7 +47,6 @@
 #include "Krystal.Web/Css/Modules/Transitions/Computed/Transitions.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/Appearance.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/Resize.hpp"
-#include "Krystal.Web/Style/Values/Animations/Animations.hpp"
 #include <memory>
 
 namespace krys::web
@@ -81,7 +81,7 @@ namespace krys::web
     DataRef<StyleTransformData> Transform; // Transform properties (rotate, scale, skew, etc.)
 
     css::computed::MaskLayers Mask;
-    style::Animations Animations;
+    css::computed::Animations Animations;
     css::computed::Transitions Transitions;
     css::computed::Content Content;
     css::computed::BoxShadows BoxShadow;

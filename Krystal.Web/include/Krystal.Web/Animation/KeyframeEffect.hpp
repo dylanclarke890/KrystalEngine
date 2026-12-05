@@ -496,7 +496,7 @@ namespace krys::web
     void AnimationTimelineDidChange() noexcept final;
 
     void AnimationProgressBasedTimelineSourceDidChangeMetrics(
-      const style::SingleAnimationRange &animationAttachmentRange) noexcept final;
+      const css::computed::SingleAnimationRange &animationAttachmentRange) noexcept final;
 
     void SetAnimation(WebAnimation *animation) noexcept final;
 

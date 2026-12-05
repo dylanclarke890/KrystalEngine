@@ -40,7 +40,7 @@ namespace krys::web
   class Document;
   class WebAnimation;
 
-  namespace style
+  namespace css::computed
   {
     struct SingleAnimationRange;
   }
@@ -123,7 +123,7 @@ namespace krys::web
     virtual void AnimationPlaybackRateDidChange() noexcept;
 
     virtual void AnimationProgressBasedTimelineSourceDidChangeMetrics(
-      const style::SingleAnimationRange &animationAttachmentRange) noexcept;
+      const css::computed::SingleAnimationRange &animationAttachmentRange) noexcept;
 
     void AnimationRangeDidChange() noexcept;
 

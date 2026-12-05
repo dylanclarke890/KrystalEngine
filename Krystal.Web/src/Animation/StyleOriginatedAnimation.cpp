@@ -110,7 +110,7 @@ namespace krys::web
       ShareRefPtr<AnimationTimeline>(&_owningElement->NodeDocument().Timeline()));
     effect->ComputeStyleOriginatedAnimationBlendingKeyframes(oldStyle, newStyle, resolutionContext);
     SyncPropertiesWithBackingAnimation();
-    if (BackingAnimationPlayState() == AnimationPlayState::Running)
+    if (BackingAnimationPlayState() == css::computed::AnimationPlayState::Running)
     {
       (void)PlayWithoutOverridingStyle();
     }

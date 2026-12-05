@@ -244,7 +244,7 @@ namespace krys::web
 
   // MARK: - Aggregates
 
-  inline style::Animations &RenderStyleBase::EnsureAnimations() noexcept
+  inline css::computed::Animations &RenderStyleBase::EnsureAnimations() noexcept
   {
     return _computedStyle.EnsureAnimations();
   }
