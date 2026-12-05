@@ -1,10 +1,10 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/CounterStyles/Computed/CounterStyle.hpp"
 #include "Krystal.Web/Css/Values/FunctionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Values/CounterStyles/CounterStyle.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/FillStroke/StrokeMiterlimit.hpp"
 #include "Krystal.Web/Style/Values/FillStroke/StrokeWidth.hpp"
@@ -152,8 +152,8 @@ namespace krys::web::style::tests
 
     SECTION("counter styles")
     {
-      auto counter =
-        ConvertCSSValueToStyle<CounterStyle>(*State, *css::PrimitiveValue::Create(ValueId::Decimal));
+      auto counter = ConvertCSSValueToStyle<css::computed::CounterStyle>(
+        *State, *css::PrimitiveValue::Create(ValueId::Decimal));
       CHECK(counter == ValueId::Decimal);
     }
 

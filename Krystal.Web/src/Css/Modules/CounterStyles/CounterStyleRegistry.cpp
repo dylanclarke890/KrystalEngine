@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/Modules/CounterStyles/CounterStyleRegistry.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
-#include "Krystal.Web/Style/Values/CounterStyles/CounterStyle.hpp"
+#include "Krystal.Web/Css/Modules/CounterStyles/Computed/CounterStyle.hpp"
 
 namespace krys::web::css
 {
@@ -185,7 +185,8 @@ namespace krys::web::css
     return GetCounterStyle(name, &_authorCounterStyles);
   }
 
-  Ref<CounterStyle> CounterStyleRegistry::ResolvedCounterStyle(const style::CounterStyle &style) noexcept
+  Ref<CounterStyle>
+    CounterStyleRegistry::ResolvedCounterStyle(const css::computed::CounterStyle &style) noexcept
   {
     return ResolvedCounterStyle(style.Identifier.Value);
   }

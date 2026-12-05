@@ -23,25 +23,47 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/CounterStyles/CounterStyle.hpp"
+#pragma once
 
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Builder/BuilderState.hpp"
+#include "Krystal.Web/Style/Values/Types.hpp"
+
+namespace krys::web::css::computed
+{
+  // <counter-style> = <custom-ident excluding=none>
+  // https://drafts.csswg.org/css-counter-styles-3/#typedef-counter-style
+  struct CounterStyle
+  {
+    css::CustomIdentifier Identifier;
+
+    KRYS_NODISCARD bool operator==(const CounterStyle &) const noexcept = default;
+
+    KRYS_NODISCARD bool operator==(const css::CustomIdentifier &other) const noexcept
+    {
+      return Identifier == other;
+    }
+
+    KRYS_NODISCARD bool operator==(const CSSOMStringAtom &other) const noexcept
+    {
+      return Identifier.Value == other;
+    }
+
+    KRYS_NODISCARD bool operator==(css::ValueId other) const noexcept
+    {
+      return Identifier.Value == CSSOMStringAtom {css::ToString(other)};
+    }
+  };
+  KRYS_DEFINE_TYPE_WRAPPER_GET(CounterStyle, Identifier)
+}
 
 namespace krys::web::style
 {
   // MARK: - Conversion
 
-  CounterStyle CSSValueConversion<CounterStyle>::operator()(BuilderState &state,
-                                                            const css::Value &value) noexcept
+  template <>
+  struct CSSValueConversion<css::computed::CounterStyle>
   {
-    auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
-    {
-      return CounterStyle {{CSSOMStringAtom {css::ToString(css::ValueId::Decimal)}}};
-    }
-
-    return CounterStyle {{CSSOMStringAtom {primitiveValue->StringValue()}}};
-  }
+    KRYS_NODISCARD css::computed::CounterStyle operator()(BuilderState &, const css::Value &) noexcept;
+  };
 }
+
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::CounterStyle)

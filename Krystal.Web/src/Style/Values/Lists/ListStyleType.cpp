@@ -72,11 +72,11 @@ namespace krys::web::style
       {
         return css::keywords::None {};
       }
-      return CounterStyle {{CSSOMStringAtom {primitiveValue->StringValue()}}};
+      return css::computed::CounterStyle {{CSSOMStringAtom {primitiveValue->StringValue()}}};
     }
     if (primitiveValue->IsCustomIdent())
     {
-      return CounterStyle {{CSSOMStringAtom {primitiveValue->StringValue()}}};
+      return css::computed::CounterStyle {{CSSOMStringAtom {primitiveValue->StringValue()}}};
     }
 
     return CSSOMStringAtom {primitiveValue->StringValue()};
@@ -88,7 +88,7 @@ namespace krys::web::style
     return krys::SwitchOn(
       value,
       [&](const css::keywords::None &none) { return style::CreateCSSValue(pool, style, none); }, // none
-      [&](const CounterStyle &counterStyle)
+      [&](const css::computed::CounterStyle &counterStyle)
       { return style::CreateCSSValue(pool, style, counterStyle.Identifier); }, // custom-ident
       [&](const CSSOMStringAtom &identifier)
       { return style::CreateCSSValue(pool, style, identifier); }); // string

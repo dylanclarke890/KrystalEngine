@@ -224,6 +224,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Content/ContentComputed.cpp
   tests/Css/Modules/Content/ContentParsing.cpp
   tests/Css/Modules/CounterStyles/CounterStyle.cpp
+  tests/Css/Modules/CounterStyles/CounterStylesParsing.cpp
   tests/Css/Modules/CSS2/CSS2Computed.cpp
   tests/Css/Modules/Display/DisplayComputed.cpp
   tests/Css/Modules/Display/DisplayParsing.cpp
@@ -250,7 +251,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Properties/Consumers/Animations.cpp
   tests/Css/Properties/Consumers/Attr.cpp
   tests/Css/Properties/Consumers/Background.cpp
-  tests/Css/Properties/Consumers/CounterStyles.cpp
   tests/Css/Properties/Consumers/Definitions.cpp
   tests/Css/Properties/Consumers/Filter.cpp
   tests/Css/Properties/Consumers/Font.cpp

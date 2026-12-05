@@ -136,7 +136,7 @@ namespace krys::web::style
               {
                 return css::computed::Content::Counter {
                   counter->Identifier(), counter->Separator(),
-                  ConvertCSSValueToStyle<CounterStyle>(state, *counter->CounterStyle())};
+                  ConvertCSSValueToStyle<css::computed::CounterStyle>(state, *counter->CounterStyle())};
               }
               state.SetCurrentPropertyInvalidAtComputedValueTime();
               return css::computed::Content::Text {CSSOMString {}};

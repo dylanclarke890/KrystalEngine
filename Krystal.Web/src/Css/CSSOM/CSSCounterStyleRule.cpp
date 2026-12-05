@@ -24,13 +24,13 @@
  */
 
 #include "Krystal.Web/Css/CSSOM/CSSCounterStyleRule.hpp"
-#include "Krystal.Web/Css/Modules/CounterStyles/CounterStyleDescriptors.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
-#include "Krystal.Web/Css/Syntax/InputStream.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/CounterStyles.hpp"
+#include "Krystal.Web/Css/Modules/CounterStyles/CounterStyleDescriptors.hpp"
+#include "Krystal.Web/Css/Modules/CounterStyles/CounterStylesParsing.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParser.hpp"
 #include "Krystal.Web/Css/Rules/CounterStyleRule.hpp"
+#include "Krystal.Web/Css/Syntax/InputStream.hpp"
+#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
 
 namespace krys::web

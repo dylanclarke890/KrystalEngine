@@ -29,8 +29,8 @@
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/Modules/CounterStyles/CounterStyle.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Modules/CounterStyles/CounterStyle.hpp"
 
 namespace krys::web::style
 {
@@ -58,7 +58,7 @@ namespace krys::web::css
     KRYS_NODISCARD Ref<CounterStyle> ResolvedCounterStyle(const CSSOMStringAtom &name) noexcept;
 
     /// @brief The counter style @p style names, with its references resolved.
-    KRYS_NODISCARD Ref<CounterStyle> ResolvedCounterStyle(const style::CounterStyle &style) noexcept;
+    KRYS_NODISCARD Ref<CounterStyle> ResolvedCounterStyle(const css::computed::CounterStyle &style) noexcept;
 
     void ResolveReferencesIfNeeded() noexcept;
 

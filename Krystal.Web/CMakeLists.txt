@@ -446,9 +446,11 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Content/Computed/Content.hpp
   include/Krystal.Web/Css/Modules/Content/Computed/Quotes.hpp
   include/Krystal.Web/Css/Modules/Content/ContentParsing.hpp
+  include/Krystal.Web/Css/Modules/CounterStyles/Computed/CounterStyle.hpp
   include/Krystal.Web/Css/Modules/CounterStyles/CounterStyle.hpp
   include/Krystal.Web/Css/Modules/CounterStyles/CounterStyleDescriptors.hpp
   include/Krystal.Web/Css/Modules/CounterStyles/CounterStyleRegistry.hpp
+  include/Krystal.Web/Css/Modules/CounterStyles/CounterStylesParsing.hpp
   include/Krystal.Web/Css/Modules/CSS2/Computed/ZIndex.hpp
   include/Krystal.Web/Css/Modules/Display/Computed/Display.hpp
   include/Krystal.Web/Css/Modules/Display/Computed/Order.hpp
@@ -618,7 +620,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Properties/Consumers/Animations.hpp
   include/Krystal.Web/Css/Properties/Consumers/Attr.hpp
   include/Krystal.Web/Css/Properties/Consumers/Background.hpp
-  include/Krystal.Web/Css/Properties/Consumers/CounterStyles.hpp
   include/Krystal.Web/Css/Properties/Consumers/Filter.hpp
   include/Krystal.Web/Css/Properties/Consumers/FlexDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/Font.hpp
@@ -915,9 +916,11 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Content/Computed/Content.cpp
   src/Css/Modules/Content/Computed/Quotes.cpp
   src/Css/Modules/Content/ContentParsing.cpp
+  src/Css/Modules/CounterStyles/Computed/CounterStyle.cpp
   src/Css/Modules/CounterStyles/CounterStyle.cpp
   src/Css/Modules/CounterStyles/CounterStyleDescriptors.cpp
   src/Css/Modules/CounterStyles/CounterStyleRegistry.cpp
+  src/Css/Modules/CounterStyles/CounterStylesParsing.cpp
   src/Css/Modules/CSS2/Computed/ZIndex.cpp
   src/Css/Modules/Display/DisplayParsing.cpp
   src/Css/Modules/Easing/Computed/CubicBezierEasingFunction.cpp
@@ -1032,7 +1035,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Properties/Consumers/Animations.cpp
   src/Css/Properties/Consumers/Attr.cpp
   src/Css/Properties/Consumers/Background.cpp
-  src/Css/Properties/Consumers/CounterStyles.cpp
   src/Css/Properties/Consumers/Filter.cpp
   src/Css/Properties/Consumers/Font.cpp
   src/Css/Properties/Consumers/Grid.cpp
@@ -3266,7 +3268,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/Backgrounds/BackgroundSize.hpp
   include/Krystal.Web/Style/Values/Backgrounds/FillLayers.hpp
   include/Krystal.Web/Style/Values/Backgrounds/RepeatStyle.hpp
-  include/Krystal.Web/Style/Values/CounterStyles/CounterStyle.hpp
   include/Krystal.Web/Style/Values/CSSValueConversion.hpp
   include/Krystal.Web/Style/Values/FillStroke/StrokeMiterlimit.hpp
   include/Krystal.Web/Style/Values/FillStroke/StrokeWidth.hpp
@@ -3545,7 +3546,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/Backgrounds/BackgroundLayer.cpp
   src/Style/Values/Backgrounds/BackgroundSize.cpp
   src/Style/Values/Backgrounds/RepeatStyle.cpp
-  src/Style/Values/CounterStyles/CounterStyle.cpp
   src/Style/Values/FillStroke/StrokeWidth.cpp
   src/Style/Values/FilterEffects/BlurFunction.cpp
   src/Style/Values/FilterEffects/BrightnessFunction.cpp

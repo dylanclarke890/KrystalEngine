@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Css/Modules/Content/ContentParsing.hpp"
+#include "Krystal.Web/Css/Modules/CounterStyles/CounterStylesParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Attr.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/CounterStyles.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Image.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Primitives.hpp"

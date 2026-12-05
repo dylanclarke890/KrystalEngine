@@ -445,7 +445,7 @@ namespace krys::web
           .TextDirection = ContentTextDirection(identifier.View()),
         };
       },
-      [&](const style::CounterStyle &)
+      [&](const css::computed::CounterStyle &)
       {
         auto counter = GetCounterStyle();
         krys_debug_assert(counter);

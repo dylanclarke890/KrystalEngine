@@ -25,8 +25,8 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/CounterStyles/Computed/CounterStyle.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/CounterStyles/CounterStyle.hpp"
 #include "Krystal.Web/Style/Values/Images/ImageWrapper.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -71,7 +71,7 @@ namespace krys::web::css::computed
     {
       CSSOMStringAtom Identifier;
       CSSOMStringAtom Separator;
-      style::CounterStyle Style;
+      css::computed::CounterStyle Style;
 
       template <typename... F>
       decltype(auto) SwitchOn(F &&...) const noexcept;
@@ -166,26 +166,26 @@ namespace krys::web::css::computed
   {
     auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
 
-    using CounterFunction =
-      css::FunctionNotation<css::ValueId::Counter,
-                            css::CommaSeparatedTuple<css::CustomIdentifier, Maybe<style::CounterStyle>>>;
+    using CounterFunction = css::FunctionNotation<
+      css::ValueId::Counter,
+      css::CommaSeparatedTuple<css::CustomIdentifier, Maybe<css::computed::CounterStyle>>>;
     using CountersFunction = css::FunctionNotation<
       css::ValueId::Counters,
-      css::CommaSeparatedTuple<css::CustomIdentifier, CSSOMStringAtom, Maybe<style::CounterStyle>>>;
+      css::CommaSeparatedTuple<css::CustomIdentifier, CSSOMStringAtom, Maybe<css::computed::CounterStyle>>>;
 
     if (Separator.View().empty())
     {
       return visitor(CounterFunction {
         .Parameters = {css::CustomIdentifier {Identifier},
                        Style != css::CustomIdentifier {CSSOMStringAtom {css::ToString(css::ValueId::Decimal)}}
-                         ? Maybe<style::CounterStyle> {Style}
+                         ? Maybe<css::computed::CounterStyle> {Style}
                          : std::nullopt}});
     }
 
     return visitor(CountersFunction {
       .Parameters = {css::CustomIdentifier {Identifier}, Separator,
                      Style != css::CustomIdentifier {CSSOMStringAtom {css::ToString(css::ValueId::Decimal)}}
-                       ? Maybe<style::CounterStyle> {Style}
+                       ? Maybe<css::computed::CounterStyle> {Style}
                        : std::nullopt}});
   }
 }
