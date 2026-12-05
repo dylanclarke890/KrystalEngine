@@ -3194,19 +3194,21 @@ namespace krys::web::style
     krys_unreachable();
   }
 
-  KRYS_NODISCARD inline Ref<css::Value> ConvertSingleTransition(ExtractorState &state,
-                                                                const Transition &transition) noexcept
+  KRYS_NODISCARD inline Ref<css::Value>
+    ConvertSingleTransition(ExtractorState &state, const css::computed::Transition &transition) noexcept
   {
-    static const css::computed::EasingFunction initialTimingFunction(Transition::InitialTimingFunction());
+    static const css::computed::EasingFunction initialTimingFunction(
+      css::computed::Transition::InitialTimingFunction());
 
     // If we have a transition-delay but no transition-duration set, we must serialise
     // the transition-duration because they're both <time> values and transition-delay
     // comes first.
-    auto showsDelay = transition.GetDelay() != Transition::InitialDelay();
-    auto showsDuration = showsDelay || transition.GetDuration() != Transition::InitialDuration();
+    auto showsDelay = transition.GetDelay() != css::computed::Transition::InitialDelay();
+    auto showsDuration =
+      showsDelay || transition.GetDuration() != css::computed::Transition::InitialDuration();
 
     css::ValueListBuilder list;
-    if (transition.GetProperty() != Transition::InitialProperty())
+    if (transition.GetProperty() != css::computed::Transition::InitialProperty())
     {
       list.push_back(CreateCSSValue(state.Pool, state.Style, transition.GetProperty()));
     }
@@ -3222,7 +3224,7 @@ namespace krys::web::style
     {
       list.push_back(CreateCSSValue(state.Pool, state.Style, transition.GetDelay()));
     }
-    if (transition.GetBehavior() != Transition::InitialBehavior())
+    if (transition.GetBehavior() != css::computed::Transition::InitialBehavior())
     {
       list.push_back(CreateCSSValue(state.Pool, state.Style, transition.GetBehavior()));
     }

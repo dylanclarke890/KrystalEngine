@@ -16,46 +16,19 @@
  * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
  * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
  * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
- * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
  * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
  * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Transitions/SingleTransitionProperty.hpp"
+#pragma once
 
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Builder/BuilderState.hpp"
+#include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  // MARK: - Conversion
-
-  SingleTransitionProperty
-    CSSValueConversion<SingleTransitionProperty>::operator()(BuilderState &state,
-                                                             const css::Value &value) noexcept
-  {
-    const auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
-    {
-      return css::keywords::All {};
-    }
-
-    switch (primitiveValue->ValueId())
-    {
-      case css::ValueId::All:  return css::keywords::All {};
-      case css::ValueId::None: return css::keywords::None {};
-      default:                 break;
-    }
-
-    auto propertyID = primitiveValue->PropertyId();
-    if (propertyID == css::PropertyId::Invalid)
-    {
-      return css::CustomIdentifier {CSSOMStringAtom {primitiveValue->StringValue()}};
-    }
-
-    return propertyID;
-  }
+  // <single-transition-duration> = <time [0,∞]>
+  // https://www.w3.org/TR/css-transitions-1/#propdef-transition-duration
+  using SingleTransitionDuration = style::Time<css::NonNegative>;
 }

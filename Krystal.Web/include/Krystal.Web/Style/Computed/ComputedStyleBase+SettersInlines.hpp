@@ -301,7 +301,7 @@ namespace krys::web::style
     return _nonInheritedData.Access().MiscData.Access().Animations.Access();
   }
 
-  inline Transitions &ComputedStyleBase::EnsureTransitions()
+  inline css::computed::Transitions &ComputedStyleBase::EnsureTransitions()
   {
     return _nonInheritedData.Access().MiscData.Access().Transitions.Access();
   }

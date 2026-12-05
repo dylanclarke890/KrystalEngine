@@ -655,8 +655,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline SingleTransitionProperty
-    ForwardInheritedValue(const SingleTransitionProperty &value) noexcept
+  KRYS_NODISCARD inline css::computed::SingleTransitionProperty
+    ForwardInheritedValue(const css::computed::SingleTransitionProperty &value) noexcept
   {
     auto copy = value;
     return copy;

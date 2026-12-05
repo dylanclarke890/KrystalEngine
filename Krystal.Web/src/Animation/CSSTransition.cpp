@@ -36,7 +36,7 @@ namespace krys::web
 {
   Ref<CSSTransition> CSSTransition::Create(const style::Styleable &owningElement,
                                            const AnimatableCSSProperty &property, Seconds generationTime,
-                                           const style::Transition &backingStyleTransition,
+                                           const css::computed::Transition &backingStyleTransition,
                                            const RenderStyle &oldStyle, const RenderStyle &newStyle,
                                            Seconds delay, Seconds duration,
                                            const RenderStyle &reversingAdjustedStartStyle,
@@ -51,7 +51,7 @@ namespace krys::web
   }
 
   CSSTransition::CSSTransition(const style::Styleable &styleable, AnimatableCSSProperty property,
-                               Seconds generationTime, style::Transition backingStyleTransition,
+                               Seconds generationTime, css::computed::Transition backingStyleTransition,
                                const RenderStyle &targetStyle, const RenderStyle &reversingAdjustedStartStyle,
                                double reversingShorteningFactor) noexcept
       : StyleOriginatedAnimation(styleable), _property(krys::move(property)), _generationTime(generationTime),

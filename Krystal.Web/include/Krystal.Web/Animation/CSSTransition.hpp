@@ -27,7 +27,7 @@
 
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Web/Animation/StyleOriginatedAnimation.hpp"
-#include "Krystal.Web/Style/Values/Transitions/Transition.hpp"
+#include "Krystal.Web/Css/Modules/Transitions/Computed/Transition.hpp"
 
 namespace krys::web
 {
@@ -41,10 +41,10 @@ namespace krys::web
     UniquePtr<RenderStyle> _targetStyle;
     UniquePtr<RenderStyle> _reversingAdjustedStartStyle;
     double _reversingShorteningFactor;
-    style::Transition _backingStyleTransition;
+    css::computed::Transition _backingStyleTransition;
 
     CSSTransition(const style::Styleable &styleable, AnimatableCSSProperty property, Seconds generationTime,
-                  style::Transition backingStyleTransition, const RenderStyle &targetStyle,
+                  css::computed::Transition backingStyleTransition, const RenderStyle &targetStyle,
                   const RenderStyle &reversingAdjustedStartStyle, double reversingShorteningFactor) noexcept;
 
   public:
@@ -52,7 +52,7 @@ namespace krys::web
 
     KRYS_NODISCARD static Ref<CSSTransition>
       Create(const style::Styleable &owningElement, const AnimatableCSSProperty &property,
-             Seconds generationTime, const style::Transition &backingStyleTransition,
+             Seconds generationTime, const css::computed::Transition &backingStyleTransition,
              const RenderStyle &oldStyle, const RenderStyle &newStyle, Seconds delay, Seconds duration,
              const RenderStyle &reversingAdjustedStartStyle, double reversingShorteningFactor) noexcept;
 
@@ -88,7 +88,7 @@ namespace krys::web
       return _reversingShorteningFactor;
     }
 
-    KRYS_NODISCARD const style::Transition &BackingStyleTransition() const noexcept
+    KRYS_NODISCARD const css::computed::Transition &BackingStyleTransition() const noexcept
     {
       return _backingStyleTransition;
     }

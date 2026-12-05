@@ -539,12 +539,6 @@ namespace krys::web
     AlternateReverse,
   };
 
-  enum class TransitionBehavior : bool
-  {
-    Normal,
-    AllowDiscrete,
-  };
-
   enum class Scroller : uint8
   {
     Nearest,

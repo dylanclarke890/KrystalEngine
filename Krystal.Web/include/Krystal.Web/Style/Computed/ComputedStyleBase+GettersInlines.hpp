@@ -376,7 +376,7 @@ namespace krys::web::style
     return _nonInheritedData->MiscData->Animations;
   }
 
-  inline const Transitions &ComputedStyleBase::Transitions() const
+  inline const css::computed::Transitions &ComputedStyleBase::Transitions() const
   {
     return _nonInheritedData->MiscData->Transitions;
   }

@@ -1240,7 +1240,7 @@ class StyleProperty:
         if "animation-" in self.name:
             return "Animations"
         if "transition-" in self.name:
-            return "Transitions"
+            return "css::computed::Transitions"
         if "background-" in self.name:
             return "css::computed::BackgroundLayers"
         if "mask-" in self.name:

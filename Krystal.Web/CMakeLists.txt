@@ -630,6 +630,13 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Transforms/Computed/TransformStyle3D.hpp
   include/Krystal.Web/Css/Modules/Transforms/Computed/Translate.hpp
   include/Krystal.Web/Css/Modules/Transforms/TransformsParsing.hpp
+  include/Krystal.Web/Css/Modules/Transitions/Computed/SingleTransitionDelay.hpp
+  include/Krystal.Web/Css/Modules/Transitions/Computed/SingleTransitionDuration.hpp
+  include/Krystal.Web/Css/Modules/Transitions/Computed/SingleTransitionProperty.hpp
+  include/Krystal.Web/Css/Modules/Transitions/Computed/Transition.hpp
+  include/Krystal.Web/Css/Modules/Transitions/Computed/TransitionBehavior.hpp
+  include/Krystal.Web/Css/Modules/Transitions/Computed/Transitions.hpp
+  include/Krystal.Web/Css/Modules/Transitions/TransitionsParsing.hpp
   include/Krystal.Web/Css/Modules/TypedOM/Color/CSSColor.hpp
   include/Krystal.Web/Css/Modules/TypedOM/Color/CSSColorValue.hpp
   include/Krystal.Web/Css/Modules/TypedOM/Color/CSSHSL.hpp
@@ -807,7 +814,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Properties/Consumers/Syntax.hpp
   include/Krystal.Web/Css/Properties/Consumers/TimeDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/Timeline.hpp
-  include/Krystal.Web/Css/Properties/Consumers/Transitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/UnicodeRange.hpp
   include/Krystal.Web/Css/Properties/Consumers/Url.hpp
   include/Krystal.Web/Css/Properties/FontVariantLigaturesParser.hpp
@@ -1151,6 +1157,9 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Transforms/Computed/TransformList.cpp
   src/Css/Modules/Transforms/Computed/Translate.cpp
   src/Css/Modules/Transforms/TransformsParsing.cpp
+  src/Css/Modules/Transitions/Computed/SingleTransitionProperty.cpp
+  src/Css/Modules/Transitions/Computed/Transition.cpp
+  src/Css/Modules/Transitions/TransitionsParsing.cpp
   src/Css/Modules/TypedOM/Color/CSSColor.cpp
   src/Css/Modules/TypedOM/Color/CSSColorValue.cpp
   src/Css/Modules/TypedOM/Color/CSSHSL.cpp
@@ -1266,7 +1275,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Properties/Consumers/Symbol.cpp
   src/Css/Properties/Consumers/Syntax.cpp
   src/Css/Properties/Consumers/Timeline.cpp
-  src/Css/Properties/Consumers/Transitions.cpp
   src/Css/Properties/Consumers/UnicodeRange.cpp
   src/Css/Properties/Consumers/Url.cpp
   src/Css/Properties/ImmutableStyleProperties.cpp
@@ -3576,11 +3584,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/SVG/SVGRadiusComponent.hpp
   include/Krystal.Web/Style/Values/SVG/SVGStrokeDasharray.hpp
   include/Krystal.Web/Style/Values/SVG/SVGStrokeDashoffset.hpp
-  include/Krystal.Web/Style/Values/Transitions/SingleTransitionDelay.hpp
-  include/Krystal.Web/Style/Values/Transitions/SingleTransitionDuration.hpp
-  include/Krystal.Web/Style/Values/Transitions/SingleTransitionProperty.hpp
-  include/Krystal.Web/Style/Values/Transitions/Transition.hpp
-  include/Krystal.Web/Style/Values/Transitions/Transitions.hpp
   include/Krystal.Web/Style/Values/Types.hpp
 )
 
@@ -3719,8 +3722,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/SVG/SVGPathData.cpp
   src/Style/Values/SVG/SVGStrokeDasharray.cpp
   src/Style/Values/SVG/SVGStrokeDashoffset.cpp
-  src/Style/Values/Transitions/SingleTransitionProperty.cpp
-  src/Style/Values/Transitions/Transition.cpp
 )
 
 set(KRYSTAL_WEB_SVG_HEADERS

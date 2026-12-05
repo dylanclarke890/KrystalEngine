@@ -29,7 +29,7 @@
 #include "Krystal.Web/Css/Syntax/KeywordLookup.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <single-transition-property> = all | <custom-ident>
   // https://www.w3.org/TR/css-transitions-1/#single-transition-property
@@ -118,17 +118,21 @@ namespace krys::web::style
   };
 
   KRYS_DEFINE_TYPE_WRAPPER_GET(SingleTransitionProperty::UnknownProperty, Value);
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<SingleTransitionProperty>
+  struct CSSValueConversion<css::computed::SingleTransitionProperty>
   {
-    KRYS_NODISCARD SingleTransitionProperty operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::SingleTransitionProperty operator()(BuilderState &,
+                                                                      const css::Value &) noexcept;
   };
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(
-  krys::web::style::SingleTransitionProperty::UnknownProperty)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::SingleTransitionProperty::SingleProperty)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::SingleTransitionProperty)
+  krys::web::css::computed::SingleTransitionProperty::UnknownProperty)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SingleTransitionProperty::SingleProperty)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SingleTransitionProperty)

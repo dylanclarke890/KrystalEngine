@@ -24,11 +24,10 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
+#include "Krystal.Web/Css/Modules/Transitions/Computed/Transition.hpp"
+#include "Krystal.Web/Style/Values/Primitives/CoordinatedValueList.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  // <single-transition-duration> = <time [0,∞]>
-  // https://www.w3.org/TR/css-transitions-1/#propdef-transition-duration
-  using SingleTransitionDuration = Time<css::NonNegative>;
+  using Transitions = style::CoordinatedValueList<Transition>;
 }

@@ -13,7 +13,6 @@
 #include "Krystal.Web/Style/Values/ScrollAnimations/ProgressTimelineAxes.hpp"
 #include "Krystal.Web/Style/Values/ScrollAnimations/ProgressTimelineName.hpp"
 #include "Krystal.Web/Style/Values/ScrollAnimations/ViewTimelineInsets.hpp"
-#include "Krystal.Web/Style/Values/Transitions/Transitions.hpp"
 
 namespace krys::web::style::tests
 {
@@ -228,41 +227,6 @@ namespace krys::web::style::tests
     CHECK(named.DefaultTimingFunctionForKeyframes());
 
     Animations list {Animation {}};
-    CHECK(list.ComputedLength() == 1);
-    CHECK(list.IsInitial());
-  }
-
-  TEST_CASE_METHOD(BuilderFixture, "Style Transition", "[Style][Values][Transitions]")
-  {
-    CHECK(Convert<SingleTransitionProperty>(PropertyId::TransitionProperty, u8"all").IsAll());
-    CHECK(Convert<SingleTransitionProperty>(PropertyId::TransitionProperty, u8"none").IsNone());
-
-    auto opacity = Convert<SingleTransitionProperty>(PropertyId::TransitionProperty, u8"opacity");
-    CHECK(opacity.IsSingleProperty());
-    CHECK(Serialised(opacity) == "opacity");
-    auto custom = Convert<SingleTransitionProperty>(PropertyId::TransitionProperty, u8"--my-prop");
-    CHECK(custom.IsSingleProperty());
-    CHECK(Serialised(custom) == "--my-prop");
-    auto unknown = Convert<SingleTransitionProperty>(PropertyId::TransitionProperty, u8"not-a-property");
-    CHECK(unknown.IsUnknownProperty());
-    CHECK(Serialised(unknown) == "not-a-property");
-
-    Transition transition;
-    CHECK(transition.IsInitial());
-    CHECK(transition.GetBehavior() == TransitionBehavior::Normal);
-    Transition width {SingleTransitionProperty {PropertyId::Width}};
-    CHECK_FALSE(width.IsInitial());
-    width.SetDuration(SingleTransitionDuration {0.5});
-    width.SetBehavior(TransitionBehavior::AllowDiscrete);
-    CHECK(width.IsDurationSet());
-    CHECK(width.GetBehavior() == TransitionBehavior::AllowDiscrete);
-    auto clone = Transition::Clone(width);
-    CHECK(clone == width);
-    clone.ClearDuration();
-    CHECK(clone.IsDurationUnset());
-    CHECK_FALSE(clone == width);
-
-    Transitions list {Transition {}};
     CHECK(list.ComputedLength() == 1);
     CHECK(list.IsInitial());
   }

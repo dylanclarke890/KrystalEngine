@@ -75,6 +75,7 @@
 #include "Krystal.Web/Css/Modules/Transforms/Computed/BackfaceVisibility.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/Computed/TransformBox.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/Computed/TransformStyle3D.hpp"
+#include "Krystal.Web/Css/Modules/Transitions/Computed/TransitionBehavior.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/Appearance.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/CursorType.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/FieldSizing.hpp"
@@ -228,6 +229,7 @@ namespace krys::web
     struct TouchAction;
     struct Transform;
     struct TransformOrigin;
+    struct Transition;
     struct Translate;
     struct Widows;
     struct WillChange;
@@ -258,6 +260,7 @@ namespace krys::web
     using TransformOriginXY = style::Position;
     using TransformOriginY = style::PositionY;
     using TransformOriginZ = style::Length<>;
+    using Transitions = style::CoordinatedValueList<Transition>;
   }
 
   namespace style
@@ -330,7 +333,6 @@ namespace krys::web
     struct SVGStrokeDashoffset;
     struct TextBoxEdge;
     struct TextSizeAdjust;
-    struct Transition;
     struct VerticalAlign;
     struct ViewTimelineInsets;
     struct ViewTimelines;
@@ -356,7 +358,6 @@ namespace krys::web
     using ScrollMarginBox = css::MinimallySerialisingSpaceSeparatedRectEdges<ScrollMarginEdge>;
     using ScrollPaddingBox = css::MinimallySerialisingSpaceSeparatedRectEdges<ScrollPaddingEdge>;
     using ShapeImageThreshold = Number<css::ClosedUnitRangeClampBoth, float>;
-    using Transitions = CoordinatedValueList<Transition>;
 
     constexpr auto PublicPseudoIDBits = 13;
     constexpr auto TextDecorationLineBits = 5;
@@ -665,7 +666,7 @@ namespace krys::web
 
       inline MaskLayers &EnsureMaskLayers();
 
-      inline Transitions &EnsureTransitions();
+      inline css::computed::Transitions &EnsureTransitions();
 
       inline const BorderData &Border() const;
 
@@ -709,7 +710,7 @@ namespace krys::web
 
       inline const css::computed::TransformOrigin &TransformOrigin() const;
 
-      inline const Transitions &Transitions() const;
+      inline const css::computed::Transitions &Transitions() const;
 
       inline const ViewTimelines &GetViewTimelines() const;
 

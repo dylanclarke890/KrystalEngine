@@ -42,11 +42,11 @@
 #include "Krystal.Web/Css/Modules/Display/Computed/Order.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/ObjectPosition.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/AspectRatio.hpp"
+#include "Krystal.Web/Css/Modules/Transitions/Computed/Transitions.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/Appearance.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/Resize.hpp"
 #include "Krystal.Web/Style/Values/Animations/Animations.hpp"
 #include "Krystal.Web/Style/Values/Masking/MaskLayers.hpp"
-#include "Krystal.Web/Style/Values/Transitions/Transitions.hpp"
 #include <memory>
 
 namespace krys::web
@@ -82,7 +82,7 @@ namespace krys::web
 
     style::MaskLayers Mask;
     style::Animations Animations;
-    style::Transitions Transitions;
+    css::computed::Transitions Transitions;
     css::computed::Content Content;
     css::computed::BoxShadows BoxShadow;
     css::computed::AspectRatio AspectRatio;

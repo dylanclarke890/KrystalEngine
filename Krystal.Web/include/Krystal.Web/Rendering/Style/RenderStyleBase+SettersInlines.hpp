@@ -249,7 +249,7 @@ namespace krys::web
     return _computedStyle.EnsureAnimations();
   }
 
-  inline style::Transitions &RenderStyleBase::EnsureTransitions() noexcept
+  inline css::computed::Transitions &RenderStyleBase::EnsureTransitions() noexcept
   {
     return _computedStyle.EnsureTransitions();
   }

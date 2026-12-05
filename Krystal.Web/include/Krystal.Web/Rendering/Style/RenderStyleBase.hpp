@@ -303,7 +303,7 @@ namespace krys::web
 
     inline style::MaskLayers &EnsureMaskLayers() noexcept;
 
-    inline style::Transitions &EnsureTransitions() noexcept;
+    inline css::computed::Transitions &EnsureTransitions() noexcept;
 
     KRYS_NODISCARD inline const BorderData &Border() const noexcept;
 
@@ -347,7 +347,7 @@ namespace krys::web
 
     KRYS_NODISCARD inline const css::computed::TransformOrigin &TransformOrigin() const noexcept;
 
-    KRYS_NODISCARD inline const style::Transitions &Transitions() const noexcept;
+    KRYS_NODISCARD inline const css::computed::Transitions &Transitions() const noexcept;
 
     KRYS_NODISCARD inline const style::ViewTimelines &GetViewTimelines() const noexcept;
 

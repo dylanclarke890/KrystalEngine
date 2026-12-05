@@ -27,29 +27,30 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Css/Modules/Easing/Computed/EasingFunction.hpp"
+#include "Krystal.Web/Css/Modules/Transitions/Computed/SingleTransitionDelay.hpp"
+#include "Krystal.Web/Css/Modules/Transitions/Computed/SingleTransitionDuration.hpp"
+#include "Krystal.Web/Css/Modules/Transitions/Computed/SingleTransitionProperty.hpp"
+#include "Krystal.Web/Css/Modules/Transitions/Computed/TransitionBehavior.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Primitives/CoordinatedValueListValue.hpp"
-#include "Krystal.Web/Style/Values/Transitions/SingleTransitionDelay.hpp"
-#include "Krystal.Web/Style/Values/Transitions/SingleTransitionDuration.hpp"
-#include "Krystal.Web/Style/Values/Transitions/SingleTransitionProperty.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // macro(ownerType, property, type, lowercaseName, uppercaseName)
 
   // clang-format off
 #define KRYS_FOR_EACH_TRANSITION_REFERENCE(macro)                                     \
-  macro(Transition, TransitionProperty, SingleTransitionProperty, property, Property) \
-  macro(Transition, TransitionTimingFunction, css::computed::EasingFunction, timingFunction, TimingFunction)
+  macro(css::computed::Transition, TransitionProperty, css::computed::SingleTransitionProperty, property, Property) \
+  macro(css::computed::Transition, TransitionTimingFunction, css::computed::EasingFunction, timingFunction, TimingFunction)
 
 #define KRYS_FOR_EACH_TRANSITION_VALUE(macro)                             \
-  macro(Transition, TransitionDelay, SingleTransitionDelay, delay, Delay) \
-  macro(Transition, TransitionDuration, SingleTransitionDuration, duration, Duration)
+  macro(css::computed::Transition, TransitionDelay, css::computed::SingleTransitionDelay, delay, Delay) \
+  macro(css::computed::Transition, TransitionDuration, css::computed::SingleTransitionDuration, duration, Duration)
 
 #define KRYS_FOR_EACH_TRANSITION_ENUM(macro) \
-  macro(Transition, TransitionBehavior, TransitionBehavior, behavior, Behavior)
+  macro(css::computed::Transition, TransitionBehavior, css::computed::TransitionBehavior, behavior, Behavior)
 
 #define KRYS_FOR_EACH_TRANSITION_PROPERTY(macro) \
   KRYS_FOR_EACH_TRANSITION_REFERENCE(macro)      \
@@ -187,7 +188,10 @@ namespace krys::web::style
     {
     }
   };
+}
 
+namespace krys::web::style
+{
   KRYS_FOR_EACH_TRANSITION_REFERENCE(KRYS_DECLARE_COORDINATED_VALUE_LIST_PROPERTY_ACCESSOR_REFERENCE)
   KRYS_FOR_EACH_TRANSITION_VALUE(KRYS_DECLARE_COORDINATED_VALUE_LIST_PROPERTY_ACCESSOR_VALUE)
   KRYS_FOR_EACH_TRANSITION_ENUM(KRYS_DECLARE_COORDINATED_VALUE_LIST_PROPERTY_ACCESSOR_ENUM)

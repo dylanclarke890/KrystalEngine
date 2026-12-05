@@ -29,6 +29,8 @@
 
 namespace krys::web::css
 {
+  class PropertyShorthand;
+  struct PropertyParserResult;
   struct PropertyParserState;
   class TokenRange;
   class Value;
@@ -44,5 +46,11 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-transitions/#single-transition-property
     KRYS_NODISCARD RefPtr<Value> ConsumeSingleTransitionProperty(TokenRange &tokens,
                                                                  PropertyParserState &state) noexcept;
+
+    /// @brief Parses the `transition` shorthand into its longhands.
+    // https://drafts.csswg.org/css-transitions-1/#propdef-transition
+    KRYS_NODISCARD bool ConsumeTransitionShorthand(TokenRange &tokens, PropertyParserState &state,
+                                                   const PropertyShorthand &shorthand,
+                                                   PropertyParserResult &result) noexcept;
   }
 }

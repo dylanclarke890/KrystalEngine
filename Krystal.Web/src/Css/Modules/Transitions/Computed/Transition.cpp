@@ -23,9 +23,9 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Transitions/Transition.hpp"
+#include "Krystal.Web/Css/Modules/Transitions/Computed/Transition.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   Transition::Transition() noexcept : _data {TransitionData::Create()}
   {

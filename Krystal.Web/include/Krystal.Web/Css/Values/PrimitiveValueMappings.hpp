@@ -88,6 +88,7 @@
 #include "Krystal.Web/Css/Modules/Transforms/Computed/BackfaceVisibility.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/Computed/TransformBox.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/Computed/TransformStyle3D.hpp"
+#include "Krystal.Web/Css/Modules/Transitions/Computed/TransitionBehavior.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/Appearance.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/CursorType.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/FieldSizing.hpp"
@@ -985,12 +986,6 @@ namespace krys::web
 
 #define KRYS_MAPPING_TYPE CompositeOperation
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(Replace) CASE(Add) CASE(Accumulate)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE TransitionBehavior
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Normal) CASE(AllowDiscrete)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH

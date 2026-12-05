@@ -615,8 +615,8 @@ namespace krys::web::style
       return false;
     }
 
-    bool TransitionMatchesProperty(const Transition &transition, const AnimatableCSSProperty &property,
-                                   const RenderStyle &style) noexcept
+    bool TransitionMatchesProperty(const css::computed::Transition &transition,
+                                   const AnimatableCSSProperty &property, const RenderStyle &style) noexcept
     {
       if (transition.IsPropertyFilled())
       {
@@ -625,8 +625,8 @@ namespace krys::web::style
 
       return transition.GetProperty().SwitchOn(
         [&](const css::keywords::All &) { return true; }, [&](const css::keywords::None &) { return false; },
-        [&](const SingleTransitionProperty::UnknownProperty &) { return false; },
-        [&](const SingleTransitionProperty::SingleProperty &singleProperty)
+        [&](const css::computed::SingleTransitionProperty::UnknownProperty &) { return false; },
+        [&](const css::computed::SingleTransitionProperty::SingleProperty &singleProperty)
         {
           return krys::SwitchOn(
             singleProperty.Value,
@@ -682,11 +682,11 @@ namespace krys::web::style
           {
             // Do nothing.
           },
-          [&](const SingleTransitionProperty::UnknownProperty &)
+          [&](const css::computed::SingleTransitionProperty::UnknownProperty &)
           {
             // Do nothing.
           },
-          [&](const SingleTransitionProperty::SingleProperty &property)
+          [&](const css::computed::SingleTransitionProperty::SingleProperty &property)
           {
             krys::SwitchOn(
               property.Value,
@@ -738,7 +738,7 @@ namespace krys::web::style
 
       auto hasMatchingTransitionProperty = false;
       auto matchingTransitionDuration = 0.0;
-      Maybe<Transition> matchingTransition;
+      Maybe<css::computed::Transition> matchingTransition;
       if (const auto &transitions = newStyle.Transitions(); !transitions.IsInitial())
       {
         for (const auto &transition : transitions.UsedValues())
@@ -804,7 +804,8 @@ namespace krys::web::style
       }();
 
       auto allowsDiscreteTransitions =
-        matchingTransition && matchingTransition->GetBehavior() == TransitionBehavior::AllowDiscrete;
+        matchingTransition
+        && matchingTransition->GetBehavior() == css::computed::TransitionBehavior::AllowDiscrete;
       auto propertyCanBeInterpolated =
         [&](const AnimatableCSSProperty &property, const RenderStyle &a, const RenderStyle &b)
       {

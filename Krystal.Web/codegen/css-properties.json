@@ -7812,7 +7812,7 @@
           "transition-delay",
           "transition-behavior"
         ],
-        "parser-function": "ConsumeTransitionShorthand",
+        "parser-function": "parse_property::ConsumeTransitionShorthand",
         "parser-shorthand": "TransitionShorthandForParsing",
         "parser-grammar": "<single-transition>#",
         "parser-grammar-unused": true,
@@ -7820,7 +7820,7 @@
       },
       "specification": {
         "module": "css-transitions",
-        "url": "https://www.w3.org/TR/css3-transitions/#transition-shorthand-property"
+        "url": "https://drafts.csswg.org/css-transitions-1/#propdef-transition"
       }
     },
     "transition-behavior": {
@@ -7830,7 +7830,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "Behavior",
-        "coordinated-value-list-property-item-type": "web::TransitionBehavior",
+        "coordinated-value-list-property-item-type": "css::computed::TransitionBehavior",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_nonInheritedData",
@@ -7842,7 +7842,7 @@
       },
       "specification": {
         "module": "css-transitions",
-        "url": "https://drafts.csswg.org/css-transitions-2/#transition-behavior-property"
+        "url": "https://drafts.csswg.org/css-transitions-2/#propdef-transition-behavior"
       }
     },
     "transition-delay": {
@@ -7851,7 +7851,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "Delay",
-        "coordinated-value-list-property-item-type": "style::SingleTransitionDelay",
+        "coordinated-value-list-property-item-type": "css::computed::SingleTransitionDelay",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_nonInheritedData",
@@ -7863,7 +7863,7 @@
       },
       "specification": {
         "module": "css-transitions",
-        "url": "https://www.w3.org/TR/css3-transitions/#transition-delay"
+        "url": "https://drafts.csswg.org/css-transitions-1/#propdef-transition-delay"
       }
     },
     "transition-duration": {
@@ -7872,7 +7872,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "Duration",
-        "coordinated-value-list-property-item-type": "style::SingleTransitionDuration",
+        "coordinated-value-list-property-item-type": "css::computed::SingleTransitionDuration",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_nonInheritedData",
@@ -7884,7 +7884,7 @@
       },
       "specification": {
         "module": "css-transitions",
-        "url": "https://www.w3.org/TR/css3-transitions/#transition-duration"
+        "url": "https://drafts.csswg.org/css-transitions-1/#propdef-transition-duration"
       }
     },
     "transition-property": {
@@ -7894,7 +7894,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "Property",
-        "coordinated-value-list-property-item-type": "style::SingleTransitionProperty",
+        "coordinated-value-list-property-item-type": "css::computed::SingleTransitionProperty",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_nonInheritedData",
@@ -7905,7 +7905,7 @@
       },
       "specification": {
         "module": "css-transitions",
-        "url": "https://www.w3.org/TR/css3-transitions/#transition-property"
+        "url": "https://drafts.csswg.org/css-transitions-1/#propdef-transition-property"
       }
     },
     "transition-timing-function": {
@@ -7934,7 +7934,7 @@
       },
       "specification": {
         "module": "css-transitions",
-        "url": "https://www.w3.org/TR/css3-transitions/#transition-timing-function"
+        "url": "https://drafts.csswg.org/css-transitions-1/#propdef-transition-timing-function"
       }
     },
     "unicode-bidi": {

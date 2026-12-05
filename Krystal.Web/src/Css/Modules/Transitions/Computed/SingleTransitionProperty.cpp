@@ -16,19 +16,45 @@
  * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
  * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
  * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+ * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
  * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
  * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#pragma once
+#include "Krystal.Web/Css/Modules/Transitions/Computed/SingleTransitionProperty.hpp"
 
-#include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
+#include "Krystal.Web/Style/Builder/BuilderState.hpp"
 
 namespace krys::web::style
 {
-  // <single-transition-delay> = <time>
-  // https://www.w3.org/TR/css-transitions-1/#propdef-transition-delay
-  using SingleTransitionDelay = Time<>;
+  // MARK: - Conversion
+  css::computed::SingleTransitionProperty
+    CSSValueConversion<css::computed::SingleTransitionProperty>::operator()(BuilderState &state,
+                                                                            const css::Value &value) noexcept
+  {
+    const auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
+    if (!primitiveValue)
+    {
+      return css::keywords::All {};
+    }
+
+    switch (primitiveValue->ValueId())
+    {
+      case css::ValueId::All:  return css::keywords::All {};
+      case css::ValueId::None: return css::keywords::None {};
+      default:                 break;
+    }
+
+    auto propertyID = primitiveValue->PropertyId();
+    if (propertyID == css::PropertyId::Invalid)
+    {
+      return css::CustomIdentifier {CSSOMStringAtom {primitiveValue->StringValue()}};
+    }
+
+    return propertyID;
+  }
 }

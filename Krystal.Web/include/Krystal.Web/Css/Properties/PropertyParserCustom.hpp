@@ -58,6 +58,7 @@
 #include "Krystal.Web/Css/Modules/Text/TextParsing.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/TextDecorationParsing.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/TransformsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Transitions/TransitionsParsing.hpp"
 #include "Krystal.Web/Css/Modules/UI/UIParsing.hpp"
 #include "Krystal.Web/Css/Modules/WillChange/WillChangeParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Anchor.hpp"
@@ -94,7 +95,6 @@
 #include "Krystal.Web/Css/Properties/Consumers/Syntax.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/TimeDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Timeline.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Transitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/UnicodeRange.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Url.hpp"
 #include "Krystal.Web/Css/Properties/FontVariantLigaturesParser.hpp"
@@ -387,124 +387,6 @@ namespace krys::web::css
           result.AddPropertyForCurrentShorthand(state, shorthandProperties[i],
                                                 ValueList::CreateCommaSeparated(krys::move(list)));
         }
-      }
-
-      return tokens.IsAtEnd();
-    }
-
-    KRYS_NODISCARD static bool ConsumeTransitionShorthand(TokenRange &tokens, PropertyParserState &state,
-                                                          const PropertyShorthand &shorthand,
-                                                          PropertyParserResult &result) noexcept
-    {
-      auto IsValidTransitionPropertyList = [](PropertyId property, const ValueListBuilder &valueList)
-      {
-        // If there is more than one <single-transition> in the shorthand, and any of the transitions
-        // has none as the <single-transition-property>, then the declaration is invalid.
-        if (property != PropertyId::TransitionProperty || valueList.size() < 2)
-        {
-          return true;
-        }
-
-        for (auto &value : valueList)
-        {
-          if (value->ValueId() == ValueId::None)
-          {
-            return false;
-          }
-        }
-
-        return true;
-      };
-
-      auto ConsumeTransitionValueForShorthand = [&](PropertyId property) -> RefPtr<Value>
-      {
-        switch (property)
-        {
-          case PropertyId::TransitionDelay:
-          {
-            return PrimitiveValueResolver<Time<>>::ConsumeAndResolve(tokens, state);
-          }
-          case PropertyId::TransitionDuration:
-          {
-            return PrimitiveValueResolver<Time<NonNegative>>::ConsumeAndResolve(tokens, state);
-          }
-          case PropertyId::TransitionProperty:
-          {
-            return ConsumeSingleTransitionPropertyOrNone(tokens, state);
-          }
-          case PropertyId::TransitionTimingFunction:
-          {
-            return ConsumeEasingFunction(tokens, state);
-          }
-          case PropertyId::TransitionBehavior:
-          {
-            return PropertyParsing::ConsumeTransitionBehaviorValue(tokens);
-          }
-          default:
-          {
-            krys_debug_assert(false);
-            return nullptr;
-          }
-        }
-      };
-
-      const size_t longhandCount = shorthand.Size();
-      const size_t maxLonghandCount = 11uz;
-      krys_debug_assert(longhandCount <= maxLonghandCount);
-
-      Array<ValueListBuilder, maxLonghandCount> longhands;
-      auto shorthandProperties = shorthand.Properties();
-
-      do
-      {
-        Array<bool, maxLonghandCount> parsedLonghand = {};
-        do
-        {
-          bool foundProperty = false;
-          for (size_t i = 0uz; i < longhandCount; ++i)
-          {
-            if (parsedLonghand[i])
-            {
-              continue;
-            }
-
-            if (auto value = ConsumeTransitionValueForShorthand(shorthandProperties[i]))
-            {
-              parsedLonghand[i] = true;
-              foundProperty = true;
-              longhands[i].push_back(ShareRef(*value));
-              break;
-            }
-          }
-
-          if (!foundProperty)
-          {
-            return false;
-          }
-        } while (!tokens.IsAtEnd() && tokens.Peek().Type() != TokenType::Comma);
-
-        for (size_t i = 0uz; i < longhandCount; ++i)
-        {
-          if (!parsedLonghand[i])
-          {
-            longhands[i].push_back(ShareRef(PrimitiveValue::ImplicitInitialValue()));
-          }
-          parsedLonghand[i] = false;
-        }
-      } while (ConsumeComma(tokens));
-
-      for (size_t i = 0uz; i < longhandCount; ++i)
-      {
-        if (!IsValidTransitionPropertyList(shorthandProperties[i], longhands[i]))
-        {
-          return false;
-        }
-      }
-
-      for (size_t i = 0uz; i < longhandCount; ++i)
-      {
-        result.AddPropertyForCurrentShorthand(state, shorthandProperties[i],
-                                              ValueList::CreateCommaSeparated(krys::move(longhands[i])));
       }
 
       return tokens.IsAtEnd();
