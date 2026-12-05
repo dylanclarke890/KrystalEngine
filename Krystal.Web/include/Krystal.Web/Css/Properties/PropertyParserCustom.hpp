@@ -32,6 +32,7 @@
 
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Modules/Align/AlignParsing.hpp"
+#include "Krystal.Web/Css/Modules/Borders/BordersParsing.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderImage.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderRadius.hpp"
 #include "Krystal.Web/Css/Modules/Box/BoxParsing.hpp"
@@ -119,69 +120,6 @@
 namespace krys::web::css
 {
   using namespace parse_property;
-
-  struct BorderShorthandComponents
-  {
-    RefPtr<Value> Width;
-    RefPtr<Value> Style;
-    RefPtr<Value> Color;
-  };
-
-  KRYS_NODISCARD inline Maybe<BorderShorthandComponents>
-    ConsumeBorderShorthandComponents(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    BorderShorthandComponents components {};
-
-    while (!components.Width || !components.Style || !components.Color)
-    {
-      if (!components.Width)
-      {
-        components.Width =
-          PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::BorderLeftWidth, state);
-
-        if (components.Width)
-        {
-          continue;
-        }
-      }
-
-      if (!components.Style)
-      {
-        components.Style =
-          PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::BorderLeftStyle, state);
-
-        if (components.Style)
-        {
-          continue;
-        }
-      }
-
-      if (!components.Color)
-      {
-        components.Color =
-          PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::BorderLeftColor, state);
-
-        if (components.Color)
-        {
-          continue;
-        }
-      }
-
-      break;
-    }
-
-    if (!components.Width && !components.Style && !components.Color)
-    {
-      return {};
-    }
-
-    if (!tokens.IsAtEnd())
-    {
-      return {};
-    }
-
-    return components;
-  }
 
   class PropertyParserCustom
   {
@@ -307,116 +245,6 @@ namespace krys::web::css
       result.AddPropertyForCurrentShorthand(state, longhands[3], krys::move(left), leftImplicit);
 
       return tokens.IsAtEnd();
-    }
-
-    KRYS_NODISCARD static bool ConsumeBorderShorthand(TokenRange &tokens, PropertyParserState &state,
-                                                      const PropertyShorthand &,
-                                                      PropertyParserResult &result) noexcept
-    {
-      auto components = ConsumeBorderShorthandComponents(tokens, state);
-      if (!components)
-      {
-        return false;
-      }
-
-      result.AddPropertyForAllLonghandsOfShorthand(state, PropertyId::BorderWidth,
-                                                   krys::move(components->Width), state.Important);
-      result.AddPropertyForAllLonghandsOfShorthand(state, PropertyId::BorderStyle,
-                                                   krys::move(components->Style), state.Important);
-      result.AddPropertyForAllLonghandsOfShorthand(state, PropertyId::BorderColor,
-                                                   krys::move(components->Color), state.Important);
-
-      for (auto longhand : BorderImageShorthand())
-      {
-        result.AddPropertyForCurrentShorthand(state, longhand, nullptr);
-      }
-
-      return true;
-    }
-
-    KRYS_NODISCARD static bool ConsumeBorderInlineShorthand(TokenRange &tokens, PropertyParserState &state,
-                                                            const PropertyShorthand &,
-                                                            PropertyParserResult &result) noexcept
-    {
-      auto components = ConsumeBorderShorthandComponents(tokens, state);
-      if (!components)
-      {
-        return false;
-      }
-
-      result.AddPropertyForAllLonghandsOfShorthand(state, PropertyId::BorderInlineWidth,
-                                                   krys::move(components->Width), state.Important);
-      result.AddPropertyForAllLonghandsOfShorthand(state, PropertyId::BorderInlineStyle,
-                                                   krys::move(components->Style), state.Important);
-      result.AddPropertyForAllLonghandsOfShorthand(state, PropertyId::BorderInlineColor,
-                                                   krys::move(components->Color), state.Important);
-
-      return true;
-    }
-
-    KRYS_NODISCARD static bool ConsumeBorderImageShorthand(TokenRange &tokens, PropertyParserState &state,
-                                                           const PropertyShorthand &,
-                                                           PropertyParserResult &result) noexcept
-    {
-      auto components = ConsumeBorderImageComponents(tokens, state);
-      if (!components)
-      {
-        return false;
-      }
-
-      result.AddPropertyForCurrentShorthand(state, PropertyId::BorderImageSource,
-                                            krys::move(components->Source));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::BorderImageSlice,
-                                            krys::move(components->Slice));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::BorderImageWidth,
-                                            krys::move(components->Width));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::BorderImageOutset,
-                                            krys::move(components->Outset));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::BorderImageRepeat,
-                                            krys::move(components->Repeat));
-
-      return true;
-    }
-
-    KRYS_NODISCARD static bool ConsumeBorderBlockShorthand(TokenRange &tokens, PropertyParserState &state,
-                                                           const PropertyShorthand &,
-                                                           PropertyParserResult &result) noexcept
-    {
-      auto components = ConsumeBorderShorthandComponents(tokens, state);
-      if (!components)
-      {
-        return false;
-      }
-
-      result.AddPropertyForAllLonghandsOfShorthand(state, PropertyId::BorderBlockWidth,
-                                                   krys::move(components->Width), state.Important);
-      result.AddPropertyForAllLonghandsOfShorthand(state, PropertyId::BorderBlockStyle,
-                                                   krys::move(components->Style), state.Important);
-      result.AddPropertyForAllLonghandsOfShorthand(state, PropertyId::BorderBlockColor,
-                                                   krys::move(components->Color), state.Important);
-      return true;
-    }
-
-    KRYS_NODISCARD static bool ConsumeBorderRadiusShorthand(TokenRange &tokens, PropertyParserState &state,
-                                                            const PropertyShorthand &,
-                                                            PropertyParserResult &result) noexcept
-    {
-      auto borderRadius = ConsumeUnresolvedBorderRadius(tokens, state);
-      if (!borderRadius.has_value())
-      {
-        return false;
-      }
-
-      result.AddPropertyForCurrentShorthand(state, PropertyId::BorderTopLeftRadius,
-                                            CreateValue(state.Pool, borderRadius->TopLeft()));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::BorderTopRightRadius,
-                                            CreateValue(state.Pool, borderRadius->TopRight()));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::BorderBottomRightRadius,
-                                            CreateValue(state.Pool, borderRadius->BottomRight()));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::BorderBottomLeftRadius,
-                                            CreateValue(state.Pool, borderRadius->BottomLeft()));
-
-      return true;
     }
 
     KRYS_NODISCARD static bool ConsumeAnimationShorthand(TokenRange &tokens, PropertyParserState &state,

@@ -175,6 +175,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Align/AlignParsing.cpp
   tests/Css/Modules/Borders/BorderRadiusSpecified.cpp
   tests/Css/Modules/Borders/BordersComputed.cpp
+  tests/Css/Modules/Borders/BordersParsing.cpp
   tests/Css/Modules/Borders/BoxShadowSpecified.cpp
   tests/Css/Modules/Box/BoxComputed.cpp
   tests/Css/Modules/Box/BoxParsing.cpp

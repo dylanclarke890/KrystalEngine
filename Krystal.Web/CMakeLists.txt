@@ -360,6 +360,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Align/Computed/JustifySelf.hpp
   include/Krystal.Web/Css/Modules/Align/Computed/LegacyPosition.hpp
   include/Krystal.Web/Css/Modules/Align/Computed/OverflowPosition.hpp
+  include/Krystal.Web/Css/Modules/Borders/BordersParsing.hpp
   include/Krystal.Web/Css/Modules/Borders/Computed/BorderImage.hpp
   include/Krystal.Web/Css/Modules/Borders/Computed/BorderImageOutset.hpp
   include/Krystal.Web/Css/Modules/Borders/Computed/BorderImageRepeat.hpp
@@ -856,6 +857,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Align/Computed/JustifyContent.cpp
   src/Css/Modules/Align/Computed/JustifyItems.cpp
   src/Css/Modules/Align/Computed/JustifySelf.cpp
+  src/Css/Modules/Borders/BordersParsing.cpp
   src/Css/Modules/Borders/Computed/BorderImage.cpp
   src/Css/Modules/Borders/Computed/BorderImageOutset.cpp
   src/Css/Modules/Borders/Computed/BorderImageRepeat.cpp

@@ -2383,7 +2383,7 @@
           "border-image-outset",
           "border-image-repeat"
         ],
-        "parser-function": "ConsumeBorderShorthand",
+        "parser-function": "parse_property::ConsumeBorderShorthand",
         "parser-grammar": "<'border-top-width'> || <'border-top-style'> || <'border-top-color'>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
@@ -2403,7 +2403,7 @@
           "border-block-start-color",
           "border-block-end-color"
         ],
-        "parser-function": "ConsumeBorderBlockShorthand",
+        "parser-function": "parse_property::ConsumeBorderBlockShorthand",
         "parser-grammar": "<'border-block-start'>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
@@ -2863,7 +2863,7 @@
           "border-image-outset",
           "border-image-repeat"
         ],
-        "parser-function": "ConsumeBorderImageShorthand",
+        "parser-function": "parse_property::ConsumeBorderImageShorthand",
         "parser-grammar": "<border-image>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
@@ -3009,7 +3009,7 @@
           "border-inline-start-color",
           "border-inline-end-color"
         ],
-        "parser-function": "ConsumeBorderInlineShorthand",
+        "parser-function": "parse_property::ConsumeBorderInlineShorthand",
         "parser-grammar": "<'border-block-start'>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
@@ -3340,7 +3340,7 @@
           "border-bottom-right-radius",
           "border-bottom-left-radius"
         ],
-        "parser-function": "ConsumeBorderRadiusShorthand",
+        "parser-function": "parse_property::ConsumeBorderRadiusShorthand",
         "parser-grammar": "<length-percentage [0,inf]>{1,4} [ / <length-percentage [0,inf]>{1,4} ]?",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."

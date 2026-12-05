@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Properties/Consumers/Shapes.hpp"
+#include "Krystal.Web/Css/Modules/Borders/BordersParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Background.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"

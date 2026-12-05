@@ -30,12 +30,6 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 
-namespace krys::web::css::specified
-{
-  struct BorderImageComponents;
-  struct BorderRadius;
-}
-
 namespace krys::web::css
 {
   struct PropertyParserState;
@@ -44,50 +38,6 @@ namespace krys::web::css
 
   namespace parse_property
   {
-    // Default value of the `fill` parameter for `border-image-slice`.
-    enum class BorderImageSliceFillDefault : bool
-    {
-      No,
-      Yes,
-    };
-
-    // Legacy behavior needed by -webkit-border-image that makes fixed border slices also set the border
-    // widths.
-    enum class BorderImageWidthOverridesWidthForLength : bool
-    {
-      No,
-      Yes,
-    };
-
-    // MARK: - Border Radius
-
-    // <'border-radius'> = <length-percentage [0,∞]>{1,4} [ / <length-percentage [0,∞]>{1,4} ]?
-    // https://drafts.csswg.org/css-backgrounds/#propdef-border-radius
-    KRYS_NODISCARD Maybe<css::specified::BorderRadius>
-      ConsumeUnresolvedBorderRadius(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    // MARK: - Border Image
-
-    // <'border-image-slice'> = [<number [0,∞]> | <percentage [0,∞]>]{1,4} && fill?
-    // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-slice
-    KRYS_NODISCARD RefPtr<Value> ConsumeBorderImageSlice(
-      TokenRange &tokens, PropertyParserState &state,
-      BorderImageSliceFillDefault defaultFill = BorderImageSliceFillDefault::No) noexcept;
-
-    // <'border-image-width'> = [ <length-percentage [0,∞]> | <number [0,∞]> | auto ]{1,4}
-    // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-width
-    KRYS_NODISCARD RefPtr<Value>
-      ConsumeBorderImageWidth(TokenRange &tokens, PropertyParserState &state,
-                              BorderImageWidthOverridesWidthForLength overridesWidth =
-                                BorderImageWidthOverridesWidthForLength::No) noexcept;
-
-    // https://drafts.csswg.org/css-backgrounds/#border-image
-    KRYS_NODISCARD Maybe<css::specified::BorderImageComponents>
-      ConsumeBorderImageComponents(TokenRange &tokens, PropertyParserState &state,
-                                   BorderImageSliceFillDefault defaultFill = BorderImageSliceFillDefault::No,
-                                   BorderImageWidthOverridesWidthForLength overridesWidth =
-                                     BorderImageWidthOverridesWidthForLength::No) noexcept;
-
     // MARK: - Background Size
 
     // <bg-size> = [ <length-percentage [0,∞]> | auto ]{1,2} | cover | contain
@@ -105,12 +55,6 @@ namespace krys::web::css
     // <repeat-style> = repeat-x | repeat-y | [repeat | space | round | no-repeat]{1,2}
     // https://drafts.csswg.org/css-backgrounds/#typedef-repeat-style
     KRYS_NODISCARD RefPtr<Value> ConsumeRepeatStyle(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    // MARK: - Shadows
-
-    // <'box-shadow'> = none | <shadow>#
-    // https://drafts.csswg.org/css-backgrounds/#propdef-box-shadow
-    KRYS_NODISCARD RefPtr<Value> ConsumeBoxShadow(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // MARK: Utilities for filling in rects / quads in the "margin" form.
 
