@@ -82,7 +82,6 @@
 #include "Krystal.Web/Style/Values/Masking/MaskMode.hpp"
 #include "Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp"
 #include "Krystal.Web/Style/Values/PointerEvents/TouchAction.hpp"
-#include "Krystal.Web/Style/Values/Speech/SpeakAs.hpp"
 #include "Krystal.Web/Style/Values/Text/HangingPunctuation.hpp"
 #include "Krystal.Web/Style/Values/Text/TextAlign.hpp"
 #include "Krystal.Web/Style/Values/Text/TextAlignLast.hpp"
@@ -1251,12 +1250,6 @@ namespace krys::web
 
 #define KRYS_MAPPING_TYPE web::TextSpacingTrim::TrimType
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(SpaceAll) CASE(TrimAll) CASE(Auto)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE style::SpeakAsValue
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(SpellOut) CASE(Digits) CASE(LiteralPunctuation) CASE(NoPunctuation)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH

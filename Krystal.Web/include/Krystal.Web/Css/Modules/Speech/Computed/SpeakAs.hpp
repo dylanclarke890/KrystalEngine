@@ -24,9 +24,10 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Values/KeywordMappings.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'speak-as'> = none | normal | spell-out || digits || [ literal-punctuation | no-punctuation ]
   // FIXME: `none` is non-standard and computes to `normal`
@@ -116,14 +117,26 @@ namespace krys::web::style
   private:
     EnumSet _value;
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<SpeakAs>
+  struct CSSValueConversion<css::computed::SpeakAs>
   {
-    KRYS_NODISCARD SpeakAs operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::SpeakAs operator()(BuilderState &, const css::Value &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::SpeakAs)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SpeakAs)
+
+namespace krys::web
+{
+#define KRYS_MAPPING_TYPE css::computed::SpeakAsValue
+#define KRYS_MAPPING_FOR_EACH(CASE) CASE(SpellOut) CASE(Digits) CASE(LiteralPunctuation) CASE(NoPunctuation)
+  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
+#undef KRYS_MAPPING_TYPE
+#undef KRYS_MAPPING_FOR_EACH
+}

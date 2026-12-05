@@ -22,14 +22,16 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Speech/SpeakAs.hpp"
+#include "Krystal.Web/Css/Modules/Speech/Computed/SpeakAs.hpp"
 
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 
 namespace krys::web::style
 {
-  SpeakAs CSSValueConversion<SpeakAs>::operator()(BuilderState &state, const css::Value &value) noexcept
+  css::computed::SpeakAs
+    CSSValueConversion<css::computed::SpeakAs>::operator()(BuilderState &state,
+                                                           const css::Value &value) noexcept
   {
     if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
     {
@@ -37,10 +39,10 @@ namespace krys::web::style
       {
         case css::ValueId::None:
         case css::ValueId::Normal:             return css::keywords::Normal {};
-        case css::ValueId::SpellOut:           return {SpeakAsValue::SpellOut};
-        case css::ValueId::Digits:             return {SpeakAsValue::Digits};
-        case css::ValueId::LiteralPunctuation: return {SpeakAsValue::LiteralPunctuation};
-        case css::ValueId::NoPunctuation:      return {SpeakAsValue::NoPunctuation};
+        case css::ValueId::SpellOut:           return {css::computed::SpeakAsValue::SpellOut};
+        case css::ValueId::Digits:             return {css::computed::SpeakAsValue::Digits};
+        case css::ValueId::LiteralPunctuation: return {css::computed::SpeakAsValue::LiteralPunctuation};
+        case css::ValueId::NoPunctuation:      return {css::computed::SpeakAsValue::NoPunctuation};
         default:                               state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Normal {};
       }
     }
@@ -51,28 +53,28 @@ namespace krys::web::style
       return css::keywords::Normal {};
     }
 
-    SpeakAsValueEnumSet result;
+    css::computed::SpeakAsValueEnumSet result;
     for (const auto &item : *list)
     {
       switch (item.ValueId())
       {
-        case css::ValueId::SpellOut: result.Value.Add(SpeakAsValue::SpellOut); break;
-        case css::ValueId::Digits:   result.Value.Add(SpeakAsValue::Digits); break;
+        case css::ValueId::SpellOut: result.Value.Add(css::computed::SpeakAsValue::SpellOut); break;
+        case css::ValueId::Digits:   result.Value.Add(css::computed::SpeakAsValue::Digits); break;
         case css::ValueId::LiteralPunctuation:
-          if (result.contains(SpeakAsValue::NoPunctuation))
+          if (result.contains(css::computed::SpeakAsValue::NoPunctuation))
           {
             state.SetCurrentPropertyInvalidAtComputedValueTime();
             return css::keywords::Normal {};
           }
-          result.Value.Add(SpeakAsValue::LiteralPunctuation);
+          result.Value.Add(css::computed::SpeakAsValue::LiteralPunctuation);
           break;
         case css::ValueId::NoPunctuation:
-          if (result.contains(SpeakAsValue::LiteralPunctuation))
+          if (result.contains(css::computed::SpeakAsValue::LiteralPunctuation))
           {
             state.SetCurrentPropertyInvalidAtComputedValueTime();
             return css::keywords::Normal {};
           }
-          result.Value.Add(SpeakAsValue::NoPunctuation);
+          result.Value.Add(css::computed::SpeakAsValue::NoPunctuation);
           break;
         default: state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Normal {};
       }

@@ -508,6 +508,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Sizing/Computed/MaximumSize.hpp
   include/Krystal.Web/Css/Modules/Sizing/Computed/MinimumSize.hpp
   include/Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp
+  include/Krystal.Web/Css/Modules/Speech/Computed/SpeakAs.hpp
   include/Krystal.Web/Css/Modules/Tables/Computed/BorderCollapse.hpp
   include/Krystal.Web/Css/Modules/Tables/Computed/BorderSpacing.hpp
   include/Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp
@@ -990,6 +991,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Sizing/Computed/AspectRatio.cpp
   src/Css/Modules/Sizing/Computed/ContainIntrinsicSize.cpp
   src/Css/Modules/Sizing/Computed/PreferredSize.cpp
+  src/Css/Modules/Speech/Computed/SpeakAs.cpp
   src/Css/Modules/Tables/Computed/BorderSpacing.cpp
   src/Css/Modules/TypedOM/Color/CSSColor.cpp
   src/Css/Modules/TypedOM/Color/CSSColorValue.cpp
@@ -3449,7 +3451,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/Shapes/ShapeOutside.hpp
   include/Krystal.Web/Style/Values/Shapes/WindRuleComputation.hpp
   include/Krystal.Web/Style/Values/Shapes/XywhFunction.hpp
-  include/Krystal.Web/Style/Values/Speech/SpeakAs.hpp
   include/Krystal.Web/Style/Values/SVG/SVGBaselineShift.hpp
   include/Krystal.Web/Style/Values/SVG/SVGCenterCoordinateComponent.hpp
   include/Krystal.Web/Style/Values/SVG/SVGCoordinateComponent.hpp
@@ -3659,7 +3660,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/Shapes/ShapeFunction.cpp
   src/Style/Values/Shapes/ShapeOutside.cpp
   src/Style/Values/Shapes/XywhFunction.cpp
-  src/Style/Values/Speech/SpeakAs.cpp
   src/Style/Values/SVG/SVGBaselineShift.cpp
   src/Style/Values/SVG/SVGGlyphOrientationHorizontal.cpp
   src/Style/Values/SVG/SVGGlyphOrientationVertical.cpp

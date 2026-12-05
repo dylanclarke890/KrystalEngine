@@ -9,6 +9,7 @@
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarColor.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp"
+#include "Krystal.Web/Css/Modules/Speech/Computed/SpeakAs.hpp"
 #include "Krystal.Web/Css/Modules/Viewport/Computed/Zoom.hpp"
 #include "Krystal.Web/Css/Modules/WillChange/Computed/WillChange.hpp"
 #include "Krystal.Web/Css/Values/FunctionValue.hpp"
@@ -28,7 +29,6 @@
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Style/Values/Rhythm/BlockStepSize.hpp"
-#include "Krystal.Web/Style/Values/Speech/SpeakAs.hpp"
 
 namespace krys::web::style::tests
 {
@@ -90,9 +90,10 @@ namespace krys::web::style::tests
   {
     SECTION("speak-as")
     {
-      CHECK(Convert<SpeakAs>(PropertyId::SpeakAs, u8"normal").IsNormal());
-      auto speakAs = Convert<SpeakAs>(PropertyId::SpeakAs, u8"spell-out no-punctuation");
-      CHECK(speakAs.ContainsOnly({SpeakAsValue::SpellOut, SpeakAsValue::NoPunctuation}));
+      CHECK(Convert<css::computed::SpeakAs>(PropertyId::SpeakAs, u8"normal").IsNormal());
+      auto speakAs = Convert<css::computed::SpeakAs>(PropertyId::SpeakAs, u8"spell-out no-punctuation");
+      CHECK(speakAs.ContainsOnly(
+        {css::computed::SpeakAsValue::SpellOut, css::computed::SpeakAsValue::NoPunctuation}));
       CHECK(Serialised(speakAs) == "spell-out no-punctuation");
     }
 

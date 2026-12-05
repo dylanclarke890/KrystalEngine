@@ -7467,13 +7467,13 @@
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "raw",
-        "render-style-type": "style::SpeakAs",
+        "render-style-type": "css::computed::SpeakAs",
         "parser-grammar": "none | [ [ normal | spell-out ] || digits || [ literal-punctuation | no-punctuation ] ]@(no-single-item-opt)",
         "parser-grammar-comment": "Current spec grammar is 'normal | [ spell-out || digits || [ literal-punctuation | no-punctuation ] ]'."
       },
       "specification": {
         "module": "css-speech",
-        "url": "https://www.w3.org/TR/css-speech-1/#propdef-speak-as"
+        "url": "https://drafts.csswg.org/css-speech-1/#propdef-speak-as"
       }
     },
     "table-layout": {

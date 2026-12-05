@@ -167,6 +167,7 @@ namespace krys::web
     struct Quotes;
     struct ScrollbarColor;
     struct ScrollbarGutter;
+    struct SpeakAs;
     struct Widows;
     struct WillChange;
     struct ZIndex;
@@ -258,7 +259,6 @@ namespace krys::web
     struct ScrollTimelines;
     struct ShapeMargin;
     struct ShapeOutside;
-    struct SpeakAs;
     struct StrokeMiterlimit;
     struct StrokeWidth;
     struct SVGBaselineShift;
