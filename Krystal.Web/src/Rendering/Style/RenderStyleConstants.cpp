@@ -46,7 +46,10 @@ namespace krys::web
       default:                       krys_debug_assert_msg(false, "Unexpected transform box"); return CSSBoxType::BorderBox;
     }
   }
+}
 
+namespace krys::web::css::computed
+{
   TextStream &operator<<(TextStream &ts, ImageRendering imageRendering) noexcept
   {
     switch (imageRendering)

@@ -54,18 +54,18 @@ namespace krys::web::style
   {
   }
 
-  BackgroundLayer::BackgroundLayer(ImageOrNone &&image) noexcept : BackgroundLayer {}
+  BackgroundLayer::BackgroundLayer(css::computed::ImageOrNone &&image) noexcept : BackgroundLayer {}
   {
     SetImage(krys::move(image));
   }
 
   BackgroundLayer::BackgroundLayer(css::keywords::None keyword) noexcept
-      : BackgroundLayer {ImageOrNone {keyword}}
+      : BackgroundLayer {css::computed::ImageOrNone {keyword}}
   {
   }
 
   BackgroundLayer::BackgroundLayer(RefPtr<StyleImage> &&image) noexcept
-      : BackgroundLayer {ImageOrNone {krys::move(image)}}
+      : BackgroundLayer {css::computed::ImageOrNone {krys::move(image)}}
   {
   }
 

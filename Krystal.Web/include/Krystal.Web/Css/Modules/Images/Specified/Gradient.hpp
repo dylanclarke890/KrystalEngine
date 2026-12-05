@@ -37,7 +37,7 @@
 #include "Krystal.Web/Css/Values/Primitives/Position.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
   // MARK: - Common Types
 
@@ -67,24 +67,6 @@ namespace krys::web::css
     }
 
     KRYS_NODISCARD bool operator==(const GradientColorInterpolationMethod &) const noexcept = default;
-  };
-
-  template <>
-  struct ComputedStyleDependenciesCollector<GradientColorInterpolationMethod>
-  {
-    constexpr void operator()(ComputedStyleDependencies &, const GradientColorInterpolationMethod &) noexcept
-    {
-    }
-  };
-
-  template <>
-  struct ValueChildrenVisitor<GradientColorInterpolationMethod>
-  {
-    KRYS_NODISCARD constexpr IterationStatus operator()(KRYS_NOESCAPE const Func<IterationStatus(Value &)> &,
-                                                        const GradientColorInterpolationMethod &) noexcept
-    {
-      return IterationStatus::Continue;
-    }
   };
 
   // MARK: - Gradient Color Stop Definitions.
@@ -130,20 +112,6 @@ namespace krys::web::css
     GradientColorStop<GradientLinearColorStopColor, GradientLinearColorStopPosition>;
   using GradientLinearColorStopList = GradientColorStopList<GradientLinearColorStop>;
 
-  template <>
-  struct Serialiser<GradientAngularColorStop>
-  {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const GradientAngularColorStop &stop) noexcept;
-  };
-
-  template <>
-  struct Serialiser<GradientLinearColorStop>
-  {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const GradientLinearColorStop &stop) noexcept;
-  };
-
   // MARK: - LinearGradient
 
   struct LinearGradient
@@ -156,13 +124,6 @@ namespace krys::web::css
     GradientLinearColorStopList Stops;
 
     KRYS_NODISCARD bool operator==(const LinearGradient &) const noexcept = default;
-  };
-
-  template <>
-  struct Serialiser<LinearGradient>
-  {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const LinearGradient &gradient) noexcept;
   };
 
   template <size_t I>
@@ -215,27 +176,6 @@ namespace krys::web::css
     GradientLinearColorStopList Stops;
 
     KRYS_NODISCARD bool operator==(const RadialGradient &) const noexcept = default;
-  };
-
-  template <>
-  struct Serialiser<RadialGradient::Ellipse>
-  {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const RadialGradient::Ellipse &ellipse) noexcept;
-  };
-
-  template <>
-  struct Serialiser<RadialGradient::Circle>
-  {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const RadialGradient::Circle &circle) noexcept;
-  };
-
-  template <>
-  struct Serialiser<RadialGradient>
-  {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const RadialGradient &gradient) noexcept;
   };
 
   template <size_t I>
@@ -300,20 +240,6 @@ namespace krys::web::css
     KRYS_NODISCARD bool operator==(const ConicGradient &) const noexcept = default;
   };
 
-  template <>
-  struct Serialiser<ConicGradient::GradientBoxType>
-  {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const ConicGradient::GradientBoxType &gradientBox) noexcept;
-  };
-
-  template <>
-  struct Serialiser<ConicGradient>
-  {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const ConicGradient &gradient) noexcept;
-  };
-
   template <size_t I>
   KRYS_NODISCARD const auto &get(const ConicGradient::GradientBoxType &gradientBox) noexcept
   {
@@ -360,27 +286,109 @@ namespace krys::web::css
     FunctionNotation<ValueId::RepeatingConicGradient, ConicGradient>>;
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::LinearGradient, 3)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::RadialGradient::Ellipse, 2)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::RadialGradient::Circle, 2)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::RadialGradient, 3)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::ConicGradient::GradientBoxType, 2)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::ConicGradient, 3)
+namespace krys::web::css
+{
+  template <>
+  struct ComputedStyleDependenciesCollector<specified::GradientColorInterpolationMethod>
+  {
+    constexpr void operator()(ComputedStyleDependencies &,
+                              const specified::GradientColorInterpolationMethod &) noexcept
+    {
+    }
+  };
+
+  template <>
+  struct ValueChildrenVisitor<specified::GradientColorInterpolationMethod>
+  {
+    KRYS_NODISCARD constexpr IterationStatus
+      operator()(KRYS_NOESCAPE const Func<IterationStatus(Value &)> &,
+                 const specified::GradientColorInterpolationMethod &) noexcept
+    {
+      return IterationStatus::Continue;
+    }
+  };
+
+  template <>
+  struct Serialiser<specified::GradientAngularColorStop>
+  {
+    void operator()(StringBuilder &builder, const SerialisationContext &context,
+                    const specified::GradientAngularColorStop &stop) noexcept;
+  };
+
+  template <>
+  struct Serialiser<specified::GradientLinearColorStop>
+  {
+    void operator()(StringBuilder &builder, const SerialisationContext &context,
+                    const specified::GradientLinearColorStop &stop) noexcept;
+  };
+
+  template <>
+  struct Serialiser<specified::LinearGradient>
+  {
+    void operator()(StringBuilder &builder, const SerialisationContext &context,
+                    const specified::LinearGradient &gradient) noexcept;
+  };
+
+  template <>
+  struct Serialiser<specified::RadialGradient::Ellipse>
+  {
+    void operator()(StringBuilder &builder, const SerialisationContext &context,
+                    const specified::RadialGradient::Ellipse &ellipse) noexcept;
+  };
+
+  template <>
+  struct Serialiser<specified::RadialGradient::Circle>
+  {
+    void operator()(StringBuilder &builder, const SerialisationContext &context,
+                    const specified::RadialGradient::Circle &circle) noexcept;
+  };
+
+  template <>
+  struct Serialiser<specified::RadialGradient>
+  {
+    void operator()(StringBuilder &builder, const SerialisationContext &context,
+                    const specified::RadialGradient &gradient) noexcept;
+  };
+
+  template <>
+  struct Serialiser<specified::ConicGradient::GradientBoxType>
+  {
+    void operator()(StringBuilder &builder, const SerialisationContext &context,
+                    const specified::ConicGradient::GradientBoxType &gradientBox) noexcept;
+  };
+
+  template <>
+  struct Serialiser<specified::ConicGradient>
+  {
+    void operator()(StringBuilder &builder, const SerialisationContext &context,
+                    const specified::ConicGradient &gradient) noexcept;
+  };
+}
+
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::LinearGradient, 3)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::RadialGradient::Ellipse, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::RadialGradient::Circle, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::RadialGradient, 3)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ConicGradient::GradientBoxType, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ConicGradient, 3)
 
 template <typename C, typename P>
-constexpr inline bool krys::web::css::TreatAsTupleLike<krys::web::css::GradientColorStop<C, P>> = true;
+constexpr inline bool krys::web::css::TreatAsTupleLike<krys::web::css::specified::GradientColorStop<C, P>> =
+  true;
 
 namespace std
 {
   template <typename C, typename P>
-  class tuple_size<krys::web::css::GradientColorStop<C, P>> : public std::integral_constant<size_t, 2>
+  class tuple_size<krys::web::css::specified::GradientColorStop<C, P>>
+      : public std::integral_constant<size_t, 2>
   {
   };
 
   template <size_t I, typename C, typename P>
-  class tuple_element<I, krys::web::css::GradientColorStop<C, P>>
+  class tuple_element<I, krys::web::css::specified::GradientColorStop<C, P>>
   {
   public:
-    using type = decltype(krys::web::css::get<I>(std::declval<krys::web::css::GradientColorStop<C, P>>()));
+    using type =
+      decltype(krys::web::css::get<I>(std::declval<krys::web::css::specified::GradientColorStop<C, P>>()));
   };
 }

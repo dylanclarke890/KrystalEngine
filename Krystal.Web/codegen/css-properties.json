@@ -2152,7 +2152,7 @@
         "animation-wrapper-comment": "Explicitly set to CoordinatedValueListPropertyStyleTypeWrapper to override 'discrete' animation-type.",
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "Image",
-        "coordinated-value-list-property-item-type": "style::ImageOrNone",
+        "coordinated-value-list-property-item-type": "css::computed::ImageOrNone",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_nonInheritedData",
@@ -4712,7 +4712,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "style::ImageOrientation",
+        "render-style-type": "css::computed::ImageOrientation",
         "parser-grammar": "<<values>>",
         "parser-grammar-comment": "Current spec grammar is 'from-image | none | [ <angle> || flip ]'"
       },
@@ -4739,7 +4739,7 @@
         "crisp-edges",
         {
           "value": "optimizeSpeed",
-          "url": "https://svgwg.org/svg2-draft/painting.html#ImageRenderingProperty"
+          "url": "https://drafts.csswg.org/css-images-3/#propdef-image-rendering"
         },
         {
           "value": "optimizeQuality",
@@ -4749,7 +4749,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::ImageRendering",
+        "render-style-type": "css::computed::ImageRendering",
         "parser-grammar": "<<values>>"
       },
       "specification": {
@@ -5055,7 +5055,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::ImageOrNone",
+        "render-style-type": "css::computed::ImageOrNone",
         "parser-grammar": "<image> | none"
       },
       "specification": {
@@ -5718,7 +5718,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "Image",
-        "coordinated-value-list-property-item-type": "style::ImageOrNone",
+        "coordinated-value-list-property-item-type": "css::computed::ImageOrNone",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
         "medium-priority": true,
@@ -6212,12 +6212,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "MiscData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::ObjectFit",
+        "render-style-type": "css::computed::ObjectFit",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-images",
-        "url": "https://www.w3.org/TR/css-images-3/#the-object-fit"
+        "url": "https://drafts.csswg.org/css-images-3/#propdef-object-fit"
       }
     },
     "object-position": {
@@ -6226,12 +6226,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "MiscData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::ObjectPosition",
+        "render-style-type": "css::computed::ObjectPosition",
         "parser-grammar": "<position>"
       },
       "specification": {
         "module": "css-images",
-        "url": "https://www.w3.org/TR/css3-images/#object-position"
+        "url": "https://drafts.csswg.org/css-images-3/#propdef-object-position"
       }
     },
     "offset-path": {

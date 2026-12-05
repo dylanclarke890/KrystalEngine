@@ -64,7 +64,8 @@ namespace krys::web
 {
 #define KRYS_MAPPING_TYPE css::computed::Resize
 #define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
-  CASE(Both) CASE(Horizontal) CASE(Vertical) CASE(Block) CASE(Inline) CASE(None)
+  CASE(Both)                                                                                                 \
+  CASE(Horizontal) CASE(Vertical) CASE(Block) CASE(Inline) CASE(None)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH

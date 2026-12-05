@@ -613,24 +613,24 @@ namespace krys::web
       return contentRect;
     }
 
-    ObjectFit objectFit = Style().ObjectFit();
+    css::computed::ObjectFit objectFit = Style().ObjectFit();
 
     LayoutRect finalRect = contentRect;
     switch (objectFit)
     {
-      case ObjectFit::Contain:
-      case ObjectFit::ScaleDown:
-      case ObjectFit::Cover:
-        finalRect.SetSize(
-          FitToAspectRatio(finalRect.Size(), intrinsicSize,
-                           objectFit == ObjectFit::Cover ? AspectRatioFit::Grow : AspectRatioFit::Shrink));
-        if (objectFit != ObjectFit::ScaleDown || finalRect.Width() <= intrinsicSize.Width())
+      case css::computed::ObjectFit::Contain:
+      case css::computed::ObjectFit::ScaleDown:
+      case css::computed::ObjectFit::Cover:
+        finalRect.SetSize(FitToAspectRatio(
+          finalRect.Size(), intrinsicSize,
+          objectFit == css::computed::ObjectFit::Cover ? AspectRatioFit::Grow : AspectRatioFit::Shrink));
+        if (objectFit != css::computed::ObjectFit::ScaleDown || finalRect.Width() <= intrinsicSize.Width())
         {
           break;
         }
         [[fallthrough]];
-      case ObjectFit::None: finalRect.SetSize(intrinsicSize); break;
-      case ObjectFit::Fill: break;
+      case css::computed::ObjectFit::None: finalRect.SetSize(intrinsicSize); break;
+      case css::computed::ObjectFit::Fill: break;
     }
 
     const auto &objectPosition = Style().ObjectPosition();

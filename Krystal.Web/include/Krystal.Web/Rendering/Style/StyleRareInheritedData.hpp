@@ -34,6 +34,8 @@
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Modules/ColorHDR/Computed/DynamicRangeLimit.hpp"
 #include "Krystal.Web/Css/Modules/Content/Computed/Quotes.hpp"
+#include "Krystal.Web/Css/Modules/Images/Computed/ImageOrientation.hpp"
+#include "Krystal.Web/Css/Modules/Images/Computed/ImageOrNone.hpp"
 #include "Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/Css/Modules/MathML/Computed/MathDepth.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/BlockEllipsis.hpp"
@@ -51,8 +53,6 @@
 #include "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp"
 #include "Krystal.Web/Style/Values/FillStroke/StrokeMiterlimit.hpp"
 #include "Krystal.Web/Style/Values/FillStroke/StrokeWidth.hpp"
-#include "Krystal.Web/Style/Values/Images/ImageOrientation.hpp"
-#include "Krystal.Web/Style/Values/Images/ImageOrNone.hpp"
 #include "Krystal.Web/Style/Values/Inline/LineFitEdge.hpp"
 #include "Krystal.Web/Style/Values/Inline/TextBoxEdge.hpp"
 #include "Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp"
@@ -113,7 +113,7 @@ namespace krys::web
 
     style::TextIndent TextIndent;
 
-    style::ImageOrNone ListStyleImage;
+    css::computed::ImageOrNone ListStyleImage;
     css::computed::DynamicRangeLimit DynamicRangeLimit;
     css::computed::TextShadows TextShadow;
     style::HyphenateCharacter HyphenateCharacter;

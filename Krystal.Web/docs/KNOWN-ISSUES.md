@@ -14,6 +14,8 @@ Non-standard features still in the code, to remove.
 - `appearance` values `-apple-pay-button`, `default-button`, `attachment` and `borderless-attachment`, and `push-button`, `square-button`, `slider-horizontal` and `slider-vertical`, which css-ui-4's `<compat-auto>` doesn't list: `appearance`'s values in `codegen/css-properties.json` and `Css/Modules/UI/Computed/Appearance.hpp`.
 - `cursor: hand` as `pointer` in quirks mode: `ConsumeCursor` in `Css/Modules/UI/UIParsing.cpp`.
 - `-webkit-mask-composite`'s keyword mapping (unused): `ToValueIdForWebkitMaskComposite` in `Css/Values/PrimitiveValueMappings.hpp`.
+- `-webkit-line-box-contain`'s value, still used internally by inline layout though the property is gone: `Style/Values/NonStandard/WebKitLineBoxContain.hpp`, with its mapping in `Css/Values/PrimitiveValueMappings.hpp`.
+- `-webkit-locale`'s value: `Style/Values/NonStandard/WebKitLocale.hpp`.
 
 ## Threads
 

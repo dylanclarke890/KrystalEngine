@@ -234,6 +234,9 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Fonts/CSSFontSelector.cpp
   tests/Css/Modules/Fonts/FontFace.cpp
   tests/Css/Modules/HighlightApi/Highlight.cpp
+  tests/Css/Modules/Images/ImagesComputed.cpp
+  tests/Css/Modules/Images/ImagesParsing.cpp
+  tests/Css/Modules/Images/ImagesSpecified.cpp
   tests/Css/Modules/Lists/ListsParsing.cpp
   tests/Css/Modules/Motion/MotionComputed.cpp
   tests/Css/Modules/Motion/MotionParsing.cpp
@@ -267,7 +270,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Properties/Consumers/Font.cpp
   tests/Css/Properties/Consumers/Grid.cpp
   tests/Css/Properties/Consumers/Ident.cpp
-  tests/Css/Properties/Consumers/Image.cpp
   tests/Css/Properties/Consumers/Inline.cpp
   tests/Css/Properties/Consumers/List.cpp
   tests/Css/Properties/Consumers/Masking.cpp
@@ -326,7 +328,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Syntax/VariableParser.cpp
   tests/Css/Values/FilterEffects/Filter.cpp
   tests/Css/Values/Grid/GridTemplateAreas.cpp
-  tests/Css/Values/Images/Gradient.cpp
   tests/Css/Values/Primitives/NumericRaw.cpp
   tests/Css/Values/Primitives/NumericTypesSerialisation.cpp
   tests/Css/Values/Primitives/Position.cpp
@@ -879,7 +880,6 @@ set(KRYSTAL_WEB_TESTS_STYLE_SOURCES
   tests/Style/Values/Fonts/Fonts.cpp
   tests/Style/Values/Grid/GridPosition.cpp
   tests/Style/Values/Grid/GridTemplate.cpp
-  tests/Style/Values/Images/Images.cpp
   tests/Style/Values/Masking/Masking.cpp
   tests/Style/Values/Primitives/CoordinatedValueList.cpp
   tests/Style/Values/Primitives/LengthResolution.cpp

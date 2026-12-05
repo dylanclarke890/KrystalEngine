@@ -25,11 +25,11 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Images/Computed/ImageOrNone.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Backgrounds/BackgroundSize.hpp"
 #include "Krystal.Web/Style/Values/Backgrounds/RepeatStyle.hpp"
-#include "Krystal.Web/Style/Values/Images/ImageOrNone.hpp"
 #include "Krystal.Web/Style/Values/Primitives/CoordinatedValueList.hpp"
 #include "Krystal.Web/Style/Values/Primitives/Position.hpp"
 #include <ranges>
@@ -45,7 +45,7 @@ namespace krys::web
 
     template <typename T>
     concept FillLayer = CoordinatedValueListValue<T> && requires(T value) {
-      { value.GetImage() } -> std::same_as<const ImageOrNone &>;
+      { value.GetImage() } -> std::same_as<const css::computed::ImageOrNone &>;
       { value.HasImage() } -> std::same_as<bool>;
       { value.GetSize() } -> std::same_as<const BackgroundSize &>;
       { value.GetAttachment() } -> std::same_as<FillAttachment>;

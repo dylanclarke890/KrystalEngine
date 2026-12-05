@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Images/ImageWrapper.hpp"
+#include "Krystal.Web/Css/Modules/Images/Computed/ImageWrapper.hpp"
 
 namespace krys::web::style
 {
@@ -37,7 +37,7 @@ namespace krys::web::style
     {
     }
 
-    MaskBorderSource(ImageWrapper &&image) noexcept : _image {krys::move(image.Value)}
+    MaskBorderSource(css::computed::ImageWrapper &&image) noexcept : _image {krys::move(image.Value)}
     {
     }
 
@@ -51,9 +51,10 @@ namespace krys::web::style
       return !!_image;
     }
 
-    KRYS_NODISCARD Maybe<ImageWrapper> TryImage() const noexcept
+    KRYS_NODISCARD Maybe<css::computed::ImageWrapper> TryImage() const noexcept
     {
-      return _image ? Maybe<ImageWrapper> {ImageWrapper {ShareRef(*_image)}} : std::nullopt;
+      return _image ? Maybe<css::computed::ImageWrapper> {css::computed::ImageWrapper {ShareRef(*_image)}}
+                    : std::nullopt;
     }
 
     KRYS_NODISCARD RefPtr<StyleImage> TryStyleImage() const noexcept
@@ -70,7 +71,7 @@ namespace krys::web::style
       {
         return visitor(css::keywords::None {});
       }
-      return visitor(ImageWrapper {ShareRef(*_image)});
+      return visitor(css::computed::ImageWrapper {ShareRef(*_image)});
     }
 
     bool operator==(const MaskBorderSource &other) const noexcept

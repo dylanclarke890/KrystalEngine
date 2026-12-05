@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Css/Modules/UI/UIParsing.hpp"
+#include "Krystal.Web/Css/Modules/Images/ImagesParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Image.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Primitives.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/PrimitiveValue.hpp"

@@ -40,11 +40,11 @@
 #include "Krystal.Web/Css/Modules/Color/Computed/Opacity.hpp"
 #include "Krystal.Web/Css/Modules/Content/Computed/Content.hpp"
 #include "Krystal.Web/Css/Modules/Display/Computed/Order.hpp"
+#include "Krystal.Web/Css/Modules/Images/Computed/ObjectPosition.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/AspectRatio.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/Appearance.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/Resize.hpp"
 #include "Krystal.Web/Style/Values/Animations/Animations.hpp"
-#include "Krystal.Web/Style/Values/Images/ObjectPosition.hpp"
 #include "Krystal.Web/Style/Values/Masking/MaskLayers.hpp"
 #include "Krystal.Web/Style/Values/Transitions/Transitions.hpp"
 #include <memory>
@@ -94,7 +94,7 @@ namespace krys::web
     css::computed::JustifyItems JustifyItems;
     css::computed::JustifySelf JustifySelf;
 
-    style::ObjectPosition ObjectPosition;
+    css::computed::ObjectPosition ObjectPosition;
     css::computed::Order Order;
 
     unsigned HasAttrContent : 1 {false};

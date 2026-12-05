@@ -64,7 +64,8 @@ namespace krys::web::style
 
     if (value.IsImage())
     {
-      return ShapeOutside::Image {ImageWrapper {Ref<StyleImage> {state.CreateStyleImage(value)}}};
+      return ShapeOutside::Image {
+        css::computed::ImageWrapper {Ref<StyleImage> {state.CreateStyleImage(value)}}};
     }
 
     Maybe<BasicShape> shape;

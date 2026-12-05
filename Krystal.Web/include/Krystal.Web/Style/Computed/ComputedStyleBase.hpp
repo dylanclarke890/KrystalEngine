@@ -41,6 +41,8 @@
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContentVisibility.hpp"
 #include "Krystal.Web/Css/Modules/Display/Computed/Display.hpp"
 #include "Krystal.Web/Css/Modules/Display/Computed/Visibility.hpp"
+#include "Krystal.Web/Css/Modules/Images/Computed/ImageRendering.hpp"
+#include "Krystal.Web/Css/Modules/Images/Computed/ObjectFit.hpp"
 #include "Krystal.Web/Css/Modules/Lists/Computed/ListStylePosition.hpp"
 #include "Krystal.Web/Css/Modules/MathML/Computed/MathShift.hpp"
 #include "Krystal.Web/Css/Modules/MathML/Computed/MathStyle.hpp"
@@ -119,6 +121,7 @@ namespace krys::web
 
   namespace style
   {
+    struct Position;
     template <typename>
     struct Shadows;
   }
@@ -150,6 +153,7 @@ namespace krys::web
     struct Cursor;
     struct DynamicRangeLimit;
     struct GapGutter;
+    struct ImageOrNone;
     struct JustifyContent;
     struct JustifyItems;
     struct JustifySelf;
@@ -187,6 +191,7 @@ namespace krys::web
     struct ZIndex;
     struct Zoom;
 
+    enum class ImageOrientation : bool;
     enum class Resize : uint8;
     enum class ScrollbarWidth : uint8;
 
@@ -195,6 +200,7 @@ namespace krys::web
     using BoxShadows = style::Shadows<BoxShadow>;
     using LineWidthBox = MinimallySerialisingSpaceSeparatedRectEdges<LineWidth>;
     using MarginBox = MinimallySerialisingSpaceSeparatedRectEdges<MarginEdge>;
+    using ObjectPosition = style::Position;
     using Order = style::Integer<>;
     using PaddingBox = MinimallySerialisingSpaceSeparatedRectEdges<PaddingEdge>;
     using TextShadows = style::Shadows<TextShadow>;
@@ -238,7 +244,6 @@ namespace krys::web
     struct HyphenateCharacter;
     struct HyphenateLimitChars;
     struct HyphenateLimitLines;
-    struct ImageOrNone;
     struct InsetEdge;
     struct ItemTolerance;
     struct LetterSpacing;
@@ -308,7 +313,6 @@ namespace krys::web
 
     enum class Change : uint8;
     enum class GridTrackSizingDirection : bool;
-    enum class ImageOrientation : bool;
     enum class PositionTryOrder : uint8;
     enum class SVGGlyphOrientationHorizontal : uint8;
     enum class SVGGlyphOrientationVertical : uint8;
@@ -324,7 +328,6 @@ namespace krys::web
     using FlexShrink = Number<css::NonNegative, float>;
     using InsetBox = css::MinimallySerialisingSpaceSeparatedRectEdges<InsetEdge>;
     using MaskLayers = CoordinatedValueList<MaskLayer>;
-    using ObjectPosition = Position;
     using PerspectiveOrigin = Position;
     using PerspectiveOriginX = PositionX;
     using PerspectiveOriginY = PositionY;

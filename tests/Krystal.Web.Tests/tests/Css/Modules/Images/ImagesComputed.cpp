@@ -3,6 +3,10 @@
 #include "Krystal.Image/ImageOrientation.hpp"
 #include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
 #include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/Images/Computed/Gradient.hpp"
+#include "Krystal.Web/Css/Modules/Images/Computed/ImageOrientation.hpp"
+#include "Krystal.Web/Css/Modules/Images/Computed/ImageOrNone.hpp"
+#include "Krystal.Web/Css/Modules/Images/Computed/ObjectPosition.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
@@ -15,10 +19,6 @@
 #include "Krystal.Web/Rendering/Style/StyleImageSet.hpp"
 #include "Krystal.Web/Rendering/Style/StyleInvalidImage.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Images/Gradient.hpp"
-#include "Krystal.Web/Style/Values/Images/ImageOrientation.hpp"
-#include "Krystal.Web/Style/Values/Images/ImageOrNone.hpp"
-#include "Krystal.Web/Style/Values/Images/ObjectPosition.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
@@ -30,15 +30,16 @@ namespace krys::web::style::tests
 
   namespace
   {
-    KRYS_NODISCARD RefPtr<StyleImage> ImageOf(const ImageOrNone &value) noexcept
+    KRYS_NODISCARD RefPtr<StyleImage> ImageOf(const css::computed::ImageOrNone &value) noexcept
     {
       return value.TryStyleImage();
     }
 
-    KRYS_NODISCARD GradientLinearColorStop Stop(Colour color, Maybe<float> percentage = std::nullopt) noexcept
+    KRYS_NODISCARD css::computed::GradientLinearColorStop
+      Stop(Colour color, Maybe<float> percentage = std::nullopt) noexcept
     {
-      GradientLinearColorStop stop {Markable<css::computed::Color> {css::computed::Color {krys::move(color)}},
-                                    std::nullopt};
+      css::computed::GradientLinearColorStop stop {
+        Markable<css::computed::Color> {css::computed::Color {krys::move(color)}}, std::nullopt};
       if (percentage)
       {
         stop.Position = LengthPercentage<> {LengthPercentage<>::Percentage {*percentage}};
@@ -46,18 +47,20 @@ namespace krys::web::style::tests
       return stop;
     }
 
-    KRYS_NODISCARD GradientColorInterpolationMethod SRGBInterpolation() noexcept
+    KRYS_NODISCARD css::computed::GradientColorInterpolationMethod SRGBInterpolation() noexcept
     {
-      return GradientColorInterpolationMethod::LegacyMethod(AlphaPremultiplication::Premultiplied);
+      return css::computed::GradientColorInterpolationMethod::LegacyMethod(
+        AlphaPremultiplication::Premultiplied);
     }
   }
 
   TEST_CASE_METHOD(BuilderFixture, "Style ImageOrNone", "[Style][Values][Images]")
   {
-    CHECK(Convert<ImageOrNone>(PropertyId::ListStyleImage, u8"none").IsNone());
-    CHECK(Serialised(Convert<ImageOrNone>(PropertyId::ListStyleImage, u8"none")) == "none");
+    CHECK(Convert<css::computed::ImageOrNone>(PropertyId::ListStyleImage, u8"none").IsNone());
+    CHECK(Serialised(Convert<css::computed::ImageOrNone>(PropertyId::ListStyleImage, u8"none")) == "none");
 
-    auto url = Convert<ImageOrNone>(PropertyId::ListStyleImage, u8"url(https://example.com/a.png)");
+    auto url =
+      Convert<css::computed::ImageOrNone>(PropertyId::ListStyleImage, u8"url(https://example.com/a.png)");
     REQUIRE(url.IsImage());
     auto cached = ImageOf(url);
     CHECK(cached->IsCachedImage());
@@ -69,17 +72,22 @@ namespace krys::web::style::tests
     CHECK(Serialised(url) == "url(\"https://example.com/a.png\")");
     CHECK(Created(url) == "url(\"https://example.com/a.png\")");
 
-    CHECK(ImageOf(Convert<ImageOrNone>(PropertyId::ListStyleImage, u8"url(data:image/png;base64,AAAA)"))
+    CHECK(ImageOf(Convert<css::computed::ImageOrNone>(PropertyId::ListStyleImage,
+                                                      u8"url(data:image/png;base64,AAAA)"))
             ->UsesDataProtocol());
 
     // Equal URLs make equal images.
-    CHECK((url == Convert<ImageOrNone>(PropertyId::ListStyleImage, u8"url(https://example.com/a.png)")));
-    CHECK_FALSE(
-      (url == Convert<ImageOrNone>(PropertyId::ListStyleImage, u8"url(https://example.com/b.png)")));
+    CHECK((url
+           == Convert<css::computed::ImageOrNone>(PropertyId::ListStyleImage,
+                                                  u8"url(https://example.com/a.png)")));
+    CHECK_FALSE((url
+                 == Convert<css::computed::ImageOrNone>(PropertyId::ListStyleImage,
+                                                        u8"url(https://example.com/b.png)")));
 
     SECTION("generated images")
     {
-      auto gradient = Convert<ImageOrNone>(PropertyId::ListStyleImage, u8"linear-gradient(red, blue)");
+      auto gradient =
+        Convert<css::computed::ImageOrNone>(PropertyId::ListStyleImage, u8"linear-gradient(red, blue)");
       REQUIRE(gradient.IsImage());
       CHECK(ImageOf(gradient)->IsGradientImage());
       CHECK(ImageOf(gradient)->IsGeneratedImage());
@@ -88,8 +96,8 @@ namespace krys::web::style::tests
       CHECK(ImageOf(gradient)->Data() == ImageOf(gradient).get());
       CHECK(Serialised(gradient) == "linear-gradient(rgb(255, 0, 0), rgb(0, 0, 255))");
 
-      auto crossfade = Convert<ImageOrNone>(PropertyId::ListStyleImage,
-                                            u8"cross-fade(url(https://example.com/a.png), none, 25%)");
+      auto crossfade = Convert<css::computed::ImageOrNone>(
+        PropertyId::ListStyleImage, u8"cross-fade(url(https://example.com/a.png), none, 25%)");
       REQUIRE(crossfade.IsImage());
       CHECK(ImageOf(crossfade)->IsCrossfadeImage());
       // The input image is pending.
@@ -97,8 +105,8 @@ namespace krys::web::style::tests
       CHECK_FALSE(ImageOf(crossfade)->ImageHasRelativeWidth());
       CHECK(Serialised(crossfade) == "cross-fade(url(\"https://example.com/a.png\"), none, 0.25)");
 
-      auto filter = Convert<ImageOrNone>(PropertyId::ListStyleImage,
-                                         u8"filter(url(https://example.com/a.png), blur(2px))");
+      auto filter = Convert<css::computed::ImageOrNone>(
+        PropertyId::ListStyleImage, u8"filter(url(https://example.com/a.png), blur(2px))");
       REQUIRE(filter.IsImage());
       CHECK(ImageOf(filter)->IsFilterImage());
       CHECK(Serialised(filter) == "filter(url(\"https://example.com/a.png\"), blur(2px))");
@@ -106,9 +114,9 @@ namespace krys::web::style::tests
 
     SECTION("image sets")
     {
-      auto set = Convert<ImageOrNone>(PropertyId::ListStyleImage,
-                                      u8"image-set(url(https://example.com/b.png) 2x, "
-                                      u8"url(https://example.com/a.png) 1x type(\"image/png\"))");
+      auto set = Convert<css::computed::ImageOrNone>(
+        PropertyId::ListStyleImage, u8"image-set(url(https://example.com/b.png) 2x, "
+                                    u8"url(https://example.com/a.png) 1x type(\"image/png\"))");
       REQUIRE(set.IsImage());
       auto image = ImageOf(set);
       REQUIRE(image->IsImageSet());
@@ -126,7 +134,7 @@ namespace krys::web::style::tests
       CHECK(best.Image->Url().Resolved.String() == u8"https://example.com/a.png");
 
       // Unsupported types are skipped.
-      auto unsupported = ImageOf(Convert<ImageOrNone>(
+      auto unsupported = ImageOf(Convert<css::computed::ImageOrNone>(
         PropertyId::ListStyleImage, u8"image-set(url(https://example.com/a.png) 1x type(\"image/unknown\"), "
                                     u8"url(https://example.com/b.png) 3x)"));
       auto bestSupported = Downcast<StyleImageSet>(*unsupported).SelectBestFitImage(*Document);
@@ -145,15 +153,18 @@ namespace krys::web::style::tests
 
     SECTION("blending")
     {
-      auto a = Convert<ImageOrNone>(PropertyId::ListStyleImage, u8"url(https://example.com/a.png)");
-      auto b = Convert<ImageOrNone>(PropertyId::ListStyleImage, u8"url(https://example.com/b.png)");
-      CHECK(Blending<ImageOrNone> {}.CanBlend(a, b));
-      CHECK_FALSE(Blending<ImageOrNone> {}.CanBlend(a, ImageOrNone {css::keywords::None {}}));
-      CHECK((Blending<ImageOrNone> {}.Blend(a, b, BlendingContext {0}) == a));
-      CHECK((Blending<ImageOrNone> {}.Blend(a, b, BlendingContext {1}) == b));
+      auto a =
+        Convert<css::computed::ImageOrNone>(PropertyId::ListStyleImage, u8"url(https://example.com/a.png)");
+      auto b =
+        Convert<css::computed::ImageOrNone>(PropertyId::ListStyleImage, u8"url(https://example.com/b.png)");
+      CHECK(Blending<css::computed::ImageOrNone> {}.CanBlend(a, b));
+      CHECK_FALSE(Blending<css::computed::ImageOrNone> {}.CanBlend(
+        a, css::computed::ImageOrNone {css::keywords::None {}}));
+      CHECK((Blending<css::computed::ImageOrNone> {}.Blend(a, b, BlendingContext {0}) == a));
+      CHECK((Blending<css::computed::ImageOrNone> {}.Blend(a, b, BlendingContext {1}) == b));
       // Cross-fading needs both images loaded; until then, the destination image is used.
-      CHECK((Blending<ImageOrNone> {}.Blend(a, b, BlendingContext {0.25}) == b));
-      CHECK((Blending<ImageOrNone> {}.Blend(a, b, BlendingContext {0.75}) == b));
+      CHECK((Blending<css::computed::ImageOrNone> {}.Blend(a, b, BlendingContext {0.25}) == b));
+      CHECK((Blending<css::computed::ImageOrNone> {}.Blend(a, b, BlendingContext {0.75}) == b));
     }
   }
 
@@ -164,9 +175,11 @@ namespace krys::web::style::tests
 
     SECTION("linear")
     {
-      LinearGradient linear {SRGBInterpolation(), Vertical {css::keywords::Bottom {}},
-                             GradientLinearColorStopList {{Stop(styleRed), Stop(styleBlue)}}};
-      Gradient gradient {css::FunctionNotation<css::ValueId::LinearGradient, LinearGradient> {linear}};
+      css::computed::LinearGradient linear {
+        SRGBInterpolation(), css::computed::Vertical {css::keywords::Bottom {}},
+        css::computed::GradientLinearColorStopList {{Stop(styleRed), Stop(styleBlue)}}};
+      css::computed::Gradient gradient {
+        css::FunctionNotation<css::ValueId::LinearGradient, css::computed::LinearGradient> {linear}};
       CHECK(StopsAreCacheable(gradient));
       CHECK(IsOpaque(gradient, Style));
 
@@ -184,10 +197,12 @@ namespace krys::web::style::tests
     SECTION("stop positions")
     {
       // Unpositioned stops are spread evenly between their neighbours, and stops never go backwards.
-      LinearGradient linear {SRGBInterpolation(), Vertical {css::keywords::Bottom {}},
-                             GradientLinearColorStopList {{Stop(styleRed), Stop(styleBlue),
-                                                           Stop(styleRed, 80.0f), Stop(styleBlue, 40.0f)}}};
-      Gradient gradient {css::FunctionNotation<css::ValueId::LinearGradient, LinearGradient> {linear}};
+      css::computed::LinearGradient linear {
+        SRGBInterpolation(), css::computed::Vertical {css::keywords::Bottom {}},
+        css::computed::GradientLinearColorStopList {
+          {Stop(styleRed), Stop(styleBlue), Stop(styleRed, 80.0f), Stop(styleBlue, 40.0f)}}};
+      css::computed::Gradient gradient {
+        css::FunctionNotation<css::ValueId::LinearGradient, css::computed::LinearGradient> {linear}};
       auto platform = CreatePlatformGradient(gradient, {100, 100}, Style);
       REQUIRE(platform->Get().Stops.size() == 4);
       CHECK(platform->Get().Stops[0].Offset == 0);
@@ -198,10 +213,11 @@ namespace krys::web::style::tests
 
     SECTION("repeating")
     {
-      LinearGradient linear {SRGBInterpolation(), Vertical {css::keywords::Bottom {}},
-                             GradientLinearColorStopList {{Stop(styleRed, 0.0f), Stop(styleBlue, 50.0f)}}};
-      Gradient gradient {
-        css::FunctionNotation<css::ValueId::RepeatingLinearGradient, LinearGradient> {linear}};
+      css::computed::LinearGradient linear {
+        SRGBInterpolation(), css::computed::Vertical {css::keywords::Bottom {}},
+        css::computed::GradientLinearColorStopList {{Stop(styleRed, 0.0f), Stop(styleBlue, 50.0f)}}};
+      css::computed::Gradient gradient {
+        css::FunctionNotation<css::ValueId::RepeatingLinearGradient, css::computed::LinearGradient> {linear}};
       auto platform = CreatePlatformGradient(gradient, {100, 100}, Style);
       // The stops repeat to fill the gradient line.
       REQUIRE(platform->Get().Stops.size() > 2);
@@ -210,14 +226,15 @@ namespace krys::web::style::tests
 
     SECTION("current colour")
     {
-      LinearGradient linear {
-        SRGBInterpolation(), Vertical {css::keywords::Bottom {}},
-        GradientLinearColorStopList {
-          {GradientLinearColorStop {
+      css::computed::LinearGradient linear {
+        SRGBInterpolation(), css::computed::Vertical {css::keywords::Bottom {}},
+        css::computed::GradientLinearColorStopList {
+          {css::computed::GradientLinearColorStop {
              Markable<css::computed::Color> {css::computed::Color {css::keywords::Currentcolor {}}},
              std::nullopt},
            Stop(styleBlue)}}};
-      Gradient gradient {css::FunctionNotation<css::ValueId::LinearGradient, LinearGradient> {linear}};
+      css::computed::Gradient gradient {
+        css::FunctionNotation<css::ValueId::LinearGradient, css::computed::LinearGradient> {linear}};
       CHECK_FALSE(StopsAreCacheable(gradient));
       Style.SetColor(Colour {styleRed});
       auto platform = CreatePlatformGradient(gradient, {10, 10}, Style);
@@ -227,12 +244,15 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Style ImageOrientation", "[Style][Values][Images]")
   {
-    CHECK(Convert<ImageOrientation>(PropertyId::ImageOrientation, u8"none") == ImageOrientation::None);
-    CHECK(Convert<ImageOrientation>(PropertyId::ImageOrientation, u8"from-image")
-          == ImageOrientation::FromImage);
-    CHECK(Serialised(ImageOrientation::FromImage) == "from-image");
-    CHECK(ConvertToPlatform(ImageOrientation::None) == img::ImageOrientation::Orientation::None);
-    CHECK(ConvertToPlatform(ImageOrientation::FromImage) == img::ImageOrientation::Orientation::FromImage);
+    CHECK(Convert<css::computed::ImageOrientation>(PropertyId::ImageOrientation, u8"none")
+          == css::computed::ImageOrientation::None);
+    CHECK(Convert<css::computed::ImageOrientation>(PropertyId::ImageOrientation, u8"from-image")
+          == css::computed::ImageOrientation::FromImage);
+    CHECK(Serialised(css::computed::ImageOrientation::FromImage) == "from-image");
+    CHECK(ConvertToPlatform(css::computed::ImageOrientation::None)
+          == img::ImageOrientation::Orientation::None);
+    CHECK(ConvertToPlatform(css::computed::ImageOrientation::FromImage)
+          == img::ImageOrientation::Orientation::FromImage);
   }
 
   TEST_CASE("Style images", "[Style][Values][Images]")

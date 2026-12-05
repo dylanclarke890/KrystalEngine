@@ -104,7 +104,8 @@ namespace krys::web::style
               {
                 if (auto image = state.CreateStyleImage(item))
                 {
-                  return css::computed::Content::Image {ImageWrapper {Ref<StyleImage> {krys::move(image)}}};
+                  return css::computed::Content::Image {
+                    css::computed::ImageWrapper {Ref<StyleImage> {krys::move(image)}}};
                 }
                 state.SetCurrentPropertyInvalidAtComputedValueTime();
                 return css::computed::Content::Text {CSSOMString {}};

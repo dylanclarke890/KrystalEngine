@@ -39,6 +39,9 @@ namespace krys
 namespace krys::web::css::computed
 {
   enum class BreakBetween : uint8;
+  enum class ImageRendering : uint8;
+
+  TextStream &operator<<(TextStream &ts, ImageRendering imageRendering) noexcept;
 }
 
 namespace krys::web
@@ -319,16 +322,6 @@ namespace krys::web
     Element,
   };
 
-  // CSS3 Image Values
-  enum class ObjectFit : uint8
-  {
-    Fill,
-    Contain,
-    Cover,
-    None,
-    ScaleDown,
-  };
-
   enum class WordBreak : uint8
   {
     Normal,
@@ -511,17 +504,6 @@ namespace krys::web
     Pretty,
     Stable,
   };
-
-  enum class ImageRendering : uint8
-  {
-    Auto = 0,
-    OptimizeSpeed,
-    OptimizeQuality,
-    CrispEdges,
-    Pixelated,
-  };
-
-  TextStream &operator<<(TextStream &ts, ImageRendering imageRendering) noexcept;
 
   enum class RubyPosition : uint8
   {

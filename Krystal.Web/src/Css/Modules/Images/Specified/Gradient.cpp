@@ -24,7 +24,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Values/Images/Gradient.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Gradient.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesSerialisation.hpp"
@@ -32,12 +32,11 @@
 namespace krys::web::css
 {
   // MARK: - Gradient Color Stop
-
   namespace
   {
     template <typename C, typename P>
     void ColorStopSerialisationForCSS(StringBuilder &builder, const SerialisationContext &context,
-                                      const GradientColorStop<C, P> &stop) noexcept
+                                      const specified::GradientColorStop<C, P> &stop) noexcept
     {
       if (stop.Color && stop.Position)
       {
@@ -56,33 +55,33 @@ namespace krys::web::css
     }
   }
 
-  void Serialiser<GradientAngularColorStop>::operator()(StringBuilder &builder,
-                                                        const SerialisationContext &context,
-                                                        const GradientAngularColorStop &stop) noexcept
+  void Serialiser<specified::GradientAngularColorStop>::operator()(
+    StringBuilder &builder, const SerialisationContext &context,
+    const specified::GradientAngularColorStop &stop) noexcept
   {
     ColorStopSerialisationForCSS(builder, context, stop);
   }
 
-  void Serialiser<GradientLinearColorStop>::operator()(StringBuilder &builder,
-                                                       const SerialisationContext &context,
-                                                       const GradientLinearColorStop &stop) noexcept
+  void Serialiser<specified::GradientLinearColorStop>::operator()(
+    StringBuilder &builder, const SerialisationContext &context,
+    const specified::GradientLinearColorStop &stop) noexcept
   {
     ColorStopSerialisationForCSS(builder, context, stop);
   }
 
   // MARK: - Gradient Color Interpolation
-
   namespace
   {
     bool AppendColorInterpolationMethod(StringBuilder &builder,
-                                        GradientColorInterpolationMethod colorInterpolationMethod,
+                                        specified::GradientColorInterpolationMethod colorInterpolationMethod,
                                         bool needsLeadingSpace) noexcept
     {
       return krys::SwitchOn(
         colorInterpolationMethod.Method.ColourSpace,
         [&](const ColourInterpolationMethod::OKLab &)
         {
-          if (colorInterpolationMethod.DefaultMethod != GradientColorInterpolationMethod::Default::OKLab)
+          if (colorInterpolationMethod.DefaultMethod
+              != specified::GradientColorInterpolationMethod::Default::OKLab)
           {
             builder.Append(needsLeadingSpace ? u8" in oklab" : u8"in oklab");
             return true;
@@ -91,7 +90,8 @@ namespace krys::web::css
         },
         [&](const ColourInterpolationMethod::SRGB &)
         {
-          if (colorInterpolationMethod.DefaultMethod != GradientColorInterpolationMethod::Default::SRGB)
+          if (colorInterpolationMethod.DefaultMethod
+              != specified::GradientColorInterpolationMethod::Default::SRGB)
           {
             builder.Append(needsLeadingSpace ? u8" in srgb" : u8"in srgb");
             return true;
@@ -112,9 +112,9 @@ namespace krys::web::css
   }
 
   // MARK: - LinearGradient
-
-  void Serialiser<LinearGradient>::operator()(StringBuilder &builder, const SerialisationContext &context,
-                                              const LinearGradient &gradient) noexcept
+  void Serialiser<specified::LinearGradient>::operator()(StringBuilder &builder,
+                                                         const SerialisationContext &context,
+                                                         const specified::LinearGradient &gradient) noexcept
   {
     bool wroteSomething = false;
 
@@ -140,13 +140,13 @@ namespace krys::web::css
             wroteSomething = true;
           });
       },
-      [&](const Horizontal &horizontal)
+      [&](const specified::Horizontal &horizontal)
       {
         builder.Append(u8"to ");
         Serialise(builder, context, horizontal);
         wroteSomething = true;
       },
-      [&](const Vertical &vertical)
+      [&](const specified::Vertical &vertical)
       {
         if (std::holds_alternative<keywords::Bottom>(vertical))
         {
@@ -157,7 +157,7 @@ namespace krys::web::css
         Serialise(builder, context, vertical);
         wroteSomething = true;
       },
-      [&](const SpaceSeparatedTuple<Horizontal, Vertical> &pair)
+      [&](const SpaceSeparatedTuple<specified::Horizontal, specified::Vertical> &pair)
       {
         builder.Append(u8"to ");
         Serialise(builder, context, pair);
@@ -178,16 +178,16 @@ namespace krys::web::css
   }
 
   // MARK: - RadialGradient
-
-  void Serialiser<RadialGradient::Ellipse>::operator()(StringBuilder &builder,
-                                                       const SerialisationContext &context,
-                                                       const RadialGradient::Ellipse &ellipse) noexcept
+  void Serialiser<specified::RadialGradient::Ellipse>::operator()(
+    StringBuilder &builder, const SerialisationContext &context,
+    const specified::RadialGradient::Ellipse &ellipse) noexcept
   {
     auto lengthBefore = builder.Length();
 
     krys::SwitchOn(
-      ellipse.Size, [&](const RadialGradient::Ellipse::SizeType &size) { Serialise(builder, context, size); },
-      [&](const RadialGradient::Extent &extent)
+      ellipse.Size,
+      [&](const specified::RadialGradient::Ellipse::SizeType &size) { Serialise(builder, context, size); },
+      [&](const specified::RadialGradient::Extent &extent)
       {
         if (!std::holds_alternative<keywords::FarthestCorner>(extent))
         {
@@ -211,13 +211,14 @@ namespace krys::web::css
     }
   }
 
-  void Serialiser<RadialGradient::Circle>::operator()(StringBuilder &builder,
-                                                      const SerialisationContext &context,
-                                                      const RadialGradient::Circle &circle) noexcept
+  void Serialiser<specified::RadialGradient::Circle>::operator()(
+    StringBuilder &builder, const SerialisationContext &context,
+    const specified::RadialGradient::Circle &circle) noexcept
   {
     krys::SwitchOn(
-      circle.Size, [&](const RadialGradient::Circle::Length &length) { Serialise(builder, context, length); },
-      [&](const RadialGradient::Extent &extent)
+      circle.Size,
+      [&](const specified::RadialGradient::Circle::Length &length) { Serialise(builder, context, length); },
+      [&](const specified::RadialGradient::Extent &extent)
       {
         if (!std::holds_alternative<keywords::FarthestCorner>(extent))
         {
@@ -240,8 +241,9 @@ namespace krys::web::css
     }
   }
 
-  void Serialiser<RadialGradient>::operator()(StringBuilder &builder, const SerialisationContext &context,
-                                              const RadialGradient &gradient) noexcept
+  void Serialiser<specified::RadialGradient>::operator()(StringBuilder &builder,
+                                                         const SerialisationContext &context,
+                                                         const specified::RadialGradient &gradient) noexcept
   {
     auto lengthBefore = builder.Length();
     Serialise(builder, context, gradient.GradientBox);
@@ -261,10 +263,9 @@ namespace krys::web::css
   }
 
   // MARK: - ConicGradient
-
-  void Serialiser<ConicGradient::GradientBoxType>::operator()(
+  void Serialiser<specified::ConicGradient::GradientBoxType>::operator()(
     StringBuilder &builder, const SerialisationContext &context,
-    const ConicGradient::GradientBoxType &gradientBox) noexcept
+    const specified::ConicGradient::GradientBoxType &gradientBox) noexcept
   {
     bool wroteSomething = false;
 
@@ -300,8 +301,9 @@ namespace krys::web::css
     }
   }
 
-  void Serialiser<ConicGradient>::operator()(StringBuilder &builder, const SerialisationContext &context,
-                                             const ConicGradient &gradient) noexcept
+  void Serialiser<specified::ConicGradient>::operator()(StringBuilder &builder,
+                                                        const SerialisationContext &context,
+                                                        const specified::ConicGradient &gradient) noexcept
   {
     auto lengthBefore = builder.Length();
     Serialise(builder, context, gradient.GradientBox);

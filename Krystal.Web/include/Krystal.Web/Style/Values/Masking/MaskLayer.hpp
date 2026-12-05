@@ -26,12 +26,12 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Web/Css/Modules/Images/Computed/ImageOrNone.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Backgrounds/BackgroundSize.hpp"
 #include "Krystal.Web/Style/Values/Backgrounds/RepeatStyle.hpp"
-#include "Krystal.Web/Style/Values/Images/ImageOrNone.hpp"
 #include "Krystal.Web/Style/Values/Masking/MaskMode.hpp"
 #include "Krystal.Web/Style/Values/Primitives/CoordinatedValueListValue.hpp"
 #include "Krystal.Web/Style/Values/Primitives/Position.hpp"
@@ -48,7 +48,7 @@ namespace krys::web::style
 
   // clang-format off
 #define KRYS_FOR_EACH_MASK_LAYER_REFERENCE(macro)                                \
-  macro(MaskLayer, MaskImage, ImageOrNone, image, Image)                         \
+  macro(MaskLayer, MaskImage, css::computed::ImageOrNone, image, Image)                         \
   macro(MaskLayer, InternalMaskPositionX, PositionX, positionX, PositionX)         \
   macro(MaskLayer, InternalMaskPositionY, PositionY, positionY, PositionY)         \
   macro(MaskLayer, MaskSize, BackgroundSize, size, Size)                         \
@@ -74,7 +74,7 @@ namespace krys::web::style
   struct MaskLayer
   {
   private:
-    ImageOrNone _image;
+    css::computed::ImageOrNone _image;
     PositionX _positionX;
     PositionY _positionY;
     BackgroundSize _size;
@@ -92,11 +92,11 @@ namespace krys::web::style
 
     MaskLayer(css::keywords::None) noexcept;
 
-    MaskLayer(ImageOrNone &&) noexcept;
+    MaskLayer(css::computed::ImageOrNone &&) noexcept;
 
     MaskLayer(RefPtr<StyleImage> &&) noexcept;
 
-    KRYS_NODISCARD const ImageOrNone &GetImage() const noexcept
+    KRYS_NODISCARD const css::computed::ImageOrNone &GetImage() const noexcept
     {
       return _image;
     }
@@ -162,7 +162,7 @@ namespace krys::web::style
       return GetComposite();
     }
 
-    KRYS_NODISCARD static ImageOrNone InitialImage() noexcept
+    KRYS_NODISCARD static css::computed::ImageOrNone InitialImage() noexcept
     {
       return css::keywords::None {};
     }

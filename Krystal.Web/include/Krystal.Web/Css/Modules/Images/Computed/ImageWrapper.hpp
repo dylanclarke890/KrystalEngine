@@ -29,7 +29,7 @@
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // Utility type that wraps a StyleImage for use with the strong style type system.
   struct ImageWrapper
@@ -41,31 +41,35 @@ namespace krys::web::style
       return ArePointingToEqualData(Value, other.Value);
     }
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueCreation<ImageWrapper>
+  struct CSSValueCreation<css::computed::ImageWrapper>
   {
     KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const ImageWrapper &) noexcept;
+                                              const css::computed::ImageWrapper &) noexcept;
   };
 
   // MARK: - Serialization
 
   template <>
-  struct Serialiser<ImageWrapper>
+  struct Serialiser<css::computed::ImageWrapper>
   {
     void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
-                    const ImageWrapper &) noexcept;
+                    const css::computed::ImageWrapper &) noexcept;
   };
 
   // MARK: - Blending
 
   template <>
-  struct Blending<ImageWrapper>
+  struct Blending<css::computed::ImageWrapper>
   {
-    KRYS_NODISCARD static ImageWrapper Blend(const ImageWrapper &, const ImageWrapper &,
-                                             const BlendingContext &) noexcept;
+    KRYS_NODISCARD static css::computed::ImageWrapper Blend(const css::computed::ImageWrapper &,
+                                                            const css::computed::ImageWrapper &,
+                                                            const BlendingContext &) noexcept;
   };
 }

@@ -274,7 +274,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline ImageOrNone ForwardInheritedValue(const ImageOrNone &value) noexcept
+  KRYS_NODISCARD inline css::computed::ImageOrNone
+    ForwardInheritedValue(const css::computed::ImageOrNone &value) noexcept
   {
     auto copy = value;
     return copy;

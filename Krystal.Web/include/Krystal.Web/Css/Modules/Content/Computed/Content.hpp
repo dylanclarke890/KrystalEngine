@@ -26,8 +26,8 @@
 #pragma once
 
 #include "Krystal.Web/Css/Modules/CounterStyles/Computed/CounterStyle.hpp"
+#include "Krystal.Web/Css/Modules/Images/Computed/ImageWrapper.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Images/ImageWrapper.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
@@ -62,7 +62,7 @@ namespace krys::web::css::computed
 
     struct Image
     {
-      style::ImageWrapper Value;
+      css::computed::ImageWrapper Value;
 
       KRYS_NODISCARD bool operator==(const Image &) const noexcept = default;
     };

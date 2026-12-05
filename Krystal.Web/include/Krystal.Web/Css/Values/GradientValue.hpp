@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/Values/Images/Gradient.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Gradient.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
 
 namespace krys::web
@@ -46,15 +46,15 @@ namespace krys::web::css
   class GradientValue final : public Value
   {
   private:
-    web::css::Gradient _gradient;
+    web::css::specified::Gradient _gradient;
     mutable RefPtr<StyleImage> _cachedStyleImage;
 
-    explicit GradientValue(web::css::Gradient &&gradient) noexcept;
+    explicit GradientValue(web::css::specified::Gradient &&gradient) noexcept;
 
   public:
     ~GradientValue() noexcept;
 
-    KRYS_NODISCARD static Ref<GradientValue> Create(web::css::Gradient &&gradient) noexcept
+    KRYS_NODISCARD static Ref<GradientValue> Create(web::css::specified::Gradient &&gradient) noexcept
     {
       return AdoptRef(*new GradientValue(krys::move(gradient)));
     }

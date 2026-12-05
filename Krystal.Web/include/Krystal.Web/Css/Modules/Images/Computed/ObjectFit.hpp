@@ -24,11 +24,34 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Primitives/Position.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Values/KeywordMappings.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  // <'object-position'> = <position>
-  // https://www.w3.org/TR/css-images-3/#the-object-position
-  using ObjectPosition = Position;
+  /// @brief How a replaced element's content is sized to fit its box.
+  // <'object-fit'> = fill | none | [contain | cover] || scale-down
+  // https://drafts.csswg.org/css-images-3/#propdef-object-fit
+  enum class ObjectFit : uint8
+  {
+    Fill,
+    Contain,
+    Cover,
+    None,
+    ScaleDown,
+  };
+
+  consteval ObjectFit MaxEnumValue(ObjectFit) noexcept
+  {
+    return ObjectFit::ScaleDown;
+  }
+}
+
+namespace krys::web
+{
+#define KRYS_MAPPING_TYPE css::computed::ObjectFit
+#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Fill) CASE(Contain) CASE(Cover) CASE(None) CASE(ScaleDown)
+  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
+#undef KRYS_MAPPING_TYPE
+#undef KRYS_MAPPING_FOR_EACH
 }

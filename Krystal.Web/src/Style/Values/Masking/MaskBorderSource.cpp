@@ -47,7 +47,7 @@ namespace krys::web::style
       return css::keywords::None {};
     }
 
-    return ImageWrapper {Ref<StyleImage> {krys::move(image)}};
+    return css::computed::ImageWrapper {Ref<StyleImage> {krys::move(image)}};
   }
 
   // MARK: - Blending

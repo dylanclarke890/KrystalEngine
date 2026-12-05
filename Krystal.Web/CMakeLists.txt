@@ -477,6 +477,15 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Fonts/SegmentedFontFace.hpp
   include/Krystal.Web/Css/Modules/HighlightApi/Highlight.hpp
   include/Krystal.Web/Css/Modules/HighlightApi/HighlightRegistry.hpp
+  include/Krystal.Web/Css/Modules/Images/Computed/Gradient.hpp
+  include/Krystal.Web/Css/Modules/Images/Computed/ImageOrientation.hpp
+  include/Krystal.Web/Css/Modules/Images/Computed/ImageOrNone.hpp
+  include/Krystal.Web/Css/Modules/Images/Computed/ImageRendering.hpp
+  include/Krystal.Web/Css/Modules/Images/Computed/ImageWrapper.hpp
+  include/Krystal.Web/Css/Modules/Images/Computed/ObjectFit.hpp
+  include/Krystal.Web/Css/Modules/Images/Computed/ObjectPosition.hpp
+  include/Krystal.Web/Css/Modules/Images/ImagesParsing.hpp
+  include/Krystal.Web/Css/Modules/Images/Specified/Gradient.hpp
   include/Krystal.Web/Css/Modules/Lists/Computed/ListStylePosition.hpp
   include/Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp
   include/Krystal.Web/Css/Modules/Lists/ListsParsing.hpp
@@ -684,7 +693,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Properties/Consumers/FrequencyDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/Grid.hpp
   include/Krystal.Web/Css/Properties/Consumers/Ident.hpp
-  include/Krystal.Web/Css/Properties/Consumers/Image.hpp
   include/Krystal.Web/Css/Properties/Consumers/Inline.hpp
   include/Krystal.Web/Css/Properties/Consumers/IntegerDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/KeywordDefinitions.hpp
@@ -818,7 +826,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/GridLineNamesValue.hpp
   include/Krystal.Web/Css/Values/GridLineValue.hpp
   include/Krystal.Web/Css/Values/GridTemplateAreasValue.hpp
-  include/Krystal.Web/Css/Values/Images/Gradient.hpp
   include/Krystal.Web/Css/Values/ImageSetOptionValue.hpp
   include/Krystal.Web/Css/Values/ImageSetValue.hpp
   include/Krystal.Web/Css/Values/ImageValue.hpp
@@ -987,6 +994,12 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Fonts/SegmentedFontFace.cpp
   src/Css/Modules/HighlightApi/Highlight.cpp
   src/Css/Modules/HighlightApi/HighlightRegistry.cpp
+  src/Css/Modules/Images/Computed/Gradient.cpp
+  src/Css/Modules/Images/Computed/ImageOrientation.cpp
+  src/Css/Modules/Images/Computed/ImageOrNone.cpp
+  src/Css/Modules/Images/Computed/ImageWrapper.cpp
+  src/Css/Modules/Images/ImagesParsing.cpp
+  src/Css/Modules/Images/Specified/Gradient.cpp
   src/Css/Modules/Lists/Computed/ListStyleType.cpp
   src/Css/Modules/Lists/ListsParsing.cpp
   src/Css/Modules/MathML/Computed/MathDepth.cpp
@@ -1123,7 +1136,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Properties/Consumers/Font.cpp
   src/Css/Properties/Consumers/Grid.cpp
   src/Css/Properties/Consumers/Ident.cpp
-  src/Css/Properties/Consumers/Image.cpp
   src/Css/Properties/Consumers/Inline.cpp
   src/Css/Properties/Consumers/Masking.cpp
   src/Css/Properties/Consumers/Percentage.cpp
@@ -1220,7 +1232,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/GridLineNamesValue.cpp
   src/Css/Values/GridLineValue.cpp
   src/Css/Values/GridTemplateAreasValue.cpp
-  src/Css/Values/Images/Gradient.cpp
   src/Css/Values/ImageSetOptionValue.cpp
   src/Css/Values/ImageSetValue.cpp
   src/Css/Values/ImageValue.cpp
@@ -3390,11 +3401,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/Grid/GridTrackSizes.hpp
   include/Krystal.Web/Style/Values/Grid/GridTrackSizingDirection.hpp
   include/Krystal.Web/Style/Values/Grid/ItemTolerance.hpp
-  include/Krystal.Web/Style/Values/Images/Gradient.hpp
-  include/Krystal.Web/Style/Values/Images/ImageOrientation.hpp
-  include/Krystal.Web/Style/Values/Images/ImageOrNone.hpp
-  include/Krystal.Web/Style/Values/Images/ImageWrapper.hpp
-  include/Krystal.Web/Style/Values/Images/ObjectPosition.hpp
   include/Krystal.Web/Style/Values/Inline/LineFitEdge.hpp
   include/Krystal.Web/Style/Values/Inline/LineHeight.hpp
   include/Krystal.Web/Style/Values/Inline/TextBoxEdge.hpp
@@ -3627,10 +3633,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/Grid/GridTrackSize.cpp
   src/Style/Values/Grid/GridTrackSizes.cpp
   src/Style/Values/Grid/ItemTolerance.cpp
-  src/Style/Values/Images/Gradient.cpp
-  src/Style/Values/Images/ImageOrientation.cpp
-  src/Style/Values/Images/ImageOrNone.cpp
-  src/Style/Values/Images/ImageWrapper.cpp
   src/Style/Values/Inline/LineHeight.cpp
   src/Style/Values/Inline/VerticalAlign.cpp
   src/Style/Values/Inline/WebKitInitialLetter.cpp

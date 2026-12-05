@@ -22,10 +22,11 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Properties/Consumers/Image.hpp"
+#include "Krystal.Web/Css/Modules/Images/ImagesParsing.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorInterpolationMethodParsing.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Gradient.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AnglePercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Filter.hpp"
@@ -48,7 +49,6 @@
 #include "Krystal.Web/Css/Values/FilterEffects/Filter.hpp"
 #include "Krystal.Web/Css/Values/FilterImageValue.hpp"
 #include "Krystal.Web/Css/Values/GradientValue.hpp"
-#include "Krystal.Web/Css/Values/Images/Gradient.hpp"
 #include "Krystal.Web/Css/Values/ImageSetOptionValue.hpp"
 #include "Krystal.Web/Css/Values/ImageSetValue.hpp"
 #include "Krystal.Web/Css/Values/ImageValue.hpp"
@@ -71,17 +71,17 @@ namespace krys::web::css
 
     // MARK: Keyword mappings
 
-    KRYS_NODISCARD static Maybe<Vertical> VerticalFromValueId(ValueId id) noexcept
+    KRYS_NODISCARD static Maybe<css::specified::Vertical> VerticalFromValueId(ValueId id) noexcept
     {
       switch (id)
       {
         case ValueId::Top:
         {
-          return Vertical {keywords::Top {}};
+          return css::specified::Vertical {keywords::Top {}};
         }
         case ValueId::Bottom:
         {
-          return Vertical {keywords::Bottom {}};
+          return css::specified::Vertical {keywords::Bottom {}};
         }
         default:
         {
@@ -90,17 +90,17 @@ namespace krys::web::css
       }
     }
 
-    KRYS_NODISCARD static Maybe<Horizontal> HorizontalFromValueId(ValueId id) noexcept
+    KRYS_NODISCARD static Maybe<css::specified::Horizontal> HorizontalFromValueId(ValueId id) noexcept
     {
       switch (id)
       {
         case ValueId::Left:
         {
-          return Horizontal {keywords::Left {}};
+          return css::specified::Horizontal {keywords::Left {}};
         }
         case ValueId::Right:
         {
-          return Horizontal {keywords::Right {}};
+          return css::specified::Horizontal {keywords::Right {}};
         }
         default:
         {
@@ -128,25 +128,26 @@ namespace krys::web::css
       }
     }
 
-    KRYS_NODISCARD static Maybe<RadialGradient::Extent> RadialGradientExtentFromValueId(ValueId id) noexcept
+    KRYS_NODISCARD static Maybe<css::specified::RadialGradient::Extent>
+      RadialGradientExtentFromValueId(ValueId id) noexcept
     {
       switch (id)
       {
         case ValueId::ClosestSide:
         {
-          return RadialGradient::Extent {keywords::ClosestSide {}};
+          return css::specified::RadialGradient::Extent {keywords::ClosestSide {}};
         }
         case ValueId::ClosestCorner:
         {
-          return RadialGradient::Extent {keywords::ClosestCorner {}};
+          return css::specified::RadialGradient::Extent {keywords::ClosestCorner {}};
         }
         case ValueId::FarthestSide:
         {
-          return RadialGradient::Extent {keywords::FarthestSide {}};
+          return css::specified::RadialGradient::Extent {keywords::FarthestSide {}};
         }
         case ValueId::FarthestCorner:
         {
-          return RadialGradient::Extent {keywords::FarthestCorner {}};
+          return css::specified::RadialGradient::Extent {keywords::FarthestCorner {}};
         }
         default:
         {
@@ -171,11 +172,11 @@ namespace krys::web::css
     }
 
     template <SupportsColorHints TSupportsColorHints, typename TStop, typename TConsumer>
-    KRYS_NODISCARD static Maybe<GradientColorStopList<TStop>>
+    KRYS_NODISCARD static Maybe<css::specified::GradientColorStopList<TStop>>
       ConsumeColorStopList(TokenRange &tokens, PropertyParserState &state,
                            TConsumer consumeStopPosition) noexcept
     {
-      typename GradientColorStopList<TStop>::Container stops;
+      typename css::specified::GradientColorStopList<TStop>::Container stops;
 
       // The first color stop cannot be a color hint.
       bool previousStopWasColorHint = true;
@@ -218,26 +219,26 @@ namespace krys::web::css
         return null;
       }
 
-      return GradientColorStopList<TStop> {krys::move(stops)};
+      return css::specified::GradientColorStopList<TStop> {krys::move(stops)};
     }
 
     template <SupportsColorHints TSupportsColorHints>
-    KRYS_NODISCARD static Maybe<GradientLinearColorStopList>
+    KRYS_NODISCARD static Maybe<css::specified::GradientLinearColorStopList>
       ConsumeLinearColorStopList(TokenRange &tokens, PropertyParserState &state) noexcept
     {
-      return ConsumeColorStopList<TSupportsColorHints, GradientLinearColorStop>(
+      return ConsumeColorStopList<TSupportsColorHints, css::specified::GradientLinearColorStop>(
         tokens, state,
         [&](TokenRange &tokens) { return MetaConsumer<LengthPercentage<>>::Consume(tokens, state); });
     }
 
     template <SupportsColorHints TSupportsColorHints>
-    KRYS_NODISCARD static Maybe<GradientAngularColorStopList>
+    KRYS_NODISCARD static Maybe<css::specified::GradientAngularColorStopList>
       ConsumeAngularColorStopList(TokenRange &tokens, PropertyParserState &state) noexcept
     {
       // NOTE: Angular color stops accept unitless zero values.
       // https://drafts.csswg.org/css-images-4/#typedef-color-stop-angle
 
-      return ConsumeColorStopList<TSupportsColorHints, GradientAngularColorStop>(
+      return ConsumeColorStopList<TSupportsColorHints, css::specified::GradientAngularColorStop>(
         tokens, state,
         [&](TokenRange &tokens)
         {
@@ -257,9 +258,9 @@ namespace krys::web::css
     }
 
     template <typename TStop>
-    KRYS_NODISCARD static GradientColorInterpolationMethod
-      ComputeGradientColorInterpolationMethod(Maybe<ColourInterpolationMethod> parsedColorInterpolationMethod,
-                                              const GradientColorStopList<TStop> &stops) noexcept
+    KRYS_NODISCARD static css::specified::GradientColorInterpolationMethod ComputeGradientColorInterpolationMethod(
+      Maybe<ColourInterpolationMethod> parsedColorInterpolationMethod,
+      const css::specified::GradientColorStopList<TStop> &stops) noexcept
     {
       // We detect whether stops use legacy vs. non-legacy CSS color syntax using the following rules:
       //  - A ValueId is always considered legacy since all keyword based colors are considered legacy by the
@@ -269,7 +270,7 @@ namespace krys::web::css
       // While this is accurate now, we should consider a more robust mechanism to detect this at parse
       // time, perhaps keeping this information in the PrimitiveValue itself.
 
-      auto defaultColorInterpolationMethod = GradientColorInterpolationMethod::Default::SRGB;
+      auto defaultColorInterpolationMethod = css::specified::GradientColorInterpolationMethod::Default::SRGB;
       for (auto &stop : stops)
       {
         if (StopColorIs8Bit(stop.Color))
@@ -277,7 +278,7 @@ namespace krys::web::css
           continue;
         }
 
-        defaultColorInterpolationMethod = GradientColorInterpolationMethod::Default::OKLab;
+        defaultColorInterpolationMethod = css::specified::GradientColorInterpolationMethod::Default::OKLab;
         break;
       }
 
@@ -288,12 +289,12 @@ namespace krys::web::css
 
       switch (defaultColorInterpolationMethod)
       {
-        case GradientColorInterpolationMethod::Default::SRGB:
+        case css::specified::GradientColorInterpolationMethod::Default::SRGB:
         {
           return {{ColourInterpolationMethod::SRGB {}, AlphaPremultiplication::Premultiplied},
                   defaultColorInterpolationMethod};
         }
-        case GradientColorInterpolationMethod::Default::OKLab:
+        case css::specified::GradientColorInterpolationMethod::Default::OKLab:
         {
           return {{ColourInterpolationMethod::OKLab {}, AlphaPremultiplication::Premultiplied},
                   defaultColorInterpolationMethod};
@@ -320,24 +321,26 @@ namespace krys::web::css
       //   <color-stop-list>
       // )
 
-      using GradientLine = LinearGradient::GradientLineType;
+      using GradientLine = css::specified::LinearGradient::GradientLineType;
 
-      auto consumeKeywordGradientLineKnownHorizontal = [&](TokenRange &tokens,
-                                                           Horizontal knownHorizontal) -> GradientLine
+      auto consumeKeywordGradientLineKnownHorizontal =
+        [&](TokenRange &tokens, css::specified::Horizontal knownHorizontal) -> GradientLine
       {
         if (auto vertical = ConsumeIdentUsingMapping(tokens, VerticalFromValueId))
         {
-          return SpaceSeparatedTuple<Horizontal, Vertical> {knownHorizontal, *vertical};
+          return SpaceSeparatedTuple<css::specified::Horizontal, css::specified::Vertical> {knownHorizontal,
+                                                                                            *vertical};
         }
         return knownHorizontal;
       };
 
-      auto consumeKeywordGradientLineKnownVertical = [&](TokenRange &tokens,
-                                                         Vertical knownVertical) -> GradientLine
+      auto consumeKeywordGradientLineKnownVertical =
+        [&](TokenRange &tokens, css::specified::Vertical knownVertical) -> GradientLine
       {
         if (auto horizontal = ConsumeIdentUsingMapping(tokens, HorizontalFromValueId))
         {
-          return SpaceSeparatedTuple<Horizontal, Vertical> {*horizontal, knownVertical};
+          return SpaceSeparatedTuple<css::specified::Horizontal, css::specified::Vertical> {*horizontal,
+                                                                                            knownVertical};
         }
         return knownVertical;
       };
@@ -354,25 +357,29 @@ namespace krys::web::css
           {
             tokens.Discard();
             tokens.DiscardWhitespace();
-            return consumeKeywordGradientLineKnownHorizontal(tokens, Horizontal {keywords::Left {}});
+            return consumeKeywordGradientLineKnownHorizontal(tokens,
+                                                             css::specified::Horizontal {keywords::Left {}});
           }
           case ValueId::Right:
           {
             tokens.Discard();
             tokens.DiscardWhitespace();
-            return consumeKeywordGradientLineKnownHorizontal(tokens, Horizontal {keywords::Right {}});
+            return consumeKeywordGradientLineKnownHorizontal(tokens,
+                                                             css::specified::Horizontal {keywords::Right {}});
           }
           case ValueId::Top:
           {
             tokens.Discard();
             tokens.DiscardWhitespace();
-            return consumeKeywordGradientLineKnownVertical(tokens, Vertical {keywords::Top {}});
+            return consumeKeywordGradientLineKnownVertical(tokens,
+                                                           css::specified::Vertical {keywords::Top {}});
           }
           case ValueId::Bottom:
           {
             tokens.Discard();
             tokens.DiscardWhitespace();
-            return consumeKeywordGradientLineKnownVertical(tokens, Vertical {keywords::Bottom {}});
+            return consumeKeywordGradientLineKnownVertical(tokens,
+                                                           css::specified::Vertical {keywords::Bottom {}});
           }
           default:
           {
@@ -438,11 +445,13 @@ namespace krys::web::css
       auto computedColorInterpolationMethod =
         ComputeGradientColorInterpolationMethod(colorInterpolationMethod, *stops);
 
-      return GradientValue::Create(FunctionNotation<Name, LinearGradient> {LinearGradient {
-        .ColourInterpolationMethod = computedColorInterpolationMethod,
-        .GradientLine = gradientLine.value_or(GradientLine {Vertical {keywords::Bottom {}}}),
-        .Stops = krys::move(*stops),
-      }});
+      return GradientValue::Create(
+        FunctionNotation<Name, css::specified::LinearGradient> {css::specified::LinearGradient {
+          .ColourInterpolationMethod = computedColorInterpolationMethod,
+          .GradientLine =
+            gradientLine.value_or(GradientLine {css::specified::Vertical {keywords::Bottom {}}}),
+          .Stops = krys::move(*stops),
+        }});
     }
 
     // MARK: <radial-gradient()> | <repeating-radial-gradient()>
@@ -457,7 +466,7 @@ namespace krys::web::css
       //   <color-stop-list>
       // )
 
-      const auto defaultExtent = RadialGradient::Extent {keywords::FarthestCorner {}};
+      const auto defaultExtent = css::specified::RadialGradient::Extent {keywords::FarthestCorner {}};
 
       Maybe<ColourInterpolationMethod> colorInterpolationMethod;
 
@@ -472,8 +481,8 @@ namespace krys::web::css
 
       Maybe<ShapeKeyword> shape;
 
-      using EllipseSize = RadialGradient::Ellipse::SizeType;
-      using Size = Variant<RadialGradient::Extent, Length<NonNegative>, EllipseSize>;
+      using EllipseSize = css::specified::RadialGradient::Ellipse::SizeType;
+      using Size = Variant<css::specified::RadialGradient::Extent, Length<NonNegative>, EllipseSize>;
       Maybe<Size> size;
 
       // First part of grammar, the size/shape clause:
@@ -581,7 +590,7 @@ namespace krys::web::css
         return nullptr;
       }
 
-      using GradientBox = RadialGradient::GradientBoxType;
+      using GradientBox = css::specified::RadialGradient::GradientBoxType;
 
       auto consumeGradientBox = [&] -> Maybe<GradientBox>
       {
@@ -593,9 +602,9 @@ namespace krys::web::css
             {
               return SwitchOn(
                 krys::move(*size),
-                [&](RadialGradient::Extent &&extent) -> Maybe<GradientBox>
+                [&](css::specified::RadialGradient::Extent &&extent) -> Maybe<GradientBox>
                 {
-                  return RadialGradient::Ellipse {
+                  return css::specified::RadialGradient::Ellipse {
                     .Size = krys::move(extent),
                     .Position = krys::move(position),
                   };
@@ -607,7 +616,7 @@ namespace krys::web::css
                 },
                 [&](EllipseSize &&size) -> Maybe<GradientBox>
                 {
-                  return RadialGradient::Ellipse {
+                  return css::specified::RadialGradient::Ellipse {
                     .Size = krys::move(size),
                     .Position = krys::move(position),
                   };
@@ -617,16 +626,16 @@ namespace krys::web::css
             {
               return SwitchOn(
                 krys::move(*size),
-                [&](RadialGradient::Extent &&extent) -> Maybe<GradientBox>
+                [&](css::specified::RadialGradient::Extent &&extent) -> Maybe<GradientBox>
                 {
-                  return RadialGradient::Circle {
+                  return css::specified::RadialGradient::Circle {
                     .Size = krys::move(extent),
                     .Position = krys::move(position),
                   };
                 },
                 [&](Length<NonNegative> &&length) -> Maybe<GradientBox>
                 {
-                  return RadialGradient::Circle {
+                  return css::specified::RadialGradient::Circle {
                     .Size = krys::move(length),
                     .Position = krys::move(position),
                   };
@@ -646,14 +655,14 @@ namespace krys::web::css
           {
             case ShapeKeyword::Ellipse:
             {
-              return RadialGradient::Ellipse {
+              return css::specified::RadialGradient::Ellipse {
                 .Size = defaultExtent,
                 .Position = krys::move(position),
               };
             }
             case ShapeKeyword::Circle:
             {
-              return RadialGradient::Circle {
+              return css::specified::RadialGradient::Circle {
                 .Size = defaultExtent,
                 .Position = krys::move(position),
               };
@@ -665,23 +674,23 @@ namespace krys::web::css
         {
           return SwitchOn(
             krys::move(*size),
-            [&](RadialGradient::Extent &&extent) -> Maybe<GradientBox>
+            [&](css::specified::RadialGradient::Extent &&extent) -> Maybe<GradientBox>
             {
-              return RadialGradient::Ellipse {
+              return css::specified::RadialGradient::Ellipse {
                 .Size = krys::move(extent),
                 .Position = krys::move(position),
               };
             },
             [&](Length<NonNegative> &&length) -> Maybe<GradientBox>
             {
-              return RadialGradient::Circle {
+              return css::specified::RadialGradient::Circle {
                 .Size = krys::move(length),
                 .Position = krys::move(position),
               };
             },
             [&](EllipseSize &&size) -> Maybe<GradientBox>
             {
-              return RadialGradient::Ellipse {
+              return css::specified::RadialGradient::Ellipse {
                 .Size = krys::move(size),
                 .Position = krys::move(position),
               };
@@ -689,7 +698,7 @@ namespace krys::web::css
         }
 
         // If no size is provided, default to an ellipse.
-        return RadialGradient::Ellipse {
+        return css::specified::RadialGradient::Ellipse {
           .Size = defaultExtent,
           .Position = krys::move(position),
         };
@@ -704,11 +713,12 @@ namespace krys::web::css
       auto computedColorInterpolationMethod =
         ComputeGradientColorInterpolationMethod(colorInterpolationMethod, *stops);
 
-      return GradientValue::Create(FunctionNotation<Name, RadialGradient> {RadialGradient {
-        .ColourInterpolationMethod = computedColorInterpolationMethod,
-        .GradientBox = krys::move(*gradientBox),
-        .Stops = krys::move(*stops),
-      }});
+      return GradientValue::Create(
+        FunctionNotation<Name, css::specified::RadialGradient> {css::specified::RadialGradient {
+          .ColourInterpolationMethod = computedColorInterpolationMethod,
+          .GradientBox = krys::move(*gradientBox),
+          .Stops = krys::move(*stops),
+        }});
     }
 
     // MARK: <conic-gradient()> | <repeating-conic-gradient()>
@@ -783,15 +793,16 @@ namespace krys::web::css
       auto computedColorInterpolationMethod =
         ComputeGradientColorInterpolationMethod(colorInterpolationMethod, *stops);
 
-      return GradientValue::Create(FunctionNotation<Name, ConicGradient> {ConicGradient {
-        .ColourInterpolationMethod = computedColorInterpolationMethod,
-        .GradientBox =
-          {
-            .Angle = krys::move(angle),
-            .Position = krys::move(position),
-          },
-        .Stops = krys::move(*stops),
-      }});
+      return GradientValue::Create(
+        FunctionNotation<Name, css::specified::ConicGradient> {css::specified::ConicGradient {
+          .ColourInterpolationMethod = computedColorInterpolationMethod,
+          .GradientBox =
+            {
+              .Angle = krys::move(angle),
+              .Position = krys::move(position),
+            },
+          .Stops = krys::move(*stops),
+        }});
     }
 
     // MARK: <cross-fade()>

@@ -53,16 +53,18 @@ namespace krys::web::style
   {
   }
 
-  MaskLayer::MaskLayer(ImageOrNone &&image) noexcept : MaskLayer {}
+  MaskLayer::MaskLayer(css::computed::ImageOrNone &&image) noexcept : MaskLayer {}
   {
     SetImage(krys::move(image));
   }
 
-  MaskLayer::MaskLayer(css::keywords::None keyword) noexcept : MaskLayer {ImageOrNone {keyword}}
+  MaskLayer::MaskLayer(css::keywords::None keyword) noexcept
+      : MaskLayer {css::computed::ImageOrNone {keyword}}
   {
   }
 
-  MaskLayer::MaskLayer(RefPtr<StyleImage> &&image) noexcept : MaskLayer {ImageOrNone {krys::move(image)}}
+  MaskLayer::MaskLayer(RefPtr<StyleImage> &&image) noexcept
+      : MaskLayer {css::computed::ImageOrNone {krys::move(image)}}
   {
   }
 

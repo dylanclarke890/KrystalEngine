@@ -24,8 +24,8 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Images/Computed/ImageWrapper.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Images/ImageWrapper.hpp"
 #include "Krystal.Web/Style/Values/Shapes/BasicShape.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -48,7 +48,7 @@ namespace krys::web::style
 
     struct Image
     {
-      ImageWrapper Value;
+      css::computed::ImageWrapper Value;
 
       KRYS_NODISCARD bool IsValid() const noexcept;
 

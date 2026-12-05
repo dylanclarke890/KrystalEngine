@@ -32,9 +32,10 @@
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
+#include "Krystal.Web/Css/Modules/Images/Computed/ImageWrapper.hpp"
+#include "Krystal.Web/Css/Modules/Images/ImagesParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Image.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/IntegerDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/LengthDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/LengthPercentageDefinitions.hpp"
@@ -75,7 +76,6 @@
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/CustomProperty.hpp"
-#include "Krystal.Web/Style/Values/Images/ImageWrapper.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/Url.hpp"
 #include "Krystal.Web/Style/Values/Transforms/TransformFunction.hpp"
@@ -692,7 +692,7 @@ namespace krys::web::css
             return std::nullopt;
           }
           Ref<StyleImage> image = krys::move(styleImage);
-          return style::ImageWrapper {krys::move(image)};
+          return css::computed::ImageWrapper {krys::move(image)};
         }
         case CustomPropertySyntax::Type::Url:
           return style::ConvertToStyle(Downcast<UrlValue>(value).Url(), builderState);

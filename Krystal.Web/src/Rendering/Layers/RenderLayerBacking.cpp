@@ -758,8 +758,8 @@ namespace krys::web
     auto magnificationFilter = GraphicsLayer::ScalingFilter::Linear;
     switch (style.ImageRendering())
     {
-      case ImageRendering::CrispEdges:
-      case ImageRendering::Pixelated:
+      case css::computed::ImageRendering::CrispEdges:
+      case css::computed::ImageRendering::Pixelated:
         // FIXME: In order to match other code-paths, we treat these the same.
         minificationFilter = GraphicsLayer::ScalingFilter::Nearest;
         magnificationFilter = GraphicsLayer::ScalingFilter::Nearest;
@@ -3109,8 +3109,8 @@ namespace krys::web
       return false;
     }
 
-    if (Renderer().Style().ImageRendering() == ImageRendering::CrispEdges
-        || Renderer().Style().ImageRendering() == ImageRendering::Pixelated)
+    if (Renderer().Style().ImageRendering() == css::computed::ImageRendering::CrispEdges
+        || Renderer().Style().ImageRendering() == css::computed::ImageRendering::Pixelated)
     {
       return false;
     }

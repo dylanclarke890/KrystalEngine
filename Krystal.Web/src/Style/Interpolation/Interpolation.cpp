@@ -290,7 +290,7 @@ namespace krys::web::style::interpolation
     KRYS_NODISCARD bool TypeOfSyntaxValueCanBeInterpolated(const CustomProperty::Value &syntaxValue) noexcept
     {
       return std::visit(krys::CreateVisitor([]<Numeric T>(const T &) { return true; },
-                                            [](const ImageWrapper &) { return false; },
+                                            [](const css::computed::ImageWrapper &) { return false; },
                                             [](const css::computed::Color &) { return true; }, [](const Url &)
                                             { return false; }, [](const css::CustomIdentifier &)
                                             { return false; }, [](const CSSOMString &) { return false; },

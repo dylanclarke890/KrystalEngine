@@ -47,6 +47,8 @@
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContentVisibility.hpp"
 #include "Krystal.Web/Css/Modules/Display/Computed/Display.hpp"
 #include "Krystal.Web/Css/Modules/Display/Computed/Visibility.hpp"
+#include "Krystal.Web/Css/Modules/Images/Computed/ImageRendering.hpp"
+#include "Krystal.Web/Css/Modules/Images/Computed/ObjectFit.hpp"
 #include "Krystal.Web/Css/Modules/Lists/Computed/ListStylePosition.hpp"
 #include "Krystal.Web/Css/Modules/MathML/Computed/MathShift.hpp"
 #include "Krystal.Web/Css/Modules/MathML/Computed/MathStyle.hpp"
@@ -86,7 +88,6 @@
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionTryFallbackTactic.hpp"
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionVisibility.hpp"
-#include "Krystal.Web/Style/Values/Images/ImageOrientation.hpp"
 #include "Krystal.Web/Style/Values/Masking/MaskMode.hpp"
 #include "Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp"
 #include "Krystal.Web/Style/Values/Text/HangingPunctuation.hpp"
@@ -702,12 +703,6 @@ namespace krys::web
     return Kerning::Auto;
   }
 
-#define KRYS_MAPPING_TYPE ObjectFit
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Fill) CASE(Contain) CASE(Cover) CASE(None) CASE(ScaleDown)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
 #define KRYS_MAPPING_TYPE TextRenderingMode
 #define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
   CASE(Auto) CASE(OptimizeSpeed) CASE(OptimizeLegibility) CASE(GeometricPrecision)
@@ -798,36 +793,6 @@ namespace krys::web
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
-
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(ImageRendering imageRendering) noexcept
-  {
-    switch (imageRendering)
-    {
-      case ImageRendering::Auto:            return css::ValueId::Auto;
-      case ImageRendering::CrispEdges:      return css::ValueId::CrispEdges;
-      case ImageRendering::Pixelated:       return css::ValueId::Pixelated;
-      case ImageRendering::OptimizeSpeed:   return css::ValueId::OptimizeSpeed;
-      case ImageRendering::OptimizeQuality: return css::ValueId::OptimizeQuality;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr ImageRendering FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::Auto:            return ImageRendering::Auto;
-      case css::ValueId::CrispEdges:      return ImageRendering::CrispEdges;
-      case css::ValueId::Pixelated:       return ImageRendering::Pixelated;
-      case css::ValueId::OptimizeSpeed:   return ImageRendering::OptimizeSpeed;
-      case css::ValueId::OptimizeQuality: return ImageRendering::OptimizeQuality;
-      default:                            break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return ImageRendering::Auto;
-  }
 
   KRYS_NODISCARD constexpr css::ValueId ToValueId(TransformStyle3D e) noexcept
   {
@@ -1353,12 +1318,6 @@ namespace krys::web
 
 #define KRYS_MAPPING_TYPE style::PositionTryFallbackTactic
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(FlipBlock) CASE(FlipInline) CASE(FlipStart) CASE(FlipX) CASE(FlipY)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE style::ImageOrientation
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(FromImage) CASE(None)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH

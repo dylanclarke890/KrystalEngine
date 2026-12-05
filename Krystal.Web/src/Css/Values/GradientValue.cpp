@@ -36,7 +36,7 @@ namespace krys::web::css
 {
   GradientValue::~GradientValue() noexcept = default;
 
-  GradientValue::GradientValue(web::css::Gradient &&gradient) noexcept
+  GradientValue::GradientValue(web::css::specified::Gradient &&gradient) noexcept
       : Value(ValueType::Gradient), _gradient(krys::move(gradient))
   {
   }
@@ -69,7 +69,7 @@ namespace krys::web::css
     }
 
     template <>
-    struct StyleImageIsUncacheable<GradientColorInterpolationMethod>
+    struct StyleImageIsUncacheable<css::specified::GradientColorInterpolationMethod>
     {
       KRYS_NODISCARD constexpr bool operator()(const auto &) noexcept
       {

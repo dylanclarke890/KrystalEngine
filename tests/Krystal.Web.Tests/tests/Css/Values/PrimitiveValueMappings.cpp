@@ -81,7 +81,8 @@ namespace krys::web::css::tests
       CHECK(RoundTrips({CSSBoxType::MarginBox, CSSBoxType::BorderBox, CSSBoxType::PaddingBox,
                         CSSBoxType::ContentBox, CSSBoxType::FillBox, CSSBoxType::StrokeBox,
                         CSSBoxType::ViewBox}));
-      CHECK(RoundTrips({ImageRendering::Auto, ImageRendering::CrispEdges, ImageRendering::Pixelated}));
+      CHECK(RoundTrips({css::computed::ImageRendering::Auto, css::computed::ImageRendering::CrispEdges,
+                        css::computed::ImageRendering::Pixelated}));
       CHECK(RoundTrips({Kerning::Auto, Kerning::Normal, Kerning::NoShift}));
       CHECK(RoundTrips({FontVariantCaps::Normal, FontVariantCaps::Small, FontVariantCaps::AllSmall,
                         FontVariantCaps::Petite, FontVariantCaps::AllPetite, FontVariantCaps::Unicase,

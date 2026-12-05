@@ -25,6 +25,7 @@
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Css/Modules/Contain/ContentVisibilityDocumentState.hpp"
+#include "Krystal.Web/Css/Modules/Images/Computed/ImageOrientation.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
@@ -83,7 +84,6 @@
 #include "Krystal.Web/Style/ResolvedStyle.hpp"
 #include "Krystal.Web/Style/Resolver.hpp"
 #include "Krystal.Web/Style/Styleable.hpp"
-#include "Krystal.Web/Style/Values/Images/ImageOrientation.hpp"
 #include "Krystal.Web/Style/Values/ScrollSnap/ScrollMargin.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Graphics/SVGImage.hpp"
@@ -344,7 +344,7 @@ namespace krys::web
 
   img::ImageOrientation RenderElement::GetImageOrientation() const noexcept
   {
-    return style::ToPlatform<style::ImageOrientation> {}(Style().ImageOrientation());
+    return style::ToPlatform<css::computed::ImageOrientation> {}(Style().ImageOrientation());
   }
 
   void RenderElement::InitializeStyle() noexcept

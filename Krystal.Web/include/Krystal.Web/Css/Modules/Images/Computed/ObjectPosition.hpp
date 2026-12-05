@@ -24,32 +24,11 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Style/Values/Primitives/Position.hpp"
 
-namespace krys::img
+namespace krys::web::css::computed
 {
-  struct ImageOrientation;
-}
-
-namespace krys::web
-{
-  namespace style
-  {
-    // <'image-orientation'> = from-image | none | [ <angle> || flip ]
-    // FIXME: Add support for `[ <angle> || flip ]`.
-    // https://drafts.csswg.org/css-images-3/#propdef-image-orientation
-    enum class ImageOrientation : bool
-    {
-      FromImage,
-      None,
-    };
-
-    // MARK: - Platform
-
-    template <>
-    struct ToPlatform<ImageOrientation>
-    {
-      KRYS_NODISCARD img::ImageOrientation operator()(ImageOrientation) noexcept;
-    };
-  }
+  // <'object-position'> = <position>
+  // https://www.w3.org/TR/css-images-3/#the-object-position
+  using ObjectPosition = style::Position;
 }

@@ -84,8 +84,8 @@ namespace krys::web::style::tests
       CHECK(layer.IsClipSet());
       CHECK_FALSE((layer == BackgroundLayer {}));
 
-      auto image = ConvertFirstLayer<ImageOrNone>(*this, PropertyId::BackgroundImage,
-                                                  u8"url(https://example.com/a.png), none");
+      auto image = ConvertFirstLayer<css::computed::ImageOrNone>(*this, PropertyId::BackgroundImage,
+                                                                 u8"url(https://example.com/a.png), none");
       BackgroundLayers layers {BackgroundLayer {krys::move(image)}, BackgroundLayer {css::keywords::None {}}};
       layers[0].SetClip(FillBox::PaddingBox);
       layers[0].SetAttachment(FillAttachment::FixedBackground);

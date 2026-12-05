@@ -24,9 +24,9 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Images/ImageWrapper.hpp"
+#include "Krystal.Web/Css/Modules/Images/Computed/ImageWrapper.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   struct ImageOrNone
   {
@@ -82,25 +82,30 @@ namespace krys::web::style
   private:
     RefPtr<StyleImage> _value;
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<ImageOrNone>
+  struct CSSValueConversion<css::computed::ImageOrNone>
   {
-    KRYS_NODISCARD ImageOrNone operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::ImageOrNone operator()(BuilderState &, const css::Value &) noexcept;
   };
 
   // MARK: - Blending
 
   template <>
-  struct Blending<ImageOrNone>
+  struct Blending<css::computed::ImageOrNone>
   {
-    KRYS_NODISCARD static bool CanBlend(const ImageOrNone &, const ImageOrNone &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const css::computed::ImageOrNone &,
+                                        const css::computed::ImageOrNone &) noexcept;
 
-    KRYS_NODISCARD ImageOrNone Blend(const ImageOrNone &, const ImageOrNone &,
-                                     const BlendingContext &) noexcept;
+    KRYS_NODISCARD css::computed::ImageOrNone Blend(const css::computed::ImageOrNone &,
+                                                    const css::computed::ImageOrNone &,
+                                                    const BlendingContext &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::ImageOrNone)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ImageOrNone)
