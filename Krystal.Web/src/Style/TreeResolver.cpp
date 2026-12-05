@@ -431,7 +431,7 @@ namespace krys::web::style
     if (auto *select = DynamicDowncast<HTMLSelectElement>(element);
         select
         && select->SetContentsUseBaseAppearance(update.Style->UsedAppearance()
-                                                == StyleAppearance::BaseSelect))
+                                                == css::computed::Appearance::BaseSelect))
     {
       descendantsToResolve = DescendantsToResolve::All;
     }

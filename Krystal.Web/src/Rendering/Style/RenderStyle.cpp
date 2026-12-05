@@ -404,17 +404,17 @@ namespace krys::web
     return result;
   }
 
-  UserSelect RenderStyle::UsedUserSelect() const noexcept
+  css::computed::UserSelect RenderStyle::UsedUserSelect() const noexcept
   {
     if (EffectiveInert())
     {
-      return UserSelect::None;
+      return css::computed::UserSelect::None;
     }
 
     auto value = UserSelect();
     if (UserModify() != UserModify::ReadOnly && UserDrag() != UserDrag::Element)
     {
-      return value == UserSelect::None ? UserSelect::Text : value;
+      return value == css::computed::UserSelect::None ? css::computed::UserSelect::Text : value;
     }
 
     return value;

@@ -317,7 +317,7 @@ namespace krys::web
   void RenderMenuList::ComputeIntrinsicLogicalWidths(LayoutUnit &minLogicalWidth,
                                                      LayoutUnit &maxLogicalWidth) const noexcept
   {
-    if (Style().FieldSizing() == FieldSizing::Content)
+    if (Style().FieldSizing() == css::computed::FieldSizing::Content)
     {
       RenderFlexibleBox::ComputeIntrinsicLogicalWidths(minLogicalWidth, maxLogicalWidth);
       return;
@@ -350,7 +350,7 @@ namespace krys::web
 
   void RenderMenuList::ComputePreferredLogicalWidths() noexcept
   {
-    if (Style().FieldSizing() == FieldSizing::Content)
+    if (Style().FieldSizing() == css::computed::FieldSizing::Content)
     {
       RenderFlexibleBox::ComputePreferredLogicalWidths();
       return;
@@ -623,7 +623,7 @@ namespace krys::web
       styleToUse.ColorResolvingCurrentColor(css::PropertyId::BackgroundColor), styleToUse.GetFontCascade(),
       {}, styleToUse.UsedVisibility() == css::computed::Visibility::Visible,
       styleToUse.Display() == css::computed::Display::None,
-      Style().HasUsedAppearance() && Style().UsedAppearance() == StyleAppearance::Menulist,
+      Style().HasUsedAppearance() && Style().UsedAppearance() == css::computed::Appearance::Menulist,
       Style().GetWritingMode().BidiDirection(), IsOverride(Style().UnicodeBidi()),
       PopupMenuStyle::BackgroundColorType::DefaultBackgroundColor, PopupMenuStyle::PopupMenuType::SelectPopup,
       RenderTheme::Singleton().PopupMenuSize(styleToUse, absBounds));
@@ -631,8 +631,8 @@ namespace krys::web
 
   LayoutUnit RenderMenuList::ClientPaddingLeft() const noexcept
   {
-    if ((Style().UsedAppearance() == StyleAppearance::Menulist
-         || Style().UsedAppearance() == StyleAppearance::MenulistButton)
+    if ((Style().UsedAppearance() == css::computed::Appearance::Menulist
+         || Style().UsedAppearance() == css::computed::Appearance::MenulistButton)
         && GetWritingMode().IsBidiRTL())
     {
       // For these appearance values, the theme applies padding to leave room for the drop-down button. But
@@ -648,8 +648,8 @@ namespace krys::web
 
   LayoutUnit RenderMenuList::ClientPaddingRight() const noexcept
   {
-    if ((Style().UsedAppearance() == StyleAppearance::Menulist
-         || Style().UsedAppearance() == StyleAppearance::MenulistButton)
+    if ((Style().UsedAppearance() == css::computed::Appearance::Menulist
+         || Style().UsedAppearance() == css::computed::Appearance::MenulistButton)
         && Style().GetWritingMode().IsBidiLTR())
     {
       return LayoutUnit(EndOfLinePadding);

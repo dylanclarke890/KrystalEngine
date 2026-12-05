@@ -31,7 +31,7 @@
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <cursor-image> = [ <url> | <url-set> ] <number>{2}?
   // https://drafts.csswg.org/css-ui-4/#typedef-cursor-cursor-image
@@ -88,30 +88,33 @@ namespace krys::web::style
       return value.Predefined;
     }
   }
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<Cursor>
+  struct CSSValueConversion<css::computed::Cursor>
   {
-    KRYS_NODISCARD Cursor operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::Cursor operator()(BuilderState &, const css::Value &) noexcept;
   };
 
   template <>
-  struct CSSValueCreation<CursorImage>
+  struct CSSValueCreation<css::computed::CursorImage>
   {
     KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const CursorImage &) noexcept;
+                                              const css::computed::CursorImage &) noexcept;
   };
 
   // MARK: - Serialization
 
   template <>
-  struct Serialiser<CursorImage>
+  struct Serialiser<css::computed::CursorImage>
   {
     void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
-                    const CursorImage &) noexcept;
+                    const css::computed::CursorImage &) noexcept;
   };
 }
 
-KRYS_DEFINE_COMMA_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::style::Cursor, 2)
+KRYS_DEFINE_COMMA_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Cursor, 2)

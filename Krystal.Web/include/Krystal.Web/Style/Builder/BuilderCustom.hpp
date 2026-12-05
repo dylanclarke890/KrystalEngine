@@ -69,7 +69,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline AccentColor ForwardInheritedValue(const AccentColor &value) noexcept
+  KRYS_NODISCARD inline css::computed::AccentColor
+    ForwardInheritedValue(const css::computed::AccentColor &value) noexcept
   {
     auto copy = value;
     return copy;

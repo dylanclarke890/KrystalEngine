@@ -39,7 +39,7 @@ namespace krys::web
     }
 
   private:
-    SearchFieldPart() noexcept : ControlPart(StyleAppearance::SearchField)
+    SearchFieldPart() noexcept : ControlPart(krys::web::css::computed::Appearance::SearchField)
     {
     }
 

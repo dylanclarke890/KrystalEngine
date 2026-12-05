@@ -99,7 +99,7 @@ namespace krys::web
       return RenderBox::ComputeLogicalHeight(LayoutUnit(), LayoutUnit());
     }
 
-    if (Style().FieldSizing() == FieldSizing::Content)
+    if (Style().FieldSizing() == css::computed::FieldSizing::Content)
     {
       auto logicalHeightExtent = RenderBox::ComputeLogicalHeight(logicalHeight, logicalTop);
       if (Style().LogicalHeight().IsSpecified())
@@ -198,7 +198,7 @@ namespace krys::web
   void RenderTextControl::ComputeIntrinsicLogicalWidths(LayoutUnit &minLogicalWidth,
                                                         LayoutUnit &maxLogicalWidth) const noexcept
   {
-    if (Style().FieldSizing() == FieldSizing::Content)
+    if (Style().FieldSizing() == css::computed::FieldSizing::Content)
     {
       return RenderBlockFlow::ComputeIntrinsicLogicalWidths(minLogicalWidth, maxLogicalWidth);
     }
@@ -233,7 +233,7 @@ namespace krys::web
   void RenderTextControl::ComputePreferredLogicalWidths() noexcept
   {
     krys_debug_assert(NeedsPreferredLogicalWidthsUpdate());
-    if (Style().FieldSizing() == FieldSizing::Content)
+    if (Style().FieldSizing() == css::computed::FieldSizing::Content)
     {
       RenderBlockFlow::ComputePreferredLogicalWidths();
       return;
@@ -277,7 +277,7 @@ namespace krys::web
 
     placeholderRenderer->SetIsExcludedFromNormalLayout(true);
 
-    if (Style().FieldSizing() == FieldSizing::Content)
+    if (Style().FieldSizing() == css::computed::FieldSizing::Content)
     {
       // In order to take placeholder height into account while computing the size of the input box, we need
       // to layout the placeholder too (which is how excluded content normally works).

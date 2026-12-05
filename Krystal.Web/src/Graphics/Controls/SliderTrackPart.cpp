@@ -30,12 +30,12 @@
 
 namespace krys::web
 {
-  Ref<SliderTrackPart> SliderTrackPart::Create(StyleAppearance type) noexcept
+  Ref<SliderTrackPart> SliderTrackPart::Create(css::computed::Appearance type) noexcept
   {
     return AdoptRef(*new SliderTrackPart(type, {}, {}, {}, 0));
   }
 
-  Ref<SliderTrackPart> SliderTrackPart::Create(StyleAppearance type, const SizeI &thumbSize,
+  Ref<SliderTrackPart> SliderTrackPart::Create(css::computed::Appearance type, const SizeI &thumbSize,
                                                const RectI &trackBounds, List<double> &&tickRatios,
                                                double thumbPosition) noexcept
   {
@@ -43,12 +43,14 @@ namespace krys::web
       *new SliderTrackPart(type, thumbSize, trackBounds, krys::move(tickRatios), thumbPosition));
   }
 
-  SliderTrackPart::SliderTrackPart(StyleAppearance type, const SizeI &thumbSize, const RectI &trackBounds,
-                                   List<double> &&tickRatios, double thumbPosition) noexcept
+  SliderTrackPart::SliderTrackPart(css::computed::Appearance type, const SizeI &thumbSize,
+                                   const RectI &trackBounds, List<double> &&tickRatios,
+                                   double thumbPosition) noexcept
       : ControlPart(type), _thumbSize(thumbSize), _trackBounds(trackBounds),
         _tickRatios(krys::move(tickRatios)), _thumbPosition(thumbPosition)
   {
-    krys_debug_assert(type == StyleAppearance::SliderHorizontal || type == StyleAppearance::SliderVertical);
+    krys_debug_assert(type == css::computed::Appearance::SliderHorizontal
+                      || type == css::computed::Appearance::SliderVertical);
   }
 
   void SliderTrackPart::DrawTicks(GraphicsContext &context, const RectF &rect,
@@ -62,7 +64,7 @@ namespace krys::web
     constexpr SizeF sliderTickSize = {1, 3};
     constexpr int32 sliderTickOffsetFromTrackCenter = -9;
 
-    bool isHorizontal = GetType() == StyleAppearance::SliderHorizontal;
+    bool isHorizontal = GetType() == css::computed::Appearance::SliderHorizontal;
 
     auto trackBounds = _trackBounds;
     trackBounds.MoveBy(PointI(rect.Location()));

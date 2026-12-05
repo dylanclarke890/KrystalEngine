@@ -22,31 +22,38 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#pragma once
+#include "Krystal.Web/Css/Modules/UI/Computed/Resize.hpp"
 
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
+#include "Krystal.Web/Style/Builder/BuilderState.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 
 namespace krys::web::style
 {
-  // <'resize'> = none | both | horizontal | vertical | block | inline
-  // https://drafts.csswg.org/css-ui-4/#propdef-resize
-
-  enum class Resize : uint8
+  css::computed::Resize
+    CSSValueConversion<css::computed::Resize>::operator()(BuilderState &state,
+                                                          const css::Value &value) noexcept
   {
-    None,
-    Both,
-    Horizontal,
-    Vertical,
-    Block,
-    Inline,
-  };
+    auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
+    if (!primitiveValue)
+    {
+      return css::computed::Resize::None;
+    }
 
-  // MARK: - Conversion
+    if (!primitiveValue->IsValueId())
+    {
+      state.SetCurrentPropertyInvalidAtComputedValueTime();
+      return css::computed::Resize::None;
+    }
 
-  // NOTE: Custom conversion is required to resolve `-internal-textarea-auto`.
-  template <>
-  struct CSSValueConversion<Resize>
-  {
-    KRYS_NODISCARD Resize operator()(BuilderState &, const css::Value &) noexcept;
-  };
+    if (primitiveValue->ValueId() == css::ValueId::InternalTextareaAuto)
+    {
+      return state.GetDocument().GetSettings().TextAreasAreResizable ? css::computed::Resize::Both
+                                                                     : css::computed::Resize::None;
+    }
+
+    return FromCSSValue<css::computed::Resize>(value);
+  }
 }

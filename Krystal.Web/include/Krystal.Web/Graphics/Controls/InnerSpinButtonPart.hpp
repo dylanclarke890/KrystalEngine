@@ -39,7 +39,7 @@ namespace krys::web
     }
 
   private:
-    InnerSpinButtonPart() noexcept : ControlPart(StyleAppearance::InnerSpinButton)
+    InnerSpinButtonPart() noexcept : ControlPart(krys::web::css::computed::Appearance::InnerSpinButton)
     {
     }
 

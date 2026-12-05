@@ -404,7 +404,7 @@ namespace krys::web
   // FIXME: Rename this function.
   inline bool RenderStyle::HasAppearance() const noexcept
   {
-    return Appearance() != StyleAppearance::None && Appearance() != StyleAppearance::Base;
+    return Appearance() != css::computed::Appearance::None && Appearance() != css::computed::Appearance::Base;
   }
 
   inline bool RenderStyle::HasAspectRatio() const noexcept
@@ -529,7 +529,7 @@ namespace krys::web
 
   inline bool RenderStyle::HasOutline() const noexcept
   {
-    return OutlineStyle() != OutlineStyle::None && OutlineWidth().IsPositive();
+    return OutlineStyle() != css::computed::OutlineStyle::None && OutlineWidth().IsPositive();
   }
 
   inline bool RenderStyle::HasOutlineInVisualOverflow() const noexcept
@@ -620,8 +620,9 @@ namespace krys::web
 
   inline bool RenderStyle::HasUsedAppearance() const noexcept
   {
-    return UsedAppearance() != StyleAppearance::None && UsedAppearance() != StyleAppearance::Base
-           && UsedAppearance() != StyleAppearance::BaseSelect;
+    return UsedAppearance() != css::computed::Appearance::None
+           && UsedAppearance() != css::computed::Appearance::Base
+           && UsedAppearance() != css::computed::Appearance::BaseSelect;
   }
 
   inline bool RenderStyle::HasUsedContentNone() const noexcept

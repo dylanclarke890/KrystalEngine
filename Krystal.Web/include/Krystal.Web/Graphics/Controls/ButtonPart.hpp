@@ -33,16 +33,17 @@ namespace krys::web
   class ButtonPart final : public ControlPart
   {
   public:
-    KRYS_NODISCARD static Ref<ButtonPart> Create(StyleAppearance type) noexcept
+    KRYS_NODISCARD static Ref<ButtonPart> Create(krys::web::css::computed::Appearance type) noexcept
     {
       return AdoptRef(*new ButtonPart(type));
     }
 
   private:
-    explicit ButtonPart(StyleAppearance type) noexcept : ControlPart(type)
+    explicit ButtonPart(krys::web::css::computed::Appearance type) noexcept : ControlPart(type)
     {
-      krys_debug_assert(type == StyleAppearance::PushButton || type == StyleAppearance::SquareButton
-                        || type == StyleAppearance::Button || type == StyleAppearance::DefaultButton);
+      krys_debug_assert(
+        type == krys::web::css::computed::Appearance::PushButton || type == krys::web::css::computed::Appearance::SquareButton
+        || type == krys::web::css::computed::Appearance::Button || type == krys::web::css::computed::Appearance::DefaultButton);
     }
 
     KRYS_NODISCARD UniquePtr<PlatformControl> CreatePlatformControl() noexcept final
@@ -55,9 +56,9 @@ namespace krys::web
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::ButtonPart)
   KRYS_NODISCARD static bool IsType(const krys::web::ControlPart &part) noexcept
   {
-    return part.GetType() == krys::web::StyleAppearance::PushButton
-           || part.GetType() == krys::web::StyleAppearance::SquareButton
-           || part.GetType() == krys::web::StyleAppearance::Button
-           || part.GetType() == krys::web::StyleAppearance::DefaultButton;
+    return part.GetType() == krys::web::css::computed::Appearance::PushButton
+           || part.GetType() == krys::web::css::computed::Appearance::SquareButton
+           || part.GetType() == krys::web::css::computed::Appearance::Button
+           || part.GetType() == krys::web::css::computed::Appearance::DefaultButton;
   }
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_END()

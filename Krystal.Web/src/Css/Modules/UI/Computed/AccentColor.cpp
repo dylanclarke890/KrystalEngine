@@ -23,11 +23,11 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/UI/AccentColor.hpp"
+#include "Krystal.Web/Css/Modules/UI/Computed/AccentColor.hpp"
 
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   const css::computed::Color &AccentColor::ColorOrCurrentColor() const
   {
@@ -37,11 +37,15 @@ namespace krys::web::style
     }
     return css::computed::Color::GetCurrentColor();
   }
+}
 
+namespace krys::web::style
+{
   // MARK: - Blending
-
-  bool Blending<AccentColor>::Equals(const AccentColor &a, const AccentColor &b, const RenderStyle &aStyle,
-                                     const RenderStyle &bStyle) noexcept
+  bool Blending<css::computed::AccentColor>::Equals(const css::computed::AccentColor &a,
+                                                    const css::computed::AccentColor &b,
+                                                    const RenderStyle &aStyle,
+                                                    const RenderStyle &bStyle) noexcept
   {
     bool aAuto = a.IsAuto();
     bool bAuto = b.IsAuto();
@@ -54,14 +58,15 @@ namespace krys::web::style
     return style::EqualsForBlending(*a.TryColor(), *b.TryColor(), aStyle, bStyle);
   }
 
-  bool Blending<AccentColor>::CanBlend(const AccentColor &a, const AccentColor &b) noexcept
+  bool Blending<css::computed::AccentColor>::CanBlend(const css::computed::AccentColor &a,
+                                                      const css::computed::AccentColor &b) noexcept
   {
     return !a.IsAuto() && !b.IsAuto() && style::CanBlend(*a.TryColor(), *b.TryColor());
   }
 
-  AccentColor Blending<AccentColor>::Blend(const AccentColor &a, const AccentColor &b,
-                                           const RenderStyle &aStyle, const RenderStyle &bStyle,
-                                           const BlendingContext &context) noexcept
+  css::computed::AccentColor Blending<css::computed::AccentColor>::Blend(
+    const css::computed::AccentColor &a, const css::computed::AccentColor &b, const RenderStyle &aStyle,
+    const RenderStyle &bStyle, const BlendingContext &context) noexcept
   {
     if (context.IsDiscrete)
     {

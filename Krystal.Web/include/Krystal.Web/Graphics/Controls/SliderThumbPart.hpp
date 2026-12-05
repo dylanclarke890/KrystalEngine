@@ -33,16 +33,16 @@ namespace krys::web
   class SliderThumbPart final : public ControlPart
   {
   public:
-    KRYS_NODISCARD static Ref<SliderThumbPart> Create(StyleAppearance type) noexcept
+    KRYS_NODISCARD static Ref<SliderThumbPart> Create(krys::web::css::computed::Appearance type) noexcept
     {
       return AdoptRef(*new SliderThumbPart(type));
     }
 
   private:
-    explicit SliderThumbPart(StyleAppearance type) noexcept : ControlPart(type)
+    explicit SliderThumbPart(krys::web::css::computed::Appearance type) noexcept : ControlPart(type)
     {
-      krys_debug_assert(type == StyleAppearance::SliderThumbHorizontal
-                        || type == StyleAppearance::SliderThumbVertical);
+      krys_debug_assert(type == krys::web::css::computed::Appearance::SliderThumbHorizontal
+                        || type == krys::web::css::computed::Appearance::SliderThumbVertical);
     }
 
     KRYS_NODISCARD UniquePtr<PlatformControl> CreatePlatformControl() noexcept final
@@ -55,7 +55,7 @@ namespace krys::web
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::SliderThumbPart)
   KRYS_NODISCARD static bool IsType(const krys::web::ControlPart &part) noexcept
   {
-    return part.GetType() == krys::web::StyleAppearance::SliderThumbHorizontal
-           || part.GetType() == krys::web::StyleAppearance::SliderThumbVertical;
+    return part.GetType() == krys::web::css::computed::Appearance::SliderThumbHorizontal
+           || part.GetType() == krys::web::css::computed::Appearance::SliderThumbVertical;
   }
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_END()

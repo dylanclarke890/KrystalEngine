@@ -28,7 +28,7 @@
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'accent-color'> = auto | <color>
   // https://drafts.csswg.org/css-ui-4/#propdef-accent-color
@@ -54,26 +54,32 @@ namespace krys::web::style
     // Returns the color or a `currentColor` singleton if `auto`.
     const css::computed::Color &ColorOrCurrentColor() const;
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Blending
 
   template <>
-  struct Blending<AccentColor>
+  struct Blending<css::computed::AccentColor>
   {
-    KRYS_NODISCARD static bool Equals(const AccentColor &, const AccentColor &, const RenderStyle &,
-                                      const RenderStyle &) noexcept;
+    KRYS_NODISCARD static bool Equals(const css::computed::AccentColor &, const css::computed::AccentColor &,
+                                      const RenderStyle &, const RenderStyle &) noexcept;
 
-    KRYS_NODISCARD static bool CanBlend(const AccentColor &, const AccentColor &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const css::computed::AccentColor &,
+                                        const css::computed::AccentColor &) noexcept;
 
     KRYS_NODISCARD static constexpr bool
-      RequiresInterpolationForAccumulativeIteration(const AccentColor &, const AccentColor &) noexcept
+      RequiresInterpolationForAccumulativeIteration(const css::computed::AccentColor &,
+                                                    const css::computed::AccentColor &) noexcept
     {
       return true;
     }
 
-    KRYS_NODISCARD AccentColor Blend(const AccentColor &, const AccentColor &, const RenderStyle &,
-                                     const RenderStyle &, const BlendingContext &) noexcept;
+    KRYS_NODISCARD css::computed::AccentColor Blend(const css::computed::AccentColor &,
+                                                    const css::computed::AccentColor &, const RenderStyle &,
+                                                    const RenderStyle &, const BlendingContext &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::AccentColor);
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::AccentColor);

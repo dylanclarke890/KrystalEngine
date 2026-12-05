@@ -39,7 +39,7 @@ namespace krys::web
     }
 
   private:
-    TextFieldPart() noexcept : ControlPart(StyleAppearance::TextField)
+    TextFieldPart() noexcept : ControlPart(krys::web::css::computed::Appearance::TextField)
     {
     }
 

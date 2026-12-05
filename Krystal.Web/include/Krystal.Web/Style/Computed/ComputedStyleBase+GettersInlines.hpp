@@ -221,9 +221,9 @@ namespace krys::web::style
     return static_cast<css::computed::Display>(_nonInheritedFlags.EffectiveDisplay);
   }
 
-  inline StyleAppearance ComputedStyleBase::UsedAppearance() const noexcept
+  inline css::computed::Appearance ComputedStyleBase::UsedAppearance() const noexcept
   {
-    return static_cast<StyleAppearance>(_nonInheritedData->MiscData->UsedAppearance);
+    return static_cast<css::computed::Appearance>(_nonInheritedData->MiscData->UsedAppearance);
   }
 
   inline css::computed::ContentVisibility ComputedStyleBase::UsedContentVisibility() const noexcept
@@ -458,9 +458,9 @@ namespace krys::web::style
 
   // MARK: - Properties/descriptors that are not yet generated
 
-  inline CursorType ComputedStyleBase::GetCursorType() const noexcept
+  inline css::computed::CursorType ComputedStyleBase::GetCursorType() const noexcept
   {
-    return static_cast<web::CursorType>(_inheritedFlags.CursorType);
+    return static_cast<css::computed::CursorType>(_inheritedFlags.CursorType);
   }
 
   // FIXME: Support descriptors

@@ -4265,7 +4265,7 @@ namespace krys::web
       return true;
     }
 
-    if (Style().Resize() != style::Resize::None)
+    if (Style().Resize() != css::computed::Resize::None)
     {
       return true;
     }

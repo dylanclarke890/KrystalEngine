@@ -39,7 +39,7 @@ namespace krys::web
     }
 
   private:
-    SearchFieldCancelButtonPart() noexcept : ControlPart(StyleAppearance::SearchFieldCancelButton)
+    SearchFieldCancelButtonPart() noexcept : ControlPart(krys::web::css::computed::Appearance::SearchFieldCancelButton)
     {
     }
 

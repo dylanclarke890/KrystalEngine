@@ -237,13 +237,13 @@
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::AccentColor",
+        "render-style-type": "css::computed::AccentColor",
         "color-property": true,
         "parser-grammar": "auto | <color>"
       },
       "specification": {
         "module": "css-ui",
-        "url": "https://drafts.csswg.org/css-ui-4/#widget-accent"
+        "url": "https://drafts.csswg.org/css-ui-4/#propdef-accent-color"
       }
     },
     "block-step": {
@@ -351,7 +351,7 @@
       },
       "specification": {
         "module": "css-ui",
-        "url": "https://drafts.csswg.org/css-ui-4/#caret-color"
+        "url": "https://drafts.csswg.org/css-ui-4/#propdef-caret-color"
       }
     },
     "color": {
@@ -520,11 +520,11 @@
         "parser-grammar": "<<values>>",
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::FieldSizing"
+        "render-style-type": "css::computed::FieldSizing"
       },
       "specification": {
         "module": "css-ui",
-        "url": "https://drafts.csswg.org/css-ui-4/#field-sizing"
+        "url": "https://drafts.csswg.org/css-ui-4/#propdef-field-sizing"
       },
       "status": "in development"
     },
@@ -4372,7 +4372,7 @@
         "render-style-setter-custom": true,
         "render-style-storage-container": "struct",
         "render-style-storage-path": ["_inheritedFlags"],
-        "render-style-type": "style::Cursor",
+        "render-style-type": "css::computed::Cursor",
         "parser-function": "ConsumeCursor",
         "parser-grammar": "[ [ <url> [ <x> <y> ]? ]#{0,} [ <<values>> ] ]",
         "parser-grammar-unused": true,
@@ -4380,7 +4380,7 @@
       },
       "specification": {
         "module": "css-ui",
-        "url": "https://drafts.csswg.org/css-ui-4/#cursor"
+        "url": "https://drafts.csswg.org/css-ui-4/#propdef-cursor"
       }
     },
     "cx": {
@@ -4792,12 +4792,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::InputSecurity",
+        "render-style-type": "css::computed::InputSecurity",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-ui",
-        "url": "https://drafts.csswg.org/css-ui-4/#input-security"
+        "url": "https://drafts.csswg.org/css-ui-4/#propdef-input-security"
       }
     },
     "inset": {
@@ -6454,12 +6454,12 @@
         ],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::OutlineStyle",
+        "render-style-type": "css::computed::OutlineStyle",
         "parser-grammar": "auto | <outline-line-style>"
       },
       "specification": {
         "module": "css-ui",
-        "url": "https://drafts.csswg.org/css-ui-4/#typedef-outline-line-style"
+        "url": "https://drafts.csswg.org/css-ui-4/#propdef-outline-style"
       }
     },
     "outline-width": {
@@ -7112,7 +7112,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "MiscData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "style::Resize",
+        "render-style-type": "css::computed::Resize",
         "parser-grammar": "<<values>>"
       },
       "specification": {
@@ -8303,12 +8303,12 @@
         "render-style-setter-custom": true,
         "render-style-storage-path": ["_nonInheritedData", "MiscData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::StyleAppearance",
+        "render-style-type": "css::computed::Appearance",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-ui",
-        "url": "https://www.w3.org/TR/css-ui-4/#propdef-appearance"
+        "url": "https://drafts.csswg.org/css-ui-4/#propdef-appearance"
       }
     },
     "aspect-ratio": {
@@ -10323,12 +10323,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::UserSelect",
+        "render-style-type": "css::computed::UserSelect",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-ui",
-        "url": "https://www.w3.org/TR/css-ui-4/#propdef-user-select"
+        "url": "https://drafts.csswg.org/css-ui-4/#propdef-user-select"
       }
     },
     "scroll-behavior": {

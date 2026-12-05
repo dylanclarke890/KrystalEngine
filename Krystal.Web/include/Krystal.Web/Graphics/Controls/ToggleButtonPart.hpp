@@ -33,15 +33,16 @@ namespace krys::web
   class ToggleButtonPart final : public ControlPart
   {
   public:
-    KRYS_NODISCARD static Ref<ToggleButtonPart> Create(StyleAppearance type) noexcept
+    KRYS_NODISCARD static Ref<ToggleButtonPart> Create(krys::web::css::computed::Appearance type) noexcept
     {
       return AdoptRef(*new ToggleButtonPart(type));
     }
 
   private:
-    explicit ToggleButtonPart(StyleAppearance type) noexcept : ControlPart(type)
+    explicit ToggleButtonPart(krys::web::css::computed::Appearance type) noexcept : ControlPart(type)
     {
-      krys_debug_assert(type == StyleAppearance::Checkbox || type == StyleAppearance::Radio);
+      krys_debug_assert(type == krys::web::css::computed::Appearance::Checkbox
+                        || type == krys::web::css::computed::Appearance::Radio);
     }
 
     KRYS_NODISCARD UniquePtr<PlatformControl> CreatePlatformControl() noexcept final
@@ -54,7 +55,7 @@ namespace krys::web
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::ToggleButtonPart)
   KRYS_NODISCARD static bool IsType(const krys::web::ControlPart &part) noexcept
   {
-    return part.GetType() == krys::web::StyleAppearance::Checkbox
-           || part.GetType() == krys::web::StyleAppearance::Radio;
+    return part.GetType() == krys::web::css::computed::Appearance::Checkbox
+           || part.GetType() == krys::web::css::computed::Appearance::Radio;
   }
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_END()

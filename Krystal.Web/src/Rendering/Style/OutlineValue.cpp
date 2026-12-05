@@ -30,7 +30,9 @@ namespace krys::web
 {
   bool OutlineValue::NonZero() const noexcept
   {
-    return OutlineWidth && static_cast<web::OutlineStyle>(OutlineStyle) != web::OutlineStyle::None;
+    return OutlineWidth
+           && static_cast<css::computed::OutlineStyle>(OutlineStyle)
+                != css::computed::OutlineStyle::None;
   }
 
   bool OutlineValue::IsTransparent() const noexcept

@@ -39,7 +39,7 @@ namespace krys::web
     }
 
   private:
-    ColorWellPart() noexcept : ControlPart(StyleAppearance::ColorWell)
+    ColorWellPart() noexcept : ControlPart(krys::web::css::computed::Appearance::ColorWell)
     {
     }
 

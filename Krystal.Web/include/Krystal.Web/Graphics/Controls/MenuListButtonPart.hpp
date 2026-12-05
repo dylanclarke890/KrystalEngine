@@ -39,7 +39,7 @@ namespace krys::web
     }
 
   private:
-    MenuListButtonPart() noexcept : ControlPart(StyleAppearance::MenulistButton)
+    MenuListButtonPart() noexcept : ControlPart(krys::web::css::computed::Appearance::MenulistButton)
     {
     }
 
@@ -53,6 +53,6 @@ namespace krys::web
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::MenuListButtonPart)
   KRYS_NODISCARD static bool IsType(const krys::web::ControlPart &part) noexcept
   {
-    return part.GetType() == krys::web::StyleAppearance::MenulistButton;
+    return part.GetType() == krys::web::css::computed::Appearance::MenulistButton;
   }
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_END()

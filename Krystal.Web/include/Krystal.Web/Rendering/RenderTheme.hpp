@@ -34,12 +34,12 @@
 #include "Krystal.Web/Css/Modules/Color/ColorOptions.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/MinimumSize.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp"
+#include "Krystal.Web/Css/Modules/UI/Computed/Appearance.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 #include "Krystal.Web/Graphics/Controls/ControlStyle.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Platform/Choosers/PopupMenuStyle.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
-#include "Krystal.Web/Style/StyleAppearance.hpp"
 
 namespace krys::web
 {
@@ -184,7 +184,7 @@ namespace krys::web
 
     // A method for asking if a control is a container or not.  Leaf controls have to have some special
     // behavior (like the baseline position API above).
-    KRYS_NODISCARD static bool IsControlContainer(StyleAppearance) noexcept;
+    KRYS_NODISCARD static bool IsControlContainer(css::computed::Appearance) noexcept;
 
     // A method asking if the control changes its tint when the window has focus or not.
     KRYS_NODISCARD virtual bool ControlSupportsTints(const RenderElement &) const noexcept
@@ -329,7 +329,7 @@ namespace krys::web
       return PopupMenuStyle::Size::Normal;
     }
 
-    KRYS_NODISCARD virtual ScrollbarWidth ScrollbarWidthStyleForPart(StyleAppearance) noexcept
+    KRYS_NODISCARD virtual ScrollbarWidth ScrollbarWidthStyleForPart(css::computed::Appearance) noexcept
     {
       return ScrollbarWidth::Auto;
     }
@@ -353,7 +353,7 @@ namespace krys::web
 
     KRYS_NODISCARD virtual SizeF MeterSizeForBounds(const RenderMeter &, const RectF &) const noexcept;
 
-    KRYS_NODISCARD virtual bool SupportsMeter(StyleAppearance) const noexcept
+    KRYS_NODISCARD virtual bool SupportsMeter(css::computed::Appearance) const noexcept
     {
       return false;
     }
@@ -496,7 +496,8 @@ namespace krys::web
   protected:
     KRYS_NODISCARD ControlStyle ExtractControlStyleForRenderer(const RenderElement &) const noexcept;
 
-    KRYS_NODISCARD virtual bool CanPaint(const PaintInfo &, const Settings &, StyleAppearance) const noexcept
+    KRYS_NODISCARD virtual bool CanPaint(const PaintInfo &, const Settings &,
+                                         css::computed::Appearance) const noexcept
     {
       return true;
     }
@@ -752,31 +753,34 @@ namespace krys::web
     }
 
     // The font description result should have a zoomed font size.
-    KRYS_NODISCARD virtual Maybe<FontCascadeDescription> ControlFont(StyleAppearance, const FontCascade &,
-                                                                     float) const noexcept;
+    KRYS_NODISCARD virtual Maybe<FontCascadeDescription>
+      ControlFont(css::computed::Appearance, const FontCascade &, float) const noexcept;
 
-    KRYS_NODISCARD virtual css::computed::PaddingBox
-      ControlPadding(StyleAppearance, const css::computed::PaddingBox &, float zoomFactor) const noexcept;
+    KRYS_NODISCARD virtual css::computed::PaddingBox ControlPadding(css::computed::Appearance,
+                                                                    const css::computed::PaddingBox &,
+                                                                    float zoomFactor) const noexcept;
 
     // The size here is in zoomed coordinates already. If a new size is returned, it also needs to be in
     // zoomed coordinates.
     KRYS_NODISCARD virtual css::computed::PreferredSizePair
-      ControlSize(StyleAppearance, const FontCascade &, const css::computed::PreferredSizePair &,
+      ControlSize(css::computed::Appearance, const FontCascade &, const css::computed::PreferredSizePair &,
                   float zoomFactor) const noexcept;
 
     // Returns the minimum size for a control in zoomed coordinates.
-    KRYS_NODISCARD css::computed::MinimumSizePair MinimumControlSize(StyleAppearance, const FontCascade &,
+    KRYS_NODISCARD css::computed::MinimumSizePair MinimumControlSize(css::computed::Appearance,
+                                                                     const FontCascade &,
                                                                      const css::computed::MinimumSizePair &,
                                                                      const css::computed::PreferredSizePair &,
                                                                      float zoomFactor) const noexcept;
 
     // Allows the theme to modify the existing border.
     KRYS_NODISCARD virtual css::computed::LineWidthBox
-      ControlBorder(StyleAppearance, const FontCascade &, const css::computed::LineWidthBox &zoomedBox,
-                    float zoomFactor, const web::Element *) const noexcept;
+      ControlBorder(css::computed::Appearance, const FontCascade &,
+                    const css::computed::LineWidthBox &zoomedBox, float zoomFactor,
+                    const web::Element *) const noexcept;
 
     // Whether or not whitespace: pre should be forced on always.
-    KRYS_NODISCARD virtual bool ControlRequiresPreWhiteSpace(StyleAppearance) const noexcept
+    KRYS_NODISCARD virtual bool ControlRequiresPreWhiteSpace(css::computed::Appearance) const noexcept
     {
       return false;
     }
@@ -792,8 +796,8 @@ namespace krys::web
     KRYS_NODISCARD virtual Colour AutocorrectionReplacementMarkerColor(const RenderText &) const noexcept;
 
     KRYS_NODISCARD virtual css::computed::MinimumSizePair
-      MinimumControlSize(StyleAppearance, const FontCascade &, const css::computed::MinimumSizePair &,
-                         float zoomFactor) const noexcept;
+      MinimumControlSize(css::computed::Appearance, const FontCascade &,
+                         const css::computed::MinimumSizePair &, float zoomFactor) const noexcept;
 
   private:
     KRYS_NODISCARD EnumSet<ControlStyle::State>
@@ -802,13 +806,12 @@ namespace krys::web
     void AdjustButtonOrCheckboxOrColorWellOrInnerSpinButtonOrRadioStyle(RenderStyle &,
                                                                         const web::Element *) const noexcept;
 
-    KRYS_NODISCARD static StyleAppearance AutoAppearanceForElement(RenderStyle &,
-                                                                   const web::Element *) noexcept;
+    KRYS_NODISCARD static css::computed::Appearance AutoAppearanceForElement(RenderStyle &,
+                                                                             const web::Element *) noexcept;
 
-    KRYS_NODISCARD static StyleAppearance AdjustAppearanceForElement(RenderStyle &,
-                                                                     const RenderStyle &parentStyle,
-                                                                     const web::Element *,
-                                                                     StyleAppearance) noexcept;
+    KRYS_NODISCARD static css::computed::Appearance
+      AdjustAppearanceForElement(RenderStyle &, const RenderStyle &parentStyle, const web::Element *,
+                                 css::computed::Appearance) noexcept;
 
     KRYS_NODISCARD Colour SpellingMarkerColor(style::ColorOptions) const noexcept;
 

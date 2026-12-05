@@ -11,6 +11,9 @@ Non-standard features still in the code, to remove.
 - `spring()` easing function: `Css/Modules/Easing/Specified/SpringEasingFunction.hpp`, parsed in `Css/Modules/Easing/EasingParsing.cpp`.
 - `-webkit-border-image`'s behaviour of making fixed border slices set the border widths: `BorderImageWidthOverridesWidthForLength` in `Css/Modules/Borders/BordersParsing.hpp`.
 - `zoom: normal` (resolved to `1`): `zoom`'s grammar in `codegen/css-properties.json` and `Css/Modules/Viewport/Computed/Zoom.hpp`.
+- `appearance` values `-apple-pay-button`, `default-button`, `attachment` and `borderless-attachment`, and `push-button`, `square-button`, `slider-horizontal` and `slider-vertical`, which css-ui-4's `<compat-auto>` doesn't list: `appearance`'s values in `codegen/css-properties.json` and `Css/Modules/UI/Computed/Appearance.hpp`.
+- `cursor: hand` as `pointer` in quirks mode: `ConsumeCursor` in `Css/Modules/UI/UIParsing.cpp`.
+- `-webkit-mask-composite`'s keyword mapping (unused): `ToValueIdForWebkitMaskComposite` in `Css/Values/PrimitiveValueMappings.hpp`.
 
 ## Threads
 

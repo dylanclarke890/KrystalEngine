@@ -51,6 +51,12 @@
 #include "Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/EmptyCells.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/TableLayout.hpp"
+#include "Krystal.Web/Css/Modules/UI/Computed/Appearance.hpp"
+#include "Krystal.Web/Css/Modules/UI/Computed/CursorType.hpp"
+#include "Krystal.Web/Css/Modules/UI/Computed/FieldSizing.hpp"
+#include "Krystal.Web/Css/Modules/UI/Computed/InputSecurity.hpp"
+#include "Krystal.Web/Css/Modules/UI/Computed/OutlineStyle.hpp"
+#include "Krystal.Web/Css/Modules/UI/Computed/UserSelect.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
@@ -58,7 +64,6 @@
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/PseudoElementIdentifier.hpp"
-#include "Krystal.Web/Style/StyleAppearance.hpp"
 #include "Krystal.Web/Style/Values/Grid/GridAutoFlow.hpp"
 #include "Krystal.Web/Style/Values/Primitives/PrimitiveNumericForward.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
@@ -113,6 +118,7 @@ namespace krys::web
 
   namespace css::computed
   {
+    struct AccentColor;
     struct AlignContent;
     struct AlignItems;
     struct AlignSelf;
@@ -133,6 +139,7 @@ namespace krys::web
     struct ContainerNames;
     struct Content;
     struct CornerShapeValue;
+    struct Cursor;
     struct DynamicRangeLimit;
     struct GapGutter;
     struct JustifyContent;
@@ -162,6 +169,7 @@ namespace krys::web
     struct ZIndex;
     struct Zoom;
 
+    enum class Resize : uint8;
     enum class ScrollbarWidth : uint8;
 
     using BorderRadiusValue = MinimallySerialisingSpaceSeparatedSize<style::LengthPercentage<NonNegative>>;
@@ -180,7 +188,6 @@ namespace krys::web
     class CustomPropertyData;
     class CustomPropertyRegistry;
 
-    struct AccentColor;
     struct AnchorNames;
     struct Animation;
     struct BackgroundLayer;
@@ -190,7 +197,6 @@ namespace krys::web
     struct ClipPath;
     struct ColumnCount;
     struct ColumnWidth;
-    struct Cursor;
     struct Filter;
     struct FlexBasis;
     struct FontFamilies;
@@ -296,7 +302,6 @@ namespace krys::web
     enum class GridTrackSizingDirection : bool;
     enum class ImageOrientation : bool;
     enum class PositionTryOrder : uint8;
-    enum class Resize : uint8;
     enum class SVGGlyphOrientationHorizontal : uint8;
     enum class SVGGlyphOrientationVertical : uint8;
     enum class TextAlign : uint8;
@@ -473,9 +478,9 @@ namespace krys::web
 
       inline void SetEffectiveDisplay(css::computed::Display) noexcept;
 
-      KRYS_NODISCARD inline StyleAppearance UsedAppearance() const noexcept;
+      KRYS_NODISCARD inline css::computed::Appearance UsedAppearance() const noexcept;
 
-      inline void SetUsedAppearance(StyleAppearance) noexcept;
+      inline void SetUsedAppearance(css::computed::Appearance) noexcept;
 
       // usedContentVisibility will return ContentVisibility::Hidden in a content-Visibility: hidden subtree
       // (overriding content-Visibility: auto at all times), ContentVisibility::Auto in a content-Visibility:
@@ -722,7 +727,7 @@ namespace krys::web
       inline void SetHasAutoCaretColor() noexcept;
 
       // `cursor`
-      KRYS_NODISCARD inline CursorType GetCursorType() const noexcept;
+      KRYS_NODISCARD inline css::computed::CursorType GetCursorType() const noexcept;
 
       // `counter-*`
       KRYS_NODISCARD const CounterDirectiveMap &GetCounterDirectives() const noexcept;

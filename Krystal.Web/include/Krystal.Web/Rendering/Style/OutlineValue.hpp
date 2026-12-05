@@ -37,7 +37,7 @@ namespace krys::web
     css::computed::Color OutlineColor {css::computed::Color::GetCurrentColor()};
     css::computed::LineWidth OutlineWidth {css::computed::LineWidth::Length {3.0f}};
     style::Length<> OutlineOffset {0};
-    uint8 OutlineStyle : 4 {static_cast<uint8>(web::OutlineStyle::None)};
+    uint8 OutlineStyle : 4 {static_cast<uint8>(css::computed::OutlineStyle::None)};
 
     KRYS_NODISCARD bool IsVisible() const noexcept;
 
@@ -48,20 +48,21 @@ namespace krys::web
     KRYS_NODISCARD bool operator==(const OutlineValue &) const noexcept = default;
   };
 
-  KRYS_NODISCARD inline Maybe<css::computed::BorderStyle> ToBorderStyle(OutlineStyle outlineStyle) noexcept
+  KRYS_NODISCARD inline Maybe<css::computed::BorderStyle>
+    ToBorderStyle(css::computed::OutlineStyle outlineStyle) noexcept
   {
     switch (outlineStyle)
     {
-      case OutlineStyle::Auto:   break;
-      case OutlineStyle::None:   return css::computed::BorderStyle::None;
-      case OutlineStyle::Inset:  return css::computed::BorderStyle::Inset;
-      case OutlineStyle::Groove: return css::computed::BorderStyle::Groove;
-      case OutlineStyle::Outset: return css::computed::BorderStyle::Outset;
-      case OutlineStyle::Ridge:  return css::computed::BorderStyle::Ridge;
-      case OutlineStyle::Dotted: return css::computed::BorderStyle::Dotted;
-      case OutlineStyle::Dashed: return css::computed::BorderStyle::Dashed;
-      case OutlineStyle::Solid:  return css::computed::BorderStyle::Solid;
-      case OutlineStyle::Double: return css::computed::BorderStyle::Double;
+      case css::computed::OutlineStyle::Auto:   break;
+      case css::computed::OutlineStyle::None:   return css::computed::BorderStyle::None;
+      case css::computed::OutlineStyle::Inset:  return css::computed::BorderStyle::Inset;
+      case css::computed::OutlineStyle::Groove: return css::computed::BorderStyle::Groove;
+      case css::computed::OutlineStyle::Outset: return css::computed::BorderStyle::Outset;
+      case css::computed::OutlineStyle::Ridge:  return css::computed::BorderStyle::Ridge;
+      case css::computed::OutlineStyle::Dotted: return css::computed::BorderStyle::Dotted;
+      case css::computed::OutlineStyle::Dashed: return css::computed::BorderStyle::Dashed;
+      case css::computed::OutlineStyle::Solid:  return css::computed::BorderStyle::Solid;
+      case css::computed::OutlineStyle::Double: return css::computed::BorderStyle::Double;
     }
     return std::nullopt;
   }

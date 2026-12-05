@@ -41,12 +41,12 @@
 #include "Krystal.Web/Css/Modules/Content/Computed/Content.hpp"
 #include "Krystal.Web/Css/Modules/Display/Computed/Order.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/AspectRatio.hpp"
-#include "Krystal.Web/Style/StyleAppearance.hpp"
+#include "Krystal.Web/Css/Modules/UI/Computed/Appearance.hpp"
+#include "Krystal.Web/Css/Modules/UI/Computed/Resize.hpp"
 #include "Krystal.Web/Style/Values/Animations/Animations.hpp"
 #include "Krystal.Web/Style/Values/Images/ObjectPosition.hpp"
 #include "Krystal.Web/Style/Values/Masking/MaskLayers.hpp"
 #include "Krystal.Web/Style/Values/Transitions/Transitions.hpp"
-#include "Krystal.Web/Style/Values/UI/Resize.hpp"
 #include <memory>
 
 namespace krys::web
@@ -103,8 +103,8 @@ namespace krys::web
     unsigned HasExplicitlySetDirection : 1 {false};
     unsigned HasExplicitlySetWritingMode : 1 {false};
     unsigned TableLayout : 1;
-    unsigned Appearance : AppearanceBitWidth;
-    unsigned UsedAppearance : AppearanceBitWidth;
+    unsigned Appearance : css::computed::AppearanceBitWidth;
+    unsigned UsedAppearance : css::computed::AppearanceBitWidth;
     unsigned TextOverflow : 1; // Whether or not lines that spill out should be truncated with "..."
     unsigned UserDrag : 2;
     unsigned ObjectFit : 3;

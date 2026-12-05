@@ -635,7 +635,7 @@ namespace krys::web
     }
 
     if ((parent.HasOutlineAutoAncestor()
-         || parent.OutlineStyleForRepaint().OutlineStyle() == OutlineStyle::Auto)
+         || parent.OutlineStyleForRepaint().OutlineStyle() == css::computed::OutlineStyle::Auto)
         && !Is<RenderMultiColumnSet>(newChild->PreviousSibling()))
     {
       newChild->SetHasOutlineAutoAncestor();

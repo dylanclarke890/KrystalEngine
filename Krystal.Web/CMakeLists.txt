@@ -555,6 +555,16 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/TypedOM/Transform/CSSTransformComponent.hpp
   include/Krystal.Web/Css/Modules/TypedOM/Transform/CSSTransformValue.hpp
   include/Krystal.Web/Css/Modules/TypedOM/Transform/CSSTranslate.hpp
+  include/Krystal.Web/Css/Modules/UI/Computed/AccentColor.hpp
+  include/Krystal.Web/Css/Modules/UI/Computed/Appearance.hpp
+  include/Krystal.Web/Css/Modules/UI/Computed/Cursor.hpp
+  include/Krystal.Web/Css/Modules/UI/Computed/CursorType.hpp
+  include/Krystal.Web/Css/Modules/UI/Computed/FieldSizing.hpp
+  include/Krystal.Web/Css/Modules/UI/Computed/InputSecurity.hpp
+  include/Krystal.Web/Css/Modules/UI/Computed/OutlineStyle.hpp
+  include/Krystal.Web/Css/Modules/UI/Computed/Resize.hpp
+  include/Krystal.Web/Css/Modules/UI/Computed/UserSelect.hpp
+  include/Krystal.Web/Css/Modules/UI/UIParsing.hpp
   include/Krystal.Web/Css/Modules/Viewport/Computed/Zoom.hpp
   include/Krystal.Web/Css/Modules/Viewport/ZoomPrimitives.hpp
   include/Krystal.Web/Css/Modules/WillChange/Computed/WillChange.hpp
@@ -683,7 +693,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Properties/Consumers/Timeline.hpp
   include/Krystal.Web/Css/Properties/Consumers/Transform.hpp
   include/Krystal.Web/Css/Properties/Consumers/Transitions.hpp
-  include/Krystal.Web/Css/Properties/Consumers/UI.hpp
   include/Krystal.Web/Css/Properties/Consumers/UnicodeRange.hpp
   include/Krystal.Web/Css/Properties/Consumers/Url.hpp
   include/Krystal.Web/Css/Properties/FontVariantLigaturesParser.hpp
@@ -1020,6 +1029,11 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/TypedOM/Transform/CSSTransformComponent.cpp
   src/Css/Modules/TypedOM/Transform/CSSTransformValue.cpp
   src/Css/Modules/TypedOM/Transform/CSSTranslate.cpp
+  src/Css/Modules/UI/Computed/AccentColor.cpp
+  src/Css/Modules/UI/Computed/Appearance.cpp
+  src/Css/Modules/UI/Computed/Cursor.cpp
+  src/Css/Modules/UI/Computed/Resize.cpp
+  src/Css/Modules/UI/UIParsing.cpp
   src/Css/Modules/WillChange/Computed/WillChange.cpp
   src/Css/Modules/WillChange/WillChangeParsing.cpp
   src/Css/Rules/StyleSheetContents.cpp
@@ -1095,7 +1109,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Properties/Consumers/Timeline.cpp
   src/Css/Properties/Consumers/Transform.cpp
   src/Css/Properties/Consumers/Transitions.cpp
-  src/Css/Properties/Consumers/UI.cpp
   src/Css/Properties/Consumers/UnicodeRange.cpp
   src/Css/Properties/Consumers/Url.cpp
   src/Css/Properties/ImmutableStyleProperties.cpp
@@ -3269,7 +3282,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Scope/ScopeIdentifier.hpp
   include/Krystal.Web/Style/Scope/ScopeOrdinal.hpp
   include/Krystal.Web/Style/Styleable.hpp
-  include/Krystal.Web/Style/StyleAppearance.hpp
   include/Krystal.Web/Style/TouchAction.hpp
   include/Krystal.Web/Style/TransformResolver.hpp
   include/Krystal.Web/Style/TreeResolutionState.hpp
@@ -3485,9 +3497,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/Transitions/Transition.hpp
   include/Krystal.Web/Style/Values/Transitions/Transitions.hpp
   include/Krystal.Web/Style/Values/Types.hpp
-  include/Krystal.Web/Style/Values/UI/AccentColor.hpp
-  include/Krystal.Web/Style/Values/UI/Cursor.hpp
-  include/Krystal.Web/Style/Values/UI/Resize.hpp
 )
 
 set(KRYSTAL_WEB_STYLE_SOURCES
@@ -3545,7 +3554,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Scope/Scope.cpp
   src/Style/Scope/ScopedName.cpp
   src/Style/Styleable.cpp
-  src/Style/StyleAppearance.cpp
   src/Style/TransformResolver.cpp
   src/Style/TreeResolver.cpp
   src/Style/Update.cpp
@@ -3685,9 +3693,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/Transforms/Translate.cpp
   src/Style/Values/Transitions/SingleTransitionProperty.cpp
   src/Style/Values/Transitions/Transition.cpp
-  src/Style/Values/UI/AccentColor.cpp
-  src/Style/Values/UI/Cursor.cpp
-  src/Style/Values/UI/Resize.cpp
 )
 
 set(KRYSTAL_WEB_SVG_HEADERS

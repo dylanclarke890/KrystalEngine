@@ -643,7 +643,8 @@ namespace krys::web
                                           Node::UserSelectAllTreatment treatment) noexcept
     {
       // `user-select: all` content is selected as one unit, so editing treats it as read-only.
-      if (treatment == Node::UserSelectAllTreatment::NotEditable && style.UsedUserSelect() == UserSelect::All)
+      if (treatment == Node::UserSelectAllTreatment::NotEditable
+          && style.UsedUserSelect() == css::computed::UserSelect::All)
       {
         return Node::Editability::ReadOnly;
       }
@@ -752,7 +753,7 @@ namespace krys::web
       const RenderStyle &style = renderer->Style();
 
       // A selection can start in `user-select: none` content, but on a draggable element, dragging wins.
-      if (style.UserDrag() == UserDrag::Element && style.UsedUserSelect() == UserSelect::None)
+      if (style.UserDrag() == UserDrag::Element && style.UsedUserSelect() == css::computed::UserSelect::None)
       {
         return false;
       }

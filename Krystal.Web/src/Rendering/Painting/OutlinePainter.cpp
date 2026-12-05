@@ -93,7 +93,7 @@ namespace krys::web
     auto hasThemedFocusRing = theme.SupportsFocusRing(renderer, styleToUse);
 
     // Only paint the focus ring by hand if the theme isn't able to draw it.
-    if (styleToUse.OutlineStyle() == OutlineStyle::Auto && !hasThemedFocusRing)
+    if (styleToUse.OutlineStyle() == css::computed::OutlineStyle::Auto && !hasThemedFocusRing)
     {
       LayoutRect paintRectToUse {paintRect};
       if (auto *box = DynamicDowncast<RenderBox>(renderer))
@@ -156,7 +156,7 @@ namespace krys::web
 
     const auto &styleToUse = renderer.Style();
 
-    if (styleToUse.OutlineStyle() == OutlineStyle::Auto)
+    if (styleToUse.OutlineStyle() == css::computed::OutlineStyle::Auto)
     {
       auto focusRingRects = CollectFocusRingRects(renderer, paintOffset, _paintInfo.PaintContainer);
 
@@ -278,7 +278,7 @@ namespace krys::web
   {
     const auto &style = renderer.Style();
 
-    krys_debug_assert(style.OutlineStyle() == OutlineStyle::Auto);
+    krys_debug_assert(style.OutlineStyle() == css::computed::OutlineStyle::Auto);
 
     auto deviceScaleFactor = DeviceScaleFactor(renderer);
     auto outlineOffset = style::Evaluate<float>(style.OutlineOffset(), style::ZoomNeeded {});

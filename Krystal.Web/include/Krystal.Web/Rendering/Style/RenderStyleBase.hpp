@@ -143,9 +143,9 @@ namespace krys::web
 
     inline void SetEffectiveDisplay(css::computed::Display) noexcept;
 
-    KRYS_NODISCARD inline StyleAppearance UsedAppearance() const noexcept;
+    KRYS_NODISCARD inline css::computed::Appearance UsedAppearance() const noexcept;
 
-    inline void SetUsedAppearance(StyleAppearance) noexcept;
+    inline void SetUsedAppearance(css::computed::Appearance) noexcept;
 
     // usedContentVisibility will return ContentVisibility::Hidden in a content-visibility: hidden subtree
     // (overriding content-visibility: auto at all times), ContentVisibility::Auto in a content-visibility:
@@ -393,7 +393,7 @@ namespace krys::web
     inline void SetHasAutoCaretColor() noexcept;
 
     // `cursor`
-    KRYS_NODISCARD inline CursorType GetCursorType() const noexcept;
+    KRYS_NODISCARD inline css::computed::CursorType GetCursorType() const noexcept;
 
     // `counter-*`
     KRYS_NODISCARD inline const CounterDirectiveMap &GetCounterDirectives() const noexcept;

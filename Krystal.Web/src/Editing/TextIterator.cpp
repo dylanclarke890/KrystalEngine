@@ -414,7 +414,7 @@ namespace krys::web
       }
 
       auto &style = renderer->Style();
-      if (style.UsedUserSelect() == UserSelect::None
+      if (style.UsedUserSelect() == css::computed::UserSelect::None
           && behaviors.contains(TextIteratorBehavior::IgnoresUserSelectNone))
       {
         return false;

@@ -122,18 +122,18 @@ namespace krys::web::tests
                           u8"<input type=hidden id=hidden><div id=div style=appearance:auto></div>");
 
     // Each control's own appearance.
-    CHECK(StyleOf(fixture, u8"check").UsedAppearance() == StyleAppearance::Checkbox);
-    CHECK(StyleOf(fixture, u8"radio").UsedAppearance() == StyleAppearance::Radio);
-    CHECK(StyleOf(fixture, u8"button").UsedAppearance() == StyleAppearance::Button);
-    CHECK(StyleOf(fixture, u8"field").UsedAppearance() == StyleAppearance::TextField);
-    CHECK(StyleOf(fixture, u8"range").UsedAppearance() == StyleAppearance::SliderHorizontal);
-    CHECK(StyleOf(fixture, u8"select").UsedAppearance() == StyleAppearance::Menulist);
-    CHECK(StyleOf(fixture, u8"list").UsedAppearance() == StyleAppearance::Listbox);
-    CHECK(StyleOf(fixture, u8"area").UsedAppearance() == StyleAppearance::TextArea);
-    CHECK(StyleOf(fixture, u8"progress").UsedAppearance() == StyleAppearance::ProgressBar);
-    CHECK(StyleOf(fixture, u8"meter").UsedAppearance() == StyleAppearance::Meter);
+    CHECK(StyleOf(fixture, u8"check").UsedAppearance() == css::computed::Appearance::Checkbox);
+    CHECK(StyleOf(fixture, u8"radio").UsedAppearance() == css::computed::Appearance::Radio);
+    CHECK(StyleOf(fixture, u8"button").UsedAppearance() == css::computed::Appearance::Button);
+    CHECK(StyleOf(fixture, u8"field").UsedAppearance() == css::computed::Appearance::TextField);
+    CHECK(StyleOf(fixture, u8"range").UsedAppearance() == css::computed::Appearance::SliderHorizontal);
+    CHECK(StyleOf(fixture, u8"select").UsedAppearance() == css::computed::Appearance::Menulist);
+    CHECK(StyleOf(fixture, u8"list").UsedAppearance() == css::computed::Appearance::Listbox);
+    CHECK(StyleOf(fixture, u8"area").UsedAppearance() == css::computed::Appearance::TextArea);
+    CHECK(StyleOf(fixture, u8"progress").UsedAppearance() == css::computed::Appearance::ProgressBar);
+    CHECK(StyleOf(fixture, u8"meter").UsedAppearance() == css::computed::Appearance::Meter);
     // An element that isn't a control has none, whatever `appearance` says.
-    CHECK(StyleOf(fixture, u8"div").UsedAppearance() == StyleAppearance::None);
+    CHECK(StyleOf(fixture, u8"div").UsedAppearance() == css::computed::Appearance::None);
 
     // Checkboxes and radios are the theme's size, without borders or padding; text fields have rounded
     // corners.
@@ -152,13 +152,13 @@ namespace krys::web::tests
       u8"<select id=select style=border:1px solid blue></select>"
       u8"<input id=field style=border:1px solid blue><input id=none style=appearance:none>");
 
-    CHECK(StyleOf(fixture, u8"plain").UsedAppearance() == StyleAppearance::Button);
+    CHECK(StyleOf(fixture, u8"plain").UsedAppearance() == css::computed::Appearance::Button);
     // A background or border of the page's turns a button's and a field's appearance off, and makes a
     // drop-down's a menu list button, whose arrow the theme still draws.
-    CHECK(StyleOf(fixture, u8"styled").UsedAppearance() == StyleAppearance::None);
-    CHECK(StyleOf(fixture, u8"select").UsedAppearance() == StyleAppearance::MenulistButton);
-    CHECK(StyleOf(fixture, u8"field").UsedAppearance() == StyleAppearance::None);
-    CHECK(StyleOf(fixture, u8"none").UsedAppearance() == StyleAppearance::None);
+    CHECK(StyleOf(fixture, u8"styled").UsedAppearance() == css::computed::Appearance::None);
+    CHECK(StyleOf(fixture, u8"select").UsedAppearance() == css::computed::Appearance::MenulistButton);
+    CHECK(StyleOf(fixture, u8"field").UsedAppearance() == css::computed::Appearance::None);
+    CHECK(StyleOf(fixture, u8"none").UsedAppearance() == css::computed::Appearance::None);
   }
 
   TEST_CASE("RenderTheme: control states", "[Rendering][RenderTheme]")

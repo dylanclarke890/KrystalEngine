@@ -54,22 +54,22 @@ namespace krys::web
   {
     switch (renderer.Style().UsedAppearance())
     {
-      case StyleAppearance::Button:
-      case StyleAppearance::Checkbox:
-      case StyleAppearance::ColorWell:
-      case StyleAppearance::DefaultButton:
-      case StyleAppearance::InnerSpinButton:
-      case StyleAppearance::Menulist:
-      case StyleAppearance::ProgressBar:
-      case StyleAppearance::PushButton:
-      case StyleAppearance::Radio:
-      case StyleAppearance::SearchField:
-      case StyleAppearance::SliderThumbHorizontal:
-      case StyleAppearance::SliderThumbVertical:
-      case StyleAppearance::SliderHorizontal:
-      case StyleAppearance::SliderVertical:
-      case StyleAppearance::SquareButton:          return true;
-      default:                                     break;
+      case css::computed::Appearance::Button:
+      case css::computed::Appearance::Checkbox:
+      case css::computed::Appearance::ColorWell:
+      case css::computed::Appearance::DefaultButton:
+      case css::computed::Appearance::InnerSpinButton:
+      case css::computed::Appearance::Menulist:
+      case css::computed::Appearance::ProgressBar:
+      case css::computed::Appearance::PushButton:
+      case css::computed::Appearance::Radio:
+      case css::computed::Appearance::SearchField:
+      case css::computed::Appearance::SliderThumbHorizontal:
+      case css::computed::Appearance::SliderThumbVertical:
+      case css::computed::Appearance::SliderHorizontal:
+      case css::computed::Appearance::SliderVertical:
+      case css::computed::Appearance::SquareButton:          return true;
+      default:                                               break;
     }
     return false;
   }
@@ -78,34 +78,34 @@ namespace krys::web
   {
     switch (renderer.Style().UsedAppearance())
     {
-      case StyleAppearance::Listbox:
-      case StyleAppearance::TextArea:
-      case StyleAppearance::TextField: return true;
-      default:                         break;
+      case css::computed::Appearance::Listbox:
+      case css::computed::Appearance::TextArea:
+      case css::computed::Appearance::TextField: return true;
+      default:                                   break;
     }
     return false;
   }
 
   bool RenderThemeAdwaita::CanCreateControlPartForDecorations(const RenderElement &renderer) const noexcept
   {
-    return renderer.Style().UsedAppearance() == StyleAppearance::MenulistButton;
+    return renderer.Style().UsedAppearance() == css::computed::Appearance::MenulistButton;
   }
 
   bool RenderThemeAdwaita::SupportsFocusRing(const RenderElement &, const RenderStyle &style) const noexcept
   {
     switch (style.UsedAppearance())
     {
-      case StyleAppearance::PushButton:
-      case StyleAppearance::Button:
-      case StyleAppearance::TextField:
-      case StyleAppearance::TextArea:
-      case StyleAppearance::SearchField:
-      case StyleAppearance::Menulist:
-      case StyleAppearance::Radio:
-      case StyleAppearance::Checkbox:
-      case StyleAppearance::SliderHorizontal:
-      case StyleAppearance::SliderVertical:   return true;
-      default:                                break;
+      case css::computed::Appearance::PushButton:
+      case css::computed::Appearance::Button:
+      case css::computed::Appearance::TextField:
+      case css::computed::Appearance::TextArea:
+      case css::computed::Appearance::SearchField:
+      case css::computed::Appearance::Menulist:
+      case css::computed::Appearance::Radio:
+      case css::computed::Appearance::Checkbox:
+      case css::computed::Appearance::SliderHorizontal:
+      case css::computed::Appearance::SliderVertical:   return true;
+      default:                                          break;
     }
     return false;
   }
@@ -231,8 +231,10 @@ namespace krys::web
   bool RenderThemeAdwaita::IsControlStyled(const RenderStyle &style) const noexcept
   {
     auto appearance = style.UsedAppearance();
-    if (appearance == StyleAppearance::TextField || appearance == StyleAppearance::TextArea
-        || appearance == StyleAppearance::SearchField || appearance == StyleAppearance::Listbox)
+    if (appearance == css::computed::Appearance::TextField
+        || appearance == css::computed::Appearance::TextArea
+        || appearance == css::computed::Appearance::SearchField
+        || appearance == css::computed::Appearance::Listbox)
     {
       return style.NativeAppearanceDisabled();
     }
@@ -273,7 +275,7 @@ namespace krys::web
   css::computed::PaddingBox
     RenderThemeAdwaita::PopupInternalPaddingBox(const RenderStyle &style) const noexcept
   {
-    if (style.UsedAppearance() == StyleAppearance::None)
+    if (style.UsedAppearance() == css::computed::Appearance::None)
     {
       return css::computed::PaddingBox {css::computed::PaddingEdge::Fixed {0}};
     }
@@ -315,8 +317,8 @@ namespace krys::web
   void RenderThemeAdwaita::AdjustSliderThumbSize(RenderStyle &style, const web::Element *) const noexcept
   {
     auto appearance = style.UsedAppearance();
-    if (appearance != StyleAppearance::SliderThumbHorizontal
-        && appearance != StyleAppearance::SliderThumbVertical)
+    if (appearance != css::computed::Appearance::SliderThumbHorizontal
+        && appearance != css::computed::Appearance::SliderThumbVertical)
     {
       return;
     }
@@ -355,7 +357,7 @@ namespace krys::web
   }
 
   css::computed::PreferredSizePair
-    RenderThemeAdwaita::ControlSize(StyleAppearance appearance, const FontCascade &fontCascade,
+    RenderThemeAdwaita::ControlSize(css::computed::Appearance appearance, const FontCascade &fontCascade,
                                     const css::computed::PreferredSizePair &zoomedSize,
                                     float zoomFactor) const noexcept
   {
@@ -366,8 +368,8 @@ namespace krys::web
 
     switch (appearance)
     {
-      case StyleAppearance::Checkbox:
-      case StyleAppearance::Radio:
+      case css::computed::Appearance::Checkbox:
+      case css::computed::Appearance::Radio:
       {
         auto buttonSizeWidth = zoomedSize.Width();
         auto buttonSizeHeight = zoomedSize.Height();
@@ -381,7 +383,7 @@ namespace krys::web
         }
         return {krys::move(buttonSizeWidth), krys::move(buttonSizeHeight)};
       }
-      case StyleAppearance::InnerSpinButton:
+      case css::computed::Appearance::InnerSpinButton:
       {
         auto spinButtonSizeWidth = zoomedSize.Width();
         auto spinButtonSizeHeight = zoomedSize.Height();
@@ -403,7 +405,7 @@ namespace krys::web
   }
 
   css::computed::MinimumSizePair
-    RenderThemeAdwaita::MinimumControlSize(StyleAppearance, const FontCascade &,
+    RenderThemeAdwaita::MinimumControlSize(css::computed::Appearance, const FontCascade &,
                                            const css::computed::MinimumSizePair &zoomedSize,
                                            float) const noexcept
   {
@@ -425,7 +427,7 @@ namespace krys::web
     return {krys::move(resultWidth), krys::move(resultHeight)};
   }
 
-  css::computed::LineWidthBox RenderThemeAdwaita::ControlBorder(StyleAppearance appearance,
+  css::computed::LineWidthBox RenderThemeAdwaita::ControlBorder(css::computed::Appearance appearance,
                                                                 const FontCascade &font,
                                                                 const css::computed::LineWidthBox &zoomedBox,
                                                                 float zoomFactor,
@@ -433,11 +435,11 @@ namespace krys::web
   {
     switch (appearance)
     {
-      case StyleAppearance::PushButton:
-      case StyleAppearance::DefaultButton:
-      case StyleAppearance::Button:
-      case StyleAppearance::SquareButton:  return zoomedBox;
-      default:                             break;
+      case css::computed::Appearance::PushButton:
+      case css::computed::Appearance::DefaultButton:
+      case css::computed::Appearance::Button:
+      case css::computed::Appearance::SquareButton:  return zoomedBox;
+      default:                                       break;
     }
 
     return RenderTheme::ControlBorder(appearance, font, zoomedBox, zoomFactor, element);

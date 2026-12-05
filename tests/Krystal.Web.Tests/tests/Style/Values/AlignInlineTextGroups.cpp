@@ -1,5 +1,7 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/UI/Computed/AccentColor.hpp"
+#include "Krystal.Web/Css/Modules/UI/Computed/Resize.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TabSize.hpp"
@@ -32,8 +34,6 @@
 #include "Krystal.Web/Style/Values/Text/TextSpacingTrim.hpp"
 #include "Krystal.Web/Style/Values/Text/TextTransform.hpp"
 #include "Krystal.Web/Style/Values/Text/WordSpacing.hpp"
-#include "Krystal.Web/Style/Values/UI/AccentColor.hpp"
-#include "Krystal.Web/Style/Values/UI/Resize.hpp"
 
 namespace krys::web::style::tests
 {
@@ -176,16 +176,17 @@ namespace krys::web::style::tests
 
     SECTION("resize")
     {
-      CHECK(Convert<Resize>(PropertyId::Resize, u8"both") == Resize::Both);
-      CHECK(Convert<Resize>(PropertyId::Resize, u8"block") == Resize::Block);
-      CHECK(Serialised(Resize::Horizontal) == "horizontal");
+      CHECK(Convert<css::computed::Resize>(PropertyId::Resize, u8"both") == css::computed::Resize::Both);
+      CHECK(Convert<css::computed::Resize>(PropertyId::Resize, u8"block") == css::computed::Resize::Block);
+      CHECK(Serialised(css::computed::Resize::Horizontal) == "horizontal");
     }
 
     SECTION("accent-color")
     {
-      CHECK(Convert<AccentColor>(PropertyId::AccentColor, u8"auto").IsAuto());
-      CHECK(RoundTrip<AccentColor>(*this, PropertyId::AccentColor, u8"red") == "rgb(255, 0, 0)");
-      CHECK(AccentColor {css::keywords::Auto {}}.ColorOrCurrentColor().IsCurrentColor());
+      CHECK(Convert<css::computed::AccentColor>(PropertyId::AccentColor, u8"auto").IsAuto());
+      CHECK(RoundTrip<css::computed::AccentColor>(*this, PropertyId::AccentColor, u8"red")
+            == "rgb(255, 0, 0)");
+      CHECK(css::computed::AccentColor {css::keywords::Auto {}}.ColorOrCurrentColor().IsCurrentColor());
     }
   }
 }

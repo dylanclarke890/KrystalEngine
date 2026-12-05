@@ -16,41 +16,51 @@
  * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
  * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
  * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+ * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
  * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
  * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/UI/Resize.hpp"
+#pragma once
 
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Page/Settings.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Values/KeywordMappings.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  Resize CSSValueConversion<Resize>::operator()(BuilderState &state, const css::Value &value) noexcept
+  /// @brief An outline's line style: a border line style, or `auto` for a platform focus ring.
+  // <'outline-style'> = auto | <outline-line-style>
+  // https://drafts.csswg.org/css-ui-4/#propdef-outline-style
+  enum class OutlineStyle : uint8
   {
-    auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
-    {
-      return Resize::None;
-    }
+    Auto,
+    None,
+    Inset,
+    Groove,
+    Outset,
+    Ridge,
+    Dotted,
+    Dashed,
+    Solid,
+    Double,
+  };
 
-    if (!primitiveValue->IsValueId())
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return Resize::None;
-    }
-
-    if (primitiveValue->ValueId() == css::ValueId::InternalTextareaAuto)
-    {
-      return state.GetDocument().GetSettings().TextAreasAreResizable ? Resize::Both : Resize::None;
-    }
-
-    return FromCSSValue<Resize>(value);
+  consteval OutlineStyle MaxEnumValue(OutlineStyle) noexcept
+  {
+    return OutlineStyle::Double;
   }
+}
+
+namespace krys::web
+{
+#define KRYS_MAPPING_TYPE css::computed::OutlineStyle
+#define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
+  CASE(Auto)                                                                                                 \
+  CASE(None)                                                                                                 \
+  CASE(Inset) CASE(Groove) CASE(Ridge) CASE(Outset) CASE(Dotted) CASE(Dashed) CASE(Solid) CASE(Double)
+  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
+#undef KRYS_MAPPING_TYPE
+#undef KRYS_MAPPING_FOR_EACH
 }

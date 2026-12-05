@@ -29,6 +29,7 @@
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Modules/UI/Computed/Cursor.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -85,7 +86,6 @@
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Style/Styleable.hpp"
-#include "Krystal.Web/Style/Values/UI/Cursor.hpp"
 #include <algorithm>
 #include <ranges>
 
@@ -1949,7 +1949,8 @@ namespace krys::web
     // FIXME: Area elements (styled by their node, as they're display: none), and renderers that choose their
     // own cursor (getCursor).
 
-    auto styleCursor = style ? style->Cursor() : style::Cursor {null, CursorType::Auto};
+    auto styleCursor =
+      style ? style->Cursor() : css::computed::Cursor {null, css::computed::CursorType::Auto};
     if (styleCursor.Images)
     {
       for (auto &styleCursorImage : *styleCursor.Images)
@@ -1991,7 +1992,7 @@ namespace krys::web
 
     switch (styleCursor.Predefined)
     {
-      case CursorType::Auto:
+      case css::computed::CursorType::Auto:
       {
         // (There's no image overlay text; see DIFFERENCES.md.)
         bool editable = node->HasEditableStyle();
@@ -2034,48 +2035,48 @@ namespace krys::web
 
         if ((editable
              || (renderer && renderer->IsRenderText() && node->CanStartSelection()
-                 && renderer->Style().UsedUserSelect() != UserSelect::None))
+                 && renderer->Style().UsedUserSelect() != css::computed::UserSelect::None))
             && !result.GetScrollbar())
         {
           return iBeam;
         }
         return Cursor(Cursor::Type::Pointer);
       }
-      case CursorType::Default:      return Cursor(Cursor::Type::Pointer);
-      case CursorType::None:         return Cursor(Cursor::Type::None);
-      case CursorType::ContextMenu:  return Cursor(Cursor::Type::ContextMenu);
-      case CursorType::Help:         return Cursor(Cursor::Type::Help);
-      case CursorType::Pointer:      return Cursor(Cursor::Type::Hand);
-      case CursorType::Progress:     return Cursor(Cursor::Type::Progress);
-      case CursorType::Wait:         return Cursor(Cursor::Type::Wait);
-      case CursorType::Cell:         return Cursor(Cursor::Type::Cell);
-      case CursorType::Crosshair:    return Cursor(Cursor::Type::Cross);
-      case CursorType::Text:         return Cursor(Cursor::Type::IBeam);
-      case CursorType::VerticalText: return Cursor(Cursor::Type::VerticalText);
-      case CursorType::Alias:        return Cursor(Cursor::Type::Alias);
-      case CursorType::Copy:         return Cursor(Cursor::Type::Copy);
-      case CursorType::Move:         return Cursor(Cursor::Type::Move);
-      case CursorType::NoDrop:       return Cursor(Cursor::Type::NoDrop);
-      case CursorType::NotAllowed:   return Cursor(Cursor::Type::NotAllowed);
-      case CursorType::Grab:         return Cursor(Cursor::Type::Grab);
-      case CursorType::Grabbing:     return Cursor(Cursor::Type::Grabbing);
-      case CursorType::EResize:      return Cursor(Cursor::Type::EastResize);
-      case CursorType::NResize:      return Cursor(Cursor::Type::NorthResize);
-      case CursorType::NEResize:     return Cursor(Cursor::Type::NorthEastResize);
-      case CursorType::NWResize:     return Cursor(Cursor::Type::NorthWestResize);
-      case CursorType::SResize:      return Cursor(Cursor::Type::SouthResize);
-      case CursorType::SEResize:     return Cursor(Cursor::Type::SouthEastResize);
-      case CursorType::SWResize:     return Cursor(Cursor::Type::SouthWestResize);
-      case CursorType::WResize:      return Cursor(Cursor::Type::WestResize);
-      case CursorType::EWResize:     return Cursor(Cursor::Type::EastWestResize);
-      case CursorType::NSResize:     return Cursor(Cursor::Type::NorthSouthResize);
-      case CursorType::NESWResize:   return Cursor(Cursor::Type::NorthEastSouthWestResize);
-      case CursorType::NWSEResize:   return Cursor(Cursor::Type::NorthWestSouthEastResize);
-      case CursorType::ColumnResize: return Cursor(Cursor::Type::ColumnResize);
-      case CursorType::RowResize:    return Cursor(Cursor::Type::RowResize);
-      case CursorType::AllScroll:    return Cursor(Cursor::Type::Move);
-      case CursorType::ZoomIn:       return Cursor(Cursor::Type::ZoomIn);
-      case CursorType::ZoomOut:      return Cursor(Cursor::Type::ZoomOut);
+      case css::computed::CursorType::Default:      return Cursor(Cursor::Type::Pointer);
+      case css::computed::CursorType::None:         return Cursor(Cursor::Type::None);
+      case css::computed::CursorType::ContextMenu:  return Cursor(Cursor::Type::ContextMenu);
+      case css::computed::CursorType::Help:         return Cursor(Cursor::Type::Help);
+      case css::computed::CursorType::Pointer:      return Cursor(Cursor::Type::Hand);
+      case css::computed::CursorType::Progress:     return Cursor(Cursor::Type::Progress);
+      case css::computed::CursorType::Wait:         return Cursor(Cursor::Type::Wait);
+      case css::computed::CursorType::Cell:         return Cursor(Cursor::Type::Cell);
+      case css::computed::CursorType::Crosshair:    return Cursor(Cursor::Type::Cross);
+      case css::computed::CursorType::Text:         return Cursor(Cursor::Type::IBeam);
+      case css::computed::CursorType::VerticalText: return Cursor(Cursor::Type::VerticalText);
+      case css::computed::CursorType::Alias:        return Cursor(Cursor::Type::Alias);
+      case css::computed::CursorType::Copy:         return Cursor(Cursor::Type::Copy);
+      case css::computed::CursorType::Move:         return Cursor(Cursor::Type::Move);
+      case css::computed::CursorType::NoDrop:       return Cursor(Cursor::Type::NoDrop);
+      case css::computed::CursorType::NotAllowed:   return Cursor(Cursor::Type::NotAllowed);
+      case css::computed::CursorType::Grab:         return Cursor(Cursor::Type::Grab);
+      case css::computed::CursorType::Grabbing:     return Cursor(Cursor::Type::Grabbing);
+      case css::computed::CursorType::EResize:      return Cursor(Cursor::Type::EastResize);
+      case css::computed::CursorType::NResize:      return Cursor(Cursor::Type::NorthResize);
+      case css::computed::CursorType::NEResize:     return Cursor(Cursor::Type::NorthEastResize);
+      case css::computed::CursorType::NWResize:     return Cursor(Cursor::Type::NorthWestResize);
+      case css::computed::CursorType::SResize:      return Cursor(Cursor::Type::SouthResize);
+      case css::computed::CursorType::SEResize:     return Cursor(Cursor::Type::SouthEastResize);
+      case css::computed::CursorType::SWResize:     return Cursor(Cursor::Type::SouthWestResize);
+      case css::computed::CursorType::WResize:      return Cursor(Cursor::Type::WestResize);
+      case css::computed::CursorType::EWResize:     return Cursor(Cursor::Type::EastWestResize);
+      case css::computed::CursorType::NSResize:     return Cursor(Cursor::Type::NorthSouthResize);
+      case css::computed::CursorType::NESWResize:   return Cursor(Cursor::Type::NorthEastSouthWestResize);
+      case css::computed::CursorType::NWSEResize:   return Cursor(Cursor::Type::NorthWestSouthEastResize);
+      case css::computed::CursorType::ColumnResize: return Cursor(Cursor::Type::ColumnResize);
+      case css::computed::CursorType::RowResize:    return Cursor(Cursor::Type::RowResize);
+      case css::computed::CursorType::AllScroll:    return Cursor(Cursor::Type::Move);
+      case css::computed::CursorType::ZoomIn:       return Cursor(Cursor::Type::ZoomIn);
+      case css::computed::CursorType::ZoomOut:      return Cursor(Cursor::Type::ZoomOut);
     }
     return Cursor(Cursor::Type::Pointer);
   }

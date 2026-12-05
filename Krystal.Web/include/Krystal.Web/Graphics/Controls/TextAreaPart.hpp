@@ -33,15 +33,16 @@ namespace krys::web
   class TextAreaPart final : public ControlPart
   {
   public:
-    KRYS_NODISCARD static Ref<TextAreaPart> Create(StyleAppearance type) noexcept
+    KRYS_NODISCARD static Ref<TextAreaPart> Create(krys::web::css::computed::Appearance type) noexcept
     {
       return AdoptRef(*new TextAreaPart(type));
     }
 
   private:
-    explicit TextAreaPart(StyleAppearance type) noexcept : ControlPart(type)
+    explicit TextAreaPart(krys::web::css::computed::Appearance type) noexcept : ControlPart(type)
     {
-      krys_debug_assert(type == StyleAppearance::Listbox || type == StyleAppearance::TextArea);
+      krys_debug_assert(type == krys::web::css::computed::Appearance::Listbox
+                        || type == krys::web::css::computed::Appearance::TextArea);
     }
 
     KRYS_NODISCARD UniquePtr<PlatformControl> CreatePlatformControl() noexcept final
@@ -54,7 +55,7 @@ namespace krys::web
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::TextAreaPart)
   KRYS_NODISCARD static bool IsType(const krys::web::ControlPart &part) noexcept
   {
-    return part.GetType() == krys::web::StyleAppearance::Listbox
-           || part.GetType() == krys::web::StyleAppearance::TextArea;
+    return part.GetType() == krys::web::css::computed::Appearance::Listbox
+           || part.GetType() == krys::web::css::computed::Appearance::TextArea;
   }
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_END()

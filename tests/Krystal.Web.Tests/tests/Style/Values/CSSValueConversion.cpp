@@ -108,7 +108,7 @@ namespace krys::web::style::tests
       CHECK(Serialised(css::computed::Visibility::Collapse) == "collapse");
       CHECK(Created(css::computed::BorderStyle::Groove) == "groove");
       CHECK(Serialised(css::computed::BorderStyle::Groove) == "groove");
-      CHECK(Created(StyleAppearance::MenulistButton) == "menulist-button");
+      CHECK(Created(css::computed::Appearance::MenulistButton) == "menulist-button");
     }
 
     SECTION("Lists of keywords")

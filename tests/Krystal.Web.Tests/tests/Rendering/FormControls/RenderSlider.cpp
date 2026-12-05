@@ -16,8 +16,8 @@
 
 namespace krys::web::layout::tests
 {
-  using web::tests::MouseEventAt;
   using style::tests::ResolverFixture;
+  using web::tests::MouseEventAt;
 
   TEST_CASE_METHOD(css::tests::ValueFixture, "RenderSlider: the thumb sits at the value along the track",
                    "[Rendering][RenderSlider]")
@@ -51,9 +51,9 @@ layer at (0,0) size 800x66
 
     // The thumb is drawn by the theme, and the track knows where it is.
     auto &input = Downcast<HTMLInputElement>(fixture.ById(u8"quarter"));
-    CHECK(input.Renderer()->Style().UsedAppearance() == StyleAppearance::SliderHorizontal);
+    CHECK(input.Renderer()->Style().UsedAppearance() == css::computed::Appearance::SliderHorizontal);
     CHECK(input.SliderThumbElement()->Renderer()->Style().UsedAppearance()
-          == StyleAppearance::SliderThumbHorizontal);
+          == css::computed::Appearance::SliderThumbHorizontal);
     CHECK(Downcast<RenderSlider>(*input.Renderer()).ValueRatio() == 0.25);
   }
 
@@ -64,7 +64,7 @@ layer at (0,0) size 800x66
     ResolverFixture fixture {AhemDocument(u8"input{margin:0;appearance:slider-vertical;width:20px}",
                                           u8"<input type=range id=range value=100>")};
     auto &input = Downcast<HTMLInputElement>(fixture.ById(u8"range"));
-    CHECK(input.Renderer()->Style().UsedAppearance() == StyleAppearance::SliderVertical);
+    CHECK(input.Renderer()->Style().UsedAppearance() == css::computed::Appearance::SliderVertical);
     auto *thumb = input.SliderThumbElement()->GetRenderBox();
     CHECK(thumb->Location().Y() == 0);
     input.SetValue(u8"0");

@@ -58,6 +58,13 @@
 #include "Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/EmptyCells.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/TableLayout.hpp"
+#include "Krystal.Web/Css/Modules/UI/Computed/Appearance.hpp"
+#include "Krystal.Web/Css/Modules/UI/Computed/CursorType.hpp"
+#include "Krystal.Web/Css/Modules/UI/Computed/FieldSizing.hpp"
+#include "Krystal.Web/Css/Modules/UI/Computed/InputSecurity.hpp"
+#include "Krystal.Web/Css/Modules/UI/Computed/OutlineStyle.hpp"
+#include "Krystal.Web/Css/Modules/UI/Computed/Resize.hpp"
+#include "Krystal.Web/Css/Modules/UI/Computed/UserSelect.hpp"
 #include "Krystal.Web/Css/Values/FontFaceSrcValue.hpp"
 #include "Krystal.Web/Css/Values/KeywordMappings.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
@@ -67,7 +74,6 @@
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/Style/PositionTryOrder.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/StyleAppearance.hpp"
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionTryFallbackTactic.hpp"
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionVisibility.hpp"
 #include "Krystal.Web/Style/Values/Images/ImageOrientation.hpp"
@@ -83,7 +89,6 @@
 #include "Krystal.Web/Style/Values/TextDecoration/TextEmphasisPosition.hpp"
 #include "Krystal.Web/Style/Values/TextDecoration/TextUnderlinePosition.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
-#include "Krystal.Web/Style/Values/UI/Resize.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 #include "Krystal.Web/Text/TextSpacing.hpp"
 #include "Krystal.Web/Text/UnicodeBidi.hpp"
@@ -128,6 +133,20 @@ namespace krys::web
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
+
+  KRYS_NODISCARD constexpr css::ValueId ToValueId(CompositeOperator e) noexcept
+  {
+    switch (e)
+    {
+      case CompositeOperator::SourceOver: return css::ValueId::Add;
+      case CompositeOperator::SourceIn:   return css::ValueId::Intersect;
+      case CompositeOperator::SourceOut:  return css::ValueId::Subtract;
+      case CompositeOperator::Xor:        return css::ValueId::Exclude;
+      default:                            break;
+    }
+    krys_debug_assert_msg(false, "Unexpected value");
+    return css::ValueId::Invalid;
+  }
 
   KRYS_NODISCARD constexpr css::ValueId ToValueIdForWebkitMaskComposite(CompositeOperator e) noexcept
   {
@@ -180,77 +199,8 @@ namespace krys::web
     return CompositeOperator::Clear;
   }
 
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(StyleAppearance e) noexcept
-  {
-    switch (e)
-    {
-      case StyleAppearance::None:             return css::ValueId::None;
-      case StyleAppearance::Auto:             return css::ValueId::Auto;
-      case StyleAppearance::Base:             return css::ValueId::Base;
-      case StyleAppearance::BaseSelect:       return css::ValueId::BaseSelect;
-      case StyleAppearance::Checkbox:         return css::ValueId::Checkbox;
-      case StyleAppearance::Radio:            return css::ValueId::Radio;
-      case StyleAppearance::PushButton:       return css::ValueId::PushButton;
-      case StyleAppearance::SquareButton:     return css::ValueId::SquareButton;
-      case StyleAppearance::Button:           return css::ValueId::Button;
-      case StyleAppearance::DefaultButton:    return css::ValueId::DefaultButton;
-      case StyleAppearance::Listbox:          return css::ValueId::Listbox;
-      case StyleAppearance::Menulist:         return css::ValueId::Menulist;
-      case StyleAppearance::MenulistButton:   return css::ValueId::MenulistButton;
-      case StyleAppearance::Meter:            return css::ValueId::Meter;
-      case StyleAppearance::ProgressBar:      return css::ValueId::ProgressBar;
-      case StyleAppearance::SliderHorizontal: return css::ValueId::SliderHorizontal;
-      case StyleAppearance::SliderVertical:   return css::ValueId::SliderVertical;
-      case StyleAppearance::SearchField:      return css::ValueId::Searchfield;
-      case StyleAppearance::TextField:        return css::ValueId::Textfield;
-      case StyleAppearance::TextArea:         return css::ValueId::Textarea;
-      case StyleAppearance::ColorWell:
-      case StyleAppearance::ColorWellSwatch:
-      case StyleAppearance::ColorWellSwatchOverlay:
-      case StyleAppearance::ColorWellSwatchWrapper:
-      case StyleAppearance::InnerSpinButton:
-      case StyleAppearance::ListButton:
-      case StyleAppearance::SearchFieldDecoration:
-      case StyleAppearance::SearchFieldResultsDecoration:
-      case StyleAppearance::SearchFieldResultsButton:
-      case StyleAppearance::SearchFieldCancelButton:
-      case StyleAppearance::SliderThumbHorizontal:
-      case StyleAppearance::SliderThumbVertical:
-      case StyleAppearance::Switch:
-      case StyleAppearance::SwitchThumb:
-      case StyleAppearance::SwitchTrack:
-        krys_debug_assert_msg(false, "Unexpected value");
-        return css::ValueId::None;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr StyleAppearance FromValueId(css::ValueId valueID) noexcept
-  {
-    if (valueID == css::ValueId::None)
-    {
-      return StyleAppearance::None;
-    }
-
-    if (valueID == css::ValueId::Auto)
-    {
-      return StyleAppearance::Auto;
-    }
-
-    return static_cast<StyleAppearance>(static_cast<uint16>(valueID) - static_cast<uint16>(css::ValueId::Base)
-                                        + static_cast<uint16>(StyleAppearance::Base));
-  }
-
 #define KRYS_MAPPING_TYPE BackfaceVisibility
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(Visible) CASE(Hidden)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE FieldSizing
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Fixed) CASE(Content)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
@@ -340,64 +290,6 @@ namespace krys::web
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
-
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(CursorType e) noexcept
-  {
-    switch (e)
-    {
-      case CursorType::Auto:         return css::ValueId::Auto;
-      case CursorType::Default:      return css::ValueId::Default;
-      case CursorType::None:         return css::ValueId::None;
-      case CursorType::ContextMenu:  return css::ValueId::ContextMenu;
-      case CursorType::Help:         return css::ValueId::Help;
-      case CursorType::Pointer:      return css::ValueId::Pointer;
-      case CursorType::Progress:     return css::ValueId::Progress;
-      case CursorType::Wait:         return css::ValueId::Wait;
-      case CursorType::Cell:         return css::ValueId::Cell;
-      case CursorType::Crosshair:    return css::ValueId::Crosshair;
-      case CursorType::Text:         return css::ValueId::Text;
-      case CursorType::VerticalText: return css::ValueId::VerticalText;
-      case CursorType::Alias:        return css::ValueId::Alias;
-      case CursorType::Copy:         return css::ValueId::Copy;
-      case CursorType::Move:         return css::ValueId::Move;
-      case CursorType::NoDrop:       return css::ValueId::NoDrop;
-      case CursorType::NotAllowed:   return css::ValueId::NotAllowed;
-      case CursorType::Grab:         return css::ValueId::Grab;
-      case CursorType::Grabbing:     return css::ValueId::Grabbing;
-      case CursorType::EResize:      return css::ValueId::EResize;
-      case CursorType::NResize:      return css::ValueId::NResize;
-      case CursorType::NEResize:     return css::ValueId::NeResize;
-      case CursorType::NWResize:     return css::ValueId::NwResize;
-      case CursorType::SResize:      return css::ValueId::SResize;
-      case CursorType::SEResize:     return css::ValueId::SeResize;
-      case CursorType::SWResize:     return css::ValueId::SwResize;
-      case CursorType::WResize:      return css::ValueId::WResize;
-      case CursorType::EWResize:     return css::ValueId::EwResize;
-      case CursorType::NSResize:     return css::ValueId::NsResize;
-      case CursorType::NESWResize:   return css::ValueId::NeswResize;
-      case CursorType::NWSEResize:   return css::ValueId::NwseResize;
-      case CursorType::ColumnResize: return css::ValueId::ColResize;
-      case CursorType::RowResize:    return css::ValueId::RowResize;
-      case CursorType::AllScroll:    return css::ValueId::AllScroll;
-      case CursorType::ZoomIn:       return css::ValueId::ZoomIn;
-      case CursorType::ZoomOut:      return css::ValueId::ZoomOut;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr CursorType FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::Copy: return CursorType::Copy;
-      case css::ValueId::None: return CursorType::None;
-      default:
-        return static_cast<CursorType>(static_cast<uint16>(valueID)
-                                       - static_cast<uint16>(css::ValueId::Auto));
-    }
-  }
 
 #define KRYS_MAPPING_TYPE FlexDirection
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(Row) CASE(RowReverse) CASE(Column) CASE(ColumnReverse)
@@ -582,33 +474,6 @@ namespace krys::web
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
-
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(UserSelect e) noexcept
-  {
-    switch (e)
-    {
-      case UserSelect::None: return css::ValueId::None;
-      case UserSelect::Text: return css::ValueId::Text;
-      case UserSelect::All:  return css::ValueId::All;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr UserSelect FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::Auto: return UserSelect::Text;
-      case css::ValueId::None: return UserSelect::None;
-      case css::ValueId::Text: return UserSelect::Text;
-      case css::ValueId::All:  return UserSelect::All;
-      default:                 break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return UserSelect::Text;
-  }
 
 #define KRYS_MAPPING_TYPE WhiteSpaceCollapse
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(Collapse) CASE(Preserve) CASE(PreserveBreaks) CASE(BreakSpaces)
@@ -988,12 +853,6 @@ namespace krys::web
     krys_debug_assert_msg(false, "Unexpected value");
     return ImageRendering::Auto;
   }
-
-#define KRYS_MAPPING_TYPE InputSecurity
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Auto) CASE(None)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
 
   KRYS_NODISCARD constexpr css::ValueId ToValueId(TransformStyle3D e) noexcept
   {
@@ -1420,13 +1279,6 @@ namespace krys::web
 
 #define KRYS_MAPPING_TYPE css::computed::MarginTrimSide
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(BlockStart) CASE(InlineStart) CASE(BlockEnd) CASE(InlineEnd)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE style::Resize
-#define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
-  CASE(Both) CASE(Horizontal) CASE(Vertical) CASE(Block) CASE(Inline) CASE(None)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH

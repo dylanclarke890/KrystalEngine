@@ -111,20 +111,6 @@ namespace krys::web
     Cell,
   };
 
-  enum class OutlineStyle : uint8
-  {
-    Auto,
-    None,
-    Inset,
-    Groove,
-    Outset,
-    Ridge,
-    Dotted,
-    Dashed,
-    Solid,
-    Double,
-  };
-
   enum class PositionType : uint8
   {
     Static = 0,
@@ -317,12 +303,6 @@ namespace krys::web
     Disc,
   };
 
-  enum class InputSecurity : bool
-  {
-    Auto,
-    None,
-  };
-
   // CSS3 User Modify Properties
   enum class UserModify : uint8
   {
@@ -337,14 +317,6 @@ namespace krys::web
     Auto,
     None,
     Element,
-  };
-
-  // CSS3 User Select Values
-  enum class UserSelect : uint8
-  {
-    None,
-    Text,
-    All,
   };
 
   // CSS3 Image Values
@@ -483,50 +455,6 @@ namespace krys::web
   };
 
   KRYS_NODISCARD bool AlwaysPageBreak(css::computed::BreakBetween) noexcept;
-
-  enum class CursorType : uint8
-  {
-    // The following must match the order in css-value-keywords.in.
-    Auto,
-    Default,
-    // None
-    ContextMenu,
-    Help,
-    Pointer,
-    Progress,
-    Wait,
-    Cell,
-    Crosshair,
-    Text,
-    VerticalText,
-    Alias,
-    // Copy
-    Move,
-    NoDrop,
-    NotAllowed,
-    Grab,
-    Grabbing,
-    EResize,
-    NResize,
-    NEResize,
-    NWResize,
-    SResize,
-    SEResize,
-    SWResize,
-    WResize,
-    EWResize,
-    NSResize,
-    NESWResize,
-    NWSEResize,
-    ColumnResize,
-    RowResize,
-    AllScroll,
-    ZoomIn,
-    ZoomOut,
-    // The following are handled as exceptions so don't need to match.
-    Copy,
-    None,
-  };
 
   enum class PointerEvents : uint8
   {
@@ -788,12 +716,6 @@ namespace krys::web
     Up,
     Down,
     Nearest,
-  };
-
-  enum class FieldSizing : bool
-  {
-    Fixed,
-    Content,
   };
 
   enum class NinePieceImageRule : uint8

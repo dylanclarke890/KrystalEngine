@@ -1605,7 +1605,8 @@ namespace krys::web
       bool rendererHasOutlineAutoAncestor =
         renderer->HasOutlineAutoAncestor() || originalRenderer->HasOutlineAutoAncestor();
       krys_debug_assert(rendererHasOutlineAutoAncestor
-                        || originalRenderer->OutlineStyleForRepaint().OutlineStyle() == OutlineStyle::Auto);
+                        || originalRenderer->OutlineStyleForRepaint().OutlineStyle()
+                             == css::computed::OutlineStyle::Auto);
       if (originalRenderer == &repaintContainer && rendererHasOutlineAutoAncestor)
       {
         repaintRectNeedsConverting = true;
@@ -2242,7 +2243,7 @@ namespace krys::web
     if (auto *textControl = DynamicDowncast<RenderTextControl>(renderer))
     {
       if (!textControl->IsFlexItem() && !textControl->IsGridItem()
-          && style.FieldSizing() != FieldSizing::Content)
+          && style.FieldSizing() != css::computed::FieldSizing::Content)
       {
         // Flexing type of layout systems may compute different size than what input's preferred width is
         // which won't happen unless they run their layout as well.

@@ -574,7 +574,7 @@ namespace krys::web
             continue;
           }
 
-          if (renderer.Style().UsedUserSelect() != UserSelect::None)
+          if (renderer.Style().UsedUserSelect() != css::computed::UserSelect::None)
           {
             request.SetHasPaintedContent();
           }
@@ -4769,7 +4769,7 @@ namespace krys::web
     // We need a special case for <iframe> because they never have
     // hasNonVisibleOverflow(). However, they do "implicitly" clip their contents, so
     // we want to allow resizing them also.
-    return Renderer().HasNonVisibleOverflow() && Renderer().Style().Resize() != style::Resize::None;
+    return Renderer().HasNonVisibleOverflow() && Renderer().Style().Resize() != css::computed::Resize::None;
   }
 
   LayoutSize RenderLayer::MinimumSizeForResizing(float zoomFactor) const noexcept
@@ -4840,9 +4840,9 @@ namespace krys::web
     bool isBoxSizingBorder = renderer->Style().BoxSizing() == css::computed::BoxSizing::BorderBox;
 
     auto resize = renderer->Style().Resize();
-    bool canResizeWidth = resize == style::Resize::Horizontal || resize == style::Resize::Both
-                          || (renderer->IsHorizontalWritingMode() ? resize == style::Resize::Inline
-                                                                  : resize == style::Resize::Block);
+    bool canResizeWidth = resize == css::computed::Resize::Horizontal || resize == css::computed::Resize::Both
+                          || (renderer->IsHorizontalWritingMode() ? resize == css::computed::Resize::Inline
+                                                                  : resize == css::computed::Resize::Block);
     if (canResizeWidth && difference.Width())
     {
       if (Is<HTMLFormControlElement>(*styledElement))
@@ -4864,9 +4864,9 @@ namespace krys::web
       mutationScope.EnqueueMutationRecord();
     }
 
-    bool canResizeHeight = resize == style::Resize::Vertical || resize == style::Resize::Both
-                           || (renderer->IsHorizontalWritingMode() ? resize == style::Resize::Block
-                                                                   : resize == style::Resize::Inline);
+    bool canResizeHeight = resize == css::computed::Resize::Vertical || resize == css::computed::Resize::Both
+                           || (renderer->IsHorizontalWritingMode() ? resize == css::computed::Resize::Block
+                                                                   : resize == css::computed::Resize::Inline);
     if (canResizeHeight && difference.Height())
     {
       if (Is<HTMLFormControlElement>(*styledElement))
@@ -4931,8 +4931,8 @@ namespace krys::web
     auto overflowControlsPositioningRect = SnappedRectI(renderBox.PaddingBoxRectIncludingScrollbar());
 
     bool placeVerticalScrollbarOnTheLeft = renderBox.Style().ShouldPlaceVerticalScrollbarOnLeft();
-    bool haveResizer =
-      Renderer().Style().Resize() != style::Resize::None && !Renderer().Style().GetPseudoElementType();
+    bool haveResizer = Renderer().Style().Resize() != css::computed::Resize::None
+                       && !Renderer().Style().GetPseudoElementType();
 
     OverflowControlRects result;
     auto cornerRect = [&](SizeI cornerSize)

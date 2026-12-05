@@ -161,7 +161,7 @@ namespace krys::web
 
   // MARK: - Cache used values
 
-  inline void RenderStyleBase::SetUsedAppearance(StyleAppearance appearance) noexcept
+  inline void RenderStyleBase::SetUsedAppearance(css::computed::Appearance appearance) noexcept
   {
     _computedStyle.SetUsedAppearance(appearance);
   }

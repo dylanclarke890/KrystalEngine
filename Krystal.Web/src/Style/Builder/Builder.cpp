@@ -593,8 +593,8 @@ namespace krys::web::style
       return ShareRef(value);
     }
 
-    auto index = _state->Style().Appearance() == StyleAppearance::Base
-                     || _state->Style().Appearance() == StyleAppearance::BaseSelect
+    auto index = _state->Style().Appearance() == css::computed::Appearance::Base
+                     || _state->Style().Appearance() == css::computed::Appearance::BaseSelect
                    ? 1u
                    : 0u;
     const auto *result = index < functionValue->size() ? &(*functionValue)[index] : nullptr;

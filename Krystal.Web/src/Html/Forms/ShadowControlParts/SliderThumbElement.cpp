@@ -67,7 +67,7 @@ namespace krys::web::html
     {
       krys_debug_assert(input.Renderer());
       return !input.Renderer()->IsHorizontalWritingMode()
-             || input.Renderer()->Style().UsedAppearance() == StyleAppearance::SliderVertical;
+             || input.Renderer()->Style().UsedAppearance() == krys::web::css::computed::Appearance::SliderVertical;
     }
 
     // FIXME: Find a way to cascade appearance and adjust heights, and get rid of this class.
@@ -437,11 +437,11 @@ namespace krys::web::html
     auto elementStyle = ResolveStyle(resolutionContext);
     switch (hostStyle->UsedAppearance())
     {
-      case StyleAppearance::SliderVertical:
-        elementStyle.Style->SetUsedAppearance(StyleAppearance::SliderThumbVertical);
+      case krys::web::css::computed::Appearance::SliderVertical:
+        elementStyle.Style->SetUsedAppearance(krys::web::css::computed::Appearance::SliderThumbVertical);
         break;
-      case StyleAppearance::SliderHorizontal:
-        elementStyle.Style->SetUsedAppearance(StyleAppearance::SliderThumbHorizontal);
+      case krys::web::css::computed::Appearance::SliderHorizontal:
+        elementStyle.Style->SetUsedAppearance(krys::web::css::computed::Appearance::SliderThumbHorizontal);
         break;
       default: break;
     }

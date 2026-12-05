@@ -1173,7 +1173,8 @@ namespace krys::web
     {
       return false;
     }
-    return node->Renderer() && (node->Renderer()->Style().UsedUserSelect() == UserSelect::None);
+    return node->Renderer()
+           && (node->Renderer()->Style().UsedUserSelect() == css::computed::UserSelect::None);
   }
 
   bool Position::NodeIsUserSelectAll(const Node *node) noexcept
@@ -1183,7 +1184,7 @@ namespace krys::web
       return false;
     }
     auto *renderer = node->Renderer();
-    return renderer && renderer->Style().UsedUserSelect() == UserSelect::All;
+    return renderer && renderer->Style().UsedUserSelect() == css::computed::UserSelect::All;
   }
 
   RefPtr<Node> Position::RootUserSelectAllForNode(Node *node) noexcept

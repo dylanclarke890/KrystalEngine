@@ -993,7 +993,7 @@ namespace krys::web
     textBlockStyle.SetDirection(parentStyle.GetWritingMode().ComputedTextDirection());
     textBlockStyle.SetUnicodeBidi(parentStyle.UnicodeBidi());
 
-    if (parentStyle.FieldSizing() == FieldSizing::Content)
+    if (parentStyle.FieldSizing() == css::computed::FieldSizing::Content)
     {
       textBlockStyle.SetLogicalMinWidth(css::computed::MinimumSize::Fixed {static_cast<float>(CaretWidth())});
     }

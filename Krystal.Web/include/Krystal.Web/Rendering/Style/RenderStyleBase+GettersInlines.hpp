@@ -166,7 +166,7 @@ namespace krys::web
     return _computedStyle.EffectiveDisplay();
   }
 
-  inline StyleAppearance RenderStyleBase::UsedAppearance() const noexcept
+  inline css::computed::Appearance RenderStyleBase::UsedAppearance() const noexcept
   {
     return _computedStyle.UsedAppearance();
   }
@@ -504,7 +504,7 @@ namespace krys::web
 
   // MARK: - Properties/descriptors that are not yet generated
 
-  inline CursorType RenderStyleBase::GetCursorType() const noexcept
+  inline css::computed::CursorType RenderStyleBase::GetCursorType() const noexcept
   {
     return _computedStyle.GetCursorType();
   }

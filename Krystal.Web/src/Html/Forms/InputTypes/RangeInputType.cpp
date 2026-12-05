@@ -134,7 +134,7 @@ namespace krys::web::html
     bool isVertical = false;
     if (auto *renderer = element->Renderer())
     {
-      isVertical = renderer->Style().UsedAppearance() == StyleAppearance::SliderVertical;
+      isVertical = renderer->Style().UsedAppearance() == css::computed::Appearance::SliderVertical;
     }
 
     Decimal newValue;

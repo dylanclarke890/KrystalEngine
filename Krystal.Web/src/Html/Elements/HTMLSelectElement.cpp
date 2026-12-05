@@ -1777,7 +1777,7 @@ namespace krys::web
   {
     if (UsesMenuList())
     {
-      if (style.UsedAppearance() == StyleAppearance::BaseSelect)
+      if (style.UsedAppearance() == css::computed::Appearance::BaseSelect)
       {
         return HTMLFormControlElement::CreateElementRenderer(krys::move(style));
       }

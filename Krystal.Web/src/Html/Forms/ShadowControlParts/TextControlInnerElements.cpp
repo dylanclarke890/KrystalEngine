@@ -233,7 +233,7 @@ namespace krys::web::html
       SearchFieldStyleHasExplicitlySpecifiedTextFieldAppearance(const RenderStyle &style) noexcept
     {
       auto appearance = style.Appearance();
-      return appearance == StyleAppearance::TextField && appearance == style.UsedAppearance();
+      return appearance == krys::web::css::computed::Appearance::TextField && appearance == style.UsedAppearance();
     }
   }
 
@@ -268,7 +268,8 @@ namespace krys::web::html
     // By default, input[type=search] can use either the searchfield or textfield appearance depending
     // on the platform and writing mode. Only adjust the style when that default is used.
     auto usedAppearance = shadowHostStyle->UsedAppearance();
-    if (usedAppearance != StyleAppearance::SearchField && usedAppearance != StyleAppearance::TextField)
+    if (usedAppearance != krys::web::css::computed::Appearance::SearchField
+        && usedAppearance != krys::web::css::computed::Appearance::TextField)
     {
       _canAdjustStyleForAppearance = false;
       return ResolveStyle(resolutionContext);

@@ -343,7 +343,7 @@ namespace krys::web
 
   uint32 RenderListBox::Size() const noexcept
   {
-    if (Style().FieldSizing() == FieldSizing::Content)
+    if (Style().FieldSizing() == css::computed::FieldSizing::Content)
     {
       return static_cast<uint32>(NumItems());
     }
@@ -1308,7 +1308,8 @@ namespace krys::web
   Ref<Scrollbar> RenderListBox::CreateScrollbar(ScrollbarOrientation orientation) noexcept
   {
     auto widget = Scrollbar::CreateNativeScrollbar(
-      *this, orientation, RenderTheme::Singleton().ScrollbarWidthStyleForPart(StyleAppearance::Listbox));
+      *this, orientation,
+      RenderTheme::Singleton().ScrollbarWidthStyleForPart(css::computed::Appearance::Listbox));
     DidAddScrollbar(widget.get(), orientation);
     return widget;
   }

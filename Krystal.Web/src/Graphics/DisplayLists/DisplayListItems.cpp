@@ -478,7 +478,7 @@ namespace krys::web::display_list
     return *_part;
   }
 
-  StyleAppearance DrawControlPart::GetType() const noexcept
+  css::computed::Appearance DrawControlPart::GetType() const noexcept
   {
     return _part->GetType();
   }

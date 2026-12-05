@@ -17,8 +17,8 @@
 
 namespace krys::web::layout::tests
 {
-  using web::tests::MouseEventAt;
   using style::tests::ResolverFixture;
+  using web::tests::MouseEventAt;
 
   TEST_CASE_METHOD(css::tests::ValueFixture, "RenderTextControl: fields and text areas",
                    "[Rendering][RenderTextControl]")
@@ -125,14 +125,14 @@ layer at (447,18) size 51x10
   {
     web::tests::EditorFixture fixture(u8"<textarea id=area></textarea>");
     auto &area = fixture.ById(u8"area");
-    CHECK(area.Renderer()->Style().Resize() == style::Resize::None);
+    CHECK(area.Renderer()->Style().Resize() == css::computed::Resize::None);
 
     auto settings = Settings::Create();
     settings->TextAreasAreResizable = true;
     fixture.Document->SetSettings(krys::move(settings));
     fixture.Document->ScheduleFullStyleRebuild();
     (void)fixture.Document->UpdateLayout();
-    CHECK(area.Renderer()->Style().Resize() == style::Resize::Both);
+    CHECK(area.Renderer()->Style().Resize() == css::computed::Resize::Both);
     CHECK(Downcast<RenderBox>(area.Renderer())->Layer()->CanResize());
   }
 }

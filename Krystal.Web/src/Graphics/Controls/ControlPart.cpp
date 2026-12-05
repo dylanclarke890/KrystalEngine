@@ -29,7 +29,7 @@
 
 namespace krys::web
 {
-  ControlPart::ControlPart(StyleAppearance type) noexcept : _type(type)
+  ControlPart::ControlPart(krys::web::css::computed::Appearance type) noexcept : _type(type)
   {
   }
 

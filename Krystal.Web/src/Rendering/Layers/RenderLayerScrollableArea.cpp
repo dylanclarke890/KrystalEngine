@@ -650,7 +650,7 @@ namespace krys::web
     bool haveNonOverlayVerticalScrollbar = isNonOverlayScrollbar(_vBar.get());
     bool placeVerticalScrollbarOnTheLeft = ShouldPlaceVerticalScrollbarOnLeft();
     bool haveResizer =
-      renderBox.Style().Resize() != style::Resize::None && !renderBox.Style().GetPseudoElementType();
+      renderBox.Style().Resize() != css::computed::Resize::None && !renderBox.Style().GetPseudoElementType();
     bool scrollbarsAvoidCorner =
       ((haveNonOverlayHorizontalScrollbar && haveNonOverlayVerticalScrollbar)
        || (haveResizer && (haveNonOverlayHorizontalScrollbar || haveNonOverlayVerticalScrollbar)))
@@ -923,7 +923,7 @@ namespace krys::web
 
   bool RenderLayerScrollableArea::HasOverflowControls() const noexcept
   {
-    return _hBar || _vBar || _layer.Renderer().Style().Resize() != style::Resize::None;
+    return _hBar || _vBar || _layer.Renderer().Style().Resize() != css::computed::Resize::None;
   }
 
   bool RenderLayerScrollableArea::PositionOverflowControls(const SizeI &offsetFromRoot) noexcept
@@ -1148,7 +1148,7 @@ namespace krys::web
     }
 
     // List box parts handle the scrollbars by themselves so we have nothing to do.
-    if (box->Style().UsedAppearance() == StyleAppearance::Listbox)
+    if (box->Style().UsedAppearance() == css::computed::Appearance::Listbox)
     {
       return;
     }
@@ -1178,7 +1178,7 @@ namespace krys::web
     krys_debug_assert(box);
 
     // List box parts handle the scrollbars by themselves so we have nothing to do.
-    if (box->Style().UsedAppearance() == StyleAppearance::Listbox)
+    if (box->Style().UsedAppearance() == css::computed::Appearance::Listbox)
     {
       return;
     }
@@ -1586,7 +1586,7 @@ namespace krys::web
                                                const LayoutRect &damageRect) noexcept
   {
     auto &renderer = _layer.Renderer();
-    if (renderer.Style().Resize() == style::Resize::None)
+    if (renderer.Style().Resize() == css::computed::Resize::None)
     {
       return;
     }
@@ -1704,7 +1704,7 @@ namespace krys::web
     auto rects = OverflowControlsRects();
 
     auto &renderer = _layer.Renderer();
-    if (renderer.Style().Resize() != style::Resize::None)
+    if (renderer.Style().Resize() != css::computed::Resize::None)
     {
       if (rects.Resizer.Contains(localPoint))
       {

@@ -1031,7 +1031,8 @@ namespace krys::web
         continue;
       }
       child.SetHasOutlineAutoAncestor(hasOutlineAuto);
-      bool childHasOutlineAuto = child.OutlineStyleForRepaint().OutlineStyle() == OutlineStyle::Auto;
+      bool childHasOutlineAuto =
+        child.OutlineStyleForRepaint().OutlineStyle() == css::computed::OutlineStyle::Auto;
       if (childHasOutlineAuto)
       {
         continue;
@@ -1414,8 +1415,8 @@ namespace krys::web
       }
     }
 
-    bool hadOutlineAuto = oldStyle && oldStyle->OutlineStyle() == OutlineStyle::Auto;
-    bool hasOutlineAuto = OutlineStyleForRepaint().OutlineStyle() == OutlineStyle::Auto;
+    bool hadOutlineAuto = oldStyle && oldStyle->OutlineStyle() == css::computed::OutlineStyle::Auto;
+    bool hasOutlineAuto = OutlineStyleForRepaint().OutlineStyle() == css::computed::OutlineStyle::Auto;
     if (hasOutlineAuto != hadOutlineAuto)
     {
       UpdateOutlineAutoAncestor(hasOutlineAuto);
@@ -1764,7 +1765,7 @@ namespace krys::web
   {
     // If the element is unselectable, or we are only painting the selection,
     // don't override the foreground color with the selection foreground color.
-    if (Style().UsedUserSelect() == UserSelect::None
+    if (Style().UsedUserSelect() == css::computed::UserSelect::None
         || (View().FrameView().GetPaintBehavior().ContainsAny(
           {PaintBehavior::SelectionOnly, PaintBehavior::SelectionAndBackgroundsOnly})))
     {
@@ -1876,7 +1877,7 @@ namespace krys::web
 
   Colour RenderElement::SelectionBackgroundColor() const noexcept
   {
-    if (Style().UsedUserSelect() == UserSelect::None)
+    if (Style().UsedUserSelect() == css::computed::UserSelect::None)
     {
       return {};
     }

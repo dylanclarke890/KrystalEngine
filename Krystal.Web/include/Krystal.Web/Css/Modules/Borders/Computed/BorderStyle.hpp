@@ -81,27 +81,4 @@ namespace krys::web
     return static_cast<css::computed::BorderStyle>(static_cast<uint16>(valueID)
                                                    - static_cast<uint16>(css::ValueId::None));
   }
-
-#define KRYS_MAPPING_TYPE OutlineStyle
-#define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
-  CASE(Auto)                                                                                                 \
-  CASE(None)                                                                                                 \
-  CASE(Inset) CASE(Groove) CASE(Ridge) CASE(Outset) CASE(Dotted) CASE(Dashed) CASE(Solid) CASE(Double)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(CompositeOperator e) noexcept
-  {
-    switch (e)
-    {
-      case CompositeOperator::SourceOver: return css::ValueId::Add;
-      case CompositeOperator::SourceIn:   return css::ValueId::Intersect;
-      case CompositeOperator::SourceOut:  return css::ValueId::Subtract;
-      case CompositeOperator::Xor:        return css::ValueId::Exclude;
-      default:                            break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
 }

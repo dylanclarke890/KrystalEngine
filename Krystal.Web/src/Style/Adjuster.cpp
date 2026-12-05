@@ -652,8 +652,9 @@ namespace krys::web::style
       if (auto *input = DynamicDowncast<HTMLInputElement>(DynamicDowncast<HTMLElement>(element));
           input && input->IsPasswordField())
       {
-        style.SetTextSecurity(style.InputSecurity() == InputSecurity::Auto ? TextSecurity::Disc
-                                                                           : TextSecurity::None);
+        style.SetTextSecurity(style.InputSecurity() == css::computed::InputSecurity::Auto
+                                ? TextSecurity::Disc
+                                : TextSecurity::None);
       }
 
       // Disallow -internal-user-modify on ::pseudo elements, except if that pseudo-element targets a slot,

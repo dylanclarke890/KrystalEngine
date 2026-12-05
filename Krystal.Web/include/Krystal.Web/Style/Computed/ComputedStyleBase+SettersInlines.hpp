@@ -222,7 +222,7 @@ namespace krys::web::style
     _nonInheritedFlags.EffectiveDisplay = static_cast<unsigned>(EffectiveDisplay);
   }
 
-  inline void ComputedStyleBase::SetUsedAppearance(StyleAppearance a) noexcept
+  inline void ComputedStyleBase::SetUsedAppearance(css::computed::Appearance a) noexcept
   {
     KRYS_SET_NESTED(_nonInheritedData, MiscData, UsedAppearance, static_cast<unsigned>(a));
   }

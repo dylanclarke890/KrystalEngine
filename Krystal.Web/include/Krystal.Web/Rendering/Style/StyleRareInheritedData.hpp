@@ -37,6 +37,8 @@
 #include "Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/BlockEllipsis.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarColor.hpp"
+#include "Krystal.Web/Css/Modules/UI/Computed/AccentColor.hpp"
+#include "Krystal.Web/Css/Modules/UI/Computed/Cursor.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp"
 #include "Krystal.Web/Style/Values/FillStroke/StrokeMiterlimit.hpp"
@@ -62,8 +64,6 @@
 #include "Krystal.Web/Style/Values/TextDecoration/TextShadow.hpp"
 #include "Krystal.Web/Style/Values/TextDecoration/TextUnderlineOffset.hpp"
 #include "Krystal.Web/Style/Values/TextDecoration/TextUnderlinePosition.hpp"
-#include "Krystal.Web/Style/Values/UI/AccentColor.hpp"
-#include "Krystal.Web/Style/Values/UI/Cursor.hpp"
 
 #include "Krystal.Web/Css/Modules/ColorAdjust/Computed/ColorScheme.hpp"
 
@@ -94,7 +94,7 @@ namespace krys::web
     css::computed::Color TextEmphasisColor;
     css::computed::Color CaretColor;
 
-    style::AccentColor AccentColor;
+    css::computed::AccentColor AccentColor;
 
     css::computed::ScrollbarColor ScrollbarColor;
 
@@ -106,7 +106,7 @@ namespace krys::web
 
     css::computed::ColorScheme ColorScheme;
 
-    style::Cursor::ImagesType CursorImages;
+    css::computed::Cursor::ImagesType CursorImages;
 
     css::computed::ListStyleType ListStyleType;
     css::computed::BlockEllipsis BlockEllipsis;

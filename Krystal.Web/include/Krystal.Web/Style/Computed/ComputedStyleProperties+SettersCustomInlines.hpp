@@ -119,7 +119,7 @@ namespace krys::web::style
 
   // FIXME: Support properties that set more than one value when set.
 
-  inline void ComputedStyleProperties::SetAppearance(StyleAppearance appearance) noexcept
+  inline void ComputedStyleProperties::SetAppearance(css::computed::Appearance appearance) noexcept
   {
     KRYS_SET_NESTED_PAIR(_nonInheritedData, MiscData, Appearance, static_cast<unsigned>(appearance),
                          UsedAppearance, static_cast<unsigned>(appearance));
@@ -145,7 +145,7 @@ namespace krys::web::style
                          static_cast<uint8>(index._isAuto), SpecifiedZIndexValue, index._value);
   }
 
-  inline void ComputedStyleProperties::SetCursor(style::Cursor cursor) noexcept
+  inline void ComputedStyleProperties::SetCursor(css::computed::Cursor cursor) noexcept
   {
     _inheritedFlags.CursorType = static_cast<unsigned>(cursor.Predefined);
     KRYS_SET(_rareInheritedData, CursorImages, krys::move(cursor.Images));

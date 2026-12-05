@@ -74,19 +74,20 @@ namespace krys::web::tests
   TEST_CASE("Outline values", "[Rendering][Style]")
   {
     OutlineValue initial;
-    CHECK(static_cast<OutlineStyle>(initial.OutlineStyle) == OutlineStyle::None);
+    CHECK(static_cast<css::computed::OutlineStyle>(initial.OutlineStyle)
+          == css::computed::OutlineStyle::None);
     CHECK_FALSE(initial.NonZero());
     CHECK_FALSE(initial.IsVisible());
 
     OutlineValue outline;
-    outline.OutlineStyle = static_cast<uint8>(OutlineStyle::Auto);
+    outline.OutlineStyle = static_cast<uint8>(css::computed::OutlineStyle::Auto);
     outline.OutlineColor = css::computed::Color {Colour {Colour::black}};
     CHECK(outline.IsVisible());
 
-    CHECK(ToBorderStyle(OutlineStyle::Dashed) == css::computed::BorderStyle::Dashed);
-    CHECK(ToBorderStyle(OutlineStyle::None) == css::computed::BorderStyle::None);
+    CHECK(ToBorderStyle(css::computed::OutlineStyle::Dashed) == css::computed::BorderStyle::Dashed);
+    CHECK(ToBorderStyle(css::computed::OutlineStyle::None) == css::computed::BorderStyle::None);
     // `auto` has no border style.
-    CHECK_FALSE(ToBorderStyle(OutlineStyle::Auto));
+    CHECK_FALSE(ToBorderStyle(css::computed::OutlineStyle::Auto));
   }
 
   TEST_CASE("Counter directives", "[Rendering][Style]")

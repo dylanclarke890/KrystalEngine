@@ -83,27 +83,28 @@ namespace krys::web
 
   RenderTheme::~RenderTheme() noexcept = default;
 
-  StyleAppearance RenderTheme::AdjustAppearanceForElement(RenderStyle &style, const RenderStyle &parentStyle,
-                                                          const web::Element *element,
-                                                          StyleAppearance autoAppearance) noexcept
+  css::computed::Appearance
+    RenderTheme::AdjustAppearanceForElement(RenderStyle &style, const RenderStyle &parentStyle,
+                                            const web::Element *element,
+                                            css::computed::Appearance autoAppearance) noexcept
   {
     if (!element)
     {
-      style.SetUsedAppearance(StyleAppearance::None);
-      return StyleAppearance::None;
+      style.SetUsedAppearance(css::computed::Appearance::None);
+      return css::computed::Appearance::None;
     }
 
     // Each user agent part for input type='color' controls
-    // should use StyleAppearance::None if their parent is
+    // should use Appearance::None if their parent is
     // using primitive appearance.
 
-    if ((autoAppearance == StyleAppearance::ColorWellSwatch
-         || autoAppearance == StyleAppearance::ColorWellSwatchOverlay
-         || autoAppearance == StyleAppearance::ColorWellSwatchWrapper)
-        && (parentStyle.UsedAppearance() == StyleAppearance::None))
+    if ((autoAppearance == css::computed::Appearance::ColorWellSwatch
+         || autoAppearance == css::computed::Appearance::ColorWellSwatchOverlay
+         || autoAppearance == css::computed::Appearance::ColorWellSwatchWrapper)
+        && (parentStyle.UsedAppearance() == css::computed::Appearance::None))
     {
-      style.SetUsedAppearance(StyleAppearance::None);
-      return StyleAppearance::None;
+      style.SetUsedAppearance(css::computed::Appearance::None);
+      return css::computed::Appearance::None;
     }
 
     auto appearance = style.UsedAppearance();
@@ -114,7 +115,7 @@ namespace krys::web
 
     // Everything but a drop-down box's select and its picker renders as for 'auto'.
     // https://drafts.csswg.org/css-ui-4/#appearance-switching
-    if (appearance == StyleAppearance::BaseSelect)
+    if (appearance == css::computed::Appearance::BaseSelect)
     {
       auto *select = DynamicDowncast<HTMLSelectElement>(*element);
       if ((select && select->UsesMenuList())
@@ -129,12 +130,15 @@ namespace krys::web
 
     // Aliases of 'auto'.
     // https://drafts.csswg.org/css-ui-4/#typedef-appearance-compat-auto
-    if (appearance == StyleAppearance::Auto || appearance == StyleAppearance::SearchField
-        || appearance == StyleAppearance::TextArea || appearance == StyleAppearance::Checkbox
-        || appearance == StyleAppearance::Radio || appearance == StyleAppearance::Listbox
-        || appearance == StyleAppearance::Meter || appearance == StyleAppearance::ProgressBar
-        || appearance == StyleAppearance::SquareButton || appearance == StyleAppearance::PushButton
-        || appearance == StyleAppearance::SliderHorizontal || appearance == StyleAppearance::Menulist)
+    if (appearance == css::computed::Appearance::Auto || appearance == css::computed::Appearance::SearchField
+        || appearance == css::computed::Appearance::TextArea
+        || appearance == css::computed::Appearance::Checkbox || appearance == css::computed::Appearance::Radio
+        || appearance == css::computed::Appearance::Listbox || appearance == css::computed::Appearance::Meter
+        || appearance == css::computed::Appearance::ProgressBar
+        || appearance == css::computed::Appearance::SquareButton
+        || appearance == css::computed::Appearance::PushButton
+        || appearance == css::computed::Appearance::SliderHorizontal
+        || appearance == css::computed::Appearance::Menulist)
     {
       style.SetUsedAppearance(autoAppearance);
       return autoAppearance;
@@ -142,9 +146,10 @@ namespace krys::web
 
     // The following keywords should work well for some element types
     // even if their default appearances are different from the keywords.
-    if (appearance == StyleAppearance::Button)
+    if (appearance == css::computed::Appearance::Button)
     {
-      if (autoAppearance == StyleAppearance::PushButton || autoAppearance == StyleAppearance::SquareButton)
+      if (autoAppearance == css::computed::Appearance::PushButton
+          || autoAppearance == css::computed::Appearance::SquareButton)
       {
         return appearance;
       }
@@ -152,9 +157,9 @@ namespace krys::web
       return autoAppearance;
     }
 
-    if (appearance == StyleAppearance::MenulistButton)
+    if (appearance == css::computed::Appearance::MenulistButton)
     {
-      if (autoAppearance == StyleAppearance::Menulist)
+      if (autoAppearance == css::computed::Appearance::Menulist)
       {
         return appearance;
       }
@@ -164,7 +169,7 @@ namespace krys::web
 
     auto *inputElement = DynamicDowncast<web::HTMLInputElement>(element);
 
-    if (appearance == StyleAppearance::TextField)
+    if (appearance == css::computed::Appearance::TextField)
     {
       if (inputElement && inputElement->IsSearchField())
       {
@@ -174,7 +179,7 @@ namespace krys::web
       return autoAppearance;
     }
 
-    if (appearance == StyleAppearance::SliderVertical)
+    if (appearance == css::computed::Appearance::SliderVertical)
     {
       if (inputElement && inputElement->IsRangeControl())
       {
@@ -217,8 +222,8 @@ namespace krys::web
   {
     auto autoAppearance = AutoAppearanceForElement(style, element);
     auto appearance = AdjustAppearanceForElement(style, parentStyle, element, autoAppearance);
-    if (appearance == StyleAppearance::None || appearance == StyleAppearance::Base
-        || appearance == StyleAppearance::BaseSelect)
+    if (appearance == css::computed::Appearance::None || appearance == css::computed::Appearance::Base
+        || appearance == css::computed::Appearance::BaseSelect)
     {
       return;
     }
@@ -247,24 +252,26 @@ namespace krys::web
     {
       switch (appearance)
       {
-        case StyleAppearance::Menulist: appearance = StyleAppearance::MenulistButton; break;
-        default:                        appearance = StyleAppearance::None; break;
+        case css::computed::Appearance::Menulist:
+          appearance = css::computed::Appearance::MenulistButton;
+          break;
+        default: appearance = css::computed::Appearance::None; break;
       }
 
       style.SetUsedAppearance(appearance);
     }
 
-    if (appearance == StyleAppearance::SearchField
+    if (appearance == css::computed::Appearance::SearchField
         && SearchFieldShouldAppearAsTextField(style, element->NodeDocument().GetSettings()))
     {
-      appearance = StyleAppearance::TextField;
+      appearance = css::computed::Appearance::TextField;
       style.SetUsedAppearance(appearance);
     }
 
-    if (!hasAppearanceFromUAStyle && autoAppearance == StyleAppearance::None
+    if (!hasAppearanceFromUAStyle && autoAppearance == css::computed::Appearance::None
         && !style.BorderAndBackgroundEqual(RenderStyle::DefaultStyleSingleton()))
     {
-      style.SetUsedAppearance(StyleAppearance::None);
+      style.SetUsedAppearance(css::computed::Appearance::None);
     }
 
     if (!style.HasUsedAppearance())
@@ -279,47 +286,49 @@ namespace krys::web
 
     switch (appearance)
     {
-      case StyleAppearance::Checkbox:               return AdjustCheckboxStyle(style, element);
-      case StyleAppearance::Radio:                  return AdjustRadioStyle(style, element);
-      case StyleAppearance::ColorWell:              return AdjustColorWellStyle(style, element);
-      case StyleAppearance::ColorWellSwatch:        return AdjustColorWellSwatchStyle(style, element);
-      case StyleAppearance::ColorWellSwatchOverlay: return AdjustColorWellSwatchOverlayStyle(style, element);
-      case StyleAppearance::ColorWellSwatchWrapper: return AdjustColorWellSwatchWrapperStyle(style, element);
-      case StyleAppearance::PushButton:
-      case StyleAppearance::SquareButton:
-      case StyleAppearance::DefaultButton:
-      case StyleAppearance::Button:                 return AdjustButtonStyle(style, element);
-      case StyleAppearance::InnerSpinButton:        return AdjustInnerSpinButtonStyle(style, element);
-      case StyleAppearance::TextField:              return AdjustTextFieldStyle(style, element);
-      case StyleAppearance::TextArea:               return AdjustTextAreaStyle(style, element);
-      case StyleAppearance::Menulist:               return AdjustMenuListStyle(style, element);
-      case StyleAppearance::MenulistButton:         return AdjustMenuListButtonStyle(style, element);
-      case StyleAppearance::SliderHorizontal:
-      case StyleAppearance::SliderVertical:         return AdjustSliderTrackStyle(style, element);
-      case StyleAppearance::SliderThumbHorizontal:
-      case StyleAppearance::SliderThumbVertical:    return AdjustSliderThumbStyle(style, element);
-      case StyleAppearance::SearchField:            return AdjustSearchFieldStyle(style, element);
-      case StyleAppearance::SearchFieldCancelButton:
+      case css::computed::Appearance::Checkbox:        return AdjustCheckboxStyle(style, element);
+      case css::computed::Appearance::Radio:           return AdjustRadioStyle(style, element);
+      case css::computed::Appearance::ColorWell:       return AdjustColorWellStyle(style, element);
+      case css::computed::Appearance::ColorWellSwatch: return AdjustColorWellSwatchStyle(style, element);
+      case css::computed::Appearance::ColorWellSwatchOverlay:
+        return AdjustColorWellSwatchOverlayStyle(style, element);
+      case css::computed::Appearance::ColorWellSwatchWrapper:
+        return AdjustColorWellSwatchWrapperStyle(style, element);
+      case css::computed::Appearance::PushButton:
+      case css::computed::Appearance::SquareButton:
+      case css::computed::Appearance::DefaultButton:
+      case css::computed::Appearance::Button:                return AdjustButtonStyle(style, element);
+      case css::computed::Appearance::InnerSpinButton:       return AdjustInnerSpinButtonStyle(style, element);
+      case css::computed::Appearance::TextField:             return AdjustTextFieldStyle(style, element);
+      case css::computed::Appearance::TextArea:              return AdjustTextAreaStyle(style, element);
+      case css::computed::Appearance::Menulist:              return AdjustMenuListStyle(style, element);
+      case css::computed::Appearance::MenulistButton:        return AdjustMenuListButtonStyle(style, element);
+      case css::computed::Appearance::SliderHorizontal:
+      case css::computed::Appearance::SliderVertical:        return AdjustSliderTrackStyle(style, element);
+      case css::computed::Appearance::SliderThumbHorizontal:
+      case css::computed::Appearance::SliderThumbVertical:   return AdjustSliderThumbStyle(style, element);
+      case css::computed::Appearance::SearchField:           return AdjustSearchFieldStyle(style, element);
+      case css::computed::Appearance::SearchFieldCancelButton:
         return AdjustSearchFieldCancelButtonStyle(style, element);
-      case StyleAppearance::SearchFieldDecoration:
+      case css::computed::Appearance::SearchFieldDecoration:
         return AdjustSearchFieldDecorationPartStyle(style, element);
-      case StyleAppearance::SearchFieldResultsDecoration:
+      case css::computed::Appearance::SearchFieldResultsDecoration:
         return AdjustSearchFieldResultsDecorationPartStyle(style, element);
-      case StyleAppearance::SearchFieldResultsButton:
+      case css::computed::Appearance::SearchFieldResultsButton:
         return AdjustSearchFieldResultsButtonStyle(style, element);
-      case StyleAppearance::ProgressBar: return AdjustProgressBarStyle(style, element);
-      case StyleAppearance::Meter:       return AdjustMeterStyle(style, element);
-      case StyleAppearance::ListButton:  return AdjustListButtonStyle(style, element);
-      default:                           break;
+      case css::computed::Appearance::ProgressBar: return AdjustProgressBarStyle(style, element);
+      case css::computed::Appearance::Meter:       return AdjustMeterStyle(style, element);
+      case css::computed::Appearance::ListButton:  return AdjustListButtonStyle(style, element);
+      default:                                     break;
     }
   }
 
-  StyleAppearance RenderTheme::AutoAppearanceForElement(RenderStyle &style,
-                                                        const web::Element *elementPtr) noexcept
+  css::computed::Appearance RenderTheme::AutoAppearanceForElement(RenderStyle &style,
+                                                                  const web::Element *elementPtr) noexcept
   {
     if (!elementPtr)
     {
-      return StyleAppearance::None;
+      return css::computed::Appearance::None;
     }
 
     const auto &element = *elementPtr;
@@ -328,73 +337,74 @@ namespace krys::web
     {
       if (input->IsTextButton())
       {
-        return StyleAppearance::Button;
+        return css::computed::Appearance::Button;
       }
 
       if (input->IsCheckbox())
       {
-        return StyleAppearance::Checkbox;
+        return css::computed::Appearance::Checkbox;
       }
 
       if (input->IsRadioButton())
       {
-        return StyleAppearance::Radio;
+        return css::computed::Appearance::Radio;
       }
 
       if (input->IsSearchField())
       {
-        return StyleAppearance::SearchField;
+        return css::computed::Appearance::SearchField;
       }
 
       if (input->IsDateField() || input->IsDateTimeLocalField() || input->IsMonthField()
           || input->IsTimeField() || input->IsWeekField())
       {
-        return StyleAppearance::TextField;
+        return css::computed::Appearance::TextField;
       }
 
       if (input->IsColorControl())
       {
-        return StyleAppearance::ColorWell;
+        return css::computed::Appearance::ColorWell;
       }
 
       if (input->IsRangeControl())
       {
-        return style.GetWritingMode().IsHorizontal() ? StyleAppearance::SliderHorizontal
-                                                     : StyleAppearance::SliderVertical;
+        return style.GetWritingMode().IsHorizontal() ? css::computed::Appearance::SliderHorizontal
+                                                     : css::computed::Appearance::SliderVertical;
       }
 
       if (input->IsTextField())
       {
-        return StyleAppearance::TextField;
+        return css::computed::Appearance::TextField;
       }
 
       // <input type=hidden|image|file>
-      return StyleAppearance::None;
+      return css::computed::Appearance::None;
     }
 
     if (Is<HTMLButtonElement>(element))
     {
-      return StyleAppearance::Button;
+      return css::computed::Appearance::Button;
     }
 
     if (const auto *select = DynamicDowncast<HTMLSelectElement>(element))
     {
-      return select->UsesMenuList() ? StyleAppearance::Menulist : StyleAppearance::Listbox;
+      return select->UsesMenuList() ? css::computed::Appearance::Menulist
+                                    : css::computed::Appearance::Listbox;
     }
 
     if (Is<HTMLTextAreaElement>(element))
     {
-      return StyleAppearance::TextArea;
+      return css::computed::Appearance::TextArea;
     }
 
     if (Is<HTMLMeterElement>(element))
     {
-      return StyleAppearance::Meter;
+      return css::computed::Appearance::Meter;
     }
 
     if (Is<HTMLProgressElement>(element))
     {
-      return StyleAppearance::ProgressBar;
+      return css::computed::Appearance::ProgressBar;
     }
 
     if (element.IsInUserAgentShadowTree())
@@ -403,51 +413,51 @@ namespace krys::web
 
       if (part == css::user_agent_parts::WebkitListButton())
       {
-        return StyleAppearance::ListButton;
+        return css::computed::Appearance::ListButton;
       }
 
       // FIXME: The colour swatch parts, with colour inputs (G14d4).
 
       if (part == css::user_agent_parts::WebkitSearchCancelButton())
       {
-        return StyleAppearance::SearchFieldCancelButton;
+        return css::computed::Appearance::SearchFieldCancelButton;
       }
 
       if (const auto *button = DynamicDowncast<html::SearchFieldResultsButtonElement>(element))
       {
         if (!button->CanAdjustStyleForAppearance())
         {
-          return StyleAppearance::None;
+          return css::computed::Appearance::None;
         }
 
         if (part == css::user_agent_parts::WebkitSearchDecoration())
         {
-          return StyleAppearance::SearchFieldDecoration;
+          return css::computed::Appearance::SearchFieldDecoration;
         }
 
         if (part == css::user_agent_parts::WebkitSearchResultsDecoration())
         {
-          return StyleAppearance::SearchFieldResultsDecoration;
+          return css::computed::Appearance::SearchFieldResultsDecoration;
         }
 
         if (part == css::user_agent_parts::WebkitSearchResultsButton())
         {
-          return StyleAppearance::SearchFieldResultsButton;
+          return css::computed::Appearance::SearchFieldResultsButton;
         }
       }
 
       if (part == css::user_agent_parts::WebkitSliderThumb())
       {
-        return StyleAppearance::SliderThumbHorizontal;
+        return css::computed::Appearance::SliderThumbHorizontal;
       }
 
       if (part == css::user_agent_parts::WebkitInnerSpinButton())
       {
-        return StyleAppearance::InnerSpinButton;
+        return css::computed::Appearance::InnerSpinButton;
       }
     }
 
-    return StyleAppearance::None;
+    return css::computed::Appearance::None;
   }
 
   namespace
@@ -547,63 +557,63 @@ namespace krys::web
 
     switch (appearance)
     {
-      case StyleAppearance::None:
-      case StyleAppearance::Auto:
-      case StyleAppearance::Base:
-      case StyleAppearance::BaseSelect:                   break;
+      case css::computed::Appearance::None:
+      case css::computed::Appearance::Auto:
+      case css::computed::Appearance::Base:
+      case css::computed::Appearance::BaseSelect:                   break;
 
-      case StyleAppearance::Checkbox:
-      case StyleAppearance::Radio:                        return ToggleButtonPart::Create(appearance);
+      case css::computed::Appearance::Checkbox:
+      case css::computed::Appearance::Radio:                        return ToggleButtonPart::Create(appearance);
 
-      case StyleAppearance::PushButton:
-      case StyleAppearance::SquareButton:
-      case StyleAppearance::Button:
-      case StyleAppearance::DefaultButton:                return ButtonPart::Create(appearance);
+      case css::computed::Appearance::PushButton:
+      case css::computed::Appearance::SquareButton:
+      case css::computed::Appearance::Button:
+      case css::computed::Appearance::DefaultButton:                return ButtonPart::Create(appearance);
 
-      case StyleAppearance::Menulist:                     return MenuListPart::Create();
+      case css::computed::Appearance::Menulist:                     return MenuListPart::Create();
 
-      case StyleAppearance::MenulistButton:               return MenuListButtonPart::Create();
+      case css::computed::Appearance::MenulistButton:               return MenuListButtonPart::Create();
 
-      case StyleAppearance::Meter:                        return MeterPart::Create();
+      case css::computed::Appearance::Meter:                        return MeterPart::Create();
 
-      case StyleAppearance::ProgressBar:                  return ProgressBarPart::Create();
+      case css::computed::Appearance::ProgressBar:                  return ProgressBarPart::Create();
 
-      case StyleAppearance::SliderHorizontal:
-      case StyleAppearance::SliderVertical:               return SliderTrackPart::Create(appearance);
+      case css::computed::Appearance::SliderHorizontal:
+      case css::computed::Appearance::SliderVertical:               return SliderTrackPart::Create(appearance);
 
-      case StyleAppearance::SearchField:                  return SearchFieldPart::Create();
+      case css::computed::Appearance::SearchField:                  return SearchFieldPart::Create();
 
-      case StyleAppearance::Listbox:
-      case StyleAppearance::TextArea:                     return TextAreaPart::Create(appearance);
+      case css::computed::Appearance::Listbox:
+      case css::computed::Appearance::TextArea:                     return TextAreaPart::Create(appearance);
 
-      case StyleAppearance::TextField:                    return TextFieldPart::Create();
+      case css::computed::Appearance::TextField:                    return TextFieldPart::Create();
 
-      case StyleAppearance::ColorWellSwatch:
-      case StyleAppearance::ColorWellSwatchOverlay:
-      case StyleAppearance::ColorWellSwatchWrapper:       break;
+      case css::computed::Appearance::ColorWellSwatch:
+      case css::computed::Appearance::ColorWellSwatchOverlay:
+      case css::computed::Appearance::ColorWellSwatchWrapper:       break;
 
-      case StyleAppearance::ColorWell:                    return ColorWellPart::Create();
+      case css::computed::Appearance::ColorWell:                    return ColorWellPart::Create();
 
-      case StyleAppearance::InnerSpinButton:              return InnerSpinButtonPart::Create();
+      case css::computed::Appearance::InnerSpinButton:              return InnerSpinButtonPart::Create();
 
       // NOLINTNEXTLINE(bugprone-branch-clone): kept with their own appearances.
       // NOLINTNEXTLINE(bugprone-branch-clone): kept with their own appearances.
       // NOLINTNEXTLINE(bugprone-branch-clone): kept with their own appearances.
-      case StyleAppearance::ListButton:                   break;
+      case css::computed::Appearance::ListButton:                   break;
 
-      case StyleAppearance::SearchFieldDecoration:        break;
+      case css::computed::Appearance::SearchFieldDecoration:        break;
 
-      case StyleAppearance::SearchFieldResultsDecoration:
-      case StyleAppearance::SearchFieldResultsButton:     break;
+      case css::computed::Appearance::SearchFieldResultsDecoration:
+      case css::computed::Appearance::SearchFieldResultsButton:     break;
 
-      case StyleAppearance::SearchFieldCancelButton:      return SearchFieldCancelButtonPart::Create();
+      case css::computed::Appearance::SearchFieldCancelButton:      return SearchFieldCancelButtonPart::Create();
 
-      case StyleAppearance::SliderThumbHorizontal:
-      case StyleAppearance::SliderThumbVertical:          return SliderThumbPart::Create(appearance);
+      case css::computed::Appearance::SliderThumbHorizontal:
+      case css::computed::Appearance::SliderThumbVertical:          return SliderThumbPart::Create(appearance);
 
-      case StyleAppearance::Switch:
-      case StyleAppearance::SwitchThumb:
-      case StyleAppearance::SwitchTrack:                  break;
+      case css::computed::Appearance::Switch:
+      case css::computed::Appearance::SwitchThumb:
+      case css::computed::Appearance::SwitchTrack:                  break;
     }
 
     return nullptr;
@@ -650,7 +660,7 @@ namespace krys::web
         states.Add(ControlStyle::State::SpinUp);
       }
     }
-    if (IsFocused(renderer) && renderer.Style().OutlineStyle() == OutlineStyle::Auto)
+    if (IsFocused(renderer) && renderer.Style().OutlineStyle() == css::computed::OutlineStyle::Auto)
     {
       states.Add(ControlStyle::State::Focused);
     }
@@ -726,7 +736,7 @@ namespace krys::web
       }
 
       auto type = renderer->Style().UsedAppearance();
-      if (type == StyleAppearance::SearchFieldCancelButton)
+      if (type == css::computed::Appearance::SearchFieldCancelButton)
       {
         auto *element = renderer->GetElement();
         Node *input = dom::TreeTraversal::ShadowHost(*element);
@@ -834,41 +844,47 @@ namespace krys::web
     // FIXME: The media controls' parts, with media elements' default controls.
     switch (appearance)
     {
-      case StyleAppearance::Checkbox:  return PaintCheckbox(box, paintInfo, devicePixelSnappedRect);
-      case StyleAppearance::Radio:     return PaintRadio(box, paintInfo, devicePixelSnappedRect);
-      case StyleAppearance::ColorWell: return PaintColorWell(box, paintInfo, devicePixelSnappedRect);
-      case StyleAppearance::ColorWellSwatch:
+      case css::computed::Appearance::Checkbox: return PaintCheckbox(box, paintInfo, devicePixelSnappedRect);
+      case css::computed::Appearance::Radio:    return PaintRadio(box, paintInfo, devicePixelSnappedRect);
+      case css::computed::Appearance::ColorWell:
+        return PaintColorWell(box, paintInfo, devicePixelSnappedRect);
+      case css::computed::Appearance::ColorWellSwatch:
         return PaintColorWellSwatch(box, paintInfo, devicePixelSnappedRect);
-      case StyleAppearance::PushButton:
-      case StyleAppearance::SquareButton:
-      case StyleAppearance::DefaultButton:
-      case StyleAppearance::Button:        return PaintButton(box, paintInfo, devicePixelSnappedRect);
-      case StyleAppearance::Menulist:      return PaintMenuList(box, paintInfo, devicePixelSnappedRect);
-      case StyleAppearance::MenulistButton:
+      case css::computed::Appearance::PushButton:
+      case css::computed::Appearance::SquareButton:
+      case css::computed::Appearance::DefaultButton:
+      case css::computed::Appearance::Button:        return PaintButton(box, paintInfo, devicePixelSnappedRect);
+      case css::computed::Appearance::Menulist:      return PaintMenuList(box, paintInfo, devicePixelSnappedRect);
+      case css::computed::Appearance::MenulistButton:
         return PaintMenuListButton(box, paintInfo, devicePixelSnappedRect);
-      case StyleAppearance::Meter:            return PaintMeter(box, paintInfo, devicePixelSnappedRect);
-      case StyleAppearance::ProgressBar:      return PaintProgressBar(box, paintInfo, devicePixelSnappedRect);
-      case StyleAppearance::SliderHorizontal:
-      case StyleAppearance::SliderVertical:   return PaintSliderTrack(box, paintInfo, devicePixelSnappedRect);
-      case StyleAppearance::SliderThumbHorizontal:
-      case StyleAppearance::SliderThumbVertical:
+      case css::computed::Appearance::Meter: return PaintMeter(box, paintInfo, devicePixelSnappedRect);
+      case css::computed::Appearance::ProgressBar:
+        return PaintProgressBar(box, paintInfo, devicePixelSnappedRect);
+      case css::computed::Appearance::SliderHorizontal:
+      case css::computed::Appearance::SliderVertical:
+        return PaintSliderTrack(box, paintInfo, devicePixelSnappedRect);
+      case css::computed::Appearance::SliderThumbHorizontal:
+      case css::computed::Appearance::SliderThumbVertical:
         return PaintSliderThumb(box, paintInfo, devicePixelSnappedRect);
-      case StyleAppearance::TextField: return PaintTextField(box, paintInfo, devicePixelSnappedRect);
-      case StyleAppearance::TextArea:  return PaintTextArea(box, paintInfo, devicePixelSnappedRect);
-      case StyleAppearance::Listbox:   return true;
-      case StyleAppearance::InnerSpinButton:
+      case css::computed::Appearance::TextField:
+        return PaintTextField(box, paintInfo, devicePixelSnappedRect);
+      case css::computed::Appearance::TextArea: return PaintTextArea(box, paintInfo, devicePixelSnappedRect);
+      case css::computed::Appearance::Listbox:  return true;
+      case css::computed::Appearance::InnerSpinButton:
         return PaintInnerSpinButton(box, paintInfo, devicePixelSnappedRect);
-      case StyleAppearance::SearchField: return PaintSearchField(box, paintInfo, devicePixelSnappedRect);
-      case StyleAppearance::SearchFieldCancelButton:
+      case css::computed::Appearance::SearchField:
+        return PaintSearchField(box, paintInfo, devicePixelSnappedRect);
+      case css::computed::Appearance::SearchFieldCancelButton:
         return PaintSearchFieldCancelButton(box, paintInfo, devicePixelSnappedRect);
-      case StyleAppearance::SearchFieldDecoration:
+      case css::computed::Appearance::SearchFieldDecoration:
         return PaintSearchFieldDecorationPart(box, paintInfo, devicePixelSnappedRect);
-      case StyleAppearance::SearchFieldResultsDecoration:
+      case css::computed::Appearance::SearchFieldResultsDecoration:
         return PaintSearchFieldResultsDecorationPart(box, paintInfo, devicePixelSnappedRect);
-      case StyleAppearance::SearchFieldResultsButton:
+      case css::computed::Appearance::SearchFieldResultsButton:
         return PaintSearchFieldResultsButton(box, paintInfo, devicePixelSnappedRect);
-      case StyleAppearance::ListButton: return PaintListButton(box, paintInfo, devicePixelSnappedRect);
-      default:                          break;
+      case css::computed::Appearance::ListButton:
+        return PaintListButton(box, paintInfo, devicePixelSnappedRect);
+      default: break;
     }
 
     return true; // We don't support the appearance, so let the normal background/border paint.
@@ -884,12 +900,12 @@ namespace krys::web
     // Call the appropriate paint method based off the appearance value.
     switch (box.Style().UsedAppearance())
     {
-      case StyleAppearance::TextField:
-      case StyleAppearance::Listbox:
-      case StyleAppearance::TextArea:
-      case StyleAppearance::MenulistButton:
-      case StyleAppearance::SearchField:    return true;
-      default:                              break;
+      case css::computed::Appearance::TextField:
+      case css::computed::Appearance::Listbox:
+      case css::computed::Appearance::TextArea:
+      case css::computed::Appearance::MenulistButton:
+      case css::computed::Appearance::SearchField:    return true;
+      default:                                        break;
     }
 
     return false;
@@ -908,19 +924,23 @@ namespace krys::web
     // Call the appropriate paint method based off the appearance value.
     switch (box.Style().UsedAppearance())
     {
-      case StyleAppearance::MenulistButton:
+      case css::computed::Appearance::MenulistButton:
         PaintMenuListButtonDecorations(box, paintInfo, devicePixelSnappedRect);
         break;
-      case StyleAppearance::TextField:
+      case css::computed::Appearance::TextField:
         PaintTextFieldDecorations(box, paintInfo, devicePixelSnappedRect);
         break;
-      case StyleAppearance::TextArea: PaintTextAreaDecorations(box, paintInfo, devicePixelSnappedRect); break;
-      case StyleAppearance::ColorWell:
+      case css::computed::Appearance::TextArea:
+        PaintTextAreaDecorations(box, paintInfo, devicePixelSnappedRect);
+        break;
+      case css::computed::Appearance::ColorWell:
         PaintColorWellDecorations(box, paintInfo, devicePixelSnappedRect);
         break;
-      case StyleAppearance::Menulist: PaintMenuListDecorations(box, paintInfo, devicePixelSnappedRect); break;
-      case StyleAppearance::SliderThumbHorizontal:
-      case StyleAppearance::SearchField:
+      case css::computed::Appearance::Menulist:
+        PaintMenuListDecorations(box, paintInfo, devicePixelSnappedRect);
+        break;
+      case css::computed::Appearance::SliderThumbHorizontal:
+      case css::computed::Appearance::SearchField:
         PaintSearchFieldDecorations(box, paintInfo, devicePixelSnappedRect);
         break;
       default: break;
@@ -1127,29 +1147,30 @@ namespace krys::web
     return box.IsHorizontalWritingMode() ? box.Height().ToInt() : LayoutUnit(box.Width() / 2.0f).ToInt();
   }
 
-  bool RenderTheme::IsControlContainer(StyleAppearance appearance) noexcept
+  bool RenderTheme::IsControlContainer(css::computed::Appearance appearance) noexcept
   {
     // There are more leaves than this, but we'll patch this function as we add support for
     // more controls.
-    return appearance != StyleAppearance::Checkbox && appearance != StyleAppearance::Radio;
+    return appearance != css::computed::Appearance::Checkbox
+           && appearance != css::computed::Appearance::Radio;
   }
 
   bool RenderTheme::IsControlStyled(const RenderStyle &style) const noexcept
   {
     switch (style.UsedAppearance())
     {
-      case StyleAppearance::PushButton:
-      case StyleAppearance::SquareButton:
-      case StyleAppearance::ColorWell:
-      case StyleAppearance::DefaultButton:
-      case StyleAppearance::Button:
-      case StyleAppearance::Listbox:
-      case StyleAppearance::Menulist:
-      case StyleAppearance::ProgressBar:
-      case StyleAppearance::Meter:
+      case css::computed::Appearance::PushButton:
+      case css::computed::Appearance::SquareButton:
+      case css::computed::Appearance::ColorWell:
+      case css::computed::Appearance::DefaultButton:
+      case css::computed::Appearance::Button:
+      case css::computed::Appearance::Listbox:
+      case css::computed::Appearance::Menulist:
+      case css::computed::Appearance::ProgressBar:
+      case css::computed::Appearance::Meter:
       // FIXME: SearchFieldPart should be included here when making search fields style-able.
-      case StyleAppearance::TextField:
-      case StyleAppearance::TextArea:
+      case css::computed::Appearance::TextField:
+      case css::computed::Appearance::TextArea:
         // Test the style to see if the UA border and background match.
         return style.NativeAppearanceDisabled();
       default: return false;
@@ -1158,10 +1179,10 @@ namespace krys::web
 
   bool RenderTheme::SupportsFocusRing(const RenderElement &, const RenderStyle &style) const noexcept
   {
-    return style.HasUsedAppearance() && style.UsedAppearance() != StyleAppearance::TextField
-           && style.UsedAppearance() != StyleAppearance::TextArea
-           && style.UsedAppearance() != StyleAppearance::MenulistButton
-           && style.UsedAppearance() != StyleAppearance::Listbox;
+    return style.HasUsedAppearance() && style.UsedAppearance() != css::computed::Appearance::TextField
+           && style.UsedAppearance() != css::computed::Appearance::TextArea
+           && style.UsedAppearance() != css::computed::Appearance::MenulistButton
+           && style.UsedAppearance() != css::computed::Appearance::Listbox;
   }
 
   bool RenderTheme::IsWindowActive(const RenderElement &renderer) noexcept
@@ -1269,7 +1290,7 @@ namespace krys::web
       return false;
     }
 
-    return renderer.Style().UsedAppearance() == StyleAppearance::DefaultButton;
+    return renderer.Style().UsedAppearance() == css::computed::Appearance::DefaultButton;
   }
 
   bool RenderTheme::HasListButton(const RenderElement &renderer) noexcept
@@ -1289,51 +1310,55 @@ namespace krys::web
     return button && button->Active();
   }
 
-  Maybe<FontCascadeDescription> RenderTheme::ControlFont(StyleAppearance, const FontCascade &,
+  Maybe<FontCascadeDescription> RenderTheme::ControlFont(css::computed::Appearance, const FontCascade &,
                                                          float) const noexcept
   {
     return null;
   }
 
-  css::computed::PaddingBox RenderTheme::ControlPadding(StyleAppearance appearance,
+  css::computed::PaddingBox RenderTheme::ControlPadding(css::computed::Appearance appearance,
                                                         const css::computed::PaddingBox &padding,
                                                         float) const noexcept
   {
     switch (appearance)
     {
-      case StyleAppearance::Menulist:
-      case StyleAppearance::MenulistButton:
-      case StyleAppearance::Checkbox:
-      case StyleAppearance::Radio:          return css::computed::PaddingBox {css::computed::PaddingEdge::Fixed {0}};
-      default:                              return padding;
+      case css::computed::Appearance::Menulist:
+      case css::computed::Appearance::MenulistButton:
+      case css::computed::Appearance::Checkbox:
+      case css::computed::Appearance::Radio:
+        return css::computed::PaddingBox {css::computed::PaddingEdge::Fixed {0}};
+      default: return padding;
     }
   }
 
   css::computed::PreferredSizePair
-    RenderTheme::ControlSize(StyleAppearance, const FontCascade &,
+    RenderTheme::ControlSize(css::computed::Appearance, const FontCascade &,
                              const css::computed::PreferredSizePair &zoomedSize, float) const noexcept
   {
     return zoomedSize;
   }
 
-  css::computed::MinimumSizePair RenderTheme::MinimumControlSize(StyleAppearance, const FontCascade &,
+  css::computed::MinimumSizePair RenderTheme::MinimumControlSize(css::computed::Appearance,
+                                                                 const FontCascade &,
                                                                  const css::computed::MinimumSizePair &,
                                                                  float) const noexcept
   {
     return {css::computed::MinimumSize::Fixed {0}, css::computed::MinimumSize::Fixed {0}};
   }
 
-  css::computed::MinimumSizePair RenderTheme::MinimumControlSize(
-    StyleAppearance appearance, const FontCascade &fontCascade, const css::computed::MinimumSizePair &minSize,
-    const css::computed::PreferredSizePair &preferredSize, float zoom) const noexcept
+  css::computed::MinimumSizePair
+    RenderTheme::MinimumControlSize(css::computed::Appearance appearance, const FontCascade &fontCascade,
+                                    const css::computed::MinimumSizePair &minSize,
+                                    const css::computed::PreferredSizePair &preferredSize,
+                                    float zoom) const noexcept
   {
     auto minimumControlSize = MinimumControlSize(appearance, fontCascade, minSize, zoom);
 
     auto resultWidth = minimumControlSize.Width();
     auto resultHeight = minimumControlSize.Height();
 
-    // Other StyleAppearance types are composed controls with shadow subtree.
-    if (appearance == StyleAppearance::Radio || appearance == StyleAppearance::Checkbox)
+    // Other appearances are composed controls with shadow subtree.
+    if (appearance == css::computed::Appearance::Radio || appearance == css::computed::Appearance::Checkbox)
     {
       if (minSize.Width().IsIntrinsicOrAuto())
       {
@@ -1348,18 +1373,20 @@ namespace krys::web
     return {krys::move(resultWidth), krys::move(resultHeight)};
   }
 
-  css::computed::LineWidthBox RenderTheme::ControlBorder(StyleAppearance appearance, const FontCascade &,
+  css::computed::LineWidthBox RenderTheme::ControlBorder(css::computed::Appearance appearance,
+                                                         const FontCascade &,
                                                          const css::computed::LineWidthBox &zoomedBox, float,
                                                          const web::Element *) const noexcept
   {
     switch (appearance)
     {
-      case StyleAppearance::PushButton:
-      case StyleAppearance::Menulist:
-      case StyleAppearance::SearchField:
-      case StyleAppearance::Checkbox:
-      case StyleAppearance::Radio:       return css::computed::LineWidthBox {css::computed::LineWidth {0_css_px}};
-      default:                           return zoomedBox;
+      case css::computed::Appearance::PushButton:
+      case css::computed::Appearance::Menulist:
+      case css::computed::Appearance::SearchField:
+      case css::computed::Appearance::Checkbox:
+      case css::computed::Appearance::Radio:
+        return css::computed::LineWidthBox {css::computed::LineWidth {0_css_px}};
+      default: return zoomedBox;
     }
   }
 
@@ -1417,11 +1444,13 @@ namespace krys::web
 
     auto borderBox = ControlBorder(appearance, fontCascade, style.BorderWidth(), style.UsedZoom(), element);
 
-    auto supportsVerticalWritingMode = [](StyleAppearance appearance)
+    auto supportsVerticalWritingMode = [](css::computed::Appearance appearance)
     {
-      return appearance == StyleAppearance::Button || appearance == StyleAppearance::ColorWell
-             || appearance == StyleAppearance::DefaultButton || appearance == StyleAppearance::SquareButton
-             || appearance == StyleAppearance::PushButton;
+      return appearance == css::computed::Appearance::Button
+             || appearance == css::computed::Appearance::ColorWell
+             || appearance == css::computed::Appearance::DefaultButton
+             || appearance == css::computed::Appearance::SquareButton
+             || appearance == css::computed::Appearance::PushButton;
     };
     // Transpose for vertical writing mode:
     if (!style.GetWritingMode().IsHorizontal() && supportsVerticalWritingMode(appearance))
@@ -1537,7 +1566,7 @@ namespace krys::web
     // Special style that tells enabled default buttons in active windows to use the ActiveButtonText color.
     // The active window part of the test has to be done at paint time since it's not triggered by a style
     // change.
-    style.SetInsideDefaultButton(appearance == StyleAppearance::DefaultButton && element
+    style.SetInsideDefaultButton(appearance == css::computed::Appearance::DefaultButton && element
                                  && !element->IsDisabledFormControl());
   }
 

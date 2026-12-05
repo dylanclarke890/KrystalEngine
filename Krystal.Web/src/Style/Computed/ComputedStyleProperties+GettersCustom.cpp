@@ -37,11 +37,11 @@ namespace krys::web::style
   css::computed::LineWidth ComputedStyleProperties::OutlineWidth() const noexcept
   {
     auto &outline = _nonInheritedData->BackgroundData->Outline;
-    if (static_cast<web::OutlineStyle>(outline.OutlineStyle) == web::OutlineStyle::None)
+    if (static_cast<css::computed::OutlineStyle>(outline.OutlineStyle) == css::computed::OutlineStyle::None)
     {
       return 0_css_px;
     }
-    if (static_cast<web::OutlineStyle>(outline.OutlineStyle) == web::OutlineStyle::Auto)
+    if (static_cast<css::computed::OutlineStyle>(outline.OutlineStyle) == css::computed::OutlineStyle::Auto)
     {
       return css::computed::LineWidth {std::max(Evaluate<float>(outline.OutlineWidth, ZoomNeeded {}),
                                                 RenderTheme::PlatformFocusRingWidth())};
@@ -52,7 +52,7 @@ namespace krys::web::style
   Length<> ComputedStyleProperties::OutlineOffset() const noexcept
   {
     auto &outline = _nonInheritedData->BackgroundData->Outline;
-    if (static_cast<web::OutlineStyle>(outline.OutlineStyle) == web::OutlineStyle::Auto)
+    if (static_cast<css::computed::OutlineStyle>(outline.OutlineStyle) == css::computed::OutlineStyle::Auto)
     {
       return Length<> {
         Evaluate<float>(outline.OutlineOffset, ZoomNeeded {})

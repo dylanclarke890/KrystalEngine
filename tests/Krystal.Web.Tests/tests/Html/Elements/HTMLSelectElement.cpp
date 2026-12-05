@@ -6,6 +6,7 @@
 #include "Krystal.Web/Css/CSSOM/CSSStyleRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetList.hpp"
+#include "Krystal.Web/Css/Modules/UI/Computed/Appearance.hpp"
 #include "Krystal.Web/Dom/Collections/HTMLCollection.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Events/EventTarget.hpp"
@@ -22,7 +23,6 @@
 #include "Krystal.Web/Platform/Events/PlatformMouseEvent.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderListBox.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderMenuList.hpp"
-#include "Krystal.Web/Style/StyleAppearance.hpp"
 
 namespace krys::web::tests
 {
@@ -595,8 +595,9 @@ namespace krys::web::tests
       auto &listBox = SelectById(fixture, u8"l");
       CHECK(Is<RenderListBox>(listBox.Renderer()));
       CHECK_FALSE(listBox.ContentsUseBaseAppearance());
-      CHECK(fixture.ById(u8"b").Renderer()->Style().UsedAppearance() != StyleAppearance::BaseSelect);
-      CHECK(fixture.ById(u8"d").Renderer()->Style().UsedAppearance() == StyleAppearance::None);
+      CHECK(fixture.ById(u8"b").Renderer()->Style().UsedAppearance()
+            != css::computed::Appearance::BaseSelect);
+      CHECK(fixture.ById(u8"d").Renderer()->Style().UsedAppearance() == css::computed::Appearance::None);
     }
 
     SECTION("the selected option's label shows without a button, and the picker icon")

@@ -41,9 +41,9 @@ namespace krys::web
     double _thumbPosition;
 
   public:
-    KRYS_NODISCARD static Ref<SliderTrackPart> Create(StyleAppearance) noexcept;
+    KRYS_NODISCARD static Ref<SliderTrackPart> Create(krys::web::css::computed::Appearance) noexcept;
 
-    KRYS_NODISCARD static Ref<SliderTrackPart> Create(StyleAppearance, const SizeI &thumbSize,
+    KRYS_NODISCARD static Ref<SliderTrackPart> Create(krys::web::css::computed::Appearance, const SizeI &thumbSize,
                                                       const RectI &trackBounds, List<double> &&tickRatios,
                                                       double thumbPosition) noexcept;
 
@@ -90,7 +90,7 @@ namespace krys::web
     void DrawTicks(GraphicsContext &, const RectF &, const ControlStyle &) const noexcept;
 
   private:
-    SliderTrackPart(StyleAppearance, const SizeI &thumbSize, const RectI &trackBounds,
+    SliderTrackPart(krys::web::css::computed::Appearance, const SizeI &thumbSize, const RectI &trackBounds,
                     List<double> &&tickRatios, double thumbPosition) noexcept;
 
     KRYS_NODISCARD UniquePtr<PlatformControl> CreatePlatformControl() noexcept override;
@@ -100,7 +100,7 @@ namespace krys::web
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::SliderTrackPart)
   KRYS_NODISCARD static bool IsType(const krys::web::ControlPart &part) noexcept
   {
-    return part.GetType() == krys::web::StyleAppearance::SliderHorizontal
-           || part.GetType() == krys::web::StyleAppearance::SliderVertical;
+    return part.GetType() == krys::web::css::computed::Appearance::SliderHorizontal
+           || part.GetType() == krys::web::css::computed::Appearance::SliderVertical;
   }
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_END()

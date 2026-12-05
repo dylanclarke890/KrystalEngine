@@ -66,10 +66,11 @@ namespace krys::web::css::tests
         {css::computed::Display::Inline, css::computed::Display::Block, css::computed::Display::ListItem,
          css::computed::Display::InlineBlock, css::computed::Display::Table, css::computed::Display::Flex,
          css::computed::Display::Grid, css::computed::Display::None, css::computed::Display::Contents}));
-      CHECK(RoundTrips(
-        {CursorType::Auto, CursorType::Pointer, CursorType::ZoomOut, CursorType::Copy, CursorType::None}));
-      CHECK(RoundTrips({StyleAppearance::None, StyleAppearance::Auto, StyleAppearance::Checkbox,
-                        StyleAppearance::TextField}));
+      CHECK(RoundTrips({css::computed::CursorType::Auto, css::computed::CursorType::Pointer,
+                        css::computed::CursorType::ZoomOut, css::computed::CursorType::Copy,
+                        css::computed::CursorType::None}));
+      CHECK(RoundTrips({css::computed::Appearance::None, css::computed::Appearance::Auto,
+                        css::computed::Appearance::Checkbox, css::computed::Appearance::TextField}));
       CHECK(RoundTrips({UnicodeBidi::Normal, UnicodeBidi::Embed, UnicodeBidi::Override, UnicodeBidi::Isolate,
                         UnicodeBidi::Plaintext, UnicodeBidi::IsolateOverride}));
       CHECK(RoundTrips({StyleWritingMode::HorizontalTb, StyleWritingMode::VerticalRl,

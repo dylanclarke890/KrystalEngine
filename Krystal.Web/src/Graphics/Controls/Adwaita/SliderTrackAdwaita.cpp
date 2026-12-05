@@ -49,7 +49,7 @@ namespace krys::web
 
     RectF rect = borderRect.Rect();
     RectF fieldRect = rect;
-    bool isHorizontal = sliderTrackPart.GetType() == StyleAppearance::SliderHorizontal;
+    bool isHorizontal = sliderTrackPart.GetType() == css::computed::Appearance::SliderHorizontal;
     if (isHorizontal)
     {
       fieldRect.Move(0, rect.Height() / 2 - (static_cast<float>(SliderTrackSize) / 2));
