@@ -28,6 +28,11 @@
 #include "Krystal.Core/Memory/DataRef.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web/Css/Modules/Align/Computed/GapGutter.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/AnchorName.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionAnchor.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionArea.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionTryFallbacks.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionVisibility.hpp"
 #include "Krystal.Web/Css/Modules/Box/Computed/MarginTrim.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/Contain.hpp"
@@ -74,11 +79,6 @@
 #include "Krystal.Web/Rendering/Style/CounterDirectives.hpp"
 #include "Krystal.Web/Style/Scope/NameScope.hpp"
 #include "Krystal.Web/Style/Scope/ScopedName.hpp"
-#include "Krystal.Web/Style/Values/AnchorPosition/AnchorName.hpp"
-#include "Krystal.Web/Style/Values/AnchorPosition/PositionAnchor.hpp"
-#include "Krystal.Web/Style/Values/AnchorPosition/PositionArea.hpp"
-#include "Krystal.Web/Style/Values/AnchorPosition/PositionTryFallbacks.hpp"
-#include "Krystal.Web/Style/Values/AnchorPosition/PositionVisibility.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 #include <memory>
 
@@ -196,11 +196,11 @@ namespace krys::web
 
     CSSOMStringAtom PseudoElementNameArgument;
 
-    style::AnchorNames AnchorNames;
+    css::computed::AnchorNames AnchorNames;
     style::NameScope AnchorScope;
-    style::PositionAnchor PositionAnchor;
-    style::PositionArea PositionArea;
-    style::PositionTryFallbacks PositionTryFallbacks;
+    css::computed::PositionAnchor PositionAnchor;
+    css::computed::PositionArea PositionArea;
+    css::computed::PositionTryFallbacks PositionTryFallbacks;
     Maybe<size_t> UsedPositionOptionIndex;
 
     css::computed::BlockStepSize BlockStepSize;

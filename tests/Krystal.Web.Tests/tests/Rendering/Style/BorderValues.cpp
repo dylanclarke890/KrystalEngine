@@ -1,9 +1,9 @@
 ﻿#include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionTryOrder.hpp"
 #include "Krystal.Web/Rendering/Style/BorderValue.hpp"
 #include "Krystal.Web/Rendering/Style/CollapsedBorderValue.hpp"
 #include "Krystal.Web/Rendering/Style/CounterDirectives.hpp"
 #include "Krystal.Web/Rendering/Style/OutlineValue.hpp"
-#include "Krystal.Web/Rendering/Style/PositionTryOrder.hpp"
 
 namespace krys::web::tests
 {
@@ -107,7 +107,7 @@ namespace krys::web::tests
     WritingMode horizontal {StyleWritingMode::HorizontalTb, text::TextDirection::LTR, TextOrientation::Mixed};
     WritingMode vertical {StyleWritingMode::VerticalLr, text::TextDirection::LTR, TextOrientation::Mixed};
 
-    using style::PositionTryOrder;
+    using css::computed::PositionTryOrder;
     CHECK(style::BoxAxisForPositionTryOrder(PositionTryOrder::MostWidth, horizontal)
           == LogicalBoxAxis::Inline);
     CHECK(style::BoxAxisForPositionTryOrder(PositionTryOrder::MostWidth, vertical) == LogicalBoxAxis::Block);

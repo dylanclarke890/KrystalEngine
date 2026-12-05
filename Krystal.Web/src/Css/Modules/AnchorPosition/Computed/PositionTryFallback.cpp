@@ -24,10 +24,10 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/AnchorPosition/PositionTryFallback.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionTryFallback.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Syntax/ParserMode.hpp"
 #include "Krystal.Web/Css/Properties/Property.hpp"
+#include "Krystal.Web/Css/Syntax/ParserMode.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
@@ -36,7 +36,7 @@
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   bool PositionTryFallback::PositionArea::operator==(
     const PositionTryFallback::PositionArea &other) const noexcept
@@ -75,11 +75,14 @@ namespace krys::web::style
     // tactics)
     return false;
   }
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
-
-  PositionTryFallback CSSValueConversion<PositionTryFallback>::operator()(BuilderState &state,
-                                                                          const css::Value &value) noexcept
+  css::computed::PositionTryFallback
+    CSSValueConversion<css::computed::PositionTryFallback>::operator()(BuilderState &state,
+                                                                       const css::Value &value) noexcept
   {
     if (const auto *valueList = DynamicDowncast<css::ValueList>(value))
     {
@@ -90,19 +93,27 @@ namespace krys::web::style
       }
 
       auto rule = Maybe<ScopedName> {};
-      auto tactics = css::SpaceSeparatedList<PositionTryFallbackTactic> {};
+      auto tactics = css::SpaceSeparatedList<css::computed::PositionTryFallbackTactic> {};
 
       for (const auto &item : *valueList)
       {
         switch (item.ValueId())
         {
-          case css::ValueId::FlipBlock: tactics.Value.push_back(PositionTryFallbackTactic::FlipBlock); break;
-          case css::ValueId::FlipInline:
-            tactics.Value.push_back(PositionTryFallbackTactic::FlipInline);
+          case css::ValueId::FlipBlock:
+            tactics.Value.push_back(css::computed::PositionTryFallbackTactic::FlipBlock);
             break;
-          case css::ValueId::FlipStart: tactics.Value.push_back(PositionTryFallbackTactic::FlipStart); break;
-          case css::ValueId::FlipX:     tactics.Value.push_back(PositionTryFallbackTactic::FlipX); break;
-          case css::ValueId::FlipY:     tactics.Value.push_back(PositionTryFallbackTactic::FlipY); break;
+          case css::ValueId::FlipInline:
+            tactics.Value.push_back(css::computed::PositionTryFallbackTactic::FlipInline);
+            break;
+          case css::ValueId::FlipStart:
+            tactics.Value.push_back(css::computed::PositionTryFallbackTactic::FlipStart);
+            break;
+          case css::ValueId::FlipX:
+            tactics.Value.push_back(css::computed::PositionTryFallbackTactic::FlipX);
+            break;
+          case css::ValueId::FlipY:
+            tactics.Value.push_back(css::computed::PositionTryFallbackTactic::FlipY);
+            break;
           case css::ValueId::Invalid:
           {
             const auto *primitive = DynamicDowncast<css::PrimitiveValue>(item);
@@ -118,7 +129,7 @@ namespace krys::web::style
         }
       }
 
-      PositionTryFallback result;
+      css::computed::PositionTryFallback result;
       result.RuleAndTacticsFallback.Rule = krys::move(rule);
       if (!tactics.empty())
       {
@@ -130,23 +141,23 @@ namespace krys::web::style
     // Turn the inlined position-area fallback into properties object that can be applied similarly to
     // @position-try declarations.
     css::Property property {css::PropertyId::PositionArea, ShareRef(const_cast<css::Value &>(value))};
-    PositionTryFallback result;
+    css::computed::PositionTryFallback result;
     result.PositionAreaFallback.Properties = css::ImmutableStyleProperties::CreateDeduplicating(
       Span<const css::Property> {&property, 1}, css::ParserMode::HTMLStandard);
     return result;
   }
 
-  Ref<css::Value> CSSValueCreation<PositionTryFallback::PositionArea>::operator()(
-    css::ValuePool &, const RenderStyle &, const PositionTryFallback::PositionArea &value) noexcept
+  Ref<css::Value> CSSValueCreation<css::computed::PositionTryFallback::PositionArea>::operator()(
+    css::ValuePool &, const RenderStyle &,
+    const css::computed::PositionTryFallback::PositionArea &value) noexcept
   {
     return Ref<css::Value> {value.Properties->GetPropertyCSSValue(css::PropertyId::PositionArea)};
   }
 
   // MARK: - Serialization
-
-  void Serialiser<PositionTryFallback::PositionArea>::operator()(
+  void Serialiser<css::computed::PositionTryFallback::PositionArea>::operator()(
     StringBuilder &builder, const css::SerialisationContext &context, const RenderStyle &,
-    const PositionTryFallback::PositionArea &value) noexcept
+    const css::computed::PositionTryFallback::PositionArea &value) noexcept
   {
     builder.Append(value.Properties->GetPropertyCSSValue(css::PropertyId::PositionArea)->CssText(context));
   }

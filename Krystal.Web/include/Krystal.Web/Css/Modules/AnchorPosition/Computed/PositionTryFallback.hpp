@@ -30,12 +30,12 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionTryFallbackTactic.hpp"
 #include "Krystal.Web/Css/Properties/ImmutableStyleProperties.hpp"
 #include "Krystal.Web/Style/Scope/ScopedName.hpp"
-#include "Krystal.Web/Style/Values/AnchorPosition/PositionTryFallbackTactic.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <position-try-fallback> = [ [<dashed-ident> || <try-tactic>] | <position-area> ]
   // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try-fallbacks
@@ -45,7 +45,7 @@ namespace krys::web::style
 
     struct RuleAndTactics
     {
-      Markable<ScopedName> Rule;
+      Markable<style::ScopedName> Rule;
       css::ListOrNull<css::SpaceSeparatedList<Tactic>> Tactics {std::nullopt};
 
       KRYS_NODISCARD bool operator==(const RuleAndTactics &) const noexcept = default;
@@ -101,33 +101,38 @@ namespace krys::web::style
       return value.Tactics;
     }
   }
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<PositionTryFallback>
+  struct CSSValueConversion<css::computed::PositionTryFallback>
   {
-    KRYS_NODISCARD PositionTryFallback operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::PositionTryFallback operator()(BuilderState &, const css::Value &) noexcept;
   };
 
   // `PositionTryFallback::PositionArea` is special-cased to handle `ImmutableStyleProperties`.
   template <>
-  struct CSSValueCreation<PositionTryFallback::PositionArea>
+  struct CSSValueCreation<css::computed::PositionTryFallback::PositionArea>
   {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const PositionTryFallback::PositionArea &) noexcept;
+    KRYS_NODISCARD Ref<css::Value>
+      operator()(css::ValuePool &, const RenderStyle &,
+                 const css::computed::PositionTryFallback::PositionArea &) noexcept;
   };
 
   // MARK: - Serialization
 
   // `PositionTryFallback::PositionArea` is special-cased to handle `ImmutableStyleProperties`.
   template <>
-  struct Serialiser<PositionTryFallback::PositionArea>
+  struct Serialiser<css::computed::PositionTryFallback::PositionArea>
   {
     void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
-                    const PositionTryFallback::PositionArea &) noexcept;
+                    const css::computed::PositionTryFallback::PositionArea &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::PositionTryFallback)
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::style::PositionTryFallback::RuleAndTactics, 2)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::PositionTryFallback)
+KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(
+  krys::web::css::computed::PositionTryFallback::RuleAndTactics, 2)

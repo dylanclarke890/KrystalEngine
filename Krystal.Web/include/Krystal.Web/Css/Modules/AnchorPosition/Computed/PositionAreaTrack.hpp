@@ -24,7 +24,7 @@
 
 #pragma once
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // Specifies which tracks(s) on the axis that the position-area span occupies.
   // Represented as 3 bits: start track, center track, end track.

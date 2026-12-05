@@ -28,6 +28,7 @@
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
 #include "Krystal.Web/Animation/Timelines/StyleOriginatedTimelinesController.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionTryOrder.hpp"
 #include "Krystal.Web/Css/Rules/PositionTryRule.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/ComposedTreeIterator.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -45,7 +46,6 @@
 #include "Krystal.Web/Html/Elements/HTMLSlotElement.hpp"
 #include "Krystal.Web/Rendering/PositionedLayoutConstraints.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
-#include "Krystal.Web/Rendering/Style/PositionTryOrder.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Style/Adjuster.hpp"
@@ -2090,7 +2090,7 @@ namespace krys::web::style
   }
 
   UniquePtr<RenderStyle>
-    TreeResolver::GeneratePositionOption(const PositionTryFallback &fallback,
+    TreeResolver::GeneratePositionOption(const css::computed::PositionTryFallback &fallback,
                                          const ResolvedStyle &resolvedStyle, const Styleable &styleable,
                                          const ResolutionContext &resolutionContext) noexcept
   {
@@ -2133,7 +2133,7 @@ namespace krys::web::style
     const auto &tactics = fallback.RuleAndTacticsFallback.Tactics->Value;
     auto builderFallback = BuilderPositionTryFallback {
       .Properties = resolveFallbackProperties(),
-      .Tactics = List<PositionTryFallbackTactic>(tactics.begin(), tactics.end()),
+      .Tactics = List<css::computed::PositionTryFallbackTactic>(tactics.begin(), tactics.end()),
     };
 
     return ResolveAgainInDifferentContext(resolvedStyle, styleable, *resolutionContext.ParentStyle,
@@ -2171,7 +2171,7 @@ namespace krys::web::style
     }
 
     auto order = options.OriginalStyle().PositionTryOrder();
-    if (order != PositionTryOrder::Normal && options.OptionStyles.size() > 2)
+    if (order != css::computed::PositionTryOrder::Normal && options.OptionStyles.size() > 2)
     {
       // "For each entry in the position options list, apply that position option to the box, and find the
       // specified inset-modified containing block size that results from those styles."
@@ -2358,7 +2358,7 @@ namespace krys::web::style
         return false;
       }
 
-      if (style.PositionVisibility().contains(PositionVisibilityValue::AnchorsVisible))
+      if (style.PositionVisibility().contains(css::computed::PositionVisibilityValue::AnchorsVisible))
       {
         // "If the box has a default anchor box but that anchor box is invisible or clipped by intervening
         // boxes, the box’s visibility property computes to force-hidden."
@@ -2367,14 +2367,14 @@ namespace krys::web::style
           return true;
         }
       }
-      if (style.PositionVisibility().contains(PositionVisibilityValue::NoOverflow))
+      if (style.PositionVisibility().contains(css::computed::PositionVisibilityValue::NoOverflow))
       {
         if (AnchorPositionEvaluator::OverflowsInsetModifiedContainingBlock(*anchored))
         {
           return true;
         }
       }
-      if (style.PositionVisibility().contains(PositionVisibilityValue::AnchorsValid))
+      if (style.PositionVisibility().contains(css::computed::PositionVisibilityValue::AnchorsValid))
       {
         auto stateIt = _treeResolutionState.AnchorPositionedStates.find(
           {ShareRefPtr<const web::Element>(&styleable.Element), styleable.PseudoElementIdentifier});

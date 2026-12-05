@@ -36,6 +36,9 @@
 #include "Krystal.Maths/CompositeOperation.hpp"
 #include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionTryFallbackTactic.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionTryOrder.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionVisibility.hpp"
 #include "Krystal.Web/Css/Modules/Backgrounds/Computed/FillAttachment.hpp"
 #include "Krystal.Web/Css/Modules/Backgrounds/Computed/FillBox.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Computed/BorderStyle.hpp"
@@ -117,10 +120,7 @@
 #include "Krystal.Web/Graphics/Fonts/FontSizeAdjust.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
-#include "Krystal.Web/Rendering/Style/PositionTryOrder.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/AnchorPosition/PositionTryFallbackTactic.hpp"
-#include "Krystal.Web/Style/Values/AnchorPosition/PositionVisibility.hpp"
 #include "Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
@@ -979,13 +979,13 @@ namespace krys::web
     return FontSizeAdjust::Metric::ExHeight;
   }
 
-#define KRYS_MAPPING_TYPE style::PositionVisibilityValue
+#define KRYS_MAPPING_TYPE css::computed::PositionVisibilityValue
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(AnchorsValid) CASE(AnchorsVisible) CASE(NoOverflow)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
 
-#define KRYS_MAPPING_TYPE style::PositionTryFallbackTactic
+#define KRYS_MAPPING_TYPE css::computed::PositionTryFallbackTactic
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(FlipBlock) CASE(FlipInline) CASE(FlipStart) CASE(FlipX) CASE(FlipY)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
@@ -1022,7 +1022,7 @@ namespace krys::web
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
 
-#define KRYS_MAPPING_TYPE style::PositionTryOrder
+#define KRYS_MAPPING_TYPE css::computed::PositionTryOrder
 #define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
   CASE(Normal) CASE(MostWidth) CASE(MostHeight) CASE(MostBlockSize) CASE(MostInlineSize)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS

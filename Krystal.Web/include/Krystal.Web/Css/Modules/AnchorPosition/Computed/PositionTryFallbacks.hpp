@@ -24,17 +24,20 @@
 
 #pragma once
 
-namespace krys::web::style
-{
-  // When the span refers to a logical axis that needs to be resolved to physical
-  // axis, this determines whether to use the writing mode of the element's
-  // containing block or the element itself.
-  enum class PositionAreaSelf : bool
-  {
-    // Use the writing mode of the element's containing block.
-    No,
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionTryFallback.hpp"
+#include "Krystal.Web/Style/Values/Types.hpp"
 
-    // Use the writing mode of the element itself.
-    Yes,
+namespace krys::web::css::computed
+{
+  // <position-try-fallback-list> = <position-try-fallback>#
+  using PositionTryFallbackList = css::CommaSeparatedFixedList<PositionTryFallback>;
+
+  // <'position-try-fallbacks'> = none | <position-try-callback-list>
+  // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try-fallbacks
+  struct PositionTryFallbacks : css::ListOrNone<PositionTryFallbackList>
+  {
+    using css::ListOrNone<PositionTryFallbackList>::ListOrNone;
   };
 }
+
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::PositionTryFallbacks)

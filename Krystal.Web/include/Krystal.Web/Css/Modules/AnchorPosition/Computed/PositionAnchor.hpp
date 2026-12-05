@@ -24,10 +24,10 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/AnchorPosition/AnchorName.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/AnchorName.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'position-anchor'> = auto | <anchor-name>
   // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-anchor
@@ -52,4 +52,4 @@ namespace krys::web::style
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::PositionAnchor)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::PositionAnchor)

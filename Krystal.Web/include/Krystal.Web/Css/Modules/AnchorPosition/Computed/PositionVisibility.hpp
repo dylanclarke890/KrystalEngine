@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'position-visibility'> = always | [ anchors-valid || anchors-visible || no-overflow ]
   // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-visibility
@@ -52,4 +52,4 @@ namespace krys::web::style
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::PositionVisibility)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::PositionVisibility)

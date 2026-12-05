@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Text/WritingMode.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // The axis that the span specifies.
   // Represented as 3 bits: axis type, direction type, [Logical]BoxAxis value.

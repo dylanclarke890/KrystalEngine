@@ -25,11 +25,11 @@
 #pragma once
 
 #include "Krystal.Core/Enum.hpp"
-#include "Krystal.Web/Style/Values/AnchorPosition/PositionAreaAxis.hpp"
-#include "Krystal.Web/Style/Values/AnchorPosition/PositionAreaSelf.hpp"
-#include "Krystal.Web/Style/Values/AnchorPosition/PositionAreaTrack.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionAreaAxis.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionAreaSelf.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionAreaTrack.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // A span in the position-area. position-area requires two spans of opposite
   // axis to determine the containing block area.

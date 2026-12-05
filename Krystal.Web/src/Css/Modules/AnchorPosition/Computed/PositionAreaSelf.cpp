@@ -22,26 +22,4 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#pragma once
-
-#include "Krystal.Web/Style/Scope/ScopedName.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
-
-namespace krys::web::style
-{
-  // <single-anchor-name> = <custom-ident excluding=none>
-  // https://drafts.csswg.org/css-anchor-position-1/#valdef-anchor-name-dashed-ident
-  using AnchorName = ScopedName;
-
-  // <anchor-name-list> = <single-anchor-name>#
-  using AnchorNameList = css::CommaSeparatedFixedList<AnchorName>;
-
-  // <'anchor-name'> = none | <anchor-name-list>
-  // https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-name
-  struct AnchorNames : css::ListOrNone<AnchorNameList>
-  {
-    using css::ListOrNone<AnchorNameList>::ListOrNone;
-  };
-}
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::AnchorNames)
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionAreaSelf.hpp"

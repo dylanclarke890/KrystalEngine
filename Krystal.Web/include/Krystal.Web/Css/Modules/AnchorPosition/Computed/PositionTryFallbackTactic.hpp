@@ -1,5 +1,6 @@
 ﻿/*
- * Copyright (C) 2025 Apple Inc. All rights reserved.
+ * Copyright (C) 2024 Apple Inc. All rights reserved.
+ * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -25,20 +26,16 @@
 
 #pragma once
 
-#include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
-#include "Krystal.Web/Text/WritingMode.hpp"
-
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  // https://drafts.csswg.org/css-anchor-position-1/#position-try-order-property
-  enum class PositionTryOrder : uint8
+  // <try-tactic> = flip-block || flip-inline || flip-start || flip-x || flip-y
+  // https://drafts.csswg.org/css-anchor-position-1/#typedef-position-try-fallbacks-try-tactic
+  enum class PositionTryFallbackTactic : uint8
   {
-    Normal,
-    MostWidth,
-    MostHeight,
-    MostBlockSize,
-    MostInlineSize,
+    FlipBlock,
+    FlipInline,
+    FlipStart,
+    FlipX,
+    FlipY,
   };
-
-  KRYS_NODISCARD LogicalBoxAxis BoxAxisForPositionTryOrder(PositionTryOrder, WritingMode) noexcept;
 }

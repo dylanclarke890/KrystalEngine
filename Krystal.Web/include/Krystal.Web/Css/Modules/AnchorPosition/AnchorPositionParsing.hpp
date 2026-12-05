@@ -31,6 +31,8 @@
 
 namespace krys::web::css
 {
+  class PropertyShorthand;
+  struct PropertyParserResult;
   struct PropertyParserState;
   class TokenRange;
   class Value;
@@ -64,5 +66,11 @@ namespace krys::web::css
     /// @grammar <'position-area'>
     /// @see https://drafts.csswg.org/css-anchor-position-1/#propdef-position-area
     KRYS_NODISCARD RefPtr<Value> ConsumePositionArea(TokenRange &tokens, PropertyParserState &state) noexcept;
+
+    /// @brief Parses the `position-try` shorthand into its longhands.
+    // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try
+    KRYS_NODISCARD bool ConsumePositionTryShorthand(TokenRange &tokens, PropertyParserState &state,
+                                                    const PropertyShorthand &shorthand,
+                                                    PropertyParserResult &result) noexcept;
   }
 }

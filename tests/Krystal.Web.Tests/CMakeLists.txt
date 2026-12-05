@@ -173,6 +173,9 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Calc/Value.cpp
   tests/Css/Modules/Align/AlignComputed.cpp
   tests/Css/Modules/Align/AlignParsing.cpp
+  tests/Css/Modules/AnchorPosition/AnchorPositionComputed.cpp
+  tests/Css/Modules/AnchorPosition/AnchorPositionParsing.cpp
+  tests/Css/Modules/AnchorPosition/PositionTryParsing.cpp
   tests/Css/Modules/Backgrounds/BackgroundsComputed.cpp
   tests/Css/Modules/Backgrounds/BackgroundsParsing.cpp
   tests/Css/Modules/Borders/BorderRadiusSpecified.cpp
@@ -302,7 +305,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Geometry/DOMPoint.cpp
   tests/Geometry/DOMQuad.cpp
   tests/Geometry/DOMRectList.cpp
-  tests/Css/Properties/Consumers/Anchor.cpp
   tests/Css/Properties/Consumers/Animations.cpp
   tests/Css/Properties/Consumers/Attr.cpp
   tests/Css/Properties/Consumers/Definitions.cpp
@@ -312,7 +314,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Properties/Consumers/MetaConsumer.cpp
   tests/Css/Properties/Consumers/Percentage.cpp
   tests/Css/Properties/Consumers/Position.cpp
-  tests/Css/Properties/Consumers/PositionTry.cpp
   tests/Css/Properties/Consumers/Primitives.cpp
   tests/Css/Properties/Consumers/PrimitiveValue.cpp
   tests/Css/Properties/Consumers/Ratio.cpp
@@ -899,7 +900,6 @@ set(KRYSTAL_WEB_TESTS_STYLE_SOURCES
   tests/Style/Scope/NameScope.cpp
   tests/Style/Scope/Scope.cpp
   tests/Style/Scope/ScopedName.cpp
-  tests/Style/Values/AnchorPosition/AnchorPosition.cpp
   tests/Style/Values/Animations/AnimationGroups.cpp
   tests/Style/Values/Fonts/Fonts.cpp
   tests/Style/Values/Primitives/CoordinatedValueList.cpp

@@ -76,7 +76,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline AnchorNames ForwardInheritedValue(const AnchorNames &value) noexcept
+  KRYS_NODISCARD inline css::computed::AnchorNames
+    ForwardInheritedValue(const css::computed::AnchorNames &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -502,13 +503,15 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline PositionAnchor ForwardInheritedValue(const PositionAnchor &value) noexcept
+  KRYS_NODISCARD inline css::computed::PositionAnchor
+    ForwardInheritedValue(const css::computed::PositionAnchor &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline PositionTryFallbacks ForwardInheritedValue(const PositionTryFallbacks &value) noexcept
+  KRYS_NODISCARD inline css::computed::PositionTryFallbacks
+    ForwardInheritedValue(const css::computed::PositionTryFallbacks &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -739,8 +742,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline FixedList<PositionTryFallback>
-    ForwardInheritedValue(const FixedList<PositionTryFallback> &value) noexcept
+  KRYS_NODISCARD inline FixedList<css::computed::PositionTryFallback>
+    ForwardInheritedValue(const FixedList<css::computed::PositionTryFallback> &value) noexcept
   {
     auto copy = value;
     return copy;

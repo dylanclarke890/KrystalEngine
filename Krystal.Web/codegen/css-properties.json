@@ -11077,12 +11077,12 @@
         "render-style-name-for-methods": "AnchorNames",
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::AnchorNames",
+        "render-style-type": "css::computed::AnchorNames",
         "parser-grammar": "none | <dashed-ident>#"
       },
       "specification": {
         "module": "css-anchor-position",
-        "url": "https://drafts.csswg.org/css-anchor-position-1/#name"
+        "url": "https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-name"
       }
     },
     "anchor-scope": {
@@ -11096,7 +11096,7 @@
       },
       "specification": {
         "module": "css-anchor-position",
-        "url": "https://drafts.csswg.org/css-anchor-position-1/#anchor-scope"
+        "url": "https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-scope"
       }
     },
     "position-anchor": {
@@ -11106,12 +11106,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::PositionAnchor",
+        "render-style-type": "css::computed::PositionAnchor",
         "parser-grammar": "auto | <dashed-ident>"
       },
       "specification": {
         "module": "css-anchor-position",
-        "url": "https://drafts.csswg.org/css-anchor-position-1/#position-anchor"
+        "url": "https://drafts.csswg.org/css-anchor-position-1/#propdef-position-anchor"
       }
     },
     "position-area": {
@@ -11122,7 +11122,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::PositionArea",
+        "render-style-type": "css::computed::PositionArea",
         "parser-function": "ConsumePositionArea",
         "parser-grammar": "none | <position-area>",
         "parser-grammar-unused": true,
@@ -11130,20 +11130,20 @@
       },
       "specification": {
         "module": "css-anchor-position",
-        "url": "https://drafts.csswg.org/css-anchor-position-1/#position-area"
+        "url": "https://drafts.csswg.org/css-anchor-position-1/#propdef-position-area"
       }
     },
     "position-try": {
       "codegen-properties": {
         "longhands": ["position-try-order", "position-try-fallbacks"],
-        "parser-function": "ConsumePositionTryShorthand",
+        "parser-function": "parse_property::ConsumePositionTryShorthand",
         "parser-grammar": "<'position-try-order'>? <'position-try-fallbacks'>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
         "module": "css-anchor-position",
-        "url": "https://drafts.csswg.org/css-anchor-position-1/#position-try-prop"
+        "url": "https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try"
       }
     },
     "position-try-order": {
@@ -11159,12 +11159,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "style::PositionTryOrder",
+        "render-style-type": "css::computed::PositionTryOrder",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-anchor-position",
-        "url": "https://drafts.csswg.org/css-anchor-position-1/#position-try-order-property"
+        "url": "https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try-order"
       }
     },
     "position-try-fallbacks": {
@@ -11174,7 +11174,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::PositionTryFallbacks",
+        "render-style-type": "css::computed::PositionTryFallbacks",
         "parser-function": "ConsumePositionTryFallbacks",
         "parser-grammar": "none | [ [<dashed-ident> || <try-tactic>] | <position-area> ]#",
         "parser-grammar-unused": true,
@@ -11182,7 +11182,7 @@
       },
       "specification": {
         "module": "css-anchor-position",
-        "url": "https://drafts.csswg.org/css-anchor-position-1/#position-try-fallbacks"
+        "url": "https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try-fallbacks"
       }
     },
     "position-visibility": {
@@ -11193,12 +11193,12 @@
         "render-style-initial-custom": true,
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "raw",
-        "render-style-type": "style::PositionVisibility",
+        "render-style-type": "css::computed::PositionVisibility",
         "parser-grammar": "always | [ anchors-valid || anchors-visible || no-overflow ]@(no-single-item-opt)"
       },
       "specification": {
         "module": "css-anchor-position",
-        "url": "https://drafts.csswg.org/css-anchor-position/#position-visibility"
+        "url": "https://drafts.csswg.org/css-anchor-position-1/#propdef-position-visibility"
       }
     },
     "touch-action": {

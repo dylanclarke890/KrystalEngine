@@ -96,7 +96,7 @@ namespace krys::web
     {
       if (positionAreaValue->CoordMatchedTrackForAxis(BoxAxis::Horizontal, containingWritingMode,
                                                       style.GetWritingMode())
-          != style::PositionAreaTrack::SpanAll)
+          != css::computed::PositionAreaTrack::SpanAll)
       {
         _needsXAdjustment = true;
       }
@@ -115,7 +115,7 @@ namespace krys::web
       }
       if (positionAreaValue->CoordMatchedTrackForAxis(BoxAxis::Vertical, containingWritingMode,
                                                       style.GetWritingMode())
-          != style::PositionAreaTrack::SpanAll)
+          != css::computed::PositionAreaTrack::SpanAll)
       {
         _needsYAdjustment = true;
       }
@@ -595,35 +595,35 @@ namespace krys::web::style
     {
       switch (tactic)
       {
-        case PositionTryFallbackTactic::FlipInline:
+        case css::computed::PositionTryFallbackTactic::FlipInline:
           if (LogicalBoxAxis::Inline == MapInsetPropertyToLogicalAxis(propertyID, writingMode))
           {
             propertyID = GetOppositeInset(propertyID);
             isFlipped = true;
           }
           break;
-        case PositionTryFallbackTactic::FlipBlock:
+        case css::computed::PositionTryFallbackTactic::FlipBlock:
           if (LogicalBoxAxis::Block == MapInsetPropertyToLogicalAxis(propertyID, writingMode))
           {
             propertyID = GetOppositeInset(propertyID);
             isFlipped = true;
           }
           break;
-        case PositionTryFallbackTactic::FlipX:
+        case css::computed::PositionTryFallbackTactic::FlipX:
           if (BoxAxis::Horizontal == MapInsetPropertyToPhysicalAxis(propertyID, writingMode))
           {
             propertyID = GetOppositeInset(propertyID);
             isFlipped = true;
           }
           break;
-        case PositionTryFallbackTactic::FlipY:
+        case css::computed::PositionTryFallbackTactic::FlipY:
           if (BoxAxis::Vertical == MapInsetPropertyToPhysicalAxis(propertyID, writingMode))
           {
             propertyID = GetOppositeInset(propertyID);
             isFlipped = true;
           }
           break;
-        case PositionTryFallbackTactic::FlipStart:
+        case css::computed::PositionTryFallbackTactic::FlipStart:
           propertyID = [&]
           {
             auto leftIsTop = writingMode.IsAnyLeftToRight() == writingMode.IsAnyTopToBottom();
@@ -1030,7 +1030,8 @@ namespace krys::web::style
       // relative relationship to the new direction that they had to the old."
       if (css::IsSizingProperty(propertyID))
       {
-        auto swapDimensions = std::ranges::contains(fallback->Tactics, PositionTryFallbackTactic::FlipStart);
+        auto swapDimensions =
+          std::ranges::contains(fallback->Tactics, css::computed::PositionTryFallbackTactic::FlipStart);
         if (swapDimensions)
         {
           physicalDimension = OppositeAxis(physicalDimension);
@@ -1465,7 +1466,7 @@ namespace krys::web::style
     }
 
     if (!anchored.Style().PositionTryFallbacks().IsNone()
-        || anchored.Style().PositionVisibility().contains(PositionVisibilityValue::NoOverflow))
+        || anchored.Style().PositionVisibility().contains(css::computed::PositionVisibilityValue::NoOverflow))
     {
       adjuster.SetFallbackLimits(anchored);
     }
@@ -1518,13 +1519,14 @@ namespace krys::web::style
           }
           else
           {
-            shouldBeHidden =
-              anchored->Style().PositionVisibility().contains(PositionVisibilityValue::NoOverflow);
+            shouldBeHidden = anchored->Style().PositionVisibility().contains(
+              css::computed::PositionVisibilityValue::NoOverflow);
           }
         }
       }
       if (!shouldBeHidden
-          && anchored->Style().PositionVisibility().contains(PositionVisibilityValue::AnchorsVisible))
+          && anchored->Style().PositionVisibility().contains(
+            css::computed::PositionVisibilityValue::AnchorsVisible))
       {
         shouldBeHidden =
           AnchorPositionEvaluator::IsDefaultAnchorInvisibleOrClippedByInterveningBoxes(*anchored);
@@ -1633,7 +1635,7 @@ namespace krys::web::style
     // an empty anchor positioning state for it so we perform the required layout interleaving.
     auto hasPositionVisibilityNoOverflow =
       GeneratesBox(style) && style.HasOutOfFlowPosition()
-      && style.PositionVisibility().contains(PositionVisibilityValue::NoOverflow);
+      && style.PositionVisibility().contains(css::computed::PositionVisibilityValue::NoOverflow);
 
     if (!shouldResolveDefaultAnchor && !hasPositionVisibilityNoOverflow)
     {
@@ -1778,15 +1780,17 @@ namespace krys::web::style
     {
       switch (tactic)
       {
-        case PositionTryFallbackTactic::FlipInline:
+        case css::computed::PositionTryFallbackTactic::FlipInline:
           propertyID = writingMode.IsHorizontal() ? FlipHorizontal(propertyID) : FlipVertical(propertyID);
           break;
-        case PositionTryFallbackTactic::FlipBlock:
+        case css::computed::PositionTryFallbackTactic::FlipBlock:
           propertyID = writingMode.IsHorizontal() ? FlipVertical(propertyID) : FlipHorizontal(propertyID);
           break;
-        case PositionTryFallbackTactic::FlipX:     propertyID = FlipHorizontal(propertyID); break;
-        case PositionTryFallbackTactic::FlipY:     propertyID = FlipVertical(propertyID); break;
-        case PositionTryFallbackTactic::FlipStart: propertyID = FlipStart(propertyID, writingMode); break;
+        case css::computed::PositionTryFallbackTactic::FlipX: propertyID = FlipHorizontal(propertyID); break;
+        case css::computed::PositionTryFallbackTactic::FlipY: propertyID = FlipVertical(propertyID); break;
+        case css::computed::PositionTryFallbackTactic::FlipStart:
+          propertyID = FlipStart(propertyID, writingMode);
+          break;
       }
     }
     return propertyID;
@@ -1839,33 +1843,33 @@ namespace krys::web::style
     {
       switch (tactic)
       {
-        case PositionTryFallbackTactic::FlipBlock:
+        case css::computed::PositionTryFallbackTactic::FlipBlock:
           if (propertyID == css::PropertyId::AlignSelf)
           {
             position = flipSidedPosition(position);
           }
           break;
-        case PositionTryFallbackTactic::FlipInline:
+        case css::computed::PositionTryFallbackTactic::FlipInline:
           if (propertyID == css::PropertyId::JustifySelf)
           {
             position = flipSidedPosition(position);
           }
           break;
-        case PositionTryFallbackTactic::FlipX:
+        case css::computed::PositionTryFallbackTactic::FlipX:
           if (propertyID
               == (writingMode.IsHorizontal() ? css::PropertyId::JustifySelf : css::PropertyId::AlignSelf))
           {
             position = flipSidedPosition(position);
           }
           break;
-        case PositionTryFallbackTactic::FlipY:
+        case css::computed::PositionTryFallbackTactic::FlipY:
           if (propertyID
               == (writingMode.IsHorizontal() ? css::PropertyId::AlignSelf : css::PropertyId::JustifySelf))
           {
             position = flipSidedPosition(position);
           }
           break;
-        case PositionTryFallbackTactic::FlipStart:
+        case css::computed::PositionTryFallbackTactic::FlipStart:
           if (propertyID == css::PropertyId::JustifySelf)
           {
             position = flipStart(writingMode, position);

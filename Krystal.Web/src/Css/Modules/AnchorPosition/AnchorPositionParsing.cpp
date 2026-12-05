@@ -24,10 +24,13 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Properties/Consumers/Anchor.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/AnchorPositionParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/Css/Properties/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
 
@@ -428,5 +431,21 @@ namespace krys::web::css::parse_property
 
     auto dim2 = *maybeDim2;
     return ValueForPositionArea(dim1, dim2, ValueType::Specified);
+  }
+
+  bool ConsumePositionTryShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
+                                   PropertyParserResult &result) noexcept
+  {
+    auto order = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::PositionTryOrder, state);
+    auto fallbacks =
+      PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::PositionTryFallbacks, state);
+    if (!fallbacks)
+    {
+      return false;
+    }
+
+    result.AddPropertyForCurrentShorthand(state, PropertyId::PositionTryOrder, krys::move(order));
+    result.AddPropertyForCurrentShorthand(state, PropertyId::PositionTryFallbacks, krys::move(fallbacks));
+    return tokens.IsAtEnd();
   }
 }

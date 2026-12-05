@@ -164,6 +164,7 @@ namespace krys::web
     struct AlignContent;
     struct AlignItems;
     struct AlignSelf;
+    struct AnchorNames;
     struct AspectRatio;
     struct BackgroundLayer;
     struct BackgroundSize;
@@ -234,6 +235,10 @@ namespace krys::web
     struct Orphans;
     struct PaddingEdge;
     struct Perspective;
+    struct PositionAnchor;
+    struct PositionArea;
+    struct PositionTryFallbacks;
+    struct PositionVisibility;
     struct PreferredSize;
     struct ProgressTimelineAxes;
     struct ProgressTimelineNames;
@@ -282,6 +287,7 @@ namespace krys::web
     struct Zoom;
 
     enum class ImageOrientation : bool;
+    enum class PositionTryOrder : uint8;
     enum class Resize : uint8;
     enum class ScrollbarWidth : uint8;
     enum class TextAlign : uint8;
@@ -321,7 +327,6 @@ namespace krys::web
     class CustomPropertyData;
     class CustomPropertyRegistry;
 
-    struct AnchorNames;
     struct Animation;
     struct FontFamilies;
     struct FontFamiliesView;
@@ -338,10 +343,6 @@ namespace krys::web
     struct FontWidth;
     struct NameScope;
     struct Position;
-    struct PositionAnchor;
-    struct PositionArea;
-    struct PositionTryFallbacks;
-    struct PositionVisibility;
     struct PositionX;
     struct PositionY;
     struct ScopedName;
@@ -363,7 +364,6 @@ namespace krys::web
 
     enum class Change : uint8;
     enum class GridTrackSizingDirection : bool;
-    enum class PositionTryOrder : uint8;
     enum class SVGGlyphOrientationHorizontal : uint8;
     enum class SVGGlyphOrientationVertical : uint8;
 

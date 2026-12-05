@@ -22,4 +22,19 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/AnchorPosition/PositionAreaAxis.hpp"
+#pragma once
+
+namespace krys::web::css::computed
+{
+  // When the span refers to a logical axis that needs to be resolved to physical
+  // axis, this determines whether to use the writing mode of the element's
+  // containing block or the element itself.
+  enum class PositionAreaSelf : bool
+  {
+    // Use the writing mode of the element's containing block.
+    No,
+
+    // Use the writing mode of the element itself.
+    Yes,
+  };
+}

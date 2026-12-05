@@ -29,6 +29,7 @@
 
 #include "Krystal.Web/Animation/Timelines/ViewTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionTryOrder.hpp"
 #include "Krystal.Web/Css/Modules/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/Css/Modules/Grid/GridTrackSizingDirection.hpp"
 #include "Krystal.Web/Css/Modules/Text/Computed/TextAlign.hpp"
@@ -39,7 +40,6 @@
 #include "Krystal.Web/Css/Modules/UI/Computed/Appearance.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
-#include "Krystal.Web/Rendering/Style/PositionTryOrder.hpp"
 #include "Krystal.Web/Rendering/Style/StyleBackdropFilterData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleBackgroundData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleBoxData.hpp"
@@ -127,8 +127,8 @@ namespace krys::web::style
     return {css::computed::TextEmphasisPositionValue::Over, css::computed::TextEmphasisPositionValue::Right};
   }
 
-  constexpr PositionVisibility ComputedStyleProperties::InitialPositionVisibility() noexcept
+  constexpr css::computed::PositionVisibility ComputedStyleProperties::InitialPositionVisibility() noexcept
   {
-    return PositionVisibilityValue::AnchorsVisible;
+    return css::computed::PositionVisibilityValue::AnchorsVisible;
   }
 }

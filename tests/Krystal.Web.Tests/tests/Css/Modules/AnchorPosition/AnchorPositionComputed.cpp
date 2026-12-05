@@ -2,12 +2,12 @@
 #include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/Align/Computed/AlignSelf.hpp"
 #include "Krystal.Web/Css/Modules/Align/Computed/JustifySelf.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/AnchorName.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionAnchor.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionArea.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionTryFallbacks.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionVisibility.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Values/AnchorPosition/AnchorName.hpp"
-#include "Krystal.Web/Style/Values/AnchorPosition/PositionAnchor.hpp"
-#include "Krystal.Web/Style/Values/AnchorPosition/PositionArea.hpp"
-#include "Krystal.Web/Style/Values/AnchorPosition/PositionTryFallbacks.hpp"
-#include "Krystal.Web/Style/Values/AnchorPosition/PositionVisibility.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
@@ -20,7 +20,7 @@ namespace krys::web::style::tests
   namespace
   {
     /// @brief Recreates the fixture's builder state as if building the style for a fallback with `tactics`.
-    void UseFallback(BuilderFixture &fixture, List<PositionTryFallbackTactic> tactics) noexcept
+    void UseFallback(BuilderFixture &fixture, List<css::computed::PositionTryFallbackTactic> tactics) noexcept
     {
       fixture.PositionTryFallback = BuilderPositionTryFallback {nullptr, krys::move(tactics)};
       fixture.ResetState();
@@ -42,26 +42,26 @@ namespace krys::web::style::tests
     CHECK(Serialised(anchor) == "--a");
     CHECK(Created(anchor) == "--a");
 
-    CHECK(Convert<PositionVisibility>(PropertyId::PositionVisibility, u8"always").IsAlways());
-    CHECK(
-      Serialised(Convert<PositionVisibility>(PropertyId::PositionVisibility, u8"anchors-visible no-overflow"))
-      == "anchors-visible no-overflow");
+    CHECK(Convert<css::computed::PositionVisibility>(PropertyId::PositionVisibility, u8"always").IsAlways());
+    CHECK(Serialised(Convert<css::computed::PositionVisibility>(PropertyId::PositionVisibility,
+                                                                u8"anchors-visible no-overflow"))
+          == "anchors-visible no-overflow");
   }
 
   TEST_CASE_METHOD(BuilderFixture, "Style PositionArea", "[Style][Values][AnchorPosition]")
   {
-    CHECK(Convert<PositionArea>(PropertyId::PositionArea, u8"none").IsNone());
+    CHECK(Convert<css::computed::PositionArea>(PropertyId::PositionArea, u8"none").IsNone());
 
-    auto area = Convert<PositionArea>(PropertyId::PositionArea, u8"top left");
+    auto area = Convert<css::computed::PositionArea>(PropertyId::PositionArea, u8"top left");
     REQUIRE(area.IsValue());
-    CHECK(area.TryValue().value().BlockOrXAxis().Track() == PositionAreaTrack::Start);
+    CHECK(area.TryValue().value().BlockOrXAxis().Track() == css::computed::PositionAreaTrack::Start);
     // The computed value puts the x axis first.
     CHECK(Serialised(area) == "left top");
     CHECK(Created(area) == "left top");
 
-    CHECK(Serialised(Convert<PositionArea>(PropertyId::PositionArea, u8"span-all center"))
+    CHECK(Serialised(Convert<css::computed::PositionArea>(PropertyId::PositionArea, u8"span-all center"))
           == "span-all center");
-    CHECK(Serialised(Convert<PositionArea>(PropertyId::PositionArea, u8"start")) == "start");
+    CHECK(Serialised(Convert<css::computed::PositionArea>(PropertyId::PositionArea, u8"start")) == "start");
   }
 
   TEST_CASE_METHOD(BuilderFixture, "Style PositionTryFallbacks", "[Style][Values][AnchorPosition]")
@@ -79,7 +79,8 @@ namespace krys::web::style::tests
     REQUIRE(rule.IsRuleAndTactics());
     CHECK(rule.RuleAndTacticsFallback.Rule);
     REQUIRE(rule.RuleAndTacticsFallback.Tactics);
-    CHECK(rule.RuleAndTacticsFallback.Tactics->Value[0] == PositionTryFallbackTactic::FlipBlock);
+    CHECK(rule.RuleAndTacticsFallback.Tactics->Value[0]
+          == css::computed::PositionTryFallbackTactic::FlipBlock);
 
     CHECK_FALSE(fallbacks[1].RuleAndTacticsFallback.Rule);
     CHECK(fallbacks[2].IsPositionArea());
@@ -103,7 +104,7 @@ namespace krys::web::style::tests
 
     CHECK(alignSelf(u8"start") == "start");
 
-    UseFallback(*this, {PositionTryFallbackTactic::FlipBlock});
+    UseFallback(*this, {css::computed::PositionTryFallbackTactic::FlipBlock});
     CHECK(alignSelf(u8"start") == "end");
     CHECK(alignSelf(u8"safe self-end") == "safe self-start");
     CHECK(alignSelf(u8"center") == "center");
@@ -111,13 +112,13 @@ namespace krys::web::style::tests
     CHECK(justifySelf(u8"left") == "left");
 
     // In a horizontal writing mode, `flip-x` flips the inline axis.
-    UseFallback(*this, {PositionTryFallbackTactic::FlipX});
+    UseFallback(*this, {css::computed::PositionTryFallbackTactic::FlipX});
     CHECK(justifySelf(u8"left") == "right");
     CHECK(alignSelf(u8"start") == "start");
 
     // `flip-start` swaps the axes: `justify-self` applies to `align-self`, its physical positions resolved to
     // logical ones first.
-    UseFallback(*this, {PositionTryFallbackTactic::FlipStart});
+    UseFallback(*this, {css::computed::PositionTryFallbackTactic::FlipStart});
     Build(PropertyId::JustifySelf, u8"left");
     CHECK(Serialised(Style.AlignSelf()) == "self-start");
     CHECK(Serialised(Style.JustifySelf()) == "right");

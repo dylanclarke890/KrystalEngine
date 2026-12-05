@@ -34,6 +34,7 @@
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionTryFallback.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Style/Change.hpp"
@@ -46,7 +47,6 @@
 #include "Krystal.Web/Style/TreeResolutionState.hpp"
 #include "Krystal.Web/Style/Update.hpp"
 #include "Krystal.Web/Style/Validity.hpp"
-#include "Krystal.Web/Style/Values/AnchorPosition/PositionTryFallback.hpp"
 
 namespace krys::web
 {
@@ -145,7 +145,7 @@ namespace krys::web::style
       UniquePtr<RenderStyle> Style;
 
       // The position option used to generate the style. If option is null, no position option is used.
-      Maybe<PositionTryFallback> Option;
+      Maybe<css::computed::PositionTryFallback> Option;
 
       // The size of the content box of the element when the style is generated.
       // Non-overlay scrollbars appearing or disappearing may affect the content box size that anchor
@@ -227,8 +227,9 @@ namespace krys::web::style
                                          const ResolutionContext &resolutionContext) noexcept;
 
     KRYS_NODISCARD UniquePtr<RenderStyle>
-      GeneratePositionOption(const PositionTryFallback &fallback, const ResolvedStyle &resolvedStyle,
-                             const Styleable &styleable, const ResolutionContext &resolutionContext) noexcept;
+      GeneratePositionOption(const css::computed::PositionTryFallback &fallback,
+                             const ResolvedStyle &resolvedStyle, const Styleable &styleable,
+                             const ResolutionContext &resolutionContext) noexcept;
 
     void SortPositionOptionsIfNeeded(PositionOptions &options, const Styleable &styleable) noexcept;
 

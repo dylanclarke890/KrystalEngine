@@ -23,19 +23,22 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Rendering/Style/PositionTryOrder.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionTryOrder.hpp"
 
 namespace krys::web::style
 {
-  LogicalBoxAxis BoxAxisForPositionTryOrder(PositionTryOrder order, WritingMode writingMode) noexcept
+  LogicalBoxAxis BoxAxisForPositionTryOrder(css::computed::PositionTryOrder order,
+                                            WritingMode writingMode) noexcept
   {
     switch (order)
     {
-      case PositionTryOrder::MostWidth:      return MapAxisPhysicalToLogical(writingMode, BoxAxis::Horizontal);
-      case PositionTryOrder::MostHeight:     return MapAxisPhysicalToLogical(writingMode, BoxAxis::Vertical);
-      case PositionTryOrder::MostBlockSize:  return LogicalBoxAxis::Block;
-      case PositionTryOrder::MostInlineSize: return LogicalBoxAxis::Inline;
-      case PositionTryOrder::Normal:         break;
+      case css::computed::PositionTryOrder::MostWidth:
+        return MapAxisPhysicalToLogical(writingMode, BoxAxis::Horizontal);
+      case css::computed::PositionTryOrder::MostHeight:
+        return MapAxisPhysicalToLogical(writingMode, BoxAxis::Vertical);
+      case css::computed::PositionTryOrder::MostBlockSize:  return LogicalBoxAxis::Block;
+      case css::computed::PositionTryOrder::MostInlineSize: return LogicalBoxAxis::Inline;
+      case css::computed::PositionTryOrder::Normal:         break;
     }
     krys_debug_assert_msg(false, "Unreachable");
     return LogicalBoxAxis::Inline;

@@ -22,22 +22,4 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#pragma once
-
-#include "Krystal.Web/Style/Values/AnchorPosition/PositionTryFallback.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
-
-namespace krys::web::style
-{
-  // <position-try-fallback-list> = <position-try-fallback>#
-  using PositionTryFallbackList = css::CommaSeparatedFixedList<PositionTryFallback>;
-
-  // <'position-try-fallbacks'> = none | <position-try-callback-list>
-  // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try-fallbacks
-  struct PositionTryFallbacks : css::ListOrNone<PositionTryFallbackList>
-  {
-    using css::ListOrNone<PositionTryFallbackList>::ListOrNone;
-  };
-}
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::PositionTryFallbacks)
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionAreaSpan.hpp"

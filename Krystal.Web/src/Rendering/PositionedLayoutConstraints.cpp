@@ -317,24 +317,24 @@ namespace krys::web
     switch (_style.PositionArea().TryValue()->CoordMatchedTrackForAxis(containerAxis, _containingWritingMode,
                                                                        _writingMode))
     {
-      case style::PositionAreaTrack::Start:
+      case css::computed::PositionAreaTrack::Start:
         adjustedRange.ShiftMaxEdgeTo(anchorArea.Min());
         adjustedRange.FloorSizeFromMaxEdge();
         return adjustedRange;
-      case style::PositionAreaTrack::SpanStart:
+      case css::computed::PositionAreaTrack::SpanStart:
         adjustedRange.ShiftMaxEdgeTo(anchorArea.Max());
         adjustedRange.CapMinEdgeTo(anchorArea.Min());
         return adjustedRange;
-      case style::PositionAreaTrack::End:
+      case css::computed::PositionAreaTrack::End:
         adjustedRange.ShiftMinEdgeTo(anchorArea.Max());
         adjustedRange.FloorSizeFromMinEdge();
         return adjustedRange;
-      case style::PositionAreaTrack::SpanEnd:
+      case css::computed::PositionAreaTrack::SpanEnd:
         adjustedRange.ShiftMinEdgeTo(anchorArea.Min());
         adjustedRange.FloorMaxEdgeTo(anchorArea.Max());
         return adjustedRange;
-      case style::PositionAreaTrack::Center: adjustedRange = anchorArea; return adjustedRange;
-      case style::PositionAreaTrack::SpanAll:
+      case css::computed::PositionAreaTrack::Center: adjustedRange = anchorArea; return adjustedRange;
+      case css::computed::PositionAreaTrack::SpanAll:
         adjustedRange.CapMinEdgeTo(anchorArea.Min());
         adjustedRange.FloorMaxEdgeTo(anchorArea.Max());
         return adjustedRange;

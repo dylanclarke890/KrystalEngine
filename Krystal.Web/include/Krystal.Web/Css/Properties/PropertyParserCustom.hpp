@@ -32,6 +32,8 @@
 
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Modules/Align/AlignParsing.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/AnchorPositionParsing.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/PositionTryParsing.hpp"
 #include "Krystal.Web/Css/Modules/Backgrounds/BackgroundsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Borders/BordersParsing.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderImage.hpp"
@@ -68,7 +70,6 @@
 #include "Krystal.Web/Css/Modules/Transitions/TransitionsParsing.hpp"
 #include "Krystal.Web/Css/Modules/UI/UIParsing.hpp"
 #include "Krystal.Web/Css/Modules/WillChange/WillChangeParsing.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Anchor.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AnglePercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Animations.hpp"
@@ -88,7 +89,6 @@
 #include "Krystal.Web/Css/Properties/Consumers/Percentage.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/PercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Position.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/PositionTry.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Primitives.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ratio.hpp"
@@ -786,23 +786,6 @@ namespace krys::web::css
                                             ValueList::CreateCommaSeparated(krys::move(endList)));
 
       return true;
-    }
-
-    KRYS_NODISCARD static bool ConsumePositionTryShorthand(TokenRange &tokens, PropertyParserState &state,
-                                                           const PropertyShorthand &,
-                                                           PropertyParserResult &result) noexcept
-    {
-      auto order = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::PositionTryOrder, state);
-      auto fallbacks =
-        PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::PositionTryFallbacks, state);
-      if (!fallbacks)
-      {
-        return false;
-      }
-
-      result.AddPropertyForCurrentShorthand(state, PropertyId::PositionTryOrder, krys::move(order));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::PositionTryFallbacks, krys::move(fallbacks));
-      return tokens.IsAtEnd();
     }
 
     KRYS_NODISCARD static bool ConsumeMarkerShorthand(TokenRange &tokens, PropertyParserState &state,
