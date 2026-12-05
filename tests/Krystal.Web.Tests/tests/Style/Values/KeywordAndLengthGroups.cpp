@@ -2,7 +2,7 @@
 #include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/CounterStyles/Computed/CounterStyle.hpp"
 #include "Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp"
-#include "Krystal.Web/Css/Modules/Math/Computed/MathDepth.hpp"
+#include "Krystal.Web/Css/Modules/MathML/Computed/MathDepth.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/BlockEllipsis.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/MaximumLines.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollbarGutter.hpp"

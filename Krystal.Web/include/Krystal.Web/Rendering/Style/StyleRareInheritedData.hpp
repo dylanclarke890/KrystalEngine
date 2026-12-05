@@ -35,7 +35,7 @@
 #include "Krystal.Web/Css/Modules/ColorHDR/Computed/DynamicRangeLimit.hpp"
 #include "Krystal.Web/Css/Modules/Content/Computed/Quotes.hpp"
 #include "Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp"
-#include "Krystal.Web/Css/Modules/Math/Computed/MathDepth.hpp"
+#include "Krystal.Web/Css/Modules/MathML/Computed/MathDepth.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/BlockEllipsis.hpp"
 #include "Krystal.Web/Css/Modules/PointerEvents/Computed/TouchAction.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarColor.hpp"

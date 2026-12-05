@@ -475,14 +475,14 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Fonts/FontSelectionValueInlines.hpp
   include/Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp
   include/Krystal.Web/Css/Modules/Fonts/SegmentedFontFace.hpp
-  include/Krystal.Web/Css/Modules/Highlights/Highlight.hpp
-  include/Krystal.Web/Css/Modules/Highlights/HighlightRegistry.hpp
+  include/Krystal.Web/Css/Modules/HighlightApi/Highlight.hpp
+  include/Krystal.Web/Css/Modules/HighlightApi/HighlightRegistry.hpp
   include/Krystal.Web/Css/Modules/Lists/Computed/ListStylePosition.hpp
   include/Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp
   include/Krystal.Web/Css/Modules/Lists/ListsParsing.hpp
-  include/Krystal.Web/Css/Modules/Math/Computed/MathDepth.hpp
-  include/Krystal.Web/Css/Modules/Math/Computed/MathShift.hpp
-  include/Krystal.Web/Css/Modules/Math/Computed/MathStyle.hpp
+  include/Krystal.Web/Css/Modules/MathML/Computed/MathDepth.hpp
+  include/Krystal.Web/Css/Modules/MathML/Computed/MathShift.hpp
+  include/Krystal.Web/Css/Modules/MathML/Computed/MathStyle.hpp
   include/Krystal.Web/Css/Modules/Motion/Computed/OffsetAnchor.hpp
   include/Krystal.Web/Css/Modules/Motion/Computed/OffsetDistance.hpp
   include/Krystal.Web/Css/Modules/Motion/Computed/OffsetPath.hpp
@@ -976,11 +976,11 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Fonts/FontFaceSource.cpp
   src/Css/Modules/Fonts/GenericFontFamilyNames.cpp
   src/Css/Modules/Fonts/SegmentedFontFace.cpp
-  src/Css/Modules/Highlights/Highlight.cpp
-  src/Css/Modules/Highlights/HighlightRegistry.cpp
+  src/Css/Modules/HighlightApi/Highlight.cpp
+  src/Css/Modules/HighlightApi/HighlightRegistry.cpp
   src/Css/Modules/Lists/Computed/ListStyleType.cpp
   src/Css/Modules/Lists/ListsParsing.cpp
-  src/Css/Modules/Math/Computed/MathDepth.cpp
+  src/Css/Modules/MathML/Computed/MathDepth.cpp
   src/Css/Modules/Motion/Computed/OffsetAnchor.cpp
   src/Css/Modules/Motion/Computed/OffsetPath.cpp
   src/Css/Modules/Motion/Computed/OffsetPosition.cpp

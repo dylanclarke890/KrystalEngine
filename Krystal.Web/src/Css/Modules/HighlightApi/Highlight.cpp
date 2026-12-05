@@ -23,7 +23,7 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Modules/Highlights/Highlight.hpp"
+#include "Krystal.Web/Css/Modules/HighlightApi/Highlight.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Web/Dom/Ranges/SimpleRange.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"

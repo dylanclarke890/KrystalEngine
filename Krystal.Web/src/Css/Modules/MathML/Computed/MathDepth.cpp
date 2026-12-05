@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Modules/Math/Computed/MathDepth.hpp"
+#include "Krystal.Web/Css/Modules/MathML/Computed/MathDepth.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"

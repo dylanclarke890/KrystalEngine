@@ -6,7 +6,7 @@
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Net/UrlParser.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/Css/Modules/Highlights/HighlightRegistry.hpp"
+#include "Krystal.Web/Css/Modules/HighlightApi/HighlightRegistry.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp"
 #include "Krystal.Web/Css/Queries/MediaQuery.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"

@@ -23,7 +23,7 @@
 #include "Krystal.Web/Css/Modules/Contain/ContentVisibilityDocumentState.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/DocumentFontLoader.hpp"
-#include "Krystal.Web/Css/Modules/Highlights/HighlightRegistry.hpp"
+#include "Krystal.Web/Css/Modules/HighlightApi/HighlightRegistry.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Queries/MediaQueryMatcher.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"

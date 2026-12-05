@@ -233,7 +233,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Easing/EasingSpecified.cpp
   tests/Css/Modules/Fonts/CSSFontSelector.cpp
   tests/Css/Modules/Fonts/FontFace.cpp
-  tests/Css/Modules/Highlights/Highlight.cpp
+  tests/Css/Modules/HighlightApi/Highlight.cpp
   tests/Css/Modules/Lists/ListsParsing.cpp
   tests/Css/Modules/Motion/MotionComputed.cpp
   tests/Css/Modules/Motion/MotionParsing.cpp

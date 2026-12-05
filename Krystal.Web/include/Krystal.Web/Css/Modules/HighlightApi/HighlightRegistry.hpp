@@ -30,7 +30,7 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
-#include "Krystal.Web/Css/Modules/Highlights/Highlight.hpp"
+#include "Krystal.Web/Css/Modules/HighlightApi/Highlight.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 
 namespace krys::web
