@@ -224,6 +224,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Content/ContentComputed.cpp
   tests/Css/Modules/Content/ContentParsing.cpp
   tests/Css/Modules/CounterStyles/CounterStyle.cpp
+  tests/Css/Modules/CounterStyles/CounterStylesComputed.cpp
   tests/Css/Modules/CounterStyles/CounterStylesParsing.cpp
   tests/Css/Modules/CSS2/CSS2Computed.cpp
   tests/Css/Modules/Display/DisplayComputed.cpp
@@ -241,12 +242,19 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Images/ImagesComputed.cpp
   tests/Css/Modules/Images/ImagesParsing.cpp
   tests/Css/Modules/Images/ImagesSpecified.cpp
+  tests/Css/Modules/Lists/ListsComputed.cpp
   tests/Css/Modules/Lists/ListsParsing.cpp
+  tests/Css/Modules/MathML/MathMLComputed.cpp
   tests/Css/Modules/Motion/MotionComputed.cpp
   tests/Css/Modules/Motion/MotionParsing.cpp
   tests/Css/Modules/Motion/MotionSpecified.cpp
+  tests/Css/Modules/Overflow/OverflowComputed.cpp
+  tests/Css/Modules/PointerEvents/PointerEventsComputed.cpp
+  tests/Css/Modules/Rhythm/RhythmComputed.cpp
+  tests/Css/Modules/Scrollbars/ScrollbarsComputed.cpp
   tests/Css/Modules/Scrollbars/ScrollbarsParsing.cpp
   tests/Css/Modules/Sizing/SizingComputed.cpp
+  tests/Css/Modules/Speech/SpeechComputed.cpp
   tests/Css/Modules/Tables/TablesComputed.cpp
   tests/Css/Modules/TextDecoration/TextDecorationComputed.cpp
   tests/Css/Modules/TextDecoration/TextDecorationParsing.cpp
@@ -259,6 +267,8 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/TypedOM/Transform/CSSTransformValue.cpp
   tests/Css/Modules/UI/UIComputed.cpp
   tests/Css/Modules/UI/UIParsing.cpp
+  tests/Css/Modules/Viewport/ViewportComputed.cpp
+  tests/Css/Modules/WillChange/WillChangeComputed.cpp
   tests/Css/Modules/WillChange/WillChangeParsing.cpp
   tests/Css/Rules/StyleSheetContents.cpp
   tests/Geometry/DOMMatrix.cpp

@@ -1,0 +1,42 @@
+﻿#include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/Overflow/Computed/BlockEllipsis.hpp"
+#include "Krystal.Web/Css/Modules/Overflow/Computed/MaximumLines.hpp"
+#include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollbarGutter.hpp"
+#include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp"
+#include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
+#include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
+#include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
+#include "Krystal.Web/Style/Values/Primitives/NumericTypesSerialisation.hpp"
+
+namespace krys::web::style::tests
+{
+  using css::PropertyId;
+
+  TEST_CASE_METHOD(BuilderFixture, "Style block-ellipsis and max-lines", "[Style][Values][Overflow]")
+  {
+    CHECK(Convert<css::computed::BlockEllipsis>(PropertyId::BlockEllipsis, u8"none").IsNone());
+    CHECK(Convert<css::computed::BlockEllipsis>(PropertyId::BlockEllipsis, u8"auto").IsAuto());
+    auto string = Convert<css::computed::BlockEllipsis>(PropertyId::BlockEllipsis, u8"\"...\"");
+    CHECK(string.IsString());
+    CHECK(Serialised(string) == "\"...\"");
+    CHECK(Convert<css::computed::MaximumLines>(PropertyId::MaxLines, u8"none").IsNone());
+    CHECK(Convert<css::computed::MaximumLines>(PropertyId::MaxLines, u8"3")
+          == css::computed::MaximumLines {css::computed::MaximumLines::Value {3}});
+  }
+
+  TEST_CASE_METHOD(BuilderFixture, "Style scroll-behavior and scrollbar-gutter", "[Style][Values][Overflow]")
+  {
+    CHECK(Convert<css::computed::ScrollBehavior>(PropertyId::ScrollBehavior, u8"smooth")
+          == css::computed::ScrollBehavior::Smooth);
+
+    CHECK(Convert<css::computed::ScrollbarGutter>(PropertyId::ScrollbarGutter, u8"auto").IsAuto());
+    CHECK(Convert<css::computed::ScrollbarGutter>(PropertyId::ScrollbarGutter, u8"stable").IsStable());
+    auto bothEdges =
+      Convert<css::computed::ScrollbarGutter>(PropertyId::ScrollbarGutter, u8"stable both-edges");
+    CHECK(bothEdges.IsStableBothEdges());
+    CHECK(Serialised(bothEdges) == "stable both-edges");
+  }
+}
