@@ -22,20 +22,20 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Sizing/PreferredSize.hpp"
+#include "Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp"
 
+#include "Krystal.Web/Css/Modules/Sizing/Computed/MinimumSize.hpp"
 #include "Krystal.Web/Style/Values/Flexbox/FlexBasis.hpp"
-#include "Krystal.Web/Style/Values/Sizing/MinimumSize.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   MinimumSize PreferredSize::AsMinimumSize() const noexcept
   {
     return krys::SwitchOn(*this, [&](const auto &value) { return MinimumSize {value}; });
   }
 
-  FlexBasis PreferredSize::AsFlexBasis() const noexcept
+  style::FlexBasis PreferredSize::AsFlexBasis() const noexcept
   {
-    return krys::SwitchOn(*this, [&](const auto &value) { return FlexBasis {value}; });
+    return krys::SwitchOn(*this, [&](const auto &value) { return style::FlexBasis {value}; });
   }
 }

@@ -35,7 +35,7 @@ namespace krys::web::style
   // MARK: DifferenceResult::Layout
 
   static bool PositionChangeIsMovementOnly(const InsetBox &a, const InsetBox &b,
-                                           const PreferredSize &width) noexcept
+                                           const css::computed::PreferredSize &width) noexcept
   {
     // If any unit types are different, then we can't guarantee
     // that this was just a movement.

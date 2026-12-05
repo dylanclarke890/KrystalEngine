@@ -210,7 +210,7 @@ namespace krys::web
 
     KRYS_NODISCARD inline double LogicalAspectRatio() const noexcept;
 
-    KRYS_NODISCARD inline web::BoxSizing BoxSizingForAspectRatio() const noexcept;
+    KRYS_NODISCARD inline css::computed::BoxSizing BoxSizingForAspectRatio() const noexcept;
 
     // Logical Grid
     KRYS_NODISCARD inline const style::GridTrackSizes &

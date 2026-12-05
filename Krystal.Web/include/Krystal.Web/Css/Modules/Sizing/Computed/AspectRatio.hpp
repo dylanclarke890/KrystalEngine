@@ -24,23 +24,34 @@
 
 #pragma once
 
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Primitives/Ratio.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  using namespace css::literals;
+  using namespace literals;
+
+  enum class AspectRatioType : uint8
+  {
+    Auto,
+    Ratio,
+    AutoAndRatio,
+    AutoZero,
+  };
+
+  consteval AspectRatioType MaxEnumValue(AspectRatioType) noexcept
+  {
+    return AspectRatioType::AutoZero;
+  }
 
   // <'aspect-ratio'> = auto || <ratio>
   // https://drafts.csswg.org/css-sizing-4/#propdef-aspect-ratio
   struct AspectRatio
   {
-    AspectRatio(css::keywords::Auto) noexcept
-        : _type {AspectRatioType::Auto}, _ratio {0_css_number, 0_css_number}
+    AspectRatio(keywords::Auto) noexcept : _type {AspectRatioType::Auto}, _ratio {0_css_number, 0_css_number}
     {
     }
 
-    AspectRatio(css::keywords::Auto, style::Ratio ratio) noexcept
+    AspectRatio(keywords::Auto, style::Ratio ratio) noexcept
         : _type {AspectRatioType::AutoAndRatio}, _ratio {ratio}
     {
     }
@@ -86,12 +97,12 @@ namespace krys::web::style
       return _ratio;
     }
 
-    KRYS_NODISCARD Number<css::NonNegative> Width() const noexcept
+    KRYS_NODISCARD style::Number<NonNegative> Width() const noexcept
     {
       return _ratio.Numerator;
     }
 
-    KRYS_NODISCARD Number<css::NonNegative> Height() const noexcept
+    KRYS_NODISCARD style::Number<NonNegative> Height() const noexcept
     {
       return _ratio.Denominator;
     }
@@ -103,11 +114,10 @@ namespace krys::web::style
 
       switch (_type)
       {
-        case AspectRatioType::Auto:     return visitor(css::keywords::Auto {});
+        case AspectRatioType::Auto:         return visitor(keywords::Auto {});
         case AspectRatioType::AutoZero:
-        case AspectRatioType::Ratio:    return visitor(_ratio);
-        case AspectRatioType::AutoAndRatio:
-          return visitor(css::SpaceSeparatedTuple {css::keywords::Auto {}, _ratio});
+        case AspectRatioType::Ratio:        return visitor(_ratio);
+        case AspectRatioType::AutoAndRatio: return visitor(SpaceSeparatedTuple {keywords::Auto {}, _ratio});
       }
       krys_unreachable();
     }
@@ -115,7 +125,7 @@ namespace krys::web::style
     KRYS_NODISCARD bool operator==(const AspectRatio &) const noexcept = default;
 
   private:
-    friend struct Blending<AspectRatio>;
+    friend struct style::Blending<AspectRatio>;
 
     AspectRatio(AspectRatioType type, style::Ratio ratio) noexcept : _type {type}, _ratio {ratio}
     {
@@ -124,25 +134,30 @@ namespace krys::web::style
     AspectRatioType _type;
     style::Ratio _ratio;
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<AspectRatio>
+  struct CSSValueConversion<css::computed::AspectRatio>
   {
-    KRYS_NODISCARD AspectRatio operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::AspectRatio operator()(BuilderState &, const css::Value &) noexcept;
   };
 
   // MARK: - Blending
 
   template <>
-  struct Blending<AspectRatio>
+  struct Blending<css::computed::AspectRatio>
   {
-    KRYS_NODISCARD static bool CanBlend(const AspectRatio &, const AspectRatio &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const css::computed::AspectRatio &,
+                                        const css::computed::AspectRatio &) noexcept;
 
-    static AspectRatio Blend(const AspectRatio &, const AspectRatio &, const RenderStyle &,
-                             const RenderStyle &, const BlendingContext &) noexcept;
+    static css::computed::AspectRatio Blend(const css::computed::AspectRatio &,
+                                            const css::computed::AspectRatio &, const RenderStyle &,
+                                            const RenderStyle &, const BlendingContext &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::AspectRatio);
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::AspectRatio);

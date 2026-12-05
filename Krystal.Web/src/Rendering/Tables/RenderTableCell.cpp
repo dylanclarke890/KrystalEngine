@@ -401,7 +401,8 @@ namespace krys::web
     }
   }
 
-  Pair<style::PreferredSize, style::ZoomFactor> RenderTableCell::StyleOrColLogicalWidth() const noexcept
+  Pair<css::computed::PreferredSize, style::ZoomFactor>
+    RenderTableCell::StyleOrColLogicalWidth() const noexcept
   {
     const auto &style = Style();
     const auto &styleWidth = style.LogicalWidth();
@@ -421,9 +422,8 @@ namespace krys::web
     return {styleWidth, style.UsedZoomForLength()};
   }
 
-  style::PreferredSize
-    RenderTableCell::LogicalWidthFromColumns(RenderTableCol *firstColForThisCell,
-                                             const style::PreferredSize &widthFromStyle) const noexcept
+  css::computed::PreferredSize RenderTableCell::LogicalWidthFromColumns(
+    RenderTableCol *firstColForThisCell, const css::computed::PreferredSize &widthFromStyle) const noexcept
   {
     krys_debug_assert(firstColForThisCell && firstColForThisCell == Table()->ColElement(Col()));
     auto *tableCol = firstColForThisCell;
@@ -459,10 +459,10 @@ namespace krys::web
     // FIXME: Why is border/padding ignored in the negative width case?
     if (colWidthSum > 0)
     {
-      return style::PreferredSize::Fixed {
+      return css::computed::PreferredSize::Fixed {
         std::max(0_lu, colWidthSum - BorderAndPaddingLogicalWidth()).ToFloat()};
     }
-    return style::PreferredSize::Fixed {colWidthSum.ToFloat()};
+    return css::computed::PreferredSize::Fixed {colWidthSum.ToFloat()};
   }
 
   void RenderTableCell::ComputePreferredLogicalWidths() noexcept
@@ -650,7 +650,7 @@ namespace krys::web
     auto computedLogicaSize = style::Evaluate<LayoutUnit>(specifiedSize, 0_lu, Style().UsedZoomForLength());
     // In strict mode, box-sizing: content-box do the right thing and actually add in the border and padding.
     // Call ComputedCSSPadding* directly to avoid including implicitPadding.
-    if (!GetDocument().InQuirksMode() && Style().BoxSizing() != BoxSizing::BorderBox)
+    if (!GetDocument().InQuirksMode() && Style().BoxSizing() != css::computed::BoxSizing::BorderBox)
     {
       computedLogicaSize +=
         ComputedCSSPaddingBefore() + ComputedCSSPaddingAfter() + BorderBefore() + BorderAfter();

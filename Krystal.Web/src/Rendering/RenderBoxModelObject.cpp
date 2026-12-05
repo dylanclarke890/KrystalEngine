@@ -567,19 +567,19 @@ namespace krys::web
   }
 
   RenderBlock *RenderBoxModelObject::ContainingBlockForAutoHeightDetection(
-    const style::PreferredSize &logicalHeight) const noexcept
+    const css::computed::PreferredSize &logicalHeight) const noexcept
   {
     return ContainingBlockForAutoHeightDetectionGeneric(logicalHeight);
   }
 
   RenderBlock *RenderBoxModelObject::ContainingBlockForAutoHeightDetection(
-    const style::MinimumSize &logicalHeight) const noexcept
+    const css::computed::MinimumSize &logicalHeight) const noexcept
   {
     return ContainingBlockForAutoHeightDetectionGeneric(logicalHeight);
   }
 
   RenderBlock *RenderBoxModelObject::ContainingBlockForAutoHeightDetection(
-    const style::MaximumSize &logicalHeight) const noexcept
+    const css::computed::MaximumSize &logicalHeight) const noexcept
   {
     return ContainingBlockForAutoHeightDetectionGeneric(logicalHeight);
   }

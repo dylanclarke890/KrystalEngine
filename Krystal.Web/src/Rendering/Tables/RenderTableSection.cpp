@@ -97,7 +97,7 @@ namespace krys::web
       }
     }
 
-    KRYS_NODISCARD LayoutUnit ResolveLogicalHeightForRow(const style::PreferredSize &rowLogicalHeight,
+    KRYS_NODISCARD LayoutUnit ResolveLogicalHeightForRow(const css::computed::PreferredSize &rowLogicalHeight,
                                                          style::ZoomFactor usedZoom) noexcept
     {
       if (auto fixedRowLogicalHeight = rowLogicalHeight.TryFixed())

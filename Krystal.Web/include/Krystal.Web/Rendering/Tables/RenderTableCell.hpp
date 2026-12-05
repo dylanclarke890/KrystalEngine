@@ -29,9 +29,9 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/Style/CollapsedBorderValue.hpp"
-#include "Krystal.Web/Style/Values/Sizing/PreferredSize.hpp"
 #include "Krystal.Web/Style/Values/Viewport/ZoomPrimitives.hpp"
 
 namespace krys::web
@@ -133,7 +133,8 @@ namespace krys::web
 
     KRYS_NODISCARD uint32 RowIndex() const noexcept;
 
-    KRYS_NODISCARD Pair<style::PreferredSize, style::ZoomFactor> StyleOrColLogicalWidth() const noexcept;
+    KRYS_NODISCARD Pair<css::computed::PreferredSize, style::ZoomFactor>
+      StyleOrColLogicalWidth() const noexcept;
 
     KRYS_NODISCARD LayoutUnit LogicalHeightForRowSizing() const noexcept;
 
@@ -354,9 +355,9 @@ namespace krys::web
     KRYS_NODISCARD CollapsedBorderValue
       ComputeCollapsedAfterBorder(IncludeBorderColor includeColor) const noexcept;
 
-    KRYS_NODISCARD style::PreferredSize
+    KRYS_NODISCARD css::computed::PreferredSize
       LogicalWidthFromColumns(RenderTableCol *firstColForThisCell,
-                              const style::PreferredSize &widthFromStyle) const noexcept;
+                              const css::computed::PreferredSize &widthFromStyle) const noexcept;
 
     KRYS_NODISCARD CollapsedBorderValue EmptyBorder() const noexcept;
 

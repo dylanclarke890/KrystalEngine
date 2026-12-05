@@ -23,6 +23,7 @@
 
 #include "Krystal.Web/Svg/SVGLengthContext.hpp"
 #include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
@@ -33,7 +34,6 @@
 #include "Krystal.Web/Style/Values/FillStroke/StrokeWidth.hpp"
 #include "Krystal.Web/Style/Values/Primitives/LengthResolution.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
-#include "Krystal.Web/Style/Values/Sizing/PreferredSize.hpp"
 #include "Krystal.Web/Style/Values/SVG/SVGCenterCoordinateComponent.hpp"
 #include "Krystal.Web/Style/Values/SVG/SVGCoordinateComponent.hpp"
 #include "Krystal.Web/Style/Values/SVG/SVGRadius.hpp"
@@ -181,7 +181,7 @@ namespace krys::web
       [&](const auto &) -> float { return 0; });
   }
 
-  float SVGLengthContext::ValueForLength(const style::PreferredSize &size, style::ZoomFactor usedZoom,
+  float SVGLengthContext::ValueForLength(const css::computed::PreferredSize &size, style::ZoomFactor usedZoom,
                                          SVGLengthMode lengthMode) noexcept
   {
     return ValueForSizeType(size, usedZoom, lengthMode);

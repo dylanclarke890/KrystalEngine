@@ -30,6 +30,8 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Css/Modules/Box/Computed/Padding.hpp"
+#include "Krystal.Web/Css/Modules/Sizing/Computed/MinimumSize.hpp"
+#include "Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 #include "Krystal.Web/Graphics/Controls/ControlStyle.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
@@ -38,8 +40,6 @@
 #include "Krystal.Web/Style/StyleAppearance.hpp"
 #include "Krystal.Web/Style/Values/Backgrounds/LineWidth.hpp"
 #include "Krystal.Web/Style/Values/Color/ColorOptions.hpp"
-#include "Krystal.Web/Style/Values/Sizing/MinimumSize.hpp"
-#include "Krystal.Web/Style/Values/Sizing/PreferredSize.hpp"
 
 namespace krys::web
 {
@@ -760,15 +760,15 @@ namespace krys::web
 
     // The size here is in zoomed coordinates already. If a new size is returned, it also needs to be in
     // zoomed coordinates.
-    KRYS_NODISCARD virtual style::PreferredSizePair ControlSize(StyleAppearance, const FontCascade &,
-                                                                const style::PreferredSizePair &,
-                                                                float zoomFactor) const noexcept;
+    KRYS_NODISCARD virtual css::computed::PreferredSizePair
+      ControlSize(StyleAppearance, const FontCascade &, const css::computed::PreferredSizePair &,
+                  float zoomFactor) const noexcept;
 
     // Returns the minimum size for a control in zoomed coordinates.
-    KRYS_NODISCARD style::MinimumSizePair MinimumControlSize(StyleAppearance, const FontCascade &,
-                                                             const style::MinimumSizePair &,
-                                                             const style::PreferredSizePair &,
-                                                             float zoomFactor) const noexcept;
+    KRYS_NODISCARD css::computed::MinimumSizePair MinimumControlSize(StyleAppearance, const FontCascade &,
+                                                                     const css::computed::MinimumSizePair &,
+                                                                     const css::computed::PreferredSizePair &,
+                                                                     float zoomFactor) const noexcept;
 
     // Allows the theme to modify the existing border.
     KRYS_NODISCARD virtual style::LineWidthBox ControlBorder(StyleAppearance, const FontCascade &,
@@ -792,9 +792,9 @@ namespace krys::web
 
     KRYS_NODISCARD virtual Colour AutocorrectionReplacementMarkerColor(const RenderText &) const noexcept;
 
-    KRYS_NODISCARD virtual style::MinimumSizePair MinimumControlSize(StyleAppearance, const FontCascade &,
-                                                                     const style::MinimumSizePair &,
-                                                                     float zoomFactor) const noexcept;
+    KRYS_NODISCARD virtual css::computed::MinimumSizePair
+      MinimumControlSize(StyleAppearance, const FontCascade &, const css::computed::MinimumSizePair &,
+                         float zoomFactor) const noexcept;
 
   private:
     KRYS_NODISCARD EnumSet<ControlStyle::State>

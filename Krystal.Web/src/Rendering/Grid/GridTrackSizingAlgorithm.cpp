@@ -1851,7 +1851,7 @@ namespace krys::web
   }
 
   LayoutUnit GridTrackSizingAlgorithmStrategy::MinLogicalSizeForGridItem(
-    RenderBox &gridItem, const style::MinimumSize &gridItemMinSize,
+    RenderBox &gridItem, const css::computed::MinimumSize &gridItemMinSize,
     Maybe<LayoutUnit> availableSize) const noexcept
   {
     auto gridItemInlineDirection = grid_layout_functions::FlowAwareDirectionForGridItem(
@@ -2191,7 +2191,7 @@ namespace krys::web
       RenderBox &gridItem, GridLayoutState &gridLayoutState) const noexcept override;
 
     KRYS_NODISCARD LayoutUnit
-      MinLogicalSizeForGridItem(RenderBox &gridItem, const style::MinimumSize &gridItemMinSize,
+      MinLogicalSizeForGridItem(RenderBox &gridItem, const css::computed::MinimumSize &gridItemMinSize,
                                 Maybe<LayoutUnit> availableSize) const noexcept override;
 
     KRYS_NODISCARD bool IsComputingSizeContainment() const noexcept override
@@ -2210,9 +2210,10 @@ namespace krys::web
     }
   };
 
-  LayoutUnit DefiniteSizeStrategy::MinLogicalSizeForGridItem(RenderBox &gridItem,
-                                                             const style::MinimumSize &gridItemMinSize,
-                                                             Maybe<LayoutUnit> availableSize) const noexcept
+  LayoutUnit
+    DefiniteSizeStrategy::MinLogicalSizeForGridItem(RenderBox &gridItem,
+                                                    const css::computed::MinimumSize &gridItemMinSize,
+                                                    Maybe<LayoutUnit> availableSize) const noexcept
   {
     auto gridItemInlineDirection = grid_layout_functions::FlowAwareDirectionForGridItem(
       *GetRenderGrid(), gridItem, GridTrackSizingDirection::Columns);

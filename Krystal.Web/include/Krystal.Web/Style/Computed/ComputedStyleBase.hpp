@@ -34,6 +34,7 @@
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContainerType.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContentVisibility.hpp"
+#include "Krystal.Web/Css/Modules/Sizing/Computed/BoxSizing.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/BorderCollapse.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/EmptyCells.hpp"
@@ -94,11 +95,16 @@ namespace krys::web
 
   namespace css::computed
   {
+    struct AspectRatio;
     struct Contain;
+    struct ContainIntrinsicSize;
     struct ContainerNames;
     struct MarginEdge;
     struct MarginTrim;
+    struct MaximumSize;
+    struct MinimumSize;
     struct PaddingEdge;
+    struct PreferredSize;
     struct ZIndex;
 
     using BorderSpacing = MinimallySerialisingSpaceSeparatedSize<style::Length<NonNegativeUnzoomed>>;
@@ -119,7 +125,6 @@ namespace krys::web
     struct AlignSelf;
     struct AnchorNames;
     struct Animation;
-    struct AspectRatio;
     struct BackgroundLayer;
     struct BackgroundSize;
     struct BlockEllipsis;
@@ -138,7 +143,6 @@ namespace krys::web
     struct ColorScheme;
     struct ColumnCount;
     struct ColumnWidth;
-    struct ContainIntrinsicSize;
     struct Content;
     struct CornerShapeValue;
     struct Cursor;
@@ -187,8 +191,6 @@ namespace krys::web
     struct MaskLayer;
     struct MathDepth;
     struct MaximumLines;
-    struct MaximumSize;
-    struct MinimumSize;
     struct NameScope;
     struct OffsetAnchor;
     struct OffsetDistance;
@@ -205,7 +207,6 @@ namespace krys::web
     struct PositionVisibility;
     struct PositionX;
     struct PositionY;
-    struct PreferredSize;
     struct ProgressTimelineAxes;
     struct ProgressTimelineNames;
     struct Quotes;

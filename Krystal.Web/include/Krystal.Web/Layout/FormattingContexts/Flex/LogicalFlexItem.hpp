@@ -137,7 +137,7 @@ namespace krys::web::layout
 
     KRYS_NODISCARD bool IsContentBoxBased() const noexcept
     {
-      return Style().BoxSizing() == BoxSizing::ContentBox;
+      return Style().BoxSizing() == css::computed::BoxSizing::ContentBox;
     }
 
     KRYS_NODISCARD const ElementBox &LayoutBox() const noexcept

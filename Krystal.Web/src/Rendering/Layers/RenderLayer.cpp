@@ -4837,7 +4837,7 @@ namespace krys::web
 
     // One mutation record for the style attribute, however many of its properties change.
     StyleAttributeMutationScope mutationScope {styledElement.get()};
-    bool isBoxSizingBorder = renderer->Style().BoxSizing() == BoxSizing::BorderBox;
+    bool isBoxSizingBorder = renderer->Style().BoxSizing() == css::computed::BoxSizing::BorderBox;
 
     auto resize = renderer->Style().Resize();
     bool canResizeWidth = resize == style::Resize::Horizontal || resize == style::Resize::Both

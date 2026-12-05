@@ -212,6 +212,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Fonts/CSSFontSelector.cpp
   tests/Css/Modules/Fonts/FontFace.cpp
   tests/Css/Modules/Highlights/Highlight.cpp
+  tests/Css/Modules/Sizing/SizingComputed.cpp
   tests/Css/Modules/Tables/TablesComputed.cpp
   tests/Css/Rules/StyleSheetContents.cpp
   tests/Geometry/DOMMatrix.cpp
@@ -881,7 +882,6 @@ set(KRYSTAL_WEB_TESTS_STYLE_SOURCES
   tests/Style/Values/Primitives/PrimitiveNumeric.cpp
   tests/Style/Values/Primitives/Url.cpp
   tests/Style/Values/Shapes/Shapes.cpp
-  tests/Style/Values/Sizing/Sizing.cpp
   tests/Style/Values/SVG/SVG.cpp
   tests/Style/Values/TextDecoration/TextDecoration.cpp
   tests/Style/Values/Transforms/Transforms.cpp

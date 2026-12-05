@@ -21,8 +21,8 @@
 #pragma once
 
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Rendering/Tables/TableLayout.hpp"
-#include "Krystal.Web/Style/Values/Sizing/PreferredSize.hpp"
 
 namespace krys::web
 {
@@ -31,7 +31,7 @@ namespace krys::web
   class FixedTableLayout final : public TableLayout
   {
   private:
-    List<style::PreferredSize> _width;
+    List<css::computed::PreferredSize> _width;
 
   public:
     explicit FixedTableLayout(RenderTable *table) noexcept;

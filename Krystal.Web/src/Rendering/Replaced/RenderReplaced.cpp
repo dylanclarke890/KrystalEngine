@@ -755,9 +755,9 @@ namespace krys::web
 
   static LayoutUnit ResolveWidthForRatio(LayoutUnit borderAndPaddingLogicalHeight,
                                          LayoutUnit borderAndPaddingLogicalWidth, LayoutUnit logicalHeight,
-                                         double aspectRatio, BoxSizing boxSizing) noexcept
+                                         double aspectRatio, css::computed::BoxSizing boxSizing) noexcept
   {
-    if (boxSizing == BoxSizing::BorderBox)
+    if (boxSizing == css::computed::BoxSizing::BorderBox)
     {
       return LayoutUnit((logicalHeight + borderAndPaddingLogicalHeight) * aspectRatio)
              - borderAndPaddingLogicalWidth;
@@ -861,7 +861,8 @@ namespace krys::web
           }();
 
           LayoutUnit logicalHeight = ComputeReplacedLogicalHeight(Maybe<LayoutUnit>(estimatedUsedWidth));
-          auto boxSizing = style.HasAspectRatio() ? style.BoxSizingForAspectRatio() : BoxSizing::ContentBox;
+          auto boxSizing =
+            style.HasAspectRatio() ? style.BoxSizingForAspectRatio() : css::computed::BoxSizing::ContentBox;
           return ComputeReplacedLogicalWidthRespectingMinMaxWidth(
             ResolveWidthForRatio(BorderAndPaddingLogicalHeight(), BorderAndPaddingLogicalWidth(),
                                  logicalHeight, intrinsicRatio.AspectRatioDouble(), boxSizing),
@@ -964,7 +965,7 @@ namespace krys::web
     if (!intrinsicRatio.IsEmpty())
     {
       LayoutUnit usedWidth = estimatedUsedWidth ? *estimatedUsedWidth : ContentBoxLogicalWidth();
-      BoxSizing boxSizing = BoxSizing::ContentBox;
+      css::computed::BoxSizing boxSizing = css::computed::BoxSizing::ContentBox;
       if (Style().HasAspectRatio())
       {
         boxSizing = Style().BoxSizingForAspectRatio();
@@ -1157,7 +1158,7 @@ namespace krys::web
       // min-content/max-content don't need the availableLogicalWidth argument.
       return content(0_lu);
     }
-    if constexpr (std::same_as<SizeType, style::MinimumSize>)
+    if constexpr (std::same_as<SizeType, css::computed::MinimumSize>)
     {
       if (logicalWidth.IsAuto())
       {
@@ -1236,11 +1237,11 @@ namespace krys::web
     // replaced[Min|Max]LogicalHeightComputesAsNone returns false, otherwise we should not try to compute
     // those values as they may be incorrect. The caller should make sure this condition holds before calling
     // this function
-    if constexpr (std::same_as<SizeType, style::MinimumSize>)
+    if constexpr (std::same_as<SizeType, css::computed::MinimumSize>)
     {
       krys_debug_assert(!ReplacedMinLogicalHeightComputesAsNone());
     }
-    else if constexpr (std::same_as<SizeType, style::MaximumSize>)
+    else if constexpr (std::same_as<SizeType, css::computed::MaximumSize>)
     {
       krys_debug_assert(!ReplacedMaxLogicalHeightComputesAsNone());
     }
@@ -1363,7 +1364,7 @@ namespace krys::web
     {
       return content();
     }
-    if constexpr (std::same_as<SizeType, style::MinimumSize>)
+    if constexpr (std::same_as<SizeType, css::computed::MinimumSize>)
     {
       if (logicalHeight.IsAuto())
       {
@@ -1375,19 +1376,19 @@ namespace krys::web
   }
 
   LayoutUnit RenderReplaced::ComputeReplacedLogicalHeightUsing(
-    const style::PreferredSize &logicalHeight) const noexcept
+    const css::computed::PreferredSize &logicalHeight) const noexcept
   {
     return ComputeReplacedLogicalHeightUsingGeneric(logicalHeight);
   }
 
-  LayoutUnit
-    RenderReplaced::ComputeReplacedLogicalHeightUsing(const style::MinimumSize &logicalHeight) const noexcept
+  LayoutUnit RenderReplaced::ComputeReplacedLogicalHeightUsing(
+    const css::computed::MinimumSize &logicalHeight) const noexcept
   {
     return ComputeReplacedLogicalHeightUsingGeneric(logicalHeight);
   }
 
-  LayoutUnit
-    RenderReplaced::ComputeReplacedLogicalHeightUsing(const style::MaximumSize &logicalHeight) const noexcept
+  LayoutUnit RenderReplaced::ComputeReplacedLogicalHeightUsing(
+    const css::computed::MaximumSize &logicalHeight) const noexcept
   {
     return ComputeReplacedLogicalHeightUsingGeneric(logicalHeight);
   }

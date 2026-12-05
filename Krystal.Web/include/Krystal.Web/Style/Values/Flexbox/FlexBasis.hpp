@@ -26,10 +26,13 @@
 
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   struct PreferredSize;
+}
 
+namespace krys::web::style
+{
   // <'flex-basis'> = content | <‘width’>
   // https://drafts.csswg.org/css-flexbox/#propdef-flex-basis
   struct FlexBasis
@@ -41,7 +44,7 @@ namespace krys::web::style
 
     // `FlexBasis` is a superset of `PreferredSize` and therefore this conversion can fail when type is
     // `content`.
-    KRYS_NODISCARD Maybe<PreferredSize> TryPreferredSize() const noexcept;
+    KRYS_NODISCARD Maybe<css::computed::PreferredSize> TryPreferredSize() const noexcept;
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsContent() const noexcept
     {

@@ -278,22 +278,22 @@ namespace krys::web
 
     KRYS_NODISCARD style::FlexBasis FlexBasisForFlexItem(const RenderBox &flexItem) const noexcept;
 
-    KRYS_NODISCARD const style::PreferredSize &
+    KRYS_NODISCARD const css::computed::PreferredSize &
       PreferredMainSizeLengthForFlexItem(const RenderBox &flexItem) const noexcept;
 
-    KRYS_NODISCARD const style::MinimumSize &
+    KRYS_NODISCARD const css::computed::MinimumSize &
       MinMainSizeLengthForFlexItem(const RenderBox &flexItem) const noexcept;
 
-    KRYS_NODISCARD const style::MaximumSize &
+    KRYS_NODISCARD const css::computed::MaximumSize &
       MaxMainSizeLengthForFlexItem(const RenderBox &flexItem) const noexcept;
 
-    KRYS_NODISCARD const style::PreferredSize &
+    KRYS_NODISCARD const css::computed::PreferredSize &
       PreferredCrossSizeLengthForFlexItem(const RenderBox &flexItem) const noexcept;
 
-    KRYS_NODISCARD const style::MinimumSize &
+    KRYS_NODISCARD const css::computed::MinimumSize &
       MinCrossSizeLengthForFlexItem(const RenderBox &flexItem) const noexcept;
 
-    KRYS_NODISCARD const style::MaximumSize &
+    KRYS_NODISCARD const css::computed::MaximumSize &
       MaxCrossSizeLengthForFlexItem(const RenderBox &flexItem) const noexcept;
 
     KRYS_NODISCARD bool ShouldApplyMinSizeAutoForFlexItem(const RenderBox &flexItem) const noexcept;

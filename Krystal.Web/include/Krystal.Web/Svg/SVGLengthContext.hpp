@@ -96,7 +96,7 @@ namespace krys::web
     KRYS_NODISCARD static float ResolveLength(const SVGElement *, SVGUnitTypes::SVGUnitType,
                                               const SVGLengthValue &) noexcept;
 
-    KRYS_NODISCARD float ValueForLength(const style::PreferredSize &, style::ZoomFactor usedZoom,
+    KRYS_NODISCARD float ValueForLength(const css::computed::PreferredSize &, style::ZoomFactor usedZoom,
                                         SVGLengthMode = SVGLengthMode::Other) noexcept;
 
     KRYS_NODISCARD float ValueForLength(const style::SVGCenterCoordinateComponent &, style::ZoomNeeded,

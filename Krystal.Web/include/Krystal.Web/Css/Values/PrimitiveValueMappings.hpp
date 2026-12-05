@@ -40,6 +40,7 @@
 #include "Krystal.Web/Css/Modules/Contain/Computed/Contain.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContainerType.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContentVisibility.hpp"
+#include "Krystal.Web/Css/Modules/Sizing/Computed/BoxSizing.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/BorderCollapse.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/EmptyCells.hpp"
@@ -372,12 +373,6 @@ namespace krys::web
 
 #define KRYS_MAPPING_TYPE Edge
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(Top) CASE(Right) CASE(Bottom) CASE(Left)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE BoxSizing
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(BorderBox) CASE(ContentBox)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH

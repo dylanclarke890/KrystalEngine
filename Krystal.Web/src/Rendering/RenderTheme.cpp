@@ -1307,24 +1307,23 @@ namespace krys::web
     }
   }
 
-  style::PreferredSizePair RenderTheme::ControlSize(StyleAppearance, const FontCascade &,
-                                                    const style::PreferredSizePair &zoomedSize,
-                                                    float) const noexcept
+  css::computed::PreferredSizePair
+    RenderTheme::ControlSize(StyleAppearance, const FontCascade &,
+                             const css::computed::PreferredSizePair &zoomedSize, float) const noexcept
   {
     return zoomedSize;
   }
 
-  style::MinimumSizePair RenderTheme::MinimumControlSize(StyleAppearance, const FontCascade &,
-                                                         const style::MinimumSizePair &, float) const noexcept
+  css::computed::MinimumSizePair RenderTheme::MinimumControlSize(StyleAppearance, const FontCascade &,
+                                                                 const css::computed::MinimumSizePair &,
+                                                                 float) const noexcept
   {
-    return {style::MinimumSize::Fixed {0}, style::MinimumSize::Fixed {0}};
+    return {css::computed::MinimumSize::Fixed {0}, css::computed::MinimumSize::Fixed {0}};
   }
 
-  style::MinimumSizePair RenderTheme::MinimumControlSize(StyleAppearance appearance,
-                                                         const FontCascade &fontCascade,
-                                                         const style::MinimumSizePair &minSize,
-                                                         const style::PreferredSizePair &preferredSize,
-                                                         float zoom) const noexcept
+  css::computed::MinimumSizePair RenderTheme::MinimumControlSize(
+    StyleAppearance appearance, const FontCascade &fontCascade, const css::computed::MinimumSizePair &minSize,
+    const css::computed::PreferredSizePair &preferredSize, float zoom) const noexcept
   {
     auto minimumControlSize = MinimumControlSize(appearance, fontCascade, minSize, zoom);
 
@@ -1373,8 +1372,8 @@ namespace krys::web
     // percentage sizes make little sense but match the existing behaviour.
     // FIXME: The min-width/min-height value should use `calc-size()` when supported to make non-specified
     // overrides work.
-    KRYS_NODISCARD bool ShouldOverrideMinimumSize(const style::MinimumSize &override,
-                                                  const style::MinimumSize &original,
+    KRYS_NODISCARD bool ShouldOverrideMinimumSize(const css::computed::MinimumSize &override,
+                                                  const css::computed::MinimumSize &original,
                                                   style::ZoomFactor usedZoomForLength) noexcept
     {
       if (auto fixedOverride = override.TryFixed())
@@ -1502,11 +1501,11 @@ namespace krys::web
       ControlSize(appearance, fontCascade, {style.Width(), style.Height()}, zoomForDeterminingControlSize);
     if (controlSize.Width() != style.Width())
     {
-      style.SetWidth(style::PreferredSize {controlSize.Width()});
+      style.SetWidth(css::computed::PreferredSize {controlSize.Width()});
     }
     if (controlSize.Height() != style.Height())
     {
-      style.SetHeight(style::PreferredSize {controlSize.Height()});
+      style.SetHeight(css::computed::PreferredSize {controlSize.Height()});
     }
 
     // Min-Width / Min-Height
@@ -1517,11 +1516,11 @@ namespace krys::web
     auto usedZoomForLength = style.UsedZoomForLength();
     if (ShouldOverrideMinimumSize(minimumControlSize.Width(), style.MinWidth(), usedZoomForLength))
     {
-      style.SetMinWidth(style::MinimumSize(minimumControlSize.Width()));
+      style.SetMinWidth(css::computed::MinimumSize(minimumControlSize.Width()));
     }
     if (ShouldOverrideMinimumSize(minimumControlSize.Height(), style.MinHeight(), usedZoomForLength))
     {
-      style.SetMinHeight(style::MinimumSize(minimumControlSize.Height()));
+      style.SetMinHeight(css::computed::MinimumSize(minimumControlSize.Height()));
     }
 
     // Font

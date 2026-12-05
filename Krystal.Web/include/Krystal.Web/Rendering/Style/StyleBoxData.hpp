@@ -28,11 +28,11 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Css/Modules/CSS2/Computed/ZIndex.hpp"
+#include "Krystal.Web/Css/Modules/Sizing/Computed/MaximumSize.hpp"
+#include "Krystal.Web/Css/Modules/Sizing/Computed/MinimumSize.hpp"
+#include "Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Inline/VerticalAlign.hpp"
-#include "Krystal.Web/Style/Values/Sizing/MaximumSize.hpp"
-#include "Krystal.Web/Style/Values/Sizing/MinimumSize.hpp"
-#include "Krystal.Web/Style/Values/Sizing/PreferredSize.hpp"
 
 namespace krys::web
 {
@@ -48,20 +48,20 @@ namespace krys::web
 
     bool operator==(const StyleBoxData &) const noexcept;
 
-    style::PreferredSize Width;
-    style::PreferredSize Height;
+    css::computed::PreferredSize Width;
+    css::computed::PreferredSize Height;
 
-    style::MinimumSize MinWidth;
-    style::MinimumSize MinHeight;
+    css::computed::MinimumSize MinWidth;
+    css::computed::MinimumSize MinHeight;
 
-    style::MaximumSize MaxWidth;
-    style::MaximumSize MaxHeight;
+    css::computed::MaximumSize MaxWidth;
+    css::computed::MaximumSize MaxHeight;
 
     style::VerticalAlign VerticalAlign;
 
     uint8 HasAutoSpecifiedZIndex : 1;
     uint8 HasAutoUsedZIndex : 1;
-    uint8 BoxSizing : 1 {static_cast<uint8>(web::BoxSizing::ContentBox)};
+    uint8 BoxSizing : 1 {static_cast<uint8>(css::computed::BoxSizing::ContentBox)};
     uint8 BoxDecorationBreak : 1 {static_cast<uint8>(web::BoxDecorationBreak::Slice)};
 
     css::computed::ZIndex::Value SpecifiedZIndexValue;

@@ -321,8 +321,8 @@ namespace krys::web
       return;
     }
 
-    style.SetWidth(style::PreferredSize::Fixed {static_cast<float>(SliderThumbSize)});
-    style.SetHeight(style::PreferredSize::Fixed {static_cast<float>(SliderThumbSize)});
+    style.SetWidth(css::computed::PreferredSize::Fixed {static_cast<float>(SliderThumbSize)});
+    style.SetHeight(css::computed::PreferredSize::Fixed {static_cast<float>(SliderThumbSize)});
   }
 
   LayoutUnit RenderThemeAdwaita::SliderTickSnappingThreshold() const noexcept
@@ -354,10 +354,10 @@ namespace krys::web
     }
   }
 
-  style::PreferredSizePair RenderThemeAdwaita::ControlSize(StyleAppearance appearance,
-                                                           const FontCascade &fontCascade,
-                                                           const style::PreferredSizePair &zoomedSize,
-                                                           float zoomFactor) const noexcept
+  css::computed::PreferredSizePair
+    RenderThemeAdwaita::ControlSize(StyleAppearance appearance, const FontCascade &fontCascade,
+                                    const css::computed::PreferredSizePair &zoomedSize,
+                                    float zoomFactor) const noexcept
   {
     if (!zoomedSize.Width().IsIntrinsicOrAuto() && !zoomedSize.Height().IsIntrinsicOrAuto())
     {
@@ -373,11 +373,11 @@ namespace krys::web
         auto buttonSizeHeight = zoomedSize.Height();
         if (buttonSizeWidth.IsIntrinsicOrAuto())
         {
-          buttonSizeWidth = style::PreferredSize::Fixed {12 * zoomFactor};
+          buttonSizeWidth = css::computed::PreferredSize::Fixed {12 * zoomFactor};
         }
         if (buttonSizeHeight.IsIntrinsicOrAuto())
         {
-          buttonSizeHeight = style::PreferredSize::Fixed {12 * zoomFactor};
+          buttonSizeHeight = css::computed::PreferredSize::Fixed {12 * zoomFactor};
         }
         return {krys::move(buttonSizeWidth), krys::move(buttonSizeHeight)};
       }
@@ -387,12 +387,12 @@ namespace krys::web
         auto spinButtonSizeHeight = zoomedSize.Height();
         if (spinButtonSizeWidth.IsIntrinsicOrAuto())
         {
-          spinButtonSizeWidth =
-            style::PreferredSize::Fixed {static_cast<float>(static_cast<int32>(ArrowSize * zoomFactor))};
+          spinButtonSizeWidth = css::computed::PreferredSize::Fixed {
+            static_cast<float>(static_cast<int32>(ArrowSize * zoomFactor))};
         }
         if (spinButtonSizeHeight.IsIntrinsicOrAuto() || fontCascade.Size() > ArrowSize)
         {
-          spinButtonSizeHeight = style::PreferredSize::Fixed {fontCascade.Size()};
+          spinButtonSizeHeight = css::computed::PreferredSize::Fixed {fontCascade.Size()};
         }
         return {krys::move(spinButtonSizeWidth), krys::move(spinButtonSizeHeight)};
       }
@@ -402,9 +402,10 @@ namespace krys::web
     return RenderTheme::ControlSize(appearance, fontCascade, zoomedSize, zoomFactor);
   }
 
-  style::MinimumSizePair RenderThemeAdwaita::MinimumControlSize(StyleAppearance, const FontCascade &,
-                                                                const style::MinimumSizePair &zoomedSize,
-                                                                float) const noexcept
+  css::computed::MinimumSizePair
+    RenderThemeAdwaita::MinimumControlSize(StyleAppearance, const FontCascade &,
+                                           const css::computed::MinimumSizePair &zoomedSize,
+                                           float) const noexcept
   {
     if (!zoomedSize.Width().IsIntrinsicOrAuto() && !zoomedSize.Height().IsIntrinsicOrAuto())
     {
@@ -415,11 +416,11 @@ namespace krys::web
     auto resultHeight = zoomedSize.Height();
     if (resultWidth.IsIntrinsicOrAuto())
     {
-      resultWidth = style::MinimumSize::Fixed {0};
+      resultWidth = css::computed::MinimumSize::Fixed {0};
     }
     if (resultHeight.IsIntrinsicOrAuto())
     {
-      resultHeight = style::MinimumSize::Fixed {0};
+      resultHeight = css::computed::MinimumSize::Fixed {0};
     }
     return {krys::move(resultWidth), krys::move(resultHeight)};
   }

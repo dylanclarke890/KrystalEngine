@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Sizing/AspectRatio.hpp"
+#include "Krystal.Web/Css/Modules/Sizing/Computed/AspectRatio.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
@@ -35,8 +35,9 @@
 
 namespace krys::web::style
 {
-  AspectRatio CSSValueConversion<AspectRatio>::operator()(BuilderState &state,
-                                                          const css::Value &value) noexcept
+  css::computed::AspectRatio
+    CSSValueConversion<css::computed::AspectRatio>::operator()(BuilderState &state,
+                                                               const css::Value &value) noexcept
   {
     if (value.ValueId() == css::ValueId::Auto)
     {
@@ -72,14 +73,15 @@ namespace krys::web::style
 
   // MARK: - Blending
 
-  bool Blending<AspectRatio>::CanBlend(const AspectRatio &a, const AspectRatio &b) noexcept
+  bool Blending<css::computed::AspectRatio>::CanBlend(const css::computed::AspectRatio &a,
+                                                      const css::computed::AspectRatio &b) noexcept
   {
     return (a.IsRatio() && b.IsRatio()) || (a.IsAutoAndRatio() && b.IsAutoAndRatio());
   }
 
-  AspectRatio Blending<AspectRatio>::Blend(const AspectRatio &a, const AspectRatio &b,
-                                           const RenderStyle &aStyle, const RenderStyle &bStyle,
-                                           const BlendingContext &context) noexcept
+  css::computed::AspectRatio Blending<css::computed::AspectRatio>::Blend(
+    const css::computed::AspectRatio &a, const css::computed::AspectRatio &b, const RenderStyle &aStyle,
+    const RenderStyle &bStyle, const BlendingContext &context) noexcept
   {
     if (context.IsDiscrete)
     {
@@ -90,6 +92,7 @@ namespace krys::web::style
     krys_debug_assert(a._type == b._type);
     auto blendedRatio =
       web::Blend(std::log(aStyle.LogicalAspectRatio()), std::log(bStyle.LogicalAspectRatio()), context);
-    return AspectRatio {a._type, Ratio {.Numerator = {std::exp(blendedRatio)}, .Denominator = {1}}};
+    return css::computed::AspectRatio {a._type,
+                                       Ratio {.Numerator = {std::exp(blendedRatio)}, .Denominator = {1}}};
   }
 }

@@ -30,6 +30,7 @@
 #include "Krystal.Web/Css/Modules/Box/Computed/MarginTrim.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/Contain.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContainerName.hpp"
+#include "Krystal.Web/Css/Modules/Sizing/Computed/ContainIntrinsicSize.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/Style/CounterDirectives.hpp"
@@ -71,7 +72,6 @@
 #include "Krystal.Web/Style/Values/Shapes/ShapeImageThreshold.hpp"
 #include "Krystal.Web/Style/Values/Shapes/ShapeMargin.hpp"
 #include "Krystal.Web/Style/Values/Shapes/ShapeOutside.hpp"
-#include "Krystal.Web/Style/Values/Sizing/ContainIntrinsicSize.hpp"
 #include "Krystal.Web/Style/Values/TextDecoration/TextDecorationThickness.hpp"
 #include "Krystal.Web/Style/Values/Transforms/Perspective.hpp"
 #include "Krystal.Web/Style/Values/Transforms/PerspectiveOrigin.hpp"
@@ -121,8 +121,8 @@ namespace krys::web
 
     KRYS_NODISCARD css::computed::Contain UsedContain() const noexcept;
 
-    style::ContainIntrinsicSize ContainIntrinsicWidth;
-    style::ContainIntrinsicSize ContainIntrinsicHeight;
+    css::computed::ContainIntrinsicSize ContainIntrinsicWidth;
+    css::computed::ContainIntrinsicSize ContainIntrinsicHeight;
 
     style::Zoom Zoom;
 

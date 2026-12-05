@@ -436,7 +436,7 @@ namespace krys::web
     LayoutUnit borders;
     bool isCSSTable = !IsHTMLTableElement();
     if (isCSSTable && styleLogicalWidth.IsSpecified() && styleLogicalWidth.IsPossiblyPositive()
-        && Style().BoxSizing() == BoxSizing::ContentBox)
+        && Style().BoxSizing() == css::computed::BoxSizing::ContentBox)
     {
       borders = BorderStart() + BorderEnd() + (CollapseBorders() ? 0_lu : PaddingStart() + PaddingEnd());
     }
@@ -456,7 +456,7 @@ namespace krys::web
       // HTML tables size as though CSS height includes border/padding, CSS tables do not.
       LayoutUnit borders;
       // FIXME: We cannot apply box-sizing: content-box on <table> which other browsers allow.
-      if (IsHTMLTableElement() || Style().BoxSizing() == BoxSizing::BorderBox)
+      if (IsHTMLTableElement() || Style().BoxSizing() == css::computed::BoxSizing::BorderBox)
       {
         borders = borderAndPadding;
       }

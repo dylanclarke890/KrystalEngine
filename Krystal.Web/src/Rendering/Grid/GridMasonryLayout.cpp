@@ -114,11 +114,13 @@ namespace krys::web
     switch (layoutPhase)
     {
       case MasonryLayoutPhase::MinContentPhase:
-        return gridItem.ComputeIntrinsicLogicalWidthUsing(style::PreferredSize {css::keywords::MinContent {}},
-                                                          0_lu, gridItem.BorderAndPaddingLogicalWidth());
+        return gridItem.ComputeIntrinsicLogicalWidthUsing(
+          css::computed::PreferredSize {css::keywords::MinContent {}}, 0_lu,
+          gridItem.BorderAndPaddingLogicalWidth());
       case MasonryLayoutPhase::MaxContentPhase:
-        return gridItem.ComputeIntrinsicLogicalWidthUsing(style::PreferredSize {css::keywords::MaxContent {}},
-                                                          0_lu, gridItem.BorderAndPaddingLogicalWidth());
+        return gridItem.ComputeIntrinsicLogicalWidthUsing(
+          css::computed::PreferredSize {css::keywords::MaxContent {}}, 0_lu,
+          gridItem.BorderAndPaddingLogicalWidth());
       case MasonryLayoutPhase::LayoutPhase: krys_debug_assert(false); return {};
     }
 

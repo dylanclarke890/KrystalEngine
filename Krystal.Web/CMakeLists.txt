@@ -375,6 +375,12 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Fonts/SegmentedFontFace.hpp
   include/Krystal.Web/Css/Modules/Highlights/Highlight.hpp
   include/Krystal.Web/Css/Modules/Highlights/HighlightRegistry.hpp
+  include/Krystal.Web/Css/Modules/Sizing/Computed/AspectRatio.hpp
+  include/Krystal.Web/Css/Modules/Sizing/Computed/BoxSizing.hpp
+  include/Krystal.Web/Css/Modules/Sizing/Computed/ContainIntrinsicSize.hpp
+  include/Krystal.Web/Css/Modules/Sizing/Computed/MaximumSize.hpp
+  include/Krystal.Web/Css/Modules/Sizing/Computed/MinimumSize.hpp
+  include/Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp
   include/Krystal.Web/Css/Modules/Tables/Computed/BorderCollapse.hpp
   include/Krystal.Web/Css/Modules/Tables/Computed/BorderSpacing.hpp
   include/Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp
@@ -808,6 +814,9 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Fonts/SegmentedFontFace.cpp
   src/Css/Modules/Highlights/Highlight.cpp
   src/Css/Modules/Highlights/HighlightRegistry.cpp
+  src/Css/Modules/Sizing/Computed/AspectRatio.cpp
+  src/Css/Modules/Sizing/Computed/ContainIntrinsicSize.cpp
+  src/Css/Modules/Sizing/Computed/PreferredSize.cpp
   src/Css/Modules/Tables/Computed/BorderSpacing.cpp
   src/Css/Rules/StyleSheetContents.cpp
   src/Css/Values/ComputedStyleDependencies.cpp
@@ -3355,11 +3364,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/Shapes/ShapeOutside.hpp
   include/Krystal.Web/Style/Values/Shapes/WindRuleComputation.hpp
   include/Krystal.Web/Style/Values/Shapes/XywhFunction.hpp
-  include/Krystal.Web/Style/Values/Sizing/AspectRatio.hpp
-  include/Krystal.Web/Style/Values/Sizing/ContainIntrinsicSize.hpp
-  include/Krystal.Web/Style/Values/Sizing/MaximumSize.hpp
-  include/Krystal.Web/Style/Values/Sizing/MinimumSize.hpp
-  include/Krystal.Web/Style/Values/Sizing/PreferredSize.hpp
   include/Krystal.Web/Style/Values/Speech/SpeakAs.hpp
   include/Krystal.Web/Style/Values/SVG/SVGBaselineShift.hpp
   include/Krystal.Web/Style/Values/SVG/SVGCenterCoordinateComponent.hpp
@@ -3627,9 +3631,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/Shapes/ShapeFunction.cpp
   src/Style/Values/Shapes/ShapeOutside.cpp
   src/Style/Values/Shapes/XywhFunction.cpp
-  src/Style/Values/Sizing/AspectRatio.cpp
-  src/Style/Values/Sizing/ContainIntrinsicSize.cpp
-  src/Style/Values/Sizing/PreferredSize.cpp
   src/Style/Values/Speech/SpeakAs.cpp
   src/Style/Values/SVG/SVGBaselineShift.cpp
   src/Style/Values/SVG/SVGGlyphOrientationHorizontal.cpp

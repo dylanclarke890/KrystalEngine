@@ -111,17 +111,17 @@ namespace krys::web
       return map;
     }
 
-    KRYS_NODISCARD OverrideMap<style::PreferredSize> &
+    KRYS_NODISCARD OverrideMap<css::computed::PreferredSize> &
       OverridingLogicalHeightMapForFlexBasisComputation() noexcept
     {
-      static OverrideMap<style::PreferredSize> map;
+      static OverrideMap<css::computed::PreferredSize> map;
       return map;
     }
 
-    KRYS_NODISCARD OverrideMap<style::PreferredSize> &
+    KRYS_NODISCARD OverrideMap<css::computed::PreferredSize> &
       OverridingLogicalWidthMapForFlexBasisComputation() noexcept
     {
-      static OverrideMap<style::PreferredSize> map;
+      static OverrideMap<css::computed::PreferredSize> map;
       return map;
     }
 
@@ -1699,13 +1699,14 @@ namespace krys::web
     GridAreaContentLogicalHeightMap().erase(this);
   }
 
-  Maybe<style::PreferredSize> RenderBox::OverridingLogicalHeightForFlexBasisComputation() const noexcept
+  Maybe<css::computed::PreferredSize>
+    RenderBox::OverridingLogicalHeightForFlexBasisComputation() const noexcept
   {
     return Find(OverridingLogicalHeightMapForFlexBasisComputation(), this);
   }
 
   void RenderBox::SetOverridingBorderBoxLogicalHeightForFlexBasisComputation(
-    const style::PreferredSize &logicalHeight) noexcept
+    const css::computed::PreferredSize &logicalHeight) noexcept
   {
     OverridingLogicalHeightMapForFlexBasisComputation().insert_or_assign(this, logicalHeight);
   }
@@ -1715,13 +1716,14 @@ namespace krys::web
     OverridingLogicalHeightMapForFlexBasisComputation().erase(this);
   }
 
-  Maybe<style::PreferredSize> RenderBox::OverridingLogicalWidthForFlexBasisComputation() const noexcept
+  Maybe<css::computed::PreferredSize>
+    RenderBox::OverridingLogicalWidthForFlexBasisComputation() const noexcept
   {
     return Find(OverridingLogicalWidthMapForFlexBasisComputation(), this);
   }
 
   void RenderBox::SetOverridingBorderBoxLogicalWidthForFlexBasisComputation(
-    const style::PreferredSize &logicalWidth) noexcept
+    const css::computed::PreferredSize &logicalWidth) noexcept
   {
     OverridingLogicalWidthMapForFlexBasisComputation().insert_or_assign(this, logicalWidth);
   }
@@ -1742,7 +1744,7 @@ namespace krys::web
     RenderBox::AdjustBorderBoxLogicalWidthForBoxSizing(LayoutUnit computedLogicalWidth) const noexcept
   {
     auto bordersAndPadding = BorderAndPaddingLogicalWidth();
-    if (Style().BoxSizing() == BoxSizing::ContentBox)
+    if (Style().BoxSizing() == css::computed::BoxSizing::ContentBox)
     {
       return computedLogicalWidth + bordersAndPadding;
     }
@@ -1752,7 +1754,7 @@ namespace krys::web
   LayoutUnit RenderBox::AdjustBorderBoxLogicalHeightForBoxSizing(LayoutUnit height) const noexcept
   {
     LayoutUnit bordersPlusPadding = BorderAndPaddingLogicalHeight();
-    if (Style().BoxSizing() == BoxSizing::ContentBox)
+    if (Style().BoxSizing() == css::computed::BoxSizing::ContentBox)
     {
       return height + bordersPlusPadding;
     }
@@ -1769,7 +1771,7 @@ namespace krys::web
   LayoutUnit
     RenderBox::AdjustContentBoxLogicalWidthForBoxSizing(LayoutUnit computedLogicalWidth) const noexcept
   {
-    if (Style().BoxSizing() == BoxSizing::ContentBox)
+    if (Style().BoxSizing() == css::computed::BoxSizing::ContentBox)
     {
       return std::max(0_lu, computedLogicalWidth);
     }
@@ -1783,7 +1785,7 @@ namespace krys::web
       return 0_lu;
     }
     LayoutUnit result = *height;
-    if (Style().BoxSizing() == BoxSizing::BorderBox)
+    if (Style().BoxSizing() == css::computed::BoxSizing::BorderBox)
     {
       result -= BorderAndPaddingLogicalHeight();
     }
@@ -1792,7 +1794,7 @@ namespace krys::web
 
   LayoutUnit RenderBox::AdjustIntrinsicLogicalHeightForBoxSizing(LayoutUnit height) const noexcept
   {
-    if (Style().BoxSizing() == BoxSizing::BorderBox)
+    if (Style().BoxSizing() == css::computed::BoxSizing::BorderBox)
     {
       return height + BorderAndPaddingLogicalHeight();
     }
@@ -1937,7 +1939,7 @@ namespace krys::web
       {
         heightFromAspectRatio = std::max(heightFromAspectRatio, *intrinsicContentHeight);
       }
-      logicalMinHeight = style::MinimumSize::Fixed {heightFromAspectRatio.ToFloat()};
+      logicalMinHeight = css::computed::MinimumSize::Fixed {heightFromAspectRatio.ToFloat()};
       minimumSizeType = MinimumSizeIsAutomaticContentBased::Yes;
     }
     if (logicalMinHeight.IsMinContent() || logicalMinHeight.IsMaxContent())
@@ -2167,11 +2169,11 @@ namespace krys::web
 
   static LayoutUnit InlineSizeFromAspectRatio(LayoutUnit borderPaddingInlineSum,
                                               LayoutUnit borderPaddingBlockSum, double aspectRatioValue,
-                                              BoxSizing boxSizing, LayoutUnit blockSize,
-                                              const style::AspectRatio &aspectRatio,
+                                              css::computed::BoxSizing boxSizing, LayoutUnit blockSize,
+                                              const css::computed::AspectRatio &aspectRatio,
                                               bool isRenderReplaced) noexcept
   {
-    if (boxSizing == BoxSizing::BorderBox && aspectRatio.IsRatio() && !isRenderReplaced)
+    if (boxSizing == css::computed::BoxSizing::BorderBox && aspectRatio.IsRatio() && !isRenderReplaced)
     {
       return std::max(borderPaddingInlineSum, LayoutUnit(blockSize * aspectRatioValue));
     }
@@ -2181,11 +2183,11 @@ namespace krys::web
 
   LayoutUnit RenderBox::BlockSizeFromAspectRatio(LayoutUnit borderPaddingInlineSum,
                                                  LayoutUnit borderPaddingBlockSum, double aspectRatioValue,
-                                                 BoxSizing boxSizing, LayoutUnit inlineSize,
-                                                 const style::AspectRatio &aspectRatio,
+                                                 css::computed::BoxSizing boxSizing, LayoutUnit inlineSize,
+                                                 const css::computed::AspectRatio &aspectRatio,
                                                  bool isRenderReplaced) noexcept
   {
-    if (boxSizing == BoxSizing::BorderBox && aspectRatio.IsRatio() && !isRenderReplaced)
+    if (boxSizing == css::computed::BoxSizing::BorderBox && aspectRatio.IsRatio() && !isRenderReplaced)
     {
       return std::max(borderPaddingBlockSum, LayoutUnit(inlineSize / aspectRatioValue));
     }
@@ -2250,7 +2252,7 @@ namespace krys::web
       return !IsGridItem() || !HasStretchedLogicalWidth();
     }();
 
-    auto usedLogicalWidthLength = [&]() -> style::PreferredSize
+    auto usedLogicalWidthLength = [&]() -> css::computed::PreferredSize
     {
       if (auto overridingLogicalWidthLength = OverridingLogicalWidthForFlexBasisComputation())
       {
@@ -2504,21 +2506,21 @@ namespace krys::web
     return 0_lu;
   }
 
-  LayoutUnit RenderBox::ComputeIntrinsicLogicalWidthUsing(const style::PreferredSize &logicalWidth,
+  LayoutUnit RenderBox::ComputeIntrinsicLogicalWidthUsing(const css::computed::PreferredSize &logicalWidth,
                                                           LayoutUnit availableLogicalWidth,
                                                           LayoutUnit borderAndPadding) const noexcept
   {
     return ComputeIntrinsicLogicalWidthUsingGeneric(logicalWidth, availableLogicalWidth, borderAndPadding);
   }
 
-  LayoutUnit RenderBox::ComputeIntrinsicLogicalWidthUsing(const style::MinimumSize &logicalWidth,
+  LayoutUnit RenderBox::ComputeIntrinsicLogicalWidthUsing(const css::computed::MinimumSize &logicalWidth,
                                                           LayoutUnit availableLogicalWidth,
                                                           LayoutUnit borderAndPadding) const noexcept
   {
     return ComputeIntrinsicLogicalWidthUsingGeneric(logicalWidth, availableLogicalWidth, borderAndPadding);
   }
 
-  LayoutUnit RenderBox::ComputeIntrinsicLogicalWidthUsing(const style::MaximumSize &logicalWidth,
+  LayoutUnit RenderBox::ComputeIntrinsicLogicalWidthUsing(const css::computed::MaximumSize &logicalWidth,
                                                           LayoutUnit availableLogicalWidth,
                                                           LayoutUnit borderAndPadding) const noexcept
   {
@@ -2537,7 +2539,7 @@ namespace krys::web
                                                         LayoutUnit availableLogicalWidth,
                                                         const RenderBlock &containingBlock) const noexcept
   {
-    if constexpr (std::same_as<SizeType, style::MinimumSize>)
+    if constexpr (std::same_as<SizeType, css::computed::MinimumSize>)
     {
       if (logicalWidth.IsAuto())
       {
@@ -2569,7 +2571,8 @@ namespace krys::web
                                     ShrinkLogicalWidthToAvoidFloats(marginStart, marginEnd, containingBlock));
     }
 
-    if constexpr (std::same_as<SizeType, style::PreferredSize> || std::same_as<SizeType, style::FlexBasis>)
+    if constexpr (std::same_as<SizeType, css::computed::PreferredSize>
+                  || std::same_as<SizeType, style::FlexBasis>)
     {
       if (SizesPreferredLogicalWidthToFitContent())
       {
@@ -2579,21 +2582,21 @@ namespace krys::web
     return logicalWidthResult;
   }
 
-  LayoutUnit RenderBox::ComputeLogicalWidthUsing(const style::PreferredSize &logicalWidth,
+  LayoutUnit RenderBox::ComputeLogicalWidthUsing(const css::computed::PreferredSize &logicalWidth,
                                                  LayoutUnit availableLogicalWidth,
                                                  const RenderBlock &containingBlock) const noexcept
   {
     return ComputeLogicalWidthUsingGeneric(logicalWidth, availableLogicalWidth, containingBlock);
   }
 
-  LayoutUnit RenderBox::ComputeLogicalWidthUsing(const style::MinimumSize &logicalWidth,
+  LayoutUnit RenderBox::ComputeLogicalWidthUsing(const css::computed::MinimumSize &logicalWidth,
                                                  LayoutUnit availableLogicalWidth,
                                                  const RenderBlock &containingBlock) const noexcept
   {
     return ComputeLogicalWidthUsingGeneric(logicalWidth, availableLogicalWidth, containingBlock);
   }
 
-  LayoutUnit RenderBox::ComputeLogicalWidthUsing(const style::MaximumSize &logicalWidth,
+  LayoutUnit RenderBox::ComputeLogicalWidthUsing(const css::computed::MaximumSize &logicalWidth,
                                                  LayoutUnit availableLogicalWidth,
                                                  const RenderBlock &containingBlock) const noexcept
   {
@@ -3006,7 +3009,7 @@ namespace krys::web
       return null;
     };
 
-    auto computedLogicalHeight = [&]() -> style::PreferredSize
+    auto computedLogicalHeight = [&]() -> css::computed::PreferredSize
     {
       if (Is<RenderFlexibleBox>(parent))
       {
@@ -3031,7 +3034,7 @@ namespace krys::web
       auto intrinsicHeight = logicalHeight != LayoutUnit::Max() ? Maybe<LayoutUnit> {logicalHeight} : null;
       if (ShouldComputeLogicalHeightFromAspectRatio())
       {
-        if (intrinsicHeight && Style().BoxSizing() == BoxSizing::ContentBox)
+        if (intrinsicHeight && Style().BoxSizing() == css::computed::BoxSizing::ContentBox)
         {
           *intrinsicHeight -= RenderBox::BorderBefore() + RenderBox::PaddingBefore()
                               + RenderBox::BorderAfter() + RenderBox::PaddingAfter();
@@ -3127,14 +3130,14 @@ namespace krys::web
   {
     if (auto *replaced = DynamicDowncast<RenderReplaced>(*this))
     {
-      if constexpr (std::same_as<SizeType, style::MinimumSize>)
+      if constexpr (std::same_as<SizeType, css::computed::MinimumSize>)
       {
         if (!replaced->ReplacedMinLogicalHeightComputesAsNone())
         {
           return replaced->ComputeReplacedLogicalHeightUsing(logicalHeight) + BorderAndPaddingLogicalHeight();
         }
       }
-      else if constexpr (std::same_as<SizeType, style::MaximumSize>)
+      else if constexpr (std::same_as<SizeType, css::computed::MaximumSize>)
       {
         if (!replaced->ReplacedMaxLogicalHeightComputesAsNone())
         {
@@ -3152,21 +3155,21 @@ namespace krys::web
   }
 
   Maybe<LayoutUnit>
-    RenderBox::ComputeLogicalHeightUsing(const style::PreferredSize &logicalHeight,
+    RenderBox::ComputeLogicalHeightUsing(const css::computed::PreferredSize &logicalHeight,
                                          Maybe<LayoutUnit> intrinsicContentHeight) const noexcept
   {
     return ComputeLogicalHeightUsingGeneric(logicalHeight, intrinsicContentHeight);
   }
 
   Maybe<LayoutUnit>
-    RenderBox::ComputeLogicalHeightUsing(const style::MinimumSize &logicalHeight,
+    RenderBox::ComputeLogicalHeightUsing(const css::computed::MinimumSize &logicalHeight,
                                          Maybe<LayoutUnit> intrinsicContentHeight) const noexcept
   {
     return ComputeLogicalHeightUsingGeneric(logicalHeight, intrinsicContentHeight);
   }
 
   Maybe<LayoutUnit>
-    RenderBox::ComputeLogicalHeightUsing(const style::MaximumSize &logicalHeight,
+    RenderBox::ComputeLogicalHeightUsing(const css::computed::MaximumSize &logicalHeight,
                                          Maybe<LayoutUnit> intrinsicContentHeight) const noexcept
   {
     return ComputeLogicalHeightUsingGeneric(logicalHeight, intrinsicContentHeight);
@@ -3188,21 +3191,21 @@ namespace krys::web
   }
 
   Maybe<LayoutUnit>
-    RenderBox::ComputeContentLogicalHeight(const style::PreferredSize &logicalHeight,
+    RenderBox::ComputeContentLogicalHeight(const css::computed::PreferredSize &logicalHeight,
                                            Maybe<LayoutUnit> intrinsicContentHeight) const noexcept
   {
     return ComputeContentLogicalHeightGeneric(logicalHeight, intrinsicContentHeight);
   }
 
   Maybe<LayoutUnit>
-    RenderBox::ComputeContentLogicalHeight(const style::MinimumSize &logicalHeight,
+    RenderBox::ComputeContentLogicalHeight(const css::computed::MinimumSize &logicalHeight,
                                            Maybe<LayoutUnit> intrinsicContentHeight) const noexcept
   {
     return ComputeContentLogicalHeightGeneric(logicalHeight, intrinsicContentHeight);
   }
 
   Maybe<LayoutUnit>
-    RenderBox::ComputeContentLogicalHeight(const style::MaximumSize &logicalHeight,
+    RenderBox::ComputeContentLogicalHeight(const css::computed::MaximumSize &logicalHeight,
                                            Maybe<LayoutUnit> intrinsicContentHeight) const noexcept
   {
     return ComputeContentLogicalHeightGeneric(logicalHeight, intrinsicContentHeight);
@@ -3248,7 +3251,7 @@ namespace krys::web
           return ResolveHeightForRatio(
             BorderAndPaddingLogicalWidth(), BorderAndPaddingLogicalHeight(),
             LayoutUnit {computedFixedLogicalWidth->ResolveZoom(Style().UsedZoomForLength())},
-            intrinsicRatio.TransposedSize().AspectRatio(), BoxSizing::ContentBox);
+            intrinsicRatio.TransposedSize().AspectRatio(), css::computed::BoxSizing::ContentBox);
         }
       }
       return intrinsic();
@@ -3277,7 +3280,7 @@ namespace krys::web
   }
 
   Maybe<LayoutUnit>
-    RenderBox::ComputeIntrinsicLogicalContentHeightUsing(const style::PreferredSize &logicalHeight,
+    RenderBox::ComputeIntrinsicLogicalContentHeightUsing(const css::computed::PreferredSize &logicalHeight,
                                                          Maybe<LayoutUnit> intrinsicContentHeight,
                                                          LayoutUnit borderAndPadding) const noexcept
   {
@@ -3286,7 +3289,7 @@ namespace krys::web
   }
 
   Maybe<LayoutUnit>
-    RenderBox::ComputeIntrinsicLogicalContentHeightUsing(const style::MinimumSize &logicalHeight,
+    RenderBox::ComputeIntrinsicLogicalContentHeightUsing(const css::computed::MinimumSize &logicalHeight,
                                                          Maybe<LayoutUnit> intrinsicContentHeight,
                                                          LayoutUnit borderAndPadding) const noexcept
   {
@@ -3295,7 +3298,7 @@ namespace krys::web
   }
 
   Maybe<LayoutUnit>
-    RenderBox::ComputeIntrinsicLogicalContentHeightUsing(const style::MaximumSize &logicalHeight,
+    RenderBox::ComputeIntrinsicLogicalContentHeightUsing(const css::computed::MaximumSize &logicalHeight,
                                                          Maybe<LayoutUnit> intrinsicContentHeight,
                                                          LayoutUnit borderAndPadding) const noexcept
   {
@@ -3337,7 +3340,7 @@ namespace krys::web
     {
       return intrinsic();
     }
-    if constexpr (std::same_as<SizeType, style::MinimumSize>)
+    if constexpr (std::same_as<SizeType, css::computed::MinimumSize>)
     {
       if (logicalHeight.IsAuto())
       {
@@ -3522,7 +3525,7 @@ namespace krys::web
       IsRenderTable()
       || (Is<RenderTableCell>(*containingBlock) && !skippedAutoHeightContainingBlock
           && containingBlock->OverridingBorderBoxLogicalHeight()
-          && Style().BoxSizing() == BoxSizing::ContentBox);
+          && Style().BoxSizing() == css::computed::BoxSizing::ContentBox);
     if (subtractBorderAndPadding)
     {
       result -= BorderAndPaddingLogicalHeight();
@@ -3532,21 +3535,21 @@ namespace krys::web
   }
 
   Maybe<LayoutUnit> RenderBox::ComputePercentageLogicalHeight(
-    const style::PreferredSize &logicalHeight,
+    const css::computed::PreferredSize &logicalHeight,
     UpdatePercentageHeightDescendants updateDescendants) const noexcept
   {
     return ComputePercentageLogicalHeightGeneric(logicalHeight, updateDescendants);
   }
 
   Maybe<LayoutUnit> RenderBox::ComputePercentageLogicalHeight(
-    const style::MinimumSize &logicalHeight,
+    const css::computed::MinimumSize &logicalHeight,
     UpdatePercentageHeightDescendants updateDescendants) const noexcept
   {
     return ComputePercentageLogicalHeightGeneric(logicalHeight, updateDescendants);
   }
 
   Maybe<LayoutUnit> RenderBox::ComputePercentageLogicalHeight(
-    const style::MaximumSize &logicalHeight,
+    const css::computed::MaximumSize &logicalHeight,
     UpdatePercentageHeightDescendants updateDescendants) const noexcept
   {
     return ComputePercentageLogicalHeightGeneric(logicalHeight, updateDescendants);
@@ -3574,8 +3577,8 @@ namespace krys::web
     ClearNeedsPreferredWidthsUpdate();
   }
 
-  void RenderBox::ComputePreferredLogicalWidths(const style::MinimumSize &minLogicalWidth,
-                                                const style::MaximumSize &maxLogicalWidth,
+  void RenderBox::ComputePreferredLogicalWidths(const css::computed::MinimumSize &minLogicalWidth,
+                                                const css::computed::MaximumSize &maxLogicalWidth,
                                                 LayoutUnit borderAndPaddingLogicalWidth) noexcept
   {
     auto usedMaxLogicalWidth = [&]
@@ -3646,7 +3649,7 @@ namespace krys::web
       AvailableLogicalHeightUsing(Style().LogicalHeight(), heightType), null);
   }
 
-  LayoutUnit RenderBox::AvailableLogicalHeightUsing(const style::PreferredSize &logicalHeight,
+  LayoutUnit RenderBox::AvailableLogicalHeightUsing(const css::computed::PreferredSize &logicalHeight,
                                                     AvailableLogicalHeightType heightType) const noexcept
   {
     // We need to stop here, since we don't want to increase the height of the table
@@ -3756,7 +3759,8 @@ namespace krys::web
   {
     // Do this to avoid duplicating all the logic that already exists when computing an actual percentage
     // height.
-    return ComputePercentageLogicalHeight(style::PreferredSize {style::PreferredSize::Percentage {100}})
+    return ComputePercentageLogicalHeight(
+             css::computed::PreferredSize {css::computed::PreferredSize::Percentage {100}})
            != Maybe<LayoutUnit> {};
   }
 
@@ -5886,7 +5890,8 @@ namespace krys::web
     if (transferredMaxSize < usedMaxWidth)
     {
       usedMaxWidth = ComputeOutOfFlowPositionedLogicalWidthUsing(
-        style::MaximumSize {style::MaximumSize::Fixed {transferredMaxSize.ToFloat()}}, inlineConstraints);
+        css::computed::MaximumSize {css::computed::MaximumSize::Fixed {transferredMaxSize.ToFloat()}},
+        inlineConstraints);
     }
     if (usedWidth > usedMaxWidth)
     {
@@ -5903,16 +5908,17 @@ namespace krys::web
     if (transferredMinSize > usedMinWidth)
     {
       usedMinWidth = ComputeOutOfFlowPositionedLogicalWidthUsing(
-        style::MinimumSize {style::MinimumSize::Fixed {transferredMinSize.ToFloat()}}, inlineConstraints);
+        css::computed::MinimumSize {css::computed::MinimumSize::Fixed {transferredMinSize.ToFloat()}},
+        inlineConstraints);
     }
     if (usedWidth < usedMinWidth)
     {
       usedWidth = usedMinWidth;
     }
 
-    bool hasWidthBorderBoxAspectRatio = Style().HasAspectRatio()
-                                        && Style().BoxSizingForAspectRatio() == BoxSizing::BorderBox
-                                        && Style().LogicalWidth().IsAuto();
+    bool hasWidthBorderBoxAspectRatio =
+      Style().HasAspectRatio() && Style().BoxSizingForAspectRatio() == css::computed::BoxSizing::BorderBox
+      && Style().LogicalWidth().IsAuto();
 
     // Set the final width value.
     computedValues.Extent =
@@ -5978,7 +5984,7 @@ namespace krys::web
     {
       return intrinsic();
     }
-    if constexpr (std::same_as<SizeType, style::MaximumSize>)
+    if constexpr (std::same_as<SizeType, css::computed::MaximumSize>)
     {
       krys_debug_assert(logicalWidth.IsNone());
       return inlineConstraints.ContainingSize();
@@ -5986,7 +5992,7 @@ namespace krys::web
     else
     {
       krys_debug_assert(logicalWidth.IsAuto());
-      if constexpr (std::same_as<SizeType, style::MinimumSize>)
+      if constexpr (std::same_as<SizeType, css::computed::MinimumSize>)
       {
         if (ShouldComputeLogicalWidthFromAspectRatio())
         {
@@ -6076,7 +6082,7 @@ namespace krys::web
   }
 
   LayoutUnit RenderBox::ComputeOutOfFlowPositionedLogicalHeightUsing(
-    const style::PreferredSize &logicalHeight, LayoutUnit computedHeight,
+    const css::computed::PreferredSize &logicalHeight, LayoutUnit computedHeight,
     const PositionedLayoutConstraints &blockConstraints) const noexcept
   {
     auto contentLogicalHeight = computedHeight - blockConstraints.BordersPlusPadding();
@@ -6122,7 +6128,7 @@ namespace krys::web
   }
 
   LayoutUnit RenderBox::ComputeOutOfFlowPositionedLogicalHeightUsing(
-    const style::MinimumSize &originalLogicalHeight, LayoutUnit computedHeight,
+    const css::computed::MinimumSize &originalLogicalHeight, LayoutUnit computedHeight,
     const PositionedLayoutConstraints &blockConstraints) const noexcept
   {
     auto contentLogicalHeight = computedHeight - blockConstraints.BordersPlusPadding();
@@ -6139,11 +6145,11 @@ namespace krys::web
     {
       if (ShouldComputeLogicalHeightFromAspectRatio())
       {
-        logicalHeight = style::MinimumSize::Fixed {computedHeight.ToFloat()};
+        logicalHeight = css::computed::MinimumSize::Fixed {computedHeight.ToFloat()};
       }
       else
       {
-        logicalHeight = style::MinimumSize::Fixed {0};
+        logicalHeight = css::computed::MinimumSize::Fixed {0};
       }
     }
 
@@ -6159,7 +6165,7 @@ namespace krys::web
   }
 
   LayoutUnit RenderBox::ComputeOutOfFlowPositionedLogicalHeightUsing(
-    const style::MaximumSize &logicalHeight, LayoutUnit computedHeight,
+    const css::computed::MaximumSize &logicalHeight, LayoutUnit computedHeight,
     const PositionedLayoutConstraints &blockConstraints) const noexcept
   {
     auto contentLogicalHeight = computedHeight - blockConstraints.BordersPlusPadding();

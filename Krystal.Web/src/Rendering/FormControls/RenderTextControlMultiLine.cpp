@@ -115,7 +115,7 @@ namespace krys::web
     }
     if (auto *placeholderBox = DynamicDowncast<RenderBox>(placeholderRenderer))
     {
-      placeholderBox->MutableStyle().SetLogicalWidth(style::PreferredSize::Fixed {
+      placeholderBox->MutableStyle().SetLogicalWidth(css::computed::PreferredSize::Fixed {
         (ContentBoxLogicalWidth() - placeholderBox->BorderAndPaddingLogicalWidth()).ToFloat()});
       placeholderBox->LayoutIfNeeded();
       placeholderBox->SetX(BorderLeft() + PaddingLeft());

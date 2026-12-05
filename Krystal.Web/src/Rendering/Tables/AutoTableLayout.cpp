@@ -143,12 +143,12 @@ namespace krys::web
             {
               if (style::Evaluate<float>(*fixedCellLogicalWidth, cellUsedZoom) > CellMaxWidth)
               {
-                cellLogicalWidth = style::PreferredSize::Fixed {CellMaxWidth};
+                cellLogicalWidth = css::computed::PreferredSize::Fixed {CellMaxWidth};
               }
             }
 
             cellLogicalWidth.SwitchOn(
-              [&](const style::PreferredSize::Fixed &fixedCellLogicalWidth)
+              [&](const css::computed::PreferredSize::Fixed &fixedCellLogicalWidth)
               {
                 // ignore width=0
                 if (fixedCellLogicalWidth.IsPositive() && !columnLayout.LogicalWidth.IsPercentOrCalculated())
@@ -163,18 +163,18 @@ namespace krys::web
                     if ((borderBoxLogicalWidth > columnLogicalWidth)
                         || ((columnLogicalWidth == borderBoxLogicalWidth) && (maxContributor == cell)))
                     {
-                      columnLayout.LogicalWidth = style::PreferredSize::Fixed {borderBoxLogicalWidth};
+                      columnLayout.LogicalWidth = css::computed::PreferredSize::Fixed {borderBoxLogicalWidth};
                       fixedContributor = cell;
                     }
                   }
                   else
                   {
-                    columnLayout.LogicalWidth = style::PreferredSize::Fixed {borderBoxLogicalWidth};
+                    columnLayout.LogicalWidth = css::computed::PreferredSize::Fixed {borderBoxLogicalWidth};
                     fixedContributor = cell;
                   }
                 }
               },
-              [&](const style::PreferredSize::Percentage &percentageCellLogicalWidth)
+              [&](const css::computed::PreferredSize::Percentage &percentageCellLogicalWidth)
               {
                 _hasPercent = true;
                 if (auto percentageColumnLayoutLogicalWidth = columnLayout.LogicalWidth.TryPercentage();
@@ -185,8 +185,8 @@ namespace krys::web
                   columnLayout.LogicalWidth = cellLogicalWidth;
                 }
               },
-              [&](const style::PreferredSize::Calc &) { columnLayout.LogicalWidth = css::keywords::Auto {}; },
-              [&](const auto &) {});
+              [&](const css::computed::PreferredSize::Calc &)
+              { columnLayout.LogicalWidth = css::keywords::Auto {}; }, [&](const auto &) {});
           }
           else if (!effCol || section->PrimaryCellAt(i, effCol - 1) != cell)
           {
@@ -227,7 +227,7 @@ namespace krys::web
     _layoutStruct.assign(nEffCols, ColumnLayout());
     _spanCells.clear();
 
-    style::PreferredSize groupLogicalWidth {css::keywords::Auto {}};
+    css::computed::PreferredSize groupLogicalWidth {css::keywords::Auto {}};
     uint32 currentColumn = 0;
     for (auto *column = _table->FirstColumn(); column; column = column->NextColumn())
     {
@@ -444,12 +444,12 @@ namespace krys::web
         };
 
         columnLayout.LogicalWidth.SwitchOn(
-          [&](const style::PreferredSize::Percentage &percentage)
+          [&](const css::computed::PreferredSize::Percentage &percentage)
           {
             totalPercent += percentage.Value;
             allColsAreFixed = false;
           },
-          [&](const style::PreferredSize::Fixed &fixed)
+          [&](const css::computed::PreferredSize::Fixed &fixed)
           {
             if (fixed.IsPositive())
             {
@@ -517,7 +517,7 @@ namespace krys::web
               percentMissing -= percent;
               if (percent > 0)
               {
-                _layoutStruct[pos].EffectiveLogicalWidth = style::PreferredSize::Percentage {percent};
+                _layoutStruct[pos].EffectiveLogicalWidth = css::computed::PreferredSize::Percentage {percent};
               }
               else
               {
@@ -714,12 +714,12 @@ namespace krys::web
       _layoutStruct[i].ComputedLogicalWidth = cellLogicalWidth;
       available -= cellLogicalWidth;
       _layoutStruct[i].EffectiveLogicalWidth.SwitchOn(
-        [&](const style::PreferredSize::Fixed &)
+        [&](const css::computed::PreferredSize::Fixed &)
         {
           numFixed++;
           totalFixed += _layoutStruct[i].EffectiveMaxLogicalWidth;
         },
-        [&](const style::PreferredSize::Percentage &percentageLogicalWidth)
+        [&](const css::computed::PreferredSize::Percentage &percentageLogicalWidth)
         {
           havePercent = true;
           totalPercent += percentageLogicalWidth.Value;
@@ -908,11 +908,11 @@ namespace krys::web
     }
     if (available < 0)
     {
-      available = ShrinkCellWidthForType<style::PreferredSize::Fixed>(available);
+      available = ShrinkCellWidthForType<css::computed::PreferredSize::Fixed>(available);
     }
     if (available < 0)
     {
-      available = ShrinkCellWidthForType<style::PreferredSize::Percentage>(available);
+      available = ShrinkCellWidthForType<css::computed::PreferredSize::Percentage>(available);
     }
 
     LayoutUnit pos;

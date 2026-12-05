@@ -2019,7 +2019,7 @@ namespace krys::web
   {
     // `height` doesn't count what the legend adds to the border, as in other browsers.
     LayoutUnit bordersPlusPadding = BorderAndPaddingLogicalHeight();
-    if (Style().BoxSizing() == BoxSizing::ContentBox)
+    if (Style().BoxSizing() == css::computed::BoxSizing::ContentBox)
     {
       return height + bordersPlusPadding - _intrinsicBorderForFieldset;
     }
@@ -2033,7 +2033,7 @@ namespace krys::web
       return 0;
     }
     LayoutUnit result = *height;
-    if (Style().BoxSizing() == BoxSizing::BorderBox)
+    if (Style().BoxSizing() == css::computed::BoxSizing::BorderBox)
     {
       result -= BorderAndPaddingLogicalHeight();
     }
@@ -2046,7 +2046,7 @@ namespace krys::web
 
   LayoutUnit RenderBlock::AdjustIntrinsicLogicalHeightForBoxSizing(LayoutUnit height) const noexcept
   {
-    if (Style().BoxSizing() == BoxSizing::BorderBox)
+    if (Style().BoxSizing() == css::computed::BoxSizing::BorderBox)
     {
       return height + BorderAndPaddingLogicalHeight();
     }

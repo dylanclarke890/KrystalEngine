@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Sizing/ContainIntrinsicSize.hpp"
+#include "Krystal.Web/Css/Modules/Sizing/Computed/ContainIntrinsicSize.hpp"
 
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
@@ -31,8 +31,9 @@
 
 namespace krys::web::style
 {
-  ContainIntrinsicSize CSSValueConversion<ContainIntrinsicSize>::operator()(BuilderState &state,
-                                                                            const css::Value &value) noexcept
+  css::computed::ContainIntrinsicSize
+    CSSValueConversion<css::computed::ContainIntrinsicSize>::operator()(BuilderState &state,
+                                                                        const css::Value &value) noexcept
   {
     if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
     {
@@ -43,7 +44,7 @@ namespace krys::web::style
 
       if (primitiveValue->IsLength())
       {
-        return ContainIntrinsicSize::Length {primitiveValue->ResolveAsLength<float>(
+        return css::computed::ContainIntrinsicSize::Length {primitiveValue->ResolveAsLength<float>(
           state.CssToLengthConversionData().CopyWithAdjustedZoom(1.0f))};
       }
 
@@ -70,8 +71,9 @@ namespace krys::web::style
 
     if (const auto &second = pair->second; second->IsLength())
     {
-      return {css::keywords::Auto {}, ContainIntrinsicSize::Length {second->ResolveAsLength<float>(
-                                        state.CssToLengthConversionData().CopyWithAdjustedZoom(1.0f))}};
+      return {css::keywords::Auto {},
+              css::computed::ContainIntrinsicSize::Length {second->ResolveAsLength<float>(
+                state.CssToLengthConversionData().CopyWithAdjustedZoom(1.0f))}};
     }
 
     state.SetCurrentPropertyInvalidAtComputedValueTime();
@@ -80,15 +82,16 @@ namespace krys::web::style
 
   // MARK: - Blending
 
-  bool Blending<ContainIntrinsicSize>::CanBlend(const ContainIntrinsicSize &a,
-                                                const ContainIntrinsicSize &b) noexcept
+  bool Blending<css::computed::ContainIntrinsicSize>::CanBlend(
+    const css::computed::ContainIntrinsicSize &a, const css::computed::ContainIntrinsicSize &b) noexcept
   {
     return a._type == b._type && a.HasLength();
   }
 
-  ContainIntrinsicSize Blending<ContainIntrinsicSize>::Blend(const ContainIntrinsicSize &a,
-                                                             const ContainIntrinsicSize &b,
-                                                             const BlendingContext &context) noexcept
+  css::computed::ContainIntrinsicSize
+    Blending<css::computed::ContainIntrinsicSize>::Blend(const css::computed::ContainIntrinsicSize &a,
+                                                         const css::computed::ContainIntrinsicSize &b,
+                                                         const BlendingContext &context) noexcept
   {
     if (context.IsDiscrete)
     {
@@ -99,6 +102,6 @@ namespace krys::web::style
     krys_debug_assert(a._type == b._type);
     krys_debug_assert(a.HasLength());
 
-    return ContainIntrinsicSize {a._type, style::Blend(a._length, b._length, context)};
+    return css::computed::ContainIntrinsicSize {a._type, style::Blend(a._length, b._length, context)};
   }
 }

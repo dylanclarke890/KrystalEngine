@@ -97,7 +97,7 @@ namespace krys::web::html
     newStyle->SetFlexGrow(style::FlexGrow {1});
 
     // Needed for correct shrinking.
-    newStyle->SetLogicalMinWidth(style::MinimumSize::Fixed {0});
+    newStyle->SetLogicalMinWidth(css::computed::MinimumSize::Fixed {0});
 
     newStyle->SetDisplay(DisplayType::Block);
     newStyle->SetDirection(text::TextDirection::LTR);

@@ -54,7 +54,7 @@ namespace krys::web::layout_integration
     {
       auto &flexContainerRenderer = Downcast<RenderFlexibleBox>(*flexContainer.RendererForIntegration());
       auto &flexBoxStyle = flexContainer.Style();
-      auto boxSizingIsContentBox = flexBoxStyle.BoxSizing() == BoxSizing::ContentBox;
+      auto boxSizingIsContentBox = flexBoxStyle.BoxSizing() == css::computed::BoxSizing::ContentBox;
       auto availableLogicalWidth = flexContainerRenderer.ContentBoxRect().Width();
       // FIXME: Use root's BoxGeometry which first needs to stop flipping for the formatting context.
       auto horizontalBorderAndPadding =

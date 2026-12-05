@@ -693,16 +693,17 @@ namespace krys::web
     // These are currently only used by Flexbox code. In some cases we must layout flex items with a different
     // main size (the size in the main direction) than the one specified by the item in order to compute the
     // value of flex basis, i.e., the initial main size of the flex item before the free space is distributed.
-    KRYS_NODISCARD Maybe<style::PreferredSize>
+    KRYS_NODISCARD Maybe<css::computed::PreferredSize>
       OverridingLogicalHeightForFlexBasisComputation() const noexcept;
 
-    KRYS_NODISCARD Maybe<style::PreferredSize> OverridingLogicalWidthForFlexBasisComputation() const noexcept;
+    KRYS_NODISCARD Maybe<css::computed::PreferredSize>
+      OverridingLogicalWidthForFlexBasisComputation() const noexcept;
 
     void SetOverridingBorderBoxLogicalHeightForFlexBasisComputation(
-      const style::PreferredSize &logicalHeight) noexcept;
+      const css::computed::PreferredSize &logicalHeight) noexcept;
 
     void SetOverridingBorderBoxLogicalWidthForFlexBasisComputation(
-      const style::PreferredSize &logicalWidth) noexcept;
+      const css::computed::PreferredSize &logicalWidth) noexcept;
 
     void ClearOverridingLogicalHeightForFlexBasisComputation() noexcept;
 
@@ -805,15 +806,15 @@ namespace krys::web
       ShrinkLogicalWidthToAvoidFloats(LayoutUnit childMarginStart, LayoutUnit childMarginEnd,
                                       const RenderBlock &containingBlock) const noexcept;
 
-    KRYS_NODISCARD LayoutUnit ComputeLogicalWidthUsing(const style::PreferredSize &logicalWidth,
+    KRYS_NODISCARD LayoutUnit ComputeLogicalWidthUsing(const css::computed::PreferredSize &logicalWidth,
                                                        LayoutUnit availableLogicalWidth,
                                                        const RenderBlock &containingBlock) const noexcept;
 
-    KRYS_NODISCARD LayoutUnit ComputeLogicalWidthUsing(const style::MinimumSize &logicalWidth,
+    KRYS_NODISCARD LayoutUnit ComputeLogicalWidthUsing(const css::computed::MinimumSize &logicalWidth,
                                                        LayoutUnit availableLogicalWidth,
                                                        const RenderBlock &containingBlock) const noexcept;
 
-    KRYS_NODISCARD LayoutUnit ComputeLogicalWidthUsing(const style::MaximumSize &logicalWidth,
+    KRYS_NODISCARD LayoutUnit ComputeLogicalWidthUsing(const css::computed::MaximumSize &logicalWidth,
                                                        LayoutUnit availableLogicalWidth,
                                                        const RenderBlock &containingBlock) const noexcept;
 
@@ -822,27 +823,27 @@ namespace krys::web
                                                        const RenderBlock &containingBlock) const noexcept;
 
     KRYS_NODISCARD Maybe<LayoutUnit>
-      ComputeLogicalHeightUsing(const style::PreferredSize &logicalHeight,
+      ComputeLogicalHeightUsing(const css::computed::PreferredSize &logicalHeight,
                                 Maybe<LayoutUnit> intrinsicContentHeight) const noexcept;
 
     KRYS_NODISCARD Maybe<LayoutUnit>
-      ComputeLogicalHeightUsing(const style::MinimumSize &logicalHeight,
+      ComputeLogicalHeightUsing(const css::computed::MinimumSize &logicalHeight,
                                 Maybe<LayoutUnit> intrinsicContentHeight) const noexcept;
 
     KRYS_NODISCARD Maybe<LayoutUnit>
-      ComputeLogicalHeightUsing(const style::MaximumSize &logicalHeight,
+      ComputeLogicalHeightUsing(const css::computed::MaximumSize &logicalHeight,
                                 Maybe<LayoutUnit> intrinsicContentHeight) const noexcept;
 
     KRYS_NODISCARD Maybe<LayoutUnit>
-      ComputeContentLogicalHeight(const style::PreferredSize &logicalHeight,
+      ComputeContentLogicalHeight(const css::computed::PreferredSize &logicalHeight,
                                   Maybe<LayoutUnit> intrinsicContentHeight) const noexcept;
 
     KRYS_NODISCARD Maybe<LayoutUnit>
-      ComputeContentLogicalHeight(const style::MinimumSize &logicalHeight,
+      ComputeContentLogicalHeight(const css::computed::MinimumSize &logicalHeight,
                                   Maybe<LayoutUnit> intrinsicContentHeight) const noexcept;
 
     KRYS_NODISCARD Maybe<LayoutUnit>
-      ComputeContentLogicalHeight(const style::MaximumSize &logicalHeight,
+      ComputeContentLogicalHeight(const css::computed::MaximumSize &logicalHeight,
                                   Maybe<LayoutUnit> intrinsicContentHeight) const noexcept;
 
     KRYS_NODISCARD Maybe<LayoutUnit>
@@ -856,17 +857,17 @@ namespace krys::web
     };
 
     KRYS_NODISCARD Maybe<LayoutUnit>
-      ComputePercentageLogicalHeight(const style::PreferredSize &logicalHeight,
+      ComputePercentageLogicalHeight(const css::computed::PreferredSize &logicalHeight,
                                      UpdatePercentageHeightDescendants updateDescendants =
                                        UpdatePercentageHeightDescendants::Yes) const noexcept;
 
     KRYS_NODISCARD Maybe<LayoutUnit>
-      ComputePercentageLogicalHeight(const style::MinimumSize &logicalHeight,
+      ComputePercentageLogicalHeight(const css::computed::MinimumSize &logicalHeight,
                                      UpdatePercentageHeightDescendants updateDescendants =
                                        UpdatePercentageHeightDescendants::Yes) const noexcept;
 
     KRYS_NODISCARD Maybe<LayoutUnit>
-      ComputePercentageLogicalHeight(const style::MaximumSize &logicalHeight,
+      ComputePercentageLogicalHeight(const css::computed::MaximumSize &logicalHeight,
                                      UpdatePercentageHeightDescendants updateDescendants =
                                        UpdatePercentageHeightDescendants::Yes) const noexcept;
 
@@ -882,8 +883,9 @@ namespace krys::web
     KRYS_NODISCARD virtual LayoutUnit
       AvailableLogicalHeight(AvailableLogicalHeightType heightType) const noexcept;
 
-    KRYS_NODISCARD LayoutUnit AvailableLogicalHeightUsing(
-      const style::PreferredSize &logicalHeight, AvailableLogicalHeightType heightType) const noexcept;
+    KRYS_NODISCARD LayoutUnit
+      AvailableLogicalHeightUsing(const css::computed::PreferredSize &logicalHeight,
+                                  AvailableLogicalHeightType heightType) const noexcept;
 
     KRYS_NODISCARD bool PercentageLogicalHeightIsResolvable() const noexcept;
 
@@ -928,17 +930,17 @@ namespace krys::web
 
     KRYS_NODISCARD static bool ComputeHasTransformRelatedProperty(const RenderStyle &styleToUse) noexcept;
 
-    KRYS_NODISCARD LayoutUnit ComputeIntrinsicLogicalWidthUsing(const style::PreferredSize &logicalWidth,
-                                                                LayoutUnit availableLogicalWidth,
-                                                                LayoutUnit borderAndPadding) const noexcept;
+    KRYS_NODISCARD LayoutUnit ComputeIntrinsicLogicalWidthUsing(
+      const css::computed::PreferredSize &logicalWidth, LayoutUnit availableLogicalWidth,
+      LayoutUnit borderAndPadding) const noexcept;
 
-    KRYS_NODISCARD LayoutUnit ComputeIntrinsicLogicalWidthUsing(const style::MinimumSize &logicalWidth,
-                                                                LayoutUnit availableLogicalWidth,
-                                                                LayoutUnit borderAndPadding) const noexcept;
+    KRYS_NODISCARD LayoutUnit ComputeIntrinsicLogicalWidthUsing(
+      const css::computed::MinimumSize &logicalWidth, LayoutUnit availableLogicalWidth,
+      LayoutUnit borderAndPadding) const noexcept;
 
-    KRYS_NODISCARD LayoutUnit ComputeIntrinsicLogicalWidthUsing(const style::MaximumSize &logicalWidth,
-                                                                LayoutUnit availableLogicalWidth,
-                                                                LayoutUnit borderAndPadding) const noexcept;
+    KRYS_NODISCARD LayoutUnit ComputeIntrinsicLogicalWidthUsing(
+      const css::computed::MaximumSize &logicalWidth, LayoutUnit availableLogicalWidth,
+      LayoutUnit borderAndPadding) const noexcept;
 
     KRYS_NODISCARD LayoutUnit ComputeIntrinsicLogicalWidthUsing(const style::FlexBasis &logicalWidth,
                                                                 LayoutUnit availableLogicalWidth,
@@ -1342,17 +1344,17 @@ namespace krys::web
     void ResetLogicalHeightBeforeLayoutIfNeeded() noexcept;
 
     KRYS_NODISCARD Maybe<LayoutUnit>
-      ComputeIntrinsicLogicalContentHeightUsing(const style::PreferredSize &logicalHeight,
+      ComputeIntrinsicLogicalContentHeightUsing(const css::computed::PreferredSize &logicalHeight,
                                                 Maybe<LayoutUnit> intrinsicContentHeight,
                                                 LayoutUnit borderAndPadding) const noexcept;
 
     KRYS_NODISCARD Maybe<LayoutUnit>
-      ComputeIntrinsicLogicalContentHeightUsing(const style::MinimumSize &logicalHeight,
+      ComputeIntrinsicLogicalContentHeightUsing(const css::computed::MinimumSize &logicalHeight,
                                                 Maybe<LayoutUnit> intrinsicContentHeight,
                                                 LayoutUnit borderAndPadding) const noexcept;
 
     KRYS_NODISCARD Maybe<LayoutUnit>
-      ComputeIntrinsicLogicalContentHeightUsing(const style::MaximumSize &logicalHeight,
+      ComputeIntrinsicLogicalContentHeightUsing(const css::computed::MaximumSize &logicalHeight,
                                                 Maybe<LayoutUnit> intrinsicContentHeight,
                                                 LayoutUnit borderAndPadding) const noexcept;
 
@@ -1400,11 +1402,12 @@ namespace krys::web
 
     KRYS_NODISCARD static LayoutUnit
       BlockSizeFromAspectRatio(LayoutUnit borderPaddingInlineSum, LayoutUnit borderPaddingBlockSum,
-                               double aspectRatioValue, BoxSizing boxSizing, LayoutUnit inlineSize,
-                               const style::AspectRatio &aspectRatio, bool isRenderReplaced) noexcept;
+                               double aspectRatioValue, css::computed::BoxSizing boxSizing,
+                               LayoutUnit inlineSize, const css::computed::AspectRatio &aspectRatio,
+                               bool isRenderReplaced) noexcept;
 
-    void ComputePreferredLogicalWidths(const style::MinimumSize &minLogicalWidth,
-                                       const style::MaximumSize &maxLogicalWidth,
+    void ComputePreferredLogicalWidths(const css::computed::MinimumSize &minLogicalWidth,
+                                       const css::computed::MaximumSize &maxLogicalWidth,
                                        LayoutUnit borderAndPaddingLogicalWidth) noexcept;
 
     KRYS_NODISCARD static bool IsAspectRatioDegenerate(double aspectRatio) noexcept
@@ -1461,15 +1464,15 @@ namespace krys::web
       const SizeType &logicalWidth, const PositionedLayoutConstraints &inlineConstraints) const noexcept;
 
     KRYS_NODISCARD LayoutUnit ComputeOutOfFlowPositionedLogicalHeightUsing(
-      const style::PreferredSize &logicalHeight, LayoutUnit computedHeight,
+      const css::computed::PreferredSize &logicalHeight, LayoutUnit computedHeight,
       const PositionedLayoutConstraints &blockConstraints) const noexcept;
 
     KRYS_NODISCARD LayoutUnit ComputeOutOfFlowPositionedLogicalHeightUsing(
-      const style::MinimumSize &logicalHeight, LayoutUnit computedHeight,
+      const css::computed::MinimumSize &logicalHeight, LayoutUnit computedHeight,
       const PositionedLayoutConstraints &blockConstraints) const noexcept;
 
     KRYS_NODISCARD LayoutUnit ComputeOutOfFlowPositionedLogicalHeightUsing(
-      const style::MaximumSize &logicalHeight, LayoutUnit computedHeight,
+      const css::computed::MaximumSize &logicalHeight, LayoutUnit computedHeight,
       const PositionedLayoutConstraints &blockConstraints) const noexcept;
 
     enum class IntrinsicKeyword : uint8
@@ -1534,9 +1537,9 @@ namespace krys::web
   KRYS_NODISCARD inline LayoutUnit ResolveHeightForRatio(LayoutUnit borderAndPaddingLogicalWidth,
                                                          LayoutUnit borderAndPaddingLogicalHeight,
                                                          LayoutUnit logicalWidth, double aspectRatio,
-                                                         BoxSizing boxSizing) noexcept
+                                                         css::computed::BoxSizing boxSizing) noexcept
   {
-    if (boxSizing == BoxSizing::BorderBox)
+    if (boxSizing == css::computed::BoxSizing::BorderBox)
     {
       return LayoutUnit((logicalWidth + borderAndPaddingLogicalWidth) * aspectRatio)
              - borderAndPaddingLogicalHeight;

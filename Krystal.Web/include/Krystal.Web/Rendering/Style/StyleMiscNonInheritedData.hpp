@@ -30,6 +30,7 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Modules/Sizing/Computed/AspectRatio.hpp"
 #include "Krystal.Web/Style/StyleAppearance.hpp"
 #include "Krystal.Web/Style/Values/Align/AlignContent.hpp"
 #include "Krystal.Web/Style/Values/Align/AlignItems.hpp"
@@ -44,7 +45,6 @@
 #include "Krystal.Web/Style/Values/Display/Order.hpp"
 #include "Krystal.Web/Style/Values/Images/ObjectPosition.hpp"
 #include "Krystal.Web/Style/Values/Masking/MaskLayers.hpp"
-#include "Krystal.Web/Style/Values/Sizing/AspectRatio.hpp"
 #include "Krystal.Web/Style/Values/Transitions/Transitions.hpp"
 #include "Krystal.Web/Style/Values/UI/Resize.hpp"
 #include <memory>
@@ -85,7 +85,7 @@ namespace krys::web
     style::Transitions Transitions;
     style::Content Content;
     style::BoxShadows BoxShadow;
-    style::AspectRatio AspectRatio;
+    css::computed::AspectRatio AspectRatio;
 
     style::AlignContent AlignContent;
     style::AlignItems AlignItems;

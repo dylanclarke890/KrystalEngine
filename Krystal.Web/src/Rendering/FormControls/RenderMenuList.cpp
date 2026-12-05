@@ -89,11 +89,11 @@ namespace krys::web
     // min-width: 0; is needed for correct shrinking.
     if (IsHorizontalWritingMode())
     {
-      innerStyle.SetMinWidth(style::MinimumSize::Fixed {0});
+      innerStyle.SetMinWidth(css::computed::MinimumSize::Fixed {0});
     }
     else
     {
-      innerStyle.SetMinHeight(style::MinimumSize::Fixed {0});
+      innerStyle.SetMinHeight(css::computed::MinimumSize::Fixed {0});
     }
     // Use margin:auto instead of align-items:center to get safe centering, i.e. when the content overflows,
     // treat it the same as align-items: flex-start. But we only do that for the cases where html.css would

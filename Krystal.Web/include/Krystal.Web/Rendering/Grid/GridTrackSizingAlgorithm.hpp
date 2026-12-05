@@ -35,6 +35,7 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Modules/Sizing/Computed/MinimumSize.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Rendering/Grid/Grid.hpp"
 #include "Krystal.Web/Rendering/Grid/GridBaselineAlignment.hpp"
@@ -42,7 +43,6 @@
 #include "Krystal.Web/Rendering/Style/GridSpan.hpp"
 #include "Krystal.Web/Style/Values/Grid/GridTrackSize.hpp"
 #include "Krystal.Web/Style/Values/Grid/GridTrackSizingDirection.hpp"
-#include "Krystal.Web/Style/Values/Sizing/MinimumSize.hpp"
 #include <map>
 
 namespace krys::web
@@ -603,7 +603,7 @@ namespace krys::web
     }
 
     KRYS_NODISCARD virtual LayoutUnit
-      MinLogicalSizeForGridItem(RenderBox &gridItem, const style::MinimumSize &gridItemMinSize,
+      MinLogicalSizeForGridItem(RenderBox &gridItem, const css::computed::MinimumSize &gridItemMinSize,
                                 Maybe<LayoutUnit> availableSize) const noexcept;
 
     virtual void LayoutGridItemForMinSizeComputation(RenderBox &gridItem,

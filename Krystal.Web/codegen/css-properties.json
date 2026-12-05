@@ -3767,7 +3767,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "BoxData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::BoxSizing",
+        "render-style-type": "css::computed::BoxSizing",
         "parser-grammar": "<<values>>"
       },
       "status": {
@@ -3775,7 +3775,7 @@
       },
       "specification": {
         "module": "css-sizing",
-        "url": "https://drafts.csswg.org/css-sizing-4/#box-sizing"
+        "url": "https://drafts.csswg.org/css-sizing-3/#propdef-box-sizing"
       }
     },
     "break-after": {
@@ -4695,13 +4695,13 @@
         "accepts-quirky-length": true,
         "render-style-storage-path": ["_nonInheritedData", "BoxData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::PreferredSize",
+        "render-style-type": "css::computed::PreferredSize",
         "style-extractor-custom": true,
         "parser-grammar": "<width-or-height>"
       },
       "specification": {
-        "module": "css-22",
-        "url": "https://www.w3.org/TR/CSS22/visudet.html#the-height-property"
+        "module": "css-sizing",
+        "url": "https://drafts.csswg.org/css-sizing-3/#propdef-height"
       }
     },
     "image-orientation": {
@@ -6003,13 +6003,13 @@
         "accepts-quirky-length": true,
         "render-style-storage-path": ["_nonInheritedData", "BoxData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::MaximumSize",
+        "render-style-type": "css::computed::MaximumSize",
         "style-extractor-custom": true,
         "parser-grammar": "<max-width-or-height>"
       },
       "specification": {
-        "module": "css-22",
-        "url": "https://www.w3.org/TR/CSS22/visudet.html#propdef-max-height"
+        "module": "css-sizing",
+        "url": "https://drafts.csswg.org/css-sizing-3/#propdef-max-height"
       }
     },
     "max-inline-size": {
@@ -6080,13 +6080,13 @@
         "accepts-quirky-length": true,
         "render-style-storage-path": ["_nonInheritedData", "BoxData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::MaximumSize",
+        "render-style-type": "css::computed::MaximumSize",
         "style-extractor-custom": true,
         "parser-grammar": "<max-width-or-height>"
       },
       "specification": {
-        "module": "css-22",
-        "url": "https://www.w3.org/TR/CSS22/visudet.html#propdef-max-width"
+        "module": "css-sizing",
+        "url": "https://drafts.csswg.org/css-sizing-3/#propdef-max-width"
       }
     },
     "min-block-size": {
@@ -6138,13 +6138,13 @@
         "accepts-quirky-length": true,
         "render-style-storage-path": ["_nonInheritedData", "BoxData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::MinimumSize",
+        "render-style-type": "css::computed::MinimumSize",
         "style-extractor-custom": true,
         "parser-grammar": "<width-or-height>"
       },
       "specification": {
-        "module": "css-22",
-        "url": "https://www.w3.org/TR/CSS22/visudet.html#propdef-min-height"
+        "module": "css-sizing",
+        "url": "https://drafts.csswg.org/css-sizing-3/#propdef-min-height"
       }
     },
     "min-inline-size": {
@@ -6196,13 +6196,13 @@
         "accepts-quirky-length": true,
         "render-style-storage-path": ["_nonInheritedData", "BoxData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::MinimumSize",
+        "render-style-type": "css::computed::MinimumSize",
         "style-extractor-custom": true,
         "parser-grammar": "<width-or-height>"
       },
       "specification": {
-        "module": "css-22",
-        "url": "https://www.w3.org/TR/CSS22/visudet.html#propdef-min-width"
+        "module": "css-sizing",
+        "url": "https://drafts.csswg.org/css-sizing-3/#propdef-min-width"
       }
     },
     "object-fit": {
@@ -8126,13 +8126,13 @@
         "accepts-quirky-length": true,
         "render-style-storage-path": ["_nonInheritedData", "BoxData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::PreferredSize",
+        "render-style-type": "css::computed::PreferredSize",
         "style-extractor-custom": true,
         "parser-grammar": "<width-or-height>"
       },
       "specification": {
-        "module": "css-22",
-        "url": "https://www.w3.org/TR/CSS22/visudet.html#the-width-property"
+        "module": "css-sizing",
+        "url": "https://drafts.csswg.org/css-sizing-3/#propdef-width"
       }
     },
     "will-change": {
@@ -8318,7 +8318,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "MiscData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::AspectRatio",
+        "render-style-type": "css::computed::AspectRatio",
         "parser-grammar": "auto || <ratio>"
       },
       "specification": {
@@ -8350,7 +8350,7 @@
         },
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::ContainIntrinsicSize",
+        "render-style-type": "css::computed::ContainIntrinsicSize",
         "parser-grammar": "[ auto? [ none | <length [0,inf]> ] ]@(type=ValuePair)",
         "parser-exported": true
       },
@@ -8370,7 +8370,7 @@
         },
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::ContainIntrinsicSize",
+        "render-style-type": "css::computed::ContainIntrinsicSize",
         "parser-grammar": "[ auto? [ none | <length [0,inf]> ] ]@(type=ValuePair)",
         "parser-exported": true
       },

@@ -24,7 +24,6 @@
 
 #include "Krystal.Web/Css/Queries/ContainerQueryFeatures.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
-#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/FrequencyDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/LengthDefinitions.hpp"
@@ -35,6 +34,7 @@
 #include "Krystal.Web/Css/Properties/Consumers/TimeDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Queries/GenericMediaQueryEvaluator.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -57,7 +57,7 @@ namespace krys::web::css::cq
 
   namespace
   {
-    KRYS_NODISCARD LayoutUnit UnscaledSizeForPrincipleBox(const style::PreferredSize &computedSize,
+    KRYS_NODISCARD LayoutUnit UnscaledSizeForPrincipleBox(const css::computed::PreferredSize &computedSize,
                                                           LayoutUnit usedSize,
                                                           UsesSVGZoomRulesForLength usesSVGZoomRulesForLength,
                                                           float usedZoom) noexcept

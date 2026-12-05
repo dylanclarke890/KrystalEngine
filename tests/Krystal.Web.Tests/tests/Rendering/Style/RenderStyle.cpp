@@ -49,8 +49,8 @@ namespace krys::web::tests
     CHECK(style.Color() == Red);
     CHECK(style.HasExplicitlySetColor());
 
-    style.SetWidth(style::PreferredSize {10_css_px});
-    CHECK(style.Width() == style::PreferredSize {10_css_px});
+    style.SetWidth(css::computed::PreferredSize {10_css_px});
+    CHECK(style.Width() == css::computed::PreferredSize {10_css_px});
 
     style.SetOpacity(style::Opacity {0.5f});
     CHECK(style.Opacity() == style::Opacity {0.5f});
@@ -89,30 +89,30 @@ namespace krys::web::tests
     style.SetMarginBefore(css::computed::MarginEdge {8_css_px});
     CHECK(style.MarginLeft() == css::computed::MarginEdge {8_css_px});
     // The logical width is the physical height in a vertical writing mode.
-    style.SetLogicalWidth(style::PreferredSize {20_css_px});
-    CHECK(style.Height() == style::PreferredSize {20_css_px});
-    CHECK(style.LogicalWidth() == style::PreferredSize {20_css_px});
+    style.SetLogicalWidth(css::computed::PreferredSize {20_css_px});
+    CHECK(style.Height() == css::computed::PreferredSize {20_css_px});
+    CHECK(style.LogicalWidth() == css::computed::PreferredSize {20_css_px});
   }
 
   TEST_CASE("RenderStyle: clones share their data until written", "[Rendering][Style][RenderStyle]")
   {
     auto style = RenderStyle::Create();
-    style.SetWidth(style::PreferredSize {10_css_px});
+    style.SetWidth(css::computed::PreferredSize {10_css_px});
 
     auto clone = RenderStyle::Clone(style);
     CHECK(clone == style);
     CHECK(&clone.NonInheritedData() == &style.NonInheritedData());
 
-    clone.SetWidth(style::PreferredSize {20_css_px});
+    clone.SetWidth(css::computed::PreferredSize {20_css_px});
     CHECK(&clone.NonInheritedData() != &style.NonInheritedData());
-    CHECK(style.Width() == style::PreferredSize {10_css_px});
+    CHECK(style.Width() == css::computed::PreferredSize {10_css_px});
     CHECK_FALSE(clone == style);
     CHECK(clone.InheritedEqual(style));
     CHECK_FALSE(clone.NonInheritedEqual(style));
 
     // Replacing returns the old style.
     auto old = clone.Replace(RenderStyle::Clone(style));
-    CHECK(old.Width() == style::PreferredSize {20_css_px});
+    CHECK(old.Width() == css::computed::PreferredSize {20_css_px});
     CHECK(clone == style);
   }
 
@@ -120,7 +120,7 @@ namespace krys::web::tests
   {
     auto parent = RenderStyle::Create();
     parent.SetColor(Colour {Red});
-    parent.SetWidth(style::PreferredSize {10_css_px});
+    parent.SetWidth(css::computed::PreferredSize {10_css_px});
     parent.SetDirection(text::TextDirection::RTL);
 
     auto child = RenderStyle::Create();
@@ -133,7 +133,7 @@ namespace krys::web::tests
 
     auto copy = RenderStyle::Create();
     copy.CopyNonInheritedFrom(parent);
-    CHECK(copy.Width() == style::PreferredSize {10_css_px});
+    CHECK(copy.Width() == css::computed::PreferredSize {10_css_px});
     CHECK(copy.Color() == Colour {Colour::black});
     CHECK(copy.NonInheritedEqual(parent));
 

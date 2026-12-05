@@ -836,9 +836,9 @@ namespace krys::web
     return ratio->Denominator.Value / ratio->Numerator.Value;
   }
 
-  inline BoxSizing RenderStyle::BoxSizingForAspectRatio() const noexcept
+  inline css::computed::BoxSizing RenderStyle::BoxSizingForAspectRatio() const noexcept
   {
-    return AspectRatio().IsAutoAndRatio() ? BoxSizing::ContentBox : BoxSizing();
+    return AspectRatio().IsAutoAndRatio() ? css::computed::BoxSizing::ContentBox : BoxSizing();
   }
 
   // MARK: logical grid values

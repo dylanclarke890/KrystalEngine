@@ -92,7 +92,8 @@ namespace krys::web::html
       inlineSize = std::max(inlineSize, font.Width(RenderBlock::ConstructTextRun(numberString, style)));
     }
 
-    style.SetLogicalMinWidth(style::MinimumSize::Fixed {inlineSize / style.UsedZoomForLength().Value});
+    style.SetLogicalMinWidth(
+      css::computed::MinimumSize::Fixed {inlineSize / style.UsedZoomForLength().Value});
   }
 
   int DateTimeNumericFieldElement::Maximum() const noexcept

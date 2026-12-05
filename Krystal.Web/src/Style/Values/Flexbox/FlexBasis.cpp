@@ -24,14 +24,15 @@
 
 #include "Krystal.Web/Style/Values/Flexbox/FlexBasis.hpp"
 
-#include "Krystal.Web/Style/Values/Sizing/PreferredSize.hpp"
+#include "Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp"
 
 namespace krys::web::style
 {
-  Maybe<PreferredSize> FlexBasis::TryPreferredSize() const noexcept
+  Maybe<css::computed::PreferredSize> FlexBasis::TryPreferredSize() const noexcept
   {
     return krys::SwitchOn(
-      *this, [&](const css::keywords::Content &) -> Maybe<PreferredSize> { return {}; },
-      [&](const auto &value) -> Maybe<PreferredSize> { return PreferredSize {value}; });
+      *this, [&](const css::keywords::Content &) -> Maybe<css::computed::PreferredSize> { return {}; },
+      [&](const auto &value) -> Maybe<css::computed::PreferredSize>
+      { return css::computed::PreferredSize {value}; });
   }
 }

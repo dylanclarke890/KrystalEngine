@@ -21,7 +21,7 @@ namespace krys::web::style::tests
     {
       CHECK(ComputedStyle::InitialColor() == Colour {Colour::black});
       CHECK(ComputedStyle::InitialOpacity() == Opacity {1});
-      CHECK(ComputedStyle::InitialWidth() == PreferredSize {css::keywords::Auto {}});
+      CHECK(ComputedStyle::InitialWidth() == css::computed::PreferredSize {css::keywords::Auto {}});
       CHECK(ComputedStyle::InitialBorderTopWidth() == LineWidth {LineWidth::Length {3.0f}});
       CHECK(ComputedStyle::InitialBorderSpacing() == css::computed::BorderSpacing {0_css_px});
       CHECK(ComputedStyle::InitialBorderImageSource().IsNone());

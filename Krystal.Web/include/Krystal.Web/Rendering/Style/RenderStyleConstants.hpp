@@ -176,12 +176,6 @@ namespace krys::web
   };
 
   // Box attributes. Not inherited.
-  enum class BoxSizing : bool
-  {
-    ContentBox,
-    BorderBox,
-  };
-
   // Random visual rendering model attributes. Not inherited.
   enum class Overflow : uint8
   {
@@ -394,14 +388,6 @@ namespace krys::web
     Cover,
     None,
     ScaleDown,
-  };
-
-  enum class AspectRatioType : uint8
-  {
-    Auto,
-    Ratio,
-    AutoAndRatio,
-    AutoZero,
   };
 
   enum class WordBreak : uint8
@@ -891,14 +877,6 @@ namespace krys::web
   {
     Normal,
     Compact,
-  };
-
-  enum class ContainIntrinsicSizeType : uint8
-  {
-    None,
-    Length,
-    AutoAndLength,
-    AutoAndNone,
   };
 
   enum class BlockStepAlign : uint8

@@ -81,7 +81,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline AspectRatio ForwardInheritedValue(const AspectRatio &value) noexcept
+  KRYS_NODISCARD inline css::computed::AspectRatio
+    ForwardInheritedValue(const css::computed::AspectRatio &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -154,7 +155,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline ContainIntrinsicSize ForwardInheritedValue(const ContainIntrinsicSize &value) noexcept
+  KRYS_NODISCARD inline css::computed::ContainIntrinsicSize
+    ForwardInheritedValue(const css::computed::ContainIntrinsicSize &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -301,19 +303,22 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline PreferredSize ForwardInheritedValue(const PreferredSize &value) noexcept
+  KRYS_NODISCARD inline css::computed::PreferredSize
+    ForwardInheritedValue(const css::computed::PreferredSize &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline MinimumSize ForwardInheritedValue(const MinimumSize &value) noexcept
+  KRYS_NODISCARD inline css::computed::MinimumSize
+    ForwardInheritedValue(const css::computed::MinimumSize &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline MaximumSize ForwardInheritedValue(const MaximumSize &value) noexcept
+  KRYS_NODISCARD inline css::computed::MaximumSize
+    ForwardInheritedValue(const css::computed::MaximumSize &value) noexcept
   {
     auto copy = value;
     return copy;

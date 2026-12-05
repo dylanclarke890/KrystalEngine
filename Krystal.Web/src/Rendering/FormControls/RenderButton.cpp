@@ -92,13 +92,13 @@ namespace krys::web
     // when the content overflows, treat it the same as align-items: flex-start.
     if (IsHorizontalWritingMode())
     {
-      childStyle.SetMinWidth(style::MinimumSize::Fixed {0});
+      childStyle.SetMinWidth(css::computed::MinimumSize::Fixed {0});
       childStyle.SetMarginTop(css::keywords::Auto {});
       childStyle.SetMarginBottom(css::keywords::Auto {});
     }
     else
     {
-      childStyle.SetMinHeight(style::MinimumSize::Fixed {0});
+      childStyle.SetMinHeight(css::computed::MinimumSize::Fixed {0});
       childStyle.SetMarginLeft(css::keywords::Auto {});
       childStyle.SetMarginRight(css::keywords::Auto {});
     }

@@ -21,8 +21,8 @@
 #pragma once
 
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Rendering/Tables/TableLayout.hpp"
-#include "Krystal.Web/Style/Values/Sizing/PreferredSize.hpp"
 
 namespace krys::web
 {
@@ -35,8 +35,8 @@ namespace krys::web
   private:
     struct ColumnLayout
     {
-      style::PreferredSize LogicalWidth {css::keywords::Auto {}};
-      style::PreferredSize EffectiveLogicalWidth {css::keywords::Auto {}};
+      css::computed::PreferredSize LogicalWidth {css::keywords::Auto {}};
+      css::computed::PreferredSize EffectiveLogicalWidth {css::keywords::Auto {}};
       float MinLogicalWidth {0};
       float MaxLogicalWidth {0};
       float EffectiveMinLogicalWidth {0};

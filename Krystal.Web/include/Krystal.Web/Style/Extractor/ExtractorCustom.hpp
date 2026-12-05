@@ -537,7 +537,8 @@ namespace krys::web::style
   struct PreferredSizeSharedAdaptor
   {
     template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, const PreferredSize &value, F functor) const noexcept
+    decltype(auto) ComputedValue(ExtractorState &state, const css::computed::PreferredSize &value,
+                                 F functor) const noexcept
     {
       auto sizingBox = [](auto &renderer) -> LayoutRect
       {
@@ -546,8 +547,9 @@ namespace krys::web::style
         {
           return LayoutRect();
         }
-        return box->Style().BoxSizing() == BoxSizing::BorderBox ? box->BorderBoxRect()
-                                                                : box->ComputedCSSContentBoxRect();
+        return box->Style().BoxSizing() == css::computed::BoxSizing::BorderBox
+                 ? box->BorderBoxRect()
+                 : box->ComputedCSSContentBoxRect();
       };
 
       auto isNonReplacedInline = [](auto &renderer)
@@ -579,7 +581,8 @@ namespace krys::web::style
   struct MaximumSizeSharedAdaptor
   {
     template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &, const MaximumSize &value, F functor) const noexcept
+    decltype(auto) ComputedValue(ExtractorState &, const css::computed::MaximumSize &value,
+                                 F functor) const noexcept
     {
       if (value.IsNone())
       {
@@ -593,7 +596,8 @@ namespace krys::web::style
   struct MinimumSizeSharedAdaptor
   {
     template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, const MinimumSize &value, F functor) const noexcept
+    decltype(auto) ComputedValue(ExtractorState &state, const css::computed::MinimumSize &value,
+                                 F functor) const noexcept
     {
       auto isFlexOrGridItem = [](auto renderer)
       {

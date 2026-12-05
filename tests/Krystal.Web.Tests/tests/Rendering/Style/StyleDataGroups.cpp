@@ -62,12 +62,12 @@ namespace krys::web::tests
     CHECK(first.get() == second.get());
 
     // Writing through one reference copies the shared data first, down the nested groups that are written.
-    second.Access().BoxData.Access().Width = style::PreferredSize {10_css_px};
+    second.Access().BoxData.Access().Width = css::computed::PreferredSize {10_css_px};
     CHECK(first.get() != second.get());
     CHECK(first->BoxData.get() != second->BoxData.get());
     CHECK(first->RareData.get() == second->RareData.get());
     CHECK(first->BoxData->Width == ComputedStyle::InitialWidth());
-    CHECK(second->BoxData->Width == style::PreferredSize {10_css_px});
+    CHECK(second->BoxData->Width == css::computed::PreferredSize {10_css_px});
     CHECK_FALSE(first == second);
   }
 

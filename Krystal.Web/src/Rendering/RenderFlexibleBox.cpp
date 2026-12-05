@@ -244,7 +244,7 @@ namespace krys::web
       bool _didOverride {false};
 
     public:
-      ScopedFlexBasisAsFlexItemMainSize(RenderBox &flexItem, style::PreferredSize &&flexBasis,
+      ScopedFlexBasisAsFlexItemMainSize(RenderBox &flexItem, css::computed::PreferredSize &&flexBasis,
                                         bool mainAxisIsInlineAxis) noexcept
           : _flexItem(flexItem), _mainAxisIsInlineAxis(mainAxisIsInlineAxis)
       {
@@ -1581,37 +1581,37 @@ namespace krys::web
     return IsHorizontalFlow() ? flexItem.Location() : flexItem.Location().TransposedPoint();
   }
 
-  const style::PreferredSize &
+  const css::computed::PreferredSize &
     RenderFlexibleBox::PreferredCrossSizeLengthForFlexItem(const RenderBox &flexItem) const noexcept
   {
     return IsHorizontalFlow() ? flexItem.Style().Height() : flexItem.Style().Width();
   }
 
-  const style::MinimumSize &
+  const css::computed::MinimumSize &
     RenderFlexibleBox::MinCrossSizeLengthForFlexItem(const RenderBox &flexItem) const noexcept
   {
     return IsHorizontalFlow() ? flexItem.Style().MinHeight() : flexItem.Style().MinWidth();
   }
 
-  const style::MaximumSize &
+  const css::computed::MaximumSize &
     RenderFlexibleBox::MaxCrossSizeLengthForFlexItem(const RenderBox &flexItem) const noexcept
   {
     return IsHorizontalFlow() ? flexItem.Style().MaxHeight() : flexItem.Style().MaxWidth();
   }
 
-  const style::PreferredSize &
+  const css::computed::PreferredSize &
     RenderFlexibleBox::PreferredMainSizeLengthForFlexItem(const RenderBox &flexItem) const noexcept
   {
     return IsHorizontalFlow() ? flexItem.Style().Width() : flexItem.Style().Height();
   }
 
-  const style::MinimumSize &
+  const css::computed::MinimumSize &
     RenderFlexibleBox::MinMainSizeLengthForFlexItem(const RenderBox &flexItem) const noexcept
   {
     return IsHorizontalFlow() ? flexItem.Style().MinWidth() : flexItem.Style().MinHeight();
   }
 
-  const style::MaximumSize &
+  const css::computed::MaximumSize &
     RenderFlexibleBox::MaxMainSizeLengthForFlexItem(const RenderBox &flexItem) const noexcept
   {
     return IsHorizontalFlow() ? flexItem.Style().MaxWidth() : flexItem.Style().MaxHeight();
@@ -1695,7 +1695,7 @@ namespace krys::web
     if (flexItem.Style().AspectRatio().IsRatio()
         || (flexItem.Style().AspectRatio().IsAutoAndRatio() && flexItemIntrinsicSize.IsEmpty()))
     {
-      if (flexItem.Style().BoxSizingForAspectRatio() == BoxSizing::ContentBox)
+      if (flexItem.Style().BoxSizingForAspectRatio() == css::computed::BoxSizing::ContentBox)
       {
         crossSize -= IsHorizontalFlow() ? flexItem.VerticalBorderAndPaddingExtent()
                                         : flexItem.HorizontalBorderAndPaddingExtent();
@@ -1711,7 +1711,7 @@ namespace krys::web
       // We need to subtract the border and padding extent from the cross axis.
       // Furthermore, the sizing calculations that floor the content box size at zero when applying box-sizing
       // are also ignored. https://drafts.csswg.org/css-flexbox/#algo-main-item.
-      if (flexItem.Style().BoxSizing() == BoxSizing::BorderBox)
+      if (flexItem.Style().BoxSizing() == css::computed::BoxSizing::BorderBox)
       {
         crossSize -= IsHorizontalFlow() ? flexItem.VerticalBorderAndPaddingExtent()
                                         : flexItem.HorizontalBorderAndPaddingExtent();
@@ -1767,7 +1767,7 @@ namespace krys::web
   template <typename TSize>
   bool RenderFlexibleBox::FlexItemMainSizeIsDefinite(const RenderBox &flexItem, const TSize &size) noexcept
   {
-    if constexpr (!SameType<TSize, style::MaximumSize>)
+    if constexpr (!SameType<TSize, css::computed::MaximumSize>)
     {
       if (size.IsAuto())
       {
@@ -1835,7 +1835,7 @@ namespace krys::web
   template <typename TSize>
   bool RenderFlexibleBox::FlexItemCrossSizeIsDefinite(const RenderBox &flexItem, const TSize &size) noexcept
   {
-    if constexpr (!SameType<TSize, style::MaximumSize>)
+    if constexpr (!SameType<TSize, css::computed::MaximumSize>)
     {
       if (size.IsAuto())
       {
@@ -1894,7 +1894,8 @@ namespace krys::web
   {
     auto flexBasis = FlexBasisForFlexItem(flexItem);
     ScopedFlexBasisAsFlexItemMainSize scoped(
-      flexItem, flexBasis.TryPreferredSize().value_or(style::PreferredSize {css::keywords::MaxContent {}}),
+      flexItem,
+      flexBasis.TryPreferredSize().value_or(css::computed::PreferredSize {css::keywords::MaxContent {}}),
       MainAxisIsFlexItemInlineAxis(flexItem));
     // FIXME: While we are supposed to ignore min/max here, clients of maybeCacheFlexItemMainIntrinsicSize may
     // expect min/max constrained size.
@@ -2437,9 +2438,9 @@ namespace krys::web
       }
       else
       {
-        contentSize =
-          ComputeMainAxisExtentForFlexItem(flexItem, style::MinimumSize {css::keywords::MinContent {}})
-            .value_or(0_lu);
+        contentSize = ComputeMainAxisExtentForFlexItem(
+                        flexItem, css::computed::MinimumSize {css::keywords::MinContent {}})
+                        .value_or(0_lu);
       }
 
       if (FlexItemHasAspectRatio(flexItem))
@@ -2542,9 +2543,9 @@ namespace krys::web
         return true;
       }
 
-      return CanComputePercentageFlexBasis(flexItem,
-                                           style::PreferredSize {style::PreferredSize::Percentage {0}},
-                                           UpdatePercentageHeightDescendants::Yes);
+      return CanComputePercentageFlexBasis(
+        flexItem, css::computed::PreferredSize {css::computed::PreferredSize::Percentage {0}},
+        UpdatePercentageHeightDescendants::Yes);
     };
     return canUseByStyle();
   }

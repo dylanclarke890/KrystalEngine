@@ -1199,14 +1199,14 @@ namespace krys::web
 
       auto &maxSize = isRowAxis ? Style().LogicalMaxWidth() : Style().LogicalMaxHeight();
       auto availableMaxSize = maxSize.SwitchOn(
-        [&](const style::MaximumSize::Fixed &fixedMaxSize) -> Maybe<LayoutUnit>
+        [&](const css::computed::MaximumSize::Fixed &fixedMaxSize) -> Maybe<LayoutUnit>
         { return adjustForBoxSizing(LayoutUnit {fixedMaxSize.ResolveZoom(Style().UsedZoomForLength())}); },
-        [&](const style::MaximumSize::Percentage &percentageMaxSize) -> Maybe<LayoutUnit>
+        [&](const css::computed::MaximumSize::Percentage &percentageMaxSize) -> Maybe<LayoutUnit>
         {
           return adjustForBoxSizing(
             style::Evaluate<LayoutUnit>(percentageMaxSize, containingBlockAvailableSize()));
         },
-        [&](const style::MaximumSize::Calc &calcMaxSize) -> Maybe<LayoutUnit>
+        [&](const css::computed::MaximumSize::Calc &calcMaxSize) -> Maybe<LayoutUnit>
         {
           return adjustForBoxSizing(style::Evaluate<LayoutUnit>(calcMaxSize, containingBlockAvailableSize(),
                                                                 Style().UsedZoomForLength()));
@@ -1226,14 +1226,14 @@ namespace krys::web
       }
 
       auto availableMinSize = minSize.SwitchOn(
-        [&](const style::MinimumSize::Fixed &fixedMinSize) -> Maybe<LayoutUnit>
+        [&](const css::computed::MinimumSize::Fixed &fixedMinSize) -> Maybe<LayoutUnit>
         { return adjustForBoxSizing(LayoutUnit {fixedMinSize.ResolveZoom(Style().UsedZoomForLength())}); },
-        [&](const style::MinimumSize::Percentage &percentageMinSize) -> Maybe<LayoutUnit>
+        [&](const css::computed::MinimumSize::Percentage &percentageMinSize) -> Maybe<LayoutUnit>
         {
           return adjustForBoxSizing(
             style::Evaluate<LayoutUnit>(percentageMinSize, containingBlockAvailableSize()));
         },
-        [&](const style::MinimumSize::Calc &calcMinSize) -> Maybe<LayoutUnit>
+        [&](const css::computed::MinimumSize::Calc &calcMinSize) -> Maybe<LayoutUnit>
         {
           return adjustForBoxSizing(style::Evaluate<LayoutUnit>(calcMinSize, containingBlockAvailableSize(),
                                                                 Style().UsedZoomForLength()));

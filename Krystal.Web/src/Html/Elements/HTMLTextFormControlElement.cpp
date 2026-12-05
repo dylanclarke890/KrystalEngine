@@ -995,7 +995,7 @@ namespace krys::web
 
     if (parentStyle.FieldSizing() == FieldSizing::Content)
     {
-      textBlockStyle.SetLogicalMinWidth(style::MinimumSize::Fixed {static_cast<float>(CaretWidth())});
+      textBlockStyle.SetLogicalMinWidth(css::computed::MinimumSize::Fixed {static_cast<float>(CaretWidth())});
     }
   }
 

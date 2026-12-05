@@ -26,17 +26,14 @@
 
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  struct FlexBasis;
-  struct MinimumSize;
-
-  // <'width'>/<'height'> = auto | <length-percentage [0,∞]> | min-content | max-content |
+  // <'max-width'>/<'max-height'> = none | <length-percentage [0,∞]> | min-content | max-content |
   // fit-content(<length-percentage [0,∞]>) | <calc-size()> | stretch | fit-content | contain
   //
   // What is actually implemented is:
   //
-  // <'width'>/<'height'> = auto | <length-percentage [0,∞]> | min-content | max-content | fit-content |
+  // <'width'>/<'height'> = none | <length-percentage [0,∞]> | min-content | max-content | fit-content |
   // intrinsic | min-intrinsic | -webkit-fill-available
   //
   // MISSING:
@@ -50,64 +47,53 @@ namespace krys::web::style
   //    min-intrinsic
   //    -webkit-fill-available
   //
-  // https://drafts.csswg.org/css-sizing-3/#preferred-size-properties
+  // https://drafts.csswg.org/css-sizing-3/#max-size-properties
   // https://drafts.csswg.org/css-sizing-4/#sizing-values (additional values added)
-  struct PreferredSize : LengthWrapperBase<LengthPercentage<css::NonNegativeUnzoomed>, css::keywords::Auto,
-                                           css::keywords::MinContent, css::keywords::MaxContent,
-                                           css::keywords::FitContent, css::keywords::Stretch>
+  struct MaximumSize : style::LengthWrapperBase<style::LengthPercentage<NonNegativeUnzoomed>, keywords::None,
+                                                keywords::MinContent, keywords::MaxContent,
+                                                keywords::FitContent, keywords::Stretch>
   {
     using Base::Base;
 
-    // `PreferredSize` is a structural twin to `MinimumSize` and therefore can be losslessly converted.
-    KRYS_NODISCARD MinimumSize AsMinimumSize() const noexcept;
-
-    // `PreferredSize` is a structural subset of `FlexBasis` and therefore can be losslessly converted.
-    KRYS_NODISCARD FlexBasis AsFlexBasis() const noexcept;
-
-    KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsAuto() const noexcept
+    KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsNone() const noexcept
     {
-      return HoldsAlternative<css::keywords::Auto>();
+      return HoldsAlternative<keywords::None>();
     }
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsMinContent() const noexcept
     {
-      return HoldsAlternative<css::keywords::MinContent>();
+      return HoldsAlternative<keywords::MinContent>();
     }
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsMaxContent() const noexcept
     {
-      return HoldsAlternative<css::keywords::MaxContent>();
+      return HoldsAlternative<keywords::MaxContent>();
     }
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsFitContent() const noexcept
     {
-      return HoldsAlternative<css::keywords::FitContent>();
+      return HoldsAlternative<keywords::FitContent>();
     }
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsFillAvailable() const noexcept
     {
-      return HoldsAlternative<css::keywords::Stretch>();
+      return HoldsAlternative<keywords::Stretch>();
     }
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsIntrinsic() const noexcept
     {
-      return HoldsAlternative<css::keywords::MinContent>() || HoldsAlternative<css::keywords::MaxContent>()
-             || HoldsAlternative<css::keywords::Stretch>() || HoldsAlternative<css::keywords::FitContent>();
+      return HoldsAlternative<keywords::MinContent>() || HoldsAlternative<keywords::MaxContent>()
+             || HoldsAlternative<keywords::Stretch>() || HoldsAlternative<keywords::FitContent>();
     }
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsIntrinsicOrAuto() const noexcept
     {
-      return HoldsAlternative<css::keywords::MinContent>() || HoldsAlternative<css::keywords::MaxContent>()
-             || HoldsAlternative<css::keywords::Stretch>() || HoldsAlternative<css::keywords::FitContent>()
-             || HoldsAlternative<css::keywords::Auto>();
+      return HoldsAlternative<keywords::MinContent>() || HoldsAlternative<keywords::MaxContent>()
+             || HoldsAlternative<keywords::Stretch>() || HoldsAlternative<keywords::FitContent>();
     }
-
-  private:
-    friend struct FlexBasis;
-    friend struct MinimumSize;
   };
 
-  using PreferredSizePair = css::SpaceSeparatedSize<PreferredSize>;
+  using MaximumSizePair = SpaceSeparatedSize<MaximumSize>;
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::PreferredSize)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::MaximumSize)

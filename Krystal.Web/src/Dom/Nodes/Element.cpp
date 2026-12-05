@@ -1310,7 +1310,7 @@ namespace krys::web
       // https://www.w3.org/TR/CSS2/tables.html#model
       if (renderer->IsRenderTable())
       {
-        if (renderer->Style().BoxSizing() == BoxSizing::ContentBox)
+        if (renderer->Style().BoxSizing() == css::computed::BoxSizing::ContentBox)
         {
           clientWidth += renderer->PaddingLeft() + renderer->PaddingRight();
         }
@@ -1357,7 +1357,7 @@ namespace krys::web
       // See ClientWidth() for why the table's padding and borders are added.
       if (renderer->IsRenderTable())
       {
-        if (renderer->Style().BoxSizing() == BoxSizing::ContentBox)
+        if (renderer->Style().BoxSizing() == css::computed::BoxSizing::ContentBox)
         {
           clientHeight += renderer->PaddingTop() + renderer->PaddingBottom();
         }

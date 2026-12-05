@@ -32,10 +32,10 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/Style/CollapsedBorderValue.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
-#include "Krystal.Web/Style/Values/Sizing/PreferredSize.hpp"
 
 namespace krys::web
 {
@@ -99,7 +99,7 @@ namespace krys::web
       GridRow Row;
       RenderTableRow *RowRenderer {nullptr};
       LayoutUnit Baseline;
-      style::PreferredSize LogicalHeight {css::keywords::Auto {}};
+      css::computed::PreferredSize LogicalHeight {css::keywords::Auto {}};
     };
 
     enum class BlockBorderSide : bool

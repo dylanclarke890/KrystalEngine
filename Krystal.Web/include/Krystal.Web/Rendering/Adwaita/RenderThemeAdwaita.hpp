@@ -126,13 +126,13 @@ namespace krys::web
 
     void AdjustListButtonStyle(RenderStyle &, const web::Element *) const noexcept final;
 
-    KRYS_NODISCARD style::PreferredSizePair ControlSize(StyleAppearance, const FontCascade &,
-                                                        const style::PreferredSizePair &,
-                                                        float) const noexcept final;
+    KRYS_NODISCARD css::computed::PreferredSizePair ControlSize(StyleAppearance, const FontCascade &,
+                                                                const css::computed::PreferredSizePair &,
+                                                                float) const noexcept final;
 
-    KRYS_NODISCARD style::MinimumSizePair MinimumControlSize(StyleAppearance, const FontCascade &,
-                                                             const style::MinimumSizePair &,
-                                                             float) const noexcept final;
+    KRYS_NODISCARD css::computed::MinimumSizePair MinimumControlSize(StyleAppearance, const FontCascade &,
+                                                                     const css::computed::MinimumSizePair &,
+                                                                     float) const noexcept final;
 
     KRYS_NODISCARD style::LineWidthBox ControlBorder(StyleAppearance, const FontCascade &,
                                                      const style::LineWidthBox &, float,
