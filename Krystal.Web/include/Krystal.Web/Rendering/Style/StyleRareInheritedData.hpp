@@ -37,6 +37,7 @@
 #include "Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/Css/Modules/Math/Computed/MathDepth.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/BlockEllipsis.hpp"
+#include "Krystal.Web/Css/Modules/PointerEvents/Computed/TouchAction.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarColor.hpp"
 #include "Krystal.Web/Css/Modules/Speech/Computed/SpeakAs.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/AccentColor.hpp"
@@ -50,7 +51,6 @@
 #include "Krystal.Web/Style/Values/Inline/LineFitEdge.hpp"
 #include "Krystal.Web/Style/Values/Inline/TextBoxEdge.hpp"
 #include "Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp"
-#include "Krystal.Web/Style/Values/PointerEvents/TouchAction.hpp"
 #include "Krystal.Web/Style/Values/SVG/SVGPaintOrder.hpp"
 #include "Krystal.Web/Style/Values/Text/HangingPunctuation.hpp"
 #include "Krystal.Web/Style/Values/Text/HyphenateCharacter.hpp"
@@ -135,7 +135,7 @@ namespace krys::web
     style::HyphenateLimitChars HyphenateLimitChars;
     style::HyphenateLimitLines HyphenateLimitLines;
 
-    style::TouchAction UsedTouchAction;
+    css::computed::TouchAction UsedTouchAction;
 
     unsigned TextSecurity : 2;
     unsigned UserModify : 2 {static_cast<unsigned>(web::UserModify::ReadOnly)};

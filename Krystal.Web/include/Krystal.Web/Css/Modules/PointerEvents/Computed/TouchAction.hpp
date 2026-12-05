@@ -24,10 +24,11 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Values/KeywordMappings.hpp"
 #include "Krystal.Web/Style/TouchAction.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'touch-action'> = auto | none | [ [ pan-x | pan-left | pan-right ] || [ pan-y | pan-up | pan-down ] ] |
   // manipulation
@@ -102,22 +103,34 @@ namespace krys::web::style
     Variant<css::keywords::Auto, css::keywords::None, TouchActionValueEnumSet, css::keywords::Manipulation>
       _value;
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<TouchAction>
+  struct CSSValueConversion<css::computed::TouchAction>
   {
-    KRYS_NODISCARD TouchAction operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::TouchAction operator()(BuilderState &, const css::Value &) noexcept;
   };
 
   // MARK: - Platform
 
   template <>
-  struct ToPlatform<TouchAction>
+  struct ToPlatform<css::computed::TouchAction>
   {
-    KRYS_NODISCARD EnumSet<web::TouchAction> operator()(const TouchAction &) noexcept;
+    KRYS_NODISCARD EnumSet<web::TouchAction> operator()(const css::computed::TouchAction &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::TouchAction)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TouchAction)
+
+namespace krys::web
+{
+#define KRYS_MAPPING_TYPE css::computed::TouchActionValue
+#define KRYS_MAPPING_FOR_EACH(CASE) CASE(PanX) CASE(PanY) CASE(PinchZoom)
+  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
+#undef KRYS_MAPPING_TYPE
+#undef KRYS_MAPPING_FOR_EACH
+}

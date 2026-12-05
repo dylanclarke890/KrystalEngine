@@ -40,6 +40,7 @@
 #include "Krystal.Web/Css/Modules/Overflow/Computed/MaximumLines.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollbarGutter.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp"
+#include "Krystal.Web/Css/Modules/PointerEvents/Computed/TouchAction.hpp"
 #include "Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepSize.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/ContainIntrinsicSize.hpp"
@@ -60,7 +61,6 @@
 #include "Krystal.Web/Style/Values/Masking/Clip.hpp"
 #include "Krystal.Web/Style/Values/Masking/ClipPath.hpp"
 #include "Krystal.Web/Style/Values/Masking/MaskBorder.hpp"
-#include "Krystal.Web/Style/Values/PointerEvents/TouchAction.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 #include "Krystal.Web/Style/Values/ScrollAnimations/ProgressTimelineAxes.hpp"
 #include "Krystal.Web/Style/Values/ScrollAnimations/ProgressTimelineName.hpp"
@@ -128,7 +128,7 @@ namespace krys::web
 
     css::computed::MaximumLines MaxLines;
 
-    style::TouchAction TouchAction;
+    css::computed::TouchAction TouchAction;
 
     style::WebkitInitialLetter InitialLetter;
 

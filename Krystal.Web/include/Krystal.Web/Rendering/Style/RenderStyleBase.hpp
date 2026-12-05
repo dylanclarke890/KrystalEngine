@@ -157,9 +157,9 @@ namespace krys::web
 
     // 'touch-action' behavior depends on values in ancestors. We use an additional inherited property to
     // implement that.
-    KRYS_NODISCARD inline style::TouchAction UsedTouchAction() const noexcept;
+    KRYS_NODISCARD inline css::computed::TouchAction UsedTouchAction() const noexcept;
 
-    inline void SetUsedTouchAction(style::TouchAction) noexcept;
+    inline void SetUsedTouchAction(css::computed::TouchAction) noexcept;
 
     KRYS_NODISCARD inline css::computed::ZIndex UsedZIndex() const noexcept;
 

@@ -166,7 +166,7 @@ namespace krys::web
     _computedStyle.SetUsedAppearance(appearance);
   }
 
-  inline void RenderStyleBase::SetUsedTouchAction(style::TouchAction touchAction) noexcept
+  inline void RenderStyleBase::SetUsedTouchAction(css::computed::TouchAction touchAction) noexcept
   {
     _computedStyle.SetUsedTouchAction(touchAction);
   }

@@ -176,7 +176,7 @@ namespace krys::web
     return _computedStyle.UsedContentVisibility();
   }
 
-  inline style::TouchAction RenderStyleBase::UsedTouchAction() const noexcept
+  inline css::computed::TouchAction RenderStyleBase::UsedTouchAction() const noexcept
   {
     return _computedStyle.UsedTouchAction();
   }

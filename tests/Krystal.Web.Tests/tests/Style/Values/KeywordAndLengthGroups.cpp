@@ -7,6 +7,7 @@
 #include "Krystal.Web/Css/Modules/Overflow/Computed/MaximumLines.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollbarGutter.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp"
+#include "Krystal.Web/Css/Modules/PointerEvents/Computed/TouchAction.hpp"
 #include "Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepSize.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarColor.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp"
@@ -22,7 +23,6 @@
 #include "Krystal.Web/Style/Values/FillStroke/StrokeWidth.hpp"
 #include "Krystal.Web/Style/Values/Multicol/ColumnCount.hpp"
 #include "Krystal.Web/Style/Values/Multicol/ColumnWidth.hpp"
-#include "Krystal.Web/Style/Values/PointerEvents/TouchAction.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapperCSSValueConversion.hpp"
@@ -99,14 +99,14 @@ namespace krys::web::style::tests
 
     SECTION("touch-action")
     {
-      CHECK(Convert<TouchAction>(PropertyId::TouchAction, u8"auto").IsAuto());
-      CHECK(Convert<TouchAction>(PropertyId::TouchAction, u8"manipulation").IsManipulation());
-      auto pans = Convert<TouchAction>(PropertyId::TouchAction, u8"pan-x pinch-zoom");
+      CHECK(Convert<css::computed::TouchAction>(PropertyId::TouchAction, u8"auto").IsAuto());
+      CHECK(Convert<css::computed::TouchAction>(PropertyId::TouchAction, u8"manipulation").IsManipulation());
+      auto pans = Convert<css::computed::TouchAction>(PropertyId::TouchAction, u8"pan-x pinch-zoom");
       REQUIRE(pans.IsEnumSet());
       CHECK(Serialised(pans) == "pan-x pinch-zoom");
       CHECK(ConvertToPlatform(pans)
             == EnumSet<web::TouchAction> {web::TouchAction::PanX, web::TouchAction::PinchZoom});
-      CHECK(ConvertToPlatform(TouchAction {css::keywords::None {}})
+      CHECK(ConvertToPlatform(css::computed::TouchAction {css::keywords::None {}})
             == EnumSet<web::TouchAction> {web::TouchAction::None});
     }
 

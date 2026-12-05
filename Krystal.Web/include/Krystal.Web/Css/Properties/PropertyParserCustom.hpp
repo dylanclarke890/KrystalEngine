@@ -48,6 +48,7 @@
 #include "Krystal.Web/Css/Modules/Lists/ListsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Motion/MotionParsing.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/OverflowParsing.hpp"
+#include "Krystal.Web/Css/Modules/Rhythm/RhythmParsing.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/ScrollbarsParsing.hpp"
 #include "Krystal.Web/Css/Modules/UI/UIParsing.hpp"
 #include "Krystal.Web/Css/Modules/WillChange/WillChangeParsing.hpp"
@@ -1357,76 +1358,6 @@ namespace krys::web::css
       result.AddPropertyForCurrentShorthand(state, PropertyId::GridColumnStart, krys::move(columnStartValue));
       result.AddPropertyForCurrentShorthand(state, PropertyId::GridRowEnd, krys::move(rowEndValue));
       result.AddPropertyForCurrentShorthand(state, PropertyId::GridColumnEnd, krys::move(columnEndValue));
-
-      return true;
-    }
-
-    KRYS_NODISCARD static bool ConsumeBlockStepShorthand(TokenRange &tokens, PropertyParserState &state,
-                                                         const PropertyShorthand &,
-                                                         PropertyParserResult &result) noexcept
-    {
-      // https://drafts.csswg.org/css-rhythm/#block-step
-      RefPtr<Value> size;
-      RefPtr<Value> insert;
-      RefPtr<Value> align;
-      RefPtr<Value> round;
-
-      for (size_t propertiesParsed = 0uz; propertiesParsed < 4uz && !tokens.IsAtEnd(); ++propertiesParsed)
-      {
-        if (!size && (size = PropertyParsing::ConsumeBlockStepSize(tokens, state)))
-        {
-          continue;
-        }
-
-        if (!insert && (insert = PropertyParsing::ConsumeBlockStepInsert(tokens)))
-        {
-          continue;
-        }
-
-        if (!align && (align = PropertyParsing::ConsumeBlockStepAlign(tokens)))
-        {
-          continue;
-        }
-
-        if (!round && (round = PropertyParsing::ConsumeBlockStepRound(tokens)))
-        {
-          continue;
-        }
-
-        // There has to be at least one valid longhand.
-        return false;
-      }
-
-      if (!tokens.IsAtEnd())
-      {
-        return false;
-      }
-
-      // Fill in default values if one was missing.
-      if (!size)
-      {
-        size = PrimitiveValue::Create(ValueId::None);
-      }
-
-      if (!insert)
-      {
-        insert = PrimitiveValue::Create(ValueId::MarginBox);
-      }
-
-      if (!align)
-      {
-        align = PrimitiveValue::Create(ValueId::Auto);
-      }
-
-      if (!round)
-      {
-        round = PrimitiveValue::Create(ValueId::Up);
-      }
-
-      result.AddPropertyForCurrentShorthand(state, PropertyId::BlockStepSize, krys::move(size));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::BlockStepInsert, krys::move(insert));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::BlockStepAlign, krys::move(align));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::BlockStepRound, krys::move(round));
 
       return true;
     }

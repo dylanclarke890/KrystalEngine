@@ -254,7 +254,7 @@
           "block-step-align",
           "block-step-round"
         ],
-        "parser-function": "ConsumeBlockStepShorthand",
+        "parser-function": "parse_property::ConsumeBlockStepShorthand",
         "parser-grammar": "<'block-step-size'> || <'block-step-insert'> || <'block-step-align'> || <'block-step-round'>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
@@ -11239,7 +11239,7 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::TouchAction",
+        "render-style-type": "css::computed::TouchAction",
         "parser-grammar": "auto | none | [ pan-x || pan-y || pinch-zoom ]@(no-single-item-opt) | manipulation",
         "parser-grammar-comment": "Current spec grammar is 'auto | none | [ [ pan-x | pan-left | pan-right ] || [ pan-y | pan-up | pan-down ] ] | manipulation'"
       },

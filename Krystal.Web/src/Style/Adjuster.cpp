@@ -184,8 +184,8 @@ namespace krys::web::style
       return overflow == css::computed::Overflow::Scroll || overflow == css::computed::Overflow::Auto;
     }
 
-    KRYS_NODISCARD TouchAction ComputeUsedTouchAction(const RenderStyle &style,
-                                                      TouchAction usedTouchAction) noexcept
+    KRYS_NODISCARD css::computed::TouchAction
+      ComputeUsedTouchAction(const RenderStyle &style, css::computed::TouchAction usedTouchAction) noexcept
     {
       // https://w3c.github.io/pointerevents/#determining-supported-touch-behavior
       // "A touch behavior is supported if it conforms to the touch-action property of each element between

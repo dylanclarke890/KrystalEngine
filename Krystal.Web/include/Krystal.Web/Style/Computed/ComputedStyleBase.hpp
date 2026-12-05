@@ -172,6 +172,7 @@ namespace krys::web
     struct ScrollbarColor;
     struct ScrollbarGutter;
     struct SpeakAs;
+    struct TouchAction;
     struct Widows;
     struct WillChange;
     struct ZIndex;
@@ -289,7 +290,6 @@ namespace krys::web
     struct TextTransform;
     struct TextUnderlineOffset;
     struct TextUnderlinePosition;
-    struct TouchAction;
     struct Transform;
     struct TransformOrigin;
     struct Transition;
@@ -497,9 +497,9 @@ namespace krys::web
 
       // 'touch-action' behavior depends on values in ancestors. We use an additional inherited property to
       // implement that.
-      KRYS_NODISCARD inline TouchAction UsedTouchAction() const noexcept;
+      KRYS_NODISCARD inline css::computed::TouchAction UsedTouchAction() const noexcept;
 
-      inline void SetUsedTouchAction(TouchAction) noexcept;
+      inline void SetUsedTouchAction(css::computed::TouchAction) noexcept;
 
       KRYS_NODISCARD inline css::computed::ZIndex UsedZIndex() const noexcept;
 

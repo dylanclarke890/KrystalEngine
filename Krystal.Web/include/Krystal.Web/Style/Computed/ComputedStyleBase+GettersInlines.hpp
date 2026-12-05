@@ -231,7 +231,7 @@ namespace krys::web::style
     return static_cast<css::computed::ContentVisibility>(_rareInheritedData->UsedContentVisibility);
   }
 
-  inline TouchAction ComputedStyleBase::UsedTouchAction() const noexcept
+  inline css::computed::TouchAction ComputedStyleBase::UsedTouchAction() const noexcept
   {
     return _rareInheritedData->UsedTouchAction;
   }

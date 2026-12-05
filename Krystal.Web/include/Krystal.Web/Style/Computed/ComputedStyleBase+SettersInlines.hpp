@@ -233,7 +233,7 @@ namespace krys::web::style
     KRYS_SET(_rareInheritedData, UsedContentVisibility, static_cast<unsigned>(usedContentVisibility));
   }
 
-  inline void ComputedStyleBase::SetUsedTouchAction(TouchAction touchAction) noexcept
+  inline void ComputedStyleBase::SetUsedTouchAction(css::computed::TouchAction touchAction) noexcept
   {
     KRYS_SET(_rareInheritedData, UsedTouchAction, touchAction);
   }

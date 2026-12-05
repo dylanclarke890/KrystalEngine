@@ -499,10 +499,12 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp
   include/Krystal.Web/Css/Modules/Overflow/Computed/TextOverflow.hpp
   include/Krystal.Web/Css/Modules/Overflow/OverflowParsing.hpp
+  include/Krystal.Web/Css/Modules/PointerEvents/Computed/TouchAction.hpp
   include/Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepAlign.hpp
   include/Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepInsert.hpp
   include/Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepRound.hpp
   include/Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepSize.hpp
+  include/Krystal.Web/Css/Modules/Rhythm/RhythmParsing.hpp
   include/Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarColor.hpp
   include/Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp
   include/Krystal.Web/Css/Modules/Scrollbars/ScrollbarsParsing.hpp
@@ -989,7 +991,9 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Overflow/Computed/BlockEllipsis.cpp
   src/Css/Modules/Overflow/Computed/ScrollbarGutter.cpp
   src/Css/Modules/Overflow/OverflowParsing.cpp
+  src/Css/Modules/PointerEvents/Computed/TouchAction.cpp
   src/Css/Modules/Rhythm/Computed/BlockStepSize.cpp
+  src/Css/Modules/Rhythm/RhythmParsing.cpp
   src/Css/Modules/Scrollbars/Computed/ScrollbarColor.cpp
   src/Css/Modules/Scrollbars/Computed/ScrollbarWidth.cpp
   src/Css/Modules/Scrollbars/ScrollbarsParsing.cpp
@@ -3397,7 +3401,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/Multicol/ColumnWidth.hpp
   include/Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp
   include/Krystal.Web/Style/Values/NonStandard/WebKitLocale.hpp
-  include/Krystal.Web/Style/Values/PointerEvents/TouchAction.hpp
   include/Krystal.Web/Style/Values/Position/Inset.hpp
   include/Krystal.Web/Style/Values/Primitives/Concepts.hpp
   include/Krystal.Web/Style/Values/Primitives/CoordinatedValueList.hpp
@@ -3635,7 +3638,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/Multicol/ColumnCount.cpp
   src/Style/Values/Multicol/ColumnWidth.cpp
   src/Style/Values/NonStandard/WebKitLocale.cpp
-  src/Style/Values/PointerEvents/TouchAction.cpp
   src/Style/Values/Primitives/LengthResolution.cpp
   src/Style/Values/Primitives/LengthWrapperData.cpp
   src/Style/Values/Primitives/LengthWrapperDeprecatedCSSValueConversion.cpp
