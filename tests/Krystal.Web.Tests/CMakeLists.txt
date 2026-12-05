@@ -223,6 +223,12 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Highlights/Highlight.cpp
   tests/Css/Modules/Sizing/SizingComputed.cpp
   tests/Css/Modules/Tables/TablesComputed.cpp
+  tests/Css/Modules/TypedOM/Color/CSSColorValue.cpp
+  tests/Css/Modules/TypedOM/CSSNumericValue.cpp
+  tests/Css/Modules/TypedOM/CSSStyleValue.cpp
+  tests/Css/Modules/TypedOM/CSSUnparsedValue.cpp
+  tests/Css/Modules/TypedOM/StylePropertyMap.cpp
+  tests/Css/Modules/TypedOM/Transform/CSSTransformValue.cpp
   tests/Css/Rules/StyleSheetContents.cpp
   tests/Geometry/DOMMatrix.cpp
   tests/Geometry/DOMPoint.cpp
@@ -304,12 +310,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Syntax/Token.cpp
   tests/Css/Syntax/Tokenizer.cpp
   tests/Css/Syntax/VariableParser.cpp
-  tests/Css/TypedOM/Color/CSSColorValue.cpp
-  tests/Css/TypedOM/Transform/CSSTransformValue.cpp
-  tests/Css/TypedOM/CSSNumericValue.cpp
-  tests/Css/TypedOM/CSSStyleValue.cpp
-  tests/Css/TypedOM/CSSUnparsedValue.cpp
-  tests/Css/TypedOM/StylePropertyMap.cpp
   tests/Css/Values/Borders/BorderRadius.cpp
   tests/Css/Values/Borders/BoxShadow.cpp
   tests/Css/Values/Easing/EasingFunction.cpp

@@ -12,7 +12,7 @@
 #include "Krystal.Web/Css/Rules/Rule.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParser.hpp"
 #include "Krystal.Web/Css/Rules/StyleSheetContents.hpp"
-#include "Krystal.Web/Css/TypedOM/DeclaredStylePropertyMap.hpp"
+#include "Krystal.Web/Css/Modules/TypedOM/DeclaredStylePropertyMap.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 #include "Krystal.Web/Style/Rules/RuleData.hpp"

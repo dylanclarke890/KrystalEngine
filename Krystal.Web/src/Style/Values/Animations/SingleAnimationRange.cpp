@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Style/Values/Animations/SingleAnimationRange.hpp"
 
-#include "Krystal.Web/Css/TypedOM/CSSNumericFactory.hpp"
+#include "Krystal.Web/Css/Modules/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"

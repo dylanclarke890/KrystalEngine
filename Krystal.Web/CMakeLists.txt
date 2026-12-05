@@ -444,6 +444,51 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp
   include/Krystal.Web/Css/Modules/Tables/Computed/EmptyCells.hpp
   include/Krystal.Web/Css/Modules/Tables/Computed/TableLayout.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Color/CSSColor.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Color/CSSColorValue.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Color/CSSHSL.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Color/CSSHWB.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Color/CSSLab.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Color/CSSLCH.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Color/CSSOKLab.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Color/CSSOKLCH.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Color/CSSRGB.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/ComputedStylePropertyMapReadOnly.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/CSSImageValue.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/CSSKeywordValue.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/CSSNumericFactory.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/CSSNumericValue.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/CSSStyleValue.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/CSSStyleValueFactory.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/CSSUnitValue.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/CSSUnparsedValue.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/CSSVariableReferenceValue.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/DeclaredStylePropertyMap.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/InlineStylePropertyMap.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Numeric/CSSMathClamp.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Numeric/CSSMathInvert.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Numeric/CSSMathMax.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Numeric/CSSMathMin.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Numeric/CSSMathNegate.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Numeric/CSSMathOperator.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Numeric/CSSMathProduct.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Numeric/CSSMathSum.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Numeric/CSSMathValue.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Numeric/CSSNumericArray.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Numeric/CSSNumericBaseType.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Numeric/CSSNumericType.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/StylePropertyMap.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/StylePropertyMapReadOnly.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Transform/CSSMatrixComponent.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Transform/CSSPerspective.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Transform/CSSRotate.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Transform/CSSScale.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Transform/CSSSkew.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Transform/CSSSkewX.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Transform/CSSSkewY.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Transform/CSSTransformComponent.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Transform/CSSTransformValue.hpp
+  include/Krystal.Web/Css/Modules/TypedOM/Transform/CSSTranslate.hpp
   include/Krystal.Web/Css/Rules/StyleSheetContents.hpp
   include/Krystal.Web/Css/Values/ComputedStyleDependencies.hpp
   include/Krystal.Web/Css/CSSOM/DOMCSSNamespace.hpp
@@ -635,51 +680,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/CSSOM/StyleSheet.hpp
   include/Krystal.Web/Css/CSSOM/StyleSheetList.hpp
   include/Krystal.Web/Css/Values/ToLengthConversionData.hpp
-  include/Krystal.Web/Css/TypedOM/Color/CSSColor.hpp
-  include/Krystal.Web/Css/TypedOM/Color/CSSColorValue.hpp
-  include/Krystal.Web/Css/TypedOM/Color/CSSHSL.hpp
-  include/Krystal.Web/Css/TypedOM/Color/CSSHWB.hpp
-  include/Krystal.Web/Css/TypedOM/Color/CSSLab.hpp
-  include/Krystal.Web/Css/TypedOM/Color/CSSLCH.hpp
-  include/Krystal.Web/Css/TypedOM/Color/CSSOKLab.hpp
-  include/Krystal.Web/Css/TypedOM/Color/CSSOKLCH.hpp
-  include/Krystal.Web/Css/TypedOM/Color/CSSRGB.hpp
-  include/Krystal.Web/Css/TypedOM/ComputedStylePropertyMapReadOnly.hpp
-  include/Krystal.Web/Css/TypedOM/CSSImageValue.hpp
-  include/Krystal.Web/Css/TypedOM/CSSKeywordValue.hpp
-  include/Krystal.Web/Css/TypedOM/CSSNumericFactory.hpp
-  include/Krystal.Web/Css/TypedOM/CSSNumericValue.hpp
-  include/Krystal.Web/Css/TypedOM/CSSStyleValue.hpp
-  include/Krystal.Web/Css/TypedOM/CSSStyleValueFactory.hpp
-  include/Krystal.Web/Css/TypedOM/CSSUnitValue.hpp
-  include/Krystal.Web/Css/TypedOM/CSSUnparsedValue.hpp
-  include/Krystal.Web/Css/TypedOM/CSSVariableReferenceValue.hpp
-  include/Krystal.Web/Css/TypedOM/DeclaredStylePropertyMap.hpp
-  include/Krystal.Web/Css/TypedOM/InlineStylePropertyMap.hpp
-  include/Krystal.Web/Css/TypedOM/Numeric/CSSMathClamp.hpp
-  include/Krystal.Web/Css/TypedOM/Numeric/CSSMathInvert.hpp
-  include/Krystal.Web/Css/TypedOM/Numeric/CSSMathMax.hpp
-  include/Krystal.Web/Css/TypedOM/Numeric/CSSMathMin.hpp
-  include/Krystal.Web/Css/TypedOM/Numeric/CSSMathNegate.hpp
-  include/Krystal.Web/Css/TypedOM/Numeric/CSSMathOperator.hpp
-  include/Krystal.Web/Css/TypedOM/Numeric/CSSMathProduct.hpp
-  include/Krystal.Web/Css/TypedOM/Numeric/CSSMathSum.hpp
-  include/Krystal.Web/Css/TypedOM/Numeric/CSSMathValue.hpp
-  include/Krystal.Web/Css/TypedOM/Numeric/CSSNumericArray.hpp
-  include/Krystal.Web/Css/TypedOM/Numeric/CSSNumericBaseType.hpp
-  include/Krystal.Web/Css/TypedOM/Numeric/CSSNumericType.hpp
-  include/Krystal.Web/Css/TypedOM/StylePropertyMap.hpp
-  include/Krystal.Web/Css/TypedOM/StylePropertyMapReadOnly.hpp
-  include/Krystal.Web/Css/TypedOM/Transform/CSSMatrixComponent.hpp
-  include/Krystal.Web/Css/TypedOM/Transform/CSSPerspective.hpp
-  include/Krystal.Web/Css/TypedOM/Transform/CSSRotate.hpp
-  include/Krystal.Web/Css/TypedOM/Transform/CSSScale.hpp
-  include/Krystal.Web/Css/TypedOM/Transform/CSSSkew.hpp
-  include/Krystal.Web/Css/TypedOM/Transform/CSSSkewX.hpp
-  include/Krystal.Web/Css/TypedOM/Transform/CSSSkewY.hpp
-  include/Krystal.Web/Css/TypedOM/Transform/CSSTransformComponent.hpp
-  include/Krystal.Web/Css/TypedOM/Transform/CSSTransformValue.hpp
-  include/Krystal.Web/Css/TypedOM/Transform/CSSTranslate.hpp
   include/Krystal.Web/Css/Values/Aggregates.hpp
   include/Krystal.Web/Css/Values/AttrValue.hpp
   include/Krystal.Web/Css/Values/BackgroundRepeatValue.hpp
@@ -883,6 +883,48 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Sizing/Computed/ContainIntrinsicSize.cpp
   src/Css/Modules/Sizing/Computed/PreferredSize.cpp
   src/Css/Modules/Tables/Computed/BorderSpacing.cpp
+  src/Css/Modules/TypedOM/Color/CSSColor.cpp
+  src/Css/Modules/TypedOM/Color/CSSColorValue.cpp
+  src/Css/Modules/TypedOM/Color/CSSHSL.cpp
+  src/Css/Modules/TypedOM/Color/CSSHWB.cpp
+  src/Css/Modules/TypedOM/Color/CSSLab.cpp
+  src/Css/Modules/TypedOM/Color/CSSLCH.cpp
+  src/Css/Modules/TypedOM/Color/CSSOKLab.cpp
+  src/Css/Modules/TypedOM/Color/CSSOKLCH.cpp
+  src/Css/Modules/TypedOM/Color/CSSRGB.cpp
+  src/Css/Modules/TypedOM/ComputedStylePropertyMapReadOnly.cpp
+  src/Css/Modules/TypedOM/CSSImageValue.cpp
+  src/Css/Modules/TypedOM/CSSKeywordValue.cpp
+  src/Css/Modules/TypedOM/CSSNumericValue.cpp
+  src/Css/Modules/TypedOM/CSSStyleValue.cpp
+  src/Css/Modules/TypedOM/CSSStyleValueFactory.cpp
+  src/Css/Modules/TypedOM/CSSUnitValue.cpp
+  src/Css/Modules/TypedOM/CSSUnparsedValue.cpp
+  src/Css/Modules/TypedOM/CSSVariableReferenceValue.cpp
+  src/Css/Modules/TypedOM/DeclaredStylePropertyMap.cpp
+  src/Css/Modules/TypedOM/InlineStylePropertyMap.cpp
+  src/Css/Modules/TypedOM/Numeric/CSSMathClamp.cpp
+  src/Css/Modules/TypedOM/Numeric/CSSMathInvert.cpp
+  src/Css/Modules/TypedOM/Numeric/CSSMathMax.cpp
+  src/Css/Modules/TypedOM/Numeric/CSSMathMin.cpp
+  src/Css/Modules/TypedOM/Numeric/CSSMathNegate.cpp
+  src/Css/Modules/TypedOM/Numeric/CSSMathProduct.cpp
+  src/Css/Modules/TypedOM/Numeric/CSSMathSum.cpp
+  src/Css/Modules/TypedOM/Numeric/CSSMathValue.cpp
+  src/Css/Modules/TypedOM/Numeric/CSSNumericArray.cpp
+  src/Css/Modules/TypedOM/Numeric/CSSNumericType.cpp
+  src/Css/Modules/TypedOM/StylePropertyMap.cpp
+  src/Css/Modules/TypedOM/StylePropertyMapReadOnly.cpp
+  src/Css/Modules/TypedOM/Transform/CSSMatrixComponent.cpp
+  src/Css/Modules/TypedOM/Transform/CSSPerspective.cpp
+  src/Css/Modules/TypedOM/Transform/CSSRotate.cpp
+  src/Css/Modules/TypedOM/Transform/CSSScale.cpp
+  src/Css/Modules/TypedOM/Transform/CSSSkew.cpp
+  src/Css/Modules/TypedOM/Transform/CSSSkewX.cpp
+  src/Css/Modules/TypedOM/Transform/CSSSkewY.cpp
+  src/Css/Modules/TypedOM/Transform/CSSTransformComponent.cpp
+  src/Css/Modules/TypedOM/Transform/CSSTransformValue.cpp
+  src/Css/Modules/TypedOM/Transform/CSSTranslate.cpp
   src/Css/Rules/StyleSheetContents.cpp
   src/Css/Values/ComputedStyleDependencies.cpp
   src/Css/CSSOM/DOMCSSNamespace.cpp
@@ -1016,48 +1058,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Syntax/Tokenizer.cpp
   src/Css/Syntax/VariableParser.cpp
   src/Css/Values/ToLengthConversionData.cpp
-  src/Css/TypedOM/Color/CSSColor.cpp
-  src/Css/TypedOM/Color/CSSColorValue.cpp
-  src/Css/TypedOM/Color/CSSHSL.cpp
-  src/Css/TypedOM/Color/CSSHWB.cpp
-  src/Css/TypedOM/Color/CSSLab.cpp
-  src/Css/TypedOM/Color/CSSLCH.cpp
-  src/Css/TypedOM/Color/CSSOKLab.cpp
-  src/Css/TypedOM/Color/CSSOKLCH.cpp
-  src/Css/TypedOM/Color/CSSRGB.cpp
-  src/Css/TypedOM/ComputedStylePropertyMapReadOnly.cpp
-  src/Css/TypedOM/CSSImageValue.cpp
-  src/Css/TypedOM/CSSKeywordValue.cpp
-  src/Css/TypedOM/CSSNumericValue.cpp
-  src/Css/TypedOM/CSSStyleValue.cpp
-  src/Css/TypedOM/CSSStyleValueFactory.cpp
-  src/Css/TypedOM/CSSUnitValue.cpp
-  src/Css/TypedOM/CSSUnparsedValue.cpp
-  src/Css/TypedOM/CSSVariableReferenceValue.cpp
-  src/Css/TypedOM/DeclaredStylePropertyMap.cpp
-  src/Css/TypedOM/InlineStylePropertyMap.cpp
-  src/Css/TypedOM/Numeric/CSSMathClamp.cpp
-  src/Css/TypedOM/Numeric/CSSMathInvert.cpp
-  src/Css/TypedOM/Numeric/CSSMathMax.cpp
-  src/Css/TypedOM/Numeric/CSSMathMin.cpp
-  src/Css/TypedOM/Numeric/CSSMathNegate.cpp
-  src/Css/TypedOM/Numeric/CSSMathProduct.cpp
-  src/Css/TypedOM/Numeric/CSSMathSum.cpp
-  src/Css/TypedOM/Numeric/CSSMathValue.cpp
-  src/Css/TypedOM/Numeric/CSSNumericArray.cpp
-  src/Css/TypedOM/Numeric/CSSNumericType.cpp
-  src/Css/TypedOM/StylePropertyMap.cpp
-  src/Css/TypedOM/StylePropertyMapReadOnly.cpp
-  src/Css/TypedOM/Transform/CSSMatrixComponent.cpp
-  src/Css/TypedOM/Transform/CSSPerspective.cpp
-  src/Css/TypedOM/Transform/CSSRotate.cpp
-  src/Css/TypedOM/Transform/CSSScale.cpp
-  src/Css/TypedOM/Transform/CSSSkew.cpp
-  src/Css/TypedOM/Transform/CSSSkewX.cpp
-  src/Css/TypedOM/Transform/CSSSkewY.cpp
-  src/Css/TypedOM/Transform/CSSTransformComponent.cpp
-  src/Css/TypedOM/Transform/CSSTransformValue.cpp
-  src/Css/TypedOM/Transform/CSSTranslate.cpp
   src/Css/Values/AttrValue.cpp
   src/Css/Values/BackgroundRepeatValue.cpp
   src/Css/Values/BasicShapeValue.cpp

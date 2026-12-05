@@ -31,7 +31,7 @@
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Easing.hpp"
-#include "Krystal.Web/Css/TypedOM/CSSNumericFactory.hpp"
+#include "Krystal.Web/Css/Modules/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Style/Values/Easing/EasingFunction.hpp"
 #include <cmath>
 

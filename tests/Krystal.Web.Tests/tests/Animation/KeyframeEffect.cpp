@@ -8,7 +8,7 @@
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/Css/Syntax/CustomPropertySyntax.hpp"
 #include "Krystal.Web/Css/Properties/RegisteredCustomProperty.hpp"
-#include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
+#include "Krystal.Web/Css/Modules/TypedOM/CSSUnitValue.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Style/CustomPropertyRegistry.hpp"

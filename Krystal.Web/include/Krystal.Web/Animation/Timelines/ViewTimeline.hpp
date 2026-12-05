@@ -27,7 +27,7 @@
 
 #include "Krystal.Web/Animation/Timelines/ScrollTimeline.hpp"
 #include "Krystal.Web/Animation/Timelines/ViewTimelineOptions.hpp"
-#include "Krystal.Web/Css/TypedOM/CSSNumericValue.hpp"
+#include "Krystal.Web/Css/Modules/TypedOM/CSSNumericValue.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 #include "Krystal.Web/Style/Values/ScrollAnimations/ViewTimelineInsets.hpp"
 

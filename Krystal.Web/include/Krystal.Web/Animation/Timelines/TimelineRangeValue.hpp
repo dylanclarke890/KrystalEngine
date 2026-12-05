@@ -27,8 +27,8 @@
 
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Animation/Timelines/TimelineRangeOffset.hpp"
-#include "Krystal.Web/Css/TypedOM/CSSKeywordValue.hpp"
-#include "Krystal.Web/Css/TypedOM/CSSNumericValue.hpp"
+#include "Krystal.Web/Css/Modules/TypedOM/CSSKeywordValue.hpp"
+#include "Krystal.Web/Css/Modules/TypedOM/CSSNumericValue.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 
 namespace krys::web
