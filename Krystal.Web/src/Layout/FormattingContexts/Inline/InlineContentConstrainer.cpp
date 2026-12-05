@@ -189,7 +189,7 @@ namespace krys::web::layout
       {
         return true;
       }
-      if (inlineItem.Style().BoxDecorationBreak() == BoxDecorationBreak::Clone)
+      if (inlineItem.Style().BoxDecorationBreak() == css::computed::BoxDecorationBreak::Clone)
       {
         return true;
       }

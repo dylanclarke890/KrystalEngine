@@ -62,7 +62,7 @@ namespace krys::web
     uint8 HasAutoSpecifiedZIndex : 1;
     uint8 HasAutoUsedZIndex : 1;
     uint8 BoxSizing : 1 {static_cast<uint8>(css::computed::BoxSizing::ContentBox)};
-    uint8 BoxDecorationBreak : 1 {static_cast<uint8>(web::BoxDecorationBreak::Slice)};
+    uint8 BoxDecorationBreak : 1 {static_cast<uint8>(css::computed::BoxDecorationBreak::Slice)};
 
     css::computed::ZIndex::Value SpecifiedZIndexValue;
     css::computed::ZIndex::Value UsedZIndexValue;

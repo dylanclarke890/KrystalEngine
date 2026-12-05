@@ -29,12 +29,12 @@
 #include "Krystal.Core/Memory/DataRef.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Modules/Break/Computed/Orphans.hpp"
+#include "Krystal.Web/Css/Modules/Break/Computed/Widows.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Modules/ColorHDR/Computed/DynamicRangeLimit.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp"
-#include "Krystal.Web/Style/Values/Break/Orphans.hpp"
-#include "Krystal.Web/Style/Values/Break/Widows.hpp"
 #include "Krystal.Web/Style/Values/Content/Quotes.hpp"
 #include "Krystal.Web/Style/Values/FillStroke/StrokeMiterlimit.hpp"
 #include "Krystal.Web/Style/Values/FillStroke/StrokeWidth.hpp"
@@ -130,8 +130,8 @@ namespace krys::web
     style::TextBoxEdge TextBoxEdge;
     style::LineFitEdge LineFitEdge;
 
-    style::Widows Widows;
-    style::Orphans Orphans;
+    css::computed::Widows Widows;
+    css::computed::Orphans Orphans;
     style::HyphenateLimitChars HyphenateLimitChars;
     style::HyphenateLimitLines HyphenateLimitLines;
 

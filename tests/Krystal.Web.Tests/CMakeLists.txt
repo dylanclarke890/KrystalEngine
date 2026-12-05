@@ -175,6 +175,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Align/AlignParsing.cpp
   tests/Css/Modules/Box/BoxComputed.cpp
   tests/Css/Modules/Box/BoxParsing.cpp
+  tests/Css/Modules/Break/BreakComputed.cpp
   tests/Css/Modules/Color/ColorComputed.cpp
   tests/Css/Modules/Color/ColorConversion.cpp
   tests/Css/Modules/Color/ColorParsing.cpp

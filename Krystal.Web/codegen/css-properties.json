@@ -3804,12 +3804,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::BreakBetween",
+        "render-style-type": "css::computed::BreakBetween",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-break",
-        "url": "https://www.w3.org/TR/css-break-3/#break-between"
+        "url": "https://drafts.csswg.org/css-break-3/#propdef-break-after"
       }
     },
     "break-before": {
@@ -3838,12 +3838,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::BreakBetween",
+        "render-style-type": "css::computed::BreakBetween",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-break",
-        "url": "https://www.w3.org/TR/css-break-3/#break-between"
+        "url": "https://drafts.csswg.org/css-break-3/#propdef-break-before"
       }
     },
     "break-inside": {
@@ -3862,12 +3862,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::BreakInside",
+        "render-style-type": "css::computed::BreakInside",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-break",
-        "url": "https://www.w3.org/TR/css-break-3/#break-within"
+        "url": "https://drafts.csswg.org/css-break-3/#propdef-break-inside"
       }
     },
     "caption-side": {
@@ -6365,12 +6365,12 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::Orphans",
+        "render-style-type": "css::computed::Orphans",
         "parser-grammar": "<integer [1,inf]>"
       },
       "specification": {
         "module": "css-break",
-        "url": "https://drafts.csswg.org/css-break/#propdef-orphans"
+        "url": "https://drafts.csswg.org/css-break-3/#propdef-orphans"
       }
     },
     "outline": {
@@ -6950,43 +6950,43 @@
     "page-break-after": {
       "codegen-properties": {
         "longhands": ["break-after"],
-        "parser-function": "ConsumePageBreakAfterShorthand",
+        "parser-function": "parse_property::ConsumePageBreakAfterShorthand",
         "parser-grammar": "auto | always | avoid | left | right",
         "parser-grammar-unused": true,
         "parser-grammar-comment": "FIXME: Once shorthand grammars are supported, map always with always@(aliased-to=page).",
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
-        "module": "css-22",
-        "url": "https://www.w3.org/TR/CSS22/page.html#propdef-page-break-after"
+        "module": "css-break",
+        "url": "https://drafts.csswg.org/css-break-3/#page-break-properties"
       }
     },
     "page-break-before": {
       "codegen-properties": {
         "longhands": ["break-before"],
-        "parser-function": "ConsumePageBreakBeforeShorthand",
+        "parser-function": "parse_property::ConsumePageBreakBeforeShorthand",
         "parser-grammar": "auto | always | avoid | left | right",
         "parser-grammar-unused": true,
         "parser-grammar-comment": "FIXME: Once shorthand grammars are supported, map always with always@(aliased-to=page).",
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
-        "module": "css-22",
-        "url": "https://www.w3.org/TR/CSS22/page.html#propdef-page-break-before"
+        "module": "css-break",
+        "url": "https://drafts.csswg.org/css-break-3/#page-break-properties"
       }
     },
     "page-break-inside": {
       "codegen-properties": {
         "longhands": ["break-inside"],
-        "parser-function": "ConsumePageBreakInsideShorthand",
+        "parser-function": "parse_property::ConsumePageBreakInsideShorthand",
         "parser-grammar": "avoid | auto",
         "parser-grammar-unused": true,
         "parser-grammar-comment": "FIXME: Once shorthand grammars are supported, map always with always@(aliased-to=page).",
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
-        "module": "css-22",
-        "url": "https://www.w3.org/TR/CSS22/page.html#propdef-page-break-inside"
+        "module": "css-break",
+        "url": "https://drafts.csswg.org/css-break-3/#page-break-properties"
       }
     },
     "paint-order": {
@@ -8096,12 +8096,12 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::Widows",
+        "render-style-type": "css::computed::Widows",
         "parser-grammar": "<integer [1,inf]>"
       },
       "specification": {
         "module": "css-break",
-        "url": "https://drafts.csswg.org/css-break/#propdef-widows"
+        "url": "https://drafts.csswg.org/css-break-3/#propdef-widows"
       }
     },
     "width": {
@@ -8765,7 +8765,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "BoxData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::BoxDecorationBreak",
+        "render-style-type": "css::computed::BoxDecorationBreak",
         "parser-grammar": "<<values>>"
       },
       "status": {
@@ -8773,7 +8773,7 @@
       },
       "specification": {
         "module": "css-break",
-        "url": "https://www.w3.org/TR/css-break-3/#propdef-box-decoration-break"
+        "url": "https://drafts.csswg.org/css-break-3/#propdef-box-decoration-break"
       }
     },
     "mix-blend-mode": {

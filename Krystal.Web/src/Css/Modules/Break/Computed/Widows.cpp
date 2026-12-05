@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Break/Widows.hpp"
+#include "Krystal.Web/Css/Modules/Break/Computed/Widows.hpp"
 
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesBlending.hpp"
@@ -31,7 +31,9 @@ namespace krys::web::style
 {
   // MARK: - Blending
 
-  Widows Blending<Widows>::Blend(const Widows &a, const Widows &b, const BlendingContext &context) noexcept
+  css::computed::Widows Blending<css::computed::Widows>::Blend(const css::computed::Widows &a,
+                                                               const css::computed::Widows &b,
+                                                               const BlendingContext &context) noexcept
   {
     return style::Blend(a.TryValue().value_or(2), b.TryValue().value_or(2), context);
   }

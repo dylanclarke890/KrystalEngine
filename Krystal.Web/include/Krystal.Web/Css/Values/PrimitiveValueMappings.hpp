@@ -37,6 +37,9 @@
 #include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
 #include "Krystal.Web/Css/Modules/Box/Computed/MarginTrim.hpp"
+#include "Krystal.Web/Css/Modules/Break/Computed/BoxDecorationBreak.hpp"
+#include "Krystal.Web/Css/Modules/Break/Computed/BreakBetween.hpp"
+#include "Krystal.Web/Css/Modules/Break/Computed/BreakInside.hpp"
 #include "Krystal.Web/Css/Modules/ColorAdjust/Computed/PrintColorAdjust.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/Contain.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContainerType.hpp"
@@ -360,12 +363,6 @@ namespace krys::web
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
 
-#define KRYS_MAPPING_TYPE BoxDecorationBreak
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Slice) CASE(Clone)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
 #define KRYS_MAPPING_TYPE Edge
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(Top) CASE(Right) CASE(Bottom) CASE(Left)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
@@ -607,52 +604,6 @@ namespace krys::web
 
 #define KRYS_MAPPING_TYPE OverflowAnchor
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(None) CASE(Auto)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(BreakBetween e) noexcept
-  {
-    switch (e)
-    {
-      case BreakBetween::Auto:        return css::ValueId::Auto;
-      case BreakBetween::Avoid:       return css::ValueId::Avoid;
-      case BreakBetween::AvoidColumn: return css::ValueId::AvoidColumn;
-      case BreakBetween::AvoidPage:   return css::ValueId::AvoidPage;
-      case BreakBetween::Column:      return css::ValueId::Column;
-      case BreakBetween::Page:        return css::ValueId::Page;
-      case BreakBetween::LeftPage:    return css::ValueId::Left;
-      case BreakBetween::RightPage:   return css::ValueId::Right;
-      case BreakBetween::RectoPage:   return css::ValueId::Recto;
-      case BreakBetween::VersoPage:   return css::ValueId::Verso;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr BreakBetween FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::Auto:        return BreakBetween::Auto;
-      case css::ValueId::Avoid:       return BreakBetween::Avoid;
-      case css::ValueId::AvoidColumn: return BreakBetween::AvoidColumn;
-      case css::ValueId::AvoidPage:   return BreakBetween::AvoidPage;
-      case css::ValueId::Column:      return BreakBetween::Column;
-      case css::ValueId::Page:        return BreakBetween::Page;
-      case css::ValueId::Left:        return BreakBetween::LeftPage;
-      case css::ValueId::Right:       return BreakBetween::RightPage;
-      case css::ValueId::Recto:       return BreakBetween::RectoPage;
-      case css::ValueId::Verso:       return BreakBetween::VersoPage;
-      default:                        break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return BreakBetween::Auto;
-  }
-
-#define KRYS_MAPPING_TYPE BreakInside
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Auto) CASE(Avoid) CASE(AvoidColumn) CASE(AvoidPage)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH

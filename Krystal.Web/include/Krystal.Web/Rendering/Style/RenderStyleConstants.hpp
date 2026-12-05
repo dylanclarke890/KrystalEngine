@@ -36,6 +36,11 @@ namespace krys
   class TextStream;
 }
 
+namespace krys::web::css::computed
+{
+  enum class BreakBetween : uint8;
+}
+
 namespace krys::web
 {
   /// @brief The pseudo-elements that have their own style (those not backed by an element).
@@ -160,13 +165,6 @@ namespace krys::web
     None = 1 << 0,
     Left = 1 << 1,
     Right = 1 << 2,
-  };
-
-  // Box decoration attributes. Not inherited.
-  enum class BoxDecorationBreak : bool
-  {
-    Slice,
-    Clone,
   };
 
   // Box attributes. Not inherited.
@@ -509,29 +507,7 @@ namespace krys::web
     Alphabetic,
   };
 
-  enum class BreakBetween : uint8
-  {
-    Auto,
-    Avoid,
-    AvoidColumn,
-    AvoidPage,
-    Column,
-    Page,
-    LeftPage,
-    RightPage,
-    RectoPage,
-    VersoPage,
-  };
-
-  KRYS_NODISCARD bool AlwaysPageBreak(BreakBetween) noexcept;
-
-  enum class BreakInside : uint8
-  {
-    Auto,
-    Avoid,
-    AvoidColumn,
-    AvoidPage,
-  };
+  KRYS_NODISCARD bool AlwaysPageBreak(css::computed::BreakBetween) noexcept;
 
   enum class ListStylePosition : bool
   {

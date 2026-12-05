@@ -51,8 +51,8 @@ namespace krys::web::layout_integration
       }
 
       auto &renderer = Downcast<RenderBox>(*floatBox.LayoutBox()->RendererForIntegration());
-      bool isUnsplittable =
-        renderer.IsUnsplittableForPagination() || renderer.Style().BreakInside() == BreakInside::Avoid;
+      bool isUnsplittable = renderer.IsUnsplittableForPagination()
+                            || renderer.Style().BreakInside() == css::computed::BreakInside::Avoid;
 
       auto placedByLine = floatBox.PlacedByLine();
       if (!placedByLine)

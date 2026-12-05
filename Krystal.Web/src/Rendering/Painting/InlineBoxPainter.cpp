@@ -342,7 +342,7 @@ namespace krys::web
       return;
     }
 
-    if (Renderer().Style().BoxDecorationBreak() == BoxDecorationBreak::Clone)
+    if (Renderer().Style().BoxDecorationBreak() == css::computed::BoxDecorationBreak::Clone)
     {
       GraphicsContextStateSaver stateSaver(_paintInfo.Context());
       _paintInfo.Context().Clip(

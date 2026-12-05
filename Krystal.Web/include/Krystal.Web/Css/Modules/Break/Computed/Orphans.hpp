@@ -1,5 +1,5 @@
 ﻿/*
- * Copyright (C) 2024-2025 Samuel Weinig <sam@webkit.org>
+ * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -16,24 +16,54 @@
  * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
  * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
  * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+ * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
  * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
  * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Break/Orphans.hpp"
+#pragma once
 
-#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesBlending.hpp"
+#include "Krystal.Web/Style/Values/Primitives/PrimitiveNumeric.hpp"
+
+namespace krys::web::css::computed
+{
+  // <'orphans'> = <integer [1,∞]>
+  // https://drafts.csswg.org/css-break-3/#propdef-orphans
+  // FIXME: `orphans` should not support `auto`. It doesn't allow parsing `auto`.
+  struct Orphans : ValueOrKeyword<style::Integer<Range {1, Range::Inf}, uint16>, keywords::Auto>
+  {
+    using Base::Base;
+    using Integer = typename Base::Value;
+
+    KRYS_NODISCARD bool IsAuto() const noexcept
+    {
+      return IsKeyword();
+    }
+
+    KRYS_NODISCARD bool IsInteger() const noexcept
+    {
+      return IsValue();
+    }
+
+    KRYS_NODISCARD Maybe<Integer> TryInteger() const noexcept
+    {
+      return TryValue();
+    }
+  };
+}
 
 namespace krys::web::style
 {
   // MARK: - Blending
 
-  Orphans Blending<Orphans>::Blend(const Orphans &a, const Orphans &b,
-                                   const BlendingContext &context) noexcept
+  template <>
+  struct Blending<css::computed::Orphans>
   {
-    return style::Blend(a.TryValue().value_or(2), b.TryValue().value_or(2), context);
-  }
+    KRYS_NODISCARD static css::computed::Orphans
+      Blend(const css::computed::Orphans &, const css::computed::Orphans &, const BlendingContext &) noexcept;
+  };
 }
+
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Orphans)

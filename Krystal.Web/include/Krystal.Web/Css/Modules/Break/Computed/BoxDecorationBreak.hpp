@@ -25,41 +25,32 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Primitives/PrimitiveNumeric.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Values/KeywordMappings.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  // <'widows'> = <integer [1,∞]>
-  // https://drafts.csswg.org/css-break/#propdef-orphans
-  // FIXME: `widows` should not support `auto`. It doesn't allow parsing `auto`.
-  struct Widows : css::ValueOrKeyword<Integer<css::Range {1, css::Range::Inf}, uint16>, css::keywords::Auto>
+  /// @brief Whether a box's decorations are sliced at its fragmentation breaks or drawn whole around each
+  /// fragment.
+  // <'box-decoration-break'> = slice | clone
+  // https://drafts.csswg.org/css-break-3/#propdef-box-decoration-break
+  enum class BoxDecorationBreak : bool
   {
-    using Base::Base;
-    using Integer = typename Base::Value;
-
-    KRYS_NODISCARD bool IsAuto() const noexcept
-    {
-      return IsKeyword();
-    }
-
-    KRYS_NODISCARD bool IsInteger() const noexcept
-    {
-      return IsValue();
-    }
-
-    KRYS_NODISCARD Maybe<Integer> TryInteger() const noexcept
-    {
-      return TryValue();
-    }
+    Slice,
+    Clone,
   };
 
-  // MARK: - Blending
-
-  template <>
-  struct Blending<Widows>
+  consteval BoxDecorationBreak MaxEnumValue(BoxDecorationBreak) noexcept
   {
-    KRYS_NODISCARD static Widows Blend(const Widows &, const Widows &, const BlendingContext &) noexcept;
-  };
+    return BoxDecorationBreak::Clone;
+  }
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::Widows)
+namespace krys::web
+{
+#define KRYS_MAPPING_TYPE css::computed::BoxDecorationBreak
+#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Slice) CASE(Clone)
+  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
+#undef KRYS_MAPPING_TYPE
+#undef KRYS_MAPPING_FOR_EACH
+}

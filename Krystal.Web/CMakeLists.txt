@@ -364,6 +364,12 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Box/Computed/Margin.hpp
   include/Krystal.Web/Css/Modules/Box/Computed/MarginTrim.hpp
   include/Krystal.Web/Css/Modules/Box/Computed/Padding.hpp
+  include/Krystal.Web/Css/Modules/Break/BreakParsing.hpp
+  include/Krystal.Web/Css/Modules/Break/Computed/BoxDecorationBreak.hpp
+  include/Krystal.Web/Css/Modules/Break/Computed/BreakBetween.hpp
+  include/Krystal.Web/Css/Modules/Break/Computed/BreakInside.hpp
+  include/Krystal.Web/Css/Modules/Break/Computed/Orphans.hpp
+  include/Krystal.Web/Css/Modules/Break/Computed/Widows.hpp
   include/Krystal.Web/Css/Modules/Color/ColorDescriptors.hpp
   include/Krystal.Web/Css/Modules/Color/ColorInterpolationMethodParsing.hpp
   include/Krystal.Web/Css/Modules/Color/ColorOptions.hpp
@@ -832,6 +838,9 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Box/BoxParsing.cpp
   src/Css/Modules/Box/Computed/Margin.cpp
   src/Css/Modules/Box/Computed/MarginTrim.cpp
+  src/Css/Modules/Break/BreakParsing.cpp
+  src/Css/Modules/Break/Computed/Orphans.cpp
+  src/Css/Modules/Break/Computed/Widows.cpp
   src/Css/Modules/Color/ColorInterpolationMethodParsing.cpp
   src/Css/Modules/Color/ColorParsing.cpp
   src/Css/Modules/Color/Computed/Color.cpp
@@ -3227,8 +3236,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/Borders/CornerShapeValue.hpp
   include/Krystal.Web/Style/Values/Borders/Shadow.hpp
   include/Krystal.Web/Style/Values/Borders/ShadowInterpolation.hpp
-  include/Krystal.Web/Style/Values/Break/Orphans.hpp
-  include/Krystal.Web/Style/Values/Break/Widows.hpp
   include/Krystal.Web/Style/Values/Content/Content.hpp
   include/Krystal.Web/Style/Values/Content/Quotes.hpp
   include/Krystal.Web/Style/Values/CounterStyles/CounterStyle.hpp
@@ -3526,8 +3533,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/Borders/BorderRadius.cpp
   src/Style/Values/Borders/BoxShadow.cpp
   src/Style/Values/Borders/CornerShapeValue.cpp
-  src/Style/Values/Break/Orphans.cpp
-  src/Style/Values/Break/Widows.cpp
   src/Style/Values/Content/Content.cpp
   src/Style/Values/Content/Quotes.cpp
   src/Style/Values/CounterStyles/CounterStyle.cpp

@@ -5574,7 +5574,8 @@ namespace krys::web
     auto *fragmentedFlow = EnclosingFragmentedFlow();
     bool checkColumnBreaks = fragmentedFlow && fragmentedFlow->ShouldCheckColumnBreaks()
                              && (!ShouldApplyLayoutContainment() || child.PreviousSibling());
-    bool checkBeforeAlways = checkColumnBreaks && child.Style().BreakBefore() == BreakBetween::Column;
+    bool checkBeforeAlways =
+      checkColumnBreaks && child.Style().BreakBefore() == css::computed::BreakBetween::Column;
     if (checkBeforeAlways && InNormalFlow(child)
         && HasNextPage(logicalOffset, PageBoundaryRule::IncludePageBoundary))
     {
@@ -5594,7 +5595,8 @@ namespace krys::web
   {
     auto *fragmentedFlow = EnclosingFragmentedFlow();
     bool checkColumnBreaks = fragmentedFlow && fragmentedFlow->ShouldCheckColumnBreaks();
-    bool checkAfterAlways = checkColumnBreaks && child.Style().BreakAfter() == BreakBetween::Column;
+    bool checkAfterAlways =
+      checkColumnBreaks && child.Style().BreakAfter() == css::computed::BreakBetween::Column;
     if (checkAfterAlways && InNormalFlow(child)
         && HasNextPage(logicalOffset, PageBoundaryRule::IncludePageBoundary))
     {

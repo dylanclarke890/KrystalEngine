@@ -1521,7 +1521,8 @@ namespace krys::web::layout
         }
 
         contentHasInlineItemsWithDecorationClone |=
-          inlineItem.IsInlineBoxStart() && style.BoxDecorationBreak() == BoxDecorationBreak::Clone;
+          inlineItem.IsInlineBoxStart()
+          && style.BoxDecorationBreak() == css::computed::BoxDecorationBreak::Clone;
         lineCandidate.Content.AppendInlineItem(inlineItem, style, logicalWidth, textSpacingAdjustment);
         currentLogicalRight += logicalWidth;
         continue;
@@ -2200,7 +2201,7 @@ namespace krys::web::layout
     {
       auto &inlineItem = runs[index].Item;
       if (!inlineItem.IsInlineBoxStartOrEnd()
-          || inlineItem.Style().BoxDecorationBreak() != BoxDecorationBreak::Clone)
+          || inlineItem.Style().BoxDecorationBreak() != css::computed::BoxDecorationBreak::Clone)
       {
         continue;
       }

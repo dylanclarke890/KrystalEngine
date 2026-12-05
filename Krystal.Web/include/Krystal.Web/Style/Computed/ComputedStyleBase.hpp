@@ -32,6 +32,9 @@
 #include "Krystal.Maths/Geometry/GeometryForward.hpp"
 #include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
+#include "Krystal.Web/Css/Modules/Break/Computed/BoxDecorationBreak.hpp"
+#include "Krystal.Web/Css/Modules/Break/Computed/BreakBetween.hpp"
+#include "Krystal.Web/Css/Modules/Break/Computed/BreakInside.hpp"
 #include "Krystal.Web/Css/Modules/ColorAdjust/Computed/PrintColorAdjust.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContainerType.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContentVisibility.hpp"
@@ -115,8 +118,10 @@ namespace krys::web
     struct MaximumSize;
     struct MinimumSize;
     struct Opacity;
+    struct Orphans;
     struct PaddingEdge;
     struct PreferredSize;
+    struct Widows;
     struct ZIndex;
 
     using BorderSpacing = MinimallySerialisingSpaceSeparatedSize<style::Length<NonNegativeUnzoomed>>;
@@ -199,7 +204,6 @@ namespace krys::web
     struct OffsetPath;
     struct OffsetPosition;
     struct OffsetRotate;
-    struct Orphans;
     struct Perspective;
     struct Position;
     struct PositionAnchor;
@@ -263,7 +267,6 @@ namespace krys::web
     struct WebkitInitialLetter;
     struct WebkitLineBoxContain;
     struct WebkitLocale;
-    struct Widows;
     struct WillChange;
     struct WordSpacing;
     struct Zoom;

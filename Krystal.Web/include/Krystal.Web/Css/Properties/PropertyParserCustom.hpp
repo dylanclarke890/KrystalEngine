@@ -33,6 +33,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Modules/Align/AlignParsing.hpp"
 #include "Krystal.Web/Css/Modules/Box/BoxParsing.hpp"
+#include "Krystal.Web/Css/Modules/Break/BreakParsing.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorInterpolationMethodParsing.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Modules/ColorAdjust/ColorAdjustParsing.hpp"
@@ -180,32 +181,6 @@ namespace krys::web::css
     }
 
     return components;
-  }
-
-  KRYS_NODISCARD constexpr ValueId MapFromPageBreakBetween(ValueId value) noexcept
-  {
-    if (value == ValueId::Always)
-    {
-      return ValueId::Page;
-    }
-
-    if (value == ValueId::Auto || value == ValueId::Avoid || value == ValueId::Left
-        || value == ValueId::Right)
-    {
-      return value;
-    }
-
-    return ValueId::Invalid;
-  }
-
-  KRYS_NODISCARD constexpr ValueId MapFromColumnRegionOrPageBreakInside(ValueId value) noexcept
-  {
-    if (value == ValueId::Auto || value == ValueId::Avoid)
-    {
-      return value;
-    }
-
-    return ValueId::Invalid;
   }
 
   class PropertyParserCustom
@@ -2165,69 +2140,6 @@ namespace krys::web::css
       result.AddPropertyForCurrentShorthand(state, PropertyId::FlexGrow, krys::move(flexGrow));
       result.AddPropertyForCurrentShorthand(state, PropertyId::FlexShrink, krys::move(flexShrink));
       result.AddPropertyForCurrentShorthand(state, PropertyId::FlexBasis, krys::move(flexBasis));
-
-      return true;
-    }
-
-    KRYS_NODISCARD static bool ConsumePageBreakAfterShorthand(TokenRange &tokens, PropertyParserState &state,
-                                                              const PropertyShorthand &,
-                                                              PropertyParserResult &result) noexcept
-    {
-      auto keyword = ConsumeIdentRaw(tokens);
-      if (!keyword || !tokens.IsAtEnd())
-      {
-        return false;
-      }
-
-      auto value = MapFromPageBreakBetween(*keyword);
-      if (value == ValueId::Invalid)
-      {
-        return false;
-      }
-
-      result.AddPropertyForCurrentShorthand(state, PropertyId::BreakAfter, PrimitiveValue::Create(value));
-
-      return true;
-    }
-
-    KRYS_NODISCARD static bool ConsumePageBreakBeforeShorthand(TokenRange &tokens, PropertyParserState &state,
-                                                               const PropertyShorthand &,
-                                                               PropertyParserResult &result) noexcept
-    {
-      auto keyword = ConsumeIdentRaw(tokens);
-      if (!keyword || !tokens.IsAtEnd())
-      {
-        return false;
-      }
-
-      auto value = MapFromPageBreakBetween(*keyword);
-      if (value == ValueId::Invalid)
-      {
-        return false;
-      }
-
-      result.AddPropertyForCurrentShorthand(state, PropertyId::BreakBefore, PrimitiveValue::Create(value));
-
-      return true;
-    }
-
-    KRYS_NODISCARD static bool ConsumePageBreakInsideShorthand(TokenRange &tokens, PropertyParserState &state,
-                                                               const PropertyShorthand &,
-                                                               PropertyParserResult &result) noexcept
-    {
-      auto keyword = ConsumeIdentRaw(tokens);
-      if (!keyword || !tokens.IsAtEnd())
-      {
-        return false;
-      }
-
-      auto value = MapFromColumnRegionOrPageBreakInside(*keyword);
-      if (value == ValueId::Invalid)
-      {
-        return false;
-      }
-
-      result.AddPropertyForCurrentShorthand(state, PropertyId::BreakInside, PrimitiveValue::Create(value));
 
       return true;
     }

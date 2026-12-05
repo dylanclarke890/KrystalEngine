@@ -24,10 +24,10 @@ namespace krys::web::tests
 
     SECTION("Page breaks")
     {
-      CHECK(AlwaysPageBreak(BreakBetween::Page));
-      CHECK(AlwaysPageBreak(BreakBetween::VersoPage));
-      CHECK_FALSE(AlwaysPageBreak(BreakBetween::Column));
-      CHECK_FALSE(AlwaysPageBreak(BreakBetween::Auto));
+      CHECK(AlwaysPageBreak(css::computed::BreakBetween::Page));
+      CHECK(AlwaysPageBreak(css::computed::BreakBetween::VersoPage));
+      CHECK_FALSE(AlwaysPageBreak(css::computed::BreakBetween::Column));
+      CHECK_FALSE(AlwaysPageBreak(css::computed::BreakBetween::Auto));
     }
 
     SECTION("Transform boxes")

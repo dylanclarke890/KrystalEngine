@@ -85,7 +85,7 @@ namespace krys::web::css::tests
       // Aliases map to their canonical value.
       CHECK(FromValueId<Overflow>(ValueId::Overlay) == Overflow::Auto);
       CHECK(FromValueId<Kerning>(ValueId::None) == Kerning::NoShift);
-      CHECK(FromValueId<BreakBetween>(ValueId::Left) == BreakBetween::LeftPage);
+      CHECK(FromValueId<css::computed::BreakBetween>(ValueId::Left) == css::computed::BreakBetween::LeftPage);
 
       CHECK(FromValueId<css::FontTechnology>(ValueId::Palettes) == css::FontTechnology::Palettes);
       CHECK(FromValueId<css::FontTechnology>(ValueId::Auto) == css::FontTechnology::Invalid);

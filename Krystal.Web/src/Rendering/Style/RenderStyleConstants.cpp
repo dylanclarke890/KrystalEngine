@@ -29,9 +29,9 @@
 
 namespace krys::web
 {
-  bool AlwaysPageBreak(BreakBetween between) noexcept
+  bool AlwaysPageBreak(css::computed::BreakBetween between) noexcept
   {
-    return between >= BreakBetween::Page;
+    return between >= css::computed::BreakBetween::Page;
   }
 
   CSSBoxType TransformBoxToCSSBoxType(TransformBox transformBox) noexcept

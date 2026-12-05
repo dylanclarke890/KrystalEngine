@@ -3897,8 +3897,8 @@ namespace krys::web
     auto *fragmentedFlow = EnclosingFragmentedFlow();
     bool checkColumnBreaks = fragmentedFlow && fragmentedFlow->ShouldCheckColumnBreaks();
     auto breakInside = child.Style().BreakInside();
-    return child.IsUnsplittableForPagination() || breakInside == BreakInside::Avoid
-           || (checkColumnBreaks && breakInside == BreakInside::AvoidColumn);
+    return child.IsUnsplittableForPagination() || breakInside == css::computed::BreakInside::Avoid
+           || (checkColumnBreaks && breakInside == css::computed::BreakInside::AvoidColumn);
   }
 
   void RenderBlock::ComputeFragmentRangeForBoxChild(const RenderBox &box) const noexcept

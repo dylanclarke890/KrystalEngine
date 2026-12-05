@@ -27,12 +27,12 @@
 
 #include "Krystal.Web/Style/Values/Primitives/PrimitiveNumeric.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  // <'orphans'> = <integer [1,∞]>
-  // https://drafts.csswg.org/css-break/#propdef-orphans
-  // FIXME: `orphans` should not support `auto`. It doesn't allow parsing `auto`.
-  struct Orphans : css::ValueOrKeyword<Integer<css::Range {1, css::Range::Inf}, uint16>, css::keywords::Auto>
+  // <'widows'> = <integer [1,∞]>
+  // https://drafts.csswg.org/css-break-3/#propdef-orphans
+  // FIXME: `widows` should not support `auto`. It doesn't allow parsing `auto`.
+  struct Widows : ValueOrKeyword<style::Integer<Range {1, Range::Inf}, uint16>, keywords::Auto>
   {
     using Base::Base;
     using Integer = typename Base::Value;
@@ -52,14 +52,18 @@ namespace krys::web::style
       return TryValue();
     }
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Blending
 
   template <>
-  struct Blending<Orphans>
+  struct Blending<css::computed::Widows>
   {
-    KRYS_NODISCARD static Orphans Blend(const Orphans &, const Orphans &, const BlendingContext &) noexcept;
+    KRYS_NODISCARD static css::computed::Widows
+      Blend(const css::computed::Widows &, const css::computed::Widows &, const BlendingContext &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::Orphans)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Widows)

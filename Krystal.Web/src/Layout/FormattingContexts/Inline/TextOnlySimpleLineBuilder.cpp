@@ -728,7 +728,7 @@ namespace krys::web::layout
       {
         return false;
       }
-      if (style.BoxDecorationBreak() == BoxDecorationBreak::Clone)
+      if (style.BoxDecorationBreak() == css::computed::BoxDecorationBreak::Clone)
       {
         return false;
       }

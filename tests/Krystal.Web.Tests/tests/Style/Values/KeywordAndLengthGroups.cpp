@@ -4,8 +4,6 @@
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Values/Break/Orphans.hpp"
-#include "Krystal.Web/Style/Values/Break/Widows.hpp"
 #include "Krystal.Web/Style/Values/CounterStyles/CounterStyle.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Display/Order.hpp"
@@ -42,11 +40,9 @@ namespace krys::web::style::tests
   TEST_CASE_METHOD(BuilderFixture, "Style integers and their keywords",
                    "[Style][Values][KeywordAndLengthGroups]")
   {
-    SECTION("order, orphans, widows and column-count")
+    SECTION("order and column-count")
     {
       CHECK(Convert<Order>(PropertyId::Order, u8"-2").Value == -2);
-      CHECK(Convert<Orphans>(PropertyId::Orphans, u8"3").TryInteger() == Orphans::Integer {3});
-      CHECK(Convert<Widows>(PropertyId::Widows, u8"4").IsInteger());
       CHECK(Convert<ColumnCount>(PropertyId::ColumnCount, u8"auto").IsAuto());
       CHECK(Convert<ColumnCount>(PropertyId::ColumnCount, u8"3") == ColumnCount {ColumnCount::Value {3}});
       CHECK(Blending<ColumnCount> {}.Blend(ColumnCount {ColumnCount::Value {2}},

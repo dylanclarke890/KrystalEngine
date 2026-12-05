@@ -621,16 +621,16 @@ namespace krys::web::style
   /// @return False if @p value has no legacy keyword.
   // https://drafts.csswg.org/css-break-3/#page-break-properties
   template <typename F>
-  KRYS_NODISCARD bool VisitPageBreakKeyword(BreakBetween value, F functor) noexcept
+  KRYS_NODISCARD bool VisitPageBreakKeyword(css::computed::BreakBetween value, F functor) noexcept
   {
     switch (value)
     {
-      case BreakBetween::Auto:      functor(css::keywords::Auto {}); return true;
-      case BreakBetween::Avoid:     functor(css::keywords::Avoid {}); return true;
-      case BreakBetween::LeftPage:  functor(css::keywords::Left {}); return true;
-      case BreakBetween::RightPage: functor(css::keywords::Right {}); return true;
-      case BreakBetween::Page:      functor(css::keywords::Always {}); return true;
-      default:                      return false;
+      case css::computed::BreakBetween::Auto:      functor(css::keywords::Auto {}); return true;
+      case css::computed::BreakBetween::Avoid:     functor(css::keywords::Avoid {}); return true;
+      case css::computed::BreakBetween::LeftPage:  functor(css::keywords::Left {}); return true;
+      case css::computed::BreakBetween::RightPage: functor(css::keywords::Right {}); return true;
+      case css::computed::BreakBetween::Page:      functor(css::keywords::Always {}); return true;
+      default:                                     return false;
     }
   }
 
@@ -638,13 +638,13 @@ namespace krys::web::style
   /// @return False if @p value has no legacy keyword.
   // https://drafts.csswg.org/css-break-3/#page-break-properties
   template <typename F>
-  KRYS_NODISCARD bool VisitPageBreakKeyword(BreakInside value, F functor) noexcept
+  KRYS_NODISCARD bool VisitPageBreakKeyword(css::computed::BreakInside value, F functor) noexcept
   {
     switch (value)
     {
-      case BreakInside::Auto:  functor(css::keywords::Auto {}); return true;
-      case BreakInside::Avoid: functor(css::keywords::Avoid {}); return true;
-      default:                 return false;
+      case css::computed::BreakInside::Auto:  functor(css::keywords::Auto {}); return true;
+      case css::computed::BreakInside::Avoid: functor(css::keywords::Avoid {}); return true;
+      default:                                return false;
     }
   }
 
