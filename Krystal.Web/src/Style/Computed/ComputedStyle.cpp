@@ -326,7 +326,7 @@ namespace krys::web::style
         | std::views::transform(
           [&](auto i) { return ScrollTimeline::Create(names[i].Value.Value, axes[i % numberOfAxes]); }));
     _nonInheritedData.Access().RareData.Access().ScrollTimelines =
-      ScrollTimelines {krys::move(timelines.Value)};
+      css::computed::ScrollTimelines {krys::move(timelines.Value)};
   }
 
   void ComputedStyle::AdjustViewTimelines() noexcept
@@ -353,6 +353,7 @@ namespace krys::web::style
                              return ViewTimeline::Create(names[i].Value.Value, axes[i % numberOfAxes],
                                                          insets[i % numberOfInsets]);
                            }));
-    _nonInheritedData.Access().RareData.Access().ViewTimelines = ViewTimelines {krys::move(timelines.Value)};
+    _nonInheritedData.Access().RareData.Access().ViewTimelines =
+      css::computed::ViewTimelines {krys::move(timelines.Value)};
   }
 }

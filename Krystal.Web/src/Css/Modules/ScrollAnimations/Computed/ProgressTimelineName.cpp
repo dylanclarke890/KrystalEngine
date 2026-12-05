@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/ScrollAnimations/ProgressTimelineName.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/ProgressTimelineName.hpp"
 
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
@@ -31,9 +31,9 @@
 namespace krys::web::style
 {
   // MARK: - Conversion
-
-  ProgressTimelineName CSSValueConversion<ProgressTimelineName>::operator()(BuilderState &state,
-                                                                            const css::Value &value) noexcept
+  css::computed::ProgressTimelineName
+    CSSValueConversion<css::computed::ProgressTimelineName>::operator()(BuilderState &state,
+                                                                        const css::Value &value) noexcept
   {
     // FIXME: This should really be checking for `value.valueId() == css::ValueId::None` with
     // `ProgressTimelineName` modeling that state - https://bugs.webkit.org/show_bug.cgi?id=295467.
@@ -41,9 +41,10 @@ namespace krys::web::style
     const auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
     if (!primitiveValue)
     {
-      return ProgressTimelineName {css::CustomIdentifier {CSSOMStringAtom::Empty()}};
+      return css::computed::ProgressTimelineName {css::CustomIdentifier {CSSOMStringAtom::Empty()}};
     }
 
-    return ProgressTimelineName {css::CustomIdentifier {CSSOMStringAtom {primitiveValue->StringValue()}}};
+    return css::computed::ProgressTimelineName {
+      css::CustomIdentifier {CSSOMStringAtom {primitiveValue->StringValue()}}};
   }
 }

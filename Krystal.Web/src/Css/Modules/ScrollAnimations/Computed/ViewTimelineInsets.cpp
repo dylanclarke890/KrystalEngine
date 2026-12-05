@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/ScrollAnimations/ViewTimelineInsets.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/ViewTimelineInsets.hpp"
 
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
@@ -32,36 +32,37 @@
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapperCSSValueConversion.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   const ViewTimelineInsetItem &ViewTimelineInsetDefaulter::operator()() const noexcept
   {
     static NeverDestroyed<ViewTimelineInsetItem> staticValue {css::keywords::Auto {}};
     return *staticValue;
   }
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
-
-  ViewTimelineInsetItem
-    CSSValueConversion<ViewTimelineInsetItem>::operator()(BuilderState &state,
-                                                          const css::PrimitiveValue &value) noexcept
+  css::computed::ViewTimelineInsetItem CSSValueConversion<css::computed::ViewTimelineInsetItem>::operator()(
+    BuilderState &state, const css::PrimitiveValue &value) noexcept
   {
-    return ConvertCSSValueToStyle<ViewTimelineInsetItem::Length>(state, value);
+    return ConvertCSSValueToStyle<css::computed::ViewTimelineInsetItem::Length>(state, value);
   }
 
-  ViewTimelineInsetItem
-    CSSValueConversion<ViewTimelineInsetItem>::operator()(BuilderState &state,
-                                                          const css::ValuePair &value) noexcept
+  css::computed::ViewTimelineInsetItem
+    CSSValueConversion<css::computed::ViewTimelineInsetItem>::operator()(BuilderState &state,
+                                                                         const css::ValuePair &value) noexcept
   {
     return {
-      ConvertCSSValueToStyle<ViewTimelineInsetItem::Length>(state, value.First()),
-      ConvertCSSValueToStyle<ViewTimelineInsetItem::Length>(state, value.Second()),
+      ConvertCSSValueToStyle<css::computed::ViewTimelineInsetItem::Length>(state, value.First()),
+      ConvertCSSValueToStyle<css::computed::ViewTimelineInsetItem::Length>(state, value.Second()),
     };
   }
 
-  ViewTimelineInsetItem
-    CSSValueConversion<ViewTimelineInsetItem>::operator()(BuilderState &state,
-                                                          const css::Value &value) noexcept
+  css::computed::ViewTimelineInsetItem
+    CSSValueConversion<css::computed::ViewTimelineInsetItem>::operator()(BuilderState &state,
+                                                                         const css::Value &value) noexcept
   {
     if (const auto *pair = DynamicDowncast<css::ValuePair>(value))
     {
@@ -77,17 +78,18 @@ namespace krys::web::style
     return this->operator()(state, *primitiveValue);
   }
 
-  ViewTimelineInsets CSSValueConversion<ViewTimelineInsets>::operator()(BuilderState &state,
-                                                                        const css::Value &value) noexcept
+  css::computed::ViewTimelineInsets
+    CSSValueConversion<css::computed::ViewTimelineInsets>::operator()(BuilderState &state,
+                                                                      const css::Value &value) noexcept
   {
     if (const auto *pair = DynamicDowncast<css::ValuePair>(value))
     {
-      return {ConvertCSSValueToStyle<ViewTimelineInsetItem>(state, *pair)};
+      return {ConvertCSSValueToStyle<css::computed::ViewTimelineInsetItem>(state, *pair)};
     }
 
     if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
     {
-      return {ConvertCSSValueToStyle<ViewTimelineInsetItem>(state, *primitiveValue)};
+      return {ConvertCSSValueToStyle<css::computed::ViewTimelineInsetItem>(state, *primitiveValue)};
     }
 
     auto list = RequiredListDowncast<css::ValueList, css::Value>(state, value);
@@ -96,10 +98,11 @@ namespace krys::web::style
       return css::keywords::Auto {};
     }
 
-    return ViewTimelineInsetList(
+    return css::computed::ViewTimelineInsetList(
       std::from_range,
       *list
-        | std::views::transform([&](const auto &element) -> ViewTimelineInsetItem
-                                { return ConvertCSSValueToStyle<ViewTimelineInsetItem>(state, element); }));
+        | std::views::transform(
+          [&](const auto &element) -> css::computed::ViewTimelineInsetItem
+          { return ConvertCSSValueToStyle<css::computed::ViewTimelineInsetItem>(state, element); }));
   }
 }

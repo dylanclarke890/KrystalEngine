@@ -407,12 +407,12 @@ namespace krys::web
     return _computedStyle.GetScrollPaddingBox();
   }
 
-  inline const style::ScrollTimelines &RenderStyleBase::GetScrollTimelines() const noexcept
+  inline const css::computed::ScrollTimelines &RenderStyleBase::GetScrollTimelines() const noexcept
   {
     return _computedStyle.GetScrollTimelines();
   }
 
-  inline const style::ViewTimelines &RenderStyleBase::GetViewTimelines() const noexcept
+  inline const css::computed::ViewTimelines &RenderStyleBase::GetViewTimelines() const noexcept
   {
     return _computedStyle.GetViewTimelines();
   }

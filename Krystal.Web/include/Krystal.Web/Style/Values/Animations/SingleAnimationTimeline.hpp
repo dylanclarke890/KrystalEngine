@@ -24,8 +24,8 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/ScrollAnimations/ScrollFunction.hpp"
-#include "Krystal.Web/Style/Values/ScrollAnimations/ViewFunction.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/ScrollFunction.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/ViewFunction.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::style
@@ -46,11 +46,13 @@ namespace krys::web::style
     {
     }
 
-    SingleAnimationTimeline(ScrollFunction &&scrollFunction) noexcept : _value {krys::move(scrollFunction)}
+    SingleAnimationTimeline(css::computed::ScrollFunction &&scrollFunction) noexcept
+        : _value {krys::move(scrollFunction)}
     {
     }
 
-    SingleAnimationTimeline(ViewFunction &&viewFunction) noexcept : _value {krys::move(viewFunction)}
+    SingleAnimationTimeline(css::computed::ViewFunction &&viewFunction) noexcept
+        : _value {krys::move(viewFunction)}
     {
     }
 
@@ -77,22 +79,24 @@ namespace krys::web::style
 
     KRYS_NODISCARD bool IsScrollFunction() const noexcept
     {
-      return std::holds_alternative<ScrollFunction>(_value);
+      return std::holds_alternative<css::computed::ScrollFunction>(_value);
     }
 
-    KRYS_NODISCARD Maybe<ScrollFunction> TryScrollFunction() const noexcept
+    KRYS_NODISCARD Maybe<css::computed::ScrollFunction> TryScrollFunction() const noexcept
     {
-      return IsScrollFunction() ? std::make_optional(std::get<ScrollFunction>(_value)) : std::nullopt;
+      return IsScrollFunction() ? std::make_optional(std::get<css::computed::ScrollFunction>(_value))
+                                : std::nullopt;
     }
 
     KRYS_NODISCARD bool IsViewFunction() const noexcept
     {
-      return std::holds_alternative<ViewFunction>(_value);
+      return std::holds_alternative<css::computed::ViewFunction>(_value);
     }
 
-    KRYS_NODISCARD Maybe<ViewFunction> TryViewFunction() const noexcept
+    KRYS_NODISCARD Maybe<css::computed::ViewFunction> TryViewFunction() const noexcept
     {
-      return IsViewFunction() ? std::make_optional(std::get<ViewFunction>(_value)) : std::nullopt;
+      return IsViewFunction() ? std::make_optional(std::get<css::computed::ViewFunction>(_value))
+                              : std::nullopt;
     }
 
     template <typename... F>
@@ -104,7 +108,8 @@ namespace krys::web::style
     KRYS_NODISCARD bool operator==(const SingleAnimationTimeline &) const noexcept = default;
 
   private:
-    Variant<css::keywords::Auto, css::keywords::None, css::CustomIdentifier, ScrollFunction, ViewFunction>
+    Variant<css::keywords::Auto, css::keywords::None, css::CustomIdentifier, css::computed::ScrollFunction,
+            css::computed::ViewFunction>
       _value;
   };
 

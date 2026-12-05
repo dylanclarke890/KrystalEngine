@@ -35,6 +35,8 @@ namespace krys::web::style
 
 namespace krys::web::css
 {
+  class PropertyShorthand;
+  struct PropertyParserResult;
   struct ParserContext;
   struct PropertyParserState;
   class TokenRange;
@@ -80,5 +82,17 @@ namespace krys::web::css
     KRYS_NODISCARD RefPtr<Value> ParseSingleAnimationRange(const CSSOMString &input,
                                                            const ParserContext &context,
                                                            style::SingleAnimationRangeType type) noexcept;
+
+    /// @brief Parses the `scroll-timeline` shorthand into its longhands.
+    // https://drafts.csswg.org/scroll-animations-1/#propdef-scroll-timeline
+    KRYS_NODISCARD bool ConsumeScrollTimelineShorthand(TokenRange &tokens, PropertyParserState &state,
+                                                       const PropertyShorthand &shorthand,
+                                                       PropertyParserResult &result) noexcept;
+
+    /// @brief Parses the `view-timeline` shorthand into its longhands.
+    // https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline
+    KRYS_NODISCARD bool ConsumeViewTimelineShorthand(TokenRange &tokens, PropertyParserState &state,
+                                                     const PropertyShorthand &shorthand,
+                                                     PropertyParserResult &result) noexcept;
   }
 }

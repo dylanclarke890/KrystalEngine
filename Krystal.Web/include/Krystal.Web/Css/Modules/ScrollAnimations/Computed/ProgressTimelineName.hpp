@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <single-progress-timeline-name> = none | <dashed-ident>
   // FIXME: This should actually model the union of css::keywords::None and css::CustomIdentifier to match the
@@ -51,15 +51,19 @@ namespace krys::web::style
   {
     using css::ListOrNone<ProgressTimelineNameList>::ListOrNone;
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<ProgressTimelineName>
+  struct CSSValueConversion<css::computed::ProgressTimelineName>
   {
-    KRYS_NODISCARD ProgressTimelineName operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::ProgressTimelineName operator()(BuilderState &,
+                                                                  const css::Value &) noexcept;
   };
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::style::ProgressTimelineName, 1)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::ProgressTimelineNames)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::ProgressTimelineName, 1)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ProgressTimelineNames)

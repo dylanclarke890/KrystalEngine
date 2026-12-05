@@ -10837,14 +10837,14 @@
     "scroll-timeline": {
       "codegen-properties": {
         "longhands": ["scroll-timeline-name", "scroll-timeline-axis"],
-        "parser-function": "ConsumeScrollTimelineShorthand",
+        "parser-function": "parse_property::ConsumeScrollTimelineShorthand",
         "parser-grammar": "[ <'scroll-timeline-name'> <'scroll-timeline-axis'>? ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
         "module": "scroll-animations",
-        "url": "https://drafts.csswg.org/scroll-animations-1/#scroll-timeline-shorthand"
+        "url": "https://drafts.csswg.org/scroll-animations-1/#propdef-scroll-timeline"
       }
     },
     "scroll-timeline-axis": {
@@ -10855,13 +10855,13 @@
         "render-style-name-for-methods": "ScrollTimelineAxes",
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::ProgressTimelineAxes",
+        "render-style-type": "css::computed::ProgressTimelineAxes",
         "parser-exported": true,
         "parser-grammar": "<axis>#"
       },
       "specification": {
         "module": "scroll-animations",
-        "url": "https://drafts.csswg.org/scroll-animations-1/#scroll-timeline-axis"
+        "url": "https://drafts.csswg.org/scroll-animations-1/#propdef-scroll-timeline-axis"
       }
     },
     "scroll-timeline-name": {
@@ -10872,13 +10872,13 @@
         "render-style-name-for-methods": "ScrollTimelineNames",
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::ProgressTimelineNames",
+        "render-style-type": "css::computed::ProgressTimelineNames",
         "parser-exported": true,
         "parser-grammar": "<single-scroll-timeline-name>#"
       },
       "specification": {
         "module": "scroll-animations",
-        "url": "https://drafts.csswg.org/scroll-animations-1/#scroll-timeline-name"
+        "url": "https://drafts.csswg.org/scroll-animations-1/#propdef-scroll-timeline-name"
       }
     },
     "scrollbar-color": {
@@ -10998,7 +10998,7 @@
       },
       "specification": {
         "module": "scroll-animations",
-        "url": "https://drafts.csswg.org/scroll-animations-1/#timeline-scope"
+        "url": "https://drafts.csswg.org/scroll-animations-1/#propdef-timeline-scope"
       }
     },
     "view-timeline": {
@@ -11008,14 +11008,14 @@
           "view-timeline-axis",
           "view-timeline-inset"
         ],
-        "parser-function": "ConsumeViewTimelineShorthand",
+        "parser-function": "parse_property::ConsumeViewTimelineShorthand",
         "parser-grammar": "[ <'view-timeline-name'> [ <'view-timeline-axis'> || <'view-timeline-inset'> ]? ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
         "module": "scroll-animations",
-        "url": "https://drafts.csswg.org/scroll-animations-1/#view-timeline-shorthand"
+        "url": "https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline"
       }
     },
     "view-timeline-axis": {
@@ -11026,13 +11026,13 @@
         "render-style-name-for-methods": "ViewTimelineAxes",
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::ProgressTimelineAxes",
+        "render-style-type": "css::computed::ProgressTimelineAxes",
         "parser-exported": true,
         "parser-grammar": "<axis>#"
       },
       "specification": {
         "module": "scroll-animations",
-        "url": "https://drafts.csswg.org/scroll-animations-1/#view-timeline-axis"
+        "url": "https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-axis"
       }
     },
     "view-timeline-inset": {
@@ -11044,12 +11044,12 @@
         "render-style-name-for-methods": "ViewTimelineInsets",
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::ViewTimelineInsets",
+        "render-style-type": "css::computed::ViewTimelineInsets",
         "parser-grammar": "<single-view-timeline-inset-item>#@(no-single-item-opt)"
       },
       "specification": {
         "module": "scroll-animations",
-        "url": "https://drafts.csswg.org/scroll-animations-1/#view-timeline-inset"
+        "url": "https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-inset"
       }
     },
     "view-timeline-name": {
@@ -11060,13 +11060,13 @@
         "render-style-name-for-methods": "ViewTimelineNames",
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::ProgressTimelineNames",
+        "render-style-type": "css::computed::ProgressTimelineNames",
         "parser-exported": true,
         "parser-grammar": "<single-scroll-timeline-name>#"
       },
       "specification": {
         "module": "scroll-animations",
-        "url": "https://drafts.csswg.org/scroll-animations-1/#view-timeline-name"
+        "url": "https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-name"
       }
     },
     "anchor-name": {

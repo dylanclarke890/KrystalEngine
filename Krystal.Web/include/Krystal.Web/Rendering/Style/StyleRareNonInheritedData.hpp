@@ -47,6 +47,11 @@
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp"
 #include "Krystal.Web/Css/Modules/PointerEvents/Computed/TouchAction.hpp"
 #include "Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepSize.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/ProgressTimelineAxes.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/ProgressTimelineName.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/ScrollTimelines.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/ViewTimelineInsets.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/ViewTimelines.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/Computed/ShapeImageThreshold.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/Computed/ShapeMargin.hpp"
@@ -71,11 +76,6 @@
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionTryFallbacks.hpp"
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionVisibility.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
-#include "Krystal.Web/Style/Values/ScrollAnimations/ProgressTimelineAxes.hpp"
-#include "Krystal.Web/Style/Values/ScrollAnimations/ProgressTimelineName.hpp"
-#include "Krystal.Web/Style/Values/ScrollAnimations/ScrollTimelines.hpp"
-#include "Krystal.Web/Style/Values/ScrollAnimations/ViewTimelineInsets.hpp"
-#include "Krystal.Web/Style/Values/ScrollAnimations/ViewTimelines.hpp"
 #include "Krystal.Web/Style/Values/ScrollSnap/ScrollMargin.hpp"
 #include "Krystal.Web/Style/Values/ScrollSnap/ScrollPadding.hpp"
 #include "Krystal.Web/Style/Values/ScrollSnap/ScrollSnapAlign.hpp"
@@ -178,14 +178,14 @@ namespace krys::web
     css::computed::Color TextDecorationColor;
     css::computed::TextDecorationThickness TextDecorationThickness;
 
-    style::ScrollTimelines ScrollTimelines;
-    style::ProgressTimelineAxes ScrollTimelineAxes;
-    style::ProgressTimelineNames ScrollTimelineNames;
+    css::computed::ScrollTimelines ScrollTimelines;
+    css::computed::ProgressTimelineAxes ScrollTimelineAxes;
+    css::computed::ProgressTimelineNames ScrollTimelineNames;
 
-    style::ViewTimelines ViewTimelines;
-    style::ViewTimelineInsets ViewTimelineInsets;
-    style::ProgressTimelineAxes ViewTimelineAxes;
-    style::ProgressTimelineNames ViewTimelineNames;
+    css::computed::ViewTimelines ViewTimelines;
+    css::computed::ViewTimelineInsets ViewTimelineInsets;
+    css::computed::ProgressTimelineAxes ViewTimelineAxes;
+    css::computed::ProgressTimelineNames ViewTimelineNames;
 
     style::NameScope TimelineScope;
 

@@ -221,13 +221,13 @@ namespace krys::web
         auto &styleOriginatedTimelinesController = document->EnsureStyleOriginatedTimelinesController();
         styleOriginatedTimelinesController.AttachAnimation(*this);
       },
-      [&](const style::ScrollFunction &scrollFunction)
+      [&](const css::computed::ScrollFunction &scrollFunction)
       {
         auto scrollTimeline = ScrollTimeline::Create(scrollFunction->Scroller, scrollFunction->Axis);
         scrollTimeline->SetSource(*OwningElement());
         SetTimelineWithoutOverridingStyle(krys::move(scrollTimeline));
       },
-      [&](const style::ViewFunction &viewFunction)
+      [&](const css::computed::ViewFunction &viewFunction)
       {
         auto viewTimeline = ViewTimeline::Create(null, viewFunction->Axis, viewFunction->Insets);
         viewTimeline->SetSubject(*OwningElement());

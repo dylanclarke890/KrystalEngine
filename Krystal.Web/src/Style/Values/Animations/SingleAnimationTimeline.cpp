@@ -42,12 +42,12 @@ namespace krys::web::style
   {
     if (const auto *scrollValue = DynamicDowncast<css::ScrollValue>(value))
     {
-      return ConvertCSSValueToStyle<ScrollFunction>(state, *scrollValue);
+      return ConvertCSSValueToStyle<css::computed::ScrollFunction>(state, *scrollValue);
     }
 
     if (const auto *viewValue = DynamicDowncast<css::ViewValue>(value))
     {
-      return ConvertCSSValueToStyle<ViewFunction>(state, *viewValue);
+      return ConvertCSSValueToStyle<css::computed::ViewFunction>(state, *viewValue);
     }
 
     const auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);

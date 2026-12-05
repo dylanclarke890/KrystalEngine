@@ -10,9 +10,6 @@
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Style/Values/ScrollAnimations/ProgressTimelineAxes.hpp"
-#include "Krystal.Web/Style/Values/ScrollAnimations/ProgressTimelineName.hpp"
-#include "Krystal.Web/Style/Values/ScrollAnimations/ViewTimelineInsets.hpp"
 
 namespace krys::web::style::tests
 {
@@ -229,24 +226,5 @@ namespace krys::web::style::tests
     Animations list {Animation {}};
     CHECK(list.ComputedLength() == 1);
     CHECK(list.IsInitial());
-  }
-
-  TEST_CASE_METHOD(BuilderFixture, "Style scroll timelines", "[Style][Values][ScrollAnimations]")
-  {
-    auto name = Convert<ProgressTimelineName>(PropertyId::ScrollTimelineName, u8"--a");
-    CHECK(name.Value.Value == u8"--a");
-    CHECK(Serialised(name) == "--a");
-
-    auto single = Convert<ViewTimelineInsets>(PropertyId::ViewTimelineInset, u8"10px 20%");
-    const auto &inset = *single.begin();
-    CHECK(inset.Start() != inset.End());
-    CHECK(Serialised(single) == "10px 20%");
-    // The pair serialises minimally.
-    CHECK(Serialised(Convert<ViewTimelineInsets>(PropertyId::ViewTimelineInset, u8"auto auto")) == "auto");
-
-    auto insets = Convert<ViewTimelineInsets>(PropertyId::ViewTimelineInset, u8"auto, 5px 10px");
-    CHECK(Serialised(insets) == "auto, 5px 10px");
-    CHECK(Serialised(ViewTimelineInsets {css::keywords::Auto {}}) == "auto");
-    CHECK(Serialised(ProgressTimelineAxes {css::keywords::Block {}}) == "block");
   }
 }

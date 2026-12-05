@@ -27,7 +27,7 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Animation/Timelines/AnimationTimelinesController.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Timeline.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnitValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
@@ -86,7 +86,7 @@ namespace krys::web
   }
 
   Ref<ViewTimeline> ViewTimeline::Create(const CSSOMStringAtom &name, ScrollAxis axis,
-                                         const style::ViewTimelineInsetItem &insets) noexcept
+                                         const css::computed::ViewTimelineInsetItem &insets) noexcept
   {
     return AdoptRef(*new ViewTimeline(name, axis, insets));
   }
@@ -97,7 +97,7 @@ namespace krys::web
   }
 
   ViewTimeline::ViewTimeline(const CSSOMStringAtom &name, ScrollAxis axis,
-                             style::ViewTimelineInsetItem insets) noexcept
+                             css::computed::ViewTimelineInsetItem insets) noexcept
       : ScrollTimeline(name, axis), _insets(krys::move(insets))
   {
   }
@@ -468,9 +468,9 @@ namespace krys::web
 
         auto computedInset = [&](const css::PrimitiveValue &specifiedInset)
         {
-          return style::DeprecatedConvertCSSValueToStyle<style::ViewTimelineInsetItem::Length>(subjectElement,
-                                                                                               specifiedInset)
-            .value_or(style::ViewTimelineInsetItem::Length {css::keywords::Auto {}});
+          return style::DeprecatedConvertCSSValueToStyle<css::computed::ViewTimelineInsetItem::Length>(
+                   subjectElement, specifiedInset)
+            .value_or(css::computed::ViewTimelineInsetItem::Length {css::keywords::Auto {}});
         };
 
         if (_specifiedInsets->Start && _specifiedInsets->End)
@@ -483,13 +483,13 @@ namespace krys::web
         }
         else if (_specifiedInsets->End)
         {
-          _insets = {style::ViewTimelineInsetItem::Length {css::keywords::Auto {}},
+          _insets = {css::computed::ViewTimelineInsetItem::Length {css::keywords::Auto {}},
                      computedInset(*_specifiedInsets->End)};
         }
         else
         {
-          _insets = {style::ViewTimelineInsetItem::Length {css::keywords::Auto {}},
-                     style::ViewTimelineInsetItem::Length {css::keywords::Auto {}}};
+          _insets = {css::computed::ViewTimelineInsetItem::Length {css::keywords::Auto {}},
+                     css::computed::ViewTimelineInsetItem::Length {css::keywords::Auto {}}};
         }
       }
 

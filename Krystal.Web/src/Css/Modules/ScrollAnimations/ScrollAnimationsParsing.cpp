@@ -23,15 +23,17 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Properties/Consumers/Timeline.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/LengthPercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Primitives.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/Css/Properties/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ScrollValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
@@ -253,5 +255,141 @@ namespace krys::web::css::parse_property
     }
 
     return result;
+  }
+
+  bool ConsumeScrollTimelineShorthand(TokenRange &tokens, PropertyParserState &state,
+                                      const PropertyShorthand &, PropertyParserResult &result) noexcept
+  {
+    ValueListBuilder namesList;
+    ValueListBuilder axesList;
+
+    do
+    {
+      // A valid scroll-timeline-name is required.
+      if (auto name = PropertyParsing::ConsumeSingleScrollTimelineName(tokens))
+      {
+        namesList.push_back(krys::move(name));
+      }
+      else
+      {
+        return false;
+      }
+
+      // A scroll-timeline-axis is optional.
+      if (tokens.Peek().Type() == TokenType::Comma || tokens.IsAtEnd())
+      {
+        axesList.push_back(PrimitiveValue::Create(ValueId::Block));
+      }
+      else if (auto axis = PropertyParsing::ConsumeAxis(tokens))
+      {
+        axesList.push_back(krys::move(axis));
+      }
+      else
+      {
+        return false;
+      }
+    } while (ConsumeComma(tokens));
+
+    if (namesList.empty())
+    {
+      return false;
+    }
+
+    result.AddPropertyForCurrentShorthand(state, PropertyId::ScrollTimelineName,
+                                          ValueList::CreateCommaSeparated(krys::move(namesList)));
+    if (!axesList.empty())
+    {
+      result.AddPropertyForCurrentShorthand(state, PropertyId::ScrollTimelineAxis,
+                                            ValueList::CreateCommaSeparated(krys::move(axesList)));
+    }
+
+    return true;
+  }
+
+  bool ConsumeViewTimelineShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
+                                    PropertyParserResult &result) noexcept
+  {
+    ValueListBuilder namesList;
+    ValueListBuilder axesList;
+    ValueListBuilder insetsList;
+
+    auto DefaultAxis = [] -> Ref<Value>
+    {
+      return PrimitiveValue::Create(ValueId::Block);
+    };
+
+    auto DefaultInsets = [] -> Ref<Value>
+    {
+      return PrimitiveValue::Create(ValueId::Auto);
+    };
+
+    do
+    {
+      // A valid view-timeline-name is required.
+      if (auto name = PropertyParsing::ConsumeSingleScrollTimelineName(tokens))
+      {
+        namesList.push_back(krys::move(name));
+      }
+      else
+      {
+        return false;
+      }
+
+      // Both a view-timeline-axis and a view-timeline-inset are optional.
+      if (tokens.Peek().Type() != TokenType::Comma && !tokens.IsAtEnd())
+      {
+        RefPtr axis = PropertyParsing::ConsumeAxis(tokens);
+        RefPtr insets = ConsumeSingleViewTimelineInsetItem(tokens, state);
+
+        // Since the order of view-timeline-axis and view-timeline-inset is not guaranteed, let's try
+        // view-timeline-axis again.
+        if (!axis)
+        {
+          axis = PropertyParsing::ConsumeAxis(tokens);
+        }
+
+        if (!axis && !insets)
+        {
+          return false;
+        }
+
+        if (axis)
+        {
+          axesList.push_back(krys::move(axis));
+        }
+        else
+        {
+          axesList.push_back(DefaultAxis());
+        }
+
+        if (insets)
+        {
+          insetsList.push_back(krys::move(insets));
+        }
+        else
+        {
+          insetsList.push_back(DefaultInsets());
+        }
+      }
+      else
+      {
+        axesList.push_back(DefaultAxis());
+        insetsList.push_back(DefaultInsets());
+      }
+    } while (ConsumeComma(tokens));
+
+    if (namesList.empty())
+    {
+      return false;
+    }
+
+    result.AddPropertyForCurrentShorthand(state, PropertyId::ViewTimelineName,
+                                          ValueList::CreateCommaSeparated(krys::move(namesList)));
+    result.AddPropertyForCurrentShorthand(state, PropertyId::ViewTimelineAxis,
+                                          ValueList::CreateCommaSeparated(krys::move(axesList)));
+    result.AddPropertyForCurrentShorthand(state, PropertyId::ViewTimelineInset,
+                                          ValueList::CreateCommaSeparated(krys::move(insetsList)));
+
+    return true;
   }
 }

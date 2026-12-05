@@ -27,9 +27,9 @@
 
 #include "Krystal.Web/Animation/Timelines/ScrollTimeline.hpp"
 #include "Krystal.Web/Animation/Timelines/ViewTimelineOptions.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/ViewTimelineInsets.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSNumericValue.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
-#include "Krystal.Web/Style/Values/ScrollAnimations/ViewTimelineInsets.hpp"
 
 namespace krys::web
 {
@@ -106,7 +106,7 @@ namespace krys::web
 
     style::WeakStyleable _subject;
     Maybe<SpecifiedViewTimelineInsets> _specifiedInsets;
-    style::ViewTimelineInsetItem _insets;
+    css::computed::ViewTimelineInsetItem _insets;
     CurrentTimeData _cachedCurrentTimeData {};
 
   public:
@@ -114,8 +114,9 @@ namespace krys::web
     KRYS_NODISCARD static ExceptionOr<Ref<ViewTimeline>>
       Create(web::Document &document, const ViewTimelineOptions &options = {}) noexcept;
 
-    KRYS_NODISCARD static Ref<ViewTimeline> Create(const CSSOMStringAtom &name, ScrollAxis axis,
-                                                   const style::ViewTimelineInsetItem &insets) noexcept;
+    KRYS_NODISCARD static Ref<ViewTimeline>
+      Create(const CSSOMStringAtom &name, ScrollAxis axis,
+             const css::computed::ViewTimelineInsetItem &insets) noexcept;
 
     /// @see https://drafts.csswg.org/scroll-animations-1/#dom-viewtimeline-subject
     KRYS_NODISCARD const web::Element *Subject() const noexcept;
@@ -129,12 +130,12 @@ namespace krys::web
 
     void SetSubject(const style::Styleable &styleable) noexcept;
 
-    KRYS_NODISCARD const style::ViewTimelineInsetItem &Insets() const noexcept
+    KRYS_NODISCARD const css::computed::ViewTimelineInsetItem &Insets() const noexcept
     {
       return _insets;
     }
 
-    void SetInsets(const style::ViewTimelineInsetItem &insets) noexcept
+    void SetInsets(const css::computed::ViewTimelineInsetItem &insets) noexcept
     {
       _insets = insets;
     }
@@ -174,7 +175,8 @@ namespace krys::web
   private:
     explicit ViewTimeline(ScrollAxis axis) noexcept;
 
-    ViewTimeline(const CSSOMStringAtom &name, ScrollAxis axis, style::ViewTimelineInsetItem insets) noexcept;
+    ViewTimeline(const CSSOMStringAtom &name, ScrollAxis axis,
+                 css::computed::ViewTimelineInsetItem insets) noexcept;
 
     KRYS_NODISCARD ScrollTimeline::Data ComputeTimelineData(
       UseCachedCurrentTime useCachedCurrentTime = UseCachedCurrentTime::Yes) const noexcept final;

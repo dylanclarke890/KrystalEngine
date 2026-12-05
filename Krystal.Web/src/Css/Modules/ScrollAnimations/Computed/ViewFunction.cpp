@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/ScrollAnimations/ViewFunction.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/ViewFunction.hpp"
 
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Css/Values/ViewValue.hpp"
@@ -40,14 +40,14 @@
 namespace krys::web::style
 {
   // MARK: - Conversion
-
-  ViewFunction CSSValueConversion<ViewFunction>::operator()(BuilderState &state,
-                                                            const css::Value &value) noexcept
+  css::computed::ViewFunction
+    CSSValueConversion<css::computed::ViewFunction>::operator()(BuilderState &state,
+                                                                const css::Value &value) noexcept
   {
     const auto *viewValue = RequiredDowncast<css::ViewValue>(state, value);
     if (!viewValue)
     {
-      return ViewFunction {ViewFunctionParameters {
+      return css::computed::ViewFunction {css::computed::ViewFunctionParameters {
         .Axis = ScrollAxis::Block,
         .Insets = {css::keywords::Auto {}},
       }};
@@ -56,8 +56,9 @@ namespace krys::web::style
     return this->operator()(state, *viewValue);
   }
 
-  ViewFunction CSSValueConversion<ViewFunction>::operator()(BuilderState &state,
-                                                            const css::ViewValue &value) noexcept
+  css::computed::ViewFunction
+    CSSValueConversion<css::computed::ViewFunction>::operator()(BuilderState &state,
+                                                                const css::ViewValue &value) noexcept
   {
     auto axis = [&]
     {
@@ -72,28 +73,28 @@ namespace krys::web::style
     {
       if (const auto &startInsetValue = value.StartInset())
       {
-        return ConvertCSSValueToStyle<ViewTimelineInsetItem::Length>(state, *startInsetValue);
+        return ConvertCSSValueToStyle<css::computed::ViewTimelineInsetItem::Length>(state, *startInsetValue);
       }
-      return ViewTimelineInsetItem::Length {css::keywords::Auto {}};
+      return css::computed::ViewTimelineInsetItem::Length {css::keywords::Auto {}};
     }();
 
     auto endInset = [&]
     {
       if (const auto &endInsetValue = value.EndInset())
       {
-        return ConvertCSSValueToStyle<ViewTimelineInsetItem::Length>(state, *endInsetValue);
+        return ConvertCSSValueToStyle<css::computed::ViewTimelineInsetItem::Length>(state, *endInsetValue);
       }
       return startInset;
     }();
 
-    return ViewFunction {ViewFunctionParameters {
+    return css::computed::ViewFunction {css::computed::ViewFunctionParameters {
       .Axis = axis,
       .Insets = {krys::move(startInset), krys::move(endInset)},
     }};
   }
 
-  Ref<css::Value> CSSValueCreation<ViewFunction>::operator()(css::ValuePool &pool, const RenderStyle &style,
-                                                             const ViewFunction &value) noexcept
+  Ref<css::Value> CSSValueCreation<css::computed::ViewFunction>::operator()(
+    css::ValuePool &pool, const RenderStyle &style, const css::computed::ViewFunction &value) noexcept
   {
     return css::ViewValue::Create(CreateCSSValue(pool, style, value->Axis),
                                   CreateCSSValue(pool, style, value->Insets.Start()),
@@ -101,11 +102,9 @@ namespace krys::web::style
   }
 
   // MARK: - Serialization
-
-  void Serialiser<ViewFunctionParameters>::operator()(StringBuilder &builder,
-                                                      const css::SerialisationContext &context,
-                                                      const RenderStyle &style,
-                                                      const ViewFunctionParameters &value) noexcept
+  void Serialiser<css::computed::ViewFunctionParameters>::operator()(
+    StringBuilder &builder, const css::SerialisationContext &context, const RenderStyle &style,
+    const css::computed::ViewFunctionParameters &value) noexcept
   {
     bool needsSpace = false;
     if (value.Axis != ScrollAxis::Block)

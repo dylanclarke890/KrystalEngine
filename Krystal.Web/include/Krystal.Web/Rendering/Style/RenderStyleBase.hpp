@@ -343,13 +343,13 @@ namespace krys::web
 
     KRYS_NODISCARD inline const style::ScrollPaddingBox &GetScrollPaddingBox() const noexcept;
 
-    KRYS_NODISCARD inline const style::ScrollTimelines &GetScrollTimelines() const noexcept;
+    KRYS_NODISCARD inline const css::computed::ScrollTimelines &GetScrollTimelines() const noexcept;
 
     KRYS_NODISCARD inline const css::computed::TransformOrigin &TransformOrigin() const noexcept;
 
     KRYS_NODISCARD inline const css::computed::Transitions &Transitions() const noexcept;
 
-    KRYS_NODISCARD inline const style::ViewTimelines &GetViewTimelines() const noexcept;
+    KRYS_NODISCARD inline const css::computed::ViewTimelines &GetViewTimelines() const noexcept;
 
     KRYS_NODISCARD inline css::computed::LineWidthBox BorderWidth() const noexcept;
 

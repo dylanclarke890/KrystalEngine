@@ -26,54 +26,57 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/ViewTimelineInsets.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web
 {
   namespace css
   {
-    class ScrollValue;
+    class ViewValue;
   }
+}
 
-  namespace style
+namespace krys::web::css::computed
+{
+  // <view()> = view( [ <axis> || <'view-timeline-inset'> ]? )
+  // https://www.w3.org/TR/scroll-animations-1/#funcdef-view
+  struct ViewFunctionParameters
   {
-    // <scroll()> = scroll( [ <scroller> || <axis> ]? )
-    // https://www.w3.org/TR/scroll-animations-1/#funcdef-scroll
-    struct ScrollFunctionParameters
-    {
-      web::Scroller Scroller;
-      ScrollAxis Axis;
+    ScrollAxis Axis;
+    ViewTimelineInsetItem Insets;
 
-      KRYS_NODISCARD bool operator==(const ScrollFunctionParameters &) const noexcept = default;
-    };
+    KRYS_NODISCARD bool operator==(const ViewFunctionParameters &) const noexcept = default;
+  };
 
-    using ScrollFunction = css::FunctionNotation<css::ValueId::Scroll, ScrollFunctionParameters>;
+  using ViewFunction = css::FunctionNotation<css::ValueId::View, ViewFunctionParameters>;
+}
 
-    // MARK: - Conversion
+namespace krys::web::style
+{
+  // MARK: - Conversion
 
-    template <>
-    struct CSSValueConversion<ScrollFunction>
-    {
-      KRYS_NODISCARD ScrollFunction operator()(BuilderState &, const css::Value &) noexcept;
+  template <>
+  struct CSSValueConversion<css::computed::ViewFunction>
+  {
+    KRYS_NODISCARD css::computed::ViewFunction operator()(BuilderState &, const css::Value &) noexcept;
 
-      KRYS_NODISCARD ScrollFunction operator()(BuilderState &, const css::ScrollValue &) noexcept;
-    };
+    KRYS_NODISCARD css::computed::ViewFunction operator()(BuilderState &, const css::ViewValue &) noexcept;
+  };
 
-    template <>
-    struct CSSValueCreation<ScrollFunction>
-    {
-      KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                                const ScrollFunction &) noexcept;
-    };
+  template <>
+  struct CSSValueCreation<css::computed::ViewFunction>
+  {
+    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
+                                              const css::computed::ViewFunction &) noexcept;
+  };
 
-    // MARK: - Serialization
+  // MARK: - Serialization
 
-    template <>
-    struct Serialiser<ScrollFunctionParameters>
-    {
-      void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
-                      const ScrollFunctionParameters &) noexcept;
-    };
-  }
+  template <>
+  struct Serialiser<css::computed::ViewFunctionParameters>
+  {
+    void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
+                    const css::computed::ViewFunctionParameters &) noexcept;
+  };
 }

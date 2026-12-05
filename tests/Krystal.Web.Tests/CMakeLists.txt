@@ -264,6 +264,8 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/PointerEvents/PointerEventsComputed.cpp
   tests/Css/Modules/Position/PositionComputed.cpp
   tests/Css/Modules/Rhythm/RhythmComputed.cpp
+  tests/Css/Modules/ScrollAnimations/ScrollAnimationsComputed.cpp
+  tests/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.cpp
   tests/Css/Modules/Scrollbars/ScrollbarsComputed.cpp
   tests/Css/Modules/Scrollbars/ScrollbarsParsing.cpp
   tests/Css/Modules/Shapes/BasicShapeSpecified.cpp
@@ -316,7 +318,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Properties/Consumers/String.cpp
   tests/Css/Properties/Consumers/SVG.cpp
   tests/Css/Properties/Consumers/Syntax.cpp
-  tests/Css/Properties/Consumers/Timeline.cpp
   tests/Css/Properties/Consumers/UnicodeRange.cpp
   tests/Css/Properties/Consumers/Url.cpp
   tests/Css/Properties/Property.cpp

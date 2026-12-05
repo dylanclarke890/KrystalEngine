@@ -231,10 +231,13 @@ namespace krys::web
     struct PaddingEdge;
     struct Perspective;
     struct PreferredSize;
+    struct ProgressTimelineAxes;
+    struct ProgressTimelineNames;
     struct Quotes;
     struct RepeatStyle;
     struct Rotate;
     struct Scale;
+    struct ScrollTimelines;
     struct ScrollbarColor;
     struct ScrollbarGutter;
     struct ShapeMargin;
@@ -261,6 +264,8 @@ namespace krys::web
     struct Transition;
     struct Translate;
     struct VerticalAlign;
+    struct ViewTimelineInsets;
+    struct ViewTimelines;
     struct WebkitInitialLetter;
     struct Widows;
     struct WillChange;
@@ -329,14 +334,11 @@ namespace krys::web
     struct PositionVisibility;
     struct PositionX;
     struct PositionY;
-    struct ProgressTimelineAxes;
-    struct ProgressTimelineNames;
     struct ScopedName;
     struct ScrollMarginEdge;
     struct ScrollPaddingEdge;
     struct ScrollSnapAlign;
     struct ScrollSnapType;
-    struct ScrollTimelines;
     struct SVGBaselineShift;
     struct SVGCenterCoordinateComponent;
     struct SVGCoordinateComponent;
@@ -349,8 +351,6 @@ namespace krys::web
     struct SVGStrokeDasharray;
     struct SVGStrokeDashoffset;
     struct TextSizeAdjust;
-    struct ViewTimelineInsets;
-    struct ViewTimelines;
     struct WebkitLineBoxContain;
     struct WebkitLocale;
     struct ZoomFactor;
@@ -715,13 +715,13 @@ namespace krys::web
 
       inline const ScrollPaddingBox &GetScrollPaddingBox() const;
 
-      inline const ScrollTimelines &GetScrollTimelines() const;
+      inline const css::computed::ScrollTimelines &GetScrollTimelines() const;
 
       inline const css::computed::TransformOrigin &TransformOrigin() const;
 
       inline const css::computed::Transitions &Transitions() const;
 
-      inline const ViewTimelines &GetViewTimelines() const;
+      inline const css::computed::ViewTimelines &GetViewTimelines() const;
 
       KRYS_NODISCARD inline css::computed::LineWidthBox BorderWidth() const noexcept;
 

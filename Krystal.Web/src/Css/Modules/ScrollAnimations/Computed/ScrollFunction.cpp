@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/ScrollAnimations/ScrollFunction.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/ScrollFunction.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
@@ -35,39 +35,39 @@
 namespace krys::web::style
 {
   // MARK: - Conversion
-
-  ScrollFunction CSSValueConversion<ScrollFunction>::operator()(BuilderState &state,
-                                                                const css::Value &value) noexcept
+  css::computed::ScrollFunction
+    CSSValueConversion<css::computed::ScrollFunction>::operator()(BuilderState &state,
+                                                                  const css::Value &value) noexcept
   {
     const auto *scrollValue = RequiredDowncast<css::ScrollValue>(state, value);
     if (!scrollValue)
     {
-      return ScrollFunction {ScrollFunctionParameters {Scroller::Nearest, ScrollAxis::Block}};
+      return css::computed::ScrollFunction {
+        css::computed::ScrollFunctionParameters {Scroller::Nearest, ScrollAxis::Block}};
     }
     return this->operator()(state, *scrollValue);
   }
 
-  ScrollFunction CSSValueConversion<ScrollFunction>::operator()(BuilderState &,
-                                                                const css::ScrollValue &value) noexcept
+  css::computed::ScrollFunction
+    CSSValueConversion<css::computed::ScrollFunction>::operator()(BuilderState &,
+                                                                  const css::ScrollValue &value) noexcept
   {
-    return ScrollFunction {ScrollFunctionParameters {
+    return css::computed::ScrollFunction {css::computed::ScrollFunctionParameters {
       value.Scroller() ? FromValueId<Scroller>(value.Scroller()->ValueId()) : Scroller::Nearest,
       value.Axis() ? FromValueId<ScrollAxis>(value.Axis()->ValueId()) : ScrollAxis::Block}};
   }
 
-  Ref<css::Value> CSSValueCreation<ScrollFunction>::operator()(css::ValuePool &pool, const RenderStyle &style,
-                                                               const ScrollFunction &value) noexcept
+  Ref<css::Value> CSSValueCreation<css::computed::ScrollFunction>::operator()(
+    css::ValuePool &pool, const RenderStyle &style, const css::computed::ScrollFunction &value) noexcept
   {
     return css::ScrollValue::Create(CreateCSSValue(pool, style, value->Scroller),
                                     CreateCSSValue(pool, style, value->Axis));
   }
 
   // MARK: - Serialization
-
-  void Serialiser<ScrollFunctionParameters>::operator()(StringBuilder &builder,
-                                                        const css::SerialisationContext &context,
-                                                        const RenderStyle &style,
-                                                        const ScrollFunctionParameters &value) noexcept
+  void Serialiser<css::computed::ScrollFunctionParameters>::operator()(
+    StringBuilder &builder, const css::SerialisationContext &context, const RenderStyle &style,
+    const css::computed::ScrollFunctionParameters &value) noexcept
   {
     auto hasScroller = value.Scroller != Scroller::Nearest;
     auto hasAxis = value.Axis != ScrollAxis::Block;

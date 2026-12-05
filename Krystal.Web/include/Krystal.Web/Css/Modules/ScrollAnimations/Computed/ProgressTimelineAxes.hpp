@@ -27,7 +27,7 @@
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <single-progress-timeline-axis> = block | inline | x | y
   using ProgressTimelineAxis = ScrollAxis;
@@ -63,4 +63,5 @@ namespace krys::web::style
   };
 }
 
-KRYS_DEFINE_RANGE_LIKE_CONFORMANCE_FOR_LIST_OR_DEFAULT_DERIVED_TYPE(krys::web::style::ProgressTimelineAxes)
+KRYS_DEFINE_RANGE_LIKE_CONFORMANCE_FOR_LIST_OR_DEFAULT_DERIVED_TYPE(
+  krys::web::css::computed::ProgressTimelineAxes)

@@ -25,15 +25,15 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Animation/Timelines/ViewTimeline.hpp"
+#include "Krystal.Web/Animation/Timelines/ScrollTimeline.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  // <'view-timeline'> = [ <'view-timeline-name'> <'view-timeline-axis'>? ]#
-  // https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline
-  struct ViewTimelines : css::CommaSeparatedFixedList<Ref<ViewTimeline>>
+  // <'scroll-timeline'> = [ <'scroll-timeline-name'> <'scroll-timeline-axis'>? ]#
+  // https://drafts.csswg.org/scroll-animations-1/#propdef-scroll-timeline
+  struct ScrollTimelines : css::CommaSeparatedFixedList<Ref<ScrollTimeline>>
   {
-    using css::CommaSeparatedFixedList<Ref<ViewTimeline>>::CommaSeparatedFixedList;
+    using css::CommaSeparatedFixedList<Ref<ScrollTimeline>>::CommaSeparatedFixedList;
   };
 }

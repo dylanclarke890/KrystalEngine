@@ -83,7 +83,8 @@ namespace krys::web
                                      ScrollAxis axis) noexcept;
 
     void RegisterNamedViewTimeline(const CSSOMStringAtom &name, const style::Styleable &subject,
-                                   ScrollAxis axis, const style::ViewTimelineInsetItem &insets) noexcept;
+                                   ScrollAxis axis,
+                                   const css::computed::ViewTimelineInsetItem &insets) noexcept;
 
     void UnregisterNamedTimeline(const CSSOMStringAtom &name, const style::Styleable &styleable) noexcept;
 

@@ -742,20 +742,22 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline ProgressTimelineAxes ForwardInheritedValue(const ProgressTimelineAxes &value) noexcept
+  KRYS_NODISCARD inline css::computed::ProgressTimelineAxes
+    ForwardInheritedValue(const css::computed::ProgressTimelineAxes &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline ProgressTimelineNames
-    ForwardInheritedValue(const ProgressTimelineNames &value) noexcept
+  KRYS_NODISCARD inline css::computed::ProgressTimelineNames
+    ForwardInheritedValue(const css::computed::ProgressTimelineNames &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline ScrollTimelines ForwardInheritedValue(const ScrollTimelines &value) noexcept
+  KRYS_NODISCARD inline css::computed::ScrollTimelines
+    ForwardInheritedValue(const css::computed::ScrollTimelines &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -775,13 +777,15 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline ViewTimelineInsets ForwardInheritedValue(const ViewTimelineInsets &value) noexcept
+  KRYS_NODISCARD inline css::computed::ViewTimelineInsets
+    ForwardInheritedValue(const css::computed::ViewTimelineInsets &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline ViewTimelines ForwardInheritedValue(const ViewTimelines &value) noexcept
+  KRYS_NODISCARD inline css::computed::ViewTimelines
+    ForwardInheritedValue(const css::computed::ViewTimelines &value) noexcept
   {
     auto copy = value;
     return copy;

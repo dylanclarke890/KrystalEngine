@@ -361,12 +361,12 @@ namespace krys::web::style
     return _nonInheritedData->RareData->ScrollPadding;
   }
 
-  inline const ScrollTimelines &ComputedStyleBase::GetScrollTimelines() const
+  inline const css::computed::ScrollTimelines &ComputedStyleBase::GetScrollTimelines() const
   {
     return _nonInheritedData->RareData->ScrollTimelines;
   }
 
-  inline const ViewTimelines &ComputedStyleBase::GetViewTimelines() const
+  inline const css::computed::ViewTimelines &ComputedStyleBase::GetViewTimelines() const
   {
     return _nonInheritedData->RareData->ViewTimelines;
   }
