@@ -52,6 +52,7 @@
 #include "Krystal.Web/Css/Modules/Overflow/Computed/OverflowContinue.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/TextOverflow.hpp"
+#include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/BoxSizing.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/BorderCollapse.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp"
@@ -73,7 +74,6 @@
 #include "Krystal.Web/Style/Values/Masking/MaskMode.hpp"
 #include "Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp"
 #include "Krystal.Web/Style/Values/PointerEvents/TouchAction.hpp"
-#include "Krystal.Web/Style/Values/Scrollbars/ScrollbarWidth.hpp"
 #include "Krystal.Web/Style/Values/Speech/SpeakAs.hpp"
 #include "Krystal.Web/Style/Values/Text/HangingPunctuation.hpp"
 #include "Krystal.Web/Style/Values/Text/TextAlign.hpp"
@@ -1414,12 +1414,6 @@ namespace krys::web
 
 #define KRYS_MAPPING_TYPE style::TouchActionValue
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(PanX) CASE(PanY) CASE(PinchZoom)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE style::ScrollbarWidth
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Auto) CASE(Thin) CASE(None)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH

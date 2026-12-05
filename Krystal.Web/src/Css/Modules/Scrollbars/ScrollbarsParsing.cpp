@@ -23,7 +23,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Properties/Consumers/Scrollbars.hpp"
+#include "Krystal.Web/Css/Modules/Scrollbars/ScrollbarsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"

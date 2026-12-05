@@ -25,13 +25,15 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Values/KeywordMappings.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
+  /// @brief How thick a box's scrollbars are: the platform's default, a thinner variant, or none.
   // <'scrollbar-width'> = auto | thin | none
-  // https://drafts.csswg.org/css-scrollbars/#propdef-scrollbar-width
+  // https://drafts.csswg.org/css-scrollbars-1/#propdef-scrollbar-width
   enum class ScrollbarWidth : uint8
   {
     Auto,
@@ -39,29 +41,45 @@ namespace krys::web::style
     None,
   };
 
+  consteval ScrollbarWidth MaxEnumValue(ScrollbarWidth) noexcept
+  {
+    return ScrollbarWidth::None;
+  }
+}
+
+namespace krys::web::style
+{
   // MARK: - Conversion
 
-  // `ScrollbarWidth` is special-cased to apply `needsScrollbarWidthThinDisabledQuirk` quirk.
   template <>
-  struct CSSValueConversion<ScrollbarWidth>
+  struct CSSValueConversion<css::computed::ScrollbarWidth>
   {
-    KRYS_NODISCARD ScrollbarWidth operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::ScrollbarWidth operator()(BuilderState &, const css::Value &) noexcept;
   };
 
   // MARK: - Platform
 
   template <>
-  struct ToPlatform<ScrollbarWidth>
+  struct ToPlatform<css::computed::ScrollbarWidth>
   {
-    KRYS_NODISCARD web::ScrollbarWidth operator()(ScrollbarWidth value) noexcept
+    KRYS_NODISCARD web::ScrollbarWidth operator()(css::computed::ScrollbarWidth value) noexcept
     {
       switch (value)
       {
-        case ScrollbarWidth::Auto: return web::ScrollbarWidth::Auto;
-        case ScrollbarWidth::Thin: return web::ScrollbarWidth::Thin;
-        case ScrollbarWidth::None: return web::ScrollbarWidth::None;
+        case css::computed::ScrollbarWidth::Auto: return web::ScrollbarWidth::Auto;
+        case css::computed::ScrollbarWidth::Thin: return web::ScrollbarWidth::Thin;
+        case css::computed::ScrollbarWidth::None: return web::ScrollbarWidth::None;
       }
       krys_unreachable();
     }
   };
+}
+
+namespace krys::web
+{
+#define KRYS_MAPPING_TYPE css::computed::ScrollbarWidth
+#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Auto) CASE(Thin) CASE(None)
+  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
+#undef KRYS_MAPPING_TYPE
+#undef KRYS_MAPPING_FOR_EACH
 }

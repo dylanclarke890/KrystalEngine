@@ -29,7 +29,7 @@
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <scrollbar-color-parts> = <color>{2}
   struct ScrollbarColorParts
@@ -85,29 +85,34 @@ namespace krys::web::style
       return IsValue();
     }
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<ScrollbarColor>
+  struct CSSValueConversion<css::computed::ScrollbarColor>
   {
-    KRYS_NODISCARD ScrollbarColor operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::ScrollbarColor operator()(BuilderState &, const css::Value &) noexcept;
   };
 
   // MARK: - Blending
 
   template <>
-  struct Blending<ScrollbarColor>
+  struct Blending<css::computed::ScrollbarColor>
   {
-    static bool Equals(const ScrollbarColor &, const ScrollbarColor &, const RenderStyle &,
-                       const RenderStyle &) noexcept;
+    static bool Equals(const css::computed::ScrollbarColor &, const css::computed::ScrollbarColor &,
+                       const RenderStyle &, const RenderStyle &) noexcept;
 
-    KRYS_NODISCARD static bool CanBlend(const ScrollbarColor &, const ScrollbarColor &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const css::computed::ScrollbarColor &,
+                                        const css::computed::ScrollbarColor &) noexcept;
 
-    static ScrollbarColor Blend(const ScrollbarColor &, const ScrollbarColor &, const RenderStyle &,
-                                const RenderStyle &, const BlendingContext &) noexcept;
+    static css::computed::ScrollbarColor Blend(const css::computed::ScrollbarColor &,
+                                               const css::computed::ScrollbarColor &, const RenderStyle &,
+                                               const RenderStyle &, const BlendingContext &) noexcept;
   };
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::style::ScrollbarColorParts, 2)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::ScrollbarColor)
+KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::ScrollbarColorParts, 2)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ScrollbarColor)

@@ -235,6 +235,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Fonts/FontFace.cpp
   tests/Css/Modules/Highlights/Highlight.cpp
   tests/Css/Modules/Lists/ListsParsing.cpp
+  tests/Css/Modules/Scrollbars/ScrollbarsParsing.cpp
   tests/Css/Modules/Sizing/SizingComputed.cpp
   tests/Css/Modules/Tables/TablesComputed.cpp
   tests/Css/Modules/TypedOM/Color/CSSColorValue.cpp
@@ -269,7 +270,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Properties/Consumers/Primitives.cpp
   tests/Css/Properties/Consumers/PrimitiveValue.cpp
   tests/Css/Properties/Consumers/Ratio.cpp
-  tests/Css/Properties/Consumers/Scrollbars.cpp
   tests/Css/Properties/Consumers/ScrollSnap.cpp
   tests/Css/Properties/Consumers/Shapes.cpp
   tests/Css/Properties/Consumers/String.cpp

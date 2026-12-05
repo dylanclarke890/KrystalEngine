@@ -6,6 +6,8 @@
 #include "Krystal.Web/Css/Modules/Overflow/Computed/MaximumLines.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollbarGutter.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp"
+#include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarColor.hpp"
+#include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp"
 #include "Krystal.Web/Css/Values/FunctionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
@@ -24,8 +26,6 @@
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Style/Values/Rhythm/BlockStepSize.hpp"
-#include "Krystal.Web/Style/Values/Scrollbars/ScrollbarColor.hpp"
-#include "Krystal.Web/Style/Values/Scrollbars/ScrollbarWidth.hpp"
 #include "Krystal.Web/Style/Values/Speech/SpeakAs.hpp"
 #include "Krystal.Web/Style/Values/Viewport/Zoom.hpp"
 #include "Krystal.Web/Style/Values/WillChange/WillChange.hpp"
@@ -172,8 +172,9 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Style scrolling values", "[Style][Values][KeywordAndLengthGroups]")
   {
-    CHECK(Convert<ScrollbarWidth>(PropertyId::ScrollbarWidth, u8"thin") == ScrollbarWidth::Thin);
-    CHECK(Serialised(ScrollbarWidth::None) == "none");
+    CHECK(Convert<css::computed::ScrollbarWidth>(PropertyId::ScrollbarWidth, u8"thin")
+          == css::computed::ScrollbarWidth::Thin);
+    CHECK(Serialised(css::computed::ScrollbarWidth::None) == "none");
     CHECK(Convert<css::computed::ScrollBehavior>(PropertyId::ScrollBehavior, u8"smooth")
           == css::computed::ScrollBehavior::Smooth);
 
@@ -184,8 +185,8 @@ namespace krys::web::style::tests
     CHECK(bothEdges.IsStableBothEdges());
     CHECK(Serialised(bothEdges) == "stable both-edges");
 
-    CHECK(Convert<ScrollbarColor>(PropertyId::ScrollbarColor, u8"auto").IsAuto());
-    auto colors = Convert<ScrollbarColor>(PropertyId::ScrollbarColor, u8"red blue");
+    CHECK(Convert<css::computed::ScrollbarColor>(PropertyId::ScrollbarColor, u8"auto").IsAuto());
+    auto colors = Convert<css::computed::ScrollbarColor>(PropertyId::ScrollbarColor, u8"red blue");
     REQUIRE(colors.IsParts());
     CHECK(colors.TryValue().value().Thumb == css::computed::Color {Colour::red});
     CHECK(colors.TryValue().value().Track == css::computed::Color {Colour::blue});

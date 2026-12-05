@@ -10889,7 +10889,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::ScrollbarColor",
+        "render-style-type": "css::computed::ScrollbarColor",
         "parser-function": "ConsumeScrollbarColor",
         "parser-grammar": "auto | <color>{2}",
         "parser-grammar-unused": true,
@@ -10897,7 +10897,7 @@
       },
       "specification": {
         "module": "css-scrollbars",
-        "url": "https://drafts.csswg.org/css-scrollbars/#scrollbar-color"
+        "url": "https://drafts.csswg.org/css-scrollbars-1/#propdef-scrollbar-color"
       },
       "status": "in development"
     },
@@ -10927,12 +10927,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "style::ScrollbarWidth",
+        "render-style-type": "css::computed::ScrollbarWidth",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-scrollbars",
-        "url": "https://drafts.csswg.org/css-scrollbars/#scrollbar-width"
+        "url": "https://drafts.csswg.org/css-scrollbars-1/#propdef-scrollbar-width"
       },
       "status": {
         "status": "in development"

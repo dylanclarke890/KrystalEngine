@@ -150,9 +150,12 @@ namespace krys::web
     struct PaddingEdge;
     struct PreferredSize;
     struct Quotes;
+    struct ScrollbarColor;
     struct ScrollbarGutter;
     struct Widows;
     struct ZIndex;
+
+    enum class ScrollbarWidth : uint8;
 
     using BorderRadiusValue = MinimallySerialisingSpaceSeparatedSize<style::LengthPercentage<NonNegative>>;
     using BorderSpacing = MinimallySerialisingSpaceSeparatedSize<style::Length<NonNegativeUnzoomed>>;
@@ -238,7 +241,6 @@ namespace krys::web
     struct Rotate;
     struct Scale;
     struct ScopedName;
-    struct ScrollbarColor;
     struct ScrollMarginEdge;
     struct ScrollPaddingEdge;
     struct ScrollSnapAlign;
@@ -295,7 +297,6 @@ namespace krys::web
     enum class ImageOrientation : bool;
     enum class PositionTryOrder : uint8;
     enum class Resize : uint8;
-    enum class ScrollbarWidth : uint8;
     enum class SVGGlyphOrientationHorizontal : uint8;
     enum class SVGGlyphOrientationVertical : uint8;
     enum class TextAlign : uint8;

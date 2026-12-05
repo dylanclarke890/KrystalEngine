@@ -36,6 +36,7 @@
 #include "Krystal.Web/Css/Modules/Content/Computed/Quotes.hpp"
 #include "Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/BlockEllipsis.hpp"
+#include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarColor.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp"
 #include "Krystal.Web/Style/Values/FillStroke/StrokeMiterlimit.hpp"
@@ -47,7 +48,6 @@
 #include "Krystal.Web/Style/Values/Math/MathDepth.hpp"
 #include "Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp"
 #include "Krystal.Web/Style/Values/PointerEvents/TouchAction.hpp"
-#include "Krystal.Web/Style/Values/Scrollbars/ScrollbarColor.hpp"
 #include "Krystal.Web/Style/Values/Speech/SpeakAs.hpp"
 #include "Krystal.Web/Style/Values/SVG/SVGPaintOrder.hpp"
 #include "Krystal.Web/Style/Values/Text/HangingPunctuation.hpp"
@@ -96,7 +96,7 @@ namespace krys::web
 
     style::AccentColor AccentColor;
 
-    style::ScrollbarColor ScrollbarColor;
+    css::computed::ScrollbarColor ScrollbarColor;
 
     style::TextEmphasisStyle TextEmphasisStyle;
 

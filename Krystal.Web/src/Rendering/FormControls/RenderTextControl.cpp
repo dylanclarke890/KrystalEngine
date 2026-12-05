@@ -86,7 +86,7 @@ namespace krys::web
   {
     // FIXME: We should get the size of the scrollbar from the RenderTheme instead.
     return ScrollbarTheme::Theme().ScrollbarThickness(
-      style::ToPlatform<style::ScrollbarWidth> {}(Style().ScrollbarWidth()),
+      style::ToPlatform<css::computed::ScrollbarWidth> {}(Style().ScrollbarWidth()),
       OverlayScrollbarSizeRelevancy::IgnoreOverlayScrollbarSize);
   }
 

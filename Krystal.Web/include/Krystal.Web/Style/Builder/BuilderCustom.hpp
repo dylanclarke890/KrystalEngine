@@ -575,7 +575,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline ScrollbarColor ForwardInheritedValue(const ScrollbarColor &value) noexcept
+  KRYS_NODISCARD inline css::computed::ScrollbarColor
+    ForwardInheritedValue(const css::computed::ScrollbarColor &value) noexcept
   {
     auto copy = value;
     return copy;

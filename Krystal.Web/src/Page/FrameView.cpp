@@ -7,6 +7,7 @@
 #include "Krystal.Net/UrlParser.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Css/Modules/Highlights/HighlightRegistry.hpp"
+#include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp"
 #include "Krystal.Web/Css/Queries/MediaQuery.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
@@ -53,7 +54,6 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Style/AnchorPositionEvaluator.hpp"
 #include "Krystal.Web/Style/Scope/Scope.hpp"
-#include "Krystal.Web/Style/Values/Scrollbars/ScrollbarWidth.hpp"
 #include "Krystal.Web/Svg/Elements/SVGSvgElement.hpp"
 #include "Krystal.Web/Svg/SVGDocument.hpp"
 
@@ -1271,7 +1271,7 @@ namespace krys::web
     auto *scrollingObject = documentElement ? documentElement->Renderer() : nullptr;
     if (scrollingObject && GetRenderView())
     {
-      return style::ToPlatform<style::ScrollbarWidth> {}(scrollingObject->Style().ScrollbarWidth());
+      return style::ToPlatform<css::computed::ScrollbarWidth> {}(scrollingObject->Style().ScrollbarWidth());
     }
     return ScrollbarWidth::Auto;
   }
@@ -1982,8 +1982,8 @@ namespace krys::web
 
     // A vertical scrollbar takes width, a horizontal one height. The body's overflow, which can give the
     // viewport its scrollbars, doesn't count.
-    auto thickness = static_cast<float>(
-      theme.ScrollbarThickness(style::ToPlatform<style::ScrollbarWidth> {}(rootStyle->ScrollbarWidth())));
+    auto thickness = static_cast<float>(theme.ScrollbarThickness(
+      style::ToPlatform<css::computed::ScrollbarWidth> {}(rootStyle->ScrollbarWidth())));
     bool vertical =
       rootStyle->OverflowY() == css::computed::Overflow::Scroll || !rootStyle->ScrollbarGutter().IsAuto();
     bool horizontal = rootStyle->OverflowX() == css::computed::Overflow::Scroll;

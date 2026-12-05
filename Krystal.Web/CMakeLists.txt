@@ -488,6 +488,9 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp
   include/Krystal.Web/Css/Modules/Overflow/Computed/TextOverflow.hpp
   include/Krystal.Web/Css/Modules/Overflow/OverflowParsing.hpp
+  include/Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarColor.hpp
+  include/Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp
+  include/Krystal.Web/Css/Modules/Scrollbars/ScrollbarsParsing.hpp
   include/Krystal.Web/Css/Modules/Sizing/Computed/AspectRatio.hpp
   include/Krystal.Web/Css/Modules/Sizing/Computed/BoxSizing.hpp
   include/Krystal.Web/Css/Modules/Sizing/Computed/ContainIntrinsicSize.hpp
@@ -658,7 +661,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Properties/Consumers/PrimitiveValue.hpp
   include/Krystal.Web/Css/Properties/Consumers/Ratio.hpp
   include/Krystal.Web/Css/Properties/Consumers/ResolutionDefinitions.hpp
-  include/Krystal.Web/Css/Properties/Consumers/Scrollbars.hpp
   include/Krystal.Web/Css/Properties/Consumers/ScrollSnap.hpp
   include/Krystal.Web/Css/Properties/Consumers/Shapes.hpp
   include/Krystal.Web/Css/Properties/Consumers/String.hpp
@@ -953,6 +955,9 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Overflow/Computed/BlockEllipsis.cpp
   src/Css/Modules/Overflow/Computed/ScrollbarGutter.cpp
   src/Css/Modules/Overflow/OverflowParsing.cpp
+  src/Css/Modules/Scrollbars/Computed/ScrollbarColor.cpp
+  src/Css/Modules/Scrollbars/Computed/ScrollbarWidth.cpp
+  src/Css/Modules/Scrollbars/ScrollbarsParsing.cpp
   src/Css/Modules/Sizing/Computed/AspectRatio.cpp
   src/Css/Modules/Sizing/Computed/ContainIntrinsicSize.cpp
   src/Css/Modules/Sizing/Computed/PreferredSize.cpp
@@ -1063,7 +1068,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Properties/Consumers/PositionTry.cpp
   src/Css/Properties/Consumers/Primitives.cpp
   src/Css/Properties/Consumers/Ratio.cpp
-  src/Css/Properties/Consumers/Scrollbars.cpp
   src/Css/Properties/Consumers/ScrollSnap.cpp
   src/Css/Properties/Consumers/Shapes.cpp
   src/Css/Properties/Consumers/String.cpp
@@ -3401,8 +3405,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/ScrollAnimations/ViewFunction.hpp
   include/Krystal.Web/Style/Values/ScrollAnimations/ViewTimelineInsets.hpp
   include/Krystal.Web/Style/Values/ScrollAnimations/ViewTimelines.hpp
-  include/Krystal.Web/Style/Values/Scrollbars/ScrollbarColor.hpp
-  include/Krystal.Web/Style/Values/Scrollbars/ScrollbarWidth.hpp
   include/Krystal.Web/Style/Values/ScrollSnap/ScrollMargin.hpp
   include/Krystal.Web/Style/Values/ScrollSnap/ScrollPadding.hpp
   include/Krystal.Web/Style/Values/ScrollSnap/ScrollSnapAlign.hpp
@@ -3631,8 +3633,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/ScrollAnimations/ScrollFunction.cpp
   src/Style/Values/ScrollAnimations/ViewFunction.cpp
   src/Style/Values/ScrollAnimations/ViewTimelineInsets.cpp
-  src/Style/Values/Scrollbars/ScrollbarColor.cpp
-  src/Style/Values/Scrollbars/ScrollbarWidth.cpp
   src/Style/Values/ScrollSnap/ScrollMargin.cpp
   src/Style/Values/ScrollSnap/ScrollPadding.cpp
   src/Style/Values/ScrollSnap/ScrollSnapAlign.cpp

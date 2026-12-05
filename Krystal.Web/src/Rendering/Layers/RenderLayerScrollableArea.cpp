@@ -47,6 +47,7 @@
 #include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
@@ -74,7 +75,6 @@
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Style/AnchorPositionEvaluator.hpp"
-#include "Krystal.Web/Style/Values/Scrollbars/ScrollbarWidth.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -654,7 +654,7 @@ namespace krys::web
     bool scrollbarsAvoidCorner =
       ((haveNonOverlayHorizontalScrollbar && haveNonOverlayVerticalScrollbar)
        || (haveResizer && (haveNonOverlayHorizontalScrollbar || haveNonOverlayVerticalScrollbar)))
-      && renderBox.Style().ScrollbarWidth() != style::ScrollbarWidth::None;
+      && renderBox.Style().ScrollbarWidth() != css::computed::ScrollbarWidth::None;
 
     SizeI cornerSize;
     if (scrollbarsAvoidCorner)
@@ -902,7 +902,7 @@ namespace krys::web
   {
     if (_layer.GetRenderBox())
     {
-      return style::ToPlatform<style::ScrollbarWidth> {}(_layer.Renderer().Style().ScrollbarWidth());
+      return style::ToPlatform<css::computed::ScrollbarWidth> {}(_layer.Renderer().Style().ScrollbarWidth());
     }
     return ScrollbarWidth::Auto;
   }
@@ -1606,7 +1606,7 @@ namespace krys::web
 
     // Draw a frame around the resizer if there are any scrollbars present.
     if (!HasOverlayScrollbars() && (_vBar || _hBar)
-        && renderer.Style().ScrollbarWidth() != style::ScrollbarWidth::None)
+        && renderer.Style().ScrollbarWidth() != css::computed::ScrollbarWidth::None)
     {
       RenderTheme::Singleton().PaintPlatformResizerFrame(renderer, context, resizerAbsRect);
     }

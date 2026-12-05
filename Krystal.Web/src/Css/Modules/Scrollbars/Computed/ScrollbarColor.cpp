@@ -24,7 +24,7 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Scrollbars/ScrollbarColor.hpp"
+#include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarColor.hpp"
 
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
@@ -36,8 +36,9 @@ namespace krys::web::style
 {
   // MARK: - Conversion
 
-  ScrollbarColor CSSValueConversion<ScrollbarColor>::operator()(BuilderState &state,
-                                                                const css::Value &value) noexcept
+  css::computed::ScrollbarColor
+    CSSValueConversion<css::computed::ScrollbarColor>::operator()(BuilderState &state,
+                                                                  const css::Value &value) noexcept
   {
     if (value.ValueId() == css::ValueId::Auto)
     {
@@ -53,7 +54,7 @@ namespace krys::web::style
     const auto &thumb = pair->First();
     const auto &track = pair->Second();
 
-    return ScrollbarColor::Parts {
+    return css::computed::ScrollbarColor::Parts {
       .Thumb = ConvertCSSValueToStyle<css::computed::Color>(state, thumb),
       .Track = ConvertCSSValueToStyle<css::computed::Color>(state, track),
     };
@@ -61,8 +62,10 @@ namespace krys::web::style
 
   // MARK: - Blending
 
-  bool Blending<ScrollbarColor>::Equals(const ScrollbarColor &a, const ScrollbarColor &b,
-                                        const RenderStyle &aStyle, const RenderStyle &bStyle) noexcept
+  bool Blending<css::computed::ScrollbarColor>::Equals(const css::computed::ScrollbarColor &a,
+                                                       const css::computed::ScrollbarColor &b,
+                                                       const RenderStyle &aStyle,
+                                                       const RenderStyle &bStyle) noexcept
   {
     bool aAuto = a.IsAuto();
     bool bAuto = b.IsAuto();
@@ -76,15 +79,16 @@ namespace krys::web::style
            && style::EqualsForBlending(a.TryValue()->Track, b.TryValue()->Track, aStyle, bStyle);
   }
 
-  bool Blending<ScrollbarColor>::CanBlend(const ScrollbarColor &a, const ScrollbarColor &b) noexcept
+  bool Blending<css::computed::ScrollbarColor>::CanBlend(const css::computed::ScrollbarColor &a,
+                                                         const css::computed::ScrollbarColor &b) noexcept
   {
     return !a.IsAuto() && !b.IsAuto() && style::CanBlend(a.TryValue()->Thumb, b.TryValue()->Thumb)
            && style::CanBlend(a.TryValue()->Track, b.TryValue()->Track);
   }
 
-  ScrollbarColor Blending<ScrollbarColor>::Blend(const ScrollbarColor &a, const ScrollbarColor &b,
-                                                 const RenderStyle &aStyle, const RenderStyle &bStyle,
-                                                 const BlendingContext &context) noexcept
+  css::computed::ScrollbarColor Blending<css::computed::ScrollbarColor>::Blend(
+    const css::computed::ScrollbarColor &a, const css::computed::ScrollbarColor &b, const RenderStyle &aStyle,
+    const RenderStyle &bStyle, const BlendingContext &context) noexcept
   {
     if (!style::CanBlend(a, b))
     {
@@ -92,7 +96,7 @@ namespace krys::web::style
       return context.Progress ? b : a;
     }
 
-    return ScrollbarColor::Parts {
+    return css::computed::ScrollbarColor::Parts {
       .Thumb = style::Blend(a.TryValue()->Thumb, b.TryValue()->Thumb, aStyle, bStyle, context),
       .Track = style::Blend(a.TryValue()->Track, b.TryValue()->Track, aStyle, bStyle, context),
     };

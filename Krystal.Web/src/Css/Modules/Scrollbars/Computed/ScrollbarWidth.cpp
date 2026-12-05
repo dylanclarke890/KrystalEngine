@@ -23,7 +23,7 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Scrollbars/ScrollbarWidth.hpp"
+#include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp"
 
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
@@ -32,21 +32,24 @@ namespace krys::web::style
 {
   // MARK: - Conversion
 
-  ScrollbarWidth CSSValueConversion<ScrollbarWidth>::operator()(BuilderState &state,
-                                                                const css::Value &value) noexcept
+  css::computed::ScrollbarWidth
+    CSSValueConversion<css::computed::ScrollbarWidth>::operator()(BuilderState &state,
+                                                                  const css::Value &value) noexcept
   {
     auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
     if (!primitiveValue)
     {
-      return ScrollbarWidth::Auto;
+      return css::computed::ScrollbarWidth::Auto;
     }
 
     switch (primitiveValue->ValueId())
     {
-      case css::ValueId::Auto: return ScrollbarWidth::Auto;
-      case css::ValueId::Thin: return ScrollbarWidth::Thin;
-      case css::ValueId::None: return ScrollbarWidth::None;
-      default:                 state.SetCurrentPropertyInvalidAtComputedValueTime(); return ScrollbarWidth::Auto;
+      case css::ValueId::Auto: return css::computed::ScrollbarWidth::Auto;
+      case css::ValueId::Thin: return css::computed::ScrollbarWidth::Thin;
+      case css::ValueId::None: return css::computed::ScrollbarWidth::None;
+      default:
+        state.SetCurrentPropertyInvalidAtComputedValueTime();
+        return css::computed::ScrollbarWidth::Auto;
     }
   }
 }
