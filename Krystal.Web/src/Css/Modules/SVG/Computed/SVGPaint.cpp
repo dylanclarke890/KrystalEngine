@@ -31,9 +31,9 @@
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  KRYS_NODISCARD bool ContainsCurrentColor(const css::computed::SVGPaint &paint) noexcept
+  KRYS_NODISCARD bool ContainsCurrentColor(const SVGPaint &paint) noexcept
   {
     if (auto color = paint.TryAnyColor())
     {
@@ -41,7 +41,10 @@ namespace krys::web::style
     }
     return false;
   }
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
   css::computed::SVGPaint
     CSSValueConversion<css::computed::SVGPaint>::operator()(BuilderState &state,

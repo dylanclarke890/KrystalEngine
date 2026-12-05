@@ -117,9 +117,9 @@ namespace krys::web::style::tests
     auto order = Convert<css::computed::SVGPaintOrder>(PropertyId::PaintOrder, u8"markers stroke");
     CHECK(Serialised(order) == "markers stroke");
     auto types = order.PaintTypes();
-    CHECK(types[0] == PaintType::Markers);
-    CHECK(types[1] == PaintType::Stroke);
-    CHECK(types[2] == PaintType::Fill);
+    CHECK(types[0] == css::computed::PaintType::Markers);
+    CHECK(types[1] == css::computed::PaintType::Stroke);
+    CHECK(types[2] == css::computed::PaintType::Fill);
   }
 
   TEST_CASE_METHOD(BuilderFixture, "Style SVG path data", "[Style][Values][SVG]")
