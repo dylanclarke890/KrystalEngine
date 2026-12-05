@@ -313,6 +313,17 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Values/Computed/PrimitiveNumeric.cpp
   tests/Css/Modules/Values/Computed/Url.cpp
   tests/Css/Modules/Values/NumericRaw.cpp
+  tests/Css/Modules/Values/Parsing/Attr.cpp
+  tests/Css/Modules/Values/Parsing/Definitions.cpp
+  tests/Css/Modules/Values/Parsing/Ident.cpp
+  tests/Css/Modules/Values/Parsing/MetaConsumer.cpp
+  tests/Css/Modules/Values/Parsing/Percentage.cpp
+  tests/Css/Modules/Values/Parsing/Position.cpp
+  tests/Css/Modules/Values/Parsing/Primitives.cpp
+  tests/Css/Modules/Values/Parsing/PrimitiveValue.cpp
+  tests/Css/Modules/Values/Parsing/Ratio.cpp
+  tests/Css/Modules/Values/Parsing/String.cpp
+  tests/Css/Modules/Values/Parsing/Url.cpp
   tests/Css/Modules/Values/Specified/NumericTypesSerialisation.cpp
   tests/Css/Modules/Values/Specified/Position.cpp
   tests/Css/Modules/Values/Specified/PrimitiveNumeric.cpp
@@ -327,20 +338,9 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Geometry/DOMPoint.cpp
   tests/Geometry/DOMQuad.cpp
   tests/Geometry/DOMRectList.cpp
-  tests/Css/Properties/Consumers/Attr.cpp
-  tests/Css/Properties/Consumers/Definitions.cpp
-  tests/Css/Properties/Consumers/Ident.cpp
   tests/Css/Properties/Consumers/List.cpp
-  tests/Css/Properties/Consumers/MetaConsumer.cpp
-  tests/Css/Properties/Consumers/Percentage.cpp
-  tests/Css/Properties/Consumers/Position.cpp
-  tests/Css/Properties/Consumers/Primitives.cpp
-  tests/Css/Properties/Consumers/PrimitiveValue.cpp
-  tests/Css/Properties/Consumers/Ratio.cpp
-  tests/Css/Properties/Consumers/String.cpp
   tests/Css/Properties/Consumers/Syntax.cpp
   tests/Css/Properties/Consumers/UnicodeRange.cpp
-  tests/Css/Properties/Consumers/Url.cpp
   tests/Css/Properties/Property.cpp
   tests/Css/Properties/PropertyInitialValues.cpp
   tests/Css/Properties/PropertyParser.cpp

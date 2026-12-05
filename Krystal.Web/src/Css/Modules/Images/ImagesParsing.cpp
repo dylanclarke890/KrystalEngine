@@ -29,22 +29,22 @@
 #include "Krystal.Web/Css/Modules/FilterEffects/FilterEffectsParsing.hpp"
 #include "Krystal.Web/Css/Modules/FilterEffects/Specified/Filter.hpp"
 #include "Krystal.Web/Css/Modules/Images/Specified/Gradient.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/AngleDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/AnglePercentageDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/LengthDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/LengthPercentageDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/Percentage.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/PercentageDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/Position.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/ResolutionDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/String.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/AngleDefinitions.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/AnglePercentageDefinitions.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/LengthDefinitions.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/LengthPercentageDefinitions.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/NumberDefinitions.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Percentage.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/PercentageDefinitions.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Position.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Primitives.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/ResolutionDefinitions.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/String.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Url.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/CrossFadeValue.hpp"
@@ -1057,7 +1057,8 @@ namespace krys::web::css
       if (tokens.Peek().Type() == TokenType::String
           && allowedImageTypes.contains(AllowedImageType::RawStringAsUrl))
       {
-        auto imageUrl = css::specified::CompleteUrl(CSSOMString(tokens.Peek().IdentCodePoints()), state.Context);
+        auto imageUrl =
+          css::specified::CompleteUrl(CSSOMString(tokens.Peek().IdentCodePoints()), state.Context);
         if (!imageUrl)
         {
           return nullptr;

@@ -861,6 +861,31 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Values/Computed/Url.hpp
   include/Krystal.Web/Css/Modules/Values/NumericCategory.hpp
   include/Krystal.Web/Css/Modules/Values/NumericRaw.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/AngleDefinitions.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/AnglePercentageDefinitions.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/Attr.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/FlexDefinitions.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/FrequencyDefinitions.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/IntegerDefinitions.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/LengthDefinitions.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/LengthPercentageDefinitions.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/MetaResolver.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/Percentage.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/PercentageDefinitions.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/Position.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/Ratio.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/ResolutionDefinitions.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/String.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/SymbolDefinitions.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/TimeDefinitions.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/Url.hpp
   include/Krystal.Web/Css/Modules/Values/Range.hpp
   include/Krystal.Web/Css/Modules/Values/Specified/Concepts.hpp
   include/Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp
@@ -967,35 +992,10 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Syntax/VariableParser.hpp
   include/Krystal.Web/Css/Values/KeywordMappings.hpp
   include/Krystal.Web/Css/Values/PrimitiveValueMappings.hpp
-  include/Krystal.Web/Css/Properties/Consumers/AngleDefinitions.hpp
-  include/Krystal.Web/Css/Properties/Consumers/AnglePercentageDefinitions.hpp
-  include/Krystal.Web/Css/Properties/Consumers/Attr.hpp
-  include/Krystal.Web/Css/Properties/Consumers/FlexDefinitions.hpp
-  include/Krystal.Web/Css/Properties/Consumers/FrequencyDefinitions.hpp
-  include/Krystal.Web/Css/Properties/Consumers/Ident.hpp
-  include/Krystal.Web/Css/Properties/Consumers/IntegerDefinitions.hpp
-  include/Krystal.Web/Css/Properties/Consumers/KeywordDefinitions.hpp
-  include/Krystal.Web/Css/Properties/Consumers/LengthDefinitions.hpp
-  include/Krystal.Web/Css/Properties/Consumers/LengthPercentageDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/List.hpp
-  include/Krystal.Web/Css/Properties/Consumers/MetaConsumer.hpp
-  include/Krystal.Web/Css/Properties/Consumers/MetaConsumerDefinitions.hpp
-  include/Krystal.Web/Css/Properties/Consumers/MetaResolver.hpp
-  include/Krystal.Web/Css/Properties/Consumers/NumberDefinitions.hpp
-  include/Krystal.Web/Css/Properties/Consumers/Percentage.hpp
-  include/Krystal.Web/Css/Properties/Consumers/PercentageDefinitions.hpp
-  include/Krystal.Web/Css/Properties/Consumers/Position.hpp
-  include/Krystal.Web/Css/Properties/Consumers/Primitives.hpp
-  include/Krystal.Web/Css/Properties/Consumers/PrimitiveValue.hpp
   include/Krystal.Web/Css/Properties/Consumers/Quads.hpp
-  include/Krystal.Web/Css/Properties/Consumers/Ratio.hpp
-  include/Krystal.Web/Css/Properties/Consumers/ResolutionDefinitions.hpp
-  include/Krystal.Web/Css/Properties/Consumers/String.hpp
-  include/Krystal.Web/Css/Properties/Consumers/SymbolDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/Syntax.hpp
-  include/Krystal.Web/Css/Properties/Consumers/TimeDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/UnicodeRange.hpp
-  include/Krystal.Web/Css/Properties/Consumers/Url.hpp
   include/Krystal.Web/Css/Modules/Fonts/FontVariantLigaturesParser.hpp
   include/Krystal.Web/Css/Modules/Fonts/FontVariantNumericParser.hpp
   include/Krystal.Web/Css/Properties/ImmutableStyleProperties.hpp
@@ -1449,6 +1449,15 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Values/Computed/Ratio.cpp
   src/Css/Modules/Values/Computed/UnevaluatedCalc.cpp
   src/Css/Modules/Values/Computed/Url.cpp
+  src/Css/Modules/Values/Parsing/Attr.cpp
+  src/Css/Modules/Values/Parsing/Ident.cpp
+  src/Css/Modules/Values/Parsing/Percentage.cpp
+  src/Css/Modules/Values/Parsing/Position.cpp
+  src/Css/Modules/Values/Parsing/Primitives.cpp
+  src/Css/Modules/Values/Parsing/Ratio.cpp
+  src/Css/Modules/Values/Parsing/String.cpp
+  src/Css/Modules/Values/Parsing/Symbol.cpp
+  src/Css/Modules/Values/Parsing/Url.cpp
   src/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.cpp
   src/Css/Modules/Values/Specified/NumericTypesSerialisation.cpp
   src/Css/Modules/Values/Specified/NumericTypesSymbolReplacement.cpp
@@ -1508,17 +1517,8 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/CSSOM/MediaList.cpp
   src/Css/CSSOM/MediaQueryList.cpp
   src/Css/CSSOM/MediaQueryListEvent.cpp
-  src/Css/Properties/Consumers/Attr.cpp
-  src/Css/Properties/Consumers/Ident.cpp
-  src/Css/Properties/Consumers/Percentage.cpp
-  src/Css/Properties/Consumers/Position.cpp
-  src/Css/Properties/Consumers/Primitives.cpp
-  src/Css/Properties/Consumers/Ratio.cpp
-  src/Css/Properties/Consumers/String.cpp
-  src/Css/Properties/Consumers/Symbol.cpp
   src/Css/Properties/Consumers/Syntax.cpp
   src/Css/Properties/Consumers/UnicodeRange.cpp
-  src/Css/Properties/Consumers/Url.cpp
   src/Css/Properties/ImmutableStyleProperties.cpp
   src/Css/Properties/MutableStyleProperties.cpp
   src/Css/Properties/Property.cpp

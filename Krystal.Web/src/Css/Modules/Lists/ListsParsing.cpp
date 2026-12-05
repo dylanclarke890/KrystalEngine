@@ -24,10 +24,10 @@
  */
 
 #include "Krystal.Web/Css/Modules/Lists/ListsParsing.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/IntegerDefinitions.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/String.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/IntegerDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/String.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"

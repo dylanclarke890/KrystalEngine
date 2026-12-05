@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Css/Modules/Scrollbars/ScrollbarsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"

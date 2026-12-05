@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/Modules/AnchorPosition/PositionTryParsing.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/AnchorPositionParsing.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/List.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
