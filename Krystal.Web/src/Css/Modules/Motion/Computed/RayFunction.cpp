@@ -23,15 +23,17 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Motion/RayFunction.hpp"
+#include "Krystal.Web/Css/Modules/Motion/Computed/RayFunction.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesSerialisation.hpp"
 
 namespace krys::web::style
 {
-  void Serialiser<Ray>::operator()(StringBuilder &builder, const css::SerialisationContext &context,
-                                   const RenderStyle &style, const Ray &value) noexcept
+  void Serialiser<css::computed::Ray>::operator()(StringBuilder &builder,
+                                                  const css::SerialisationContext &context,
+                                                  const RenderStyle &style,
+                                                  const css::computed::Ray &value) noexcept
   {
     // ray() = ray( <angle> && <ray-size>? && contain? && [at <position>]? )
     // https://drafts.csswg.org/motion-1/#ray-function

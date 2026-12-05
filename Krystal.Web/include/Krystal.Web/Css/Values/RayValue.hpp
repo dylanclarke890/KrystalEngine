@@ -29,7 +29,7 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/Values/Motion/RayFunction.hpp"
+#include "Krystal.Web/Css/Modules/Motion/Specified/RayFunction.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
@@ -40,16 +40,16 @@ namespace krys::web::css
   class RayValue final : public Value
   {
   private:
-    RayFunction _ray;
+    css::specified::RayFunction _ray;
     CSSBoxType _coordinateBox;
 
-    RayValue(RayFunction &&ray, CSSBoxType coordinateBox) noexcept;
+    RayValue(css::specified::RayFunction &&ray, CSSBoxType coordinateBox) noexcept;
 
   public:
-    KRYS_NODISCARD static Ref<RayValue> Create(RayFunction ray,
+    KRYS_NODISCARD static Ref<RayValue> Create(css::specified::RayFunction ray,
                                                CSSBoxType coordinateBox = CSSBoxType::BoxMissing) noexcept;
 
-    KRYS_NODISCARD const RayFunction &GetRay() const noexcept
+    KRYS_NODISCARD const css::specified::RayFunction &GetRay() const noexcept
     {
       return _ray;
     }

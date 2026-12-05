@@ -145,6 +145,11 @@ namespace krys::web
     struct MaximumLines;
     struct MaximumSize;
     struct MinimumSize;
+    struct OffsetAnchor;
+    struct OffsetDistance;
+    struct OffsetPath;
+    struct OffsetPosition;
+    struct OffsetRotate;
     struct Opacity;
     struct Orphans;
     struct PaddingEdge;
@@ -222,11 +227,6 @@ namespace krys::web
     struct MaskLayer;
     struct MathDepth;
     struct NameScope;
-    struct OffsetAnchor;
-    struct OffsetDistance;
-    struct OffsetPath;
-    struct OffsetPosition;
-    struct OffsetRotate;
     struct Perspective;
     struct Position;
     struct PositionAnchor;

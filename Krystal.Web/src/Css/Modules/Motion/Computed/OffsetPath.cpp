@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Motion/OffsetPath.hpp"
+#include "Krystal.Web/Css/Modules/Motion/Computed/OffsetPath.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
@@ -36,14 +36,17 @@ namespace krys::web::style
 {
   // MARK: - Conversion
 
-  OffsetPath CSSValueConversion<OffsetPath>::operator()(BuilderState &state, const css::Value &value) noexcept
+  css::computed::OffsetPath
+    CSSValueConversion<css::computed::OffsetPath>::operator()(BuilderState &state,
+                                                              const css::Value &value) noexcept
   {
-    return OffsetPath {
+    return css::computed::OffsetPath {
       ConvertCSSValueToStyle<RefPtr<PathOperation>>(state, value, SupportRayPathOperation::Yes)};
   }
 
-  Ref<css::Value> CSSValueCreation<OffsetPath>::operator()(css::ValuePool &pool, const RenderStyle &style,
-                                                           const OffsetPath &value) noexcept
+  Ref<css::Value>
+    CSSValueCreation<css::computed::OffsetPath>::operator()(css::ValuePool &pool, const RenderStyle &style,
+                                                            const css::computed::OffsetPath &value) noexcept
   {
     return krys::SwitchOn(
       value, [&](const BasicShapePath &path)
@@ -53,8 +56,10 @@ namespace krys::web::style
 
   // MARK: - Serialization
 
-  void Serialiser<OffsetPath>::operator()(StringBuilder &builder, const css::SerialisationContext &context,
-                                          const RenderStyle &style, const OffsetPath &value) noexcept
+  void Serialiser<css::computed::OffsetPath>::operator()(StringBuilder &builder,
+                                                         const css::SerialisationContext &context,
+                                                         const RenderStyle &style,
+                                                         const css::computed::OffsetPath &value) noexcept
   {
     return krys::SwitchOn(
       value, [&](const BasicShapePath &path)
@@ -64,7 +69,8 @@ namespace krys::web::style
 
   // MARK: - Blending
 
-  bool Blending<OffsetPath>::CanBlend(const OffsetPath &a, const OffsetPath &b) noexcept
+  bool Blending<css::computed::OffsetPath>::CanBlend(const css::computed::OffsetPath &a,
+                                                     const css::computed::OffsetPath &b) noexcept
   {
     if (a.IsNone() || b.IsNone())
     {
@@ -74,8 +80,10 @@ namespace krys::web::style
     return a._operation->CanBlend(*b._operation);
   }
 
-  OffsetPath Blending<OffsetPath>::Blend(const OffsetPath &a, const OffsetPath &b,
-                                         const BlendingContext &context) noexcept
+  css::computed::OffsetPath
+    Blending<css::computed::OffsetPath>::Blend(const css::computed::OffsetPath &a,
+                                               const css::computed::OffsetPath &b,
+                                               const BlendingContext &context) noexcept
   {
     if (context.IsDiscrete)
     {
@@ -84,12 +92,13 @@ namespace krys::web::style
     }
 
     krys_debug_assert(CanBlend(a, b));
-    return OffsetPath {a._operation->Blend(b._operation.get(), context)};
+    return css::computed::OffsetPath {a._operation->Blend(b._operation.get(), context)};
   }
 
   // MARK: - Platform
 
-  RefPtr<PathOperation> ToPlatform<OffsetPath>::operator()(const OffsetPath &value) noexcept
+  RefPtr<PathOperation>
+    ToPlatform<css::computed::OffsetPath>::operator()(const css::computed::OffsetPath &value) noexcept
   {
     return value._operation;
   }

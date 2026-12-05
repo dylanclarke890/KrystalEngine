@@ -28,13 +28,13 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Motion/RayFunction.hpp"
+#include "Krystal.Web/Css/Modules/Motion/Specified/RayFunction.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 #include "Krystal.Web/Style/Values/Primitives/Position.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  using RaySize = css::RaySize;
+  using RaySize = css::specified::RaySize;
 
   // ray() = ray( <angle> && <ray-size>? && contain? && [at <position>]? )
   // <ray-size> = closest-side | closest-corner | farthest-side | farthest-corner | sides
@@ -71,17 +71,20 @@ namespace krys::web::style
       return value.Position;
     }
   }
+}
 
-  KRYS_DEFINE_TYPE_MAPPING(css::Ray, Ray)
+namespace krys::web::style
+{
+  KRYS_DEFINE_TYPE_MAPPING(css::specified::Ray, css::computed::Ray)
 
   // MARK: Serialization
 
   template <>
-  struct Serialiser<Ray>
+  struct Serialiser<css::computed::Ray>
   {
     void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
-                    const Ray &) noexcept;
+                    const css::computed::Ray &) noexcept;
   };
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::style::Ray, 4)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Ray, 4)

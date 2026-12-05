@@ -29,7 +29,7 @@
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'offset-rotate'> = [ auto | reverse ] || <angle>
   // https://drafts.csswg.org/motion-1/#propdef-offset-rotate
@@ -79,27 +79,30 @@ namespace krys::web::style
     Angle _angle;
     Maybe<css::keywords::Auto> _autoKeyword;
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<OffsetRotate>
+  struct CSSValueConversion<css::computed::OffsetRotate>
   {
-    KRYS_NODISCARD OffsetRotate operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::OffsetRotate operator()(BuilderState &, const css::Value &) noexcept;
   };
 
   // MARK: - Blending
 
   template <>
-  struct Blending<OffsetRotate>
+  struct Blending<css::computed::OffsetRotate>
   {
-    KRYS_NODISCARD static bool CanBlend(const OffsetRotate &, const OffsetRotate &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const css::computed::OffsetRotate &,
+                                        const css::computed::OffsetRotate &) noexcept;
 
-    KRYS_NODISCARD OffsetRotate Blend(const OffsetRotate &, const OffsetRotate &,
-                                      const BlendingContext &) noexcept;
+    KRYS_NODISCARD css::computed::OffsetRotate Blend(const css::computed::OffsetRotate &,
+                                                     const css::computed::OffsetRotate &,
+                                                     const BlendingContext &) noexcept;
   };
-
-  // MARK: - Evaluation
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::OffsetRotate)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::OffsetRotate)

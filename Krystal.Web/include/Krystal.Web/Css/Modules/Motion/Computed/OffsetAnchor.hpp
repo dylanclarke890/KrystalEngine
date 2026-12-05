@@ -27,25 +27,21 @@
 #include "Krystal.Web/Style/Values/Primitives/Position.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  // <'offset-position'> = auto | normal | <position>
-  // https://drafts.csswg.org/motion-1/#propdef-offset-position
-  struct OffsetPosition
+  // <'offset-anchor'> = auto | <position>
+  // https://drafts.csswg.org/motion-1/#propdef-offset-anchor
+  struct OffsetAnchor
   {
-    OffsetPosition(css::keywords::Auto keyword) noexcept : _value {keyword}
+    OffsetAnchor(css::keywords::Auto keyword) noexcept : _value {keyword}
     {
     }
 
-    OffsetPosition(css::keywords::Normal keyword) noexcept : _value {keyword}
+    OffsetAnchor(style::Position &&position) noexcept : _value {krys::move(position)}
     {
     }
 
-    OffsetPosition(Position &&position) noexcept : _value {krys::move(position)}
-    {
-    }
-
-    OffsetPosition(const Position &position) noexcept : _value {position}
+    OffsetAnchor(const style::Position &position) noexcept : _value {position}
     {
     }
 
@@ -54,19 +50,14 @@ namespace krys::web::style
       return HoldsAlternative<css::keywords::Auto>();
     }
 
-    KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsNormal() const noexcept
-    {
-      return HoldsAlternative<css::keywords::Normal>();
-    }
-
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsPosition() const noexcept
     {
-      return HoldsAlternative<Position>();
+      return HoldsAlternative<style::Position>();
     }
 
-    KRYS_NODISCARD Maybe<Position> TryPosition() const noexcept
+    KRYS_NODISCARD Maybe<style::Position> TryPosition() const noexcept
     {
-      return IsPosition() ? Maybe(std::get<Position>(_value)) : std::nullopt;
+      return IsPosition() ? Maybe(std::get<style::Position>(_value)) : std::nullopt;
     }
 
     template <typename>
@@ -75,47 +66,51 @@ namespace krys::web::style
     template <typename... F>
     KRYS_NODISCARD decltype(auto) SwitchOn(F &&...) const noexcept;
 
-    KRYS_NODISCARD bool operator==(const OffsetPosition &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const OffsetAnchor &) const noexcept = default;
 
   private:
-    Variant<css::keywords::Auto, css::keywords::Normal, Position> _value;
+    Variant<css::keywords::Auto, style::Position> _value;
   };
 
   template <typename T>
-  bool OffsetPosition::HoldsAlternative() const noexcept
+  bool OffsetAnchor::HoldsAlternative() const noexcept
   {
     return std::holds_alternative<T>(_value);
   }
 
   template <typename... F>
-  decltype(auto) OffsetPosition::SwitchOn(F &&...f) const noexcept
+  decltype(auto) OffsetAnchor::SwitchOn(F &&...f) const noexcept
   {
     return krys::SwitchOn(_value, std::forward<F>(f)...);
   }
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<OffsetPosition>
+  struct CSSValueConversion<css::computed::OffsetAnchor>
   {
-    KRYS_NODISCARD OffsetPosition operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::OffsetAnchor operator()(BuilderState &, const css::Value &) noexcept;
   };
 
   // MARK: - Blending
 
   template <>
-  struct Blending<OffsetPosition>
+  struct Blending<css::computed::OffsetAnchor>
   {
-    KRYS_NODISCARD static bool CanBlend(const OffsetPosition &, const OffsetPosition &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const css::computed::OffsetAnchor &,
+                                        const css::computed::OffsetAnchor &) noexcept;
 
-    KRYS_NODISCARD bool RequiresInterpolationForAccumulativeIteration(const OffsetPosition &,
-                                                                      const OffsetPosition &) noexcept;
+    KRYS_NODISCARD bool
+      RequiresInterpolationForAccumulativeIteration(const css::computed::OffsetAnchor &,
+                                                    const css::computed::OffsetAnchor &) noexcept;
 
-    KRYS_NODISCARD OffsetPosition Blend(const OffsetPosition &, const OffsetPosition &,
-                                        const BlendingContext &) noexcept;
+    KRYS_NODISCARD css::computed::OffsetAnchor Blend(const css::computed::OffsetAnchor &,
+                                                     const css::computed::OffsetAnchor &,
+                                                     const BlendingContext &) noexcept;
   };
-
-  // MARK: - Evaluation
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::OffsetPosition)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::OffsetAnchor)

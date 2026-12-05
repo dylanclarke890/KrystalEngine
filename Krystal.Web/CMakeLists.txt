@@ -480,6 +480,14 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Lists/Computed/ListStylePosition.hpp
   include/Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp
   include/Krystal.Web/Css/Modules/Lists/ListsParsing.hpp
+  include/Krystal.Web/Css/Modules/Motion/Computed/OffsetAnchor.hpp
+  include/Krystal.Web/Css/Modules/Motion/Computed/OffsetDistance.hpp
+  include/Krystal.Web/Css/Modules/Motion/Computed/OffsetPath.hpp
+  include/Krystal.Web/Css/Modules/Motion/Computed/OffsetPosition.hpp
+  include/Krystal.Web/Css/Modules/Motion/Computed/OffsetRotate.hpp
+  include/Krystal.Web/Css/Modules/Motion/Computed/RayFunction.hpp
+  include/Krystal.Web/Css/Modules/Motion/MotionParsing.hpp
+  include/Krystal.Web/Css/Modules/Motion/Specified/RayFunction.hpp
   include/Krystal.Web/Css/Modules/Overflow/Computed/BlockEllipsis.hpp
   include/Krystal.Web/Css/Modules/Overflow/Computed/MaximumLines.hpp
   include/Krystal.Web/Css/Modules/Overflow/Computed/Overflow.hpp
@@ -651,7 +659,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Properties/Consumers/MetaConsumer.hpp
   include/Krystal.Web/Css/Properties/Consumers/MetaConsumerDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/MetaResolver.hpp
-  include/Krystal.Web/Css/Properties/Consumers/Motion.hpp
   include/Krystal.Web/Css/Properties/Consumers/NumberDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/Percentage.hpp
   include/Krystal.Web/Css/Properties/Consumers/PercentageDefinitions.hpp
@@ -782,7 +789,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/ImageSetOptionValue.hpp
   include/Krystal.Web/Css/Values/ImageSetValue.hpp
   include/Krystal.Web/Css/Values/ImageValue.hpp
-  include/Krystal.Web/Css/Values/Motion/RayFunction.hpp
   include/Krystal.Web/Css/Values/NoConversionDataRequiredTag.hpp
   include/Krystal.Web/Css/Values/OffsetRotateValue.hpp
   include/Krystal.Web/Css/Values/PaintImageValue.hpp
@@ -952,6 +958,13 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Highlights/HighlightRegistry.cpp
   src/Css/Modules/Lists/Computed/ListStyleType.cpp
   src/Css/Modules/Lists/ListsParsing.cpp
+  src/Css/Modules/Motion/Computed/OffsetAnchor.cpp
+  src/Css/Modules/Motion/Computed/OffsetPath.cpp
+  src/Css/Modules/Motion/Computed/OffsetPosition.cpp
+  src/Css/Modules/Motion/Computed/OffsetRotate.cpp
+  src/Css/Modules/Motion/Computed/RayFunction.cpp
+  src/Css/Modules/Motion/MotionParsing.cpp
+  src/Css/Modules/Motion/Specified/RayFunction.cpp
   src/Css/Modules/Overflow/Computed/BlockEllipsis.cpp
   src/Css/Modules/Overflow/Computed/ScrollbarGutter.cpp
   src/Css/Modules/Overflow/OverflowParsing.cpp
@@ -1062,7 +1075,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Properties/Consumers/Image.cpp
   src/Css/Properties/Consumers/Inline.cpp
   src/Css/Properties/Consumers/Masking.cpp
-  src/Css/Properties/Consumers/Motion.cpp
   src/Css/Properties/Consumers/Percentage.cpp
   src/Css/Properties/Consumers/Position.cpp
   src/Css/Properties/Consumers/PositionTry.cpp
@@ -1164,7 +1176,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/ImageSetOptionValue.cpp
   src/Css/Values/ImageSetValue.cpp
   src/Css/Values/ImageValue.cpp
-  src/Css/Values/Motion/RayFunction.cpp
   src/Css/Values/OffsetRotateValue.cpp
   src/Css/Values/PaintImageValue.cpp
   src/Css/Values/PathValue.cpp
@@ -3356,12 +3367,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/Masking/MaskLayers.hpp
   include/Krystal.Web/Style/Values/Masking/MaskMode.hpp
   include/Krystal.Web/Style/Values/Math/MathDepth.hpp
-  include/Krystal.Web/Style/Values/Motion/OffsetAnchor.hpp
-  include/Krystal.Web/Style/Values/Motion/OffsetDistance.hpp
-  include/Krystal.Web/Style/Values/Motion/OffsetPath.hpp
-  include/Krystal.Web/Style/Values/Motion/OffsetPosition.hpp
-  include/Krystal.Web/Style/Values/Motion/OffsetRotate.hpp
-  include/Krystal.Web/Style/Values/Motion/RayFunction.hpp
   include/Krystal.Web/Style/Values/Multicol/ColumnCount.hpp
   include/Krystal.Web/Style/Values/Multicol/ColumnWidth.hpp
   include/Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp
@@ -3611,11 +3616,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/Masking/MaskLayer.cpp
   src/Style/Values/Masking/MaskMode.cpp
   src/Style/Values/Math/MathDepth.cpp
-  src/Style/Values/Motion/OffsetAnchor.cpp
-  src/Style/Values/Motion/OffsetPath.cpp
-  src/Style/Values/Motion/OffsetPosition.cpp
-  src/Style/Values/Motion/OffsetRotate.cpp
-  src/Style/Values/Motion/RayFunction.cpp
   src/Style/Values/Multicol/ColumnCount.cpp
   src/Style/Values/Multicol/ColumnWidth.cpp
   src/Style/Values/NonStandard/WebKitLocale.cpp

@@ -6,9 +6,11 @@ namespace krys::web::css::tests
 {
   namespace
   {
-    RayFunction MakeRay(Angle<> angle, RaySize size = keywords::ClosestSide {})
+    css::specified::RayFunction MakeRay(Angle<> angle,
+                                        css::specified::RaySize size = keywords::ClosestSide {})
     {
-      return RayFunction {.Parameters = Ray {.Angle = krys::move(angle), .Size = size}};
+      return css::specified::RayFunction {.Parameters =
+                                            css::specified::Ray {.Angle = krys::move(angle), .Size = size}};
     }
   }
 

@@ -32,6 +32,11 @@
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/Contain.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContainerName.hpp"
+#include "Krystal.Web/Css/Modules/Motion/Computed/OffsetAnchor.hpp"
+#include "Krystal.Web/Css/Modules/Motion/Computed/OffsetDistance.hpp"
+#include "Krystal.Web/Css/Modules/Motion/Computed/OffsetPath.hpp"
+#include "Krystal.Web/Css/Modules/Motion/Computed/OffsetPosition.hpp"
+#include "Krystal.Web/Css/Modules/Motion/Computed/OffsetRotate.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/MaximumLines.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollbarGutter.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp"
@@ -52,11 +57,6 @@
 #include "Krystal.Web/Style/Values/Masking/Clip.hpp"
 #include "Krystal.Web/Style/Values/Masking/ClipPath.hpp"
 #include "Krystal.Web/Style/Values/Masking/MaskBorder.hpp"
-#include "Krystal.Web/Style/Values/Motion/OffsetAnchor.hpp"
-#include "Krystal.Web/Style/Values/Motion/OffsetDistance.hpp"
-#include "Krystal.Web/Style/Values/Motion/OffsetPath.hpp"
-#include "Krystal.Web/Style/Values/Motion/OffsetPosition.hpp"
-#include "Krystal.Web/Style/Values/Motion/OffsetRotate.hpp"
 #include "Krystal.Web/Style/Values/PointerEvents/TouchAction.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 #include "Krystal.Web/Style/Values/Rhythm/BlockStepSize.hpp"
@@ -169,11 +169,11 @@ namespace krys::web
 
     style::ItemTolerance ItemTolerance;
 
-    style::OffsetPath OffsetPath;
-    style::OffsetDistance OffsetDistance;
-    style::OffsetPosition OffsetPosition;
-    style::OffsetAnchor OffsetAnchor;
-    style::OffsetRotate OffsetRotate;
+    css::computed::OffsetPath OffsetPath;
+    css::computed::OffsetDistance OffsetDistance;
+    css::computed::OffsetPosition OffsetPosition;
+    css::computed::OffsetAnchor OffsetAnchor;
+    css::computed::OffsetRotate OffsetRotate;
 
     css::computed::Color TextDecorationColor;
     style::TextDecorationThickness TextDecorationThickness;

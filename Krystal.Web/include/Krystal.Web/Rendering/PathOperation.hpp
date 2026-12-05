@@ -32,10 +32,10 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Modules/Motion/Computed/RayFunction.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
-#include "Krystal.Web/Style/Values/Motion/RayFunction.hpp"
 #include "Krystal.Web/Style/Values/Primitives/Url.hpp"
 #include "Krystal.Web/Style/Values/Shapes/BasicShape.hpp"
 
@@ -224,18 +224,18 @@ namespace krys::web
   class RayPathOperation final : public PathOperation
   {
   private:
-    style::RayFunction _ray;
+    css::computed::RayFunction _ray;
 
   public:
-    KRYS_NODISCARD static Ref<RayPathOperation> Create(style::RayFunction &&,
+    KRYS_NODISCARD static Ref<RayPathOperation> Create(css::computed::RayFunction &&,
                                                        CSSBoxType = CSSBoxType::BoxMissing) noexcept;
 
-    KRYS_NODISCARD static Ref<RayPathOperation> Create(const style::RayFunction &,
+    KRYS_NODISCARD static Ref<RayPathOperation> Create(const css::computed::RayFunction &,
                                                        CSSBoxType = CSSBoxType::BoxMissing) noexcept;
 
     KRYS_NODISCARD Ref<PathOperation> Clone() const noexcept override;
 
-    KRYS_NODISCARD const style::RayFunction &Ray() const noexcept
+    KRYS_NODISCARD const css::computed::RayFunction &Ray() const noexcept
     {
       return _ray;
     }
@@ -250,7 +250,7 @@ namespace krys::web
     KRYS_NODISCARD bool Equals(const PathOperation &other) const noexcept override;
 
   private:
-    RayPathOperation(style::RayFunction ray, CSSBoxType referenceBox) noexcept
+    RayPathOperation(css::computed::RayFunction ray, CSSBoxType referenceBox) noexcept
         : PathOperation(Type::Ray, referenceBox), _ray(krys::move(ray))
     {
     }

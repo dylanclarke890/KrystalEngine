@@ -435,31 +435,36 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline OffsetAnchor ForwardInheritedValue(const OffsetAnchor &value) noexcept
+  KRYS_NODISCARD inline css::computed::OffsetAnchor
+    ForwardInheritedValue(const css::computed::OffsetAnchor &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline OffsetDistance ForwardInheritedValue(const OffsetDistance &value) noexcept
+  KRYS_NODISCARD inline css::computed::OffsetDistance
+    ForwardInheritedValue(const css::computed::OffsetDistance &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline OffsetPath ForwardInheritedValue(const OffsetPath &value) noexcept
+  KRYS_NODISCARD inline css::computed::OffsetPath
+    ForwardInheritedValue(const css::computed::OffsetPath &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline OffsetPosition ForwardInheritedValue(const OffsetPosition &value) noexcept
+  KRYS_NODISCARD inline css::computed::OffsetPosition
+    ForwardInheritedValue(const css::computed::OffsetPosition &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline OffsetRotate ForwardInheritedValue(const OffsetRotate &value) noexcept
+  KRYS_NODISCARD inline css::computed::OffsetRotate
+    ForwardInheritedValue(const css::computed::OffsetRotate &value) noexcept
   {
     auto copy = value;
     return copy;

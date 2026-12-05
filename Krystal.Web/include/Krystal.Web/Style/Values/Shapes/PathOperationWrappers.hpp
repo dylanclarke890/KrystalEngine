@@ -30,10 +30,14 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Rendering/PathOperation.hpp"
 
+namespace krys::web::css::computed
+{
+  struct OffsetPath;
+}
+
 namespace krys::web::style
 {
   struct ClipPath;
-  struct OffsetPath;
 
   enum class SupportRayPathOperation : bool
   {
@@ -52,7 +56,7 @@ namespace krys::web::style
     {
     }
 
-    KRYS_NODISCARD KRYS_ALWAYS_INLINE const RayFunction &Ray() const noexcept
+    KRYS_NODISCARD KRYS_ALWAYS_INLINE const css::computed::RayFunction &Ray() const noexcept
     {
       return _operation->Ray();
     }
@@ -81,7 +85,7 @@ namespace krys::web::style
 
   private:
     friend ClipPath;
-    friend OffsetPath;
+    friend css::computed::OffsetPath;
 
     friend Maybe<web::Path> TryPath(const RayPath &, const TransformOperationData &) noexcept;
 
@@ -134,7 +138,7 @@ namespace krys::web::style
 
   private:
     friend ClipPath;
-    friend OffsetPath;
+    friend css::computed::OffsetPath;
 
     friend Maybe<web::Path> TryPath(const ReferencePath &, const TransformOperationData &) noexcept;
 
@@ -181,7 +185,7 @@ namespace krys::web::style
 
   private:
     friend ClipPath;
-    friend OffsetPath;
+    friend css::computed::OffsetPath;
 
     friend Maybe<web::Path> TryPath(const BasicShapePath &, const TransformOperationData &) noexcept;
 
@@ -218,7 +222,7 @@ namespace krys::web::style
 
   private:
     friend ClipPath;
-    friend OffsetPath;
+    friend css::computed::OffsetPath;
 
     friend Maybe<web::Path> TryPath(const BoxPath &, const TransformOperationData &) noexcept;
 

@@ -29,7 +29,9 @@
 
 namespace krys::web::css
 {
+  struct PropertyParserResult;
   struct PropertyParserState;
+  class PropertyShorthand;
   class TokenRange;
   class Value;
 
@@ -38,5 +40,14 @@ namespace krys::web::css
     // <'offset-path'> = none | <offset-path> || <coord-box>
     // https://drafts.csswg.org/motion-1/#propdef-offset-path
     KRYS_NODISCARD RefPtr<Value> ConsumeOffsetPath(TokenRange &tokens, PropertyParserState &state) noexcept;
+
+    /// @brief Parses the `offset` shorthand into its longhands.
+    // <'offset'> = [ <'offset-position'>? [ <'offset-path'> [ <'offset-distance'> || <'offset-rotate'> ]? ]?
+    // ]!
+    //              [ / <'offset-anchor'> ]?
+    // https://drafts.csswg.org/motion-1/#propdef-offset
+    KRYS_NODISCARD bool ConsumeOffsetShorthand(TokenRange &tokens, PropertyParserState &state,
+                                               const PropertyShorthand &shorthand,
+                                               PropertyParserResult &result) noexcept;
   }
 }

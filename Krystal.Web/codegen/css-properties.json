@@ -6242,7 +6242,7 @@
         "animation-wrapper-acceleration": "threaded-only",
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::OffsetPath",
+        "render-style-type": "css::computed::OffsetPath",
         "parser-function": "ConsumeOffsetPath",
         "parser-grammar": "none | <ray()> | <path()> | <url> | [ <basic-shape> && <coord-box>? ] | <coord-box>",
         "parser-grammar-unused": true,
@@ -6250,7 +6250,7 @@
       },
       "specification": {
         "module": "css-motion-path",
-        "url": "https://drafts.fxtf.org/motion-1/#offset-path-property"
+        "url": "https://drafts.csswg.org/motion-1/#propdef-offset-path"
       }
     },
     "offset-distance": {
@@ -6260,12 +6260,12 @@
         "animation-wrapper-acceleration": "threaded-only",
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::OffsetDistance",
+        "render-style-type": "css::computed::OffsetDistance",
         "parser-grammar": "<length-percentage>"
       },
       "specification": {
         "module": "css-motion-path",
-        "url": "https://drafts.fxtf.org/motion-1/#offset-distance-property"
+        "url": "https://drafts.csswg.org/motion-1/#propdef-offset-distance"
       }
     },
     "offset-position": {
@@ -6276,12 +6276,12 @@
         "animation-wrapper-acceleration": "threaded-only",
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::OffsetPosition",
+        "render-style-type": "css::computed::OffsetPosition",
         "parser-grammar": "normal | auto | <position>"
       },
       "specification": {
         "module": "css-motion-path",
-        "url": "https://drafts.fxtf.org/motion-1/#offset-position-property"
+        "url": "https://drafts.csswg.org/motion-1/#propdef-offset-position"
       }
     },
     "offset-anchor": {
@@ -6292,12 +6292,12 @@
         "animation-wrapper-acceleration": "threaded-only",
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::OffsetAnchor",
+        "render-style-type": "css::computed::OffsetAnchor",
         "parser-grammar": "auto | <position>"
       },
       "specification": {
         "module": "css-motion-path",
-        "url": "https://drafts.fxtf.org/motion-1/#offset-anchor-property"
+        "url": "https://drafts.csswg.org/motion-1/#propdef-offset-anchor"
       }
     },
     "offset-rotate": {
@@ -6309,12 +6309,12 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::OffsetRotate",
+        "render-style-type": "css::computed::OffsetRotate",
         "parser-grammar": "[ [ auto | reverse ] || <angle> ]@(type=OffsetRotateValue)"
       },
       "specification": {
         "module": "css-motion-path",
-        "url": "https://drafts.fxtf.org/motion-1/#offset-rotate-property"
+        "url": "https://drafts.csswg.org/motion-1/#propdef-offset-rotate"
       }
     },
     "offset": {
@@ -6326,14 +6326,14 @@
           "offset-rotate",
           "offset-anchor"
         ],
-        "parser-function": "ConsumeOffsetShorthand",
+        "parser-function": "parse_property::ConsumeOffsetShorthand",
         "parser-grammar": "[ <'offset-position'>? [ <'offset-path'> [ <'offset-distance'> || <'offset-rotate'> ]? ]? ] [ / <'offset-anchor'> ]?",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
         "module": "css-motion-path",
-        "url": "https://drafts.fxtf.org/motion-1/#offset-shorthand"
+        "url": "https://drafts.csswg.org/motion-1/#propdef-offset"
       }
     },
     "opacity": {
@@ -11736,7 +11736,7 @@
     "css-motion-path": {
       "shortname": "CSS Motion Path",
       "longname": "CSS Motion Path Module",
-      "url": "https://drafts.fxtf.org/motion-1/"
+      "url": "https://drafts.csswg.org/motion-1/"
     },
     "css-multicol": {
       "shortname": "CSS Multi-column Layout",

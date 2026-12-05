@@ -1,5 +1,5 @@
 ﻿/*
- * Copyright (C) 2024 Samuel Weinig <sam@webkit.org>
+ * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -22,39 +22,18 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Values/Motion/RayFunction.hpp"
-#include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/ValueId.hpp"
+#pragma once
 
-namespace krys::web::css
+#include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"
+
+namespace krys::web::css::computed
 {
-  void Serialiser<Ray>::operator()(StringBuilder &builder, const SerialisationContext &context,
-                                   const Ray &value) noexcept
+  // <'offset-distance'> = <length-percentage>
+  // https://drafts.csswg.org/motion-1/#propdef-offset-distance
+  struct OffsetDistance : style::LengthWrapperBase<style::LengthPercentage<>>
   {
-    // ray() = ray( <angle> && <ray-size>? && contain? && [at <position>]? )
-    // https://drafts.csswg.org/motion-1/#ray-function
-
-    Serialise(builder, context, value.Angle);
-
-    if (!std::holds_alternative<keywords::ClosestSide>(value.Size))
-    {
-      builder.Append(u8' ');
-      Serialise(builder, context, value.Size);
-    }
-
-    if (value.Contain)
-    {
-      builder.Append(u8' ');
-      Serialise(builder, context, *value.Contain);
-    }
-
-    if (value.Position)
-    {
-      builder.Append(u8' ');
-      builder.Append(ToLower(ValueId::At));
-      builder.Append(u8' ');
-      Serialise(builder, context, *value.Position);
-    }
-  }
+    using Base::Base;
+  };
 }
+
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::OffsetDistance)

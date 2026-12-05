@@ -1,7 +1,7 @@
-﻿#include "Krystal.Web/Css/Values/Motion/RayFunction.hpp"
-#include "catch2/catch_test_macros.hpp"
+﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/PositionTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/Motion/Specified/RayFunction.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesValueVisitation.hpp"
@@ -13,11 +13,12 @@ namespace krys::web::css::tests
   {
     using LP = LengthPercentage<>;
 
-    RayFunction MakeRay(Angle<> angle, RaySize size = keywords::ClosestSide {},
-                        Maybe<keywords::Contain> contain = {}, Maybe<Position> position = {})
+    css::specified::RayFunction MakeRay(Angle<> angle,
+                                        css::specified::RaySize size = keywords::ClosestSide {},
+                                        Maybe<keywords::Contain> contain = {}, Maybe<Position> position = {})
     {
-      return RayFunction {
-        .Parameters = Ray {
+      return css::specified::RayFunction {
+        .Parameters = css::specified::Ray {
           .Angle = krys::move(angle), .Size = size, .Contain = contain, .Position = krys::move(position)}};
     }
   }

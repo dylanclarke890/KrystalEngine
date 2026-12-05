@@ -141,12 +141,13 @@ namespace krys::web
 
   // MARK: - RayPathOperation
 
-  Ref<RayPathOperation> RayPathOperation::Create(style::RayFunction &&ray, CSSBoxType referenceBox) noexcept
+  Ref<RayPathOperation> RayPathOperation::Create(css::computed::RayFunction &&ray,
+                                                 CSSBoxType referenceBox) noexcept
   {
     return AdoptRef(*new RayPathOperation(krys::move(ray), referenceBox));
   }
 
-  Ref<RayPathOperation> RayPathOperation::Create(const style::RayFunction &ray,
+  Ref<RayPathOperation> RayPathOperation::Create(const css::computed::RayFunction &ray,
                                                  CSSBoxType referenceBox) noexcept
   {
     return AdoptRef(*new RayPathOperation(ray, referenceBox));

@@ -22,50 +22,59 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Motion/OffsetAnchor.hpp"
+#include "Krystal.Web/Css/Modules/Motion/Computed/OffsetPosition.hpp"
 
 #include "Krystal.Web/Css/Values/PositionValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapperBlending.hpp"
+
+#include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesBlending.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
 
-  OffsetAnchor CSSValueConversion<OffsetAnchor>::operator()(BuilderState &state,
-                                                            const css::Value &value) noexcept
+  css::computed::OffsetPosition
+    CSSValueConversion<css::computed::OffsetPosition>::operator()(BuilderState &state,
+                                                                  const css::Value &value) noexcept
   {
     if (value.ValueId() == css::ValueId::Auto)
     {
-      return OffsetAnchor {css::keywords::Auto {}};
+      return css::computed::OffsetPosition {css::keywords::Auto {}};
+    }
+    if (value.ValueId() == css::ValueId::Normal)
+    {
+      return css::computed::OffsetPosition {css::keywords::Normal {}};
     }
 
     auto *positionValue = RequiredDowncast<css::PositionValue>(state, value);
     if (!positionValue)
     {
-      return OffsetAnchor {css::keywords::Auto {}};
+      return css::computed::OffsetPosition {css::keywords::Normal {}};
     }
-    return OffsetAnchor {ConvertToStyle(positionValue->GetPosition(), state)};
+    return css::computed::OffsetPosition {ConvertToStyle(positionValue->GetPosition(), state)};
   }
 
   // MARK: - Blending
 
-  bool Blending<OffsetAnchor>::CanBlend(const OffsetAnchor &a, const OffsetAnchor &b) noexcept
+  bool Blending<css::computed::OffsetPosition>::CanBlend(const css::computed::OffsetPosition &a,
+                                                         const css::computed::OffsetPosition &b) noexcept
   {
     return a.IsPosition() && b.IsPosition();
   }
 
-  bool Blending<OffsetAnchor>::RequiresInterpolationForAccumulativeIteration(const OffsetAnchor &a,
-                                                                             const OffsetAnchor &b) noexcept
+  bool Blending<css::computed::OffsetPosition>::RequiresInterpolationForAccumulativeIteration(
+    const css::computed::OffsetPosition &a, const css::computed::OffsetPosition &b) noexcept
   {
     krys_debug_assert(CanBlend(a, b));
     return style::RequiresInterpolationForAccumulativeIteration(*a.TryPosition(), *b.TryPosition());
   }
 
-  OffsetAnchor Blending<OffsetAnchor>::Blend(const OffsetAnchor &a, const OffsetAnchor &b,
-                                             const BlendingContext &context) noexcept
+  css::computed::OffsetPosition
+    Blending<css::computed::OffsetPosition>::Blend(const css::computed::OffsetPosition &a,
+                                                   const css::computed::OffsetPosition &b,
+                                                   const BlendingContext &context) noexcept
   {
     if (context.IsDiscrete)
     {
@@ -74,8 +83,6 @@ namespace krys::web::style
     }
 
     krys_debug_assert(CanBlend(a, b));
-    return OffsetAnchor {style::Blend(*a.TryPosition(), *b.TryPosition(), context)};
+    return css::computed::OffsetPosition {style::Blend(*a.TryPosition(), *b.TryPosition(), context)};
   }
-
-  // MARK: - Evaluation
 }

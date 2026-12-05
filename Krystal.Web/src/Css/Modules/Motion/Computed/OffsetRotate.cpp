@@ -24,21 +24,25 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Motion/OffsetRotate.hpp"
+#include "Krystal.Web/Css/Modules/Motion/Computed/OffsetRotate.hpp"
 
 #include "Krystal.Web/Css/Values/OffsetRotateValue.hpp"
 
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesBlending.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   using namespace css::literals;
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
-  OffsetRotate CSSValueConversion<OffsetRotate>::operator()(BuilderState &state,
-                                                            const css::Value &value) noexcept
+  css::computed::OffsetRotate
+    CSSValueConversion<css::computed::OffsetRotate>::operator()(BuilderState &state,
+                                                                const css::Value &value) noexcept
   {
     const css::PrimitiveValue *modifierValue = nullptr;
     const css::PrimitiveValue *angleValue = nullptr;
@@ -84,18 +88,21 @@ namespace krys::web::style
       }
     }
 
-    return OffsetRotate {autoKeyword, OffsetRotate::Angle {angleInDegrees}};
+    return css::computed::OffsetRotate {autoKeyword, css::computed::OffsetRotate::Angle {angleInDegrees}};
   }
 
   // MARK: - Blending
 
-  bool Blending<OffsetRotate>::CanBlend(const OffsetRotate &from, const OffsetRotate &to) noexcept
+  bool Blending<css::computed::OffsetRotate>::CanBlend(const css::computed::OffsetRotate &from,
+                                                       const css::computed::OffsetRotate &to) noexcept
   {
     return from.HasAuto() == to.HasAuto();
   }
 
-  OffsetRotate Blending<OffsetRotate>::Blend(const OffsetRotate &from, const OffsetRotate &to,
-                                             const BlendingContext &context) noexcept
+  css::computed::OffsetRotate
+    Blending<css::computed::OffsetRotate>::Blend(const css::computed::OffsetRotate &from,
+                                                 const css::computed::OffsetRotate &to,
+                                                 const BlendingContext &context) noexcept
   {
     if (context.IsDiscrete)
     {
@@ -104,9 +111,7 @@ namespace krys::web::style
     }
 
     krys_debug_assert(CanBlend(from, to));
-    return OffsetRotate {from.AutoKeyword(),
-                         krys::web::style::Blend(from.GetAngle(), to.GetAngle(), context)};
+    return css::computed::OffsetRotate {from.AutoKeyword(),
+                                        krys::web::style::Blend(from.GetAngle(), to.GetAngle(), context)};
   }
-
-  // MARK: - Evaluation
 }

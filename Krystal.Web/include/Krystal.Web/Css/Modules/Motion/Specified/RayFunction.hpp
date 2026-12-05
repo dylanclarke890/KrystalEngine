@@ -28,7 +28,7 @@
 #include "Krystal.Web/Css/Values/Primitives/NumericTypes.hpp"
 #include "Krystal.Web/Css/Values/Primitives/Position.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
   using RaySize = Variant<keywords::ClosestCorner, keywords::ClosestSide, keywords::FarthestCorner,
                           keywords::FarthestSide, keywords::Sides>;
@@ -68,12 +68,16 @@ namespace krys::web::css
       return value.Position;
     }
   }
+}
 
+namespace krys::web::css
+{
   template <>
-  struct Serialiser<Ray>
+  struct Serialiser<specified::Ray>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context, const Ray &value) noexcept;
+    void operator()(StringBuilder &builder, const SerialisationContext &context,
+                    const specified::Ray &value) noexcept;
   };
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::Ray, 4)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Ray, 4)

@@ -34,12 +34,12 @@
 
 namespace krys::web::css
 {
-  RayValue::RayValue(RayFunction &&ray, CSSBoxType coordinateBox) noexcept
+  RayValue::RayValue(css::specified::RayFunction &&ray, CSSBoxType coordinateBox) noexcept
       : Value(ValueType::Ray), _ray(krys::move(ray)), _coordinateBox(coordinateBox)
   {
   }
 
-  Ref<RayValue> RayValue::Create(RayFunction ray, CSSBoxType coordinateBox) noexcept
+  Ref<RayValue> RayValue::Create(css::specified::RayFunction ray, CSSBoxType coordinateBox) noexcept
   {
     return AdoptRef(*new RayValue(krys::move(ray), coordinateBox));
   }
