@@ -31,7 +31,7 @@ namespace krys::web::css::tests
   {
     SECTION("Generated mappings")
     {
-      CHECK(ToValueId(css::computed::ColumnFill::Balance) == ValueId::Balance);
+      CHECK(web::ToValueId(css::computed::ColumnFill::Balance) == ValueId::Balance);
       CHECK(FromValueId<css::computed::ColumnFill>(ValueId::Auto) == css::computed::ColumnFill::Auto);
       CHECK(RoundTrips({css::computed::ColumnSpan::All, css::computed::ColumnSpan::None}));
       CHECK(RoundTrips({css::computed::Visibility::Visible, css::computed::Visibility::Hidden,

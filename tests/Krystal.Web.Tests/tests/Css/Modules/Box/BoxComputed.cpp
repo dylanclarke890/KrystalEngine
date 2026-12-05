@@ -3,7 +3,6 @@
 #include "Krystal.Web/Css/Modules/Box/Computed/Margin.hpp"
 #include "Krystal.Web/Css/Modules/Box/Computed/MarginTrim.hpp"
 #include "Krystal.Web/Css/Modules/Box/Computed/Padding.hpp"
-#include "Krystal.Web/Css/Modules/Position/Computed/Inset.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapperCSSValueConversion.hpp"
@@ -85,16 +84,11 @@ namespace krys::web::style::tests
     CHECK_FALSE(IsInvalid());
   }
 
-  TEST_CASE_METHOD(BuilderFixture, "Style Padding and Inset", "[Style][Values][Box]")
+  TEST_CASE_METHOD(BuilderFixture, "Style Padding", "[Style][Values][Box]")
   {
     CHECK(Convert<css::computed::PaddingEdge>(PropertyId::PaddingLeft, u8"3px")
           == css::computed::PaddingEdge {3_css_px});
     CHECK(Convert<css::computed::PaddingEdge>(PropertyId::PaddingLeft, u8"10%")
           == css::computed::PaddingEdge {10_css_percentage});
-    CHECK(Convert<InsetEdge>(PropertyId::Top, u8"auto").IsAuto());
-    CHECK(Convert<InsetEdge>(PropertyId::Top, u8"-1em") == InsetEdge {-16_css_px});
-    CHECK(Serialised(InsetBox {InsetEdge {css::keywords::Auto {}}, InsetEdge {1_css_px},
-                               InsetEdge {css::keywords::Auto {}}, InsetEdge {1_css_px}})
-          == "auto 1px");
   }
 }

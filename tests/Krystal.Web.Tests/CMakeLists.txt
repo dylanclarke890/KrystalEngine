@@ -262,6 +262,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Multicol/MulticolComputed.cpp
   tests/Css/Modules/Overflow/OverflowComputed.cpp
   tests/Css/Modules/PointerEvents/PointerEventsComputed.cpp
+  tests/Css/Modules/Position/PositionComputed.cpp
   tests/Css/Modules/Rhythm/RhythmComputed.cpp
   tests/Css/Modules/Scrollbars/ScrollbarsComputed.cpp
   tests/Css/Modules/Scrollbars/ScrollbarsParsing.cpp
