@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Modules/SVG/Computed/SVGBaselineShift.hpp"
+#include "Krystal.Web/Css/Modules/Inline/Computed/SVGBaselineShift.hpp"
 
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"

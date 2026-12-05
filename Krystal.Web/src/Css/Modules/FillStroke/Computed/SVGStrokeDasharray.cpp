@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Modules/SVG/Computed/SVGStrokeDasharray.hpp"
+#include "Krystal.Web/Css/Modules/FillStroke/Computed/SVGStrokeDasharray.hpp"
 
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"

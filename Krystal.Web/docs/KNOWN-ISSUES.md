@@ -19,6 +19,7 @@ Non-standard features still in the code, to remove.
 - `line-break: after-white-space`: `LineBreak::AfterWhiteSpace` in `Css/Modules/Text/Computed/LineBreak.hpp`, used by inline layout.
 - SVG 1.1's baseline keywords: `before-edge`, `text-before-edge`, `after-edge` and `text-after-edge` in `AlignmentBaseline`, and `use-script`, `no-change`, `reset-size`, `text-before-edge` and `text-after-edge` in `DominantBaseline` (`Css/Modules/Inline/Computed/`); css-inline-3 has `text-top` and `text-bottom` instead.
 - SVG 1.1's `glyph-orientation-horizontal` and `glyph-orientation-vertical` properties (SVG 2 dropped them; css-writing-modes-3 keeps `glyph-orientation-vertical` only as a parse-time alias of `text-orientation` taking `auto | 0deg | 90deg | 0 | 90`): `Css/Modules/SVG/Computed/SVGGlyphOrientationHorizontal.hpp` and `SVGGlyphOrientationVertical.hpp`, in `codegen/css-properties.json`.
+- SVG 1.1's `baseline` keyword for `baseline-shift`, and its use as the initial value (css-inline-3's initial value is `0`): `Css/Modules/Inline/Computed/SVGBaselineShift.hpp` and `baseline-shift` in `codegen/css-properties.json`.
 
 ## Threads
 

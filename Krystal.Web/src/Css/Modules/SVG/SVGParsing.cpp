@@ -116,45 +116,6 @@ namespace krys::web::css::parse_property
     return ValueList::CreateSpaceSeparated(krys::move(paintOrderList));
   }
 
-  RefPtr<Value> ConsumeStrokeDasharray(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    // <'stroke-dasharray'> = none | [ [ <length-percentage> | <number> ]+ ]#
-    // https://svgwg.org/svg2-draft/painting.html#StrokeDashing
-
-    ValueId id = tokens.Peek().ValueId();
-    if (id == ValueId::None)
-    {
-      return ConsumeIdent(tokens);
-    }
-
-    ValueListBuilder dashes;
-    do
-    {
-      // FIXME: Figure out and document why overrideParserMode is explicitly set to HTMLStandardMode here or
-      // remove the special case.
-      auto dash = PrimitiveValueResolver<LengthPercentage<NonNegative>>::ConsumeAndResolve(
-        tokens, state,
-        {
-          .UnitlessZeroLength = AllowUnitlessZero::No,
-          .OverrideParserMode = ParserMode::HTMLStandard,
-        });
-
-      if (!dash)
-      {
-        dash = PrimitiveValueResolver<Number<NonNegative>>::ConsumeAndResolve(tokens, state);
-      }
-
-      if (!dash || (ConsumeComma(tokens) && tokens.IsAtEnd()))
-      {
-        return nullptr;
-      }
-
-      dashes.push_back(krys::move(dash));
-    } while (!tokens.IsAtEnd());
-
-    return ValueList::CreateCommaSeparated(krys::move(dashes));
-  }
-
   bool ConsumeMarkerShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                               PropertyParserResult &result) noexcept
   {

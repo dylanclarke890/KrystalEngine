@@ -70,7 +70,8 @@ namespace krys::web::css::computed
   using SVGStrokeDasharrayList = css::CommaSeparatedFixedList<SVGStrokeDasharrayValue>;
 
   // <'stroke-dasharray'> = none | <dasharray>
-  // https://svgwg.org/svg2-draft/painting.html#StrokeDashing
+  // NOTE: Unitless numbers come from SVG 2's definition; fill-stroke-3 takes only <length-percentage>.
+  // https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-dasharray
   struct SVGStrokeDasharray : css::ListOrNone<SVGStrokeDasharrayList>
   {
     using css::ListOrNone<SVGStrokeDasharrayList>::ListOrNone;

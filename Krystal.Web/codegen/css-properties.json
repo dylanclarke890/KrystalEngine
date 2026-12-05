@@ -2313,8 +2313,8 @@
         "parser-grammar": "baseline | sub | super | <length-percentage>"
       },
       "specification": {
-        "module": "svg",
-        "url": "https://www.w3.org/TR/SVG11/text.html#BaselineShiftProperty"
+        "module": "css-inline",
+        "url": "https://drafts.csswg.org/css-inline-3/#propdef-baseline-shift"
       }
     },
     "block-ellipsis": {
@@ -4539,8 +4539,8 @@
         "parser-grammar": "<opacity-value>"
       },
       "specification": {
-        "module": "svg",
-        "url": "https://www.w3.org/TR/SVG/painting.html#FillOpacityProperty"
+        "module": "css-text-fill-and-stroke",
+        "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-fill-opacity"
       }
     },
     "fill-rule": {
@@ -4556,8 +4556,8 @@
         "parser-grammar": "<<values>>"
       },
       "specification": {
-        "module": "svg",
-        "url": "https://www.w3.org/TR/SVG/painting.html#FillRuleProperty"
+        "module": "css-text-fill-and-stroke",
+        "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-fill-rule"
       }
     },
     "float": {
@@ -7006,8 +7006,8 @@
       },
       "status": "supported",
       "specification": {
-        "module": "css-text-fill-and-stroke",
-        "url": "https://www.w3.org/TR/SVG2/painting.html#PaintOrderProperty"
+        "module": "svg",
+        "url": "https://svgwg.org/svg2-draft/painting.html#PaintOrderProperty"
       }
     },
     "pointer-events": {
@@ -7314,8 +7314,8 @@
         "parser-grammar-comment": "Also specified (with different grammar) in CSS Fill and Stroke Module Level 3"
       },
       "specification": {
-        "module": "svg",
-        "url": "https://svgwg.org/svg2-draft/painting.html#StrokeDashing"
+        "module": "css-text-fill-and-stroke",
+        "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-dasharray"
       }
     },
     "stroke-dashoffset": {
@@ -7330,8 +7330,8 @@
         "parser-grammar": "<length-percentage> | <number>"
       },
       "specification": {
-        "module": "svg",
-        "url": "https://svgwg.org/svg2-draft/painting.html#StrokeDashoffsetProperty"
+        "module": "css-text-fill-and-stroke",
+        "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-dashoffset"
       }
     },
     "stroke-linecap": {
@@ -7402,8 +7402,8 @@
         "parser-grammar": "<opacity-value>"
       },
       "specification": {
-        "module": "svg",
-        "url": "https://svgwg.org/svg2-draft/painting.html#StrokeOpacityProperty"
+        "module": "css-text-fill-and-stroke",
+        "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-opacity"
       }
     },
     "stroke-color": {

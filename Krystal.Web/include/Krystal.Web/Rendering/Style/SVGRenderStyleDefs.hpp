@@ -33,7 +33,9 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/Opacity.hpp"
-#include "Krystal.Web/Css/Modules/SVG/Computed/SVGBaselineShift.hpp"
+#include "Krystal.Web/Css/Modules/FillStroke/Computed/SVGStrokeDasharray.hpp"
+#include "Krystal.Web/Css/Modules/FillStroke/Computed/SVGStrokeDashoffset.hpp"
+#include "Krystal.Web/Css/Modules/Inline/Computed/SVGBaselineShift.hpp"
 #include "Krystal.Web/Css/Modules/SVG/Computed/SVGCenterCoordinateComponent.hpp"
 #include "Krystal.Web/Css/Modules/SVG/Computed/SVGCoordinateComponent.hpp"
 #include "Krystal.Web/Css/Modules/SVG/Computed/SVGMarkerResource.hpp"
@@ -41,8 +43,6 @@
 #include "Krystal.Web/Css/Modules/SVG/Computed/SVGPathData.hpp"
 #include "Krystal.Web/Css/Modules/SVG/Computed/SVGRadius.hpp"
 #include "Krystal.Web/Css/Modules/SVG/Computed/SVGRadiusComponent.hpp"
-#include "Krystal.Web/Css/Modules/SVG/Computed/SVGStrokeDasharray.hpp"
-#include "Krystal.Web/Css/Modules/SVG/Computed/SVGStrokeDashoffset.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web

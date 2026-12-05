@@ -49,6 +49,7 @@
 #include "Krystal.Web/Css/Modules/CounterStyles/CounterStylesParsing.hpp"
 #include "Krystal.Web/Css/Modules/Display/DisplayParsing.hpp"
 #include "Krystal.Web/Css/Modules/Easing/EasingParsing.hpp"
+#include "Krystal.Web/Css/Modules/FillStroke/FillStrokeParsing.hpp"
 #include "Krystal.Web/Css/Modules/FilterEffects/FilterEffectsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Flexbox/FlexboxParsing.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"

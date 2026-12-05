@@ -34,7 +34,8 @@ namespace krys::web::css::computed
   };
 
   // <'stroke-dashoffset'> = <length-percentage> | <number>@(converted-to-px)
-  // https://svgwg.org/svg2-draft/painting.html#StrokeDashoffsetProperty
+  // NOTE: Unitless numbers come from SVG 2's definition; fill-stroke-3 takes only <length-percentage>.
+  // https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-dashoffset
   struct SVGStrokeDashoffset
   {
     using Fixed = SVGStrokeDashoffsetLength::Fixed;

@@ -2,6 +2,7 @@
 #include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/Inline/Computed/LineFitEdge.hpp"
 #include "Krystal.Web/Css/Modules/Inline/Computed/LineHeight.hpp"
+#include "Krystal.Web/Css/Modules/Inline/Computed/SVGBaselineShift.hpp"
 #include "Krystal.Web/Css/Modules/Inline/Computed/TextBoxEdge.hpp"
 #include "Krystal.Web/Css/Modules/Inline/Computed/VerticalAlign.hpp"
 #include "Krystal.Web/Css/Modules/Inline/TextEdgeCSSValueConversion.hpp"
@@ -58,5 +59,13 @@ namespace krys::web::style::tests
             == "leading");
       CHECK(InlineRoundTrip<css::computed::LineFitEdge>(*this, PropertyId::LineFitEdge, u8"ex") == "ex");
     }
+  }
+
+  TEST_CASE_METHOD(BuilderFixture, "Style baseline-shift", "[Style][Values][Inline]")
+  {
+    CHECK(Convert<css::computed::SVGBaselineShift>(PropertyId::BaselineShift, u8"sub").IsSub());
+    CHECK(Convert<css::computed::SVGBaselineShift>(PropertyId::BaselineShift, u8"super").IsSuper());
+    CHECK(Serialised(Convert<css::computed::SVGBaselineShift>(PropertyId::BaselineShift, u8"10px"))
+          == "10px");
   }
 }

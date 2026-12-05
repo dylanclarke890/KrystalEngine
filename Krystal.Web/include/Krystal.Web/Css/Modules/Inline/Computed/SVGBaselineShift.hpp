@@ -34,6 +34,9 @@ namespace krys::web::css::computed
   };
 
   // <'baseline-shift'> = baseline | sub | super | <length-percentage>
+  // https://drafts.csswg.org/css-inline-3/#propdef-baseline-shift
+  // FIXME: css-inline-3's grammar, <length-percentage> | sub | super | top | center | bottom, with 0 as
+  // initial.
   struct SVGBaselineShift
   {
     using Length = SVGBaselineShiftLength;

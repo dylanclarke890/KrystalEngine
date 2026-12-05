@@ -502,6 +502,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Easing/Specified/StepsEasingFunction.hpp
   include/Krystal.Web/Css/Modules/FillStroke/Computed/StrokeMiterlimit.hpp
   include/Krystal.Web/Css/Modules/FillStroke/Computed/StrokeWidth.hpp
+  include/Krystal.Web/Css/Modules/FillStroke/FillStrokeParsing.hpp
   include/Krystal.Web/Css/Modules/FilterEffects/Computed/BlurFunction.hpp
   include/Krystal.Web/Css/Modules/FilterEffects/Computed/BrightnessFunction.hpp
   include/Krystal.Web/Css/Modules/FilterEffects/Computed/ContrastFunction.hpp
@@ -700,7 +701,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Speech/Computed/SpeakAs.hpp
   include/Krystal.Web/Css/Modules/SVG/Computed/ColorInterpolation.hpp
   include/Krystal.Web/Css/Modules/SVG/Computed/ShapeRendering.hpp
-  include/Krystal.Web/Css/Modules/SVG/Computed/SVGBaselineShift.hpp
+  include/Krystal.Web/Css/Modules/Inline/Computed/SVGBaselineShift.hpp
   include/Krystal.Web/Css/Modules/SVG/Computed/SVGCenterCoordinateComponent.hpp
   include/Krystal.Web/Css/Modules/SVG/Computed/SVGCoordinateComponent.hpp
   include/Krystal.Web/Css/Modules/SVG/Computed/SVGGlyphOrientationHorizontal.hpp
@@ -711,8 +712,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/SVG/Computed/SVGPathData.hpp
   include/Krystal.Web/Css/Modules/SVG/Computed/SVGRadius.hpp
   include/Krystal.Web/Css/Modules/SVG/Computed/SVGRadiusComponent.hpp
-  include/Krystal.Web/Css/Modules/SVG/Computed/SVGStrokeDasharray.hpp
-  include/Krystal.Web/Css/Modules/SVG/Computed/SVGStrokeDashoffset.hpp
+  include/Krystal.Web/Css/Modules/FillStroke/Computed/SVGStrokeDasharray.hpp
+  include/Krystal.Web/Css/Modules/FillStroke/Computed/SVGStrokeDashoffset.hpp
   include/Krystal.Web/Css/Modules/SVG/Computed/TextAnchor.hpp
   include/Krystal.Web/Css/Modules/SVG/Computed/VectorEffect.hpp
   include/Krystal.Web/Css/Modules/SVG/SVGParsing.hpp
@@ -1200,6 +1201,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Easing/Computed/StepsEasingFunction.cpp
   src/Css/Modules/Easing/EasingParsing.cpp
   src/Css/Modules/FillStroke/Computed/StrokeWidth.cpp
+  src/Css/Modules/FillStroke/FillStrokeParsing.cpp
   src/Css/Modules/FilterEffects/Computed/BlurFunction.cpp
   src/Css/Modules/FilterEffects/Computed/BrightnessFunction.cpp
   src/Css/Modules/FilterEffects/Computed/ContrastFunction.cpp
@@ -1326,14 +1328,14 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Sizing/Computed/ContainIntrinsicSize.cpp
   src/Css/Modules/Sizing/Computed/PreferredSize.cpp
   src/Css/Modules/Speech/Computed/SpeakAs.cpp
-  src/Css/Modules/SVG/Computed/SVGBaselineShift.cpp
+  src/Css/Modules/Inline/Computed/SVGBaselineShift.cpp
   src/Css/Modules/SVG/Computed/SVGGlyphOrientationHorizontal.cpp
   src/Css/Modules/SVG/Computed/SVGGlyphOrientationVertical.cpp
   src/Css/Modules/SVG/Computed/SVGPaint.cpp
   src/Css/Modules/SVG/Computed/SVGPaintOrder.cpp
   src/Css/Modules/SVG/Computed/SVGPathData.cpp
-  src/Css/Modules/SVG/Computed/SVGStrokeDasharray.cpp
-  src/Css/Modules/SVG/Computed/SVGStrokeDashoffset.cpp
+  src/Css/Modules/FillStroke/Computed/SVGStrokeDasharray.cpp
+  src/Css/Modules/FillStroke/Computed/SVGStrokeDashoffset.cpp
   src/Css/Modules/SVG/SVGParsing.cpp
   src/Css/Modules/Tables/Computed/BorderSpacing.cpp
   src/Css/Modules/Text/Computed/HangingPunctuation.cpp
