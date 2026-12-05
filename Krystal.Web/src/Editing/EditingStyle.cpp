@@ -27,7 +27,7 @@
 #include "Krystal.Web/Editing/EditingStyle.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSStyleProperties.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/CSSStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Css/Properties/PropertyShorthand.hpp"

@@ -3,7 +3,7 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSComputedStyleDeclaration.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/CSSComputedStyleDeclaration.hpp"
 #include "Krystal.Web/Css/Properties/StyleProperties.hpp"
 #include "Krystal.Web/Css/Properties/StylePropertiesInlines.hpp"
 #include "Krystal.Web/Css/Rules/KeyframesRule.hpp"

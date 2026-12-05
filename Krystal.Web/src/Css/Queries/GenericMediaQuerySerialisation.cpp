@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/Queries/GenericMediaQuerySerialisation.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/CSSOM/Markup.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web::css::mq

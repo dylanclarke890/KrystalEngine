@@ -35,12 +35,12 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Text/Encodings/Encode.hpp"
 #include "Krystal.Text/Encodings/UTF.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Syntax/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Syntax/NumericValue.hpp"
 #include "Krystal.Web/Css/Syntax/TokenSerialisationMode.hpp"
 #include "Krystal.Web/Css/Syntax/TokenType.hpp"
-#include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
 namespace krys::web::css

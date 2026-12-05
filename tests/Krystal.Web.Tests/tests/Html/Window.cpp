@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Html/Window.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Loader/NavigationTestUtils.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSStyleDeclaration.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/CSSStyleDeclaration.hpp"
 #include "Krystal.Web/Dom/Collections/HTMLCollection.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"

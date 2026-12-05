@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Editing/Commands/ReplaceSelectionCommand.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSStyleProperties.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/CSSStyleProperties.hpp"
 #include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"

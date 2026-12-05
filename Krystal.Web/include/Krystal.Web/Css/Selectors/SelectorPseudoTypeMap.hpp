@@ -26,8 +26,8 @@
 #pragma once
 
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorEnums.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 
 namespace krys::web::css
 {

@@ -28,11 +28,11 @@
 
 #include "Krystal.Web/Style/Rules/ScopeRuleSets.hpp"
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
-#include "Krystal.Web/Css/Syntax/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/Queries/ContainerQuery.hpp"
 #include "Krystal.Web/Css/Queries/MediaQueryEvaluator.hpp"
 #include "Krystal.Web/Css/Rules/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/Syntax/KeywordLookup.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Style/DeclarationOrigin.hpp"
 #include "Krystal.Web/Style/Resolver.hpp"

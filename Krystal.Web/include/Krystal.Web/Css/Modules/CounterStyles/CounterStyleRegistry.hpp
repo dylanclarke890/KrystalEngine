@@ -29,8 +29,8 @@
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Modules/CounterStyles/CounterStyle.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 
 namespace krys::web::style
 {

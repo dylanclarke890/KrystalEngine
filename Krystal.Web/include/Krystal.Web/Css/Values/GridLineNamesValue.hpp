@@ -33,7 +33,7 @@
 #include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
 
 namespace krys::web::css

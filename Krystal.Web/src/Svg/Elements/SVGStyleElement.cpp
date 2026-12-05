@@ -21,7 +21,7 @@
  */
 
 #include "Krystal.Web/Svg/Elements/SVGStyleElement.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/Queries/MediaQueryParser.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"

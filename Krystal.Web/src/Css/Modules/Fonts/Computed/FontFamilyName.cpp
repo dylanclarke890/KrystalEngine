@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/Modules/Fonts/Computed/FontFamilyName.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/CSSOM/Markup.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 

@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Style/Scope/ScopeIdentifier.hpp"
 #include <functional>
 

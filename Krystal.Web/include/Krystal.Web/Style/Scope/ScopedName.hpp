@@ -27,7 +27,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Style/Scope/ScopeOrdinal.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 

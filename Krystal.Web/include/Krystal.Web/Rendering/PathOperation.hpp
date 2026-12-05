@@ -31,7 +31,7 @@
 
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Modules/Motion/Computed/RayFunction.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/Computed/BasicShape.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/Url.hpp"

@@ -2,7 +2,7 @@
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Net/Url.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceHandle.hpp"

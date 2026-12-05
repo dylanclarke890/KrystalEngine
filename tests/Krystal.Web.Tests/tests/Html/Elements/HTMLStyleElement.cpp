@@ -3,11 +3,11 @@
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
 #include "Krystal.Web.Tests/Style/StyleTestUtils.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSRule.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSRuleList.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
-#include "Krystal.Web/Css/CSSOM/MediaList.hpp"
-#include "Krystal.Web/Css/CSSOM/StyleSheetList.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/CSSRule.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/CSSRuleList.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/CSSStyleSheet.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/MediaList.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/StyleSheetList.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Events/EventListener.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
@@ -20,8 +20,8 @@
 
 namespace krys::web::html::tests
 {
-  using web::tests::ParseDocument;
   using style::tests::CreateStyle;
+  using web::tests::ParseDocument;
 
   namespace
   {

@@ -46,7 +46,7 @@ def generate(args: argparse.Namespace):
 
     with open(os.path.join(output_hpp_dir, f"{FILE_NAME}.hpp"), "w") as output_file:
         writer = Writer(output_file)
-        writer.hpp_prelude(generator_name=GENERATOR_NAME, headers=["Krystal.Web/Css/CSSOM/CSSOMString.hpp"])
+        writer.hpp_prelude(generator_name=GENERATOR_NAME, headers=["Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"])
 
         with writer.namespace(namespace=NAMESPACE):
             for name in SHEETS:

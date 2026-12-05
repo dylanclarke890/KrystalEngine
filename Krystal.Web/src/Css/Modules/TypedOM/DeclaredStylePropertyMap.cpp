@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Css/Modules/TypedOM/DeclaredStylePropertyMap.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSStyleRule.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/CSSStyleRule.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Properties/Property.hpp"
 #include "Krystal.Web/Css/Properties/StylePropertiesInlines.hpp"

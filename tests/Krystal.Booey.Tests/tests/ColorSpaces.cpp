@@ -5,7 +5,7 @@
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.PAL/Display.hpp"
 #include "Krystal.PAL/Win32/DisplayColour.hpp"
-#include "Krystal.Web/Css/CSSOM/MediaQueryList.hpp"
+#include "Krystal.Web/Css/Modules/CSSOMView/MediaQueryList.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Html/Window.hpp"

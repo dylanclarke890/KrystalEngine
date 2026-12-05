@@ -32,7 +32,7 @@
 #pragma once
 
 #include "Krystal.Core/Strings/ASCII.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Values/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 

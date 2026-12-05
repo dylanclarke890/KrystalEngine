@@ -26,8 +26,8 @@
 
 #include "Krystal.Web/Html/Window.hpp"
 #include "Krystal.Web/ClipboardApi/Clipboard.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSComputedStyleDeclaration.hpp"
-#include "Krystal.Web/Css/CSSOM/MediaQueryList.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/CSSComputedStyleDeclaration.hpp"
+#include "Krystal.Web/Css/Modules/CSSOMView/MediaQueryList.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParser.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParserContext.hpp"
 #include "Krystal.Web/Dom/Collections/LiveHTMLCollection.hpp"

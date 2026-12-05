@@ -2,7 +2,7 @@
 #include "Krystal.Core/Containers/Queue.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/CSSOM/Markup.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorInlines.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorList.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorPseudoTypeMap.hpp"

@@ -21,7 +21,7 @@
 #pragma once
 
 #include "Krystal.Core/Containers/HashMap.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 
 namespace krys::web
 {

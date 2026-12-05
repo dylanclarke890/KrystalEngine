@@ -25,11 +25,11 @@
 #include "Krystal.Web/Css/Queries/MediaQueryParser.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/CSSOM/Markup.hpp"
-#include "Krystal.Web/Css/Syntax/InputStream.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Queries/GenericMediaQuerySerialisation.hpp"
 #include "Krystal.Web/Css/Queries/MediaQueryFeatures.hpp"
+#include "Krystal.Web/Css/Syntax/InputStream.hpp"
+#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 
 namespace krys::web::css::mq
 {

@@ -28,7 +28,7 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
 #include "Krystal.Web/Css/Calc/Tree.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 
 namespace krys::web::css::calc
 {

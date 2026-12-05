@@ -347,8 +347,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Calc/TreeSimplification.hpp
   include/Krystal.Web/Css/Calc/TreeTraversal.hpp
   include/Krystal.Web/Css/Calc/Value.hpp
-  include/Krystal.Web/Css/CSSOM/CSSOMString.hpp
-  include/Krystal.Web/Css/CSSOM/MediaListOrDOMString.hpp
   include/Krystal.Web/Css/Modules/Align/AlignParsing.hpp
   include/Krystal.Web/Css/Modules/Align/Computed/AlignContent.hpp
   include/Krystal.Web/Css/Modules/Align/Computed/AlignItems.hpp
@@ -373,6 +371,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionTryFallbackTactic.hpp
   include/Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionTryOrder.hpp
   include/Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionVisibility.hpp
+  include/Krystal.Web/Css/Modules/AnchorPosition/CSSPositionTryDescriptors.hpp
+  include/Krystal.Web/Css/Modules/AnchorPosition/CSSPositionTryRule.hpp
   include/Krystal.Web/Css/Modules/AnchorPosition/PositionTryParsing.hpp
   include/Krystal.Web/Css/Modules/Animations/AnimationsParsing.hpp
   include/Krystal.Web/Css/Modules/Animations/Computed/Animation.hpp
@@ -385,6 +385,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Animations/Computed/SingleAnimationIterationCount.hpp
   include/Krystal.Web/Css/Modules/Animations/Computed/SingleAnimationName.hpp
   include/Krystal.Web/Css/Modules/Animations/Computed/SingleAnimationTimeline.hpp
+  include/Krystal.Web/Css/Modules/Animations/CSSKeyframeRule.hpp
+  include/Krystal.Web/Css/Modules/Animations/CSSKeyframesRule.hpp
   include/Krystal.Web/Css/Modules/Backgrounds/BackgroundsParsing.hpp
   include/Krystal.Web/Css/Modules/Backgrounds/Computed/BackgroundLayer.hpp
   include/Krystal.Web/Css/Modules/Backgrounds/Computed/BackgroundLayers.hpp
@@ -421,6 +423,9 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Break/Computed/BreakInside.hpp
   include/Krystal.Web/Css/Modules/Break/Computed/Orphans.hpp
   include/Krystal.Web/Css/Modules/Break/Computed/Widows.hpp
+  include/Krystal.Web/Css/Modules/Cascade/CSSLayerBlockRule.hpp
+  include/Krystal.Web/Css/Modules/Cascade/CSSLayerStatementRule.hpp
+  include/Krystal.Web/Css/Modules/Cascade/CSSScopeRule.hpp
   include/Krystal.Web/Css/Modules/Color/ColorDescriptors.hpp
   include/Krystal.Web/Css/Modules/Color/ColorInterpolationMethodParsing.hpp
   include/Krystal.Web/Css/Modules/Color/ColorOptions.hpp
@@ -468,6 +473,10 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/ColorHDR/Computed/DynamicRangeLimitMix.hpp
   include/Krystal.Web/Css/Modules/ColorHDR/Specified/DynamicRangeLimit.hpp
   include/Krystal.Web/Css/Modules/ColorHDR/Specified/DynamicRangeLimitMix.hpp
+  include/Krystal.Web/Css/Modules/Conditional/CSSConditionRule.hpp
+  include/Krystal.Web/Css/Modules/Conditional/CSSContainerRule.hpp
+  include/Krystal.Web/Css/Modules/Conditional/CSSMediaRule.hpp
+  include/Krystal.Web/Css/Modules/Conditional/CSSSupportsRule.hpp
   include/Krystal.Web/Css/Modules/Contain/Computed/Contain.hpp
   include/Krystal.Web/Css/Modules/Contain/Computed/ContainerName.hpp
   include/Krystal.Web/Css/Modules/Contain/Computed/ContainerType.hpp
@@ -484,7 +493,30 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/CounterStyles/CounterStyleDescriptors.hpp
   include/Krystal.Web/Css/Modules/CounterStyles/CounterStyleRegistry.hpp
   include/Krystal.Web/Css/Modules/CounterStyles/CounterStylesParsing.hpp
+  include/Krystal.Web/Css/Modules/CounterStyles/CSSCounterStyleRule.hpp
   include/Krystal.Web/Css/Modules/CSS2/Computed/ZIndex.hpp
+  include/Krystal.Web/Css/Modules/CSSOM/CSSComputedStyleDeclaration.hpp
+  include/Krystal.Web/Css/Modules/CSSOM/CSSGroupingRule.hpp
+  include/Krystal.Web/Css/Modules/CSSOM/CSSImportRule.hpp
+  include/Krystal.Web/Css/Modules/CSSOM/CSSNamespaceRule.hpp
+  include/Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp
+  include/Krystal.Web/Css/Modules/CSSOM/CSSRule.hpp
+  include/Krystal.Web/Css/Modules/CSSOM/CSSRuleList.hpp
+  include/Krystal.Web/Css/Modules/CSSOM/CSSStyleDeclaration.hpp
+  include/Krystal.Web/Css/Modules/CSSOM/CSSStyleProperties.hpp
+  include/Krystal.Web/Css/Modules/CSSOM/CSSStyleRule.hpp
+  include/Krystal.Web/Css/Modules/CSSOM/CSSStyleSheet.hpp
+  include/Krystal.Web/Css/Modules/CSSOM/CSSStyleSheetObservableArray.hpp
+  include/Krystal.Web/Css/Modules/CSSOM/DOMCSSNamespace.hpp
+  include/Krystal.Web/Css/Modules/CSSOM/Markup.hpp
+  include/Krystal.Web/Css/Modules/CSSOM/MediaList.hpp
+  include/Krystal.Web/Css/Modules/CSSOM/MediaListOrDOMString.hpp
+  include/Krystal.Web/Css/Modules/CSSOM/PropertySetCSSDescriptors.hpp
+  include/Krystal.Web/Css/Modules/CSSOM/StyleAttributeMutationScope.hpp
+  include/Krystal.Web/Css/Modules/CSSOM/StyleSheet.hpp
+  include/Krystal.Web/Css/Modules/CSSOM/StyleSheetList.hpp
+  include/Krystal.Web/Css/Modules/CSSOMView/MediaQueryList.hpp
+  include/Krystal.Web/Css/Modules/CSSOMView/MediaQueryListEvent.hpp
   include/Krystal.Web/Css/Modules/Display/Computed/Display.hpp
   include/Krystal.Web/Css/Modules/Display/Computed/Order.hpp
   include/Krystal.Web/Css/Modules/Display/Computed/Visibility.hpp
@@ -549,6 +581,10 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Fonts/Computed/FontVariationSettings.hpp
   include/Krystal.Web/Css/Modules/Fonts/Computed/FontWeight.hpp
   include/Krystal.Web/Css/Modules/Fonts/Computed/FontWidth.hpp
+  include/Krystal.Web/Css/Modules/Fonts/CSSFontFaceDescriptors.hpp
+  include/Krystal.Web/Css/Modules/Fonts/CSSFontFaceRule.hpp
+  include/Krystal.Web/Css/Modules/Fonts/CSSFontFeatureValuesRule.hpp
+  include/Krystal.Web/Css/Modules/Fonts/CSSFontPaletteValuesRule.hpp
   include/Krystal.Web/Css/Modules/Fonts/CSSFontSelector.hpp
   include/Krystal.Web/Css/Modules/Fonts/DocumentFontLoader.hpp
   include/Krystal.Web/Css/Modules/Fonts/FontFace.hpp
@@ -617,6 +653,9 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/MathML/Computed/MathDepth.hpp
   include/Krystal.Web/Css/Modules/MathML/Computed/MathShift.hpp
   include/Krystal.Web/Css/Modules/MathML/Computed/MathStyle.hpp
+  include/Krystal.Web/Css/Modules/Mixins/CSSFunctionDeclarations.hpp
+  include/Krystal.Web/Css/Modules/Mixins/CSSFunctionDescriptors.hpp
+  include/Krystal.Web/Css/Modules/Mixins/CSSFunctionRule.hpp
   include/Krystal.Web/Css/Modules/Motion/Computed/OffsetAnchor.hpp
   include/Krystal.Web/Css/Modules/Motion/Computed/OffsetDistance.hpp
   include/Krystal.Web/Css/Modules/Motion/Computed/OffsetPath.hpp
@@ -630,6 +669,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Multicol/Computed/ColumnSpan.hpp
   include/Krystal.Web/Css/Modules/Multicol/Computed/ColumnWidth.hpp
   include/Krystal.Web/Css/Modules/Multicol/MulticolParsing.hpp
+  include/Krystal.Web/Css/Modules/Nesting/CSSNestedDeclarations.hpp
   include/Krystal.Web/Css/Modules/Overflow/Computed/BlockEllipsis.hpp
   include/Krystal.Web/Css/Modules/Overflow/Computed/MaximumLines.hpp
   include/Krystal.Web/Css/Modules/Overflow/Computed/Overflow.hpp
@@ -641,6 +681,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/PointerEvents/Computed/TouchAction.hpp
   include/Krystal.Web/Css/Modules/Position/Computed/Inset.hpp
   include/Krystal.Web/Css/Modules/Position/Computed/PositionType.hpp
+  include/Krystal.Web/Css/Modules/PropertiesValuesApi/CSSPropertyRule.hpp
   include/Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepAlign.hpp
   include/Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepInsert.hpp
   include/Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepRound.hpp
@@ -778,6 +819,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Transitions/Computed/Transition.hpp
   include/Krystal.Web/Css/Modules/Transitions/Computed/TransitionBehavior.hpp
   include/Krystal.Web/Css/Modules/Transitions/Computed/Transitions.hpp
+  include/Krystal.Web/Css/Modules/Transitions/CSSStartingStyleRule.hpp
   include/Krystal.Web/Css/Modules/Transitions/TransitionsParsing.hpp
   include/Krystal.Web/Css/Modules/TypedOM/Color/CSSColor.hpp
   include/Krystal.Web/Css/Modules/TypedOM/Color/CSSColorValue.hpp
@@ -913,41 +955,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/WillChange/WillChangeParsing.hpp
   include/Krystal.Web/Css/Rules/StyleSheetContents.hpp
   include/Krystal.Web/Css/Values/ComputedStyleDependencies.hpp
-  include/Krystal.Web/Css/CSSOM/DOMCSSNamespace.hpp
-  include/Krystal.Web/Css/CSSOM/CSSComputedStyleDeclaration.hpp
-  include/Krystal.Web/Css/CSSOM/CSSConditionRule.hpp
-  include/Krystal.Web/Css/CSSOM/CSSContainerRule.hpp
-  include/Krystal.Web/Css/CSSOM/CSSCounterStyleRule.hpp
-  include/Krystal.Web/Css/CSSOM/CSSFontFaceRule.hpp
-  include/Krystal.Web/Css/CSSOM/CSSFontFeatureValuesRule.hpp
-  include/Krystal.Web/Css/CSSOM/CSSFontPaletteValuesRule.hpp
-  include/Krystal.Web/Css/CSSOM/CSSFunctionDeclarations.hpp
-  include/Krystal.Web/Css/CSSOM/CSSFunctionRule.hpp
-  include/Krystal.Web/Css/CSSOM/CSSGroupingRule.hpp
-  include/Krystal.Web/Css/CSSOM/CSSImportRule.hpp
-  include/Krystal.Web/Css/CSSOM/CSSKeyframeRule.hpp
-  include/Krystal.Web/Css/CSSOM/CSSKeyframesRule.hpp
-  include/Krystal.Web/Css/CSSOM/CSSLayerBlockRule.hpp
-  include/Krystal.Web/Css/CSSOM/CSSLayerStatementRule.hpp
-  include/Krystal.Web/Css/CSSOM/CSSMediaRule.hpp
-  include/Krystal.Web/Css/CSSOM/CSSNamespaceRule.hpp
-  include/Krystal.Web/Css/CSSOM/CSSNestedDeclarations.hpp
-  include/Krystal.Web/Css/CSSOM/CSSPositionTryRule.hpp
-  include/Krystal.Web/Css/CSSOM/CSSPropertyRule.hpp
-  include/Krystal.Web/Css/CSSOM/CSSRule.hpp
-  include/Krystal.Web/Css/CSSOM/CSSRuleList.hpp
-  include/Krystal.Web/Css/CSSOM/CSSScopeRule.hpp
-  include/Krystal.Web/Css/CSSOM/CSSStartingStyleRule.hpp
-  include/Krystal.Web/Css/CSSOM/CSSStyleRule.hpp
-  include/Krystal.Web/Css/CSSOM/CSSSupportsRule.hpp
-  include/Krystal.Web/Css/CSSOM/CSSStyleDeclaration.hpp
-  include/Krystal.Web/Css/CSSOM/CSSStyleProperties.hpp
-  include/Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp
-  include/Krystal.Web/Css/CSSOM/CSSStyleSheetObservableArray.hpp
-  include/Krystal.Web/Css/CSSOM/CSSFontFaceDescriptors.hpp
-  include/Krystal.Web/Css/CSSOM/CSSFunctionDescriptors.hpp
-  include/Krystal.Web/Css/CSSOM/CSSPositionTryDescriptors.hpp
-  include/Krystal.Web/Css/CSSOM/PropertySetCSSDescriptors.hpp
   include/Krystal.Web/Geometry/DOMMatrix.hpp
   include/Krystal.Web/Geometry/DOMMatrix2DInit.hpp
   include/Krystal.Web/Geometry/DOMMatrixInit.hpp
@@ -964,10 +971,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/ResizeObserver/ResizeObserverCallback.hpp
   include/Krystal.Web/ResizeObserver/ResizeObserverEntry.hpp
   include/Krystal.Web/ResizeObserver/ResizeObserverOptions.hpp
-  include/Krystal.Web/Css/CSSOM/Markup.hpp
-  include/Krystal.Web/Css/CSSOM/MediaList.hpp
-  include/Krystal.Web/Css/CSSOM/MediaQueryList.hpp
-  include/Krystal.Web/Css/CSSOM/MediaQueryListEvent.hpp
   include/Krystal.Web/Css/Syntax/AtRuleId.hpp
   include/Krystal.Web/Css/Syntax/CustomPropertySyntax.hpp
   include/Krystal.Web/Css/Syntax/InputStream.hpp
@@ -1048,9 +1051,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Selectors/SelectorParser.hpp
   include/Krystal.Web/Css/Selectors/SelectorParserContext.hpp
   include/Krystal.Web/Css/Selectors/SelectorPseudoTypeMap.hpp
-  include/Krystal.Web/Css/CSSOM/StyleAttributeMutationScope.hpp
-  include/Krystal.Web/Css/CSSOM/StyleSheet.hpp
-  include/Krystal.Web/Css/CSSOM/StyleSheetList.hpp
   include/Krystal.Web/Css/Values/ToLengthConversionData.hpp
   include/Krystal.Web/Css/Values/Aggregates.hpp
   include/Krystal.Web/Css/Values/AttrValue.hpp
@@ -1147,11 +1147,15 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/AnchorPosition/Computed/PositionAreaSpan.cpp
   src/Css/Modules/AnchorPosition/Computed/PositionAreaTrack.cpp
   src/Css/Modules/AnchorPosition/Computed/PositionTryFallback.cpp
+  src/Css/Modules/AnchorPosition/CSSPositionTryDescriptors.cpp
+  src/Css/Modules/AnchorPosition/CSSPositionTryRule.cpp
   src/Css/Modules/AnchorPosition/PositionTryParsing.cpp
   src/Css/Modules/Animations/AnimationsParsing.cpp
   src/Css/Modules/Animations/Computed/Animation.cpp
   src/Css/Modules/Animations/Computed/SingleAnimationName.cpp
   src/Css/Modules/Animations/Computed/SingleAnimationTimeline.cpp
+  src/Css/Modules/Animations/CSSKeyframeRule.cpp
+  src/Css/Modules/Animations/CSSKeyframesRule.cpp
   src/Css/Modules/Backgrounds/BackgroundsParsing.cpp
   src/Css/Modules/Backgrounds/Computed/BackgroundLayer.cpp
   src/Css/Modules/Backgrounds/Computed/BackgroundSize.cpp
@@ -1175,6 +1179,9 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Break/BreakParsing.cpp
   src/Css/Modules/Break/Computed/Orphans.cpp
   src/Css/Modules/Break/Computed/Widows.cpp
+  src/Css/Modules/Cascade/CSSLayerBlockRule.cpp
+  src/Css/Modules/Cascade/CSSLayerStatementRule.cpp
+  src/Css/Modules/Cascade/CSSScopeRule.cpp
   src/Css/Modules/Color/ColorInterpolationMethodParsing.cpp
   src/Css/Modules/Color/ColorParsing.cpp
   src/Css/Modules/Color/Computed/Color.cpp
@@ -1205,6 +1212,10 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/ColorHDR/Computed/DynamicRangeLimit.cpp
   src/Css/Modules/ColorHDR/Computed/DynamicRangeLimitMix.cpp
   src/Css/Modules/ColorHDR/Specified/DynamicRangeLimit.cpp
+  src/Css/Modules/Conditional/CSSConditionRule.cpp
+  src/Css/Modules/Conditional/CSSContainerRule.cpp
+  src/Css/Modules/Conditional/CSSMediaRule.cpp
+  src/Css/Modules/Conditional/CSSSupportsRule.cpp
   src/Css/Modules/Contain/Computed/Contain.cpp
   src/Css/Modules/Contain/ContainParsing.cpp
   src/Css/Modules/Contain/ContentVisibilityAutoStateChangeEvent.cpp
@@ -1217,7 +1228,27 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/CounterStyles/CounterStyleDescriptors.cpp
   src/Css/Modules/CounterStyles/CounterStyleRegistry.cpp
   src/Css/Modules/CounterStyles/CounterStylesParsing.cpp
+  src/Css/Modules/CounterStyles/CSSCounterStyleRule.cpp
   src/Css/Modules/CSS2/Computed/ZIndex.cpp
+  src/Css/Modules/CSSOM/CSSComputedStyleDeclaration.cpp
+  src/Css/Modules/CSSOM/CSSGroupingRule.cpp
+  src/Css/Modules/CSSOM/CSSImportRule.cpp
+  src/Css/Modules/CSSOM/CSSNamespaceRule.cpp
+  src/Css/Modules/CSSOM/CSSRule.cpp
+  src/Css/Modules/CSSOM/CSSRuleList.cpp
+  src/Css/Modules/CSSOM/CSSStyleDeclaration.cpp
+  src/Css/Modules/CSSOM/CSSStyleProperties.cpp
+  src/Css/Modules/CSSOM/CSSStyleRule.cpp
+  src/Css/Modules/CSSOM/CSSStyleSheet.cpp
+  src/Css/Modules/CSSOM/CSSStyleSheetObservableArray.cpp
+  src/Css/Modules/CSSOM/DOMCSSNamespace.cpp
+  src/Css/Modules/CSSOM/Markup.cpp
+  src/Css/Modules/CSSOM/MediaList.cpp
+  src/Css/Modules/CSSOM/PropertySetCSSDescriptors.cpp
+  src/Css/Modules/CSSOM/StyleAttributeMutationScope.cpp
+  src/Css/Modules/CSSOM/StyleSheetList.cpp
+  src/Css/Modules/CSSOMView/MediaQueryList.cpp
+  src/Css/Modules/CSSOMView/MediaQueryListEvent.cpp
   src/Css/Modules/Display/DisplayParsing.cpp
   src/Css/Modules/Easing/Computed/CubicBezierEasingFunction.cpp
   src/Css/Modules/Easing/Computed/EasingFunction.cpp
@@ -1255,6 +1286,10 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Fonts/Computed/FontVariationSettings.cpp
   src/Css/Modules/Fonts/Computed/FontWeight.cpp
   src/Css/Modules/Fonts/Computed/FontWidth.cpp
+  src/Css/Modules/Fonts/CSSFontFaceDescriptors.cpp
+  src/Css/Modules/Fonts/CSSFontFaceRule.cpp
+  src/Css/Modules/Fonts/CSSFontFeatureValuesRule.cpp
+  src/Css/Modules/Fonts/CSSFontPaletteValuesRule.cpp
   src/Css/Modules/Fonts/CSSFontSelector.cpp
   src/Css/Modules/Fonts/DocumentFontLoader.cpp
   src/Css/Modules/Fonts/FontFace.cpp
@@ -1301,6 +1336,9 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Masking/Computed/PathOperationWrappers.cpp
   src/Css/Modules/Masking/MaskingParsing.cpp
   src/Css/Modules/MathML/Computed/MathDepth.cpp
+  src/Css/Modules/Mixins/CSSFunctionDeclarations.cpp
+  src/Css/Modules/Mixins/CSSFunctionDescriptors.cpp
+  src/Css/Modules/Mixins/CSSFunctionRule.cpp
   src/Css/Modules/Motion/Computed/OffsetAnchor.cpp
   src/Css/Modules/Motion/Computed/OffsetPath.cpp
   src/Css/Modules/Motion/Computed/OffsetPosition.cpp
@@ -1311,10 +1349,12 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Multicol/Computed/ColumnCount.cpp
   src/Css/Modules/Multicol/Computed/ColumnWidth.cpp
   src/Css/Modules/Multicol/MulticolParsing.cpp
+  src/Css/Modules/Nesting/CSSNestedDeclarations.cpp
   src/Css/Modules/Overflow/Computed/BlockEllipsis.cpp
   src/Css/Modules/Overflow/Computed/ScrollbarGutter.cpp
   src/Css/Modules/Overflow/OverflowParsing.cpp
   src/Css/Modules/PointerEvents/Computed/TouchAction.cpp
+  src/Css/Modules/PropertiesValuesApi/CSSPropertyRule.cpp
   src/Css/Modules/Rhythm/Computed/BlockStepSize.cpp
   src/Css/Modules/Rhythm/RhythmParsing.cpp
   src/Css/Modules/ScrollAnimations/Computed/ProgressTimelineName.cpp
@@ -1393,6 +1433,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Transforms/TransformsParsing.cpp
   src/Css/Modules/Transitions/Computed/SingleTransitionProperty.cpp
   src/Css/Modules/Transitions/Computed/Transition.cpp
+  src/Css/Modules/Transitions/CSSStartingStyleRule.cpp
   src/Css/Modules/Transitions/TransitionsParsing.cpp
   src/Css/Modules/TypedOM/Color/CSSColor.cpp
   src/Css/Modules/TypedOM/Color/CSSColorValue.cpp
@@ -1472,51 +1513,12 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/WillChange/WillChangeParsing.cpp
   src/Css/Rules/StyleSheetContents.cpp
   src/Css/Values/ComputedStyleDependencies.cpp
-  src/Css/CSSOM/DOMCSSNamespace.cpp
-  src/Css/CSSOM/CSSComputedStyleDeclaration.cpp
-  src/Css/CSSOM/CSSConditionRule.cpp
-  src/Css/CSSOM/CSSContainerRule.cpp
-  src/Css/CSSOM/CSSCounterStyleRule.cpp
-  src/Css/CSSOM/CSSFontFaceRule.cpp
-  src/Css/CSSOM/CSSFontFeatureValuesRule.cpp
-  src/Css/CSSOM/CSSFontPaletteValuesRule.cpp
-  src/Css/CSSOM/CSSFunctionDeclarations.cpp
-  src/Css/CSSOM/CSSFunctionRule.cpp
-  src/Css/CSSOM/CSSGroupingRule.cpp
-  src/Css/CSSOM/CSSImportRule.cpp
-  src/Css/CSSOM/CSSKeyframeRule.cpp
-  src/Css/CSSOM/CSSKeyframesRule.cpp
-  src/Css/CSSOM/CSSLayerBlockRule.cpp
-  src/Css/CSSOM/CSSLayerStatementRule.cpp
-  src/Css/CSSOM/CSSMediaRule.cpp
-  src/Css/CSSOM/CSSNamespaceRule.cpp
-  src/Css/CSSOM/CSSNestedDeclarations.cpp
-  src/Css/CSSOM/CSSPositionTryRule.cpp
-  src/Css/CSSOM/CSSPropertyRule.cpp
-  src/Css/CSSOM/CSSRule.cpp
-  src/Css/CSSOM/CSSRuleList.cpp
-  src/Css/CSSOM/CSSScopeRule.cpp
-  src/Css/CSSOM/CSSStartingStyleRule.cpp
-  src/Css/CSSOM/CSSStyleRule.cpp
-  src/Css/CSSOM/CSSSupportsRule.cpp
-  src/Css/CSSOM/CSSStyleDeclaration.cpp
-  src/Css/CSSOM/CSSStyleProperties.cpp
-  src/Css/CSSOM/CSSStyleSheet.cpp
-  src/Css/CSSOM/CSSStyleSheetObservableArray.cpp
-  src/Css/CSSOM/CSSFontFaceDescriptors.cpp
-  src/Css/CSSOM/CSSFunctionDescriptors.cpp
-  src/Css/CSSOM/CSSPositionTryDescriptors.cpp
-  src/Css/CSSOM/PropertySetCSSDescriptors.cpp
   src/Geometry/DOMMatrix.cpp
   src/Geometry/DOMMatrixReadOnly.cpp
   src/Geometry/DOMPointReadOnly.cpp
   src/Geometry/DOMQuad.cpp
   src/Geometry/DOMRectList.cpp
   src/ResizeObserver/ResizeObservation.cpp
-  src/Css/CSSOM/Markup.cpp
-  src/Css/CSSOM/MediaList.cpp
-  src/Css/CSSOM/MediaQueryList.cpp
-  src/Css/CSSOM/MediaQueryListEvent.cpp
   src/Css/Properties/Consumers/Syntax.cpp
   src/Css/Properties/Consumers/UnicodeRange.cpp
   src/Css/Properties/ImmutableStyleProperties.cpp
@@ -1553,8 +1555,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Selectors/SelectorList.cpp
   src/Css/Selectors/SelectorParser.cpp
   src/Css/Selectors/SelectorParserContext.cpp
-  src/Css/CSSOM/StyleAttributeMutationScope.cpp
-  src/Css/CSSOM/StyleSheetList.cpp
   src/Css/Syntax/AtRuleId.cpp
   src/Css/Syntax/CustomPropertySyntax.cpp
   src/Css/Syntax/KeywordLookup.cpp

@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/CSSOM/Markup.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 
 namespace krys::web::css

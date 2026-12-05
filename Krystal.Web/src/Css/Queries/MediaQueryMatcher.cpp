@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Css/Queries/MediaQueryMatcher.hpp"
-#include "Krystal.Web/Css/CSSOM/MediaQueryList.hpp"
+#include "Krystal.Web/Css/Modules/CSSOMView/MediaQueryList.hpp"
 #include "Krystal.Web/Css/Queries/MediaQueryEvaluator.hpp"
 #include "Krystal.Web/Css/Queries/MediaQueryParser.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"

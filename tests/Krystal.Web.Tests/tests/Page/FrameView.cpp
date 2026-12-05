@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Page/FrameView.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
-#include "Krystal.Web/Css/CSSOM/MediaQueryList.hpp"
+#include "Krystal.Web/Css/Modules/CSSOMView/MediaQueryList.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasRenderingContext2D.hpp"
 #include "Krystal.Web/Html/Elements/HTMLCanvasElement.hpp"

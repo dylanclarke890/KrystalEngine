@@ -3,10 +3,10 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Properties/ParsedPropertyList.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Properties/Types/IsImportant.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 
 namespace krys::web::style
 {

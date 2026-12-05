@@ -7709,7 +7709,7 @@ class GeneratePropertyId:
             writer.hpp_prelude(
                 generator_name=GENERATOR_NAME,
                 headers=[
-                    "Krystal.Web/Css/CSSOM/CSSOMString.hpp",
+                    "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp",
                     "Krystal.Core/Attributes.hpp",
                     "Krystal.Core/Containers/Array.hpp",
                     "Krystal.Core/Containers/Span.hpp",

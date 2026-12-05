@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Web/Animation/Events/AnimationEventBase.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Style/PseudoElementIdentifier.hpp"
 
 namespace krys::web
