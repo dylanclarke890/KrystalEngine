@@ -28,7 +28,7 @@
 
 namespace krys::web::css::computed
 {
-  struct SVGStrokeDashoffsetLength : style::LengthWrapperBase<style::LengthPercentage<>>
+  struct SVGStrokeDashoffsetLength : css::computed::LengthWrapperBase<css::computed::LengthPercentage<>>
   {
     using Base::Base;
   };

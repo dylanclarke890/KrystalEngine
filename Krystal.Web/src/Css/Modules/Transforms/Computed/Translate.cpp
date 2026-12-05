@@ -84,8 +84,8 @@ namespace krys::web::style
     auto ty = list->size() > 1
                 ? ConvertCSSValueToStyle<css::computed::TranslateLengthPercentage>(state, (*list)[1])
                 : css::computed::TranslateLengthPercentage {0_css_px};
-    auto tz = list->size() > 2 ? ConvertCSSValueToStyle<style::Length<>>(state, (*list)[2])
-                               : style::Length<> {0_css_px};
+    auto tz = list->size() > 2 ? ConvertCSSValueToStyle<css::computed::Length<>>(state, (*list)[2])
+                               : css::computed::Length<> {0_css_px};
 
     return css::computed::TransformFunction(
       css::computed::TranslateFunction {krys::move(tx), krys::move(ty), krys::move(tz)}, type);

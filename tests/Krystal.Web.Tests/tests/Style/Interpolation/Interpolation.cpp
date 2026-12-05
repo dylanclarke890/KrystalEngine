@@ -158,8 +158,8 @@ namespace krys::web::style::tests
     REQUIRE(lengthValue);
     REQUIRE(std::holds_alternative<CustomProperty::Value>(lengthValue->GetValue()));
     const auto &syntaxValue = std::get<CustomProperty::Value>(lengthValue->GetValue());
-    REQUIRE(std::holds_alternative<Length<>>(syntaxValue));
-    CHECK(std::get<Length<>>(syntaxValue).UnresolvedValue() == 5);
+    REQUIRE(std::holds_alternative<css::computed::Length<>>(syntaxValue));
+    CHECK(std::get<css::computed::Length<>>(syntaxValue).UnresolvedValue() == 5);
 
     const CSSOMStringAtom tokensName {u8"--tokens"};
     auto tokens = fixture.Interpolated(tokensName, 0.6);

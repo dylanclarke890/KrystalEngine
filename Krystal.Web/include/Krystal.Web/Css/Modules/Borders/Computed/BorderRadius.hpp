@@ -33,7 +33,7 @@
 namespace krys::web::css::computed
 {
   using BorderRadiusValue =
-    css::MinimallySerialisingSpaceSeparatedSize<style::LengthPercentage<css::NonNegative>>;
+    css::MinimallySerialisingSpaceSeparatedSize<css::computed::LengthPercentage<css::NonNegative>>;
 
   // <'border-radius'> = <length-percentage [0,∞]>{1,4} [ / <length-percentage [0,∞]>{1,4} ]?
   // https://drafts.csswg.org/css-backgrounds-3/#propdef-border-radius

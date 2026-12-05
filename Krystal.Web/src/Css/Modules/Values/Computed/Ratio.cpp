@@ -28,8 +28,9 @@
 
 namespace krys::web::style
 {
-  Ref<css::Value> CSSValueCreation<Ratio>::operator()(css::ValuePool &, const RenderStyle &style,
-                                                      const Ratio &ratio) noexcept
+  Ref<css::Value>
+    CSSValueCreation<css::computed::Ratio>::operator()(css::ValuePool &, const RenderStyle &style,
+                                                       const css::computed::Ratio &ratio) noexcept
   {
     return css::RatioValue::Create(ConvertToCSS(ratio, style));
   }

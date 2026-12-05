@@ -191,67 +191,67 @@ namespace krys::web::style
                                                   const css::ToLengthConversionData &) noexcept;
 
   template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD constexpr Integer<R, V> Canonicalize(const css::IntegerRaw<R, V> &raw,
-                                                      css::NoConversionDataRequiredTag, Rest &&...) noexcept
+  KRYS_NODISCARD constexpr css::computed::Integer<R, V>
+    Canonicalize(const css::IntegerRaw<R, V> &raw, css::NoConversionDataRequiredTag, Rest &&...) noexcept
   {
     return {style::RoundForImpreciseConversion<V>(raw.Value)};
   }
 
   template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD constexpr Integer<R, V> Canonicalize(const css::IntegerRaw<R, V> &raw,
-                                                      const css::ToLengthConversionData &,
-                                                      Rest &&...rest) noexcept
+  KRYS_NODISCARD constexpr css::computed::Integer<R, V> Canonicalize(const css::IntegerRaw<R, V> &raw,
+                                                                     const css::ToLengthConversionData &,
+                                                                     Rest &&...rest) noexcept
   {
     return Canonicalize(raw, css::NoConversionDataRequiredTag {}, std::forward<Rest>(rest)...);
   }
 
   template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD constexpr Number<R, V> Canonicalize(const css::NumberRaw<R, V> &raw,
-                                                     css::NoConversionDataRequiredTag, Rest &&...) noexcept
+  KRYS_NODISCARD constexpr css::computed::Number<R, V>
+    Canonicalize(const css::NumberRaw<R, V> &raw, css::NoConversionDataRequiredTag, Rest &&...) noexcept
   {
     return {raw.Value};
   }
 
   template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD constexpr Number<R, V> Canonicalize(const css::NumberRaw<R, V> &raw,
-                                                     const css::ToLengthConversionData &,
-                                                     Rest &&...rest) noexcept
+  KRYS_NODISCARD constexpr css::computed::Number<R, V> Canonicalize(const css::NumberRaw<R, V> &raw,
+                                                                    const css::ToLengthConversionData &,
+                                                                    Rest &&...rest) noexcept
   {
     return Canonicalize(raw, css::NoConversionDataRequiredTag {}, std::forward<Rest>(rest)...);
   }
 
   template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD constexpr Percentage<R, V>
+  KRYS_NODISCARD constexpr css::computed::Percentage<R, V>
     Canonicalize(const css::PercentageRaw<R, V> &raw, css::NoConversionDataRequiredTag, Rest &&...) noexcept
   {
     return {static_cast<V>(raw.Value)};
   }
 
   template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD constexpr Percentage<R, V> Canonicalize(const css::PercentageRaw<R, V> &raw,
-                                                         const css::ToLengthConversionData &,
-                                                         Rest &&...rest) noexcept
+  KRYS_NODISCARD constexpr css::computed::Percentage<R, V> Canonicalize(const css::PercentageRaw<R, V> &raw,
+                                                                        const css::ToLengthConversionData &,
+                                                                        Rest &&...rest) noexcept
   {
     return Canonicalize(raw, css::NoConversionDataRequiredTag {}, std::forward<Rest>(rest)...);
   }
 
   template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD Angle<R, V> Canonicalize(const css::AngleRaw<R, V> &raw, css::NoConversionDataRequiredTag,
-                                          Rest &&...) noexcept
+  KRYS_NODISCARD css::computed::Angle<R, V>
+    Canonicalize(const css::AngleRaw<R, V> &raw, css::NoConversionDataRequiredTag, Rest &&...) noexcept
   {
     return {static_cast<V>(css::Canonicalize(raw))};
   }
 
   template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD Angle<R, V> Canonicalize(const css::AngleRaw<R, V> &raw, const css::ToLengthConversionData &,
-                                          Rest &&...rest) noexcept
+  KRYS_NODISCARD css::computed::Angle<R, V>
+    Canonicalize(const css::AngleRaw<R, V> &raw, const css::ToLengthConversionData &, Rest &&...rest) noexcept
   {
     return Canonicalize(raw, css::NoConversionDataRequiredTag {}, std::forward<Rest>(rest)...);
   }
 
   template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD Length<R, V> Canonicalize(const css::LengthRaw<R, V> &raw,
-                                           css::NoConversionDataRequiredTag token, Rest &&...) noexcept
+  KRYS_NODISCARD css::computed::Length<R, V>
+    Canonicalize(const css::LengthRaw<R, V> &raw, css::NoConversionDataRequiredTag token, Rest &&...) noexcept
   {
     krys_debug_assert(!css::ConversionToCanonicalUnitRequiresConversionData(raw.Unit));
 
@@ -259,9 +259,9 @@ namespace krys::web::style
   }
 
   template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD Length<R, V> Canonicalize(const css::LengthRaw<R, V> &raw,
-                                           const css::ToLengthConversionData &conversionData,
-                                           Rest &&...) noexcept
+  KRYS_NODISCARD css::computed::Length<R, V> Canonicalize(const css::LengthRaw<R, V> &raw,
+                                                          const css::ToLengthConversionData &conversionData,
+                                                          Rest &&...) noexcept
   {
 #if KRYS_DEBUG
     css::ComputedStyleDependencies dependencies;
@@ -273,110 +273,112 @@ namespace krys::web::style
   }
 
   template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD Time<R, V> Canonicalize(const css::TimeRaw<R, V> &raw, css::NoConversionDataRequiredTag,
-                                         Rest &&...) noexcept
+  KRYS_NODISCARD css::computed::Time<R, V> Canonicalize(const css::TimeRaw<R, V> &raw,
+                                                        css::NoConversionDataRequiredTag, Rest &&...) noexcept
   {
     return {static_cast<V>(css::Canonicalize(raw))};
   }
 
   template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD Time<R, V> Canonicalize(const css::TimeRaw<R, V> &raw, const css::ToLengthConversionData &,
-                                         Rest &&...rest) noexcept
+  KRYS_NODISCARD css::computed::Time<R, V>
+    Canonicalize(const css::TimeRaw<R, V> &raw, const css::ToLengthConversionData &, Rest &&...rest) noexcept
   {
     return Canonicalize(raw, css::NoConversionDataRequiredTag {}, std::forward<Rest>(rest)...);
   }
 
   template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD Frequency<R, V> Canonicalize(const css::FrequencyRaw<R, V> &raw,
-                                              css::NoConversionDataRequiredTag, Rest &&...) noexcept
+  KRYS_NODISCARD css::computed::Frequency<R, V>
+    Canonicalize(const css::FrequencyRaw<R, V> &raw, css::NoConversionDataRequiredTag, Rest &&...) noexcept
   {
     return {static_cast<V>(css::Canonicalize(raw))};
   }
 
   template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD Frequency<R, V> Canonicalize(const css::FrequencyRaw<R, V> &raw,
-                                              const css::ToLengthConversionData &, Rest &&...rest) noexcept
+  KRYS_NODISCARD css::computed::Frequency<R, V> Canonicalize(const css::FrequencyRaw<R, V> &raw,
+                                                             const css::ToLengthConversionData &,
+                                                             Rest &&...rest) noexcept
   {
     return Canonicalize(raw, css::NoConversionDataRequiredTag {}, std::forward<Rest>(rest)...);
   }
 
   template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD Resolution<R, V> Canonicalize(const css::ResolutionRaw<R, V> &raw,
-                                               css::NoConversionDataRequiredTag, Rest &&...) noexcept
+  KRYS_NODISCARD css::computed::Resolution<R, V>
+    Canonicalize(const css::ResolutionRaw<R, V> &raw, css::NoConversionDataRequiredTag, Rest &&...) noexcept
   {
     return {static_cast<V>(css::Canonicalize(raw))};
   }
 
   template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD Resolution<R, V> Canonicalize(const css::ResolutionRaw<R, V> &raw,
-                                               const css::ToLengthConversionData &, Rest &&...rest) noexcept
+  KRYS_NODISCARD css::computed::Resolution<R, V> Canonicalize(const css::ResolutionRaw<R, V> &raw,
+                                                              const css::ToLengthConversionData &,
+                                                              Rest &&...rest) noexcept
   {
     return Canonicalize(raw, css::NoConversionDataRequiredTag {}, std::forward<Rest>(rest)...);
   }
 
   template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD constexpr Flex<R, V> Canonicalize(const css::FlexRaw<R, V> &raw,
-                                                   css::NoConversionDataRequiredTag, Rest &&...) noexcept
+  KRYS_NODISCARD constexpr css::computed::Flex<R, V>
+    Canonicalize(const css::FlexRaw<R, V> &raw, css::NoConversionDataRequiredTag, Rest &&...) noexcept
   {
     return {static_cast<V>(raw.Value)};
   }
 
   template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD constexpr Flex<R, V>
+  KRYS_NODISCARD constexpr css::computed::Flex<R, V>
     Canonicalize(const css::FlexRaw<R, V> &raw, const css::ToLengthConversionData &, Rest &&...rest) noexcept
   {
     return Canonicalize(raw, css::NoConversionDataRequiredTag {}, std::forward<Rest>(rest)...);
   }
 
   template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD AnglePercentage<R, V> Canonicalize(const css::AnglePercentageRaw<R, V> &raw,
-                                                    css::NoConversionDataRequiredTag token,
-                                                    Rest &&...rest) noexcept
+  KRYS_NODISCARD css::computed::AnglePercentage<R, V> Canonicalize(const css::AnglePercentageRaw<R, V> &raw,
+                                                                   css::NoConversionDataRequiredTag token,
+                                                                   Rest &&...rest) noexcept
   {
     return css::SwitchOnUnitType(
-      raw.Unit, [&](css::PercentageUnit) -> AnglePercentage<R, V>
+      raw.Unit, [&](css::PercentageUnit) -> css::computed::AnglePercentage<R, V>
       { return {Canonicalize(css::PercentageRaw<R, V> {raw.Value}, token, std::forward<Rest>(rest)...)}; },
-      [&](css::AngleUnit angleUnit) -> AnglePercentage<R, V>
+      [&](css::AngleUnit angleUnit) -> css::computed::AnglePercentage<R, V>
       {
         return {Canonicalize(css::AngleRaw<R, V> {angleUnit, raw.Value}, token, std::forward<Rest>(rest)...)};
       });
   }
 
   template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD AnglePercentage<R, V> Canonicalize(const css::AnglePercentageRaw<R, V> &raw,
-                                                    const css::ToLengthConversionData &,
-                                                    Rest &&...rest) noexcept
+  KRYS_NODISCARD css::computed::AnglePercentage<R, V> Canonicalize(const css::AnglePercentageRaw<R, V> &raw,
+                                                                   const css::ToLengthConversionData &,
+                                                                   Rest &&...rest) noexcept
   {
     return Canonicalize(raw, css::NoConversionDataRequiredTag {}, std::forward<Rest>(rest)...);
   }
 
   template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD LengthPercentage<R, V> Canonicalize(const css::LengthPercentageRaw<R, V> &raw,
-                                                     css::NoConversionDataRequiredTag token,
-                                                     Rest &&...rest) noexcept
+  KRYS_NODISCARD css::computed::LengthPercentage<R, V> Canonicalize(const css::LengthPercentageRaw<R, V> &raw,
+                                                                    css::NoConversionDataRequiredTag token,
+                                                                    Rest &&...rest) noexcept
   {
     return css::SwitchOnUnitType(
-      raw.Unit, [&](css::PercentageUnit) -> LengthPercentage<R, V>
+      raw.Unit, [&](css::PercentageUnit) -> css::computed::LengthPercentage<R, V>
       { return Canonicalize(css::PercentageRaw<R, V> {raw.Value}, token, std::forward<Rest>(rest)...); },
-      [&](css::LengthUnit lengthUnit) -> LengthPercentage<R, V>
+      [&](css::LengthUnit lengthUnit) -> css::computed::LengthPercentage<R, V>
       {
         return Canonicalize(css::LengthRaw<R, V> {lengthUnit, raw.Value}, token, std::forward<Rest>(rest)...);
       });
   }
 
   template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD LengthPercentage<R, V> Canonicalize(const css::LengthPercentageRaw<R, V> &raw,
-                                                     const css::ToLengthConversionData &conversionData,
-                                                     Rest &&...rest) noexcept
+  KRYS_NODISCARD css::computed::LengthPercentage<R, V>
+    Canonicalize(const css::LengthPercentageRaw<R, V> &raw, const css::ToLengthConversionData &conversionData,
+                 Rest &&...rest) noexcept
   {
     return css::SwitchOnUnitType(
       raw.Unit,
-      [&](css::PercentageUnit) -> LengthPercentage<R, V>
+      [&](css::PercentageUnit) -> css::computed::LengthPercentage<R, V>
       {
         return Canonicalize(css::PercentageRaw<R, V> {raw.Value}, conversionData,
                             std::forward<Rest>(rest)...);
       },
-      [&](css::LengthUnit lengthUnit) -> LengthPercentage<R, V>
+      [&](css::LengthUnit lengthUnit) -> css::computed::LengthPercentage<R, V>
       {
         return Canonicalize(css::LengthRaw<R, V> {lengthUnit, raw.Value}, conversionData,
                             std::forward<Rest>(rest)...);
@@ -389,9 +391,10 @@ namespace krys::web::style
 
   // Length requires a specialized implementation due to zoom adjustment.
   template <auto R, typename V>
-  struct ToCSS<Length<R, V>>
+  struct ToCSS<css::computed::Length<R, V>>
   {
-    KRYS_NODISCARD css::Length<R, V> operator()(const Length<R, V> &value, const RenderStyle &style) noexcept
+    KRYS_NODISCARD css::Length<R, V> operator()(const css::computed::Length<R, V> &value,
+                                                const RenderStyle &style) noexcept
     {
       if constexpr (R.ZoomOptions == css::RangeZoomOptions::Default)
       {
@@ -410,20 +413,22 @@ namespace krys::web::style
   };
 
   template <auto R, typename V>
-  struct ToCSS<UnevaluatedCalc<css::AnglePercentage<R, V>>>
+  struct ToCSS<css::computed::UnevaluatedCalc<css::AnglePercentage<R, V>>>
   {
     KRYS_NODISCARD typename css::AnglePercentage<R, V>::Calc
-      operator()(const UnevaluatedCalc<css::AnglePercentage<R, V>> &value, const RenderStyle &style) noexcept
+      operator()(const css::computed::UnevaluatedCalc<css::AnglePercentage<R, V>> &value,
+                 const RenderStyle &style) noexcept
     {
       return typename css::AnglePercentage<R, V>::Calc {css::calc::Value::Create(value.Calculation(), style)};
     }
   };
 
   template <auto R, typename V>
-  struct ToCSS<UnevaluatedCalc<css::LengthPercentage<R, V>>>
+  struct ToCSS<css::computed::UnevaluatedCalc<css::LengthPercentage<R, V>>>
   {
     KRYS_NODISCARD typename css::LengthPercentage<R, V>::Calc
-      operator()(const UnevaluatedCalc<css::LengthPercentage<R, V>> &value, const RenderStyle &style) noexcept
+      operator()(const css::computed::UnevaluatedCalc<css::LengthPercentage<R, V>> &value,
+                 const RenderStyle &style) noexcept
     {
       return
         typename css::LengthPercentage<R, V>::Calc {css::calc::Value::Create(value.Calculation(), style)};
@@ -432,17 +437,18 @@ namespace krys::web::style
 
   // AnglePercentage / LengthPercentage require specialized implementations due to additional `calc` field.
   template <auto R, typename V>
-  struct ToCSS<AnglePercentage<R, V>>
+  struct ToCSS<css::computed::AnglePercentage<R, V>>
   {
-    KRYS_NODISCARD css::AnglePercentage<R, V> operator()(const AnglePercentage<R, V> &value,
+    KRYS_NODISCARD css::AnglePercentage<R, V> operator()(const css::computed::AnglePercentage<R, V> &value,
                                                          const RenderStyle &style) noexcept
     {
       return krys::SwitchOn(
-        value, [&](const Angle<R, V> &angle) -> css::AnglePercentage<R, V>
+        value, [&](const css::computed::Angle<R, V> &angle) -> css::AnglePercentage<R, V>
         { return typename css::AnglePercentage<R, V>::Raw {angle.Unit, angle.Value}; },
-        [&](const Percentage<R, V> &percentage) -> css::AnglePercentage<R, V>
+        [&](const css::computed::Percentage<R, V> &percentage) -> css::AnglePercentage<R, V>
         { return typename css::AnglePercentage<R, V>::Raw {percentage.Unit, percentage.Value}; },
-        [&](const typename AnglePercentage<R, V>::Calc &calculation) -> css::AnglePercentage<R, V>
+        [&](const typename css::computed::AnglePercentage<R, V>::Calc &calculation)
+          -> css::AnglePercentage<R, V>
         {
           return typename css::AnglePercentage<R, V>::Calc {
             css::calc::Value::Create(calculation.Calculation(), style)};
@@ -451,14 +457,15 @@ namespace krys::web::style
   };
 
   template <auto R, typename V>
-  struct ToCSS<LengthPercentage<R, V>>
+  struct ToCSS<css::computed::LengthPercentage<R, V>>
   {
-    KRYS_NODISCARD css::LengthPercentage<R, V> operator()(const LengthPercentage<R, V> &value,
+    KRYS_NODISCARD css::LengthPercentage<R, V> operator()(const css::computed::LengthPercentage<R, V> &value,
                                                           const RenderStyle &style) noexcept
     {
       return krys::SwitchOn(
         value,
-        [&](const typename LengthPercentage<R, V>::Dimension &length) -> css::LengthPercentage<R, V>
+        [&](const typename css::computed::LengthPercentage<R, V>::Dimension &length)
+          -> css::LengthPercentage<R, V>
         {
           if constexpr (R.ZoomOptions == css::RangeZoomOptions::Default)
           {
@@ -470,9 +477,11 @@ namespace krys::web::style
             return typename css::LengthPercentage<R, V>::Raw {length.Unit, length.UnresolvedValue()};
           }
         },
-        [&](const typename LengthPercentage<R, V>::Percentage &percentage) -> css::LengthPercentage<R, V>
+        [&](const typename css::computed::LengthPercentage<R, V>::Percentage &percentage)
+          -> css::LengthPercentage<R, V>
         { return typename css::LengthPercentage<R, V>::Raw {percentage.Unit, percentage.Value}; },
-        [&](const typename LengthPercentage<R, V>::Calc &calculation) -> css::LengthPercentage<R, V>
+        [&](const typename css::computed::LengthPercentage<R, V>::Calc &calculation)
+          -> css::LengthPercentage<R, V>
         {
           return typename css::LengthPercentage<R, V>::Calc {
             css::calc::Value::Create(calculation.Calculation(), style)};
@@ -481,7 +490,7 @@ namespace krys::web::style
   };
 
   // Partial specialization for remaining numeric types.
-  template <Numeric StyleType>
+  template <css::computed::Numeric StyleType>
   struct ToCSS<StyleType>
   {
     KRYS_NODISCARD typename StyleType::CSS operator()(const StyleType &value, const RenderStyle &) noexcept
@@ -492,10 +501,10 @@ namespace krys::web::style
 
   // NumberOrPercentageResolvedToNumber requires specialization due to asymmetric representations.
   template <auto nR, auto pR, typename V>
-  struct ToCSS<NumberOrPercentageResolvedToNumber<nR, pR, V>>
+  struct ToCSS<css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V>>
   {
     KRYS_NODISCARD css::NumberOrPercentageResolvedToNumber<nR, pR, V>
-      operator()(const NumberOrPercentageResolvedToNumber<nR, pR, V> &value,
+      operator()(const css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V> &value,
                  const RenderStyle &style) noexcept
     {
       return {ConvertToCSS(value.Value, style)};
@@ -566,7 +575,7 @@ namespace krys::web::style
   struct ToStyle<css::UnevaluatedCalc<css::AnglePercentageRaw<R, V>>>
   {
     using From = css::UnevaluatedCalc<css::AnglePercentageRaw<R, V>>;
-    using To = AnglePercentage<R, V>;
+    using To = css::computed::AnglePercentage<R, V>;
 
     template <typename... Rest>
     KRYS_NODISCARD To operator()(const From &value, Rest &&...rest) noexcept
@@ -581,7 +590,7 @@ namespace krys::web::style
   struct ToStyle<css::UnevaluatedCalc<css::LengthPercentageRaw<R, V>>>
   {
     using From = css::UnevaluatedCalc<css::LengthPercentageRaw<R, V>>;
-    using To = LengthPercentage<R, V>;
+    using To = css::computed::LengthPercentage<R, V>;
 
     template <typename... Rest>
     KRYS_NODISCARD To operator()(const From &value, Rest &&...rest) noexcept
@@ -647,7 +656,7 @@ namespace krys::web::style
   struct ToStyle<css::NumberOrPercentageResolvedToNumber<nR, pR, V>>
   {
     using From = css::NumberOrPercentageResolvedToNumber<nR, pR, V>;
-    using To = NumberOrPercentageResolvedToNumber<nR, pR, V>;
+    using To = css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V>;
 
     template <typename... Rest>
     KRYS_NODISCARD To operator()(const From &value, Rest &&...rest) noexcept

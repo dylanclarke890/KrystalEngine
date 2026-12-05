@@ -36,8 +36,8 @@ namespace krys::web::css::computed
   struct TextShadow
   {
     css::computed::Color Color;
-    css::SpaceSeparatedPoint<style::Length<css::AllUnzoomed>> Location;
-    style::Length<css::NonNegativeUnzoomed> Blur;
+    css::SpaceSeparatedPoint<css::computed::Length<css::AllUnzoomed>> Location;
+    css::computed::Length<css::NonNegativeUnzoomed> Blur;
 
     KRYS_NODISCARD bool operator==(const TextShadow &) const noexcept = default;
   };

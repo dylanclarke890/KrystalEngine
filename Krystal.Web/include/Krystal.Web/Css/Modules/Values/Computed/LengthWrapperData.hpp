@@ -33,7 +33,7 @@
 #include "Krystal.Web/Style/Calc/Value.hpp"
 #include <utility>
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   enum class LengthWrapperDataKind : uint8
   {
@@ -70,7 +70,7 @@ namespace krys::web::style
 
     LengthWrapperData(uint8 opaqueType, float value, bool hasQuirk = false) noexcept;
 
-    explicit LengthWrapperData(uint8 opaqueType, Ref<calc::Value> &&) noexcept;
+    explicit LengthWrapperData(uint8 opaqueType, Ref<style::calc::Value> &&) noexcept;
 
     LengthWrapperData(const LengthWrapperData &) noexcept;
 
@@ -100,7 +100,7 @@ namespace krys::web::style
       return _floatValue;
     }
 
-    KRYS_NODISCARD calc::Value &CalculationValue() const noexcept;
+    KRYS_NODISCARD style::calc::Value &CalculationValue() const noexcept;
 
     KRYS_NODISCARD bool IsKnownZero(LengthWrapperDataEvaluationKind) const noexcept;
 
@@ -117,29 +117,30 @@ namespace krys::web::style
     template <typename ReturnType, typename MaximumType, typename F>
     requires InvocableReturns<MaximumType, const F &>
     KRYS_NODISCARD ReturnType MinimumValueForLengthWrapperDataWithLazyMaximum(
-      LengthWrapperDataEvaluationKind, const F &lazyMaximumValueFunctor, ZoomNeeded) const noexcept;
+      LengthWrapperDataEvaluationKind, const F &lazyMaximumValueFunctor, style::ZoomNeeded) const noexcept;
 
     template <typename ReturnType, typename MaximumType, typename F>
     requires InvocableReturns<MaximumType, const F &>
     KRYS_NODISCARD ReturnType MinimumValueForLengthWrapperDataWithLazyMaximum(
-      LengthWrapperDataEvaluationKind, const F &lazyMaximumValueFunctor, ZoomFactor) const noexcept;
+      LengthWrapperDataEvaluationKind, const F &lazyMaximumValueFunctor, style::ZoomFactor) const noexcept;
 
     template <typename ReturnType, typename MaximumType, typename F>
     requires InvocableReturns<MaximumType, const F &>
     KRYS_NODISCARD ReturnType ValueForLengthWrapperDataWithLazyMaximum(LengthWrapperDataEvaluationKind,
                                                                        const F &lazyMaximumValueFunctor,
-                                                                       ZoomNeeded) const noexcept;
+                                                                       style::ZoomNeeded) const noexcept;
 
     template <typename ReturnType, typename MaximumType, typename F>
     requires InvocableReturns<MaximumType, const F &>
     KRYS_NODISCARD ReturnType ValueForLengthWrapperDataWithLazyMaximum(LengthWrapperDataEvaluationKind,
                                                                        const F &lazyMaximumValueFunctor,
-                                                                       ZoomFactor) const noexcept;
+                                                                       style::ZoomFactor) const noexcept;
 
   private:
-    KRYS_NODISCARD float NonNanCalculatedValue(float maxValue, const ZoomFactor &usedZoom) const noexcept;
+    KRYS_NODISCARD float NonNanCalculatedValue(float maxValue,
+                                               const style::ZoomFactor &usedZoom) const noexcept;
 
-    KRYS_NODISCARD float NonNanCalculatedValue(float maxValue, const ZoomNeeded &) const noexcept;
+    KRYS_NODISCARD float NonNanCalculatedValue(float maxValue, const style::ZoomNeeded &) const noexcept;
 
     KRYS_NODISCARD bool IsCalculatedEqual(const LengthWrapperData &) const noexcept;
 
@@ -339,7 +340,7 @@ namespace krys::web::style
   requires InvocableReturns<MaximumType, const F &>
   ReturnType LengthWrapperData::MinimumValueForLengthWrapperDataWithLazyMaximum(
     LengthWrapperDataEvaluationKind evaluationKind, const F &lazyMaximumValueFunctor,
-    ZoomNeeded token) const noexcept
+    style::ZoomNeeded token) const noexcept
   {
     switch (evaluationKind)
     {
@@ -364,7 +365,7 @@ namespace krys::web::style
   requires InvocableReturns<MaximumType, const F &>
   ReturnType LengthWrapperData::MinimumValueForLengthWrapperDataWithLazyMaximum(
     LengthWrapperDataEvaluationKind evaluationKind, const F &lazyMaximumValueFunctor,
-    ZoomFactor zoom) const noexcept
+    style::ZoomFactor zoom) const noexcept
   {
     switch (evaluationKind)
     {
@@ -389,7 +390,7 @@ namespace krys::web::style
   requires InvocableReturns<MaximumType, const F &>
   ReturnType LengthWrapperData::ValueForLengthWrapperDataWithLazyMaximum(
     LengthWrapperDataEvaluationKind evaluationKind, const F &lazyMaximumValueFunctor,
-    ZoomNeeded token) const noexcept
+    style::ZoomNeeded token) const noexcept
   {
     switch (evaluationKind)
     {
@@ -414,7 +415,7 @@ namespace krys::web::style
   requires InvocableReturns<MaximumType, const F &>
   ReturnType LengthWrapperData::ValueForLengthWrapperDataWithLazyMaximum(
     LengthWrapperDataEvaluationKind evaluationKind, const F &lazyMaximumValueFunctor,
-    ZoomFactor zoom) const noexcept
+    style::ZoomFactor zoom) const noexcept
   {
     switch (evaluationKind)
     {

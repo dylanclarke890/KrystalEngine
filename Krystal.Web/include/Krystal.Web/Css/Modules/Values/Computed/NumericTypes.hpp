@@ -33,7 +33,7 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/PrimitiveNumericOrKeyword.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   template <css::Range nR, css::Range pR, typename V>
   struct NumberOrPercentage;
@@ -42,10 +42,10 @@ namespace krys::web::style
 namespace krys
 {
   template <web::css::Range nR, web::css::Range pR, typename V>
-  struct MarkableTraits<web::style::NumberOrPercentage<nR, pR, V>>;
+  struct MarkableTraits<web::css::computed::NumberOrPercentage<nR, pR, V>>;
 }
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // NOTE: This is spelled with an explicit "Or" to distinguish it from types like
   // AnglePercentage/LengthPercentage that have behavior distinctions beyond just being a union of the two
@@ -55,8 +55,8 @@ namespace krys::web::style
   {
     friend struct krys::MarkableTraits<NumberOrPercentage>;
 
-    using Number = style::Number<nR, V>;
-    using Percentage = style::Percentage<pR, V>;
+    using Number = Number<nR, V>;
+    using Percentage = Percentage<pR, V>;
 
   private:
     Variant<css::PrimitiveDataEmptyToken, Number, Percentage> _value;
@@ -105,8 +105,8 @@ namespace krys::web::style
   template <css::Range nR = css::All, css::Range pR = nR, typename V = double>
   struct NumberOrPercentageResolvedToNumber
   {
-    using Number = style::Number<nR, V>;
-    using Percentage = style::Percentage<pR, V>;
+    using Number = Number<nR, V>;
+    using Percentage = Percentage<pR, V>;
 
     Number Value {0};
 
@@ -185,29 +185,38 @@ namespace krys::web::style
     css::MinimallySerialisingSpaceSeparatedSize<LengthPercentageNonNegative>;
 
   // MARK: CSS -> Style
+}
 
+namespace krys::web::style
+{
   template <auto nR, auto pR, typename V>
   struct ToStyleMapping<css::NumberOrPercentage<nR, pR, V>>
   {
-    using type = NumberOrPercentage<nR, pR, V>;
+    using type = css::computed::NumberOrPercentage<nR, pR, V>;
   };
 
   template <auto nR, auto pR, typename V>
   struct ToStyleMapping<css::NumberOrPercentageResolvedToNumber<nR, pR, V>>
   {
-    using type = NumberOrPercentageResolvedToNumber<nR, pR, V>;
+    using type = css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V>;
   };
+}
 
+namespace krys::web::css::computed
+{
   // MARK: Style -> CSS
+}
 
+namespace krys::web::style
+{
   template <auto nR, auto pR, typename V>
-  struct ToCSSMapping<NumberOrPercentage<nR, pR, V>>
+  struct ToCSSMapping<css::computed::NumberOrPercentage<nR, pR, V>>
   {
     using type = css::NumberOrPercentage<nR, pR, V>;
   };
 
   template <auto nR, auto pR, typename V>
-  struct ToCSSMapping<NumberOrPercentageResolvedToNumber<nR, pR, V>>
+  struct ToCSSMapping<css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V>>
   {
     using type = css::NumberOrPercentageResolvedToNumber<nR, pR, V>;
   };
@@ -216,16 +225,17 @@ namespace krys::web::style
 namespace krys
 {
   template <web::css::Range nR, web::css::Range pR, typename V>
-  struct MarkableTraits<web::style::NumberOrPercentage<nR, pR, V>>
+  struct MarkableTraits<web::css::computed::NumberOrPercentage<nR, pR, V>>
   {
-    KRYS_NODISCARD static bool IsEmptyValue(const web::style::NumberOrPercentage<nR, pR, V> &value) noexcept
+    KRYS_NODISCARD static bool
+      IsEmptyValue(const web::css::computed::NumberOrPercentage<nR, pR, V> &value) noexcept
     {
       return value.IsEmpty();
     }
 
-    KRYS_NODISCARD static web::style::NumberOrPercentage<nR, pR, V> EmptyValue() noexcept
+    KRYS_NODISCARD static web::css::computed::NumberOrPercentage<nR, pR, V> EmptyValue() noexcept
     {
-      return web::style::NumberOrPercentage<nR, pR, V>(web::css::PrimitiveDataEmptyToken {});
+      return web::css::computed::NumberOrPercentage<nR, pR, V>(web::css::PrimitiveDataEmptyToken {});
     }
   };
 }
@@ -233,5 +243,5 @@ namespace krys
 namespace krys::web::css
 {
   template <auto nR, auto pR, typename V>
-  constexpr inline auto TreatAsVariantLike<style::NumberOrPercentage<nR, pR, V>> = true;
+  constexpr inline auto TreatAsVariantLike<css::computed::NumberOrPercentage<nR, pR, V>> = true;
 }

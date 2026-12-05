@@ -710,13 +710,13 @@ namespace krys::web
     void ClearOverridingLogicalWidthForFlexBasisComputation() noexcept;
 
     KRYS_NODISCARD LayoutUnit AdjustBorderBoxLogicalWidthForBoxSizing(
-      const style::Length<css::NonNegativeUnzoomed> &logicalWidth) const noexcept;
+      const css::computed::Length<css::NonNegativeUnzoomed> &logicalWidth) const noexcept;
 
     KRYS_NODISCARD LayoutUnit
       AdjustBorderBoxLogicalWidthForBoxSizing(LayoutUnit computedLogicalWidth) const noexcept;
 
     KRYS_NODISCARD LayoutUnit AdjustContentBoxLogicalWidthForBoxSizing(
-      const style::Length<css::NonNegativeUnzoomed> &logicalWidth) const noexcept;
+      const css::computed::Length<css::NonNegativeUnzoomed> &logicalWidth) const noexcept;
 
     KRYS_NODISCARD LayoutUnit
       AdjustContentBoxLogicalWidthForBoxSizing(LayoutUnit computedLogicalWidth) const noexcept;

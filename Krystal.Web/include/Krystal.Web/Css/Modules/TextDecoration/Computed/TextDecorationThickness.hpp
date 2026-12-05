@@ -35,7 +35,8 @@ namespace krys::web
 
 namespace krys::web::css::computed
 {
-  struct TextDecorationThicknessLength : style::LengthWrapperBase<style::LengthPercentage<css::AllUnzoomed>>
+  struct TextDecorationThicknessLength
+      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::AllUnzoomed>>
   {
     using Base::Base;
   };

@@ -29,7 +29,8 @@
 
 namespace krys::web::css::computed
 {
-  struct MaskBorderWidthValueLength : style::LengthWrapperBase<style::LengthPercentage<css::NonNegative>>
+  struct MaskBorderWidthValueLength
+      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegative>>
   {
     using Base::Base;
   };
@@ -38,7 +39,7 @@ namespace krys::web::css::computed
   struct MaskBorderWidthValue
   {
     using LengthPercentage = MaskBorderWidthValueLength;
-    using Number = style::Number<css::NonNegative, float>;
+    using Number = css::computed::Number<css::NonNegative, float>;
 
     MaskBorderWidthValue(css::keywords::Auto keyword) noexcept : _value {keyword}
     {

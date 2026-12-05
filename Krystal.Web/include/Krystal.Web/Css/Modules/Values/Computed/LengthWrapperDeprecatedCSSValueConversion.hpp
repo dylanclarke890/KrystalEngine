@@ -35,7 +35,7 @@ namespace krys::web::style
   KRYS_NODISCARD Maybe<css::ToLengthConversionData>
     DeprecatedLengthConversionCreateCSSToLengthConversionData(const RefPtr<Element> &) noexcept;
 
-  template <LengthWrapperBaseDerived T>
+  template <css::computed::LengthWrapperBaseDerived T>
   struct DeprecatedCSSValueConversion<T>
   {
     KRYS_NODISCARD Maybe<T> operator()(const RefPtr<Element> &element,

@@ -34,11 +34,12 @@ namespace krys::web::style
                                                                  const RenderStyle &style) noexcept
   {
     return css::specified::SpringEasingFunction {{
-      .Mass = ConvertToCSS(Number<css::specified::SpringEasingParameters::Positive> {function.Mass}, style),
-      .Stiffness =
-        ConvertToCSS(Number<css::specified::SpringEasingParameters::Positive> {function.Stiffness}, style),
-      .Damping = ConvertToCSS(Number<css::NonNegative> {function.Damping}, style),
-      .InitialVelocity = ConvertToCSS(Number<> {function.InitialVelocity}, style),
+      .Mass = ConvertToCSS(
+        css::computed::Number<css::specified::SpringEasingParameters::Positive> {function.Mass}, style),
+      .Stiffness = ConvertToCSS(
+        css::computed::Number<css::specified::SpringEasingParameters::Positive> {function.Stiffness}, style),
+      .Damping = ConvertToCSS(css::computed::Number<css::NonNegative> {function.Damping}, style),
+      .InitialVelocity = ConvertToCSS(css::computed::Number<> {function.InitialVelocity}, style),
     }};
   }
 

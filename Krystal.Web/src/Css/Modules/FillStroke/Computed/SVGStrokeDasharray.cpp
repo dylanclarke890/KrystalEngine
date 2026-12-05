@@ -52,7 +52,7 @@ namespace krys::web::style
     {
       return css::computed::SVGStrokeDasharrayValueLength {
         css::computed::SVGStrokeDasharrayValueLength::Fixed {
-          ConvertCSSValueToStyle<Number<css::All, float>>(state, *primitiveValue).Value}};
+          ConvertCSSValueToStyle<css::computed::Number<css::All, float>>(state, *primitiveValue).Value}};
     }
     return ConvertCSSValueToStyle<css::computed::SVGStrokeDasharrayValueLength>(state, *primitiveValue);
   }

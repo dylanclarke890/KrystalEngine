@@ -204,9 +204,9 @@ namespace krys::web
     KRYS_NODISCARD inline const BorderValue &BorderEnd() const noexcept;
 
     // Logical Aspect Ratio
-    KRYS_NODISCARD inline style::Number<css::NonNegative> AspectRatioLogicalWidth() const noexcept;
+    KRYS_NODISCARD inline css::computed::Number<css::NonNegative> AspectRatioLogicalWidth() const noexcept;
 
-    KRYS_NODISCARD inline style::Number<css::NonNegative> AspectRatioLogicalHeight() const noexcept;
+    KRYS_NODISCARD inline css::computed::Number<css::NonNegative> AspectRatioLogicalHeight() const noexcept;
 
     KRYS_NODISCARD inline double LogicalAspectRatio() const noexcept;
 

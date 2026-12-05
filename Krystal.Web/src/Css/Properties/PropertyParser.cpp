@@ -663,25 +663,27 @@ namespace krys::web::css
       switch (syntaxType)
       {
         case CustomPropertySyntax::Type::LengthPercentage:
-          return style::ConvertCSSValueToStyle<style::LengthPercentage<>>(builderState,
-                                                                          Downcast<PrimitiveValue>(value));
+          return style::ConvertCSSValueToStyle<css::computed::LengthPercentage<>>(
+            builderState, Downcast<PrimitiveValue>(value));
         case CustomPropertySyntax::Type::Length:
-          return style::ConvertCSSValueToStyle<style::Length<>>(builderState,
-                                                                Downcast<PrimitiveValue>(value));
+          return style::ConvertCSSValueToStyle<css::computed::Length<>>(builderState,
+                                                                        Downcast<PrimitiveValue>(value));
         case CustomPropertySyntax::Type::Integer:
         case CustomPropertySyntax::Type::Number:
-          return style::ConvertCSSValueToStyle<style::Number<>>(builderState,
-                                                                Downcast<PrimitiveValue>(value));
+          return style::ConvertCSSValueToStyle<css::computed::Number<>>(builderState,
+                                                                        Downcast<PrimitiveValue>(value));
         case CustomPropertySyntax::Type::Percentage:
-          return style::ConvertCSSValueToStyle<style::Percentage<>>(builderState,
-                                                                    Downcast<PrimitiveValue>(value));
+          return style::ConvertCSSValueToStyle<css::computed::Percentage<>>(builderState,
+                                                                            Downcast<PrimitiveValue>(value));
         case CustomPropertySyntax::Type::Angle:
-          return style::ConvertCSSValueToStyle<style::Angle<>>(builderState, Downcast<PrimitiveValue>(value));
+          return style::ConvertCSSValueToStyle<css::computed::Angle<>>(builderState,
+                                                                       Downcast<PrimitiveValue>(value));
         case CustomPropertySyntax::Type::Time:
-          return style::ConvertCSSValueToStyle<style::Time<>>(builderState, Downcast<PrimitiveValue>(value));
+          return style::ConvertCSSValueToStyle<css::computed::Time<>>(builderState,
+                                                                      Downcast<PrimitiveValue>(value));
         case CustomPropertySyntax::Type::Resolution:
-          return style::ConvertCSSValueToStyle<style::Resolution<>>(builderState,
-                                                                    Downcast<PrimitiveValue>(value));
+          return style::ConvertCSSValueToStyle<css::computed::Resolution<>>(builderState,
+                                                                            Downcast<PrimitiveValue>(value));
         case CustomPropertySyntax::Type::Color:
           return style::ConvertCSSValueToStyle<css::computed::Color>(builderState, value);
         case CustomPropertySyntax::Type::Image:

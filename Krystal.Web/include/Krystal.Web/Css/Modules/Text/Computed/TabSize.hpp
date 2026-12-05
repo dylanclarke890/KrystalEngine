@@ -39,8 +39,8 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-text-3/#propdef-tab-size
   struct TabSize
   {
-    using Spaces = style::Number<css::NonNegative, float>;
-    using Length = style::Length<css::NonNegative, float>;
+    using Spaces = css::computed::Number<css::NonNegative, float>;
+    using Length = css::computed::Length<css::NonNegative, float>;
 
     constexpr TabSize(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept : _value {Spaces {literal}}
     {

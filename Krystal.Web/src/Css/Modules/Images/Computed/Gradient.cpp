@@ -122,7 +122,7 @@ namespace krys::web::style
 
     return krys::SwitchOn(
       *position,
-      [&](const typename LengthPercentage<>::Dimension &length) -> Maybe<float>
+      [&](const typename css::computed::LengthPercentage<>::Dimension &length) -> Maybe<float>
       {
         if (gradientLength <= 0)
         {
@@ -130,9 +130,9 @@ namespace krys::web::style
         }
         return length.ResolveZoom(style::ZoomNeeded {}) / gradientLength;
       },
-      [&](const typename LengthPercentage<>::Percentage &percentage) -> Maybe<float>
+      [&](const typename css::computed::LengthPercentage<>::Percentage &percentage) -> Maybe<float>
       { return static_cast<float>(percentage.Value / 100.0); },
-      [&](const typename LengthPercentage<>::Calc &calc) -> Maybe<float>
+      [&](const typename css::computed::LengthPercentage<>::Calc &calc) -> Maybe<float>
       {
         if (gradientLength <= 0)
         {
@@ -152,11 +152,11 @@ namespace krys::web::style
     }
 
     return krys::SwitchOn(
-      *position, [](const typename AnglePercentage<>::Dimension &angle) -> Maybe<float>
+      *position, [](const typename css::computed::AnglePercentage<>::Dimension &angle) -> Maybe<float>
       { return static_cast<float>(angle.Value / 360.0); },
-      [](const typename AnglePercentage<>::Percentage &percentage) -> Maybe<float>
+      [](const typename css::computed::AnglePercentage<>::Percentage &percentage) -> Maybe<float>
       { return static_cast<float>(percentage.Value / 100.0); },
-      [&](const typename AnglePercentage<>::Calc &calc) -> Maybe<float>
+      [&](const typename css::computed::AnglePercentage<>::Calc &calc) -> Maybe<float>
       { return style::Evaluate<float>(calc, 100.0f, style::ZoomNeeded {}); });
   }
 
@@ -768,18 +768,19 @@ namespace krys::web::style
     return result;
   }
 
-  KRYS_NODISCARD static inline float PositionFromValue(const LengthWrapperBaseDerived auto &coordinate,
-                                                       float widthOrHeight) noexcept
+  KRYS_NODISCARD static inline float
+    PositionFromValue(const css::computed::LengthWrapperBaseDerived auto &coordinate,
+                      float widthOrHeight) noexcept
   {
     return Evaluate<float>(coordinate, widthOrHeight, style::ZoomNeeded {});
   }
 
-  KRYS_NODISCARD static inline float PositionFromValue(const NumberOrPercentage<> &coordinate,
+  KRYS_NODISCARD static inline float PositionFromValue(const css::computed::NumberOrPercentage<> &coordinate,
                                                        float widthOrHeight) noexcept
   {
     return krys::SwitchOn(
-      coordinate, [&](Number<> number) -> float { return static_cast<float>(number.Value); },
-      [&](Percentage<> percentage) -> float
+      coordinate, [&](css::computed::Number<> number) -> float { return static_cast<float>(number.Value); },
+      [&](css::computed::Percentage<> percentage) -> float
       { return static_cast<float>(percentage.Value) / 100.0f * widthOrHeight; });
   }
 
@@ -857,7 +858,7 @@ namespace krys::web::style
     return {PointF(halfWidth - endX, halfHeight + endY), PointF(halfWidth + endX, halfHeight - endY)};
   }
 
-  KRYS_NODISCARD static float ResolveRadius(const LengthPercentage<css::NonNegative> &radius,
+  KRYS_NODISCARD static float ResolveRadius(const css::computed::LengthPercentage<css::NonNegative> &radius,
                                             float widthOrHeight) noexcept
   {
     return Evaluate<float>(radius, widthOrHeight, style::ZoomNeeded {});
@@ -965,7 +966,7 @@ namespace krys::web::style
     krys_debug_assert(!size.IsEmpty());
 
     auto [point0, point1] = krys::SwitchOn(
-      linear.Parameters.GradientLine, [&](const Angle<> &angle) -> std::pair<PointF, PointF>
+      linear.Parameters.GradientLine, [&](const css::computed::Angle<> &angle) -> std::pair<PointF, PointF>
       { return EndPointsFromAngle(static_cast<float>(angle.Value), size); },
       [&](const css::computed::Horizontal &horizontal) -> std::pair<PointF, PointF>
       {
@@ -1017,7 +1018,7 @@ namespace krys::web::style
   {
     krys_debug_assert(!size.IsEmpty());
 
-    auto computeCenterPoint = [&](const Maybe<Position> &position) -> PointF
+    auto computeCenterPoint = [&](const Maybe<css::computed::Position> &position) -> PointF
     {
       return position ? ComputeEndPoint(*position, size) : PointF {size.Width() / 2, size.Height() / 2};
     };
@@ -1135,7 +1136,7 @@ namespace krys::web::style
   {
     krys_debug_assert(!size.IsEmpty());
 
-    auto computeCenterPoint = [&](const Maybe<Position> &position) -> PointF
+    auto computeCenterPoint = [&](const Maybe<css::computed::Position> &position) -> PointF
     {
       return position ? ComputeEndPoint(*position, size) : PointF {size.Width() / 2, size.Height() / 2};
     };

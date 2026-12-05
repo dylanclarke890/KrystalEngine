@@ -34,11 +34,11 @@ namespace krys::web::css::computed
   struct Circle
   {
     using Extent = css::specified::Circle::Extent;
-    using Length = style::LengthPercentage<css::NonNegative>;
+    using Length = css::computed::LengthPercentage<css::NonNegative>;
     using RadialSize = Variant<Length, Extent>;
 
     RadialSize Radius;
-    Maybe<style::Position> Position;
+    Maybe<css::computed::Position> Position;
 
     KRYS_NODISCARD bool operator==(const css::computed::Circle &) const noexcept = default;
   };

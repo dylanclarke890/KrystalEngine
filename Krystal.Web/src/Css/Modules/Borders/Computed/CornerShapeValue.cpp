@@ -67,12 +67,12 @@ namespace krys::web::style
     if (superellipseDescriptor.ValueId() == css::ValueId::Infinity)
     {
       return {css::computed::SuperellipseFunction {
-        Number<css::NonNegative>(std::numeric_limits<double>::infinity())}};
+        css::computed::Number<css::NonNegative>(std::numeric_limits<double>::infinity())}};
     }
 
     if (superellipseDescriptor.IsNumber())
     {
-      return {css::computed::SuperellipseFunction {Number<css::NonNegative>(
+      return {css::computed::SuperellipseFunction {css::computed::Number<css::NonNegative>(
         std::max(0.0, superellipseDescriptor.ResolveAsNumber<double>(state.CssToLengthConversionData())))}};
     }
 
@@ -82,7 +82,7 @@ namespace krys::web::style
 
   // MARK: - Blending
   // https://drafts.csswg.org/css-borders-4/#corner-shape-interpolation
-  KRYS_NODISCARD static Number<css::NonNegative>
+  KRYS_NODISCARD static css::computed::Number<css::NonNegative>
     ConvertExponentToInterpolationValue(const css::computed::CornerShapeValue &cornerShape) noexcept
   {
     auto exponent = cornerShape.Superellipse->Value;
@@ -104,7 +104,7 @@ namespace krys::web::style
   }
 
   KRYS_NODISCARD static css::computed::CornerShapeValue
-    ConvertInterpolationValueToExponent(Number<css::NonNegative> interpolationValue) noexcept
+    ConvertInterpolationValueToExponent(css::computed::Number<css::NonNegative> interpolationValue) noexcept
   {
     // 1. If interpolationValue is 0, return 0.
     if (interpolationValue.Value == 0.0)

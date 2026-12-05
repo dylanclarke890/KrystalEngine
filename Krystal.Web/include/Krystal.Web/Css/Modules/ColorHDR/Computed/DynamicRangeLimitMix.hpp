@@ -38,7 +38,7 @@ namespace krys::web::css::computed
 {
   struct DynamicRangeLimit;
 
-  using DynamicRangeLimitMixPercentage = style::Percentage<css::Range {0, 100}>;
+  using DynamicRangeLimitMixPercentage = css::computed::Percentage<css::Range {0, 100}>;
 
   /// @brief The computed `dynamic-range-limit-mix()` percentages of each keyword.
   struct DynamicRangeLimitMixParameters

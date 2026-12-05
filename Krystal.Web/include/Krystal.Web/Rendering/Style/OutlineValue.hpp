@@ -36,7 +36,7 @@ namespace krys::web
   {
     css::computed::Color OutlineColor {css::computed::Color::GetCurrentColor()};
     css::computed::LineWidth OutlineWidth {css::computed::LineWidth::Length {3.0f}};
-    style::Length<> OutlineOffset {0};
+    css::computed::Length<> OutlineOffset {0};
     uint8 OutlineStyle : 4 {static_cast<uint8>(css::computed::OutlineStyle::None)};
 
     KRYS_NODISCARD bool IsVisible() const noexcept;

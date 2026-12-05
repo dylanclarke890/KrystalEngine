@@ -55,9 +55,9 @@ namespace krys::web::style
 
     /// @brief A scale factor blended: as other numbers when replacing, multiplied when added, and summed
     /// (less the identity's 1) when accumulated.
-    KRYS_NODISCARD style::NumberOrPercentageResolvedToNumber<>
-      BlendScaleFunctionFactor(style::NumberOrPercentageResolvedToNumber<> from,
-                               style::NumberOrPercentageResolvedToNumber<> to,
+    KRYS_NODISCARD css::computed::NumberOrPercentageResolvedToNumber<>
+      BlendScaleFunctionFactor(css::computed::NumberOrPercentageResolvedToNumber<> from,
+                               css::computed::NumberOrPercentageResolvedToNumber<> to,
                                const BlendingContext &context) noexcept
     {
       switch (context.CompositeOperation)
@@ -65,10 +65,10 @@ namespace krys::web::style
         case CompositeOperation::Replace: return style::Blend(from, to, context);
         case CompositeOperation::Add:
           krys_debug_assert(context.Progress == 1);
-          return style::NumberOrPercentageResolvedToNumber<> {from.Value.Value * to.Value.Value};
+          return css::computed::NumberOrPercentageResolvedToNumber<> {from.Value.Value * to.Value.Value};
         case CompositeOperation::Accumulate:
           krys_debug_assert(context.Progress == 1);
-          return style::NumberOrPercentageResolvedToNumber<> {from.Value.Value + to.Value.Value - 1};
+          return css::computed::NumberOrPercentageResolvedToNumber<> {from.Value.Value + to.Value.Value - 1};
       }
       krys_unreachable();
     }
@@ -104,7 +104,7 @@ namespace krys::web::style
       BlendRotateFunctions(const css::computed::RotateFunction *from, const css::computed::RotateFunction &to,
                            Type type, const BlendingContext &context) noexcept
     {
-      const auto fromAngle = from ? from->Angle : style::Angle<> {0};
+      const auto fromAngle = from ? from->Angle : css::computed::Angle<> {0};
       const auto fromAxis = from ? UnitRotationAxis(*from) : Point3F(0, 0, 1);
       const auto toAxis = UnitRotationAxis(to);
       if (fromAngle.IsZero() || to.Angle.IsZero() || fromAxis == toAxis)
@@ -192,7 +192,7 @@ namespace krys::web::style
                                function.X, context),
                   style::Blend(start ? start->Y : css::computed::TranslateLengthPercentage {0_css_px},
                                function.Y, context),
-                  style::Blend(start ? start->Z : style::Length<> {0_css_px}, function.Z, context)},
+                  style::Blend(start ? start->Z : css::computed::Length<> {0_css_px}, function.Z, context)},
                 *type};
       },
       [&](const css::computed::ScaleFunction &function) -> css::computed::TransformFunction
@@ -243,7 +243,7 @@ namespace krys::web::style
         return {css::computed::TranslateFunction {
                   style::Blend(function.X, css::computed::TranslateLengthPercentage {0_css_px}, context),
                   style::Blend(function.Y, css::computed::TranslateLengthPercentage {0_css_px}, context),
-                  style::Blend(function.Z, style::Length<> {0_css_px}, context)},
+                  style::Blend(function.Z, css::computed::Length<> {0_css_px}, context)},
                 type};
       },
       [&](const css::computed::ScaleFunction &function) -> css::computed::TransformFunction
@@ -267,9 +267,10 @@ namespace krys::web::style
       },
       [&](const css::computed::SkewFunction &function) -> css::computed::TransformFunction
       {
-        return {css::computed::SkewFunction {style::Blend(function.AngleX, style::Angle<> {0.0}, context),
-                                             style::Blend(function.AngleY, style::Angle<> {0.0}, context)},
-                type};
+        return {
+          css::computed::SkewFunction {style::Blend(function.AngleX, css::computed::Angle<> {0.0}, context),
+                                       style::Blend(function.AngleY, css::computed::Angle<> {0.0}, context)},
+          type};
       },
       [&](const css::computed::MatrixFunction &function) -> css::computed::TransformFunction
       {

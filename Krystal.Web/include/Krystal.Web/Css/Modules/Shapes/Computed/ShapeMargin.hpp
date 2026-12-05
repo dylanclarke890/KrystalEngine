@@ -30,7 +30,7 @@ namespace krys::web::css::computed
 {
   // <'shape-margin'> = <length-percentage [0,∞]>
   // https://www.w3.org/TR/css-shapes/#propdef-shape-margin
-  struct ShapeMargin : style::LengthWrapperBase<style::LengthPercentage<css::NonNegative>>
+  struct ShapeMargin : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegative>>
   {
     using Base::Base;
   };

@@ -36,7 +36,7 @@ namespace krys::web::style
 {
   // MARK: - Conversion
 
-  template <LengthWrapperBaseDerived T>
+  template <css::computed::LengthWrapperBaseDerived T>
   struct CSSValueConversion<T>
   {
     template <typename K>

@@ -31,7 +31,8 @@ namespace krys::web::css::computed
 {
   // <'margin-*'> = auto | <length-percentage>
   // https://drafts.csswg.org/css-box/#margin-physical
-  struct MarginEdge : style::LengthWrapperBase<style::LengthPercentage<AllUnzoomed>, keywords::Auto>
+  struct MarginEdge
+      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<AllUnzoomed>, keywords::Auto>
   {
     using Base::Base;
     using Base::HasQuirk;

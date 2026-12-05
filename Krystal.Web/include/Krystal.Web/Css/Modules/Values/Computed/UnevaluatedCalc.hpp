@@ -35,20 +35,20 @@ namespace krys::web::style::calc
   class Value;
 }
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // Non-generic base type to allow code sharing and out-of-line definitions.
   struct UnevaluatedCalcBase
   {
   private:
-    Ref<calc::Value> _calc;
+    Ref<style::calc::Value> _calc;
 
   public:
-    explicit UnevaluatedCalcBase(calc::Value &) noexcept;
+    explicit UnevaluatedCalcBase(style::calc::Value &) noexcept;
 
-    explicit UnevaluatedCalcBase(Ref<calc::Value> &&) noexcept;
+    explicit UnevaluatedCalcBase(Ref<style::calc::Value> &&) noexcept;
 
-    explicit UnevaluatedCalcBase(calc::Child &&, css::Category, css::Range) noexcept;
+    explicit UnevaluatedCalcBase(style::calc::Child &&, css::Category, css::Range) noexcept;
 
     UnevaluatedCalcBase(const UnevaluatedCalcBase &) noexcept;
 
@@ -61,7 +61,7 @@ namespace krys::web::style
     ~UnevaluatedCalcBase() noexcept;
 
     /// @brief The calculation. It doesn't change once built, so holders share it with `ShareRef`.
-    KRYS_NODISCARD calc::Value &Calculation() const noexcept;
+    KRYS_NODISCARD style::calc::Value &Calculation() const noexcept;
 
     KRYS_NODISCARD bool Equal(const UnevaluatedCalcBase &) const noexcept;
   };
@@ -77,11 +77,12 @@ namespace krys::web::style
     constexpr static auto Range = CSS::Range;
     constexpr static auto Category = CSS::Category;
 
-    explicit UnevaluatedCalc(calc::Value &calculationValue) noexcept : UnevaluatedCalcBase(calculationValue)
+    explicit UnevaluatedCalc(style::calc::Value &calculationValue) noexcept
+        : UnevaluatedCalcBase(calculationValue)
     {
     }
 
-    explicit UnevaluatedCalc(calc::Child &&child) noexcept
+    explicit UnevaluatedCalc(style::calc::Child &&child) noexcept
         : UnevaluatedCalcBase(krys::move(child), Category, Range)
     {
     }
@@ -95,6 +96,6 @@ namespace krys::web::style
 
 namespace krys
 {
-  template <web::style::Calc T>
+  template <web::css::computed::Calc T>
   constexpr bool IsSmartPtr<T> = true;
 }

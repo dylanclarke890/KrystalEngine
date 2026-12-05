@@ -11,7 +11,7 @@ namespace krys::web::style::tests
     SECTION("An unresolved URL is completed against the document")
     {
       Document->SetUrl(net::Url {u8"https://example.com/dir/page.html"});
-      auto url = ConvertCSSValueToStyle<Url>(
+      auto url = ConvertCSSValueToStyle<css::computed::Url>(
         *State,
         *css::UrlValue::Create(css::Url {.Specified = u8"image.png", .Resolved = {}, .Modifiers = {}}));
       CHECK(url.Resolved.String() == u8"https://example.com/dir/image.png");
@@ -21,7 +21,7 @@ namespace krys::web::style::tests
     SECTION("A resolved URL is kept")
     {
       auto resolved = net::Url {u8"https://example.org/sheet/image.png"};
-      auto url = ConvertCSSValueToStyle<Url>(
+      auto url = ConvertCSSValueToStyle<css::computed::Url>(
         *State,
         *css::UrlValue::Create(css::Url {.Specified = u8"image.png", .Resolved = resolved, .Modifiers = {}}));
       CHECK(url.Resolved == resolved);
@@ -29,7 +29,8 @@ namespace krys::web::style::tests
 
     SECTION("A non-URL value is invalid at computed-value time")
     {
-      auto url = ConvertCSSValueToStyle<Url>(*State, *css::PrimitiveValue::Create(css::ValueId::None));
+      auto url =
+        ConvertCSSValueToStyle<css::computed::Url>(*State, *css::PrimitiveValue::Create(css::ValueId::None));
       CHECK(IsInvalid());
       CHECK_FALSE(url.Resolved.IsNull());
       CHECK(url.Resolved.String().empty());
@@ -37,16 +38,16 @@ namespace krys::web::style::tests
 
     SECTION("Creation and serialisation")
     {
-      Url url {.Resolved = net::Url {u8"https://example.com/a.png"}, .Modifiers = {}};
+      css::computed::Url url {.Resolved = net::Url {u8"https://example.com/a.png"}, .Modifiers = {}};
       CHECK(Created(url) == "url(\"https://example.com/a.png\")");
       CHECK(Serialised(url) == "url(\"https://example.com/a.png\")");
     }
 
     SECTION("Markable")
     {
-      Markable<Url> url;
+      Markable<css::computed::Url> url;
       CHECK_FALSE(url);
-      url = Url {.Resolved = net::Url {u8"https://example.com/"}, .Modifiers = {}};
+      url = css::computed::Url {.Resolved = net::Url {u8"https://example.com/"}, .Modifiers = {}};
       CHECK(url);
     }
   }

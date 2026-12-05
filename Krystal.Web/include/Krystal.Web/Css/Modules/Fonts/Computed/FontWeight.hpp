@@ -36,7 +36,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-fonts-4/#propdef-font-weight
   struct FontWeight
   {
-    using Number = style::Number<css::Range {1, 1'000}>;
+    using Number = css::computed::Number<css::Range {1, 1'000}>;
 
     FontWeight(css::keywords::Normal) noexcept : _platform {NormalWeightValue()}
     {

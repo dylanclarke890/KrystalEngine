@@ -39,35 +39,36 @@ namespace krys::web::style
     return value->CopyRoot();
   }
 
-  KRYS_NODISCARD inline calc::Child CopyCalculation(const Calc auto &value) noexcept
+  KRYS_NODISCARD inline calc::Child CopyCalculation(const css::computed::Calc auto &value) noexcept
   {
     return value.Calculation().CopyRoot();
   }
 
   template <auto R, typename V>
-  KRYS_NODISCARD calc::Child CopyCalculation(const Number<R, V> &value) noexcept
+  KRYS_NODISCARD calc::Child CopyCalculation(const css::computed::Number<R, V> &value) noexcept
   {
     return calc::CreateNumber(value.Value);
   }
 
   template <auto R, typename V>
-  KRYS_NODISCARD calc::Child CopyCalculation(const Percentage<R, V> &value) noexcept
+  KRYS_NODISCARD calc::Child CopyCalculation(const css::computed::Percentage<R, V> &value) noexcept
   {
     return calc::CreatePercentage(value.Value);
   }
 
   template <auto R, typename V>
-  KRYS_NODISCARD calc::Child CopyCalculation(const Length<R, V> &value) noexcept
+  KRYS_NODISCARD calc::Child CopyCalculation(const css::computed::Length<R, V> &value) noexcept
   {
     return calc::CreateDimension(value.UnresolvedValue());
   }
 
-  KRYS_NODISCARD inline calc::Child CopyCalculation(const Numeric auto &value) noexcept
+  KRYS_NODISCARD inline calc::Child CopyCalculation(const css::computed::Numeric auto &value) noexcept
   {
     return calc::CreateDimension(value.Value);
   }
 
-  KRYS_NODISCARD inline calc::Child CopyCalculation(const DimensionPercentageNumeric auto &value) noexcept
+  KRYS_NODISCARD inline calc::Child
+    CopyCalculation(const css::computed::DimensionPercentageNumeric auto &value) noexcept
   {
     return krys::SwitchOn(value, [](const auto &alternative) { return CopyCalculation(alternative); });
   }

@@ -36,7 +36,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-fonts-4/#propdef-font-variation-settings
   struct FontVariationSettings
   {
-    using Value = style::Number<css::All, float>;
+    using Value = css::computed::Number<css::All, float>;
 
     FontVariationSettings(css::keywords::Normal) noexcept : _platform {}
     {

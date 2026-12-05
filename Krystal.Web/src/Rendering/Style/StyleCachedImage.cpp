@@ -34,13 +34,14 @@
 
 namespace krys::web
 {
-  Ref<StyleCachedImage> StyleCachedImage::Create(style::Url &&url, Ref<css::ImageValue> &&cssValue,
+  Ref<StyleCachedImage> StyleCachedImage::Create(css::computed::Url &&url, Ref<css::ImageValue> &&cssValue,
                                                  float scaleFactor) noexcept
   {
     return AdoptRef(*new StyleCachedImage(krys::move(url), krys::move(cssValue), scaleFactor));
   }
 
-  Ref<StyleCachedImage> StyleCachedImage::Create(const style::Url &url, const Ref<css::ImageValue> &cssValue,
+  Ref<StyleCachedImage> StyleCachedImage::Create(const css::computed::Url &url,
+                                                 const Ref<css::ImageValue> &cssValue,
                                                  float scaleFactor) noexcept
   {
     return AdoptRef(*new StyleCachedImage(url, cssValue, scaleFactor));
@@ -56,7 +57,7 @@ namespace krys::web
     return StyleCachedImage::Create(other._url, other._cssValue, scaleFactor);
   }
 
-  StyleCachedImage::StyleCachedImage(style::Url &&url, Ref<css::ImageValue> &&cssValue,
+  StyleCachedImage::StyleCachedImage(css::computed::Url &&url, Ref<css::ImageValue> &&cssValue,
                                      float scaleFactor) noexcept
       : StyleImage {Type::CachedImage}, _url {krys::move(url)}, _cssValue {krys::move(cssValue)},
         _scaleFactor {scaleFactor}
@@ -68,7 +69,7 @@ namespace krys::web
     }
   }
 
-  StyleCachedImage::StyleCachedImage(const style::Url &url, const Ref<css::ImageValue> &cssValue,
+  StyleCachedImage::StyleCachedImage(const css::computed::Url &url, const Ref<css::ImageValue> &cssValue,
                                      float scaleFactor) noexcept
       : StyleImage {Type::CachedImage}, _url {url}, _cssValue {cssValue}, _scaleFactor {scaleFactor}
   {
@@ -108,7 +109,7 @@ namespace krys::web
     return false;
   }
 
-  style::Url StyleCachedImage::Url() const noexcept
+  css::computed::Url StyleCachedImage::Url() const noexcept
   {
     return _url;
   }

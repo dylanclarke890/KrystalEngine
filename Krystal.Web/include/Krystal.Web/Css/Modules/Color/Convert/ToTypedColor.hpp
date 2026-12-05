@@ -37,7 +37,7 @@ namespace krys::web::css
   // of `Variant<style::Number<>, style::Percentage<>, ...>`) into typed colors (e.g. `SRGBA<float>`).
 
   template <typename Descriptor, size_t Index>
-  KRYS_NODISCARD float ConvertToTypeColorComponent(style::Number<> number) noexcept
+  KRYS_NODISCARD float ConvertToTypeColorComponent(css::computed::Number<> number) noexcept
   {
     constexpr auto info = std::get<Index>(Descriptor::Components);
     constexpr auto multiplier = info.NumberMultiplier;
@@ -68,7 +68,7 @@ namespace krys::web::css
   }
 
   template <typename Descriptor, size_t Index>
-  KRYS_NODISCARD float ConvertToTypeColorComponent(style::Percentage<> percent) noexcept
+  KRYS_NODISCARD float ConvertToTypeColorComponent(css::computed::Percentage<> percent) noexcept
   {
     constexpr auto info = std::get<Index>(Descriptor::Components);
     constexpr auto multiplier = info.PercentMultiplier * info.NumberMultiplier;
@@ -95,7 +95,7 @@ namespace krys::web::css
   }
 
   template <typename Descriptor, size_t Index>
-  KRYS_NODISCARD float ConvertToTypeColorComponent(style::Angle<> angle) noexcept
+  KRYS_NODISCARD float ConvertToTypeColorComponent(css::computed::Angle<> angle) noexcept
   {
     constexpr auto info = std::get<Index>(Descriptor::Components);
     static_assert(info.Type == ColourComponentType::Angle);

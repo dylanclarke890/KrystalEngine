@@ -37,9 +37,9 @@ namespace krys::web::css::computed
   struct BoxShadow
   {
     css::computed::Color Color;
-    css::SpaceSeparatedPoint<style::Length<css::AllUnzoomed>> Location;
-    style::Length<css::NonNegativeUnzoomed> Blur;
-    style::Length<css::AllUnzoomed> Spread;
+    css::SpaceSeparatedPoint<css::computed::Length<css::AllUnzoomed>> Location;
+    css::computed::Length<css::NonNegativeUnzoomed> Blur;
+    css::computed::Length<css::AllUnzoomed> Spread;
     Maybe<css::keywords::Inset> Inset;
 
     KRYS_NODISCARD bool operator==(const BoxShadow &) const noexcept = default;

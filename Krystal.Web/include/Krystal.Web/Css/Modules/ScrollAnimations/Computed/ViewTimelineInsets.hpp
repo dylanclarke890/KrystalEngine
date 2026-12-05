@@ -41,7 +41,7 @@ namespace krys::web::css::computed
   // <single-view-timeline-inset-item> = [ [ auto | <length-percentage> ]{1,2} ]
   struct ViewTimelineInsetItem
   {
-    struct Length : style::LengthWrapperBase<style::LengthPercentage<>, css::keywords::Auto>
+    struct Length : css::computed::LengthWrapperBase<css::computed::LengthPercentage<>, css::keywords::Auto>
     {
       using Base::Base;
 

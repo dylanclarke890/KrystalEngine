@@ -64,13 +64,15 @@ namespace krys::web::style
       return css::keywords::None {};
     }
 
-    auto sx = ConvertCSSValueToStyle<style::NumberOrPercentageResolvedToNumber<>>(state, (*list)[0]);
-    auto sy = list->size() > 1
-                ? ConvertCSSValueToStyle<style::NumberOrPercentageResolvedToNumber<>>(state, (*list)[1])
-                : sx;
-    auto sz = list->size() > 2
-                ? ConvertCSSValueToStyle<style::NumberOrPercentageResolvedToNumber<>>(state, (*list)[2])
-                : style::NumberOrPercentageResolvedToNumber<> {1_css_number};
+    auto sx = ConvertCSSValueToStyle<css::computed::NumberOrPercentageResolvedToNumber<>>(state, (*list)[0]);
+    auto sy =
+      list->size() > 1
+        ? ConvertCSSValueToStyle<css::computed::NumberOrPercentageResolvedToNumber<>>(state, (*list)[1])
+        : sx;
+    auto sz =
+      list->size() > 2
+        ? ConvertCSSValueToStyle<css::computed::NumberOrPercentageResolvedToNumber<>>(state, (*list)[2])
+        : css::computed::NumberOrPercentageResolvedToNumber<> {1_css_number};
 
     return css::computed::TransformFunction(css::computed::ScaleFunction {sx, sy, sz},
                                             css::computed::TransformFunctionType::Scale);

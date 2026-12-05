@@ -41,8 +41,8 @@ namespace krys::web::style
       return css::computed::SVGGlyphOrientationHorizontal::Degrees0;
     }
 
-    auto angle =
-      std::abs(std::fmod(ConvertCSSValueToStyle<style::Angle<>>(state, *primitiveValue).Value, 360.0f));
+    auto angle = std::abs(
+      std::fmod(ConvertCSSValueToStyle<css::computed::Angle<>>(state, *primitiveValue).Value, 360.0f));
     if (angle <= 45.0f || angle > 315.0f)
     {
       return css::computed::SVGGlyphOrientationHorizontal::Degrees0;

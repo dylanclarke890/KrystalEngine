@@ -158,9 +158,6 @@ namespace krys::web
   {
     template <typename>
     struct CoordinatedValueList;
-    struct Position;
-    struct PositionX;
-    struct PositionY;
     template <typename>
     struct Shadows;
   }
@@ -255,10 +252,13 @@ namespace krys::web
     struct Orphans;
     struct PaddingEdge;
     struct Perspective;
+    struct Position;
     struct PositionAnchor;
     struct PositionArea;
     struct PositionTryFallbacks;
     struct PositionVisibility;
+    struct PositionX;
+    struct PositionY;
     struct PreferredSize;
     struct ProgressTimelineAxes;
     struct ProgressTimelineNames;
@@ -328,29 +328,30 @@ namespace krys::web
 
     using Animations = style::CoordinatedValueList<Animation>;
     using BackgroundLayers = style::CoordinatedValueList<BackgroundLayer>;
-    using BorderRadiusValue = MinimallySerialisingSpaceSeparatedSize<style::LengthPercentage<NonNegative>>;
-    using BorderSpacing = MinimallySerialisingSpaceSeparatedSize<style::Length<NonNegativeUnzoomed>>;
+    using BorderRadiusValue =
+      MinimallySerialisingSpaceSeparatedSize<css::computed::LengthPercentage<NonNegative>>;
+    using BorderSpacing = MinimallySerialisingSpaceSeparatedSize<css::computed::Length<NonNegativeUnzoomed>>;
     using BoxShadows = style::Shadows<BoxShadow>;
-    using FlexGrow = style::Number<NonNegative, float>;
-    using FlexShrink = style::Number<NonNegative, float>;
+    using FlexGrow = css::computed::Number<NonNegative, float>;
+    using FlexShrink = css::computed::Number<NonNegative, float>;
     using InsetBox = MinimallySerialisingSpaceSeparatedRectEdges<InsetEdge>;
     using LineWidthBox = MinimallySerialisingSpaceSeparatedRectEdges<LineWidth>;
     using MarginBox = MinimallySerialisingSpaceSeparatedRectEdges<MarginEdge>;
     using MaskLayers = style::CoordinatedValueList<MaskLayer>;
-    using ObjectPosition = style::Position;
-    using Order = style::Integer<>;
+    using ObjectPosition = css::computed::Position;
+    using Order = css::computed::Integer<>;
     using PaddingBox = MinimallySerialisingSpaceSeparatedRectEdges<PaddingEdge>;
-    using PerspectiveOrigin = style::Position;
-    using PerspectiveOriginX = style::PositionX;
-    using PerspectiveOriginY = style::PositionY;
+    using PerspectiveOrigin = css::computed::Position;
+    using PerspectiveOriginX = css::computed::PositionX;
+    using PerspectiveOriginY = css::computed::PositionY;
     using ScrollMarginBox = MinimallySerialisingSpaceSeparatedRectEdges<ScrollMarginEdge>;
     using ScrollPaddingBox = MinimallySerialisingSpaceSeparatedRectEdges<ScrollPaddingEdge>;
-    using ShapeImageThreshold = style::Number<ClosedUnitRangeClampBoth, float>;
+    using ShapeImageThreshold = css::computed::Number<ClosedUnitRangeClampBoth, float>;
     using TextShadows = style::Shadows<TextShadow>;
-    using TransformOriginX = style::PositionX;
-    using TransformOriginXY = style::Position;
-    using TransformOriginY = style::PositionY;
-    using TransformOriginZ = style::Length<>;
+    using TransformOriginX = css::computed::PositionX;
+    using TransformOriginXY = css::computed::Position;
+    using TransformOriginY = css::computed::PositionY;
+    using TransformOriginZ = css::computed::Length<>;
     using Transitions = style::CoordinatedValueList<Transition>;
   }
 
@@ -363,9 +364,6 @@ namespace krys::web
 
     struct FontFamiliesView;
     struct NameScope;
-    struct Position;
-    struct PositionX;
-    struct PositionY;
     struct ScopedName;
     struct TextSizeAdjust;
     struct WebkitLineBoxContain;

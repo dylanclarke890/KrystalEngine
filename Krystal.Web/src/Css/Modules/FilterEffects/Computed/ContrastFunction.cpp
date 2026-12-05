@@ -37,8 +37,8 @@ namespace krys::web::style
   KRYS_NODISCARD css::specified::Contrast ToCSSContrast(const krys::FilterFunction &function,
                                                         const RenderStyle &style) noexcept
   {
-    return {
-      css::specified::Contrast::Parameter {ConvertToCSS(Number<css::NonNegative> {function.Amount}, style)}};
+    return {css::specified::Contrast::Parameter {
+      ConvertToCSS(css::computed::Number<css::NonNegative> {function.Amount}, style)}};
   }
 
   KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::Contrast &filter,

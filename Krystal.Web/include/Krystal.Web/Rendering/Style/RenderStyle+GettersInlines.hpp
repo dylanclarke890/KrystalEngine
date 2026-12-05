@@ -836,12 +836,12 @@ namespace krys::web
 
   // MARK: logical aspect-ratio values
 
-  inline style::Number<css::NonNegative> RenderStyle::AspectRatioLogicalHeight() const noexcept
+  inline css::computed::Number<css::NonNegative> RenderStyle::AspectRatioLogicalHeight() const noexcept
   {
     return GetWritingMode().IsHorizontal() ? AspectRatio().Height() : AspectRatio().Width();
   }
 
-  inline style::Number<css::NonNegative> RenderStyle::AspectRatioLogicalWidth() const noexcept
+  inline css::computed::Number<css::NonNegative> RenderStyle::AspectRatioLogicalWidth() const noexcept
   {
     return GetWritingMode().IsHorizontal() ? AspectRatio().Width() : AspectRatio().Height();
   }

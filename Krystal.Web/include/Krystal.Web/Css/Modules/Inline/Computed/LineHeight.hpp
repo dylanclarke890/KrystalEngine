@@ -32,7 +32,8 @@ namespace krys::web::css::computed
   // NOTE: <number [0,∞]> gets converted to <length-percentage [0,∞]>.
   // https://drafts.csswg.org/css-inline/#propdef-line-height
   struct LineHeight
-      : style::LengthWrapperBase<style::LengthPercentage<css::NonNegativeUnzoomed>, css::keywords::Normal>
+      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegativeUnzoomed>,
+                                         css::keywords::Normal>
   {
     using Base::Base;
 

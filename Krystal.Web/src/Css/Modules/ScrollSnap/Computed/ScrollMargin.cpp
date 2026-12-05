@@ -36,7 +36,7 @@ namespace krys::web::style
     CSSValueConversion<css::computed::ScrollMarginEdge>::operator()(BuilderState &state,
                                                                     const css::Value &value) noexcept
   {
-    return css::computed::ScrollMarginEdge {ConvertCSSValueToStyle<Length<>>(state, value)};
+    return css::computed::ScrollMarginEdge {ConvertCSSValueToStyle<css::computed::Length<>>(state, value)};
   }
 
   // MARK: - Evaluation

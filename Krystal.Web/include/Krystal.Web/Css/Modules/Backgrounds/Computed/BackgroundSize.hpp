@@ -31,7 +31,8 @@
 namespace krys::web::css::computed
 {
   struct BackgroundSizeLength
-      : style::LengthWrapperBase<style::LengthPercentage<css::NonNegative>, css::keywords::Auto>
+      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegative>,
+                                         css::keywords::Auto>
   {
     using Base::Base;
 

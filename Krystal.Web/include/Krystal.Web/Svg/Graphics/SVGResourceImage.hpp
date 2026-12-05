@@ -39,16 +39,16 @@ namespace krys::web
   {
   private:
     WeakPtr<LegacyRenderSVGResourceContainer> _legacyRenderResource;
-    style::Url _resourceUrl;
+    css::computed::Url _resourceUrl;
 
   public:
     KRYS_NODISCARD static Ref<SVGResourceImage> Create(LegacyRenderSVGResourceContainer &,
-                                                       const style::Url &) noexcept;
+                                                       const css::computed::Url &) noexcept;
 
     ~SVGResourceImage() noexcept override;
 
   private:
-    SVGResourceImage(LegacyRenderSVGResourceContainer &, style::Url) noexcept;
+    SVGResourceImage(LegacyRenderSVGResourceContainer &, css::computed::Url) noexcept;
 
     ImageDrawResult Draw(GraphicsContext &, const RectF &destinationRect, const RectF &sourceRect,
                          ImagePaintingOptions = {}) noexcept final;

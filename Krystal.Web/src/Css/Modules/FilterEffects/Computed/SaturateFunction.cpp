@@ -37,8 +37,8 @@ namespace krys::web::style
   KRYS_NODISCARD css::specified::Saturate ToCSSSaturate(const krys::FilterFunction &function,
                                                         const RenderStyle &style) noexcept
   {
-    return {
-      css::specified::Saturate::Parameter {ConvertToCSS(Number<css::NonNegative> {function.Amount}, style)}};
+    return {css::specified::Saturate::Parameter {
+      ConvertToCSS(css::computed::Number<css::NonNegative> {function.Amount}, style)}};
   }
 
   KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::Saturate &filter,

@@ -85,8 +85,8 @@ namespace krys::web::style
       return {0_css_px, 0_css_px};
     }
 
-    return {ConvertCSSValueToStyle<LengthPercentage<css::NonNegative>>(state, *pair->first),
-            ConvertCSSValueToStyle<LengthPercentage<css::NonNegative>>(state, *pair->second)};
+    return {ConvertCSSValueToStyle<css::computed::LengthPercentage<css::NonNegative>>(state, *pair->first),
+            ConvertCSSValueToStyle<css::computed::LengthPercentage<css::NonNegative>>(state, *pair->second)};
   }
 
   // MARK: - Evaluation

@@ -38,7 +38,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   template <typename>
   struct DimensionPercentageMapping;
@@ -215,13 +215,13 @@ namespace krys::web::style
     {
     }
 
-    KRYS_NODISCARD constexpr auto ResolveZoom(ZoomNeeded) const noexcept
+    KRYS_NODISCARD constexpr auto ResolveZoom(style::ZoomNeeded) const noexcept
     requires(Range.ZoomOptions == css::RangeZoomOptions::Default)
     {
       return _value;
     }
 
-    KRYS_NODISCARD constexpr auto ResolveZoom(ZoomFactor zoom) const noexcept
+    KRYS_NODISCARD constexpr auto ResolveZoom(style::ZoomFactor zoom) const noexcept
     requires(Range.ZoomOptions == css::RangeZoomOptions::Unzoomed)
     {
       return _value * zoom.Value;
@@ -522,15 +522,15 @@ namespace krys::web::style
   template <auto R, typename V>
   struct DimensionPercentageMapping<css::AnglePercentage<R, V>>
   {
-    using Dimension = style::Angle<R, V>;
-    using Percentage = style::Percentage<R, V>;
+    using Dimension = Angle<R, V>;
+    using Percentage = Percentage<R, V>;
   };
 
   template <auto R, typename V>
   struct DimensionPercentageMapping<css::LengthPercentage<R, V>>
   {
-    using Dimension = style::Length<R, V>;
-    using Percentage = style::Percentage<R, V>;
+    using Dimension = Length<R, V>;
+    using Percentage = Percentage<R, V>;
   };
 
   template <typename T>
@@ -540,87 +540,93 @@ namespace krys::web::style
   }
 
 #pragma endregion
+}
 
+namespace krys::web::style
+{
 #pragma region CSS -> Style
 
   template <auto R, typename V>
   struct ToStyleMapping<css::Integer<R, V>>
   {
-    using type = Integer<R, V>;
+    using type = css::computed::Integer<R, V>;
   };
 
   template <auto R, typename V>
   struct ToStyleMapping<css::Number<R, V>>
   {
-    using type = Number<R, V>;
+    using type = css::computed::Number<R, V>;
   };
 
   template <auto R, typename V>
   struct ToStyleMapping<css::Percentage<R, V>>
   {
-    using type = Percentage<R, V>;
+    using type = css::computed::Percentage<R, V>;
   };
 
   template <auto R, typename V>
   struct ToStyleMapping<css::Angle<R, V>>
   {
-    using type = Angle<R, V>;
+    using type = css::computed::Angle<R, V>;
   };
 
   template <auto R, typename V>
   struct ToStyleMapping<css::Length<R, V>>
   {
-    using type = Length<R, V>;
+    using type = css::computed::Length<R, V>;
   };
 
   template <auto R, typename V>
   struct ToStyleMapping<css::Time<R, V>>
   {
-    using type = Time<R, V>;
+    using type = css::computed::Time<R, V>;
   };
 
   template <auto R, typename V>
   struct ToStyleMapping<css::Frequency<R, V>>
   {
-    using type = Frequency<R, V>;
+    using type = css::computed::Frequency<R, V>;
   };
 
   template <auto R, typename V>
   struct ToStyleMapping<css::Resolution<R, V>>
   {
-    using type = Resolution<R, V>;
+    using type = css::computed::Resolution<R, V>;
   };
 
   template <auto R, typename V>
   struct ToStyleMapping<css::Flex<R, V>>
   {
-    using type = Flex<R, V>;
+    using type = css::computed::Flex<R, V>;
   };
 
   template <auto R, typename V>
   struct ToStyleMapping<css::AnglePercentage<R, V>>
   {
-    using type = AnglePercentage<R, V>;
+    using type = css::computed::AnglePercentage<R, V>;
   };
 
   template <auto R, typename V>
   struct ToStyleMapping<css::LengthPercentage<R, V>>
   {
-    using type = LengthPercentage<R, V>;
+    using type = css::computed::LengthPercentage<R, V>;
   };
 
 #pragma endregion
 
 #pragma region Style -> CSS
 
-  template <Numeric T>
+  template <css::computed::Numeric T>
   struct ToCSSMapping<T>
   {
     using type = typename T::CSS;
   };
 
 #pragma endregion
+}
 
+namespace krys::web::css::computed
+{
 #pragma region Utility Concepts
 
   template <typename T>
@@ -638,56 +644,56 @@ namespace krys::web::style
 namespace krys
 {
   template <auto R, typename V>
-  struct MarkableTraits<web::style::Integer<R, V>>
-      : web::style::PrimitiveNumericMarkableTraits<web::style::Integer<R, V>>
+  struct MarkableTraits<web::css::computed::Integer<R, V>>
+      : web::css::computed::PrimitiveNumericMarkableTraits<web::css::computed::Integer<R, V>>
   {
   };
 
   template <auto R, typename V>
-  struct MarkableTraits<web::style::Number<R, V>>
-      : web::style::PrimitiveNumericMarkableTraits<web::style::Number<R, V>>
+  struct MarkableTraits<web::css::computed::Number<R, V>>
+      : web::css::computed::PrimitiveNumericMarkableTraits<web::css::computed::Number<R, V>>
   {
   };
 
   template <auto R, typename V>
-  struct MarkableTraits<web::style::Percentage<R, V>>
-      : web::style::PrimitiveNumericMarkableTraits<web::style::Percentage<R, V>>
+  struct MarkableTraits<web::css::computed::Percentage<R, V>>
+      : web::css::computed::PrimitiveNumericMarkableTraits<web::css::computed::Percentage<R, V>>
   {
   };
 
   template <auto R, typename V>
-  struct MarkableTraits<web::style::Angle<R, V>>
-      : web::style::PrimitiveNumericMarkableTraits<web::style::Angle<R, V>>
+  struct MarkableTraits<web::css::computed::Angle<R, V>>
+      : web::css::computed::PrimitiveNumericMarkableTraits<web::css::computed::Angle<R, V>>
   {
   };
 
   template <auto R, typename V>
-  struct MarkableTraits<web::style::Length<R, V>>
-      : web::style::PrimitiveNumericMarkableTraits<web::style::Length<R, V>>
+  struct MarkableTraits<web::css::computed::Length<R, V>>
+      : web::css::computed::PrimitiveNumericMarkableTraits<web::css::computed::Length<R, V>>
   {
   };
 
   template <auto R, typename V>
-  struct MarkableTraits<web::style::Time<R, V>>
-      : web::style::PrimitiveNumericMarkableTraits<web::style::Time<R, V>>
+  struct MarkableTraits<web::css::computed::Time<R, V>>
+      : web::css::computed::PrimitiveNumericMarkableTraits<web::css::computed::Time<R, V>>
   {
   };
 
   template <auto R, typename V>
-  struct MarkableTraits<web::style::Frequency<R, V>>
-      : web::style::PrimitiveNumericMarkableTraits<web::style::Frequency<R, V>>
+  struct MarkableTraits<web::css::computed::Frequency<R, V>>
+      : web::css::computed::PrimitiveNumericMarkableTraits<web::css::computed::Frequency<R, V>>
   {
   };
 
   template <auto R, typename V>
-  struct MarkableTraits<web::style::Resolution<R, V>>
-      : web::style::PrimitiveNumericMarkableTraits<web::style::Resolution<R, V>>
+  struct MarkableTraits<web::css::computed::Resolution<R, V>>
+      : web::css::computed::PrimitiveNumericMarkableTraits<web::css::computed::Resolution<R, V>>
   {
   };
 
   template <auto R, typename V>
-  struct MarkableTraits<web::style::Flex<R, V>>
-      : web::style::PrimitiveNumericMarkableTraits<web::style::Flex<R, V>>
+  struct MarkableTraits<web::css::computed::Flex<R, V>>
+      : web::css::computed::PrimitiveNumericMarkableTraits<web::css::computed::Flex<R, V>>
   {
   };
 }
@@ -695,8 +701,8 @@ namespace krys
 namespace krys::web::css
 {
   template <auto R, typename V>
-  constexpr inline auto TreatAsVariantLike<style::AnglePercentage<R, V>> = true;
+  constexpr inline auto TreatAsVariantLike<css::computed::AnglePercentage<R, V>> = true;
 
   template <auto R, typename V>
-  constexpr inline auto TreatAsVariantLike<style::LengthPercentage<R, V>> = true;
+  constexpr inline auto TreatAsVariantLike<css::computed::LengthPercentage<R, V>> = true;
 }

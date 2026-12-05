@@ -36,14 +36,14 @@ namespace krys::web
   private:
     Ref<StyleImage> _image;
     Maybe<PointI> _hotSpot;
-    style::Url _originalUrl;
+    css::computed::Url _originalUrl;
 
   public:
     KRYS_NODISCARD static Ref<StyleCursorImage> Create(const Ref<StyleImage> &, Maybe<PointI>,
-                                                       const style::Url &) noexcept;
+                                                       const css::computed::Url &) noexcept;
 
     KRYS_NODISCARD static Ref<StyleCursorImage> Create(Ref<StyleImage> &&, Maybe<PointI>,
-                                                       style::Url &&) noexcept;
+                                                       css::computed::Url &&) noexcept;
 
     ~StyleCursorImage() noexcept override;
 
@@ -61,9 +61,9 @@ namespace krys::web
     }
 
   private:
-    StyleCursorImage(const Ref<StyleImage> &, Maybe<PointI> hotSpot, const style::Url &) noexcept;
+    StyleCursorImage(const Ref<StyleImage> &, Maybe<PointI> hotSpot, const css::computed::Url &) noexcept;
 
-    StyleCursorImage(Ref<StyleImage> &&, Maybe<PointI> hotSpot, style::Url &&) noexcept;
+    StyleCursorImage(Ref<StyleImage> &&, Maybe<PointI> hotSpot, css::computed::Url &&) noexcept;
 
     KRYS_NODISCARD Ref<css::Value> ComputedStyleValue(const RenderStyle &) const noexcept final;
 

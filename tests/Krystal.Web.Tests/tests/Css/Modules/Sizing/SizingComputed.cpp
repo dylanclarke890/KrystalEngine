@@ -76,9 +76,9 @@ namespace krys::web::style::tests
     SECTION("Blending interpolates the logical ratio")
     {
       RenderStyle aStyle {RenderStyle::Create()};
-      aStyle.SetAspectRatio(Ratio {1, 1});
+      aStyle.SetAspectRatio(css::computed::Ratio {1, 1});
       RenderStyle bStyle {RenderStyle::Create()};
-      bStyle.SetAspectRatio(Ratio {4, 1});
+      bStyle.SetAspectRatio(css::computed::Ratio {4, 1});
       CHECK(aStyle.LogicalAspectRatio() == 1);
       CHECK(bStyle.LogicalAspectRatio() == 4);
 
@@ -87,12 +87,13 @@ namespace krys::web::style::tests
       CHECK(bStyle.LogicalAspectRatio() == 0.25);
       bStyle.SetWritingMode(StyleWritingMode::HorizontalTb);
 
-      CHECK(CanBlend(css::computed::AspectRatio {Ratio {1, 1}}, css::computed::AspectRatio {Ratio {4, 1}}));
-      CHECK_FALSE(CanBlend(css::computed::AspectRatio {Ratio {1, 1}},
-                           css::computed::AspectRatio {css::keywords::Auto {}, Ratio {4, 1}}));
-      auto blended = Blending<css::computed::AspectRatio> {}.Blend(css::computed::AspectRatio {Ratio {1, 1}},
-                                                                   css::computed::AspectRatio {Ratio {4, 1}},
-                                                                   aStyle, bStyle, BlendingContext {0.5});
+      CHECK(CanBlend(css::computed::AspectRatio {css::computed::Ratio {1, 1}},
+                     css::computed::AspectRatio {css::computed::Ratio {4, 1}}));
+      CHECK_FALSE(CanBlend(css::computed::AspectRatio {css::computed::Ratio {1, 1}},
+                           css::computed::AspectRatio {css::keywords::Auto {}, css::computed::Ratio {4, 1}}));
+      auto blended = Blending<css::computed::AspectRatio> {}.Blend(
+        css::computed::AspectRatio {css::computed::Ratio {1, 1}},
+        css::computed::AspectRatio {css::computed::Ratio {4, 1}}, aStyle, bStyle, BlendingContext {0.5});
       CHECK(blended.Width() == 2);
       CHECK(blended.Height() == 1);
     }

@@ -35,7 +35,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/motion-1/#propdef-offset-rotate
   struct OffsetRotate
   {
-    using Angle = style::Angle<css::All, float>;
+    using Angle = css::computed::Angle<css::All, float>;
 
     constexpr OffsetRotate(css::keywords::Auto keyword) noexcept : _angle {0}, _autoKeyword {keyword}
     {

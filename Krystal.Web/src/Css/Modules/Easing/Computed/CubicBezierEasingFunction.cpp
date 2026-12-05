@@ -36,11 +36,11 @@ namespace krys::web::style
   {
     return css::specified::CubicBezierEasingFunction {{{
       css::specified::CubicBezierEasingParameters::Coordinate {
-        ConvertToCSS(Number<css::ClosedUnitRange> {function.X1}, style),
-        ConvertToCSS(Number<> {function.Y1}, style)},
+        ConvertToCSS(css::computed::Number<css::ClosedUnitRange> {function.X1}, style),
+        ConvertToCSS(css::computed::Number<> {function.Y1}, style)},
       css::specified::CubicBezierEasingParameters::Coordinate {
-        ConvertToCSS(Number<css::ClosedUnitRange> {function.X2}, style),
-        ConvertToCSS(Number<> {function.Y2}, style)},
+        ConvertToCSS(css::computed::Number<css::ClosedUnitRange> {function.X2}, style),
+        ConvertToCSS(css::computed::Number<> {function.Y2}, style)},
     }}};
   }
 

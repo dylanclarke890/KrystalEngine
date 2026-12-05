@@ -34,7 +34,7 @@ namespace krys::web::css::computed
 {
   struct Polygon
   {
-    using Vertex = css::SpaceSeparatedPoint<style::LengthPercentage<>>;
+    using Vertex = css::SpaceSeparatedPoint<css::computed::LengthPercentage<>>;
     using VerticesType = css::CommaSeparatedList<Vertex>;
 
     // FIXME: Add support the "round" clause.

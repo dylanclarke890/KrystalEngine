@@ -30,7 +30,8 @@ namespace krys::web::css::computed
 {
   // <'top'>/<'right'>/<'bottom'>/<'left'> = auto | <length-percentage>
   // https://drafts.csswg.org/css-position/#insets
-  struct InsetEdge : style::LengthWrapperBase<style::LengthPercentage<css::AllUnzoomed>, css::keywords::Auto>
+  struct InsetEdge : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::AllUnzoomed>,
+                                                      css::keywords::Auto>
   {
     using Base::Base;
 

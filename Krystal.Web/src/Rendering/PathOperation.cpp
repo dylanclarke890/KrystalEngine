@@ -38,7 +38,7 @@ namespace krys::web
 {
   // MARK: - ReferencePathOperation
 
-  Ref<ReferencePathOperation> ReferencePathOperation::Create(const style::Url &url,
+  Ref<ReferencePathOperation> ReferencePathOperation::Create(const css::computed::Url &url,
                                                              const CSSOMStringAtom &fragment,
                                                              const web::SVGElement *element) noexcept
   {
@@ -65,7 +65,7 @@ namespace krys::web
     return _url == Downcast<ReferencePathOperation>(other)._url;
   }
 
-  ReferencePathOperation::ReferencePathOperation(style::Url url, CSSOMStringAtom fragment,
+  ReferencePathOperation::ReferencePathOperation(css::computed::Url url, CSSOMStringAtom fragment,
                                                  const web::SVGElement *element) noexcept
       : PathOperation(Type::Reference), _url(krys::move(url)), _fragment(krys::move(fragment))
   {

@@ -140,8 +140,8 @@ namespace krys::web::css::specified
       return {};
     }
 
-    Maybe<style::Percentage<Range {0, 100}>> percentage1;
-    Maybe<style::Percentage<Range {0, 100}>> percentage2;
+    Maybe<css::computed::Percentage<Range {0, 100}>> percentage1;
+    Maybe<css::computed::Percentage<Range {0, 100}>> percentage2;
     if (RequiresConversionData(unresolved.MixComponents1.Percentage)
         || RequiresConversionData(unresolved.MixComponents2.Percentage))
     {

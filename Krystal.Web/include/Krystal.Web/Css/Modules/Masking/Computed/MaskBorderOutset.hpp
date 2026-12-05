@@ -32,8 +32,8 @@ namespace krys::web::css::computed
   // <mask-border-outset-value> = <length [0,∞]> | <number [0,∞]>
   struct MaskBorderOutsetValue
   {
-    using Length = style::Length<css::NonNegative, float>;
-    using Number = style::Number<css::NonNegative, float>;
+    using Length = css::computed::Length<css::NonNegative, float>;
+    using Number = css::computed::Number<css::NonNegative, float>;
 
     constexpr MaskBorderOutsetValue(Length length) noexcept : _value {length}
     {

@@ -80,8 +80,8 @@ namespace krys::web::style
     return 0_css_px;
   }
 
-  KRYS_NODISCARD static style::Length<> ResolveAsTranslateLength(const css::PrimitiveValue &primitiveValue,
-                                                                 BuilderState &state) noexcept
+  KRYS_NODISCARD static css::computed::Length<>
+    ResolveAsTranslateLength(const css::PrimitiveValue &primitiveValue, BuilderState &state) noexcept
   {
     // FIXME: This should use `ConvertCSSValueToStyle<style::Length<>>`, but doing so
     // breaks transforms/hittest-translated-content-off-to-infinity-and-back.html, due to it clamping between
@@ -90,7 +90,8 @@ namespace krys::web::style
     auto &conversionData = state.CssToLengthConversionData();
     if (primitiveValue.IsLength())
     {
-      return style::Length<> {static_cast<float>(primitiveValue.ResolveAsLength<double>(conversionData))};
+      return css::computed::Length<> {
+        static_cast<float>(primitiveValue.ResolveAsLength<double>(conversionData))};
     }
 
     state.SetCurrentPropertyInvalidAtComputedValueTime();
@@ -111,13 +112,13 @@ namespace krys::web::style
     }
 
     auto zoom = state.CssToLengthConversionData().Zoom();
-    return css::computed::TransformFunction(
-      css::computed::MatrixFunction {ConvertCSSValueToStyle<Number<>>(state, (*function)[0]).Value,
-                                     ConvertCSSValueToStyle<Number<>>(state, (*function)[1]).Value,
-                                     ConvertCSSValueToStyle<Number<>>(state, (*function)[2]).Value,
-                                     ConvertCSSValueToStyle<Number<>>(state, (*function)[3]).Value,
-                                     ConvertCSSValueToStyle<Number<>>(state, (*function)[4]).Value * zoom,
-                                     ConvertCSSValueToStyle<Number<>>(state, (*function)[5]).Value * zoom});
+    return css::computed::TransformFunction(css::computed::MatrixFunction {
+      ConvertCSSValueToStyle<css::computed::Number<>>(state, (*function)[0]).Value,
+      ConvertCSSValueToStyle<css::computed::Number<>>(state, (*function)[1]).Value,
+      ConvertCSSValueToStyle<css::computed::Number<>>(state, (*function)[2]).Value,
+      ConvertCSSValueToStyle<css::computed::Number<>>(state, (*function)[3]).Value,
+      ConvertCSSValueToStyle<css::computed::Number<>>(state, (*function)[4]).Value * zoom,
+      ConvertCSSValueToStyle<css::computed::Number<>>(state, (*function)[5]).Value * zoom});
   }
 
   KRYS_NODISCARD static Maybe<css::computed::TransformFunction>
@@ -132,22 +133,23 @@ namespace krys::web::style
       return {};
     }
 
-    TransformationMatrix matrix(ConvertCSSValueToStyle<Number<>>(state, (*function)[0]).Value,
-                                ConvertCSSValueToStyle<Number<>>(state, (*function)[1]).Value,
-                                ConvertCSSValueToStyle<Number<>>(state, (*function)[2]).Value,
-                                ConvertCSSValueToStyle<Number<>>(state, (*function)[3]).Value,
-                                ConvertCSSValueToStyle<Number<>>(state, (*function)[4]).Value,
-                                ConvertCSSValueToStyle<Number<>>(state, (*function)[5]).Value,
-                                ConvertCSSValueToStyle<Number<>>(state, (*function)[6]).Value,
-                                ConvertCSSValueToStyle<Number<>>(state, (*function)[7]).Value,
-                                ConvertCSSValueToStyle<Number<>>(state, (*function)[8]).Value,
-                                ConvertCSSValueToStyle<Number<>>(state, (*function)[9]).Value,
-                                ConvertCSSValueToStyle<Number<>>(state, (*function)[10]).Value,
-                                ConvertCSSValueToStyle<Number<>>(state, (*function)[11]).Value,
-                                ConvertCSSValueToStyle<Number<>>(state, (*function)[12]).Value,
-                                ConvertCSSValueToStyle<Number<>>(state, (*function)[13]).Value,
-                                ConvertCSSValueToStyle<Number<>>(state, (*function)[14]).Value,
-                                ConvertCSSValueToStyle<Number<>>(state, (*function)[15]).Value);
+    TransformationMatrix matrix(
+      ConvertCSSValueToStyle<css::computed::Number<>>(state, (*function)[0]).Value,
+      ConvertCSSValueToStyle<css::computed::Number<>>(state, (*function)[1]).Value,
+      ConvertCSSValueToStyle<css::computed::Number<>>(state, (*function)[2]).Value,
+      ConvertCSSValueToStyle<css::computed::Number<>>(state, (*function)[3]).Value,
+      ConvertCSSValueToStyle<css::computed::Number<>>(state, (*function)[4]).Value,
+      ConvertCSSValueToStyle<css::computed::Number<>>(state, (*function)[5]).Value,
+      ConvertCSSValueToStyle<css::computed::Number<>>(state, (*function)[6]).Value,
+      ConvertCSSValueToStyle<css::computed::Number<>>(state, (*function)[7]).Value,
+      ConvertCSSValueToStyle<css::computed::Number<>>(state, (*function)[8]).Value,
+      ConvertCSSValueToStyle<css::computed::Number<>>(state, (*function)[9]).Value,
+      ConvertCSSValueToStyle<css::computed::Number<>>(state, (*function)[10]).Value,
+      ConvertCSSValueToStyle<css::computed::Number<>>(state, (*function)[11]).Value,
+      ConvertCSSValueToStyle<css::computed::Number<>>(state, (*function)[12]).Value,
+      ConvertCSSValueToStyle<css::computed::Number<>>(state, (*function)[13]).Value,
+      ConvertCSSValueToStyle<css::computed::Number<>>(state, (*function)[14]).Value,
+      ConvertCSSValueToStyle<css::computed::Number<>>(state, (*function)[15]).Value);
     matrix.Zoom(state.CssToLengthConversionData().Zoom());
 
     return css::computed::TransformFunction(css::computed::Matrix3DFunction(matrix));
@@ -169,7 +171,7 @@ namespace krys::web::style
     auto x = 0_css_number;
     auto y = 0_css_number;
     auto z = 1_css_number;
-    auto angle = ConvertCSSValueToStyle<Angle<>>(state, (*function)[0]);
+    auto angle = ConvertCSSValueToStyle<css::computed::Angle<>>(state, (*function)[0]);
 
     return css::computed::TransformFunction(css::computed::RotateFunction {x, y, z, angle},
                                             css::computed::TransformFunctionType::Rotate);
@@ -187,10 +189,10 @@ namespace krys::web::style
       return {};
     }
 
-    auto x = ConvertCSSValueToStyle<Number<>>(state, (*function)[0]);
-    auto y = ConvertCSSValueToStyle<Number<>>(state, (*function)[1]);
-    auto z = ConvertCSSValueToStyle<Number<>>(state, (*function)[2]);
-    auto angle = ConvertCSSValueToStyle<Angle<>>(state, (*function)[3]);
+    auto x = ConvertCSSValueToStyle<css::computed::Number<>>(state, (*function)[0]);
+    auto y = ConvertCSSValueToStyle<css::computed::Number<>>(state, (*function)[1]);
+    auto z = ConvertCSSValueToStyle<css::computed::Number<>>(state, (*function)[2]);
+    auto angle = ConvertCSSValueToStyle<css::computed::Angle<>>(state, (*function)[3]);
 
     return css::computed::TransformFunction(css::computed::RotateFunction {x, y, z, angle},
                                             css::computed::TransformFunctionType::Rotate3D);
@@ -211,7 +213,7 @@ namespace krys::web::style
     auto x = 1_css_number;
     auto y = 0_css_number;
     auto z = 0_css_number;
-    auto angle = ConvertCSSValueToStyle<Angle<>>(state, (*function)[0]);
+    auto angle = ConvertCSSValueToStyle<css::computed::Angle<>>(state, (*function)[0]);
 
     return css::computed::TransformFunction(css::computed::RotateFunction {x, y, z, angle},
                                             css::computed::TransformFunctionType::RotateX);
@@ -232,7 +234,7 @@ namespace krys::web::style
     auto x = 0_css_number;
     auto y = 1_css_number;
     auto z = 0_css_number;
-    auto angle = ConvertCSSValueToStyle<Angle<>>(state, (*function)[0]);
+    auto angle = ConvertCSSValueToStyle<css::computed::Angle<>>(state, (*function)[0]);
 
     return css::computed::TransformFunction(css::computed::RotateFunction {x, y, z, angle},
                                             css::computed::TransformFunctionType::RotateY);
@@ -253,7 +255,7 @@ namespace krys::web::style
     auto x = 0_css_number;
     auto y = 0_css_number;
     auto z = 1_css_number;
-    auto angle = ConvertCSSValueToStyle<Angle<>>(state, (*function)[0]);
+    auto angle = ConvertCSSValueToStyle<css::computed::Angle<>>(state, (*function)[0]);
 
     return css::computed::TransformFunction(css::computed::RotateFunction {x, y, z, angle},
                                             css::computed::TransformFunctionType::RotateZ);
@@ -272,9 +274,9 @@ namespace krys::web::style
       return {};
     }
 
-    auto angleX = ConvertCSSValueToStyle<Angle<>>(state, (*function)[0]);
-    auto angleY =
-      function->size() > 1 ? ConvertCSSValueToStyle<Angle<>>(state, (*function)[1]) : Angle<> {0_css_deg};
+    auto angleX = ConvertCSSValueToStyle<css::computed::Angle<>>(state, (*function)[0]);
+    auto angleY = function->size() > 1 ? ConvertCSSValueToStyle<css::computed::Angle<>>(state, (*function)[1])
+                                       : css::computed::Angle<> {0_css_deg};
 
     return css::computed::TransformFunction(css::computed::SkewFunction {angleX, angleY},
                                             css::computed::TransformFunctionType::Skew);
@@ -292,7 +294,7 @@ namespace krys::web::style
       return {};
     }
 
-    auto angleX = ConvertCSSValueToStyle<Angle<>>(state, (*function)[0]);
+    auto angleX = ConvertCSSValueToStyle<css::computed::Angle<>>(state, (*function)[0]);
     auto angleY = 0_css_deg;
 
     return css::computed::TransformFunction(css::computed::SkewFunction {angleX, angleY},
@@ -312,7 +314,7 @@ namespace krys::web::style
     }
 
     auto angleX = 0_css_deg;
-    auto angleY = ConvertCSSValueToStyle<Angle<>>(state, (*function)[0]);
+    auto angleY = ConvertCSSValueToStyle<css::computed::Angle<>>(state, (*function)[0]);
 
     return css::computed::TransformFunction(css::computed::SkewFunction {angleX, angleY},
                                             css::computed::TransformFunctionType::SkewY);
@@ -331,10 +333,12 @@ namespace krys::web::style
       return {};
     }
 
-    auto sx = ConvertCSSValueToStyle<style::NumberOrPercentageResolvedToNumber<>>(state, (*function)[0]);
-    auto sy = function->size() > 1
-                ? ConvertCSSValueToStyle<style::NumberOrPercentageResolvedToNumber<>>(state, (*function)[1])
-                : sx;
+    auto sx =
+      ConvertCSSValueToStyle<css::computed::NumberOrPercentageResolvedToNumber<>>(state, (*function)[0]);
+    auto sy =
+      function->size() > 1
+        ? ConvertCSSValueToStyle<css::computed::NumberOrPercentageResolvedToNumber<>>(state, (*function)[1])
+        : sx;
     auto sz = 1_css_number;
 
     return css::computed::TransformFunction(css::computed::ScaleFunction {sx, sy, sz},
@@ -353,9 +357,12 @@ namespace krys::web::style
       return {};
     }
 
-    auto sx = ConvertCSSValueToStyle<style::NumberOrPercentageResolvedToNumber<>>(state, (*function)[0]);
-    auto sy = ConvertCSSValueToStyle<style::NumberOrPercentageResolvedToNumber<>>(state, (*function)[1]);
-    auto sz = ConvertCSSValueToStyle<style::NumberOrPercentageResolvedToNumber<>>(state, (*function)[2]);
+    auto sx =
+      ConvertCSSValueToStyle<css::computed::NumberOrPercentageResolvedToNumber<>>(state, (*function)[0]);
+    auto sy =
+      ConvertCSSValueToStyle<css::computed::NumberOrPercentageResolvedToNumber<>>(state, (*function)[1]);
+    auto sz =
+      ConvertCSSValueToStyle<css::computed::NumberOrPercentageResolvedToNumber<>>(state, (*function)[2]);
 
     return css::computed::TransformFunction(css::computed::ScaleFunction {sx, sy, sz},
                                             css::computed::TransformFunctionType::Scale3D);
@@ -373,7 +380,8 @@ namespace krys::web::style
       return {};
     }
 
-    auto sx = ConvertCSSValueToStyle<style::NumberOrPercentageResolvedToNumber<>>(state, (*function)[0]);
+    auto sx =
+      ConvertCSSValueToStyle<css::computed::NumberOrPercentageResolvedToNumber<>>(state, (*function)[0]);
     auto sy = 1_css_number;
     auto sz = 1_css_number;
 
@@ -394,7 +402,8 @@ namespace krys::web::style
     }
 
     auto sx = 1_css_number;
-    auto sy = ConvertCSSValueToStyle<style::NumberOrPercentageResolvedToNumber<>>(state, (*function)[0]);
+    auto sy =
+      ConvertCSSValueToStyle<css::computed::NumberOrPercentageResolvedToNumber<>>(state, (*function)[0]);
     auto sz = 1_css_number;
 
     return css::computed::TransformFunction(css::computed::ScaleFunction {sx, sy, sz},
@@ -415,7 +424,8 @@ namespace krys::web::style
 
     auto sx = 1_css_number;
     auto sy = 1_css_number;
-    auto sz = ConvertCSSValueToStyle<style::NumberOrPercentageResolvedToNumber<>>(state, (*function)[0]);
+    auto sz =
+      ConvertCSSValueToStyle<css::computed::NumberOrPercentageResolvedToNumber<>>(state, (*function)[0]);
 
     return css::computed::TransformFunction(css::computed::ScaleFunction {sx, sy, sz},
                                             css::computed::TransformFunctionType::ScaleZ);
@@ -551,13 +561,14 @@ namespace krys::web::style
     if (parameter.IsLength())
     {
       return css::computed::TransformFunction(css::computed::PerspectiveFunction {
-        ConvertCSSValueToStyle<Length<css::NonNegative>>(state, parameter)});
+        ConvertCSSValueToStyle<css::computed::Length<css::NonNegative>>(state, parameter)});
     }
 
     // FIXME: Support for <number> parameters for `perspective` is a quirk that should go away when 3d
     // transforms are finalized.
-    return css::computed::TransformFunction(css::computed::PerspectiveFunction {Length<css::NonNegative> {
-      ConvertCSSValueToStyle<Number<css::NonNegative, float>>(state, parameter).Value}});
+    return css::computed::TransformFunction(
+      css::computed::PerspectiveFunction {css::computed::Length<css::NonNegative> {
+        ConvertCSSValueToStyle<css::computed::Number<css::NonNegative, float>>(state, parameter).Value}});
   }
 
   // MARK: - Conversion
@@ -621,7 +632,7 @@ namespace krys::web::style
     {
       if (length.IsKnownZero())
       {
-        return CreateCSSValue(pool, style, Length<> {0_css_px});
+        return CreateCSSValue(pool, style, css::computed::Length<> {0_css_px});
       }
 
       return CreateCSSValue(pool, style, length);
@@ -783,7 +794,7 @@ namespace krys::web::style
     {
       if (length.IsKnownZero())
       {
-        Serialise(builder, context, style, Length<> {0_css_px});
+        Serialise(builder, context, style, css::computed::Length<> {0_css_px});
       }
       else
       {

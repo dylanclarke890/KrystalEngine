@@ -104,7 +104,7 @@ namespace krys::web::css::computed
     {
     }
 
-    KRYS_NODISCARD KRYS_ALWAYS_INLINE const style::Url &Url() const noexcept
+    KRYS_NODISCARD KRYS_ALWAYS_INLINE const css::computed::Url &Url() const noexcept
     {
       return _operation->Url();
     }

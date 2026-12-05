@@ -37,7 +37,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-fonts-4/#propdef-font-feature-settings
   struct FontFeatureSettings
   {
-    using Value = style::Integer<css::NonNegative>;
+    using Value = css::computed::Integer<css::NonNegative>;
 
     FontFeatureSettings(css::keywords::Normal) noexcept : _platform {}
     {

@@ -53,10 +53,14 @@ namespace krys::web::style
       auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
       switch (value)
       {
-        case css::computed::SVGGlyphOrientationHorizontal::Degrees0:   return visitor(Angle<> {0});
-        case css::computed::SVGGlyphOrientationHorizontal::Degrees90:  return visitor(Angle<> {90});
-        case css::computed::SVGGlyphOrientationHorizontal::Degrees180: return visitor(Angle<> {180});
-        case css::computed::SVGGlyphOrientationHorizontal::Degrees270: return visitor(Angle<> {270});
+        case css::computed::SVGGlyphOrientationHorizontal::Degrees0:
+          return visitor(css::computed::Angle<> {0});
+        case css::computed::SVGGlyphOrientationHorizontal::Degrees90:
+          return visitor(css::computed::Angle<> {90});
+        case css::computed::SVGGlyphOrientationHorizontal::Degrees180:
+          return visitor(css::computed::Angle<> {180});
+        case css::computed::SVGGlyphOrientationHorizontal::Degrees270:
+          return visitor(css::computed::Angle<> {270});
       }
       krys_unreachable();
     }

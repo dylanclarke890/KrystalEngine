@@ -29,7 +29,8 @@
 
 namespace krys::web::css::computed
 {
-  struct TextIndentLength : style::LengthWrapperBase<style::LengthPercentage<css::AllUnzoomed>>
+  struct TextIndentLength
+      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::AllUnzoomed>>
   {
     using Base::Base;
   };

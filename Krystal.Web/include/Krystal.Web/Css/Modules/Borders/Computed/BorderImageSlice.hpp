@@ -32,8 +32,8 @@ namespace krys::web::css::computed
   // <border-image-slice-value> = <number [0,∞]> | <percentage [0,∞]>
   struct BorderImageSliceValue
   {
-    using Number = style::Number<css::NonNegative, float>;
-    using Percentage = style::Percentage<css::NonNegative, float>;
+    using Number = css::computed::Number<css::NonNegative, float>;
+    using Percentage = css::computed::Percentage<css::NonNegative, float>;
 
     constexpr BorderImageSliceValue(Number number) noexcept : _value {number}
     {

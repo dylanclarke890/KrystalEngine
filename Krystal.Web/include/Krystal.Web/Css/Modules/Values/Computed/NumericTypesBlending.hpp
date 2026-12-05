@@ -38,7 +38,7 @@ namespace krys::web::style
 
   // MARK: Interpolation of base numeric types
   // https://drafts.csswg.org/css-values/#combining-values
-  template <Numeric StyleType>
+  template <css::computed::Numeric StyleType>
   struct Blending<StyleType>
   {
     KRYS_NODISCARD StyleType Blend(const StyleType &from, const StyleType &to,
@@ -67,9 +67,9 @@ namespace krys::web::style
   };
 
   template <auto R, typename V>
-  struct Blending<Length<R, V>>
+  struct Blending<css::computed::Length<R, V>>
   {
-    using StyleType = Length<R, V>;
+    using StyleType = css::computed::Length<R, V>;
 
     KRYS_NODISCARD StyleType Blend(const StyleType &from, const StyleType &to,
                                    const BlendingContext &context) noexcept
@@ -99,9 +99,9 @@ namespace krys::web::style
   // MARK: Interpolation of mixed numeric types
   // https://drafts.csswg.org/css-values/#combine-mixed
   template <auto R, typename V>
-  struct Blending<LengthPercentage<R, V>>
+  struct Blending<css::computed::LengthPercentage<R, V>>
   {
-    using StyleType = LengthPercentage<R, V>;
+    using StyleType = css::computed::LengthPercentage<R, V>;
     using Length = typename StyleType::Dimension;
     using Percentage = typename StyleType::Percentage;
     using Calc = typename StyleType::Calc;
@@ -189,9 +189,9 @@ namespace krys::web::style
 
   // `NumberOrPercentageResolvedToNumber<nR, pR, V>` forwards to `Number<nR, V>`.
   template <auto nR, auto pR, typename V>
-  struct Blending<NumberOrPercentageResolvedToNumber<nR, pR, V>>
+  struct Blending<css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V>>
   {
-    using StyleType = NumberOrPercentageResolvedToNumber<nR, pR, V>;
+    using StyleType = css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V>;
 
     KRYS_NODISCARD bool CanBlend(const StyleType &a, const StyleType &b) noexcept
     {

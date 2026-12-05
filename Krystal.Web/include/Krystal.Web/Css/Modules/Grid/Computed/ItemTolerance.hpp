@@ -33,8 +33,9 @@ namespace krys::web::css::computed
 {
   // <'item-tolerance'> = normal | <length-percentage [0,∞]> | infinite
   // https://drafts.csswg.org/css-grid-3/#item-tolerance
-  struct ItemTolerance : style::LengthWrapperBase<style::LengthPercentage<css::NonNegativeUnzoomed>,
-                                                  css::keywords::Normal, css::keywords::Infinite>
+  struct ItemTolerance
+      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegativeUnzoomed>,
+                                         css::keywords::Normal, css::keywords::Infinite>
   {
     using Base::Base;
 

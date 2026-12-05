@@ -29,7 +29,8 @@
 namespace krys::web::css::computed
 {
   // <dasharray-value> = [ <length-percentage [0,∞]> | <number [0,∞]>@(converted-to-px) ]
-  struct SVGStrokeDasharrayValueLength : style::LengthWrapperBase<style::LengthPercentage<css::NonNegative>>
+  struct SVGStrokeDasharrayValueLength
+      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegative>>
   {
     using Base::Base;
   };

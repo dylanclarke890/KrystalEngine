@@ -99,7 +99,7 @@ namespace krys::web::style::interpolation
 
       return std::visit(
         krys::CreateVisitor(
-          [&]<Numeric T>(const T &fromNumeric) -> Maybe<CustomProperty::Value>
+          [&]<css::computed::Numeric T>(const T &fromNumeric) -> Maybe<CustomProperty::Value>
           { return CustomProperty::Value {style::Blend(fromNumeric, std::get<T>(to), context)}; },
           [&](const css::computed::Color &fromStyleColor) -> Maybe<CustomProperty::Value>
           {
@@ -275,29 +275,29 @@ namespace krys::web::style::interpolation
     KRYS_NODISCARD bool SyntaxValuesRequireInterpolationForAccumulativeIteration(
       const CustomProperty::Value &a, const CustomProperty::Value &b, bool isList) noexcept
     {
-      return std::visit(
-        krys::CreateVisitor(
-          [&b, isList](const LengthPercentage<> &aLengthPercentage)
-          {
-            krys_debug_assert(std::holds_alternative<LengthPercentage<>>(b));
-            return !isList
-                   && style::RequiresInterpolationForAccumulativeIteration(aLengthPercentage,
-                                                                           std::get<LengthPercentage<>>(b));
-          },
-          [](const css::computed::TransformFunction &) { return true; },
-          [](const css::computed::Color &) { return true; }, [](const auto &) { return false; }),
-        a);
+      return std::visit(krys::CreateVisitor(
+                          [&b, isList](const css::computed::LengthPercentage<> &aLengthPercentage)
+                          {
+                            krys_debug_assert(std::holds_alternative<css::computed::LengthPercentage<>>(b));
+                            return !isList
+                                   && style::RequiresInterpolationForAccumulativeIteration(
+                                     aLengthPercentage, std::get<css::computed::LengthPercentage<>>(b));
+                          },
+                          [](const css::computed::TransformFunction &) { return true; },
+                          [](const css::computed::Color &) { return true; },
+                          [](const auto &) { return false; }),
+                        a);
     }
 
     KRYS_NODISCARD bool TypeOfSyntaxValueCanBeInterpolated(const CustomProperty::Value &syntaxValue) noexcept
     {
-      return std::visit(krys::CreateVisitor([]<Numeric T>(const T &) { return true; },
-                                            [](const css::computed::ImageWrapper &) { return false; },
-                                            [](const css::computed::Color &) { return true; }, [](const Url &)
-                                            { return false; }, [](const css::CustomIdentifier &)
-                                            { return false; }, [](const CSSOMString &) { return false; },
-                                            [](const css::computed::TransformFunction &) { return true; }),
-                        syntaxValue);
+      return std::visit(
+        krys::CreateVisitor(
+          []<css::computed::Numeric T>(const T &) { return true; }, [](const css::computed::ImageWrapper &)
+          { return false; }, [](const css::computed::Color &) { return true; }, [](const css::computed::Url &)
+          { return false; }, [](const css::CustomIdentifier &) { return false; }, [](const CSSOMString &)
+          { return false; }, [](const css::computed::TransformFunction &) { return true; }),
+        syntaxValue);
     }
   }
 

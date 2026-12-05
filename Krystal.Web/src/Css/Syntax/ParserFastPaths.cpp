@@ -720,10 +720,10 @@ namespace krys::web::css
       }
 
       auto parsedColor = StyleColorParseType<HSLFunctionLegacy> {
-        style::Angle<> {static_cast<float>(ConvertUnit<AngleUnit::Deg>(hue, angleUnit))},
-        style::Percentage<> {static_cast<float>(*saturation)},
-        style::Percentage<> {static_cast<float>(*lightness)},
-        style::Number<> {static_cast<float>(alpha)},
+        css::computed::Angle<> {static_cast<float>(ConvertUnit<AngleUnit::Deg>(hue, angleUnit))},
+        css::computed::Percentage<> {static_cast<float>(*saturation)},
+        css::computed::Percentage<> {static_cast<float>(*lightness)},
+        css::computed::Number<> {static_cast<float>(alpha)},
       };
       auto typedColor = ConvertToTypedColor<HSLFunctionLegacy>(parsedColor, 1.0);
       auto resultColor = ConvertToColor<HSLFunctionLegacy, ColorFunctionForm::Absolute>(typedColor, 0);

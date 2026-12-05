@@ -37,7 +37,7 @@ namespace krys::web
   class StyleCachedImage final : public StyleImage
   {
   private:
-    style::Url _url;
+    css::computed::Url _url;
     const Ref<css::ImageValue> _cssValue;
     bool _isPending {true};
     mutable float _scaleFactor {1};
@@ -46,11 +46,11 @@ namespace krys::web
     SizeF _containerSize;
 
   public:
-    KRYS_NODISCARD static Ref<StyleCachedImage> Create(style::Url &&, Ref<css::ImageValue> &&,
+    KRYS_NODISCARD static Ref<StyleCachedImage> Create(css::computed::Url &&, Ref<css::ImageValue> &&,
                                                        float scaleFactor = 1) noexcept;
 
-    KRYS_NODISCARD static Ref<StyleCachedImage> Create(const style::Url &, const Ref<css::ImageValue> &,
-                                                       float scaleFactor = 1) noexcept;
+    KRYS_NODISCARD static Ref<StyleCachedImage>
+      Create(const css::computed::Url &, const Ref<css::ImageValue> &, float scaleFactor = 1) noexcept;
 
     KRYS_NODISCARD static Ref<StyleCachedImage> CopyOverridingScaleFactor(StyleCachedImage &,
                                                                           float scaleFactor) noexcept;
@@ -107,10 +107,10 @@ namespace krys::web
 
     KRYS_NODISCARD bool UsesDataProtocol() const noexcept final;
 
-    KRYS_NODISCARD style::Url Url() const noexcept final;
+    KRYS_NODISCARD css::computed::Url Url() const noexcept final;
 
   private:
-    StyleCachedImage(style::Url &&, Ref<css::ImageValue> &&, float) noexcept;
+    StyleCachedImage(css::computed::Url &&, Ref<css::ImageValue> &&, float) noexcept;
 
     KRYS_NODISCARD LegacyRenderSVGResourceContainer *
       UncheckedRenderSVGResource(DocumentOrShadowRoot &, const DOMStringAtom &fragment) const noexcept;
@@ -123,7 +123,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool IsRenderSVGResource(const RenderElement *) const noexcept;
 
-    StyleCachedImage(const style::Url &, const Ref<css::ImageValue> &, float) noexcept;
+    StyleCachedImage(const css::computed::Url &, const Ref<css::ImageValue> &, float) noexcept;
   };
 }
 

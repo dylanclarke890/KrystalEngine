@@ -28,7 +28,7 @@
 
 namespace krys::web::css::computed
 {
-  struct VerticalAlignLength : style::LengthWrapperBase<style::LengthPercentage<>>
+  struct VerticalAlignLength : css::computed::LengthWrapperBase<css::computed::LengthPercentage<>>
   {
     using Base::Base;
   };

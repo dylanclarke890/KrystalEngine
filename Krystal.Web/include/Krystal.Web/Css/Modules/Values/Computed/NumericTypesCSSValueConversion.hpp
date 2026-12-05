@@ -38,15 +38,16 @@ namespace krys::web::style
   using namespace css::literals;
 
   template <css::Range R, typename V>
-  struct CSSValueConversion<Integer<R, V>>
+  struct CSSValueConversion<css::computed::Integer<R, V>>
   {
-    KRYS_NODISCARD Integer<R, V> operator()(BuilderState &builderState,
-                                            const css::PrimitiveValue &value) noexcept
+    KRYS_NODISCARD css::computed::Integer<R, V> operator()(BuilderState &builderState,
+                                                           const css::PrimitiveValue &value) noexcept
     {
       return {css::ClampToRange<R, V>(value.ResolveAsNumber<V>(builderState.CssToLengthConversionData()))};
     }
 
-    KRYS_NODISCARD Integer<R, V> operator()(BuilderState &builderState, const css::Value &value) noexcept
+    KRYS_NODISCARD css::computed::Integer<R, V> operator()(BuilderState &builderState,
+                                                           const css::Value &value) noexcept
     {
       auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(builderState, value);
       if (!primitiveValue)
@@ -58,15 +59,16 @@ namespace krys::web::style
   };
 
   template <css::Range R, typename V>
-  struct CSSValueConversion<Number<R, V>>
+  struct CSSValueConversion<css::computed::Number<R, V>>
   {
-    KRYS_NODISCARD Number<R, V> operator()(BuilderState &builderState,
-                                           const css::PrimitiveValue &value) noexcept
+    KRYS_NODISCARD css::computed::Number<R, V> operator()(BuilderState &builderState,
+                                                          const css::PrimitiveValue &value) noexcept
     {
       return {css::ClampToRange<R, V>(value.ResolveAsNumber<V>(builderState.CssToLengthConversionData()))};
     }
 
-    KRYS_NODISCARD Number<R, V> operator()(BuilderState &builderState, const css::Value &value) noexcept
+    KRYS_NODISCARD css::computed::Number<R, V> operator()(BuilderState &builderState,
+                                                          const css::Value &value) noexcept
     {
       auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(builderState, value);
       if (!primitiveValue)
@@ -78,16 +80,17 @@ namespace krys::web::style
   };
 
   template <css::Range R, typename V>
-  struct CSSValueConversion<Percentage<R, V>>
+  struct CSSValueConversion<css::computed::Percentage<R, V>>
   {
-    KRYS_NODISCARD Percentage<R, V> operator()(BuilderState &builderState,
-                                               const css::PrimitiveValue &value) noexcept
+    KRYS_NODISCARD css::computed::Percentage<R, V> operator()(BuilderState &builderState,
+                                                              const css::PrimitiveValue &value) noexcept
     {
       return {
         css::ClampToRange<R, V>(value.ResolveAsPercentage<V>(builderState.CssToLengthConversionData()))};
     }
 
-    KRYS_NODISCARD Percentage<R, V> operator()(BuilderState &builderState, const css::Value &value) noexcept
+    KRYS_NODISCARD css::computed::Percentage<R, V> operator()(BuilderState &builderState,
+                                                              const css::Value &value) noexcept
     {
       auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(builderState, value);
       if (!primitiveValue)
@@ -99,15 +102,16 @@ namespace krys::web::style
   };
 
   template <css::Range R, typename V>
-  struct CSSValueConversion<Angle<R, V>>
+  struct CSSValueConversion<css::computed::Angle<R, V>>
   {
-    KRYS_NODISCARD Angle<R, V> operator()(BuilderState &builderState,
-                                          const css::PrimitiveValue &value) noexcept
+    KRYS_NODISCARD css::computed::Angle<R, V> operator()(BuilderState &builderState,
+                                                         const css::PrimitiveValue &value) noexcept
     {
       return {css::ClampToRange<R, V>(value.ResolveAsAngle<V>(builderState.CssToLengthConversionData()))};
     }
 
-    KRYS_NODISCARD Angle<R, V> operator()(BuilderState &builderState, const css::Value &value) noexcept
+    KRYS_NODISCARD css::computed::Angle<R, V> operator()(BuilderState &builderState,
+                                                         const css::Value &value) noexcept
     {
       auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(builderState, value);
       if (!primitiveValue)
@@ -119,7 +123,7 @@ namespace krys::web::style
   };
 
   template <css::Range R, typename V>
-  struct CSSValueConversion<Length<R, V>>
+  struct CSSValueConversion<css::computed::Length<R, V>>
   {
     KRYS_NODISCARD static css::ToLengthConversionData
       SelectConversionData(BuilderState &builderState) noexcept
@@ -143,14 +147,15 @@ namespace krys::web::style
       }
     }
 
-    KRYS_NODISCARD Length<R, V> operator()(BuilderState &builderState,
-                                           const css::PrimitiveValue &value) noexcept
+    KRYS_NODISCARD css::computed::Length<R, V> operator()(BuilderState &builderState,
+                                                          const css::PrimitiveValue &value) noexcept
     {
       auto conversionData = SelectConversionData(builderState);
       return {css::ClampToRange<R, V>(value.ResolveAsLength<V>(conversionData))};
     }
 
-    KRYS_NODISCARD Length<R, V> operator()(BuilderState &builderState, const css::Value &value) noexcept
+    KRYS_NODISCARD css::computed::Length<R, V> operator()(BuilderState &builderState,
+                                                          const css::Value &value) noexcept
     {
       auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(builderState, value);
       if (!primitiveValue)
@@ -160,23 +165,24 @@ namespace krys::web::style
       return (*this)(builderState, *primitiveValue);
     }
 
-    KRYS_NODISCARD Length<R, V> operator()(const css::ToLengthConversionData &conversionData,
-                                           const css::PrimitiveValue &value) noexcept
+    KRYS_NODISCARD css::computed::Length<R, V> operator()(const css::ToLengthConversionData &conversionData,
+                                                          const css::PrimitiveValue &value) noexcept
     {
       return {css::ClampToRange<R, V>(value.ResolveAsLength<V>(conversionData))};
     }
   };
 
   template <css::Range R, typename V>
-  struct CSSValueConversion<Time<R, V>>
+  struct CSSValueConversion<css::computed::Time<R, V>>
   {
-    KRYS_NODISCARD Time<R, V> operator()(BuilderState &builderState,
-                                         const css::PrimitiveValue &value) noexcept
+    KRYS_NODISCARD css::computed::Time<R, V> operator()(BuilderState &builderState,
+                                                        const css::PrimitiveValue &value) noexcept
     {
       return {css::ClampToRange<R, V>(value.ResolveAsTime<V>(builderState.CssToLengthConversionData()))};
     }
 
-    KRYS_NODISCARD Time<R, V> operator()(BuilderState &builderState, const css::Value &value) noexcept
+    KRYS_NODISCARD css::computed::Time<R, V> operator()(BuilderState &builderState,
+                                                        const css::Value &value) noexcept
     {
       auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(builderState, value);
       if (!primitiveValue)
@@ -188,16 +194,17 @@ namespace krys::web::style
   };
 
   template <css::Range R, typename V>
-  struct CSSValueConversion<Resolution<R, V>>
+  struct CSSValueConversion<css::computed::Resolution<R, V>>
   {
-    KRYS_NODISCARD Resolution<R, V> operator()(BuilderState &builderState,
-                                               const css::PrimitiveValue &value) noexcept
+    KRYS_NODISCARD css::computed::Resolution<R, V> operator()(BuilderState &builderState,
+                                                              const css::PrimitiveValue &value) noexcept
     {
       return {
         css::ClampToRange<R, V>(value.ResolveAsResolution<V>(builderState.CssToLengthConversionData()))};
     }
 
-    KRYS_NODISCARD Resolution<R, V> operator()(BuilderState &builderState, const css::Value &value) noexcept
+    KRYS_NODISCARD css::computed::Resolution<R, V> operator()(BuilderState &builderState,
+                                                              const css::Value &value) noexcept
     {
       auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(builderState, value);
       if (!primitiveValue)
@@ -209,15 +216,16 @@ namespace krys::web::style
   };
 
   template <css::Range R, typename V>
-  struct CSSValueConversion<Flex<R, V>>
+  struct CSSValueConversion<css::computed::Flex<R, V>>
   {
-    KRYS_NODISCARD Flex<R, V> operator()(BuilderState &builderState,
-                                         const css::PrimitiveValue &value) noexcept
+    KRYS_NODISCARD css::computed::Flex<R, V> operator()(BuilderState &builderState,
+                                                        const css::PrimitiveValue &value) noexcept
     {
       return {css::ClampToRange<R, V>(value.ResolveAsFlex<V>(builderState.CssToLengthConversionData()))};
     }
 
-    KRYS_NODISCARD Flex<R, V> operator()(BuilderState &builderState, const css::Value &value) noexcept
+    KRYS_NODISCARD css::computed::Flex<R, V> operator()(BuilderState &builderState,
+                                                        const css::Value &value) noexcept
     {
       auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(builderState, value);
       if (!primitiveValue)
@@ -229,9 +237,9 @@ namespace krys::web::style
   };
 
   template <css::Range R, typename V>
-  struct CSSValueConversion<LengthPercentage<R, V>>
+  struct CSSValueConversion<css::computed::LengthPercentage<R, V>>
   {
-    using StyleType = LengthPercentage<R, V>;
+    using StyleType = css::computed::LengthPercentage<R, V>;
 
     KRYS_NODISCARD static css::ToLengthConversionData
       SelectConversionData(BuilderState &builderState) noexcept
@@ -284,9 +292,9 @@ namespace krys::web::style
   };
 
   template <css::Range nR, css::Range pR, typename V>
-  struct CSSValueConversion<NumberOrPercentage<nR, pR, V>>
+  struct CSSValueConversion<css::computed::NumberOrPercentage<nR, pR, V>>
   {
-    using StyleType = NumberOrPercentage<nR, pR, V>;
+    using StyleType = css::computed::NumberOrPercentage<nR, pR, V>;
 
     KRYS_NODISCARD StyleType operator()(BuilderState &builderState, const css::PrimitiveValue &value) noexcept
     {
@@ -311,9 +319,9 @@ namespace krys::web::style
   };
 
   template <css::Range nR, css::Range pR, typename V>
-  struct CSSValueConversion<NumberOrPercentageResolvedToNumber<nR, pR, V>>
+  struct CSSValueConversion<css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V>>
   {
-    using StyleType = NumberOrPercentageResolvedToNumber<nR, pR, V>;
+    using StyleType = css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V>;
 
     KRYS_NODISCARD StyleType operator()(BuilderState &builderState, const css::PrimitiveValue &value) noexcept
     {

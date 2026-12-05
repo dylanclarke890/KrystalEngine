@@ -36,7 +36,7 @@ namespace krys::web::css::computed
   {
     struct UrlNone
     {
-      style::Url Url;
+      css::computed::Url Url;
       css::keywords::None None;
 
       KRYS_NODISCARD bool operator==(const UrlNone &) const noexcept = default;
@@ -44,7 +44,7 @@ namespace krys::web::css::computed
 
     struct UrlColor
     {
-      style::Url Url;
+      css::computed::Url Url;
       css::computed::Color Color;
 
       KRYS_NODISCARD bool operator==(const UrlColor &) const noexcept = default;
@@ -58,7 +58,7 @@ namespace krys::web::css::computed
     {
     }
 
-    SVGPaint(style::Url &&value) noexcept : _type {Type::Url}, _url {krys::move(value)}
+    SVGPaint(css::computed::Url &&value) noexcept : _type {Type::Url}, _url {krys::move(value)}
     {
     }
 
@@ -128,7 +128,7 @@ namespace krys::web::css::computed
       return IsColor() ? Maybe(_color) : std::nullopt;
     }
 
-    KRYS_NODISCARD Maybe<style::Url> TryUrl() const noexcept
+    KRYS_NODISCARD Maybe<css::computed::Url> TryUrl() const noexcept
     {
       return IsUrl() ? Maybe(_url) : std::nullopt;
     }
@@ -148,7 +148,7 @@ namespace krys::web::css::computed
       return HasColor() ? Maybe(_color) : std::nullopt;
     }
 
-    KRYS_NODISCARD Maybe<style::Url> TryAnyUrl() const noexcept
+    KRYS_NODISCARD Maybe<css::computed::Url> TryAnyUrl() const noexcept
     {
       return HasUrl() ? Maybe(_url) : std::nullopt;
     }
@@ -158,7 +158,7 @@ namespace krys::web::css::computed
       return _color;
     }
 
-    KRYS_NODISCARD const style::Url &UrlDisregardingType() const noexcept
+    KRYS_NODISCARD const css::computed::Url &UrlDisregardingType() const noexcept
     {
       return _url;
     }
@@ -197,7 +197,7 @@ namespace krys::web::css::computed
     };
 
     Type _type;
-    style::Url _url {.Resolved = {}, .Modifiers = {}};
+    css::computed::Url _url {.Resolved = {}, .Modifiers = {}};
     css::computed::Color _color {Colour {}};
   };
 

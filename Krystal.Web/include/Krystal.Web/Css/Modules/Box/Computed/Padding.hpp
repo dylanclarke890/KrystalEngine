@@ -31,7 +31,7 @@ namespace krys::web::css::computed
 {
   // <'padding-*'> = <length-percentage [0,∞]>
   // https://drafts.csswg.org/css-box/#padding-physical
-  struct PaddingEdge : style::LengthWrapperBase<style::LengthPercentage<NonNegativeUnzoomed>>
+  struct PaddingEdge : css::computed::LengthWrapperBase<css::computed::LengthPercentage<NonNegativeUnzoomed>>
   {
     using Base::Base;
   };

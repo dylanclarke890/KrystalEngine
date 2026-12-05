@@ -31,7 +31,7 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Modules/Viewport/ZoomPrimitives.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   struct PositionX : LengthWrapperBase<LengthPercentage<>>
   {
@@ -116,100 +116,109 @@ namespace krys::web::style
   }
 
   // MARK: - Conversion
+}
 
+namespace krys::web::style
+{
   template <>
-  struct ToCSS<TwoComponentPositionHorizontal>
+  struct ToCSS<css::computed::TwoComponentPositionHorizontal>
   {
-    KRYS_NODISCARD css::TwoComponentPositionHorizontal operator()(const TwoComponentPositionHorizontal &,
-                                                                  const RenderStyle &) noexcept;
+    KRYS_NODISCARD css::TwoComponentPositionHorizontal
+      operator()(const css::computed::TwoComponentPositionHorizontal &, const RenderStyle &) noexcept;
   };
 
   template <>
   struct ToStyle<css::TwoComponentPositionHorizontal>
   {
-    KRYS_NODISCARD TwoComponentPositionHorizontal operator()(const css::TwoComponentPositionHorizontal &,
-                                                             const BuilderState &) noexcept;
+    KRYS_NODISCARD css::computed::TwoComponentPositionHorizontal
+      operator()(const css::TwoComponentPositionHorizontal &, const BuilderState &) noexcept;
   };
 
   template <>
-  struct ToCSS<TwoComponentPositionVertical>
+  struct ToCSS<css::computed::TwoComponentPositionVertical>
   {
-    KRYS_NODISCARD css::TwoComponentPositionVertical operator()(const TwoComponentPositionVertical &,
-                                                                const RenderStyle &) noexcept;
+    KRYS_NODISCARD css::TwoComponentPositionVertical
+      operator()(const css::computed::TwoComponentPositionVertical &, const RenderStyle &) noexcept;
   };
 
   template <>
   struct ToStyle<css::TwoComponentPositionVertical>
   {
-    KRYS_NODISCARD TwoComponentPositionVertical operator()(const css::TwoComponentPositionVertical &,
-                                                           const BuilderState &) noexcept;
+    KRYS_NODISCARD css::computed::TwoComponentPositionVertical
+      operator()(const css::TwoComponentPositionVertical &, const BuilderState &) noexcept;
   };
 
   template <>
-  struct ToCSS<Position>
+  struct ToCSS<css::computed::Position>
   {
-    KRYS_NODISCARD css::Position operator()(const Position &, const RenderStyle &) noexcept;
+    KRYS_NODISCARD css::Position operator()(const css::computed::Position &, const RenderStyle &) noexcept;
   };
 
   template <>
   struct ToStyle<css::Position>
   {
-    KRYS_NODISCARD Position operator()(const css::Position &, const BuilderState &) noexcept;
+    KRYS_NODISCARD css::computed::Position operator()(const css::Position &, const BuilderState &) noexcept;
   };
 
   template <>
-  struct ToCSS<PositionX>
+  struct ToCSS<css::computed::PositionX>
   {
-    KRYS_NODISCARD css::PositionX operator()(const PositionX &, const RenderStyle &) noexcept;
+    KRYS_NODISCARD css::PositionX operator()(const css::computed::PositionX &, const RenderStyle &) noexcept;
   };
 
   template <>
   struct ToStyle<css::PositionX>
   {
-    KRYS_NODISCARD PositionX operator()(const css::PositionX &, const BuilderState &) noexcept;
+    KRYS_NODISCARD css::computed::PositionX operator()(const css::PositionX &, const BuilderState &) noexcept;
   };
 
   template <>
-  struct ToCSS<PositionY>
+  struct ToCSS<css::computed::PositionY>
   {
-    KRYS_NODISCARD css::PositionY operator()(const PositionY &, const RenderStyle &) noexcept;
+    KRYS_NODISCARD css::PositionY operator()(const css::computed::PositionY &, const RenderStyle &) noexcept;
   };
 
   template <>
   struct ToStyle<css::PositionY>
   {
-    KRYS_NODISCARD PositionY operator()(const css::PositionY &, const BuilderState &) noexcept;
+    KRYS_NODISCARD css::computed::PositionY operator()(const css::PositionY &, const BuilderState &) noexcept;
   };
 
   template <>
-  struct CSSValueConversion<Position>
+  struct CSSValueConversion<css::computed::Position>
   {
-    KRYS_NODISCARD Position operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::Position operator()(BuilderState &, const css::Value &) noexcept;
   };
 
   template <>
-  struct CSSValueConversion<PositionX>
+  struct CSSValueConversion<css::computed::PositionX>
   {
-    KRYS_NODISCARD PositionX operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::PositionX operator()(BuilderState &, const css::Value &) noexcept;
   };
 
   template <>
-  struct CSSValueConversion<PositionY>
+  struct CSSValueConversion<css::computed::PositionY>
   {
-    KRYS_NODISCARD PositionY operator()(BuilderState &, const css::Value &) noexcept;
-  };
-
-  // MARK: - Evaluation
-
-  template <>
-  struct Evaluation<Position, PointF>
-  {
-    KRYS_NODISCARD PointF operator()(const Position &, SizeF, ZoomNeeded) noexcept;
+    KRYS_NODISCARD css::computed::PositionY operator()(BuilderState &, const css::Value &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::PositionX)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::PositionY)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::style::TwoComponentPositionHorizontal)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::style::TwoComponentPositionVertical)
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::style::Position, 2)
+namespace krys::web::css::computed
+{
+  // MARK: - Evaluation
+}
+
+namespace krys::web::style
+{
+  template <>
+  struct Evaluation<css::computed::Position, PointF>
+  {
+    KRYS_NODISCARD PointF operator()(const css::computed::Position &, SizeF, ZoomNeeded) noexcept;
+  };
+}
+
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::PositionX)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::PositionY)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::TwoComponentPositionHorizontal)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::TwoComponentPositionVertical)
+KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Position, 2)

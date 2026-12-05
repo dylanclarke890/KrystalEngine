@@ -37,13 +37,13 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr WebkitInitialLetter(style::Number<css::NonNegative, float> height) noexcept
+    constexpr WebkitInitialLetter(css::computed::Number<css::NonNegative, float> height) noexcept
         : _value {height, height}
     {
     }
 
-    constexpr WebkitInitialLetter(style::Number<css::NonNegative, float> height,
-                                  style::Number<css::NonNegative, float> drop) noexcept
+    constexpr WebkitInitialLetter(css::computed::Number<css::NonNegative, float> height,
+                                  css::computed::Number<css::NonNegative, float> drop) noexcept
         : _value {height, drop}
     {
     }
@@ -78,7 +78,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const WebkitInitialLetter &) const noexcept = default;
 
   private:
-    css::MinimallySerialisingSpaceSeparatedPair<style::Number<css::NonNegative, float>> _value {0, 0};
+    css::MinimallySerialisingSpaceSeparatedPair<css::computed::Number<css::NonNegative, float>> _value {0, 0};
   };
 }
 

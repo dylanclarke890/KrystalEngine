@@ -51,8 +51,8 @@ namespace krys::web::css::computed
   // clang-format off
 #define KRYS_FOR_EACH_BACKGROUND_LAYER_REFERENCE(macro)                          \
   macro(css::computed::BackgroundLayer, BackgroundImage, css::computed::ImageOrNone, image, Image)             \
-  macro(css::computed::BackgroundLayer, BackgroundPositionX, style::PositionX, positionX, PositionX)   \
-  macro(css::computed::BackgroundLayer, BackgroundPositionY, style::PositionY, positionY, PositionY)   \
+  macro(css::computed::BackgroundLayer, BackgroundPositionX, css::computed::PositionX, positionX, PositionX)   \
+  macro(css::computed::BackgroundLayer, BackgroundPositionY, css::computed::PositionY, positionY, PositionY)   \
   macro(css::computed::BackgroundLayer, BackgroundSize, css::computed::BackgroundSize, size, Size)             \
   macro(css::computed::BackgroundLayer, BackgroundRepeat, css::computed::RepeatStyle, repeat, Repeat)
 
@@ -63,7 +63,7 @@ namespace krys::web::css::computed
   macro(css::computed::BackgroundLayer, BackgroundBlendMode, BlendMode, blendMode, BlendMode)
 
 #define KRYS_FOR_EACH_BACKGROUND_LAYER_SHORTHAND(macro) \
-  macro(css::computed::BackgroundLayer, BackgroundPosition, style::Position, position, Position)
+  macro(css::computed::BackgroundLayer, BackgroundPosition, css::computed::Position, position, Position)
 
 #define KRYS_FOR_EACH_BACKGROUND_LAYER_PROPERTY(macro) \
   KRYS_FOR_EACH_BACKGROUND_LAYER_REFERENCE(macro)      \
@@ -78,8 +78,8 @@ namespace krys::web::css::computed
   {
   private:
     css::computed::ImageOrNone _image;
-    style::PositionX _positionX;
-    style::PositionY _positionY;
+    css::computed::PositionX _positionX;
+    css::computed::PositionY _positionY;
     BackgroundSize _size;
     RepeatStyle _repeat;
     uint8 _attachment : 2;
@@ -104,12 +104,12 @@ namespace krys::web::css::computed
       return _image;
     }
 
-    KRYS_NODISCARD const style::PositionX &GetPositionX() const noexcept
+    KRYS_NODISCARD const css::computed::PositionX &GetPositionX() const noexcept
     {
       return _positionX;
     }
 
-    KRYS_NODISCARD const style::PositionY &GetPositionY() const noexcept
+    KRYS_NODISCARD const css::computed::PositionY &GetPositionY() const noexcept
     {
       return _positionY;
     }
@@ -164,13 +164,13 @@ namespace krys::web::css::computed
       return css::keywords::None {};
     }
 
-    KRYS_NODISCARD static style::PositionX InitialPositionX() noexcept
+    KRYS_NODISCARD static css::computed::PositionX InitialPositionX() noexcept
     {
       using namespace css::literals;
       return 0_css_percentage;
     }
 
-    KRYS_NODISCARD static style::PositionY InitialPositionY() noexcept
+    KRYS_NODISCARD static css::computed::PositionY InitialPositionY() noexcept
     {
       using namespace css::literals;
       return 0_css_percentage;
@@ -235,23 +235,23 @@ namespace krys::web::css::computed
     KRYS_FOR_EACH_BACKGROUND_LAYER_ENUM(KRYS_DECLARE_COORDINATED_VALUE_LIST_GETTER_AND_SETTERS_ENUM)
 
     // Support for the `background-position` shorthand.
-    KRYS_NODISCARD static style::Position InitialPosition() noexcept
+    KRYS_NODISCARD static css::computed::Position InitialPosition() noexcept
     {
       return {InitialPositionX(), InitialPositionY()};
     }
 
-    KRYS_NODISCARD style::Position GetPosition() const noexcept
+    KRYS_NODISCARD css::computed::Position GetPosition() const noexcept
     {
       return {_positionX, _positionY};
     }
 
-    void SetPosition(style::Position &&position) noexcept
+    void SetPosition(css::computed::Position &&position) noexcept
     {
       SetPositionX(krys::move(position.X));
       SetPositionY(krys::move(position.Y));
     }
 
-    void FillPosition(style::Position &&position) noexcept
+    void FillPosition(css::computed::Position &&position) noexcept
     {
       FillPositionX(krys::move(position.X));
       FillPositionY(krys::move(position.Y));

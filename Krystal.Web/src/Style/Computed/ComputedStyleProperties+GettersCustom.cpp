@@ -49,12 +49,12 @@ namespace krys::web::style
     return outline.OutlineWidth;
   }
 
-  Length<> ComputedStyleProperties::OutlineOffset() const noexcept
+  css::computed::Length<> ComputedStyleProperties::OutlineOffset() const noexcept
   {
     auto &outline = _nonInheritedData->BackgroundData->Outline;
     if (static_cast<css::computed::OutlineStyle>(outline.OutlineStyle) == css::computed::OutlineStyle::Auto)
     {
-      return Length<> {
+      return css::computed::Length<> {
         Evaluate<float>(outline.OutlineOffset, ZoomNeeded {})
         + RenderTheme::PlatformFocusRingOffset(Evaluate<float>(outline.OutlineWidth, ZoomNeeded {}))};
     }

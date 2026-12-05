@@ -148,12 +148,12 @@ namespace krys::web
           krys_debug_assert(false);
           return 0.0f;
         },
-        [](const style::Angle<> &angle) { return static_cast<float>(angle.Value); });
+        [](const css::computed::Angle<> &angle) { return static_cast<float>(angle.Value); });
     }
 
     return style::ValueRepresentation<css::computed::SVGGlyphOrientationHorizontal> {}(
       style.GlyphOrientationHorizontal(),
-      [](const style::Angle<> &angle) { return static_cast<float>(angle.Value); });
+      [](const css::computed::Angle<> &angle) { return static_cast<float>(angle.Value); });
   }
 
   namespace

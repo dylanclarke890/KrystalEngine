@@ -34,7 +34,7 @@ namespace krys::web::css::computed
   // converted-to-number)> https://drafts.csswg.org/css-color-4/#typedef-opacity-opacity-value
   struct Opacity
   {
-    using Number = style::Number<css::ClosedUnitRange, float>;
+    using Number = css::computed::Number<css::ClosedUnitRange, float>;
 
     Number Value;
 

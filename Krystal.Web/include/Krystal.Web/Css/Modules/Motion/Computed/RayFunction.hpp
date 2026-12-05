@@ -41,10 +41,10 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/motion-1/#ray-function
   struct Ray
   {
-    style::Angle<> Angle;
+    css::computed::Angle<> Angle;
     RaySize Size;
     Maybe<css::keywords::Contain> Contain;
-    Maybe<style::Position> Position;
+    Maybe<css::computed::Position> Position;
 
     KRYS_NODISCARD bool operator==(const Ray &) const noexcept = default;
   };

@@ -2215,7 +2215,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "PositionX",
-        "coordinated-value-list-property-item-type": "style::PositionX",
+        "coordinated-value-list-property-item-type": "css::computed::PositionX",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_nonInheritedData",
@@ -2236,7 +2236,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "PositionY",
-        "coordinated-value-list-property-item-type": "style::PositionY",
+        "coordinated-value-list-property-item-type": "css::computed::PositionY",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_nonInheritedData",
@@ -5811,7 +5811,7 @@
         "internal-only": true,
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "PositionX",
-        "coordinated-value-list-property-item-type": "style::PositionX",
+        "coordinated-value-list-property-item-type": "css::computed::PositionX",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
         "parser-grammar": "<single-webkit-mask-position-x>#"
@@ -5832,7 +5832,7 @@
         "internal-only": true,
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "PositionY",
-        "coordinated-value-list-property-item-type": "style::PositionY",
+        "coordinated-value-list-property-item-type": "css::computed::PositionY",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
         "parser-grammar": "<single-webkit-mask-position-y>#"
@@ -6422,7 +6422,7 @@
         ],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "value",
-        "render-style-type": "style::Length<>",
+        "render-style-type": "css::computed::Length<>",
         "parser-grammar": "<length>"
       },
       "specification": {

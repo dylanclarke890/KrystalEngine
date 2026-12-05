@@ -42,10 +42,13 @@ namespace krys::web::style
   {
     return {
       .Color = ConvertToCSS(shadow.Colour, style),
-      .Location = {ConvertToCSS(Length<css::AllUnzoomed> {static_cast<float>(shadow.Location.X())}, style),
-                   ConvertToCSS(Length<css::AllUnzoomed> {static_cast<float>(shadow.Location.Y())}, style)},
-      .StdDeviation =
-        ConvertToCSS(Length<css::NonNegativeUnzoomed> {static_cast<float>(shadow.StdDeviation)}, style),
+      .Location =
+        {ConvertToCSS(css::computed::Length<css::AllUnzoomed> {static_cast<float>(shadow.Location.X())},
+                      style),
+         ConvertToCSS(css::computed::Length<css::AllUnzoomed> {static_cast<float>(shadow.Location.Y())},
+                      style)},
+      .StdDeviation = ConvertToCSS(
+        css::computed::Length<css::NonNegativeUnzoomed> {static_cast<float>(shadow.StdDeviation)}, style),
     };
   }
 

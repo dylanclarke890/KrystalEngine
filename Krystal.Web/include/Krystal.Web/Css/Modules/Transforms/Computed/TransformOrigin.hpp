@@ -29,10 +29,10 @@
 
 namespace krys::web::css::computed
 {
-  using TransformOriginX = style::PositionX;
-  using TransformOriginY = style::PositionY;
-  using TransformOriginZ = style::Length<>;
-  using TransformOriginXY = style::Position;
+  using TransformOriginX = css::computed::PositionX;
+  using TransformOriginY = css::computed::PositionY;
+  using TransformOriginZ = css::computed::Length<>;
+  using TransformOriginXY = css::computed::Position;
 
   // https://www.w3.org/TR/css-transforms-1/#propdef-transform-origin
   struct TransformOrigin

@@ -79,7 +79,7 @@ namespace krys::web::style
       {
         return css::keywords::Auto {};
       }
-      return ConvertCSSValueToStyle<Length<>>(state, primitiveValue);
+      return ConvertCSSValueToStyle<css::computed::Length<>>(state, primitiveValue);
     };
 
     return css::computed::ClipRect {

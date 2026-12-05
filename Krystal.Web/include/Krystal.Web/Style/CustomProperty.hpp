@@ -61,9 +61,11 @@ namespace krys::web
         KRYS_NODISCARD constexpr bool operator==(const GuaranteedInvalid &) const noexcept = default;
       };
 
-      using Value = Variant<LengthPercentage<>, Length<>, Number<>, Percentage<>, Angle<>, Time<>,
-                            Resolution<>, css::computed::ImageWrapper, css::computed::Color, Url,
-                            css::CustomIdentifier, CSSOMString, css::computed::TransformFunction>;
+      using Value =
+        Variant<css::computed::LengthPercentage<>, css::computed::Length<>, css::computed::Number<>,
+                css::computed::Percentage<>, css::computed::Angle<>, css::computed::Time<>,
+                css::computed::Resolution<>, css::computed::ImageWrapper, css::computed::Color,
+                css::computed::Url, css::CustomIdentifier, CSSOMString, css::computed::TransformFunction>;
 
       struct ValueList
       {

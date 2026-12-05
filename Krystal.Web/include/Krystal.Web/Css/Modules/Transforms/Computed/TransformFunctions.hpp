@@ -27,7 +27,7 @@ namespace krys::web::css::computed
   };
 
   /// @brief A translation's x or y: a length, or a percentage of the reference box.
-  struct TranslateLengthPercentage : style::LengthWrapperBase<style::LengthPercentage<>>
+  struct TranslateLengthPercentage : css::computed::LengthWrapperBase<css::computed::LengthPercentage<>>
   {
     using Base::Base;
   };
@@ -38,7 +38,7 @@ namespace krys::web::css::computed
   {
     TranslateLengthPercentage X;
     TranslateLengthPercentage Y;
-    style::Length<> Z;
+    css::computed::Length<> Z;
 
     KRYS_NODISCARD bool operator==(const TranslateFunction &) const noexcept = default;
   };
@@ -47,9 +47,9 @@ namespace krys::web::css::computed
   /// @see https://drafts.csswg.org/css-transforms-2/#funcdef-scale3d
   struct ScaleFunction
   {
-    style::NumberOrPercentageResolvedToNumber<> X {1};
-    style::NumberOrPercentageResolvedToNumber<> Y {1};
-    style::NumberOrPercentageResolvedToNumber<> Z {1};
+    css::computed::NumberOrPercentageResolvedToNumber<> X {1};
+    css::computed::NumberOrPercentageResolvedToNumber<> Y {1};
+    css::computed::NumberOrPercentageResolvedToNumber<> Z {1};
 
     KRYS_NODISCARD bool operator==(const ScaleFunction &) const noexcept = default;
   };
@@ -59,10 +59,10 @@ namespace krys::web::css::computed
   /// @see https://drafts.csswg.org/css-transforms-2/#funcdef-rotate3d
   struct RotateFunction
   {
-    style::Number<> X {0};
-    style::Number<> Y {0};
-    style::Number<> Z {1};
-    style::Angle<> Angle {0};
+    css::computed::Number<> X {0};
+    css::computed::Number<> Y {0};
+    css::computed::Number<> Z {1};
+    css::computed::Angle<> Angle {0};
 
     KRYS_NODISCARD bool operator==(const RotateFunction &) const noexcept = default;
   };
@@ -71,8 +71,8 @@ namespace krys::web::css::computed
   /// @see https://drafts.csswg.org/css-transforms-1/#funcdef-transform-skew
   struct SkewFunction
   {
-    style::Angle<> AngleX {0};
-    style::Angle<> AngleY {0};
+    css::computed::Angle<> AngleX {0};
+    css::computed::Angle<> AngleY {0};
 
     KRYS_NODISCARD bool operator==(const SkewFunction &) const noexcept = default;
   };
@@ -81,12 +81,12 @@ namespace krys::web::css::computed
   /// @see https://drafts.csswg.org/css-transforms-1/#funcdef-transform-matrix
   struct MatrixFunction
   {
-    style::Number<> A {1};
-    style::Number<> B {0};
-    style::Number<> C {0};
-    style::Number<> D {1};
-    style::Number<> E {0};
-    style::Number<> F {0};
+    css::computed::Number<> A {1};
+    css::computed::Number<> B {0};
+    css::computed::Number<> C {0};
+    css::computed::Number<> D {1};
+    css::computed::Number<> E {0};
+    css::computed::Number<> F {0};
 
     KRYS_NODISCARD bool operator==(const MatrixFunction &) const noexcept = default;
 

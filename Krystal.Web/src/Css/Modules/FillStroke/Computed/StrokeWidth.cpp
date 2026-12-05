@@ -47,7 +47,8 @@ namespace krys::web::style
     if (primitiveValue->IsNumberOrInteger())
     {
       return css::computed::StrokeWidthLength {css::computed::StrokeWidthLength::Fixed {
-        ConvertCSSValueToStyle<Number<css::NonNegative, float>>(state, *primitiveValue).Value}};
+        ConvertCSSValueToStyle<css::computed::Number<css::NonNegative, float>>(state, *primitiveValue)
+          .Value}};
     }
     return ConvertCSSValueToStyle<css::computed::StrokeWidthLength>(state, *primitiveValue);
   }

@@ -28,7 +28,7 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/Ratio.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   /// @brief A computed `<ratio>`.
   // <ratio> = <number [0,∞]> [ / <number [0,∞]> ]?
@@ -53,17 +53,27 @@ namespace krys::web::style
       return value.Denominator;
     }
   }
+}
 
-  KRYS_DEFINE_TYPE_MAPPING(css::Ratio, Ratio)
+namespace krys::web::style
+{
+  KRYS_DEFINE_TYPE_MAPPING(css::Ratio, css::computed::Ratio)
+}
 
+namespace krys::web::css::computed
+{
   // MARK: Conversion
+}
 
+namespace krys::web::style
+{
   // `Ratio` is special-cased to return a `css::RatioValue`.
   template <>
-  struct CSSValueCreation<Ratio>
+  struct CSSValueCreation<css::computed::Ratio>
   {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &, const Ratio &) noexcept;
+    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
+                                              const css::computed::Ratio &) noexcept;
   };
 }
 
-KRYS_DEFINE_SLASH_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::style::Ratio, 2)
+KRYS_DEFINE_SLASH_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Ratio, 2)

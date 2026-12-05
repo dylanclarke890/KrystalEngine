@@ -36,7 +36,8 @@ namespace krys::web::style
   KRYS_NODISCARD css::specified::HueRotate ToCSSHueRotate(const krys::FilterFunction &function,
                                                           const RenderStyle &style) noexcept
   {
-    return {css::specified::HueRotate::Parameter {ConvertToCSS(Angle<> {function.Amount}, style)}};
+    return {
+      css::specified::HueRotate::Parameter {ConvertToCSS(css::computed::Angle<> {function.Amount}, style)}};
   }
 
   KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::HueRotate &filter,

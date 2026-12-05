@@ -98,7 +98,7 @@ namespace krys::web::style
   class ShapeSVGPathSource final : public SVGPathSource
   {
   public:
-    explicit ShapeSVGPathSource(Position startPoint, const css::computed::Shape &shape,
+    explicit ShapeSVGPathSource(css::computed::Position startPoint, const css::computed::Shape &shape,
                                 const SizeF &boxSize) noexcept
         : _start(krys::move(startPoint)), _shape(shape), _boxSize(boxSize), _endIndex(shape.Commands.size())
     {
@@ -322,7 +322,7 @@ namespace krys::web::style
       return std::get<T>(_shape.Commands[_nextIndex - 1]);
     }
 
-    Position _start;
+    css::computed::Position _start;
     const css::computed::Shape &_shape;
     SizeF _boxSize;
     size_t _endIndex {0};
@@ -339,23 +339,24 @@ namespace krys::web::style
     {
     }
 
-    KRYS_NODISCARD const Maybe<Position> &InitialMove() const noexcept
+    KRYS_NODISCARD const Maybe<css::computed::Position> &InitialMove() const noexcept
     {
       return _initialMove;
     }
 
   private:
-    KRYS_NODISCARD static Position MakePosition(PointF p) noexcept
+    KRYS_NODISCARD static css::computed::Position MakePosition(PointF p) noexcept
     {
       return {p};
     }
 
     KRYS_NODISCARD static css::computed::CoordinatePair MakeCoordinatePair(PointF p) noexcept
     {
-      return {LengthPercentage<>::Dimension {p.X()}, LengthPercentage<>::Dimension {p.Y()}};
+      return {css::computed::LengthPercentage<>::Dimension {p.X()},
+              css::computed::LengthPercentage<>::Dimension {p.Y()}};
     }
 
-    KRYS_NODISCARD static Position AbsoluteOffsetPoint(PointF p) noexcept
+    KRYS_NODISCARD static css::computed::Position AbsoluteOffsetPoint(PointF p) noexcept
     {
       return MakePosition(p);
     }
@@ -385,9 +386,9 @@ namespace krys::web::style
       switch (mode)
       {
         case svg::PathCoordinateMode::AbsoluteCoordinates:
-          return typename Command::To {.Offset = {LengthPercentage<>::Dimension {offset}}};
+          return typename Command::To {.Offset = {css::computed::LengthPercentage<>::Dimension {offset}}};
         case svg::PathCoordinateMode::RelativeCoordinates:
-          return typename Command::By {.Offset = LengthPercentage<>::Dimension {offset}};
+          return typename Command::By {.Offset = css::computed::LengthPercentage<>::Dimension {offset}};
       }
       krys_unreachable();
     }
@@ -531,7 +532,8 @@ namespace krys::web::style
     {
       _commands.push_back(css::computed::ArcCommand {
         .ToBy = FromOffsetPoint(offsetPoint, mode),
-        .Size = {LengthPercentage<>::Dimension {r1}, LengthPercentage<>::Dimension {r2}},
+        .Size = {css::computed::LengthPercentage<>::Dimension {r1},
+                 css::computed::LengthPercentage<>::Dimension {r2}},
         .ArcSweep = sweepFlag ? css::computed::ArcSweep {css::keywords::Cw {}}
                               : css::computed::ArcSweep {css::keywords::Ccw {}},
         .ArcSize = largeArcFlag ? css::computed::ArcSize {css::keywords::Large {}}
@@ -546,7 +548,7 @@ namespace krys::web::style
     }
 
     css::CommaSeparatedList<css::computed::ShapeCommand>::Container &_commands;
-    Maybe<Position> _initialMove;
+    Maybe<css::computed::Position> _initialMove;
   };
 
   template <typename T>
@@ -703,9 +705,10 @@ namespace krys::web::style
       return {};
     }
 
-    return css::computed::Shape {.FillRule = path.FillRule,
-                                 .StartingPoint = converter.InitialMove().value_or(Position {
-                                   LengthPercentage<>::Dimension {0}, LengthPercentage<>::Dimension {0}}),
-                                 .Commands = {krys::move(shapeCommands)}};
+    return css::computed::Shape {
+      .FillRule = path.FillRule,
+      .StartingPoint = converter.InitialMove().value_or(css::computed::Position {
+        css::computed::LengthPercentage<>::Dimension {0}, css::computed::LengthPercentage<>::Dimension {0}}),
+      .Commands = {krys::move(shapeCommands)}};
   }
 }

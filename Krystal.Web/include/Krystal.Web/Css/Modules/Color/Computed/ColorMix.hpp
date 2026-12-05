@@ -46,7 +46,7 @@ namespace krys::web::css::computed
   {
     struct Component
     {
-      using PercentageType = style::Percentage<css::Range {0, 100}>;
+      using PercentageType = css::computed::Percentage<css::Range {0, 100}>;
 
       css::computed::Color Color;
       Maybe<PercentageType> Percentage;

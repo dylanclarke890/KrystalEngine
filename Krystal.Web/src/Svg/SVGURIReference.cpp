@@ -106,7 +106,7 @@ namespace krys::web
     return DOMStringAtom::Empty();
   }
 
-  DOMStringAtom SVGURIReference::FragmentIdentifierFromIRIString(const style::Url &url,
+  DOMStringAtom SVGURIReference::FragmentIdentifierFromIRIString(const css::computed::Url &url,
                                                                  const Document &document) noexcept
   {
     return FragmentIdentifierFromIRIString(url.Resolved.String(), document);
@@ -190,7 +190,7 @@ namespace krys::web
             krys::move(id)};
   }
 
-  auto SVGURIReference::TargetElementFromIRIString(const style::Url &iri,
+  auto SVGURIReference::TargetElementFromIRIString(const css::computed::Url &iri,
                                                    const DocumentOrShadowRoot &treeScope,
                                                    Document *externalDocument) noexcept -> TargetElementResult
   {

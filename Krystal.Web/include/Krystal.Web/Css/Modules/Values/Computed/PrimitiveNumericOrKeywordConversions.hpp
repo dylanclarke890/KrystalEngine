@@ -31,16 +31,17 @@
 namespace krys::web::style
 {
   template <auto R, typename V, css::PrimitiveKeyword... Ks>
-  struct ToCSS<PrimitiveNumericOrKeyword<LengthPercentage<R, V>, Ks...>>
+  struct ToCSS<css::computed::PrimitiveNumericOrKeyword<css::computed::LengthPercentage<R, V>, Ks...>>
   {
     using Result = css::PrimitiveNumericOrKeyword<css::LengthPercentage<R, V>, Ks...>;
 
-    KRYS_NODISCARD Result operator()(const PrimitiveNumericOrKeyword<LengthPercentage<R, V>, Ks...> &value,
-                                     const RenderStyle &style) noexcept
+    KRYS_NODISCARD Result operator()(
+      const css::computed::PrimitiveNumericOrKeyword<css::computed::LengthPercentage<R, V>, Ks...> &value,
+      const RenderStyle &style) noexcept
     {
       return krys::SwitchOn(
         value,
-        [&](const typename LengthPercentage<R, V>::Dimension &length) -> Result
+        [&](const typename css::computed::LengthPercentage<R, V>::Dimension &length) -> Result
         {
           if constexpr (R.ZoomOptions == css::RangeZoomOptions::Default)
           {
@@ -58,9 +59,9 @@ namespace krys::web::style
                                                    AdjustForZoom(length.UnresolvedValue(), style)};
           }
         },
-        [&](const typename LengthPercentage<R, V>::Percentage &percentage) -> Result
+        [&](const typename css::computed::LengthPercentage<R, V>::Percentage &percentage) -> Result
         { return css::LengthPercentageRaw<R, V> {percentage.Unit, percentage.Value}; },
-        [&](const typename LengthPercentage<R, V>::Calc &calculation) -> Result
+        [&](const typename css::computed::LengthPercentage<R, V>::Calc &calculation) -> Result
         {
           return css::UnevaluatedCalc<css::LengthPercentageRaw<R, V>> {
             css::calc::Value::Create(calculation.Calculation(), style)};

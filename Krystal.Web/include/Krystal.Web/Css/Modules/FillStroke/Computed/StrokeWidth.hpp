@@ -29,7 +29,8 @@
 
 namespace krys::web::css::computed
 {
-  struct StrokeWidthLength : style::LengthWrapperBase<style::LengthPercentage<css::NonNegative>>
+  struct StrokeWidthLength
+      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegative>>
   {
     using Base::Base;
   };

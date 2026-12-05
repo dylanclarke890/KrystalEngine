@@ -31,7 +31,7 @@
 namespace krys::web::css::computed
 {
   /// @brief One of `border-spacing`'s lengths.
-  using BorderSpacingLength = style::Length<NonNegativeUnzoomed>;
+  using BorderSpacingLength = css::computed::Length<NonNegativeUnzoomed>;
 
   /// @brief The horizontal (`Width()`) and vertical (`Height()`) spacing between a table's cells.
   // <'border-spacing'> = <length [0,∞]>{1,2}

@@ -239,7 +239,7 @@ namespace krys::web::style
             }
           }
         }
-        return functor(Length<> {
+        return functor(css::computed::Length<> {
           Evaluate<LayoutUnit>(value, containingBlockSize, containingBlock->Style().UsedZoomForLength())});
       }
 
@@ -286,7 +286,7 @@ namespace krys::web::style
       // returned.
       if (box->IsRelativelyPositioned())
       {
-        return functor(Length<> {insetUsedStyleRelative(*box)});
+        return functor(css::computed::Length<> {insetUsedStyleRelative(*box)});
       }
 
       auto insetUsedStyleOutOfFlowPositioned = [&](auto &container, auto &box) -> LayoutUnit
@@ -342,7 +342,7 @@ namespace krys::web::style
 
       if (containingBlock && box->IsOutOfFlowPositioned())
       {
-        return functor(Length<> {insetUsedStyleOutOfFlowPositioned(*containingBlock, *box)});
+        return functor(css::computed::Length<> {insetUsedStyleOutOfFlowPositioned(*containingBlock, *box)});
       }
 
       return functor(css::keywords::Auto {});
@@ -453,19 +453,19 @@ namespace krys::web::style
       {
         if constexpr (propertyID == css::PropertyId::MarginTop)
         {
-          return Length<> {box.MarginTop()};
+          return css::computed::Length<> {box.MarginTop()};
         }
         else if constexpr (propertyID == css::PropertyId::MarginRight)
         {
-          return Length<> {box.MarginRight()};
+          return css::computed::Length<> {box.MarginRight()};
         }
         else if constexpr (propertyID == css::PropertyId::MarginBottom)
         {
-          return Length<> {box.MarginBottom()};
+          return css::computed::Length<> {box.MarginBottom()};
         }
         else if constexpr (propertyID == css::PropertyId::MarginLeft)
         {
-          return Length<> {box.MarginLeft()};
+          return css::computed::Length<> {box.MarginLeft()};
         }
       };
 
@@ -493,8 +493,8 @@ namespace krys::web::style
           // and the right-edge of the containing box, when display == Display::Block. Let's calculate the
           // absolute value of the specified margin-right % instead of relying on RenderBox's marginRight()
           // value.
-          return functor(Length<> {EvaluateMinimum<float>(value, box->ContainingBlockLogicalWidthForContent(),
-                                                          state.Style.UsedZoomForLength())});
+          return functor(css::computed::Length<> {EvaluateMinimum<float>(
+            value, box->ContainingBlockLogicalWidthForContent(), state.Style.UsedZoomForLength())});
         }
       }
 
@@ -517,19 +517,19 @@ namespace krys::web::style
 
       if constexpr (propertyID == css::PropertyId::PaddingTop)
       {
-        return functor(Length<> {renderBox->ComputedCSSPaddingTop()});
+        return functor(css::computed::Length<> {renderBox->ComputedCSSPaddingTop()});
       }
       else if constexpr (propertyID == css::PropertyId::PaddingRight)
       {
-        return functor(Length<> {renderBox->ComputedCSSPaddingRight()});
+        return functor(css::computed::Length<> {renderBox->ComputedCSSPaddingRight()});
       }
       else if constexpr (propertyID == css::PropertyId::PaddingBottom)
       {
-        return functor(Length<> {renderBox->ComputedCSSPaddingBottom()});
+        return functor(css::computed::Length<> {renderBox->ComputedCSSPaddingBottom()});
       }
       else if constexpr (propertyID == css::PropertyId::PaddingLeft)
       {
-        return functor(Length<> {renderBox->ComputedCSSPaddingLeft()});
+        return functor(css::computed::Length<> {renderBox->ComputedCSSPaddingLeft()});
       }
     }
   };
@@ -566,11 +566,11 @@ namespace krys::web::style
         {
           if constexpr (propertyID == css::PropertyId::Height)
           {
-            return functor(Length<> {sizingBox(*state.Renderer).Height()});
+            return functor(css::computed::Length<> {sizingBox(*state.Renderer).Height()});
           }
           else if constexpr (propertyID == css::PropertyId::Width)
           {
-            return functor(Length<> {sizingBox(*state.Renderer).Width()});
+            return functor(css::computed::Length<> {sizingBox(*state.Renderer).Width()});
           }
         }
       }
@@ -612,7 +612,7 @@ namespace krys::web::style
         {
           return functor(css::keywords::Auto {});
         }
-        return functor(Length<> {0});
+        return functor(css::computed::Length<> {0});
       }
       return functor(value);
     }
@@ -761,21 +761,22 @@ namespace krys::web::style
           // look for a percent value and convert it back to a number.
           if (state.ValueType == ExtractorState::PropertyValueType::Computed)
           {
-            return functor(Number<css::NonNegative> {percentage.Value / 100});
+            return functor(css::computed::Number<css::NonNegative> {percentage.Value / 100});
           }
 
           // This is imperfect, because it doesn't include the zoom factor and the real computation
           // for how high to be in pixels does include things like minimum font size and the zoom factor.
           // On the other hand, since font-size doesn't include the zoom factor, we really can't do
           // that here either.
-          return functor(Length<css::NonNegative> {percentage.Value
-                                                   * state.Style.GetFontDescription().ComputedSize / 100});
+          return functor(css::computed::Length<css::NonNegative> {
+            percentage.Value * state.Style.GetFontDescription().ComputedSize / 100});
         },
         [&](const css::computed::LineHeight::Calc &calc)
         {
           // FIXME: We pass 1.0f here to get the unzoomed value but it really is not clear why we are even
           // evaluating calc here. We should probably revisit this and figure out another way to do this.
-          return functor(Length<css::NonNegative> {Evaluate<float>(calc, 0.0f, ZoomFactor {1.0f, 1.0f})});
+          return functor(
+            css::computed::Length<css::NonNegative> {Evaluate<float>(calc, 0.0f, ZoomFactor {1.0f, 1.0f})});
         });
     }
   };
@@ -801,7 +802,7 @@ namespace krys::web::style
     template <typename F>
     decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
     {
-      return functor(Length<css::NonNegative> {state.Style.GetFontDescription().ComputedSize});
+      return functor(css::computed::Length<css::NonNegative> {state.Style.GetFontDescription().ComputedSize});
     }
   };
 
@@ -1062,10 +1063,10 @@ namespace krys::web::style
       {
         auto box = state.Renderer->TransformReferenceBoxRect(state.Style);
 
-        auto perspectiveOriginX =
-          Length<> {Evaluate<float>(state.Style.PerspectiveOriginX(), box.Width(), ZoomNeeded {})};
-        auto perspectiveOriginY =
-          Length<> {Evaluate<float>(state.Style.PerspectiveOriginY(), box.Height(), ZoomNeeded {})};
+        auto perspectiveOriginX = css::computed::Length<> {
+          Evaluate<float>(state.Style.PerspectiveOriginX(), box.Width(), ZoomNeeded {})};
+        auto perspectiveOriginY = css::computed::Length<> {
+          Evaluate<float>(state.Style.PerspectiveOriginY(), box.Height(), ZoomNeeded {})};
 
         return functor(css::SpaceSeparatedTuple {perspectiveOriginX, perspectiveOriginY});
       }
@@ -1186,10 +1187,10 @@ namespace krys::web::style
       {
         auto box = state.Renderer->TransformReferenceBoxRect(state.Style);
 
-        auto transformOriginX =
-          Length<> {Evaluate<float>(state.Style.TransformOriginX(), box.Width(), ZoomNeeded {})};
-        auto transformOriginY =
-          Length<> {Evaluate<float>(state.Style.TransformOriginY(), box.Height(), ZoomNeeded {})};
+        auto transformOriginX = css::computed::Length<> {
+          Evaluate<float>(state.Style.TransformOriginX(), box.Width(), ZoomNeeded {})};
+        auto transformOriginY = css::computed::Length<> {
+          Evaluate<float>(state.Style.TransformOriginY(), box.Height(), ZoomNeeded {})};
 
         if (auto transformOriginZ = state.Style.TransformOriginZ(); !transformOriginZ.IsZero())
         {
@@ -1395,7 +1396,7 @@ namespace krys::web::style
       if (auto number = CounterDirectiveValue<propertyID>(value))
       {
         list.push_back(CreateCSSValue(state.Pool, state.Style, css::CustomIdentifier {key}));
-        list.push_back(CreateCSSValue(state.Pool, state.Style, Integer<> {*number}));
+        list.push_back(CreateCSSValue(state.Pool, state.Style, css::computed::Integer<> {*number}));
       }
     }
     if (!list.empty())
@@ -1429,7 +1430,7 @@ namespace krys::web::style
 
         Serialise(builder, context, state.Style, css::CustomIdentifier {key});
         builder.Append(u8' ');
-        Serialise(builder, context, state.Style, Integer<> {*number});
+        Serialise(builder, context, state.Style, css::computed::Integer<> {*number});
 
         listEmpty = false;
       }
@@ -1520,7 +1521,8 @@ namespace krys::web::style
         {
           addValuesForNamedGridLinesAtIndex(list, collector, i + offset, false);
         }
-        list.push_back(CreateCSSValue(state.Pool, state.Style, Length<> {computedTrackSizes[i]}));
+        list.push_back(
+          CreateCSSValue(state.Pool, state.Style, css::computed::Length<> {computedTrackSizes[i]}));
       }
       if (end + offset >= 0)
       {
@@ -2931,7 +2933,7 @@ namespace krys::web::style
       parts.push_back(css::PrimitiveValue::Create(*fontWidth));
     }
 
-    auto size = CreateCSSValue(state.Pool, state.Style, Length<> {description.ComputedSize});
+    auto size = CreateCSSValue(state.Pool, state.Style, css::computed::Length<> {description.ComputedSize});
     auto lineHeight = ExtractorGenerated::ExtractValue(state, css::PropertyId::LineHeight);
     auto *computedLineHeight = DynamicDowncast<css::PrimitiveValue>(lineHeight.get());
     if (computedLineHeight && computedLineHeight->ValueId() != css::ValueId::Normal)
@@ -3047,7 +3049,7 @@ namespace krys::web::style
 
     krys::SwitchOn(
       state.Style.OffsetPosition(), [&](const css::keywords::Auto &) {},
-      [&](const css::keywords::Normal &) {}, [&](const Position &position)
+      [&](const css::keywords::Normal &) {}, [&](const css::computed::Position &position)
       { innerList.push_back(CreateCSSValue(state.Pool, state.Style, position)); });
 
     bool nonInitialDistance = state.Style.OffsetDistance() != ComputedStyle::InitialOffsetDistance();
@@ -3073,7 +3075,7 @@ namespace krys::web::style
 
     return krys::SwitchOn(
       state.Style.OffsetAnchor(), [&](const css::keywords::Auto &) -> Ref<css::Value> { return inner; },
-      [&](const Position &position) -> Ref<css::Value>
+      [&](const css::computed::Position &position) -> Ref<css::Value>
       {
         return css::ValueList::CreateSlashSeparated(krys::move(inner),
                                                     CreateCSSValue(state.Pool, state.Style, position));

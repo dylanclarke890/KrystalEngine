@@ -46,7 +46,7 @@ namespace krys::web::css::computed
   {
     // NOTE: We don't currently have an efficient way to represent disjoint numeric ranges so an unconstrained
     // range is used here instead.
-    using PositionType = style::Integer<>;
+    using PositionType = css::computed::Integer<>;
 
     PositionType Position {1};
     css::CustomIdentifier Name {null};
@@ -70,7 +70,7 @@ namespace krys::web::css::computed
   // <grid-line-span> = [ span && [ <integer [1,∞]> || <custom-ident>  ] ]
   struct GridPositionSpan
   {
-    using PositionType = style::Integer<css::Range {1, css::Range::Inf}>;
+    using PositionType = css::computed::Integer<css::Range {1, css::Range::Inf}>;
 
     PositionType Position {1};
     css::CustomIdentifier Name {null};

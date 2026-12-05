@@ -38,7 +38,7 @@ namespace krys::web::css::computed
 {
   struct Inset
   {
-    using InsetsType = css::MinimallySerialisingSpaceSeparatedRectEdges<style::LengthPercentage<>>;
+    using InsetsType = css::MinimallySerialisingSpaceSeparatedRectEdges<css::computed::LengthPercentage<>>;
 
     InsetsType Insets;
     css::computed::BorderRadius Radii;

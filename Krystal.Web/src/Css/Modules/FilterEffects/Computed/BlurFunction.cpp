@@ -37,7 +37,7 @@ namespace krys::web::style
                                                 const RenderStyle &style) noexcept
   {
     return {css::specified::Blur::Parameter {
-      ConvertToCSS(Length<css::NonNegative> {static_cast<float>(function.Amount)}, style)}};
+      ConvertToCSS(css::computed::Length<css::NonNegative> {static_cast<float>(function.Amount)}, style)}};
   }
 
   KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::Blur &filter,

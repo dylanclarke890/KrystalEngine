@@ -45,7 +45,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css2/#propdef-z-index
   struct ZIndex
   {
-    using Value = style::Integer<>;
+    using Value = css::computed::Integer<>;
 
     constexpr ZIndex(css::keywords::Auto) noexcept
     {

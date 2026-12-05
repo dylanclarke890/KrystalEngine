@@ -49,8 +49,8 @@ namespace krys::web::css::computed
   // clang-format off
 #define KRYS_FOR_EACH_MASK_LAYER_REFERENCE(macro)                                \
   macro(css::computed::MaskLayer, MaskImage, css::computed::ImageOrNone, image, Image)                         \
-  macro(css::computed::MaskLayer, InternalMaskPositionX, style::PositionX, positionX, PositionX)         \
-  macro(css::computed::MaskLayer, InternalMaskPositionY, style::PositionY, positionY, PositionY)         \
+  macro(css::computed::MaskLayer, InternalMaskPositionX, css::computed::PositionX, positionX, PositionX)         \
+  macro(css::computed::MaskLayer, InternalMaskPositionY, css::computed::PositionY, positionY, PositionY)         \
   macro(css::computed::MaskLayer, MaskSize, css::computed::BackgroundSize, size, Size)                         \
   macro(css::computed::MaskLayer, MaskRepeat, css::computed::RepeatStyle, repeat, Repeat)
 
@@ -61,7 +61,7 @@ namespace krys::web::css::computed
   macro(css::computed::MaskLayer, MaskMode, css::computed::MaskMode, maskMode, MaskMode)
 
 #define KRYS_FOR_EACH_MASK_LAYER_SHORTHAND(macro) \
-  macro(css::computed::MaskLayer, MaskPosition, style::Position, position, Position)
+  macro(css::computed::MaskLayer, MaskPosition, css::computed::Position, position, Position)
 
 #define KRYS_FOR_EACH_MASK_LAYER_PROPERTY(macro) \
   KRYS_FOR_EACH_MASK_LAYER_REFERENCE(macro)      \
@@ -75,8 +75,8 @@ namespace krys::web::css::computed
   {
   private:
     css::computed::ImageOrNone _image;
-    style::PositionX _positionX;
-    style::PositionY _positionY;
+    css::computed::PositionX _positionX;
+    css::computed::PositionY _positionY;
     css::computed::BackgroundSize _size;
     css::computed::RepeatStyle _repeat;
     uint8 _clip : FillBoxBitWidth;
@@ -101,12 +101,12 @@ namespace krys::web::css::computed
       return _image;
     }
 
-    KRYS_NODISCARD const style::PositionX &GetPositionX() const noexcept
+    KRYS_NODISCARD const css::computed::PositionX &GetPositionX() const noexcept
     {
       return _positionX;
     }
 
-    KRYS_NODISCARD const style::PositionY &GetPositionY() const noexcept
+    KRYS_NODISCARD const css::computed::PositionY &GetPositionY() const noexcept
     {
       return _positionY;
     }
@@ -167,13 +167,13 @@ namespace krys::web::css::computed
       return css::keywords::None {};
     }
 
-    KRYS_NODISCARD static style::PositionX InitialPositionX() noexcept
+    KRYS_NODISCARD static css::computed::PositionX InitialPositionX() noexcept
     {
       using namespace css::literals;
       return 0_css_percentage;
     }
 
-    KRYS_NODISCARD static style::PositionY InitialPositionY() noexcept
+    KRYS_NODISCARD static css::computed::PositionY InitialPositionY() noexcept
     {
       using namespace css::literals;
       return 0_css_percentage;
@@ -238,23 +238,23 @@ namespace krys::web::css::computed
     KRYS_FOR_EACH_MASK_LAYER_ENUM(KRYS_DECLARE_COORDINATED_VALUE_LIST_GETTER_AND_SETTERS_ENUM)
 
     // Support for the `mask-position` shorthand.
-    KRYS_NODISCARD static style::Position InitialPosition() noexcept
+    KRYS_NODISCARD static css::computed::Position InitialPosition() noexcept
     {
       return {InitialPositionX(), InitialPositionY()};
     }
 
-    KRYS_NODISCARD style::Position GetPosition() const noexcept
+    KRYS_NODISCARD css::computed::Position GetPosition() const noexcept
     {
       return {_positionX, _positionY};
     }
 
-    void SetPosition(style::Position &&position) noexcept
+    void SetPosition(css::computed::Position &&position) noexcept
     {
       SetPositionX(krys::move(position.X));
       SetPositionY(krys::move(position.Y));
     }
 
-    void FillPosition(style::Position &&position) noexcept
+    void FillPosition(css::computed::Position &&position) noexcept
     {
       FillPositionX(krys::move(position.X));
       FillPositionY(krys::move(position.Y));

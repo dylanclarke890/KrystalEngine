@@ -101,7 +101,7 @@ namespace krys::web
       return false;
     }
 
-    KRYS_NODISCARD virtual style::Url Url() const noexcept
+    KRYS_NODISCARD virtual css::computed::Url Url() const noexcept
     {
       return {};
     }

@@ -69,7 +69,8 @@ namespace krys::web::style
     if (list->size() == 1)
     {
       return css::computed::TransformFunction(
-        css::computed::RotateFunction {0, 0, 1, ConvertCSSValueToStyle<Angle<>>(state, (*list)[0])},
+        css::computed::RotateFunction {0, 0, 1,
+                                       ConvertCSSValueToStyle<css::computed::Angle<>>(state, (*list)[0])},
         css::computed::TransformFunctionType::Rotate);
     }
 
@@ -77,7 +78,7 @@ namespace krys::web::style
     if (list->size() == 2)
     {
       auto axis = (*list)[0].ValueId();
-      auto angle = ConvertCSSValueToStyle<Angle<>>(state, (*list)[1]);
+      auto angle = ConvertCSSValueToStyle<css::computed::Angle<>>(state, (*list)[1]);
 
       switch (axis)
       {
@@ -103,10 +104,10 @@ namespace krys::web::style
     krys_debug_assert(list->size() == 4);
 
     // An axis vector and angle were specified.
-    auto x = ConvertCSSValueToStyle<Number<>>(state, (*list)[0]);
-    auto y = ConvertCSSValueToStyle<Number<>>(state, (*list)[1]);
-    auto z = ConvertCSSValueToStyle<Number<>>(state, (*list)[2]);
-    auto angle = ConvertCSSValueToStyle<Angle<>>(state, (*list)[3]);
+    auto x = ConvertCSSValueToStyle<css::computed::Number<>>(state, (*list)[0]);
+    auto y = ConvertCSSValueToStyle<css::computed::Number<>>(state, (*list)[1]);
+    auto z = ConvertCSSValueToStyle<css::computed::Number<>>(state, (*list)[2]);
+    auto angle = ConvertCSSValueToStyle<css::computed::Angle<>>(state, (*list)[3]);
 
     return css::computed::TransformFunction(css::computed::RotateFunction {x, y, z, angle},
                                             css::computed::TransformFunctionType::Rotate3D);

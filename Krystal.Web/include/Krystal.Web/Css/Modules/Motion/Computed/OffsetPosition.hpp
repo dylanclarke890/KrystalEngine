@@ -41,11 +41,11 @@ namespace krys::web::css::computed
     {
     }
 
-    OffsetPosition(style::Position &&position) noexcept : _value {krys::move(position)}
+    OffsetPosition(css::computed::Position &&position) noexcept : _value {krys::move(position)}
     {
     }
 
-    OffsetPosition(const style::Position &position) noexcept : _value {position}
+    OffsetPosition(const css::computed::Position &position) noexcept : _value {position}
     {
     }
 
@@ -61,12 +61,12 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsPosition() const noexcept
     {
-      return HoldsAlternative<style::Position>();
+      return HoldsAlternative<css::computed::Position>();
     }
 
-    KRYS_NODISCARD Maybe<style::Position> TryPosition() const noexcept
+    KRYS_NODISCARD Maybe<css::computed::Position> TryPosition() const noexcept
     {
-      return IsPosition() ? Maybe(std::get<style::Position>(_value)) : std::nullopt;
+      return IsPosition() ? Maybe(std::get<css::computed::Position>(_value)) : std::nullopt;
     }
 
     template <typename>
@@ -78,7 +78,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const OffsetPosition &) const noexcept = default;
 
   private:
-    Variant<css::keywords::Auto, css::keywords::Normal, style::Position> _value;
+    Variant<css::keywords::Auto, css::keywords::Normal, css::computed::Position> _value;
   };
 
   template <typename T>

@@ -37,7 +37,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-fonts-4/#propdef-font-size-adjust
   struct FontSizeAdjust
   {
-    using Number = style::Number<css::NonNegative, float>;
+    using Number = css::computed::Number<css::NonNegative, float>;
     using Metric = web::FontSizeAdjust::Metric;
     using ValueType = web::FontSizeAdjust::ValueType;
 

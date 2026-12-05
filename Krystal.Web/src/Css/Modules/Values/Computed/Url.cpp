@@ -49,7 +49,7 @@ namespace krys::web::style
   //      CSS:    [.specified = "foo/bar.png", .resolved = null-url]
   //      Style:  [.resolved = "foo/bar.png"]
 
-  Url ToStyleWithScriptExecutionContext(const css::Url &url, const Document &context) noexcept
+  css::computed::Url ToStyleWithScriptExecutionContext(const css::Url &url, const Document &context) noexcept
   {
     if (url.Resolved.IsNull())
     {
@@ -65,7 +65,7 @@ namespace krys::web::style
     };
   }
 
-  css::Url ToCSS<Url>::operator()(const Url &url, const RenderStyle &) noexcept
+  css::Url ToCSS<css::computed::Url>::operator()(const css::computed::Url &url, const RenderStyle &) noexcept
   {
     return {
       .Specified = url.Resolved.String(),
@@ -74,18 +74,19 @@ namespace krys::web::style
     };
   }
 
-  Url ToStyle<css::Url>::operator()(const css::Url &url, const BuilderState &state) noexcept
+  css::computed::Url ToStyle<css::Url>::operator()(const css::Url &url, const BuilderState &state) noexcept
   {
     return ToStyleWithScriptExecutionContext(url, state.GetDocument());
   }
 
-  Ref<css::Value> CSSValueCreation<Url>::operator()(css::ValuePool &, const RenderStyle &style,
-                                                    const Url &value) noexcept
+  Ref<css::Value> CSSValueCreation<css::computed::Url>::operator()(css::ValuePool &, const RenderStyle &style,
+                                                                   const css::computed::Url &value) noexcept
   {
     return css::UrlValue::Create(ConvertToCSS(value, style));
   }
 
-  Url CSSValueConversion<Url>::operator()(BuilderState &state, const css::Value &value) noexcept
+  css::computed::Url CSSValueConversion<css::computed::Url>::operator()(BuilderState &state,
+                                                                        const css::Value &value) noexcept
   {
     if (auto *url = RequiredDowncast<css::UrlValue>(state, value))
     {
@@ -96,8 +97,10 @@ namespace krys::web::style
 
   // MARK: - Serialisation
 
-  void Serialiser<Url>::operator()(StringBuilder &builder, const css::SerialisationContext &context,
-                                   const RenderStyle &style, const Url &value) noexcept
+  void Serialiser<css::computed::Url>::operator()(StringBuilder &builder,
+                                                  const css::SerialisationContext &context,
+                                                  const RenderStyle &style,
+                                                  const css::computed::Url &value) noexcept
   {
     css::Serialise(builder, context, ConvertToCSS(value, style));
   }

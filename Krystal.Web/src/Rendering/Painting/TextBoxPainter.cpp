@@ -1228,7 +1228,7 @@ namespace krys::web
   }
 
   SizeF TextBoxPainter::RotateShadowOffset(
-    const css::SpaceSeparatedPoint<style::Length<css::AllUnzoomed>> &offset, WritingMode writingMode,
+    const css::SpaceSeparatedPoint<css::computed::Length<css::AllUnzoomed>> &offset, WritingMode writingMode,
     const style::ZoomFactor &zoomFactor) noexcept
   {
     if (writingMode.IsHorizontal())

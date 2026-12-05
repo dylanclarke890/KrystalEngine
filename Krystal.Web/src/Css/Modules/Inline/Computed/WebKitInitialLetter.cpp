@@ -42,7 +42,7 @@ namespace krys::web::style
       {
         return css::keywords::Normal {};
       }
-      return {ConvertCSSValueToStyle<Number<css::NonNegative, float>>(state, *primitiveValue)};
+      return {ConvertCSSValueToStyle<css::computed::Number<css::NonNegative, float>>(state, *primitiveValue)};
     }
 
     auto pair = RequiredPairDowncast<css::PrimitiveValue>(state, value);
@@ -55,8 +55,8 @@ namespace krys::web::style
     const auto &second = *pair->second;
 
     return {
-      ConvertCSSValueToStyle<Number<css::NonNegative, float>>(state, first),
-      ConvertCSSValueToStyle<Number<css::NonNegative, float>>(state, second),
+      ConvertCSSValueToStyle<css::computed::Number<css::NonNegative, float>>(state, first),
+      ConvertCSSValueToStyle<css::computed::Number<css::NonNegative, float>>(state, second),
     };
   }
 }

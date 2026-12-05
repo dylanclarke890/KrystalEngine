@@ -60,7 +60,8 @@ namespace krys::web::style
     return {
       .Color = value.Color ? ConvertToStyle(*value.Color, state) : css::computed::Color::GetCurrentColor(),
       .Location = ConvertToStyle(value.Location, state),
-      .Blur = value.Blur ? ConvertToStyle(*value.Blur, state) : Length<css::NonNegativeUnzoomed> {0},
+      .Blur =
+        value.Blur ? ConvertToStyle(*value.Blur, state) : css::computed::Length<css::NonNegativeUnzoomed> {0},
     };
   }
 

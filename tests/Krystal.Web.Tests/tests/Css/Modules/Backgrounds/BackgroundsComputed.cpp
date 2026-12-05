@@ -111,9 +111,10 @@ namespace krys::web::style::tests
 
       // The shorthand position is the two longhands.
       css::computed::BackgroundLayer positioned;
-      positioned.SetPosition(Position {PositionX {10_css_px}, PositionY {20_css_percentage}});
+      positioned.SetPosition(css::computed::Position {css::computed::PositionX {10_css_px},
+                                                      css::computed::PositionY {20_css_percentage}});
       CHECK(positioned.IsPositionSet());
-      CHECK(positioned.GetPositionX() == PositionX {10_css_px});
+      CHECK(positioned.GetPositionX() == css::computed::PositionX {10_css_px});
     }
   }
 }

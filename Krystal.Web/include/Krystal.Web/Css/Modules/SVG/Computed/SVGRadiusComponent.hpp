@@ -32,7 +32,8 @@ namespace krys::web::css::computed
   // https://svgwg.org/svg2-draft/geometry.html#RX
   // https://svgwg.org/svg2-draft/geometry.html#RY
   struct SVGRadiusComponent
-      : style::LengthWrapperBase<style::LengthPercentage<css::NonNegative>, css::keywords::Auto>
+      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegative>,
+                                         css::keywords::Auto>
   {
     using Base::Base;
 

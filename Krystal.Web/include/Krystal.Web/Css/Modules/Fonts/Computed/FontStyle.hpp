@@ -36,7 +36,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-fonts-4/#propdef-font-style
   struct FontStyle
   {
-    using Angle = style::Angle<css::Range {-90, 90}>;
+    using Angle = css::computed::Angle<css::Range {-90, 90}>;
 
     FontStyle(css::keywords::Normal) noexcept : _platformSlope {std::nullopt}
     {

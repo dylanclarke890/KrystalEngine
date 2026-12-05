@@ -48,7 +48,7 @@ namespace krys::web::style
     if (primitiveValue->IsNumberOrInteger())
     {
       return css::computed::SVGStrokeDashoffsetLength {css::computed::SVGStrokeDashoffsetLength::Fixed {
-        ConvertCSSValueToStyle<Number<css::All, float>>(state, *primitiveValue).Value}};
+        ConvertCSSValueToStyle<css::computed::Number<css::All, float>>(state, *primitiveValue).Value}};
     }
     return ConvertCSSValueToStyle<css::computed::SVGStrokeDashoffsetLength>(state, *primitiveValue);
   }

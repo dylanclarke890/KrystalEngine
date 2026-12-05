@@ -34,7 +34,7 @@ namespace krys::web::css::computed
   struct Zoom
   {
     using Representation =
-      style::NumberOrPercentageResolvedToNumber<css::NonNegative, css::NonNegative, float>;
+      css::computed::NumberOrPercentageResolvedToNumber<css::NonNegative, css::NonNegative, float>;
     using Number = Representation::Number;
     using Percentage = Representation::Percentage;
 

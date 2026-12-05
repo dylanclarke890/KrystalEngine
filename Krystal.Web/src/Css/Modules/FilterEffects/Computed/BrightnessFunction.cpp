@@ -38,7 +38,7 @@ namespace krys::web::style
                                                             const RenderStyle &style) noexcept
   {
     return {css::specified::Brightness::Parameter {
-      ConvertToCSS(Number<css::NonNegative> {function.Amount}, style)}};
+      ConvertToCSS(css::computed::Number<css::NonNegative> {function.Amount}, style)}};
   }
 
   KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::Brightness &filter,

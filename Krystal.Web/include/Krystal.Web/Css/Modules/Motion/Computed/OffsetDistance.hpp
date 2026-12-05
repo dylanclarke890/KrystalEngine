@@ -30,7 +30,7 @@ namespace krys::web::css::computed
 {
   // <'offset-distance'> = <length-percentage>
   // https://drafts.csswg.org/motion-1/#propdef-offset-distance
-  struct OffsetDistance : style::LengthWrapperBase<style::LengthPercentage<>>
+  struct OffsetDistance : css::computed::LengthWrapperBase<css::computed::LengthPercentage<>>
   {
     using Base::Base;
   };

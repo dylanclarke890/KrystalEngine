@@ -35,36 +35,42 @@
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   template <typename, css::PrimitiveKeyword...>
   struct LengthWrapperBase;
+}
 
+namespace krys::web::style
+{
   template <typename, typename>
   struct MinimumEvaluation;
 
   template <typename>
   struct LengthWrapperBlendingSupport;
+}
 
+namespace krys::web::css::computed
+{
   // Transitionary type acting as a `style::PrimitiveNumericOrKeyword<...>` but implemented by wrapping a
   // `LengthWrapperData`.
   template <typename Numeric, css::PrimitiveKeyword... Ks>
   struct LengthWrapperBase
   {
     template <typename>
-    friend struct ToPlatform;
+    friend struct style::ToPlatform;
 
     template <typename, typename>
-    friend struct Evaluation;
+    friend struct style::Evaluation;
 
     template <typename, typename>
-    friend struct MinimumEvaluation;
+    friend struct style::MinimumEvaluation;
 
     template <typename>
-    friend struct Blending;
+    friend struct style::Blending;
 
     template <typename>
-    friend struct LengthWrapperBlendingSupport;
+    friend struct style::LengthWrapperBlendingSupport;
 
     using Base = LengthWrapperBase<Numeric, Ks...>;
     using Keywords = css::PrimitiveKeywordList<Ks...>;
@@ -369,8 +375,11 @@ namespace krys::web::style
     && css::VariantLike<T>;
 
   // MARK: - Evaluation
+}
 
-  template <LengthWrapperBaseDerived T, typename Result>
+namespace krys::web::style
+{
+  template <css::computed::LengthWrapperBaseDerived T, typename Result>
   struct Evaluation<T, Result>
   {
     template <typename F>
@@ -423,7 +432,7 @@ namespace krys::web::style
   template <typename Result>
   constexpr EvaluationMinimumInvoker<Result> EvaluateMinimum {};
 
-  template <LengthWrapperBaseDerived T, typename Result>
+  template <css::computed::LengthWrapperBaseDerived T, typename Result>
   struct MinimumEvaluation<T, Result>
   {
     template <typename F>

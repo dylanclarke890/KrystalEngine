@@ -47,7 +47,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-sizing-4/#intrinsic-size-override
   struct ContainIntrinsicSize
   {
-    using Length = style::Length<NonNegative, float>;
+    using Length = css::computed::Length<NonNegative, float>;
 
     ContainIntrinsicSize(keywords::None) noexcept : _type {ContainIntrinsicSizeType::None}, _length {0_css_px}
     {

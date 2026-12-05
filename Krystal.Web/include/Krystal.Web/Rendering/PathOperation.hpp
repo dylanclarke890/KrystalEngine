@@ -116,19 +116,19 @@ namespace krys::web
   class ReferencePathOperation final : public PathOperation
   {
   private:
-    style::Url _url;
+    css::computed::Url _url;
     CSSOMStringAtom _fragment;
     Maybe<Path> _path;
 
   public:
     KRYS_NODISCARD static Ref<ReferencePathOperation>
-      Create(const style::Url &, const CSSOMStringAtom &fragment, const web::SVGElement *) noexcept;
+      Create(const css::computed::Url &, const CSSOMStringAtom &fragment, const web::SVGElement *) noexcept;
 
     KRYS_NODISCARD static Ref<ReferencePathOperation> Create(Maybe<Path> &&) noexcept;
 
     KRYS_NODISCARD Ref<PathOperation> Clone() const noexcept override;
 
-    KRYS_NODISCARD const style::Url &Url() const noexcept
+    KRYS_NODISCARD const css::computed::Url &Url() const noexcept
     {
       return _url;
     }
@@ -151,7 +151,7 @@ namespace krys::web
     KRYS_NODISCARD bool Equals(const PathOperation &other) const noexcept override;
 
   private:
-    ReferencePathOperation(style::Url, CSSOMStringAtom fragment, const web::SVGElement *) noexcept;
+    ReferencePathOperation(css::computed::Url, CSSOMStringAtom fragment, const web::SVGElement *) noexcept;
 
     explicit ReferencePathOperation(Maybe<Path> &&) noexcept;
   };

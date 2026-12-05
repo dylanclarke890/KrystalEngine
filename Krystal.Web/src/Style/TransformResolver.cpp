@@ -238,7 +238,7 @@ namespace krys::web::style
 
     auto offsetDistance = Evaluate<float>(_style.OffsetDistance(), offsetPath->Length(), ZoomNeeded {});
     auto offsetAnchor = krys::SwitchOn(
-      _style.OffsetAnchor(), [&](const Position &position) -> Maybe<PointF>
+      _style.OffsetAnchor(), [&](const css::computed::Position &position) -> Maybe<PointF>
       { return Evaluate<PointF>(position, boundingBox.Size(), ZoomNeeded {}); },
       [&](const css::keywords::Auto &) -> Maybe<PointF> { return null; });
     auto offsetRotate = _style.OffsetRotate().GetAngle().Value;

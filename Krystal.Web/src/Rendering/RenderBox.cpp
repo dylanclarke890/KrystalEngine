@@ -1736,7 +1736,7 @@ namespace krys::web
   }
 
   LayoutUnit RenderBox::AdjustBorderBoxLogicalWidthForBoxSizing(
-    const style::Length<css::NonNegativeUnzoomed> &logicalWidth) const noexcept
+    const css::computed::Length<css::NonNegativeUnzoomed> &logicalWidth) const noexcept
   {
     return AdjustBorderBoxLogicalWidthForBoxSizing(
       style::Evaluate<LayoutUnit>(logicalWidth, Style().UsedZoomForLength()));
@@ -1764,7 +1764,7 @@ namespace krys::web
   }
 
   LayoutUnit RenderBox::AdjustContentBoxLogicalWidthForBoxSizing(
-    const style::Length<css::NonNegativeUnzoomed> &logicalWidth) const noexcept
+    const css::computed::Length<css::NonNegativeUnzoomed> &logicalWidth) const noexcept
   {
     return AdjustContentBoxLogicalWidthForBoxSizing(
       style::Evaluate<LayoutUnit>(logicalWidth, Style().UsedZoomForLength()));

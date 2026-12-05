@@ -38,7 +38,7 @@ namespace krys::web::style
                                                   const RenderStyle &style) noexcept
   {
     return {css::specified::Sepia::Parameter {
-      ConvertToCSS(Number<css::ClosedUnitRangeClampUpper> {function.Amount}, style)}};
+      ConvertToCSS(css::computed::Number<css::ClosedUnitRangeClampUpper> {function.Amount}, style)}};
   }
 
   KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::Sepia &filter,

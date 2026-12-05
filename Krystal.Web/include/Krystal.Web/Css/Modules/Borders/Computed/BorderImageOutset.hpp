@@ -32,8 +32,8 @@ namespace krys::web::css::computed
   // <border-image-outset-value> = <length [0,∞]> | <number [0,∞]>
   struct BorderImageOutsetValue
   {
-    using Length = style::Length<css::NonNegative, float>;
-    using Number = style::Number<css::NonNegative, float>;
+    using Length = css::computed::Length<css::NonNegative, float>;
+    using Number = css::computed::Number<css::NonNegative, float>;
 
     constexpr BorderImageOutsetValue(Length length) noexcept : _value {length}
     {

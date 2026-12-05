@@ -42,7 +42,7 @@ namespace krys::web::css::computed
     End,
   };
 
-  struct SingleAnimationRangeLength : style::LengthWrapperBase<style::LengthPercentage<>>
+  struct SingleAnimationRangeLength : css::computed::LengthWrapperBase<css::computed::LengthPercentage<>>
   {
     using Base::Base;
 

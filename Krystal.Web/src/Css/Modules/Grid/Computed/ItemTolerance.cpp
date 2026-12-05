@@ -50,7 +50,8 @@ namespace krys::web::style
       }
 
       // If not a keyword, it must be a <length-percentage [0,∞]>
-      return ConvertCSSValueToStyle<LengthPercentage<css::NonNegativeUnzoomed>>(state, *primitiveValue);
+      return ConvertCSSValueToStyle<css::computed::LengthPercentage<css::NonNegativeUnzoomed>>(
+        state, *primitiveValue);
     }
 
     state.SetCurrentPropertyInvalidAtComputedValueTime();
@@ -83,16 +84,16 @@ namespace krys::web::style
 
     // Both must be length-percentage values
     return a.SwitchOn(
-      [&](const LengthPercentage<css::NonNegativeUnzoomed> &aValue)
+      [&](const css::computed::LengthPercentage<css::NonNegativeUnzoomed> &aValue)
       {
-        return b.SwitchOn(
-          [&](const LengthPercentage<css::NonNegativeUnzoomed> &bValue) -> css::computed::ItemTolerance
-          { return krys::web::style::Blend(aValue, bValue, context); },
-          [&](const auto &) -> css::computed::ItemTolerance
-          {
-            krys_debug_assert_msg(false, "Unreachable");
-            return a;
-          });
+        return b.SwitchOn([&](const css::computed::LengthPercentage<css::NonNegativeUnzoomed> &bValue)
+                            -> css::computed::ItemTolerance
+                          { return krys::web::style::Blend(aValue, bValue, context); },
+                          [&](const auto &) -> css::computed::ItemTolerance
+                          {
+                            krys_debug_assert_msg(false, "Unreachable");
+                            return a;
+                          });
       },
       [&](const auto &) -> css::computed::ItemTolerance
       {

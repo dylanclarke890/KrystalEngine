@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Css/Modules/Values/Specified/Concepts.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // Forward declaration of PrimitiveNumeric to needed to create a hard constraint for the Numeric concept
   // below.

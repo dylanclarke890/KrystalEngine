@@ -31,5 +31,5 @@ namespace krys::web::css::computed
   // <'shape-image-threshold'> = <number>
   // FIXME: Current spec has this defined as <opacity-value> (e.g. <number> | <percentage>).
   // https://www.w3.org/TR/css-shapes/#propdef-shape-image-threshold
-  using ShapeImageThreshold = style::Number<css::ClosedUnitRangeClampBoth, float>;
+  using ShapeImageThreshold = css::computed::Number<css::ClosedUnitRangeClampBoth, float>;
 }

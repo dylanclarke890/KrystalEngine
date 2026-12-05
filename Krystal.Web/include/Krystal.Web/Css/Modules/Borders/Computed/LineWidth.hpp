@@ -41,7 +41,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-backgrounds/#typedef-line-width
   struct LineWidth
   {
-    using Length = style::Length<css::NonNegative>;
+    using Length = css::computed::Length<css::NonNegative>;
 
     Length Value;
 

@@ -25,20 +25,21 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/UnevaluatedCalc.hpp"
 #include "Krystal.Web/Style/Calc/Value.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  UnevaluatedCalcBase::UnevaluatedCalcBase(calc::Value &value) noexcept : _calc {ShareRef(value)}
+  UnevaluatedCalcBase::UnevaluatedCalcBase(style::calc::Value &value) noexcept : _calc {ShareRef(value)}
   {
   }
 
-  UnevaluatedCalcBase::UnevaluatedCalcBase(Ref<calc::Value> &&value) noexcept : _calc {krys::move(value)}
+  UnevaluatedCalcBase::UnevaluatedCalcBase(Ref<style::calc::Value> &&value) noexcept
+      : _calc {krys::move(value)}
   {
   }
 
-  UnevaluatedCalcBase::UnevaluatedCalcBase(calc::Child &&root, css::Category category,
+  UnevaluatedCalcBase::UnevaluatedCalcBase(style::calc::Child &&root, css::Category category,
                                            css::Range range) noexcept
-      : _calc {
-          calc::Value::Create(category, css::Range {range.Min, range.Max}, calc::Tree {krys::move(root)})}
+      : _calc {style::calc::Value::Create(category, css::Range {range.Min, range.Max},
+                                          style::calc::Tree {krys::move(root)})}
   {
   }
 
@@ -52,7 +53,7 @@ namespace krys::web::style
 
   UnevaluatedCalcBase::~UnevaluatedCalcBase() noexcept = default;
 
-  calc::Value &UnevaluatedCalcBase::Calculation() const noexcept
+  style::calc::Value &UnevaluatedCalcBase::Calculation() const noexcept
   {
     return *_calc;
   }

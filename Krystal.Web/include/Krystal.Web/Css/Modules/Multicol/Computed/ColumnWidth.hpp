@@ -30,7 +30,8 @@ namespace krys::web::css::computed
 {
   // <'column-width'> = auto | <length [0,∞]>
   // https://www.w3.org/TR/css-multicol-1/#propdef-column-width
-  struct ColumnWidth : css::ValueOrKeyword<style::Length<css::NonNegative, float>, css::keywords::Auto>
+  struct ColumnWidth
+      : css::ValueOrKeyword<css::computed::Length<css::NonNegative, float>, css::keywords::Auto>
   {
     using Base::Base;
     using Length = typename Base::Value;

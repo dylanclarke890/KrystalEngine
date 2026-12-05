@@ -30,7 +30,7 @@
 namespace krys::web::css::computed
 {
   // <clip-edge> = <length> | auto
-  struct ClipEdge : css::ValueOrKeyword<style::Length<>, css::keywords::Auto>
+  struct ClipEdge : css::ValueOrKeyword<css::computed::Length<>, css::keywords::Auto>
   {
     using Base::Base;
     using Length = typename Base::Value;

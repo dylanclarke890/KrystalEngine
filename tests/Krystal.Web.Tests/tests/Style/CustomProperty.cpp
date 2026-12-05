@@ -53,7 +53,7 @@ namespace krys::web::style::tests
     CHECK(*tokens == *CustomProperty::CreateForVariableData(name, VariableData(u8"1px  solid")));
     CHECK_FALSE(*tokens == *CustomProperty::CreateForVariableData(name, VariableData(u8"2px")));
 
-    auto length = CustomProperty::CreateForValue(name, CustomProperty::Value {Length<> {10}});
+    auto length = CustomProperty::CreateForValue(name, CustomProperty::Value {css::computed::Length<> {10}});
     CHECK(length->IsValue());
     CHECK(length->IsAnimatable());
     CHECK(Serialised(*length) == "10px");
@@ -65,7 +65,7 @@ namespace krys::web::style::tests
           == "10px");
 
     auto list = CustomProperty::CreateForValueList(
-      name, CustomProperty::ValueList {.Values = {Length<> {1}, Length<> {2}},
+      name, CustomProperty::ValueList {.Values = {css::computed::Length<> {1}, css::computed::Length<> {2}},
                                        .Separator = css::ValueSeparator::Comma});
     CHECK(list->IsValueList());
     CHECK(Serialised(*list) == "1px, 2px");
@@ -74,18 +74,21 @@ namespace krys::web::style::tests
           == "1px, 2px");
 
     CHECK_FALSE(*length == *list);
-    CHECK_FALSE(*length == *CustomProperty::CreateForValue(u8"--y", CustomProperty::Value {Length<> {10}}));
+    CHECK_FALSE(
+      *length
+      == *CustomProperty::CreateForValue(u8"--y", CustomProperty::Value {css::computed::Length<> {10}}));
   }
 
   TEST_CASE("Custom property data", "[Style][CustomProperty]")
   {
     auto value = [](float px)
     {
-      return CustomProperty::CreateForValue(u8"--a", CustomProperty::Value {Length<> {px}});
+      return CustomProperty::CreateForValue(u8"--a", CustomProperty::Value {css::computed::Length<> {px}});
     };
     auto named = [](const char8_t *name, float px)
     {
-      return CustomProperty::CreateForValue(CSSOMStringAtom {name}, CustomProperty::Value {Length<> {px}});
+      return CustomProperty::CreateForValue(CSSOMStringAtom {name},
+                                            CustomProperty::Value {css::computed::Length<> {px}});
     };
 
     auto root = CustomPropertyData::Create();

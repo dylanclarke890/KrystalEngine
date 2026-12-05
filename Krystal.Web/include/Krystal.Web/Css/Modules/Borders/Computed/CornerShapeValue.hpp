@@ -41,7 +41,7 @@ namespace krys::web::css::computed
   // NOTE: the keyword value "infinity" is represented as the standard double value
   // `std::numeric_limits<double>::infinity()`.
   using SuperellipseFunction =
-    css::FunctionNotation<css::ValueId::Superellipse, style::Number<css::NonNegative>>;
+    css::FunctionNotation<css::ValueId::Superellipse, css::computed::Number<css::NonNegative>>;
 
   // https://drafts.csswg.org/css-borders-4/#typedef-corner-shape-value
   struct CornerShapeValue

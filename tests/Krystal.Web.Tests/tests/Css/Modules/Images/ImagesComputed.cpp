@@ -42,7 +42,8 @@ namespace krys::web::style::tests
         Markable<css::computed::Color> {css::computed::Color {krys::move(color)}}, std::nullopt};
       if (percentage)
       {
-        stop.Position = LengthPercentage<> {LengthPercentage<>::Percentage {*percentage}};
+        stop.Position =
+          css::computed::LengthPercentage<> {css::computed::LengthPercentage<>::Percentage {*percentage}};
       }
       return stop;
     }

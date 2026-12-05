@@ -63,7 +63,8 @@ namespace krys::web::style
   }
 
   template <auto R, typename V>
-  KRYS_NODISCARD inline Length<R, V> ForwardInheritedValue(const Length<R, V> &value) noexcept
+  KRYS_NODISCARD inline css::computed::Length<R, V>
+    ForwardInheritedValue(const css::computed::Length<R, V> &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -498,7 +499,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline Position ForwardInheritedValue(const Position &value) noexcept
+  KRYS_NODISCARD inline css::computed::Position
+    ForwardInheritedValue(const css::computed::Position &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -518,13 +520,15 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline PositionX ForwardInheritedValue(const PositionX &value) noexcept
+  KRYS_NODISCARD inline css::computed::PositionX
+    ForwardInheritedValue(const css::computed::PositionX &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline PositionY ForwardInheritedValue(const PositionY &value) noexcept
+  KRYS_NODISCARD inline css::computed::PositionY
+    ForwardInheritedValue(const css::computed::PositionY &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -747,7 +751,7 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline Url ForwardInheritedValue(const Url &value) noexcept
+  KRYS_NODISCARD inline css::computed::Url ForwardInheritedValue(const css::computed::Url &value) noexcept
   {
     auto copy = value;
     return copy;

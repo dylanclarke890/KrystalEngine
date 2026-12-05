@@ -32,7 +32,7 @@ namespace krys::web::css::computed
   // <'widows'> = <integer [1,∞]>
   // https://drafts.csswg.org/css-break-3/#propdef-orphans
   // FIXME: `widows` should not support `auto`. It doesn't allow parsing `auto`.
-  struct Widows : ValueOrKeyword<style::Integer<Range {1, Range::Inf}, uint16>, keywords::Auto>
+  struct Widows : ValueOrKeyword<css::computed::Integer<Range {1, Range::Inf}, uint16>, keywords::Auto>
   {
     using Base::Base;
     using Integer = typename Base::Value;

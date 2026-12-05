@@ -34,7 +34,7 @@ namespace krys::web
   class Document;
 }
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   /// @brief A computed `<url>`: the resolved URL and its modifiers.
   struct Url
@@ -59,60 +59,71 @@ namespace krys::web::style
   }
 
   // MARK: Conversion
+}
 
+namespace krys::web::style
+{
   /// @brief Special conversion function for use by filters and font-face code.
-  KRYS_NODISCARD Url ToStyleWithScriptExecutionContext(const css::Url &, const Document &) noexcept;
+  KRYS_NODISCARD css::computed::Url ToStyleWithScriptExecutionContext(const css::Url &,
+                                                                      const Document &) noexcept;
 
   template <>
-  struct ToCSS<Url>
+  struct ToCSS<css::computed::Url>
   {
-    KRYS_NODISCARD css::Url operator()(const Url &, const RenderStyle &) noexcept;
+    KRYS_NODISCARD css::Url operator()(const css::computed::Url &, const RenderStyle &) noexcept;
   };
 
   template <>
   struct ToStyle<css::Url>
   {
-    KRYS_NODISCARD Url operator()(const css::Url &, const BuilderState &) noexcept;
+    KRYS_NODISCARD css::computed::Url operator()(const css::Url &, const BuilderState &) noexcept;
   };
 
   // `Url` is special-cased to return a `css::UrlValue`.
   template <>
-  struct CSSValueCreation<Url>
+  struct CSSValueCreation<css::computed::Url>
   {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &, const Url &) noexcept;
+    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
+                                              const css::computed::Url &) noexcept;
   };
 
   template <>
-  struct CSSValueConversion<Url>
+  struct CSSValueConversion<css::computed::Url>
   {
-    KRYS_NODISCARD Url operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::Url operator()(BuilderState &, const css::Value &) noexcept;
   };
+}
 
+namespace krys::web::css::computed
+{
   // MARK: Serialisation
+}
 
+namespace krys::web::style
+{
   template <>
-  struct Serialiser<Url>
+  struct Serialiser<css::computed::Url>
   {
     void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
-                    const Url &) noexcept;
+                    const css::computed::Url &) noexcept;
   };
 }
 
 namespace krys
 {
   template <>
-  struct MarkableTraits<web::style::Url>
+  struct MarkableTraits<web::css::computed::Url>
   {
-    KRYS_NODISCARD static bool IsEmptyValue(const web::style::Url &value) noexcept
+    KRYS_NODISCARD static bool IsEmptyValue(const web::css::computed::Url &value) noexcept
     {
       return value.Resolved.IsNull();
     }
 
-    KRYS_NODISCARD static web::style::Url EmptyValue() noexcept
+    KRYS_NODISCARD static web::css::computed::Url EmptyValue() noexcept
     {
       return {.Resolved = {}, .Modifiers = {}};
     }
   };
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::style::Url, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Url, 2)

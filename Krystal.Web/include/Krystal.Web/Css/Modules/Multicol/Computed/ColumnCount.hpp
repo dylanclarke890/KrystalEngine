@@ -30,8 +30,8 @@ namespace krys::web::css::computed
 {
   // <'column-width'> = auto | <integer [1,∞]>
   // https://www.w3.org/TR/css-multicol-1/#propdef-column-count
-  struct ColumnCount
-      : css::ValueOrKeyword<style::Integer<css::Range {1, css::Range::Inf}, uint16>, css::keywords::Auto>
+  struct ColumnCount : css::ValueOrKeyword<css::computed::Integer<css::Range {1, css::Range::Inf}, uint16>,
+                                           css::keywords::Auto>
   {
     using Base::Base;
 

@@ -41,7 +41,7 @@ namespace krys::web::style
   {
     if (primitiveValue.IsFlex())
     {
-      return ConvertCSSValueToStyle<Flex<css::NonNegative>>(state, primitiveValue);
+      return ConvertCSSValueToStyle<css::computed::Flex<css::NonNegative>>(state, primitiveValue);
     }
     return ConvertCSSValueToStyle<css::computed::GridTrackBreadthLength>(state, primitiveValue);
   }

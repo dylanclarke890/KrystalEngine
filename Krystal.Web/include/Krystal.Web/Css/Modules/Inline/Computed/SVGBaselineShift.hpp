@@ -28,7 +28,7 @@
 
 namespace krys::web::css::computed
 {
-  struct SVGBaselineShiftLength : style::LengthWrapperBase<style::LengthPercentage<>>
+  struct SVGBaselineShiftLength : css::computed::LengthWrapperBase<css::computed::LengthPercentage<>>
   {
     using Base::Base;
   };

@@ -62,7 +62,8 @@ namespace krys::web::css::computed
     }
   }
 
-  struct GridTrackFitContentLength : style::LengthWrapperBase<style::LengthPercentage<css::NonNegative>>
+  struct GridTrackFitContentLength
+      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegative>>
   {
     using Base::Base;
   };

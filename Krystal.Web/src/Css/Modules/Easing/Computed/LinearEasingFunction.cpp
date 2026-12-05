@@ -39,9 +39,10 @@ namespace krys::web::style
     for (const auto &point : function.Points)
     {
       stops.Value.push_back(css::specified::LinearEasingParameters::Stop {
-        .Output = ConvertToCSS(Number<> {point.Value}, style),
+        .Output = ConvertToCSS(css::computed::Number<> {point.Value}, style),
         .Input = css::specified::LinearEasingParameters::Stop::Length {
-          .Input = ConvertToCSS(Percentage<> {point.Progress * 100}, style), .Extra = std::nullopt}});
+          .Input = ConvertToCSS(css::computed::Percentage<> {point.Progress * 100}, style),
+          .Extra = std::nullopt}});
     }
     return css::specified::LinearEasingFunction {{krys::move(stops)}};
   }

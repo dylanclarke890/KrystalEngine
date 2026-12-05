@@ -42,8 +42,9 @@ namespace krys::web::css::computed
   // and then replace GridTrackBreadth with that.
 
   struct GridTrackBreadthLength
-      : style::LengthWrapperBase<style::LengthPercentage<css::NonNegative>, css::keywords::MinContent,
-                                 css::keywords::MaxContent, css::keywords::Auto>
+      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegative>,
+                                         css::keywords::MinContent, css::keywords::MaxContent,
+                                         css::keywords::Auto>
   {
     using Base::Base;
 
@@ -71,7 +72,7 @@ namespace krys::web::css::computed
     using Fixed = GridTrackBreadthLength::Fixed;
     using Percentage = GridTrackBreadthLength::Percentage;
     using Calc = GridTrackBreadthLength::Calc;
-    using Flex = style::Flex<css::NonNegative>;
+    using Flex = css::computed::Flex<css::NonNegative>;
 
     GridTrackBreadth(Fixed fixed) noexcept
         : _length(fixed), _flex(0_css_fr), _type(GridTrackBreadthType::Length)

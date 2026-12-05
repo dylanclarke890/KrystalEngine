@@ -8,7 +8,8 @@
 
 namespace krys::web::style::tests
 {
-  struct TestSize : LengthWrapperBase<LengthPercentage<>, css::keywords::Auto, css::keywords::MinContent>
+  struct TestSize : css::computed::LengthWrapperBase<css::computed::LengthPercentage<>, css::keywords::Auto,
+                                                     css::keywords::MinContent>
   {
     using Base::Base;
   };
@@ -26,7 +27,7 @@ namespace krys::web::style::tests
 
   namespace
   {
-    using PercentageFloat = Percentage<css::All, float>;
+    using PercentageFloat = css::computed::Percentage<css::All, float>;
 
     TestSize::Calc CalcOf(double length, double percentage)
     {
@@ -55,29 +56,30 @@ namespace krys::web::style::tests
 
   TEST_CASE("Style LengthWrapperData", "[Style][LengthWrapper]")
   {
-    LengthWrapperData fixed {1, 4.0f};
+    css::computed::LengthWrapperData fixed {1, 4.0f};
     CHECK(fixed.Type() == 1);
     CHECK(fixed.Value() == 4.0f);
     CHECK_FALSE(fixed.HasQuirk());
-    CHECK(fixed == LengthWrapperData {1, 4.0f});
-    CHECK_FALSE(fixed == LengthWrapperData {1, 4.0f, true});
-    CHECK_FALSE(fixed == LengthWrapperData {2, 4.0f});
-    CHECK(fixed.IsKnownPositive(LengthWrapperDataEvaluationKind::Fixed));
-    CHECK_FALSE(fixed.IsKnownPositive(LengthWrapperDataEvaluationKind::Calculation));
-    CHECK(fixed.IsPossiblyNegative(LengthWrapperDataEvaluationKind::Flag));
-    CHECK(LengthWrapperData {1, 0.0f}.IsKnownZero(LengthWrapperDataEvaluationKind::Percentage));
+    CHECK(fixed == css::computed::LengthWrapperData {1, 4.0f});
+    CHECK_FALSE(fixed == css::computed::LengthWrapperData {1, 4.0f, true});
+    CHECK_FALSE(fixed == css::computed::LengthWrapperData {2, 4.0f});
+    CHECK(fixed.IsKnownPositive(css::computed::LengthWrapperDataEvaluationKind::Fixed));
+    CHECK_FALSE(fixed.IsKnownPositive(css::computed::LengthWrapperDataEvaluationKind::Calculation));
+    CHECK(fixed.IsPossiblyNegative(css::computed::LengthWrapperDataEvaluationKind::Flag));
+    CHECK(css::computed::LengthWrapperData {1, 0.0f}.IsKnownZero(
+      css::computed::LengthWrapperDataEvaluationKind::Percentage));
 
     auto value = calc::Value::Create(
       css::Category::LengthPercentage, css::All,
       calc::Tree {.Root = calc::Add(calc::CreateDimension(10), calc::CreatePercentage(50))});
-    LengthWrapperData calculated {3, ShareRef(*value)};
+    css::computed::LengthWrapperData calculated {3, ShareRef(*value)};
     CHECK(&calculated.CalculationValue() == value.get());
 
     {
       // Copies share the handle; the value stays alive until the last copy goes.
-      LengthWrapperData copy = calculated;
+      css::computed::LengthWrapperData copy = calculated;
       CHECK(copy == calculated);
-      LengthWrapperData moved = krys::move(copy);
+      css::computed::LengthWrapperData moved = krys::move(copy);
       CHECK(moved == calculated);
       copy = moved;
       CHECK(copy == calculated);
@@ -87,19 +89,20 @@ namespace krys::web::style::tests
 
     CHECK(&calculated.CalculationValue() == value.get());
     CHECK(calculated.ValueForLengthWrapperDataWithLazyMaximum<float, float>(
-            LengthWrapperDataEvaluationKind::Calculation, [] { return 100.0f; }, ZoomNeeded {})
+            css::computed::LengthWrapperDataEvaluationKind::Calculation, [] { return 100.0f; }, ZoomNeeded {})
           == 60.0f);
+    CHECK(
+      fixed.ValueForLengthWrapperDataWithLazyMaximum<float, float>(
+        css::computed::LengthWrapperDataEvaluationKind::Fixed, [] { return 100.0f; }, ZoomFactor {2.0f, 1.0f})
+      == 8.0f);
     CHECK(fixed.ValueForLengthWrapperDataWithLazyMaximum<float, float>(
-            LengthWrapperDataEvaluationKind::Fixed, [] { return 100.0f; }, ZoomFactor {2.0f, 1.0f})
-          == 8.0f);
-    CHECK(fixed.ValueForLengthWrapperDataWithLazyMaximum<float, float>(
-            LengthWrapperDataEvaluationKind::Percentage, [] { return 50.0f; }, ZoomNeeded {})
+            css::computed::LengthWrapperDataEvaluationKind::Percentage, [] { return 50.0f; }, ZoomNeeded {})
           == 2.0f);
     CHECK(fixed.ValueForLengthWrapperDataWithLazyMaximum<float, float>(
-            LengthWrapperDataEvaluationKind::Flag, [] { return 50.0f; }, ZoomNeeded {})
+            css::computed::LengthWrapperDataEvaluationKind::Flag, [] { return 50.0f; }, ZoomNeeded {})
           == 50.0f);
     CHECK(fixed.MinimumValueForLengthWrapperDataWithLazyMaximum<float, float>(
-            LengthWrapperDataEvaluationKind::Flag, [] { return 50.0f; }, ZoomNeeded {})
+            css::computed::LengthWrapperDataEvaluationKind::Flag, [] { return 50.0f; }, ZoomNeeded {})
           == 0.0f);
   }
 
@@ -111,8 +114,8 @@ namespace krys::web::style::tests
     STATIC_CHECK(TestSize::SupportsAuto);
     STATIC_CHECK(TestSize::SupportsMinContent);
     STATIC_CHECK_FALSE(TestSize::SupportsNone);
-    STATIC_CHECK(LengthWrapperBaseDerived<TestSize>);
-    STATIC_CHECK_FALSE(LengthWrapperBaseDerived<LengthPercentage<>>);
+    STATIC_CHECK(css::computed::LengthWrapperBaseDerived<TestSize>);
+    STATIC_CHECK_FALSE(css::computed::LengthWrapperBaseDerived<css::computed::LengthPercentage<>>);
 
     TestSize autoSize {css::keywords::Auto {}};
     CHECK(autoSize.HoldsAlternative<css::keywords::Auto>());
@@ -128,12 +131,12 @@ namespace krys::web::style::tests
     TestSize fixed {10_css_px};
     CHECK(fixed.IsFixed());
     CHECK(fixed.IsKnownPositive());
-    CHECK(fixed.TryFixed() == Length<> {10.0f});
+    CHECK(fixed.TryFixed() == css::computed::Length<> {10.0f});
     CHECK_FALSE(fixed.TryPercentage());
-    CHECK(fixed.HoldsAlternative<LengthPercentage<>>());
-    CHECK(fixed.TrySpecified() == LengthPercentage<> {Length<> {10.0f}});
+    CHECK(fixed.HoldsAlternative<css::computed::LengthPercentage<>>());
+    CHECK(fixed.TrySpecified() == css::computed::LengthPercentage<> {css::computed::Length<> {10.0f}});
 
-    TestSize quirky {Length<> {10.0f}, true};
+    TestSize quirky {css::computed::Length<> {10.0f}, true};
     CHECK(quirky.HasQuirk());
     CHECK_FALSE(quirky == fixed);
 
@@ -149,7 +152,7 @@ namespace krys::web::style::tests
     CHECK(calculated.IsPossiblyZero());
     CHECK(calculated == TestSize {CalcOf(10, 50)});
 
-    TestSize fromSpecified {LengthPercentage<> {PercentageFloat {25.0f}}};
+    TestSize fromSpecified {css::computed::LengthPercentage<> {PercentageFloat {25.0f}}};
     CHECK(fromSpecified.IsPercent());
   }
 

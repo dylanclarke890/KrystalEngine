@@ -37,7 +37,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-fonts-4/#propdef-font-width
   struct FontWidth
   {
-    using Percentage = style::Percentage<css::NonNegative>;
+    using Percentage = css::computed::Percentage<css::NonNegative>;
 
     FontWidth(css::keywords::Normal) noexcept : _platform {NormalWidthValue()}
     {

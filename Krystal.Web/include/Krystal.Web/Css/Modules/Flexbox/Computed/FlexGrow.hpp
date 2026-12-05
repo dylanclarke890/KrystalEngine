@@ -30,5 +30,5 @@ namespace krys::web::css::computed
 {
   // <'flex-grow'> = <number [0,∞]>
   // https://drafts.csswg.org/css-flexbox/#propdef-flex-grow
-  using FlexGrow = style::Number<css::NonNegative, float>;
+  using FlexGrow = css::computed::Number<css::NonNegative, float>;
 }

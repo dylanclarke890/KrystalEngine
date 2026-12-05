@@ -31,7 +31,7 @@
 
 namespace krys::web::style
 {
-  template <Numeric StyleType>
+  template <css::computed::Numeric StyleType>
   struct CSSValueCreation<StyleType>
   {
     KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &pool, const RenderStyle &style,
@@ -41,7 +41,7 @@ namespace krys::web::style
     }
   };
 
-  template <DimensionPercentageNumeric StyleType>
+  template <css::computed::DimensionPercentageNumeric StyleType>
   struct CSSValueCreation<StyleType>
   {
     KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &pool, const RenderStyle &style,
@@ -51,7 +51,7 @@ namespace krys::web::style
     }
   };
 
-  template <Calc StyleType>
+  template <css::computed::Calc StyleType>
   struct CSSValueCreation<StyleType>
   {
     KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &pool, const RenderStyle &style,
@@ -62,9 +62,9 @@ namespace krys::web::style
   };
 
   template <css::Range nR, css::Range pR, typename V>
-  struct CSSValueCreation<NumberOrPercentage<nR, pR, V>>
+  struct CSSValueCreation<css::computed::NumberOrPercentage<nR, pR, V>>
   {
-    using StyleType = NumberOrPercentage<nR, pR, V>;
+    using StyleType = css::computed::NumberOrPercentage<nR, pR, V>;
 
     KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &pool, const RenderStyle &style,
                                               const StyleType &value) noexcept
@@ -74,9 +74,9 @@ namespace krys::web::style
   };
 
   template <css::Range nR, css::Range pR, typename V>
-  struct CSSValueCreation<NumberOrPercentageResolvedToNumber<nR, pR, V>>
+  struct CSSValueCreation<css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V>>
   {
-    using StyleType = NumberOrPercentageResolvedToNumber<nR, pR, V>;
+    using StyleType = css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V>;
 
     KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &pool, const RenderStyle &style,
                                               const StyleType &value) noexcept

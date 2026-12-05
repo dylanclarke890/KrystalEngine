@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Css/Modules/Values/Specified/Range.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // MARK: Integer Primitive
 

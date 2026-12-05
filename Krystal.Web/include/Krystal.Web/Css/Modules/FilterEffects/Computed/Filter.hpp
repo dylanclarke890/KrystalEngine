@@ -69,7 +69,7 @@ namespace krys::web::css::computed
   /// @note FIXME: Filters in other documents (the reference would load the document).
   struct FilterReference
   {
-    style::Url Url;
+    css::computed::Url Url;
     StringAtom Fragment;
 
     KRYS_NODISCARD bool operator==(const FilterReference &other) const noexcept

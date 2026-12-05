@@ -92,7 +92,7 @@ namespace krys::web::style
     krys_debug_assert(a._type == b._type);
     auto blendedRatio =
       web::Blend(std::log(aStyle.LogicalAspectRatio()), std::log(bStyle.LogicalAspectRatio()), context);
-    return css::computed::AspectRatio {a._type,
-                                       Ratio {.Numerator = {std::exp(blendedRatio)}, .Denominator = {1}}};
+    return css::computed::AspectRatio {
+      a._type, css::computed::Ratio {.Numerator = {std::exp(blendedRatio)}, .Denominator = {1}}};
   }
 }

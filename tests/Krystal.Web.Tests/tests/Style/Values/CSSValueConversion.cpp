@@ -16,7 +16,8 @@
 namespace krys::web::style::tests
 {
   struct ConversionTestSize
-      : LengthWrapperBase<LengthPercentage<css::NonNegative>, css::keywords::Auto, css::keywords::MinContent>
+      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegative>,
+                                         css::keywords::Auto, css::keywords::MinContent>
   {
     using Base::Base;
   };
@@ -140,95 +141,107 @@ namespace krys::web::style::tests
   {
     SECTION("Integers")
     {
-      CHECK(Convert<Integer<>>(PropertyId::ZIndex, u8"7").Value == 7);
-      CHECK(Convert<Integer<>>(PropertyId::Order, u8"-2").Value == -2);
-      CHECK(Convert<Integer<>>(PropertyId::ZIndex, u8"calc(2 * 3)").Value == 6);
+      CHECK(Convert<css::computed::Integer<>>(PropertyId::ZIndex, u8"7").Value == 7);
+      CHECK(Convert<css::computed::Integer<>>(PropertyId::Order, u8"-2").Value == -2);
+      CHECK(Convert<css::computed::Integer<>>(PropertyId::ZIndex, u8"calc(2 * 3)").Value == 6);
     }
 
     SECTION("Numbers, clamped to their range")
     {
-      CHECK(Convert<Number<>>(PropertyId::LineHeight, u8"1.5").Value == 1.5);
-      CHECK(ConvertCSSValueToStyle<Number<css::NonNegative>>(*State, *css::PrimitiveValue::Create(-3)).Value
+      CHECK(Convert<css::computed::Number<>>(PropertyId::LineHeight, u8"1.5").Value == 1.5);
+      CHECK(ConvertCSSValueToStyle<css::computed::Number<css::NonNegative>>(*State,
+                                                                            *css::PrimitiveValue::Create(-3))
+              .Value
             == 0);
     }
 
     SECTION("Percentages")
     {
-      CHECK(
-        ConvertCSSValueToStyle<Percentage<>>(*State, *css::PrimitiveValue::Create(25, UnitType::Percentage))
-          .Value
-        == 25);
+      CHECK(ConvertCSSValueToStyle<css::computed::Percentage<>>(
+              *State, *css::PrimitiveValue::Create(25, UnitType::Percentage))
+              .Value
+            == 25);
     }
 
     SECTION("Angles")
     {
-      CHECK(ConvertCSSValueToStyle<Angle<>>(*State, *css::PrimitiveValue::Create(0.25, UnitType::turn)).Value
+      CHECK(ConvertCSSValueToStyle<css::computed::Angle<>>(*State,
+                                                           *css::PrimitiveValue::Create(0.25, UnitType::turn))
+              .Value
             == 90);
     }
 
     SECTION("Lengths resolve against the style's font")
     {
-      CHECK(Convert<Length<>>(PropertyId::OutlineOffset, u8"2em").UnresolvedValue() == 32);
-      CHECK(Convert<Length<>>(PropertyId::OutlineOffset, u8"1in").UnresolvedValue() == 96);
+      CHECK(Convert<css::computed::Length<>>(PropertyId::OutlineOffset, u8"2em").UnresolvedValue() == 32);
+      CHECK(Convert<css::computed::Length<>>(PropertyId::OutlineOffset, u8"1in").UnresolvedValue() == 96);
     }
 
     SECTION("Viewport units mark the style")
     {
       CHECK_FALSE(Style.UsesViewportUnits());
-      std::ignore = Convert<Length<>>(PropertyId::OutlineOffset, u8"10vw");
+      std::ignore = Convert<css::computed::Length<>>(PropertyId::OutlineOffset, u8"10vw");
       CHECK(Style.UsesViewportUnits());
     }
 
     SECTION("Times, resolutions and flex")
     {
-      CHECK(ConvertCSSValueToStyle<Time<>>(*State, *css::PrimitiveValue::Create(500, UnitType::ms)).Value
-            == 0.5);
-      CHECK(ConvertCSSValueToStyle<Resolution<>>(*State, *css::PrimitiveValue::Create(2, UnitType::x)).Value
+      CHECK(
+        ConvertCSSValueToStyle<css::computed::Time<>>(*State, *css::PrimitiveValue::Create(500, UnitType::ms))
+          .Value
+        == 0.5);
+      CHECK(ConvertCSSValueToStyle<css::computed::Resolution<>>(*State,
+                                                                *css::PrimitiveValue::Create(2, UnitType::x))
+              .Value
             == 2);
-      CHECK(ConvertCSSValueToStyle<Flex<>>(*State, *css::PrimitiveValue::Create(3, UnitType::fr)).Value == 3);
+      CHECK(
+        ConvertCSSValueToStyle<css::computed::Flex<>>(*State, *css::PrimitiveValue::Create(3, UnitType::fr))
+          .Value
+        == 3);
     }
 
     SECTION("Length-percentages")
     {
-      auto length = Convert<LengthPercentage<>>(PropertyId::TextIndent, u8"3px");
-      REQUIRE(length.HoldsAlternative<LengthPercentage<>::Dimension>());
+      auto length = Convert<css::computed::LengthPercentage<>>(PropertyId::TextIndent, u8"3px");
+      REQUIRE(length.HoldsAlternative<css::computed::LengthPercentage<>::Dimension>());
       CHECK(Serialised(length) == "3px");
 
-      auto percentage = Convert<LengthPercentage<>>(PropertyId::TextIndent, u8"25%");
-      REQUIRE(percentage.HoldsAlternative<LengthPercentage<>::Percentage>());
+      auto percentage = Convert<css::computed::LengthPercentage<>>(PropertyId::TextIndent, u8"25%");
+      REQUIRE(percentage.HoldsAlternative<css::computed::LengthPercentage<>::Percentage>());
       CHECK(Serialised(percentage) == "25%");
 
-      auto calc = Convert<LengthPercentage<>>(PropertyId::TextIndent, u8"calc(10px + 5%)");
-      REQUIRE(calc.HoldsAlternative<LengthPercentage<>::Calc>());
+      auto calc = Convert<css::computed::LengthPercentage<>>(PropertyId::TextIndent, u8"calc(10px + 5%)");
+      REQUIRE(calc.HoldsAlternative<css::computed::LengthPercentage<>::Calc>());
       CHECK(Serialised(calc) == "calc(5% + 10px)");
     }
 
     SECTION("Number-or-percentages")
     {
-      auto number = ConvertCSSValueToStyle<NumberOrPercentage<>>(*State, *css::PrimitiveValue::Create(0.5));
+      auto number = ConvertCSSValueToStyle<css::computed::NumberOrPercentage<>>(
+        *State, *css::PrimitiveValue::Create(0.5));
       CHECK(Serialised(number) == "0.5");
-      auto percentage = ConvertCSSValueToStyle<NumberOrPercentage<>>(
+      auto percentage = ConvertCSSValueToStyle<css::computed::NumberOrPercentage<>>(
         *State, *css::PrimitiveValue::Create(50, UnitType::Percentage));
       CHECK(Serialised(percentage) == "50%");
-      auto resolved = ConvertCSSValueToStyle<NumberOrPercentageResolvedToNumber<>>(
+      auto resolved = ConvertCSSValueToStyle<css::computed::NumberOrPercentageResolvedToNumber<>>(
         *State, *css::PrimitiveValue::Create(50, UnitType::Percentage));
       CHECK(Serialised(resolved) == "0.5");
     }
 
     SECTION("A non-primitive value is invalid at computed-value time")
     {
-      CHECK(
-        ConvertCSSValueToStyle<Length<>>(*State, *css::ValueList::CreateSpaceSeparated({})).UnresolvedValue()
-        == 0);
+      CHECK(ConvertCSSValueToStyle<css::computed::Length<>>(*State, *css::ValueList::CreateSpaceSeparated({}))
+              .UnresolvedValue()
+            == 0);
       CHECK(IsInvalid());
     }
 
     SECTION("Creation")
     {
-      CHECK(Created(Length<> {32}) == "32px");
-      CHECK(Created(Number<> {1.5}) == "1.5");
-      CHECK(Created(Percentage<> {20}) == "20%");
-      CHECK(Created(Ratio {16, 9}) == "16 / 9");
+      CHECK(Created(css::computed::Length<> {32}) == "32px");
+      CHECK(Created(css::computed::Number<> {1.5}) == "1.5");
+      CHECK(Created(css::computed::Percentage<> {20}) == "20%");
+      CHECK(Created(css::computed::Ratio {16, 9}) == "16 / 9");
     }
   }
 

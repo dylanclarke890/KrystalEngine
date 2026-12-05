@@ -34,11 +34,11 @@ namespace krys::web::css::computed
   struct Ellipse
   {
     using Extent = css::specified::Ellipse::Extent;
-    using Length = style::LengthPercentage<css::NonNegative>;
+    using Length = css::computed::LengthPercentage<css::NonNegative>;
     using RadialSize = Variant<Length, Extent>;
 
     css::SpaceSeparatedPair<RadialSize> Radii;
-    Maybe<style::Position> Position;
+    Maybe<css::computed::Position> Position;
 
     KRYS_NODISCARD bool operator==(const css::computed::Ellipse &) const noexcept = default;
   };

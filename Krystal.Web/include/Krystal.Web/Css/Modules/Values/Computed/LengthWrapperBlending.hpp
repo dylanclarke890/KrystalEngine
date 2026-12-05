@@ -120,7 +120,7 @@ namespace krys::web::style
     }
   };
 
-  template <LengthWrapperBaseDerived T>
+  template <css::computed::LengthWrapperBaseDerived T>
   struct Blending<T>
   {
     KRYS_NODISCARD bool CanBlend(const T &a, const T &b) noexcept

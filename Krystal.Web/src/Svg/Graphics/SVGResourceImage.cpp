@@ -34,13 +34,13 @@
 namespace krys::web
 {
   Ref<SVGResourceImage> SVGResourceImage::Create(LegacyRenderSVGResourceContainer &renderResource,
-                                                 const style::Url &resourceUrl) noexcept
+                                                 const css::computed::Url &resourceUrl) noexcept
   {
     return AdoptRef(*new SVGResourceImage(renderResource, resourceUrl));
   }
 
   SVGResourceImage::SVGResourceImage(LegacyRenderSVGResourceContainer &renderResource,
-                                     style::Url resourceUrl) noexcept
+                                     css::computed::Url resourceUrl) noexcept
       : _legacyRenderResource(CreateWeakPtr(&renderResource)), _resourceUrl(krys::move(resourceUrl))
   {
   }

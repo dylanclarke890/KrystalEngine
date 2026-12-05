@@ -85,13 +85,13 @@ namespace krys::web::css::computed
   }
 
   using GradientAngularColorStopColor = Markable<css::computed::Color>;
-  using GradientAngularColorStopPosition = Maybe<style::AnglePercentage<>>;
+  using GradientAngularColorStopPosition = Maybe<css::computed::AnglePercentage<>>;
   using GradientAngularColorStop =
     GradientColorStop<GradientAngularColorStopColor, GradientAngularColorStopPosition>;
   using GradientAngularColorStopList = GradientColorStopList<GradientAngularColorStop>;
 
   using GradientLinearColorStopColor = Markable<css::computed::Color>;
-  using GradientLinearColorStopPosition = Maybe<style::LengthPercentage<>>;
+  using GradientLinearColorStopPosition = Maybe<css::computed::LengthPercentage<>>;
   using GradientLinearColorStop =
     GradientColorStop<GradientLinearColorStopColor, GradientLinearColorStopPosition>;
   using GradientLinearColorStopList = GradientColorStopList<GradientLinearColorStop>;
@@ -101,7 +101,7 @@ namespace krys::web::css::computed
   struct LinearGradient
   {
     using GradientLineType =
-      Variant<style::Angle<>, Horizontal, Vertical, css::SpaceSeparatedTuple<Horizontal, Vertical>>;
+      Variant<css::computed::Angle<>, Horizontal, Vertical, css::SpaceSeparatedTuple<Horizontal, Vertical>>;
 
     GradientColorInterpolationMethod ColourInterpolationMethod;
     GradientLineType GradientLine;
@@ -135,18 +135,18 @@ namespace krys::web::css::computed
 
     struct Ellipse
     {
-      using SizeType = css::SpaceSeparatedArray<style::LengthPercentage<css::NonNegative>, 2>;
+      using SizeType = css::SpaceSeparatedArray<css::computed::LengthPercentage<css::NonNegative>, 2>;
       Variant<SizeType, Extent> Size;
-      Maybe<style::Position> Position;
+      Maybe<css::computed::Position> Position;
 
       KRYS_NODISCARD bool operator==(const Ellipse &) const noexcept = default;
     };
 
     struct Circle
     {
-      using Length = style::Length<css::NonNegative>;
+      using Length = css::computed::Length<css::NonNegative>;
       Variant<Length, Extent> Size;
-      Maybe<style::Position> Position;
+      Maybe<css::computed::Position> Position;
 
       KRYS_NODISCARD bool operator==(const Circle &) const noexcept = default;
     };
@@ -209,8 +209,8 @@ namespace krys::web::css::computed
   {
     struct GradientBoxType
     {
-      Maybe<style::Angle<>> Angle;
-      Maybe<style::Position> Position;
+      Maybe<css::computed::Angle<>> Angle;
+      Maybe<css::computed::Position> Position;
 
       KRYS_NODISCARD bool operator==(const GradientBoxType &) const noexcept = default;
     };
@@ -343,7 +343,7 @@ namespace std
   class tuple_element<I, krys::web::css::computed::GradientColorStop<C, P>>
   {
   public:
-    using type =
-      decltype(krys::web::style::get<I>(std::declval<krys::web::css::computed::GradientColorStop<C, P>>()));
+    using type = decltype(krys::web::css::computed::get<I>(
+      std::declval<krys::web::css::computed::GradientColorStop<C, P>>()));
   };
 }

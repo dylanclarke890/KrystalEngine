@@ -33,7 +33,7 @@
 
 namespace krys::web::style
 {
-  template <Numeric StyleType>
+  template <css::computed::Numeric StyleType>
   struct Serialiser<StyleType>
   {
     void operator()(StringBuilder &builder, const css::SerialisationContext &context,
@@ -44,7 +44,7 @@ namespace krys::web::style
     }
   };
 
-  template <DimensionPercentageNumeric StyleType>
+  template <css::computed::DimensionPercentageNumeric StyleType>
   struct Serialiser<StyleType>
   {
     void operator()(StringBuilder &builder, const css::SerialisationContext &context,
@@ -55,7 +55,7 @@ namespace krys::web::style
     }
   };
 
-  template <Calc StyleType>
+  template <css::computed::Calc StyleType>
   struct Serialiser<StyleType>
   {
     void operator()(StringBuilder &builder, const css::SerialisationContext &context,
@@ -67,9 +67,9 @@ namespace krys::web::style
   };
 
   template <auto nR, auto pR, typename V>
-  struct Serialiser<NumberOrPercentage<nR, pR, V>>
+  struct Serialiser<css::computed::NumberOrPercentage<nR, pR, V>>
   {
-    using StyleType = NumberOrPercentage<nR, pR, V>;
+    using StyleType = css::computed::NumberOrPercentage<nR, pR, V>;
 
     void operator()(StringBuilder &builder, const css::SerialisationContext &context,
                     const RenderStyle &style, const StyleType &value) noexcept
@@ -80,9 +80,9 @@ namespace krys::web::style
   };
 
   template <auto nR, auto pR, typename V>
-  struct Serialiser<NumberOrPercentageResolvedToNumber<nR, pR, V>>
+  struct Serialiser<css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V>>
   {
-    using StyleType = NumberOrPercentageResolvedToNumber<nR, pR, V>;
+    using StyleType = css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V>;
 
     void operator()(StringBuilder &builder, const css::SerialisationContext &context,
                     const RenderStyle &style, const StyleType &value) noexcept

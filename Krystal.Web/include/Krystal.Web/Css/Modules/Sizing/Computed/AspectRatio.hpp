@@ -51,12 +51,12 @@ namespace krys::web::css::computed
     {
     }
 
-    AspectRatio(keywords::Auto, style::Ratio ratio) noexcept
+    AspectRatio(keywords::Auto, css::computed::Ratio ratio) noexcept
         : _type {AspectRatioType::AutoAndRatio}, _ratio {ratio}
     {
     }
 
-    AspectRatio(style::Ratio ratio) noexcept
+    AspectRatio(css::computed::Ratio ratio) noexcept
         : _type {(!ratio.Numerator.Value || !ratio.Denominator.Value) ? AspectRatioType::AutoZero
                                                                       : AspectRatioType::Ratio},
           _ratio {ratio}
@@ -88,7 +88,7 @@ namespace krys::web::css::computed
       return IsRatio() || IsAutoAndRatio();
     }
 
-    KRYS_NODISCARD Maybe<style::Ratio> TryRatio() const noexcept
+    KRYS_NODISCARD Maybe<css::computed::Ratio> TryRatio() const noexcept
     {
       if (IsAuto())
       {
@@ -97,12 +97,12 @@ namespace krys::web::css::computed
       return _ratio;
     }
 
-    KRYS_NODISCARD style::Number<NonNegative> Width() const noexcept
+    KRYS_NODISCARD css::computed::Number<NonNegative> Width() const noexcept
     {
       return _ratio.Numerator;
     }
 
-    KRYS_NODISCARD style::Number<NonNegative> Height() const noexcept
+    KRYS_NODISCARD css::computed::Number<NonNegative> Height() const noexcept
     {
       return _ratio.Denominator;
     }
@@ -127,12 +127,12 @@ namespace krys::web::css::computed
   private:
     friend struct style::Blending<AspectRatio>;
 
-    AspectRatio(AspectRatioType type, style::Ratio ratio) noexcept : _type {type}, _ratio {ratio}
+    AspectRatio(AspectRatioType type, css::computed::Ratio ratio) noexcept : _type {type}, _ratio {ratio}
     {
     }
 
     AspectRatioType _type;
-    style::Ratio _ratio;
+    css::computed::Ratio _ratio;
   };
 }
 

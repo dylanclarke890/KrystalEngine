@@ -33,7 +33,8 @@ namespace krys::web::css::computed
   // <'scroll-padding-*'> = auto | <length-percentage [0,∞]>
   // https://drafts.csswg.org/css-scroll-snap-1/#padding-longhands-physical
   struct ScrollPaddingEdge
-      : style::LengthWrapperBase<style::LengthPercentage<css::NonNegative>, css::keywords::Auto>
+      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegative>,
+                                         css::keywords::Auto>
   {
     using Base::Base;
   };

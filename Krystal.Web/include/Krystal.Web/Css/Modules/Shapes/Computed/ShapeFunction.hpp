@@ -36,7 +36,7 @@ namespace krys::web::css::computed
   struct Path;
 
   // <coordinate-pair> = <length-percentage>{2}
-  using CoordinatePair = css::SpaceSeparatedPoint<style::LengthPercentage<>>;
+  using CoordinatePair = css::SpaceSeparatedPoint<css::computed::LengthPercentage<>>;
 
   using CommandAffinity = css::specified::CommandAffinity;
   using ArcSweep = css::specified::ArcSweep;
@@ -50,7 +50,7 @@ namespace krys::web::css::computed
   {
     constexpr static css::computed::CommandAffinity Affinity = css::keywords::To {};
 
-    style::Position Offset;
+    css::computed::Position Offset;
 
     KRYS_NODISCARD bool operator==(const css::computed::ToPosition &) const noexcept = default;
   };
@@ -102,7 +102,7 @@ namespace krys::web::css::computed
     using AnchorType = ControlPointAnchor;
     constexpr static auto DefaultAnchor = AnchorType {css::keywords::Origin {}};
 
-    style::Position Offset;
+    css::computed::Position Offset;
     Maybe<AnchorType> Anchor;
 
     KRYS_NODISCARD bool operator==(const css::computed::AbsoluteControlPoint &) const noexcept = default;
@@ -168,7 +168,7 @@ namespace krys::web::css::computed
     {
       constexpr static css::computed::CommandAffinity Affinity = css::keywords::To {};
 
-      style::TwoComponentPositionHorizontal Offset;
+      css::computed::TwoComponentPositionHorizontal Offset;
 
       KRYS_NODISCARD bool operator==(const To &) const noexcept = default;
     };
@@ -177,7 +177,7 @@ namespace krys::web::css::computed
     {
       constexpr static css::computed::CommandAffinity Affinity = css::keywords::By {};
 
-      style::LengthPercentage<> Offset;
+      css::computed::LengthPercentage<> Offset;
 
       KRYS_NODISCARD bool operator==(const By &) const noexcept = default;
     };
@@ -204,7 +204,7 @@ namespace krys::web::css::computed
     {
       constexpr static css::computed::CommandAffinity Affinity = css::keywords::To {};
 
-      style::TwoComponentPositionVertical Offset;
+      css::computed::TwoComponentPositionVertical Offset;
 
       KRYS_NODISCARD bool operator==(const To &) const noexcept = default;
     };
@@ -213,7 +213,7 @@ namespace krys::web::css::computed
     {
       constexpr static css::computed::CommandAffinity Affinity = css::keywords::By {};
 
-      style::LengthPercentage<> Offset;
+      css::computed::LengthPercentage<> Offset;
 
       KRYS_NODISCARD bool operator==(const By &) const noexcept = default;
     };
@@ -242,7 +242,7 @@ namespace krys::web::css::computed
     {
       constexpr static css::computed::CommandAffinity Affinity = css::keywords::To {};
 
-      style::Position Offset;
+      css::computed::Position Offset;
       css::computed::AbsoluteControlPoint ControlPoint1;
       Maybe<css::computed::AbsoluteControlPoint> ControlPoint2;
 
@@ -315,7 +315,7 @@ namespace krys::web::css::computed
     {
       constexpr static css::computed::CommandAffinity Affinity = css::keywords::To {};
 
-      style::Position Offset;
+      css::computed::Position Offset;
       Maybe<css::computed::AbsoluteControlPoint> ControlPoint;
 
       KRYS_NODISCARD bool operator==(const To &) const noexcept = default;
@@ -376,12 +376,12 @@ namespace krys::web::css::computed
     using By = ByCoordinatePair;
     Variant<To, By> ToBy;
 
-    using SizeOfEllipse = css::MinimallySerialisingSpaceSeparatedSize<style::LengthPercentage<>>;
+    using SizeOfEllipse = css::MinimallySerialisingSpaceSeparatedSize<css::computed::LengthPercentage<>>;
     SizeOfEllipse Size;
 
     css::computed::ArcSweep ArcSweep;
     css::computed::ArcSize ArcSize;
-    style::Angle<> Rotation;
+    css::computed::Angle<> Rotation;
 
     KRYS_NODISCARD bool operator==(const css::computed::ArcCommand &) const noexcept = default;
   };
@@ -437,7 +437,7 @@ namespace krys::web::css::computed
     Maybe<css::computed::FillRule> FillRule;
     // FIXME: The spec says this should be a <coordinate-pair>, but the tests and some comments indicate it
     // has changed to position.
-    style::Position StartingPoint;
+    css::computed::Position StartingPoint;
     CommandsType Commands;
 
     KRYS_NODISCARD bool operator==(const css::computed::Shape &) const noexcept = default;

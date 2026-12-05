@@ -30,7 +30,7 @@ namespace krys::web::css::computed
 {
   // <'r'> = <length-percentage [0,∞]>
   // https://svgwg.org/svg2-draft/geometry.html#R
-  struct SVGRadius : style::LengthWrapperBase<style::LengthPercentage<css::NonNegative>>
+  struct SVGRadius : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegative>>
   {
     using Base::Base;
   };

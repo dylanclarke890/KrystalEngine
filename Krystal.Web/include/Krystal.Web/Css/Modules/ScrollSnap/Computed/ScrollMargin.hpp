@@ -40,7 +40,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-scroll-snap-1/#margin-longhands-physical
   struct ScrollMarginEdge
   {
-    using Fixed = style::Length<>;
+    using Fixed = css::computed::Length<>;
 
     ScrollMarginEdge(const Fixed &fixed) noexcept : _value(fixed)
     {
@@ -79,7 +79,7 @@ namespace krys::web::css::computed
     friend struct style::Evaluation<ScrollMarginEdge, LayoutUnit>;
     friend struct style::Evaluation<ScrollMarginEdge, float>;
 
-    style::Length<> _value;
+    css::computed::Length<> _value;
   };
 
   // <'scroll-margin'> = <length>{1,4}

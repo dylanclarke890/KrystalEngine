@@ -29,7 +29,8 @@
 
 namespace krys::web::css::computed
 {
-  struct BorderImageWidthValueLength : style::LengthWrapperBase<style::LengthPercentage<css::NonNegative>>
+  struct BorderImageWidthValueLength
+      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegative>>
   {
     using Base::Base;
   };
@@ -38,7 +39,7 @@ namespace krys::web::css::computed
   struct BorderImageWidthValue
   {
     using LengthPercentage = BorderImageWidthValueLength;
-    using Number = style::Number<css::NonNegative, float>;
+    using Number = css::computed::Number<css::NonNegative, float>;
 
     BorderImageWidthValue(css::keywords::Auto keyword) noexcept : _value {keyword}
     {

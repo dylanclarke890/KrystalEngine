@@ -29,7 +29,7 @@
 #include "Krystal.Web/Dom/Types/QualifiedName.hpp"
 #include "Krystal.Web/Svg/Properties/SVGAnimatedString.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   struct SVGMarkerResource;
   struct Url;
@@ -62,7 +62,7 @@ namespace krys::web
     KRYS_NODISCARD static DOMStringAtom FragmentIdentifierFromIRIString(DOMStringView url,
                                                                         const Document &document) noexcept;
 
-    KRYS_NODISCARD static DOMStringAtom FragmentIdentifierFromIRIString(const style::Url &url,
+    KRYS_NODISCARD static DOMStringAtom FragmentIdentifierFromIRIString(const css::computed::Url &url,
                                                                         const Document &document) noexcept;
 
     KRYS_NODISCARD static DOMStringAtom
@@ -80,7 +80,7 @@ namespace krys::web
                                  Document *externalDocument = nullptr) noexcept;
 
     KRYS_NODISCARD static TargetElementResult
-      TargetElementFromIRIString(const style::Url &iri, const DocumentOrShadowRoot &treeScope,
+      TargetElementFromIRIString(const css::computed::Url &iri, const DocumentOrShadowRoot &treeScope,
                                  Document *externalDocument = nullptr) noexcept;
 
     KRYS_NODISCARD static bool IsExternalURIReference(DOMStringView uri, const Document &document) noexcept;

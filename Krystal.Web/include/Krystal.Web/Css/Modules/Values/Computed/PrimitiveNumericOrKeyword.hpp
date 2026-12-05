@@ -30,7 +30,7 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumericOrKeyword.hpp"
 #include <algorithm>
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   namespace detail
   {
@@ -102,17 +102,26 @@ namespace krys::web::style
   };
 
   // MARK: CSS -> Style
+}
 
+namespace krys::web::style
+{
   template <typename N, typename... Ks>
   struct ToStyleMapping<css::PrimitiveNumericOrKeyword<N, Ks...>>
   {
-    using type = PrimitiveNumericOrKeyword<StyleType<N>, Ks...>;
+    using type = css::computed::PrimitiveNumericOrKeyword<StyleType<N>, Ks...>;
   };
+}
 
+namespace krys::web::css::computed
+{
   // MARK: Style -> CSS
+}
 
+namespace krys::web::style
+{
   template <typename N, typename... Ks>
-  struct ToCSSMapping<PrimitiveNumericOrKeyword<N, Ks...>>
+  struct ToCSSMapping<css::computed::PrimitiveNumericOrKeyword<N, Ks...>>
   {
     using type = css::PrimitiveNumericOrKeyword<CSSType<N>, Ks...>;
   };
@@ -121,5 +130,5 @@ namespace krys::web::style
 namespace krys::web::css
 {
   template <typename N, typename... Ks>
-  constexpr inline auto TreatAsVariantLike<style::PrimitiveNumericOrKeyword<N, Ks...>> = true;
+  constexpr inline auto TreatAsVariantLike<css::computed::PrimitiveNumericOrKeyword<N, Ks...>> = true;
 }
