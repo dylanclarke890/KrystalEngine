@@ -36,13 +36,13 @@ namespace krys::web::css::specified
   {
     using Extent = Variant<keywords::ClosestCorner, keywords::ClosestSide, keywords::FarthestCorner,
                            keywords::FarthestSide>;
-    using Length = css::LengthPercentage<NonNegative>;
+    using Length = css::specified::LengthPercentage<NonNegative>;
     using RadialSize = Variant<Length, Extent>;
 
     // FIXME: The spec says that this should take only a single RadialSize, not a pair, but this does not
     // match the tests.
     SpaceSeparatedPair<RadialSize> Radii;
-    Maybe<web::css::Position> Position;
+    Maybe<web::css::specified::Position> Position;
 
     KRYS_NODISCARD bool operator==(const Ellipse &) const noexcept = default;
   };

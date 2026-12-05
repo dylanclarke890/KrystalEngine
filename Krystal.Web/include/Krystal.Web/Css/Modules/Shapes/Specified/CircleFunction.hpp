@@ -38,11 +38,11 @@ namespace krys::web::css::specified
                            keywords::FarthestSide>;
     // FIXME: The spec says that this should take Length, not a LengthPercentage, but this does not match
     // the tests.
-    using Length = css::LengthPercentage<NonNegative>;
+    using Length = css::specified::LengthPercentage<NonNegative>;
     using RadialSize = Variant<Length, Extent>;
 
     RadialSize Radius;
-    Maybe<web::css::Position> Position;
+    Maybe<web::css::specified::Position> Position;
 
     KRYS_NODISCARD bool operator==(const Circle &) const noexcept = default;
   };

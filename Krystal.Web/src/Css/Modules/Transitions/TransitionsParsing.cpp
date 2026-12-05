@@ -135,11 +135,11 @@ namespace krys::web::css::parse_property
       {
         case PropertyId::TransitionDelay:
         {
-          return PrimitiveValueResolver<Time<>>::ConsumeAndResolve(tokens, state);
+          return PrimitiveValueResolver<css::specified::Time<>>::ConsumeAndResolve(tokens, state);
         }
         case PropertyId::TransitionDuration:
         {
-          return PrimitiveValueResolver<Time<NonNegative>>::ConsumeAndResolve(tokens, state);
+          return PrimitiveValueResolver<css::specified::Time<NonNegative>>::ConsumeAndResolve(tokens, state);
         }
         case PropertyId::TransitionProperty:
         {

@@ -31,7 +31,7 @@
 #include "Krystal.Web/Css/Calc/TreeMappings.hpp"
 #include "Krystal.Web/Css/Calc/TreeSimplification.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericCategory.hpp"
+#include "Krystal.Web/Css/Modules/Values/NumericCategory.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/UnevaluatedCalc.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
@@ -149,7 +149,8 @@ namespace krys::web::style::calc
   css::calc::Random::SharingType ToCSS(const Random::Fixed &randomFixed,
                                        const ToCSSConversionOptions &) noexcept
   {
-    return css::calc::Random::SharingFixed {css::Number<css::ClosedUnitRange> {randomFixed.BaseValue}};
+    return css::calc::Random::SharingFixed {
+      css::specified::Number<css::ClosedUnitRange> {randomFixed.BaseValue}};
   }
 
   css::keywords::None ToCSS(const css::keywords::None &none, const ToCSSConversionOptions &) noexcept
@@ -297,9 +298,9 @@ namespace krys::web::style::calc
       [&](const css::calc::Random::SharingFixed &sharingFixed) -> Random::Fixed
       {
         return sharingFixed.Value.SwitchOn(
-          [&](const css::Number<css::ClosedUnitRange>::Raw &raw) -> Random::Fixed
+          [&](const css::specified::Number<css::ClosedUnitRange>::Raw &raw) -> Random::Fixed
           { return Random::Fixed {raw.Value}; },
-          [&](const css::Number<css::ClosedUnitRange>::Calc &calc) -> Random::Fixed
+          [&](const css::specified::Number<css::ClosedUnitRange>::Calc &calc) -> Random::Fixed
           {
             return Random::Fixed {
               calc.Evaluate(css::Category::Number, *options.Evaluation.ConversionData->StyleBuilderState())};

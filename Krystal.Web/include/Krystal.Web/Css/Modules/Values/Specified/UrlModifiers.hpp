@@ -31,7 +31,7 @@ namespace krys::web
   struct ResourceLoaderOptions;
 }
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
   // <cross-origin-modifier> = cross-origin( anonymous | use-credentials )
   // https://drafts.csswg.org/css-values-5/#typedef-request-url-modifier-cross-origin-modifier
@@ -86,4 +86,4 @@ namespace krys::web::css
                                      ResourceLoaderOptions &loaderOptions) noexcept;
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::UrlModifiers, 3uz)
+KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::UrlModifiers, 3uz)

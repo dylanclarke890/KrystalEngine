@@ -24,9 +24,6 @@
 
 #include "Krystal.Web/Css/Queries/GenericMediaQueryParser.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
-#include "Krystal.Web/Css/Syntax/KeywordLookup.hpp"
-#include "Krystal.Web/Css/Syntax/Parser.hpp"
-#include "Krystal.Web/Css/Syntax/VariableParser.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/IntegerDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/LengthDefinitions.hpp"
@@ -36,6 +33,9 @@
 #include "Krystal.Web/Css/Properties/Consumers/ResolutionDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/Types/IsImportant.hpp"
+#include "Krystal.Web/Css/Syntax/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Syntax/Parser.hpp"
+#include "Krystal.Web/Css/Syntax/VariableParser.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/RatioValue.hpp"
@@ -310,21 +310,21 @@ namespace krys::web::css::mq
     {
       return value;
     }
-    if (auto value = PrimitiveValueResolver<Integer<>>::ConsumeAndResolve(tokens, state))
+    if (auto value = PrimitiveValueResolver<css::specified::Integer<>>::ConsumeAndResolve(tokens, state))
     {
       return value;
     }
-    if (auto value = PrimitiveValueResolver<Number<>>::ConsumeAndResolve(tokens, state))
+    if (auto value = PrimitiveValueResolver<css::specified::Number<>>::ConsumeAndResolve(tokens, state))
     {
       return value;
     }
     // FIXME: Figure out and document why overrideParserMode is explicitly set to HTMLStandardMode here.
-    if (auto value = PrimitiveValueResolver<Length<>>::ConsumeAndResolve(
+    if (auto value = PrimitiveValueResolver<css::specified::Length<>>::ConsumeAndResolve(
           tokens, state, {.OverrideParserMode = ParserMode::HTMLStandard}))
     {
       return value;
     }
-    if (auto value = PrimitiveValueResolver<Resolution<>>::ConsumeAndResolve(tokens, state))
+    if (auto value = PrimitiveValueResolver<css::specified::Resolution<>>::ConsumeAndResolve(tokens, state))
     {
       return value;
     }
@@ -370,7 +370,8 @@ namespace krys::web::css::mq
             {
               return false;
             }
-            value = RatioValue::Create(Ratio {Number<NonNegative> {number}, Number<NonNegative> {1.0}});
+            value = RatioValue::Create(css::specified::Ratio {css::specified::Number<NonNegative> {number},
+                                                              css::specified::Number<NonNegative> {1.0}});
             return true;
           }
           return value && Is<RatioValue>(*value);

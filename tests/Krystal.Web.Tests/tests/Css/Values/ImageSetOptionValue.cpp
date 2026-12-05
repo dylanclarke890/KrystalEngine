@@ -11,7 +11,7 @@ namespace krys::web::css::tests
   {
     Ref<Value> Image(utf8_stringview url)
     {
-      return ImageValue::Create(*CompleteUrl(
+      return ImageValue::Create(*css::specified::CompleteUrl(
         CSSOMString {url}, ParserContext {ParserMode::HTMLStandard, net::Url {u8"https://example.com/"}}));
     }
 

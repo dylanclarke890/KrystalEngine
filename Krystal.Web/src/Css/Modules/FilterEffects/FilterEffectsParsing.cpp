@@ -54,12 +54,14 @@ namespace krys::web::css::parse_property
   {
     if constexpr (FilterFunctionAllowsValuesGreaterThanOne<FilterFunction>())
     {
-      return MetaConsumer<Number<NonNegative>, Percentage<NonNegative>>::Consume(args, state, {});
+      return MetaConsumer<css::specified::Number<NonNegative>,
+                          css::specified::Percentage<NonNegative>>::Consume(args, state, {});
     }
     else
     {
-      return MetaConsumer<Number<ClosedUnitRangeClampUpper>,
-                          Percentage<ClosedPercentageRangeClampUpper>>::Consume(args, state, {});
+      return MetaConsumer<css::specified::Number<ClosedUnitRangeClampUpper>,
+                          css::specified::Percentage<ClosedPercentageRangeClampUpper>>::Consume(args, state,
+                                                                                                {});
     }
   }
 
@@ -75,7 +77,7 @@ namespace krys::web::css::parse_property
       return {css::specified::BlurFunction {.Parameters = {}}};
     }
 
-    auto parsedValue = MetaConsumer<Length<NonNegative>>::Consume(args, state);
+    auto parsedValue = MetaConsumer<css::specified::Length<NonNegative>>::Consume(args, state);
     if (!parsedValue || !args.IsAtEnd())
     {
       return {};
@@ -140,9 +142,9 @@ namespace krys::web::css::parse_property
     auto args = ConsumeFunction(range);
 
     Maybe<css::specified::Color> color;
-    Maybe<Length<AllUnzoomed>> x;
-    Maybe<Length<AllUnzoomed>> y;
-    Maybe<Length<NonNegativeUnzoomed>> stdDeviation;
+    Maybe<css::specified::Length<AllUnzoomed>> x;
+    Maybe<css::specified::Length<AllUnzoomed>> y;
+    Maybe<css::specified::Length<NonNegativeUnzoomed>> stdDeviation;
 
     auto ConsumeOptionalColor = [&] -> bool
     {
@@ -168,19 +170,19 @@ namespace krys::web::css::parse_property
         return false;
       }
 
-      x = MetaConsumer<Length<AllUnzoomed>>::Consume(args, state);
+      x = MetaConsumer<css::specified::Length<AllUnzoomed>>::Consume(args, state);
       if (!x)
       {
         return false;
       }
 
-      y = MetaConsumer<Length<AllUnzoomed>>::Consume(args, state);
+      y = MetaConsumer<css::specified::Length<AllUnzoomed>>::Consume(args, state);
       if (!y)
       {
         return false;
       }
 
-      stdDeviation = MetaConsumer<Length<NonNegativeUnzoomed>>::Consume(args, state);
+      stdDeviation = MetaConsumer<css::specified::Length<NonNegativeUnzoomed>>::Consume(args, state);
       return true;
     };
 
@@ -239,8 +241,8 @@ namespace krys::web::css::parse_property
       return css::specified::HueRotateFunction {.Parameters = {}};
     }
 
-    auto parsedValue =
-      MetaConsumer<Angle<>>::Consume(args, state, {.UnitlessZeroAngle = AllowUnitlessZero::Yes});
+    auto parsedValue = MetaConsumer<css::specified::Angle<>>::Consume(
+      args, state, {.UnitlessZeroAngle = AllowUnitlessZero::Yes});
     if (!parsedValue || !args.IsAtEnd())
     {
       return {};

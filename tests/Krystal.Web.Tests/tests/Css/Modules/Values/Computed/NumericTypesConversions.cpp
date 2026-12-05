@@ -78,26 +78,29 @@ namespace krys::web::style::tests
 
   TEST_CASE("Style conversions: CSS to Style", "[Style][NumericTypesConversions]")
   {
-    STATIC_CHECK((SameType<StyleType<css::Number<>>, css::computed::Number<>>));
-    STATIC_CHECK((SameType<StyleType<css::LengthPercentage<>>, css::computed::LengthPercentage<>>));
-    STATIC_CHECK((SameType<StyleType<css::NumberOrPercentageResolvedToNumber<>>,
+    STATIC_CHECK((SameType<StyleType<css::specified::Number<>>, css::computed::Number<>>));
+    STATIC_CHECK(
+      (SameType<StyleType<css::specified::LengthPercentage<>>, css::computed::LengthPercentage<>>));
+    STATIC_CHECK((SameType<StyleType<css::specified::NumberOrPercentageResolvedToNumber<>>,
                            css::computed::NumberOrPercentageResolvedToNumber<>>));
 
-    CHECK(ConvertToStyle(css::Number<> {2.5}, Token) == css::computed::Number<> {2.5});
-    CHECK(ConvertToStyle(css::Length<> {1_css_in}, Token) == css::computed::Length<> {96.0f});
-    CHECK(ConvertToStyleNoConversionDataRequired(css::Angle<> {0.5_css_turn})
+    CHECK(ConvertToStyle(css::specified::Number<> {2.5}, Token) == css::computed::Number<> {2.5});
+    CHECK(ConvertToStyle(css::specified::Length<> {1_css_in}, Token) == css::computed::Length<> {96.0f});
+    CHECK(ConvertToStyleNoConversionDataRequired(css::specified::Angle<> {0.5_css_turn})
           == css::computed::Angle<> {180});
 
-    auto length = ConvertToStyle(css::LengthPercentage<> {4_css_px}, css::ToLengthConversionData {});
+    auto length =
+      ConvertToStyle(css::specified::LengthPercentage<> {4_css_px}, css::ToLengthConversionData {});
     CHECK(length == css::computed::LengthPercentage<> {css::computed::Length<> {4.0f}});
 
-    auto resolved = ConvertToStyle(css::NumberOrPercentageResolvedToNumber<> {css::Percentage<> {50}}, Token);
+    auto resolved = ConvertToStyle(
+      css::specified::NumberOrPercentageResolvedToNumber<> {css::specified::Percentage<> {50}}, Token);
     CHECK(resolved == 0.5);
   }
 
   TEST_CASE("Style conversions: calc to Style", "[Style][NumericTypesConversions]")
   {
-    using CSSCalc = css::LengthPercentage<>::Calc;
+    using CSSCalc = css::specified::LengthPercentage<>::Calc;
 
     // Calc that simplifies to a length becomes a length.
     auto length =
@@ -118,8 +121,9 @@ namespace krys::web::style::tests
     CHECK(EvaluateChild(CopyCalculation(mixed), 100) == 60.0);
 
     // Non-composite calc evaluates directly.
-    auto number = ConvertToStyle(
-      css::Number<> {ParseCalc<css::Number<>::Calc>(u8"calc(1 + 2)", css::Category::Number)}, Token);
+    auto number = ConvertToStyle(css::specified::Number<> {ParseCalc<css::specified::Number<>::Calc>(
+                                   u8"calc(1 + 2)", css::Category::Number)},
+                                 Token);
     CHECK(number == css::computed::Number<> {3});
   }
 

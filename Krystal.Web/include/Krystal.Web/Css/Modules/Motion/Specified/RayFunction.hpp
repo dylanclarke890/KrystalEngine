@@ -38,10 +38,10 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/motion-1/#ray-function
   struct Ray
   {
-    web::css::Angle<> Angle;
+    web::css::specified::Angle<> Angle;
     RaySize Size;
     Maybe<keywords::Contain> Contain;
-    Maybe<web::css::Position> Position;
+    Maybe<web::css::specified::Position> Position;
 
     KRYS_NODISCARD bool operator==(const Ray &) const noexcept = default;
   };

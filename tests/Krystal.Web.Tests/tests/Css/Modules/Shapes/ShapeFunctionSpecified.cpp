@@ -11,9 +11,9 @@ namespace krys::web::css::tests
 {
   namespace
   {
-    using LP = LengthPercentage<>;
+    using LP = css::specified::LengthPercentage<>;
 
-    Position ShapeLeftTop()
+    css::specified::Position ShapeLeftTop()
     {
       return PositionAt({keywords::Left {}}, {keywords::Top {}});
     }
@@ -26,7 +26,7 @@ namespace krys::web::css::tests
     css::specified::ArcCommand
       Arc(Variant<css::specified::ArcCommand::To, css::specified::ArcCommand::By> toBy,
           css::specified::ArcCommand::SizeOfEllipse size, css::specified::ArcSweep sweep = keywords::Ccw {},
-          css::specified::ArcSize arcSize = keywords::Small {}, Angle<> rotation = 0_css_deg)
+          css::specified::ArcSize arcSize = keywords::Small {}, css::specified::Angle<> rotation = 0_css_deg)
     {
       return css::specified::ArcCommand {.ToBy = krys::move(toBy),
                                          .Size = krys::move(size),
@@ -59,17 +59,17 @@ namespace krys::web::css::tests
 
   TEST_CASE("ShapeFunction(Serialise hline and vline)", "[CSS][Shapes][ShapeFunction]")
   {
-    CHECK(SerialiseForTest(css::specified::HLineCommand {
-            css::specified::HLineCommand::To {TwoComponentPositionHorizontal {keywords::XEnd {}}}})
+    CHECK(SerialiseForTest(css::specified::HLineCommand {css::specified::HLineCommand::To {
+            css::specified::TwoComponentPositionHorizontal {keywords::XEnd {}}}})
           == u8"hline to x-end");
-    CHECK(SerialiseForTest(css::specified::HLineCommand {
-            css::specified::HLineCommand::To {TwoComponentPositionHorizontal {LP {10_css_px}}}})
+    CHECK(SerialiseForTest(css::specified::HLineCommand {css::specified::HLineCommand::To {
+            css::specified::TwoComponentPositionHorizontal {LP {10_css_px}}}})
           == u8"hline to 10px");
     CHECK(SerialiseForTest(
             css::specified::HLineCommand {css::specified::HLineCommand::By {LP {5_css_percentage}}})
           == u8"hline by 5%");
-    CHECK(SerialiseForTest(css::specified::VLineCommand {
-            css::specified::VLineCommand::To {TwoComponentPositionVertical {keywords::Bottom {}}}})
+    CHECK(SerialiseForTest(css::specified::VLineCommand {css::specified::VLineCommand::To {
+            css::specified::TwoComponentPositionVertical {keywords::Bottom {}}}})
           == u8"vline to bottom");
     CHECK(SerialiseForTest(css::specified::VLineCommand {css::specified::VLineCommand::By {LP {-5_css_px}}})
           == u8"vline by -5px");
@@ -125,7 +125,7 @@ namespace krys::web::css::tests
                                {LP {10_css_px}, LP {20_css_percentage}}))
           == u8"arc by 1px 2px of 10px 20%");
     CHECK(SerialiseForTest(Arc(css::specified::ArcCommand::To {CentrePosition()}, {LP {10_css_px}},
-                               keywords::Cw {}, keywords::Large {}, Angle<> {45_css_deg}))
+                               keywords::Cw {}, keywords::Large {}, css::specified::Angle<> {45_css_deg}))
           == u8"arc to center center of 10px cw large rotate 45deg");
     CHECK(SerialiseForTest(Arc(css::specified::ArcCommand::To {CentrePosition()}, {LP {10_css_px}},
                                keywords::Ccw {}, keywords::Large {}))
@@ -142,7 +142,7 @@ namespace krys::web::css::tests
                          css::specified::ByCoordinatePair {Coordinates(LP {10_css_px}, LP {0_css_px})}},
                        css::specified::VLineCommand {css::specified::VLineCommand::By {LP {10_css_px}}},
                        css::specified::HLineCommand {css::specified::HLineCommand::To {
-                         TwoComponentPositionHorizontal {keywords::Left {}}}},
+                         css::specified::TwoComponentPositionHorizontal {keywords::Left {}}}},
                        css::specified::CloseCommand {}}))
           == u8"shape(from left top, line by 10px 0px, vline by 10px, hline to left, close)");
 

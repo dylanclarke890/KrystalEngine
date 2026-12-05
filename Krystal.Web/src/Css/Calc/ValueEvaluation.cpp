@@ -35,7 +35,7 @@
 #include "Krystal.Web/Css/Calc/TreeSimplification.hpp"
 #include "Krystal.Web/Css/Calc/Value.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericCategory.hpp"
+#include "Krystal.Web/Css/Modules/Values/NumericCategory.hpp"
 #include "Krystal.Web/Css/Values/NoConversionDataRequiredTag.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Style/Calc/TreeConversion.hpp"

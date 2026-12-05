@@ -32,7 +32,10 @@
 namespace krys::web::css
 {
   struct ParserContext;
+}
 
+namespace krys::web::css::specified
+{
   /// @brief A `<url>`: the URL as written, the URL resolved against the base URL, and its modifiers.
   // https://drafts.csswg.org/css-values-4/#url-value
   struct Url
@@ -72,13 +75,20 @@ namespace krys::web::css
       return value.Modifiers;
     }
   }
+}
 
+namespace krys::web::css
+{
   template <>
-  struct Serialiser<Url>
+  struct Serialiser<css::specified::Url>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context, const Url &value) noexcept;
+    void operator()(StringBuilder &builder, const SerialisationContext &context,
+                    const css::specified::Url &value) noexcept;
   };
+}
 
+namespace krys::web::css::specified
+{
   /// @brief Resolves `string` against the context's base URL. Empty and fragment-only URLs aren't resolved
   /// against the base URL, and nothing is resolved against a null or `about:blank` base URL.
   KRYS_NODISCARD Maybe<Url> CompleteUrl(const CSSOMString &string, const ParserContext &context) noexcept;
@@ -89,4 +99,4 @@ namespace krys::web::css
   KRYS_NODISCARD bool MayDependOnBaseUrl(const Url &url) noexcept;
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::Url, 3)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Url, 3)

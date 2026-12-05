@@ -120,11 +120,11 @@ namespace krys::web::css
 
     krys::SwitchOn(
       gradient.GradientLine,
-      [&](const Angle<> &angle)
+      [&](const css::specified::Angle<> &angle)
       {
         krys::SwitchOn(
           angle,
-          [&](const Angle<>::Raw &angleRaw)
+          [&](const css::specified::Angle<>::Raw &angleRaw)
           {
             if (ConvertToValueInUnitsOf<AngleUnit::Deg>(angleRaw) == 180)
             {
@@ -134,7 +134,7 @@ namespace krys::web::css
             Serialise(builder, context, angleRaw);
             wroteSomething = true;
           },
-          [&](const Angle<>::Calc &angleCalc)
+          [&](const css::specified::Angle<>::Calc &angleCalc)
           {
             Serialise(builder, context, angleCalc);
             wroteSomething = true;
@@ -273,7 +273,7 @@ namespace krys::web::css
     {
       krys::SwitchOn(
         *gradientBox.Angle,
-        [&](const Angle<>::Raw &angleRaw)
+        [&](const css::specified::Angle<>::Raw &angleRaw)
         {
           if (angleRaw.Value)
           {
@@ -282,7 +282,7 @@ namespace krys::web::css
             wroteSomething = true;
           }
         },
-        [&](const Angle<>::Calc &angleCalc)
+        [&](const css::specified::Angle<>::Calc &angleCalc)
         {
           builder.Append(u8"from ");
           Serialise(builder, context, angleCalc);

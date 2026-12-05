@@ -30,7 +30,8 @@ namespace krys::web::css
 {
   // MARK: - Symbol replacement
 
-  Number<> ReplaceSymbol(Symbol symbol, const SymbolTable &symbolTable) noexcept
+  css::specified::Number<> ReplaceSymbol(css::specified::Symbol symbol,
+                                         const SymbolTable &symbolTable) noexcept
   {
     auto result = symbolTable.Get(symbol.Value);
 

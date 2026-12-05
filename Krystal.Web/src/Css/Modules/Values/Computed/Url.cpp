@@ -49,7 +49,8 @@ namespace krys::web::style
   //      CSS:    [.specified = "foo/bar.png", .resolved = null-url]
   //      Style:  [.resolved = "foo/bar.png"]
 
-  css::computed::Url ToStyleWithScriptExecutionContext(const css::Url &url, const Document &context) noexcept
+  css::computed::Url ToStyleWithScriptExecutionContext(const css::specified::Url &url,
+                                                       const Document &context) noexcept
   {
     if (url.Resolved.IsNull())
     {
@@ -65,7 +66,8 @@ namespace krys::web::style
     };
   }
 
-  css::Url ToCSS<css::computed::Url>::operator()(const css::computed::Url &url, const RenderStyle &) noexcept
+  css::specified::Url ToCSS<css::computed::Url>::operator()(const css::computed::Url &url,
+                                                            const RenderStyle &) noexcept
   {
     return {
       .Specified = url.Resolved.String(),
@@ -74,7 +76,8 @@ namespace krys::web::style
     };
   }
 
-  css::computed::Url ToStyle<css::Url>::operator()(const css::Url &url, const BuilderState &state) noexcept
+  css::computed::Url ToStyle<css::specified::Url>::operator()(const css::specified::Url &url,
+                                                              const BuilderState &state) noexcept
   {
     return ToStyleWithScriptExecutionContext(url, state.GetDocument());
   }

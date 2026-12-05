@@ -154,17 +154,17 @@ namespace krys::web::css::specified
       using SizeType = SpaceSeparatedArray<LengthPercentage<NonNegative>, 2>;
 
       Variant<SizeType, Extent> Size;
-      Maybe<web::css::Position> Position;
+      Maybe<web::css::specified::Position> Position;
 
       KRYS_NODISCARD bool operator==(const Ellipse &) const noexcept = default;
     };
 
     struct Circle
     {
-      using Length = css::Length<NonNegative>;
+      using Length = css::specified::Length<NonNegative>;
 
       Variant<Length, Extent> Size;
-      Maybe<web::css::Position> Position;
+      Maybe<web::css::specified::Position> Position;
 
       KRYS_NODISCARD bool operator==(const Circle &) const noexcept = default;
     };
@@ -227,8 +227,8 @@ namespace krys::web::css::specified
   {
     struct GradientBoxType
     {
-      Maybe<web::css::Angle<>> Angle;
-      Maybe<web::css::Position> Position;
+      Maybe<web::css::specified::Angle<>> Angle;
+      Maybe<web::css::specified::Position> Position;
 
       KRYS_NODISCARD bool operator==(const GradientBoxType &) const noexcept = default;
     };

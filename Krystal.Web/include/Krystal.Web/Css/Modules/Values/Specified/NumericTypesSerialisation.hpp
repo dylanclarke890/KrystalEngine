@@ -73,24 +73,26 @@ namespace krys::web::css
   };
 
   template <Range nR, Range pR, typename V>
-  struct Serialiser<NumberOrPercentageResolvedToNumber<nR, pR, V>>
+  struct Serialiser<css::specified::NumberOrPercentageResolvedToNumber<nR, pR, V>>
   {
     void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const NumberOrPercentageResolvedToNumber<nR, pR, V> &value) noexcept
+                    const css::specified::NumberOrPercentageResolvedToNumber<nR, pR, V> &value) noexcept
     {
-      value.SwitchOn([&](const typename NumberOrPercentageResolvedToNumber<nR, pR, V>::Number &number)
-                     { Serialise(builder, context, number); },
-                     [&](const typename NumberOrPercentageResolvedToNumber<nR, pR, V>::Percentage &percentage)
-                     {
-                       if (auto raw = percentage.GetRaw())
-                       {
-                         Serialise(builder, context, NumberRaw<nR, V> {raw->Value / 100.0});
-                       }
-                       else
-                       {
-                         Serialise(builder, context, percentage);
-                       }
-                     });
+      value.SwitchOn(
+        [&](const typename css::specified::NumberOrPercentageResolvedToNumber<nR, pR, V>::Number &number)
+        { Serialise(builder, context, number); },
+        [&](const typename css::specified::NumberOrPercentageResolvedToNumber<nR, pR, V>::Percentage
+              &percentage)
+        {
+          if (auto raw = percentage.GetRaw())
+          {
+            Serialise(builder, context, NumberRaw<nR, V> {raw->Value / 100.0});
+          }
+          else
+          {
+            Serialise(builder, context, percentage);
+          }
+        });
     }
   };
 }

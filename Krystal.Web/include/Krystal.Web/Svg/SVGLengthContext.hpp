@@ -25,7 +25,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumeric.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/Units.hpp"
+#include "Krystal.Web/Css/Modules/Values/Units.hpp"
 #include "Krystal.Web/Svg/SVGLengthValue.hpp"
 #include "Krystal.Web/Svg/SVGUnitTypes.hpp"
 
@@ -123,7 +123,7 @@ namespace krys::web
     KRYS_NODISCARD ExceptionOr<float> ResolveValueToUserUnits(float, const css::LengthPercentageUnit &,
                                                               SVGLengthMode) const noexcept;
 
-    KRYS_NODISCARD ExceptionOr<css::LengthPercentage<>>
+    KRYS_NODISCARD ExceptionOr<css::specified::LengthPercentage<>>
       ResolveValueFromUserUnits(float, const css::LengthPercentageUnit &, SVGLengthMode) const noexcept;
 
     KRYS_NODISCARD Maybe<SizeF> ViewportSize() const noexcept;

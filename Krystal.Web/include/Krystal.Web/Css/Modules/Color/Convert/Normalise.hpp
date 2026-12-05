@@ -37,7 +37,7 @@ namespace krys::web::css
   // MARK: - NormaliseAndClampNumericComponents
 
   template <typename Descriptor, size_t Index>
-  KRYS_NODISCARD css::Number<> NormaliseAndClampNumericComponents(css::NumberRaw<> number) noexcept
+  KRYS_NODISCARD css::specified::Number<> NormaliseAndClampNumericComponents(css::NumberRaw<> number) noexcept
   {
     constexpr auto info = std::get<Index>(Descriptor::Components);
 
@@ -65,7 +65,8 @@ namespace krys::web::css
   }
 
   template <typename Descriptor, size_t Index>
-  KRYS_NODISCARD css::Number<> NormaliseAndClampNumericComponents(css::PercentageRaw<> percent) noexcept
+  KRYS_NODISCARD css::specified::Number<>
+    NormaliseAndClampNumericComponents(css::PercentageRaw<> percent) noexcept
   {
     constexpr auto info = std::get<Index>(Descriptor::Components);
 
@@ -89,7 +90,7 @@ namespace krys::web::css
   }
 
   template <typename Descriptor, size_t Index>
-  KRYS_NODISCARD css::Number<> NormaliseAndClampNumericComponents(css::AngleRaw<> angle) noexcept
+  KRYS_NODISCARD css::specified::Number<> NormaliseAndClampNumericComponents(css::AngleRaw<> angle) noexcept
   {
     constexpr auto info = std::get<Index>(Descriptor::Components);
     static_assert(info.Type == ColourComponentType::Angle);
@@ -105,7 +106,7 @@ namespace krys::web::css
     return none;
   }
 
-  template <typename Descriptor, size_t Index, css::Numeric T>
+  template <typename Descriptor, size_t Index, css::specified::Numeric T>
   KRYS_NODISCARD auto NormaliseAndClampNumericComponentsIntoCanonicalRepresentation(const T &value) noexcept
     -> GetCSSColorParseTypeWithCalcComponentResult<typename Descriptor::Canonical, Index>
   {
@@ -143,7 +144,7 @@ namespace krys::web::css
   // MARK: - NormaliseNumericComponents
 
   template <typename Descriptor, size_t Index>
-  KRYS_NODISCARD css::Number<> NormaliseNumericComponents(css::NumberRaw<> number) noexcept
+  KRYS_NODISCARD css::specified::Number<> NormaliseNumericComponents(css::NumberRaw<> number) noexcept
   {
     constexpr auto info = std::get<Index>(Descriptor::Components);
 
@@ -158,7 +159,7 @@ namespace krys::web::css
   }
 
   template <typename Descriptor, size_t Index>
-  KRYS_NODISCARD css::Number<> NormaliseNumericComponents(css::PercentageRaw<> percent) noexcept
+  KRYS_NODISCARD css::specified::Number<> NormaliseNumericComponents(css::PercentageRaw<> percent) noexcept
   {
     constexpr auto info = std::get<Index>(Descriptor::Components);
 
@@ -166,7 +167,7 @@ namespace krys::web::css
   }
 
   template <typename Descriptor, size_t Index>
-  KRYS_NODISCARD css::Number<> NormaliseNumericComponents(css::AngleRaw<> angle) noexcept
+  KRYS_NODISCARD css::specified::Number<> NormaliseNumericComponents(css::AngleRaw<> angle) noexcept
   {
     constexpr auto info = std::get<Index>(Descriptor::Components);
     static_assert(info.Type == ColourComponentType::Angle);
@@ -182,7 +183,7 @@ namespace krys::web::css
     return none;
   }
 
-  template <typename Descriptor, size_t Index, css::Numeric T>
+  template <typename Descriptor, size_t Index, css::specified::Numeric T>
   KRYS_NODISCARD auto NormaliseNumericComponentsIntoCanonicalRepresentation(const T &value) noexcept
     -> GetCSSColorParseTypeWithCalcComponentResult<typename Descriptor::Canonical, Index>
   {

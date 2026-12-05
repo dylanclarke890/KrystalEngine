@@ -5,13 +5,15 @@
 namespace krys::web::css::tests
 {
   /// @brief The position at @p x and @p y.
-  KRYS_NODISCARD inline Position PositionAt(TwoComponentPositionHorizontal x, TwoComponentPositionVertical y)
+  KRYS_NODISCARD inline css::specified::Position PositionAt(css::specified::TwoComponentPositionHorizontal x,
+                                                            css::specified::TwoComponentPositionVertical y)
   {
-    return Position {TwoComponentPositionHorizontalVertical {krys::move(x), krys::move(y)}};
+    return css::specified::Position {
+      css::specified::TwoComponentPositionHorizontalVertical {krys::move(x), krys::move(y)}};
   }
 
   /// @brief The centre position (`center center`).
-  KRYS_NODISCARD inline Position CentrePosition()
+  KRYS_NODISCARD inline css::specified::Position CentrePosition()
   {
     return PositionAt({keywords::Center {}}, {keywords::Center {}});
   }

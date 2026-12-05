@@ -64,7 +64,8 @@ namespace krys::web::css::parse_property
       // FIXME: The percentage resolves without an element, so a calc() with font-relative or viewport units
       // resolves against initial values. Keep the CSS value on the BlendingKeyframe and resolve it once the
       // keyframes have a target element.
-      if (auto percentageValue = PrimitiveValueResolver<Percentage<>>::ConsumeAndResolve(tokens, state))
+      if (auto percentageValue =
+            PrimitiveValueResolver<css::specified::Percentage<>>::ConsumeAndResolve(tokens, state))
       {
         auto resolvedPercentage =
           percentageValue->ResolveAsPercentage(css::ToLengthConversionData::WithoutElement());
@@ -205,7 +206,7 @@ namespace krys::web::css::parse_property
       {
         case PropertyId::AnimationDelay:
         {
-          return PrimitiveValueResolver<Time<>>::ConsumeAndResolve(tokens, state);
+          return PrimitiveValueResolver<css::specified::Time<>>::ConsumeAndResolve(tokens, state);
         }
         case PropertyId::AnimationDirection:
         {

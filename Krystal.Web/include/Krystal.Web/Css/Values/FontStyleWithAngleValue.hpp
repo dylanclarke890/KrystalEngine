@@ -37,7 +37,7 @@ namespace krys::web::css
   class FontStyleWithAngleValue final : public Value
   {
   public:
-    using ObliqueAngle = Angle<Range {-90, 90}>;
+    using ObliqueAngle = css::specified::Angle<Range {-90, 90}>;
 
   private:
     ObliqueAngle _obliqueAngle;

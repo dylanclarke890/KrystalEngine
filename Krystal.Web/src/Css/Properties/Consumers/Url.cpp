@@ -51,13 +51,13 @@ namespace krys::web::css::parse_property
   // <referrer-policy-modifier> = referrer-policy( no-referrer | no-referrer-when-downgrade | same-origin |
   // origin | strict-origin | origin-when-cross-origin | strict-origin-when-cross-origin | unsafe-url)
 
-  Maybe<Url> ConsumeUrlRaw(TokenRange &tokens, PropertyParserState &state,
-                           AllowedUrlModifiers allowedUrlModifiers) noexcept
+  Maybe<css::specified::Url> ConsumeUrlRaw(TokenRange &tokens, PropertyParserState &state,
+                                           AllowedUrlModifiers allowedUrlModifiers) noexcept
   {
     auto &token = tokens.Peek();
     if (token.Type() == TokenType::Url)
     {
-      auto result = CompleteUrl(CSSOMString(token.IdentCodePoints()), state.Context);
+      auto result = css::specified::CompleteUrl(CSSOMString(token.IdentCodePoints()), state.Context);
       if (!result)
       {
         return {};
@@ -85,7 +85,7 @@ namespace krys::web::css::parse_property
 
         auto string = ConsumeStringRaw(args);
 
-        auto result = CompleteUrl(CSSOMString(string), state.Context);
+        auto result = css::specified::CompleteUrl(CSSOMString(string), state.Context);
         if (!result)
         {
           return {};
@@ -116,7 +116,8 @@ namespace krys::web::css::parse_property
                 return {};
               }
 
-              result->Modifiers.CrossOrigin = UrlCrossOriginFunction {.Parameters = {*crossOriginValue}};
+              result->Modifiers.CrossOrigin =
+                css::specified::UrlCrossOriginFunction {.Parameters = {*crossOriginValue}};
               break;
             }
             case ValueId::Integrity:
@@ -145,7 +146,7 @@ namespace krys::web::css::parse_property
               }
 
               result->Modifiers.Integrity =
-                UrlIntegrityFunction {.Parameters = {CSSOMString(integrityValue)}};
+                css::specified::UrlIntegrityFunction {.Parameters = {CSSOMString(integrityValue)}};
 
               break;
             }
@@ -174,7 +175,7 @@ namespace krys::web::css::parse_property
               }
 
               result->Modifiers.ReferrerPolicy =
-                UrlReferrerPolicyFunction {.Parameters = {*referrerPolicyValue}};
+                css::specified::UrlReferrerPolicyFunction {.Parameters = {*referrerPolicyValue}};
 
               break;
             }

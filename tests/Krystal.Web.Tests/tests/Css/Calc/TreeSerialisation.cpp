@@ -121,10 +121,10 @@ namespace krys::web::css::calc::tests
                     .Min = Num(1.0, UnitType::px),
                     .Max = Num(5.0, UnitType::px)}))
           == u8"random(1px, 5px)");
-    CHECK(SerialiseTree(OperationNode(
-            Random {.Sharing = Random::SharingFixed {.Value = css::Number<css::ClosedUnitRange> {0.5}},
-                    .Min = Num(1.0, UnitType::px),
-                    .Max = Num(5.0, UnitType::px)}))
+    CHECK(SerialiseTree(OperationNode(Random {
+            .Sharing = Random::SharingFixed {.Value = css::specified::Number<css::ClosedUnitRange> {0.5}},
+            .Min = Num(1.0, UnitType::px),
+            .Max = Num(5.0, UnitType::px)}))
           == u8"random(fixed 0.5, 1px, 5px)");
 
     CHECK(SerialiseTree(OperationNode(Anchor {

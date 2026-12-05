@@ -225,11 +225,13 @@ namespace krys::web::css
 
   // MARK: - Shared Component Descriptors
 
-  constexpr auto AlphaComponent = ColorComponent<css::Percentage<>, css::Number<>, keywords::None> {
-    .Symbol = ValueId::Alpha, .Min = 0.0, .Max = 1.0};
+  constexpr auto AlphaComponent =
+    ColorComponent<css::specified::Percentage<>, css::specified::Number<>, keywords::None> {
+      .Symbol = ValueId::Alpha, .Min = 0.0, .Max = 1.0};
 
   constexpr auto AlphaLegacyComponent =
-    ColorComponent<css::Percentage<>, css::Number<>> {.Symbol = ValueId::Alpha, .Min = 0.0, .Max = 1.0};
+    ColorComponent<css::specified::Percentage<>, css::specified::Number<>> {
+      .Symbol = ValueId::Alpha, .Min = 0.0, .Max = 1.0};
 
   // MARK: - Color Function Descriptors
 
@@ -246,9 +248,9 @@ namespace krys::web::css
     constexpr static bool UsesColorFunctionForSerialisation = false;
     constexpr static CSSOMStringView SerialisationFunctionName = u8"rgb";
 
-    using R = ColorComponent<css::Percentage<>, css::Number<>, keywords::None>;
-    using G = ColorComponent<css::Percentage<>, css::Number<>, keywords::None>;
-    using B = ColorComponent<css::Percentage<>, css::Number<>, keywords::None>;
+    using R = ColorComponent<css::specified::Percentage<>, css::specified::Number<>, keywords::None>;
+    using G = ColorComponent<css::specified::Percentage<>, css::specified::Number<>, keywords::None>;
+    using B = ColorComponent<css::specified::Percentage<>, css::specified::Number<>, keywords::None>;
 
     constexpr static auto Components = std::make_tuple(R {.Symbol = ValueId::R,
                                                           .Min = 0.0,
@@ -272,7 +274,8 @@ namespace krys::web::css
   };
 
   template <typename T>
-  concept RGBFunctionLegacyComponent = SameType<T, css::Percentage<>> || SameType<T, css::Number<>>;
+  concept RGBFunctionLegacyComponent =
+    SameType<T, css::specified::Percentage<>> || SameType<T, css::specified::Number<>>;
 
   // <legacy-rgb-syntax>  =  rgb( <percentage>#{3} , <alpha-value>? ) |  rgb( <number>#{3} , <alpha-value>? )
   // <legacy-rgba-syntax> = rgba( <percentage>#{3} , <alpha-value>? ) | rgba( <number>#{3} , <alpha-value>? )
@@ -328,9 +331,9 @@ namespace krys::web::css
     constexpr static bool UsesColorFunctionForSerialisation = false;
     constexpr static CSSOMStringView SerialisationFunctionName = u8"rgb";
 
-    using R = ColorComponent<css::Percentage<>, css::Number<>, keywords::None>;
-    using G = ColorComponent<css::Percentage<>, css::Number<>, keywords::None>;
-    using B = ColorComponent<css::Percentage<>, css::Number<>, keywords::None>;
+    using R = ColorComponent<css::specified::Percentage<>, css::specified::Number<>, keywords::None>;
+    using G = ColorComponent<css::specified::Percentage<>, css::specified::Number<>, keywords::None>;
+    using B = ColorComponent<css::specified::Percentage<>, css::specified::Number<>, keywords::None>;
 
     constexpr static auto Components = std::make_tuple(R {.Symbol = ValueId::R,
                                                           .NumberMultiplier = 1.0 / 255.0,
@@ -363,9 +366,9 @@ namespace krys::web::css
     constexpr static bool UsesColorFunctionForSerialisation = false;
     constexpr static CSSOMStringView SerialisationFunctionName = u8"hsl";
 
-    using H = ColorComponent<css::Angle<>, css::Number<>, keywords::None>;
-    using S = ColorComponent<css::Percentage<>, css::Number<>, keywords::None>;
-    using L = ColorComponent<css::Percentage<>, css::Number<>, keywords::None>;
+    using H = ColorComponent<css::specified::Angle<>, css::specified::Number<>, keywords::None>;
+    using S = ColorComponent<css::specified::Percentage<>, css::specified::Number<>, keywords::None>;
+    using L = ColorComponent<css::specified::Percentage<>, css::specified::Number<>, keywords::None>;
 
     constexpr static auto Components =
       std::make_tuple(H {.Symbol = ValueId::H, .Type = ColourComponentType::Angle},
@@ -386,9 +389,9 @@ namespace krys::web::css
     constexpr static bool UsesColorFunctionForSerialisation = false;
     constexpr static CSSOMStringView SerialisationFunctionName = u8"hsl";
 
-    using H = ColorComponent<css::Angle<>, css::Number<>>;
-    using S = ColorComponent<css::Percentage<>>;
-    using L = ColorComponent<css::Percentage<>>;
+    using H = ColorComponent<css::specified::Angle<>, css::specified::Number<>>;
+    using S = ColorComponent<css::specified::Percentage<>>;
+    using L = ColorComponent<css::specified::Percentage<>>;
 
     constexpr static auto Components =
       std::make_tuple(H {.Symbol = ValueId::H, .Type = ColourComponentType::Angle},
@@ -410,9 +413,9 @@ namespace krys::web::css
     constexpr static bool UsesColorFunctionForSerialisation = false;
     constexpr static CSSOMStringView SerialisationFunctionName = u8"hwb";
 
-    using H = ColorComponent<css::Angle<>, css::Number<>, keywords::None>;
-    using W = ColorComponent<css::Percentage<>, css::Number<>, keywords::None>;
-    using B = ColorComponent<css::Percentage<>, css::Number<>, keywords::None>;
+    using H = ColorComponent<css::specified::Angle<>, css::specified::Number<>, keywords::None>;
+    using W = ColorComponent<css::specified::Percentage<>, css::specified::Number<>, keywords::None>;
+    using B = ColorComponent<css::specified::Percentage<>, css::specified::Number<>, keywords::None>;
 
     constexpr static auto Components =
       std::make_tuple(H {.Symbol = ValueId::H, .Type = ColourComponentType::Angle},
@@ -433,9 +436,9 @@ namespace krys::web::css
     constexpr static bool UsesColorFunctionForSerialisation = false;
     constexpr static CSSOMStringView SerialisationFunctionName = u8"lab";
 
-    using L = ColorComponent<css::Percentage<>, css::Number<>, keywords::None>;
-    using A = ColorComponent<css::Percentage<>, css::Number<>, keywords::None>;
-    using B = ColorComponent<css::Percentage<>, css::Number<>, keywords::None>;
+    using L = ColorComponent<css::specified::Percentage<>, css::specified::Number<>, keywords::None>;
+    using A = ColorComponent<css::specified::Percentage<>, css::specified::Number<>, keywords::None>;
+    using B = ColorComponent<css::specified::Percentage<>, css::specified::Number<>, keywords::None>;
 
     constexpr static auto Components =
       std::make_tuple(L {.Symbol = ValueId::L, .Min = 0.0, .Max = 100.0, .PercentMultiplier = 1.0},
@@ -457,9 +460,9 @@ namespace krys::web::css
     constexpr static bool UsesColorFunctionForSerialisation = false;
     constexpr static CSSOMStringView SerialisationFunctionName = u8"lch";
 
-    using L = ColorComponent<css::Percentage<>, css::Number<>, keywords::None>;
-    using C = ColorComponent<css::Percentage<>, css::Number<>, keywords::None>;
-    using H = ColorComponent<css::Angle<>, css::Number<>, keywords::None>;
+    using L = ColorComponent<css::specified::Percentage<>, css::specified::Number<>, keywords::None>;
+    using C = ColorComponent<css::specified::Percentage<>, css::specified::Number<>, keywords::None>;
+    using H = ColorComponent<css::specified::Angle<>, css::specified::Number<>, keywords::None>;
 
     constexpr static auto Components =
       std::make_tuple(L {.Symbol = ValueId::L, .Min = 0.0, .Max = 100.0, .PercentMultiplier = 1.0},
@@ -480,9 +483,9 @@ namespace krys::web::css
     constexpr static bool UsesColorFunctionForSerialisation = false;
     constexpr static CSSOMStringView SerialisationFunctionName = u8"oklab";
 
-    using L = ColorComponent<css::Percentage<>, css::Number<>, keywords::None>;
-    using A = ColorComponent<css::Percentage<>, css::Number<>, keywords::None>;
-    using B = ColorComponent<css::Percentage<>, css::Number<>, keywords::None>;
+    using L = ColorComponent<css::specified::Percentage<>, css::specified::Number<>, keywords::None>;
+    using A = ColorComponent<css::specified::Percentage<>, css::specified::Number<>, keywords::None>;
+    using B = ColorComponent<css::specified::Percentage<>, css::specified::Number<>, keywords::None>;
 
     constexpr static auto Components =
       std::make_tuple(L {.Symbol = ValueId::L, .Min = 0.0, .Max = 1.0},
@@ -504,9 +507,9 @@ namespace krys::web::css
     constexpr static bool UsesColorFunctionForSerialisation = false;
     constexpr static CSSOMStringView SerialisationFunctionName = u8"oklch";
 
-    using L = ColorComponent<css::Percentage<>, css::Number<>, keywords::None>;
-    using C = ColorComponent<css::Percentage<>, css::Number<>, keywords::None>;
-    using H = ColorComponent<css::Angle<>, css::Number<>, keywords::None>;
+    using L = ColorComponent<css::specified::Percentage<>, css::specified::Number<>, keywords::None>;
+    using C = ColorComponent<css::specified::Percentage<>, css::specified::Number<>, keywords::None>;
+    using H = ColorComponent<css::specified::Angle<>, css::specified::Number<>, keywords::None>;
 
     constexpr static auto Components =
       std::make_tuple(L {.Symbol = ValueId::L, .Min = 0.0, .Max = 1.0},
@@ -530,9 +533,9 @@ namespace krys::web::css
     constexpr static bool UsesColorFunctionForSerialisation = true;
     constexpr static CSSOMStringView SerialisationFunctionName = u8"color";
 
-    using R = ColorComponent<css::Percentage<>, css::Number<>, keywords::None>;
-    using G = ColorComponent<css::Percentage<>, css::Number<>, keywords::None>;
-    using B = ColorComponent<css::Percentage<>, css::Number<>, keywords::None>;
+    using R = ColorComponent<css::specified::Percentage<>, css::specified::Number<>, keywords::None>;
+    using G = ColorComponent<css::specified::Percentage<>, css::specified::Number<>, keywords::None>;
+    using B = ColorComponent<css::specified::Percentage<>, css::specified::Number<>, keywords::None>;
 
     constexpr static auto Components = std::make_tuple(R {.Symbol = ValueId::R}, G {.Symbol = ValueId::G},
                                                        B {.Symbol = ValueId::B}, AlphaComponent);
@@ -554,9 +557,9 @@ namespace krys::web::css
     constexpr static bool UsesColorFunctionForSerialisation = true;
     constexpr static CSSOMStringView SerialisationFunctionName = u8"color";
 
-    using X = ColorComponent<css::Percentage<>, css::Number<>, keywords::None>;
-    using Y = ColorComponent<css::Percentage<>, css::Number<>, keywords::None>;
-    using Z = ColorComponent<css::Percentage<>, css::Number<>, keywords::None>;
+    using X = ColorComponent<css::specified::Percentage<>, css::specified::Number<>, keywords::None>;
+    using Y = ColorComponent<css::specified::Percentage<>, css::specified::Number<>, keywords::None>;
+    using Z = ColorComponent<css::specified::Percentage<>, css::specified::Number<>, keywords::None>;
 
     constexpr static auto Components = std::make_tuple(X {.Symbol = ValueId::X}, Y {.Symbol = ValueId::Y},
                                                        Z {.Symbol = ValueId::Z}, AlphaComponent);

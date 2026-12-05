@@ -29,12 +29,12 @@
 
 namespace krys::web::css
 {
-  Ref<PositionValue> PositionValue::Create(Position position) noexcept
+  Ref<PositionValue> PositionValue::Create(css::specified::Position position) noexcept
   {
     return AdoptRef(*new PositionValue(krys::move(position)));
   }
 
-  PositionValue::PositionValue(Position &&position) noexcept
+  PositionValue::PositionValue(css::specified::Position &&position) noexcept
       : Value(ValueType::Position), _position(krys::move(position))
   {
   }
@@ -57,12 +57,12 @@ namespace krys::web::css
 
   // MARK: PositionX
 
-  Ref<PositionXValue> PositionXValue::Create(PositionX position) noexcept
+  Ref<PositionXValue> PositionXValue::Create(css::specified::PositionX position) noexcept
   {
     return AdoptRef(*new PositionXValue(krys::move(position)));
   }
 
-  PositionXValue::PositionXValue(PositionX &&position) noexcept
+  PositionXValue::PositionXValue(css::specified::PositionX &&position) noexcept
       : Value(ValueType::PositionX), _position(krys::move(position))
   {
   }
@@ -85,12 +85,12 @@ namespace krys::web::css
 
   // MARK: PositionY
 
-  Ref<PositionYValue> PositionYValue::Create(PositionY position) noexcept
+  Ref<PositionYValue> PositionYValue::Create(css::specified::PositionY position) noexcept
   {
     return AdoptRef(*new PositionYValue(krys::move(position)));
   }
 
-  PositionYValue::PositionYValue(PositionY &&position) noexcept
+  PositionYValue::PositionYValue(css::specified::PositionY &&position) noexcept
       : Value(ValueType::PositionY), _position(krys::move(position))
   {
   }

@@ -4,7 +4,7 @@
 #include "Krystal.Web.Tests/Css/CalcTestUtils.hpp"
 #include "Krystal.Web/Css/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Calc/Tree.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericCategory.hpp"
+#include "Krystal.Web/Css/Modules/Values/NumericCategory.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"
 #include <cmath>
 #include <numbers>
@@ -76,11 +76,11 @@ namespace krys::web::css::calc::tests
       Clamp {.Min = Num(1.0, UnitType::em), .Val = Num(5.0, UnitType::px), .Max = keywords::None {}})));
 
     // random() needs a style builder.
-    CHECK_FALSE(Evaluate(
-      OperationNode(Random {.Sharing = Random::SharingFixed {css::Number<css::ClosedUnitRange> {0.5}},
-                            .Min = Num(0.0, UnitType::px),
-                            .Max = Num(10.0, UnitType::px),
-                            .Step = null})));
+    CHECK_FALSE(Evaluate(OperationNode(
+      Random {.Sharing = Random::SharingFixed {css::specified::Number<css::ClosedUnitRange> {0.5}},
+              .Min = Num(0.0, UnitType::px),
+              .Max = Num(10.0, UnitType::px),
+              .Step = null})));
   }
 
   // An angle that reaches evaluation unsimplified (such as `sin(sibling-index() * 10deg)`) is in canonical

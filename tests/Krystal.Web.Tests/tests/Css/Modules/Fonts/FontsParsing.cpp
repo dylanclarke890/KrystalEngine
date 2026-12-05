@@ -144,7 +144,7 @@ namespace krys::web::css::parse_property::tests
       CHECK(font->VariantCaps == ValueId::Normal);
       CHECK(font->Weight == UnresolvedFontWeight {ValueId::Normal});
       CHECK(font->Width == UnresolvedFontWidth {ValueId::Normal});
-      CHECK(std::holds_alternative<LengthPercentage<NonNegative>>(font->Size));
+      CHECK(std::holds_alternative<css::specified::LengthPercentage<NonNegative>>(font->Size));
       CHECK(font->LineHeight == UnresolvedFontLineHeight {ValueId::Normal});
       REQUIRE(font->Family.size() == 1);
       CHECK(font->Family[0] == UnresolvedFontFamilyName {ValueId::Serif});
@@ -161,7 +161,7 @@ namespace krys::web::css::parse_property::tests
       CHECK(font->Weight == UnresolvedFontWeight {ValueId::Bold});
       CHECK(font->Width == UnresolvedFontWidth {ValueId::Condensed});
       CHECK(font->Size == UnresolvedFontSize {ValueId::Larger});
-      CHECK(std::holds_alternative<Number<NonNegative>>(font->LineHeight));
+      CHECK(std::holds_alternative<css::specified::Number<NonNegative>>(font->LineHeight));
       REQUIRE(font->Family.size() == 3);
       CHECK(font->Family[0] == UnresolvedFontFamilyName {CSSOMStringAtom {u8"Helvetica Neue"}});
       CHECK(font->Family[1] == UnresolvedFontFamilyName {CSSOMStringAtom {u8"Times New Roman"}});
@@ -174,7 +174,7 @@ namespace krys::web::css::parse_property::tests
       REQUIRE(font);
       CHECK(std::holds_alternative<UnresolvedFontStyleObliqueAngle>(font->Style));
       CHECK(std::holds_alternative<UnresolvedFontWeightNumber>(font->Weight));
-      CHECK(std::holds_alternative<LengthPercentage<NonNegative>>(font->Size));
+      CHECK(std::holds_alternative<css::specified::LengthPercentage<NonNegative>>(font->Size));
 
       CHECK(ConsumeFont(u8"normal normal normal normal 12px a"));
       CHECK(ConsumeFont(u8"bold 12px/normal a"));

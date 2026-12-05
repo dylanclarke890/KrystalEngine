@@ -11,8 +11,8 @@ namespace krys::web::css::tests
 {
   namespace
   {
-    using LP = LengthPercentage<>;
-    using NLP = LengthPercentage<NonNegative>;
+    using LP = css::specified::LengthPercentage<>;
+    using NLP = css::specified::LengthPercentage<NonNegative>;
 
     css::specified::BorderRadius Radii(NLP all)
     {

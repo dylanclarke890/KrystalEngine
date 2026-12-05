@@ -285,8 +285,9 @@ namespace krys::web::css::calc
       [&](const Random::SharingFixed &sharingFixed) -> Maybe<double>
       {
         return sharingFixed.Value.SwitchOn(
-          [&](const css::Number<css::ClosedUnitRange>::Raw &raw) -> Maybe<double> { return raw.Value; },
-          [&](const css::Number<css::ClosedUnitRange>::Calc &calc) -> Maybe<double>
+          [&](const css::specified::Number<css::ClosedUnitRange>::Raw &raw) -> Maybe<double>
+          { return raw.Value; },
+          [&](const css::specified::Number<css::ClosedUnitRange>::Calc &calc) -> Maybe<double>
           { return calc.Evaluate(css::Category::Number, *options.ConversionData->StyleBuilderState()); });
       });
     if (!randomBaseValue)

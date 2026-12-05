@@ -39,19 +39,19 @@ namespace krys::web::css
   class UrlValue final : public Value
   {
   private:
-    css::Url _url;
+    css::specified::Url _url;
 
-    explicit UrlValue(css::Url &&url) noexcept : Value(ValueType::Url), _url {krys::move(url)}
+    explicit UrlValue(css::specified::Url &&url) noexcept : Value(ValueType::Url), _url {krys::move(url)}
     {
     }
 
   public:
-    KRYS_NODISCARD static Ref<UrlValue> Create(css::Url url) noexcept
+    KRYS_NODISCARD static Ref<UrlValue> Create(css::specified::Url url) noexcept
     {
       return AdoptRef(*new UrlValue(krys::move(url)));
     }
 
-    KRYS_NODISCARD const css::Url &Url() const noexcept
+    KRYS_NODISCARD const css::specified::Url &Url() const noexcept
     {
       return _url;
     }

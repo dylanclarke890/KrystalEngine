@@ -52,9 +52,9 @@ namespace krys::web::css::parse_property
              ConsumeImage(tokens, state, {AllowedImageType::UrlFunction, AllowedImageType::ImageSet}))
     {
       RefPtr<ValuePair> hotSpot;
-      if (auto x = PrimitiveValueResolver<Number<>>::ConsumeAndResolve(tokens, state))
+      if (auto x = PrimitiveValueResolver<css::specified::Number<>>::ConsumeAndResolve(tokens, state))
       {
-        auto y = PrimitiveValueResolver<Number<>>::ConsumeAndResolve(tokens, state);
+        auto y = PrimitiveValueResolver<css::specified::Number<>>::ConsumeAndResolve(tokens, state);
         if (!y)
         {
           return nullptr;

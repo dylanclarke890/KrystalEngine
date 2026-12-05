@@ -33,7 +33,7 @@ namespace krys::web::css::specified
   // dynamic-range-limit-mix() =
   //   dynamic-range-limit-mix( [ <'dynamic-range-limit'> && <percentage [0,100]> ]#{2,} )
   // https://drafts.csswg.org/css-color-hdr/#dynamic-range-limit-mix
-  using DynamicRangeLimitMixPercentage = css::Percentage<Range {0, 100}>;
+  using DynamicRangeLimitMixPercentage = css::specified::Percentage<Range {0, 100}>;
   using DynamicRangeLimitMixComponent =
     SpaceSeparatedTuple<DynamicRangeLimit, DynamicRangeLimitMixPercentage>;
   using DynamicRangeLimitMixParameters = CommaSeparatedList<DynamicRangeLimitMixComponent>;

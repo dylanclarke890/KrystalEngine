@@ -108,19 +108,19 @@ namespace krys::web::css
   class FontFaceSrcResourceValue final : public Value
   {
   private:
-    Url _location;
+    css::specified::Url _location;
     CSSOMString _format;
     List<FontTechnology> _technologies;
     CachedResourceHandle<CachedFont> _cachedFont;
 
-    FontFaceSrcResourceValue(Url &&location, CSSOMString &&format,
+    FontFaceSrcResourceValue(css::specified::Url &&location, CSSOMString &&format,
                              List<FontTechnology> &&technologies) noexcept;
 
   public:
     ~FontFaceSrcResourceValue() noexcept;
 
-    KRYS_NODISCARD static Ref<FontFaceSrcResourceValue> Create(Url location, CSSOMString format,
-                                                               List<FontTechnology> &&technologies) noexcept;
+    KRYS_NODISCARD static Ref<FontFaceSrcResourceValue>
+      Create(css::specified::Url location, CSSOMString format, List<FontTechnology> &&technologies) noexcept;
 
     KRYS_NODISCARD bool IsEmpty() const noexcept
     {

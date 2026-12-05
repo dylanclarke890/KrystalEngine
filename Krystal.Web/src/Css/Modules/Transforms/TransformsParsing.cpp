@@ -58,7 +58,7 @@ namespace krys::web::css::parse_property
 
     auto consumeParameters = [](auto &args, auto &state) -> Maybe<ValueListBuilder>
     {
-      auto firstValue = PrimitiveValueResolver<Number<>>::ConsumeAndResolve(args, state);
+      auto firstValue = PrimitiveValueResolver<css::specified::Number<>>::ConsumeAndResolve(args, state);
       if (!firstValue)
       {
         return {};
@@ -69,7 +69,7 @@ namespace krys::web::css::parse_property
         return {};
       }
 
-      auto secondValue = PrimitiveValueResolver<Number<>>::ConsumeAndResolve(args, state);
+      auto secondValue = PrimitiveValueResolver<css::specified::Number<>>::ConsumeAndResolve(args, state);
       if (!secondValue)
       {
         return {};
@@ -80,7 +80,7 @@ namespace krys::web::css::parse_property
         return {};
       }
 
-      auto thirdValue = PrimitiveValueResolver<Number<>>::ConsumeAndResolve(args, state);
+      auto thirdValue = PrimitiveValueResolver<css::specified::Number<>>::ConsumeAndResolve(args, state);
       if (!thirdValue)
       {
         return {};
@@ -91,7 +91,7 @@ namespace krys::web::css::parse_property
         return {};
       }
 
-      auto angle = PrimitiveValueResolver<Angle<>>::ConsumeAndResolve(
+      auto angle = PrimitiveValueResolver<css::specified::Angle<>>::ConsumeAndResolve(
         args, state, {.UnitlessZeroAngle = AllowUnitlessZero::Yes});
       if (!angle)
       {
@@ -139,7 +139,8 @@ namespace krys::web::css::parse_property
     {
       ValueListBuilder arguments;
 
-      auto firstValue = PrimitiveValueResolver<LengthPercentage<>>::ConsumeAndResolve(args, state);
+      auto firstValue =
+        PrimitiveValueResolver<css::specified::LengthPercentage<>>::ConsumeAndResolve(args, state);
       if (!firstValue)
       {
         return {};
@@ -148,7 +149,8 @@ namespace krys::web::css::parse_property
 
       if (ConsumeComma(args))
       {
-        auto secondValue = PrimitiveValueResolver<LengthPercentage<>>::ConsumeAndResolve(args, state);
+        auto secondValue =
+          PrimitiveValueResolver<css::specified::LengthPercentage<>>::ConsumeAndResolve(args, state);
         if (!secondValue)
         {
           return {};
@@ -195,7 +197,8 @@ namespace krys::web::css::parse_property
 
     auto consumeParameters = [](auto &args, auto &state) -> std::optional<ValueListBuilder>
     {
-      auto firstValue = PrimitiveValueResolver<LengthPercentage<>>::ConsumeAndResolve(args, state);
+      auto firstValue =
+        PrimitiveValueResolver<css::specified::LengthPercentage<>>::ConsumeAndResolve(args, state);
       if (!firstValue)
       {
         return {};
@@ -206,7 +209,8 @@ namespace krys::web::css::parse_property
         return {};
       }
 
-      auto secondValue = PrimitiveValueResolver<LengthPercentage<>>::ConsumeAndResolve(args, state);
+      auto secondValue =
+        PrimitiveValueResolver<css::specified::LengthPercentage<>>::ConsumeAndResolve(args, state);
       if (!secondValue)
       {
         return {};
@@ -217,7 +221,7 @@ namespace krys::web::css::parse_property
         return {};
       }
 
-      auto thirdValue = PrimitiveValueResolver<Length<>>::ConsumeAndResolve(args, state);
+      auto thirdValue = PrimitiveValueResolver<css::specified::Length<>>::ConsumeAndResolve(args, state);
       if (!thirdValue)
       {
         return {};
@@ -271,7 +275,7 @@ namespace krys::web::css::parse_property
     // translate() function. If the second value is missing, it defaults to 0px. If three values are given,
     // this specifies a 3d translation, equivalent to the translate3d() function.
 
-    auto x = PrimitiveValueResolver<LengthPercentage<>>::ConsumeAndResolve(tokens, state);
+    auto x = PrimitiveValueResolver<css::specified::LengthPercentage<>>::ConsumeAndResolve(tokens, state);
     if (!x)
     {
       return nullptr;
@@ -284,7 +288,7 @@ namespace krys::web::css::parse_property
       return ValueList::CreateSpaceSeparated({krys::move(x)});
     }
 
-    auto y = PrimitiveValueResolver<LengthPercentage<>>::ConsumeAndResolve(tokens, state);
+    auto y = PrimitiveValueResolver<css::specified::LengthPercentage<>>::ConsumeAndResolve(tokens, state);
     if (!y)
     {
       return nullptr;
@@ -307,7 +311,7 @@ namespace krys::web::css::parse_property
       return ValueList::CreateSpaceSeparated(krys::move(x), krys::move(y));
     }
 
-    auto z = PrimitiveValueResolver<Length<>>::ConsumeAndResolve(tokens, state);
+    auto z = PrimitiveValueResolver<css::specified::Length<>>::ConsumeAndResolve(tokens, state);
     if (!z)
     {
       return nullptr;
@@ -357,7 +361,7 @@ namespace krys::web::css::parse_property
     while (!tokens.IsAtEnd())
     {
       // First, attempt to parse a number, which might be in a series of 3 specifying the rotation axis.
-      auto parsedValue = PrimitiveValueResolver<Number<>>::ConsumeAndResolve(tokens, state);
+      auto parsedValue = PrimitiveValueResolver<css::specified::Number<>>::ConsumeAndResolve(tokens, state);
       if (parsedValue)
       {
         // If we've encountered an axis identifier, then this value is invalid.
@@ -374,7 +378,7 @@ namespace krys::web::css::parse_property
 
       // Then, attempt to parse an angle. We try this as a fallback rather than the first option because
       // a unitless 0 angle would be consumed as an angle.
-      parsedValue = PrimitiveValueResolver<Angle<>>::ConsumeAndResolve(tokens, state);
+      parsedValue = PrimitiveValueResolver<css::specified::Angle<>>::ConsumeAndResolve(tokens, state);
       if (parsedValue)
       {
         // If we had already parsed an angle or numbers but not 3 in a row, this value is invalid.
@@ -585,7 +589,7 @@ namespace krys::web::css::parse_property
       tokens.DiscardWhitespace();
 
       bool atEnd = tokens.IsAtEnd();
-      auto resultZ = PrimitiveValueResolver<Length<>>::ConsumeAndResolve(tokens, state);
+      auto resultZ = PrimitiveValueResolver<css::specified::Length<>>::ConsumeAndResolve(tokens, state);
       if ((!resultZ && !atEnd) || !tokens.IsAtEnd())
       {
         return false;

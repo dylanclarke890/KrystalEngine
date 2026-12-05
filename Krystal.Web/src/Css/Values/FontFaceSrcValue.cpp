@@ -60,7 +60,7 @@ namespace krys::web::css
     return _fontFaceName == other._fontFaceName;
   }
 
-  FontFaceSrcResourceValue::FontFaceSrcResourceValue(Url &&location, CSSOMString &&format,
+  FontFaceSrcResourceValue::FontFaceSrcResourceValue(css::specified::Url &&location, CSSOMString &&format,
                                                      List<FontTechnology> &&technologies) noexcept
       : Value(ValueType::FontFaceSrcResource), _location(Resolve(krys::move(location))),
         _format(krys::move(format)), _technologies(krys::move(technologies))
@@ -69,7 +69,8 @@ namespace krys::web::css
 
   FontFaceSrcResourceValue::~FontFaceSrcResourceValue() noexcept = default;
 
-  Ref<FontFaceSrcResourceValue> FontFaceSrcResourceValue::Create(Url location, CSSOMString format,
+  Ref<FontFaceSrcResourceValue> FontFaceSrcResourceValue::Create(css::specified::Url location,
+                                                                 CSSOMString format,
                                                                  List<FontTechnology> &&technologies) noexcept
   {
     return AdoptRef(
@@ -132,7 +133,7 @@ namespace krys::web::css
 
   bool FontFaceSrcResourceValue::CustomMayDependOnBaseUrl() const noexcept
   {
-    return css::MayDependOnBaseUrl(_location);
+    return css::specified::MayDependOnBaseUrl(_location);
   }
 
   CSSOMString FontFaceSrcResourceValue::CustomCSSText(const SerialisationContext &context) const noexcept

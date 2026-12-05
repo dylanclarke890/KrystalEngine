@@ -33,8 +33,8 @@ namespace krys::web::css
     builder.Append(ToLower(value.Value));
   }
 
-  void Serialiser<Symbol>::operator()(StringBuilder &builder, const SerialisationContext &,
-                                      const Symbol &value) noexcept
+  void Serialiser<css::specified::Symbol>::operator()(StringBuilder &builder, const SerialisationContext &,
+                                                      const css::specified::Symbol &value) noexcept
   {
     builder.Append(ToLower(value.Value));
   }

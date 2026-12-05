@@ -8,10 +8,10 @@ namespace krys::web::css::tests
 {
   namespace
   {
-    KRYS_NODISCARD Url UrlFor(const CSSOMString &specified) noexcept
+    KRYS_NODISCARD css::specified::Url UrlFor(const CSSOMString &specified) noexcept
     {
-      return *CompleteUrl(specified,
-                          ParserContext {ParserMode::HTMLStandard, net::Url {u8"https://example.com/"}});
+      return *css::specified::CompleteUrl(
+        specified, ParserContext {ParserMode::HTMLStandard, net::Url {u8"https://example.com/"}});
     }
   }
 
@@ -31,7 +31,8 @@ namespace krys::web::css::tests
     CHECK(CssText(*UrlValue::Create(UrlFor(u8"images/a.png"))) == "url(\"images/a.png\")");
 
     auto url = UrlFor(u8"a.png");
-    url.Modifiers.ReferrerPolicy = UrlReferrerPolicyFunction {.Parameters = {keywords::NoReferrer {}}};
+    url.Modifiers.ReferrerPolicy =
+      css::specified::UrlReferrerPolicyFunction {.Parameters = {keywords::NoReferrer {}}};
     CHECK(CssText(*UrlValue::Create(url)) == "url(\"a.png\" referrer-policy(no-referrer))");
   }
 
@@ -42,7 +43,8 @@ namespace krys::web::css::tests
     CHECK_FALSE(*a == *UrlValue::Create(UrlFor(u8"b.png")));
 
     auto withModifier = UrlFor(u8"a.png");
-    withModifier.Modifiers.ReferrerPolicy = UrlReferrerPolicyFunction {.Parameters = {keywords::Origin {}}};
+    withModifier.Modifiers.ReferrerPolicy =
+      css::specified::UrlReferrerPolicyFunction {.Parameters = {keywords::Origin {}}};
     CHECK_FALSE(*a == *UrlValue::Create(withModifier));
   }
 

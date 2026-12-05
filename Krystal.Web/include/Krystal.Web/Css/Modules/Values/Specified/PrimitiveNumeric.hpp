@@ -25,13 +25,13 @@
 #pragma once
 
 #include "Krystal.Core/Types/Markable.hpp"
+#include "Krystal.Web/Css/Modules/Values/NumericRaw.hpp"
+#include "Krystal.Web/Css/Modules/Values/Range.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Concepts.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericRaw.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveData.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveKeywordList.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/Range.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
   template <NumericRaw>
   struct PrimitiveNumeric;
@@ -336,43 +336,49 @@ namespace krys::web::css
 #pragma endregion
 
 #pragma region TreatAsVariantLike Specializations
+}
 
+namespace krys::web::css
+{
   template <typename Raw>
-  constexpr inline auto TreatAsVariantLike<PrimitiveNumeric<Raw>> = true;
+  constexpr inline auto TreatAsVariantLike<css::specified::PrimitiveNumeric<Raw>> = true;
 
   template <auto R, typename V>
-  constexpr inline auto TreatAsVariantLike<Integer<R, V>> = true;
+  constexpr inline auto TreatAsVariantLike<css::specified::Integer<R, V>> = true;
 
   template <auto R, typename V>
-  constexpr inline auto TreatAsVariantLike<Number<R, V>> = true;
+  constexpr inline auto TreatAsVariantLike<css::specified::Number<R, V>> = true;
 
   template <auto R, typename V>
-  constexpr inline auto TreatAsVariantLike<Percentage<R, V>> = true;
+  constexpr inline auto TreatAsVariantLike<css::specified::Percentage<R, V>> = true;
 
   template <auto R, typename V>
-  constexpr inline auto TreatAsVariantLike<Angle<R, V>> = true;
+  constexpr inline auto TreatAsVariantLike<css::specified::Angle<R, V>> = true;
 
   template <auto R, typename V>
-  constexpr inline auto TreatAsVariantLike<Length<R, V>> = true;
+  constexpr inline auto TreatAsVariantLike<css::specified::Length<R, V>> = true;
 
   template <auto R, typename V>
-  constexpr inline auto TreatAsVariantLike<Time<R, V>> = true;
+  constexpr inline auto TreatAsVariantLike<css::specified::Time<R, V>> = true;
 
   template <auto R, typename V>
-  constexpr inline auto TreatAsVariantLike<Frequency<R, V>> = true;
+  constexpr inline auto TreatAsVariantLike<css::specified::Frequency<R, V>> = true;
 
   template <auto R, typename V>
-  constexpr inline auto TreatAsVariantLike<Resolution<R, V>> = true;
+  constexpr inline auto TreatAsVariantLike<css::specified::Resolution<R, V>> = true;
 
   template <auto R, typename V>
-  constexpr inline auto TreatAsVariantLike<Flex<R, V>> = true;
+  constexpr inline auto TreatAsVariantLike<css::specified::Flex<R, V>> = true;
 
   template <auto R, typename V>
-  constexpr inline auto TreatAsVariantLike<AnglePercentage<R, V>> = true;
+  constexpr inline auto TreatAsVariantLike<css::specified::AnglePercentage<R, V>> = true;
 
   template <auto R, typename V>
-  constexpr inline auto TreatAsVariantLike<LengthPercentage<R, V>> = true;
+  constexpr inline auto TreatAsVariantLike<css::specified::LengthPercentage<R, V>> = true;
+}
 
+namespace krys::web::css::specified
+{
 #pragma endregion
 }
 
@@ -381,68 +387,74 @@ namespace krys::web::css
 namespace krys
 {
   template <krys::web::css::Range R, typename V>
-  struct MarkableTraits<krys::web::css::Integer<R, V>>
-      : public krys::web::css::PrimitiveDataMarkableTraits<krys::web::css::Integer<R, V>>
+  struct MarkableTraits<krys::web::css::specified::Integer<R, V>>
+      : public krys::web::css::specified::PrimitiveDataMarkableTraits<
+          krys::web::css::specified::Integer<R, V>>
   {
   };
 
   template <krys::web::css::Range R, typename V>
-  struct MarkableTraits<krys::web::css::Number<R, V>>
-      : public krys::web::css::PrimitiveDataMarkableTraits<krys::web::css::Number<R, V>>
+  struct MarkableTraits<krys::web::css::specified::Number<R, V>>
+      : public krys::web::css::specified::PrimitiveDataMarkableTraits<krys::web::css::specified::Number<R, V>>
   {
   };
 
   template <krys::web::css::Range R, typename V>
-  struct MarkableTraits<krys::web::css::Percentage<R, V>>
-      : public krys::web::css::PrimitiveDataMarkableTraits<krys::web::css::Percentage<R, V>>
+  struct MarkableTraits<krys::web::css::specified::Percentage<R, V>>
+      : public krys::web::css::specified::PrimitiveDataMarkableTraits<
+          krys::web::css::specified::Percentage<R, V>>
   {
   };
 
   template <krys::web::css::Range R, typename V>
-  struct MarkableTraits<krys::web::css::Angle<R, V>>
-      : public krys::web::css::PrimitiveDataMarkableTraits<krys::web::css::Angle<R, V>>
+  struct MarkableTraits<krys::web::css::specified::Angle<R, V>>
+      : public krys::web::css::specified::PrimitiveDataMarkableTraits<krys::web::css::specified::Angle<R, V>>
   {
   };
 
   template <krys::web::css::Range R, typename V>
-  struct MarkableTraits<krys::web::css::Length<R, V>>
-      : public krys::web::css::PrimitiveDataMarkableTraits<krys::web::css::Length<R, V>>
+  struct MarkableTraits<krys::web::css::specified::Length<R, V>>
+      : public krys::web::css::specified::PrimitiveDataMarkableTraits<krys::web::css::specified::Length<R, V>>
   {
   };
 
   template <krys::web::css::Range R, typename V>
-  struct MarkableTraits<krys::web::css::Time<R, V>>
-      : public krys::web::css::PrimitiveDataMarkableTraits<krys::web::css::Time<R, V>>
+  struct MarkableTraits<krys::web::css::specified::Time<R, V>>
+      : public krys::web::css::specified::PrimitiveDataMarkableTraits<krys::web::css::specified::Time<R, V>>
   {
   };
 
   template <krys::web::css::Range R, typename V>
-  struct MarkableTraits<krys::web::css::Frequency<R, V>>
-      : public krys::web::css::PrimitiveDataMarkableTraits<krys::web::css::Frequency<R, V>>
+  struct MarkableTraits<krys::web::css::specified::Frequency<R, V>>
+      : public krys::web::css::specified::PrimitiveDataMarkableTraits<
+          krys::web::css::specified::Frequency<R, V>>
   {
   };
 
   template <krys::web::css::Range R, typename V>
-  struct MarkableTraits<krys::web::css::Resolution<R, V>>
-      : public krys::web::css::PrimitiveDataMarkableTraits<krys::web::css::Resolution<R, V>>
+  struct MarkableTraits<krys::web::css::specified::Resolution<R, V>>
+      : public krys::web::css::specified::PrimitiveDataMarkableTraits<
+          krys::web::css::specified::Resolution<R, V>>
   {
   };
 
   template <krys::web::css::Range R, typename V>
-  struct MarkableTraits<krys::web::css::Flex<R, V>>
-      : public krys::web::css::PrimitiveDataMarkableTraits<krys::web::css::Flex<R, V>>
+  struct MarkableTraits<krys::web::css::specified::Flex<R, V>>
+      : public krys::web::css::specified::PrimitiveDataMarkableTraits<krys::web::css::specified::Flex<R, V>>
   {
   };
 
   template <krys::web::css::Range R, typename V>
-  struct MarkableTraits<krys::web::css::AnglePercentage<R, V>>
-      : public krys::web::css::PrimitiveDataMarkableTraits<krys::web::css::AnglePercentage<R, V>>
+  struct MarkableTraits<krys::web::css::specified::AnglePercentage<R, V>>
+      : public krys::web::css::specified::PrimitiveDataMarkableTraits<
+          krys::web::css::specified::AnglePercentage<R, V>>
   {
   };
 
   template <krys::web::css::Range R, typename V>
-  struct MarkableTraits<krys::web::css::LengthPercentage<R, V>>
-      : public krys::web::css::PrimitiveDataMarkableTraits<krys::web::css::LengthPercentage<R, V>>
+  struct MarkableTraits<krys::web::css::specified::LengthPercentage<R, V>>
+      : public krys::web::css::specified::PrimitiveDataMarkableTraits<
+          krys::web::css::specified::LengthPercentage<R, V>>
   {
   };
 }

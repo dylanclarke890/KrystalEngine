@@ -67,7 +67,7 @@ namespace krys::web::css::parse_property
         return ConsumeIdent(args);
       }
 
-      return PrimitiveValueResolver<Length<>>::ConsumeAndResolve(args, state);
+      return PrimitiveValueResolver<css::specified::Length<>>::ConsumeAndResolve(args, state);
     };
 
     // Support both rect(t, r, b, l) and rect(t r b l).

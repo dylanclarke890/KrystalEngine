@@ -11,7 +11,7 @@ namespace krys::web::css::tests
     {
       ParserContext context {ParserMode::HTMLStandard};
       context.BaseUrl = net::Url {u8"https://example.com/"};
-      return css::specified::FilterReference {*CompleteUrl(CSSOMString {url}, context)};
+      return css::specified::FilterReference {*css::specified::CompleteUrl(CSSOMString {url}, context)};
     }
 
     css::specified::Filter Filters(css::specified::FilterValueList::Container &&values)

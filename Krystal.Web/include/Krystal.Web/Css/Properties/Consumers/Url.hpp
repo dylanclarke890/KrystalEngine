@@ -51,15 +51,19 @@ namespace krys::web::css
   class TokenRange;
   class Value;
 
-  struct Url;
   struct PropertyParserState;
+
+  namespace specified
+  {
+    struct Url;
+  }
 
   namespace parse_property
   {
     // MARK: <url>
     // https://drafts.csswg.org/css-values/#urls
 
-    KRYS_NODISCARD Maybe<Url> ConsumeUrlRaw(TokenRange &tokens, PropertyParserState &state,
+    KRYS_NODISCARD Maybe<css::specified::Url> ConsumeUrlRaw(TokenRange &tokens, PropertyParserState &state,
                                             AllowedUrlModifiers allowed) noexcept;
 
     KRYS_NODISCARD RefPtr<Value> ConsumeUrl(TokenRange &tokens, PropertyParserState &state,

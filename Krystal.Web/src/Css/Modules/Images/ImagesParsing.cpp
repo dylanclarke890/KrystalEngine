@@ -227,8 +227,8 @@ namespace krys::web::css
       ConsumeLinearColorStopList(TokenRange &tokens, PropertyParserState &state) noexcept
     {
       return ConsumeColorStopList<TSupportsColorHints, css::specified::GradientLinearColorStop>(
-        tokens, state,
-        [&](TokenRange &tokens) { return MetaConsumer<LengthPercentage<>>::Consume(tokens, state); });
+        tokens, state, [&](TokenRange &tokens)
+        { return MetaConsumer<css::specified::LengthPercentage<>>::Consume(tokens, state); });
     }
 
     template <SupportsColorHints TSupportsColorHints>
@@ -242,8 +242,8 @@ namespace krys::web::css
         tokens, state,
         [&](TokenRange &tokens)
         {
-          return MetaConsumer<AnglePercentage<>>::Consume(tokens, state,
-                                                          {.UnitlessZeroAngle = AllowUnitlessZero::Yes});
+          return MetaConsumer<css::specified::AnglePercentage<>>::Consume(
+            tokens, state, {.UnitlessZeroAngle = AllowUnitlessZero::Yes});
         });
     }
 
@@ -405,8 +405,8 @@ namespace krys::web::css
       // NOTE: Linear gradient <angle> specifiers accept unitless zero values.
       // https://drafts.csswg.org/css-images-4/#typedef-linear-gradient-syntax
 
-      if (auto angle =
-            MetaConsumer<Angle<>>::Consume(tokens, state, {.UnitlessZeroAngle = AllowUnitlessZero::Yes}))
+      if (auto angle = MetaConsumer<css::specified::Angle<>>::Consume(
+            tokens, state, {.UnitlessZeroAngle = AllowUnitlessZero::Yes}))
       {
         gradientLine = GradientLine {krys::move(*angle)};
       }
@@ -483,7 +483,8 @@ namespace krys::web::css
       Maybe<ShapeKeyword> shape;
 
       using EllipseSize = css::specified::RadialGradient::Ellipse::SizeType;
-      using Size = Variant<css::specified::RadialGradient::Extent, Length<NonNegative>, EllipseSize>;
+      using Size =
+        Variant<css::specified::RadialGradient::Extent, css::specified::Length<NonNegative>, EllipseSize>;
       Maybe<Size> size;
 
       // First part of grammar, the size/shape clause:
@@ -526,7 +527,8 @@ namespace krys::web::css
         else
         {
           auto rangeCopy = tokens;
-          auto length1 = MetaConsumer<LengthPercentage<NonNegative>>::Consume(rangeCopy, state);
+          auto length1 =
+            MetaConsumer<css::specified::LengthPercentage<NonNegative>>::Consume(rangeCopy, state);
           if (!length1)
           {
             break;
@@ -537,7 +539,8 @@ namespace krys::web::css
             return nullptr;
           }
 
-          if (auto length2 = MetaConsumer<LengthPercentage<NonNegative>>::Consume(rangeCopy, state))
+          if (auto length2 =
+                MetaConsumer<css::specified::LengthPercentage<NonNegative>>::Consume(rangeCopy, state))
           {
             size = Size {EllipseSize {krys::move(*length1), krys::move(*length2)}};
             tokens = rangeCopy;
@@ -550,7 +553,7 @@ namespace krys::web::css
             // Reset to before the first length-percentage, and re-parse to make sure it is a valid
             // <length [0,∞]> production.
             rangeCopy = tokens;
-            auto length = MetaConsumer<Length<NonNegative>>::Consume(rangeCopy, state);
+            auto length = MetaConsumer<css::specified::Length<NonNegative>>::Consume(rangeCopy, state);
             if (!length)
             {
               return nullptr;
@@ -561,7 +564,7 @@ namespace krys::web::css
         }
       }
 
-      Maybe<Position> position;
+      Maybe<css::specified::Position> position;
       if (ConsumeIdentRaw<ValueId::At>(tokens))
       {
         position = ConsumePositionUnresolved(tokens, state);
@@ -610,7 +613,7 @@ namespace krys::web::css
                     .Position = krys::move(position),
                   };
                 },
-                [&](const Length<NonNegative> &) -> Maybe<GradientBox>
+                [&](const css::specified::Length<NonNegative> &) -> Maybe<GradientBox>
                 {
                   // Ellipses must have two length-percentages specified.
                   return null;
@@ -634,7 +637,7 @@ namespace krys::web::css
                     .Position = krys::move(position),
                   };
                 },
-                [&](Length<NonNegative> &&length) -> Maybe<GradientBox>
+                [&](css::specified::Length<NonNegative> &&length) -> Maybe<GradientBox>
                 {
                   return css::specified::RadialGradient::Circle {
                     .Size = krys::move(length),
@@ -682,7 +685,7 @@ namespace krys::web::css
                 .Position = krys::move(position),
               };
             },
-            [&](Length<NonNegative> &&length) -> Maybe<GradientBox>
+            [&](css::specified::Length<NonNegative> &&length) -> Maybe<GradientBox>
             {
               return css::specified::RadialGradient::Circle {
                 .Size = krys::move(length),
@@ -748,17 +751,18 @@ namespace krys::web::css
       // NOTE: Conic gradient <angle> specifiers accept unitless zero values.
       // https://drafts.csswg.org/css-images-4/#typedef-conic-gradient-syntax
 
-      Maybe<Angle<>> angle;
+      Maybe<css::specified::Angle<>> angle;
       if (ConsumeIdentRaw<ValueId::From>(tokens))
       {
-        angle = MetaConsumer<Angle<>>::Consume(tokens, state, {.UnitlessZeroAngle = AllowUnitlessZero::Yes});
+        angle = MetaConsumer<css::specified::Angle<>>::Consume(tokens, state,
+                                                               {.UnitlessZeroAngle = AllowUnitlessZero::Yes});
         if (!angle)
         {
           return nullptr;
         }
       }
 
-      Maybe<Position> position;
+      Maybe<css::specified::Position> position;
       if (ConsumeIdentRaw<ValueId::At>(tokens))
       {
         position = ConsumePositionUnresolved(tokens, state);
@@ -967,10 +971,10 @@ namespace krys::web::css
       // <image-set()> = image-set( <image-set-option># )
       // <image-set-option> = [ <image> | <string> ] [ <resolution> || type(<string>) ]?
 
-      return MetaConsumer<Resolution<>, ImageSetTypeFunction>::Consume(
+      return MetaConsumer<css::specified::Resolution<>, ImageSetTypeFunction>::Consume(
                tokens, state, [&](const ImageSetTypeFunction &typeFunction) -> RefPtr<PrimitiveValue>
                { return PrimitiveValue::Create(typeFunction.Value); },
-               [&](const Resolution<> &resolution) -> RefPtr<PrimitiveValue>
+               [&](const css::specified::Resolution<> &resolution) -> RefPtr<PrimitiveValue>
                { return PrimitiveValueResolverBase::Resolve(resolution); })
         .value_or(nullptr);
     }
@@ -1053,7 +1057,7 @@ namespace krys::web::css
       if (tokens.Peek().Type() == TokenType::String
           && allowedImageTypes.contains(AllowedImageType::RawStringAsUrl))
       {
-        auto imageUrl = CompleteUrl(CSSOMString(tokens.Peek().IdentCodePoints()), state.Context);
+        auto imageUrl = css::specified::CompleteUrl(CSSOMString(tokens.Peek().IdentCodePoints()), state.Context);
         if (!imageUrl)
         {
           return nullptr;

@@ -44,9 +44,9 @@ namespace krys::web::css
   };
 
   template <Range R, typename V>
-  struct ConsumerDefinition<Number<R, V>>
+  struct ConsumerDefinition<css::specified::Number<R, V>>
   {
-    using FunctionToken = FunctionConsumerForCalcValues<Number<R, V>>;
-    using NumberToken = NumberConsumer<Number<R, V>, NumberValidator>;
+    using FunctionToken = FunctionConsumerForCalcValues<css::specified::Number<R, V>>;
+    using NumberToken = NumberConsumer<css::specified::Number<R, V>, NumberValidator>;
   };
 }

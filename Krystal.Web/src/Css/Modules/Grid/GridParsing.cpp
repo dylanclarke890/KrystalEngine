@@ -161,7 +161,8 @@ namespace krys::web::css::parse_property
 
     RefPtr<PrimitiveValue> spanValue;
     RefPtr<PrimitiveValue> gridLineName;
-    RefPtr<PrimitiveValue> numericValue = PrimitiveValueResolver<Integer<>>::ConsumeAndResolve(tokens, state);
+    RefPtr<PrimitiveValue> numericValue =
+      PrimitiveValueResolver<css::specified::Integer<>>::ConsumeAndResolve(tokens, state);
 
     if (numericValue)
     {
@@ -173,11 +174,11 @@ namespace krys::web::css::parse_property
       spanValue = ConsumeIdent<ValueId::Span>(tokens);
       if (spanValue)
       {
-        numericValue = PrimitiveValueResolver<Integer<>>::ConsumeAndResolve(tokens, state);
+        numericValue = PrimitiveValueResolver<css::specified::Integer<>>::ConsumeAndResolve(tokens, state);
         gridLineName = ConsumeCustomIdentForGridLine(tokens);
         if (!numericValue)
         {
-          numericValue = PrimitiveValueResolver<Integer<>>::ConsumeAndResolve(tokens, state);
+          numericValue = PrimitiveValueResolver<css::specified::Integer<>>::ConsumeAndResolve(tokens, state);
         }
       }
       else
@@ -185,7 +186,7 @@ namespace krys::web::css::parse_property
         gridLineName = ConsumeCustomIdentForGridLine(tokens);
         if (gridLineName)
         {
-          numericValue = PrimitiveValueResolver<Integer<>>::ConsumeAndResolve(tokens, state);
+          numericValue = PrimitiveValueResolver<css::specified::Integer<>>::ConsumeAndResolve(tokens, state);
           spanValue = ConsumeIdent<ValueId::Span>(tokens);
           if (!spanValue && !numericValue)
           {
@@ -275,7 +276,8 @@ namespace krys::web::css::parse_property
       return PrimitiveValue::Create(numericValue, UnitType::fr);
     }
 
-    return PrimitiveValueResolver<LengthPercentage<NonNegative>>::ConsumeAndResolve(tokens, state);
+    return PrimitiveValueResolver<css::specified::LengthPercentage<NonNegative>>::ConsumeAndResolve(tokens,
+                                                                                                    state);
   }
 
   KRYS_NODISCARD static RefPtr<Value> ConsumeFitContent(TokenRange &tokens,
@@ -284,7 +286,8 @@ namespace krys::web::css::parse_property
     TokenRange rangeCopy = tokens;
     TokenRange args = ConsumeFunction(rangeCopy);
 
-    auto length = PrimitiveValueResolver<LengthPercentage<NonNegative>>::ConsumeAndResolve(args, state);
+    auto length =
+      PrimitiveValueResolver<css::specified::LengthPercentage<NonNegative>>::ConsumeAndResolve(args, state);
     if (!length || !args.IsAtEnd())
     {
       return nullptr;
@@ -381,7 +384,8 @@ namespace krys::web::css::parse_property
     if (!isAutoRepeat)
     {
       repetitions =
-        PrimitiveValueResolver<Integer<Range {1, Range::Inf}, uint32>>::ConsumeAndResolve(args, state);
+        PrimitiveValueResolver<css::specified::Integer<Range {1, Range::Inf}, uint32>>::ConsumeAndResolve(
+          args, state);
       if (!repetitions)
       {
         return false;
@@ -455,7 +459,8 @@ namespace krys::web::css::parse_property
     if (!isAutoRepeat)
     {
       repetitions =
-        PrimitiveValueResolver<Integer<Range {1, Range::Inf}, uint32>>::ConsumeAndResolve(args, state);
+        PrimitiveValueResolver<css::specified::Integer<Range {1, Range::Inf}, uint32>>::ConsumeAndResolve(
+          args, state);
       if (!repetitions)
       {
         return false;

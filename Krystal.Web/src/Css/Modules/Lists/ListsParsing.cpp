@@ -57,7 +57,8 @@ namespace krys::web::css::parse_property
         return nullptr;
       }
 
-      if (auto counterValue = PrimitiveValueResolver<Integer<>>::ConsumeAndResolve(range, state))
+      if (auto counterValue =
+            PrimitiveValueResolver<css::specified::Integer<>>::ConsumeAndResolve(range, state))
       {
         list.push_back(ValuePair::Create(krys::move(counterName), krys::move(counterValue)));
       }

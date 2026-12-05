@@ -51,9 +51,9 @@ namespace krys::web::css
   };
 
   template <Range R, typename V>
-  struct ConsumerDefinition<Resolution<R, V>>
+  struct ConsumerDefinition<css::specified::Resolution<R, V>>
   {
-    using FunctionToken = FunctionConsumerForCalcValues<Resolution<R, V>>;
-    using DimensionToken = DimensionConsumer<Resolution<R, V>, ResolutionValidator>;
+    using FunctionToken = FunctionConsumerForCalcValues<css::specified::Resolution<R, V>>;
+    using DimensionToken = DimensionConsumer<css::specified::Resolution<R, V>, ResolutionValidator>;
   };
 }

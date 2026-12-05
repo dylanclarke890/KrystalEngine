@@ -95,7 +95,7 @@ namespace krys::web
   class SVGLengthValue
   {
   private:
-    Variant<css::Number<>, css::LengthPercentage<>> _value;
+    Variant<css::specified::Number<>, css::specified::LengthPercentage<>> _value;
     SVGLengthMode _lengthMode {SVGLengthMode::Other};
 
   public:

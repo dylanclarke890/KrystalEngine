@@ -11,14 +11,14 @@ namespace krys::web::css::tests
 {
   namespace
   {
-    using L = Length<AllUnzoomed>;
-    using NL = Length<NonNegativeUnzoomed>;
+    using L = css::specified::Length<AllUnzoomed>;
+    using NL = css::specified::Length<NonNegativeUnzoomed>;
 
     css::specified::FilterReference UrlReference(utf8_stringview url)
     {
       ParserContext context {ParserMode::HTMLStandard};
       context.BaseUrl = net::Url {u8"https://example.com/"};
-      return css::specified::FilterReference {*CompleteUrl(CSSOMString {url}, context)};
+      return css::specified::FilterReference {*css::specified::CompleteUrl(CSSOMString {url}, context)};
     }
 
     css::specified::DropShadowFunction Shadow()
@@ -51,31 +51,35 @@ namespace krys::web::css::tests
     CHECK(SerialiseForTest(
             css::specified::BlurFunction {.Parameters = {css::specified::Blur::Parameter {2_css_px}}})
           == u8"blur(2px)");
-    CHECK(SerialiseForTest(css::specified::BrightnessFunction {
-            .Parameters = {css::specified::Brightness::Parameter {Number<NonNegative> {1.5}}}})
-          == u8"brightness(1.5)");
-    CHECK(SerialiseForTest(css::specified::ContrastFunction {
-            .Parameters = {css::specified::Contrast::Parameter {Percentage<NonNegative> {200.0}}}})
-          == u8"contrast(200%)");
-    CHECK(SerialiseForTest(
-            css::specified::GrayscaleFunction {.Parameters = {css::specified::Grayscale::Parameter {
-                                                 Percentage<ClosedPercentageRangeClampUpper> {50.0}}}})
+    CHECK(
+      SerialiseForTest(css::specified::BrightnessFunction {
+        .Parameters = {css::specified::Brightness::Parameter {css::specified::Number<NonNegative> {1.5}}}})
+      == u8"brightness(1.5)");
+    CHECK(
+      SerialiseForTest(css::specified::ContrastFunction {.Parameters = {css::specified::Contrast::Parameter {
+                                                           css::specified::Percentage<NonNegative> {200.0}}}})
+      == u8"contrast(200%)");
+    CHECK(SerialiseForTest(css::specified::GrayscaleFunction {
+            .Parameters = {css::specified::Grayscale::Parameter {
+              css::specified::Percentage<ClosedPercentageRangeClampUpper> {50.0}}}})
           == u8"grayscale(50%)");
     CHECK(SerialiseForTest(css::specified::HueRotateFunction {
             .Parameters = {css::specified::HueRotate::Parameter {90_css_deg}}})
           == u8"hue-rotate(90deg)");
-    CHECK(SerialiseForTest(css::specified::InvertFunction {
-            .Parameters = {css::specified::Invert::Parameter {Number<ClosedUnitRangeClampUpper> {1.0}}}})
-          == u8"invert(1)");
     CHECK(SerialiseForTest(
-            css::specified::OpacityFunction {.Parameters = {css::specified::Opacity::Parameter {
-                                               Percentage<ClosedPercentageRangeClampUpper> {25.0}}}})
+            css::specified::InvertFunction {.Parameters = {css::specified::Invert::Parameter {
+                                              css::specified::Number<ClosedUnitRangeClampUpper> {1.0}}}})
+          == u8"invert(1)");
+    CHECK(SerialiseForTest(css::specified::OpacityFunction {
+            .Parameters = {css::specified::Opacity::Parameter {
+              css::specified::Percentage<ClosedPercentageRangeClampUpper> {25.0}}}})
           == u8"opacity(25%)");
     CHECK(SerialiseForTest(css::specified::SaturateFunction {
-            .Parameters = {css::specified::Saturate::Parameter {Number<NonNegative> {3.0}}}})
+            .Parameters = {css::specified::Saturate::Parameter {css::specified::Number<NonNegative> {3.0}}}})
           == u8"saturate(3)");
-    CHECK(SerialiseForTest(css::specified::SepiaFunction {
-            .Parameters = {css::specified::Sepia::Parameter {Number<ClosedUnitRangeClampUpper> {0.0}}}})
+    CHECK(SerialiseForTest(
+            css::specified::SepiaFunction {.Parameters = {css::specified::Sepia::Parameter {
+                                             css::specified::Number<ClosedUnitRangeClampUpper> {0.0}}}})
           == u8"sepia(0)");
   }
 

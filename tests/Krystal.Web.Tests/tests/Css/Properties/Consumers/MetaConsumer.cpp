@@ -2,11 +2,11 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
 #include "Krystal.Web/Css/Calc/Value.hpp"
-#include "Krystal.Web/Css/Syntax/InputStream.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/SymbolDefinitions.hpp"
+#include "Krystal.Web/Css/Syntax/InputStream.hpp"
+#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Values/NoConversionDataRequiredTag.hpp"
 
 namespace krys::web::css::tests
@@ -18,14 +18,14 @@ namespace krys::web::css::tests
 
     Tokens tokens {u8"5  0.5"};
     auto range = tokens.Tokenizer.Tokens();
-    auto number = MetaConsumer<Number<All>>::Consume(range, state);
+    auto number = MetaConsumer<css::specified::Number<All>>::Consume(range, state);
     REQUIRE(number);
     REQUIRE(number->GetRaw());
     CHECK(number->GetRaw()->Value == 5.0);
 
     // The whitespace after the token is consumed.
     CHECK(range.Peek().Type() == TokenType::Number);
-    auto unit = MetaConsumer<Number<ClosedUnitRange>>::Consume(range, state);
+    auto unit = MetaConsumer<css::specified::Number<ClosedUnitRange>>::Consume(range, state);
     REQUIRE(unit);
     CHECK(unit->GetRaw()->Value == 0.5);
     CHECK(range.IsAtEnd());
@@ -38,9 +38,9 @@ namespace krys::web::css::tests
 
     Tokens tokens {u8"2"};
     auto range = tokens.Tokenizer.Tokens();
-    CHECK_FALSE(MetaConsumer<Number<ClosedUnitRange>>::Consume(range, state));
+    CHECK_FALSE(MetaConsumer<css::specified::Number<ClosedUnitRange>>::Consume(range, state));
     CHECK(range.Peek().Type() == TokenType::Number);
-    CHECK(MetaConsumer<Number<NonNegative>>::Consume(range, state));
+    CHECK(MetaConsumer<css::specified::Number<NonNegative>>::Consume(range, state));
   }
 
   TEST_CASE("MetaConsumer(unsupported tokens)", "[CSS][Properties][Consumers]")
@@ -50,16 +50,16 @@ namespace krys::web::css::tests
 
     Tokens tokens {u8"auto 5px 5% \"5\""};
     auto range = tokens.Tokenizer.Tokens();
-    CHECK_FALSE(MetaConsumer<Number<All>>::Consume(range, state));
+    CHECK_FALSE(MetaConsumer<css::specified::Number<All>>::Consume(range, state));
     range.Discard();
     range.DiscardWhitespace();
-    CHECK_FALSE(MetaConsumer<Number<All>>::Consume(range, state));
+    CHECK_FALSE(MetaConsumer<css::specified::Number<All>>::Consume(range, state));
     range.Discard();
     range.DiscardWhitespace();
-    CHECK_FALSE(MetaConsumer<Number<All>>::Consume(range, state));
+    CHECK_FALSE(MetaConsumer<css::specified::Number<All>>::Consume(range, state));
     range.Discard();
     range.DiscardWhitespace();
-    CHECK_FALSE(MetaConsumer<Number<All>>::Consume(range, state));
+    CHECK_FALSE(MetaConsumer<css::specified::Number<All>>::Consume(range, state));
   }
 
   TEST_CASE("MetaConsumer(calc)", "[CSS][Properties][Consumers]")
@@ -69,18 +69,18 @@ namespace krys::web::css::tests
 
     Tokens tokens {u8"calc(2 * 3) calc(1px) 7"};
     auto range = tokens.Tokenizer.Tokens();
-    auto number = MetaConsumer<Number<All>>::Consume(range, state);
+    auto number = MetaConsumer<css::specified::Number<All>>::Consume(range, state);
     REQUIRE(number);
     REQUIRE(number->IsCalc());
     CHECK(number->GetCalc()->Calc().DoubleValue(NoConversionDataRequiredTag {}) == 6.0);
 
     // A failed calc() leaves the range untouched.
-    CHECK_FALSE(MetaConsumer<Number<All>>::Consume(range, state));
+    CHECK_FALSE(MetaConsumer<css::specified::Number<All>>::Consume(range, state));
     CHECK(range.Peek().Type() == TokenType::Function);
     (void)range.ConsumeBlock();
     range.DiscardWhitespace();
 
-    auto plain = MetaConsumer<Number<All>>::Consume(range, state);
+    auto plain = MetaConsumer<css::specified::Number<All>>::Consume(range, state);
     REQUIRE(plain);
     CHECK(plain->GetRaw()->Value == 7.0);
   }
@@ -92,8 +92,8 @@ namespace krys::web::css::tests
 
     Tokens tokens {u8"4"};
     auto range = tokens.Tokenizer.Tokens();
-    auto doubled = MetaConsumer<Number<All>>::Consume(range, state, [](const Number<All> &number)
-                                                      { return number.GetRaw()->Value * 2; });
+    auto doubled = MetaConsumer<css::specified::Number<All>>::Consume(
+      range, state, [](const css::specified::Number<All> &number) { return number.GetRaw()->Value * 2; });
     REQUIRE(doubled);
     CHECK(*doubled == 8.0);
   }
@@ -106,7 +106,7 @@ namespace krys::web::css::tests
       PropertyParserState state {.Context = context, .CurrentProperty = property};
       Tokens tokens {css};
       auto range = tokens.Tokenizer.Tokens();
-      return MetaConsumer<Angle<All>>::Consume(range, state).has_value();
+      return MetaConsumer<css::specified::Angle<All>>::Consume(range, state).has_value();
     };
 
     CHECK(consume(u8"90deg", ParserMode::HTMLStandard, PropertyId::Width));
@@ -126,13 +126,15 @@ namespace krys::web::css::tests
 
     Tokens tokens {u8"r g"};
     auto range = tokens.Tokenizer.Tokens();
-    auto symbol = MetaConsumer<Number<All>, Symbol>::Consume(range, state, symbols);
+    auto symbol =
+      MetaConsumer<css::specified::Number<All>, css::specified::Symbol>::Consume(range, state, symbols);
     REQUIRE(symbol);
-    REQUIRE(std::holds_alternative<Symbol>(*symbol));
-    CHECK(std::get<Symbol>(*symbol).Value == ValueId::R);
+    REQUIRE(std::holds_alternative<css::specified::Symbol>(*symbol));
+    CHECK(std::get<css::specified::Symbol>(*symbol).Value == ValueId::R);
 
     // Not in the table.
-    CHECK_FALSE(MetaConsumer<Number<All>, Symbol>::Consume(range, state, symbols));
+    CHECK_FALSE(
+      MetaConsumer<css::specified::Number<All>, css::specified::Symbol>::Consume(range, state, symbols));
     CHECK(range.Peek().ValueId() == ValueId::G);
     CHECK(ValidatedRange(SymbolRaw {ValueId::G}, {}) == SymbolRaw {ValueId::G});
   }

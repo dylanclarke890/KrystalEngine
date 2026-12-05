@@ -26,7 +26,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Calc/Value.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
   void UnevaluatedCalcRef(calc::Value *calc) noexcept
   {

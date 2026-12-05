@@ -67,7 +67,7 @@ namespace krys::web::css::computed
   };
 
   // Wrapper for `Ref<calc::Value>` that includes range and category as part of the type.
-  template <css::Numeric CSSType>
+  template <css::specified::Numeric CSSType>
   struct UnevaluatedCalc : UnevaluatedCalcBase
   {
     using UnevaluatedCalcBase::UnevaluatedCalcBase;

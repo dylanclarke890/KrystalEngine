@@ -44,10 +44,10 @@ namespace krys::web::css
   };
 
   template <Range R, typename V>
-  struct ConsumerDefinition<Percentage<R, V>>
+  struct ConsumerDefinition<css::specified::Percentage<R, V>>
   {
-    using FunctionToken = FunctionConsumerForCalcValues<Percentage<R, V>>;
+    using FunctionToken = FunctionConsumerForCalcValues<css::specified::Percentage<R, V>>;
     using PercentageToken =
-      PercentageConsumer<Percentage<R, V>, PercentageValidator, PercentageUnit::Percentage>;
+      PercentageConsumer<css::specified::Percentage<R, V>, PercentageValidator, PercentageUnit::Percentage>;
   };
 }

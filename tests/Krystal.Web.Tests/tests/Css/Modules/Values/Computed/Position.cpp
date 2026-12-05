@@ -40,19 +40,19 @@ namespace krys::web::style::tests
 
     SECTION("Logical keywords follow the writing mode")
     {
-      auto horizontal =
-        ConvertToStyle(css::Position {css::FourComponentPositionHorizontalVertical {
-                         css::FourComponentPositionHorizontal {{css::keywords::XStart {}, 10_css_px}},
-                         css::FourComponentPositionVertical {{css::keywords::YEnd {}, 5_css_px}}}},
-                       *State);
+      auto horizontal = ConvertToStyle(
+        css::specified::Position {css::specified::FourComponentPositionHorizontalVertical {
+          css::specified::FourComponentPositionHorizontal {{css::keywords::XStart {}, 10_css_px}},
+          css::specified::FourComponentPositionVertical {{css::keywords::YEnd {}, 5_css_px}}}},
+        *State);
       CHECK(Serialised(horizontal) == "10px calc(100% - 5px)");
 
       Style.SetDirection(text::TextDirection::RTL);
-      auto rtl =
-        ConvertToStyle(css::Position {css::ThreeComponentPositionHorizontalVerticalLengthFirst {
-                         css::FourComponentPositionHorizontal {{css::keywords::XStart {}, 10_css_px}},
-                         css::ThreeComponentPositionVertical {css::keywords::YStart {}}}},
-                       *State);
+      auto rtl = ConvertToStyle(
+        css::specified::Position {css::specified::ThreeComponentPositionHorizontalVerticalLengthFirst {
+          css::specified::FourComponentPositionHorizontal {{css::keywords::XStart {}, 10_css_px}},
+          css::specified::ThreeComponentPositionVertical {css::keywords::YStart {}}}},
+        *State);
       CHECK(Serialised(rtl) == "calc(100% - 10px) 0%");
     }
 

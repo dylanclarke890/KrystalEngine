@@ -31,7 +31,7 @@ namespace krys::web::css
 {
   namespace
   {
-    using Radii = SpaceSeparatedList<LengthPercentage<NonNegative>, 4>;
+    using Radii = SpaceSeparatedList<css::specified::LengthPercentage<NonNegative>, 4>;
 
     KRYS_NODISCARD bool HasDefaultValueForAxis(const specified::BorderRadius::Axis &values) noexcept
     {

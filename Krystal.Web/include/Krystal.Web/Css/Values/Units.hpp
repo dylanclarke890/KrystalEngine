@@ -6,7 +6,7 @@
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericCategory.hpp"
+#include "Krystal.Web/Css/Modules/Values/NumericCategory.hpp"
 
 namespace krys::web::css
 {

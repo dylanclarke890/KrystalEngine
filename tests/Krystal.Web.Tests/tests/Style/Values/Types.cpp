@@ -37,25 +37,29 @@ namespace krys::web::style::tests
 
   TEST_CASE("Style Types: conversions through aggregates", "[Style][Types]")
   {
-    using CSSSize = css::SpaceSeparatedSize<css::Number<>>;
+    using CSSSize = css::SpaceSeparatedSize<css::specified::Number<>>;
     using StyleSize = css::SpaceSeparatedSize<css::computed::Number<>>;
     STATIC_CHECK((SameType<StyleType<CSSSize>, StyleSize>));
 
-    auto size = ConvertToStyle(CSSSize {css::Number<> {1}, css::Number<> {2}}, NoConversionData);
+    auto size =
+      ConvertToStyle(CSSSize {css::specified::Number<> {1}, css::specified::Number<> {2}}, NoConversionData);
     CHECK(size.Width() == css::computed::Number<> {1});
     CHECK(size.Height() == css::computed::Number<> {2});
 
-    auto present = ConvertToStyle(Maybe<css::Number<>> {css::Number<> {3}}, NoConversionData);
+    auto present =
+      ConvertToStyle(Maybe<css::specified::Number<>> {css::specified::Number<> {3}}, NoConversionData);
     REQUIRE(present);
     CHECK(*present == css::computed::Number<> {3});
-    CHECK_FALSE(ConvertToStyle(Maybe<css::Number<>> {}, NoConversionData));
+    CHECK_FALSE(ConvertToStyle(Maybe<css::specified::Number<>> {}, NoConversionData));
 
-    auto variant =
-      ConvertToStyle(Variant<css::Number<>, css::keywords::Auto> {css::keywords::Auto {}}, NoConversionData);
+    auto variant = ConvertToStyle(
+      Variant<css::specified::Number<>, css::keywords::Auto> {css::keywords::Auto {}}, NoConversionData);
     CHECK(std::holds_alternative<css::keywords::Auto>(variant));
 
-    auto list = ConvertToStyle(css::CommaSeparatedList<css::Number<>> {css::Number<> {1}, css::Number<> {2}},
-                               NoConversionData);
+    auto list =
+      ConvertToStyle(css::CommaSeparatedList<css::specified::Number<>> {css::specified::Number<> {1},
+                                                                        css::specified::Number<> {2}},
+                     NoConversionData);
     REQUIRE(list.size() == 2);
     CHECK(list[1] == css::computed::Number<> {2});
 

@@ -150,13 +150,14 @@ namespace krys::web::css::parse_property
     // <'border-radius'> = <length-percentage [0,∞]>{1,4} [ / <length-percentage [0,∞]>{1,4} ]?
     // https://drafts.csswg.org/css-backgrounds/#propdef-border-radius
 
-    using OptionalRadiiForAxis = Array<Maybe<LengthPercentage<NonNegative>>, 4uz>;
+    using OptionalRadiiForAxis = Array<Maybe<css::specified::LengthPercentage<NonNegative>>, 4uz>;
 
     OptionalRadiiForAxis horizontalRadii;
     size_t i = 0uz;
     for (; i < 4uz && !tokens.IsAtEnd() && tokens.Peek().Type() != TokenType::Delim; ++i)
     {
-      horizontalRadii[i] = MetaConsumer<LengthPercentage<NonNegative>>::Consume(tokens, state);
+      horizontalRadii[i] =
+        MetaConsumer<css::specified::LengthPercentage<NonNegative>>::Consume(tokens, state);
       if (!horizontalRadii[i])
       {
         return {};
@@ -186,7 +187,7 @@ namespace krys::web::css::parse_property
     OptionalRadiiForAxis verticalRadii;
     for (size_t j = 0uz; j < 4uz && !tokens.IsAtEnd(); ++j)
     {
-      verticalRadii[j] = MetaConsumer<LengthPercentage<NonNegative>>::Consume(tokens, state);
+      verticalRadii[j] = MetaConsumer<css::specified::LengthPercentage<NonNegative>>::Consume(tokens, state);
       if (!verticalRadii[j])
       {
         return {};
@@ -216,10 +217,11 @@ namespace krys::web::css::parse_property
 
     for (auto &value : slices)
     {
-      value = PrimitiveValueResolver<Percentage<NonNegative>>::ConsumeAndResolve(tokens, state);
+      value =
+        PrimitiveValueResolver<css::specified::Percentage<NonNegative>>::ConsumeAndResolve(tokens, state);
       if (!value)
       {
-        value = PrimitiveValueResolver<Number<NonNegative>>::ConsumeAndResolve(tokens, state);
+        value = PrimitiveValueResolver<css::specified::Number<NonNegative>>::ConsumeAndResolve(tokens, state);
       }
 
       if (!value)
@@ -265,7 +267,7 @@ namespace krys::web::css::parse_property
     bool hasLength = false;
     for (auto &value : widths)
     {
-      value = PrimitiveValueResolver<Number<NonNegative>>::ConsumeAndResolve(tokens, state);
+      value = PrimitiveValueResolver<css::specified::Number<NonNegative>>::ConsumeAndResolve(tokens, state);
       if (value)
       {
         continue;
@@ -275,8 +277,9 @@ namespace krys::web::css::parse_property
       // remove the special case.
       // FIXME: As this falls into the "<length> ambiguous with <number>" case, this should probably be
       // `.unitlessZeroLength = UnitlessZeroQuirk::Forbid` in case the order of checks ever changes.
-      if (auto numericValue = PrimitiveValueResolver<LengthPercentage<NonNegative>>::ConsumeAndResolve(
-            tokens, state, {.OverrideParserMode = ParserMode::HTMLStandard}))
+      if (auto numericValue =
+            PrimitiveValueResolver<css::specified::LengthPercentage<NonNegative>>::ConsumeAndResolve(
+              tokens, state, {.OverrideParserMode = ParserMode::HTMLStandard}))
       {
         if (numericValue->IsLength())
         {
@@ -385,10 +388,10 @@ namespace krys::web::css::parse_property
     auto rangeCopy = tokens;
 
     Maybe<css::specified::Color> color;
-    Maybe<Length<AllUnzoomed>> x;
-    Maybe<Length<AllUnzoomed>> y;
-    Maybe<Length<NonNegativeUnzoomed>> blur;
-    Maybe<Length<AllUnzoomed>> spread;
+    Maybe<css::specified::Length<AllUnzoomed>> x;
+    Maybe<css::specified::Length<AllUnzoomed>> y;
+    Maybe<css::specified::Length<NonNegativeUnzoomed>> blur;
+    Maybe<css::specified::Length<AllUnzoomed>> spread;
     Maybe<keywords::Inset> inset;
 
     for (size_t i = 0uz; i < 3uz; i++)
@@ -442,13 +445,13 @@ namespace krys::web::css::parse_property
         return {};
       }
 
-      x = MetaConsumer<Length<AllUnzoomed>>::Consume(rangeCopy, state);
+      x = MetaConsumer<css::specified::Length<AllUnzoomed>>::Consume(rangeCopy, state);
       if (!x)
       {
         return {};
       }
 
-      y = MetaConsumer<Length<AllUnzoomed>>::Consume(rangeCopy, state);
+      y = MetaConsumer<css::specified::Length<AllUnzoomed>>::Consume(rangeCopy, state);
       if (!y)
       {
         return {};
@@ -461,7 +464,7 @@ namespace krys::web::css::parse_property
       if (token.Type() == TokenType::Dimension || token.Type() == TokenType::Number
           || (token.Type() == TokenType::Function && calc::IsCalcFunction(token.FunctionId())))
       {
-        blur = MetaConsumer<Length<NonNegativeUnzoomed>>::Consume(rangeCopy, state);
+        blur = MetaConsumer<css::specified::Length<NonNegativeUnzoomed>>::Consume(rangeCopy, state);
         if (!blur)
         {
           return {};
@@ -470,7 +473,7 @@ namespace krys::web::css::parse_property
 
       if (blur)
       {
-        spread = MetaConsumer<Length<AllUnzoomed>>::Consume(rangeCopy, state);
+        spread = MetaConsumer<css::specified::Length<AllUnzoomed>>::Consume(rangeCopy, state);
       }
     }
 

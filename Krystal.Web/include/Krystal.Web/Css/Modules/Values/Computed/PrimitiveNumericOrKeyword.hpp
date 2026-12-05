@@ -45,7 +45,7 @@ namespace krys::web::css::computed
     };
   }
 
-  template <DimensionPercentageNumeric N, css::PrimitiveKeyword... Ks>
+  template <DimensionPercentageNumeric N, css::specified::PrimitiveKeyword... Ks>
   class PrimitiveNumericOrKeyword
   {
   public:
@@ -53,7 +53,7 @@ namespace krys::web::css::computed
     using Raw = typename N::Raw;
     using Calc = typename N::Calc;
     using Dimension = typename N::Dimension;
-    using Keywords = css::PrimitiveKeywordList<Ks...>;
+    using Keywords = css::specified::PrimitiveKeywordList<Ks...>;
     using Representation = typename detail::AppendAlternatives<typename N::Representation, Ks...>::Type;
 
   private:
@@ -66,7 +66,8 @@ namespace krys::web::css::computed
     {
     }
 
-    PrimitiveNumericOrKeyword(css::ValidKeywordForList<Keywords> auto keyword) noexcept : _value {keyword}
+    PrimitiveNumericOrKeyword(css::specified::ValidKeywordForList<Keywords> auto keyword) noexcept
+        : _value {keyword}
     {
     }
 
@@ -107,23 +108,20 @@ namespace krys::web::css::computed
 namespace krys::web::style
 {
   template <typename N, typename... Ks>
-  struct ToStyleMapping<css::PrimitiveNumericOrKeyword<N, Ks...>>
+  struct ToStyleMapping<css::specified::PrimitiveNumericOrKeyword<N, Ks...>>
   {
     using type = css::computed::PrimitiveNumericOrKeyword<StyleType<N>, Ks...>;
   };
 }
 
-namespace krys::web::css::computed
-{
-  // MARK: Style -> CSS
-}
-
 namespace krys::web::style
 {
+  // MARK: Style -> CSS
+
   template <typename N, typename... Ks>
   struct ToCSSMapping<css::computed::PrimitiveNumericOrKeyword<N, Ks...>>
   {
-    using type = css::PrimitiveNumericOrKeyword<CSSType<N>, Ks...>;
+    using type = css::specified::PrimitiveNumericOrKeyword<CSSType<N>, Ks...>;
   };
 }
 

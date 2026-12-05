@@ -32,7 +32,7 @@
 #include "Krystal.Web/Css/Values/Concepts.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
   // MARK: Two Component Types
 
@@ -187,12 +187,12 @@ namespace krys::web::css
   KRYS_NODISCARD Pair<PositionX, PositionY> Split(Position position) noexcept;
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::TwoComponentPositionHorizontal, 1)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::TwoComponentPositionVertical, 1)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::ThreeComponentPositionHorizontal, 1)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::ThreeComponentPositionVertical, 1)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::FourComponentPositionHorizontal, 1)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::FourComponentPositionVertical, 1)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::Position, 1)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::PositionX, 1)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::PositionY, 1)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TwoComponentPositionHorizontal, 1)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TwoComponentPositionVertical, 1)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ThreeComponentPositionHorizontal, 1)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ThreeComponentPositionVertical, 1)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FourComponentPositionHorizontal, 1)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FourComponentPositionVertical, 1)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Position, 1)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::PositionX, 1)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::PositionY, 1)

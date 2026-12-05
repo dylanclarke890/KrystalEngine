@@ -276,10 +276,11 @@ namespace krys::web::style
         krys_debug_assert(false);
         return {.Size = 0.0f, .Keyword = css::ValueId::Invalid};
       },
-      [&](const css::LengthPercentage<css::NonNegative> &lengthPercentage) -> ResolvedFontSize
+      [&](const css::specified::LengthPercentage<css::NonNegative> &lengthPercentage) -> ResolvedFontSize
       {
         // FIXME: Figure out correct behavior when conversion data is required.
-        if (css::RequiresConversionData(lengthPercentage) && css::IsUnevaluatedCalc(lengthPercentage))
+        if (css::RequiresConversionData(lengthPercentage)
+            && css::IsUnevaluatedCalc(lengthPercentage))
         {
           return {.Size = 0.0f, .Keyword = css::ValueId::Invalid};
         }

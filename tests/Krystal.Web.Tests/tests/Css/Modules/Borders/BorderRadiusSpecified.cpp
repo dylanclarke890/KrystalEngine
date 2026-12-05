@@ -10,7 +10,7 @@ namespace krys::web::css::tests
 {
   namespace
   {
-    using NonNegativeLP = LengthPercentage<NonNegative>;
+    using NonNegativeLP = css::specified::LengthPercentage<NonNegative>;
 
     css::specified::BorderRadius::Axis Axis(NonNegativeLP topLeft, NonNegativeLP topRight,
                                             NonNegativeLP bottomRight, NonNegativeLP bottomLeft)

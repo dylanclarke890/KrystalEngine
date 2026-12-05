@@ -57,16 +57,13 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  KRYS_DEFINE_TYPE_MAPPING(css::Ratio, css::computed::Ratio)
-}
-
-namespace krys::web::css::computed
-{
-  // MARK: Conversion
+  KRYS_DEFINE_TYPE_MAPPING(css::specified::Ratio, css::computed::Ratio)
 }
 
 namespace krys::web::style
 {
+  // MARK: Conversion
+
   // `Ratio` is special-cased to return a `css::RatioValue`.
   template <>
   struct CSSValueCreation<css::computed::Ratio>

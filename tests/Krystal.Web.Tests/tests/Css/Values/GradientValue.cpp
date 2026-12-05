@@ -57,7 +57,7 @@ namespace krys::web::css::tests
           == "linear-gradient(red, blue)");
     CHECK(CssText(*GradientValue::Create(Linear(css::specified::Vertical {keywords::Top {}})))
           == "linear-gradient(to top, red, blue)");
-    CHECK(CssText(*GradientValue::Create(RepeatingLinear(Angle<> {90_css_deg})))
+    CHECK(CssText(*GradientValue::Create(RepeatingLinear(css::specified::Angle<> {90_css_deg})))
           == "repeating-linear-gradient(90deg, red, blue)");
   }
 
@@ -78,7 +78,7 @@ namespace krys::web::css::tests
   TEST_CASE_METHOD(ValueFixture, "GradientValue children", "[CSS][Values][GradientValue]")
   {
     // Gradients hold no values to visit.
-    auto value = GradientValue::Create(Linear(Angle<> {90_css_deg}));
+    auto value = GradientValue::Create(Linear(css::specified::Angle<> {90_css_deg}));
     CHECK(Children(*value).empty());
     CHECK_FALSE(value->MayDependOnBaseUrl());
   }

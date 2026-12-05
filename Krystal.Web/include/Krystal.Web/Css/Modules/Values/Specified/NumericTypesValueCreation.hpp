@@ -40,7 +40,7 @@ namespace krys::web::css
     }
   };
 
-  template <Calc CSSType>
+  template <css::specified::Calc CSSType>
   struct ValueCreation<CSSType>
   {
     KRYS_NODISCARD Ref<Value> operator()(ValuePool &, const CSSType &calc) noexcept

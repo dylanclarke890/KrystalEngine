@@ -68,7 +68,8 @@ namespace krys::web::css::parse_property
     RefPtr<PrimitiveValue> horizontal = ConsumeIdent<ValueId::Auto>(tokens);
     if (!horizontal)
     {
-      horizontal = PrimitiveValueResolver<LengthPercentage<NonNegative>>::ConsumeAndResolve(tokens, state);
+      horizontal = PrimitiveValueResolver<css::specified::LengthPercentage<NonNegative>>::ConsumeAndResolve(
+        tokens, state);
 
       if (!horizontal)
       {
@@ -83,7 +84,8 @@ namespace krys::web::css::parse_property
       vertical = ConsumeIdent<ValueId::Auto>(tokens);
       if (!vertical)
       {
-        vertical = PrimitiveValueResolver<LengthPercentage<NonNegative>>::ConsumeAndResolve(tokens, state);
+        vertical = PrimitiveValueResolver<css::specified::LengthPercentage<NonNegative>>::ConsumeAndResolve(
+          tokens, state);
       }
     }
     if (!vertical)

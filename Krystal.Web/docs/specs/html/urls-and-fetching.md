@@ -33,7 +33,7 @@ Status: reviewed (2026-11-01)
 #### [2.4.2 Parsing URLs](https://html.spec.whatwg.org/multipage/urls-and-fetching.html#resolving-urls)
 
 Status: reviewed (2026-11-01)
-> `Document::CompleteUrl`, which is both parsing and encoding-parsing a URL, since documents and the URL parser are UTF-8 only. Encoding-parsing and serialising is `CompleteUrl(...).String()` at its callers, reviewed with them.
+> `Document::CompleteUrl`, which is both parsing and encoding-parsing a URL, since documents and the URL parser are UTF-8 only. Encoding-parsing and serialising is `css::specified::CompleteUrl(...).String()` at its callers, reviewed with them.
 
 - [x] [parse a URL](https://html.spec.whatwg.org/multipage/urls-and-fetching.html#parse-a-url) — To parse a URL, given a string url, relative to a Document object or environment settings object environment, run these steps. They return failure or a URL.
   - 1. Let baseURL be environment's base URL, if environment is a Document object; otherwise environment's API base URL.

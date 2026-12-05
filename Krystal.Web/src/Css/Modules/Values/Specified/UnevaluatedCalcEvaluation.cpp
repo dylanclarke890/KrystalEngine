@@ -29,7 +29,7 @@
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
   UnevaluatedCalcBase UnevaluatedCalcBase::SimplifyBase(const ToLengthConversionData &conversionData,
                                                         const SymbolTable &symbolTable) const noexcept

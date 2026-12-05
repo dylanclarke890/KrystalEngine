@@ -6,7 +6,7 @@
 #include "Krystal.Web/Css/Calc/TreeNumericIdentity.hpp"
 #include "Krystal.Web/Css/Calc/TreeTraversal.hpp"
 #include "Krystal.Web/Css/Calc/Value.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericCategory.hpp"
+#include "Krystal.Web/Css/Modules/Values/NumericCategory.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"

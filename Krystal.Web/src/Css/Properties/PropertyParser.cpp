@@ -515,11 +515,11 @@ namespace krys::web::css
       {
         case CustomPropertySyntax::Type::Length:
         {
-          return PrimitiveValueResolver<Length<>>::ConsumeAndResolve(range, state);
+          return PrimitiveValueResolver<css::specified::Length<>>::ConsumeAndResolve(range, state);
         }
         case CustomPropertySyntax::Type::LengthPercentage:
         {
-          return PrimitiveValueResolver<LengthPercentage<>>::ConsumeAndResolve(range, state);
+          return PrimitiveValueResolver<css::specified::LengthPercentage<>>::ConsumeAndResolve(range, state);
         }
         case CustomPropertySyntax::Type::CustomIdent:
         {
@@ -535,27 +535,27 @@ namespace krys::web::css
         }
         case CustomPropertySyntax::Type::Percentage:
         {
-          return PrimitiveValueResolver<Percentage<>>::ConsumeAndResolve(range, state);
+          return PrimitiveValueResolver<css::specified::Percentage<>>::ConsumeAndResolve(range, state);
         }
         case CustomPropertySyntax::Type::Integer:
         {
-          return PrimitiveValueResolver<Integer<>>::ConsumeAndResolve(range, state);
+          return PrimitiveValueResolver<css::specified::Integer<>>::ConsumeAndResolve(range, state);
         }
         case CustomPropertySyntax::Type::Number:
         {
-          return PrimitiveValueResolver<Number<>>::ConsumeAndResolve(range, state);
+          return PrimitiveValueResolver<css::specified::Number<>>::ConsumeAndResolve(range, state);
         }
         case CustomPropertySyntax::Type::Angle:
         {
-          return PrimitiveValueResolver<Angle<>>::ConsumeAndResolve(range, state);
+          return PrimitiveValueResolver<css::specified::Angle<>>::ConsumeAndResolve(range, state);
         }
         case CustomPropertySyntax::Type::Time:
         {
-          return PrimitiveValueResolver<Time<>>::ConsumeAndResolve(range, state);
+          return PrimitiveValueResolver<css::specified::Time<>>::ConsumeAndResolve(range, state);
         }
         case CustomPropertySyntax::Type::Resolution:
         {
-          return PrimitiveValueResolver<Resolution<>>::ConsumeAndResolve(range, state);
+          return PrimitiveValueResolver<css::specified::Resolution<>>::ConsumeAndResolve(range, state);
         }
         case CustomPropertySyntax::Type::Color:
         {

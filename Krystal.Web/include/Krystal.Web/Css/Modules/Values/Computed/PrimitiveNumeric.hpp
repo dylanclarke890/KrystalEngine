@@ -63,7 +63,7 @@ namespace krys::web::css::computed
   };
 
   // Default implementation of `PrimitiveNumeric` for non-composite numeric types.
-  template <css::Numeric CSSType>
+  template <css::specified::Numeric CSSType>
   struct PrimitiveNumeric
   {
     template <typename>
@@ -187,12 +187,12 @@ namespace krys::web::css::computed
 
   // Specialization of `PrimitiveNumeric` for `css::Length` types.
   template <css::Range R, typename V>
-  struct PrimitiveNumeric<css::Length<R, V>>
+  struct PrimitiveNumeric<css::specified::Length<R, V>>
   {
     template <typename>
     friend struct PrimitiveNumericMarkableTraits;
 
-    using CSS = css::Length<R, V>;
+    using CSS = css::specified::Length<R, V>;
     using Raw = typename CSS::Raw;
     using UnitType = typename CSS::UnitType;
     using UnitTraits = typename CSS::UnitTraits;
@@ -324,7 +324,7 @@ namespace krys::web::css::computed
   };
 
   // Specialization of `PrimitiveNumeric` for composite dimension-percentage types.
-  template <css::DimensionPercentageNumeric CSSType>
+  template <css::specified::DimensionPercentageNumeric CSSType>
   struct PrimitiveNumeric<CSSType>
   {
     using CSS = CSSType;
@@ -415,9 +415,9 @@ namespace krys::web::css::computed
 #pragma region Integer Primitive
 
   template <css::Range R, typename V>
-  struct Integer : PrimitiveNumeric<css::Integer<R, V>>
+  struct Integer : PrimitiveNumeric<css::specified::Integer<R, V>>
   {
-    using Base = PrimitiveNumeric<css::Integer<R, V>>;
+    using Base = PrimitiveNumeric<css::specified::Integer<R, V>>;
     using Base::Base;
 
     // Allow <integer> values to be initialized with number literals as well as integer literals.
@@ -432,9 +432,9 @@ namespace krys::web::css::computed
 #pragma region Number Primitive
 
   template <css::Range R, typename V>
-  struct Number : PrimitiveNumeric<css::Number<R, V>>
+  struct Number : PrimitiveNumeric<css::specified::Number<R, V>>
   {
-    using Base = PrimitiveNumeric<css::Number<R, V>>;
+    using Base = PrimitiveNumeric<css::specified::Number<R, V>>;
     using Base::Base;
 
     // Allow <number> values to be initialized with integer literals as well as number literals.
@@ -449,9 +449,9 @@ namespace krys::web::css::computed
 #pragma region Percentage Primitive
 
   template <css::Range R, typename V>
-  struct Percentage : PrimitiveNumeric<css::Percentage<R, V>>
+  struct Percentage : PrimitiveNumeric<css::specified::Percentage<R, V>>
   {
-    using Base = PrimitiveNumeric<css::Percentage<R, V>>;
+    using Base = PrimitiveNumeric<css::specified::Percentage<R, V>>;
     using Base::Base;
   };
 
@@ -460,44 +460,44 @@ namespace krys::web::css::computed
 #pragma region Dimension Primitives
 
   template <css::Range R, typename V>
-  struct Angle : PrimitiveNumeric<css::Angle<R, V>>
+  struct Angle : PrimitiveNumeric<css::specified::Angle<R, V>>
   {
-    using Base = PrimitiveNumeric<css::Angle<R, V>>;
+    using Base = PrimitiveNumeric<css::specified::Angle<R, V>>;
     using Base::Base;
   };
 
   template <css::Range R, typename V>
-  struct Length : PrimitiveNumeric<css::Length<R, V>>
+  struct Length : PrimitiveNumeric<css::specified::Length<R, V>>
   {
-    using Base = PrimitiveNumeric<css::Length<R, V>>;
+    using Base = PrimitiveNumeric<css::specified::Length<R, V>>;
     using Base::Base;
   };
 
   template <css::Range R, typename V>
-  struct Time : PrimitiveNumeric<css::Time<R, V>>
+  struct Time : PrimitiveNumeric<css::specified::Time<R, V>>
   {
-    using Base = PrimitiveNumeric<css::Time<R, V>>;
+    using Base = PrimitiveNumeric<css::specified::Time<R, V>>;
     using Base::Base;
   };
 
   template <css::Range R, typename V>
-  struct Frequency : PrimitiveNumeric<css::Frequency<R, V>>
+  struct Frequency : PrimitiveNumeric<css::specified::Frequency<R, V>>
   {
-    using Base = PrimitiveNumeric<css::Frequency<R, V>>;
+    using Base = PrimitiveNumeric<css::specified::Frequency<R, V>>;
     using Base::Base;
   };
 
   template <css::Range R, typename V>
-  struct Resolution : PrimitiveNumeric<css::Resolution<R, V>>
+  struct Resolution : PrimitiveNumeric<css::specified::Resolution<R, V>>
   {
-    using Base = PrimitiveNumeric<css::Resolution<R, V>>;
+    using Base = PrimitiveNumeric<css::specified::Resolution<R, V>>;
     using Base::Base;
   };
 
   template <css::Range R, typename V>
-  struct Flex : PrimitiveNumeric<css::Flex<R, V>>
+  struct Flex : PrimitiveNumeric<css::specified::Flex<R, V>>
   {
-    using Base = PrimitiveNumeric<css::Flex<R, V>>;
+    using Base = PrimitiveNumeric<css::specified::Flex<R, V>>;
     using Base::Base;
   };
 
@@ -506,28 +506,28 @@ namespace krys::web::css::computed
 #pragma region Dimension + Percentage Primitives
 
   template <css::Range R, typename V>
-  struct AnglePercentage : PrimitiveNumeric<css::AnglePercentage<R, V>>
+  struct AnglePercentage : PrimitiveNumeric<css::specified::AnglePercentage<R, V>>
   {
-    using Base = PrimitiveNumeric<css::AnglePercentage<R, V>>;
+    using Base = PrimitiveNumeric<css::specified::AnglePercentage<R, V>>;
     using Base::Base;
   };
 
   template <css::Range R, typename V>
-  struct LengthPercentage : PrimitiveNumeric<css::LengthPercentage<R, V>>
+  struct LengthPercentage : PrimitiveNumeric<css::specified::LengthPercentage<R, V>>
   {
-    using Base = PrimitiveNumeric<css::LengthPercentage<R, V>>;
+    using Base = PrimitiveNumeric<css::specified::LengthPercentage<R, V>>;
     using Base::Base;
   };
 
   template <auto R, typename V>
-  struct DimensionPercentageMapping<css::AnglePercentage<R, V>>
+  struct DimensionPercentageMapping<css::specified::AnglePercentage<R, V>>
   {
     using Dimension = Angle<R, V>;
     using Percentage = Percentage<R, V>;
   };
 
   template <auto R, typename V>
-  struct DimensionPercentageMapping<css::LengthPercentage<R, V>>
+  struct DimensionPercentageMapping<css::specified::LengthPercentage<R, V>>
   {
     using Dimension = Length<R, V>;
     using Percentage = Percentage<R, V>;
@@ -547,67 +547,67 @@ namespace krys::web::style
 #pragma region CSS -> Style
 
   template <auto R, typename V>
-  struct ToStyleMapping<css::Integer<R, V>>
+  struct ToStyleMapping<css::specified::Integer<R, V>>
   {
     using type = css::computed::Integer<R, V>;
   };
 
   template <auto R, typename V>
-  struct ToStyleMapping<css::Number<R, V>>
+  struct ToStyleMapping<css::specified::Number<R, V>>
   {
     using type = css::computed::Number<R, V>;
   };
 
   template <auto R, typename V>
-  struct ToStyleMapping<css::Percentage<R, V>>
+  struct ToStyleMapping<css::specified::Percentage<R, V>>
   {
     using type = css::computed::Percentage<R, V>;
   };
 
   template <auto R, typename V>
-  struct ToStyleMapping<css::Angle<R, V>>
+  struct ToStyleMapping<css::specified::Angle<R, V>>
   {
     using type = css::computed::Angle<R, V>;
   };
 
   template <auto R, typename V>
-  struct ToStyleMapping<css::Length<R, V>>
+  struct ToStyleMapping<css::specified::Length<R, V>>
   {
     using type = css::computed::Length<R, V>;
   };
 
   template <auto R, typename V>
-  struct ToStyleMapping<css::Time<R, V>>
+  struct ToStyleMapping<css::specified::Time<R, V>>
   {
     using type = css::computed::Time<R, V>;
   };
 
   template <auto R, typename V>
-  struct ToStyleMapping<css::Frequency<R, V>>
+  struct ToStyleMapping<css::specified::Frequency<R, V>>
   {
     using type = css::computed::Frequency<R, V>;
   };
 
   template <auto R, typename V>
-  struct ToStyleMapping<css::Resolution<R, V>>
+  struct ToStyleMapping<css::specified::Resolution<R, V>>
   {
     using type = css::computed::Resolution<R, V>;
   };
 
   template <auto R, typename V>
-  struct ToStyleMapping<css::Flex<R, V>>
+  struct ToStyleMapping<css::specified::Flex<R, V>>
   {
     using type = css::computed::Flex<R, V>;
   };
 
   template <auto R, typename V>
-  struct ToStyleMapping<css::AnglePercentage<R, V>>
+  struct ToStyleMapping<css::specified::AnglePercentage<R, V>>
   {
     using type = css::computed::AnglePercentage<R, V>;
   };
 
   template <auto R, typename V>
-  struct ToStyleMapping<css::LengthPercentage<R, V>>
+  struct ToStyleMapping<css::specified::LengthPercentage<R, V>>
   {
     using type = css::computed::LengthPercentage<R, V>;
   };

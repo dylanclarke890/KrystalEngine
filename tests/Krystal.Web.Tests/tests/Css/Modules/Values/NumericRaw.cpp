@@ -1,7 +1,7 @@
-﻿#include "Krystal.Web/Css/Modules/Values/Specified/NumericRaw.hpp"
+﻿#include "Krystal.Web/Css/Modules/Values/NumericRaw.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web/Css/Modules/Values/Range.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveKeywordList.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/Range.hpp"
 #include <cmath>
 #include <limits>
 
@@ -110,21 +110,21 @@ namespace krys::web::css::tests
 
   TEST_CASE("PrimitiveKeywordList", "[CSS][Primitives][KeywordList]")
   {
-    using List = PrimitiveKeywordList<keywords::Auto, keywords::None>;
+    using List = css::specified::PrimitiveKeywordList<keywords::Auto, keywords::None>;
 
     STATIC_CHECK(List::Count == 2);
     STATIC_CHECK(List::IsValidKeyword(keywords::Auto {}));
     STATIC_CHECK_FALSE(List::IsValidKeyword(keywords::Calc {}));
     STATIC_CHECK(List::OffsetForKeyword(keywords::None {}) == 1);
-    STATIC_CHECK(ValidKeywordForList<keywords::Auto, List>);
-    STATIC_CHECK_FALSE(ValidKeywordForList<keywords::Calc, List>);
-    STATIC_CHECK(PrimitiveKeyword<keywords::Auto>);
-    STATIC_CHECK_FALSE(PrimitiveKeyword<int>);
+    STATIC_CHECK(css::specified::ValidKeywordForList<keywords::Auto, List>);
+    STATIC_CHECK_FALSE(css::specified::ValidKeywordForList<keywords::Calc, List>);
+    STATIC_CHECK(css::specified::PrimitiveKeyword<keywords::Auto>);
+    STATIC_CHECK_FALSE(css::specified::PrimitiveKeyword<int>);
 
     CHECK(List::VisitKeywordAtOffset(1, [](auto keyword) { return decltype(keyword)::Value; })
           == ValueId::None);
 
-    STATIC_CHECK(PrimitiveKeywordList<>::Count == 0);
-    STATIC_CHECK_FALSE(PrimitiveKeywordList<>::IsValidKeyword(keywords::Auto {}));
+    STATIC_CHECK(css::specified::PrimitiveKeywordList<>::Count == 0);
+    STATIC_CHECK_FALSE(css::specified::PrimitiveKeywordList<>::IsValidKeyword(keywords::Auto {}));
   }
 }

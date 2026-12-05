@@ -99,72 +99,72 @@ namespace krys::web::style
   template <auto R, typename V>
   struct RawToCSSMapping<css::IntegerRaw<R, V>>
   {
-    using type = css::Integer<R, V>;
+    using type = css::specified::Integer<R, V>;
   };
 
   template <auto R, typename V>
   struct RawToCSSMapping<css::NumberRaw<R, V>>
   {
-    using type = css::Number<R, V>;
+    using type = css::specified::Number<R, V>;
   };
 
   template <auto R, typename V>
   struct RawToCSSMapping<css::PercentageRaw<R, V>>
   {
-    using type = css::Percentage<R, V>;
+    using type = css::specified::Percentage<R, V>;
   };
 
   template <auto R, typename V>
   struct RawToCSSMapping<css::AngleRaw<R, V>>
   {
-    using type = css::Angle<R, V>;
+    using type = css::specified::Angle<R, V>;
   };
 
   template <auto R, typename V>
   struct RawToCSSMapping<css::LengthRaw<R, V>>
   {
-    using type = css::Length<R, V>;
+    using type = css::specified::Length<R, V>;
   };
 
   template <auto R, typename V>
   struct RawToCSSMapping<css::TimeRaw<R, V>>
   {
-    using type = css::Time<R, V>;
+    using type = css::specified::Time<R, V>;
   };
 
   template <auto R, typename V>
   struct RawToCSSMapping<css::FrequencyRaw<R, V>>
   {
-    using type = css::Frequency<R, V>;
+    using type = css::specified::Frequency<R, V>;
   };
 
   template <auto R, typename V>
   struct RawToCSSMapping<css::ResolutionRaw<R, V>>
   {
-    using type = css::Resolution<R, V>;
+    using type = css::specified::Resolution<R, V>;
   };
 
   template <auto R, typename V>
   struct RawToCSSMapping<css::FlexRaw<R, V>>
   {
-    using type = css::Flex<R, V>;
+    using type = css::specified::Flex<R, V>;
   };
 
   template <auto R, typename V>
   struct RawToCSSMapping<css::AnglePercentageRaw<R, V>>
   {
-    using type = css::AnglePercentage<R, V>;
+    using type = css::specified::AnglePercentage<R, V>;
   };
 
   template <auto R, typename V>
   struct RawToCSSMapping<css::LengthPercentageRaw<R, V>>
   {
-    using type = css::LengthPercentage<R, V>;
+    using type = css::specified::LengthPercentage<R, V>;
   };
 
   // MARK: CSS -> Raw
 
-  template <css::Numeric T>
+  template <css::specified::Numeric T>
   struct CSSToRawMapping
   {
     using type = typename T::Raw;
@@ -393,8 +393,8 @@ namespace krys::web::style
   template <auto R, typename V>
   struct ToCSS<css::computed::Length<R, V>>
   {
-    KRYS_NODISCARD css::Length<R, V> operator()(const css::computed::Length<R, V> &value,
-                                                const RenderStyle &style) noexcept
+    KRYS_NODISCARD css::specified::Length<R, V> operator()(const css::computed::Length<R, V> &value,
+                                                           const RenderStyle &style) noexcept
     {
       if constexpr (R.ZoomOptions == css::RangeZoomOptions::Default)
       {
@@ -413,25 +413,26 @@ namespace krys::web::style
   };
 
   template <auto R, typename V>
-  struct ToCSS<css::computed::UnevaluatedCalc<css::AnglePercentage<R, V>>>
+  struct ToCSS<css::computed::UnevaluatedCalc<css::specified::AnglePercentage<R, V>>>
   {
-    KRYS_NODISCARD typename css::AnglePercentage<R, V>::Calc
-      operator()(const css::computed::UnevaluatedCalc<css::AnglePercentage<R, V>> &value,
+    KRYS_NODISCARD typename css::specified::AnglePercentage<R, V>::Calc
+      operator()(const css::computed::UnevaluatedCalc<css::specified::AnglePercentage<R, V>> &value,
                  const RenderStyle &style) noexcept
     {
-      return typename css::AnglePercentage<R, V>::Calc {css::calc::Value::Create(value.Calculation(), style)};
+      return typename css::specified::AnglePercentage<R, V>::Calc {
+        css::calc::Value::Create(value.Calculation(), style)};
     }
   };
 
   template <auto R, typename V>
-  struct ToCSS<css::computed::UnevaluatedCalc<css::LengthPercentage<R, V>>>
+  struct ToCSS<css::computed::UnevaluatedCalc<css::specified::LengthPercentage<R, V>>>
   {
-    KRYS_NODISCARD typename css::LengthPercentage<R, V>::Calc
-      operator()(const css::computed::UnevaluatedCalc<css::LengthPercentage<R, V>> &value,
+    KRYS_NODISCARD typename css::specified::LengthPercentage<R, V>::Calc
+      operator()(const css::computed::UnevaluatedCalc<css::specified::LengthPercentage<R, V>> &value,
                  const RenderStyle &style) noexcept
     {
-      return
-        typename css::LengthPercentage<R, V>::Calc {css::calc::Value::Create(value.Calculation(), style)};
+      return typename css::specified::LengthPercentage<R, V>::Calc {
+        css::calc::Value::Create(value.Calculation(), style)};
     }
   };
 
@@ -439,18 +440,18 @@ namespace krys::web::style
   template <auto R, typename V>
   struct ToCSS<css::computed::AnglePercentage<R, V>>
   {
-    KRYS_NODISCARD css::AnglePercentage<R, V> operator()(const css::computed::AnglePercentage<R, V> &value,
-                                                         const RenderStyle &style) noexcept
+    KRYS_NODISCARD css::specified::AnglePercentage<R, V>
+      operator()(const css::computed::AnglePercentage<R, V> &value, const RenderStyle &style) noexcept
     {
       return krys::SwitchOn(
-        value, [&](const css::computed::Angle<R, V> &angle) -> css::AnglePercentage<R, V>
-        { return typename css::AnglePercentage<R, V>::Raw {angle.Unit, angle.Value}; },
-        [&](const css::computed::Percentage<R, V> &percentage) -> css::AnglePercentage<R, V>
-        { return typename css::AnglePercentage<R, V>::Raw {percentage.Unit, percentage.Value}; },
+        value, [&](const css::computed::Angle<R, V> &angle) -> css::specified::AnglePercentage<R, V>
+        { return typename css::specified::AnglePercentage<R, V>::Raw {angle.Unit, angle.Value}; },
+        [&](const css::computed::Percentage<R, V> &percentage) -> css::specified::AnglePercentage<R, V>
+        { return typename css::specified::AnglePercentage<R, V>::Raw {percentage.Unit, percentage.Value}; },
         [&](const typename css::computed::AnglePercentage<R, V>::Calc &calculation)
-          -> css::AnglePercentage<R, V>
+          -> css::specified::AnglePercentage<R, V>
         {
-          return typename css::AnglePercentage<R, V>::Calc {
+          return typename css::specified::AnglePercentage<R, V>::Calc {
             css::calc::Value::Create(calculation.Calculation(), style)};
         });
     }
@@ -459,31 +460,32 @@ namespace krys::web::style
   template <auto R, typename V>
   struct ToCSS<css::computed::LengthPercentage<R, V>>
   {
-    KRYS_NODISCARD css::LengthPercentage<R, V> operator()(const css::computed::LengthPercentage<R, V> &value,
-                                                          const RenderStyle &style) noexcept
+    KRYS_NODISCARD css::specified::LengthPercentage<R, V>
+      operator()(const css::computed::LengthPercentage<R, V> &value, const RenderStyle &style) noexcept
     {
       return krys::SwitchOn(
         value,
         [&](const typename css::computed::LengthPercentage<R, V>::Dimension &length)
-          -> css::LengthPercentage<R, V>
+          -> css::specified::LengthPercentage<R, V>
         {
           if constexpr (R.ZoomOptions == css::RangeZoomOptions::Default)
           {
-            return typename css::LengthPercentage<R, V>::Raw {length.Unit,
-                                                              AdjustForZoom(length.UnresolvedValue(), style)};
+            return typename css::specified::LengthPercentage<R, V>::Raw {
+              length.Unit, AdjustForZoom(length.UnresolvedValue(), style)};
           }
           else if constexpr (R.ZoomOptions == css::RangeZoomOptions::Unzoomed)
           {
-            return typename css::LengthPercentage<R, V>::Raw {length.Unit, length.UnresolvedValue()};
+            return
+              typename css::specified::LengthPercentage<R, V>::Raw {length.Unit, length.UnresolvedValue()};
           }
         },
         [&](const typename css::computed::LengthPercentage<R, V>::Percentage &percentage)
-          -> css::LengthPercentage<R, V>
-        { return typename css::LengthPercentage<R, V>::Raw {percentage.Unit, percentage.Value}; },
+          -> css::specified::LengthPercentage<R, V>
+        { return typename css::specified::LengthPercentage<R, V>::Raw {percentage.Unit, percentage.Value}; },
         [&](const typename css::computed::LengthPercentage<R, V>::Calc &calculation)
-          -> css::LengthPercentage<R, V>
+          -> css::specified::LengthPercentage<R, V>
         {
-          return typename css::LengthPercentage<R, V>::Calc {
+          return typename css::specified::LengthPercentage<R, V>::Calc {
             css::calc::Value::Create(calculation.Calculation(), style)};
         });
     }
@@ -503,7 +505,7 @@ namespace krys::web::style
   template <auto nR, auto pR, typename V>
   struct ToCSS<css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V>>
   {
-    KRYS_NODISCARD css::NumberOrPercentageResolvedToNumber<nR, pR, V>
+    KRYS_NODISCARD css::specified::NumberOrPercentageResolvedToNumber<nR, pR, V>
       operator()(const css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V> &value,
                  const RenderStyle &style) noexcept
     {
@@ -572,9 +574,9 @@ namespace krys::web::style
   }
 
   template <auto R, typename V>
-  struct ToStyle<css::UnevaluatedCalc<css::AnglePercentageRaw<R, V>>>
+  struct ToStyle<css::specified::UnevaluatedCalc<css::AnglePercentageRaw<R, V>>>
   {
-    using From = css::UnevaluatedCalc<css::AnglePercentageRaw<R, V>>;
+    using From = css::specified::UnevaluatedCalc<css::AnglePercentageRaw<R, V>>;
     using To = css::computed::AnglePercentage<R, V>;
 
     template <typename... Rest>
@@ -587,9 +589,9 @@ namespace krys::web::style
   };
 
   template <auto R, typename V>
-  struct ToStyle<css::UnevaluatedCalc<css::LengthPercentageRaw<R, V>>>
+  struct ToStyle<css::specified::UnevaluatedCalc<css::LengthPercentageRaw<R, V>>>
   {
-    using From = css::UnevaluatedCalc<css::LengthPercentageRaw<R, V>>;
+    using From = css::specified::UnevaluatedCalc<css::LengthPercentageRaw<R, V>>;
     using To = css::computed::LengthPercentage<R, V>;
 
     template <typename... Rest>
@@ -617,9 +619,9 @@ namespace krys::web::style
   };
 
   template <css::NumericRaw RawType>
-  struct ToStyle<css::UnevaluatedCalc<RawType>>
+  struct ToStyle<css::specified::UnevaluatedCalc<RawType>>
   {
-    using From = css::UnevaluatedCalc<RawType>;
+    using From = css::specified::UnevaluatedCalc<RawType>;
     using To = typename ToStyleMapping<typename RawToCSSMapping<RawType>::type>::type;
 
     template <typename... Rest>
@@ -630,7 +632,7 @@ namespace krys::web::style
     }
   };
 
-  template <css::Numeric NumericType>
+  template <css::specified::Numeric NumericType>
   struct ToStyle<NumericType>
   {
     using From = NumericType;
@@ -653,9 +655,9 @@ namespace krys::web::style
 
   // NumberOrPercentageResolvedToNumber, as the name implies, resolves its percentage to a number.
   template <auto nR, auto pR, typename V>
-  struct ToStyle<css::NumberOrPercentageResolvedToNumber<nR, pR, V>>
+  struct ToStyle<css::specified::NumberOrPercentageResolvedToNumber<nR, pR, V>>
   {
-    using From = css::NumberOrPercentageResolvedToNumber<nR, pR, V>;
+    using From = css::specified::NumberOrPercentageResolvedToNumber<nR, pR, V>;
     using To = css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V>;
 
     template <typename... Rest>

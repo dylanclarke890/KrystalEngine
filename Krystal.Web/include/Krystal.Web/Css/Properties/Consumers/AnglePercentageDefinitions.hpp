@@ -59,13 +59,13 @@ namespace krys::web::css
   };
 
   template <Range R, typename V>
-  struct ConsumerDefinition<AnglePercentage<R, V>>
+  struct ConsumerDefinition<css::specified::AnglePercentage<R, V>>
   {
-    using FunctionToken = FunctionConsumerForCalcValues<AnglePercentage<R, V>>;
-    using DimensionToken = DimensionConsumer<AnglePercentage<R, V>, AnglePercentageValidator>;
-    using PercentageToken =
-      PercentageConsumer<AnglePercentage<R, V>, AnglePercentageValidator, AnglePercentageUnit::Percentage>;
-    using NumberToken =
-      NumberConsumerForUnitlessValues<AnglePercentage<R, V>, AnglePercentageValidator, AngleUnit::Deg>;
+    using FunctionToken = FunctionConsumerForCalcValues<css::specified::AnglePercentage<R, V>>;
+    using DimensionToken = DimensionConsumer<css::specified::AnglePercentage<R, V>, AnglePercentageValidator>;
+    using PercentageToken = PercentageConsumer<css::specified::AnglePercentage<R, V>,
+                                               AnglePercentageValidator, AnglePercentageUnit::Percentage>;
+    using NumberToken = NumberConsumerForUnitlessValues<css::specified::AnglePercentage<R, V>,
+                                                        AnglePercentageValidator, AngleUnit::Deg>;
   };
 }

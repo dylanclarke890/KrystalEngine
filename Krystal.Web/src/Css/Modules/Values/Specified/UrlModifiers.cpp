@@ -25,7 +25,7 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/UrlModifiers.hpp"
 #include "Krystal.Web/Loader/ResourceLoaderOptions.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
   void ApplyModifiersToLoaderOptions(const UrlModifiers &modifiers,
                                      ResourceLoaderOptions &loaderOptions) noexcept

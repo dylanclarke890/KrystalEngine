@@ -897,7 +897,8 @@ namespace krys::web::css
       List<uint32> values;
       while (!tokens.IsAtEnd())
       {
-        auto value = PrimitiveValueResolver<Integer<NonNegative>>::ConsumeAndResolve(tokens, state);
+        auto value =
+          PrimitiveValueResolver<css::specified::Integer<NonNegative>>::ConsumeAndResolve(tokens, state);
         if (!value)
         {
           return null;

@@ -27,15 +27,15 @@
 #include "Krystal.Web/Css/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Calc/TreeSimplification.hpp"
-#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Syntax/ParserIdioms.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRangeGuard.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Primitives.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/ParserIdioms.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRangeGuard.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"
 #include "Krystal.Web/Style/AnchorSizeDimension.hpp"
 #include <limits>
@@ -605,7 +605,7 @@ namespace krys::web::css::calc
       .Context = state.PropertyParserState.Context,
       .Pool = state.PropertyParserState.Pool,
     };
-    auto number = MetaConsumer<css::Number<ClosedUnitRange>>::Consume(tokens, numberParsingState);
+    auto number = MetaConsumer<css::specified::Number<ClosedUnitRange>>::Consume(tokens, numberParsingState);
     if (!number)
     {
       return null;

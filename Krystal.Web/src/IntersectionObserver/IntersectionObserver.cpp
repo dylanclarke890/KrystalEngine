@@ -88,8 +88,8 @@ namespace krys::web
 
       auto consumeEdge = [&] -> ExceptionOr<IntersectionObserverMarginEdge>
       {
-        auto parsedValue =
-          css::PrimitiveValueResolver<css::LengthPercentage<>>::ConsumeAndResolve(tokenRange, parserState);
+        auto parsedValue = css::PrimitiveValueResolver<css::specified::LengthPercentage<>>::ConsumeAndResolve(
+          tokenRange, parserState);
 
         if (!parsedValue || parsedValue->IsCalc())
         {

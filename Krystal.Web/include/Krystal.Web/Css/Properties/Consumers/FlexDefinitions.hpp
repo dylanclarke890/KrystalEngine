@@ -44,9 +44,9 @@ namespace krys::web::css
   };
 
   template <Range R, typename V>
-  struct ConsumerDefinition<Flex<R, V>>
+  struct ConsumerDefinition<css::specified::Flex<R, V>>
   {
-    using FunctionToken = FunctionConsumerForCalcValues<Flex<R, V>>;
-    using DimensionToken = DimensionConsumer<Flex<R, V>, FlexValidator>;
+    using FunctionToken = FunctionConsumerForCalcValues<css::specified::Flex<R, V>>;
+    using DimensionToken = DimensionConsumer<css::specified::Flex<R, V>, FlexValidator>;
   };
 }

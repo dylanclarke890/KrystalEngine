@@ -53,7 +53,7 @@ namespace krys::web::css::parse_property
     {
       // FIXME: Figure out and document why overrideParserMode is explicitly set to HTMLStandardMode here or
       // remove the special case.
-      auto dash = PrimitiveValueResolver<LengthPercentage<NonNegative>>::ConsumeAndResolve(
+      auto dash = PrimitiveValueResolver<css::specified::LengthPercentage<NonNegative>>::ConsumeAndResolve(
         tokens, state,
         {
           .UnitlessZeroLength = AllowUnitlessZero::No,
@@ -62,7 +62,7 @@ namespace krys::web::css::parse_property
 
       if (!dash)
       {
-        dash = PrimitiveValueResolver<Number<NonNegative>>::ConsumeAndResolve(tokens, state);
+        dash = PrimitiveValueResolver<css::specified::Number<NonNegative>>::ConsumeAndResolve(tokens, state);
       }
 
       if (!dash || (ConsumeComma(tokens) && tokens.IsAtEnd()))

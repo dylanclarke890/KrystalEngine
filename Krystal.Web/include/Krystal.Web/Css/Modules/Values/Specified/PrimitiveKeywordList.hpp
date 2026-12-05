@@ -31,7 +31,7 @@
 #include <ranges>
 #include <tuple>
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
   /// @brief Concept for use in generic contexts to filter on Constant keyword CSS types.
   template <typename Keyword>

@@ -29,12 +29,13 @@
 
 namespace krys::web::css
 {
-  Ref<RatioValue> RatioValue::Create(Ratio ratio) noexcept
+  Ref<RatioValue> RatioValue::Create(css::specified::Ratio ratio) noexcept
   {
     return AdoptRef(*new RatioValue(krys::move(ratio)));
   }
 
-  RatioValue::RatioValue(Ratio &&ratio) noexcept : Value(ValueType::Ratio), _ratio(krys::move(ratio))
+  RatioValue::RatioValue(css::specified::Ratio &&ratio) noexcept
+      : Value(ValueType::Ratio), _ratio(krys::move(ratio))
   {
   }
 

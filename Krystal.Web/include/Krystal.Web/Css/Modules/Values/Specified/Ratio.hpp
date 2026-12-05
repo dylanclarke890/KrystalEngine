@@ -28,7 +28,7 @@
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
   /// @brief A `<ratio>`, e.g. `16 / 9`.
   // <ratio> = <number [0,∞]> [ / <number [0,∞]> ]?
@@ -53,13 +53,16 @@ namespace krys::web::css
       return value.Denominator;
     }
   }
+}
 
+namespace krys::web::css
+{
   /// @brief `Ratio` is special-cased to return a `RatioValue`.
   template <>
-  struct ValueCreation<Ratio>
+  struct ValueCreation<css::specified::Ratio>
   {
-    KRYS_NODISCARD Ref<Value> operator()(ValuePool &, const Ratio &) noexcept;
+    KRYS_NODISCARD Ref<Value> operator()(ValuePool &, const css::specified::Ratio &) noexcept;
   };
 }
 
-KRYS_DEFINE_SLASH_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::Ratio, 2)
+KRYS_DEFINE_SLASH_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Ratio, 2)

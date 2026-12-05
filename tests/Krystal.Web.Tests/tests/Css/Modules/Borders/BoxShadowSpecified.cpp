@@ -11,8 +11,8 @@ namespace krys::web::css::tests
 {
   namespace
   {
-    using L = Length<AllUnzoomed>;
-    using NL = Length<NonNegativeUnzoomed>;
+    using L = css::specified::Length<AllUnzoomed>;
+    using NL = css::specified::Length<NonNegativeUnzoomed>;
 
     css::specified::BoxShadow Offset(L x, L y)
     {

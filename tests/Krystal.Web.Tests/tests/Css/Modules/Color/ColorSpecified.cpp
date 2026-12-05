@@ -44,7 +44,7 @@ namespace krys::web::css::tests
                                              .RequiresConversionData = true});
     }
 
-    using LegacyRGBNumber = css::specified::AbsoluteColor<RGBFunctionLegacy<Number<>>>;
+    using LegacyRGBNumber = css::specified::AbsoluteColor<RGBFunctionLegacy<css::specified::Number<>>>;
     using ModernRGB = css::specified::AbsoluteColor<RGBFunctionModernAbsolute>;
     using RelativeRGB = css::specified::RelativeColor<RGBFunctionModernRelative>;
 
@@ -253,23 +253,25 @@ namespace krys::web::css::tests
     SECTION("Legacy rgb() is stored as 8-bit sRGB, clamped")
     {
       css::specified::Color color {
-        LegacyRGBNumber {{Number<> {255.0}, Number<> {300.0}, Number<> {-5.0}, null}}};
+        LegacyRGBNumber {{css::specified::Number<> {255.0}, css::specified::Number<> {300.0},
+                          css::specified::Number<> {-5.0}, null}}};
       CHECK(ResolveColour(color) == Colour {SRGBA<uint8> {255, 255, 0}});
       CHECK(SerialiseForTest(color) == u8"rgb(255 300 -5)");
     }
 
     SECTION("Alpha")
     {
-      css::specified::Color color {
-        ModernRGB {{Number<> {0.0}, Number<> {0.0}, Number<> {255.0},
-                    Maybe<ModernRGB::Descriptor::R::Result> {Percentage<> {50.0}}}}};
+      css::specified::Color color {ModernRGB {
+        {css::specified::Number<> {0.0}, css::specified::Number<> {0.0}, css::specified::Number<> {255.0},
+         Maybe<ModernRGB::Descriptor::R::Result> {css::specified::Percentage<> {50.0}}}}};
       CHECK(ResolveColour(color).AlphaByte() == 128);
       CHECK(SerialiseForTest(color) == u8"rgb(0 0 255 / 50%)");
     }
 
     SECTION("Modern rgb() with none keeps the float colour")
     {
-      css::specified::Color color {ModernRGB {{keywords::None {}, Number<> {0.0}, Number<> {0.0}, null}}};
+      css::specified::Color color {ModernRGB {
+        {keywords::None {}, css::specified::Number<> {0.0}, css::specified::Number<> {0.0}, null}}};
       auto resolved = ResolveColour(color);
       REQUIRE(resolved.IsValid());
       CHECK_FALSE(resolved.TryGetAsSRGBABytes());
@@ -279,7 +281,9 @@ namespace krys::web::css::tests
 
     SECTION("Nested colours keep full precision")
     {
-      css::specified::Color color {ModernRGB {{Number<> {255.0}, Number<> {0.0}, Number<> {0.0}, null}}};
+      css::specified::Color color {
+        ModernRGB {{css::specified::Number<> {255.0}, css::specified::Number<> {0.0},
+                    css::specified::Number<> {0.0}, null}}};
       PlatformColorResolutionState state;
       CHECK(ResolveColour(color, state).TryGetAsSRGBABytes());
       state.NestingLevel = 1;
@@ -290,14 +294,16 @@ namespace krys::web::css::tests
     SECTION("lab() and color()")
     {
       css::specified::Color lab {css::specified::AbsoluteColor<LabFunction> {
-        {Percentage<> {50.0}, Number<> {20.0}, Number<> {-30.0}, null}}};
+        {css::specified::Percentage<> {50.0}, css::specified::Number<> {20.0},
+         css::specified::Number<> {-30.0}, null}}};
       auto resolved = ResolveColour(lab);
       REQUIRE(resolved.IsValid());
       CHECK(resolved.Space() == ColourSpace::Lab);
       CHECK(SerialiseForTest(lab) == u8"lab(50% 20 -30)");
 
       css::specified::Color p3 {css::specified::AbsoluteColor<ColorRGBFunction<ExtendedDisplayP3<float>>> {
-        {Number<> {1.0}, Number<> {0.5}, Percentage<> {0.0}, null}}};
+        {css::specified::Number<> {1.0}, css::specified::Number<> {0.5}, css::specified::Percentage<> {0.0},
+         null}}};
       CHECK(ResolveColour(p3).Space() == ColourSpace::ExtendedDisplayP3);
       CHECK(SerialiseForTest(p3) == u8"color(display-p3 1 0.5 0%)");
     }
@@ -305,14 +311,16 @@ namespace krys::web::css::tests
     SECTION("hsl() and hwb() normalise their hue")
     {
       css::specified::Color hsl {css::specified::AbsoluteColor<HSLFunctionModern> {
-        {Angle<> {480_css_deg}, Number<> {100.0}, Number<> {50.0}, null}}};
+        {css::specified::Angle<> {480_css_deg}, css::specified::Number<> {100.0},
+         css::specified::Number<> {50.0}, null}}};
       // 480deg is 120deg: green.
       CHECK(ResolveColour(hsl) == Colour {SRGBA<uint8> {0, 255, 0}});
     }
 
     SECTION("Components that need conversion data")
     {
-      ModernRGB absolute {{Number<> {CreateEmNumberCalc()}, Number<> {0.0}, Number<> {0.0}, null}};
+      ModernRGB absolute {{css::specified::Number<> {CreateEmNumberCalc()}, css::specified::Number<> {0.0},
+                           css::specified::Number<> {0.0}, null}};
       CHECK(ComponentsRequireConversionData<RGBFunctionModernAbsolute>(absolute.Components));
       CHECK(ComponentsContainsUnevaluatedCalc<RGBFunctionModernAbsolute>(absolute.Components));
 
@@ -327,8 +335,9 @@ namespace krys::web::css::tests
     {
       css::specified::Color color {
         RelativeRGB {.Origin = ColorKeyword(ValueId::Red),
-                     .Components = {Symbol {SymbolRaw {ValueId::B}}, Symbol {SymbolRaw {ValueId::G}},
-                                    Symbol {SymbolRaw {ValueId::R}}, null}}};
+                     .Components = {css::specified::Symbol {SymbolRaw {ValueId::B}},
+                                    css::specified::Symbol {SymbolRaw {ValueId::G}},
+                                    css::specified::Symbol {SymbolRaw {ValueId::R}}, null}}};
       // Relative colours keep the extended (float) colour type.
       CHECK(ResolveColour(color).Space() == ColourSpace::ExtendedSRGB);
       CHECK(ResolveColour(color).ToColourTypeLossy<SRGBA<uint8>>() == SRGBA<uint8> {0, 0, 255});
@@ -339,7 +348,8 @@ namespace krys::web::css::tests
     {
       css::specified::Color color {
         RelativeRGB {.Origin = Hex(255, 0, 0, 0),
-                     .Components = {Symbol {SymbolRaw {ValueId::R}}, Number<> {0.0}, Number<> {0.0}, null}}};
+                     .Components = {css::specified::Symbol {SymbolRaw {ValueId::R}},
+                                    css::specified::Number<> {0.0}, css::specified::Number<> {0.0}, null}}};
       CHECK(ResolveColour(color).AlphaByte() == 0);
     }
 
@@ -347,8 +357,9 @@ namespace krys::web::css::tests
     {
       css::specified::Color color {
         RelativeRGB {.Origin = ColorKeyword(ValueId::Currentcolor),
-                     .Components = {Symbol {SymbolRaw {ValueId::R}}, Symbol {SymbolRaw {ValueId::G}},
-                                    Symbol {SymbolRaw {ValueId::B}}, null}}};
+                     .Components = {css::specified::Symbol {SymbolRaw {ValueId::R}},
+                                    css::specified::Symbol {SymbolRaw {ValueId::G}},
+                                    css::specified::Symbol {SymbolRaw {ValueId::B}}, null}}};
       CHECK_FALSE(ResolveColour(color).IsValid());
 
       PlatformColorResolutionState state;
@@ -360,7 +371,8 @@ namespace krys::web::css::tests
     {
       css::specified::Color color {css::specified::RelativeColor<ColorRGBFunction<ExtendedSRGBA<float>>> {
         .Origin = ColorKeyword(ValueId::Red),
-        .Components = {Symbol {SymbolRaw {ValueId::R}}, Symbol {SymbolRaw {ValueId::G}}, Number<> {1.0},
+        .Components = {css::specified::Symbol {SymbolRaw {ValueId::R}},
+                       css::specified::Symbol {SymbolRaw {ValueId::G}}, css::specified::Number<> {1.0},
                        null}}};
       CHECK(SerialiseForTest(color) == u8"color(from red srgb r g 1)");
       CHECK(ResolveColour(color).ToColourTypeLossy<SRGBA<uint8>>() == SRGBA<uint8> {255, 0, 255});
@@ -370,15 +382,17 @@ namespace krys::web::css::tests
     {
       css::specified::Color current {
         RelativeRGB {.Origin = ColorKeyword(ValueId::Currentcolor),
-                     .Components = {Symbol {SymbolRaw {ValueId::R}}, Symbol {SymbolRaw {ValueId::G}},
-                                    Symbol {SymbolRaw {ValueId::B}}, null}}};
+                     .Components = {css::specified::Symbol {SymbolRaw {ValueId::R}},
+                                    css::specified::Symbol {SymbolRaw {ValueId::G}},
+                                    css::specified::Symbol {SymbolRaw {ValueId::B}}, null}}};
       CHECK(ContainsCurrentColor(current));
       CHECK_FALSE(ContainsColorSchemeDependentColor(current));
 
       css::specified::Color system {
         RelativeRGB {.Origin = ColorKeyword(ValueId::Canvas),
-                     .Components = {Symbol {SymbolRaw {ValueId::R}}, Symbol {SymbolRaw {ValueId::G}},
-                                    Symbol {SymbolRaw {ValueId::B}}, null}}};
+                     .Components = {css::specified::Symbol {SymbolRaw {ValueId::R}},
+                                    css::specified::Symbol {SymbolRaw {ValueId::G}},
+                                    css::specified::Symbol {SymbolRaw {ValueId::B}}, null}}};
       CHECK_FALSE(ContainsCurrentColor(system));
       CHECK(ContainsColorSchemeDependentColor(system));
     }
@@ -509,7 +523,8 @@ namespace krys::web::css::tests
   TEST_CASE("Computed style dependencies and child visitation", "[CSS][Color]")
   {
     css::specified::Color color {
-      ModernRGB {{Number<> {CreateEmNumberCalc()}, Number<> {0.0}, Number<> {0.0}, null}}};
+      ModernRGB {{css::specified::Number<> {CreateEmNumberCalc()}, css::specified::Number<> {0.0},
+                  css::specified::Number<> {0.0}, null}}};
     auto dependencies = CollectComputedStyleDependencies(
       css::specified::Color {css::specified::LightDarkColor {color, ColorKeyword(ValueId::Red)}});
     CHECK(std::ranges::find(dependencies.Properties, PropertyId::FontSize) != dependencies.Properties.end());

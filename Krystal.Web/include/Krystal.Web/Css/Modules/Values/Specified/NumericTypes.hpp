@@ -30,11 +30,11 @@
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Modules/Values/Range.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumeric.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumericOrKeyword.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/Range.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
   template <Range nR, Range pR, typename V>
   struct NumberOrPercentage;
@@ -46,13 +46,13 @@ namespace krys::web::css
 namespace krys
 {
   template <krys::web::css::Range nR, krys::web::css::Range pR, typename V>
-  struct MarkableTraits<krys::web::css::NumberOrPercentage<nR, pR, V>>;
+  struct MarkableTraits<krys::web::css::specified::NumberOrPercentage<nR, pR, V>>;
 
   template <krys::web::css::Range nR, krys::web::css::Range pR, typename V>
-  struct MarkableTraits<krys::web::css::NumberOrPercentageResolvedToNumber<nR, pR, V>>;
+  struct MarkableTraits<krys::web::css::specified::NumberOrPercentageResolvedToNumber<nR, pR, V>>;
 }
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
   // NOTE: This is spelled with an explicit "Or" to distinguish it from types like
   // AnglePercentage/LengthPercentage that have behavior distinctions beyond just being a union of the two
@@ -62,8 +62,8 @@ namespace krys::web::css
   {
     friend struct krys::MarkableTraits<NumberOrPercentage>;
 
-    using Number = css::Number<nR, V>;
-    using Percentage = css::Percentage<pR, V>;
+    using Number = Number<nR, V>;
+    using Percentage = Percentage<pR, V>;
 
   private:
     Variant<PrimitiveDataEmptyToken, Number, Percentage> _value;
@@ -122,8 +122,8 @@ namespace krys::web::css
   {
     friend struct krys::MarkableTraits<NumberOrPercentageResolvedToNumber>;
 
-    using Number = css::Number<nR, V>;
-    using Percentage = css::Percentage<pR, V>;
+    using Number = Number<nR, V>;
+    using Percentage = Percentage<pR, V>;
 
   private:
     Variant<PrimitiveDataEmptyToken, Number, Percentage> _value;
@@ -179,44 +179,50 @@ namespace krys::web::css
       return std::holds_alternative<PrimitiveDataEmptyToken>(_value);
     }
   };
+}
+
+namespace krys::web::css
+{
+  template <Range nR, Range pR, typename V>
+  constexpr inline auto TreatAsVariantLike<css::specified::NumberOrPercentage<nR, pR, V>> = true;
 
   template <Range nR, Range pR, typename V>
-  constexpr inline auto TreatAsVariantLike<NumberOrPercentage<nR, pR, V>> = true;
-
-  template <Range nR, Range pR, typename V>
-  constexpr inline auto TreatAsVariantLike<NumberOrPercentageResolvedToNumber<nR, pR, V>> = true;
+  constexpr inline auto TreatAsVariantLike<css::specified::NumberOrPercentageResolvedToNumber<nR, pR, V>> =
+    true;
 }
 
 namespace krys
 {
   template <krys::web::css::Range nR, krys::web::css::Range pR, typename V>
-  struct MarkableTraits<krys::web::css::NumberOrPercentage<nR, pR, V>>
+  struct MarkableTraits<krys::web::css::specified::NumberOrPercentage<nR, pR, V>>
   {
     KRYS_NODISCARD static bool
-      IsEmptyValue(const krys::web::css::NumberOrPercentage<nR, pR, V> &value) noexcept
+      IsEmptyValue(const krys::web::css::specified::NumberOrPercentage<nR, pR, V> &value) noexcept
     {
       return value.IsEmpty();
     }
 
-    KRYS_NODISCARD static krys::web::css::NumberOrPercentage<nR, pR, V> EmptyValue() noexcept
+    KRYS_NODISCARD static krys::web::css::specified::NumberOrPercentage<nR, pR, V> EmptyValue() noexcept
     {
-      return krys::web::css::NumberOrPercentage<nR, pR, V>(krys::web::css::PrimitiveDataEmptyToken {});
+      return krys::web::css::specified::NumberOrPercentage<nR, pR, V>(
+        krys::web::css::specified::PrimitiveDataEmptyToken {});
     }
   };
 
   template <krys::web::css::Range nR, krys::web::css::Range pR, typename V>
-  struct MarkableTraits<krys::web::css::NumberOrPercentageResolvedToNumber<nR, pR, V>>
+  struct MarkableTraits<krys::web::css::specified::NumberOrPercentageResolvedToNumber<nR, pR, V>>
   {
-    KRYS_NODISCARD static bool
-      IsEmptyValue(const krys::web::css::NumberOrPercentageResolvedToNumber<nR, pR, V> &value) noexcept
+    KRYS_NODISCARD static bool IsEmptyValue(
+      const krys::web::css::specified::NumberOrPercentageResolvedToNumber<nR, pR, V> &value) noexcept
     {
       return value.IsEmpty();
     }
 
-    KRYS_NODISCARD static krys::web::css::NumberOrPercentageResolvedToNumber<nR, pR, V> EmptyValue() noexcept
+    KRYS_NODISCARD static krys::web::css::specified::NumberOrPercentageResolvedToNumber<nR, pR, V>
+      EmptyValue() noexcept
     {
-      return krys::web::css::NumberOrPercentageResolvedToNumber<nR, pR, V>(
-        krys::web::css::PrimitiveDataEmptyToken {});
+      return krys::web::css::specified::NumberOrPercentageResolvedToNumber<nR, pR, V>(
+        krys::web::css::specified::PrimitiveDataEmptyToken {});
     }
   };
 }

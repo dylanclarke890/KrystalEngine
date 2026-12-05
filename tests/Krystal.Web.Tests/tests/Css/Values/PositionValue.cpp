@@ -8,16 +8,18 @@ namespace krys::web::css::tests
 {
   namespace
   {
-    KRYS_NODISCARD Position TwoComponent(TwoComponentPositionHorizontal x,
-                                         TwoComponentPositionVertical y) noexcept
+    KRYS_NODISCARD css::specified::Position
+      TwoComponent(css::specified::TwoComponentPositionHorizontal x,
+                   css::specified::TwoComponentPositionVertical y) noexcept
     {
-      return Position {TwoComponentPositionHorizontalVertical {krys::move(x), krys::move(y)}};
+      return css::specified::Position {
+        css::specified::TwoComponentPositionHorizontalVertical {krys::move(x), krys::move(y)}};
     }
   }
 
   TEST_CASE_METHOD(ValueFixture, "PositionValue", "[CSS][Values][PositionValue]")
   {
-    auto position = TwoComponent({keywords::Left {}}, {LengthPercentage<> {10_css_px}});
+    auto position = TwoComponent({keywords::Left {}}, {css::specified::LengthPercentage<> {10_css_px}});
     auto value = PositionValue::Create(position);
     const Value &asValue = *value;
     CHECK(Is<PositionValue>(asValue));
@@ -27,47 +29,53 @@ namespace krys::web::css::tests
     CHECK(CssText(*value) == "left 10px");
 
     CHECK(*value == *PositionValue::Create(position));
-    CHECK_FALSE(
-      *value == *PositionValue::Create(TwoComponent({keywords::Right {}}, {LengthPercentage<> {10_css_px}})));
+    CHECK_FALSE(*value
+                == *PositionValue::Create(
+                  TwoComponent({keywords::Right {}}, {css::specified::LengthPercentage<> {10_css_px}})));
 
     CHECK(Children(*value).empty());
   }
 
   TEST_CASE_METHOD(ValueFixture, "PositionXValue", "[CSS][Values][PositionValue]")
   {
-    PositionX position {
-      FourComponentPositionHorizontal {{keywords::Right {}, LengthPercentage<> {5_css_px}}}};
+    css::specified::PositionX position {css::specified::FourComponentPositionHorizontal {
+      {keywords::Right {}, css::specified::LengthPercentage<> {5_css_px}}}};
     auto value = PositionXValue::Create(position);
     const Value &asValue = *value;
     CHECK(Is<PositionXValue>(asValue));
     CHECK_FALSE(Is<PositionValue>(asValue));
     CHECK(value->GetPosition() == position);
     CHECK(CssText(*value) == "right 5px");
-    CHECK(CssText(*PositionXValue::Create(PositionX {TwoComponentPositionHorizontal {keywords::XStart {}}}))
+    CHECK(CssText(*PositionXValue::Create(
+            css::specified::PositionX {css::specified::TwoComponentPositionHorizontal {keywords::XStart {}}}))
           == "x-start");
 
     CHECK(*value == *PositionXValue::Create(position));
     CHECK_FALSE(*value
-                == *PositionXValue::Create(PositionX {TwoComponentPositionHorizontal {keywords::Center {}}}));
+                == *PositionXValue::Create(css::specified::PositionX {
+                  css::specified::TwoComponentPositionHorizontal {keywords::Center {}}}));
 
     CHECK(Children(*value).empty());
   }
 
   TEST_CASE_METHOD(ValueFixture, "PositionYValue", "[CSS][Values][PositionValue]")
   {
-    PositionY position {FourComponentPositionVertical {{keywords::Top {}, LengthPercentage<> {1_css_em}}}};
+    css::specified::PositionY position {css::specified::FourComponentPositionVertical {
+      {keywords::Top {}, css::specified::LengthPercentage<> {1_css_em}}}};
     auto value = PositionYValue::Create(position);
     const Value &asValue = *value;
     CHECK(Is<PositionYValue>(asValue));
     CHECK_FALSE(Is<PositionValue>(asValue));
     CHECK(value->GetPosition() == position);
     CHECK(CssText(*value) == "top 1em");
-    CHECK(CssText(*PositionYValue::Create(PositionY {TwoComponentPositionVertical {keywords::Center {}}}))
+    CHECK(CssText(*PositionYValue::Create(
+            css::specified::PositionY {css::specified::TwoComponentPositionVertical {keywords::Center {}}}))
           == "center");
 
     CHECK(*value == *PositionYValue::Create(position));
     CHECK_FALSE(*value
-                == *PositionYValue::Create(PositionY {TwoComponentPositionVertical {keywords::Bottom {}}}));
+                == *PositionYValue::Create(css::specified::PositionY {
+                  css::specified::TwoComponentPositionVertical {keywords::Bottom {}}}));
 
     CHECK(Children(*value).empty());
   }
@@ -75,8 +83,10 @@ namespace krys::web::css::tests
   TEST_CASE_METHOD(ValueFixture, "PositionValue types don't compare equal to each other",
                    "[CSS][Values][PositionValue]")
   {
-    auto x = PositionXValue::Create(PositionX {TwoComponentPositionHorizontal {keywords::Center {}}});
-    auto y = PositionYValue::Create(PositionY {TwoComponentPositionVertical {keywords::Center {}}});
+    auto x = PositionXValue::Create(
+      css::specified::PositionX {css::specified::TwoComponentPositionHorizontal {keywords::Center {}}});
+    auto y = PositionYValue::Create(
+      css::specified::PositionY {css::specified::TwoComponentPositionVertical {keywords::Center {}}});
     CHECK_FALSE(*x == *y);
   }
 }

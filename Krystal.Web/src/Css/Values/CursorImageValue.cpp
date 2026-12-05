@@ -9,7 +9,7 @@
 namespace krys::web::css
 {
   CursorImageValue::CursorImageValue(Ref<Value> image, RefPtr<ValuePair> hotSpot,
-                                     css::Url originalUrl) noexcept
+                                     css::specified::Url originalUrl) noexcept
       : Value(ValueType::CursorImage), _image(krys::move(image)), _hotSpot(krys::move(hotSpot)),
         _originalUrl(krys::move(originalUrl))
   {
@@ -20,12 +20,12 @@ namespace krys::web::css
   Ref<CursorImageValue> CursorImageValue::Create(Ref<Value> image, RefPtr<ValuePair> hotSpot) noexcept
   {
     auto *imageValue = DynamicDowncast<ImageValue>(*image);
-    auto originalUrl = imageValue ? imageValue->Url() : css::Url::None();
+    auto originalUrl = imageValue ? imageValue->Url() : css::specified::Url::None();
     return Create(krys::move(image), krys::move(hotSpot), krys::move(originalUrl));
   }
 
   Ref<CursorImageValue> CursorImageValue::Create(Ref<Value> image, RefPtr<ValuePair> hotSpot,
-                                                 css::Url originalUrl) noexcept
+                                                 css::specified::Url originalUrl) noexcept
   {
     return AdoptRef(*new CursorImageValue(krys::move(image), krys::move(hotSpot), krys::move(originalUrl)));
   }

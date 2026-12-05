@@ -24,8 +24,10 @@ namespace krys::web::css::tests
         css::specified::StepsEasingFunction {.Parameters = krys::move(parameters)}};
     }
 
-    css::specified::EasingFunction CubicBezier(const Number<ClosedUnitRange> &x1, const Number<> &y1,
-                                               const Number<ClosedUnitRange> &x2, const Number<> &y2)
+    css::specified::EasingFunction CubicBezier(const css::specified::Number<ClosedUnitRange> &x1,
+                                               const css::specified::Number<> &y1,
+                                               const css::specified::Number<ClosedUnitRange> &x2,
+                                               const css::specified::Number<> &y2)
     {
       return css::specified::EasingFunction {css::specified::CubicBezierEasingFunction {
         .Parameters = {.Value = {css::specified::CubicBezierEasingParameters::Coordinate {x1, y1},

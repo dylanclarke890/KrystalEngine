@@ -51,9 +51,9 @@ namespace krys::web::css
   };
 
   template <Range R, typename V>
-  struct ConsumerDefinition<Time<R, V>>
+  struct ConsumerDefinition<css::specified::Time<R, V>>
   {
-    using FunctionToken = FunctionConsumerForCalcValues<Time<R, V>>;
-    using DimensionToken = DimensionConsumer<Time<R, V>, TimeValidator>;
+    using FunctionToken = FunctionConsumerForCalcValues<css::specified::Time<R, V>>;
+    using DimensionToken = DimensionConsumer<css::specified::Time<R, V>, TimeValidator>;
   };
 }

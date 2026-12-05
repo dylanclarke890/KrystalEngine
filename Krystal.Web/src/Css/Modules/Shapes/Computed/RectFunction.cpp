@@ -44,20 +44,22 @@ namespace krys::web::style
     // Conversion applies reflection to the trailing (right/bottom) edges to convert from rect()
     // form to inset() form. This means that all the `auto` values are converted to 0%.
 
-    auto convertLeadingEdge = [&](const Variant<css::LengthPercentage<>, css::keywords::Auto> &edge)
+    auto convertLeadingEdge =
+      [&](const Variant<css::specified::LengthPercentage<>, css::keywords::Auto> &edge)
       -> css::computed::LengthPercentage<>
     {
       return krys::SwitchOn(
-        edge, [&](const css::LengthPercentage<> &value) -> css::computed::LengthPercentage<>
+        edge, [&](const css::specified::LengthPercentage<> &value) -> css::computed::LengthPercentage<>
         { return ConvertToStyle(value, state); },
         [&](const css::keywords::Auto &) -> css::computed::LengthPercentage<> { return 0_css_percentage; });
     };
 
-    auto convertTrailingEdge = [&](const Variant<css::LengthPercentage<>, css::keywords::Auto> &edge)
+    auto convertTrailingEdge =
+      [&](const Variant<css::specified::LengthPercentage<>, css::keywords::Auto> &edge)
       -> css::computed::LengthPercentage<>
     {
       return krys::SwitchOn(
-        edge, [&](const css::LengthPercentage<> &value) -> css::computed::LengthPercentage<>
+        edge, [&](const css::specified::LengthPercentage<> &value) -> css::computed::LengthPercentage<>
         { return Reflect(ConvertToStyle(value, state)); },
         [&](const css::keywords::Auto &) -> css::computed::LengthPercentage<> { return 0_css_percentage; });
     };

@@ -113,7 +113,7 @@ namespace krys::web::css
       }
     };
 
-    template <Calc TCSSType>
+    template <css::specified::Calc TCSSType>
     struct StyleImageIsUncacheable<TCSSType>
     {
       KRYS_NODISCARD bool operator()(const auto &value) noexcept

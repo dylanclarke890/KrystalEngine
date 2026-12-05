@@ -94,7 +94,7 @@ namespace krys::web::style::tests
     CHECK(percentage.HoldsAlternative<css::computed::Percentage<css::All, float>>());
     CHECK(percentage.SwitchOn([](const css::computed::Length<> &) { return 0; },
                               [](const css::computed::Percentage<css::All, float> &) { return 1; },
-                              [](const css::computed::UnevaluatedCalc<css::LengthPercentage<>> &)
+                              [](const css::computed::UnevaluatedCalc<css::specified::LengthPercentage<>> &)
                               { return 2; })
           == 1);
     CHECK(css::computed::LengthPercentage<> {10_css_px}
@@ -146,11 +146,10 @@ namespace krys::web::style::tests
     using LengthPercentageOrAuto =
       css::computed::PrimitiveNumericOrKeyword<css::computed::LengthPercentage<>, css::keywords::Auto>;
     // A numeric with dimension and percentage alternatives shares one index with the keywords.
-    STATIC_CHECK(
-      (SameType<
-        LengthPercentageOrAuto::Representation,
-        CompactVariant<css::computed::Length<>, css::computed::Percentage<css::All, float>,
-                       css::computed::UnevaluatedCalc<css::LengthPercentage<>>, css::keywords::Auto>>));
+    STATIC_CHECK((SameType<LengthPercentageOrAuto::Representation,
+                           CompactVariant<css::computed::Length<>, css::computed::Percentage<css::All, float>,
+                                          css::computed::UnevaluatedCalc<css::specified::LengthPercentage<>>,
+                                          css::keywords::Auto>>));
 
     LengthPercentageOrAuto length {css::computed::LengthPercentage<> {css::computed::Length<> {0.0f}}};
     CHECK(length.HoldsAlternative<css::computed::Length<>>());

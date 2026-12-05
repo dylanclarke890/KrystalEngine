@@ -70,10 +70,11 @@ namespace krys::web::css
   };
 
   template <Range R, typename V>
-  struct ConsumerDefinition<Angle<R, V>>
+  struct ConsumerDefinition<css::specified::Angle<R, V>>
   {
-    using FunctionToken = FunctionConsumerForCalcValues<Angle<R, V>>;
-    using DimensionToken = DimensionConsumer<Angle<R, V>, AngleValidator>;
-    using NumberToken = NumberConsumerForUnitlessValues<Angle<R, V>, AngleValidator, AngleUnit::Deg>;
+    using FunctionToken = FunctionConsumerForCalcValues<css::specified::Angle<R, V>>;
+    using DimensionToken = DimensionConsumer<css::specified::Angle<R, V>, AngleValidator>;
+    using NumberToken =
+      NumberConsumerForUnitlessValues<css::specified::Angle<R, V>, AngleValidator, AngleUnit::Deg>;
   };
 }

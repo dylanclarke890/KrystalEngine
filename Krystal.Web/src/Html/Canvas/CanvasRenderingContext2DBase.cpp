@@ -923,7 +923,7 @@ namespace krys::web::html
     auto parserContext = css::ParserContext {css::ParserMode::HTMLStandard};
     auto parserState = css::PropertyParserState {.Context = parserContext};
 
-    auto parsedValue = css::MetaConsumer<css::Length<>>::Consume(tokenRange, parserState);
+    auto parsedValue = css::MetaConsumer<css::specified::Length<>>::Consume(tokenRange, parserState);
     if (!parsedValue)
     {
       return null;

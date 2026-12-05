@@ -12,11 +12,11 @@ namespace krys::web::css::tests
 {
   namespace
   {
-    using LP = LengthPercentage<>;
-    using NLP = LengthPercentage<NonNegative>;
+    using LP = css::specified::LengthPercentage<>;
+    using NLP = css::specified::LengthPercentage<NonNegative>;
     using Method = specified::GradientColorInterpolationMethod;
 
-    Position LeftTop()
+    css::specified::Position LeftTop()
     {
       return PositionAt({keywords::Left {}}, {keywords::Top {}});
     }
@@ -76,8 +76,9 @@ namespace krys::web::css::tests
     // `to bottom` and `180deg` are the default direction.
     CHECK(SerialiseForTest(Linear(css::specified::Vertical {keywords::Bottom {}}))
           == u8"linear-gradient(red, blue)");
-    CHECK(SerialiseForTest(Linear(Angle<> {180_css_deg})) == u8"linear-gradient(red, blue)");
-    CHECK(SerialiseForTest(Linear(Angle<> {90_css_deg})) == u8"linear-gradient(90deg, red, blue)");
+    CHECK(SerialiseForTest(Linear(css::specified::Angle<> {180_css_deg})) == u8"linear-gradient(red, blue)");
+    CHECK(SerialiseForTest(Linear(css::specified::Angle<> {90_css_deg}))
+          == u8"linear-gradient(90deg, red, blue)");
     CHECK(SerialiseForTest(Linear(css::specified::Vertical {keywords::Top {}}))
           == u8"linear-gradient(to top, red, blue)");
     CHECK(SerialiseForTest(Linear(css::specified::Horizontal {keywords::Left {}}))
@@ -91,7 +92,7 @@ namespace krys::web::css::tests
             Linear(css::specified::Vertical {keywords::Bottom {}},
                    Standard({ColourInterpolationMethod::SRGB {}, AlphaPremultiplication::Premultiplied})))
           == u8"linear-gradient(in srgb, red, blue)");
-    CHECK(SerialiseForTest(Linear(Angle<> {90_css_deg},
+    CHECK(SerialiseForTest(Linear(css::specified::Angle<> {90_css_deg},
                                   Standard({ColourInterpolationMethod::HSL {HueInterpolationMethod::Longer},
                                             AlphaPremultiplication::Premultiplied})))
           == u8"linear-gradient(90deg in hsl longer hue, red, blue)");
@@ -115,7 +116,7 @@ namespace krys::web::css::tests
     CHECK(SerialiseForTest(css::specified::Gradient {
             FunctionNotation<ValueId::RepeatingLinearGradient, css::specified::LinearGradient> {
               css::specified::LinearGradient {.ColourInterpolationMethod = Standard(),
-                                              .GradientLine = Angle<> {45_css_deg},
+                                              .GradientLine = css::specified::Angle<> {45_css_deg},
                                               .Stops = RedBlue()}}})
           == u8"repeating-linear-gradient(45deg, red, blue)");
   }
@@ -168,15 +169,16 @@ namespace krys::web::css::tests
   {
     // A zero angle and a centred position are the defaults.
     CHECK(SerialiseForTest(Conic({})) == u8"conic-gradient(red, blue)");
-    CHECK(SerialiseForTest(Conic({.Angle = Angle<> {0_css_deg}, .Position = CentrePosition()}))
-          == u8"conic-gradient(red, blue)");
-    CHECK(SerialiseForTest(Conic({.Angle = Angle<> {90_css_deg}}))
+    CHECK(
+      SerialiseForTest(Conic({.Angle = css::specified::Angle<> {0_css_deg}, .Position = CentrePosition()}))
+      == u8"conic-gradient(red, blue)");
+    CHECK(SerialiseForTest(Conic({.Angle = css::specified::Angle<> {90_css_deg}}))
           == u8"conic-gradient(from 90deg, red, blue)");
     CHECK(SerialiseForTest(Conic({.Position = LeftTop()})) == u8"conic-gradient(at left top, red, blue)");
-    CHECK(SerialiseForTest(Conic({.Angle = Angle<> {90_css_deg}, .Position = LeftTop()}))
+    CHECK(SerialiseForTest(Conic({.Angle = css::specified::Angle<> {90_css_deg}, .Position = LeftTop()}))
           == u8"conic-gradient(from 90deg at left top, red, blue)");
     CHECK(SerialiseForTest(
-            Conic({.Angle = Angle<> {90_css_deg}},
+            Conic({.Angle = css::specified::Angle<> {90_css_deg}},
                   Standard({ColourInterpolationMethod::SRGB {}, AlphaPremultiplication::Premultiplied})))
           == u8"conic-gradient(from 90deg in srgb, red, blue)");
 
@@ -186,31 +188,33 @@ namespace krys::web::css::tests
                 .ColourInterpolationMethod = Standard(),
                 .GradientBox = {},
                 .Stops = {css::specified::GradientAngularColorStop {
-                            .Color = ColorKeyword(ValueId::Red), .Position = AnglePercentage<> {10_css_deg}},
+                            .Color = ColorKeyword(ValueId::Red),
+                            .Position = css::specified::AnglePercentage<> {10_css_deg}},
                           css::specified::GradientAngularColorStop {
                             .Color = ColorKeyword(ValueId::Blue),
-                            .Position = AnglePercentage<> {50_css_percentage}}}}}})
+                            .Position = css::specified::AnglePercentage<> {50_css_percentage}}}}}})
           == u8"repeating-conic-gradient(red 10deg, blue 50%)");
   }
 
   TEST_CASE("Gradient(Equality)", "[CSS][Images][Gradient]")
   {
-    CHECK(Linear(Angle<> {90_css_deg}) == Linear(Angle<> {90_css_deg}));
-    CHECK(Linear(Angle<> {90_css_deg}) != Linear(Angle<> {45_css_deg}));
-    CHECK(Linear(Angle<> {90_css_deg}) != Linear(Angle<> {90_css_deg}, Legacy()));
+    CHECK(Linear(css::specified::Angle<> {90_css_deg}) == Linear(css::specified::Angle<> {90_css_deg}));
+    CHECK(Linear(css::specified::Angle<> {90_css_deg}) != Linear(css::specified::Angle<> {45_css_deg}));
+    CHECK(Linear(css::specified::Angle<> {90_css_deg})
+          != Linear(css::specified::Angle<> {90_css_deg}, Legacy()));
     // Same parameters, different function.
-    CHECK(Linear(Angle<> {90_css_deg})
+    CHECK(Linear(css::specified::Angle<> {90_css_deg})
           != css::specified::Gradient {
             FunctionNotation<ValueId::RepeatingLinearGradient, css::specified::LinearGradient> {
               css::specified::LinearGradient {.ColourInterpolationMethod = Standard(),
-                                              .GradientLine = Angle<> {90_css_deg},
+                                              .GradientLine = css::specified::Angle<> {90_css_deg},
                                               .Stops = RedBlue()}}});
     CHECK(Conic({.Position = LeftTop()}) != Conic({.Position = CentrePosition()}));
   }
 
   TEST_CASE("Gradient(Dependencies and visitation)", "[CSS][Images][Gradient]")
   {
-    CHECK(CollectComputedStyleDependencies(Linear(Angle<> {90_css_deg})).Properties.empty());
+    CHECK(CollectComputedStyleDependencies(Linear(css::specified::Angle<> {90_css_deg})).Properties.empty());
     CHECK(CollectComputedStyleDependencies(
             Linear(css::specified::Vertical {keywords::Bottom {}}, Standard(),
                    {css::specified::GradientLinearColorStop {.Color = ColorKeyword(ValueId::Red),
@@ -233,7 +237,8 @@ namespace krys::web::css::tests
     };
 
     // Raw numerics and keyword colours have no child values.
-    CHECK(VisitValueChildren(visitor, Linear(Angle<> {90_css_deg})) == IterationStatus::Continue);
+    CHECK(VisitValueChildren(visitor, Linear(css::specified::Angle<> {90_css_deg}))
+          == IterationStatus::Continue);
     CHECK(VisitValueChildren(visitor, Conic({.Position = LeftTop()})) == IterationStatus::Continue);
     CHECK(visited == 0);
   }

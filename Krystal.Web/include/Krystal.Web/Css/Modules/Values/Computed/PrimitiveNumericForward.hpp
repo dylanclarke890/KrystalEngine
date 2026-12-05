@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Modules/Values/Specified/Range.hpp"
+#include "Krystal.Web/Css/Modules/Values/Range.hpp"
 
 namespace krys::web::css::computed
 {

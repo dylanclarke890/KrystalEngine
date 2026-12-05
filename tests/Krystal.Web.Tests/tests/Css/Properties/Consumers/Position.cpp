@@ -124,16 +124,16 @@ namespace krys::web::css::parse_property::tests
     Tokens tokens {u8"left 5px top bottom"};
     auto range = tokens.Tokenizer.Tokens();
     CHECK(ConsumeTwoComponentPositionHorizontalUnresolved(range, state)
-          == TwoComponentPositionHorizontal {keywords::Left {}});
+          == css::specified::TwoComponentPositionHorizontal {keywords::Left {}});
     CHECK(ConsumeTwoComponentPositionHorizontalUnresolved(range, state)
-          == TwoComponentPositionHorizontal {
-            LengthPercentage<> {LengthPercentageRaw<> {LengthPercentageUnit::Px, 5}}});
+          == css::specified::TwoComponentPositionHorizontal {
+            css::specified::LengthPercentage<> {LengthPercentageRaw<> {LengthPercentageUnit::Px, 5}}});
     CHECK_FALSE(ConsumeTwoComponentPositionHorizontalUnresolved(range, state));
 
     CHECK(ConsumeTwoComponentPositionVerticalUnresolved(range, state)
-          == TwoComponentPositionVertical {keywords::Top {}});
+          == css::specified::TwoComponentPositionVertical {keywords::Top {}});
     CHECK(ConsumeTwoComponentPositionVerticalUnresolved(range, state)
-          == TwoComponentPositionVertical {keywords::Bottom {}});
+          == css::specified::TwoComponentPositionVertical {keywords::Bottom {}});
     CHECK(range.IsAtEnd());
   }
 }

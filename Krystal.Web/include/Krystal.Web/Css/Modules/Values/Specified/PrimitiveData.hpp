@@ -29,12 +29,12 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
 #include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Web/Css/Modules/Values/NumericRaw.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Concepts.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericRaw.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveKeywordList.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/UnevaluatedCalc.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
   // `PrimitiveData` is a bespoke implementation of `Variant<Numeric, Keywords...>`
   // optimized for memory use by allowing numeric types with multiple unit representations

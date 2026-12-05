@@ -71,7 +71,8 @@
 
 namespace krys::web::css::parse_property
 {
-  KRYS_NODISCARD static Ref<PrimitiveValue> ResolveToPrimitiveValue(Numeric auto &&primitive) noexcept
+  KRYS_NODISCARD static Ref<PrimitiveValue>
+    ResolveToPrimitiveValue(css::specified::Numeric auto &&primitive) noexcept
   {
     return PrimitiveValueResolverBase::Resolve(krys::move(primitive));
   }
@@ -405,7 +406,8 @@ namespace krys::web::css::parse_property
 
     auto tokensCopy = tokens;
 
-    auto lengthPercentage = MetaConsumer<LengthPercentage<NonNegative>>::Consume(tokensCopy, state);
+    auto lengthPercentage =
+      MetaConsumer<css::specified::LengthPercentage<NonNegative>>::Consume(tokensCopy, state);
     if (!lengthPercentage)
     {
       return null;
@@ -423,7 +425,8 @@ namespace krys::web::css::parse_property
     // <'line-height'> = normal | <number [0,∞]> | <length-percentage [0,∞]>
     // https://www.w3.org/TR/css-inline-3/#line-height-property
 
-    using Consumer = MetaConsumer<keywords::Normal, Number<NonNegative>, LengthPercentage<NonNegative>>;
+    using Consumer = MetaConsumer<keywords::Normal, css::specified::Number<NonNegative>,
+                                  css::specified::LengthPercentage<NonNegative>>;
 
     return Consumer::Consume(
       tokens, state, [&](keywords::Normal) { return UnresolvedFontLineHeight {ValueId::Normal}; },
@@ -545,7 +548,8 @@ namespace krys::web::css::parse_property
 
     auto metric = ConsumeIdent<ValueId::ExHeight, ValueId::CapHeight, ValueId::ChWidth, ValueId::IcWidth,
                                ValueId::IcHeight>(tokens);
-    auto value = PrimitiveValueResolver<Number<NonNegative>>::ConsumeAndResolve(tokens, state);
+    auto value =
+      PrimitiveValueResolver<css::specified::Number<NonNegative>>::ConsumeAndResolve(tokens, state);
     if (!value)
     {
       value = ConsumeIdent<ValueId::FromFont>(tokens);
@@ -867,7 +871,8 @@ namespace krys::web::css::parse_property
     if (!tokens.IsAtEnd() && tokens.Peek().Type() != TokenType::Comma)
     {
       // Feature tag values could follow: <integer [0,∞]> | on | off
-      if (auto integer = PrimitiveValueResolver<Integer<NonNegative>>::ConsumeAndResolve(tokens, state))
+      if (auto integer =
+            PrimitiveValueResolver<css::specified::Integer<NonNegative>>::ConsumeAndResolve(tokens, state))
       {
         tagValue = krys::move(integer);
       }
@@ -902,7 +907,7 @@ namespace krys::web::css::parse_property
       return nullptr;
     }
 
-    auto tagValue = PrimitiveValueResolver<Number<>>::ConsumeAndResolve(tokens, state);
+    auto tagValue = PrimitiveValueResolver<css::specified::Number<>>::ConsumeAndResolve(tokens, state);
     if (!tagValue)
     {
       return nullptr;

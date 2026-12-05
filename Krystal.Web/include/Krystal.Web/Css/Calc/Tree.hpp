@@ -31,8 +31,8 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Calc/CalcType.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Modules/Values/Range.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumeric.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/Range.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
@@ -787,7 +787,7 @@ namespace krys::web::css::calc
 
     struct SharingFixed
     {
-      css::Number<css::ClosedUnitRange> Value;
+      css::specified::Number<css::ClosedUnitRange> Value;
 
       bool operator==(const SharingFixed &) const noexcept = default;
     };

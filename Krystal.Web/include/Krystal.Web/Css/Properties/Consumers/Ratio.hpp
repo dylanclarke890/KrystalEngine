@@ -34,17 +34,21 @@ namespace krys::web::css
   class TokenRange;
 
   struct PropertyParserState;
-  struct Ratio;
+
+  namespace specified
+  {
+    struct Ratio;
+  }
 
   namespace parse_property
   {
     // https://drafts.csswg.org/css-values-4/#ratio-value
 
     // MARK: <ratio> consuming (unresolved)
-    KRYS_NODISCARD Maybe<Ratio> ConsumeUnresolvedRatio(TokenRange &tokens,
+    KRYS_NODISCARD Maybe<css::specified::Ratio> ConsumeUnresolvedRatio(TokenRange &tokens,
                                                        PropertyParserState &state) noexcept;
 
-    KRYS_NODISCARD Maybe<Ratio>
+    KRYS_NODISCARD Maybe<css::specified::Ratio>
       ConsumeUnresolvedRatioWithBothNumeratorAndDenominator(TokenRange &tokens,
                                                             PropertyParserState &state) noexcept;
 

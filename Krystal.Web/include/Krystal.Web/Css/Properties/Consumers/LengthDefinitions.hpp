@@ -24,10 +24,10 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Syntax/ParserMode.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
+#include "Krystal.Web/Css/Syntax/ParserMode.hpp"
 
 namespace krys::web::css
 {
@@ -71,10 +71,11 @@ namespace krys::web::css
   };
 
   template <Range R, typename V>
-  struct ConsumerDefinition<Length<R, V>>
+  struct ConsumerDefinition<css::specified::Length<R, V>>
   {
-    using FunctionToken = FunctionConsumerForCalcValues<Length<R, V>>;
-    using DimensionToken = DimensionConsumer<Length<R, V>, LengthValidator>;
-    using NumberToken = NumberConsumerForUnitlessValues<Length<R, V>, LengthValidator, LengthUnit::Px>;
+    using FunctionToken = FunctionConsumerForCalcValues<css::specified::Length<R, V>>;
+    using DimensionToken = DimensionConsumer<css::specified::Length<R, V>, LengthValidator>;
+    using NumberToken =
+      NumberConsumerForUnitlessValues<css::specified::Length<R, V>, LengthValidator, LengthUnit::Px>;
   };
 }

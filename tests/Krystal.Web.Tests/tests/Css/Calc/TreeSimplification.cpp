@@ -3,7 +3,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/CalcTestUtils.hpp"
 #include "Krystal.Web/Css/Calc/Tree.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericCategory.hpp"
+#include "Krystal.Web/Css/Modules/Values/NumericCategory.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"
 
 namespace krys::web::css::calc::tests
@@ -286,11 +286,11 @@ namespace krys::web::css::calc::tests
                    0.5));
 
     // random() needs a style builder for its base value.
-    auto random = Simplified(
-      OperationNode(Random {.Sharing = Random::SharingFixed {css::Number<css::ClosedUnitRange> {0.5}},
-                            .Min = Num(0.0, UnitType::px),
-                            .Max = Num(10.0, UnitType::px),
-                            .Step = null}));
+    auto random = Simplified(OperationNode(
+      Random {.Sharing = Random::SharingFixed {css::specified::Number<css::ClosedUnitRange> {0.5}},
+              .Min = Num(0.0, UnitType::px),
+              .Max = Num(10.0, UnitType::px),
+              .Step = null}));
     CHECK(get_if<IndirectNode<Random>>(&random));
   }
 

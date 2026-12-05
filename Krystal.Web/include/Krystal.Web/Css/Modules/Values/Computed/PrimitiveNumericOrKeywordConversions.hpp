@@ -30,10 +30,10 @@
 
 namespace krys::web::style
 {
-  template <auto R, typename V, css::PrimitiveKeyword... Ks>
+  template <auto R, typename V, css::specified::PrimitiveKeyword... Ks>
   struct ToCSS<css::computed::PrimitiveNumericOrKeyword<css::computed::LengthPercentage<R, V>, Ks...>>
   {
-    using Result = css::PrimitiveNumericOrKeyword<css::LengthPercentage<R, V>, Ks...>;
+    using Result = css::specified::PrimitiveNumericOrKeyword<css::specified::LengthPercentage<R, V>, Ks...>;
 
     KRYS_NODISCARD Result operator()(
       const css::computed::PrimitiveNumericOrKeyword<css::computed::LengthPercentage<R, V>, Ks...> &value,
@@ -63,7 +63,7 @@ namespace krys::web::style
         { return css::LengthPercentageRaw<R, V> {percentage.Unit, percentage.Value}; },
         [&](const typename css::computed::LengthPercentage<R, V>::Calc &calculation) -> Result
         {
-          return css::UnevaluatedCalc<css::LengthPercentageRaw<R, V>> {
+          return css::specified::UnevaluatedCalc<css::LengthPercentageRaw<R, V>> {
             css::calc::Value::Create(calculation.Calculation(), style)};
         },
         [&]<css::ValueId Id>(const css::KeywordValueConstant<Id> &identifier) -> Result
@@ -71,10 +71,10 @@ namespace krys::web::style
     }
   };
 
-  template <css::Numeric N, css::PrimitiveKeyword... Ks>
-  struct ToStyle<css::PrimitiveNumericOrKeyword<N, Ks...>>
+  template <css::specified::Numeric N, css::specified::PrimitiveKeyword... Ks>
+  struct ToStyle<css::specified::PrimitiveNumericOrKeyword<N, Ks...>>
   {
-    using From = css::PrimitiveNumericOrKeyword<N, Ks...>;
+    using From = css::specified::PrimitiveNumericOrKeyword<N, Ks...>;
     using To = typename ToStyleMapping<From>::type;
 
     template <typename... Rest>

@@ -34,14 +34,14 @@ namespace krys::web::css
   class RatioValue final : public Value
   {
   private:
-    Ratio _ratio;
+    css::specified::Ratio _ratio;
 
-    explicit RatioValue(Ratio &&ratio) noexcept;
+    explicit RatioValue(css::specified::Ratio &&ratio) noexcept;
 
   public:
-    KRYS_NODISCARD static Ref<RatioValue> Create(Ratio ratio) noexcept;
+    KRYS_NODISCARD static Ref<RatioValue> Create(css::specified::Ratio ratio) noexcept;
 
-    KRYS_NODISCARD const Ratio &GetRatio() const noexcept
+    KRYS_NODISCARD const css::specified::Ratio &GetRatio() const noexcept
     {
       return _ratio;
     }

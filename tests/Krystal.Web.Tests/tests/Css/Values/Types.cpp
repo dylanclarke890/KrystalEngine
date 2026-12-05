@@ -23,7 +23,7 @@ namespace krys::web::css::tests
     CHECK(SerialiseForTest(CSSOMString {u8"say \"hi\""}) == u8"\"say \\\"hi\\\"\"");
     CHECK(SerialiseForTest(CSSOMStringAtom {u8"atom"}) == u8"\"atom\"");
     CHECK(SerialiseForTest(keywords::Auto {}) == u8"auto");
-    CHECK(SerialiseForTest(Symbol {SymbolRaw {ValueId::Pi}}) == u8"pi");
+    CHECK(SerialiseForTest(css::specified::Symbol {SymbolRaw {ValueId::Pi}}) == u8"pi");
     CHECK(SerialiseForTest(SymbolRaw {ValueId::E}) == u8"e");
 
     StringBuilder builder;
@@ -80,8 +80,8 @@ namespace krys::web::css::tests
 
   TEST_CASE("Types(computed style dependencies)", "[CSS][Types]")
   {
-    auto dependencies =
-      CollectComputedStyleDependencies(SpaceSeparatedTuple<keywords::Auto, CustomIdentifier, Maybe<Symbol>> {
+    auto dependencies = CollectComputedStyleDependencies(
+      SpaceSeparatedTuple<keywords::Auto, CustomIdentifier, Maybe<css::specified::Symbol>> {
         keywords::Auto {}, Ident(u8"a"), null});
     CHECK(dependencies.IsComputationallyIndependent());
 
@@ -108,9 +108,10 @@ namespace krys::web::css::tests
       return IterationStatus::Continue;
     };
 
-    using Tuple = SpaceSeparatedTuple<keywords::Auto, CustomIdentifier, Symbol, Maybe<CustomIdentifier>>;
-    CHECK(VisitValueChildren(visitor,
-                             Tuple {keywords::Auto {}, Ident(u8"a"), Symbol {SymbolRaw {ValueId::Pi}}, null})
+    using Tuple =
+      SpaceSeparatedTuple<keywords::Auto, CustomIdentifier, css::specified::Symbol, Maybe<CustomIdentifier>>;
+    CHECK(VisitValueChildren(visitor, Tuple {keywords::Auto {}, Ident(u8"a"),
+                                             css::specified::Symbol {SymbolRaw {ValueId::Pi}}, null})
           == IterationStatus::Continue);
     CHECK(VisitValueChildren(visitor, CommaSeparatedList<CustomIdentifier> {Ident(u8"a"), Ident(u8"b")})
           == IterationStatus::Continue);

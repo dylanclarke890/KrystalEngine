@@ -11,11 +11,12 @@ namespace krys::web::css::tests
 {
   namespace
   {
-    using LP = LengthPercentage<>;
+    using LP = css::specified::LengthPercentage<>;
 
-    css::specified::RayFunction MakeRay(Angle<> angle,
+    css::specified::RayFunction MakeRay(css::specified::Angle<> angle,
                                         css::specified::RaySize size = keywords::ClosestSide {},
-                                        Maybe<keywords::Contain> contain = {}, Maybe<Position> position = {})
+                                        Maybe<keywords::Contain> contain = {},
+                                        Maybe<css::specified::Position> position = {})
     {
       return css::specified::RayFunction {
         .Parameters = css::specified::Ray {

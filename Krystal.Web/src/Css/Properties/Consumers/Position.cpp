@@ -85,7 +85,7 @@ namespace krys::web::css::parse_property
     keywords::Top, keywords::Bottom, keywords::YStart, keywords::YEnd,
 
     // Any Axis
-    keywords::Center, LengthPercentage<>>;
+    keywords::Center, css::specified::LengthPercentage<>>;
 
   // MARK: Predicate matching concepts
 
@@ -101,8 +101,8 @@ namespace krys::web::css::parse_property
                                     || SameType<T, keywords::YStart> || SameType<T, keywords::YEnd>;
 
   template <typename T>
-  concept IsVerticalSecondComponent =
-    IsVerticalOnlyComponent<T> || SameType<T, keywords::Center> || SameType<T, LengthPercentage<>>;
+  concept IsVerticalSecondComponent = IsVerticalOnlyComponent<T> || SameType<T, keywords::Center>
+                                      || SameType<T, css::specified::LengthPercentage<>>;
 
   KRYS_NODISCARD static Maybe<PositionUnresolvedComponent>
     ConsumePositionUnresolvedComponent(TokenRange &tokens, PropertyParserState &state) noexcept
@@ -172,7 +172,7 @@ namespace krys::web::css::parse_property
       }
     }
 
-    if (auto lengthPercentage = MetaConsumer<LengthPercentage<>>::Consume(tokens, state))
+    if (auto lengthPercentage = MetaConsumer<css::specified::LengthPercentage<>>::Consume(tokens, state))
     {
       return PositionUnresolvedComponent {krys::move(*lengthPercentage)};
     }
@@ -181,24 +181,37 @@ namespace krys::web::css::parse_property
 
   // The visitors' components are rvalues; by value would be ambiguous with each catch-all `auto &&`.
   // NOLINTBEGIN(cppcoreguidelines-missing-std-forward,cppcoreguidelines-rvalue-reference-param-not-moved)
-  KRYS_NODISCARD static Maybe<Position>
+  KRYS_NODISCARD static Maybe<css::specified::Position>
     PositionUnresolvedFromOneComponent(PositionUnresolvedComponent &&component) noexcept
   {
     // <position-one> = [ left | center | right | top | bottom | x-start | x-end | y-start | y-end |
     // <length-percentage> ]
 
     return krys::SwitchOn(
-      krys::move(component), []<IsHorizontalOnlyComponent C>(C &&component) -> Maybe<Position>
-      { return TwoComponentPositionHorizontalVertical {{krys::move(component)}, {keywords::Center {}}}; },
-      []<IsVerticalOnlyComponent C>(C &&component) -> Maybe<Position>
-      { return TwoComponentPositionHorizontalVertical {{keywords::Center {}}, {krys::move(component)}}; },
-      [](keywords::Center &&) -> Maybe<Position>
-      { return TwoComponentPositionHorizontalVertical {{keywords::Center {}}, {keywords::Center {}}}; },
-      [](LengthPercentage<> &&component) -> Maybe<Position>
-      { return TwoComponentPositionHorizontalVertical {{krys::move(component)}, {keywords::Center {}}}; });
+      krys::move(component),
+      []<IsHorizontalOnlyComponent C>(C &&component) -> Maybe<css::specified::Position>
+      {
+        return css::specified::TwoComponentPositionHorizontalVertical {{krys::move(component)},
+                                                                       {keywords::Center {}}};
+      },
+      []<IsVerticalOnlyComponent C>(C &&component) -> Maybe<css::specified::Position>
+      {
+        return css::specified::TwoComponentPositionHorizontalVertical {{keywords::Center {}},
+                                                                       {krys::move(component)}};
+      },
+      [](keywords::Center &&) -> Maybe<css::specified::Position>
+      {
+        return css::specified::TwoComponentPositionHorizontalVertical {{keywords::Center {}},
+                                                                       {keywords::Center {}}};
+      },
+      [](css::specified::LengthPercentage<> &&component) -> Maybe<css::specified::Position>
+      {
+        return css::specified::TwoComponentPositionHorizontalVertical {{krys::move(component)},
+                                                                       {keywords::Center {}}};
+      });
   }
 
-  KRYS_NODISCARD static Maybe<Position>
+  KRYS_NODISCARD static Maybe<css::specified::Position>
     PositionUnresolvedFromTwoComponents(PositionUnresolvedComponent component1,
                                         PositionUnresolvedComponent component2) noexcept
   {
@@ -212,72 +225,72 @@ namespace krys::web::css::parse_property
 
     return krys::SwitchOn(
       krys::move(component1),
-      [&]<IsHorizontalOnlyComponent C1>(C1 &&component1) -> Maybe<Position>
+      [&]<IsHorizontalOnlyComponent C1>(C1 &&component1) -> Maybe<css::specified::Position>
       {
         // `component2` must be in the set [ top | center | bottom | y-start | y-end | <length-percentage> ]
         return krys::SwitchOn(
           krys::move(component2),
-          [&]<IsVerticalSecondComponent C2>(C2 &&component2) -> Maybe<Position>
+          [&]<IsVerticalSecondComponent C2>(C2 &&component2) -> Maybe<css::specified::Position>
           {
-            return TwoComponentPositionHorizontalVertical {{krys::move(component1)},
-                                                           {krys::move(component2)}};
+            return css::specified::TwoComponentPositionHorizontalVertical {{krys::move(component1)},
+                                                                           {krys::move(component2)}};
           },
-          [](auto &&) -> Maybe<Position> { return {}; });
+          [](auto &&) -> Maybe<css::specified::Position> { return {}; });
       },
-      [&]<IsVerticalOnlyComponent C1>(C1 &&component1) -> Maybe<Position>
+      [&]<IsVerticalOnlyComponent C1>(C1 &&component1) -> Maybe<css::specified::Position>
       {
         // `component2` must be in the set [ left | center | right | x-start | x-end ] (NOTE:
         // <length-percentage> is NOT allowed).
         return krys::SwitchOn(
           krys::move(component2),
-          [&]<IsHorizontalSecondComponent C2>(C2 &&component2) -> Maybe<Position>
+          [&]<IsHorizontalSecondComponent C2>(C2 &&component2) -> Maybe<css::specified::Position>
           {
-            return TwoComponentPositionHorizontalVertical {{krys::move(component2)},
-                                                           {krys::move(component1)}};
+            return css::specified::TwoComponentPositionHorizontalVertical {{krys::move(component2)},
+                                                                           {krys::move(component1)}};
           },
-          [](auto &&) -> Maybe<Position> { return {}; });
+          [](auto &&) -> Maybe<css::specified::Position> { return {}; });
       },
-      [&](keywords::Center &&component1) -> Maybe<Position>
+      [&](keywords::Center &&component1) -> Maybe<css::specified::Position>
       {
         // `component2` can be anything.
         return krys::SwitchOn(
           krys::move(component2),
-          [&]<IsHorizontalOnlyComponent C2>(C2 &&component2) -> Maybe<Position>
+          [&]<IsHorizontalOnlyComponent C2>(C2 &&component2) -> Maybe<css::specified::Position>
           {
-            return TwoComponentPositionHorizontalVertical {{krys::move(component2)},
-                                                           {krys::move(component1)}};
+            return css::specified::TwoComponentPositionHorizontalVertical {{krys::move(component2)},
+                                                                           {krys::move(component1)}};
           },
-          [&]<IsVerticalOnlyComponent C2>(C2 &&component2) -> Maybe<Position>
+          [&]<IsVerticalOnlyComponent C2>(C2 &&component2) -> Maybe<css::specified::Position>
           {
-            return TwoComponentPositionHorizontalVertical {{krys::move(component1)},
-                                                           {krys::move(component2)}};
+            return css::specified::TwoComponentPositionHorizontalVertical {{krys::move(component1)},
+                                                                           {krys::move(component2)}};
           },
-          [&](keywords::Center &&component2) -> Maybe<Position>
+          [&](keywords::Center &&component2) -> Maybe<css::specified::Position>
           {
-            return TwoComponentPositionHorizontalVertical {{krys::move(component1)},
-                                                           {krys::move(component2)}};
+            return css::specified::TwoComponentPositionHorizontalVertical {{krys::move(component1)},
+                                                                           {krys::move(component2)}};
           },
-          [&](LengthPercentage<> &&component2) -> Maybe<Position>
+          [&](css::specified::LengthPercentage<> &&component2) -> Maybe<css::specified::Position>
           {
-            return TwoComponentPositionHorizontalVertical {{krys::move(component1)},
-                                                           {krys::move(component2)}};
+            return css::specified::TwoComponentPositionHorizontalVertical {{krys::move(component1)},
+                                                                           {krys::move(component2)}};
           });
       },
-      [&](LengthPercentage<> &&component1) -> Maybe<Position>
+      [&](css::specified::LengthPercentage<> &&component1) -> Maybe<css::specified::Position>
       {
         // `component2` must be in the set [ top | center | bottom | y-start | y-end | <length-percentage> ]
         return krys::SwitchOn(
           krys::move(component2),
-          [&]<IsVerticalSecondComponent C2>(C2 &&component2) -> Maybe<Position>
+          [&]<IsVerticalSecondComponent C2>(C2 &&component2) -> Maybe<css::specified::Position>
           {
-            return TwoComponentPositionHorizontalVertical {{krys::move(component1)},
-                                                           {krys::move(component2)}};
+            return css::specified::TwoComponentPositionHorizontalVertical {{krys::move(component1)},
+                                                                           {krys::move(component2)}};
           },
-          [](auto &&) -> Maybe<Position> { return {}; });
+          [](auto &&) -> Maybe<css::specified::Position> { return {}; });
       });
   }
 
-  KRYS_NODISCARD static Maybe<Position>
+  KRYS_NODISCARD static Maybe<css::specified::Position>
     PositionUnresolvedFromThreeComponents(PositionUnresolvedComponent component1,
                                           PositionUnresolvedComponent component2,
                                           PositionUnresolvedComponent component3) noexcept
@@ -294,90 +307,90 @@ namespace krys::web::css::parse_property
 
     return krys::SwitchOn(
       krys::move(component1),
-      [&]<IsHorizontalOnlyComponent C1>(C1 &&component1) -> Maybe<Position>
+      [&]<IsHorizontalOnlyComponent C1>(C1 &&component1) -> Maybe<css::specified::Position>
       {
         // `component2` must be in the set [ top | bottom | y-start | y-end | <length-percentage> ]
         return krys::SwitchOn(
           krys::move(component2),
-          [&]<IsVerticalOnlyComponent C2>(C2 &&component2) -> Maybe<Position>
+          [&]<IsVerticalOnlyComponent C2>(C2 &&component2) -> Maybe<css::specified::Position>
           {
             // `component3` must be <length-percentage>
-            if (!std::holds_alternative<LengthPercentage<>>(component3))
+            if (!std::holds_alternative<css::specified::LengthPercentage<>>(component3))
             {
               return {};
             }
-            return ThreeComponentPositionHorizontalVerticalLengthSecond {
+            return css::specified::ThreeComponentPositionHorizontalVerticalLengthSecond {
               {{krys::move(component1)}},
-              {{krys::move(component2), std::get<LengthPercentage<>>(component3)}},
+              {{krys::move(component2), std::get<css::specified::LengthPercentage<>>(component3)}},
             };
           },
-          [&](LengthPercentage<> &&component2) -> Maybe<Position>
+          [&](css::specified::LengthPercentage<> &&component2) -> Maybe<css::specified::Position>
           {
             // `component3` must be in the set [ center | top | bottom | y-start | y-end ]
             return krys::SwitchOn(
               krys::move(component3),
-              [&]<IsVerticalOnlyComponent C3>(C3 &&component3) -> Maybe<Position>
+              [&]<IsVerticalOnlyComponent C3>(C3 &&component3) -> Maybe<css::specified::Position>
               {
-                return ThreeComponentPositionHorizontalVerticalLengthFirst {
+                return css::specified::ThreeComponentPositionHorizontalVerticalLengthFirst {
                   {{krys::move(component1), krys::move(component2)}},
                   {{krys::move(component3)}},
                 };
               },
-              [&](keywords::Center &&component3) -> Maybe<Position>
+              [&](keywords::Center &&component3) -> Maybe<css::specified::Position>
               {
-                return ThreeComponentPositionHorizontalVerticalLengthFirst {
+                return css::specified::ThreeComponentPositionHorizontalVerticalLengthFirst {
                   {{krys::move(component1), krys::move(component2)}},
                   {{krys::move(component3)}},
                 };
               },
-              [](auto &&) -> Maybe<Position> { return {}; });
+              [](auto &&) -> Maybe<css::specified::Position> { return {}; });
           },
-          [](auto &&) -> Maybe<Position> { return {}; });
+          [](auto &&) -> Maybe<css::specified::Position> { return {}; });
       },
-      [&]<IsVerticalOnlyComponent C1>(C1 &&component1) -> Maybe<Position>
+      [&]<IsVerticalOnlyComponent C1>(C1 &&component1) -> Maybe<css::specified::Position>
       {
         // `component2` must be in the set [ left | right | x-start | x-end | <length-percentage> ]
         return krys::SwitchOn(
           krys::move(component2),
-          [&]<IsHorizontalOnlyComponent C2>(C2 &&component2) -> Maybe<Position>
+          [&]<IsHorizontalOnlyComponent C2>(C2 &&component2) -> Maybe<css::specified::Position>
           {
             // `component3` must be <length-percentage>
-            if (!std::holds_alternative<LengthPercentage<>>(component3))
+            if (!std::holds_alternative<css::specified::LengthPercentage<>>(component3))
             {
               return {};
             }
-            return ThreeComponentPositionHorizontalVerticalLengthFirst {
-              {{krys::move(component2), std::get<LengthPercentage<>>(component3)}},
+            return css::specified::ThreeComponentPositionHorizontalVerticalLengthFirst {
+              {{krys::move(component2), std::get<css::specified::LengthPercentage<>>(component3)}},
               {{krys::move(component1)}},
             };
           },
-          [&](LengthPercentage<> &&component2) -> Maybe<Position>
+          [&](css::specified::LengthPercentage<> &&component2) -> Maybe<css::specified::Position>
           {
             // `component3` must be in the set [ center | left | right | x-start | x-end ]
             return krys::SwitchOn(
               krys::move(component3),
-              [&]<IsHorizontalOnlyComponent C3>(C3 &&component3) -> Maybe<Position>
+              [&]<IsHorizontalOnlyComponent C3>(C3 &&component3) -> Maybe<css::specified::Position>
               {
-                return ThreeComponentPositionHorizontalVerticalLengthSecond {
+                return css::specified::ThreeComponentPositionHorizontalVerticalLengthSecond {
                   {{krys::move(component3)}},
                   {{krys::move(component1), krys::move(component2)}},
                 };
               },
-              [&](keywords::Center &&component3) -> Maybe<Position>
+              [&](keywords::Center &&component3) -> Maybe<css::specified::Position>
               {
-                return ThreeComponentPositionHorizontalVerticalLengthSecond {
+                return css::specified::ThreeComponentPositionHorizontalVerticalLengthSecond {
                   {{krys::move(component3)}},
                   {{krys::move(component1), krys::move(component2)}},
                 };
               },
-              [](auto &&) -> Maybe<Position> { return {}; });
+              [](auto &&) -> Maybe<css::specified::Position> { return {}; });
           },
-          [](auto &&) -> Maybe<Position> { return {}; });
+          [](auto &&) -> Maybe<css::specified::Position> { return {}; });
       },
-      [&](keywords::Center &&component1) -> Maybe<Position>
+      [&](keywords::Center &&component1) -> Maybe<css::specified::Position>
       {
         // `component3` must be <length-percentage>
-        if (!std::holds_alternative<LengthPercentage<>>(component3))
+        if (!std::holds_alternative<css::specified::LengthPercentage<>>(component3))
         {
           return {};
         }
@@ -385,30 +398,30 @@ namespace krys::web::css::parse_property
         // `component2` must be in the set [ left | right | x-start | x-end | top | bottom | y-start | y-end ]
         return krys::SwitchOn(
           krys::move(component2),
-          [&]<IsHorizontalOnlyComponent C2>(C2 &&component2) -> Maybe<Position>
+          [&]<IsHorizontalOnlyComponent C2>(C2 &&component2) -> Maybe<css::specified::Position>
           {
-            return ThreeComponentPositionHorizontalVerticalLengthFirst {
-              {{krys::move(component2), std::get<LengthPercentage<>>(component3)}},
+            return css::specified::ThreeComponentPositionHorizontalVerticalLengthFirst {
+              {{krys::move(component2), std::get<css::specified::LengthPercentage<>>(component3)}},
               {{krys::move(component1)}},
             };
           },
-          [&]<IsVerticalOnlyComponent C2>(C2 &&component2) -> Maybe<Position>
+          [&]<IsVerticalOnlyComponent C2>(C2 &&component2) -> Maybe<css::specified::Position>
           {
-            return ThreeComponentPositionHorizontalVerticalLengthSecond {
+            return css::specified::ThreeComponentPositionHorizontalVerticalLengthSecond {
               {{krys::move(component1)}},
-              {{krys::move(component2), std::get<LengthPercentage<>>(component3)}},
+              {{krys::move(component2), std::get<css::specified::LengthPercentage<>>(component3)}},
             };
           },
-          [](auto &&) -> Maybe<Position> { return {}; });
+          [](auto &&) -> Maybe<css::specified::Position> { return {}; });
       },
-      [&](LengthPercentage<> &&) -> Maybe<Position>
+      [&](css::specified::LengthPercentage<> &&) -> Maybe<css::specified::Position>
       {
         // `<length-percentage>` is invalid for the first component of three component position values.
         return {};
       });
   }
 
-  KRYS_NODISCARD static Maybe<Position> PositionUnresolvedFromFourComponents(
+  KRYS_NODISCARD static Maybe<css::specified::Position> PositionUnresolvedFromFourComponents(
     PositionUnresolvedComponent component1, PositionUnresolvedComponent component2,
     PositionUnresolvedComponent component3, PositionUnresolvedComponent component4) noexcept
   {
@@ -418,48 +431,48 @@ namespace krys::web::css::parse_property
     // ]
 
     // `component2` and `component4` must be <length-percentage>
-    if (!std::holds_alternative<LengthPercentage<>>(component2)
-        || !std::holds_alternative<LengthPercentage<>>(component4))
+    if (!std::holds_alternative<css::specified::LengthPercentage<>>(component2)
+        || !std::holds_alternative<css::specified::LengthPercentage<>>(component4))
     {
       return {};
     }
 
     return krys::SwitchOn(
       krys::move(component1),
-      [&]<IsHorizontalOnlyComponent C1>(C1 &&component1) -> Maybe<Position>
+      [&]<IsHorizontalOnlyComponent C1>(C1 &&component1) -> Maybe<css::specified::Position>
       {
         // `component3` must be in the set [ top | bottom | y-start | y-end ]
         return krys::SwitchOn(
           krys::move(component3),
-          [&]<IsVerticalOnlyComponent C3>(C3 &&component3) -> Maybe<Position>
+          [&]<IsVerticalOnlyComponent C3>(C3 &&component3) -> Maybe<css::specified::Position>
           {
-            return FourComponentPositionHorizontalVertical {
-              {{krys::move(component1), std::get<LengthPercentage<>>(component2)}},
-              {{krys::move(component3), std::get<LengthPercentage<>>(component4)}},
+            return css::specified::FourComponentPositionHorizontalVertical {
+              {{krys::move(component1), std::get<css::specified::LengthPercentage<>>(component2)}},
+              {{krys::move(component3), std::get<css::specified::LengthPercentage<>>(component4)}},
             };
           },
-          [](auto &&) -> Maybe<Position> { return {}; });
+          [](auto &&) -> Maybe<css::specified::Position> { return {}; });
       },
-      [&]<IsVerticalOnlyComponent C1>(C1 &&component1) -> Maybe<Position>
+      [&]<IsVerticalOnlyComponent C1>(C1 &&component1) -> Maybe<css::specified::Position>
       {
         // `component3` must be in the set [ left | right | x-start | x-end ]
         return krys::SwitchOn(
           krys::move(component3),
-          [&]<IsHorizontalOnlyComponent C3>(C3 &&component3) -> Maybe<Position>
+          [&]<IsHorizontalOnlyComponent C3>(C3 &&component3) -> Maybe<css::specified::Position>
           {
-            return FourComponentPositionHorizontalVertical {
-              {{krys::move(component3), std::get<LengthPercentage<>>(component4)}},
-              {{krys::move(component1), std::get<LengthPercentage<>>(component2)}},
+            return css::specified::FourComponentPositionHorizontalVertical {
+              {{krys::move(component3), std::get<css::specified::LengthPercentage<>>(component4)}},
+              {{krys::move(component1), std::get<css::specified::LengthPercentage<>>(component2)}},
             };
           },
-          [](auto &&) -> Maybe<Position> { return {}; });
+          [](auto &&) -> Maybe<css::specified::Position> { return {}; });
       },
-      [&](keywords::Center &&) -> Maybe<Position>
+      [&](keywords::Center &&) -> Maybe<css::specified::Position>
       {
         // `center` is invalid for the first component of four component position values.
         return {};
       },
-      [&](LengthPercentage<> &&) -> Maybe<Position>
+      [&](css::specified::LengthPercentage<> &&) -> Maybe<css::specified::Position>
       {
         // `<length-percentage>` is invalid for the first component of four component position values.
         return {};
@@ -468,7 +481,8 @@ namespace krys::web::css::parse_property
 
   // NOLINTEND(cppcoreguidelines-missing-std-forward,cppcoreguidelines-rvalue-reference-param-not-moved)
 
-  Maybe<Position> ConsumePositionUnresolved(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::Position> ConsumePositionUnresolved(TokenRange &tokens,
+                                                            PropertyParserState &state) noexcept
   {
     auto rangeCopy = tokens;
 
@@ -521,7 +535,8 @@ namespace krys::web::css::parse_property
     return position;
   }
 
-  Maybe<Position> ConsumeBackgroundPositionUnresolved(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::Position> ConsumeBackgroundPositionUnresolved(TokenRange &tokens,
+                                                                      PropertyParserState &state) noexcept
   {
     auto rangeCopy = tokens;
 
@@ -582,7 +597,8 @@ namespace krys::web::css::parse_property
     return position;
   }
 
-  Maybe<PositionX> ConsumePositionXUnresolved(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::PositionX> ConsumePositionXUnresolved(TokenRange &tokens,
+                                                              PropertyParserState &state) noexcept
   {
     if (tokens.Peek().Type() == TokenType::Ident)
     {
@@ -592,55 +608,64 @@ namespace krys::web::css::parse_property
         {
           tokens.Discard();
           tokens.DiscardWhitespace();
-          if (auto lengthPercentage = MetaConsumer<LengthPercentage<>>::Consume(tokens, state))
+          if (auto lengthPercentage =
+                MetaConsumer<css::specified::LengthPercentage<>>::Consume(tokens, state))
           {
-            return PositionX {
-              FourComponentPositionHorizontal {{keywords::Left {}, krys::move(*lengthPercentage)}}};
+            return css::specified::PositionX {css::specified::FourComponentPositionHorizontal {
+              {keywords::Left {}, krys::move(*lengthPercentage)}}};
           }
 
-          return PositionX {TwoComponentPositionHorizontal {keywords::Left {}}};
+          return css::specified::PositionX {
+            css::specified::TwoComponentPositionHorizontal {keywords::Left {}}};
         }
         case ValueId::Right:
         {
           tokens.Discard();
           tokens.DiscardWhitespace();
-          if (auto lengthPercentage = MetaConsumer<LengthPercentage<>>::Consume(tokens, state))
+          if (auto lengthPercentage =
+                MetaConsumer<css::specified::LengthPercentage<>>::Consume(tokens, state))
           {
-            return PositionX {
-              FourComponentPositionHorizontal {{keywords::Right {}, krys::move(*lengthPercentage)}}};
+            return css::specified::PositionX {css::specified::FourComponentPositionHorizontal {
+              {keywords::Right {}, krys::move(*lengthPercentage)}}};
           }
 
-          return PositionX {TwoComponentPositionHorizontal {keywords::Right {}}};
+          return css::specified::PositionX {
+            css::specified::TwoComponentPositionHorizontal {keywords::Right {}}};
         }
         case ValueId::XStart:
         {
           tokens.Discard();
           tokens.DiscardWhitespace();
-          if (auto lengthPercentage = MetaConsumer<LengthPercentage<>>::Consume(tokens, state))
+          if (auto lengthPercentage =
+                MetaConsumer<css::specified::LengthPercentage<>>::Consume(tokens, state))
           {
-            return PositionX {
-              FourComponentPositionHorizontal {{keywords::XStart {}, krys::move(*lengthPercentage)}}};
+            return css::specified::PositionX {css::specified::FourComponentPositionHorizontal {
+              {keywords::XStart {}, krys::move(*lengthPercentage)}}};
           }
 
-          return PositionX {TwoComponentPositionHorizontal {keywords::XStart {}}};
+          return css::specified::PositionX {
+            css::specified::TwoComponentPositionHorizontal {keywords::XStart {}}};
         }
         case ValueId::XEnd:
         {
           tokens.Discard();
           tokens.DiscardWhitespace();
-          if (auto lengthPercentage = MetaConsumer<LengthPercentage<>>::Consume(tokens, state))
+          if (auto lengthPercentage =
+                MetaConsumer<css::specified::LengthPercentage<>>::Consume(tokens, state))
           {
-            return PositionX {
-              FourComponentPositionHorizontal {{keywords::XEnd {}, krys::move(*lengthPercentage)}}};
+            return css::specified::PositionX {css::specified::FourComponentPositionHorizontal {
+              {keywords::XEnd {}, krys::move(*lengthPercentage)}}};
           }
 
-          return PositionX {TwoComponentPositionHorizontal {keywords::XEnd {}}};
+          return css::specified::PositionX {
+            css::specified::TwoComponentPositionHorizontal {keywords::XEnd {}}};
         }
         case ValueId::Center:
         {
           tokens.Discard();
           tokens.DiscardWhitespace();
-          return PositionX {TwoComponentPositionHorizontal {keywords::Center {}}};
+          return css::specified::PositionX {
+            css::specified::TwoComponentPositionHorizontal {keywords::Center {}}};
         }
         default:
         {
@@ -649,15 +674,17 @@ namespace krys::web::css::parse_property
       }
     }
 
-    if (auto lengthPercentage = MetaConsumer<LengthPercentage<>>::Consume(tokens, state))
+    if (auto lengthPercentage = MetaConsumer<css::specified::LengthPercentage<>>::Consume(tokens, state))
     {
-      return PositionX {TwoComponentPositionHorizontal {krys::move(*lengthPercentage)}};
+      return css::specified::PositionX {
+        css::specified::TwoComponentPositionHorizontal {krys::move(*lengthPercentage)}};
     }
 
     return {};
   }
 
-  Maybe<PositionY> ConsumePositionYUnresolved(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::PositionY> ConsumePositionYUnresolved(TokenRange &tokens,
+                                                              PropertyParserState &state) noexcept
   {
     if (tokens.Peek().Type() == TokenType::Ident)
     {
@@ -667,55 +694,62 @@ namespace krys::web::css::parse_property
         {
           tokens.Discard();
           tokens.DiscardWhitespace();
-          if (auto lengthPercentage = MetaConsumer<LengthPercentage<>>::Consume(tokens, state))
+          if (auto lengthPercentage =
+                MetaConsumer<css::specified::LengthPercentage<>>::Consume(tokens, state))
           {
-            return PositionY {
-              FourComponentPositionVertical {{keywords::Top {}, krys::move(*lengthPercentage)}}};
+            return css::specified::PositionY {css::specified::FourComponentPositionVertical {
+              {keywords::Top {}, krys::move(*lengthPercentage)}}};
           }
 
-          return PositionY {TwoComponentPositionVertical {keywords::Top {}}};
+          return css::specified::PositionY {css::specified::TwoComponentPositionVertical {keywords::Top {}}};
         }
         case ValueId::Bottom:
         {
           tokens.Discard();
           tokens.DiscardWhitespace();
-          if (auto lengthPercentage = MetaConsumer<LengthPercentage<>>::Consume(tokens, state))
+          if (auto lengthPercentage =
+                MetaConsumer<css::specified::LengthPercentage<>>::Consume(tokens, state))
           {
-            return PositionY {
-              FourComponentPositionVertical {{keywords::Bottom {}, krys::move(*lengthPercentage)}}};
+            return css::specified::PositionY {css::specified::FourComponentPositionVertical {
+              {keywords::Bottom {}, krys::move(*lengthPercentage)}}};
           }
 
-          return PositionY {TwoComponentPositionVertical {keywords::Bottom {}}};
+          return css::specified::PositionY {
+            css::specified::TwoComponentPositionVertical {keywords::Bottom {}}};
         }
         case ValueId::YStart:
         {
           tokens.Discard();
           tokens.DiscardWhitespace();
-          if (auto lengthPercentage = MetaConsumer<LengthPercentage<>>::Consume(tokens, state))
+          if (auto lengthPercentage =
+                MetaConsumer<css::specified::LengthPercentage<>>::Consume(tokens, state))
           {
-            return PositionY {
-              FourComponentPositionVertical {{keywords::YStart {}, krys::move(*lengthPercentage)}}};
+            return css::specified::PositionY {css::specified::FourComponentPositionVertical {
+              {keywords::YStart {}, krys::move(*lengthPercentage)}}};
           }
 
-          return PositionY {TwoComponentPositionVertical {keywords::YStart {}}};
+          return css::specified::PositionY {
+            css::specified::TwoComponentPositionVertical {keywords::YStart {}}};
         }
         case ValueId::YEnd:
         {
           tokens.Discard();
           tokens.DiscardWhitespace();
-          if (auto lengthPercentage = MetaConsumer<LengthPercentage<>>::Consume(tokens, state))
+          if (auto lengthPercentage =
+                MetaConsumer<css::specified::LengthPercentage<>>::Consume(tokens, state))
           {
-            return PositionY {
-              FourComponentPositionVertical {{keywords::YEnd {}, krys::move(*lengthPercentage)}}};
+            return css::specified::PositionY {css::specified::FourComponentPositionVertical {
+              {keywords::YEnd {}, krys::move(*lengthPercentage)}}};
           }
 
-          return PositionY {TwoComponentPositionVertical {keywords::YEnd {}}};
+          return css::specified::PositionY {css::specified::TwoComponentPositionVertical {keywords::YEnd {}}};
         }
         case ValueId::Center:
         {
           tokens.Discard();
           tokens.DiscardWhitespace();
-          return PositionY {TwoComponentPositionVertical {keywords::Center {}}};
+          return css::specified::PositionY {
+            css::specified::TwoComponentPositionVertical {keywords::Center {}}};
         }
         default:
         {
@@ -724,16 +758,17 @@ namespace krys::web::css::parse_property
       }
     }
 
-    if (auto lengthPercentage = MetaConsumer<LengthPercentage<>>::Consume(tokens, state))
+    if (auto lengthPercentage = MetaConsumer<css::specified::LengthPercentage<>>::Consume(tokens, state))
     {
-      return PositionY {TwoComponentPositionVertical {krys::move(*lengthPercentage)}};
+      return css::specified::PositionY {
+        css::specified::TwoComponentPositionVertical {krys::move(*lengthPercentage)}};
     }
 
     return {};
   }
 
-  Maybe<Position> ConsumeOneOrTwoComponentPositionUnresolved(TokenRange &tokens,
-                                                             PropertyParserState &state) noexcept
+  Maybe<css::specified::Position>
+    ConsumeOneOrTwoComponentPositionUnresolved(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     auto rangeCopy = tokens;
 
@@ -766,7 +801,7 @@ namespace krys::web::css::parse_property
     return position;
   }
 
-  Maybe<TwoComponentPositionHorizontal>
+  Maybe<css::specified::TwoComponentPositionHorizontal>
     ConsumeTwoComponentPositionHorizontalUnresolved(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     if (tokens.Peek().Type() == TokenType::Ident)
@@ -777,45 +812,45 @@ namespace krys::web::css::parse_property
         {
           tokens.Discard();
           tokens.DiscardWhitespace();
-          return TwoComponentPositionHorizontal {keywords::Left {}};
+          return css::specified::TwoComponentPositionHorizontal {keywords::Left {}};
         }
         case ValueId::Right:
         {
           tokens.Discard();
           tokens.DiscardWhitespace();
-          return TwoComponentPositionHorizontal {keywords::Right {}};
+          return css::specified::TwoComponentPositionHorizontal {keywords::Right {}};
         }
         case ValueId::XStart:
         {
           tokens.Discard();
           tokens.DiscardWhitespace();
-          return TwoComponentPositionHorizontal {keywords::XStart {}};
+          return css::specified::TwoComponentPositionHorizontal {keywords::XStart {}};
         }
         case ValueId::XEnd:
         {
           tokens.Discard();
           tokens.DiscardWhitespace();
-          return TwoComponentPositionHorizontal {keywords::XEnd {}};
+          return css::specified::TwoComponentPositionHorizontal {keywords::XEnd {}};
         }
         case ValueId::Center:
         {
           tokens.Discard();
           tokens.DiscardWhitespace();
-          return TwoComponentPositionHorizontal {keywords::Center {}};
+          return css::specified::TwoComponentPositionHorizontal {keywords::Center {}};
         }
         default: return {};
       }
     }
 
-    if (auto lengthPercentage = MetaConsumer<LengthPercentage<>>::Consume(tokens, state))
+    if (auto lengthPercentage = MetaConsumer<css::specified::LengthPercentage<>>::Consume(tokens, state))
     {
-      return TwoComponentPositionHorizontal {krys::move(*lengthPercentage)};
+      return css::specified::TwoComponentPositionHorizontal {krys::move(*lengthPercentage)};
     }
 
     return {};
   }
 
-  Maybe<TwoComponentPositionVertical>
+  Maybe<css::specified::TwoComponentPositionVertical>
     ConsumeTwoComponentPositionVerticalUnresolved(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     if (tokens.Peek().Type() == TokenType::Ident)
@@ -826,31 +861,31 @@ namespace krys::web::css::parse_property
         {
           tokens.Discard();
           tokens.DiscardWhitespace();
-          return TwoComponentPositionVertical {keywords::Bottom {}};
+          return css::specified::TwoComponentPositionVertical {keywords::Bottom {}};
         }
         case ValueId::Top:
         {
           tokens.Discard();
           tokens.DiscardWhitespace();
-          return TwoComponentPositionVertical {keywords::Top {}};
+          return css::specified::TwoComponentPositionVertical {keywords::Top {}};
         }
         case ValueId::YStart:
         {
           tokens.Discard();
           tokens.DiscardWhitespace();
-          return TwoComponentPositionVertical {keywords::YStart {}};
+          return css::specified::TwoComponentPositionVertical {keywords::YStart {}};
         }
         case ValueId::YEnd:
         {
           tokens.Discard();
           tokens.DiscardWhitespace();
-          return TwoComponentPositionVertical {keywords::YEnd {}};
+          return css::specified::TwoComponentPositionVertical {keywords::YEnd {}};
         }
         case ValueId::Center:
         {
           tokens.Discard();
           tokens.DiscardWhitespace();
-          return TwoComponentPositionVertical {keywords::Center {}};
+          return css::specified::TwoComponentPositionVertical {keywords::Center {}};
         }
         default:
         {
@@ -859,9 +894,9 @@ namespace krys::web::css::parse_property
       }
     }
 
-    if (auto lengthPercentage = MetaConsumer<LengthPercentage<>>::Consume(tokens, state))
+    if (auto lengthPercentage = MetaConsumer<css::specified::LengthPercentage<>>::Consume(tokens, state))
     {
-      return TwoComponentPositionVertical {krys::move(*lengthPercentage)};
+      return css::specified::TwoComponentPositionVertical {krys::move(*lengthPercentage)};
     }
 
     return {};

@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/Modules/Values/Specified/Position.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
   bool IsCenterPosition(const Position &position) noexcept
   {
@@ -44,34 +44,50 @@ namespace krys::web::css
                              { return isCenter(get<0>(components)) && isCenter(get<1>(components)); },
                              [&](const auto &) { return false; });
   }
+}
 
+namespace krys::web::css::specified
+{
   namespace
   {
-    TwoComponentPositionHorizontal ToTwoComponent(const ThreeComponentPositionHorizontal &component) noexcept
+    css::specified::TwoComponentPositionHorizontal
+      ToTwoComponent(const css::specified::ThreeComponentPositionHorizontal &component) noexcept
     {
       return krys::SwitchOn(component.Offset,
-                            [](auto keyword) -> TwoComponentPositionHorizontal { return {keyword}; });
+                            [](auto keyword) -> css::specified::TwoComponentPositionHorizontal
+                            { return {keyword}; });
     }
 
-    TwoComponentPositionVertical ToTwoComponent(const ThreeComponentPositionVertical &component) noexcept
+    css::specified::TwoComponentPositionVertical
+      ToTwoComponent(const css::specified::ThreeComponentPositionVertical &component) noexcept
     {
-      return krys::SwitchOn(component.Offset,
-                            [](auto keyword) -> TwoComponentPositionVertical { return {keyword}; });
+      return krys::SwitchOn(component.Offset, [](auto keyword) -> css::specified::TwoComponentPositionVertical
+                            { return {keyword}; });
     }
   }
 
-  Pair<PositionX, PositionY> Split(Position position) noexcept
+  Pair<css::specified::PositionX, css::specified::PositionY> Split(css::specified::Position position) noexcept
   {
     // PositionX and PositionY don't utilize the three component variants, so the non-length containing item
     // must be converted to its two component variant.
 
     return krys::SwitchOn(
-      krys::move(position.Value), [&](const auto &components) -> Pair<PositionX, PositionY>
-      { return {PositionX(get<0>(components)), PositionY(get<1>(components))}; },
-      [&](const ThreeComponentPositionHorizontalVerticalLengthFirst &components) -> Pair<PositionX, PositionY>
-      { return {PositionX(get<0>(components)), PositionY(ToTwoComponent(get<1>(components)))}; },
-      [&](
-        const ThreeComponentPositionHorizontalVerticalLengthSecond &components) -> Pair<PositionX, PositionY>
-      { return {PositionX(ToTwoComponent(get<0>(components))), PositionY(get<1>(components))}; });
+      krys::move(position.Value),
+      [&](const auto &components) -> Pair<css::specified::PositionX, css::specified::PositionY>
+      {
+        return {css::specified::PositionX(get<0>(components)), css::specified::PositionY(get<1>(components))};
+      },
+      [&](const css::specified::ThreeComponentPositionHorizontalVerticalLengthFirst &components)
+        -> Pair<css::specified::PositionX, css::specified::PositionY>
+      {
+        return {css::specified::PositionX(get<0>(components)),
+                css::specified::PositionY(ToTwoComponent(get<1>(components)))};
+      },
+      [&](const css::specified::ThreeComponentPositionHorizontalVerticalLengthSecond &components)
+        -> Pair<css::specified::PositionX, css::specified::PositionY>
+      {
+        return {css::specified::PositionX(ToTwoComponent(get<0>(components))),
+                css::specified::PositionY(get<1>(components))};
+      });
   }
 }

@@ -41,7 +41,7 @@ namespace krys::web::css
   };
 
   template <>
-  struct ConsumerDefinition<Symbol>
+  struct ConsumerDefinition<css::specified::Symbol>
   {
     using IdentToken = SymbolKnownTokenTypeIdentConsumer;
   };

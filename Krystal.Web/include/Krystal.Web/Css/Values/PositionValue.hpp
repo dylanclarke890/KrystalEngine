@@ -34,14 +34,14 @@ namespace krys::web::css
   class PositionValue final : public Value
   {
   private:
-    Position _position;
+    css::specified::Position _position;
 
-    explicit PositionValue(Position &&position) noexcept;
+    explicit PositionValue(css::specified::Position &&position) noexcept;
 
   public:
-    KRYS_NODISCARD static Ref<PositionValue> Create(Position position) noexcept;
+    KRYS_NODISCARD static Ref<PositionValue> Create(css::specified::Position position) noexcept;
 
-    KRYS_NODISCARD const Position &GetPosition() const noexcept
+    KRYS_NODISCARD const css::specified::Position &GetPosition() const noexcept
     {
       return _position;
     }
@@ -58,14 +58,14 @@ namespace krys::web::css
   class PositionXValue final : public Value
   {
   private:
-    PositionX _position;
+    css::specified::PositionX _position;
 
-    explicit PositionXValue(PositionX &&position) noexcept;
+    explicit PositionXValue(css::specified::PositionX &&position) noexcept;
 
   public:
-    KRYS_NODISCARD static Ref<PositionXValue> Create(PositionX position) noexcept;
+    KRYS_NODISCARD static Ref<PositionXValue> Create(css::specified::PositionX position) noexcept;
 
-    KRYS_NODISCARD const PositionX &GetPosition() const noexcept
+    KRYS_NODISCARD const css::specified::PositionX &GetPosition() const noexcept
     {
       return _position;
     }
@@ -82,14 +82,14 @@ namespace krys::web::css
   class PositionYValue final : public Value
   {
   private:
-    PositionY _position;
+    css::specified::PositionY _position;
 
-    explicit PositionYValue(PositionY &&position) noexcept;
+    explicit PositionYValue(css::specified::PositionY &&position) noexcept;
 
   public:
-    KRYS_NODISCARD static Ref<PositionYValue> Create(PositionY position) noexcept;
+    KRYS_NODISCARD static Ref<PositionYValue> Create(css::specified::PositionY position) noexcept;
 
-    KRYS_NODISCARD const PositionY &GetPosition() const noexcept
+    KRYS_NODISCARD const css::specified::PositionY &GetPosition() const noexcept
     {
       return _position;
     }

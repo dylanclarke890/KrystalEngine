@@ -7,10 +7,10 @@ namespace krys::web::css::tests
 {
   namespace
   {
-    Url ImageUrl(utf8_stringview url)
+    css::specified::Url ImageUrl(utf8_stringview url)
     {
-      return *CompleteUrl(CSSOMString {url},
-                          ParserContext {ParserMode::HTMLStandard, net::Url {u8"https://example.com/"}});
+      return *css::specified::CompleteUrl(
+        CSSOMString {url}, ParserContext {ParserMode::HTMLStandard, net::Url {u8"https://example.com/"}});
     }
   }
 

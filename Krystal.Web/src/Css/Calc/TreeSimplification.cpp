@@ -36,8 +36,8 @@
 #include "Krystal.Web/Css/Calc/TreeNumericIdentity.hpp"
 #include "Krystal.Web/Css/Calc/TreeTraversal.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericCategory.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/Units.hpp"
+#include "Krystal.Web/Css/Modules/Values/NumericCategory.hpp"
+#include "Krystal.Web/Css/Modules/Values/Units.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"
 #include "Krystal.Web/Style/AnchorPositionEvaluator.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
@@ -1582,8 +1582,10 @@ namespace krys::web::css::calc
           [&](const Random::SharingFixed &sharingFixed) -> Maybe<double>
           {
             return sharingFixed.Value.SwitchOn(
-              [](const css::Number<css::ClosedUnitRange>::Raw &raw) -> Maybe<double> { return raw.Value; },
-              [](const css::Number<css::ClosedUnitRange>::Calc &) -> Maybe<double> { return null; });
+              [](const css::specified::Number<css::ClosedUnitRange>::Raw &raw) -> Maybe<double>
+              { return raw.Value; },
+              [](const css::specified::Number<css::ClosedUnitRange>::Calc &) -> Maybe<double>
+              { return null; });
           });
         if (!randomBaseValue)
         {

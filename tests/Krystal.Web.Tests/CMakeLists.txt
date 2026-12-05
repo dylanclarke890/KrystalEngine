@@ -312,13 +312,13 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Values/Computed/Position.cpp
   tests/Css/Modules/Values/Computed/PrimitiveNumeric.cpp
   tests/Css/Modules/Values/Computed/Url.cpp
-  tests/Css/Modules/Values/Specified/NumericRaw.cpp
+  tests/Css/Modules/Values/NumericRaw.cpp
   tests/Css/Modules/Values/Specified/NumericTypesSerialisation.cpp
   tests/Css/Modules/Values/Specified/Position.cpp
   tests/Css/Modules/Values/Specified/PrimitiveNumeric.cpp
   tests/Css/Modules/Values/Specified/Ratio.cpp
-  tests/Css/Modules/Values/Specified/Units.cpp
   tests/Css/Modules/Values/Specified/Url.cpp
+  tests/Css/Modules/Values/Units.cpp
   tests/Css/Modules/Viewport/ViewportComputed.cpp
   tests/Css/Modules/WillChange/WillChangeComputed.cpp
   tests/Css/Modules/WillChange/WillChangeParsing.cpp

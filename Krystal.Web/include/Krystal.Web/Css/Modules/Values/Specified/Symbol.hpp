@@ -35,7 +35,10 @@ namespace krys::web::css
 
     constexpr bool operator==(const SymbolRaw &) const = default;
   };
+}
 
+namespace krys::web::css::specified
+{
   struct Symbol
   {
     using Raw = SymbolRaw;
@@ -53,7 +56,10 @@ namespace krys::web::css
   struct IsSymbol : public IntegralConstant<bool, SameType<T, Symbol>>
   {
   };
+}
 
+namespace krys::web::css
+{
   template <>
   struct Serialiser<SymbolRaw>
   {
@@ -62,10 +68,10 @@ namespace krys::web::css
   };
 
   template <>
-  struct Serialiser<Symbol>
+  struct Serialiser<css::specified::Symbol>
   {
     void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const Symbol &value) noexcept;
+                    const css::specified::Symbol &value) noexcept;
   };
 
   template <>
@@ -77,9 +83,9 @@ namespace krys::web::css
   };
 
   template <>
-  struct ComputedStyleDependenciesCollector<Symbol>
+  struct ComputedStyleDependenciesCollector<css::specified::Symbol>
   {
-    constexpr void operator()(ComputedStyleDependencies &, const Symbol &) noexcept
+    constexpr void operator()(ComputedStyleDependencies &, const css::specified::Symbol &) noexcept
     {
     }
   };
@@ -95,10 +101,10 @@ namespace krys::web::css
   };
 
   template <>
-  struct ValueChildrenVisitor<Symbol>
+  struct ValueChildrenVisitor<css::specified::Symbol>
   {
     KRYS_NODISCARD constexpr IterationStatus operator()(const Func<IterationStatus(css::Value &)> &,
-                                                        const Symbol &) noexcept
+                                                        const css::specified::Symbol &) noexcept
     {
       return IterationStatus::Continue;
     }

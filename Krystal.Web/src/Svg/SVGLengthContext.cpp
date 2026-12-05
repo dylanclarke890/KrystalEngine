@@ -319,7 +319,7 @@ namespace krys::web
     }
   }
 
-  ExceptionOr<css::LengthPercentage<>>
+  ExceptionOr<css::specified::LengthPercentage<>>
     SVGLengthContext::ResolveValueFromUserUnits(float value, const css::LengthPercentageUnit &targetUnit,
                                                 SVGLengthMode lengthMode) const noexcept
   {
@@ -332,7 +332,7 @@ namespace krys::web
         {
           return percent.ReleaseException();
         }
-        return css::LengthPercentage<>(targetUnit, percent.ReleaseValue());
+        return css::specified::LengthPercentage<>(targetUnit, percent.ReleaseValue());
       }
 
       case css::LengthPercentageUnit::Ex:
@@ -342,7 +342,7 @@ namespace krys::web
         {
           return exVal.ReleaseException();
         }
-        return css::LengthPercentage<>(targetUnit, exVal.ReleaseValue());
+        return css::specified::LengthPercentage<>(targetUnit, exVal.ReleaseValue());
       }
 
       default:
@@ -361,7 +361,7 @@ namespace krys::web
           return Exception {ExceptionCode::NotSupportedError};
         }
 
-        return css::LengthPercentage<>(targetUnit, value / pxPerUnit);
+        return css::specified::LengthPercentage<>(targetUnit, value / pxPerUnit);
       }
     }
   }

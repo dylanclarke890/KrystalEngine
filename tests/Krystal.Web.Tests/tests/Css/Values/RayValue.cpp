@@ -6,7 +6,7 @@ namespace krys::web::css::tests
 {
   namespace
   {
-    css::specified::RayFunction MakeRay(Angle<> angle,
+    css::specified::RayFunction MakeRay(css::specified::Angle<> angle,
                                         css::specified::RaySize size = keywords::ClosestSide {})
     {
       return css::specified::RayFunction {.Parameters =

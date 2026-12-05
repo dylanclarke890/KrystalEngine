@@ -332,8 +332,10 @@ namespace krys::web::css::cq
           TokenRange tokens {Span<const Token>(substituted->Tokens())};
           tokens.DiscardWhitespace();
           auto state = PropertyParserState {.Context = StrictParserContext()};
-          auto value = PrimitiveValueResolver<Number<>, Percentage<>, Length<>, Angle<>, Time<>, Frequency<>,
-                                              Resolution<>>::ConsumeAndResolve(tokens, state);
+          auto value = PrimitiveValueResolver<css::specified::Number<>, css::specified::Percentage<>,
+                                              css::specified::Length<>, css::specified::Angle<>,
+                                              css::specified::Time<>, css::specified::Frequency<>,
+                                              css::specified::Resolution<>>::ConsumeAndResolve(tokens, state);
           tokens.DiscardWhitespace();
           if (!value || !tokens.IsAtEnd())
           {

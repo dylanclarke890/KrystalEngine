@@ -32,19 +32,12 @@ namespace krys::web::css
 {
   class SymbolTable;
 
-  // MARK: - Requires Conversion Data
-
-  KRYS_NODISCARD inline bool RequiresConversionData(const Numeric auto &primitive) noexcept
-  {
-    return krys::SwitchOn(primitive, [&](const auto &value) { return RequiresConversionData(value); });
-  }
-
   // MARK: - Evaluation
 
   // FIXME: Remove "EvaluateCalc" family of functions once color code has moved to the "ToStyle" family of
   // functions.
 
-  template <Calc T>
+  template <css::specified::Calc T>
   KRYS_NODISCARD typename T::Raw EvaluateCalc(const T &calc, NoConversionDataRequiredTag tag,
                                               const SymbolTable &symbolTable) noexcept
   {
@@ -76,7 +69,7 @@ namespace krys::web::css
                           });
   }
 
-  template <Numeric T>
+  template <css::specified::Numeric T>
   KRYS_NODISCARD T EvaluateCalcIfNoConversionDataRequired(const T &component,
                                                           const SymbolTable &symbolTable) noexcept
   {
@@ -98,10 +91,5 @@ namespace krys::web::css
   {
     return component ? std::make_optional(EvaluateCalcIfNoConversionDataRequired(*component, symbolTable))
                      : null;
-  }
-
-  KRYS_NODISCARD inline bool IsUnevaluatedCalc(const Numeric auto &value) noexcept
-  {
-    return krys::SwitchOn(value, [&](const auto &alternative) { return IsUnevaluatedCalc(alternative); });
   }
 }

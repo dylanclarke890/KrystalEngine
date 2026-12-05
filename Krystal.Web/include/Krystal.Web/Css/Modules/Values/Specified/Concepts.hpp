@@ -27,7 +27,7 @@
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/Range.hpp"
+#include "Krystal.Web/Css/Modules/Values/Range.hpp"
 #include "Krystal.Web/Css/Values/Concepts.hpp"
 #include <tuple>
 
@@ -87,7 +87,10 @@ namespace krys::web::css
   template <typename T>
   concept NumericRaw =
     DerivedFrom<T, PrimitiveNumericRaw<T::Range, typename T::UnitType, typename T::ResolvedValueType>>;
+}
 
+namespace krys::web::css::specified
+{
   // Forward declaration of PrimitiveNumeric needed to create a hard constraint for the Numeric concept
   // below.
   template <NumericRaw>

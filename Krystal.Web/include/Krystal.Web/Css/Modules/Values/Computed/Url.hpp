@@ -40,7 +40,7 @@ namespace krys::web::css::computed
   struct Url
   {
     net::Url Resolved;
-    css::UrlModifiers Modifiers;
+    css::specified::UrlModifiers Modifiers;
 
     KRYS_NODISCARD bool operator==(const Url &) const noexcept = default;
   };
@@ -64,19 +64,19 @@ namespace krys::web::css::computed
 namespace krys::web::style
 {
   /// @brief Special conversion function for use by filters and font-face code.
-  KRYS_NODISCARD css::computed::Url ToStyleWithScriptExecutionContext(const css::Url &,
+  KRYS_NODISCARD css::computed::Url ToStyleWithScriptExecutionContext(const css::specified::Url &,
                                                                       const Document &) noexcept;
 
   template <>
   struct ToCSS<css::computed::Url>
   {
-    KRYS_NODISCARD css::Url operator()(const css::computed::Url &, const RenderStyle &) noexcept;
+    KRYS_NODISCARD css::specified::Url operator()(const css::computed::Url &, const RenderStyle &) noexcept;
   };
 
   template <>
-  struct ToStyle<css::Url>
+  struct ToStyle<css::specified::Url>
   {
-    KRYS_NODISCARD css::computed::Url operator()(const css::Url &, const BuilderState &) noexcept;
+    KRYS_NODISCARD css::computed::Url operator()(const css::specified::Url &, const BuilderState &) noexcept;
   };
 
   // `Url` is special-cased to return a `css::UrlValue`.
@@ -94,13 +94,10 @@ namespace krys::web::style
   };
 }
 
-namespace krys::web::css::computed
-{
-  // MARK: Serialisation
-}
-
 namespace krys::web::style
 {
+  // MARK: Serialisation
+
   template <>
   struct Serialiser<css::computed::Url>
   {

@@ -13,7 +13,7 @@ namespace krys::web::css::tests
     Ref<Value> Option(utf8_stringview url, double resolution)
     {
       return ImageSetOptionValue::Create(
-        ImageValue::Create(*CompleteUrl(
+        ImageValue::Create(*css::specified::CompleteUrl(
           CSSOMString {url}, ParserContext {ParserMode::HTMLStandard, net::Url {u8"https://example.com/"}})),
         PrimitiveValue::Create(resolution, UnitType::x));
     }

@@ -152,7 +152,8 @@ namespace krys::web::css::parse_property
 
       // If we have the `fixed` keyword but the range is not at the end, the next token must be a integer.
       // If it's not, this value is invalid.
-      auto firstSymbolValue = PrimitiveValueResolver<Integer<>>::ConsumeAndResolve(tokens, state);
+      auto firstSymbolValue =
+        PrimitiveValueResolver<css::specified::Integer<>>::ConsumeAndResolve(tokens, state);
       if (!firstSymbolValue)
       {
         return nullptr;
@@ -188,7 +189,7 @@ namespace krys::web::css::parse_property
         return infinite;
       }
 
-      if (auto integer = PrimitiveValueResolver<Integer<>>::ConsumeAndResolve(tokens, state))
+      if (auto integer = PrimitiveValueResolver<css::specified::Integer<>>::ConsumeAndResolve(tokens, state))
       {
         return integer;
       }
@@ -247,7 +248,8 @@ namespace krys::web::css::parse_property
       tokens,
       [&lastWeight](auto &tokens, auto &state) -> RefPtr<Value>
       {
-        auto integer = PrimitiveValueResolver<Integer<NonNegative>>::ConsumeAndResolve(tokens, state);
+        auto integer =
+          PrimitiveValueResolver<css::specified::Integer<NonNegative>>::ConsumeAndResolve(tokens, state);
         auto symbol = PropertyParsing::ConsumeSymbol(tokens, state);
         if (!integer)
         {
@@ -256,7 +258,8 @@ namespace krys::web::css::parse_property
             return nullptr;
           }
 
-          integer = PrimitiveValueResolver<Integer<NonNegative>>::ConsumeAndResolve(tokens, state);
+          integer =
+            PrimitiveValueResolver<css::specified::Integer<NonNegative>>::ConsumeAndResolve(tokens, state);
           if (!integer)
           {
             return nullptr;

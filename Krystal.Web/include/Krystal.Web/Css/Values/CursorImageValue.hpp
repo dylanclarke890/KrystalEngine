@@ -28,7 +28,7 @@ namespace krys::web::css
     /// @brief Two numbers, the x and y of the point in the image that is the pointer's position.
     RefPtr<ValuePair> _hotSpot;
     /// @brief The image's URL, kept for the style image; none for an `image-set()`.
-    css::Url _originalUrl;
+    css::specified::Url _originalUrl;
 
   public:
     ~CursorImageValue() noexcept;
@@ -38,7 +38,7 @@ namespace krys::web::css
 
     /// @brief The cursor image @p image with @p originalUrl, as a computed style gives back.
     KRYS_NODISCARD static Ref<CursorImageValue> Create(Ref<Value> image, RefPtr<ValuePair> hotSpot,
-                                                       css::Url originalUrl) noexcept;
+                                                       css::specified::Url originalUrl) noexcept;
 
     /// @brief The style image for this value, with its hot spot truncated to whole pixels.
     /// @return Null if @p state can't make a style image of the image.
@@ -55,7 +55,7 @@ namespace krys::web::css
       CustomVisitChildren(KRYS_NOESCAPE const Func<IterationStatus(Value &)> &func) const noexcept;
 
   private:
-    CursorImageValue(Ref<Value> image, RefPtr<ValuePair> hotSpot, css::Url originalUrl) noexcept;
+    CursorImageValue(Ref<Value> image, RefPtr<ValuePair> hotSpot, css::specified::Url originalUrl) noexcept;
   };
 }
 

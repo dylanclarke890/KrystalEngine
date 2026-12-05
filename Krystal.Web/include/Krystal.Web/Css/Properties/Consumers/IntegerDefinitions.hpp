@@ -79,9 +79,9 @@ namespace krys::web::css
   };
 
   template <Range R, typename IntType>
-  struct ConsumerDefinition<Integer<R, IntType>>
+  struct ConsumerDefinition<css::specified::Integer<R, IntType>>
   {
-    using FunctionToken = FunctionConsumerForCalcValues<Integer<R, IntType>>;
-    using NumberToken = NumberConsumerForIntegerValues<Integer<R, IntType>, IntegerValidator>;
+    using FunctionToken = FunctionConsumerForCalcValues<css::specified::Integer<R, IntType>>;
+    using NumberToken = NumberConsumerForIntegerValues<css::specified::Integer<R, IntType>, IntegerValidator>;
   };
 }

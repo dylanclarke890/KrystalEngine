@@ -64,7 +64,7 @@ namespace krys::web::css::parse_property
     // Stash args so we can re-parse if we get `jump-none`.
     auto stashedArgs = args;
 
-    auto steps = MetaConsumer<Integer<Range {1, Range::Inf}>>::Consume(args, state);
+    auto steps = MetaConsumer<css::specified::Integer<Range {1, Range::Inf}>>::Consume(args, state);
     if (!steps)
     {
       return {};
@@ -93,7 +93,8 @@ namespace krys::web::css::parse_property
           //  case it must be a positive integer greater than 1."
 
           // Re-parse `steps` to account for different type requirement.
-          auto stepsJumpNone = MetaConsumer<Integer<Range {2, Range::Inf}>>::Consume(stashedArgs, state);
+          auto stepsJumpNone =
+            MetaConsumer<css::specified::Integer<Range {2, Range::Inf}>>::Consume(stashedArgs, state);
           if (!stepsJumpNone)
           {
             return {};
@@ -147,13 +148,13 @@ namespace krys::web::css::parse_property
   {
     // <linear-easing-function-stop-length> = <percentage>{0,2}
 
-    auto input = MetaConsumer<Percentage<>>::Consume(args, state);
+    auto input = MetaConsumer<css::specified::Percentage<>>::Consume(args, state);
     if (!input)
     {
       return {};
     }
 
-    auto extra = MetaConsumer<Percentage<>>::Consume(args, state);
+    auto extra = MetaConsumer<css::specified::Percentage<>>::Consume(args, state);
 
     return css::specified::LinearEasingParameters::Stop::Length {.Input = krys::move(*input),
                                                                  .Extra = krys::move(extra)};
@@ -164,7 +165,7 @@ namespace krys::web::css::parse_property
   {
     // <linear-easing-function-stop> = <number> && <percentage>{0,2}
 
-    auto output = MetaConsumer<Number<>>::Consume(args, state);
+    auto output = MetaConsumer<css::specified::Number<>>::Consume(args, state);
     if (!output)
     {
       return {};
@@ -232,7 +233,7 @@ namespace krys::web::css::parse_property
     auto rangeCopy = tokens;
     auto args = ConsumeFunction(rangeCopy);
 
-    auto x1 = MetaConsumer<Number<ClosedUnitRange>>::Consume(args, state);
+    auto x1 = MetaConsumer<css::specified::Number<ClosedUnitRange>>::Consume(args, state);
     if (!x1)
     {
       return {};
@@ -243,7 +244,7 @@ namespace krys::web::css::parse_property
       return {};
     }
 
-    auto y1 = MetaConsumer<Number<>>::Consume(args, state);
+    auto y1 = MetaConsumer<css::specified::Number<>>::Consume(args, state);
     if (!y1)
     {
       return {};
@@ -254,7 +255,7 @@ namespace krys::web::css::parse_property
       return {};
     }
 
-    auto x2 = MetaConsumer<Number<ClosedUnitRange>>::Consume(args, state);
+    auto x2 = MetaConsumer<css::specified::Number<ClosedUnitRange>>::Consume(args, state);
     if (!x2)
     {
       return {};
@@ -265,7 +266,7 @@ namespace krys::web::css::parse_property
       return {};
     }
 
-    auto y2 = MetaConsumer<Number<>>::Consume(args, state);
+    auto y2 = MetaConsumer<css::specified::Number<>>::Consume(args, state);
     if (!y2)
     {
       return {};
@@ -304,26 +305,29 @@ namespace krys::web::css::parse_property
     auto rangeCopy = tokens;
     auto args = ConsumeFunction(rangeCopy);
 
-    auto mass = MetaConsumer<Number<css::specified::SpringEasingParameters::Positive>>::Consume(args, state);
+    auto mass =
+      MetaConsumer<css::specified::Number<css::specified::SpringEasingParameters::Positive>>::Consume(args,
+                                                                                                      state);
     if (!mass)
     {
       return {};
     }
 
     auto stiffness =
-      MetaConsumer<Number<css::specified::SpringEasingParameters::Positive>>::Consume(args, state);
+      MetaConsumer<css::specified::Number<css::specified::SpringEasingParameters::Positive>>::Consume(args,
+                                                                                                      state);
     if (!stiffness)
     {
       return {};
     }
 
-    auto damping = MetaConsumer<Number<NonNegative>>::Consume(args, state);
+    auto damping = MetaConsumer<css::specified::Number<NonNegative>>::Consume(args, state);
     if (!damping)
     {
       return {};
     }
 
-    auto initialVelocity = MetaConsumer<Number<>>::Consume(args, state);
+    auto initialVelocity = MetaConsumer<css::specified::Number<>>::Consume(args, state);
     if (!initialVelocity)
     {
       return {};
@@ -390,15 +394,17 @@ namespace krys::web::css::parse_property
       {
         tokens.Discard();
         tokens.DiscardWhitespace();
-        return css::specified::EasingFunction {css::specified::StepsEasingFunction {
-          .Parameters = {css::specified::StepsEasingParameters::Start {Integer<Range {1, Range::Inf}> {1}}}}};
+        return css::specified::EasingFunction {
+          css::specified::StepsEasingFunction {.Parameters = {css::specified::StepsEasingParameters::Start {
+                                                 css::specified::Integer<Range {1, Range::Inf}> {1}}}}};
       }
       case ValueId::StepEnd:
       {
         tokens.Discard();
         tokens.DiscardWhitespace();
-        return css::specified::EasingFunction {css::specified::StepsEasingFunction {
-          .Parameters = {css::specified::StepsEasingParameters::End {Integer<Range {1, Range::Inf}> {1}}}}};
+        return css::specified::EasingFunction {
+          css::specified::StepsEasingFunction {.Parameters = {css::specified::StepsEasingParameters::End {
+                                                 css::specified::Integer<Range {1, Range::Inf}> {1}}}}};
       }
       default:
       {

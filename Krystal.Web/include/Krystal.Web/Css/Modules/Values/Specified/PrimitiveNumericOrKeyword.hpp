@@ -29,7 +29,7 @@
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumeric.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
   template <Numeric, PrimitiveKeyword...>
   struct PrimitiveNumericOrKeyword;
@@ -38,10 +38,10 @@ namespace krys::web::css
 namespace krys
 {
   template <typename N, typename... Ks>
-  struct MarkableTraits<krys::web::css::PrimitiveNumericOrKeyword<N, Ks...>>;
+  struct MarkableTraits<krys::web::css::specified::PrimitiveNumericOrKeyword<N, Ks...>>;
 }
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
   // MARK: Primitive Numeric or Keyword
 
@@ -279,25 +279,29 @@ namespace krys::web::css
       return _data.AsCalc();
     }
   };
+}
 
+namespace krys::web::css
+{
   template <typename N, typename... Ks>
-  constexpr inline auto TreatAsVariantLike<PrimitiveNumericOrKeyword<N, Ks...>> = true;
+  constexpr inline auto TreatAsVariantLike<css::specified::PrimitiveNumericOrKeyword<N, Ks...>> = true;
 }
 
 namespace krys
 {
   template <typename N, typename... Ks>
-  struct MarkableTraits<krys::web::css::PrimitiveNumericOrKeyword<N, Ks...>>
+  struct MarkableTraits<krys::web::css::specified::PrimitiveNumericOrKeyword<N, Ks...>>
   {
     KRYS_NODISCARD static bool
-      IsEmptyValue(const krys::web::css::PrimitiveNumericOrKeyword<N, Ks...> &value) noexcept
+      IsEmptyValue(const krys::web::css::specified::PrimitiveNumericOrKeyword<N, Ks...> &value) noexcept
     {
       return value.IsEmpty();
     }
 
-    KRYS_NODISCARD static krys::web::css::PrimitiveNumericOrKeyword<N, Ks...> EmptyValue() noexcept
+    KRYS_NODISCARD static krys::web::css::specified::PrimitiveNumericOrKeyword<N, Ks...> EmptyValue() noexcept
     {
-      return krys::web::css::PrimitiveNumericOrKeyword<N, Ks...> {krys::web::css::PrimitiveDataEmptyToken {}};
+      return krys::web::css::specified::PrimitiveNumericOrKeyword<N, Ks...> {
+        krys::web::css::specified::PrimitiveDataEmptyToken {}};
     }
   };
 }

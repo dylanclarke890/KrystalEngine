@@ -37,7 +37,7 @@
 
 namespace krys::web::css::computed
 {
-  template <typename, css::PrimitiveKeyword...>
+  template <typename, css::specified::PrimitiveKeyword...>
   struct LengthWrapperBase;
 }
 
@@ -54,7 +54,7 @@ namespace krys::web::css::computed
 {
   // Transitionary type acting as a `style::PrimitiveNumericOrKeyword<...>` but implemented by wrapping a
   // `LengthWrapperData`.
-  template <typename Numeric, css::PrimitiveKeyword... Ks>
+  template <typename Numeric, css::specified::PrimitiveKeyword... Ks>
   struct LengthWrapperBase
   {
     template <typename>
@@ -73,7 +73,7 @@ namespace krys::web::css::computed
     friend struct style::LengthWrapperBlendingSupport;
 
     using Base = LengthWrapperBase<Numeric, Ks...>;
-    using Keywords = css::PrimitiveKeywordList<Ks...>;
+    using Keywords = css::specified::PrimitiveKeywordList<Ks...>;
 
     constexpr static bool HasKeywords = Keywords::Count > 0;
 
@@ -102,7 +102,7 @@ namespace krys::web::css::computed
     LengthWrapperData _value;
 
   public:
-    LengthWrapperBase(css::ValidKeywordForList<Keywords> auto keyword) noexcept
+    LengthWrapperBase(css::specified::ValidKeywordForList<Keywords> auto keyword) noexcept
         : _value(static_cast<uint8>(Keywords::OffsetForKeyword(keyword)))
     {
     }
@@ -250,7 +250,7 @@ namespace krys::web::css::computed
     template <typename T>
     KRYS_NODISCARD bool HoldsAlternative() const noexcept
     {
-      if constexpr (css::ValidKeywordForList<T, Keywords>)
+      if constexpr (css::specified::ValidKeywordForList<T, Keywords>)
       {
         return _value.Type() == Keywords::OffsetForKeyword(T {});
       }
@@ -363,7 +363,7 @@ namespace krys::web::css::computed
 
   namespace detail_length_wrapper
   {
-    template <typename N, css::PrimitiveKeyword... Ks>
+    template <typename N, css::specified::PrimitiveKeyword... Ks>
     std::true_type IsLengthWrapperBase(const LengthWrapperBase<N, Ks...> *);
 
     std::false_type IsLengthWrapperBase(const void *);

@@ -29,13 +29,13 @@ namespace krys::web::css
       return PrimitiveValue::CreateInteger(value.Value);
     }
 
-    KRYS_NODISCARD static RefPtr<PrimitiveValue> Resolve(const Calc auto &value,
+    KRYS_NODISCARD static RefPtr<PrimitiveValue> Resolve(const css::specified::Calc auto &value,
                                                          PropertyParserOptions = {}) noexcept
     {
       return PrimitiveValue::Create(ShareRef(value.Calc()));
     }
 
-    KRYS_NODISCARD static RefPtr<PrimitiveValue> Resolve(Numeric auto value,
+    KRYS_NODISCARD static RefPtr<PrimitiveValue> Resolve(css::specified::Numeric auto value,
                                                          PropertyParserOptions options = {}) noexcept
     {
       return SwitchOn(krys::move(value), [&](auto &&value) { return Resolve(krys::move(value), options); });
@@ -43,17 +43,18 @@ namespace krys::web::css
 
     template <Range nR, Range pR, typename T>
     KRYS_NODISCARD static RefPtr<PrimitiveValue>
-      Resolve(const NumberOrPercentageResolvedToNumber<nR, pR, T> &value,
+      Resolve(const css::specified::NumberOrPercentageResolvedToNumber<nR, pR, T> &value,
               PropertyParserOptions options = {}) noexcept
     {
       return SwitchOn(
-        value, [&](const Number<nR, T> &value) -> RefPtr<PrimitiveValue> { return Resolve(value, options); },
-        [&](const Percentage<pR, T> &value) -> RefPtr<PrimitiveValue>
+        value, [&](const css::specified::Number<nR, T> &value) -> RefPtr<PrimitiveValue>
+        { return Resolve(value, options); },
+        [&](const css::specified::Percentage<pR, T> &value) -> RefPtr<PrimitiveValue>
         {
           return SwitchOn(
-            value, [&](const Percentage<pR, T>::Raw &raw) -> RefPtr<PrimitiveValue>
+            value, [&](const css::specified::Percentage<pR, T>::Raw &raw) -> RefPtr<PrimitiveValue>
             { return PrimitiveValue::Create(raw.Value / 100.0, UnitType::Number); },
-            [&](const Percentage<pR, T>::Calc &calc) -> RefPtr<PrimitiveValue>
+            [&](const css::specified::Percentage<pR, T>::Calc &calc) -> RefPtr<PrimitiveValue>
             { return Resolve(calc, options); });
         });
     }

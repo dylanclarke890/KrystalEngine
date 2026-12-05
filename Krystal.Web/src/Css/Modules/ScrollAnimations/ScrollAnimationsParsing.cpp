@@ -207,7 +207,8 @@ namespace krys::web::css::parse_property
         return nullptr;
       }
 
-      if (auto offset = PrimitiveValueResolver<LengthPercentage<>>::ConsumeAndResolve(tokens, state))
+      if (auto offset =
+            PrimitiveValueResolver<css::specified::LengthPercentage<>>::ConsumeAndResolve(tokens, state))
       {
         if (IsDefault(*offset))
         {
@@ -220,7 +221,7 @@ namespace krys::web::css::parse_property
       return name;
     }
 
-    return PrimitiveValueResolver<LengthPercentage<>>::ConsumeAndResolve(tokens, state);
+    return PrimitiveValueResolver<css::specified::LengthPercentage<>>::ConsumeAndResolve(tokens, state);
   }
 
   RefPtr<Value> ConsumeSingleAnimationRangeStart(TokenRange &tokens, PropertyParserState &state) noexcept

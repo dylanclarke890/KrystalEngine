@@ -27,7 +27,8 @@
 
 namespace krys::web::css
 {
-  Ref<Value> ValueCreation<Ratio>::operator()(ValuePool &, const Ratio &ratio) noexcept
+  Ref<Value> ValueCreation<css::specified::Ratio>::operator()(ValuePool &,
+                                                              const css::specified::Ratio &ratio) noexcept
   {
     return RatioValue::Create(ratio);
   }

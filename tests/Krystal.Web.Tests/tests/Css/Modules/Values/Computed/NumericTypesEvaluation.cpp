@@ -171,7 +171,8 @@ namespace krys::web::style::tests
 
   TEST_CASE("Style PrimitiveNumericOrKeyword conversions", "[Style][PrimitiveNumericOrKeyword]")
   {
-    using CSSOrAuto = css::PrimitiveNumericOrKeyword<css::LengthPercentage<>, css::keywords::Auto>;
+    using CSSOrAuto =
+      css::specified::PrimitiveNumericOrKeyword<css::specified::LengthPercentage<>, css::keywords::Auto>;
     using StyleOrAuto =
       css::computed::PrimitiveNumericOrKeyword<css::computed::LengthPercentage<>, css::keywords::Auto>;
     STATIC_CHECK((SameType<StyleType<CSSOrAuto>, StyleOrAuto>));

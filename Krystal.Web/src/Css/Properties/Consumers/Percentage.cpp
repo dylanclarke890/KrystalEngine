@@ -23,11 +23,11 @@
  */
 
 #include "Krystal.Web/Css/Properties/Consumers/Percentage.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/PercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 
 namespace krys::web::css::parse_property
@@ -35,8 +35,8 @@ namespace krys::web::css::parse_property
   RefPtr<PrimitiveValue> ConsumePercentageDividedBy100OrNumber(TokenRange &tokens,
                                                                PropertyParserState &state) noexcept
   {
-    using NumberConsumer = ConsumerDefinition<Number<>>;
-    using PercentageConsumer = ConsumerDefinition<Percentage<>>;
+    using NumberConsumer = ConsumerDefinition<css::specified::Number<>>;
+    using PercentageConsumer = ConsumerDefinition<css::specified::Percentage<>>;
 
     auto &token = tokens.Peek();
 
@@ -46,12 +46,12 @@ namespace krys::web::css::parse_property
       {
         if (auto value = NumberConsumer::FunctionToken::Consume(tokens, state, {}, {}))
         {
-          return PrimitiveValueResolver<Number<>>::Resolve(*value);
+          return PrimitiveValueResolver<css::specified::Number<>>::Resolve(*value);
         }
 
         if (auto value = PercentageConsumer::FunctionToken::Consume(tokens, state, {}, {}))
         {
-          return PrimitiveValueResolver<Percentage<>>::Resolve(*value);
+          return PrimitiveValueResolver<css::specified::Percentage<>>::Resolve(*value);
         }
 
         break;
@@ -60,7 +60,7 @@ namespace krys::web::css::parse_property
       {
         if (auto value = NumberConsumer::NumberToken::Consume(tokens, state, {}, {}))
         {
-          return PrimitiveValueResolver<Number<>>::Resolve(*value);
+          return PrimitiveValueResolver<css::specified::Number<>>::Resolve(*value);
         }
 
         break;

@@ -4754,19 +4754,19 @@ class TermGeneratorReferenceTerm(TermGenerator):
         elif self.term.is_builtin:
             builtin = self.term.builtin
             if isinstance(builtin, BuiltinAngleConsumer):  # type: ignore
-                return f"PrimitiveValueResolver<Angle<{builtin.value_range}>>::ConsumeAndResolve({range_string}, {state_string}, {{.UnitlessZeroAngle = {builtin.unitless_zero}}})"
+                return f"PrimitiveValueResolver<css::specified::Angle<{builtin.value_range}>>::ConsumeAndResolve({range_string}, {state_string}, {{.UnitlessZeroAngle = {builtin.unitless_zero}}})"
             elif isinstance(builtin, BuiltinTimeConsumer):  # type: ignore
-                return f"PrimitiveValueResolver<Time<{builtin.value_range}>>::ConsumeAndResolve({range_string}, {state_string})"
+                return f"PrimitiveValueResolver<css::specified::Time<{builtin.value_range}>>::ConsumeAndResolve({range_string}, {state_string})"
             elif isinstance(builtin, BuiltinLengthConsumer):  # type: ignore
-                return f"PrimitiveValueResolver<Length<{builtin.value_range}>>::ConsumeAndResolve({range_string}, {state_string}, {{.UnitlessZeroLength = {builtin.unitless_zero}}})"
+                return f"PrimitiveValueResolver<css::specified::Length<{builtin.value_range}>>::ConsumeAndResolve({range_string}, {state_string}, {{.UnitlessZeroLength = {builtin.unitless_zero}}})"
             elif isinstance(builtin, BuiltinLengthPercentageConsumer):  # type: ignore
-                return f"PrimitiveValueResolver<LengthPercentage<{builtin.value_range}>>::ConsumeAndResolve({range_string}, {state_string}, {{.AnchorPolicy = {builtin.anchor}, .AnchorSizePolicy = {builtin.anchor_size}, .UnitlessZeroLength = {builtin.unitless_zero}}})"
+                return f"PrimitiveValueResolver<css::specified::LengthPercentage<{builtin.value_range}>>::ConsumeAndResolve({range_string}, {state_string}, {{.AnchorPolicy = {builtin.anchor}, .AnchorSizePolicy = {builtin.anchor_size}, .UnitlessZeroLength = {builtin.unitless_zero}}})"
             elif isinstance(builtin, BuiltinIntegerConsumer):  # type: ignore
-                return f"PrimitiveValueResolver<Integer<{builtin.value_range}>>::ConsumeAndResolve({range_string}, {state_string})"
+                return f"PrimitiveValueResolver<css::specified::Integer<{builtin.value_range}>>::ConsumeAndResolve({range_string}, {state_string})"
             elif isinstance(builtin, BuiltinNumberConsumer):  # type: ignore
-                return f"PrimitiveValueResolver<Number<{builtin.value_range}>>::ConsumeAndResolve({range_string}, {state_string})"
+                return f"PrimitiveValueResolver<css::specified::Number<{builtin.value_range}>>::ConsumeAndResolve({range_string}, {state_string})"
             elif isinstance(builtin, BuiltinPercentageConsumer):  # type: ignore
-                return f"PrimitiveValueResolver<Percentage<{builtin.value_range}>>::ConsumeAndResolve({range_string}, {state_string})"
+                return f"PrimitiveValueResolver<css::specified::Percentage<{builtin.value_range}>>::ConsumeAndResolve({range_string}, {state_string})"
             elif isinstance(builtin, BuiltinNumberOrPercentageResolvedToNumberConsumer):  # type: ignore
                 return f"ConsumePercentageDividedBy100OrNumber({range_string}, {state_string})"
             elif isinstance(builtin, BuiltinPositionConsumer):  # type: ignore

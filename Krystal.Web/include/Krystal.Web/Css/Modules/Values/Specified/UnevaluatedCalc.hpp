@@ -52,7 +52,10 @@ namespace krys::web::css
   class ToLengthConversionData;
 
   enum class Category : uint8;
+}
 
+namespace krys::web::css::specified
+{
   // Type-erased helpers to allow for shared code.
 
   void UnevaluatedCalcRef(calc::Value *) noexcept;
@@ -140,20 +143,30 @@ namespace krys::web::css
       return static_cast<UnevaluatedCalc>(SimplifyBase(conversionData, symbolTable));
     }
   };
+}
 
+namespace krys::web::css
+{
   // MARK: - Requires Conversion Data
 
-  template <Calc T>
+  template <css::specified::Calc T>
   KRYS_NODISCARD bool RequiresConversionData(const T &unevaluatedCalc) noexcept
   {
     return unevaluatedCalc.RequiresConversionData();
   }
 
   template <typename T>
+  requires(!css::specified::Numeric<T> && !css::specified::Calc<T>)
   KRYS_NODISCARD bool RequiresConversionData(const T &) noexcept
   {
-    static_assert(!Calc<T>);
     return false;
+  }
+
+  // Declared before the Variant and Maybe overloads, which name it, and with the generic one excluding
+  // numerics so that no translation unit instantiates a numeric through the generic overload instead.
+  KRYS_NODISCARD inline bool RequiresConversionData(const css::specified::Numeric auto &primitive) noexcept
+  {
+    return krys::SwitchOn(primitive, [&](const auto &value) { return RequiresConversionData(value); });
   }
 
   template <typename... Ts>
@@ -172,9 +185,17 @@ namespace krys::web::css
   // MARK: - Is UnevaluatedCalc
 
   template <typename T>
+  requires(!css::specified::Numeric<T>)
   KRYS_NODISCARD constexpr bool IsUnevaluatedCalc(const T &) noexcept
   {
-    return Calc<T>;
+    return css::specified::Calc<T>;
+  }
+
+  // As with RequiresConversionData, declared here so that no numeric is instantiated through the generic
+  // overload.
+  KRYS_NODISCARD inline bool IsUnevaluatedCalc(const css::specified::Numeric auto &value) noexcept
+  {
+    return krys::SwitchOn(value, [&](const auto &alternative) { return IsUnevaluatedCalc(alternative); });
   }
 
   template <typename... Ts>
@@ -192,7 +213,7 @@ namespace krys::web::css
 
   // MARK: Simplify
 
-  template <Calc T>
+  template <css::specified::Calc T>
   KRYS_NODISCARD T SimplifyUnevaluatedCalc(const T &unevaluatedCalc,
                                            const ToLengthConversionData &conversionData,
                                            const SymbolTable &symbolTable) noexcept
@@ -228,10 +249,13 @@ namespace krys::web::css
 
     return SimplifyUnevaluatedCalc(*component, conversionData, symbolTable);
   }
+}
 
+namespace krys::web::css
+{
   // MARK: - Serialisation
 
-  template <Calc T>
+  template <css::specified::Calc T>
   struct Serialiser<T>
   {
     void operator()(StringBuilder &builder, const SerialisationContext &context, const T &value) noexcept
@@ -239,10 +263,13 @@ namespace krys::web::css
       value.SerialisationForCss(builder, context);
     }
   };
+}
 
+namespace krys::web::css
+{
   // MARK: - Computed Style Dependencies
 
-  template <Calc T>
+  template <css::specified::Calc T>
   struct ComputedStyleDependenciesCollector<T>
   {
     void operator()(ComputedStyleDependencies &dependencies, const T &value) noexcept
@@ -250,10 +277,13 @@ namespace krys::web::css
       value.CollectComputedStyleDependencies(dependencies);
     }
   };
+}
 
+namespace krys::web::css
+{
   // MARK: - Value Visitation
 
-  template <Calc T>
+  template <css::specified::Calc T>
   struct ValueChildrenVisitor<T>
   {
     IterationStatus operator()(KRYS_NOESCAPE const Func<IterationStatus(Value &)> &, const T &) noexcept

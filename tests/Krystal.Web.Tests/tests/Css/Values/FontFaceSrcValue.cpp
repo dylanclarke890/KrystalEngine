@@ -23,10 +23,10 @@ namespace krys::web::css::tests
 
   namespace
   {
-    Url FontUrl(utf8_stringview url)
+    css::specified::Url FontUrl(utf8_stringview url)
     {
-      return *CompleteUrl(CSSOMString {url},
-                          ParserContext {ParserMode::HTMLStandard, net::Url {u8"https://example.com/"}});
+      return *css::specified::CompleteUrl(
+        CSSOMString {url}, ParserContext {ParserMode::HTMLStandard, net::Url {u8"https://example.com/"}});
     }
   }
 
@@ -80,7 +80,7 @@ namespace krys::web::css::tests
     CHECK_FALSE(Is<FontFaceSrcLocalValue>(asValue));
     CHECK_FALSE(value->IsEmpty());
 
-    CHECK(FontFaceSrcResourceValue::Create(Url::None(), {}, {})->IsEmpty());
+    CHECK(FontFaceSrcResourceValue::Create(css::specified::Url::None(), {}, {})->IsEmpty());
   }
 
   TEST_CASE_METHOD(ValueFixture, "FontFaceSrcResourceValue serialisation",
@@ -116,7 +116,8 @@ namespace krys::web::css::tests
                    "[CSS][Values][FontFaceSrcResourceValue]")
   {
     // A URL parsed without a base is resolved on creation, so absolute URLs compare equal to resolved ones.
-    auto unresolved = *CompleteUrl(u8"https://example.com/a.woff", ParserContext {ParserMode::HTMLStandard});
+    auto unresolved =
+      *css::specified::CompleteUrl(u8"https://example.com/a.woff", ParserContext {ParserMode::HTMLStandard});
     REQUIRE(unresolved.Resolved.IsNull());
     auto value = FontFaceSrcResourceValue::Create(krys::move(unresolved), {}, {});
     CHECK(*value == *FontFaceSrcResourceValue::Create(FontUrl(u8"https://example.com/a.woff"), {}, {}));

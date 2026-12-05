@@ -36,18 +36,18 @@ namespace krys::web::css
 
   /// @brief Transform `TypeList<css1, css2, ...>`  -> `TypeList<css1, css2, ..., symbol>`.
   template <typename TList>
-  using PlusSymbol = AppendToTypeList<TList, Symbol>;
+  using PlusSymbol = AppendToTypeList<TList, css::specified::Symbol>;
 
   /// @brief Transform `TypeList<css1, css2, ..., symbol>`  -> `TypeList<css1, css2, ...>`.
   template <typename TList>
-  using MinusSymbol = RemoveTypesIf<TList, IsSymbol>;
+  using MinusSymbol = RemoveTypesIf<TList, css::specified::IsSymbol>;
 
   // MARK: - Symbol replacement
 
   // Replaces the symbol with a value from the symbol table. This is only relevant
   // for Symbol, so a catchall overload that implements the identity function is
   // provided to allow generic replacement.
-  KRYS_NODISCARD Number<> ReplaceSymbol(Symbol, const SymbolTable &) noexcept;
+  KRYS_NODISCARD css::specified::Number<> ReplaceSymbol(css::specified::Symbol, const SymbolTable &) noexcept;
 
   template <typename T>
   KRYS_NODISCARD constexpr T ReplaceSymbol(T value, const SymbolTable &)

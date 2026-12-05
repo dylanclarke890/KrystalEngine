@@ -59,13 +59,14 @@ namespace krys::web::css
   };
 
   template <Range R, typename V>
-  struct ConsumerDefinition<LengthPercentage<R, V>>
+  struct ConsumerDefinition<css::specified::LengthPercentage<R, V>>
   {
-    using FunctionToken = FunctionConsumerForCalcValues<LengthPercentage<R, V>>;
-    using DimensionToken = DimensionConsumer<LengthPercentage<R, V>, LengthPercentageValidator>;
-    using PercentageToken =
-      PercentageConsumer<LengthPercentage<R, V>, LengthPercentageValidator, LengthPercentageUnit::Percentage>;
-    using NumberToken = NumberConsumerForUnitlessValues<LengthPercentage<R, V>, LengthPercentageValidator,
-                                                        LengthPercentageUnit::Px>;
+    using FunctionToken = FunctionConsumerForCalcValues<css::specified::LengthPercentage<R, V>>;
+    using DimensionToken =
+      DimensionConsumer<css::specified::LengthPercentage<R, V>, LengthPercentageValidator>;
+    using PercentageToken = PercentageConsumer<css::specified::LengthPercentage<R, V>,
+                                               LengthPercentageValidator, LengthPercentageUnit::Percentage>;
+    using NumberToken = NumberConsumerForUnitlessValues<css::specified::LengthPercentage<R, V>,
+                                                        LengthPercentageValidator, LengthPercentageUnit::Px>;
   };
 }

@@ -51,9 +51,9 @@ namespace krys::web::css
   };
 
   template <Range R, typename V>
-  struct ConsumerDefinition<Frequency<R, V>>
+  struct ConsumerDefinition<css::specified::Frequency<R, V>>
   {
-    using FunctionToken = FunctionConsumerForCalcValues<Frequency<R, V>>;
-    using DimensionToken = DimensionConsumer<Frequency<R, V>, FrequencyValidator>;
+    using FunctionToken = FunctionConsumerForCalcValues<css::specified::Frequency<R, V>>;
+    using DimensionToken = DimensionConsumer<css::specified::Frequency<R, V>, FrequencyValidator>;
   };
 }

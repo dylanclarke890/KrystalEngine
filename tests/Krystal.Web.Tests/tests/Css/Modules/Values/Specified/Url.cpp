@@ -28,7 +28,7 @@ namespace krys::web::css::tests
 
     SECTION("resolves against the base URL")
     {
-      auto url = CompleteUrl(u8"../images/a.png", context);
+      auto url = specified::CompleteUrl(u8"../images/a.png", context);
       REQUIRE(url);
       CHECK(S(url->Specified) == "../images/a.png");
       CHECK(S(url->Resolved.String()) == "https://example.com/images/a.png");
@@ -36,12 +36,12 @@ namespace krys::web::css::tests
 
     SECTION("doesn't resolve empty or fragment-only URLs")
     {
-      auto empty = CompleteUrl(u8"", context);
+      auto empty = specified::CompleteUrl(u8"", context);
       REQUIRE(empty);
       CHECK_FALSE(empty->Resolved.IsNull());
       CHECK_FALSE(empty->Resolved.IsValid());
 
-      auto fragment = CompleteUrl(u8"#target", context);
+      auto fragment = specified::CompleteUrl(u8"#target", context);
       REQUIRE(fragment);
       CHECK(S(fragment->Resolved.String()) == "#target");
       CHECK_FALSE(fragment->Resolved.IsValid());
@@ -49,11 +49,11 @@ namespace krys::web::css::tests
 
     SECTION("doesn't resolve against a null or about:blank base")
     {
-      auto withoutBase = CompleteUrl(u8"a.png", ParserContext {ParserMode::HTMLStandard});
+      auto withoutBase = specified::CompleteUrl(u8"a.png", ParserContext {ParserMode::HTMLStandard});
       REQUIRE(withoutBase);
       CHECK(withoutBase->Resolved.IsNull());
 
-      auto aboutBlank = CompleteUrl(u8"a.png", ContextWithBase(u8"about:blank"));
+      auto aboutBlank = specified::CompleteUrl(u8"a.png", ContextWithBase(u8"about:blank"));
       REQUIRE(aboutBlank);
       CHECK(aboutBlank->Resolved.IsNull());
     }
@@ -61,49 +61,54 @@ namespace krys::web::css::tests
 
   TEST_CASE("CSSURL(None)", "[CSS][Primitives][URL]")
   {
-    CHECK(Url::None().IsNone());
+    CHECK(css::specified::Url::None().IsNone());
 
     // `url("")` isn't `none`.
-    auto empty = CompleteUrl(u8"", ContextWithBase(u8"https://example.com/"));
+    auto empty = specified::CompleteUrl(u8"", ContextWithBase(u8"https://example.com/"));
     REQUIRE(empty);
     CHECK_FALSE(empty->IsNone());
-    CHECK_FALSE(CompleteUrl(u8"a.png", ParserContext {ParserMode::HTMLStandard}).value().IsNone());
+    CHECK_FALSE(specified::CompleteUrl(u8"a.png", ParserContext {ParserMode::HTMLStandard}).value().IsNone());
   }
 
   TEST_CASE("CSSURL(Resolve)", "[CSS][Primitives][URL]")
   {
-    auto unresolved = *CompleteUrl(u8"https://example.com/a.png", ParserContext {ParserMode::HTMLStandard});
+    auto unresolved =
+      *specified::CompleteUrl(u8"https://example.com/a.png", ParserContext {ParserMode::HTMLStandard});
     CHECK(unresolved.Resolved.IsNull());
-    auto resolved = Resolve(krys::move(unresolved));
+    auto resolved = specified::Resolve(krys::move(unresolved));
     CHECK(S(resolved.Resolved.String()) == "https://example.com/a.png");
 
     // Already resolved URLs are kept.
-    auto relative = *CompleteUrl(u8"a.png", ContextWithBase(u8"https://example.com/dir/"));
-    CHECK(S(Resolve(krys::move(relative)).Resolved.String()) == "https://example.com/dir/a.png");
+    auto relative = *specified::CompleteUrl(u8"a.png", ContextWithBase(u8"https://example.com/dir/"));
+    CHECK(S(specified::Resolve(krys::move(relative)).Resolved.String()) == "https://example.com/dir/a.png");
   }
 
   TEST_CASE("CSSURL(MayDependOnBaseURL)", "[CSS][Primitives][URL]")
   {
     auto context = ContextWithBase(u8"https://example.com/");
-    CHECK(MayDependOnBaseUrl(*CompleteUrl(u8"a.png", context)));
-    CHECK_FALSE(MayDependOnBaseUrl(*CompleteUrl(u8"", context)));
-    CHECK_FALSE(MayDependOnBaseUrl(*CompleteUrl(u8"#target", context)));
-    CHECK_FALSE(MayDependOnBaseUrl(*CompleteUrl(u8"data:image/png;base64,AAAA", context)));
+    CHECK(specified::MayDependOnBaseUrl(*specified::CompleteUrl(u8"a.png", context)));
+    CHECK_FALSE(specified::MayDependOnBaseUrl(*specified::CompleteUrl(u8"", context)));
+    CHECK_FALSE(specified::MayDependOnBaseUrl(*specified::CompleteUrl(u8"#target", context)));
+    CHECK_FALSE(
+      specified::MayDependOnBaseUrl(*specified::CompleteUrl(u8"data:image/png;base64,AAAA", context)));
   }
 
   TEST_CASE("CSSURL(Serialise)", "[CSS][Primitives][URL]")
   {
     const auto &context = DefaultSerialisationContext();
-    auto url = *CompleteUrl(u8"images/a b.png", ContextWithBase(u8"https://example.com/"));
+    auto url = *specified::CompleteUrl(u8"images/a b.png", ContextWithBase(u8"https://example.com/"));
 
     // The specified URL is serialised, as a string.
     CHECK(S(Serialise(context, url)) == "url(\"images/a b.png\")");
-    CHECK(S(Serialise(context, *CompleteUrl(u8"say \"hi\"", ParserContext {ParserMode::HTMLStandard})))
-          == "url(\"say \\\"hi\\\"\")");
+    CHECK(
+      S(Serialise(context, *specified::CompleteUrl(u8"say \"hi\"", ParserContext {ParserMode::HTMLStandard})))
+      == "url(\"say \\\"hi\\\"\")");
 
-    url.Modifiers.CrossOrigin = UrlCrossOriginFunction {.Parameters = {keywords::UseCredentials {}}};
-    url.Modifiers.Integrity = UrlIntegrityFunction {.Parameters = u8"sha384-abc"};
-    url.Modifiers.ReferrerPolicy = UrlReferrerPolicyFunction {.Parameters = {keywords::NoReferrer {}}};
+    url.Modifiers.CrossOrigin =
+      css::specified::UrlCrossOriginFunction {.Parameters = {keywords::UseCredentials {}}};
+    url.Modifiers.Integrity = css::specified::UrlIntegrityFunction {.Parameters = u8"sha384-abc"};
+    url.Modifiers.ReferrerPolicy =
+      css::specified::UrlReferrerPolicyFunction {.Parameters = {keywords::NoReferrer {}}};
     CHECK(S(Serialise(context, url))
           == "url(\"images/a b.png\" cross-origin(use-credentials) integrity(\"sha384-abc\") "
              "referrer-policy(no-referrer))");
@@ -112,12 +117,13 @@ namespace krys::web::css::tests
   TEST_CASE("CSSURL(equality, dependencies and visitation)", "[CSS][Primitives][URL]")
   {
     auto context = ContextWithBase(u8"https://example.com/");
-    auto a = *CompleteUrl(u8"a.png", context);
-    CHECK(a == *CompleteUrl(u8"a.png", context));
-    CHECK_FALSE(a == *CompleteUrl(u8"b.png", context));
+    auto a = *specified::CompleteUrl(u8"a.png", context);
+    CHECK(a == *specified::CompleteUrl(u8"a.png", context));
+    CHECK_FALSE(a == *specified::CompleteUrl(u8"b.png", context));
 
     auto withModifier = a;
-    withModifier.Modifiers.ReferrerPolicy = UrlReferrerPolicyFunction {.Parameters = {keywords::Origin {}}};
+    withModifier.Modifiers.ReferrerPolicy =
+      css::specified::UrlReferrerPolicyFunction {.Parameters = {keywords::Origin {}}};
     CHECK_FALSE(a == withModifier);
 
     CHECK(CollectComputedStyleDependencies(a).Properties.empty());

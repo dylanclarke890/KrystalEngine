@@ -8,7 +8,7 @@
 
 namespace krys::web::css
 {
-  ImageValue::ImageValue(css::Url location, CSSOMStringAtom initiatorType) noexcept
+  ImageValue::ImageValue(css::specified::Url location, CSSOMStringAtom initiatorType) noexcept
       : Value(ValueType::Image), _location(krys::move(location)),
         _initiatorType(initiatorType.View().empty()
                          ? CSSOMStringAtom(CachedResourceRequestInitiatorTypes::CSS)
@@ -22,7 +22,7 @@ namespace krys::web::css
 
   ImageValue::~ImageValue() noexcept = default;
 
-  Ref<ImageValue> ImageValue::Create(css::Url location, CSSOMStringAtom initiatorType) noexcept
+  Ref<ImageValue> ImageValue::Create(css::specified::Url location, CSSOMStringAtom initiatorType) noexcept
   {
     return AdoptRef(*new ImageValue(krys::move(location), krys::move(initiatorType)));
   }
@@ -30,8 +30,9 @@ namespace krys::web::css
   Ref<ImageValue> ImageValue::Create(net::Url url, CSSOMStringAtom initiatorType) noexcept
   {
     CSSOMString text {url.String()};
-    return Create(css::Url {.Specified = krys::move(text), .Resolved = krys::move(url), .Modifiers = {}},
-                  krys::move(initiatorType));
+    return Create(
+      css::specified::Url {.Specified = krys::move(text), .Resolved = krys::move(url), .Modifiers = {}},
+      krys::move(initiatorType));
   }
 
   Ref<ImageValue> ImageValue::CreateInvalid() noexcept
@@ -39,7 +40,7 @@ namespace krys::web::css
     return AdoptRef(*new ImageValue(InvalidTag {}));
   }
 
-  Ref<ImageValue> ImageValue::CopyWithLocation(css::Url location) const noexcept
+  Ref<ImageValue> ImageValue::CopyWithLocation(css::specified::Url location) const noexcept
   {
     auto copy = Create(krys::move(location), _initiatorType);
     copy->_cachedImage = _cachedImage;
@@ -48,7 +49,7 @@ namespace krys::web::css
     return copy;
   }
 
-  Ref<ImageValue> ImageValue::CopyForComputedStyle(const css::Url &resolvedUrl) const noexcept
+  Ref<ImageValue> ImageValue::CopyForComputedStyle(const css::specified::Url &resolvedUrl) const noexcept
   {
     return resolvedUrl == _location ? ShareForLoading() : CopyWithLocation(resolvedUrl);
   }
@@ -113,7 +114,7 @@ namespace krys::web::css
 
   bool ImageValue::CustomMayDependOnBaseUrl() const noexcept
   {
-    return css::MayDependOnBaseUrl(_location);
+    return css::specified::MayDependOnBaseUrl(_location);
   }
 
   bool ImageValue::CustomTraverseSubresources(

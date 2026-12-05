@@ -89,7 +89,8 @@ namespace krys::web::css::parse_property
       size_t index = 0uz;
       while (!tokens.IsAtEnd() && index++ < 3uz)
       {
-        if (auto number = PrimitiveValueResolver<Number<NonNegative>>::ConsumeAndResolve(tokens, state))
+        if (auto number =
+              PrimitiveValueResolver<css::specified::Number<NonNegative>>::ConsumeAndResolve(tokens, state))
         {
           if (!flexGrow)
           {
@@ -119,7 +120,8 @@ namespace krys::web::css::parse_property
           if (!flexBasis)
           {
             flexBasis =
-              PrimitiveValueResolver<LengthPercentage<NonNegative>>::ConsumeAndResolve(tokens, state);
+              PrimitiveValueResolver<css::specified::LengthPercentage<NonNegative>>::ConsumeAndResolve(tokens,
+                                                                                                       state);
           }
 
           if (index == 2uz && !tokens.IsAtEnd())

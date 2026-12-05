@@ -89,10 +89,10 @@ namespace krys::web::css::parse_property
 
     auto args = ConsumeFunction(tokens);
 
-    Maybe<Angle<>> angle;
+    Maybe<css::specified::Angle<>> angle;
     Maybe<css::specified::RaySize> size;
     Maybe<keywords::Contain> contain;
-    Maybe<Position> position;
+    Maybe<css::specified::Position> position;
 
     auto ConsumeAngle = [&] -> bool
     {
@@ -101,7 +101,7 @@ namespace krys::web::css::parse_property
         return false;
       }
 
-      angle = MetaConsumer<Angle<>>::Consume(args, state);
+      angle = MetaConsumer<css::specified::Angle<>>::Consume(args, state);
       return angle.has_value();
     };
 

@@ -2,12 +2,12 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
-#include "Krystal.Web/Css/Syntax/InputStream.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/IntegerDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/LengthPercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/PercentageDefinitions.hpp"
+#include "Krystal.Web/Css/Syntax/InputStream.hpp"
+#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 
 namespace krys::web::css::tests
 {
@@ -33,10 +33,10 @@ namespace krys::web::css::tests
 
   TEST_CASE_METHOD(ValueFixture, "PrimitiveValueResolver(raw)", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeAndResolve<Length<>>(u8"5px") == "5px");
-    CHECK(ConsumeAndResolve<Number<>>(u8"1.5") == "1.5");
-    CHECK(ConsumeAndResolve<LengthPercentage<>>(u8"50%") == "50%");
-    CHECK(ConsumeAndResolve<Length<>>(u8"5deg") == "<null>");
+    CHECK(ConsumeAndResolve<css::specified::Length<>>(u8"5px") == "5px");
+    CHECK(ConsumeAndResolve<css::specified::Number<>>(u8"1.5") == "1.5");
+    CHECK(ConsumeAndResolve<css::specified::LengthPercentage<>>(u8"50%") == "50%");
+    CHECK(ConsumeAndResolve<css::specified::Length<>>(u8"5deg") == "<null>");
 
     auto integer = PrimitiveValueResolverBase::Resolve(IntegerRaw<All, int> {IntegerUnit::Integer, 7}, {});
     REQUIRE(integer);
@@ -50,7 +50,7 @@ namespace krys::web::css::tests
     PropertyParserState state {.Context = context};
     Tokens tokens {u8"calc(1px + 1em)"};
     auto range = tokens.Tokenizer.Tokens();
-    auto value = PrimitiveValueResolver<Length<>>::ConsumeAndResolve(range, state);
+    auto value = PrimitiveValueResolver<css::specified::Length<>>::ConsumeAndResolve(range, state);
     REQUIRE(value);
     CHECK(value->IsCalc());
     CHECK(CssText(*value) == "calc(1em + 1px)");
@@ -58,14 +58,14 @@ namespace krys::web::css::tests
 
   TEST_CASE_METHOD(ValueFixture, "PrimitiveValueResolver(alternatives)", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeAndResolve<Integer<>, Length<>>(u8"3") == "3");
-    CHECK(ConsumeAndResolve<Integer<>, Length<>>(u8"3px") == "3px");
+    CHECK(ConsumeAndResolve<css::specified::Integer<>, css::specified::Length<>>(u8"3") == "3");
+    CHECK(ConsumeAndResolve<css::specified::Integer<>, css::specified::Length<>>(u8"3px") == "3px");
   }
 
   TEST_CASE_METHOD(ValueFixture, "PrimitiveValueResolver(NumberOrPercentageResolvedToNumber)",
                    "[CSS][Properties][Consumers]")
   {
-    using Resolved = NumberOrPercentageResolvedToNumber<All, All, double>;
+    using Resolved = css::specified::NumberOrPercentageResolvedToNumber<All, All, double>;
 
     auto number = PrimitiveValueResolverBase::Resolve(Resolved {NumberRaw<All> {NumberUnit::Number, 2.0}});
     REQUIRE(number);
