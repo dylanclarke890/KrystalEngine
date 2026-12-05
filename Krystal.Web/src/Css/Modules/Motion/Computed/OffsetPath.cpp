@@ -50,7 +50,7 @@ namespace krys::web::style
   {
     return krys::SwitchOn(
       value, [&](const BasicShapePath &path)
-      { return CreateCSSValue(pool, style, path, PathConversion::ForceAbsolute); },
+      { return CreateCSSValue(pool, style, path, css::computed::PathConversion::ForceAbsolute); },
       [&](const auto &path) { return CreateCSSValue(pool, style, path); });
   }
 
@@ -63,7 +63,7 @@ namespace krys::web::style
   {
     return krys::SwitchOn(
       value, [&](const BasicShapePath &path)
-      { Serialise(builder, context, style, path, PathConversion::ForceAbsolute); },
+      { Serialise(builder, context, style, path, css::computed::PathConversion::ForceAbsolute); },
       [&](const auto &path) { Serialise(builder, context, style, path); });
   }
 

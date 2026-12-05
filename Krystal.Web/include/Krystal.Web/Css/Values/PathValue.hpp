@@ -31,7 +31,7 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/Values/Shapes/PathFunction.hpp"
+#include "Krystal.Web/Css/Modules/Shapes/Specified/PathFunction.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
 
 namespace krys::web::css
@@ -42,14 +42,14 @@ namespace krys::web::css
   class PathValue final : public Value
   {
   private:
-    PathFunction _path;
+    css::specified::PathFunction _path;
 
-    explicit PathValue(PathFunction &&path) noexcept;
+    explicit PathValue(css::specified::PathFunction &&path) noexcept;
 
   public:
-    KRYS_NODISCARD static Ref<PathValue> Create(PathFunction path) noexcept;
+    KRYS_NODISCARD static Ref<PathValue> Create(css::specified::PathFunction path) noexcept;
 
-    KRYS_NODISCARD const PathFunction &GetPath() const noexcept
+    KRYS_NODISCARD const css::specified::PathFunction &GetPath() const noexcept
     {
       return _path;
     }

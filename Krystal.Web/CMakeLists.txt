@@ -568,6 +568,32 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarColor.hpp
   include/Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp
   include/Krystal.Web/Css/Modules/Scrollbars/ScrollbarsParsing.hpp
+  include/Krystal.Web/Css/Modules/Shapes/Computed/BasicShape.hpp
+  include/Krystal.Web/Css/Modules/Shapes/Computed/CircleFunction.hpp
+  include/Krystal.Web/Css/Modules/Shapes/Computed/EllipseFunction.hpp
+  include/Krystal.Web/Css/Modules/Shapes/Computed/FillRule.hpp
+  include/Krystal.Web/Css/Modules/Shapes/Computed/InsetFunction.hpp
+  include/Krystal.Web/Css/Modules/Shapes/Computed/PathFunction.hpp
+  include/Krystal.Web/Css/Modules/Shapes/Computed/PolygonFunction.hpp
+  include/Krystal.Web/Css/Modules/Shapes/Computed/RectFunction.hpp
+  include/Krystal.Web/Css/Modules/Shapes/Computed/ShapeFunction.hpp
+  include/Krystal.Web/Css/Modules/Shapes/Computed/ShapeImageThreshold.hpp
+  include/Krystal.Web/Css/Modules/Shapes/Computed/ShapeMargin.hpp
+  include/Krystal.Web/Css/Modules/Shapes/Computed/ShapeOutside.hpp
+  include/Krystal.Web/Css/Modules/Shapes/Computed/XywhFunction.hpp
+  include/Krystal.Web/Css/Modules/Shapes/PathComputation.hpp
+  include/Krystal.Web/Css/Modules/Shapes/ShapesParsing.hpp
+  include/Krystal.Web/Css/Modules/Shapes/Specified/BasicShape.hpp
+  include/Krystal.Web/Css/Modules/Shapes/Specified/CircleFunction.hpp
+  include/Krystal.Web/Css/Modules/Shapes/Specified/EllipseFunction.hpp
+  include/Krystal.Web/Css/Modules/Shapes/Specified/FillRule.hpp
+  include/Krystal.Web/Css/Modules/Shapes/Specified/InsetFunction.hpp
+  include/Krystal.Web/Css/Modules/Shapes/Specified/PathFunction.hpp
+  include/Krystal.Web/Css/Modules/Shapes/Specified/PolygonFunction.hpp
+  include/Krystal.Web/Css/Modules/Shapes/Specified/RectFunction.hpp
+  include/Krystal.Web/Css/Modules/Shapes/Specified/ShapeFunction.hpp
+  include/Krystal.Web/Css/Modules/Shapes/Specified/XywhFunction.hpp
+  include/Krystal.Web/Css/Modules/Shapes/WindRuleComputation.hpp
   include/Krystal.Web/Css/Modules/Sizing/Computed/AspectRatio.hpp
   include/Krystal.Web/Css/Modules/Sizing/Computed/BoxSizing.hpp
   include/Krystal.Web/Css/Modules/Sizing/Computed/ContainIntrinsicSize.hpp
@@ -807,7 +833,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Properties/Consumers/Ratio.hpp
   include/Krystal.Web/Css/Properties/Consumers/ResolutionDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/ScrollSnap.hpp
-  include/Krystal.Web/Css/Properties/Consumers/Shapes.hpp
   include/Krystal.Web/Css/Properties/Consumers/String.hpp
   include/Krystal.Web/Css/Properties/Consumers/SVG.hpp
   include/Krystal.Web/Css/Properties/Consumers/SymbolDefinitions.hpp
@@ -943,16 +968,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/ReflectValue.hpp
   include/Krystal.Web/Css/Values/ScrollValue.hpp
   include/Krystal.Web/Css/Values/SerialisationContext.hpp
-  include/Krystal.Web/Css/Values/Shapes/BasicShape.hpp
-  include/Krystal.Web/Css/Values/Shapes/CircleFunction.hpp
-  include/Krystal.Web/Css/Values/Shapes/EllipseFunction.hpp
-  include/Krystal.Web/Css/Values/Shapes/FillRule.hpp
-  include/Krystal.Web/Css/Values/Shapes/InsetFunction.hpp
-  include/Krystal.Web/Css/Values/Shapes/PathFunction.hpp
-  include/Krystal.Web/Css/Values/Shapes/PolygonFunction.hpp
-  include/Krystal.Web/Css/Values/Shapes/RectFunction.hpp
-  include/Krystal.Web/Css/Values/Shapes/ShapeFunction.hpp
-  include/Krystal.Web/Css/Values/Shapes/XywhFunction.hpp
   include/Krystal.Web/Css/Values/SideValues.hpp
   include/Krystal.Web/Css/Values/SubgridValue.hpp
   include/Krystal.Web/Css/Values/TextShadowPropertyValue.hpp
@@ -1124,6 +1139,25 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Scrollbars/Computed/ScrollbarColor.cpp
   src/Css/Modules/Scrollbars/Computed/ScrollbarWidth.cpp
   src/Css/Modules/Scrollbars/ScrollbarsParsing.cpp
+  src/Css/Modules/Shapes/Computed/BasicShape.cpp
+  src/Css/Modules/Shapes/Computed/CircleFunction.cpp
+  src/Css/Modules/Shapes/Computed/EllipseFunction.cpp
+  src/Css/Modules/Shapes/Computed/InsetFunction.cpp
+  src/Css/Modules/Shapes/Computed/PathFunction.cpp
+  src/Css/Modules/Shapes/Computed/PolygonFunction.cpp
+  src/Css/Modules/Shapes/Computed/RectFunction.cpp
+  src/Css/Modules/Shapes/Computed/ShapeFunction.cpp
+  src/Css/Modules/Shapes/Computed/ShapeOutside.cpp
+  src/Css/Modules/Shapes/Computed/XywhFunction.cpp
+  src/Css/Modules/Shapes/ShapesParsing.cpp
+  src/Css/Modules/Shapes/Specified/CircleFunction.cpp
+  src/Css/Modules/Shapes/Specified/EllipseFunction.cpp
+  src/Css/Modules/Shapes/Specified/InsetFunction.cpp
+  src/Css/Modules/Shapes/Specified/PathFunction.cpp
+  src/Css/Modules/Shapes/Specified/PolygonFunction.cpp
+  src/Css/Modules/Shapes/Specified/RectFunction.cpp
+  src/Css/Modules/Shapes/Specified/ShapeFunction.cpp
+  src/Css/Modules/Shapes/Specified/XywhFunction.cpp
   src/Css/Modules/Sizing/Computed/AspectRatio.cpp
   src/Css/Modules/Sizing/Computed/ContainIntrinsicSize.cpp
   src/Css/Modules/Sizing/Computed/PreferredSize.cpp
@@ -1269,7 +1303,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Properties/Consumers/Primitives.cpp
   src/Css/Properties/Consumers/Ratio.cpp
   src/Css/Properties/Consumers/ScrollSnap.cpp
-  src/Css/Properties/Consumers/Shapes.cpp
   src/Css/Properties/Consumers/String.cpp
   src/Css/Properties/Consumers/SVG.cpp
   src/Css/Properties/Consumers/Symbol.cpp
@@ -1380,14 +1413,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/ReflectValue.cpp
   src/Css/Values/ScrollValue.cpp
   src/Css/Values/SerialisationContext.cpp
-  src/Css/Values/Shapes/CircleFunction.cpp
-  src/Css/Values/Shapes/EllipseFunction.cpp
-  src/Css/Values/Shapes/InsetFunction.cpp
-  src/Css/Values/Shapes/PathFunction.cpp
-  src/Css/Values/Shapes/PolygonFunction.cpp
-  src/Css/Values/Shapes/RectFunction.cpp
-  src/Css/Values/Shapes/ShapeFunction.cpp
-  src/Css/Values/Shapes/XywhFunction.cpp
   src/Css/Values/SideValues.cpp
   src/Css/Values/SubgridValue.cpp
   src/Css/Values/TextShadowPropertyValue.cpp
@@ -3555,22 +3580,7 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/ScrollSnap/ScrollPadding.hpp
   include/Krystal.Web/Style/Values/ScrollSnap/ScrollSnapAlign.hpp
   include/Krystal.Web/Style/Values/ScrollSnap/ScrollSnapType.hpp
-  include/Krystal.Web/Style/Values/Shapes/BasicShape.hpp
-  include/Krystal.Web/Style/Values/Shapes/CircleFunction.hpp
-  include/Krystal.Web/Style/Values/Shapes/EllipseFunction.hpp
-  include/Krystal.Web/Style/Values/Shapes/FillRule.hpp
-  include/Krystal.Web/Style/Values/Shapes/InsetFunction.hpp
-  include/Krystal.Web/Style/Values/Shapes/PathComputation.hpp
-  include/Krystal.Web/Style/Values/Shapes/PathFunction.hpp
   include/Krystal.Web/Style/Values/Shapes/PathOperationWrappers.hpp
-  include/Krystal.Web/Style/Values/Shapes/PolygonFunction.hpp
-  include/Krystal.Web/Style/Values/Shapes/RectFunction.hpp
-  include/Krystal.Web/Style/Values/Shapes/ShapeFunction.hpp
-  include/Krystal.Web/Style/Values/Shapes/ShapeImageThreshold.hpp
-  include/Krystal.Web/Style/Values/Shapes/ShapeMargin.hpp
-  include/Krystal.Web/Style/Values/Shapes/ShapeOutside.hpp
-  include/Krystal.Web/Style/Values/Shapes/WindRuleComputation.hpp
-  include/Krystal.Web/Style/Values/Shapes/XywhFunction.hpp
   include/Krystal.Web/Style/Values/SVG/SVGBaselineShift.hpp
   include/Krystal.Web/Style/Values/SVG/SVGCenterCoordinateComponent.hpp
   include/Krystal.Web/Style/Values/SVG/SVGCoordinateComponent.hpp
@@ -3703,17 +3713,7 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/ScrollSnap/ScrollPadding.cpp
   src/Style/Values/ScrollSnap/ScrollSnapAlign.cpp
   src/Style/Values/ScrollSnap/ScrollSnapType.cpp
-  src/Style/Values/Shapes/BasicShape.cpp
-  src/Style/Values/Shapes/CircleFunction.cpp
-  src/Style/Values/Shapes/EllipseFunction.cpp
-  src/Style/Values/Shapes/InsetFunction.cpp
-  src/Style/Values/Shapes/PathFunction.cpp
   src/Style/Values/Shapes/PathOperationWrappers.cpp
-  src/Style/Values/Shapes/PolygonFunction.cpp
-  src/Style/Values/Shapes/RectFunction.cpp
-  src/Style/Values/Shapes/ShapeFunction.cpp
-  src/Style/Values/Shapes/ShapeOutside.cpp
-  src/Style/Values/Shapes/XywhFunction.cpp
   src/Style/Values/SVG/SVGBaselineShift.cpp
   src/Style/Values/SVG/SVGGlyphOrientationHorizontal.cpp
   src/Style/Values/SVG/SVGGlyphOrientationVertical.cpp

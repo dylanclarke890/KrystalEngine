@@ -29,10 +29,10 @@
 
 #include "Krystal.Web/Rendering/Shapes/LayoutShape.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
+#include "Krystal.Web/Css/Modules/Shapes/Computed/BasicShape.hpp"
 #include "Krystal.Web/Rendering/Shapes/BoxLayoutShape.hpp"
 #include "Krystal.Web/Rendering/Shapes/PolygonLayoutShape.hpp"
 #include "Krystal.Web/Rendering/Shapes/RectangleLayoutShape.hpp"
-#include "Krystal.Web/Style/Values/Shapes/BasicShape.hpp"
 
 namespace krys::web
 {
@@ -106,7 +106,7 @@ namespace krys::web
     }
   }
 
-  Ref<const LayoutShape> LayoutShape::CreateShape(const style::BasicShape &basicShape,
+  Ref<const LayoutShape> LayoutShape::CreateShape(const css::computed::BasicShape &basicShape,
                                                   const LayoutPoint &borderBoxOffset,
                                                   const LayoutSize &logicalBoxSize, WritingMode writingMode,
                                                   float logicalMargin) noexcept
@@ -120,7 +120,7 @@ namespace krys::web
 
     auto shape = krys::SwitchOn(
       basicShape,
-      [&](const style::CircleFunction &circle) -> Ref<LayoutShape>
+      [&](const css::computed::CircleFunction &circle) -> Ref<LayoutShape>
       {
         auto boxSize = SizeF {boxWidth, boxHeight};
         auto center = style::ResolvePosition(*circle, boxSize);
@@ -131,7 +131,7 @@ namespace krys::web
 
         return CreateCircleShape(logicalCenter, radius, logicalBoxSize.Width().ToFloat());
       },
-      [&](const style::EllipseFunction &ellipse) -> Ref<LayoutShape>
+      [&](const css::computed::EllipseFunction &ellipse) -> Ref<LayoutShape>
       {
         auto boxSize = SizeF {boxWidth, boxHeight};
         auto center = style::ResolvePosition(*ellipse, boxSize);
@@ -146,7 +146,7 @@ namespace krys::web
 
         return CreateEllipseShape(logicalCenter, radii, logicalBoxSize.Width().ToFloat());
       },
-      [&](const style::InsetFunction &inset) -> Ref<LayoutShape>
+      [&](const css::computed::InsetFunction &inset) -> Ref<LayoutShape>
       {
         auto left = style::Evaluate<float>(inset->Insets.Left(), boxWidth, style::ZoomNeeded {});
         auto top = style::Evaluate<float>(inset->Insets.Top(), boxHeight, style::ZoomNeeded {});
@@ -200,7 +200,7 @@ namespace krys::web
         cornerRadii.Scale(CalcBorderRadiiConstraintScaleFor(logicalRect, cornerRadii));
         return CreateInsetShape(RoundedRect {logicalRect, cornerRadii});
       },
-      [&](const style::PolygonFunction &polygon) -> Ref<LayoutShape>
+      [&](const css::computed::PolygonFunction &polygon) -> Ref<LayoutShape>
       {
         auto boxSize = SizeF {boxWidth, boxHeight};
 
@@ -216,8 +216,8 @@ namespace krys::web
 
         return CreatePolygonShape(krys::move(vertices), logicalBoxSize.Width().ToFloat());
       },
-      [&](const style::PathFunction &) -> Ref<LayoutShape> { krys_unreachable(); },
-      [&](const style::ShapeFunction &) -> Ref<LayoutShape> { krys_unreachable(); });
+      [&](const css::computed::PathFunction &) -> Ref<LayoutShape> { krys_unreachable(); },
+      [&](const css::computed::ShapeFunction &) -> Ref<LayoutShape> { krys_unreachable(); });
 
     shape->_writingMode = writingMode;
     shape->_margin = logicalMargin;

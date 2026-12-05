@@ -44,6 +44,9 @@
 #include "Krystal.Web/Css/Modules/PointerEvents/Computed/TouchAction.hpp"
 #include "Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepSize.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp"
+#include "Krystal.Web/Css/Modules/Shapes/Computed/ShapeImageThreshold.hpp"
+#include "Krystal.Web/Css/Modules/Shapes/Computed/ShapeMargin.hpp"
+#include "Krystal.Web/Css/Modules/Shapes/Computed/ShapeOutside.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/ContainIntrinsicSize.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationThickness.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/Computed/Perspective.hpp"
@@ -77,9 +80,6 @@
 #include "Krystal.Web/Style/Values/ScrollSnap/ScrollPadding.hpp"
 #include "Krystal.Web/Style/Values/ScrollSnap/ScrollSnapAlign.hpp"
 #include "Krystal.Web/Style/Values/ScrollSnap/ScrollSnapType.hpp"
-#include "Krystal.Web/Style/Values/Shapes/ShapeImageThreshold.hpp"
-#include "Krystal.Web/Style/Values/Shapes/ShapeMargin.hpp"
-#include "Krystal.Web/Style/Values/Shapes/ShapeOutside.hpp"
 #include <memory>
 
 namespace krys::web
@@ -146,9 +146,9 @@ namespace krys::web
 
     css::computed::WillChange WillChange;
 
-    style::ShapeOutside ShapeOutside;
-    style::ShapeMargin ShapeMargin;
-    style::ShapeImageThreshold ShapeImageThreshold;
+    css::computed::ShapeOutside ShapeOutside;
+    css::computed::ShapeMargin ShapeMargin;
+    css::computed::ShapeImageThreshold ShapeImageThreshold;
 
     css::computed::Perspective Perspective;
     css::computed::PerspectiveOrigin PerspectiveOrigin;

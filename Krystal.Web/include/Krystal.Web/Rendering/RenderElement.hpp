@@ -557,8 +557,8 @@ namespace krys::web
 
     void UpdateImage(StyleImage *oldImage, StyleImage *newImage) noexcept;
 
-    void UpdateShapeImage(const style::ShapeOutside *oldShapeValue,
-                          const style::ShapeOutside *newShapeValue) noexcept;
+    void UpdateShapeImage(const css::computed::ShapeOutside *oldShapeValue,
+                          const css::computed::ShapeOutside *newShapeValue) noexcept;
 
     enum class StylePropagationType
     {

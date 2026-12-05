@@ -10945,7 +10945,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::ShapeOutside",
+        "render-style-type": "css::computed::ShapeOutside",
         "parser-function": "ConsumeShapeOutside",
         "parser-grammar": "none | [ <basic-shape> || <shape-box> ] | <image>",
         "parser-grammar-unused": true,
@@ -10953,7 +10953,7 @@
       },
       "specification": {
         "module": "css-shapes",
-        "url": "https://www.w3.org/TR/css-shapes/#propdef-shape-outside"
+        "url": "https://drafts.csswg.org/css-shapes-1/#propdef-shape-outside"
       }
     },
     "shape-margin": {
@@ -10962,12 +10962,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::ShapeMargin",
+        "render-style-type": "css::computed::ShapeMargin",
         "parser-grammar": "<length-percentage [0,inf]>"
       },
       "specification": {
         "module": "css-shapes",
-        "url": "https://www.w3.org/TR/css-shapes/#propdef-shape-margin"
+        "url": "https://drafts.csswg.org/css-shapes-1/#propdef-shape-margin"
       }
     },
     "shape-image-threshold": {
@@ -10977,13 +10977,13 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::ShapeImageThreshold",
+        "render-style-type": "css::computed::ShapeImageThreshold",
         "parser-grammar": "<number>",
         "parser-grammar-comment": "Current spec grammar is '<opacity-value>'"
       },
       "specification": {
         "module": "css-shapes",
-        "url": "https://www.w3.org/TR/css-shapes/#propdef-shape-image-threshold"
+        "url": "https://drafts.csswg.org/css-shapes-1/#propdef-shape-image-threshold"
       }
     },
     "timeline-scope": {

@@ -1322,8 +1322,8 @@ namespace krys::web
     }
   }
 
-  void RenderElement::UpdateShapeImage(const style::ShapeOutside *oldShapeValue,
-                                       const style::ShapeOutside *newShapeValue) noexcept
+  void RenderElement::UpdateShapeImage(const css::computed::ShapeOutside *oldShapeValue,
+                                       const css::computed::ShapeOutside *newShapeValue) noexcept
   {
     if (oldShapeValue || newShapeValue)
     {

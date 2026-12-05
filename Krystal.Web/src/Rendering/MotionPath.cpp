@@ -95,7 +95,7 @@ namespace krys::web
       return null;
     }
     if (auto basicShape = offsetPath.TryBasicShape();
-        basicShape && std::holds_alternative<style::PathFunction>(basicShape->GetShape()))
+        basicShape && std::holds_alternative<css::computed::PathFunction>(basicShape->GetShape()))
     {
       return null;
     }
@@ -314,7 +314,7 @@ namespace krys::web
       auto containingBlockRect = OffsetRectForData(*motionPathData).Rect();
       return krys::SwitchOn(
         pathOperation.GetShape(),
-        [&]<style::ShapeWithCenterCoordinate T>(const T &shape) -> Maybe<Path>
+        [&]<css::computed::ShapeWithCenterCoordinate T>(const T &shape) -> Maybe<Path>
         {
           if (!shape->Position)
           {

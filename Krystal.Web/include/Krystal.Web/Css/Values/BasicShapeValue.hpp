@@ -31,7 +31,7 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/Values/Shapes/BasicShape.hpp"
+#include "Krystal.Web/Css/Modules/Shapes/Specified/BasicShape.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
 
 namespace krys::web::css
@@ -40,14 +40,14 @@ namespace krys::web::css
   class BasicShapeValue final : public Value
   {
   private:
-    BasicShape _shape;
+    css::specified::BasicShape _shape;
 
-    explicit BasicShapeValue(BasicShape &&shape) noexcept;
+    explicit BasicShapeValue(css::specified::BasicShape &&shape) noexcept;
 
   public:
-    KRYS_NODISCARD static Ref<BasicShapeValue> Create(BasicShape shape) noexcept;
+    KRYS_NODISCARD static Ref<BasicShapeValue> Create(css::specified::BasicShape shape) noexcept;
 
-    KRYS_NODISCARD const BasicShape &GetShape() const noexcept
+    KRYS_NODISCARD const css::specified::BasicShape &GetShape() const noexcept
     {
       return _shape;
     }

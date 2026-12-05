@@ -610,13 +610,15 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline ShapeMargin ForwardInheritedValue(const ShapeMargin &value) noexcept
+  KRYS_NODISCARD inline css::computed::ShapeMargin
+    ForwardInheritedValue(const css::computed::ShapeMargin &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline ShapeOutside ForwardInheritedValue(const ShapeOutside &value) noexcept
+  KRYS_NODISCARD inline css::computed::ShapeOutside
+    ForwardInheritedValue(const css::computed::ShapeOutside &value) noexcept
   {
     auto copy = value;
     return copy;

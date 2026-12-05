@@ -27,6 +27,8 @@
 #include "Krystal.Web/Css/Modules/Easing/EasingParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/MetaConsumer.hpp"
+#include "Krystal.Web/Css/Properties/Consumers/Primitives.hpp"
+#include "Krystal.Web/Css/Properties/Consumers/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/TimeDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"

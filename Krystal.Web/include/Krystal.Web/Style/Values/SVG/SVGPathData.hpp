@@ -31,7 +31,7 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Style/Values/Shapes/PathFunction.hpp"
+#include "Krystal.Web/Css/Modules/Shapes/Computed/PathFunction.hpp"
 
 namespace krys::web::style
 {
@@ -44,7 +44,7 @@ namespace krys::web::style
     {
     }
 
-    SVGPathData(PathFunction &&path) noexcept : _path {krys::move(path)}
+    SVGPathData(css::computed::PathFunction &&path) noexcept : _path {krys::move(path)}
     {
     }
 
@@ -58,7 +58,7 @@ namespace krys::web::style
       return !!_path;
     }
 
-    KRYS_NODISCARD const Maybe<PathFunction> &TryPath() const noexcept KRYS_LIFETIME_BOUND
+    KRYS_NODISCARD const Maybe<css::computed::PathFunction> &TryPath() const noexcept KRYS_LIFETIME_BOUND
     {
       return _path;
     }
@@ -78,7 +78,7 @@ namespace krys::web::style
     KRYS_NODISCARD bool operator==(const SVGPathData &) const noexcept = default;
 
   private:
-    Maybe<PathFunction> _path;
+    Maybe<css::computed::PathFunction> _path;
   };
 
   // MARK: - Conversion

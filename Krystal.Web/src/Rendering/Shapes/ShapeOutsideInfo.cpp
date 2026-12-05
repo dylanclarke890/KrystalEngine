@@ -271,24 +271,24 @@ namespace krys::web
     }();
 
     return shapeOutside.SwitchOn(
-      [&](const style::ShapeOutside::Shape &shape)
+      [&](const css::computed::ShapeOutside::Shape &shape)
       {
         auto offset = LayoutPoint {LogicalLeftOffset(renderer), LogicalTopOffset(renderer)};
         return LayoutShape::CreateShape(shape, offset, boxSize, writingMode, logicalMargin);
       },
-      [&](const style::ShapeOutside::ShapeAndShapeBox &shapeAndShapeBox)
+      [&](const css::computed::ShapeOutside::ShapeAndShapeBox &shapeAndShapeBox)
       {
         auto offset = LayoutPoint {LogicalLeftOffset(renderer), LogicalTopOffset(renderer)};
         return LayoutShape::CreateShape(shapeAndShapeBox.Shape, offset, boxSize, writingMode, logicalMargin);
       },
-      [&](const style::ShapeOutside::Image &)
+      [&](const css::computed::ShapeOutside::Image &)
       {
         // FIXME: The image's raster shape (createRasterShape, with the shape-image-threshold).
         // ShapeOutsideInfo isn't enabled for images until then.
         krys_debug_assert(false);
         return LayoutShape::CreateBoxShape(LayoutRoundedRect {LayoutRect {}}, writingMode, 0);
       },
-      [&](const style::ShapeOutside::ShapeBox &)
+      [&](const css::computed::ShapeOutside::ShapeBox &)
       {
         auto shapeRect = ComputeRoundedRectForBoxShape(shapeOutside.EffectiveCSSBox(), renderer);
         auto flipForWritingAndInlineDirection = [&]
@@ -348,12 +348,12 @@ namespace krys::web
     }
 
     return box.Style().ShapeOutside().SwitchOn(
-      [](const css::keywords::None &) { return false; }, [](const style::ShapeOutside::Shape &)
-      { return true; }, [](const style::ShapeOutside::ShapeBox &) { return true; },
-      [](const style::ShapeOutside::ShapeAndShapeBox &) { return true; },
+      [](const css::keywords::None &) { return false; }, [](const css::computed::ShapeOutside::Shape &)
+      { return true; }, [](const css::computed::ShapeOutside::ShapeBox &) { return true; },
+      [](const css::computed::ShapeOutside::ShapeAndShapeBox &) { return true; },
       // FIXME: Valid images, once image shapes can read pixels: image buffers record display lists (the
       // raster shape draws the image into one to read its alpha). There are no origins to check them against.
-      [](const style::ShapeOutside::Image &) { return false; });
+      [](const css::computed::ShapeOutside::Image &) { return false; });
   }
 
   ShapeOutsideDeltas

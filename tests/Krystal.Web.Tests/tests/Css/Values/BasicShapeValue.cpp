@@ -13,7 +13,8 @@ namespace krys::web::css::tests
 
   TEST_CASE_METHOD(ValueFixture, "BasicShapeValue::Create", "[CSS][Values][BasicShapeValue]")
   {
-    BasicShape shape = CircleFunction {Circle {.Radius = NLP {1_css_px}}};
+    css::specified::BasicShape shape =
+      css::specified::CircleFunction {css::specified::Circle {.Radius = NLP {1_css_px}}};
     auto value = BasicShapeValue::Create(shape);
     CHECK(Is<BasicShapeValue>(*value));
     CHECK(value->GetShape() == shape);
@@ -21,26 +22,32 @@ namespace krys::web::css::tests
 
   TEST_CASE_METHOD(ValueFixture, "BasicShapeValue serialisation", "[CSS][Values][BasicShapeValue]")
   {
-    CHECK(CssText(*BasicShapeValue::Create(BasicShape {CircleFunction {Circle {.Radius = NLP {1_css_px}}}}))
+    CHECK(CssText(*BasicShapeValue::Create(css::specified::BasicShape {
+            css::specified::CircleFunction {css::specified::Circle {.Radius = NLP {1_css_px}}}}))
           == "circle(1px)");
-    CHECK(CssText(*BasicShapeValue::Create(BasicShape {CircleFunction {
-            Circle {.Radius = Circle::Extent {keywords::ClosestSide {}}, .Position = CentrePosition()}}}))
+    CHECK(CssText(*BasicShapeValue::Create(css::specified::BasicShape {css::specified::CircleFunction {
+            css::specified::Circle {.Radius = css::specified::Circle::Extent {keywords::ClosestSide {}},
+                                    .Position = CentrePosition()}}}))
           == "circle(at center center)");
-    CHECK(CssText(*BasicShapeValue::Create(BasicShape {InsetFunction {
-            Inset {.Insets = {LP {1_css_px}}, .Radii = css::specified::BorderRadius::DefaultValue()}}}))
-          == "inset(1px)");
     CHECK(CssText(*BasicShapeValue::Create(
-            BasicShape {PathFunction {Path {.Data = {SVGPathByteStream(u8"M 0 0")}}}}))
+            css::specified::BasicShape {css::specified::InsetFunction {css::specified::Inset {
+              .Insets = {LP {1_css_px}}, .Radii = css::specified::BorderRadius::DefaultValue()}}}))
+          == "inset(1px)");
+    CHECK(CssText(*BasicShapeValue::Create(css::specified::BasicShape {
+            css::specified::PathFunction {css::specified::Path {.Data = {SVGPathByteStream(u8"M 0 0")}}}}))
           == "path(\"M 0 0\")");
   }
 
   TEST_CASE_METHOD(ValueFixture, "BasicShapeValue equality and hashing", "[CSS][Values][BasicShapeValue]")
   {
-    auto a = BasicShapeValue::Create(BasicShape {CircleFunction {Circle {.Radius = NLP {1_css_px}}}});
-    auto b = BasicShapeValue::Create(BasicShape {CircleFunction {Circle {.Radius = NLP {1_css_px}}}});
-    auto c = BasicShapeValue::Create(BasicShape {CircleFunction {Circle {.Radius = NLP {2_css_px}}}});
-    auto ellipse = BasicShapeValue::Create(
-      BasicShape {EllipseFunction {Ellipse {.Radii = {NLP {1_css_px}, NLP {1_css_px}}}}});
+    auto a = BasicShapeValue::Create(css::specified::BasicShape {
+      css::specified::CircleFunction {css::specified::Circle {.Radius = NLP {1_css_px}}}});
+    auto b = BasicShapeValue::Create(css::specified::BasicShape {
+      css::specified::CircleFunction {css::specified::Circle {.Radius = NLP {1_css_px}}}});
+    auto c = BasicShapeValue::Create(css::specified::BasicShape {
+      css::specified::CircleFunction {css::specified::Circle {.Radius = NLP {2_css_px}}}});
+    auto ellipse = BasicShapeValue::Create(css::specified::BasicShape {
+      css::specified::EllipseFunction {css::specified::Ellipse {.Radii = {NLP {1_css_px}, NLP {1_css_px}}}}});
 
     CHECK(*a == *b);
     CHECK_FALSE(*a == *c);
@@ -53,8 +60,8 @@ namespace krys::web::css::tests
 
   TEST_CASE_METHOD(ValueFixture, "BasicShapeValue visitation", "[CSS][Values][BasicShapeValue]")
   {
-    auto value = BasicShapeValue::Create(
-      BasicShape {CircleFunction {Circle {.Radius = NLP {1_css_px}, .Position = CentrePosition()}}});
+    auto value = BasicShapeValue::Create(css::specified::BasicShape {css::specified::CircleFunction {
+      css::specified::Circle {.Radius = NLP {1_css_px}, .Position = CentrePosition()}}});
     CHECK(Children(*value).empty());
     CHECK_FALSE(value->MayDependOnBaseUrl());
   }

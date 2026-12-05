@@ -151,9 +151,10 @@ namespace krys::web::style
     return css::RayValue::Create(ConvertToCSS(path.Ray(), style), path.ReferenceBox());
   }
 
-  Ref<css::Value> CSSValueCreation<BasicShapePath>::operator()(css::ValuePool &pool, const RenderStyle &style,
-                                                               const BasicShapePath &path,
-                                                               PathConversion conversion) noexcept
+  Ref<css::Value>
+    CSSValueCreation<BasicShapePath>::operator()(css::ValuePool &pool, const RenderStyle &style,
+                                                 const BasicShapePath &path,
+                                                 css::computed::PathConversion conversion) noexcept
   {
     if (path.ReferenceBox() == CSSBoxType::BoxMissing)
     {
@@ -168,7 +169,7 @@ namespace krys::web::style
   void Serialiser<BasicShapePath>::operator()(StringBuilder &builder,
                                               const css::SerialisationContext &context,
                                               const RenderStyle &style, const BasicShapePath &shape,
-                                              PathConversion conversion) noexcept
+                                              css::computed::PathConversion conversion) noexcept
   {
     if (shape.ReferenceBox() == CSSBoxType::BoxMissing)
     {

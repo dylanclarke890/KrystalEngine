@@ -156,7 +156,7 @@ namespace krys::web::style
     {
     }
 
-    KRYS_NODISCARD KRYS_ALWAYS_INLINE const BasicShape &GetShape() const noexcept
+    KRYS_NODISCARD KRYS_ALWAYS_INLINE const css::computed::BasicShape &GetShape() const noexcept
     {
       return _operation->GetShape();
     }
@@ -275,8 +275,9 @@ namespace krys::web::style
   template <>
   struct CSSValueCreation<BasicShapePath>
   {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &, const BasicShapePath &,
-                                              PathConversion = PathConversion::None) noexcept;
+    KRYS_NODISCARD Ref<css::Value>
+      operator()(css::ValuePool &, const RenderStyle &, const BasicShapePath &,
+                 css::computed::PathConversion = css::computed::PathConversion::None) noexcept;
   };
 
   // MARK: - Serialization
@@ -286,7 +287,8 @@ namespace krys::web::style
   struct Serialiser<BasicShapePath>
   {
     void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
-                    const BasicShapePath &, PathConversion = PathConversion::None) noexcept;
+                    const BasicShapePath &,
+                    css::computed::PathConversion = css::computed::PathConversion::None) noexcept;
   };
 }
 

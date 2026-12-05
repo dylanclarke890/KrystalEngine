@@ -6,9 +6,10 @@ namespace krys::web::css::tests
 {
   namespace
   {
-    PathFunction MakePath(CSSOMStringView d, Maybe<FillRule> fillRule = {})
+    css::specified::PathFunction MakePath(CSSOMStringView d, Maybe<css::specified::FillRule> fillRule = {})
     {
-      return PathFunction {Path {.FillRule = krys::move(fillRule), .Data = {SVGPathByteStream(d)}}};
+      return css::specified::PathFunction {
+        css::specified::Path {.FillRule = krys::move(fillRule), .Data = {SVGPathByteStream(d)}}};
     }
   }
 
@@ -23,7 +24,7 @@ namespace krys::web::css::tests
   {
     CHECK(CssText(*PathValue::Create(MakePath(u8"M 0 0 L 10 10"))) == "path(\"M 0 0 L 10 10\")");
     CHECK(CssText(*PathValue::Create(MakePath(u8"M0,0l10-10z"))) == "path(\"M 0 0 l 10 -10 Z\")");
-    CHECK(CssText(*PathValue::Create(MakePath(u8"M 0 0", FillRule {keywords::Evenodd {}})))
+    CHECK(CssText(*PathValue::Create(MakePath(u8"M 0 0", css::specified::FillRule {keywords::Evenodd {}})))
           == "path(evenodd, \"M 0 0\")");
   }
 
@@ -32,7 +33,8 @@ namespace krys::web::css::tests
     auto a = PathValue::Create(MakePath(u8"M 0 0 L 10 10"));
     auto b = PathValue::Create(MakePath(u8"M0,0L10,10"));
     auto c = PathValue::Create(MakePath(u8"M 0 0 L 10 11"));
-    auto evenodd = PathValue::Create(MakePath(u8"M 0 0 L 10 10", FillRule {keywords::Evenodd {}}));
+    auto evenodd =
+      PathValue::Create(MakePath(u8"M 0 0 L 10 10", css::specified::FillRule {keywords::Evenodd {}}));
 
     CHECK(*a == *b);
     CHECK_FALSE(*a == *c);

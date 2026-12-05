@@ -25,12 +25,12 @@
 
 #include "Krystal.Web/Css/Modules/Motion/MotionParsing.hpp"
 #include "Krystal.Web/Css/Modules/Motion/Specified/RayFunction.hpp"
+#include "Krystal.Web/Css/Modules/Shapes/ShapesParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Position.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Primitives.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Shapes.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Url.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"

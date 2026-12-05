@@ -71,7 +71,8 @@ namespace krys::web::style
     {
       return CreateCSSValue(pool, style, css::keywords::None {});
     }
-    return css::PathValue::Create(ConvertToCSS(*value.TryPath(), style, PathConversion::ForceAbsolute));
+    return css::PathValue::Create(
+      ConvertToCSS(*value.TryPath(), style, css::computed::PathConversion::ForceAbsolute));
   }
 
   // MARK: - Serialization
@@ -84,7 +85,7 @@ namespace krys::web::style
       Serialise(builder, context, style, css::keywords::None {});
       return;
     }
-    Serialise(builder, context, style, *value.TryPath(), PathConversion::ForceAbsolute);
+    Serialise(builder, context, style, *value.TryPath(), css::computed::PathConversion::ForceAbsolute);
   }
 
   // MARK: - Blending

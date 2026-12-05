@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
+#include "Krystal.Web/Css/Modules/Shapes/Computed/BasicShape.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
@@ -86,7 +87,6 @@
 #include "Krystal.Web/Style/TransformResolver.hpp"
 #include "Krystal.Web/Style/Values/Masking/ClipPath.hpp"
 #include "Krystal.Web/Style/Values/ScrollSnap/ScrollPadding.hpp"
-#include "Krystal.Web/Style/Values/Shapes/BasicShape.hpp"
 #include "Krystal.Web/Svg/Elements/SVGClipPathElement.hpp"
 #include <cmath>
 
@@ -4904,16 +4904,16 @@ namespace krys::web
   void RenderBox::UpdateShapeOutsideInfoAfterStyleChange(const RenderStyle &style,
                                                          const RenderStyle *oldStyle) noexcept
   {
-    style::ShapeOutside shapeOutside = style.ShapeOutside();
-    style::ShapeOutside oldShapeOutside =
+    css::computed::ShapeOutside shapeOutside = style.ShapeOutside();
+    css::computed::ShapeOutside oldShapeOutside =
       oldStyle ? oldStyle->ShapeOutside() : style::ComputedStyle::InitialShapeOutside();
 
-    style::ShapeMargin shapeMargin = style.ShapeMargin();
-    style::ShapeMargin oldShapeMargin =
+    css::computed::ShapeMargin shapeMargin = style.ShapeMargin();
+    css::computed::ShapeMargin oldShapeMargin =
       oldStyle ? oldStyle->ShapeMargin() : style::ComputedStyle::InitialShapeMargin();
 
-    style::ShapeImageThreshold shapeImageThreshold = style.ShapeImageThreshold();
-    style::ShapeImageThreshold oldShapeImageThreshold =
+    css::computed::ShapeImageThreshold shapeImageThreshold = style.ShapeImageThreshold();
+    css::computed::ShapeImageThreshold oldShapeImageThreshold =
       oldStyle ? oldStyle->ShapeImageThreshold() : style::ComputedStyle::InitialShapeImageThreshold();
 
     // FIXME: A future optimization would do a deep comparison for equality. (bug 100811)

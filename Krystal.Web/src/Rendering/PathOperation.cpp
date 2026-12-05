@@ -82,7 +82,7 @@ namespace krys::web
 
   // MARK: - ShapePathOperation
 
-  Ref<ShapePathOperation> ShapePathOperation::Create(style::BasicShape shape,
+  Ref<ShapePathOperation> ShapePathOperation::Create(css::computed::BasicShape shape,
                                                      CSSBoxType referenceBox) noexcept
   {
     return AdoptRef(*new ShapePathOperation(krys::move(shape), referenceBox));

@@ -34,12 +34,13 @@
 
 namespace krys::web::css
 {
-  Ref<PathValue> PathValue::Create(PathFunction path) noexcept
+  Ref<PathValue> PathValue::Create(css::specified::PathFunction path) noexcept
   {
     return AdoptRef(*new PathValue(krys::move(path)));
   }
 
-  PathValue::PathValue(PathFunction &&path) noexcept : Value(ValueType::Path), _path(krys::move(path))
+  PathValue::PathValue(css::specified::PathFunction &&path) noexcept
+      : Value(ValueType::Path), _path(krys::move(path))
   {
   }
 

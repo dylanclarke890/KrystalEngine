@@ -35,12 +35,12 @@
 
 namespace krys::web::css
 {
-  Ref<BasicShapeValue> BasicShapeValue::Create(BasicShape shape) noexcept
+  Ref<BasicShapeValue> BasicShapeValue::Create(css::specified::BasicShape shape) noexcept
   {
     return AdoptRef(*new BasicShapeValue(krys::move(shape)));
   }
 
-  BasicShapeValue::BasicShapeValue(BasicShape &&shape) noexcept
+  BasicShapeValue::BasicShapeValue(css::specified::BasicShape &&shape) noexcept
       : Value(ValueType::BasicShape), _shape(krys::move(shape))
   {
   }

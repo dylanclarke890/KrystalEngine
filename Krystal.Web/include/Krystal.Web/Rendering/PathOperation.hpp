@@ -33,11 +33,11 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Modules/Motion/Computed/RayFunction.hpp"
+#include "Krystal.Web/Css/Modules/Shapes/Computed/BasicShape.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
 #include "Krystal.Web/Style/Values/Primitives/Url.hpp"
-#include "Krystal.Web/Style/Values/Shapes/BasicShape.hpp"
 
 namespace krys::web
 {
@@ -160,10 +160,10 @@ namespace krys::web
   class ShapePathOperation final : public PathOperation
   {
   private:
-    style::BasicShape _shape;
+    css::computed::BasicShape _shape;
 
   public:
-    KRYS_NODISCARD static Ref<ShapePathOperation> Create(style::BasicShape,
+    KRYS_NODISCARD static Ref<ShapePathOperation> Create(css::computed::BasicShape,
                                                          CSSBoxType = CSSBoxType::BoxMissing) noexcept;
 
     KRYS_NODISCARD Ref<PathOperation> Clone() const noexcept override;
@@ -173,7 +173,7 @@ namespace krys::web
     KRYS_NODISCARD RefPtr<PathOperation> Blend(const PathOperation *,
                                                const BlendingContext &) const noexcept override;
 
-    KRYS_NODISCARD const style::BasicShape &GetShape() const noexcept
+    KRYS_NODISCARD const css::computed::BasicShape &GetShape() const noexcept
     {
       return _shape;
     }
@@ -193,7 +193,7 @@ namespace krys::web
     KRYS_NODISCARD bool Equals(const PathOperation &other) const noexcept override;
 
   private:
-    ShapePathOperation(style::BasicShape &&shape, CSSBoxType referenceBox) noexcept
+    ShapePathOperation(css::computed::BasicShape &&shape, CSSBoxType referenceBox) noexcept
         : PathOperation(Type::Shape, referenceBox), _shape(krys::move(shape))
     {
     }

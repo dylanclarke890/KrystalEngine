@@ -213,6 +213,8 @@ namespace krys::web
     struct Scale;
     struct ScrollbarColor;
     struct ScrollbarGutter;
+    struct ShapeMargin;
+    struct ShapeOutside;
     struct SpeakAs;
     struct TabSize;
     struct TextAutospace;
@@ -255,6 +257,7 @@ namespace krys::web
     using PerspectiveOrigin = style::Position;
     using PerspectiveOriginX = style::PositionX;
     using PerspectiveOriginY = style::PositionY;
+    using ShapeImageThreshold = style::Number<ClosedUnitRangeClampBoth, float>;
     using TextShadows = style::Shadows<TextShadow>;
     using TransformOriginX = style::PositionX;
     using TransformOriginXY = style::Position;
@@ -316,8 +319,6 @@ namespace krys::web
     struct ScrollSnapAlign;
     struct ScrollSnapType;
     struct ScrollTimelines;
-    struct ShapeMargin;
-    struct ShapeOutside;
     struct StrokeMiterlimit;
     struct StrokeWidth;
     struct SVGBaselineShift;
@@ -357,7 +358,6 @@ namespace krys::web
     using MaskLayers = CoordinatedValueList<MaskLayer>;
     using ScrollMarginBox = css::MinimallySerialisingSpaceSeparatedRectEdges<ScrollMarginEdge>;
     using ScrollPaddingBox = css::MinimallySerialisingSpaceSeparatedRectEdges<ScrollPaddingEdge>;
-    using ShapeImageThreshold = Number<css::ClosedUnitRangeClampBoth, float>;
 
     constexpr auto PublicPseudoIDBits = 13;
     constexpr auto TextDecorationLineBits = 5;
