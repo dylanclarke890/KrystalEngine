@@ -61,6 +61,8 @@
 #include "Krystal.Web/Css/Modules/Masking/Computed/MaskType.hpp"
 #include "Krystal.Web/Css/Modules/MathML/Computed/MathShift.hpp"
 #include "Krystal.Web/Css/Modules/MathML/Computed/MathStyle.hpp"
+#include "Krystal.Web/Css/Modules/Multicol/Computed/ColumnFill.hpp"
+#include "Krystal.Web/Css/Modules/Multicol/Computed/ColumnSpan.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/Overflow.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/OverflowContinue.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp"
@@ -130,18 +132,6 @@ namespace krys::web
   {
     return FromValueId<TargetType>(value.ValueId());
   }
-
-#define KRYS_MAPPING_TYPE ColumnFill
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Auto) CASE(Balance)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE ColumnSpan
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(All) CASE(None)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
 
   KRYS_NODISCARD constexpr css::ValueId ToValueId(CompositeOperator e) noexcept
   {

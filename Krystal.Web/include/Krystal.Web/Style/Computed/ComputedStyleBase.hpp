@@ -55,6 +55,8 @@
 #include "Krystal.Web/Css/Modules/Masking/Computed/MaskType.hpp"
 #include "Krystal.Web/Css/Modules/MathML/Computed/MathShift.hpp"
 #include "Krystal.Web/Css/Modules/MathML/Computed/MathStyle.hpp"
+#include "Krystal.Web/Css/Modules/Multicol/Computed/ColumnFill.hpp"
+#include "Krystal.Web/Css/Modules/Multicol/Computed/ColumnSpan.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/Overflow.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/OverflowContinue.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp"
@@ -174,6 +176,8 @@ namespace krys::web
     struct ClipPath;
     struct Color;
     struct ColorScheme;
+    struct ColumnCount;
+    struct ColumnWidth;
     struct Contain;
     struct ContainIntrinsicSize;
     struct ContainerNames;
@@ -301,8 +305,6 @@ namespace krys::web
 
     struct AnchorNames;
     struct Animation;
-    struct ColumnCount;
-    struct ColumnWidth;
     struct FontFamilies;
     struct FontFamiliesView;
     struct FontFeatureSettings;

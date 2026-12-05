@@ -58,7 +58,7 @@ namespace krys::web::style
       {
         return true;
       }
-      if (s1.ColumnSpan() != ColumnSpan::All)
+      if (s1.ColumnSpan() != css::computed::ColumnSpan::All)
       {
         return false;
       }

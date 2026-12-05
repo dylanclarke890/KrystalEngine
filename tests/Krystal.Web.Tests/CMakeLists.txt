@@ -259,6 +259,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Motion/MotionComputed.cpp
   tests/Css/Modules/Motion/MotionParsing.cpp
   tests/Css/Modules/Motion/MotionSpecified.cpp
+  tests/Css/Modules/Multicol/MulticolComputed.cpp
   tests/Css/Modules/Overflow/OverflowComputed.cpp
   tests/Css/Modules/PointerEvents/PointerEventsComputed.cpp
   tests/Css/Modules/Rhythm/RhythmComputed.cpp
@@ -909,7 +910,6 @@ set(KRYSTAL_WEB_TESTS_STYLE_SOURCES
   tests/Style/Values/SVG/SVG.cpp
   tests/Style/Values/AlignInlineTextGroups.cpp
   tests/Style/Values/CSSValueConversion.cpp
-  tests/Style/Values/KeywordAndLengthGroups.cpp
   tests/Style/Values/Types.cpp
   tests/Style/Adjuster.cpp
   tests/Style/AnchorPositionEvaluator.cpp

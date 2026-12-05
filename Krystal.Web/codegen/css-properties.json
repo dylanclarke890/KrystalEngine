@@ -8535,13 +8535,13 @@
           "MultiCol"
         ],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::ColumnCount",
+        "render-style-type": "css::computed::ColumnCount",
         "parser-grammar": "auto | <integer [1,inf]>",
         "parser-exported": true
       },
       "specification": {
         "module": "css-multicol",
-        "url": "https://www.w3.org/TR/css3-multicol/#column-count"
+        "url": "https://drafts.csswg.org/css-multicol-1/#propdef-column-count"
       }
     },
     "column-fill": {
@@ -8555,12 +8555,12 @@
           "MultiCol"
         ],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::ColumnFill",
+        "render-style-type": "css::computed::ColumnFill",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-multicol",
-        "url": "https://www.w3.org/TR/css3-multicol/#column-fill"
+        "url": "https://drafts.csswg.org/css-multicol-1/#propdef-column-fill"
       }
     },
     "column-gap": {
@@ -8621,7 +8621,7 @@
       },
       "specification": {
         "module": "css-multicol",
-        "url": "https://www.w3.org/TR/css-multicol-1/#cr"
+        "url": "https://drafts.csswg.org/css-multicol-1/#propdef-column-rule"
       }
     },
     "column-rule-color": {
@@ -8643,7 +8643,7 @@
       },
       "specification": {
         "module": "css-multicol",
-        "url": "https://www.w3.org/TR/css3-multicol/#column-rule-color"
+        "url": "https://drafts.csswg.org/css-multicol-1/#propdef-column-rule-color"
       }
     },
     "column-rule-style": {
@@ -8676,7 +8676,7 @@
       },
       "specification": {
         "module": "css-multicol",
-        "url": "https://www.w3.org/TR/css3-multicol/#column-rule-style"
+        "url": "https://drafts.csswg.org/css-multicol-1/#propdef-column-rule-style"
       }
     },
     "column-rule-width": {
@@ -8702,7 +8702,7 @@
       },
       "specification": {
         "module": "css-multicol",
-        "url": "https://www.w3.org/TR/css3-multicol/#column-rule-width"
+        "url": "https://drafts.csswg.org/css-multicol-1/#propdef-column-rule-width"
       }
     },
     "column-span": {
@@ -8716,12 +8716,12 @@
           "MultiCol"
         ],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::ColumnSpan",
+        "render-style-type": "css::computed::ColumnSpan",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-multicol",
-        "url": "https://www.w3.org/TR/css3-multicol/#column-span0"
+        "url": "https://drafts.csswg.org/css-multicol-1/#propdef-column-span"
       }
     },
     "column-width": {
@@ -8736,26 +8736,26 @@
           "MultiCol"
         ],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::ColumnWidth",
+        "render-style-type": "css::computed::ColumnWidth",
         "parser-grammar": "auto | <length [0,inf]>",
         "parser-exported": true
       },
       "specification": {
         "module": "css-multicol",
-        "url": "https://www.w3.org/TR/css3-multicol/#column-width"
+        "url": "https://drafts.csswg.org/css-multicol-1/#propdef-column-width"
       }
     },
     "columns": {
       "codegen-properties": {
         "longhands": ["column-width", "column-count"],
-        "parser-function": "ConsumeColumnsShorthand",
+        "parser-function": "parse_property::ConsumeColumnsShorthand",
         "parser-grammar": "<'column-width'> || <'column-count'>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
         "module": "css-multicol",
-        "url": "https://www.w3.org/TR/css3-multicol/#columns"
+        "url": "https://drafts.csswg.org/css-multicol-1/#propdef-columns"
       }
     },
     "box-decoration-break": {

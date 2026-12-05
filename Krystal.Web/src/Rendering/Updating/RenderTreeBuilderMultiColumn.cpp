@@ -111,7 +111,7 @@ namespace krys::web
       return false;
     }
 
-    if (descendantBox->Style().ColumnSpan() != ColumnSpan::All)
+    if (descendantBox->Style().ColumnSpan() != css::computed::ColumnSpan::All)
     {
       return false;
     }
@@ -221,7 +221,7 @@ namespace krys::web
     }
 
     // We only need to resolve for column spanners.
-    if (beforeChild->Style().ColumnSpan() != ColumnSpan::All)
+    if (beforeChild->Style().ColumnSpan() != css::computed::ColumnSpan::All)
     {
       return beforeChild;
     }
@@ -333,7 +333,7 @@ namespace krys::web
       flow.GetSpannerMap().erase(placeholder->Spanner());
       return;
     }
-    if (relative.Style().ColumnSpan() == ColumnSpan::All)
+    if (relative.Style().ColumnSpan() == css::computed::ColumnSpan::All)
     {
       if (relative.Parent() != flow.Parent())
       {

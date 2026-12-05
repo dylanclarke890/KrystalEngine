@@ -92,18 +92,6 @@ namespace krys::web
     }
   }
 
-  enum class ColumnFill : bool
-  {
-    Balance,
-    Auto,
-  };
-
-  enum class ColumnSpan : bool
-  {
-    None,
-    All,
-  };
-
   enum class BorderPrecedence : uint8
   {
     Off,

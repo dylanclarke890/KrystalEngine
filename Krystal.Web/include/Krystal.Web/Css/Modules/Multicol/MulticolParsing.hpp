@@ -24,33 +24,21 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
+#include "Krystal.Core/Attributes.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  // <'column-width'> = auto | <integer [1,∞]>
-  // https://www.w3.org/TR/css-multicol-1/#propdef-column-count
-  struct ColumnCount
-      : css::ValueOrKeyword<Integer<css::Range {1, css::Range::Inf}, uint16>, css::keywords::Auto>
+  struct PropertyParserResult;
+  struct PropertyParserState;
+  class PropertyShorthand;
+  class TokenRange;
+
+  namespace parse_property
   {
-    using Base::Base;
-
-    KRYS_NODISCARD bool IsAuto() const noexcept
-    {
-      return IsKeyword();
-    }
-  };
-
-  // MARK: - Blending
-
-  template <>
-  struct Blending<ColumnCount>
-  {
-    KRYS_NODISCARD static bool CanBlend(const ColumnCount &, const ColumnCount &) noexcept;
-
-    KRYS_NODISCARD static ColumnCount Blend(const ColumnCount &, const ColumnCount &,
-                                            const BlendingContext &) noexcept;
-  };
+    /// @brief Parses the `columns` shorthand into its longhands.
+    // https://drafts.csswg.org/css-multicol-1/#propdef-columns
+    KRYS_NODISCARD bool ConsumeColumnsShorthand(TokenRange &tokens, PropertyParserState &state,
+                                                const PropertyShorthand &shorthand,
+                                                PropertyParserResult &result) noexcept;
+  }
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::ColumnCount)

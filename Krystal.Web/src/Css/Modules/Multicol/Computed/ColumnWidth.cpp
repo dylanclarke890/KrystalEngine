@@ -22,45 +22,32 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#pragma once
+#include "Krystal.Web/Css/Modules/Multicol/Computed/ColumnWidth.hpp"
 
-#include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
+#include "Krystal.Web/Style/Values/Primitives/NumericTypesBlending.hpp"
 
 namespace krys::web::style
 {
-  // <'column-width'> = auto | <length [0,∞]>
-  // https://www.w3.org/TR/css-multicol-1/#propdef-column-width
-  struct ColumnWidth : css::ValueOrKeyword<Length<css::NonNegative, float>, css::keywords::Auto>
-  {
-    using Base::Base;
-    using Length = typename Base::Value;
-
-    KRYS_NODISCARD bool IsAuto() const noexcept
-    {
-      return IsKeyword();
-    }
-
-    KRYS_NODISCARD bool IsLength() const noexcept
-    {
-      return IsValue();
-    }
-
-    KRYS_NODISCARD Maybe<Length> TryLength() const noexcept
-    {
-      return TryValue();
-    }
-  };
-
   // MARK: - Blending
-
-  template <>
-  struct Blending<ColumnWidth>
+  bool Blending<css::computed::ColumnWidth>::CanBlend(const css::computed::ColumnWidth &a,
+                                                      const css::computed::ColumnWidth &b) noexcept
   {
-    KRYS_NODISCARD static bool CanBlend(const ColumnWidth &, const ColumnWidth &) noexcept;
+    return !a.IsAuto() && !b.IsAuto();
+  }
 
-    KRYS_NODISCARD static ColumnWidth Blend(const ColumnWidth &, const ColumnWidth &,
-                                            const BlendingContext &) noexcept;
-  };
+  css::computed::ColumnWidth
+    Blending<css::computed::ColumnWidth>::Blend(const css::computed::ColumnWidth &a,
+                                                const css::computed::ColumnWidth &b,
+                                                const BlendingContext &context) noexcept
+  {
+    if (context.IsDiscrete)
+    {
+      krys_debug_assert(!context.Progress || context.Progress == 1);
+      return context.Progress ? b : a;
+    }
+
+    krys_debug_assert(!a.IsAuto());
+    krys_debug_assert(!b.IsAuto());
+    return {krys::web::style::Blend(*a.TryValue(), *b.TryValue(), context)};
+  }
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::ColumnWidth)

@@ -912,7 +912,8 @@ namespace krys::web
            || IsInFlowFlexChild() || IsRenderTable() || IsRenderTableCell() || IsRenderTableCaption()
            || IsFieldset() || IsDocumentElementRenderer() || IsRenderFragmentedFlow()
            || IsLegacyRenderSVGForeignObject() || style.SpecifiesColumns()
-           || style.ColumnSpan() == ColumnSpan::All || style.Display() == css::computed::Display::FlowRoot
+           || style.ColumnSpan() == css::computed::ColumnSpan::All
+           || style.Display() == css::computed::Display::FlowRoot
            || EstablishesIndependentFormattingContext();
   }
 
@@ -3250,8 +3251,8 @@ namespace krys::web
 
     if (IsBody() || IsDocumentElementRenderer() || HasNonVisibleOverflow() || IsPositioned() || IsFloating()
         || IsRenderTableCell() || IsNonReplacedAtomicInlineLevelBox() || IsTransformed() || HasMask()
-        || IsWritingModeRoot() || IsRenderFragmentedFlow() || Style().ColumnSpan() == ColumnSpan::All
-        || IsInFlowFlexChild() || IsGridItem())
+        || IsWritingModeRoot() || IsRenderFragmentedFlow()
+        || Style().ColumnSpan() == css::computed::ColumnSpan::All || IsInFlowFlexChild() || IsGridItem())
     {
       return true;
     }
@@ -3385,7 +3386,7 @@ namespace krys::web
       return {};
     }
 
-    if (IsTransformed() || Style().ColumnSpan() == ColumnSpan::All || IsRenderFragmentedFlow())
+    if (IsTransformed() || Style().ColumnSpan() == css::computed::ColumnSpan::All || IsRenderFragmentedFlow())
     {
       // FIXME: We should learn how to gap fill multiple columns and transforms eventually.
       lastLogicalTop = BlockDirectionOffset(rootBlock, offsetFromRootBlock) + LogicalHeight();

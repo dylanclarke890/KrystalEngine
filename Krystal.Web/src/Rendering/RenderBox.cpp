@@ -1268,7 +1268,7 @@ namespace krys::web
 
   bool RenderBox::IsColumnSpanner() const noexcept
   {
-    return Style().ColumnSpan() == ColumnSpan::All;
+    return Style().ColumnSpan() == css::computed::ColumnSpan::All;
   }
 
 #pragma endregion

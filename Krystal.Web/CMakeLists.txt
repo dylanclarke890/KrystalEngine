@@ -584,6 +584,11 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Motion/Computed/RayFunction.hpp
   include/Krystal.Web/Css/Modules/Motion/MotionParsing.hpp
   include/Krystal.Web/Css/Modules/Motion/Specified/RayFunction.hpp
+  include/Krystal.Web/Css/Modules/Multicol/Computed/ColumnCount.hpp
+  include/Krystal.Web/Css/Modules/Multicol/Computed/ColumnFill.hpp
+  include/Krystal.Web/Css/Modules/Multicol/Computed/ColumnSpan.hpp
+  include/Krystal.Web/Css/Modules/Multicol/Computed/ColumnWidth.hpp
+  include/Krystal.Web/Css/Modules/Multicol/MulticolParsing.hpp
   include/Krystal.Web/Css/Modules/Overflow/Computed/BlockEllipsis.hpp
   include/Krystal.Web/Css/Modules/Overflow/Computed/MaximumLines.hpp
   include/Krystal.Web/Css/Modules/Overflow/Computed/Overflow.hpp
@@ -1180,6 +1185,9 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Motion/Computed/RayFunction.cpp
   src/Css/Modules/Motion/MotionParsing.cpp
   src/Css/Modules/Motion/Specified/RayFunction.cpp
+  src/Css/Modules/Multicol/Computed/ColumnCount.cpp
+  src/Css/Modules/Multicol/Computed/ColumnWidth.cpp
+  src/Css/Modules/Multicol/MulticolParsing.cpp
   src/Css/Modules/Overflow/Computed/BlockEllipsis.cpp
   src/Css/Modules/Overflow/Computed/ScrollbarGutter.cpp
   src/Css/Modules/Overflow/OverflowParsing.cpp
@@ -3560,8 +3568,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/Fonts/FontVariationSettings.hpp
   include/Krystal.Web/Style/Values/Fonts/FontWeight.hpp
   include/Krystal.Web/Style/Values/Fonts/FontWidth.hpp
-  include/Krystal.Web/Style/Values/Multicol/ColumnCount.hpp
-  include/Krystal.Web/Style/Values/Multicol/ColumnWidth.hpp
   include/Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp
   include/Krystal.Web/Style/Values/NonStandard/WebKitLocale.hpp
   include/Krystal.Web/Style/Values/Position/Inset.hpp
@@ -3703,8 +3709,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/Fonts/FontVariationSettings.cpp
   src/Style/Values/Fonts/FontWeight.cpp
   src/Style/Values/Fonts/FontWidth.cpp
-  src/Style/Values/Multicol/ColumnCount.cpp
-  src/Style/Values/Multicol/ColumnWidth.cpp
   src/Style/Values/NonStandard/WebKitLocale.cpp
   src/Style/Values/Primitives/LengthResolution.cpp
   src/Style/Values/Primitives/LengthWrapperData.cpp

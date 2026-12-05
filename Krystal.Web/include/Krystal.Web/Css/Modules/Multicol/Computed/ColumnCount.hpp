@@ -22,30 +22,40 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Multicol/ColumnCount.hpp"
+#pragma once
 
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesBlending.hpp"
+#include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
+
+namespace krys::web::css::computed
+{
+  // <'column-width'> = auto | <integer [1,∞]>
+  // https://www.w3.org/TR/css-multicol-1/#propdef-column-count
+  struct ColumnCount
+      : css::ValueOrKeyword<style::Integer<css::Range {1, css::Range::Inf}, uint16>, css::keywords::Auto>
+  {
+    using Base::Base;
+
+    KRYS_NODISCARD bool IsAuto() const noexcept
+    {
+      return IsKeyword();
+    }
+  };
+}
 
 namespace krys::web::style
 {
   // MARK: - Blending
 
-  bool Blending<ColumnCount>::CanBlend(const ColumnCount &a, const ColumnCount &b) noexcept
+  template <>
+  struct Blending<css::computed::ColumnCount>
   {
-    return !a.IsAuto() && !b.IsAuto();
-  }
+    KRYS_NODISCARD static bool CanBlend(const css::computed::ColumnCount &,
+                                        const css::computed::ColumnCount &) noexcept;
 
-  ColumnCount Blending<ColumnCount>::Blend(const ColumnCount &a, const ColumnCount &b,
-                                           const BlendingContext &context) noexcept
-  {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
-    krys_debug_assert(!a.IsAuto());
-    krys_debug_assert(!b.IsAuto());
-    return {krys::web::style::Blend(*a.TryValue(), *b.TryValue(), context)};
-  }
+    KRYS_NODISCARD static css::computed::ColumnCount Blend(const css::computed::ColumnCount &,
+                                                           const css::computed::ColumnCount &,
+                                                           const BlendingContext &) noexcept;
+  };
 }
+
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ColumnCount)

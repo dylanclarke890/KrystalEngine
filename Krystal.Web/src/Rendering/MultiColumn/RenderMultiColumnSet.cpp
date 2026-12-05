@@ -384,7 +384,7 @@ namespace krys::web
         return true;
       }
     }
-    if (MultiColumnBlockFlow()->Style().ColumnFill() == ColumnFill::Balance)
+    if (MultiColumnBlockFlow()->Style().ColumnFill() == css::computed::ColumnFill::Balance)
     {
       return true;
     }

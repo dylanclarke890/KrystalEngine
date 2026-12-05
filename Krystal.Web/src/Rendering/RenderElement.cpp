@@ -1487,9 +1487,9 @@ namespace krys::web
         {
           newStyle.InheritColumnPropertiesFrom(Style());
         }
-        if (elementChild.Style().ColumnSpan() == ColumnSpan::All)
+        if (elementChild.Style().ColumnSpan() == css::computed::ColumnSpan::All)
         {
-          newStyle.SetColumnSpan(ColumnSpan::All);
+          newStyle.SetColumnSpan(css::computed::ColumnSpan::All);
         }
       }
 

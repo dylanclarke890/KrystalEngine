@@ -22,30 +22,33 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Multicol/ColumnWidth.hpp"
+#pragma once
 
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesBlending.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Values/KeywordMappings.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  // MARK: - Blending
-
-  bool Blending<ColumnWidth>::CanBlend(const ColumnWidth &a, const ColumnWidth &b) noexcept
+  /// @brief Whether a multi-column container balances content across its columns.
+  // <'column-fill'> = auto | balance | balance-all
+  // https://drafts.csswg.org/css-multicol-1/#propdef-column-fill
+  enum class ColumnFill : bool
   {
-    return !a.IsAuto() && !b.IsAuto();
-  }
+    Balance,
+    Auto,
+  };
 
-  ColumnWidth Blending<ColumnWidth>::Blend(const ColumnWidth &a, const ColumnWidth &b,
-                                           const BlendingContext &context) noexcept
+  consteval ColumnFill MaxEnumValue(ColumnFill) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
-    krys_debug_assert(!a.IsAuto());
-    krys_debug_assert(!b.IsAuto());
-    return {krys::web::style::Blend(*a.TryValue(), *b.TryValue(), context)};
+    return ColumnFill::Auto;
   }
+}
+
+namespace krys::web
+{
+#define KRYS_MAPPING_TYPE css::computed::ColumnFill
+#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Auto) CASE(Balance)
+  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
+#undef KRYS_MAPPING_TYPE
+#undef KRYS_MAPPING_FOR_EACH
 }

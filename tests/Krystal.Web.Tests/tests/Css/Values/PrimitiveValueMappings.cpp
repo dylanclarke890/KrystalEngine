@@ -31,9 +31,9 @@ namespace krys::web::css::tests
   {
     SECTION("Generated mappings")
     {
-      CHECK(ToValueId(ColumnFill::Balance) == ValueId::Balance);
-      CHECK(FromValueId<ColumnFill>(ValueId::Auto) == ColumnFill::Auto);
-      CHECK(RoundTrips({ColumnSpan::All, ColumnSpan::None}));
+      CHECK(ToValueId(css::computed::ColumnFill::Balance) == ValueId::Balance);
+      CHECK(FromValueId<css::computed::ColumnFill>(ValueId::Auto) == css::computed::ColumnFill::Auto);
+      CHECK(RoundTrips({css::computed::ColumnSpan::All, css::computed::ColumnSpan::None}));
       CHECK(RoundTrips({css::computed::Visibility::Visible, css::computed::Visibility::Hidden,
                         css::computed::Visibility::Collapse}));
       CHECK(RoundTrips({css::computed::FlexDirection::Row, css::computed::FlexDirection::RowReverse,
@@ -50,7 +50,7 @@ namespace krys::web::css::tests
 
     SECTION("Value representations")
     {
-      CHECK(Represented(ColumnFill::Balance) == ValueId::Balance);
+      CHECK(Represented(css::computed::ColumnFill::Balance) == ValueId::Balance);
       CHECK(Represented(css::computed::Visibility::Collapse) == ValueId::Collapse);
       CHECK(Represented(css::computed::OverflowWrap::Anywhere) == ValueId::Anywhere);
     }
