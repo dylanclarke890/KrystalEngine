@@ -278,7 +278,7 @@ namespace krys::web::style::tests
       auto resolved = Resolve(*Document->DocumentElement());
       REQUIRE(resolved.Style);
       CHECK(resolved.Style->ComputedFontSize() == 20);
-      CHECK(resolved.Style->Display() == DisplayType::Block);
+      CHECK(resolved.Style->Display() == css::computed::Display::Block);
       CHECK(resolved.MatchResult);
     }
 
@@ -287,7 +287,7 @@ namespace krys::web::style::tests
       auto a = Resolve(ById(u8"a"));
       CHECK(Serialised(*a.Style, a.Style->Width()) == "40px");
       CHECK(a.Style->Opacity() == css::computed::Opacity {0.5f});
-      CHECK(a.Style->Display() == DisplayType::Block);
+      CHECK(a.Style->Display() == css::computed::Display::Block);
       CHECK(a.Style->ComputedFontSize() == 20);
       CHECK(Serialised(*a.Style, a.Style->Height()) == "3px");
 
@@ -306,7 +306,7 @@ namespace krys::web::style::tests
     {
       auto a = Resolve(ById(u8"a"), RuleMatchingBehavior::MatchOnlyUserAgentRules);
       CHECK(Serialised(*a.Style, a.Style->Width()) == "auto");
-      CHECK(a.Style->Display() == DisplayType::Block);
+      CHECK(a.Style->Display() == css::computed::Display::Block);
     }
 
     SECTION("Relations")
@@ -394,7 +394,7 @@ namespace krys::web::style::tests
       auto *root = GetResolver().RootDefaultStyle();
       REQUIRE(root);
       CHECK(root->ComputedFontSize() == 16);
-      CHECK(root->Display() == DisplayType::Block);
+      CHECK(root->Display() == css::computed::Display::Block);
     }
 
     SECTION("Viewport units are recorded on the document")

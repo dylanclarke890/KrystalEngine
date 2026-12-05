@@ -136,12 +136,12 @@ namespace krys::web
     inline void SetIsEffectivelyTransparent(bool) noexcept;
 
     // No setter. Set via `RenderStyleProperties::setDisplay()`.
-    KRYS_NODISCARD constexpr inline DisplayType OriginalDisplay() const noexcept;
+    KRYS_NODISCARD constexpr inline css::computed::Display OriginalDisplay() const noexcept;
 
     // `effectiveDisplay()` getter is an alias of `RenderStyleProperties::display()`.
-    KRYS_NODISCARD inline DisplayType EffectiveDisplay() const noexcept;
+    KRYS_NODISCARD inline css::computed::Display EffectiveDisplay() const noexcept;
 
-    inline void SetEffectiveDisplay(DisplayType) noexcept;
+    inline void SetEffectiveDisplay(css::computed::Display) noexcept;
 
     KRYS_NODISCARD inline StyleAppearance UsedAppearance() const noexcept;
 

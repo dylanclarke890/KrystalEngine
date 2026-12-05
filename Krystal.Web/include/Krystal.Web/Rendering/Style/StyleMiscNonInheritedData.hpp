@@ -37,12 +37,12 @@
 #include "Krystal.Web/Css/Modules/Align/Computed/JustifyItems.hpp"
 #include "Krystal.Web/Css/Modules/Align/Computed/JustifySelf.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/Opacity.hpp"
+#include "Krystal.Web/Css/Modules/Display/Computed/Order.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/AspectRatio.hpp"
 #include "Krystal.Web/Style/StyleAppearance.hpp"
 #include "Krystal.Web/Style/Values/Animations/Animations.hpp"
 #include "Krystal.Web/Style/Values/Borders/BoxShadow.hpp"
 #include "Krystal.Web/Style/Values/Content/Content.hpp"
-#include "Krystal.Web/Style/Values/Display/Order.hpp"
 #include "Krystal.Web/Style/Values/Images/ObjectPosition.hpp"
 #include "Krystal.Web/Style/Values/Masking/MaskLayers.hpp"
 #include "Krystal.Web/Style/Values/Transitions/Transitions.hpp"
@@ -95,7 +95,7 @@ namespace krys::web
     css::computed::JustifySelf JustifySelf;
 
     style::ObjectPosition ObjectPosition;
-    style::Order Order;
+    css::computed::Order Order;
 
     unsigned HasAttrContent : 1 {false};
     unsigned HasDisplayAffectedByAnimations : 1 {false};

@@ -242,7 +242,7 @@ namespace krys::web::tests
       CHECK(wrapper.IsAnonymousBlock());
       CHECK(wrapper.ChildrenInline());
       CHECK(wrapper.RenderName() == u8"RenderBlock (anonymous)");
-      CHECK(wrapper.Style().Display() == DisplayType::Block);
+      CHECK(wrapper.Style().Display() == css::computed::Display::Block);
       CHECK(Tree(renderer(u8"inl")) == "i1 i2");
       CHECK(renderer(u8"inl").ChildrenInline());
     }
@@ -301,14 +301,14 @@ namespace krys::web::tests
       CHECK(Is<RenderTableSection>(*row.Parent()));
       auto &table = *row.Parent()->Parent();
       CHECK(Is<RenderTable>(table));
-      CHECK(table.Style().Display() == DisplayType::Table);
+      CHECK(table.Style().Display() == css::computed::Display::Table);
       CHECK(Tree(renderer(u8"t")) == "anon(r)");
       CHECK(Is<RenderTableSection>(*renderer(u8"r").Parent()));
 
       // A table part inside an inline gets an inline table.
       auto &inlineTable = *renderer(u8"ic1").Parent()->Parent()->Parent();
       CHECK(Is<RenderTable>(inlineTable));
-      CHECK(inlineTable.Style().Display() == DisplayType::InlineTable);
+      CHECK(inlineTable.Style().Display() == css::computed::Display::InlineTable);
       CHECK(inlineTable.Parent() == &renderer(u8"ic"));
     }
 

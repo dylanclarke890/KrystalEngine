@@ -8,9 +8,9 @@
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
-#include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/ComputedStylePropertyMapReadOnly.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/StylePropertyMap.hpp"
+#include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Dom/Collections/DOMStringMap.hpp"
 #include "Krystal.Web/Dom/Collections/DOMTokenList.hpp"
 #include "Krystal.Web/Dom/Collections/HTMLCollection.hpp"
@@ -2387,7 +2387,8 @@ namespace krys::web
           rootmost = element;
           continue;
         }
-        if (mode == ResolveComputedStyleMode::RenderedOnly && existing->Display() == DisplayType::None)
+        if (mode == ResolveComputedStyleMode::RenderedOnly
+            && existing->Display() == css::computed::Display::None)
         {
           isInDisplayNoneTree = true;
           // Nothing below a display: none element is rendered, so only out-of-date ancestors above it count.
@@ -2453,7 +2454,8 @@ namespace krys::web
       rareData.SetComputedStyle(krys::move(style));
       element->_nodeFlags.Remove(dom::NodeFlag::IsComputedStyleInvalid);
 
-      if (mode == ResolveComputedStyleMode::RenderedOnly && computedStyle->Display() == DisplayType::None)
+      if (mode == ResolveComputedStyleMode::RenderedOnly
+          && computedStyle->Display() == css::computed::Display::None)
       {
         return nullptr;
       }
@@ -2568,7 +2570,7 @@ namespace krys::web
       return false;
     }
     auto *style = GetElementRareData()->DisplayContentsOrNoneStyle();
-    return style && style->Display() == DisplayType::Contents;
+    return style && style->Display() == css::computed::Display::Contents;
   }
 
   bool Element::HasDisplayNone() const noexcept
@@ -2578,7 +2580,7 @@ namespace krys::web
       return false;
     }
     auto *style = GetElementRareData()->DisplayContentsOrNoneStyle();
-    return style && style->Display() == DisplayType::None;
+    return style && style->Display() == css::computed::Display::None;
   }
 
   void Element::StoreDisplayContentsOrNoneStyle(UniquePtr<RenderStyle> style) noexcept
@@ -2586,8 +2588,9 @@ namespace krys::web
     // The render tree builder keeps the style of a display: contents or display: none element here, as it has
     // no renderer to hold it. It's apart from the computed style, which can change outside style resolution,
     // so it always matches what's rendered.
-    krys_debug_assert(
-      style && (style->Display() == DisplayType::Contents || style->Display() == DisplayType::None));
+    krys_debug_assert(style
+                      && (style->Display() == css::computed::Display::Contents
+                          || style->Display() == css::computed::Display::None));
     krys_debug_assert(!Renderer() || IsPseudoElement());
     EnsureElementRareData().SetDisplayContentsOrNoneStyle(krys::move(style));
   }
@@ -2608,7 +2611,8 @@ namespace krys::web
 
   bool Element::RendererIsNeeded(const RenderStyle &style) noexcept
   {
-    return style.Display() != DisplayType::None && style.Display() != DisplayType::Contents;
+    return style.Display() != css::computed::Display::None
+           && style.Display() != css::computed::Display::Contents;
   }
 
   void Element::WillRecalcStyle(EnumSet<style::Change>) noexcept

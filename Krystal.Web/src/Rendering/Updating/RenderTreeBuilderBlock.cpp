@@ -338,7 +338,7 @@ namespace krys::web
         // column span flag if it is set.
         // Cache this value as it might get changed in setStyle() call.
         inlineChildrenBlock.SetStyle(
-          RenderStyle::CreateAnonymousStyleWithDisplay(parent.Style(), DisplayType::Block));
+          RenderStyle::CreateAnonymousStyleWithDisplay(parent.Style(), css::computed::Display::Block));
         auto blockToMove = _builder.DetachFromRenderElement(parent, inlineChildrenBlock, WillBeDestroyed::No);
 
         // Now just put the inlineChildrenBlock inside the blockChildrenBlock.
@@ -477,7 +477,7 @@ namespace krys::web
   {
     auto newBox = CreateRenderer<RenderBlockFlow>(
       RenderObject::Type::BlockFlow, document,
-      RenderStyle::CreateAnonymousStyleWithDisplay(style, DisplayType::Block));
+      RenderStyle::CreateAnonymousStyleWithDisplay(style, css::computed::Display::Block));
     newBox->InitializeStyle();
     return newBox;
   }

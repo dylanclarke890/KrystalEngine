@@ -485,7 +485,7 @@ namespace krys::web
       // Or while the control isn't visible.
       if (auto *renderer = Renderer())
       {
-        if (renderer->Style().Visibility() == Visibility::Hidden || !innerText->GetRenderBox()
+        if (renderer->Style().Visibility() == css::computed::Visibility::Hidden || !innerText->GetRenderBox()
             || !innerText->GetRenderBox()->Height())
         {
           return CacheSelection(start, end, direction);

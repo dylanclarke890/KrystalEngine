@@ -157,7 +157,7 @@ namespace krys::web::layout_integration
     }
 
     auto &flexBoxStyle = flexBox.Style();
-    if (flexBoxStyle.Display() == DisplayType::InlineFlex)
+    if (flexBoxStyle.Display() == css::computed::Display::InlineFlex)
     {
       // The flex box needs a baseline.
       return false;
@@ -197,7 +197,7 @@ namespace krys::web::layout_integration
            containingBlock && !Is<RenderView>(*containingBlock);
            containingBlock = containingBlock->ContainingBlock())
       {
-        if (containingBlock->Style().Display() != DisplayType::Block)
+        if (containingBlock->Style().Display() != css::computed::Display::Block)
         {
           return false;
         }

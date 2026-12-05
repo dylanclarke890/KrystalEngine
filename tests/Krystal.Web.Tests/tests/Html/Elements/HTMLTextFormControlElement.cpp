@@ -422,14 +422,14 @@ namespace krys::web::tests
     auto &search = InputById(fixture, u8"search");
     auto &cancel = *search.CancelButtonElement();
     (void)fixture.Document->UpdateLayout();
-    CHECK(cancel.Renderer()->Style().Visibility() == Visibility::Visible);
+    CHECK(cancel.Renderer()->Style().Visibility() == css::computed::Visibility::Visible);
 
     SECTION("Clicking the cancel button clears the field")
     {
       cancel.Click();
       CHECK(search.Value().empty());
       (void)fixture.Document->UpdateLayout();
-      CHECK(cancel.Renderer()->Style().Visibility() == Visibility::Hidden);
+      CHECK(cancel.Renderer()->Style().Visibility() == css::computed::Visibility::Hidden);
     }
 
     SECTION("Escape clears the field")

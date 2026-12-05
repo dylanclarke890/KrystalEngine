@@ -111,7 +111,8 @@ namespace krys::web
       firstLetterStyle.SetPseudoElementIdentifier(
         style::PseudoElementIdentifier {PseudoElementType::FirstLetter});
       // Force inline display (except for floating first-letters).
-      firstLetterStyle.SetDisplay(firstLetterStyle.IsFloating() ? DisplayType::Block : DisplayType::Inline);
+      firstLetterStyle.SetDisplay(firstLetterStyle.IsFloating() ? css::computed::Display::Block
+                                                                : css::computed::Display::Inline);
       // CSS2 says first-letter can't be positioned.
       firstLetterStyle.SetPosition(PositionType::Static);
 
@@ -241,7 +242,7 @@ namespace krys::web
 
     // The first-letter renderer needs to be replaced. Create a new renderer of the right type.
     RenderPtr<RenderBoxModelObject> newFirstLetter;
-    if (pseudoStyle->Display() == DisplayType::Inline)
+    if (pseudoStyle->Display() == css::computed::Display::Inline)
     {
       newFirstLetter = CreateRenderer<RenderInline>(RenderObject::Type::Inline,
                                                     firstLetterBlock.GetDocument(), krys::move(*pseudoStyle));
@@ -300,7 +301,7 @@ namespace krys::web
     }
 
     RenderPtr<RenderBoxModelObject> newFirstLetter;
-    if (pseudoStyle->Display() == DisplayType::Inline)
+    if (pseudoStyle->Display() == css::computed::Display::Inline)
     {
       newFirstLetter = CreateRenderer<RenderInline>(RenderObject::Type::Inline,
                                                     currentTextChild.GetDocument(), krys::move(*pseudoStyle));

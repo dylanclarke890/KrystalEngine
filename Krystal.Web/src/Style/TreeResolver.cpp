@@ -292,7 +292,7 @@ namespace krys::web::style
 
   static bool AffectsRenderedSubtree(web::Element &element, const RenderStyle &newStyle) noexcept
   {
-    if (newStyle.Display() != DisplayType::None)
+    if (newStyle.Display() != css::computed::Display::None)
     {
       return true;
     }
@@ -401,7 +401,7 @@ namespace krys::web::style
     if (!AffectsRenderedSubtree(element, *update.Style))
     {
       // FIXME: Clear the last style change event style.
-      if (update.Style->Display() == DisplayType::None && element.HasDisplayNone())
+      if (update.Style->Display() == css::computed::Display::None && element.HasDisplayNone())
       {
         return {krys::move(update), DescendantsToResolve::None};
       }
@@ -518,7 +518,7 @@ namespace krys::web::style
     const ElementUpdate &elementUpdate, style::IsInDisplayNoneTree isInDisplayNoneTree,
     const RenderStyle *existingStyle) noexcept
   {
-    if (elementUpdate.Style->Display() == DisplayType::None)
+    if (elementUpdate.Style->Display() == css::computed::Display::None)
     {
       return null;
     }
@@ -528,7 +528,7 @@ namespace krys::web::style
       return null;
     }
     if (pseudoElementIdentifier.Type == PseudoElementType::Marker
-        && elementUpdate.Style->Display() != DisplayType::ListItem)
+        && elementUpdate.Style->Display() != css::computed::Display::ListItem)
     {
       return null;
     }
@@ -693,7 +693,8 @@ namespace krys::web::style
   static bool IsChildInBlockFormattingContext(const RenderStyle &style) noexcept
   {
     // FIXME: Incomplete. There should be shared code with layout for this.
-    if (style.Display() != DisplayType::Block && style.Display() != DisplayType::ListItem)
+    if (style.Display() != css::computed::Display::Block
+        && style.Display() != css::computed::Display::ListItem)
     {
       return false;
     }
@@ -716,7 +717,7 @@ namespace krys::web::style
     TreeResolver::ResolveAncestorFirstLinePseudoElement(web::Element &element,
                                                         const ElementUpdate &elementUpdate) noexcept
   {
-    if (elementUpdate.Style->Display() == DisplayType::Inline)
+    if (elementUpdate.Style->Display() == css::computed::Display::Inline)
     {
       auto *parent = BoxGeneratingParent();
       if (!parent)
@@ -751,7 +752,7 @@ namespace krys::web::style
 
       for (auto &parent : _parentStack | std::views::reverse)
       {
-        if (parent.Style.Display() == DisplayType::Contents)
+        if (parent.Style.Display() == css::computed::Display::Contents)
         {
           continue;
         }
@@ -803,7 +804,7 @@ namespace krys::web::style
         return nullptr;
       }
 
-      bool skipInlines = elementUpdate.Style->Display() == DisplayType::Inline;
+      bool skipInlines = elementUpdate.Style->Display() == css::computed::Display::Inline;
       if (!skipInlines && !IsChildInBlockFormattingContext(*elementUpdate.Style))
       {
         return nullptr;
@@ -811,11 +812,11 @@ namespace krys::web::style
 
       for (auto &parent : _parentStack | std::views::reverse)
       {
-        if (parent.Style.Display() == DisplayType::Contents)
+        if (parent.Style.Display() == css::computed::Display::Contents)
         {
           continue;
         }
-        if (skipInlines && parent.Style.Display() == DisplayType::Inline)
+        if (skipInlines && parent.Style.Display() == css::computed::Display::Inline)
         {
           continue;
         }
@@ -907,11 +908,11 @@ namespace krys::web::style
     // 'display: contents' doesn't generate boxes.
     for (auto &parent : _parentStack | std::views::reverse)
     {
-      if (parent.Style.Display() == DisplayType::None)
+      if (parent.Style.Display() == css::computed::Display::None)
       {
         return nullptr;
       }
-      if (parent.Style.Display() != DisplayType::Contents)
+      if (parent.Style.Display() != css::computed::Display::Contents)
       {
         return &parent;
       }
@@ -930,9 +931,9 @@ namespace krys::web::style
   {
     switch (elementUpdate.Style->Display())
     {
-      case DisplayType::None:     return nullptr;
-      case DisplayType::Contents: return ParentBoxStyle();
-      default:                    return elementUpdate.Style.get();
+      case css::computed::Display::None:     return nullptr;
+      case css::computed::Display::Contents: return ParentBoxStyle();
+      default:                               return elementUpdate.Style.get();
     }
   }
 
@@ -1025,8 +1026,8 @@ namespace krys::web::style
         // we manually patch display to be the old value if:
         // 1. the old style's display is not none, and
         // 2. the new style has display: none and specifies a transition on display.
-        if (oldStyle && oldStyle->HasTransitions() && oldStyle->Display() != DisplayType::None
-            && StyleHasDisplayTransition(*newStyle) && newStyle->Display() == DisplayType::None)
+        if (oldStyle && oldStyle->HasTransitions() && oldStyle->Display() != css::computed::Display::None
+            && StyleHasDisplayTransition(*newStyle) && newStyle->Display() == css::computed::Display::None)
         {
           newStyle->SetDisplay(oldStyle->Display());
         }
@@ -1257,7 +1258,7 @@ namespace krys::web::style
 
     styleBuilder.ApplyAllProperties();
 
-    if (newStyle->Display() == DisplayType::None)
+    if (newStyle->Display() == css::computed::Display::None)
     {
       return nullptr;
     }
@@ -1508,7 +1509,7 @@ namespace krys::web::style
     CreateInheritedDisplayContentsStyleIfNeeded(const RenderStyle &parentElementStyle,
                                                 const RenderStyle *parentBoxStyle) noexcept
   {
-    if (parentElementStyle.Display() != DisplayType::Contents)
+    if (parentElementStyle.Display() != css::computed::Display::Contents)
     {
       return nullptr;
     }
@@ -1560,7 +1561,7 @@ namespace krys::web::style
         auto needsTextUpdate = [&]
         {
           if ((text->HasInvalidRenderer() && parent.Changes != EnumSet<Change> {Change::Renderer})
-              || parent.Style.Display() == DisplayType::Contents)
+              || parent.Style.Display() == css::computed::Display::Contents)
           {
             return true;
           }
@@ -1698,7 +1699,7 @@ namespace krys::web::style
       ResetDescendantStyleRelations(element, descendantsToResolve);
 
       auto isInDisplayNoneTree = parent.IsInDisplayNoneTree == style::IsInDisplayNoneTree::Yes || !style
-                                 || style->Display() == DisplayType::None;
+                                 || style->Display() == css::computed::Display::None;
       PushParent(element, *style, changes, descendantsToResolve,
                  isInDisplayNoneTree ? style::IsInDisplayNoneTree::Yes : style::IsInDisplayNoneTree::No);
       it.TraverseNext();

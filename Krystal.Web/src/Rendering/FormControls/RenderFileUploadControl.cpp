@@ -94,7 +94,7 @@ namespace krys::web
 
   void RenderFileUploadControl::PaintObject(PaintInfo &paintInfo, const LayoutPoint &paintOffset) noexcept
   {
-    if (Style().UsedVisibility() != Visibility::Visible)
+    if (Style().UsedVisibility() != css::computed::Visibility::Visible)
     {
       return;
     }

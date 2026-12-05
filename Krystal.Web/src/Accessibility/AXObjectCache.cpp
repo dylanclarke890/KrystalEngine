@@ -809,12 +809,12 @@ namespace krys::web
       return false;
     }
     const auto &style = renderer->Style();
-    if (style.EffectiveDisplay() == DisplayType::None)
+    if (style.EffectiveDisplay() == css::computed::Display::None)
     {
       return false;
     }
     if (auto *layer = renderer->EnclosingLayer();
-        style.UsedVisibility() != Visibility::Visible && layer && !layer->HasVisibleContent())
+        style.UsedVisibility() != css::computed::Visibility::Visible && layer && !layer->HasVisibleContent())
     {
       return false;
     }
@@ -2695,8 +2695,8 @@ namespace krys::web
         ChildrenChanged(object);
       }
     }
-    else if ((oldStyle->UsedVisibility() == Visibility::Visible)
-             != (newStyle->UsedVisibility() == Visibility::Visible))
+    else if ((oldStyle->UsedVisibility() == css::computed::Visibility::Visible)
+             != (newStyle->UsedVisibility() == css::computed::Visibility::Visible))
     {
       // A rendered element would hear of it from the render tree.
       ChildrenChanged(object);

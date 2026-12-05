@@ -1,5 +1,6 @@
 ﻿/*
- * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
+ * Copyright (C) 2016-2023 Apple Inc. All rights reserved.
+ * Copyright (C) 2024 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -24,11 +25,32 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Primitives/PrimitiveNumeric.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Values/KeywordMappings.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  // <'order'> = <integer>
-  // https://drafts.csswg.org/css-display-4/#propdef-order
-  using Order = Integer<>;
+  /// @brief Whether a box is drawn: `collapse` also removes table rows, columns and their groups from layout.
+  // <'visibility'> = visible | hidden | collapse
+  // https://drafts.csswg.org/css-display-4/#propdef-visibility
+  enum class Visibility : uint8
+  {
+    Visible,
+    Hidden,
+    Collapse,
+  };
+
+  consteval Visibility MaxEnumValue(Visibility) noexcept
+  {
+    return Visibility::Collapse;
+  }
+}
+
+namespace krys::web
+{
+#define KRYS_MAPPING_TYPE css::computed::Visibility
+#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Visible) CASE(Hidden) CASE(Collapse)
+  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
+#undef KRYS_MAPPING_TYPE
+#undef KRYS_MAPPING_FOR_EACH
 }

@@ -42,7 +42,7 @@ namespace krys::web::style::tests
     CHECK_FALSE(document.ChildNeedsStyleRecalc());
     CHECK_FALSE(document.UpdateStyleIfNeeded());
 
-    CHECK(Rendered(*document.DocumentElement()).Display() == DisplayType::Block);
+    CHECK(Rendered(*document.DocumentElement()).Display() == css::computed::Display::Block);
     CHECK(Rendered(fixture.ById(u8"p")).Color() == Blue);
     CHECK(Rendered(fixture.ById(u8"b")).Color() == Blue);
     CHECK(fixture.ById(u8"b").StyleValidity() == Validity::Valid);
@@ -55,7 +55,7 @@ namespace krys::web::style::tests
       CHECK_FALSE(none.HasDisplayNone());
       CHECK_FALSE(none.ExistingComputedStyle());
       REQUIRE(none.ComputedStyle());
-      CHECK(none.ComputedStyle()->Display() == DisplayType::None);
+      CHECK(none.ComputedStyle()->Display() == css::computed::Display::None);
 
       // Nor are its descendants resolved, but their computed style can be.
       auto &i = fixture.ById(u8"i");
@@ -64,7 +64,7 @@ namespace krys::web::style::tests
       CHECK_FALSE(i.ResolveComputedStyle(web::Element::ResolveComputedStyleMode::RenderedOnly));
       auto *computed = i.ComputedStyle();
       REQUIRE(computed);
-      CHECK(computed->Display() == DisplayType::Inline);
+      CHECK(computed->Display() == css::computed::Display::Inline);
       CHECK(i.ExistingComputedStyle() == computed);
     }
 
@@ -74,7 +74,7 @@ namespace krys::web::style::tests
       CHECK_FALSE(c.GetRenderStyle());
       CHECK(c.HasDisplayContents());
       REQUIRE(c.RenderOrDisplayContentsStyle());
-      CHECK(c.RenderOrDisplayContentsStyle()->Display() == DisplayType::Contents);
+      CHECK(c.RenderOrDisplayContentsStyle()->Display() == css::computed::Display::Contents);
       CHECK(Rendered(fixture.ById(u8"em")).Color() == Red);
     }
   }
@@ -130,7 +130,7 @@ namespace krys::web::style::tests
 
       d.RemoveAttribute(u8"hidden");
       document.UpdateStyleIfNeeded();
-      CHECK(Rendered(d).Display() == DisplayType::Block);
+      CHECK(Rendered(d).Display() == css::computed::Display::Block);
       CHECK_FALSE(d.HasDisplayNone());
     }
 

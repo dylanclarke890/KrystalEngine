@@ -35,12 +35,12 @@ namespace krys::web::inline_display
 
   bool Box::IsVisible() const noexcept
   {
-    return !IsFullyTruncated() && Style().UsedVisibility() == Visibility::Visible;
+    return !IsFullyTruncated() && Style().UsedVisibility() == css::computed::Visibility::Visible;
   }
 
   bool Box::IsVisibleIgnoringUsedVisibility() const noexcept
   {
-    return !IsFullyTruncated() && Style().Visibility() == Visibility::Visible;
+    return !IsFullyTruncated() && Style().Visibility() == css::computed::Visibility::Visible;
   }
 
   web::WritingMode Box::GetWritingMode() const noexcept

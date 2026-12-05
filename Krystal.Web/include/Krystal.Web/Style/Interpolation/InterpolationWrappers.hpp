@@ -422,7 +422,7 @@ namespace krys::web::style::interpolation
     }
   };
 
-  class VisibilityWrapper final : public Wrapper<Visibility>
+  class VisibilityWrapper final : public Wrapper<css::computed::Visibility>
   {
   public:
     VisibilityWrapper() noexcept
@@ -436,7 +436,8 @@ namespace krys::web::style::interpolation
     {
       // https://drafts.csswg.org/web-animations-1/#animating-visibility
       // If neither value is visible, then discrete animation is used.
-      return Value(from) == Visibility::Visible || Value(to) == Visibility::Visible;
+      return Value(from) == css::computed::Visibility::Visible
+             || Value(to) == css::computed::Visibility::Visible;
     }
   };
 

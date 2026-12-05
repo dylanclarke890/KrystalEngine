@@ -391,9 +391,9 @@ namespace krys::web::style
   KRYS_NODISCARD inline bool SupportsFirstLineAndLetterPseudoElement(const RenderStyle &style) noexcept
   {
     auto display = style.Display();
-    return display == DisplayType::Block || display == DisplayType::ListItem
-           || display == DisplayType::InlineBlock || display == DisplayType::TableCell
-           || display == DisplayType::TableCaption || display == DisplayType::FlowRoot;
+    return display == css::computed::Display::Block || display == css::computed::Display::ListItem
+           || display == css::computed::Display::InlineBlock || display == css::computed::Display::TableCell
+           || display == css::computed::Display::TableCaption || display == css::computed::Display::FlowRoot;
   }
 
   /// @brief Suspends the callbacks queued with `DeprecatedQueuePostResolutionCallback` until the outermost

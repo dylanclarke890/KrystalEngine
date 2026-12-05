@@ -59,7 +59,7 @@ namespace krys::web::style::tests
     }
 
     /// @brief The value of `--n` in each declaration block that sets it, in order.
-    KRYS_NODISCARD std::vector<std::string> Names(const List<MatchedProperties> &declarations)
+    KRYS_NODISCARD std::vector<std::string> MatchedNames(const List<MatchedProperties> &declarations)
     {
       std::vector<std::string> names;
       for (auto &matchedProperties : declarations)
@@ -108,7 +108,7 @@ namespace krys::web::style::tests
 
     auto result = MatchAll(p);
     // Lower specificity first; equal specificity in document order.
-    REQUIRE(Names(result->AuthorDeclarations)
+    REQUIRE(MatchedNames(result->AuthorDeclarations)
             == Strings {"universal", "tag", "class", "attribute", "tag-class-1", "tag-class-2", "id"});
     // The user agent sheet styles p.
     REQUIRE_FALSE(result->UserAgentDeclarations.empty());
@@ -143,7 +143,7 @@ namespace krys::web::style::tests
       REQUIRE(collector.MatchesAnyAuthorRules());
       collector.MatchAuthorRules();
       REQUIRE(collector.GetMatchResult().UserAgentDeclarations.empty());
-      REQUIRE(Names(collector.GetMatchResult().AuthorDeclarations).size() == 7u);
+      REQUIRE(MatchedNames(collector.GetMatchResult().AuthorDeclarations).size() == 7u);
 
       auto div = CreateElement(*document, u8"div");
       REQUIRE_FALSE(document->Body()->AppendChild(*div).HasException());
@@ -155,7 +155,7 @@ namespace krys::web::style::tests
       // The universal rule matches every element.
       ElementRuleCollector spanCollector(*span, RuleSetsFor(*span), nullptr);
       spanCollector.MatchAuthorRules();
-      REQUIRE(Names(spanCollector.GetMatchResult().AuthorDeclarations) == Strings {"universal"});
+      REQUIRE(MatchedNames(spanCollector.GetMatchResult().AuthorDeclarations) == Strings {"universal"});
     }
 
     SECTION("Without author and user styles only the user agent rules match")
@@ -171,7 +171,7 @@ namespace krys::web::style::tests
       auto &ruleSets = RuleSetsFor(p).AuthorStyle();
       ElementRuleCollector collector(p, ruleSets, nullptr);
       collector.MatchAuthorRules();
-      REQUIRE(Names(collector.GetMatchResult().AuthorDeclarations).size() == 7u);
+      REQUIRE(MatchedNames(collector.GetMatchResult().AuthorDeclarations).size() == 7u);
     }
   }
 
@@ -189,7 +189,7 @@ namespace krys::web::style::tests
 
     auto result = MatchAll(p);
     // Layer order beats specificity; unlayered rules come after the layers and inline style after every rule.
-    REQUIRE(Names(result->AuthorDeclarations) == Strings {"one", "two", "unlayered", "inline"});
+    REQUIRE(MatchedNames(result->AuthorDeclarations) == Strings {"one", "two", "unlayered", "inline"});
 
     auto *one = Find(result->AuthorDeclarations, u8"one");
     auto *two = Find(result->AuthorDeclarations, u8"two");
@@ -235,11 +235,11 @@ namespace krys::web::style::tests
         u8"<!DOCTYPE html><style>:link { --n: link; }</style><a id=a href=x></a><a id=b></a>");
       auto link = MatchAll(ById(*document, u8"a"));
       REQUIRE(link->IsForLink);
-      REQUIRE(Names(link->AuthorDeclarations) == Strings {"link"});
+      REQUIRE(MatchedNames(link->AuthorDeclarations) == Strings {"link"});
 
       auto anchor = MatchAll(ById(*document, u8"b"));
       REQUIRE_FALSE(anchor->IsForLink);
-      REQUIRE(Names(anchor->AuthorDeclarations).empty());
+      REQUIRE(MatchedNames(anchor->AuthorDeclarations).empty());
     }
 
     SECTION("dir=auto adds a direction declaration")
@@ -254,7 +254,7 @@ namespace krys::web::style::tests
       REQUIRE(hints.CascadeLayerPriority == RuleSet::CascadeLayerPriorityForPresentationalHints);
       auto &direction = autoResult->AuthorDeclarations[1];
       REQUIRE(direction.Properties->PropertyAsValueId(css::PropertyId::Direction) == css::ValueId::Ltr);
-      REQUIRE(Names(autoResult->AuthorDeclarations) == Strings {"p"});
+      REQUIRE(MatchedNames(autoResult->AuthorDeclarations) == Strings {"p"});
 
       // dir=ltr is only a presentational hint.
       auto ltrResult = MatchAll(ById(*document, u8"ltr"));
@@ -292,14 +292,14 @@ namespace krys::web::style::tests
     {
       auto result = MatchAll(host);
       // Rules from the host's shadow tree come before the host's own scope; inline style after both.
-      REQUIRE(Names(result->AuthorDeclarations) == Strings {"host", "document", "inline"});
+      REQUIRE(MatchedNames(result->AuthorDeclarations) == Strings {"host", "document", "inline"});
       REQUIRE(Find(result->AuthorDeclarations, u8"host")->StyleScopeOrdinal == ScopeOrdinal::Shadow);
     }
 
     SECTION("::slotted() rules")
     {
       auto result = MatchAll(ById(*document, u8"slotted"));
-      REQUIRE(Names(result->AuthorDeclarations) == Strings {"slotted", "light"});
+      REQUIRE(MatchedNames(result->AuthorDeclarations) == Strings {"slotted", "light"});
       REQUIRE(Find(result->AuthorDeclarations, u8"slotted")->StyleScopeOrdinal == ScopeOrdinal::FirstSlot);
     }
 
@@ -307,7 +307,7 @@ namespace krys::web::style::tests
     {
       auto result = MatchAll(*inner);
       // Rules from the host's scope override the shadow tree's own.
-      REQUIRE(Names(result->AuthorDeclarations) == Strings {"shadow", "part"});
+      REQUIRE(MatchedNames(result->AuthorDeclarations) == Strings {"shadow", "part"});
       REQUIRE(Find(result->AuthorDeclarations, u8"part")->StyleScopeOrdinal == ScopeOrdinal::ContainingHost);
       REQUIRE(Find(result->AuthorDeclarations, u8"shadow")->StyleScopeOrdinal == ScopeOrdinal::Element);
     }
@@ -334,7 +334,7 @@ namespace krys::web::style::tests
 
     auto names = [&]
     {
-      return Names(MatchAll(*inner)->AuthorDeclarations);
+      return MatchedNames(MatchAll(*inner)->AuthorDeclarations);
     };
 
     // The mid host's scope sees the part by its own name, and the outer one by the name it's exported as.
@@ -374,19 +374,19 @@ namespace krys::web::style::tests
     <p id=f></p>)");
 
     // With equal specificity, the rule with the nearer scoping root wins.
-    REQUIRE(Names(MatchAll(ById(*document, u8"a"))->AuthorDeclarations) == Strings {"inner", "outer"});
-    REQUIRE(Names(MatchAll(ById(*document, u8"b"))->AuthorDeclarations) == Strings {"outer", "inner"});
+    REQUIRE(MatchedNames(MatchAll(ById(*document, u8"a"))->AuthorDeclarations) == Strings {"inner", "outer"});
+    REQUIRE(MatchedNames(MatchAll(ById(*document, u8"b"))->AuthorDeclarations) == Strings {"outer", "inner"});
 
     // Scoping limits.
-    REQUIRE(Names(MatchAll(ById(*document, u8"c"))->AuthorDeclarations) == Strings {"donut"});
-    REQUIRE(Names(MatchAll(ById(*document, u8"d"))->AuthorDeclarations).empty());
+    REQUIRE(MatchedNames(MatchAll(ById(*document, u8"c"))->AuthorDeclarations) == Strings {"donut"});
+    REQUIRE(MatchedNames(MatchAll(ById(*document, u8"d"))->AuthorDeclarations).empty());
 
     // The implicit scoping root is the parent of the sheet's owner node.
-    REQUIRE(Names(MatchAll(ById(*document, u8"e"))->AuthorDeclarations) == Strings {"implicit"});
-    REQUIRE(Names(MatchAll(ById(*document, u8"f"))->AuthorDeclarations).empty());
+    REQUIRE(MatchedNames(MatchAll(ById(*document, u8"e"))->AuthorDeclarations) == Strings {"implicit"});
+    REQUIRE(MatchedNames(MatchAll(ById(*document, u8"f"))->AuthorDeclarations).empty());
 
     // :scope matches the scoping root.
-    REQUIRE(Names(MatchAll(ById(*document, u8"i1"))->AuthorDeclarations) == Strings {"root"});
+    REQUIRE(MatchedNames(MatchAll(ById(*document, u8"i1"))->AuthorDeclarations) == Strings {"root"});
   }
 
   TEST_CASE("ElementRuleCollector: @container rules match when their queries are true",
@@ -403,10 +403,10 @@ namespace krys::web::style::tests
     </style><div id=c><p id=p></p></div><p id=o></p>)"};
     (void)fixture.Document->UpdateLayout();
 
-    REQUIRE(Names(MatchAll(fixture.ById(u8"p"))->AuthorDeclarations) == Strings {"wide", "styled", "plain"});
+    REQUIRE(MatchedNames(MatchAll(fixture.ById(u8"p"))->AuthorDeclarations) == Strings {"wide", "styled", "plain"});
 
     // Outside the container, size queries have no container and style queries are false.
-    REQUIRE(Names(MatchAll(fixture.ById(u8"o"))->AuthorDeclarations) == Strings {"plain"});
+    REQUIRE(MatchedNames(MatchAll(fixture.ById(u8"o"))->AuthorDeclarations) == Strings {"plain"});
   }
 
   TEST_CASE_METHOD(css::tests::ValueFixture, "ElementRuleCollector: pseudo-elements",
@@ -426,7 +426,7 @@ namespace krys::web::style::tests
     {
       ElementRuleCollector collector(p, RuleSetsFor(p), nullptr);
       collector.MatchAllRules(true, false);
-      REQUIRE(Names(collector.GetMatchResult().AuthorDeclarations) == Strings {"element"});
+      REQUIRE(MatchedNames(collector.GetMatchResult().AuthorDeclarations) == Strings {"element"});
       REQUIRE(collector.MatchedPseudoElements().contains(PseudoElementType::Before));
       REQUIRE(collector.MatchedPseudoElements().contains(PseudoElementType::Marker));
       REQUIRE(collector.MatchedPseudoElements().contains(PseudoElementType::Highlight));
@@ -436,14 +436,14 @@ namespace krys::web::style::tests
     SECTION("A requested pseudo-element")
     {
       auto before = MatchAll(p, PseudoElementRequest(PseudoElementType::Before));
-      REQUIRE(Names(before->AuthorDeclarations) == Strings {"before"});
+      REQUIRE(MatchedNames(before->AuthorDeclarations) == Strings {"before"});
 
       auto marker = MatchAll(p, PseudoElementRequest(PseudoElementType::Marker));
-      REQUIRE(Names(marker->AuthorDeclarations) == Strings {"marker"});
+      REQUIRE(MatchedNames(marker->AuthorDeclarations) == Strings {"marker"});
       REQUIRE(Find(marker->AuthorDeclarations, u8"marker")->AllowlistType == PropertyAllowlist::Marker);
 
       auto two = MatchAll(p, PseudoElementRequest(PseudoElementType::Highlight, u8"two"));
-      REQUIRE(Names(two->AuthorDeclarations) == Strings {"two"});
+      REQUIRE(MatchedNames(two->AuthorDeclarations) == Strings {"two"});
     }
 
     SECTION("Keyframes")
@@ -476,7 +476,7 @@ namespace krys::web::style::tests
     state.SelectorFilter.PushParentInitializingIfNeeded(*p.ParentElement());
     ElementRuleCollector collector(p, RuleSetsFor(p), &state);
     collector.MatchAllRules(true, false);
-    REQUIRE(Names(collector.GetMatchResult().AuthorDeclarations) == Strings {"descendant", "second"});
+    REQUIRE(MatchedNames(collector.GetMatchResult().AuthorDeclarations) == Strings {"descendant", "second"});
     REQUIRE_FALSE(collector.StyleRelations().empty());
   }
 

@@ -113,7 +113,8 @@ namespace krys::web
     {
       return false;
     }
-    if (Style().Display() == DisplayType::RubyBlock || Style().Display() == DisplayType::RubyAnnotation)
+    if (Style().Display() == css::computed::Display::RubyBlock
+        || Style().Display() == css::computed::Display::RubyAnnotation)
     {
       return false;
     }
@@ -934,7 +935,8 @@ namespace krys::web
     // Repaint with our new bounds if they are different from our old bounds.
     bool didFullRepaint = repainter.RepaintAfterLayout();
     if (!didFullRepaint && repaintLogicalTop != repaintLogicalBottom
-        && (styleToUse.UsedVisibility() == Visibility::Visible || EnclosingLayer()->HasVisibleContent()))
+        && (styleToUse.UsedVisibility() == css::computed::Visibility::Visible
+            || EnclosingLayer()->HasVisibleContent()))
     {
       // FIXME: We could tighten up the left and right invalidation points if we let layoutInlineChildren fill
       // them in based off the particular lines it had to lay out. We wouldn't need the
@@ -2480,7 +2482,7 @@ namespace krys::web
          child && (child->IsRenderFragmentedFlow() || child->IsRenderMultiColumnSet());
          child = child->NextSiblingBox())
     {
-      child->SetStyle(RenderStyle::CreateAnonymousStyleWithDisplay(Style(), DisplayType::Block));
+      child->SetStyle(RenderStyle::CreateAnonymousStyleWithDisplay(Style(), css::computed::Display::Block));
       if (columnsNeedLayout)
       {
         child->SetNeedsLayoutAndPreferredWidthsUpdate();
@@ -4392,7 +4394,7 @@ namespace krys::web
           return true;
         }
         auto &renderBox = Downcast<RenderBoxModelObject>(renderer);
-        return !renderBox.IsInFlow() || renderBox.Style().Display() == DisplayType::RubyAnnotation;
+        return !renderBox.IsInFlow() || renderBox.Style().Display() == css::computed::Display::RubyAnnotation;
       };
 
       auto walker = InlineWalker(blockContainer, const_cast<RenderObject *>(rubyBase.FirstInFlowChild()));
@@ -4555,7 +4557,7 @@ namespace krys::web
         if (auto *renderBlock = DynamicDowncast<RenderBlock>(*child))
         {
           auto &style = renderBlock->Style();
-          return style.Display() == DisplayType::RubyAnnotation
+          return style.Display() == css::computed::Display::RubyAnnotation
                  && (!style.IsInterCharacterRubyPosition()
                      || styleToUse.GetWritingMode().IsVerticalTypographic());
         }
@@ -4706,7 +4708,7 @@ namespace krys::web
           childMin += bpm;
           childMax += bpm;
 
-          if (childStyle.Display() == DisplayType::RubyBase && !childIterator.IsEndOfInline())
+          if (childStyle.Display() == css::computed::Display::RubyBase && !childIterator.IsEndOfInline())
           {
             rubyBaseContentStack.push_back({inlineMin, inlineMax, false});
           }
@@ -4714,7 +4716,7 @@ namespace krys::web
           inlineMin += childMin;
           inlineMax += childMax;
 
-          if (childStyle.Display() == DisplayType::RubyBase && childIterator.IsEndOfInline())
+          if (childStyle.Display() == css::computed::Display::RubyBase && childIterator.IsEndOfInline())
           {
             if (!rubyBaseContentStack.empty())
             {
@@ -6310,7 +6312,8 @@ namespace krys::web
             LayoutRect gapRect = rootBlock.LogicalRectToPhysicalRect(rootBlockPhysicalPosition, logicalRect);
             if (isPreviousBoxSelected && gapRect.Width() > 0 && gapRect.Height() > 0)
             {
-              if (paintInfo && box->Renderer().Parent()->Style().UsedVisibility() == Visibility::Visible)
+              if (paintInfo
+                  && box->Renderer().Parent()->Style().UsedVisibility() == css::computed::Visibility::Visible)
               {
                 paintInfo->Context().FillRect(RectF(gapRect),
                                               box->Renderer().Parent()->SelectionBackgroundColor());

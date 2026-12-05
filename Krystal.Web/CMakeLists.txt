@@ -429,6 +429,10 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/CounterStyles/CounterStyleDescriptors.hpp
   include/Krystal.Web/Css/Modules/CounterStyles/CounterStyleRegistry.hpp
   include/Krystal.Web/Css/Modules/CSS2/Computed/ZIndex.hpp
+  include/Krystal.Web/Css/Modules/Display/Computed/Display.hpp
+  include/Krystal.Web/Css/Modules/Display/Computed/Order.hpp
+  include/Krystal.Web/Css/Modules/Display/Computed/Visibility.hpp
+  include/Krystal.Web/Css/Modules/Display/DisplayParsing.hpp
   include/Krystal.Web/Css/Modules/Easing/Computed/CubicBezierEasingFunction.hpp
   include/Krystal.Web/Css/Modules/Easing/Computed/EasingFunction.hpp
   include/Krystal.Web/Css/Modules/Easing/Computed/LinearEasingFunction.hpp
@@ -595,7 +599,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Properties/Consumers/Background.hpp
   include/Krystal.Web/Css/Properties/Consumers/Content.hpp
   include/Krystal.Web/Css/Properties/Consumers/CounterStyles.hpp
-  include/Krystal.Web/Css/Properties/Consumers/Display.hpp
   include/Krystal.Web/Css/Properties/Consumers/Filter.hpp
   include/Krystal.Web/Css/Properties/Consumers/FlexDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/Font.hpp
@@ -884,6 +887,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/CounterStyles/CounterStyleDescriptors.cpp
   src/Css/Modules/CounterStyles/CounterStyleRegistry.cpp
   src/Css/Modules/CSS2/Computed/ZIndex.cpp
+  src/Css/Modules/Display/DisplayParsing.cpp
   src/Css/Modules/Easing/Computed/CubicBezierEasingFunction.cpp
   src/Css/Modules/Easing/Computed/EasingFunction.cpp
   src/Css/Modules/Easing/Computed/LinearEasingFunction.cpp
@@ -998,7 +1002,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Properties/Consumers/Background.cpp
   src/Css/Properties/Consumers/Content.cpp
   src/Css/Properties/Consumers/CounterStyles.cpp
-  src/Css/Properties/Consumers/Display.cpp
   src/Css/Properties/Consumers/Filter.cpp
   src/Css/Properties/Consumers/Font.cpp
   src/Css/Properties/Consumers/Grid.cpp
@@ -3250,7 +3253,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/Content/Quotes.hpp
   include/Krystal.Web/Style/Values/CounterStyles/CounterStyle.hpp
   include/Krystal.Web/Style/Values/CSSValueConversion.hpp
-  include/Krystal.Web/Style/Values/Display/Order.hpp
   include/Krystal.Web/Style/Values/FillStroke/StrokeMiterlimit.hpp
   include/Krystal.Web/Style/Values/FillStroke/StrokeWidth.hpp
   include/Krystal.Web/Style/Values/FilterEffects/BlurFunction.hpp

@@ -1906,7 +1906,7 @@ namespace krys::web::style
       return false;
     }
 
-    if (defaultAnchor->Style().UsedVisibility() == Visibility::Hidden)
+    if (defaultAnchor->Style().UsedVisibility() == css::computed::Visibility::Hidden)
     {
       return true;
     }

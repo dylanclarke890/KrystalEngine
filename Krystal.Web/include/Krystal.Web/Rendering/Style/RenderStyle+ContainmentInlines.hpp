@@ -48,16 +48,17 @@ namespace krys::web
     //   if the element does not generate a principal box (as is the case with display: contents or display:
     //   none) if its principal box is an internal table box other than table-cell if its principal box is an
     //   internal ruby box or a non-atomic inline-level box
-    if (style.Display() == DisplayType::None || style.Display() == DisplayType::Contents)
+    if (style.Display() == css::computed::Display::None
+        || style.Display() == css::computed::Display::Contents)
     {
       return false;
     }
-    if (style.IsInternalTableBox() && style.Display() != DisplayType::TableCell)
+    if (style.IsInternalTableBox() && style.Display() != css::computed::Display::TableCell)
     {
       return false;
     }
     if (style.IsRubyContainerOrInternalRubyBox()
-        || (style.Display() == DisplayType::Inline && !element.IsReplaced(&style)))
+        || (style.Display() == css::computed::Display::Inline && !element.IsReplaced(&style)))
     {
       return false;
     }
@@ -79,11 +80,13 @@ namespace krys::web
     //   if the element does not generate a principal box (as is the case with display: contents or display:
     //   none) if its inner display type is table if its principal box is an internal table box if its
     //   principal box is an internal ruby box or a non-atomic inline-level box
-    if (style.Display() == DisplayType::None || style.Display() == DisplayType::Contents)
+    if (style.Display() == css::computed::Display::None
+        || style.Display() == css::computed::Display::Contents)
     {
       return false;
     }
-    if (style.Display() == DisplayType::Table || style.Display() == DisplayType::InlineTable)
+    if (style.Display() == css::computed::Display::Table
+        || style.Display() == css::computed::Display::InlineTable)
     {
       return false;
     }
@@ -92,7 +95,7 @@ namespace krys::web
       return false;
     }
     if (style.IsRubyContainerOrInternalRubyBox()
-        || (style.Display() == DisplayType::Inline && !element.IsReplaced(&style)))
+        || (style.Display() == css::computed::Display::Inline && !element.IsReplaced(&style)))
     {
       return false;
     }
@@ -110,11 +113,13 @@ namespace krys::web
     //   if the element does not generate a principal box (as is the case with display: contents or display:
     //   none) if its inner display type is table if its principal box is an internal table box if its
     //   principal box is an internal ruby box or a non-atomic inline-level box
-    if (style.Display() == DisplayType::None || style.Display() == DisplayType::Contents)
+    if (style.Display() == css::computed::Display::None
+        || style.Display() == css::computed::Display::Contents)
     {
       return false;
     }
-    if (style.Display() == DisplayType::Table || style.Display() == DisplayType::InlineTable)
+    if (style.Display() == css::computed::Display::Table
+        || style.Display() == css::computed::Display::InlineTable)
     {
       return false;
     }
@@ -123,7 +128,7 @@ namespace krys::web
       return false;
     }
     if (style.IsRubyContainerOrInternalRubyBox()
-        || (style.Display() == DisplayType::Inline && !element.IsReplaced(&style)))
+        || (style.Display() == css::computed::Display::Inline && !element.IsReplaced(&style)))
     {
       return false;
     }
@@ -153,16 +158,17 @@ namespace krys::web
     //   if the element does not generate a principal box (as is the case with display: contents or display:
     //   none) if its principal box is an internal table box other than table-cell if its principal box is an
     //   internal ruby box or a non-atomic inline-level box
-    if (style.Display() == DisplayType::None || style.Display() == DisplayType::Contents)
+    if (style.Display() == css::computed::Display::None
+        || style.Display() == css::computed::Display::Contents)
     {
       return false;
     }
-    if (style.IsInternalTableBox() && style.Display() != DisplayType::TableCell)
+    if (style.IsInternalTableBox() && style.Display() != css::computed::Display::TableCell)
     {
       return false;
     }
     if (style.IsRubyContainerOrInternalRubyBox()
-        || (style.Display() == DisplayType::Inline && !element.IsReplaced(&style)))
+        || (style.Display() == css::computed::Display::Inline && !element.IsReplaced(&style)))
     {
       return false;
     }

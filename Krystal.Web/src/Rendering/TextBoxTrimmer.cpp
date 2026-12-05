@@ -65,7 +65,7 @@ namespace krys::web
     KRYS_NODISCARD bool
       ShouldIgnoreAsFirstLastFormattedLineContainer(const RenderBlockFlow &container) noexcept
     {
-      if (container.Style().Display() == DisplayType::RubyAnnotation
+      if (container.Style().Display() == css::computed::Display::RubyAnnotation
           || container.CreatesNewFormattingContext())
       {
         return true;

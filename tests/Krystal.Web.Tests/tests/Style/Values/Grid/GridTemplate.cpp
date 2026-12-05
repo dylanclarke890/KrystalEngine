@@ -21,7 +21,7 @@ namespace krys::web::style::tests
 
   namespace
   {
-    using Names = List<CSSOMString>;
+    using LineNames = List<CSSOMString>;
   }
 
   TEST_CASE_METHOD(BuilderFixture, "Style GridAutoFlow", "[Style][Values][Grid]")
@@ -64,19 +64,19 @@ namespace krys::web::style::tests
 
       // Line name sets alternate with the track sections, starting and ending with a (possibly empty) set.
       REQUIRE(list.Tracks.size() == 5);
-      CHECK(std::get<Names>(list.Tracks[0]) == Names {u8"a"});
+      CHECK(std::get<LineNames>(list.Tracks[0]) == LineNames {u8"a"});
       CHECK(std::holds_alternative<GridTrackSize>(list.Tracks[1]));
-      CHECK(std::get<Names>(list.Tracks[2]).empty());
+      CHECK(std::get<LineNames>(list.Tracks[2]).empty());
       const auto &repeat = std::get<GridTrackEntryRepeat>(list.Tracks[3]);
       CHECK(repeat.Repeats == 2);
       CHECK(repeat.Tracks.size() == 3);
-      CHECK(std::get<Names>(list.Tracks[4]) == Names {u8"c"});
+      CHECK(std::get<LineNames>(list.Tracks[4]) == LineNames {u8"c"});
 
       CHECK(list.Sizes.size() == 3);
       CHECK(list.NamedLines.Map.at(u8"a") == List<uint32> {0});
       CHECK(list.NamedLines.Map.at(u8"b") == List<uint32> {1, 2});
       CHECK(list.NamedLines.Map.at(u8"c") == List<uint32> {3});
-      CHECK(list.OrderedNamedLines.Map.at(0) == Names {u8"a"});
+      CHECK(list.OrderedNamedLines.Map.at(0) == LineNames {u8"a"});
       CHECK_FALSE(list.Subgrid);
     }
 
@@ -104,7 +104,7 @@ namespace krys::web::style::tests
       auto to = Convert<GridTemplateList>(PropertyId::GridTemplateColumns, u8"[b] 30px");
       CHECK(Blending<GridTemplateList> {}.CanBlend(from, to));
       auto blended = Blending<GridTemplateList> {}.Blend(from, to, BlendingContext {0.75});
-      CHECK(std::get<Names>(blended.Tracks[0]) == Names {u8"b"});
+      CHECK(std::get<LineNames>(blended.Tracks[0]) == LineNames {u8"b"});
       CHECK(std::get<GridTrackSize>(blended.Tracks[1])
             == GridTrackSize {GridTrackBreadth {GridTrackBreadth::Fixed {25.0f}}});
 

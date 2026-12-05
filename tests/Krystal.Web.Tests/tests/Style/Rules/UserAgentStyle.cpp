@@ -182,8 +182,8 @@ namespace krys::web::style::tests
       u8"<!DOCTYPE html><table><form id=a></form><tr><td><form id=b></form></td></tr></table>", WithView::No);
     auto &tableForm = fixture.ById(u8"a");
     REQUIRE(tableForm.ParentElement()->LocalName() == u8"table");
-    CHECK(fixture.Resolve(tableForm).Style->Display() == DisplayType::None);
-    CHECK(fixture.Resolve(fixture.ById(u8"b")).Style->Display() == DisplayType::Block);
+    CHECK(fixture.Resolve(tableForm).Style->Display() == css::computed::Display::None);
+    CHECK(fixture.Resolve(fixture.ById(u8"b")).Style->Display() == css::computed::Display::Block);
 
     // Only in HTML documents: an XML document's tables can hold forms.
     auto document = CreateRef<XMLDocument>();
@@ -197,7 +197,7 @@ namespace krys::web::style::tests
       resolver
         .StyleForElement(*form, {.ParentStyle = tableStyle.get(), .DocumentElementStyle = tableStyle.get()})
         .Style;
-    CHECK(formStyle->Display() == DisplayType::Block);
+    CHECK(formStyle->Display() == css::computed::Display::Block);
   }
 
   TEST_CASE("UserAgentStyle: the quirks mode rules",

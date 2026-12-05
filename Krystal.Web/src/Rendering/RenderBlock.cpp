@@ -912,7 +912,7 @@ namespace krys::web
            || IsInFlowFlexChild() || IsRenderTable() || IsRenderTableCell() || IsRenderTableCaption()
            || IsFieldset() || IsDocumentElementRenderer() || IsRenderFragmentedFlow()
            || IsLegacyRenderSVGForeignObject() || style.SpecifiesColumns()
-           || style.ColumnSpan() == ColumnSpan::All || style.Display() == DisplayType::FlowRoot
+           || style.ColumnSpan() == ColumnSpan::All || style.Display() == css::computed::Display::FlowRoot
            || EstablishesIndependentFormattingContext();
   }
 
@@ -2534,8 +2534,8 @@ namespace krys::web
     {
       auto *layer = Layer();
       if (HasNonVisibleOverflow() && layer && layer->GetScrollableArea()
-          && Style().UsedVisibility() == Visibility::Visible && paintInfo.ShouldPaintWithinRoot(*this)
-          && !paintInfo.PaintRootBackgroundOnly())
+          && Style().UsedVisibility() == css::computed::Visibility::Visible
+          && paintInfo.ShouldPaintWithinRoot(*this) && !paintInfo.PaintRootBackgroundOnly())
       {
         layer->GetScrollableArea()->PaintOverflowControls(paintInfo.Context(), paintInfo.PaintBehavior,
                                                           RoundedPointI(adjustedPaintOffset),
@@ -2648,7 +2648,7 @@ namespace krys::web
 
     // 1. paint background, borders etc
     if ((paintPhase == PaintPhase::BlockBackground || paintPhase == PaintPhase::ChildBlockBackground)
-        && Style().UsedVisibility() == Visibility::Visible)
+        && Style().UsedVisibility() == css::computed::Visibility::Visible)
     {
       if (HasVisibleBoxDecorations())
       {
@@ -2664,13 +2664,14 @@ namespace krys::web
       PaintExcludedChildrenInBorder(paintInfo, paintOffset);
     }
 
-    if (paintPhase == PaintPhase::Mask && Style().UsedVisibility() == Visibility::Visible)
+    if (paintPhase == PaintPhase::Mask && Style().UsedVisibility() == css::computed::Visibility::Visible)
     {
       PaintMask(paintInfo, paintOffset);
       return;
     }
 
-    if (paintPhase == PaintPhase::ClippingMask && Style().UsedVisibility() == Visibility::Visible)
+    if (paintPhase == PaintPhase::ClippingMask
+        && Style().UsedVisibility() == css::computed::Visibility::Visible)
     {
       PaintClippingMask(paintInfo, paintOffset);
       return;
@@ -2689,7 +2690,7 @@ namespace krys::web
     scrolledOffset.MoveBy(-GetScrollPosition());
 
     if ((paintPhase == PaintPhase::BlockBackground || paintPhase == PaintPhase::ChildBlockBackground)
-        && Style().UsedVisibility() == Visibility::Visible)
+        && Style().UsedVisibility() == css::computed::Visibility::Visible)
     {
       PaintColumnRules(paintInfo, scrolledOffset);
     }
@@ -2730,7 +2731,7 @@ namespace krys::web
 
     // 5. paint outline.
     if ((paintPhase == PaintPhase::Outline || paintPhase == PaintPhase::SelfOutline) && HasOutline()
-        && Style().UsedVisibility() == Visibility::Visible)
+        && Style().UsedVisibility() == css::computed::Visibility::Visible)
     {
       // Don't paint focus ring for anonymous block continuation because the
       // inline element having outline-style:auto paints the whole focus ring.
@@ -3056,7 +3057,7 @@ namespace krys::web
     {
       auto visibility =
         source == HitTestSource::Script ? box.Style().Visibility() : box.Style().UsedVisibility();
-      return box.Height() && visibility == Visibility::Visible && !box.IsOutOfFlowPositioned()
+      return box.Height() && visibility == css::computed::Visibility::Visible && !box.IsOutOfFlowPositioned()
              && !box.IsRenderFragmentedFlow();
     }
 
@@ -3228,8 +3229,8 @@ namespace krys::web
 
   bool RenderBlock::ShouldPaintSelectionGaps() const noexcept
   {
-    return SelectionState() != HighlightState::None && Style().UsedVisibility() == Visibility::Visible
-           && IsSelectionRoot();
+    return SelectionState() != HighlightState::None
+           && Style().UsedVisibility() == css::computed::Visibility::Visible && IsSelectionRoot();
   }
 
   bool RenderBlock::IsSelectionRoot() const noexcept

@@ -305,7 +305,7 @@ namespace krys::web
         }
         if (const auto *style =
               element->Renderer() ? &element->Renderer()->Style() : element->ExistingComputedStyle();
-            style && style->UsedVisibility() != Visibility::Visible)
+            style && style->UsedVisibility() != css::computed::Visibility::Visible)
         {
           return true;
         }
@@ -1433,8 +1433,8 @@ namespace krys::web
   {
     const auto *style = Style();
     return style
-           && (style->EffectiveDisplay() == DisplayType::None
-               || style->UsedVisibility() != Visibility::Visible);
+           && (style->EffectiveDisplay() == css::computed::Display::None
+               || style->UsedVisibility() != css::computed::Visibility::Visible);
   }
 
   bool AXNodeObject::IsValidTree() const noexcept

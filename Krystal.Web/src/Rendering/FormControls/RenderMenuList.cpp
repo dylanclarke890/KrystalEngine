@@ -566,8 +566,9 @@ namespace krys::web
 
     return PopupMenuStyle(style->ColorResolvingCurrentColor(css::PropertyId::Color), itemBackgroundColor,
                           style->GetFontCascade(), element->GetAttribute(u8"lang").value_or(DOMString()),
-                          style->Visibility() == Visibility::Visible, style->Display() == DisplayType::None,
-                          true, style->GetWritingMode().BidiDirection(), IsOverride(style->UnicodeBidi()),
+                          style->Visibility() == css::computed::Visibility::Visible,
+                          style->Display() == css::computed::Display::None, true,
+                          style->GetWritingMode().BidiDirection(), IsOverride(style->UnicodeBidi()),
                           itemHasCustomBackgroundColor
                             ? PopupMenuStyle::BackgroundColorType::CustomBackgroundColor
                             : PopupMenuStyle::BackgroundColorType::DefaultBackgroundColor);
@@ -620,7 +621,8 @@ namespace krys::web
     return PopupMenuStyle(
       styleToUse.ColorResolvingCurrentColor(css::PropertyId::Color),
       styleToUse.ColorResolvingCurrentColor(css::PropertyId::BackgroundColor), styleToUse.GetFontCascade(),
-      {}, styleToUse.UsedVisibility() == Visibility::Visible, styleToUse.Display() == DisplayType::None,
+      {}, styleToUse.UsedVisibility() == css::computed::Visibility::Visible,
+      styleToUse.Display() == css::computed::Display::None,
       Style().HasUsedAppearance() && Style().UsedAppearance() == StyleAppearance::Menulist,
       Style().GetWritingMode().BidiDirection(), IsOverride(Style().UnicodeBidi()),
       PopupMenuStyle::BackgroundColorType::DefaultBackgroundColor, PopupMenuStyle::PopupMenuType::SelectPopup,

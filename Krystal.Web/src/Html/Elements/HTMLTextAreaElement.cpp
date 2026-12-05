@@ -390,7 +390,7 @@ namespace krys::web
     auto textBlockStyle = RenderStyle::Create();
     textBlockStyle.InheritFrom(style);
     AdjustInnerTextStyle(style, textBlockStyle);
-    textBlockStyle.SetDisplay(DisplayType::Block);
+    textBlockStyle.SetDisplay(css::computed::Display::Block);
     return textBlockStyle;
   }
 

@@ -126,7 +126,7 @@ namespace krys::web::tests
       CHECK(textA.IsInlineLevelBox());
       CHECK(textA.IsInlineBox());
       CHECK_FALSE(textA.IsAtomicInlineBox());
-      CHECK(textA.Style().Display() == DisplayType::Inline);
+      CHECK(textA.Style().Display() == css::computed::Display::Inline);
       CHECK(textA.CanUseSimpleFontCodePath());
       CHECK_FALSE(textA.HasPositionDependentContentWidth());
       CHECK_FALSE(textA.HasStrongDirectionalityContent());
@@ -157,7 +157,7 @@ namespace krys::web::tests
       CHECK(br.IsLineBreakBox());
       CHECK_FALSE(br.IsWordBreakOpportunity());
       CHECK(br.HasFloatClear());
-      CHECK(br.Style().Display() == DisplayType::Inline);
+      CHECK(br.Style().Display() == css::computed::Display::Inline);
 
       auto &wbr = BoxTreeBoxOf(fixture, u8"wbr");
       CHECK(wbr.IsLineBreakBox());
@@ -240,7 +240,7 @@ namespace krys::web::tests
 
       auto &textRenderer = Downcast<RenderText>(*rootRenderer.FirstChild());
       layout_integration::BoxTreeUpdater::UpdateStyle(textRenderer);
-      CHECK(textRenderer.LayoutBox()->Style().Display() == DisplayType::Inline);
+      CHECK(textRenderer.LayoutBox()->Style().Display() == css::computed::Display::Inline);
 
       textRenderer.SetText(u8"x\ty");
       CHECK_FALSE(textRenderer.HasPositionDependentContentWidth());

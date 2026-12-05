@@ -38,6 +38,8 @@
 #include "Krystal.Web/Css/Modules/ColorAdjust/Computed/PrintColorAdjust.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContainerType.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContentVisibility.hpp"
+#include "Krystal.Web/Css/Modules/Display/Computed/Display.hpp"
+#include "Krystal.Web/Css/Modules/Display/Computed/Visibility.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/BoxSizing.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/BorderCollapse.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp"
@@ -126,6 +128,7 @@ namespace krys::web
 
     using BorderSpacing = MinimallySerialisingSpaceSeparatedSize<style::Length<NonNegativeUnzoomed>>;
     using MarginBox = MinimallySerialisingSpaceSeparatedRectEdges<MarginEdge>;
+    using Order = style::Integer<>;
     using PaddingBox = MinimallySerialisingSpaceSeparatedRectEdges<PaddingEdge>;
   }
 
@@ -299,7 +302,6 @@ namespace krys::web
     using LineWidthBox = css::MinimallySerialisingSpaceSeparatedRectEdges<LineWidth>;
     using MaskLayers = CoordinatedValueList<MaskLayer>;
     using ObjectPosition = Position;
-    using Order = Integer<>;
     using PerspectiveOrigin = Position;
     using PerspectiveOriginX = PositionX;
     using PerspectiveOriginY = PositionY;
@@ -454,12 +456,12 @@ namespace krys::web
       inline void SetIsEffectivelyTransparent(bool) noexcept;
 
       // No setter. Set via `ComputedStyleProperties::setDisplay()`.
-      KRYS_NODISCARD constexpr inline DisplayType OriginalDisplay() const noexcept;
+      KRYS_NODISCARD constexpr inline css::computed::Display OriginalDisplay() const noexcept;
 
       // `effectiveDisplay()` getter is an alias of `ComputedStyleProperties::display()`.
-      KRYS_NODISCARD inline DisplayType EffectiveDisplay() const noexcept;
+      KRYS_NODISCARD inline css::computed::Display EffectiveDisplay() const noexcept;
 
-      inline void SetEffectiveDisplay(DisplayType) noexcept;
+      inline void SetEffectiveDisplay(css::computed::Display) noexcept;
 
       KRYS_NODISCARD inline StyleAppearance UsedAppearance() const noexcept;
 

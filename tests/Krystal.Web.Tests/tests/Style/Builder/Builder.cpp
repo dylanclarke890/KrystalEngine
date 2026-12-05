@@ -90,7 +90,7 @@ namespace krys::web::style::tests
       Matched->UserAgentDeclarations.push_back(Block(u8"display: block; opacity: 0.5"));
       Matched->AuthorDeclarations.push_back(Block(u8"opacity: 0.25"));
       Build();
-      CHECK(Style.Display() == DisplayType::Block);
+      CHECK(Style.Display() == css::computed::Display::Block);
       CHECK(Style.Opacity() == css::computed::Opacity {0.25f});
     }
 
@@ -157,7 +157,7 @@ namespace krys::web::style::tests
       Matched->AuthorDeclarations.push_back(Block(u8"display: inline-block"));
       Matched->AuthorDeclarations.push_back(Block(u8"display: revert"));
       Build();
-      CHECK(Style.Display() == DisplayType::Block);
+      CHECK(Style.Display() == css::computed::Display::Block);
     }
 
     SECTION("revert without a value from an earlier origin is unset")

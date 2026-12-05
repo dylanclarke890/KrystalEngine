@@ -198,11 +198,11 @@ namespace krys::web
     return Perspective().UsedPerspective();
   }
 
-  inline Visibility RenderStyle::UsedVisibility() const noexcept
+  inline css::computed::Visibility RenderStyle::UsedVisibility() const noexcept
   {
     if (IsForceHidden()) KRYS_UNLIKELY
     {
-      return Visibility::Hidden;
+      return css::computed::Visibility::Hidden;
     }
     return Visibility();
   }
@@ -237,60 +237,68 @@ namespace krys::web
     }
   }
 
-  constexpr bool RenderStyle::IsDisplayBlockType(DisplayType display) noexcept
+  constexpr bool RenderStyle::IsDisplayBlockType(css::computed::Display display) noexcept
   {
-    return display == DisplayType::Block || display == DisplayType::Flex || display == DisplayType::FlowRoot
-           || display == DisplayType::Grid || display == DisplayType::GridLanes
-           || display == DisplayType::ListItem || display == DisplayType::Table
-           || display == DisplayType::RubyBlock;
+    return display == css::computed::Display::Block || display == css::computed::Display::Flex
+           || display == css::computed::Display::FlowRoot || display == css::computed::Display::Grid
+           || display == css::computed::Display::GridLanes || display == css::computed::Display::ListItem
+           || display == css::computed::Display::Table || display == css::computed::Display::RubyBlock;
   }
 
-  constexpr bool RenderStyle::IsDisplayInlineType(DisplayType display) noexcept
+  constexpr bool RenderStyle::IsDisplayInlineType(css::computed::Display display) noexcept
   {
-    return display == DisplayType::Inline || display == DisplayType::InlineBlock
-           || display == DisplayType::InlineFlex || display == DisplayType::InlineGrid
-           || display == DisplayType::InlineGridLanes || display == DisplayType::InlineTable
-           || display == DisplayType::Ruby || display == DisplayType::RubyBase
-           || display == DisplayType::RubyAnnotation;
+    return display == css::computed::Display::Inline || display == css::computed::Display::InlineBlock
+           || display == css::computed::Display::InlineFlex || display == css::computed::Display::InlineGrid
+           || display == css::computed::Display::InlineGridLanes
+           || display == css::computed::Display::InlineTable || display == css::computed::Display::Ruby
+           || display == css::computed::Display::RubyBase
+           || display == css::computed::Display::RubyAnnotation;
   }
 
   constexpr bool RenderStyle::IsDisplayRegionType() const noexcept
   {
-    return Display() == DisplayType::Block || Display() == DisplayType::InlineBlock
-           || Display() == DisplayType::TableCell || Display() == DisplayType::TableCaption
-           || Display() == DisplayType::ListItem;
+    return Display() == css::computed::Display::Block || Display() == css::computed::Display::InlineBlock
+           || Display() == css::computed::Display::TableCell
+           || Display() == css::computed::Display::TableCaption
+           || Display() == css::computed::Display::ListItem;
   }
 
-  constexpr bool RenderStyle::IsDisplayTableOrTablePart(DisplayType display) noexcept
+  constexpr bool RenderStyle::IsDisplayTableOrTablePart(css::computed::Display display) noexcept
   {
-    return display == DisplayType::Table || display == DisplayType::InlineTable
-           || display == DisplayType::TableCell || display == DisplayType::TableCaption
-           || display == DisplayType::TableRowGroup || display == DisplayType::TableHeaderGroup
-           || display == DisplayType::TableFooterGroup || display == DisplayType::TableRow
-           || display == DisplayType::TableColumnGroup || display == DisplayType::TableColumn;
+    return display == css::computed::Display::Table || display == css::computed::Display::InlineTable
+           || display == css::computed::Display::TableCell || display == css::computed::Display::TableCaption
+           || display == css::computed::Display::TableRowGroup
+           || display == css::computed::Display::TableHeaderGroup
+           || display == css::computed::Display::TableFooterGroup
+           || display == css::computed::Display::TableRow
+           || display == css::computed::Display::TableColumnGroup
+           || display == css::computed::Display::TableColumn;
   }
 
-  constexpr bool RenderStyle::IsInternalTableBox(DisplayType display) noexcept
+  constexpr bool RenderStyle::IsInternalTableBox(css::computed::Display display) noexcept
   {
     // https://drafts.csswg.org/css-display-3/#layout-specific-display
-    return display == DisplayType::TableCell || display == DisplayType::TableRowGroup
-           || display == DisplayType::TableHeaderGroup || display == DisplayType::TableFooterGroup
-           || display == DisplayType::TableRow || display == DisplayType::TableColumnGroup
-           || display == DisplayType::TableColumn;
+    return display == css::computed::Display::TableCell || display == css::computed::Display::TableRowGroup
+           || display == css::computed::Display::TableHeaderGroup
+           || display == css::computed::Display::TableFooterGroup
+           || display == css::computed::Display::TableRow
+           || display == css::computed::Display::TableColumnGroup
+           || display == css::computed::Display::TableColumn;
   }
 
-  constexpr bool RenderStyle::IsRubyContainerOrInternalRubyBox(DisplayType display) noexcept
+  constexpr bool RenderStyle::IsRubyContainerOrInternalRubyBox(css::computed::Display display) noexcept
   {
-    return display == DisplayType::Ruby || display == DisplayType::RubyAnnotation
-           || display == DisplayType::RubyBase;
+    return display == css::computed::Display::Ruby || display == css::computed::Display::RubyAnnotation
+           || display == css::computed::Display::RubyBase;
   }
 
   constexpr bool RenderStyle::DoesDisplayGenerateBlockContainer() const noexcept
   {
     auto display = this->Display();
-    return (display == DisplayType::Block || display == DisplayType::InlineBlock
-            || display == DisplayType::FlowRoot || display == DisplayType::ListItem
-            || display == DisplayType::TableCell || display == DisplayType::TableCaption);
+    return (display == css::computed::Display::Block || display == css::computed::Display::InlineBlock
+            || display == css::computed::Display::FlowRoot || display == css::computed::Display::ListItem
+            || display == css::computed::Display::TableCell
+            || display == css::computed::Display::TableCaption);
   }
 
   constexpr bool RenderStyle::PreserveNewline(web::WhiteSpaceCollapse mode) noexcept
@@ -365,7 +373,8 @@ namespace krys::web
 
   KRYS_NODISCARD inline bool GeneratesBox(const RenderStyle &style) noexcept
   {
-    return style.Display() != DisplayType::None && style.Display() != DisplayType::Contents;
+    return style.Display() != css::computed::Display::None
+           && style.Display() != css::computed::Display::Contents;
   }
 
   KRYS_NODISCARD inline bool IsNonVisibleOverflow(Overflow overflow) noexcept
@@ -375,7 +384,7 @@ namespace krys::web
 
   KRYS_NODISCARD inline bool PseudoElementRendererIsNeeded(const RenderStyle *style) noexcept
   {
-    return style && style->Display() != DisplayType::None && style->Content().IsData();
+    return style && style->Display() != css::computed::Display::None && style->Content().IsData();
   }
 
   // MARK: has*() functions
@@ -669,9 +678,9 @@ namespace krys::web
     return IsDisplayBlockType(Display());
   }
 
-  constexpr bool RenderStyle::IsDisplayFlexibleBox(DisplayType display) noexcept
+  constexpr bool RenderStyle::IsDisplayFlexibleBox(css::computed::Display display) noexcept
   {
-    return display == DisplayType::Flex || display == DisplayType::InlineFlex;
+    return display == css::computed::Display::Flex || display == css::computed::Display::InlineFlex;
   }
 
   constexpr bool RenderStyle::IsDisplayFlexibleOrGridFormattingContextBox() const noexcept
@@ -679,24 +688,25 @@ namespace krys::web
     return IsDisplayFlexibleOrGridFormattingContextBox(Display());
   }
 
-  constexpr bool RenderStyle::IsDisplayFlexibleOrGridFormattingContextBox(DisplayType display) noexcept
+  constexpr bool
+    RenderStyle::IsDisplayFlexibleOrGridFormattingContextBox(css::computed::Display display) noexcept
   {
     return IsDisplayFlexibleBox(display) || IsDisplayGridFormattingContextBox(display);
   }
 
-  constexpr bool RenderStyle::IsDisplayGridFormattingContextBox(DisplayType display) noexcept
+  constexpr bool RenderStyle::IsDisplayGridFormattingContextBox(css::computed::Display display) noexcept
   {
     return IsDisplayGridBox(display) || IsDisplayGridLanesBox(display);
   }
 
-  constexpr bool RenderStyle::IsDisplayGridBox(DisplayType display) noexcept
+  constexpr bool RenderStyle::IsDisplayGridBox(css::computed::Display display) noexcept
   {
-    return display == DisplayType::Grid || display == DisplayType::InlineGrid;
+    return display == css::computed::Display::Grid || display == css::computed::Display::InlineGrid;
   }
 
-  constexpr bool RenderStyle::IsDisplayGridLanesBox(DisplayType display) noexcept
+  constexpr bool RenderStyle::IsDisplayGridLanesBox(css::computed::Display display) noexcept
   {
-    return display == DisplayType::GridLanes || display == DisplayType::InlineGridLanes;
+    return display == css::computed::Display::GridLanes || display == css::computed::Display::InlineGridLanes;
   }
 
   constexpr bool RenderStyle::IsDisplayInlineType() const noexcept
@@ -704,9 +714,9 @@ namespace krys::web
     return IsDisplayInlineType(Display());
   }
 
-  constexpr bool RenderStyle::IsDisplayListItemType(DisplayType display) noexcept
+  constexpr bool RenderStyle::IsDisplayListItemType(css::computed::Display display) noexcept
   {
-    return display == DisplayType::ListItem;
+    return display == css::computed::Display::ListItem;
   }
 
   constexpr bool RenderStyle::IsDisplayTableOrTablePart() const noexcept
@@ -877,6 +887,7 @@ namespace krys::web
   KRYS_NODISCARD inline bool IsVisibleToHitTesting(const RenderStyle &style,
                                                    const HitTestRequest &request) noexcept
   {
-    return (request.UserTriggered() ? style.UsedVisibility() : style.Visibility()) == Visibility::Visible;
+    return (request.UserTriggered() ? style.UsedVisibility() : style.Visibility())
+           == css::computed::Visibility::Visible;
   }
 }

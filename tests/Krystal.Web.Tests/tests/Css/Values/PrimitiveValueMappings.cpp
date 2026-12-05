@@ -34,7 +34,8 @@ namespace krys::web::css::tests
       CHECK(ToValueId(ColumnFill::Balance) == ValueId::Balance);
       CHECK(FromValueId<ColumnFill>(ValueId::Auto) == ColumnFill::Auto);
       CHECK(RoundTrips({ColumnSpan::All, ColumnSpan::None}));
-      CHECK(RoundTrips({Visibility::Visible, Visibility::Hidden, Visibility::Collapse}));
+      CHECK(RoundTrips({css::computed::Visibility::Visible, css::computed::Visibility::Hidden,
+                        css::computed::Visibility::Collapse}));
       CHECK(RoundTrips({FlexDirection::Row, FlexDirection::RowReverse, FlexDirection::Column,
                         FlexDirection::ColumnReverse}));
       CHECK(RoundTrips({TextOrientation::Mixed, TextOrientation::Upright, TextOrientation::Sideways}));
@@ -50,7 +51,7 @@ namespace krys::web::css::tests
     SECTION("Value representations")
     {
       CHECK(Represented(ColumnFill::Balance) == ValueId::Balance);
-      CHECK(Represented(Visibility::Collapse) == ValueId::Collapse);
+      CHECK(Represented(css::computed::Visibility::Collapse) == ValueId::Collapse);
       CHECK(Represented(OverflowWrap::Anywhere) == ValueId::Anywhere);
     }
 
@@ -59,9 +60,10 @@ namespace krys::web::css::tests
       CHECK(RoundTrips({BorderStyle::None, BorderStyle::Hidden, BorderStyle::Inset, BorderStyle::Groove,
                         BorderStyle::Outset, BorderStyle::Ridge, BorderStyle::Dotted, BorderStyle::Dashed,
                         BorderStyle::Solid, BorderStyle::Double}));
-      CHECK(RoundTrips({DisplayType::Inline, DisplayType::Block, DisplayType::ListItem,
-                        DisplayType::InlineBlock, DisplayType::Table, DisplayType::Flex, DisplayType::Grid,
-                        DisplayType::None, DisplayType::Contents}));
+      CHECK(RoundTrips(
+        {css::computed::Display::Inline, css::computed::Display::Block, css::computed::Display::ListItem,
+         css::computed::Display::InlineBlock, css::computed::Display::Table, css::computed::Display::Flex,
+         css::computed::Display::Grid, css::computed::Display::None, css::computed::Display::Contents}));
       CHECK(RoundTrips(
         {CursorType::Auto, CursorType::Pointer, CursorType::ZoomOut, CursorType::Copy, CursorType::None}));
       CHECK(RoundTrips({StyleAppearance::None, StyleAppearance::Auto, StyleAppearance::Checkbox,
@@ -93,7 +95,8 @@ namespace krys::web::css::tests
 
     SECTION("FromCSSValue")
     {
-      CHECK(FromCSSValue<Visibility>(*PrimitiveValue::Create(ValueId::Hidden)) == Visibility::Hidden);
+      CHECK(FromCSSValue<css::computed::Visibility>(*PrimitiveValue::Create(ValueId::Hidden))
+            == css::computed::Visibility::Hidden);
     }
   }
 }

@@ -571,11 +571,11 @@ namespace krys::web
     {
       switch (renderElement->Style().EffectiveDisplay())
       {
-        case DisplayType::Ruby:           return AXRole::RubyInline;
-        case DisplayType::RubyAnnotation: return AXRole::RubyText;
-        case DisplayType::RubyBlock:
-        case DisplayType::RubyBase:       return AXRole::Group;
-        default:                          break;
+        case css::computed::Display::Ruby:           return AXRole::RubyInline;
+        case css::computed::Display::RubyAnnotation: return AXRole::RubyText;
+        case css::computed::Display::RubyBlock:
+        case css::computed::Display::RubyBase:       return AXRole::Group;
+        default:                                     break;
       }
     }
 
@@ -933,11 +933,11 @@ namespace krys::web
     {
       switch (renderElement->Style().EffectiveDisplay())
       {
-        case DisplayType::Ruby:
-        case DisplayType::RubyBlock:
-        case DisplayType::RubyAnnotation:
-        case DisplayType::RubyBase:       return false;
-        default:                          break;
+        case css::computed::Display::Ruby:
+        case css::computed::Display::RubyBlock:
+        case css::computed::Display::RubyAnnotation:
+        case css::computed::Display::RubyBase:       return false;
+        default:                                     break;
       }
     }
 

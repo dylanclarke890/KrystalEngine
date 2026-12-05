@@ -206,7 +206,7 @@ namespace krys::web::layout_integration
         // The baseline of an 'inline-block' is the baseline of its last line box in the normal flow, unless
         // it has either no in-flow line boxes or if its 'overflow' property has a computed value other than
         // 'visible'. see https://www.w3.org/TR/CSS22/visudet.html
-        if (blockFlow->Style().Display() == DisplayType::InlineBlock
+        if (blockFlow->Style().Display() == css::computed::Display::InlineBlock
             && !blockFlow->Style().IsOverflowVisible())
         {
           return true;
@@ -515,7 +515,7 @@ namespace krys::web::layout_integration
           return !renderListMarker->IsImage();
         }
 
-        if ((Is<RenderReplaced>(renderBox) && renderBox.Style().Display() == DisplayType::Inline)
+        if ((Is<RenderReplaced>(renderBox) && renderBox.Style().Display() == css::computed::Display::Inline)
             || Is<RenderListBox>(renderBox) || Is<RenderSlider>(renderBox)
             || Is<RenderTextControlMultiLine>(renderBox) || Is<RenderTable>(renderBox)
             || Is<RenderGrid>(renderBox) || Is<RenderFlexibleBox>(renderBox)

@@ -492,7 +492,7 @@
         }
       ],
       "codegen-properties": {
-        "animation-wrapper": "NonNormalizedDiscreteWrapper<DisplayType>",
+        "animation-wrapper": "NonNormalizedDiscreteWrapper<css::computed::Display>",
         "animation-wrapper-requires-non-normalized-discrete-interpolation": true,
         "high-priority": true,
         "render-style-getter-constexpr": true,
@@ -501,7 +501,7 @@
         "render-style-storage-path": ["_nonInheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::DisplayType",
+        "render-style-type": "css::computed::Display",
         "parser-function": "ConsumeDisplay",
         "parser-grammar": "[ <display-outside> || <display-inside> ] | <display-listitem> | <display-internal> | <display-box> | <display-legacy>",
         "parser-grammar-unused": true,
@@ -8032,13 +8032,13 @@
         "render-style-storage-path": ["_inheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::Visibility",
+        "render-style-type": "css::computed::Visibility",
         "parser-grammar": "<<values>>",
         "fast-path-inherited": true
       },
       "specification": {
-        "module": "css-22",
-        "url": "https://www.w3.org/TR/CSS22/visufx.html#propdef-visibility"
+        "module": "css-display",
+        "url": "https://drafts.csswg.org/css-display-4/#propdef-visibility"
       }
     },
     "white-space": {
@@ -9703,7 +9703,7 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_nonInheritedData", "MiscData"],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::Order",
+        "render-style-type": "css::computed::Order",
         "parser-grammar": "<integer>"
       },
       "specification": {

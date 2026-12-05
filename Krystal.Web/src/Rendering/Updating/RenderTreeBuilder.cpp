@@ -190,7 +190,7 @@ namespace krys::web
     // This can greatly simplify the code needed to maintain the correct structure.
 
     auto display = renderer.Style().Display();
-    if (display == DisplayType::Ruby || display == DisplayType::RubyBlock)
+    if (display == css::computed::Display::Ruby || display == css::computed::Display::RubyBlock)
     {
       return true;
     }
@@ -323,7 +323,8 @@ namespace krys::web
       return;
     }
 
-    if (parent.Style().Display() == DisplayType::Ruby || parent.Style().Display() == DisplayType::RubyBlock)
+    if (parent.Style().Display() == css::computed::Display::Ruby
+        || parent.Style().Display() == css::computed::Display::RubyBlock)
     {
       auto &parentCandidate =
         RubyBuilder().FindOrCreateParentForStyleBasedRubyChild(parent, *child, beforeChild);

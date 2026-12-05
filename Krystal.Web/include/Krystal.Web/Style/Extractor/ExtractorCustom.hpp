@@ -489,7 +489,7 @@ namespace krys::web::style
         if (value.IsPercentOrCalculated())
         {
           // RenderBox gives a marginRight() that is the distance between the right-edge of the child box
-          // and the right-edge of the containing box, when display == DisplayType::Block. Let's calculate the
+          // and the right-edge of the containing box, when display == Display::Block. Let's calculate the
           // absolute value of the specified margin-right % instead of relying on RenderBox's marginRight()
           // value.
           return functor(Length<> {EvaluateMinimum<float>(value, box->ContainingBlockLogicalWidthForContent(),
@@ -861,8 +861,8 @@ namespace krys::web::style
           {
             case GridAutoFlow::Packing::Dense:
               if (!state.Style.GridTemplateRows().IsNone() && state.Style.GridTemplateColumns().IsNone()
-                  && (state.Style.Display() == DisplayType::GridLanes
-                      || state.Style.Display() == DisplayType::InlineGridLanes))
+                  && (state.Style.Display() == css::computed::Display::GridLanes
+                      || state.Style.Display() == css::computed::Display::InlineGridLanes))
               {
                 return functor(css::SpaceSeparatedTuple {css::keywords::Row {}, css::keywords::Dense {}});
               }
@@ -871,10 +871,10 @@ namespace krys::web::style
           }
           [[fallthrough]];
         default:
-          krys_debug_assert(state.Style.Display() != DisplayType::GridLanes
-                            && state.Style.Display() != DisplayType::InlineGridLanes
-                            && state.Style.Display() != DisplayType::Grid
-                            && state.Style.Display() != DisplayType::InlineGrid);
+          krys_debug_assert(state.Style.Display() != css::computed::Display::GridLanes
+                            && state.Style.Display() != css::computed::Display::InlineGridLanes
+                            && state.Style.Display() != css::computed::Display::Grid
+                            && state.Style.Display() != css::computed::Display::InlineGrid);
           switch (gridFlow.GetPacking())
           {
             case GridAutoFlow::Packing::Dense:  return functor(css::keywords::Dense {});

@@ -762,7 +762,7 @@ namespace krys::web
     if (needsVisibleContentStatusUpdate)
     {
       _visibleContentStatusDirty = false;
-      _hasVisibleContent = renderer.Style().UsedVisibility() == Visibility::Visible;
+      _hasVisibleContent = renderer.Style().UsedVisibility() == css::computed::Visibility::Visible;
     }
   }
 
@@ -944,7 +944,7 @@ namespace krys::web
     {
       DirtyAncestorChainHasBlendingDescendants();
     }
-    if (Renderer().Style().UsedVisibility() != Visibility::Visible)
+    if (Renderer().Style().UsedVisibility() != css::computed::Visibility::Visible)
     {
       DirtyVisibleContentStatus();
     }
@@ -2066,7 +2066,7 @@ namespace krys::web
 
     // We can't use hasVisibleContent(), because that will be true if our renderer is hidden, but some child
     // is visible and that child doesn't cover the entire rect.
-    if (Renderer().Style().UsedVisibility() != Visibility::Visible)
+    if (Renderer().Style().UsedVisibility() != css::computed::Visibility::Visible)
     {
       return false;
     }
@@ -2590,7 +2590,7 @@ namespace krys::web
       return false;
     }
 
-    if (Renderer().Style().UsedVisibility() == Visibility::Visible)
+    if (Renderer().Style().UsedVisibility() == css::computed::Visibility::Visible)
     {
       return true;
     }
@@ -2614,7 +2614,7 @@ namespace krys::web
       if (auto *renderElement = DynamicDowncast<RenderElement>(renderer);
           renderElement && !renderElement->HasLayer())
       {
-        if (renderElement->Style().UsedVisibility() == Visibility::Visible)
+        if (renderElement->Style().UsedVisibility() == css::computed::Visibility::Visible)
         {
           return true;
         }
@@ -3133,7 +3133,7 @@ namespace krys::web
       while (parent)
       {
         auto *parentStyle = parent->IsConnected() ? parent->ResolveComputedStyle() : nullptr;
-        if (!parentStyle || parentStyle->Display() != DisplayType::Contents)
+        if (!parentStyle || parentStyle->Display() != css::computed::Display::Contents)
         {
           break;
         }

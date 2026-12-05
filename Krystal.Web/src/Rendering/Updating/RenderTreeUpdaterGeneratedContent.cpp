@@ -260,7 +260,7 @@ namespace krys::web
 
     pseudoElement = &current.EnsurePseudoElement(pseudoElementType);
 
-    if (updateStyle->Display() == DisplayType::Contents)
+    if (updateStyle->Display() == css::computed::Display::Contents)
     {
       // For display:contents we create an inline wrapper that inherits its
       // style from the display:contents style.
@@ -284,7 +284,7 @@ namespace krys::web
         CreateUnique<RenderStyle>(krys::move(pseudoElementUpdateStyle)), styleChanges,
         elementUpdate.RecompositeLayer};
       _updater.UpdateElementRenderer(*pseudoElement, pseudoElementUpdate);
-      if (updateStyle->Display() == DisplayType::None)
+      if (updateStyle->Display() == css::computed::Display::None)
       {
         auto displayNoneStyle = RenderStyle::CloneIncludingPseudoElements(*updateStyle);
         pseudoElement->StoreDisplayContentsOrNoneStyle(
@@ -340,7 +340,7 @@ namespace krys::web
     }
 
     const auto *style = renderer.GetCachedPseudoStyle({PseudoElementType::Backdrop}, &renderer.Style());
-    if (!style || style->Display() == DisplayType::None)
+    if (!style || style->Display() == css::computed::Display::None)
     {
       destroyBackdropIfNeeded();
       return;

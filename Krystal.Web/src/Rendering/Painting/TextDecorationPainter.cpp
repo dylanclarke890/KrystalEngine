@@ -438,7 +438,7 @@ namespace krys::web
       const auto &style = styleForRenderer(*current);
       extractDecorations(style, style.TextDecorationLine());
 
-      if (current->Style().Display() == DisplayType::RubyAnnotation)
+      if (current->Style().Display() == css::computed::Display::RubyAnnotation)
       {
         return;
       }

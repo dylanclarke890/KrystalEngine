@@ -37,13 +37,14 @@ namespace krys::web
   {
   }
 
-  RenderStyle CreateAnonymousStyleForRuby(const RenderStyle &parentStyle, DisplayType display) noexcept
+  RenderStyle CreateAnonymousStyleForRuby(const RenderStyle &parentStyle,
+                                          css::computed::Display display) noexcept
   {
-    krys_debug_assert(display == DisplayType::Ruby || display == DisplayType::RubyBase);
+    krys_debug_assert(display == css::computed::Display::Ruby || display == css::computed::Display::RubyBase);
 
     auto style = RenderStyle::CreateAnonymousStyleWithDisplay(parentStyle, display);
     style.SetUnicodeBidi(UnicodeBidi::Isolate);
-    if (display == DisplayType::RubyBase)
+    if (display == css::computed::Display::RubyBase)
     {
       style.SetTextWrapMode(TextWrapMode::NoWrap);
     }
@@ -52,8 +53,8 @@ namespace krys::web
 
   namespace
   {
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateAnonymousRendererForRuby(RenderElement &parent,
-                                                                           DisplayType display) noexcept
+    KRYS_NODISCARD RenderPtr<RenderElement>
+      CreateAnonymousRendererForRuby(RenderElement &parent, css::computed::Display display) noexcept
     {
       auto style = CreateAnonymousStyleForRuby(parent.Style(), display);
       auto ruby =
@@ -69,13 +70,13 @@ namespace krys::web
     // There are no continuations, so the before child's ancestor is the parent.
     RenderElement *beforeChildAncestor = &parent;
 
-    if (!child.IsRenderText() && child.Style().Display() == DisplayType::Ruby
-        && beforeChildAncestor->Style().Display() == DisplayType::RubyBlock)
+    if (!child.IsRenderText() && child.Style().Display() == css::computed::Display::Ruby
+        && beforeChildAncestor->Style().Display() == css::computed::Display::RubyBlock)
     {
       return *beforeChildAncestor;
     }
 
-    if (beforeChildAncestor->Style().Display() == DisplayType::RubyBlock)
+    if (beforeChildAncestor->Style().Display() == css::computed::Display::RubyBlock)
     {
       // See if we have an anonymous ruby box already.
       for (auto *first = beforeChildAncestor->FirstChild(); first; first = first->FirstChildSlow())
@@ -83,19 +84,19 @@ namespace krys::web
         if (!first->IsAnonymous())
         {
           // <ruby blockified><ruby> is valid and still requires construction of an anonymous inline ruby box.
-          krys_debug_assert(first->Style().Display() == DisplayType::Ruby);
+          krys_debug_assert(first->Style().Display() == css::computed::Display::Ruby);
           break;
         }
-        if (first->Style().Display() == DisplayType::Ruby)
+        if (first->Style().Display() == css::computed::Display::Ruby)
         {
           return Downcast<RenderElement>(*first);
         }
       }
     }
 
-    if (beforeChildAncestor->Style().Display() != DisplayType::Ruby)
+    if (beforeChildAncestor->Style().Display() != css::computed::Display::Ruby)
     {
-      auto rubyContainer = CreateAnonymousRendererForRuby(*beforeChildAncestor, DisplayType::Ruby);
+      auto rubyContainer = CreateAnonymousRendererForRuby(*beforeChildAncestor, css::computed::Display::Ruby);
       auto *newParent = rubyContainer.get();
       _builder.Attach(parent, krys::move(rubyContainer), beforeChild);
       beforeChild = nullptr;
@@ -103,25 +104,25 @@ namespace krys::web
     }
 
     if (!child.IsRenderText()
-        && (child.Style().Display() == DisplayType::RubyBase
-            || child.Style().Display() == DisplayType::RubyAnnotation))
+        && (child.Style().Display() == css::computed::Display::RubyBase
+            || child.Style().Display() == css::computed::Display::RubyAnnotation))
     {
       return *beforeChildAncestor;
     }
 
-    if (beforeChild && beforeChild->Parent()->Style().Display() == DisplayType::RubyBase)
+    if (beforeChild && beforeChild->Parent()->Style().Display() == css::computed::Display::RubyBase)
     {
       return *beforeChild->Parent();
     }
 
     auto *previous = beforeChild ? beforeChild->PreviousSibling() : beforeChildAncestor->LastChild();
-    if (previous && previous->Style().Display() == DisplayType::RubyBase)
+    if (previous && previous->Style().Display() == css::computed::Display::RubyBase)
     {
       beforeChild = nullptr;
       return Downcast<RenderElement>(*previous);
     }
 
-    auto rubyBase = CreateAnonymousRendererForRuby(*beforeChildAncestor, DisplayType::RubyBase);
+    auto rubyBase = CreateAnonymousRendererForRuby(*beforeChildAncestor, css::computed::Display::RubyBase);
     rubyBase->InitializeStyle();
     auto *newParent = rubyBase.get();
     _builder.InlineBuilder().Attach(Downcast<RenderInline>(parent), krys::move(rubyBase), beforeChild);
@@ -132,28 +133,28 @@ namespace krys::web
   void RenderTreeBuilder::Ruby::AttachForStyleBasedRuby(RenderElement &parent, RenderPtr<RenderObject> child,
                                                         RenderObject *beforeChild) noexcept
   {
-    if (parent.Style().Display() == DisplayType::RubyBlock)
+    if (parent.Style().Display() == css::computed::Display::RubyBlock)
     {
-      krys_debug_assert(child->Style().Display() == DisplayType::Ruby);
+      krys_debug_assert(child->Style().Display() == css::computed::Display::Ruby);
       _builder.AttachToRenderElementInternal(parent, krys::move(child), beforeChild);
       return;
     }
-    krys_debug_assert(parent.Style().Display() == DisplayType::Ruby);
-    krys_debug_assert(child->Style().Display() == DisplayType::RubyBase
-                      || child->Style().Display() == DisplayType::RubyAnnotation);
+    krys_debug_assert(parent.Style().Display() == css::computed::Display::Ruby);
+    krys_debug_assert(child->Style().Display() == css::computed::Display::RubyBase
+                      || child->Style().Display() == css::computed::Display::RubyAnnotation);
 
     while (beforeChild && beforeChild->Parent() && beforeChild->Parent() != &parent)
     {
       beforeChild = beforeChild->Parent();
     }
 
-    if (child->Style().Display() == DisplayType::RubyAnnotation)
+    if (child->Style().Display() == css::computed::Display::RubyAnnotation)
     {
       // Create an empty anonymous base if it is missing.
       auto *previous = beforeChild ? beforeChild->PreviousSibling() : parent.LastChild();
-      if (!previous || previous->Style().Display() != DisplayType::RubyBase)
+      if (!previous || previous->Style().Display() != css::computed::Display::RubyBase)
       {
-        auto rubyBase = CreateAnonymousRendererForRuby(parent, DisplayType::RubyBase);
+        auto rubyBase = CreateAnonymousRendererForRuby(parent, css::computed::Display::RubyBase);
         _builder.AttachToRenderElementInternal(parent, krys::move(rubyBase), beforeChild);
       }
     }

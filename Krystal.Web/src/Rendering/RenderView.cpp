@@ -196,7 +196,7 @@ namespace krys::web
     KRYS_NODISCARD bool RendererObscuresBackground(const RenderElement &rootElement) noexcept
     {
       const auto &style = rootElement.Style();
-      if (style.UsedVisibility() != Visibility::Visible || !style.Opacity().IsOpaque()
+      if (style.UsedVisibility() != css::computed::Visibility::Visible || !style.Opacity().IsOpaque()
           || style.HasTransform())
       {
         return false;

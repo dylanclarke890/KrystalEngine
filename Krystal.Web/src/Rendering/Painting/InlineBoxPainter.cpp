@@ -60,8 +60,8 @@ namespace krys::web
   {
     if (_paintInfo.Phase == PaintPhase::Outline || _paintInfo.Phase == PaintPhase::SelfOutline)
     {
-      if (Renderer().Style().UsedVisibility() != Visibility::Visible || !Renderer().HasOutline()
-          || _isRootInlineBox)
+      if (Renderer().Style().UsedVisibility() != css::computed::Visibility::Visible
+          || !Renderer().HasOutline() || _isRootInlineBox)
       {
         return;
       }
@@ -128,7 +128,7 @@ namespace krys::web
   void InlineBoxPainter::PaintDecorations() noexcept
   {
     if (!_paintInfo.ShouldPaintWithinRoot(Renderer())
-        || Renderer().Style().UsedVisibility() != Visibility::Visible
+        || Renderer().Style().UsedVisibility() != css::computed::Visibility::Visible
         || _paintInfo.Phase != PaintPhase::Foreground)
     {
       return;
@@ -223,7 +223,8 @@ namespace krys::web
   void InlineBoxPainter::PaintMask() noexcept
   {
     if (!_paintInfo.ShouldPaintWithinRoot(Renderer())
-        || Renderer().Style().UsedVisibility() != Visibility::Visible || _paintInfo.Phase != PaintPhase::Mask)
+        || Renderer().Style().UsedVisibility() != css::computed::Visibility::Visible
+        || _paintInfo.Phase != PaintPhase::Mask)
     {
       return;
     }

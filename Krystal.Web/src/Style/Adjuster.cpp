@@ -66,82 +66,86 @@ namespace krys::web::style
     }
 
     // https://www.w3.org/TR/css-display-3/#transformations
-    KRYS_NODISCARD DisplayType EquivalentBlockDisplay(const RenderStyle &style) noexcept
+    KRYS_NODISCARD css::computed::Display EquivalentBlockDisplay(const RenderStyle &style) noexcept
     {
       switch (auto display = style.Display())
       {
-        case DisplayType::Block:
-        case DisplayType::Table:
-        case DisplayType::Flex:
-        case DisplayType::Grid:
-        case DisplayType::GridLanes:
-        case DisplayType::FlowRoot:
-        case DisplayType::ListItem:
-        case DisplayType::RubyBlock:        return display;
-        case DisplayType::InlineTable:      return DisplayType::Table;
-        case DisplayType::InlineFlex:       return DisplayType::Flex;
-        case DisplayType::InlineGrid:       return DisplayType::Grid;
-        case DisplayType::InlineGridLanes:  return DisplayType::GridLanes;
-        case DisplayType::Ruby:             return DisplayType::RubyBlock;
+        case css::computed::Display::Block:
+        case css::computed::Display::Table:
+        case css::computed::Display::Flex:
+        case css::computed::Display::Grid:
+        case css::computed::Display::GridLanes:
+        case css::computed::Display::FlowRoot:
+        case css::computed::Display::ListItem:
+        case css::computed::Display::RubyBlock:        return display;
+        case css::computed::Display::InlineTable:      return css::computed::Display::Table;
+        case css::computed::Display::InlineFlex:       return css::computed::Display::Flex;
+        case css::computed::Display::InlineGrid:       return css::computed::Display::Grid;
+        case css::computed::Display::InlineGridLanes:  return css::computed::Display::GridLanes;
+        case css::computed::Display::Ruby:             return css::computed::Display::RubyBlock;
 
-        case DisplayType::Inline:
-        case DisplayType::InlineBlock:
-        case DisplayType::TableRowGroup:
-        case DisplayType::TableHeaderGroup:
-        case DisplayType::TableFooterGroup:
-        case DisplayType::TableRow:
-        case DisplayType::TableColumnGroup:
-        case DisplayType::TableColumn:
-        case DisplayType::TableCell:
-        case DisplayType::TableCaption:
-        case DisplayType::RubyBase:
-        case DisplayType::RubyAnnotation:   return DisplayType::Block;
+        case css::computed::Display::Inline:
+        case css::computed::Display::InlineBlock:
+        case css::computed::Display::TableRowGroup:
+        case css::computed::Display::TableHeaderGroup:
+        case css::computed::Display::TableFooterGroup:
+        case css::computed::Display::TableRow:
+        case css::computed::Display::TableColumnGroup:
+        case css::computed::Display::TableColumn:
+        case css::computed::Display::TableCell:
+        case css::computed::Display::TableCaption:
+        case css::computed::Display::RubyBase:
+        case css::computed::Display::RubyAnnotation:   return css::computed::Display::Block;
 
-        case DisplayType::Contents:         krys_debug_assert(false); return DisplayType::Contents;
-        case DisplayType::None:             krys_debug_assert(false); return DisplayType::None;
+        case css::computed::Display::Contents:
+          krys_debug_assert(false);
+          return css::computed::Display::Contents;
+        case css::computed::Display::None: krys_debug_assert(false); return css::computed::Display::None;
       }
       krys_debug_assert(false);
-      return DisplayType::Block;
+      return css::computed::Display::Block;
     }
 
     // https://www.w3.org/TR/css-display-3/#transformations
-    KRYS_NODISCARD DisplayType EquivalentInlineDisplay(const RenderStyle &style) noexcept
+    KRYS_NODISCARD css::computed::Display EquivalentInlineDisplay(const RenderStyle &style) noexcept
     {
       switch (auto display = style.Display())
       {
-        case DisplayType::Block:            return DisplayType::InlineBlock;
-        case DisplayType::Table:            return DisplayType::InlineTable;
-        case DisplayType::Flex:             return DisplayType::InlineFlex;
-        case DisplayType::Grid:             return DisplayType::InlineGrid;
-        case DisplayType::GridLanes:        return DisplayType::InlineGridLanes;
-        case DisplayType::RubyBlock:        return DisplayType::Ruby;
+        case css::computed::Display::Block:            return css::computed::Display::InlineBlock;
+        case css::computed::Display::Table:            return css::computed::Display::InlineTable;
+        case css::computed::Display::Flex:             return css::computed::Display::InlineFlex;
+        case css::computed::Display::Grid:             return css::computed::Display::InlineGrid;
+        case css::computed::Display::GridLanes:        return css::computed::Display::InlineGridLanes;
+        case css::computed::Display::RubyBlock:        return css::computed::Display::Ruby;
 
-        case DisplayType::Inline:
-        case DisplayType::InlineBlock:
-        case DisplayType::InlineTable:
-        case DisplayType::InlineFlex:
-        case DisplayType::InlineGrid:
-        case DisplayType::InlineGridLanes:
-        case DisplayType::Ruby:
-        case DisplayType::RubyBase:
-        case DisplayType::RubyAnnotation:   return display;
+        case css::computed::Display::Inline:
+        case css::computed::Display::InlineBlock:
+        case css::computed::Display::InlineTable:
+        case css::computed::Display::InlineFlex:
+        case css::computed::Display::InlineGrid:
+        case css::computed::Display::InlineGridLanes:
+        case css::computed::Display::Ruby:
+        case css::computed::Display::RubyBase:
+        case css::computed::Display::RubyAnnotation:   return display;
 
-        case DisplayType::FlowRoot:
-        case DisplayType::ListItem:
-        case DisplayType::TableRowGroup:
-        case DisplayType::TableHeaderGroup:
-        case DisplayType::TableFooterGroup:
-        case DisplayType::TableRow:
-        case DisplayType::TableColumnGroup:
-        case DisplayType::TableColumn:
-        case DisplayType::TableCell:
-        case DisplayType::TableCaption:     return DisplayType::Inline;
+        case css::computed::Display::FlowRoot:
+        case css::computed::Display::ListItem:
+        case css::computed::Display::TableRowGroup:
+        case css::computed::Display::TableHeaderGroup:
+        case css::computed::Display::TableFooterGroup:
+        case css::computed::Display::TableRow:
+        case css::computed::Display::TableColumnGroup:
+        case css::computed::Display::TableColumn:
+        case css::computed::Display::TableCell:
+        case css::computed::Display::TableCaption:     return css::computed::Display::Inline;
 
-        case DisplayType::Contents:         krys_debug_assert(false); return DisplayType::Contents;
-        case DisplayType::None:             krys_debug_assert(false); return DisplayType::None;
+        case css::computed::Display::Contents:
+          krys_debug_assert(false);
+          return css::computed::Display::Contents;
+        case css::computed::Display::None: krys_debug_assert(false); return css::computed::Display::None;
       }
       krys_debug_assert(false);
-      return DisplayType::Inline;
+      return css::computed::Display::Inline;
     }
 
     KRYS_NODISCARD bool ShouldInheritTextDecorationsInEffect(const RenderStyle &style,
@@ -164,12 +168,12 @@ namespace krys::web::style
 
       switch (style.Display())
       {
-        case DisplayType::InlineTable:
-        case DisplayType::InlineBlock:
-        case DisplayType::InlineGrid:
-        case DisplayType::InlineGridLanes:
-        case DisplayType::InlineFlex:      return false;
-        default:                           break;
+        case css::computed::Display::InlineTable:
+        case css::computed::Display::InlineBlock:
+        case css::computed::Display::InlineGrid:
+        case css::computed::Display::InlineGridLanes:
+        case css::computed::Display::InlineFlex:      return false;
+        default:                                      break;
       };
 
       return true;
@@ -236,25 +240,27 @@ namespace krys::web::style
                                               const RenderStyle &parentBoxStyle) noexcept
     {
       auto parentDisplay = parentBoxStyle.Display();
-      auto hasRubyParent = parentDisplay == DisplayType::Ruby || parentDisplay == DisplayType::RubyBlock
-                           || parentDisplay == DisplayType::RubyAnnotation
-                           || parentDisplay == DisplayType::RubyBase;
+      auto hasRubyParent = parentDisplay == css::computed::Display::Ruby
+                           || parentDisplay == css::computed::Display::RubyBlock
+                           || parentDisplay == css::computed::Display::RubyAnnotation
+                           || parentDisplay == css::computed::Display::RubyBase;
 
       return hasRubyParent && !style.HasOutOfFlowPosition() && !style.IsFloating();
     }
 
-    KRYS_NODISCARD bool HasUnsupportedRubyDisplay(DisplayType display, const Element *element) noexcept
+    KRYS_NODISCARD bool HasUnsupportedRubyDisplay(css::computed::Display display,
+                                                  const Element *element) noexcept
     {
       // Only allow ruby elements to have ruby display types for now.
       switch (display)
       {
-        case DisplayType::Ruby:
-        case DisplayType::RubyBlock:
+        case css::computed::Display::Ruby:
+        case css::computed::Display::RubyBlock:
           // Test for localName so this also allows WebVTT ruby elements.
           return !HasLocalName(element, TagName::ruby);
-        case DisplayType::RubyAnnotation: return !HasLocalName(element, TagName::rt);
-        case DisplayType::RubyBase:       krys_debug_assert(false); return false;
-        default:                          return false;
+        case css::computed::Display::RubyAnnotation: return !HasLocalName(element, TagName::rt);
+        case css::computed::Display::RubyBase:       krys_debug_assert(false); return false;
+        default:                                     return false;
       }
     }
 
@@ -394,7 +400,8 @@ namespace krys::web::style
     }
 
     // Force inline display (except for floating first-letters).
-    style.SetEffectiveDisplay(style.IsFloating() ? DisplayType::Block : DisplayType::Inline);
+    style.SetEffectiveDisplay(style.IsFloating() ? css::computed::Display::Block
+                                                 : css::computed::Display::Inline);
   }
 
   void Adjuster::AdjustFirstLineStyle(RenderStyle &style) noexcept
@@ -405,7 +412,7 @@ namespace krys::web::style
     }
 
     // Force inline display.
-    style.SetEffectiveDisplay(DisplayType::Inline);
+    style.SetEffectiveDisplay(css::computed::Display::Inline);
   }
 
   void Adjuster::AdjustAnimatedStyle(RenderStyle &style, EnumSet<AnimationImpact> impact) const noexcept
@@ -441,7 +448,7 @@ namespace krys::web::style
 
   void Adjuster::AdjustInternal(RenderStyle &style) const noexcept
   {
-    if (style.Display() == DisplayType::Contents)
+    if (style.Display() == css::computed::Display::Contents)
     {
       AdjustDisplayContentsStyle(style);
     }
@@ -450,13 +457,14 @@ namespace krys::web::style
     {
       // Framesets ignore display, position and float properties.
       style.SetPosition(PositionType::Static);
-      style.SetEffectiveDisplay(DisplayType::Block);
+      style.SetEffectiveDisplay(css::computed::Display::Block);
       style.SetFloating(Float::None);
     }
 
     auto documentElement = _document->DocumentElement();
 
-    if (style.Display() != DisplayType::None && style.Display() != DisplayType::Contents)
+    if (style.Display() != css::computed::Display::None
+        && style.Display() != css::computed::Display::Contents)
     {
       if (auto *element = _element.get())
       {
@@ -484,8 +492,9 @@ namespace krys::web::style
 
       if (HasUnsupportedRubyDisplay(style.Display(), _element.get()))
       {
-        style.SetEffectiveDisplay(style.Display() == DisplayType::RubyBlock ? DisplayType::Block
-                                                                            : DisplayType::Inline);
+        style.SetEffectiveDisplay(style.Display() == css::computed::Display::RubyBlock
+                                    ? css::computed::Display::Block
+                                    : css::computed::Display::Inline);
       }
 
       // Top layer elements are always position: absolute; unless the position is set to fixed.
@@ -509,42 +518,48 @@ namespace krys::web::style
 
       // FIXME: Don't support this mutation for pseudo styles like first-letter or first-line, since it's not
       // completely clear how that should work.
-      if (style.Display() == DisplayType::Inline && !style.GetPseudoElementType()
+      if (style.Display() == css::computed::Display::Inline && !style.GetPseudoElementType()
           && style.GetWritingMode().ComputedWritingMode()
                != _parentStyle.GetWritingMode().ComputedWritingMode())
       {
-        style.SetEffectiveDisplay(DisplayType::InlineBlock);
+        style.SetEffectiveDisplay(css::computed::Display::InlineBlock);
       }
 
       // After performing the display mutation, check table rows. We do not honor position:relative or
       // position:sticky on table rows or cells. This has been established for position:relative in CSS2.1
       // (and caused a crash in containingBlock() on some sites).
-      if ((style.Display() == DisplayType::TableHeaderGroup || style.Display() == DisplayType::TableRowGroup
-           || style.Display() == DisplayType::TableFooterGroup || style.Display() == DisplayType::TableRow)
+      if ((style.Display() == css::computed::Display::TableHeaderGroup
+           || style.Display() == css::computed::Display::TableRowGroup
+           || style.Display() == css::computed::Display::TableFooterGroup
+           || style.Display() == css::computed::Display::TableRow)
           && style.Position() == PositionType::Relative)
       {
         style.SetPosition(PositionType::Static);
       }
 
       // writing-mode does not apply to table row groups, table column groups, table rows, and table columns.
-      if (style.Display() == DisplayType::TableColumn || style.Display() == DisplayType::TableColumnGroup
-          || style.Display() == DisplayType::TableFooterGroup
-          || style.Display() == DisplayType::TableHeaderGroup || style.Display() == DisplayType::TableRow
-          || style.Display() == DisplayType::TableRowGroup)
+      if (style.Display() == css::computed::Display::TableColumn
+          || style.Display() == css::computed::Display::TableColumnGroup
+          || style.Display() == css::computed::Display::TableFooterGroup
+          || style.Display() == css::computed::Display::TableHeaderGroup
+          || style.Display() == css::computed::Display::TableRow
+          || style.Display() == css::computed::Display::TableRowGroup)
       {
         style.SetWritingMode(_parentStyle.GetWritingMode().ComputedWritingMode());
       }
 
       // FIXME: Adjust this once CSSWG clarifies exactly how the initial value should compute on other display
       // types. For now, this gives mostly backwards-compatible behavior.
-      if (style.Display() == DisplayType::Grid || style.Display() == DisplayType::InlineGrid)
+      if (style.Display() == css::computed::Display::Grid
+          || style.Display() == css::computed::Display::InlineGrid)
       {
         if (style.GridAutoFlow().GetDirection() == GridAutoFlow::Direction::Normal)
         {
           style.SetGridAutoFlowDirection(GridAutoFlow::Direction::Row);
         }
       }
-      else if (style.Display() == DisplayType::GridLanes || style.Display() == DisplayType::InlineGridLanes)
+      else if (style.Display() == css::computed::Display::GridLanes
+               || style.Display() == css::computed::Display::InlineGridLanes)
       {
         if (style.GridAutoFlow().GetDirection() == GridAutoFlow::Direction::Normal)
         {
@@ -689,7 +704,8 @@ namespace krys::web::style
       IsOverflowClipOrVisible(style.OverflowY()) && IsOverflowClipOrVisible(style.OverflowX());
 
     if (!overflowIsClipOrVisible
-        && (style.Display() == DisplayType::Table || style.Display() == DisplayType::InlineTable))
+        && (style.Display() == css::computed::Display::Table
+            || style.Display() == css::computed::Display::InlineTable))
     {
       // Tables only support overflow:hidden and overflow:visible and ignore anything else,
       // see https://drafts.csswg.org/css2/#overflow. As a table is not a block
@@ -833,20 +849,20 @@ namespace krys::web::style
     bool isInTopLayer = dom::IsInTopLayerOrBackdrop(style, _element.get());
     if (isInTopLayer || (_element && _document->DocumentElement().get() == _element.get()))
     {
-      style.SetEffectiveDisplay(DisplayType::Block);
+      style.SetEffectiveDisplay(css::computed::Display::Block);
       return;
     }
 
     if (!_element && style.GetPseudoElementType() != PseudoElementType::Before
         && style.GetPseudoElementType() != PseudoElementType::After)
     {
-      style.SetEffectiveDisplay(DisplayType::None);
+      style.SetEffectiveDisplay(css::computed::Display::None);
       return;
     }
 
     if (_element && HasEffectiveDisplayNoneForDisplayContents(*_element))
     {
-      style.SetEffectiveDisplay(DisplayType::None);
+      style.SetEffectiveDisplay(css::computed::Display::None);
     }
   }
 
@@ -872,7 +888,7 @@ namespace krys::web::style
          || svgElement.TagQualifiedName().LocalName().View() == u8"text")
         && GeneratesBox(style))
     {
-      style.SetEffectiveDisplay(DisplayType::Block);
+      style.SetEffectiveDisplay(css::computed::Display::Block);
     }
   }
 

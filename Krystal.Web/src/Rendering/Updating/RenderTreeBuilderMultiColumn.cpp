@@ -384,7 +384,8 @@ namespace krys::web
     }
 
     auto newFragmentedFlow = CreateRenderer<RenderMultiColumnFlow>(
-      flow.GetDocument(), RenderStyle::CreateAnonymousStyleWithDisplay(flow.Style(), DisplayType::Block));
+      flow.GetDocument(),
+      RenderStyle::CreateAnonymousStyleWithDisplay(flow.Style(), css::computed::Display::Block));
     newFragmentedFlow->InitializeStyle();
     auto &fragmentedFlow = *newFragmentedFlow;
     _builder.BlockBuilder().Attach(flow, krys::move(newFragmentedFlow), nullptr);
@@ -536,7 +537,8 @@ namespace krys::web
     // another column set after a spanner. Even if it turns out that there are no renderers
     // following the spanner, there may be bottom margins there, which take up space.
     auto newSet = CreateRenderer<RenderMultiColumnSet>(
-      flow, RenderStyle::CreateAnonymousStyleWithDisplay(multicolContainer->Style(), DisplayType::Block));
+      flow, RenderStyle::CreateAnonymousStyleWithDisplay(multicolContainer->Style(),
+                                                         css::computed::Display::Block));
     newSet->InitializeStyle();
     KRYS_MAYBE_UNUSED auto &set = *newSet;
     _builder.BlockBuilder().Attach(*multicolContainer, krys::move(newSet), insertBeforeMulticolChild);

@@ -44,6 +44,8 @@
 #include "Krystal.Web/Css/Modules/Contain/Computed/Contain.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContainerType.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContentVisibility.hpp"
+#include "Krystal.Web/Css/Modules/Display/Computed/Display.hpp"
+#include "Krystal.Web/Css/Modules/Display/Computed/Visibility.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/BoxSizing.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/BorderCollapse.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp"
@@ -440,80 +442,6 @@ namespace krys::web
     }
   }
 
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(DisplayType e) noexcept
-  {
-    switch (e)
-    {
-      case DisplayType::Inline:           return css::ValueId::Inline;
-      case DisplayType::Block:            return css::ValueId::Block;
-      case DisplayType::ListItem:         return css::ValueId::ListItem;
-      case DisplayType::InlineBlock:      return css::ValueId::InlineBlock;
-      case DisplayType::Table:            return css::ValueId::Table;
-      case DisplayType::InlineTable:      return css::ValueId::InlineTable;
-      case DisplayType::TableRowGroup:    return css::ValueId::TableRowGroup;
-      case DisplayType::TableHeaderGroup: return css::ValueId::TableHeaderGroup;
-      case DisplayType::TableFooterGroup: return css::ValueId::TableFooterGroup;
-      case DisplayType::TableRow:         return css::ValueId::TableRow;
-      case DisplayType::TableColumnGroup: return css::ValueId::TableColumnGroup;
-      case DisplayType::TableColumn:      return css::ValueId::TableColumn;
-      case DisplayType::TableCell:        return css::ValueId::TableCell;
-      case DisplayType::TableCaption:     return css::ValueId::TableCaption;
-      case DisplayType::Flex:             return css::ValueId::Flex;
-      case DisplayType::InlineFlex:       return css::ValueId::InlineFlex;
-      case DisplayType::Grid:             return css::ValueId::Grid;
-      case DisplayType::InlineGrid:       return css::ValueId::InlineGrid;
-      case DisplayType::GridLanes:        return css::ValueId::GridLanes;
-      case DisplayType::InlineGridLanes:  return css::ValueId::InlineGridLanes;
-      case DisplayType::None:             return css::ValueId::None;
-      case DisplayType::Contents:         return css::ValueId::Contents;
-      case DisplayType::FlowRoot:         return css::ValueId::FlowRoot;
-      case DisplayType::Ruby:             return css::ValueId::Ruby;
-      case DisplayType::RubyBlock:        return css::ValueId::BlockRuby;
-      case DisplayType::RubyBase:         return css::ValueId::RubyBase;
-      case DisplayType::RubyAnnotation:   return css::ValueId::RubyText;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr DisplayType FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::Inline:           return DisplayType::Inline;
-      case css::ValueId::Block:            return DisplayType::Block;
-      case css::ValueId::ListItem:         return DisplayType::ListItem;
-      case css::ValueId::InlineBlock:      return DisplayType::InlineBlock;
-      case css::ValueId::Table:            return DisplayType::Table;
-      case css::ValueId::InlineTable:      return DisplayType::InlineTable;
-      case css::ValueId::TableRowGroup:    return DisplayType::TableRowGroup;
-      case css::ValueId::TableHeaderGroup: return DisplayType::TableHeaderGroup;
-      case css::ValueId::TableFooterGroup: return DisplayType::TableFooterGroup;
-      case css::ValueId::TableRow:         return DisplayType::TableRow;
-      case css::ValueId::TableColumnGroup: return DisplayType::TableColumnGroup;
-      case css::ValueId::TableColumn:      return DisplayType::TableColumn;
-      case css::ValueId::TableCell:        return DisplayType::TableCell;
-      case css::ValueId::TableCaption:     return DisplayType::TableCaption;
-      case css::ValueId::Flex:             return DisplayType::Flex;
-      case css::ValueId::InlineFlex:       return DisplayType::InlineFlex;
-      case css::ValueId::Grid:             return DisplayType::Grid;
-      case css::ValueId::InlineGrid:       return DisplayType::InlineGrid;
-      case css::ValueId::GridLanes:        return DisplayType::GridLanes;
-      case css::ValueId::InlineGridLanes:  return DisplayType::InlineGridLanes;
-      case css::ValueId::None:             return DisplayType::None;
-      case css::ValueId::Contents:         return DisplayType::Contents;
-      case css::ValueId::FlowRoot:         return DisplayType::FlowRoot;
-      case css::ValueId::Ruby:             return DisplayType::Ruby;
-      case css::ValueId::BlockRuby:        return DisplayType::RubyBlock;
-      case css::ValueId::RubyBase:         return DisplayType::RubyBase;
-      case css::ValueId::RubyText:         return DisplayType::RubyAnnotation;
-      default:                             break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return DisplayType::Inline;
-  }
-
 #define KRYS_MAPPING_TYPE FlexDirection
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(Row) CASE(RowReverse) CASE(Column) CASE(ColumnReverse)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
@@ -761,12 +689,6 @@ namespace krys::web
     krys_debug_assert_msg(false, "Unexpected value");
     return UserSelect::Text;
   }
-
-#define KRYS_MAPPING_TYPE Visibility
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Visible) CASE(Hidden) CASE(Collapse)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
 
 #define KRYS_MAPPING_TYPE WhiteSpaceCollapse
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(Collapse) CASE(Preserve) CASE(PreserveBreaks) CASE(BreakSpaces)

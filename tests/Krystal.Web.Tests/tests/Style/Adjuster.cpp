@@ -85,27 +85,32 @@ namespace krys::web::style::tests
 
     SECTION("Blockification")
     {
-      CHECK(Adjusted(u8"display: inline; float: left", &div)->Display() == DisplayType::Block);
-      CHECK(Adjusted(u8"display: inline-flex; position: absolute", &div)->Display() == DisplayType::Flex);
-      CHECK(Adjusted(u8"display: inline-table; position: fixed", &div)->Display() == DisplayType::Table);
-      CHECK(Adjusted(u8"display: table-cell; float: right", &div)->Display() == DisplayType::Block);
-      CHECK(Adjusted(u8"display: inline", &div)->Display() == DisplayType::Inline);
+      CHECK(Adjusted(u8"display: inline; float: left", &div)->Display() == css::computed::Display::Block);
+      CHECK(Adjusted(u8"display: inline-flex; position: absolute", &div)->Display()
+            == css::computed::Display::Flex);
+      CHECK(Adjusted(u8"display: inline-table; position: fixed", &div)->Display()
+            == css::computed::Display::Table);
+      CHECK(Adjusted(u8"display: table-cell; float: right", &div)->Display()
+            == css::computed::Display::Block);
+      CHECK(Adjusted(u8"display: inline", &div)->Display() == css::computed::Display::Inline);
       // The document element is always block-level.
       CHECK(Adjusted(u8"display: inline-grid", Document->DocumentElement().get())->Display()
-            == DisplayType::Grid);
+            == css::computed::Display::Grid);
       // <legend> is blockified.
-      CHECK(Adjusted(u8"display: inline", &ById(u8"legend"))->Display() == DisplayType::Block);
+      CHECK(Adjusted(u8"display: inline", &ById(u8"legend"))->Display() == css::computed::Display::Block);
 
       // A flex or grid container blockifies its children and stops them floating.
       auto flex = Adjusted(u8"display: flex");
       auto child = Adjusted(u8"display: inline; float: left", &div, flex.get());
-      CHECK(child->Display() == DisplayType::Block);
+      CHECK(child->Display() == css::computed::Display::Block);
       CHECK(child->Floating() == Float::None);
 
       // The parent box style is the one that blockifies, not the parent style.
       auto block = Adjusted(u8"display: block");
-      CHECK(Adjusted(u8"display: inline", &div, block.get(), flex.get())->Display() == DisplayType::Block);
-      CHECK(Adjusted(u8"display: inline", &div, flex.get(), block.get())->Display() == DisplayType::Inline);
+      CHECK(Adjusted(u8"display: inline", &div, block.get(), flex.get())->Display()
+            == css::computed::Display::Block);
+      CHECK(Adjusted(u8"display: inline", &div, flex.get(), block.get())->Display()
+            == css::computed::Display::Inline);
     }
 
     SECTION("Ruby")
@@ -114,18 +119,19 @@ namespace krys::web::style::tests
       Mode = css::ParserMode::UASheet;
 
       // Only ruby elements may have ruby display types.
-      CHECK(Adjusted(u8"display: ruby", &div)->Display() == DisplayType::Inline);
-      CHECK(Adjusted(u8"display: block ruby", &div)->Display() == DisplayType::Block);
-      CHECK(Adjusted(u8"display: ruby", &ById(u8"ruby"))->Display() == DisplayType::Ruby);
-      CHECK(Adjusted(u8"display: ruby-text", &div)->Display() == DisplayType::Inline);
-      CHECK(Adjusted(u8"display: ruby-text", &ById(u8"rt"))->Display() == DisplayType::RubyAnnotation);
+      CHECK(Adjusted(u8"display: ruby", &div)->Display() == css::computed::Display::Inline);
+      CHECK(Adjusted(u8"display: block ruby", &div)->Display() == css::computed::Display::Block);
+      CHECK(Adjusted(u8"display: ruby", &ById(u8"ruby"))->Display() == css::computed::Display::Ruby);
+      CHECK(Adjusted(u8"display: ruby-text", &div)->Display() == css::computed::Display::Inline);
+      CHECK(Adjusted(u8"display: ruby-text", &ById(u8"rt"))->Display()
+            == css::computed::Display::RubyAnnotation);
 
       // Children of ruby boxes are inlinified, unless they're out of flow.
       auto ruby = Adjusted(u8"display: ruby", &ById(u8"ruby"));
-      CHECK(Adjusted(u8"display: block", &div, ruby.get())->Display() == DisplayType::InlineBlock);
-      CHECK(Adjusted(u8"display: flex", &div, ruby.get())->Display() == DisplayType::InlineFlex);
+      CHECK(Adjusted(u8"display: block", &div, ruby.get())->Display() == css::computed::Display::InlineBlock);
+      CHECK(Adjusted(u8"display: flex", &div, ruby.get())->Display() == css::computed::Display::InlineFlex);
       CHECK(Adjusted(u8"display: block; position: absolute", &div, ruby.get())->Display()
-            == DisplayType::Block);
+            == css::computed::Display::Block);
 
       // Ruby boxes are isolated.
       CHECK(ruby->UnicodeBidi() == UnicodeBidi::Isolate);
@@ -140,16 +146,16 @@ namespace krys::web::style::tests
 
     SECTION("display: contents")
     {
-      CHECK(Adjusted(u8"display: contents", &div)->Display() == DisplayType::Contents);
+      CHECK(Adjusted(u8"display: contents", &div)->Display() == css::computed::Display::Contents);
       // Elements that can't be unboxed don't generate boxes.
-      CHECK(Adjusted(u8"display: contents", &ById(u8"img"))->Display() == DisplayType::None);
-      CHECK(Adjusted(u8"display: contents", &ById(u8"textarea"))->Display() == DisplayType::None);
-      CHECK(Adjusted(u8"display: contents", &ById(u8"svg"))->Display() == DisplayType::None);
+      CHECK(Adjusted(u8"display: contents", &ById(u8"img"))->Display() == css::computed::Display::None);
+      CHECK(Adjusted(u8"display: contents", &ById(u8"textarea"))->Display() == css::computed::Display::None);
+      CHECK(Adjusted(u8"display: contents", &ById(u8"svg"))->Display() == css::computed::Display::None);
       // The document element is a block.
       CHECK(Adjusted(u8"display: contents", Document->DocumentElement().get())->Display()
-            == DisplayType::Block);
+            == css::computed::Display::Block);
       // Without an element, only ::before and ::after may have display: contents.
-      CHECK(Adjusted(u8"display: contents")->Display() == DisplayType::None);
+      CHECK(Adjusted(u8"display: contents")->Display() == css::computed::Display::None);
     }
 
     SECTION("Table parts")
@@ -171,8 +177,8 @@ namespace krys::web::style::tests
     {
       // An inline box in a different writing mode from its parent becomes an inline block.
       CHECK(Adjusted(u8"display: inline; writing-mode: vertical-lr", &div)->Display()
-            == DisplayType::InlineBlock);
-      CHECK(Adjusted(u8"display: inline", &div)->Display() == DisplayType::Inline);
+            == css::computed::Display::InlineBlock);
+      CHECK(Adjusted(u8"display: inline", &div)->Display() == css::computed::Display::Inline);
     }
 
     SECTION("Grid auto flow")
@@ -363,7 +369,7 @@ namespace krys::web::style::tests
 
       // <foreignObject> isn't zoomed again, and is a block.
       auto foreignObject = Adjusted(u8"display: inline; zoom: 2", &ById(u8"foreignObject"));
-      CHECK(foreignObject->Display() == DisplayType::Block);
+      CHECK(foreignObject->Display() == css::computed::Display::Block);
       CHECK(foreignObject->UsedZoom() == 1.0f);
     }
   }
@@ -414,18 +420,18 @@ namespace krys::web::style::tests
     auto firstLetter = Build(u8"display: block; float: left");
     firstLetter->SetPseudoElementIdentifier(PseudoElementIdentifier {PseudoElementType::FirstLetter});
     Adjuster::AdjustFirstLetterStyle(*firstLetter);
-    CHECK(firstLetter->Display() == DisplayType::Block);
+    CHECK(firstLetter->Display() == css::computed::Display::Block);
     firstLetter = Build(u8"display: block");
     firstLetter->SetPseudoElementIdentifier(PseudoElementIdentifier {PseudoElementType::FirstLetter});
     Adjuster::AdjustFirstLetterStyle(*firstLetter);
-    CHECK(firstLetter->Display() == DisplayType::Inline);
+    CHECK(firstLetter->Display() == css::computed::Display::Inline);
 
     auto firstLine = Build(u8"display: block");
     Adjuster::AdjustFirstLineStyle(*firstLine);
-    CHECK(firstLine->Display() == DisplayType::Block);
+    CHECK(firstLine->Display() == css::computed::Display::Block);
     firstLine->SetPseudoElementIdentifier(PseudoElementIdentifier {PseudoElementType::FirstLine});
     Adjuster::AdjustFirstLineStyle(*firstLine);
-    CHECK(firstLine->Display() == DisplayType::Inline);
+    CHECK(firstLine->Display() == css::computed::Display::Inline);
 
     // The document element's used writing mode and direction (propagated from <body>) are restored to its
     // computed ones.

@@ -10,7 +10,7 @@ namespace krys::web::style::tests
   {
     SECTION("Enumerations")
     {
-      STATIC_CHECK(ComputedStyle::InitialDisplay() == DisplayType::Inline);
+      STATIC_CHECK(ComputedStyle::InitialDisplay() == css::computed::Display::Inline);
       // Keywords whose enumerator is spelled differently from the keyword.
       STATIC_CHECK(ComputedStyle::InitialDirection() == text::TextDirection::LTR);
       STATIC_CHECK(ComputedStyle::InitialFillRule() == WindRule::NonZero);

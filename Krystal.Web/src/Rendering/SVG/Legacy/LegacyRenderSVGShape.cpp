@@ -318,7 +318,7 @@ namespace krys::web
 
   void LegacyRenderSVGShape::Paint(PaintInfo &paintInfo, const LayoutPoint &) noexcept
   {
-    if (Style().UsedVisibility() == Visibility::Hidden || IsEmpty())
+    if (Style().UsedVisibility() == css::computed::Visibility::Hidden || IsEmpty())
     {
       return;
     }

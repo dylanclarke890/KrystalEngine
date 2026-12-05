@@ -94,15 +94,17 @@ namespace krys::web::style::tests
   {
     SECTION("Enums convert from their keyword")
     {
-      CHECK(Convert<Visibility>(PropertyId::Visibility, u8"hidden") == Visibility::Hidden);
+      CHECK(Convert<css::computed::Visibility>(PropertyId::Visibility, u8"hidden")
+            == css::computed::Visibility::Hidden);
       CHECK(Convert<BorderStyle>(PropertyId::BorderTopStyle, u8"dashed") == BorderStyle::Dashed);
-      CHECK(Convert<DisplayType>(PropertyId::Display, u8"inline-block") == DisplayType::InlineBlock);
+      CHECK(Convert<css::computed::Display>(PropertyId::Display, u8"inline-block")
+            == css::computed::Display::InlineBlock);
     }
 
     SECTION("Creation and serialisation, with and without a value representation")
     {
-      CHECK(Created(Visibility::Collapse) == "collapse");
-      CHECK(Serialised(Visibility::Collapse) == "collapse");
+      CHECK(Created(css::computed::Visibility::Collapse) == "collapse");
+      CHECK(Serialised(css::computed::Visibility::Collapse) == "collapse");
       CHECK(Created(BorderStyle::Groove) == "groove");
       CHECK(Serialised(BorderStyle::Groove) == "groove");
       CHECK(Created(StyleAppearance::MenulistButton) == "menulist-button");
@@ -112,22 +114,24 @@ namespace krys::web::style::tests
     {
       auto list = css::ValueList::CreateSpaceSeparated(css::PrimitiveValue::Create(ValueId::Hidden),
                                                        css::PrimitiveValue::Create(ValueId::Visible));
-      auto values = ConvertCSSValueToStyle<css::SpaceSeparatedFixedList<Visibility>>(*State, *list);
+      auto values =
+        ConvertCSSValueToStyle<css::SpaceSeparatedFixedList<css::computed::Visibility>>(*State, *list);
       REQUIRE(values.size() == 2);
-      CHECK(values[0] == Visibility::Hidden);
-      CHECK(values[1] == Visibility::Visible);
+      CHECK(values[0] == css::computed::Visibility::Hidden);
+      CHECK(values[1] == css::computed::Visibility::Visible);
 
       // A single value is a list of one.
-      auto single = ConvertCSSValueToStyle<css::SpaceSeparatedFixedList<Visibility>>(
+      auto single = ConvertCSSValueToStyle<css::SpaceSeparatedFixedList<css::computed::Visibility>>(
         *State, *css::PrimitiveValue::Create(ValueId::Collapse));
       REQUIRE(single.size() == 1);
-      CHECK(single[0] == Visibility::Collapse);
+      CHECK(single[0] == css::computed::Visibility::Collapse);
 
       // A comma-separated list isn't a space-separated one.
       auto commaList = css::ValueList::CreateCommaSeparated({css::PrimitiveValue::Create(ValueId::Hidden)});
-      auto commas = ConvertCSSValueToStyle<css::CommaSeparatedFixedList<Visibility>>(*State, *commaList);
+      auto commas =
+        ConvertCSSValueToStyle<css::CommaSeparatedFixedList<css::computed::Visibility>>(*State, *commaList);
       REQUIRE(commas.size() == 1);
-      CHECK(commas[0] == Visibility::Hidden);
+      CHECK(commas[0] == css::computed::Visibility::Hidden);
     }
   }
 

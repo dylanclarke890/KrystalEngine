@@ -163,37 +163,39 @@ namespace krys::web
 
     switch (style.Display())
     {
-      case DisplayType::None:
-      case DisplayType::Contents: return nullptr;
-      case DisplayType::Inline:
+      case css::computed::Display::None:
+      case css::computed::Display::Contents: return nullptr;
+      case css::computed::Display::Inline:
         if (rendererTypeOverride.contains(ConstructBlockLevelRendererFor::Inline))
         {
           return CreateRenderer<RenderBlockFlow>(Type::BlockFlow, element, krys::move(style));
         }
         return CreateRenderer<RenderInline>(Type::Inline, element, krys::move(style));
-      case DisplayType::Block:
-      case DisplayType::FlowRoot:
-      case DisplayType::InlineBlock:
+      case css::computed::Display::Block:
+      case css::computed::Display::FlowRoot:
+      case css::computed::Display::InlineBlock:
         return CreateRenderer<RenderBlockFlow>(Type::BlockFlow, element, krys::move(style));
-      case DisplayType::ListItem:
+      case css::computed::Display::ListItem:
         if (rendererTypeOverride.contains(ConstructBlockLevelRendererFor::ListItem))
         {
           return CreateRenderer<RenderBlockFlow>(Type::BlockFlow, element, krys::move(style));
         }
         return CreateRenderer<RenderListItem>(element, krys::move(style));
-      case DisplayType::Flex:
-      case DisplayType::InlineFlex:
+      case css::computed::Display::Flex:
+      case css::computed::Display::InlineFlex:
         return CreateRenderer<RenderFlexibleBox>(Type::FlexibleBox, element, krys::move(style));
-      case DisplayType::Grid:
-      case DisplayType::InlineGrid:
-      case DisplayType::GridLanes:
-      case DisplayType::InlineGridLanes: return CreateRenderer<RenderGrid>(element, krys::move(style));
-      case DisplayType::RubyBase:
+      case css::computed::Display::Grid:
+      case css::computed::Display::InlineGrid:
+      case css::computed::Display::GridLanes:
+      case css::computed::Display::InlineGridLanes:
+        return CreateRenderer<RenderGrid>(element, krys::move(style));
+      case css::computed::Display::RubyBase:
         return CreateRenderer<RenderInline>(Type::Inline, element, krys::move(style));
-      case DisplayType::RubyAnnotation:
+      case css::computed::Display::RubyAnnotation:
         return CreateRenderer<RenderBlockFlow>(Type::BlockFlow, element, krys::move(style));
-      case DisplayType::Ruby: return CreateRenderer<RenderInline>(Type::Inline, element, krys::move(style));
-      case DisplayType::RubyBlock:
+      case css::computed::Display::Ruby:
+        return CreateRenderer<RenderInline>(Type::Inline, element, krys::move(style));
+      case css::computed::Display::RubyBlock:
         return CreateRenderer<RenderBlockFlow>(Type::BlockFlow, element, krys::move(style));
       default: break;
     }
@@ -206,19 +208,23 @@ namespace krys::web
 
     switch (style.Display())
     {
-      case DisplayType::Table:
-      case DisplayType::InlineTable:
+      case css::computed::Display::Table:
+      case css::computed::Display::InlineTable:
         return CreateRenderer<RenderTable>(Type::Table, element, krys::move(style));
-      case DisplayType::TableCell:    return CreateRenderer<RenderTableCell>(element, krys::move(style));
-      case DisplayType::TableCaption: return CreateRenderer<RenderTableCaption>(element, krys::move(style));
-      case DisplayType::TableRowGroup:
-      case DisplayType::TableHeaderGroup:
-      case DisplayType::TableFooterGroup:
+      case css::computed::Display::TableCell:
+        return CreateRenderer<RenderTableCell>(element, krys::move(style));
+      case css::computed::Display::TableCaption:
+        return CreateRenderer<RenderTableCaption>(element, krys::move(style));
+      case css::computed::Display::TableRowGroup:
+      case css::computed::Display::TableHeaderGroup:
+      case css::computed::Display::TableFooterGroup:
         return CreateRenderer<RenderTableSection>(element, krys::move(style));
-      case DisplayType::TableRow:         return CreateRenderer<RenderTableRow>(element, krys::move(style));
-      case DisplayType::TableColumnGroup:
-      case DisplayType::TableColumn:      return CreateRenderer<RenderTableCol>(element, krys::move(style));
-      default:                            break;
+      case css::computed::Display::TableRow:
+        return CreateRenderer<RenderTableRow>(element, krys::move(style));
+      case css::computed::Display::TableColumnGroup:
+      case css::computed::Display::TableColumn:
+        return CreateRenderer<RenderTableCol>(element, krys::move(style));
+      default: break;
     }
     krys_debug_assert(false);
     return nullptr;
@@ -590,7 +596,7 @@ namespace krys::web
         auto willBecomeHiddenSkippedContent =
           newStyle.UsedContentVisibility() == css::computed::ContentVisibility::Hidden
           && oldStyle.UsedContentVisibility() != css::computed::ContentVisibility::Hidden
-          && oldStyle.UsedVisibility() == Visibility::Visible;
+          && oldStyle.UsedVisibility() == css::computed::Visibility::Visible;
         if (willBecomeHiddenSkippedContent)
         {
           krys_debug_assert(diff == style::DifferenceResult::Layout);
@@ -603,10 +609,11 @@ namespace krys::web
       {
         if (auto *enclosingLayer = EnclosingLayer())
         {
-          bool rendererWillBeHidden = newStyle.UsedVisibility() != Visibility::Visible;
+          bool rendererWillBeHidden = newStyle.UsedVisibility() != css::computed::Visibility::Visible;
           if (rendererWillBeHidden && enclosingLayer->HasVisibleContent()
               && (this == &enclosingLayer->Renderer()
-                  || enclosingLayer->Renderer().Style().UsedVisibility() != Visibility::Visible))
+                  || enclosingLayer->Renderer().Style().UsedVisibility()
+                       != css::computed::Visibility::Visible))
           {
             return RequiredRepaint::RendererOnly;
           }
@@ -635,7 +642,7 @@ namespace krys::web
     {
       if (IsOutOfFlowPositioned() && Downcast<RenderLayerModelObject>(*this).Layer()->IsSelfPaintingLayer())
       {
-        if (oldStyle.UsedVisibility() == Visibility::Hidden)
+        if (oldStyle.UsedVisibility() == css::computed::Visibility::Hidden)
         {
           // Repaint on hidden renderer is a no-op.
           return false;
@@ -984,7 +991,8 @@ namespace krys::web
 
   bool RenderElement::IsInsideEntirelyHiddenLayer() const noexcept
   {
-    return Style().UsedVisibility() != Visibility::Visible && !EnclosingLayer()->HasVisibleContent();
+    return Style().UsedVisibility() != css::computed::Visibility::Visible
+           && !EnclosingLayer()->HasVisibleContent();
   }
 
   bool RenderElement::CheckForRepaintDuringLayout() const noexcept
@@ -1450,7 +1458,7 @@ namespace krys::web
       }
 
       bool isBlockOrRuby =
-        Is<RenderBlock>(elementChild) || elementChild.Style().Display() == DisplayType::Ruby;
+        Is<RenderBlock>(elementChild) || elementChild.Style().Display() == css::computed::Display::Ruby;
       if (propagationType == StylePropagationType::BlockAndRubyChildren && !isBlockOrRuby)
       {
         continue;
@@ -1465,7 +1473,7 @@ namespace krys::web
       auto newStyle = [&]
       {
         auto display = elementChild.Style().Display();
-        if (display == DisplayType::RubyBase || display == DisplayType::Ruby)
+        if (display == css::computed::Display::RubyBase || display == css::computed::Display::Ruby)
         {
           return CreateAnonymousStyleForRuby(Style(), display);
         }
@@ -1656,17 +1664,19 @@ namespace krys::web
 
   bool RenderElement::IsAnonymousBlock() const noexcept
   {
-    return IsAnonymous() && Style().Display() == DisplayType::Block && !Style().GetPseudoElementType()
-           && IsRenderBlock() && !IsRenderMathMLBlock() && !IsRenderListMarker() && !IsRenderFragmentedFlow()
-           && !IsRenderMultiColumnSet() && !IsRenderView();
+    return IsAnonymous() && Style().Display() == css::computed::Display::Block
+           && !Style().GetPseudoElementType() && IsRenderBlock() && !IsRenderMathMLBlock()
+           && !IsRenderListMarker() && !IsRenderFragmentedFlow() && !IsRenderMultiColumnSet()
+           && !IsRenderView();
   }
 
   bool RenderElement::IsBlockContainer() const noexcept
   {
     auto display = Style().Display();
-    return (display == DisplayType::Block || display == DisplayType::InlineBlock
-            || display == DisplayType::FlowRoot || display == DisplayType::ListItem
-            || display == DisplayType::TableCell || display == DisplayType::TableCaption)
+    return (display == css::computed::Display::Block || display == css::computed::Display::InlineBlock
+            || display == css::computed::Display::FlowRoot || display == css::computed::Display::ListItem
+            || display == css::computed::Display::TableCell
+            || display == css::computed::Display::TableCaption)
            && !IsRenderReplaced();
   }
 
@@ -2168,7 +2178,7 @@ namespace krys::web
   bool RenderElement::IsVisibleIgnoringGeometry() const noexcept
   {
     // FIXME: Documents whose active DOM objects are suspended, once they can be.
-    if (Style().UsedVisibility() != Visibility::Visible)
+    if (Style().UsedVisibility() != css::computed::Visibility::Visible)
     {
       return false;
     }
@@ -2717,8 +2727,8 @@ namespace krys::web
 
     // If |this| is visible but this object was not, tell the layer it has some visible content
     // that needs to be drawn and layer visibility optimization can't be used
-    if (Parent()->Style().UsedVisibility() != Visibility::Visible
-        && Style().UsedVisibility() == Visibility::Visible && !HasLayer())
+    if (Parent()->Style().UsedVisibility() != css::computed::Visibility::Visible
+        && Style().UsedVisibility() == css::computed::Visibility::Visible && !HasLayer())
     {
       if (auto *parentLayer = LayerParent())
       {
@@ -2732,8 +2742,8 @@ namespace krys::web
   void RenderElement::WillBeRemovedFromTree() noexcept
   {
     // If we remove a visible child from an invisible parent, we don't know the layer visibility any more.
-    if (Parent()->Style().UsedVisibility() != Visibility::Visible
-        && Style().UsedVisibility() == Visibility::Visible && !HasLayer())
+    if (Parent()->Style().UsedVisibility() != css::computed::Visibility::Visible
+        && Style().UsedVisibility() == css::computed::Visibility::Visible && !HasLayer())
     {
       // FIXME: should get parent layer. Necessary?
       if (auto *enclosingLayer = Parent()->EnclosingLayer())
@@ -3216,7 +3226,7 @@ namespace krys::web
   bool RenderElement::VisibleToHitTesting(const HitTestRequest *request) const noexcept
   {
     auto visibility = !request || request->UserTriggered() ? Style().UsedVisibility() : Style().Visibility();
-    return visibility == Visibility::Visible && !IsSkippedContent()
+    return visibility == css::computed::Visibility::Visible && !IsSkippedContent()
            && ((request && request->IgnoreCSSPointerEventsProperty())
                || Style().UsedPointerEvents() != PointerEvents::None);
   }

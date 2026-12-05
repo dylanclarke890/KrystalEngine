@@ -41,7 +41,7 @@ namespace krys::web::tests
       CHECK(renderer->IsRenderElement());
       CHECK_FALSE(renderer->IsRenderText());
       CHECK(p.GetRenderStyle() == &renderer->Style());
-      CHECK(renderer->Style().Display() == DisplayType::Block);
+      CHECK(renderer->Style().Display() == css::computed::Display::Block);
       CHECK(renderer->GetType() == RenderObject::Type::BlockFlow);
       CHECK(renderer->RenderName() == u8"RenderBlock");
       CHECK(Is<RenderElement>(static_cast<RenderObject &>(*renderer)));
@@ -71,7 +71,7 @@ namespace krys::web::tests
       CHECK_FALSE(contents.Renderer());
       CHECK(contents.HasDisplayContents());
       REQUIRE(contents.ExistingComputedStyle());
-      CHECK(contents.ExistingComputedStyle()->Display() == DisplayType::Contents);
+      CHECK(contents.ExistingComputedStyle()->Display() == css::computed::Display::Contents);
     }
 
     SECTION("Text is rendered with its parent's style")

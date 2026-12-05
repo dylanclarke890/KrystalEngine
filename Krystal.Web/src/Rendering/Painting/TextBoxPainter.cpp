@@ -79,10 +79,11 @@ namespace krys::web
         {
           return {};
         }
-        if (baseCandidate->Style().Display() == DisplayType::RubyBase)
+        if (baseCandidate->Style().Display() == css::computed::Display::RubyBase)
         {
           if (auto *annotationCandidate = DynamicDowncast<RenderBlockFlow>(baseCandidate->NextSibling());
-              annotationCandidate && annotationCandidate->Style().Display() == DisplayType::RubyAnnotation)
+              annotationCandidate
+              && annotationCandidate->Style().Display() == css::computed::Display::RubyAnnotation)
           {
             return annotationCandidate;
           }

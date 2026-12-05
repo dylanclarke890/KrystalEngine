@@ -579,7 +579,7 @@ namespace krys::web::tests
       (void)fixture.Document->UpdateLayout();
       CHECK(select.ContentsUseBaseAppearance());
       CHECK_FALSE(Is<RenderMenuList>(select.Renderer()));
-      CHECK(select.Renderer()->Style().Display() == DisplayType::InlineFlex);
+      CHECK(select.Renderer()->Style().Display() == css::computed::Display::InlineFlex);
 
       REQUIRE_FALSE(select.SetAttribute(u8"style", u8"").HasException());
       (void)fixture.Document->UpdateLayout();

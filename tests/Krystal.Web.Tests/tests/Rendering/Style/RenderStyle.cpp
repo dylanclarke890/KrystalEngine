@@ -18,7 +18,7 @@ namespace krys::web::tests
   TEST_CASE("RenderStyle: initial values", "[Rendering][Style][RenderStyle]")
   {
     auto style = RenderStyle::Create();
-    CHECK(style.Display() == DisplayType::Inline);
+    CHECK(style.Display() == css::computed::Display::Inline);
     CHECK(style.Color() == Colour {Colour::black});
     CHECK(style.Opacity() == ComputedStyle::InitialOpacity());
     CHECK(style.Width() == ComputedStyle::InitialWidth());
@@ -40,9 +40,9 @@ namespace krys::web::tests
   {
     auto style = RenderStyle::Create();
 
-    style.SetDisplay(DisplayType::Block);
-    CHECK(style.Display() == DisplayType::Block);
-    CHECK(style.OriginalDisplay() == DisplayType::Block);
+    style.SetDisplay(css::computed::Display::Block);
+    CHECK(style.Display() == css::computed::Display::Block);
+    CHECK(style.OriginalDisplay() == css::computed::Display::Block);
 
     style.SetColor(Colour {Red});
     style.SetHasExplicitlySetColor(true);
@@ -137,8 +137,8 @@ namespace krys::web::tests
     CHECK(copy.Color() == Colour {Colour::black});
     CHECK(copy.NonInheritedEqual(parent));
 
-    auto anonymous = RenderStyle::CreateAnonymousStyleWithDisplay(parent, DisplayType::Block);
-    CHECK(anonymous.Display() == DisplayType::Block);
+    auto anonymous = RenderStyle::CreateAnonymousStyleWithDisplay(parent, css::computed::Display::Block);
+    CHECK(anonymous.Display() == css::computed::Display::Block);
     CHECK(anonymous.Color() == Red);
 
     // Fast path inheritance copies only visibility and the inherited data's fast path properties.

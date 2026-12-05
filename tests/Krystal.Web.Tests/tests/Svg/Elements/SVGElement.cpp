@@ -52,7 +52,7 @@ namespace krys::web::svg::tests
     {
       ResolverFixture fixture {u8"<!DOCTYPE html><svg><g id=g visibility=hidden display=none></g></svg>"};
       auto style = fixture.Resolve(fixture.ById(u8"g")).Style;
-      CHECK(style->Display() == DisplayType::None);
+      CHECK(style->Display() == css::computed::Display::None);
     }
   }
 

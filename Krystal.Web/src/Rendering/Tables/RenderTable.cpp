@@ -223,7 +223,7 @@ namespace krys::web
   {
     switch (child.Style().Display())
     {
-      case DisplayType::TableHeaderGroup:
+      case css::computed::Display::TableHeaderGroup:
         ResetSectionPointerIfNotBefore(_head, beforeChild);
         if (!_head)
         {
@@ -238,7 +238,7 @@ namespace krys::web
           }
         }
         break;
-      case DisplayType::TableFooterGroup:
+      case css::computed::Display::TableFooterGroup:
         ResetSectionPointerIfNotBefore(_foot, beforeChild);
         if (!_foot)
         {
@@ -246,7 +246,7 @@ namespace krys::web
           break;
         }
         KRYS_FALLTHROUGH;
-      case DisplayType::TableRowGroup:
+      case css::computed::Display::TableRowGroup:
         ResetSectionPointerIfNotBefore(_firstBody, beforeChild);
         if (!_firstBody)
         {
@@ -1283,9 +1283,9 @@ namespace krys::web
     {
       switch (child->Style().Display())
       {
-        case DisplayType::TableColumn:
-        case DisplayType::TableColumnGroup: _hasColElements = true; break;
-        case DisplayType::TableHeaderGroup:
+        case css::computed::Display::TableColumn:
+        case css::computed::Display::TableColumnGroup: _hasColElements = true; break;
+        case css::computed::Display::TableHeaderGroup:
           if (auto *section = DynamicDowncast<RenderTableSection>(*child))
           {
             if (!_head)
@@ -1299,7 +1299,7 @@ namespace krys::web
             section->RecalcCellsIfNeeded();
           }
           break;
-        case DisplayType::TableFooterGroup:
+        case css::computed::Display::TableFooterGroup:
           if (auto *section = DynamicDowncast<RenderTableSection>(*child))
           {
             if (!_foot)
@@ -1313,7 +1313,7 @@ namespace krys::web
             section->RecalcCellsIfNeeded();
           }
           break;
-        case DisplayType::TableRowGroup:
+        case css::computed::Display::TableRowGroup:
           if (auto *section = DynamicDowncast<RenderTableSection>(*child))
           {
             if (!_firstBody)
@@ -2185,7 +2185,7 @@ namespace krys::web
 
   void RenderTable::PaintMask(PaintInfo &paintInfo, const LayoutPoint &paintOffset) noexcept
   {
-    if (Style().UsedVisibility() != Visibility::Visible || paintInfo.Phase != PaintPhase::Mask)
+    if (Style().UsedVisibility() != css::computed::Visibility::Visible || paintInfo.Phase != PaintPhase::Mask)
     {
       return;
     }
@@ -2200,7 +2200,7 @@ namespace krys::web
   {
     PaintPhase paintPhase = paintInfo.Phase;
     if ((paintPhase == PaintPhase::BlockBackground || paintPhase == PaintPhase::ChildBlockBackground)
-        && HasVisibleBoxDecorations() && Style().UsedVisibility() == Visibility::Visible)
+        && HasVisibleBoxDecorations() && Style().UsedVisibility() == css::computed::Visibility::Visible)
     {
       PaintBoxDecorations(paintInfo, paintOffset);
     }
@@ -2237,7 +2237,7 @@ namespace krys::web
     }
 
     if (CollapseBorders() && paintPhase == PaintPhase::ChildBlockBackground
-        && Style().UsedVisibility() == Visibility::Visible)
+        && Style().UsedVisibility() == css::computed::Visibility::Visible)
     {
       RecalcCollapsedBorders();
       // Using our cached sorted styles, we then do individual passes,
@@ -2258,7 +2258,7 @@ namespace krys::web
 
     // Paint outline.
     if ((paintPhase == PaintPhase::Outline || paintPhase == PaintPhase::SelfOutline) && HasOutline()
-        && Style().UsedVisibility() == Visibility::Visible)
+        && Style().UsedVisibility() == css::computed::Visibility::Visible)
     {
       PaintOutline(paintInfo, LayoutRect(paintOffset, Size()));
     }

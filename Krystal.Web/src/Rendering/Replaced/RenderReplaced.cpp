@@ -271,7 +271,8 @@ namespace krys::web
       return;
     }
 
-    if (paintInfo.Phase == PaintPhase::ClippingMask && Style().UsedVisibility() == Visibility::Visible)
+    if (paintInfo.Phase == PaintPhase::ClippingMask
+        && Style().UsedVisibility() == css::computed::Visibility::Visible)
     {
       PaintClippingMask(paintInfo, adjustedPaintOffset);
       return;
@@ -376,7 +377,7 @@ namespace krys::web
     }
 
     // if we're invisible or haven't received a layout yet, then just bail.
-    if (Style().UsedVisibility() != Visibility::Visible)
+    if (Style().UsedVisibility() != css::computed::Visibility::Visible)
     {
       return false;
     }

@@ -82,7 +82,7 @@ namespace krys::web::html
     auto *input = DynamicDowncast<HTMLInputElement>(dom::TreeTraversal::ShadowHost(*this));
     if (!input || !input->List())
     {
-      elementStyle.Style->SetDisplay(DisplayType::None);
+      elementStyle.Style->SetDisplay(css::computed::Display::None);
     }
     return elementStyle;
   }

@@ -77,7 +77,7 @@ namespace krys::web::dom::tests
       REQUIRE(before->Renderer());
       CHECK(before->Renderer()->GetType() == RenderObject::Type::Inline);
       REQUIRE(before->RenderOrDisplayContentsStyle());
-      CHECK(before->RenderOrDisplayContentsStyle()->Display() == DisplayType::Contents);
+      CHECK(before->RenderOrDisplayContentsStyle()->Display() == css::computed::Display::Contents);
     }
 
     SECTION("A style change updates the pseudo-element's renderer")

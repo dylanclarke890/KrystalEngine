@@ -854,7 +854,7 @@ namespace krys::web
 
       // skip position in unrendered or invisible node
       auto *renderer = currentNode.Renderer();
-      if (!renderer || renderer->Style().Visibility() != Visibility::Visible)
+      if (!renderer || renderer->Style().Visibility() != css::computed::Visibility::Visible)
       {
         continue;
       }
@@ -1011,7 +1011,7 @@ namespace krys::web
 
       // skip position in unrendered or invisible node
       auto *renderer = currentNode.Renderer();
-      if (!renderer || renderer->Style().Visibility() != Visibility::Visible)
+      if (!renderer || renderer->Style().Visibility() != css::computed::Visibility::Visible)
       {
         continue;
       }
@@ -1231,7 +1231,7 @@ namespace krys::web
       return false;
     }
 
-    if (renderer->Style().Visibility() != Visibility::Visible)
+    if (renderer->Style().Visibility() != css::computed::Visibility::Visible)
     {
       return false;
     }
@@ -1323,8 +1323,8 @@ namespace krys::web
       return false;
     }
 
-    if (renderer->Style().Visibility() != Visibility::Visible
-        || positionRenderer->Style().Visibility() != Visibility::Visible)
+    if (renderer->Style().Visibility() != css::computed::Visibility::Visible
+        || positionRenderer->Style().Visibility() != css::computed::Visibility::Visible)
     {
       return false;
     }

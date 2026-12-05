@@ -211,14 +211,14 @@ namespace krys::web::style
     return _nonInheritedData->RareData->UsedPositionOptionIndex;
   }
 
-  constexpr inline DisplayType ComputedStyleBase::OriginalDisplay() const noexcept
+  constexpr inline css::computed::Display ComputedStyleBase::OriginalDisplay() const noexcept
   {
-    return static_cast<DisplayType>(_nonInheritedFlags.OriginalDisplay);
+    return static_cast<css::computed::Display>(_nonInheritedFlags.OriginalDisplay);
   }
 
-  inline DisplayType ComputedStyleBase::EffectiveDisplay() const noexcept
+  inline css::computed::Display ComputedStyleBase::EffectiveDisplay() const noexcept
   {
-    return static_cast<DisplayType>(_nonInheritedFlags.EffectiveDisplay);
+    return static_cast<css::computed::Display>(_nonInheritedFlags.EffectiveDisplay);
   }
 
   inline StyleAppearance ComputedStyleBase::UsedAppearance() const noexcept

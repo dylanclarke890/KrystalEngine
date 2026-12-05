@@ -112,7 +112,7 @@ namespace krys::web
   }
 
   RenderStyle RenderStyle::CreateAnonymousStyleWithDisplay(const RenderStyle &parentStyle,
-                                                           DisplayType display) noexcept
+                                                           css::computed::Display display) noexcept
   {
     auto newStyle = Create();
     newStyle.InheritFrom(parentStyle);

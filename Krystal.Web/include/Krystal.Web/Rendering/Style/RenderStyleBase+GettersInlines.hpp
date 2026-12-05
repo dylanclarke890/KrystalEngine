@@ -156,12 +156,12 @@ namespace krys::web
     return _computedStyle.UsedPositionOptionIndex();
   }
 
-  constexpr inline DisplayType RenderStyleBase::OriginalDisplay() const noexcept
+  constexpr inline css::computed::Display RenderStyleBase::OriginalDisplay() const noexcept
   {
     return _computedStyle.OriginalDisplay();
   }
 
-  inline DisplayType RenderStyleBase::EffectiveDisplay() const noexcept
+  inline css::computed::Display RenderStyleBase::EffectiveDisplay() const noexcept
   {
     return _computedStyle.EffectiveDisplay();
   }

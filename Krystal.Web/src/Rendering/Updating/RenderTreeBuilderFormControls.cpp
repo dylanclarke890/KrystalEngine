@@ -146,7 +146,8 @@ namespace krys::web
 
     const auto *style =
       usesBaseAppearance ? renderer.GetCachedPseudoStyle({type}, &renderer.Style()) : nullptr;
-    bool isNeeded = style && style->Display() != DisplayType::None && style->Content().TryData() != nullptr;
+    bool isNeeded =
+      style && style->Display() != css::computed::Display::None && style->Content().TryData() != nullptr;
 
     // Kept while its content stays: an animation or transition of it goes on from frame to frame.
     if (existing && isNeeded && existing->Style().Content() == style->Content())

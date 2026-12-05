@@ -219,7 +219,7 @@ namespace krys::web
   void LegacyRenderSVGImage::Paint(PaintInfo &paintInfo, const LayoutPoint &) noexcept
   {
     if (paintInfo.Context().PaintingDisabled() || paintInfo.Phase != PaintPhase::Foreground
-        || Style().UsedVisibility() == Visibility::Hidden || !ImageResource().GetCachedImage())
+        || Style().UsedVisibility() == css::computed::Visibility::Hidden || !ImageResource().GetCachedImage())
     {
       return;
     }

@@ -97,8 +97,8 @@ namespace krys::web
       }
 
       const auto &style = renderer->Style();
-      if (style.EffectiveDisplay() == DisplayType::Table
-          || style.EffectiveDisplay() == DisplayType::InlineTable)
+      if (style.EffectiveDisplay() == css::computed::Display::Table
+          || style.EffectiveDisplay() == css::computed::Display::InlineTable)
       {
         return true;
       }

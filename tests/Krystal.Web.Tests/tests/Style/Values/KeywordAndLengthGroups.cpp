@@ -6,7 +6,6 @@
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Values/CounterStyles/CounterStyle.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Display/Order.hpp"
 #include "Krystal.Web/Style/Values/FillStroke/StrokeMiterlimit.hpp"
 #include "Krystal.Web/Style/Values/FillStroke/StrokeWidth.hpp"
 #include "Krystal.Web/Style/Values/Lists/ListStyleType.hpp"
@@ -40,9 +39,8 @@ namespace krys::web::style::tests
   TEST_CASE_METHOD(BuilderFixture, "Style integers and their keywords",
                    "[Style][Values][KeywordAndLengthGroups]")
   {
-    SECTION("order and column-count")
+    SECTION("column-count")
     {
-      CHECK(Convert<Order>(PropertyId::Order, u8"-2").Value == -2);
       CHECK(Convert<ColumnCount>(PropertyId::ColumnCount, u8"auto").IsAuto());
       CHECK(Convert<ColumnCount>(PropertyId::ColumnCount, u8"3") == ColumnCount {ColumnCount::Value {3}});
       CHECK(Blending<ColumnCount> {}.Blend(ColumnCount {ColumnCount::Value {2}},

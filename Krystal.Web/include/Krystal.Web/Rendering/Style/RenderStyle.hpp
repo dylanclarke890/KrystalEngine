@@ -72,7 +72,7 @@ namespace krys::web
     KRYS_NODISCARD static UniquePtr<RenderStyle> ClonePtr(const RenderStyle &) noexcept;
 
     KRYS_NODISCARD static RenderStyle CreateAnonymousStyleWithDisplay(const RenderStyle &parentStyle,
-                                                                      DisplayType) noexcept;
+                                                                      css::computed::Display) noexcept;
 
     KRYS_NODISCARD static RenderStyle
       CreateStyleInheritingFromPseudoStyle(const RenderStyle &pseudoStyle) noexcept;
@@ -258,7 +258,7 @@ namespace krys::web
 
     KRYS_NODISCARD inline web::PointerEvents UsedPointerEvents() const noexcept;
 
-    KRYS_NODISCARD inline web::Visibility UsedVisibility() const noexcept;
+    KRYS_NODISCARD inline css::computed::Visibility UsedVisibility() const noexcept;
 
     KRYS_NODISCARD inline web::UserModify UsedUserModify() const noexcept;
 
@@ -481,27 +481,28 @@ namespace krys::web
 
     KRYS_NODISCARD inline bool HasAutoTopAndBottom() const noexcept;
 
-    KRYS_NODISCARD constexpr static bool IsDisplayInlineType(DisplayType) noexcept;
+    KRYS_NODISCARD constexpr static bool IsDisplayInlineType(css::computed::Display) noexcept;
 
-    KRYS_NODISCARD constexpr static bool IsDisplayBlockType(DisplayType) noexcept;
+    KRYS_NODISCARD constexpr static bool IsDisplayBlockType(css::computed::Display) noexcept;
 
-    KRYS_NODISCARD constexpr static bool IsDisplayFlexibleBox(DisplayType) noexcept;
+    KRYS_NODISCARD constexpr static bool IsDisplayFlexibleBox(css::computed::Display) noexcept;
 
-    KRYS_NODISCARD constexpr static bool IsDisplayGridFormattingContextBox(DisplayType) noexcept;
+    KRYS_NODISCARD constexpr static bool IsDisplayGridFormattingContextBox(css::computed::Display) noexcept;
 
-    KRYS_NODISCARD constexpr static bool IsDisplayGridBox(DisplayType) noexcept;
+    KRYS_NODISCARD constexpr static bool IsDisplayGridBox(css::computed::Display) noexcept;
 
-    KRYS_NODISCARD constexpr static bool IsDisplayGridLanesBox(DisplayType) noexcept;
+    KRYS_NODISCARD constexpr static bool IsDisplayGridLanesBox(css::computed::Display) noexcept;
 
-    KRYS_NODISCARD constexpr static bool IsDisplayFlexibleOrGridFormattingContextBox(DisplayType) noexcept;
+    KRYS_NODISCARD constexpr static bool
+      IsDisplayFlexibleOrGridFormattingContextBox(css::computed::Display) noexcept;
 
-    KRYS_NODISCARD constexpr static bool IsDisplayListItemType(DisplayType) noexcept;
+    KRYS_NODISCARD constexpr static bool IsDisplayListItemType(css::computed::Display) noexcept;
 
-    KRYS_NODISCARD constexpr static bool IsDisplayTableOrTablePart(DisplayType) noexcept;
+    KRYS_NODISCARD constexpr static bool IsDisplayTableOrTablePart(css::computed::Display) noexcept;
 
-    KRYS_NODISCARD constexpr static bool IsInternalTableBox(DisplayType) noexcept;
+    KRYS_NODISCARD constexpr static bool IsInternalTableBox(css::computed::Display) noexcept;
 
-    KRYS_NODISCARD constexpr static bool IsRubyContainerOrInternalRubyBox(DisplayType) noexcept;
+    KRYS_NODISCARD constexpr static bool IsRubyContainerOrInternalRubyBox(css::computed::Display) noexcept;
   };
 
   // Map from computed style values (which take zoom into account) to web-exposed values, which are

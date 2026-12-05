@@ -498,7 +498,7 @@ namespace krys::web
 
   void RenderListBox::PaintObject(PaintInfo &paintInfo, const LayoutPoint &paintOffset) noexcept
   {
-    if (Style().UsedVisibility() != Visibility::Visible)
+    if (Style().UsedVisibility() != css::computed::Visibility::Visible)
     {
       return;
     }
@@ -565,7 +565,7 @@ namespace krys::web
       return;
     }
 
-    if (itemStyle->UsedVisibility() == Visibility::Hidden)
+    if (itemStyle->UsedVisibility() == css::computed::Visibility::Hidden)
     {
       return;
     }
@@ -672,7 +672,7 @@ namespace krys::web
     }
 
     // Draw the background for this list box item
-    if (itemStyle->UsedVisibility() == Visibility::Hidden)
+    if (itemStyle->UsedVisibility() == css::computed::Visibility::Hidden)
     {
       return;
     }

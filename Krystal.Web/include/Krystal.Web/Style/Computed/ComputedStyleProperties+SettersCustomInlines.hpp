@@ -131,7 +131,7 @@ namespace krys::web::style
     KRYS_SET(_rareInheritedData, IsInSubtreeWithBlendMode, mode != BlendMode::Normal);
   }
 
-  inline void ComputedStyleProperties::SetDisplay(DisplayType value) noexcept
+  inline void ComputedStyleProperties::SetDisplay(css::computed::Display value) noexcept
   {
     _nonInheritedFlags.OriginalDisplay = static_cast<unsigned>(value);
     _nonInheritedFlags.EffectiveDisplay = static_cast<unsigned>(value);

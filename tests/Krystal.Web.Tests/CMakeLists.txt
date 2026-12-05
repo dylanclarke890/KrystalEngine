@@ -219,6 +219,8 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/CSSOM/StyleSheetList.cpp
   tests/Css/Modules/CounterStyles/CounterStyle.cpp
   tests/Css/Modules/CSS2/CSS2Computed.cpp
+  tests/Css/Modules/Display/DisplayComputed.cpp
+  tests/Css/Modules/Display/DisplayParsing.cpp
   tests/Css/Modules/Easing/EasingComputed.cpp
   tests/Css/Modules/Easing/EasingParsing.cpp
   tests/Css/Modules/Easing/EasingSpecified.cpp
@@ -245,7 +247,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Properties/Consumers/Content.cpp
   tests/Css/Properties/Consumers/CounterStyles.cpp
   tests/Css/Properties/Consumers/Definitions.cpp
-  tests/Css/Properties/Consumers/Display.cpp
   tests/Css/Properties/Consumers/Filter.cpp
   tests/Css/Properties/Consumers/Font.cpp
   tests/Css/Properties/Consumers/Grid.cpp

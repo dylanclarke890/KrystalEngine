@@ -1402,7 +1402,7 @@ namespace krys::web
     textBlockStyle.SetOverflowY(Overflow::Hidden);
     textBlockStyle.SetTextOverflow(ShouldTruncateText(style) ? TextOverflow::Ellipsis : TextOverflow::Clip);
 
-    textBlockStyle.SetDisplay(DisplayType::Block);
+    textBlockStyle.SetDisplay(css::computed::Display::Block);
 
     return textBlockStyle;
   }

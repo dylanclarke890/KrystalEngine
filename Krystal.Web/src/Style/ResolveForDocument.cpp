@@ -46,7 +46,7 @@ namespace krys::web::style
   {
     auto documentStyle = RenderStyle::Create();
 
-    documentStyle.SetDisplay(DisplayType::Block);
+    documentStyle.SetDisplay(css::computed::Display::Block);
     if (auto *frame = document.Frame())
     {
       documentStyle.SetZoom(!document.Printing() ? frame->PageZoomFactor() : 1);

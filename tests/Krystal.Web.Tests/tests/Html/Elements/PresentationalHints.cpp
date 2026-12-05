@@ -274,8 +274,8 @@ namespace krys::web::html::tests
       <a id=link href=x></a><table cellpadding=5><tr><td id=cell></td></tr></table>)"};
 
     // Hints sit below author rules in the cascade.
-    CHECK(fixture.Resolve(fixture.ById(u8"hidden")).Style->Display() == DisplayType::None);
-    CHECK(fixture.Resolve(fixture.ById(u8"shown")).Style->Display() == DisplayType::Block);
+    CHECK(fixture.Resolve(fixture.ById(u8"hidden")).Style->Display() == css::computed::Display::None);
+    CHECK(fixture.Resolve(fixture.ById(u8"shown")).Style->Display() == css::computed::Display::Block);
 
     auto image = fixture.Resolve(fixture.ById(u8"img"));
     CHECK(ResolverFixture::Serialised(*image.Style, image.Style->Width()) == "100px");

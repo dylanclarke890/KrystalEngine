@@ -154,7 +154,7 @@ namespace krys::web
     _computedStyle.SetUsedPositionOptionIndex(index);
   }
 
-  inline void RenderStyleBase::SetEffectiveDisplay(DisplayType effectiveDisplay) noexcept
+  inline void RenderStyleBase::SetEffectiveDisplay(css::computed::Display effectiveDisplay) noexcept
   {
     _computedStyle.SetEffectiveDisplay(effectiveDisplay);
   }

@@ -213,7 +213,7 @@ namespace krys::web
       return false;
     }
 
-    if (renderer->Style().Visibility() != Visibility::Visible)
+    if (renderer->Style().Visibility() != css::computed::Visibility::Visible)
     {
       return false;
     }

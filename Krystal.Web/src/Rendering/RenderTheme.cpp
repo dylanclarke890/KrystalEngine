@@ -225,17 +225,19 @@ namespace krys::web
 
     // Force inline and table display styles to be inline-block (except for table- which is block)
     auto display = style.Display();
-    if (display == DisplayType::Inline || display == DisplayType::InlineTable
-        || display == DisplayType::TableRowGroup || display == DisplayType::TableHeaderGroup
-        || display == DisplayType::TableFooterGroup || display == DisplayType::TableRow
-        || display == DisplayType::TableColumnGroup || display == DisplayType::TableColumn
-        || display == DisplayType::TableCell || display == DisplayType::TableCaption)
+    if (display == css::computed::Display::Inline || display == css::computed::Display::InlineTable
+        || display == css::computed::Display::TableRowGroup
+        || display == css::computed::Display::TableHeaderGroup
+        || display == css::computed::Display::TableFooterGroup || display == css::computed::Display::TableRow
+        || display == css::computed::Display::TableColumnGroup
+        || display == css::computed::Display::TableColumn || display == css::computed::Display::TableCell
+        || display == css::computed::Display::TableCaption)
     {
-      style.SetEffectiveDisplay(DisplayType::InlineBlock);
+      style.SetEffectiveDisplay(css::computed::Display::InlineBlock);
     }
-    else if (display == DisplayType::ListItem || display == DisplayType::Table)
+    else if (display == css::computed::Display::ListItem || display == css::computed::Display::Table)
     {
-      style.SetEffectiveDisplay(DisplayType::Block);
+      style.SetEffectiveDisplay(css::computed::Display::Block);
     }
 
     bool hasAppearanceFromUAStyle = element && HasAppearanceForElementTypeFromUAStyle(*element);

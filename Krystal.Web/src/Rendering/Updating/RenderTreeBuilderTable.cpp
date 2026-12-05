@@ -169,15 +169,16 @@ namespace krys::web
 
     if (auto *tableColumn = DynamicDowncast<RenderTableCol>(child))
     {
-      if (!tableColumn->GetElement() || tableColumn->Style().Display() == DisplayType::TableColumnGroup)
+      if (!tableColumn->GetElement()
+          || tableColumn->Style().Display() == css::computed::Display::TableColumnGroup)
       {
         // COLGROUPs and anonymous RenderTableCols (generated wrappers for COLs) are direct children of the
         // table renderer.
         return parent;
       }
       auto newColGroup = CreateRenderer<RenderTableCol>(
-        parent.GetDocument(),
-        RenderStyle::CreateAnonymousStyleWithDisplay(parent.Style(), DisplayType::TableColumnGroup));
+        parent.GetDocument(), RenderStyle::CreateAnonymousStyleWithDisplay(
+                                parent.Style(), css::computed::Display::TableColumnGroup));
       newColGroup->InitializeStyle();
       auto &colGroup = *newColGroup;
       _builder.Attach(parent, krys::move(newColGroup), beforeChild);
@@ -206,8 +207,8 @@ namespace krys::web
     auto *parentCandidate = beforeChild;
     while (parentCandidate && parentCandidate->Parent()->IsAnonymous()
            && !Is<RenderTableSection>(*parentCandidate)
-           && parentCandidate->Style().Display() != DisplayType::TableCaption
-           && parentCandidate->Style().Display() != DisplayType::TableColumnGroup)
+           && parentCandidate->Style().Display() != css::computed::Display::TableCaption
+           && parentCandidate->Style().Display() != css::computed::Display::TableColumnGroup)
     {
       parentCandidate = parentCandidate->Parent();
     }
@@ -238,8 +239,8 @@ namespace krys::web
     }
 
     if (beforeChild && !Is<RenderTableSection>(*beforeChild)
-        && beforeChild->Style().Display() != DisplayType::TableCaption
-        && beforeChild->Style().Display() != DisplayType::TableColumnGroup)
+        && beforeChild->Style().Display() != css::computed::Display::TableCaption
+        && beforeChild->Style().Display() != css::computed::Display::TableColumnGroup)
     {
       beforeChild = nullptr;
     }
@@ -396,8 +397,9 @@ namespace krys::web
   {
     auto table = CreateRenderer<RenderTable>(
       RenderObject::Type::Table, document,
-      RenderStyle::CreateAnonymousStyleWithDisplay(
-        style, style.Display() == DisplayType::Inline ? DisplayType::InlineTable : DisplayType::Table));
+      RenderStyle::CreateAnonymousStyleWithDisplay(style, style.Display() == css::computed::Display::Inline
+                                                            ? css::computed::Display::InlineTable
+                                                            : css::computed::Display::Table));
     table->InitializeStyle();
     return table;
   }
@@ -407,7 +409,7 @@ namespace krys::web
                                                                 const RenderStyle &style) noexcept
   {
     auto cell = CreateRenderer<RenderTableCell>(
-      document, RenderStyle::CreateAnonymousStyleWithDisplay(style, DisplayType::TableCell));
+      document, RenderStyle::CreateAnonymousStyleWithDisplay(style, css::computed::Display::TableCell));
     cell->InitializeStyle();
     return cell;
   }
@@ -417,7 +419,7 @@ namespace krys::web
                                                                const RenderStyle &style) noexcept
   {
     auto row = CreateRenderer<RenderTableRow>(
-      document, RenderStyle::CreateAnonymousStyleWithDisplay(style, DisplayType::TableRow));
+      document, RenderStyle::CreateAnonymousStyleWithDisplay(style, css::computed::Display::TableRow));
     row->InitializeStyle();
     return row;
   }
@@ -427,7 +429,7 @@ namespace krys::web
                                                                    const RenderStyle &style) noexcept
   {
     auto section = CreateRenderer<RenderTableSection>(
-      document, RenderStyle::CreateAnonymousStyleWithDisplay(style, DisplayType::TableRowGroup));
+      document, RenderStyle::CreateAnonymousStyleWithDisplay(style, css::computed::Display::TableRowGroup));
     section->InitializeStyle();
     return section;
   }

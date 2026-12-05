@@ -444,8 +444,8 @@ namespace krys::web::style
 
     // In case this element is newly getting a "display: none" we need to cancel all of its animations and
     // disregard new ones.
-    if ((!currentStyle || currentStyle->Display() != DisplayType::None)
-        && afterChangeStyle.Display() == DisplayType::None)
+    if ((!currentStyle || currentStyle->Display() != css::computed::Display::None)
+        && afterChangeStyle.Display() == css::computed::Display::None)
     {
       List<Ref<CSSAnimation>> animationsToCancel(AnimationsCreatedByMarkup().begin(),
                                                  AnimationsCreatedByMarkup().end());
@@ -1011,15 +1011,15 @@ namespace krys::web::style
     WeakStyleOriginatedAnimations &newStyleOriginatedAnimations) const noexcept
   {
     // In case this element previous had "display: none" we can stop considering transitions altogether.
-    if (currentStyle.Display() == DisplayType::None)
+    if (currentStyle.Display() == css::computed::Display::None)
     {
       return;
     }
 
     // In case this element is newly getting a "display: none" we need to cancel all of its transitions and
     // disregard new ones, unless it will transition the "display" property itself.
-    if (currentStyle.HasTransitions() && currentStyle.Display() != DisplayType::None
-        && newStyle.Display() == DisplayType::None && !StyleHasDisplayTransition(newStyle))
+    if (currentStyle.HasTransitions() && currentStyle.Display() != css::computed::Display::None
+        && newStyle.Display() == css::computed::Display::None && !StyleHasDisplayTransition(newStyle))
     {
       if (HasRunningTransitions())
       {

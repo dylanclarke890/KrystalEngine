@@ -59,12 +59,12 @@ layer at (0,0) size 800x45
     auto &ruby = *fixture.ById(u8"a").Renderer();
     auto &base = *ruby.FirstChild();
     CHECK(base.IsAnonymous());
-    CHECK(base.Style().Display() == DisplayType::RubyBase);
+    CHECK(base.Style().Display() == css::computed::Display::RubyBase);
     CHECK(base.Style().UnicodeBidi() == UnicodeBidi::Isolate);
     CHECK(base.Style().TextWrapMode() == TextWrapMode::NoWrap);
     auto &container = *fixture.ById(u8"k").Renderer()->FirstChild();
     CHECK(container.IsAnonymous());
-    CHECK(container.Style().Display() == DisplayType::Ruby);
+    CHECK(container.Style().Display() == css::computed::Display::Ruby);
     CHECK(container.Style().UnicodeBidi() == UnicodeBidi::Isolate);
     CHECK(container.Style().TextWrapMode() == TextWrapMode::Wrap);
 

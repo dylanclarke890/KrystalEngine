@@ -601,7 +601,8 @@ namespace krys::web::style
       return true;
     }
 
-    if (static_cast<DisplayType>(a.GetNonInheritedFlags().EffectiveDisplay) >= DisplayType::Table)
+    if (static_cast<css::computed::Display>(a.GetNonInheritedFlags().EffectiveDisplay)
+        >= css::computed::Display::Table)
     {
       if (a.GetInheritedFlags().BorderCollapse != b.GetInheritedFlags().BorderCollapse
           || a.GetInheritedFlags().EmptyCells != b.GetInheritedFlags().EmptyCells
@@ -627,7 +628,8 @@ namespace krys::web::style
       }
     }
 
-    if (static_cast<DisplayType>(a.GetNonInheritedFlags().EffectiveDisplay) == DisplayType::ListItem)
+    if (static_cast<css::computed::Display>(a.GetNonInheritedFlags().EffectiveDisplay)
+        == css::computed::Display::ListItem)
     {
       if (a.GetInheritedFlags().ListStylePosition != b.GetInheritedFlags().ListStylePosition
           || a.RareInheritedData().ListStyleType != b.RareInheritedData().ListStyleType)
@@ -659,7 +661,8 @@ namespace krys::web::style
       return true;
     }
 
-    if ((a.UsedVisibility() == Visibility::Collapse) != (b.UsedVisibility() == Visibility::Collapse))
+    if ((a.UsedVisibility() == css::computed::Visibility::Collapse)
+        != (b.UsedVisibility() == css::computed::Visibility::Collapse))
     {
       return true;
     }
@@ -829,7 +832,7 @@ namespace krys::web::style
 
   static bool RequiresPainting(const RenderStyle &style) noexcept
   {
-    if (style.UsedVisibility() == Visibility::Hidden)
+    if (style.UsedVisibility() == css::computed::Visibility::Hidden)
     {
       return false;
     }

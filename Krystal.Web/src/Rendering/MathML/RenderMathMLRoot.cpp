@@ -346,7 +346,7 @@ namespace krys::web
     RenderMathMLRow::Paint(info, paintOffset);
 
     if (info.Context().PaintingDisabled() || info.Phase != PaintPhase::Foreground
-        || Style().UsedVisibility() != Visibility::Visible || !IsValid())
+        || Style().UsedVisibility() != css::computed::Visibility::Visible || !IsValid())
     {
       return;
     }

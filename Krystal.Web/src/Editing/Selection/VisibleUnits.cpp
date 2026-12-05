@@ -1542,7 +1542,7 @@ namespace krys::web
         continue;
       }
       const RenderStyle &style = r->Style();
-      if (style.Visibility() != Visibility::Visible)
+      if (style.Visibility() != css::computed::Visibility::Visible)
       {
         n = dom::TreeTraversal::PreviousPostOrder(*n, startBlock);
         continue;
@@ -1628,7 +1628,7 @@ namespace krys::web
         continue;
       }
       const RenderStyle &style = r->Style();
-      if (style.Visibility() != Visibility::Visible)
+      if (style.Visibility() != css::computed::Visibility::Visible)
       {
         n = dom::TreeQueries::Next(*n, stayInsideBlock);
         continue;

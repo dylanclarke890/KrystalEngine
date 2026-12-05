@@ -144,7 +144,7 @@ namespace krys::web::layout_integration
       return false;
     }
 
-    if (renderGridStyle.Display() != DisplayType::Grid)
+    if (renderGridStyle.Display() != css::computed::Display::Grid)
     {
       // An inline grid needs a baseline.
       return false;

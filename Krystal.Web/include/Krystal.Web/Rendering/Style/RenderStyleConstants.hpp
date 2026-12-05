@@ -515,13 +515,6 @@ namespace krys::web
     Inside,
   };
 
-  enum class Visibility : uint8
-  {
-    Visible,
-    Hidden,
-    Collapse,
-  };
-
   enum class CursorType : uint8
   {
     // The following must match the order in css-value-keywords.in.
@@ -563,37 +556,6 @@ namespace krys::web
     ZoomOut,
     // The following are handled as exceptions so don't need to match.
     Copy,
-    None,
-  };
-
-  enum class DisplayType : uint8
-  {
-    Inline,
-    Block,
-    ListItem,
-    InlineBlock,
-    Table,
-    InlineTable,
-    TableRowGroup,
-    TableHeaderGroup,
-    TableFooterGroup,
-    TableRow,
-    TableColumnGroup,
-    TableColumn,
-    TableCell,
-    TableCaption,
-    Flex,
-    InlineFlex,
-    Contents,
-    Grid,
-    InlineGrid,
-    GridLanes,
-    InlineGridLanes,
-    FlowRoot,
-    Ruby,
-    RubyBlock,
-    RubyBase,
-    RubyAnnotation,
     None,
   };
 

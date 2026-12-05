@@ -99,7 +99,7 @@ namespace krys::web::html
     // Needed for correct shrinking.
     newStyle->SetLogicalMinWidth(css::computed::MinimumSize::Fixed {0});
 
-    newStyle->SetDisplay(DisplayType::Block);
+    newStyle->SetDisplay(css::computed::Display::Block);
     newStyle->SetDirection(text::TextDirection::LTR);
     // We don't want the shadow DOM to be editable, so we set this block to read-only in case the input itself
     // is editable.
@@ -202,7 +202,8 @@ namespace krys::web::html
     auto &controlElement =
       Downcast<HTMLTextFormControlElement>(*dom::TreeTraversal::ContainingShadowRoot(*this)->Host());
     auto &styleStyle = *style.Style;
-    styleStyle.SetDisplay(controlElement.IsPlaceholderVisible() ? DisplayType::Block : DisplayType::None);
+    styleStyle.SetDisplay(controlElement.IsPlaceholderVisible() ? css::computed::Display::Block
+                                                                : css::computed::Display::None);
     // The user agent sheet can't say this (`-webkit-text-security` isn't parsed), so a password field's mask
     // is turned off here.
     styleStyle.SetTextSecurity(TextSecurity::None);
@@ -259,7 +260,7 @@ namespace krys::web::html
     if (SearchFieldStyleHasExplicitlySpecifiedTextFieldAppearance(*shadowHostStyle))
     {
       auto elementStyle = ResolveStyle(resolutionContext);
-      elementStyle.Style->SetDisplay(DisplayType::None);
+      elementStyle.Style->SetDisplay(css::computed::Display::None);
       return elementStyle;
     }
 
@@ -320,14 +321,15 @@ namespace krys::web::html
   {
     auto elementStyle = ResolveStyle(resolutionContext);
     auto &inputElement = Downcast<HTMLInputElement>(*dom::TreeTraversal::ShadowHost(*this));
-    elementStyle.Style->SetVisibility(elementStyle.Style->UsedVisibility() == Visibility::Hidden
+    elementStyle.Style->SetVisibility(elementStyle.Style->UsedVisibility()
+                                            == css::computed::Visibility::Hidden
                                           || inputElement.Value().empty()
-                                        ? Visibility::Hidden
-                                        : Visibility::Visible);
+                                        ? css::computed::Visibility::Hidden
+                                        : css::computed::Visibility::Visible);
 
     if (shadowHostStyle && SearchFieldStyleHasExplicitlySpecifiedTextFieldAppearance(*shadowHostStyle))
     {
-      elementStyle.Style->SetDisplay(DisplayType::None);
+      elementStyle.Style->SetDisplay(css::computed::Display::None);
     }
 
     return elementStyle;

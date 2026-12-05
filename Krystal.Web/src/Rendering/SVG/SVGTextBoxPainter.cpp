@@ -115,7 +115,7 @@ namespace krys::web
     krys_debug_assert(_paintInfo.Phase == PaintPhase::Foreground
                       || _paintInfo.Phase == PaintPhase::Selection);
 
-    if (Renderer().Style().UsedVisibility() != Visibility::Visible)
+    if (Renderer().Style().UsedVisibility() != css::computed::Visibility::Visible)
     {
       return;
     }
@@ -181,7 +181,7 @@ namespace krys::web
     krys_debug_assert(_paintInfo.Phase == PaintPhase::Foreground
                       || _paintInfo.Phase == PaintPhase::Selection);
 
-    if (Renderer().Style().UsedVisibility() != Visibility::Visible)
+    if (Renderer().Style().UsedVisibility() != css::computed::Visibility::Visible)
     {
       return;
     }
@@ -490,7 +490,7 @@ namespace krys::web
 
     const RenderStyle &decorationStyle = decorationRenderer->Style();
 
-    if (decorationStyle.UsedVisibility() == Visibility::Hidden)
+    if (decorationStyle.UsedVisibility() == css::computed::Visibility::Hidden)
     {
       return;
     }

@@ -517,7 +517,7 @@ namespace krys::web
 
       // display:none cancels animations.
       auto teardownType = !elementUpdate.Style->HasDisplayAffectedByAnimations()
-                              && elementUpdate.Style->Display() == DisplayType::None
+                              && elementUpdate.Style->Display() == css::computed::Display::None
                             ? TeardownType::RendererUpdateCancelingAnimations
                             : TeardownType::RendererUpdate;
 
@@ -526,9 +526,10 @@ namespace krys::web
       RenderingParent().DidCreateOrDestroyChildRenderer = true;
     }
 
-    bool hasDisplayContents = elementUpdate.Style->Display() == DisplayType::Contents;
+    bool hasDisplayContents = elementUpdate.Style->Display() == css::computed::Display::Contents;
     bool hasDisplayNonePreventingRendererCreation =
-      elementUpdate.Style->Display() == DisplayType::None && !element.RendererIsNeeded(elementUpdateStyle);
+      elementUpdate.Style->Display() == css::computed::Display::None
+      && !element.RendererIsNeeded(elementUpdateStyle);
     bool hasDisplayContentsOrNone = hasDisplayContents || hasDisplayNonePreventingRendererCreation;
     if (hasDisplayContentsOrNone)
     {

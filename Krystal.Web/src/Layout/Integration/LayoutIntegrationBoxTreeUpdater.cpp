@@ -223,9 +223,9 @@ namespace krys::web::layout_integration
     {
       if (Is<RenderBlock>(renderer))
       {
-        if (styleToAdjust.Display() == DisplayType::Inline)
+        if (styleToAdjust.Display() == css::computed::Display::Inline)
         {
-          styleToAdjust.SetDisplay(DisplayType::InlineBlock);
+          styleToAdjust.SetDisplay(css::computed::Display::InlineBlock);
         }
 
         if (renderer.IsAnonymousBlock())
@@ -242,9 +242,10 @@ namespace krys::web::layout_integration
         if (renderer.IsRenderTextControl() || renderer.IsRenderMathMLMath())
         {
           // Something like <input style="appearance:none; display:table-header-group"> confuses IFC.
-          if (styleToAdjust.IsInternalTableBox() || styleToAdjust.Display() == DisplayType::TableCaption)
+          if (styleToAdjust.IsInternalTableBox()
+              || styleToAdjust.Display() == css::computed::Display::TableCaption)
           {
-            styleToAdjust.SetDisplay(DisplayType::Block);
+            styleToAdjust.SetDisplay(css::computed::Display::Block);
           }
         }
         return;
@@ -255,20 +256,21 @@ namespace krys::web::layout_integration
         auto isSupportedInlineDisplay = [&]
         {
           auto display = styleToAdjust.Display();
-          if (display == DisplayType::RubyBase || display == DisplayType::RubyAnnotation)
+          if (display == css::computed::Display::RubyBase
+              || display == css::computed::Display::RubyAnnotation)
           {
-            return renderInline->Parent()->Style().Display() == DisplayType::Ruby;
+            return renderInline->Parent()->Style().Display() == css::computed::Display::Ruby;
           }
           if (Is<RenderSVGInline>(*renderInline))
           {
-            return display == DisplayType::Inline;
+            return display == css::computed::Display::Inline;
           }
           return styleToAdjust.IsDisplayInlineType();
         };
 
         if (!isSupportedInlineDisplay())
         {
-          styleToAdjust.SetDisplay(DisplayType::Inline);
+          styleToAdjust.SetDisplay(css::computed::Display::Inline);
         }
         return;
       }
@@ -278,7 +280,7 @@ namespace krys::web::layout_integration
         if (!styleToAdjust.HasOutOfFlowPosition())
         {
           // Force in-flow display value to inline (see webkit.org/b/223151).
-          styleToAdjust.SetDisplay(DisplayType::Inline);
+          styleToAdjust.SetDisplay(css::computed::Display::Inline);
         }
 
         styleToAdjust.SetFloating(Float::None);
@@ -306,7 +308,8 @@ namespace krys::web::layout_integration
 
     if (auto *textRenderer = DynamicDowncast<RenderText>(renderer))
     {
-      auto style = RenderStyle::CreateAnonymousStyleWithDisplay(textRenderer->Style(), DisplayType::Inline);
+      auto style =
+        RenderStyle::CreateAnonymousStyleWithDisplay(textRenderer->Style(), css::computed::Display::Inline);
 
       auto *combineTextRenderer = DynamicDowncast<RenderCombineText>(*textRenderer);
       auto isCombinedText = combineTextRenderer && combineTextRenderer->IsCombined();
@@ -523,7 +526,7 @@ namespace krys::web::layout_integration
       {
         UpdateContentCharacteristic(*renderText, *inlineTextBox);
         inlineTextBox->UpdateStyle(
-          RenderStyle::CreateAnonymousStyleWithDisplay(renderText->Style(), DisplayType::Inline),
+          RenderStyle::CreateAnonymousStyleWithDisplay(renderText->Style(), css::computed::Display::Inline),
           FirstLineStyleFor(*renderText));
         return;
       }

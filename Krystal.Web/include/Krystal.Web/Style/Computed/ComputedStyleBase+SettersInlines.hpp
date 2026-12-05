@@ -217,7 +217,7 @@ namespace krys::web::style
     KRYS_SET_NESTED(_nonInheritedData, RareData, UsedPositionOptionIndex, index);
   }
 
-  inline void ComputedStyleBase::SetEffectiveDisplay(DisplayType EffectiveDisplay) noexcept
+  inline void ComputedStyleBase::SetEffectiveDisplay(css::computed::Display EffectiveDisplay) noexcept
   {
     _nonInheritedFlags.EffectiveDisplay = static_cast<unsigned>(EffectiveDisplay);
   }

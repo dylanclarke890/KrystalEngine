@@ -99,9 +99,9 @@ namespace krys::web::html::tests
 
       // The caption is a list item with a disclosure marker.
       REQUIRE(summary.Renderer());
-      CHECK(summary.Renderer()->Style().Display() == DisplayType::ListItem);
+      CHECK(summary.Renderer()->Style().Display() == css::computed::Display::ListItem);
       REQUIRE(second.Renderer());
-      CHECK(second.Renderer()->Style().Display() == DisplayType::Block);
+      CHECK(second.Renderer()->Style().Display() == css::computed::Display::Block);
     }
 
     SECTION("Inserting a summary before the caption makes it the caption; removing it restores the old one")

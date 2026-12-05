@@ -2,9 +2,9 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
-#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Selectors/SelectorParserContext.hpp"
 #include "Krystal.Web/Css/Rules/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/Selectors/SelectorParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Dom/Nodes/DOMImplementation.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
@@ -99,7 +99,7 @@ namespace krys::web::tests
     document.UpdateStyleIfNeeded();
     auto *style = fixture.ById(u8"p").GetRenderStyle();
     REQUIRE(style);
-    CHECK(style->Display() == DisplayType::GridLanes);
+    CHECK(style->Display() == css::computed::Display::GridLanes);
     CHECK(ResolverFixture::Serialised(*style, style->Width()) == "1px");
     CHECK(style->Color() == Colour::white);
   }

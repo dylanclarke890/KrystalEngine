@@ -70,8 +70,9 @@ namespace krys::web::style::interpolation
     return web::Blend(from, to, context);
   }
 
-  KRYS_NODISCARD inline css::computed::ContentVisibility BlendFunc(css::computed::ContentVisibility from, css::computed::ContentVisibility to,
-                                                    const Context &context) noexcept
+  KRYS_NODISCARD inline css::computed::ContentVisibility BlendFunc(css::computed::ContentVisibility from,
+                                                                   css::computed::ContentVisibility to,
+                                                                   const Context &context) noexcept
   {
     // https://drafts.csswg.org/css-contain-3/#content-visibility-animation
     // In general, the content-visibility property's animation type is discrete. However, similar to
@@ -112,7 +113,8 @@ namespace krys::web::style::interpolation
     return Overlay::Auto;
   }
 
-  KRYS_NODISCARD inline Visibility BlendFunc(Visibility from, Visibility to, const Context &context) noexcept
+  KRYS_NODISCARD inline css::computed::Visibility
+    BlendFunc(css::computed::Visibility from, css::computed::Visibility to, const Context &context) noexcept
   {
     if (context.IsDiscrete)
     {
@@ -123,8 +125,8 @@ namespace krys::web::style::interpolation
     // Any non-zero result means we consider the object to be visible. Only at 0 do we consider the object to
     // be invisible. The invisible value we use (Visibility::Hidden vs. Visibility::Collapse) depends on the
     // specified from/to values.
-    double fromVal = from == Visibility::Visible ? 1. : 0.;
-    double toVal = to == Visibility::Visible ? 1. : 0.;
+    double fromVal = from == css::computed::Visibility::Visible ? 1. : 0.;
+    double toVal = to == css::computed::Visibility::Visible ? 1. : 0.;
     if (fromVal == toVal)
     {
       return to;
@@ -140,18 +142,19 @@ namespace krys::web::style::interpolation
                                        {},
                                        {},
                                        context.Client});
-    return result > 0. ? Visibility::Visible : (to != Visibility::Visible ? to : from);
+    return result > 0. ? css::computed::Visibility::Visible
+                       : (to != css::computed::Visibility::Visible ? to : from);
   }
 
-  KRYS_NODISCARD inline DisplayType BlendFunc(DisplayType from, DisplayType to,
-                                              const Context &context) noexcept
+  KRYS_NODISCARD inline css::computed::Display
+    BlendFunc(css::computed::Display from, css::computed::Display to, const Context &context) noexcept
   {
     // https://drafts.csswg.org/css-display-4/#display-animation
     // In general, the display property's animation type is discrete. However, similar to interpolation of
     // visibility, during interpolation between none and any other display value, p values between 0 and 1
     // map to the non-none value. Additionally, the element is inert as long as its display value would
     // compute to none when ignoring the Transitions and Animations cascade origins.
-    if (from != DisplayType::None && to != DisplayType::None)
+    if (from != css::computed::Display::None && to != css::computed::Display::None)
     {
       return context.Progress < 0.5 ? from : to;
     }
@@ -163,6 +166,6 @@ namespace krys::web::style::interpolation
     {
       return to;
     }
-    return from == DisplayType::None ? to : from;
+    return from == css::computed::Display::None ? to : from;
   }
 }

@@ -12,7 +12,7 @@ namespace krys::web::style::tests
   macro(tests::TestLayer, Color, int, image, Image) macro(tests::TestLayer, ZIndex, int, size, Size)
 
 #define KRYS_FOR_EACH_TEST_LAYER_ENUM(macro)                                                                 \
-  macro(tests::TestLayer, Visibility, web::Visibility, visibility, Visibility)
+  macro(tests::TestLayer, Visibility, css::computed::Visibility, visibility, Visibility)
 
 #define KRYS_FOR_EACH_TEST_LAYER_PROPERTY(macro)                                                             \
   KRYS_FOR_EACH_TEST_LAYER_REFERENCE(macro)                                                                  \
@@ -56,9 +56,9 @@ namespace krys::web::style::tests
       return _size;
     }
 
-    KRYS_NODISCARD web::Visibility GetVisibility() const noexcept
+    KRYS_NODISCARD css::computed::Visibility GetVisibility() const noexcept
     {
-      return static_cast<web::Visibility>(_visibility);
+      return static_cast<css::computed::Visibility>(_visibility);
     }
 
     KRYS_NODISCARD static int InitialImage() noexcept
@@ -71,9 +71,9 @@ namespace krys::web::style::tests
       return -1;
     }
 
-    KRYS_NODISCARD constexpr static web::Visibility InitialVisibility() noexcept
+    KRYS_NODISCARD constexpr static css::computed::Visibility InitialVisibility() noexcept
     {
-      return web::Visibility::Visible;
+      return css::computed::Visibility::Visible;
     }
 
     KRYS_FOR_EACH_TEST_LAYER_REFERENCE(KRYS_DECLARE_COORDINATED_VALUE_LIST_GETTER_AND_SETTERS_REFERENCE)
@@ -139,8 +139,8 @@ namespace krys::web::style::tests
       CHECK(layer.IsSizeUnset());
       CHECK(layer.GetSize() == TestLayer::InitialSize());
 
-      layer.SetVisibility(Visibility::Hidden);
-      CHECK(layer.GetVisibility() == Visibility::Hidden);
+      layer.SetVisibility(css::computed::Visibility::Hidden);
+      CHECK(layer.GetVisibility() == css::computed::Visibility::Hidden);
       CHECK(layer.VisibilityState() == CoordinatedValueListPropertyState::Set);
     }
 
@@ -154,7 +154,7 @@ namespace krys::web::style::tests
       CHECK(accessor.IsFilled());
       CHECK(CoordinatedValueListPropertyConstAccessor<css::PropertyId::Color> {layer}.Get() == 6);
       CHECK(CoordinatedValueListPropertyAccessor<css::PropertyId::Visibility>::Initial()
-            == Visibility::Visible);
+            == css::computed::Visibility::Visible);
     }
 
     SECTION("Unset properties are filled by repeating the set values, and the used length follows the base")
@@ -162,15 +162,15 @@ namespace krys::web::style::tests
       CoordinatedValueList<TestLayer> list {TestLayer {1}, TestLayer {2}, TestLayer {3}};
       list[0].SetSize(10);
       list[1].SetSize(20);
-      list[0].SetVisibility(Visibility::Hidden);
+      list[0].SetVisibility(css::computed::Visibility::Hidden);
       list.PrepareForUse();
 
       CHECK(list.ComputedLength() == 3);
       CHECK(list.UsedLength() == 3);
       CHECK(list[2].GetSize() == 10);
       CHECK(list[2].IsSizeFilled());
-      CHECK(list[1].GetVisibility() == Visibility::Hidden);
-      CHECK(list[2].GetVisibility() == Visibility::Hidden);
+      CHECK(list[1].GetVisibility() == css::computed::Visibility::Hidden);
+      CHECK(list[2].GetVisibility() == css::computed::Visibility::Hidden);
       CHECK(list.UsedFirst().GetImage() == 1);
       CHECK(list.UsedLast().GetImage() == 3);
     }

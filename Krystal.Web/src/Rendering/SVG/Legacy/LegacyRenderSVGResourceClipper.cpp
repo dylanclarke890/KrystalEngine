@@ -129,7 +129,8 @@ namespace krys::web
         return true;
       }
       auto &style = renderer.Style();
-      if (style.Display() == DisplayType::None || style.UsedVisibility() != Visibility::Visible)
+      if (style.Display() == css::computed::Display::None
+          || style.UsedVisibility() != css::computed::Visibility::Visible)
       {
         return false;
       }
@@ -373,7 +374,8 @@ namespace krys::web
         return false;
       }
       const RenderStyle &style = renderer->Style();
-      if (style.Display() == DisplayType::None || style.UsedVisibility() != Visibility::Visible)
+      if (style.Display() == css::computed::Display::None
+          || style.UsedVisibility() != css::computed::Visibility::Visible)
       {
         continue;
       }
@@ -431,7 +433,8 @@ namespace krys::web
         continue;
       }
       const RenderStyle &style = renderer->Style();
-      if (style.Display() == DisplayType::None || style.UsedVisibility() != Visibility::Visible)
+      if (style.Display() == css::computed::Display::None
+          || style.UsedVisibility() != css::computed::Visibility::Visible)
       {
         continue;
       }

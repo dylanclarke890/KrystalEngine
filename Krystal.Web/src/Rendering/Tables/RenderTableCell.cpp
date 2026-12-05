@@ -862,7 +862,7 @@ namespace krys::web
 
   void RenderTableCell::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
   {
-    krys_debug_assert(Style().Display() == DisplayType::TableCell);
+    krys_debug_assert(Style().Display() == css::computed::Display::TableCell);
     krys_debug_assert(!Row() || Row()->RowIndexWasSet());
 
     RenderBlockFlow::StyleDidChange(diff, oldStyle);
@@ -2024,7 +2024,8 @@ namespace krys::web
   {
     krys_debug_assert(paintInfo.Phase == PaintPhase::CollapsedTableBorders);
 
-    if (!paintInfo.ShouldPaintWithinRoot(*this) || Style().UsedVisibility() != Visibility::Visible)
+    if (!paintInfo.ShouldPaintWithinRoot(*this)
+        || Style().UsedVisibility() != css::computed::Visibility::Visible)
     {
       return;
     }
@@ -2175,7 +2176,7 @@ namespace krys::web
       return;
     }
 
-    if (Style().UsedVisibility() != Visibility::Visible)
+    if (Style().UsedVisibility() != css::computed::Visibility::Visible)
     {
       return;
     }

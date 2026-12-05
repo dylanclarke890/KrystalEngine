@@ -72,7 +72,7 @@ namespace krys::web::style::tests
     SECTION("Keywords")
     {
       Apply(PropertyId::Visibility, u8"hidden");
-      CHECK(Style.Visibility() == Visibility::Hidden);
+      CHECK(Style.Visibility() == css::computed::Visibility::Hidden);
     }
 
     SECTION("Fast path inherited properties disallow fast path inheritance")

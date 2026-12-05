@@ -176,7 +176,7 @@ namespace krys::web
   bool RenderObject::IsAtomicInlineLevelBox() const noexcept
   {
     return Style().IsDisplayInlineType()
-           && !(Style().Display() == DisplayType::Inline && !IsBlockLevelReplacedOrAtomicInline());
+           && !(Style().Display() == css::computed::Display::Inline && !IsBlockLevelReplacedOrAtomicInline());
   }
 
   bool RenderObject::IsNonReplacedAtomicInlineLevelBox() const noexcept

@@ -1671,7 +1671,8 @@ namespace krys::web
                                        || HasVisibleNonCompositedDescendants());
     if (_scrollContainerLayer)
     {
-      _scrollContainerLayer->SetContentsVisible(Renderer().Style().UsedVisibility() == Visibility::Visible);
+      _scrollContainerLayer->SetContentsVisible(Renderer().Style().UsedVisibility()
+                                                == css::computed::Visibility::Visible);
     }
   }
 

@@ -1453,7 +1453,8 @@ namespace krys::web
     {
       return parentGrid->IsMasonry(direction);
     }
-    if (Style().Display() != DisplayType::GridLanes && Style().Display() != DisplayType::InlineGridLanes)
+    if (Style().Display() != css::computed::Display::GridLanes
+        && Style().Display() != css::computed::Display::InlineGridLanes)
     {
       return false;
     }

@@ -329,7 +329,7 @@ namespace krys::web
     RenderMathMLRow::Paint(info, paintOffset);
     LayoutUnit thickness = LineThickness();
     if (info.Context().PaintingDisabled() || info.Phase != PaintPhase::Foreground
-        || Style().UsedVisibility() != Visibility::Visible || !IsValid() || !thickness)
+        || Style().UsedVisibility() != css::computed::Visibility::Visible || !IsValid() || !thickness)
     {
       return;
     }

@@ -3389,8 +3389,8 @@ namespace krys::web
     // non-anonymous.
     if (containingBlock.IsAnonymousForPercentageResolution())
     {
-      return containingBlock.Style().Display() == DisplayType::Block
-             || containingBlock.Style().Display() == DisplayType::InlineBlock;
+      return containingBlock.Style().Display() == css::computed::Display::Block
+             || containingBlock.Style().Display() == css::computed::Display::InlineBlock;
     }
 
     // For quirks mode, we skip most auto-height containing blocks when computing
@@ -6526,7 +6526,8 @@ namespace krys::web
 
   void RenderBox::PaintMask(PaintInfo &paintInfo, const LayoutPoint &paintOffset) noexcept
   {
-    if (!paintInfo.ShouldPaintWithinRoot(*this) || Style().UsedVisibility() != Visibility::Visible
+    if (!paintInfo.ShouldPaintWithinRoot(*this)
+        || Style().UsedVisibility() != css::computed::Visibility::Visible
         || paintInfo.Phase != PaintPhase::Mask || paintInfo.Context().PaintingDisabled())
     {
       return;
@@ -6608,7 +6609,8 @@ namespace krys::web
 
   void RenderBox::PaintClippingMask(PaintInfo &paintInfo, const LayoutPoint &paintOffset) noexcept
   {
-    if (!paintInfo.ShouldPaintWithinRoot(*this) || Style().UsedVisibility() != Visibility::Visible
+    if (!paintInfo.ShouldPaintWithinRoot(*this)
+        || Style().UsedVisibility() != css::computed::Visibility::Visible
         || paintInfo.Phase != PaintPhase::ClippingMask || paintInfo.Context().PaintingDisabled())
     {
       return;
@@ -6806,7 +6808,7 @@ namespace krys::web
       if ((!renderer->FirstChild() && !renderer->IsInline() && !Is<RenderBlockFlow>(*renderer))
           || (source == HitTestSource::Script ? renderer->Style().Visibility()
                                               : renderer->Style().UsedVisibility())
-               != Visibility::Visible)
+               != css::computed::Visibility::Visible)
       {
         continue;
       }

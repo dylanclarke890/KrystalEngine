@@ -17,7 +17,7 @@ namespace krys::web
     // We still have to create renderers for the <g> & <linearGradient> element, though the
     // subtree may be hidden - we only want the resource renderers to exist so they can be
     // referenced from somewhere else.
-    if (style.Display() == DisplayType::None)
+    if (style.Display() == css::computed::Display::None)
     {
       return CreateRenderer<LegacyRenderSVGHiddenContainer>(RenderObject::Type::LegacySVGHiddenContainer,
                                                             *this, krys::move(style));

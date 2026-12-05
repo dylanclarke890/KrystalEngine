@@ -724,7 +724,8 @@ namespace krys::web::layout
         return false;
       }
       if (style.TextAlignLast() == style::TextAlignLast::Justify
-          || style.TextAlign() == style::TextAlign::Justify || style.Display() == DisplayType::RubyAnnotation)
+          || style.TextAlign() == style::TextAlign::Justify
+          || style.Display() == css::computed::Display::RubyAnnotation)
       {
         return false;
       }

@@ -143,9 +143,11 @@ namespace krys::web::mathml::tests
       style::tests::WithView::No};
 
     // <semantics> and <maction> show only their first child.
-    CHECK(fixture.Resolve(fixture.ById(u8"shown")).Style->EffectiveDisplay() != DisplayType::None);
-    CHECK(fixture.Resolve(fixture.ById(u8"hidden")).Style->EffectiveDisplay() == DisplayType::None);
-    CHECK(fixture.Resolve(fixture.ById(u8"action")).Style->EffectiveDisplay() == DisplayType::None);
+    CHECK(fixture.Resolve(fixture.ById(u8"shown")).Style->EffectiveDisplay() != css::computed::Display::None);
+    CHECK(fixture.Resolve(fixture.ById(u8"hidden")).Style->EffectiveDisplay()
+          == css::computed::Display::None);
+    CHECK(fixture.Resolve(fixture.ById(u8"action")).Style->EffectiveDisplay()
+          == css::computed::Display::None);
 
     // Scripts are scaled down by their math depth (font-size: math), by 0.71 per level without a MATH table.
     CHECK(fixture.Resolve(fixture.ById(u8"base")).Style->ComputedFontSize() == 20);
