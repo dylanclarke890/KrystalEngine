@@ -7349,7 +7349,7 @@
       "status": "supported",
       "specification": {
         "module": "css-text-fill-and-stroke",
-        "url": "https://drafts.fxtf.org/fill-stroke-3/#propdef-stroke-linecap"
+        "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-linecap"
       }
     },
     "stroke-linejoin": {
@@ -7368,7 +7368,7 @@
       "status": "supported",
       "specification": {
         "module": "css-text-fill-and-stroke",
-        "url": "https://drafts.fxtf.org/fill-stroke-3/#propdef-stroke-linejoin"
+        "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-linejoin"
       }
     },
     "stroke-miterlimit": {
@@ -7380,14 +7380,14 @@
         "render-style-name-for-methods": "StrokeMiterLimit",
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::StrokeMiterlimit",
+        "render-style-type": "css::computed::StrokeMiterlimit",
         "parser-grammar": "<number [0,inf]>",
         "parser-grammar-comment": "Current spec grammar is '<number [1,inf]>'."
       },
       "status": "supported",
       "specification": {
         "module": "css-text-fill-and-stroke",
-        "url": "https://drafts.fxtf.org/fill-stroke-3/#propdef-stroke-miterlimit"
+        "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-miterlimit"
       }
     },
     "stroke-opacity": {
@@ -7428,7 +7428,7 @@
       "status": "supported",
       "specification": {
         "module": "css-text-fill-and-stroke",
-        "url": "https://drafts.fxtf.org/fill-stroke-3/#propdef-stroke-color"
+        "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-color"
       }
     },
     "stroke-width": {
@@ -7440,13 +7440,13 @@
         "render-style-has-explicitly-set-storage-path": ["_rareInheritedData"],
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::StrokeWidth",
+        "render-style-type": "css::computed::StrokeWidth",
         "parser-grammar": "<length-percentage [0,inf]> | <number [0,inf]>"
       },
       "status": "supported",
       "specification": {
         "module": "css-text-fill-and-stroke",
-        "url": "https://drafts.fxtf.org/fill-stroke-3/#propdef-stroke-width"
+        "url": "https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-width"
       }
     },
     "speak-as": {

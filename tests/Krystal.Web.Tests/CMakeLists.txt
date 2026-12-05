@@ -234,6 +234,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Easing/EasingComputed.cpp
   tests/Css/Modules/Easing/EasingParsing.cpp
   tests/Css/Modules/Easing/EasingSpecified.cpp
+  tests/Css/Modules/FillStroke/FillStrokeComputed.cpp
   tests/Css/Modules/FilterEffects/FilterEffectsComputed.cpp
   tests/Css/Modules/FilterEffects/FilterEffectsParsing.cpp
   tests/Css/Modules/FilterEffects/FilterEffectsSpecified.cpp

@@ -23,6 +23,7 @@
 
 #include "Krystal.Web/Svg/SVGLengthContext.hpp"
 #include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Web/Css/Modules/FillStroke/Computed/StrokeWidth.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Css/Modules/Viewport/ZoomPrimitives.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
@@ -32,7 +33,6 @@
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
-#include "Krystal.Web/Style/Values/FillStroke/StrokeWidth.hpp"
 #include "Krystal.Web/Style/Values/Primitives/LengthResolution.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Style/Values/SVG/SVGCenterCoordinateComponent.hpp"
@@ -223,7 +223,7 @@ namespace krys::web
     return ValueForSizeType(size, zoomNeeded, lengthMode);
   }
 
-  float SVGLengthContext::ValueForLength(const style::StrokeWidth &size, style::ZoomNeeded zoomNeeded,
+  float SVGLengthContext::ValueForLength(const css::computed::StrokeWidth &size, style::ZoomNeeded zoomNeeded,
                                          SVGLengthMode lengthMode) noexcept
   {
     return ValueForSizeType(size, zoomNeeded, lengthMode);

@@ -27,9 +27,9 @@
 
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  struct StrokeWidthLength : LengthWrapperBase<LengthPercentage<css::NonNegative>>
+  struct StrokeWidthLength : style::LengthWrapperBase<style::LengthPercentage<css::NonNegative>>
   {
     using Base::Base;
   };
@@ -71,15 +71,18 @@ namespace krys::web::style
     KRYS_NODISCARD bool operator==(const StrokeWidth &) const noexcept = default;
   };
   KRYS_DEFINE_TYPE_WRAPPER_GET(StrokeWidth, Value)
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<StrokeWidth>
+  struct CSSValueConversion<css::computed::StrokeWidth>
   {
-    KRYS_NODISCARD StrokeWidth operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::StrokeWidth operator()(BuilderState &, const css::Value &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::StrokeWidthLength)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::style::StrokeWidth)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::StrokeWidthLength)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::StrokeWidth)

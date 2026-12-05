@@ -117,7 +117,7 @@ namespace krys::web
     KRYS_NODISCARD float ValueForLength(const style::SVGStrokeDashoffset &, style::ZoomNeeded,
                                         SVGLengthMode = SVGLengthMode::Other) noexcept;
 
-    KRYS_NODISCARD float ValueForLength(const style::StrokeWidth &, style::ZoomNeeded,
+    KRYS_NODISCARD float ValueForLength(const css::computed::StrokeWidth &, style::ZoomNeeded,
                                         SVGLengthMode = SVGLengthMode::Other) noexcept;
 
     KRYS_NODISCARD ExceptionOr<float> ResolveValueToUserUnits(float, const css::LengthPercentageUnit &,

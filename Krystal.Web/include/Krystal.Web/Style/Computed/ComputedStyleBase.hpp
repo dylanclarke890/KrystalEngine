@@ -219,6 +219,8 @@ namespace krys::web
     struct ShapeMargin;
     struct ShapeOutside;
     struct SpeakAs;
+    struct StrokeMiterlimit;
+    struct StrokeWidth;
     struct TabSize;
     struct TextAutospace;
     struct TextDecorationLine;
@@ -323,8 +325,6 @@ namespace krys::web
     struct ScrollSnapAlign;
     struct ScrollSnapType;
     struct ScrollTimelines;
-    struct StrokeMiterlimit;
-    struct StrokeWidth;
     struct SVGBaselineShift;
     struct SVGCenterCoordinateComponent;
     struct SVGCoordinateComponent;

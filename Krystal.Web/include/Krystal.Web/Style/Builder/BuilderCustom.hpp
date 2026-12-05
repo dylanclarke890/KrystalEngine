@@ -665,7 +665,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline StrokeWidth ForwardInheritedValue(const StrokeWidth &value) noexcept
+  KRYS_NODISCARD inline css::computed::StrokeWidth
+    ForwardInheritedValue(const css::computed::StrokeWidth &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -1686,7 +1687,8 @@ namespace krys::web::style
 
   inline void BuilderCustom::ApplyValueStrokeWidth(BuilderState &builderState, css::Value &value) noexcept
   {
-    builderState.Style().SetStrokeWidth(ConvertCSSValueToStyle<StrokeWidth>(builderState, value));
+    builderState.Style().SetStrokeWidth(
+      ConvertCSSValueToStyle<css::computed::StrokeWidth>(builderState, value));
     builderState.Style().SetHasExplicitlySetStrokeWidth(true);
   }
 

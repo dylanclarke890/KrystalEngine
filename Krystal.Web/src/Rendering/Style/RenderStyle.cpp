@@ -357,16 +357,16 @@ namespace krys::web
     }
 
     return krys::SwitchOn(
-      StrokeWidth(), [&](const style::StrokeWidth::Fixed &fixedStrokeWidth) -> float
+      StrokeWidth(), [&](const css::computed::StrokeWidth::Fixed &fixedStrokeWidth) -> float
       { return style::Evaluate<float>(fixedStrokeWidth, style::ZoomNeeded {}); },
-      [&](const style::StrokeWidth::Percentage &percentageStrokeWidth) -> float
+      [&](const css::computed::StrokeWidth::Percentage &percentageStrokeWidth) -> float
       {
         // According to the spec, https://drafts.csswg.org/fill-stroke-3/#stroke-width, the percentage is relative to
         // the scaled viewport size. The scaled viewport size is the geometric mean of the viewport width and
         // height.
         return percentageStrokeWidth.Value * (viewportSize.Width() + viewportSize.Height()) / 200.0f;
       },
-      [&](const style::StrokeWidth::Calc &calcStrokeWidth) -> float
+      [&](const css::computed::StrokeWidth::Calc &calcStrokeWidth) -> float
       {
         // FIXME: It is almost certainly wrong that calc and percentage are being handled differently -
         // https://bugs.webkit.org/show_bug.cgi?id=296482

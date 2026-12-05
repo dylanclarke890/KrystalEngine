@@ -27,7 +27,7 @@
 
 #include "Krystal.Web/Style/Values/Primitives/PrimitiveNumeric.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'stroke-miterlimit'> = <number [0,∞]>
   // FIXME: The current spec grammar is `<number [1,∞]>`, though this does not match what SVG specified.
@@ -57,4 +57,4 @@ namespace krys::web::style
   KRYS_DEFINE_TYPE_WRAPPER_GET(StrokeMiterlimit, Value)
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::style::StrokeMiterlimit)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::StrokeMiterlimit)

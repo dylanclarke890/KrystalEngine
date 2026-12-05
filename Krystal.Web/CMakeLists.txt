@@ -475,6 +475,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Easing/Specified/LinearEasingFunction.hpp
   include/Krystal.Web/Css/Modules/Easing/Specified/SpringEasingFunction.hpp
   include/Krystal.Web/Css/Modules/Easing/Specified/StepsEasingFunction.hpp
+  include/Krystal.Web/Css/Modules/FillStroke/Computed/StrokeMiterlimit.hpp
+  include/Krystal.Web/Css/Modules/FillStroke/Computed/StrokeWidth.hpp
   include/Krystal.Web/Css/Modules/FilterEffects/Computed/BlurFunction.hpp
   include/Krystal.Web/Css/Modules/FilterEffects/Computed/BrightnessFunction.hpp
   include/Krystal.Web/Css/Modules/FilterEffects/Computed/ContrastFunction.hpp
@@ -1087,6 +1089,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Easing/Computed/SpringEasingFunction.cpp
   src/Css/Modules/Easing/Computed/StepsEasingFunction.cpp
   src/Css/Modules/Easing/EasingParsing.cpp
+  src/Css/Modules/FillStroke/Computed/StrokeWidth.cpp
   src/Css/Modules/FilterEffects/Computed/BlurFunction.cpp
   src/Css/Modules/FilterEffects/Computed/BrightnessFunction.cpp
   src/Css/Modules/FilterEffects/Computed/ContrastFunction.cpp
@@ -3506,8 +3509,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/Animations/SingleAnimationRangeName.hpp
   include/Krystal.Web/Style/Values/Animations/SingleAnimationTimeline.hpp
   include/Krystal.Web/Style/Values/CSSValueConversion.hpp
-  include/Krystal.Web/Style/Values/FillStroke/StrokeMiterlimit.hpp
-  include/Krystal.Web/Style/Values/FillStroke/StrokeWidth.hpp
   include/Krystal.Web/Style/Values/Fonts/FontFamily.hpp
   include/Krystal.Web/Style/Values/Fonts/FontFamilyName.hpp
   include/Krystal.Web/Style/Values/Fonts/FontFeatureSettings.hpp
@@ -3671,7 +3672,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/Animations/SingleAnimationRange.cpp
   src/Style/Values/Animations/SingleAnimationRangeName.cpp
   src/Style/Values/Animations/SingleAnimationTimeline.cpp
-  src/Style/Values/FillStroke/StrokeWidth.cpp
   src/Style/Values/Fonts/FontFamily.cpp
   src/Style/Values/Fonts/FontFamilyName.cpp
   src/Style/Values/Fonts/FontFeatureSettings.cpp

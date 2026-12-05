@@ -34,6 +34,8 @@
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Modules/ColorHDR/Computed/DynamicRangeLimit.hpp"
 #include "Krystal.Web/Css/Modules/Content/Computed/Quotes.hpp"
+#include "Krystal.Web/Css/Modules/FillStroke/Computed/StrokeMiterlimit.hpp"
+#include "Krystal.Web/Css/Modules/FillStroke/Computed/StrokeWidth.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/ImageOrientation.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/ImageOrNone.hpp"
 #include "Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp"
@@ -58,8 +60,6 @@
 #include "Krystal.Web/Css/Modules/UI/Computed/Cursor.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp"
-#include "Krystal.Web/Style/Values/FillStroke/StrokeMiterlimit.hpp"
-#include "Krystal.Web/Style/Values/FillStroke/StrokeWidth.hpp"
 #include "Krystal.Web/Style/Values/Inline/LineFitEdge.hpp"
 #include "Krystal.Web/Style/Values/Inline/TextBoxEdge.hpp"
 #include "Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp"
@@ -119,11 +119,11 @@ namespace krys::web
     css::computed::HyphenateCharacter HyphenateCharacter;
     DataRef<style::CustomPropertyData> CustomProperties;
     EnumSet<EventListenerRegionType> EventListenerRegionTypes;
-    style::StrokeWidth StrokeWidth;
+    css::computed::StrokeWidth StrokeWidth;
     css::computed::TextUnderlineOffset TextUnderlineOffset;
     css::computed::TabSize TabSize;
 
-    style::StrokeMiterlimit StrokeMiterLimit;
+    css::computed::StrokeMiterlimit StrokeMiterLimit;
 
     css::computed::MathDepth MathDepth;
 

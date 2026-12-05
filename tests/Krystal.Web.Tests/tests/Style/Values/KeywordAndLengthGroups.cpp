@@ -2,8 +2,6 @@
 #include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/FillStroke/StrokeMiterlimit.hpp"
-#include "Krystal.Web/Style/Values/FillStroke/StrokeWidth.hpp"
 #include "Krystal.Web/Style/Values/Multicol/ColumnCount.hpp"
 #include "Krystal.Web/Style/Values/Multicol/ColumnWidth.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
@@ -36,13 +34,6 @@ namespace krys::web::style::tests
     {
       CHECK(Convert<ColumnWidth>(PropertyId::ColumnWidth, u8"auto").IsAuto());
       CHECK(Convert<ColumnWidth>(PropertyId::ColumnWidth, u8"2em").TryLength() == ColumnWidth::Length {32});
-    }
-
-    SECTION("stroke-width converts numbers to pixels")
-    {
-      CHECK(Serialised(Convert<StrokeWidth>(PropertyId::StrokeWidth, u8"2")) == "2px");
-      CHECK(Serialised(Convert<StrokeWidth>(PropertyId::StrokeWidth, u8"5%")) == "5%");
-      CHECK(Convert<StrokeMiterlimit>(PropertyId::StrokeMiterlimit, u8"6").Value.Value == 6.f);
     }
   }
 }

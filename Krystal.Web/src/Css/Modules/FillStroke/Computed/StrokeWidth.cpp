@@ -23,7 +23,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/FillStroke/StrokeWidth.hpp"
+#include "Krystal.Web/Css/Modules/FillStroke/Computed/StrokeWidth.hpp"
 
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
@@ -34,9 +34,9 @@
 namespace krys::web::style
 {
   // MARK: - Conversion
-
-  StrokeWidth CSSValueConversion<StrokeWidth>::operator()(BuilderState &state,
-                                                          const css::Value &value) noexcept
+  css::computed::StrokeWidth
+    CSSValueConversion<css::computed::StrokeWidth>::operator()(BuilderState &state,
+                                                               const css::Value &value) noexcept
   {
     auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
     if (!primitiveValue)
@@ -46,9 +46,9 @@ namespace krys::web::style
 
     if (primitiveValue->IsNumberOrInteger())
     {
-      return StrokeWidthLength {StrokeWidthLength::Fixed {
+      return css::computed::StrokeWidthLength {css::computed::StrokeWidthLength::Fixed {
         ConvertCSSValueToStyle<Number<css::NonNegative, float>>(state, *primitiveValue).Value}};
     }
-    return ConvertCSSValueToStyle<StrokeWidthLength>(state, *primitiveValue);
+    return ConvertCSSValueToStyle<css::computed::StrokeWidthLength>(state, *primitiveValue);
   }
 }
