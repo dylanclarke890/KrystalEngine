@@ -28,11 +28,11 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Css/Modules/CSS2/Computed/ZIndex.hpp"
+#include "Krystal.Web/Css/Modules/Inline/Computed/VerticalAlign.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/MaximumSize.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/MinimumSize.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Inline/VerticalAlign.hpp"
 
 namespace krys::web
 {
@@ -57,7 +57,7 @@ namespace krys::web
     css::computed::MaximumSize MaxWidth;
     css::computed::MaximumSize MaxHeight;
 
-    style::VerticalAlign VerticalAlign;
+    css::computed::VerticalAlign VerticalAlign;
 
     uint8 HasAutoSpecifiedZIndex : 1;
     uint8 HasAutoUsedZIndex : 1;

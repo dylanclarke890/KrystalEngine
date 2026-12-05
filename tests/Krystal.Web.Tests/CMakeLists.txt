@@ -249,6 +249,8 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Images/ImagesComputed.cpp
   tests/Css/Modules/Images/ImagesParsing.cpp
   tests/Css/Modules/Images/ImagesSpecified.cpp
+  tests/Css/Modules/Inline/InlineComputed.cpp
+  tests/Css/Modules/Inline/InlineParsing.cpp
   tests/Css/Modules/Lists/ListsComputed.cpp
   tests/Css/Modules/Lists/ListsParsing.cpp
   tests/Css/Modules/Masking/MaskingComputed.cpp
@@ -300,7 +302,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Properties/Consumers/Definitions.cpp
   tests/Css/Properties/Consumers/Font.cpp
   tests/Css/Properties/Consumers/Ident.cpp
-  tests/Css/Properties/Consumers/Inline.cpp
   tests/Css/Properties/Consumers/List.cpp
   tests/Css/Properties/Consumers/MetaConsumer.cpp
   tests/Css/Properties/Consumers/Percentage.cpp

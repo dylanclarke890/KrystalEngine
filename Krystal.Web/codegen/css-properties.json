@@ -781,14 +781,14 @@
       "initial": "normal",
       "codegen-properties": {
         "longhands": ["text-box-trim", "text-box-edge"],
-        "parser-function": "ConsumeTextBoxShorthand",
+        "parser-function": "parse_property::ConsumeTextBoxShorthand",
         "parser-grammar": "normal | [ <'text-box-trim'> || <'text-box-edge'> ]",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
         "module": "css-inline",
-        "url": "https://drafts.csswg.org/css-inline-3/#text-box-shorthand"
+        "url": "https://drafts.csswg.org/css-inline-3/#propdef-text-box"
       }
     },
     "text-box-edge": {
@@ -808,7 +808,7 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::TextBoxEdge",
+        "render-style-type": "css::computed::TextBoxEdge",
         "parser-function": "ConsumeTextBoxEdge",
         "parser-grammar": "auto | [ [ text | cap | ex | ideographic | ideographic-ink ] [ text | alphabetic | ideographic | ideographic-ink ]? ]",
         "parser-grammar-unused": true,
@@ -827,7 +827,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::TextBoxTrim",
+        "render-style-type": "css::computed::TextBoxTrim",
         "parser-grammar": "<<values>>",
         "parser-exported": true
       },
@@ -1648,7 +1648,7 @@
         "render-style-storage-path": ["_svgStyle", "NonInheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::AlignmentBaseline",
+        "render-style-type": "css::computed::AlignmentBaseline",
         "parser-grammar": "<<values>>"
       },
       "specification": {
@@ -4447,12 +4447,12 @@
         "render-style-storage-path": ["_svgStyle", "NonInheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::DominantBaseline",
+        "render-style-type": "css::computed::DominantBaseline",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "svg",
-        "url": "https://www.w3.org/TR/SVG11/text.html#DominantBaselineProperty"
+        "url": "https://drafts.csswg.org/css-inline-3/#propdef-dominant-baseline"
       }
     },
     "dynamic-range-limit": {
@@ -4998,7 +4998,7 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::LineFitEdge",
+        "render-style-type": "css::computed::LineFitEdge",
         "parser-function": "ConsumeLineFitEdge",
         "parser-grammar": "leading | [ [ text | cap | ex | ideographic | ideographic-ink ] [ text | alphabetic | ideographic | ideographic-ink ]? ]",
         "parser-grammar-unused": true,
@@ -5019,13 +5019,13 @@
         "style-extractor-custom": true,
         "render-style-storage-path": ["_inheritedData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::LineHeight",
+        "render-style-type": "css::computed::LineHeight",
         "parser-grammar": "normal | <number [0,inf]> | <length-percentage [0,inf]>",
         "parser-exported": true
       },
       "specification": {
         "module": "css-inline",
-        "url": "https://www.w3.org/TR/css-inline-3/#line-height-property"
+        "url": "https://drafts.csswg.org/css-inline-3/#propdef-line-height"
       }
     },
     "list-style": {
@@ -8012,13 +8012,13 @@
         "accepts-quirky-length": true,
         "render-style-storage-path": ["_nonInheritedData", "BoxData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::VerticalAlign",
+        "render-style-type": "css::computed::VerticalAlign",
         "parser-grammar": "<<values>> | <length-percentage>",
         "parser-grammar-comment": "Current spec has 'vertical-align' specified as a shorthand with grammar '[ first | last] || <<'alignment-baseline'>> || <<'baseline-shift'>>'"
       },
       "specification": {
         "module": "css-inline",
-        "url": "https://drafts.csswg.org/css-inline/#propdef-vertical-align"
+        "url": "https://drafts.csswg.org/css-inline-3/#propdef-vertical-align"
       }
     },
     "visibility": {
@@ -9590,13 +9590,13 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::WebkitInitialLetter",
+        "render-style-type": "css::computed::WebkitInitialLetter",
         "parser-grammar": "normal | <number [0,inf]>{1,2}@(type=ValuePair default=previous)",
         "parser-grammar-comment": "Spec does not match our implementation. Spec is 'normal | [ <number [1,inf]> <integer [1,inf]> ] | [ <number [1,inf]> && [ drop | raise ]? ]'"
       },
       "specification": {
         "module": "css-inline",
-        "url": "https://www.w3.org/TR/css-inline/#propdef-initial-letter"
+        "url": "https://drafts.csswg.org/css-inline-3/#propdef-initial-letter"
       }
     },
     "-internal-line-box-contain": {

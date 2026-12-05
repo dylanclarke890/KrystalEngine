@@ -225,15 +225,15 @@ namespace krys::web::style
     return ComputeLineHeight(LineHeight());
   }
 
-  float ComputedStyle::ComputeLineHeight(const style::LineHeight &lineHeight) const noexcept
+  float ComputedStyle::ComputeLineHeight(const css::computed::LineHeight &lineHeight) const noexcept
   {
     return krys::SwitchOn(
       lineHeight, [&](const css::keywords::Normal &) -> float { return MetricsOfPrimaryFont().LineSpacing; },
-      [&](const LineHeight::Fixed &fixed) -> float
+      [&](const css::computed::LineHeight::Fixed &fixed) -> float
       { return Evaluate<LayoutUnit>(fixed, UsedZoomForLength()).ToFloat(); },
-      [&](const LineHeight::Percentage &percentage) -> float
+      [&](const css::computed::LineHeight::Percentage &percentage) -> float
       { return Evaluate<LayoutUnit>(percentage, LayoutUnit {ComputedFontSize()}).ToFloat(); },
-      [&](const LineHeight::Calc &calc) -> float
+      [&](const css::computed::LineHeight::Calc &calc) -> float
       { return Evaluate<LayoutUnit>(calc, LayoutUnit {ComputedFontSize()}, UsedZoomForLength()).ToFloat(); });
   }
 

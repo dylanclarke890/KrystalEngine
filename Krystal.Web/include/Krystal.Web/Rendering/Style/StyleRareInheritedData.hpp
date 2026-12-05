@@ -38,6 +38,8 @@
 #include "Krystal.Web/Css/Modules/FillStroke/Computed/StrokeWidth.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/ImageOrientation.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/ImageOrNone.hpp"
+#include "Krystal.Web/Css/Modules/Inline/Computed/LineFitEdge.hpp"
+#include "Krystal.Web/Css/Modules/Inline/Computed/TextBoxEdge.hpp"
 #include "Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/Css/Modules/MathML/Computed/MathDepth.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Computed/BlockEllipsis.hpp"
@@ -60,8 +62,6 @@
 #include "Krystal.Web/Css/Modules/UI/Computed/Cursor.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp"
-#include "Krystal.Web/Style/Values/Inline/LineFitEdge.hpp"
-#include "Krystal.Web/Style/Values/Inline/TextBoxEdge.hpp"
 #include "Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp"
 #include "Krystal.Web/Style/Values/SVG/SVGPaintOrder.hpp"
 
@@ -127,8 +127,8 @@ namespace krys::web
 
     css::computed::MathDepth MathDepth;
 
-    style::TextBoxEdge TextBoxEdge;
-    style::LineFitEdge LineFitEdge;
+    css::computed::TextBoxEdge TextBoxEdge;
+    css::computed::LineFitEdge LineFitEdge;
 
     css::computed::Widows Widows;
     css::computed::Orphans Orphans;

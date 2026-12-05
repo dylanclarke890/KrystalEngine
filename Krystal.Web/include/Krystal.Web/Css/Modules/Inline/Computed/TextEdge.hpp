@@ -27,7 +27,7 @@
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <text-edge> = [ text | cap | ex | ideographic | ideographic-ink ]
   //               [ text | alphabetic | ideographic | ideographic-ink ]?
@@ -126,4 +126,4 @@ namespace krys::web::style
   concept TextEdgeDerived = krys::IsBaseOfTemplate<TextEdge, T> && css::VariantLike<T>;
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::TextEdgePair)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextEdgePair)

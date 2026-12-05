@@ -36,7 +36,7 @@ namespace krys::web
 {
   namespace
   {
-    KRYS_NODISCARD TextBoxTrim GetTextBoxTrim(const RenderBlockFlow &textBoxTrimRoot) noexcept
+    KRYS_NODISCARD css::computed::TextBoxTrim GetTextBoxTrim(const RenderBlockFlow &textBoxTrimRoot) noexcept
     {
       if (auto *multiColumnFlow = DynamicDowncast<RenderMultiColumnFlow>(textBoxTrimRoot))
       {
@@ -195,8 +195,8 @@ namespace krys::web
     TextBoxTrimmer::LastInlineFormattingContextRootForTrimEnd(const RenderBlockFlow &blockContainer) noexcept
   {
     auto textBoxTrimValue = GetTextBoxTrim(blockContainer);
-    auto hasTextBoxTrimEnd =
-      textBoxTrimValue == TextBoxTrim::TrimEnd || textBoxTrimValue == TextBoxTrim::TrimBoth;
+    auto hasTextBoxTrimEnd = textBoxTrimValue == css::computed::TextBoxTrim::TrimEnd
+                             || textBoxTrimValue == css::computed::TextBoxTrim::TrimBoth;
     if (!hasTextBoxTrimEnd)
     {
       return nullptr;
@@ -215,7 +215,7 @@ namespace krys::web
     TextBoxTrimmer::AdjustTextBoxTrimStatusBeforeLayout(const RenderBlockFlow *lastFormattedLineRoot) noexcept
   {
     auto textBoxTrimValue = GetTextBoxTrim(*_blockContainer);
-    if (textBoxTrimValue == TextBoxTrim::None)
+    if (textBoxTrimValue == css::computed::TextBoxTrim::None)
     {
       return HandleTextBoxTrimNoneBeforeLayout();
     }
@@ -228,10 +228,11 @@ namespace krys::web
     _shouldRestoreTextBoxTrimStatus = true;
 
     auto shouldTrimFirstFormattedLineStart =
-      (textBoxTrimValue == TextBoxTrim::TrimStart || textBoxTrimValue == TextBoxTrim::TrimBoth)
+      (textBoxTrimValue == css::computed::TextBoxTrim::TrimStart
+       || textBoxTrimValue == css::computed::TextBoxTrim::TrimBoth)
       || (_previousTextBoxTrimStatus && _previousTextBoxTrimStatus->TrimFirstFormattedLine);
-    auto shouldTrimmingLastFormattedLineEnd =
-      textBoxTrimValue == TextBoxTrim::TrimEnd || textBoxTrimValue == TextBoxTrim::TrimBoth;
+    auto shouldTrimmingLastFormattedLineEnd = textBoxTrimValue == css::computed::TextBoxTrim::TrimEnd
+                                              || textBoxTrimValue == css::computed::TextBoxTrim::TrimBoth;
 
     if (shouldTrimmingLastFormattedLineEnd)
     {

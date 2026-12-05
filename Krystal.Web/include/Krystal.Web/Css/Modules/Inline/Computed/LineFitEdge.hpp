@@ -1,6 +1,5 @@
 ﻿/*
- * Copyright (C) 2016-2023 Apple Inc. All rights reserved.
- * Copyright (C) 2024 Samuel Weinig <sam@webkit.org>
+ * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -25,22 +24,21 @@
 
 #pragma once
 
-#include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/Values/Value.hpp"
+#include "Krystal.Web/Css/Modules/Inline/Computed/TextEdge.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::computed
 {
-  struct PropertyParserState;
-  class TokenRange;
-
-  namespace parse_property
+  // <'line-fit-edge'> = leading | <text-edge>
+  // https://drafts.csswg.org/css-inline-3/#propdef-line-fit-edge
+  struct LineFitEdge : TextEdge<css::keywords::Leading>
   {
-    // MARK: <'line-fit-edge'> consuming
-    // https://drafts.csswg.org/css-inline-3/#propdef-line-fit-edge
-    KRYS_NODISCARD RefPtr<Value> ConsumeLineFitEdge(TokenRange &tokens, PropertyParserState &state) noexcept;
+    using Base::Base;
 
-    // MARK: <'text-box-edge'> consuming
-    // https://drafts.csswg.org/css-inline-3/#propdef-text-box-edge
-    KRYS_NODISCARD RefPtr<Value> ConsumeTextBoxEdge(TokenRange &tokens, PropertyParserState &state) noexcept;
-  }
+    KRYS_NODISCARD constexpr bool IsLeading() const noexcept
+    {
+      return IsKeyword();
+    }
+  };
 }
+
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::LineFitEdge)

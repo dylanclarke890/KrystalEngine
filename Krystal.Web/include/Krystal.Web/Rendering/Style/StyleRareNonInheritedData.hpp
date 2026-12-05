@@ -33,6 +33,7 @@
 #include "Krystal.Web/Css/Modules/Contain/Computed/Contain.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContainerName.hpp"
 #include "Krystal.Web/Css/Modules/Grid/Computed/ItemTolerance.hpp"
+#include "Krystal.Web/Css/Modules/Inline/Computed/WebKitInitialLetter.hpp"
 #include "Krystal.Web/Css/Modules/Masking/Computed/Clip.hpp"
 #include "Krystal.Web/Css/Modules/Masking/Computed/ClipPath.hpp"
 #include "Krystal.Web/Css/Modules/Masking/Computed/MaskBorder.hpp"
@@ -69,7 +70,6 @@
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionArea.hpp"
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionTryFallbacks.hpp"
 #include "Krystal.Web/Style/Values/AnchorPosition/PositionVisibility.hpp"
-#include "Krystal.Web/Style/Values/Inline/WebKitInitialLetter.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 #include "Krystal.Web/Style/Values/ScrollAnimations/ProgressTimelineAxes.hpp"
 #include "Krystal.Web/Style/Values/ScrollAnimations/ProgressTimelineName.hpp"
@@ -130,7 +130,7 @@ namespace krys::web
 
     css::computed::TouchAction TouchAction;
 
-    style::WebkitInitialLetter InitialLetter;
+    css::computed::WebkitInitialLetter InitialLetter;
 
     DataRef<StyleBackdropFilterData> BackdropFilter;
     DataRef<StyleGridData> Grid;

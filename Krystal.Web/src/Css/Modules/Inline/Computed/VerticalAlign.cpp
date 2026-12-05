@@ -23,7 +23,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Inline/VerticalAlign.hpp"
+#include "Krystal.Web/Css/Modules/Inline/Computed/VerticalAlign.hpp"
 
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
@@ -36,8 +36,9 @@
 
 namespace krys::web::style
 {
-  VerticalAlign CSSValueConversion<VerticalAlign>::operator()(BuilderState &state,
-                                                              const css::Value &value) noexcept
+  css::computed::VerticalAlign
+    CSSValueConversion<css::computed::VerticalAlign>::operator()(BuilderState &state,
+                                                                 const css::Value &value) noexcept
   {
     auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
     if (!primitiveValue)
@@ -65,18 +66,18 @@ namespace krys::web::style
       return css::keywords::Baseline {};
     }
 
-    return ConvertCSSValueToStyle<VerticalAlignLength>(state, *primitiveValue);
+    return ConvertCSSValueToStyle<css::computed::VerticalAlignLength>(state, *primitiveValue);
   }
 
   // MARK: - Blending
-
-  bool Blending<VerticalAlign>::CanBlend(const VerticalAlign &a, const VerticalAlign &b) noexcept
+  bool Blending<css::computed::VerticalAlign>::CanBlend(const css::computed::VerticalAlign &a,
+                                                        const css::computed::VerticalAlign &b) noexcept
   {
     return a._value.index() == b._value.index();
   }
 
-  bool Blending<VerticalAlign>::RequiresInterpolationForAccumulativeIteration(const VerticalAlign &a,
-                                                                              const VerticalAlign &b) noexcept
+  bool Blending<css::computed::VerticalAlign>::RequiresInterpolationForAccumulativeIteration(
+    const css::computed::VerticalAlign &a, const css::computed::VerticalAlign &b) noexcept
   {
     if (a._value.index() != b._value.index())
     {
@@ -89,8 +90,10 @@ namespace krys::web::style
     return style::RequiresInterpolationForAccumulativeIteration(*a.TryLength(), *b.TryLength());
   }
 
-  VerticalAlign Blending<VerticalAlign>::Blend(const VerticalAlign &a, const VerticalAlign &b,
-                                               const BlendingContext &context) noexcept
+  css::computed::VerticalAlign
+    Blending<css::computed::VerticalAlign>::Blend(const css::computed::VerticalAlign &a,
+                                                  const css::computed::VerticalAlign &b,
+                                                  const BlendingContext &context) noexcept
   {
     if (!a.IsLength() || !b.IsLength())
     {

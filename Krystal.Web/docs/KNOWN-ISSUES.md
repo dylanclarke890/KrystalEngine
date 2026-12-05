@@ -17,6 +17,7 @@ Non-standard features still in the code, to remove.
 - `-webkit-line-box-contain`'s value, still used internally by inline layout though the property is gone: `Style/Values/NonStandard/WebKitLineBoxContain.hpp`, with its mapping in `Css/Values/PrimitiveValueMappings.hpp`.
 - `-webkit-locale`'s value: `Style/Values/NonStandard/WebKitLocale.hpp`.
 - `line-break: after-white-space`: `LineBreak::AfterWhiteSpace` in `Css/Modules/Text/Computed/LineBreak.hpp`, used by inline layout.
+- SVG 1.1's baseline keywords: `before-edge`, `text-before-edge`, `after-edge` and `text-after-edge` in `AlignmentBaseline`, and `use-script`, `no-change`, `reset-size`, `text-before-edge` and `text-after-edge` in `DominantBaseline` (`Css/Modules/Inline/Computed/`); css-inline-3 has `text-top` and `text-bottom` instead.
 
 ## Threads
 

@@ -281,7 +281,7 @@ namespace krys::web::style
     return GetFontDescription().ComputedSize;
   }
 
-  const LineHeight &ComputedStyleBase::SpecifiedLineHeight() const noexcept
+  const css::computed::LineHeight &ComputedStyleBase::SpecifiedLineHeight() const noexcept
   {
     return _inheritedData->LineHeight;
   }

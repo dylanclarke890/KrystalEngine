@@ -44,42 +44,45 @@ namespace krys::web
       { return style::Evaluate<float>(length, _font.Size(), style::ZoomNeeded {}); });
   }
 
-  AlignmentBaseline SVGTextLayoutEngineBaseline::DominantBaselineToAlignmentBaseline(
+  css::computed::AlignmentBaseline SVGTextLayoutEngineBaseline::DominantBaselineToAlignmentBaseline(
     bool isVerticalText, const RenderElement &textRenderer) const noexcept
   {
     krys_debug_assert(textRenderer.Parent());
 
-    DominantBaseline baseline = textRenderer.Style().DominantBaseline();
-    if (baseline == DominantBaseline::Auto)
+    css::computed::DominantBaseline baseline = textRenderer.Style().DominantBaseline();
+    if (baseline == css::computed::DominantBaseline::Auto)
     {
       if (isVerticalText)
       {
-        baseline = DominantBaseline::Central;
+        baseline = css::computed::DominantBaseline::Central;
       }
       else
       {
-        baseline = DominantBaseline::Alphabetic;
+        baseline = css::computed::DominantBaseline::Alphabetic;
       }
     }
 
     switch (baseline)
     {
-      case DominantBaseline::UseScript:
+      case css::computed::DominantBaseline::UseScript:
         // FIXME: The dominant-baseline and the baseline-table components are set by determining the
         // predominant script of the character data content.
-        return AlignmentBaseline::Alphabetic;
-      case DominantBaseline::NoChange:
-      case DominantBaseline::ResetSize:
+        return css::computed::AlignmentBaseline::Alphabetic;
+      case css::computed::DominantBaseline::NoChange:
+      case css::computed::DominantBaseline::ResetSize:
         return DominantBaselineToAlignmentBaseline(isVerticalText, *textRenderer.Parent());
-      case DominantBaseline::Ideographic:    return AlignmentBaseline::Ideographic;
-      case DominantBaseline::Alphabetic:     return AlignmentBaseline::Alphabetic;
-      case DominantBaseline::Hanging:        return AlignmentBaseline::Hanging;
-      case DominantBaseline::Mathematical:   return AlignmentBaseline::Mathematical;
-      case DominantBaseline::Central:        return AlignmentBaseline::Central;
-      case DominantBaseline::Middle:         return AlignmentBaseline::Middle;
-      case DominantBaseline::TextAfterEdge:  return AlignmentBaseline::TextAfterEdge;
-      case DominantBaseline::TextBeforeEdge: return AlignmentBaseline::TextBeforeEdge;
-      default:                               krys_debug_assert(false); return AlignmentBaseline::Baseline;
+      case css::computed::DominantBaseline::Ideographic: return css::computed::AlignmentBaseline::Ideographic;
+      case css::computed::DominantBaseline::Alphabetic:  return css::computed::AlignmentBaseline::Alphabetic;
+      case css::computed::DominantBaseline::Hanging:     return css::computed::AlignmentBaseline::Hanging;
+      case css::computed::DominantBaseline::Mathematical:
+        return css::computed::AlignmentBaseline::Mathematical;
+      case css::computed::DominantBaseline::Central: return css::computed::AlignmentBaseline::Central;
+      case css::computed::DominantBaseline::Middle:  return css::computed::AlignmentBaseline::Middle;
+      case css::computed::DominantBaseline::TextAfterEdge:
+        return css::computed::AlignmentBaseline::TextAfterEdge;
+      case css::computed::DominantBaseline::TextBeforeEdge:
+        return css::computed::AlignmentBaseline::TextBeforeEdge;
+      default: krys_debug_assert(false); return css::computed::AlignmentBaseline::Baseline;
     }
   }
 
@@ -89,11 +92,11 @@ namespace krys::web
     auto *textRendererParent = textRenderer.Parent();
     krys_debug_assert(textRendererParent);
 
-    AlignmentBaseline baseline = textRenderer.Style().AlignmentBaseline();
-    if (baseline == AlignmentBaseline::Baseline)
+    css::computed::AlignmentBaseline baseline = textRenderer.Style().AlignmentBaseline();
+    if (baseline == css::computed::AlignmentBaseline::Baseline)
     {
       baseline = DominantBaselineToAlignmentBaseline(isVerticalText, *textRendererParent);
-      krys_debug_assert(baseline != AlignmentBaseline::Baseline);
+      krys_debug_assert(baseline != css::computed::AlignmentBaseline::Baseline);
     }
 
     const FontMetrics &fontMetrics = _font.MetricsOfPrimaryFont();
@@ -103,17 +106,17 @@ namespace krys::web
     // Note: http://wiki.apache.org/xmlgraphics-fop/LineLayout/AlignmentHandling
     switch (baseline)
     {
-      case AlignmentBaseline::BeforeEdge:
-      case AlignmentBaseline::TextBeforeEdge: return ascent;
-      case AlignmentBaseline::Middle:         return fontMetrics.XHeight.value_or(0.f) / 2;
-      case AlignmentBaseline::Central:        return (ascent - descent) / 2;
-      case AlignmentBaseline::AfterEdge:
-      case AlignmentBaseline::TextAfterEdge:
-      case AlignmentBaseline::Ideographic:    return -descent;
-      case AlignmentBaseline::Alphabetic:     return 0;
-      case AlignmentBaseline::Hanging:        return ascent * 8 / 10.f;
-      case AlignmentBaseline::Mathematical:   return ascent / 2;
-      case AlignmentBaseline::Baseline:       krys_debug_assert(false); return 0;
+      case css::computed::AlignmentBaseline::BeforeEdge:
+      case css::computed::AlignmentBaseline::TextBeforeEdge: return ascent;
+      case css::computed::AlignmentBaseline::Middle:         return fontMetrics.XHeight.value_or(0.f) / 2;
+      case css::computed::AlignmentBaseline::Central:        return (ascent - descent) / 2;
+      case css::computed::AlignmentBaseline::AfterEdge:
+      case css::computed::AlignmentBaseline::TextAfterEdge:
+      case css::computed::AlignmentBaseline::Ideographic:    return -descent;
+      case css::computed::AlignmentBaseline::Alphabetic:     return 0;
+      case css::computed::AlignmentBaseline::Hanging:        return ascent * 8 / 10.f;
+      case css::computed::AlignmentBaseline::Mathematical:   return ascent / 2;
+      case css::computed::AlignmentBaseline::Baseline:       krys_debug_assert(false); return 0;
     }
 
     krys_debug_assert(false);

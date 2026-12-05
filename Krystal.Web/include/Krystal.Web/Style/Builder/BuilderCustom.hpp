@@ -27,6 +27,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Inline/TextEdgeCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Font.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
@@ -40,7 +41,6 @@
 #include "Krystal.Web/Style/Builder/FontSizeFunctions.hpp"
 #include "Krystal.Web/Style/Computed/ComputedStyle+InitialInlines.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Inline/TextEdgeCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/CoordinatedValueListValue.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapperCSSValueConversion.hpp"
@@ -438,7 +438,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline LineHeight ForwardInheritedValue(const LineHeight &value) noexcept
+  KRYS_NODISCARD inline css::computed::LineHeight
+    ForwardInheritedValue(const css::computed::LineHeight &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -766,7 +767,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline VerticalAlign ForwardInheritedValue(const VerticalAlign &value) noexcept
+  KRYS_NODISCARD inline css::computed::VerticalAlign
+    ForwardInheritedValue(const css::computed::VerticalAlign &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -784,7 +786,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline WebkitInitialLetter ForwardInheritedValue(const WebkitInitialLetter &value) noexcept
+  KRYS_NODISCARD inline css::computed::WebkitInitialLetter
+    ForwardInheritedValue(const css::computed::WebkitInitialLetter &value) noexcept
   {
     auto copy = value;
     return copy;

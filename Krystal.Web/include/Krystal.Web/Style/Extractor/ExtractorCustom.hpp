@@ -752,8 +752,8 @@ namespace krys::web::style
     {
       return krys::SwitchOn(
         state.Style.LineHeight(), [&](const css::keywords::Normal &keyword) { return functor(keyword); },
-        [&](const LineHeight::Fixed &fixed) { return functor(fixed); },
-        [&](const LineHeight::Percentage &percentage)
+        [&](const css::computed::LineHeight::Fixed &fixed) { return functor(fixed); },
+        [&](const css::computed::LineHeight::Percentage &percentage)
         {
           // CSSValueConversion<LineHeight> will convert a percentage value to a fixed value,
           // and a number value to a percentage value. To be able to roundtrip a number value, we thus
@@ -770,7 +770,7 @@ namespace krys::web::style
           return functor(Length<css::NonNegative> {percentage.Value
                                                    * state.Style.GetFontDescription().ComputedSize / 100});
         },
-        [&](const LineHeight::Calc &calc)
+        [&](const css::computed::LineHeight::Calc &calc)
         {
           // FIXME: We pass 1.0f here to get the unzoomed value but it really is not clear why we are even
           // evaluating calc here. We should probably revisit this and figure out another way to do this.
@@ -1094,7 +1094,7 @@ namespace krys::web::style
       {
         return functor(textBoxTrim);
       }
-      if (textBoxTrim == TextBoxTrim::TrimBoth)
+      if (textBoxTrim == css::computed::TextBoxTrim::TrimBoth)
       {
         return functor(textBoxEdge);
       }

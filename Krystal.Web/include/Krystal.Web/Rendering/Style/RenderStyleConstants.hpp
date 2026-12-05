@@ -305,14 +305,6 @@ namespace krys::web
     BreakSpaces,
   };
 
-  enum class TextBoxTrim : uint8
-  {
-    None,
-    TrimStart,
-    TrimEnd,
-    TrimBoth,
-  };
-
   enum class TextEdgeOver : uint8
   {
     Text,
@@ -559,37 +551,6 @@ namespace krys::web
     Degrees180,
     Degrees270,
     Auto,
-  };
-
-  enum class AlignmentBaseline : uint8
-  {
-    Baseline,
-    BeforeEdge,
-    TextBeforeEdge,
-    Middle,
-    Central,
-    AfterEdge,
-    TextAfterEdge,
-    Ideographic,
-    Alphabetic,
-    Hanging,
-    Mathematical,
-  };
-
-  enum class DominantBaseline : uint8
-  {
-    Auto,
-    UseScript,
-    NoChange,
-    ResetSize,
-    Ideographic,
-    Alphabetic,
-    Hanging,
-    Mathematical,
-    Central,
-    Middle,
-    TextAfterEdge,
-    TextBeforeEdge,
   };
 
   enum class VectorEffect : uint8

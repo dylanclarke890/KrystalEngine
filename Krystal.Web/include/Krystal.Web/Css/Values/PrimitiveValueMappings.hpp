@@ -53,6 +53,9 @@
 #include "Krystal.Web/Css/Modules/Flexbox/Computed/FlexWrap.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/ImageRendering.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/ObjectFit.hpp"
+#include "Krystal.Web/Css/Modules/Inline/Computed/AlignmentBaseline.hpp"
+#include "Krystal.Web/Css/Modules/Inline/Computed/DominantBaseline.hpp"
+#include "Krystal.Web/Css/Modules/Inline/Computed/TextBoxTrim.hpp"
 #include "Krystal.Web/Css/Modules/Lists/Computed/ListStylePosition.hpp"
 #include "Krystal.Web/Css/Modules/Masking/Computed/MaskMode.hpp"
 #include "Krystal.Web/Css/Modules/Masking/Computed/MaskType.hpp"
@@ -220,12 +223,6 @@ namespace krys::web
 #define KRYS_MAPPING_TYPE Clear
 #define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
   CASE(None) CASE(Left) CASE(Right) CASE(InlineStart) CASE(InlineEnd) CASE(Both)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE TextBoxTrim
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(None) CASE(TrimStart) CASE(TrimEnd) CASE(TrimBoth)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
@@ -605,33 +602,8 @@ namespace krys::web
     return WindRule::NonZero;
   }
 
-#define KRYS_MAPPING_TYPE AlignmentBaseline
-#define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
-  CASE(AfterEdge)                                                                                            \
-  CASE(Alphabetic)                                                                                           \
-  CASE(Baseline)                                                                                             \
-  CASE(BeforeEdge)                                                                                           \
-  CASE(Central)                                                                                              \
-  CASE(Hanging) CASE(Ideographic) CASE(Mathematical) CASE(Middle) CASE(TextAfterEdge) CASE(TextBeforeEdge)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
 #define KRYS_MAPPING_TYPE ColorInterpolation
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(Auto) CASE(SRGB) CASE(LinearRGB)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE DominantBaseline
-#define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
-  CASE(Auto)                                                                                                 \
-  CASE(UseScript)                                                                                            \
-  CASE(NoChange)                                                                                             \
-  CASE(ResetSize)                                                                                            \
-  CASE(Central)                                                                                              \
-  CASE(Middle)                                                                                               \
-  CASE(TextBeforeEdge) CASE(TextAfterEdge) CASE(Ideographic) CASE(Alphabetic) CASE(Hanging) CASE(Mathematical)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH

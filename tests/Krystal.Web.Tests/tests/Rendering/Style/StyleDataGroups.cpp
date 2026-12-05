@@ -75,7 +75,7 @@ namespace krys::web::tests
   {
     auto parent = StyleInheritedData::Create();
     parent->Color = Colour {Colour::white};
-    parent->LineHeight = style::LineHeight {20_css_px};
+    parent->LineHeight = css::computed::LineHeight {20_css_px};
 
     auto child = StyleInheritedData::Create();
     CHECK_FALSE(child->FastPathInheritedEqual(*parent));

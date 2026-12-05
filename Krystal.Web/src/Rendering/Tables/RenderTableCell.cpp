@@ -587,7 +587,7 @@ namespace krys::web
       {
         // Do nothing.
       },
-      [&](const style::VerticalAlign::Length &) { applyStandard(); });
+      [&](const css::computed::VerticalAlign::Length &) { applyStandard(); });
 
     auto intrinsicPaddingAfter =
       heightConstraint - borderBoxLogicalHeightWithoutIntrinsicPadding - intrinsicPaddingBefore;

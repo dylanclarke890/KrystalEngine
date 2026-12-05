@@ -26,12 +26,13 @@
 
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'line-height'> = normal | <number [0,∞]> | <length-percentage [0,∞]>
   // NOTE: <number [0,∞]> gets converted to <length-percentage [0,∞]>.
   // https://drafts.csswg.org/css-inline/#propdef-line-height
-  struct LineHeight : LengthWrapperBase<LengthPercentage<css::NonNegativeUnzoomed>, css::keywords::Normal>
+  struct LineHeight
+      : style::LengthWrapperBase<style::LengthPercentage<css::NonNegativeUnzoomed>, css::keywords::Normal>
   {
     using Base::Base;
 
@@ -49,32 +50,38 @@ namespace krys::web::style
         [&](const Calc &) -> size_t { return CombineFastHashes(3); });
     }
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<LineHeight>
+  struct CSSValueConversion<css::computed::LineHeight>
   {
-    KRYS_NODISCARD LineHeight operator()(BuilderState &, const css::Value &,
-                                         float multiplier = 1.0f) noexcept;
+    KRYS_NODISCARD css::computed::LineHeight operator()(BuilderState &, const css::Value &,
+                                                        float multiplier = 1.0f) noexcept;
 
-    KRYS_NODISCARD LineHeight operator()(BuilderState &, const css::PrimitiveValue &,
-                                         float multiplier = 1.0f) noexcept;
+    KRYS_NODISCARD css::computed::LineHeight operator()(BuilderState &, const css::PrimitiveValue &,
+                                                        float multiplier = 1.0f) noexcept;
   };
 
   // MARK: - Blending
 
   template <>
-  struct Blending<LineHeight>
+  struct Blending<css::computed::LineHeight>
   {
-    KRYS_NODISCARD static bool CanBlend(const LineHeight &, const LineHeight &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const css::computed::LineHeight &,
+                                        const css::computed::LineHeight &) noexcept;
 
-    KRYS_NODISCARD static bool RequiresInterpolationForAccumulativeIteration(const LineHeight &,
-                                                                             const LineHeight &) noexcept;
+    KRYS_NODISCARD static bool
+      RequiresInterpolationForAccumulativeIteration(const css::computed::LineHeight &,
+                                                    const css::computed::LineHeight &) noexcept;
 
-    KRYS_NODISCARD static LineHeight Blend(const LineHeight &, const LineHeight &,
-                                           const BlendingContext &) noexcept;
+    KRYS_NODISCARD static css::computed::LineHeight Blend(const css::computed::LineHeight &,
+                                                          const css::computed::LineHeight &,
+                                                          const BlendingContext &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::LineHeight)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::LineHeight)

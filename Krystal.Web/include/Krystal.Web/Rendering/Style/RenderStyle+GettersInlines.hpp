@@ -171,7 +171,7 @@ namespace krys::web
     return _computedStyle.ComputedLineHeight();
   }
 
-  inline float RenderStyle::ComputeLineHeight(const style::LineHeight &lineHeight) const noexcept
+  inline float RenderStyle::ComputeLineHeight(const css::computed::LineHeight &lineHeight) const noexcept
   {
     return _computedStyle.ComputeLineHeight(lineHeight);
   }

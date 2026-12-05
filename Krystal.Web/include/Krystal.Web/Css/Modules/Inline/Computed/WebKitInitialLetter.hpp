@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'-webkit-initial-letter'> = normal | <number [0,∞]>{1,2}@(default=previous)
   // NOTE: There is a standard `initial-letter` property with a different grammar that is not yet implemented.
@@ -37,12 +37,13 @@ namespace krys::web::style
     {
     }
 
-    constexpr WebkitInitialLetter(Number<css::NonNegative, float> height) noexcept : _value {height, height}
+    constexpr WebkitInitialLetter(style::Number<css::NonNegative, float> height) noexcept
+        : _value {height, height}
     {
     }
 
-    constexpr WebkitInitialLetter(Number<css::NonNegative, float> height,
-                                  Number<css::NonNegative, float> drop) noexcept
+    constexpr WebkitInitialLetter(style::Number<css::NonNegative, float> height,
+                                  style::Number<css::NonNegative, float> drop) noexcept
         : _value {height, drop}
     {
     }
@@ -77,16 +78,19 @@ namespace krys::web::style
     KRYS_NODISCARD bool operator==(const WebkitInitialLetter &) const noexcept = default;
 
   private:
-    css::MinimallySerialisingSpaceSeparatedPair<Number<css::NonNegative, float>> _value {0, 0};
-  };
-
-  // MARK: - Conversion
-
-  template <>
-  struct CSSValueConversion<WebkitInitialLetter>
-  {
-    KRYS_NODISCARD WebkitInitialLetter operator()(BuilderState &, const css::Value &) noexcept;
+    css::MinimallySerialisingSpaceSeparatedPair<style::Number<css::NonNegative, float>> _value {0, 0};
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::WebkitInitialLetter)
+namespace krys::web::style
+{
+  // MARK: - Conversion
+
+  template <>
+  struct CSSValueConversion<css::computed::WebkitInitialLetter>
+  {
+    KRYS_NODISCARD css::computed::WebkitInitialLetter operator()(BuilderState &, const css::Value &) noexcept;
+  };
+}
+
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::WebkitInitialLetter)

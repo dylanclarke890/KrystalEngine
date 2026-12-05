@@ -26,10 +26,10 @@
 
 #include "Krystal.Core/Memory/DataRef.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
+#include "Krystal.Web/Css/Modules/Inline/Computed/LineHeight.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/BorderSpacing.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Rendering/Style/StyleFontData.hpp"
-#include "Krystal.Web/Style/Values/Inline/LineHeight.hpp"
 
 namespace krys::web
 {
@@ -56,7 +56,7 @@ namespace krys::web
 
     css::computed::BorderSpacing BorderSpacing;
 
-    style::LineHeight LineHeight;
+    css::computed::LineHeight LineHeight;
 
     DataRef<StyleFontData> FontData;
     Colour Color;

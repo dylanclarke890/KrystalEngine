@@ -29,9 +29,9 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Modules/Inline/Computed/TextBoxEdge.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Layout/Floats/PlacedFloats.hpp"
-#include "Krystal.Web/Style/Values/Inline/TextBoxEdge.hpp"
 
 namespace krys::web::layout
 {
@@ -95,13 +95,14 @@ namespace krys::web::layout
     PlacedFloats &_placedFloats;
     Maybe<LineClamp> _lineClamp;
     TextBoxTrim _textBoxTrim;
-    style::TextBoxEdge _textBoxEdge;
+    css::computed::TextBoxEdge _textBoxEdge;
     Maybe<LayoutUnit> _intrusiveInitialLetterLogicalBottom;
     MarginState _marginState;
 
   public:
     BlockLayoutState(PlacedFloats &placedFloats, MarginState marginState, Maybe<LineClamp> lineClamp = null,
-                     TextBoxTrim textBoxTrim = {}, style::TextBoxEdge textBoxEdge = css::keywords::Auto {},
+                     TextBoxTrim textBoxTrim = {},
+                     css::computed::TextBoxEdge textBoxEdge = css::keywords::Auto {},
                      Maybe<LayoutUnit> intrusiveInitialLetterLogicalBottom = null) noexcept
         : _placedFloats(placedFloats), _lineClamp(lineClamp), _textBoxTrim(textBoxTrim),
           _textBoxEdge(textBoxEdge),
@@ -129,7 +130,7 @@ namespace krys::web::layout
       return _textBoxTrim;
     }
 
-    KRYS_NODISCARD style::TextBoxEdge GetTextBoxEdge() const noexcept
+    KRYS_NODISCARD css::computed::TextBoxEdge GetTextBoxEdge() const noexcept
     {
       return _textBoxEdge;
     }

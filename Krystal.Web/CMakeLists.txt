@@ -545,6 +545,17 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Images/Computed/ObjectPosition.hpp
   include/Krystal.Web/Css/Modules/Images/ImagesParsing.hpp
   include/Krystal.Web/Css/Modules/Images/Specified/Gradient.hpp
+  include/Krystal.Web/Css/Modules/Inline/Computed/AlignmentBaseline.hpp
+  include/Krystal.Web/Css/Modules/Inline/Computed/DominantBaseline.hpp
+  include/Krystal.Web/Css/Modules/Inline/Computed/LineFitEdge.hpp
+  include/Krystal.Web/Css/Modules/Inline/Computed/LineHeight.hpp
+  include/Krystal.Web/Css/Modules/Inline/Computed/TextBoxEdge.hpp
+  include/Krystal.Web/Css/Modules/Inline/Computed/TextBoxTrim.hpp
+  include/Krystal.Web/Css/Modules/Inline/Computed/TextEdge.hpp
+  include/Krystal.Web/Css/Modules/Inline/Computed/VerticalAlign.hpp
+  include/Krystal.Web/Css/Modules/Inline/Computed/WebKitInitialLetter.hpp
+  include/Krystal.Web/Css/Modules/Inline/InlineParsing.hpp
+  include/Krystal.Web/Css/Modules/Inline/TextEdgeCSSValueConversion.hpp
   include/Krystal.Web/Css/Modules/Lists/Computed/ListStylePosition.hpp
   include/Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp
   include/Krystal.Web/Css/Modules/Lists/ListsParsing.hpp
@@ -834,7 +845,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Properties/Consumers/Font.hpp
   include/Krystal.Web/Css/Properties/Consumers/FrequencyDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/Ident.hpp
-  include/Krystal.Web/Css/Properties/Consumers/Inline.hpp
   include/Krystal.Web/Css/Properties/Consumers/IntegerDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/KeywordDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/LengthDefinitions.hpp
@@ -1144,6 +1154,10 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Images/Computed/ImageWrapper.cpp
   src/Css/Modules/Images/ImagesParsing.cpp
   src/Css/Modules/Images/Specified/Gradient.cpp
+  src/Css/Modules/Inline/Computed/LineHeight.cpp
+  src/Css/Modules/Inline/Computed/VerticalAlign.cpp
+  src/Css/Modules/Inline/Computed/WebKitInitialLetter.cpp
+  src/Css/Modules/Inline/InlineParsing.cpp
   src/Css/Modules/Lists/Computed/ListStyleType.cpp
   src/Css/Modules/Lists/ListsParsing.cpp
   src/Css/Modules/Masking/Computed/Clip.cpp
@@ -1331,7 +1345,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Properties/Consumers/Attr.cpp
   src/Css/Properties/Consumers/Font.cpp
   src/Css/Properties/Consumers/Ident.cpp
-  src/Css/Properties/Consumers/Inline.cpp
   src/Css/Properties/Consumers/Percentage.cpp
   src/Css/Properties/Consumers/Position.cpp
   src/Css/Properties/Consumers/PositionTry.cpp
@@ -3547,13 +3560,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/Fonts/FontVariationSettings.hpp
   include/Krystal.Web/Style/Values/Fonts/FontWeight.hpp
   include/Krystal.Web/Style/Values/Fonts/FontWidth.hpp
-  include/Krystal.Web/Style/Values/Inline/LineFitEdge.hpp
-  include/Krystal.Web/Style/Values/Inline/LineHeight.hpp
-  include/Krystal.Web/Style/Values/Inline/TextBoxEdge.hpp
-  include/Krystal.Web/Style/Values/Inline/TextEdge.hpp
-  include/Krystal.Web/Style/Values/Inline/TextEdgeCSSValueConversion.hpp
-  include/Krystal.Web/Style/Values/Inline/VerticalAlign.hpp
-  include/Krystal.Web/Style/Values/Inline/WebKitInitialLetter.hpp
   include/Krystal.Web/Style/Values/Multicol/ColumnCount.hpp
   include/Krystal.Web/Style/Values/Multicol/ColumnWidth.hpp
   include/Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp
@@ -3697,9 +3703,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/Fonts/FontVariationSettings.cpp
   src/Style/Values/Fonts/FontWeight.cpp
   src/Style/Values/Fonts/FontWidth.cpp
-  src/Style/Values/Inline/LineHeight.cpp
-  src/Style/Values/Inline/VerticalAlign.cpp
-  src/Style/Values/Inline/WebKitInitialLetter.cpp
   src/Style/Values/Multicol/ColumnCount.cpp
   src/Style/Values/Multicol/ColumnWidth.cpp
   src/Style/Values/NonStandard/WebKitLocale.cpp

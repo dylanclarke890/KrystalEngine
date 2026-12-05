@@ -121,7 +121,7 @@ namespace krys::web::style
 
     KRYS_NODISCARD float ComputedLineHeight() const noexcept;
 
-    KRYS_NODISCARD float ComputeLineHeight(const style::LineHeight &) const noexcept;
+    KRYS_NODISCARD float ComputeLineHeight(const css::computed::LineHeight &) const noexcept;
 
     // MARK: - Non-property initial values.
 

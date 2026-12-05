@@ -25,10 +25,10 @@
  */
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLevelBox.hpp"
+#include "Krystal.Web/Css/Modules/Inline/Computed/VerticalAlign.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Values/Inline/VerticalAlign.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 
 namespace krys::web::layout
@@ -37,11 +37,11 @@ namespace krys::web::layout
   {
     template <typename PreferredLineHeightFunctor>
     KRYS_NODISCARD InlineLevelBox::VerticalAlignment
-      ToInlineBoxLevelVerticalAlign(const style::VerticalAlign &verticalAlign,
+      ToInlineBoxLevelVerticalAlign(const css::computed::VerticalAlign &verticalAlign,
                                     PreferredLineHeightFunctor &&preferredLineHeightFunctor) noexcept
     {
       return verticalAlign.SwitchOn(
-        [&](const style::VerticalAlign::Length &length) -> InlineLevelBox::VerticalAlignment
+        [&](const css::computed::VerticalAlign::Length &length) -> InlineLevelBox::VerticalAlignment
         {
           return style::Evaluate<InlineLayoutUnit>(
             length, std::forward<PreferredLineHeightFunctor>(preferredLineHeightFunctor),
@@ -116,11 +116,11 @@ namespace krys::web::layout
 
     return krys::SwitchOn(
       *_style.LineHeight, [&](const css::keywords::Normal &) -> InlineLayoutUnit { return 0; },
-      [&](const style::LineHeight::Fixed &fixed) -> InlineLayoutUnit
+      [&](const css::computed::LineHeight::Fixed &fixed) -> InlineLayoutUnit
       { return style::Evaluate<InlineLayoutUnit>(fixed, _style.ZoomFactor); },
-      [&](const style::LineHeight::Percentage &percentage) -> InlineLayoutUnit
+      [&](const css::computed::LineHeight::Percentage &percentage) -> InlineLayoutUnit
       { return style::Evaluate<LayoutUnit>(percentage, LayoutUnit {FontSize()}).ToFloat(); },
-      [&](const style::LineHeight::Calc &calc) -> InlineLayoutUnit
+      [&](const css::computed::LineHeight::Calc &calc) -> InlineLayoutUnit
       { return style::Evaluate<LayoutUnit>(calc, LayoutUnit {FontSize()}, _style.ZoomFactor).ToFloat(); });
   }
 

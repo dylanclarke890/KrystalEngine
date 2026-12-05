@@ -23,7 +23,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Inline/WebKitInitialLetter.hpp"
+#include "Krystal.Web/Css/Modules/Inline/Computed/WebKitInitialLetter.hpp"
 
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
@@ -32,9 +32,9 @@
 namespace krys::web::style
 {
   // MARK: - Conversion
-
-  WebkitInitialLetter CSSValueConversion<WebkitInitialLetter>::operator()(BuilderState &state,
-                                                                          const css::Value &value) noexcept
+  css::computed::WebkitInitialLetter
+    CSSValueConversion<css::computed::WebkitInitialLetter>::operator()(BuilderState &state,
+                                                                       const css::Value &value) noexcept
   {
     if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
     {

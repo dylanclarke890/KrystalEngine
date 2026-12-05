@@ -134,10 +134,10 @@ namespace krys::web::layout
       auto inlineBoxTextBoxTrim = inlineBox.GetTextBoxTrim();
       auto ascent = [&]() -> InlineLayoutUnit
       {
-        auto textBoxEdge =
-          inlineBoxTextBoxTrim == TextBoxTrim::TrimStart || inlineBoxTextBoxTrim == TextBoxTrim::TrimBoth
-            ? inlineBox.GetTextBoxEdge().TryTextEdgePair()
-            : null;
+        auto textBoxEdge = inlineBoxTextBoxTrim == css::computed::TextBoxTrim::TrimStart
+                               || inlineBoxTextBoxTrim == css::computed::TextBoxTrim::TrimBoth
+                             ? inlineBox.GetTextBoxEdge().TryTextEdgePair()
+                             : null;
         if (!textBoxEdge)
         {
           return InlineFormattingUtils::Ascent(fontMetrics, fontBaseline, inlineBox);
@@ -147,10 +147,10 @@ namespace krys::web::layout
 
       auto descent = [&]() -> InlineLayoutUnit
       {
-        auto textBoxEdge =
-          inlineBoxTextBoxTrim == TextBoxTrim::TrimEnd || inlineBoxTextBoxTrim == TextBoxTrim::TrimBoth
-            ? inlineBox.GetTextBoxEdge().TryTextEdgePair()
-            : null;
+        auto textBoxEdge = inlineBoxTextBoxTrim == css::computed::TextBoxTrim::TrimEnd
+                               || inlineBoxTextBoxTrim == css::computed::TextBoxTrim::TrimBoth
+                             ? inlineBox.GetTextBoxEdge().TryTextEdgePair()
+                             : null;
         if (!textBoxEdge)
         {
           return InlineFormattingUtils::Descent(fontMetrics, fontBaseline, inlineBox);
@@ -160,8 +160,9 @@ namespace krys::web::layout
       return {ascent(), descent()};
     }
 
-    KRYS_NODISCARD style::TextEdgePair EffectiveTextBoxEdge(const InlineLevelBox &rootInlineBox,
-                                                            const BlockLayoutState &blockLayoutState) noexcept
+    KRYS_NODISCARD css::computed::TextEdgePair
+      EffectiveTextBoxEdge(const InlineLevelBox &rootInlineBox,
+                           const BlockLayoutState &blockLayoutState) noexcept
     {
       // TextBoxEdge property specifies the metrics to use for text-box-trim effects. Values have the same
       // meanings as for line-fit-edge; the auto keyword uses the value of line-fit-edge on the root inline of
@@ -175,7 +176,7 @@ namespace krys::web::layout
       {
         return *edgePair;
       }
-      return style::TextEdgePair {TextEdgeOver::Text, TextEdgeUnder::Text};
+      return css::computed::TextEdgePair {TextEdgeOver::Text, TextEdgeUnder::Text};
     }
   }
 

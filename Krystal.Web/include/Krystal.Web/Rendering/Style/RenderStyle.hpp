@@ -231,7 +231,7 @@ namespace krys::web
 
     KRYS_NODISCARD inline float ComputedLineHeight() const noexcept;
 
-    KRYS_NODISCARD inline float ComputeLineHeight(const style::LineHeight &) const noexcept;
+    KRYS_NODISCARD inline float ComputeLineHeight(const css::computed::LineHeight &) const noexcept;
 
     KRYS_NODISCARD LayoutBoxExtent ImageOutsets(const css::computed::BorderImage &) const noexcept;
 

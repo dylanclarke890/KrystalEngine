@@ -1,5 +1,6 @@
 ﻿/*
- * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
+ * Copyright (C) 2016-2023 Apple Inc. All rights reserved.
+ * Copyright (C) 2024 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -24,21 +25,30 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Inline/TextEdge.hpp"
+#include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Web/Css/Values/Value.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  // <'line-fit-edge'> = leading | <text-edge>
-  // https://drafts.csswg.org/css-inline-3/#propdef-line-fit-edge
-  struct LineFitEdge : TextEdge<css::keywords::Leading>
+  class PropertyShorthand;
+  struct PropertyParserResult;
+  struct PropertyParserState;
+  class TokenRange;
+
+  namespace parse_property
   {
-    using Base::Base;
+    // MARK: <'line-fit-edge'> consuming
+    // https://drafts.csswg.org/css-inline-3/#propdef-line-fit-edge
+    KRYS_NODISCARD RefPtr<Value> ConsumeLineFitEdge(TokenRange &tokens, PropertyParserState &state) noexcept;
 
-    KRYS_NODISCARD constexpr bool IsLeading() const noexcept
-    {
-      return IsKeyword();
-    }
-  };
+    // MARK: <'text-box-edge'> consuming
+    // https://drafts.csswg.org/css-inline-3/#propdef-text-box-edge
+    KRYS_NODISCARD RefPtr<Value> ConsumeTextBoxEdge(TokenRange &tokens, PropertyParserState &state) noexcept;
+
+    /// @brief Parses the `text-box` shorthand into its longhands.
+    // https://drafts.csswg.org/css-inline-3/#propdef-text-box
+    KRYS_NODISCARD bool ConsumeTextBoxShorthand(TokenRange &tokens, PropertyParserState &state,
+                                                const PropertyShorthand &shorthand,
+                                                PropertyParserResult &result) noexcept;
+  }
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::LineFitEdge)

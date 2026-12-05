@@ -24,13 +24,13 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Inline/Computed/TextEdge.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Values/Inline/TextEdge.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 
 namespace krys::web::style
 {
-  template <TextEdgeDerived T>
+  template <css::computed::TextEdgeDerived T>
   struct CSSValueConversion<T>
   {
     KRYS_NODISCARD T operator()(BuilderState &state, const css::Value &value) noexcept

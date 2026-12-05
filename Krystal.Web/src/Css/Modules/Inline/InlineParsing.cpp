@@ -23,10 +23,13 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Properties/Consumers/Inline.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Inline/InlineParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/Css/Properties/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
 
@@ -99,5 +102,62 @@ namespace krys::web::css::parse_property
     }
 
     return ConsumeTextEdge(tokens);
+  }
+
+  bool ConsumeTextBoxShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
+                               PropertyParserResult &result) noexcept
+  {
+    if (tokens.Peek().ValueId() == ValueId::Normal)
+    {
+      // if the single keyword normal is specified, it sets text-box-trim to none and text-box-edge to auto.
+      result.AddPropertyForCurrentShorthand(state, PropertyId::TextBoxTrim,
+                                            PrimitiveValue::Create(ValueId::None));
+      result.AddPropertyForCurrentShorthand(state, PropertyId::TextBoxEdge,
+                                            PrimitiveValue::Create(ValueId::Auto));
+
+      DiscardIdent(tokens);
+      return tokens.IsAtEnd();
+    }
+
+    RefPtr<Value> textBoxTrim;
+    RefPtr<Value> textBoxEdge;
+
+    for (size_t propertiesParsed = 0uz; propertiesParsed < 2uz && !tokens.IsAtEnd(); ++propertiesParsed)
+    {
+      if (!textBoxTrim && (textBoxTrim = PropertyParsing::ConsumeTextBoxTrim(tokens)))
+      {
+        continue;
+      }
+
+      if (!textBoxEdge && (textBoxEdge = ConsumeTextBoxEdge(tokens, state)))
+      {
+        continue;
+      }
+
+      // There has to be at least one valid longhand.
+      return false;
+    }
+
+    if (!tokens.IsAtEnd())
+    {
+      return false;
+    }
+
+    // Omitting the text-box-edge value sets it to auto (the initial value)
+    if (!textBoxEdge)
+    {
+      textBoxEdge = PrimitiveValue::Create(ValueId::Auto);
+    }
+
+    // Omitting the text-box-trim value sets it to both (not the initial value)
+    if (!textBoxTrim)
+    {
+      textBoxTrim = PrimitiveValue::Create(ValueId::TrimBoth);
+    }
+
+    result.AddPropertyForCurrentShorthand(state, PropertyId::TextBoxTrim, krys::move(textBoxTrim));
+    result.AddPropertyForCurrentShorthand(state, PropertyId::TextBoxEdge, krys::move(textBoxEdge));
+
+    return true;
   }
 }

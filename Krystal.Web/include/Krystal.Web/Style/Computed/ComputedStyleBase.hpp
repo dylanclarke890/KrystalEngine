@@ -48,6 +48,9 @@
 #include "Krystal.Web/Css/Modules/Grid/Computed/GridAutoFlow.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/ImageRendering.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/ObjectFit.hpp"
+#include "Krystal.Web/Css/Modules/Inline/Computed/AlignmentBaseline.hpp"
+#include "Krystal.Web/Css/Modules/Inline/Computed/DominantBaseline.hpp"
+#include "Krystal.Web/Css/Modules/Inline/Computed/TextBoxTrim.hpp"
 #include "Krystal.Web/Css/Modules/Lists/Computed/ListStylePosition.hpp"
 #include "Krystal.Web/Css/Modules/Masking/Computed/MaskType.hpp"
 #include "Krystal.Web/Css/Modules/MathML/Computed/MathShift.hpp"
@@ -195,6 +198,8 @@ namespace krys::web
     struct JustifyItems;
     struct JustifySelf;
     struct LetterSpacing;
+    struct LineFitEdge;
+    struct LineHeight;
     struct LineWidth;
     struct ListStyleType;
     struct MarginEdge;
@@ -233,6 +238,7 @@ namespace krys::web
     struct StrokeWidth;
     struct TabSize;
     struct TextAutospace;
+    struct TextBoxEdge;
     struct TextDecorationLine;
     struct TextDecorationThickness;
     struct TextEmphasisPosition;
@@ -248,6 +254,8 @@ namespace krys::web
     struct TransformOrigin;
     struct Transition;
     struct Translate;
+    struct VerticalAlign;
+    struct WebkitInitialLetter;
     struct Widows;
     struct WillChange;
     struct WordSpacing;
@@ -309,8 +317,6 @@ namespace krys::web
     struct FontWeight;
     struct FontWidth;
     struct InsetEdge;
-    struct LineFitEdge;
-    struct LineHeight;
     struct NameScope;
     struct Position;
     struct PositionAnchor;
@@ -338,12 +344,9 @@ namespace krys::web
     struct SVGRadiusComponent;
     struct SVGStrokeDasharray;
     struct SVGStrokeDashoffset;
-    struct TextBoxEdge;
     struct TextSizeAdjust;
-    struct VerticalAlign;
     struct ViewTimelineInsets;
     struct ViewTimelines;
-    struct WebkitInitialLetter;
     struct WebkitLineBoxContain;
     struct WebkitLocale;
     struct ZoomFactor;
@@ -627,7 +630,7 @@ namespace krys::web
 
       KRYS_NODISCARD inline WebkitLocale ComputedLocale() const noexcept;
 
-      KRYS_NODISCARD const LineHeight &SpecifiedLineHeight() const noexcept;
+      KRYS_NODISCARD const css::computed::LineHeight &SpecifiedLineHeight() const noexcept;
 
       void SetLetterSpacingFromAnimation(css::computed::LetterSpacing) noexcept;
 

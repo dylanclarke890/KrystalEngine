@@ -261,7 +261,7 @@ namespace krys::web
 
     KRYS_NODISCARD inline style::WebkitLocale ComputedLocale() const noexcept;
 
-    KRYS_NODISCARD inline const style::LineHeight &SpecifiedLineHeight() const noexcept;
+    KRYS_NODISCARD inline const css::computed::LineHeight &SpecifiedLineHeight() const noexcept;
 
     inline void SetLetterSpacingFromAnimation(css::computed::LetterSpacing) noexcept;
 

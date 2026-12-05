@@ -24,21 +24,33 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Inline/TextEdge.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Values/KeywordMappings.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  // <'text-box-edge'> = auto | <text-edge>
-  // https://drafts.csswg.org/css-inline-3/#propdef-text-box-edge
-  struct TextBoxEdge : TextEdge<css::keywords::Auto>
+  /// @brief Whether a block trims the half-leading above its first line and below its last.
+  // <'text-box-trim'> = none | trim-start | trim-end | trim-both
+  // https://drafts.csswg.org/css-inline-3/#propdef-text-box-trim
+  enum class TextBoxTrim : uint8
   {
-    using Base::Base;
-
-    KRYS_NODISCARD constexpr bool IsAuto() const noexcept
-    {
-      return IsKeyword();
-    }
+    None,
+    TrimStart,
+    TrimEnd,
+    TrimBoth,
   };
+
+  consteval TextBoxTrim MaxEnumValue(TextBoxTrim) noexcept
+  {
+    return TextBoxTrim::TrimBoth;
+  }
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::TextBoxEdge)
+namespace krys::web
+{
+#define KRYS_MAPPING_TYPE css::computed::TextBoxTrim
+#define KRYS_MAPPING_FOR_EACH(CASE) CASE(None) CASE(TrimStart) CASE(TrimEnd) CASE(TrimBoth)
+  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
+#undef KRYS_MAPPING_TYPE
+#undef KRYS_MAPPING_FOR_EACH
+}

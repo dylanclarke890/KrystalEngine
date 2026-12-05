@@ -429,7 +429,8 @@ namespace krys::web
       return 0.f;
     }
 
-    if (style.TextBoxTrim() != TextBoxTrim::TrimStart && style.TextBoxTrim() != TextBoxTrim::TrimBoth)
+    if (style.TextBoxTrim() != css::computed::TextBoxTrim::TrimStart
+        && style.TextBoxTrim() != css::computed::TextBoxTrim::TrimBoth)
     {
       return 0.f;
     }
