@@ -36,6 +36,7 @@
 #include "Krystal.Web/Css/Modules/Easing/EasingParsing.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnitValue.hpp"
+#include "Krystal.Web/Css/Modules/WillChange/Computed/WillChange.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Animations.hpp"
 #include "Krystal.Web/Css/Properties/ImmutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Properties/Property.hpp"
@@ -74,7 +75,6 @@
 #include "Krystal.Web/Style/Values/Fonts/FontWeight.hpp"
 #include "Krystal.Web/Style/Values/Transforms/Rotate.hpp"
 #include "Krystal.Web/Style/Values/Transforms/Transform.hpp"
-#include "Krystal.Web/Style/Values/WillChange/WillChange.hpp"
 #include <algorithm>
 #include <charconv>
 #include <cmath>
@@ -1789,7 +1789,8 @@ namespace krys::web
     for (const auto &property : _blendingKeyframes.Properties())
     {
       if (const auto *propertyId = std::get_if<css::PropertyId>(&property);
-          propertyId && style::WillChangeAnimatableFeature::PropertyCreatesStackingContext(*propertyId))
+          propertyId
+          && css::computed::WillChangeAnimatableFeature::PropertyCreatesStackingContext(*propertyId))
       {
         _triggersStackingContext = true;
         break;

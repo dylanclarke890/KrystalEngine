@@ -23,11 +23,11 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Properties/Consumers/WillChange.hpp"
-#include "Krystal.Web/Css/Syntax/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Modules/WillChange/WillChangeParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Primitives.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Syntax/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValueListBuilder.hpp"

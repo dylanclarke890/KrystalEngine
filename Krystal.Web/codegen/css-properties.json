@@ -8142,7 +8142,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::WillChange",
+        "render-style-type": "css::computed::WillChange",
         "parser-function": "ConsumeWillChange",
         "parser-grammar": "auto | [ scroll-position | contents | <custom-ident excluding=will-change,none,all,auto,scroll-position,contents> ]#",
         "parser-grammar-unused": true,
@@ -8150,7 +8150,7 @@
       },
       "specification": {
         "module": "css-will-change",
-        "url": "https://www.w3.org/TR/css-will-change/#propdef-will-change"
+        "url": "https://drafts.csswg.org/css-will-change-1/#propdef-will-change"
       }
     },
     "word-break": {

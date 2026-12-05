@@ -247,6 +247,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/TypedOM/CSSUnparsedValue.cpp
   tests/Css/Modules/TypedOM/StylePropertyMap.cpp
   tests/Css/Modules/TypedOM/Transform/CSSTransformValue.cpp
+  tests/Css/Modules/WillChange/WillChangeParsing.cpp
   tests/Css/Rules/StyleSheetContents.cpp
   tests/Geometry/DOMMatrix.cpp
   tests/Geometry/DOMPoint.cpp
@@ -284,7 +285,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Properties/Consumers/UI.cpp
   tests/Css/Properties/Consumers/UnicodeRange.cpp
   tests/Css/Properties/Consumers/Url.cpp
-  tests/Css/Properties/Consumers/WillChange.cpp
   tests/Css/Properties/Property.cpp
   tests/Css/Properties/PropertyInitialValues.cpp
   tests/Css/Properties/PropertyParser.cpp

@@ -23,17 +23,16 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/WillChange/WillChange.hpp"
+#include "Krystal.Web/Css/Modules/WillChange/Computed/WillChange.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include <algorithm>
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // MARK: WillChangeAnimatableFeature
-
   WillChangeAnimatableFeature::WillChangeAnimatableFeature(Feature willChange,
                                                            css::PropertyId willChangeProperty) noexcept
   {
@@ -110,14 +109,6 @@ namespace krys::web::style
     }
   }
 
-  // MARK: WillChangeAnimatableFeatures::Data
-
-  bool WillChangeAnimatableFeatures::Data::operator==(
-    const WillChangeAnimatableFeatures::Data &other) const noexcept
-  {
-    return _animatableFeatures == other._animatableFeatures;
-  }
-
   bool WillChangeAnimatableFeatures::Data::ContainsScrollPosition() const noexcept
   {
     return std::ranges::any_of(_animatableFeatures, [](const auto &feature)
@@ -179,9 +170,20 @@ namespace krys::web::style
       | WillChangeAnimatableFeature::PropertyTriggersCompositingOnBoxesOnly(propertyId);
   }
 
-  // MARK: - Conversion
+  // MARK: WillChangeAnimatableFeatures::Data
+  bool WillChangeAnimatableFeatures::Data::operator==(
+    const WillChangeAnimatableFeatures::Data &other) const noexcept
+  {
+    return _animatableFeatures == other._animatableFeatures;
+  }
+}
 
-  WillChange CSSValueConversion<WillChange>::operator()(BuilderState &state, const css::Value &value) noexcept
+namespace krys::web::style
+{
+  // MARK: - Conversion
+  css::computed::WillChange
+    CSSValueConversion<css::computed::WillChange>::operator()(BuilderState &state,
+                                                              const css::Value &value) noexcept
   {
     // FIXME: This should also be storing <custom-ident> values that aren't valid css::PropertyIds for
     // computed value serialization.
@@ -195,17 +197,19 @@ namespace krys::web::style
       {
         case css::ValueId::Auto: return css::keywords::Auto {};
         case css::ValueId::ScrollPosition:
-          return WillChangeAnimatableFeatures {WillChangeAnimatableFeature::Feature::ScrollPosition};
+          return css::computed::WillChangeAnimatableFeatures {
+            css::computed::WillChangeAnimatableFeature::Feature::ScrollPosition};
         case css::ValueId::Contents:
-          return WillChangeAnimatableFeatures {WillChangeAnimatableFeature::Feature::Contents};
+          return css::computed::WillChangeAnimatableFeatures {
+            css::computed::WillChangeAnimatableFeature::Feature::Contents};
         default:
         {
           if (primitiveValue->IsPropertyId())
           {
             if (auto propertyId = primitiveValue->PropertyId(); css::IsExposed(propertyId, &settings))
             {
-              return WillChangeAnimatableFeatures {WillChangeAnimatableFeature::Feature::Property,
-                                                   propertyId};
+              return css::computed::WillChangeAnimatableFeatures {
+                css::computed::WillChangeAnimatableFeature::Feature::Property, propertyId};
             }
           }
 
@@ -220,23 +224,25 @@ namespace krys::web::style
       return css::keywords::Auto {};
     }
 
-    auto result = WillChangeAnimatableFeatures {};
+    auto result = css::computed::WillChangeAnimatableFeatures {};
 
     for (const auto &item : *list)
     {
       switch (item.ValueId())
       {
         case css::ValueId::ScrollPosition:
-          result.AddFeature(WillChangeAnimatableFeature::Feature::ScrollPosition);
+          result.AddFeature(css::computed::WillChangeAnimatableFeature::Feature::ScrollPosition);
           break;
-        case css::ValueId::Contents: result.AddFeature(WillChangeAnimatableFeature::Feature::Contents); break;
+        case css::ValueId::Contents:
+          result.AddFeature(css::computed::WillChangeAnimatableFeature::Feature::Contents);
+          break;
         default:
         {
           if (item.IsPropertyId())
           {
             if (auto propertyId = item.PropertyId(); css::IsExposed(propertyId, &settings))
             {
-              result.AddFeature(WillChangeAnimatableFeature::Feature::Property, propertyId);
+              result.AddFeature(css::computed::WillChangeAnimatableFeature::Feature::Property, propertyId);
               break;
             }
           }

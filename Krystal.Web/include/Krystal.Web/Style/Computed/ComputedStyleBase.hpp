@@ -158,6 +158,7 @@ namespace krys::web
     struct ScrollbarColor;
     struct ScrollbarGutter;
     struct Widows;
+    struct WillChange;
     struct ZIndex;
 
     enum class ScrollbarWidth : uint8;
@@ -287,7 +288,6 @@ namespace krys::web
     struct WebkitInitialLetter;
     struct WebkitLineBoxContain;
     struct WebkitLocale;
-    struct WillChange;
     struct WordSpacing;
     struct Zoom;
     struct ZoomFactor;

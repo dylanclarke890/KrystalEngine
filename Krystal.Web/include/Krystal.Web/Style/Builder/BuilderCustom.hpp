@@ -757,7 +757,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline WillChange ForwardInheritedValue(const WillChange &value) noexcept
+  KRYS_NODISCARD inline css::computed::WillChange
+    ForwardInheritedValue(const css::computed::WillChange &value) noexcept
   {
     auto copy = value;
     return copy;

@@ -42,6 +42,7 @@
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/ContainIntrinsicSize.hpp"
+#include "Krystal.Web/Css/Modules/WillChange/Computed/WillChange.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/Style/CounterDirectives.hpp"
@@ -79,7 +80,6 @@
 #include "Krystal.Web/Style/Values/Transforms/Scale.hpp"
 #include "Krystal.Web/Style/Values/Transforms/Translate.hpp"
 #include "Krystal.Web/Style/Values/Viewport/Zoom.hpp"
-#include "Krystal.Web/Style/Values/WillChange/WillChange.hpp"
 #include <memory>
 
 namespace krys::web
@@ -144,7 +144,7 @@ namespace krys::web
 
     CounterDirectiveMap CounterDirectives;
 
-    style::WillChange WillChange;
+    css::computed::WillChange WillChange;
 
     style::ShapeOutside ShapeOutside;
     style::ShapeMargin ShapeMargin;

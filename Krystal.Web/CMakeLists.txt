@@ -555,6 +555,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/TypedOM/Transform/CSSTransformComponent.hpp
   include/Krystal.Web/Css/Modules/TypedOM/Transform/CSSTransformValue.hpp
   include/Krystal.Web/Css/Modules/TypedOM/Transform/CSSTranslate.hpp
+  include/Krystal.Web/Css/Modules/WillChange/Computed/WillChange.hpp
+  include/Krystal.Web/Css/Modules/WillChange/WillChangeParsing.hpp
   include/Krystal.Web/Css/Rules/StyleSheetContents.hpp
   include/Krystal.Web/Css/Values/ComputedStyleDependencies.hpp
   include/Krystal.Web/Css/CSSOM/DOMCSSNamespace.hpp
@@ -682,7 +684,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Properties/Consumers/UI.hpp
   include/Krystal.Web/Css/Properties/Consumers/UnicodeRange.hpp
   include/Krystal.Web/Css/Properties/Consumers/Url.hpp
-  include/Krystal.Web/Css/Properties/Consumers/WillChange.hpp
   include/Krystal.Web/Css/Properties/FontVariantLigaturesParser.hpp
   include/Krystal.Web/Css/Properties/FontVariantNumericParser.hpp
   include/Krystal.Web/Css/Properties/ImmutableStyleProperties.hpp
@@ -1017,6 +1018,8 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/TypedOM/Transform/CSSTransformComponent.cpp
   src/Css/Modules/TypedOM/Transform/CSSTransformValue.cpp
   src/Css/Modules/TypedOM/Transform/CSSTranslate.cpp
+  src/Css/Modules/WillChange/Computed/WillChange.cpp
+  src/Css/Modules/WillChange/WillChangeParsing.cpp
   src/Css/Rules/StyleSheetContents.cpp
   src/Css/Values/ComputedStyleDependencies.cpp
   src/Css/CSSOM/DOMCSSNamespace.cpp
@@ -1093,7 +1096,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Properties/Consumers/UI.cpp
   src/Css/Properties/Consumers/UnicodeRange.cpp
   src/Css/Properties/Consumers/Url.cpp
-  src/Css/Properties/Consumers/WillChange.cpp
   src/Css/Properties/ImmutableStyleProperties.cpp
   src/Css/Properties/MutableStyleProperties.cpp
   src/Css/Properties/Property.cpp
@@ -3486,7 +3488,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/UI/Resize.hpp
   include/Krystal.Web/Style/Values/Viewport/Zoom.hpp
   include/Krystal.Web/Style/Values/Viewport/ZoomPrimitives.hpp
-  include/Krystal.Web/Style/Values/WillChange/WillChange.hpp
 )
 
 set(KRYSTAL_WEB_STYLE_SOURCES
@@ -3687,7 +3688,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/UI/AccentColor.cpp
   src/Style/Values/UI/Cursor.cpp
   src/Style/Values/UI/Resize.cpp
-  src/Style/Values/WillChange/WillChange.cpp
 )
 
 set(KRYSTAL_WEB_SVG_HEADERS

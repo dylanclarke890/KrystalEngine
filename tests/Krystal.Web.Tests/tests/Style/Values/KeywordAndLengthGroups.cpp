@@ -8,6 +8,7 @@
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarColor.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp"
+#include "Krystal.Web/Css/Modules/WillChange/Computed/WillChange.hpp"
 #include "Krystal.Web/Css/Values/FunctionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
@@ -28,7 +29,6 @@
 #include "Krystal.Web/Style/Values/Rhythm/BlockStepSize.hpp"
 #include "Krystal.Web/Style/Values/Speech/SpeakAs.hpp"
 #include "Krystal.Web/Style/Values/Viewport/Zoom.hpp"
-#include "Krystal.Web/Style/Values/WillChange/WillChange.hpp"
 
 namespace krys::web::style::tests
 {
@@ -108,13 +108,14 @@ namespace krys::web::style::tests
 
     SECTION("will-change")
     {
-      CHECK(Convert<WillChange>(PropertyId::WillChange, u8"auto").IsAuto());
+      CHECK(Convert<css::computed::WillChange>(PropertyId::WillChange, u8"auto").IsAuto());
 
-      auto scroll = Convert<WillChange>(PropertyId::WillChange, u8"scroll-position");
+      auto scroll = Convert<css::computed::WillChange>(PropertyId::WillChange, u8"scroll-position");
       CHECK(scroll.ContainsScrollPosition());
       CHECK_FALSE(scroll.CanCreateStackingContext());
 
-      auto properties = Convert<WillChange>(PropertyId::WillChange, u8"transform, opacity, contents");
+      auto properties =
+        Convert<css::computed::WillChange>(PropertyId::WillChange, u8"transform, opacity, contents");
       CHECK(properties.ContainsProperty(PropertyId::Transform));
       CHECK(properties.ContainsProperty(PropertyId::Opacity));
       CHECK(properties.ContainsContents());
@@ -124,7 +125,8 @@ namespace krys::web::style::tests
       CHECK(properties.CreatesContainingBlockForOutOfFlowPositioned(false));
       CHECK(Serialised(properties) == "transform, opacity, contents");
 
-      CHECK(properties == Convert<WillChange>(PropertyId::WillChange, u8"transform, opacity, contents"));
+      CHECK(properties
+            == Convert<css::computed::WillChange>(PropertyId::WillChange, u8"transform, opacity, contents"));
       CHECK_FALSE(properties == scroll);
     }
   }

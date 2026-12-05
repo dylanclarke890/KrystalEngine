@@ -30,7 +30,7 @@
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   struct WillChange;
 
@@ -344,16 +344,19 @@ namespace krys::web::style
       return _data.get() == other._data.get() || (_data && other._data && *_data == *other._data);
     }
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<WillChange>
+  struct CSSValueConversion<css::computed::WillChange>
   {
-    KRYS_NODISCARD WillChange operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::WillChange operator()(BuilderState &, const css::Value &) noexcept;
   };
 }
 
-KRYS_DEFINE_COMMA_SEPARATED_RANGE_LIKE_CONFORMANCE(krys::web::style::WillChangeAnimatableFeatures)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::WillChangeAnimatableFeature)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::WillChange)
+KRYS_DEFINE_COMMA_SEPARATED_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::WillChangeAnimatableFeatures)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::WillChangeAnimatableFeature)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::WillChange)
