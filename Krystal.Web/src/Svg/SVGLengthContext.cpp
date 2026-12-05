@@ -24,6 +24,7 @@
 #include "Krystal.Web/Svg/SVGLengthContext.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp"
+#include "Krystal.Web/Css/Modules/Viewport/ZoomPrimitives.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
@@ -40,7 +41,6 @@
 #include "Krystal.Web/Style/Values/SVG/SVGRadiusComponent.hpp"
 #include "Krystal.Web/Style/Values/SVG/SVGStrokeDasharray.hpp"
 #include "Krystal.Web/Style/Values/SVG/SVGStrokeDashoffset.hpp"
-#include "Krystal.Web/Style/Values/Viewport/ZoomPrimitives.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGSvgElement.hpp"
 #include <cmath>

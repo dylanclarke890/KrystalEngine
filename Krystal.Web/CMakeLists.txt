@@ -555,6 +555,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/TypedOM/Transform/CSSTransformComponent.hpp
   include/Krystal.Web/Css/Modules/TypedOM/Transform/CSSTransformValue.hpp
   include/Krystal.Web/Css/Modules/TypedOM/Transform/CSSTranslate.hpp
+  include/Krystal.Web/Css/Modules/Viewport/Computed/Zoom.hpp
+  include/Krystal.Web/Css/Modules/Viewport/ZoomPrimitives.hpp
   include/Krystal.Web/Css/Modules/WillChange/Computed/WillChange.hpp
   include/Krystal.Web/Css/Modules/WillChange/WillChangeParsing.hpp
   include/Krystal.Web/Css/Rules/StyleSheetContents.hpp
@@ -3486,8 +3488,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/UI/AccentColor.hpp
   include/Krystal.Web/Style/Values/UI/Cursor.hpp
   include/Krystal.Web/Style/Values/UI/Resize.hpp
-  include/Krystal.Web/Style/Values/Viewport/Zoom.hpp
-  include/Krystal.Web/Style/Values/Viewport/ZoomPrimitives.hpp
 )
 
 set(KRYSTAL_WEB_STYLE_SOURCES

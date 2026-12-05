@@ -26,14 +26,14 @@
 
 #include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'zoom'> = <number [0,∞]> | <percentage [0,∞]> | normal
   // NOTE: `normal` is non-standard and gets resolved to `1` at style building time.
   // https://drafts.csswg.org/css-viewport/#propdef-zoom
   struct Zoom
   {
-    using Representation = NumberOrPercentageResolvedToNumber<css::NonNegative, css::NonNegative, float>;
+    using Representation = style::NumberOrPercentageResolvedToNumber<css::NonNegative, css::NonNegative, float>;
     using Number = Representation::Number;
     using Percentage = Representation::Percentage;
 
@@ -78,4 +78,4 @@ namespace krys::web::style
   KRYS_DEFINE_TYPE_WRAPPER_GET(Zoom, Value)
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::style::Zoom)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::Zoom)

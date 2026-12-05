@@ -8,6 +8,7 @@
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarColor.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp"
+#include "Krystal.Web/Css/Modules/Viewport/Computed/Zoom.hpp"
 #include "Krystal.Web/Css/Modules/WillChange/Computed/WillChange.hpp"
 #include "Krystal.Web/Css/Values/FunctionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
@@ -28,7 +29,6 @@
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Style/Values/Rhythm/BlockStepSize.hpp"
 #include "Krystal.Web/Style/Values/Speech/SpeakAs.hpp"
-#include "Krystal.Web/Style/Values/Viewport/Zoom.hpp"
 
 namespace krys::web::style::tests
 {
@@ -198,8 +198,8 @@ namespace krys::web::style::tests
 
   TEST_CASE("Style Zoom", "[Style][Values][KeywordAndLengthGroups]")
   {
-    CHECK(Zoom {1.5f} == 1.5f);
-    CHECK(Zoom {0.f}.IsZero());
-    CHECK(Zoom {50_css_percentage} == 0.5f);
+    CHECK(css::computed::Zoom {1.5f} == 1.5f);
+    CHECK(css::computed::Zoom {0.f}.IsZero());
+    CHECK(css::computed::Zoom {50_css_percentage} == 0.5f);
   }
 }

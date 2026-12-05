@@ -10,6 +10,7 @@ Non-standard features still in the code, to remove.
 
 - `spring()` easing function: `Css/Modules/Easing/Specified/SpringEasingFunction.hpp`, parsed in `Css/Modules/Easing/EasingParsing.cpp`.
 - `-webkit-border-image`'s behaviour of making fixed border slices set the border widths: `BorderImageWidthOverridesWidthForLength` in `Css/Modules/Borders/BordersParsing.hpp`.
+- `zoom: normal` (resolved to `1`): `zoom`'s grammar in `codegen/css-properties.json` and `Css/Modules/Viewport/Computed/Zoom.hpp`.
 
 ## Threads
 

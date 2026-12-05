@@ -49,7 +49,7 @@ namespace krys::web::style::tests
 
     SECTION("Zoom")
     {
-      (void)style->SetZoom(Zoom {2.0f});
+      (void)style->SetZoom(css::computed::Zoom {2.0f});
       CHECK_FALSE(MatchedDeclarationsCache::IsCacheable(x, *style, *parentStyle));
     }
 

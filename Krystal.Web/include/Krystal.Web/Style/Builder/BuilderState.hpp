@@ -160,7 +160,7 @@ namespace krys::web::style
       return _context.Element.get();
     }
 
-    inline void SetZoom(Zoom) noexcept;
+    inline void SetZoom(css::computed::Zoom) noexcept;
 
     inline void SetUsedZoom(float) noexcept;
 

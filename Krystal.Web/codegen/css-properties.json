@@ -1566,7 +1566,7 @@
         "render-style-setter-returns-if-changed": true,
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::Zoom",
+        "render-style-type": "css::computed::Zoom",
         "parser-grammar": "normal | <percentage [0,inf]> | <number [0,inf]>",
         "parser-grammar-comment": "Current spec grammar is '<number [0,inf]> | <percentage [0,inf]>'"
       },

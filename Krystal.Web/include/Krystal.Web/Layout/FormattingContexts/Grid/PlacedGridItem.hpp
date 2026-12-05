@@ -30,10 +30,10 @@
 #include "Krystal.Web/Css/Modules/Sizing/Computed/MaximumSize.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/MinimumSize.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp"
+#include "Krystal.Web/Css/Modules/Viewport/ZoomPrimitives.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/GridTypes.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp"
-#include "Krystal.Web/Style/Values/Viewport/ZoomPrimitives.hpp"
 
 namespace krys::web::layout
 {

@@ -982,7 +982,7 @@ namespace krys::web::style
     {
       ResetUsedZoom(builderState);
 
-      auto zoom = ConvertCSSValueToStyle<Zoom>(builderState, *primitiveValue);
+      auto zoom = ConvertCSSValueToStyle<css::computed::Zoom>(builderState, *primitiveValue);
       // FIXME: The spec says that zoom values of 0 should be treated as 1, not ignored entirely.
       // https://drafts.csswg.org/css-viewport/#valdef-zoom-number
       if (!IsValueZero(zoom))

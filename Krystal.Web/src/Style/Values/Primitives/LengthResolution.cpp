@@ -23,6 +23,7 @@
  */
 
 #include "Krystal.Web/Style/Values/Primitives/LengthResolution.hpp"
+#include "Krystal.Web/Css/Modules/Viewport/ZoomPrimitives.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Values/Primitives/Units.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
@@ -39,7 +40,6 @@
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/ContainerQueryEvaluator.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesConversions.hpp"
-#include "Krystal.Web/Style/Values/Viewport/ZoomPrimitives.hpp"
 #include <algorithm>
 
 namespace krys::web::style

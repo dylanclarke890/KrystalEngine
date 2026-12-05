@@ -26,6 +26,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Viewport/Computed/Zoom.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Builder/FontSizeFunctions.hpp"
@@ -44,7 +45,6 @@
 #include "Krystal.Web/Style/Values/NonStandard/WebKitLocale.hpp"
 #include "Krystal.Web/Style/Values/Text/TextAutospace.hpp"
 #include "Krystal.Web/Style/Values/Text/TextSpacingTrim.hpp"
-#include "Krystal.Web/Style/Values/Viewport/Zoom.hpp"
 
 namespace krys::web::style
 {
@@ -58,7 +58,7 @@ namespace krys::web::style
     _fontDirty |= _style.SetWritingMode(mode);
   }
 
-  inline void BuilderState::SetZoom(Zoom zoom) noexcept
+  inline void BuilderState::SetZoom(css::computed::Zoom zoom) noexcept
   {
     _fontDirty |= _style.SetZoom(zoom);
   }

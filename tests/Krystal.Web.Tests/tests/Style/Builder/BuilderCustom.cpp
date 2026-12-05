@@ -284,7 +284,7 @@ namespace krys::web::style::tests
     SECTION("Initial and inherited")
     {
       // Setting the zoom multiplies the used zoom.
-      std::ignore = ParentStyle.SetZoom(Zoom {3.f});
+      std::ignore = ParentStyle.SetZoom(css::computed::Zoom {3.f});
       std::ignore = ParentStyle.SetUsedZoom(1.5f);
       ApplyInherit(PropertyId::Zoom);
       CHECK(Evaluate<float>(Style.Zoom()) == 3);

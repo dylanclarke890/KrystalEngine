@@ -100,7 +100,7 @@ namespace krys::web::style
     return true;
   }
 
-  inline bool ComputedStyleProperties::SetZoom(style::Zoom zoom) noexcept
+  inline bool ComputedStyleProperties::SetZoom(css::computed::Zoom zoom) noexcept
   {
     // Clamp the effective zoom value to avoid overflow in derived computations.
     // This matches other engines values for compatibility.

@@ -42,6 +42,7 @@
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/ContainIntrinsicSize.hpp"
+#include "Krystal.Web/Css/Modules/Viewport/Computed/Zoom.hpp"
 #include "Krystal.Web/Css/Modules/WillChange/Computed/WillChange.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
@@ -79,7 +80,6 @@
 #include "Krystal.Web/Style/Values/Transforms/Rotate.hpp"
 #include "Krystal.Web/Style/Values/Transforms/Scale.hpp"
 #include "Krystal.Web/Style/Values/Transforms/Translate.hpp"
-#include "Krystal.Web/Style/Values/Viewport/Zoom.hpp"
 #include <memory>
 
 namespace krys::web
@@ -124,7 +124,7 @@ namespace krys::web
     css::computed::ContainIntrinsicSize ContainIntrinsicWidth;
     css::computed::ContainIntrinsicSize ContainIntrinsicHeight;
 
-    style::Zoom Zoom;
+    css::computed::Zoom Zoom;
 
     css::computed::MaximumLines MaxLines;
 
