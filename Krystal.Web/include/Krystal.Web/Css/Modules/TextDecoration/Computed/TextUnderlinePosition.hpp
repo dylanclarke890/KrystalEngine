@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'text-underline-position'> = auto | [ from-font | under ] || [ left | right ]
   // https://drafts.csswg.org/css-text-decor-4/#propdef-text-underline-position
@@ -145,14 +145,18 @@ namespace krys::web::style
   private:
     EnumSet _value;
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<TextUnderlinePosition>
+  struct CSSValueConversion<css::computed::TextUnderlinePosition>
   {
-    KRYS_NODISCARD TextUnderlinePosition operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::TextUnderlinePosition operator()(BuilderState &,
+                                                                   const css::Value &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::TextUnderlinePosition)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextUnderlinePosition)

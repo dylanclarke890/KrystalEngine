@@ -56,6 +56,8 @@
 #include "Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/EmptyCells.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/TableLayout.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationSkipInk.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationStyle.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/Appearance.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/CursorType.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/FieldSizing.hpp"
@@ -172,6 +174,13 @@ namespace krys::web
     struct ScrollbarColor;
     struct ScrollbarGutter;
     struct SpeakAs;
+    struct TextDecorationLine;
+    struct TextDecorationThickness;
+    struct TextEmphasisPosition;
+    struct TextEmphasisStyle;
+    struct TextShadow;
+    struct TextUnderlineOffset;
+    struct TextUnderlinePosition;
     struct TouchAction;
     struct Widows;
     struct WillChange;
@@ -188,6 +197,7 @@ namespace krys::web
     using MarginBox = MinimallySerialisingSpaceSeparatedRectEdges<MarginEdge>;
     using Order = style::Integer<>;
     using PaddingBox = MinimallySerialisingSpaceSeparatedRectEdges<PaddingEdge>;
+    using TextShadows = style::Shadows<TextShadow>;
   }
 
   namespace style
@@ -279,17 +289,10 @@ namespace krys::web
     struct TabSize;
     struct TextAutospace;
     struct TextBoxEdge;
-    struct TextDecorationLine;
-    struct TextDecorationThickness;
-    struct TextEmphasisPosition;
-    struct TextEmphasisStyle;
     struct TextIndent;
-    struct TextShadow;
     struct TextSizeAdjust;
     struct TextSpacingTrim;
     struct TextTransform;
-    struct TextUnderlineOffset;
-    struct TextUnderlinePosition;
     struct Transform;
     struct TransformOrigin;
     struct Transition;
@@ -328,7 +331,6 @@ namespace krys::web
     using ScrollMarginBox = css::MinimallySerialisingSpaceSeparatedRectEdges<ScrollMarginEdge>;
     using ScrollPaddingBox = css::MinimallySerialisingSpaceSeparatedRectEdges<ScrollPaddingEdge>;
     using ShapeImageThreshold = Number<css::ClosedUnitRangeClampBoth, float>;
-    using TextShadows = Shadows<TextShadow>;
     using TransformOriginX = PositionX;
     using TransformOriginXY = Position;
     using TransformOriginY = PositionY;

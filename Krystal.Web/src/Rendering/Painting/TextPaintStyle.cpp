@@ -76,7 +76,7 @@ namespace krys::web
   TextPaintStyle ComputeTextSelectionPaintStyle(const TextPaintStyle &textPaintStyle,
                                                 const RenderText &renderer, const RenderStyle &lineStyle,
                                                 const PaintInfo &paintInfo,
-                                                style::TextShadows &selectionShadow) noexcept
+                                                css::computed::TextShadows &selectionShadow) noexcept
   {
     TextPaintStyle selectionPaintStyle = textPaintStyle;
 
@@ -97,8 +97,8 @@ namespace krys::web
     if (auto pseudoStyle = renderer.SelectionPseudoStyle())
     {
       selectionPaintStyle.HasExplicitlySetFillColor = pseudoStyle->HasExplicitlySetColor();
-      selectionShadow =
-        paintInfo.ForceTextColor() ? style::TextShadows {css::keywords::None {}} : pseudoStyle->TextShadow();
+      selectionShadow = paintInfo.ForceTextColor() ? css::computed::TextShadows {css::keywords::None {}}
+                                                   : pseudoStyle->TextShadow();
       auto viewportSize = renderer.View().FrameView().Size();
       float strokeWidth = pseudoStyle->UsedStrokeWidth(viewportSize);
       if (strokeWidth != selectionPaintStyle.StrokeWidth)
@@ -115,8 +115,8 @@ namespace krys::web
     }
     else
     {
-      selectionShadow =
-        paintInfo.ForceTextColor() ? style::TextShadows {css::keywords::None {}} : lineStyle.TextShadow();
+      selectionShadow = paintInfo.ForceTextColor() ? css::computed::TextShadows {css::keywords::None {}}
+                                                   : lineStyle.TextShadow();
     }
     return selectionPaintStyle;
   }

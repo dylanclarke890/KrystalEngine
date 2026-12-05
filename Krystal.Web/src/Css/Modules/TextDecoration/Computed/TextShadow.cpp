@@ -23,7 +23,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/TextDecoration/TextShadow.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextShadow.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
@@ -42,8 +42,9 @@
 namespace krys::web::style
 {
   // MARK: - Conversion
-
-  css::TextShadow ToCSS<TextShadow>::operator()(const TextShadow &value, const RenderStyle &style) noexcept
+  css::specified::TextShadow
+    ToCSS<css::computed::TextShadow>::operator()(const css::computed::TextShadow &value,
+                                                 const RenderStyle &style) noexcept
   {
     return {
       .Color = ConvertToCSS(value.Color, style),
@@ -52,8 +53,9 @@ namespace krys::web::style
     };
   }
 
-  TextShadow ToStyle<css::TextShadow>::operator()(const css::TextShadow &value,
-                                                  const BuilderState &state) noexcept
+  css::computed::TextShadow
+    ToStyle<css::specified::TextShadow>::operator()(const css::specified::TextShadow &value,
+                                                    const BuilderState &state) noexcept
   {
     return {
       .Color = value.Color ? ConvertToStyle(*value.Color, state) : css::computed::Color::GetCurrentColor(),
@@ -62,21 +64,22 @@ namespace krys::web::style
     };
   }
 
-  Ref<css::Value> CSSValueCreation<TextShadowList>::operator()(css::ValuePool &, const RenderStyle &style,
-                                                               const TextShadowList &value) noexcept
+  Ref<css::Value> CSSValueCreation<css::computed::TextShadowList>::operator()(
+    css::ValuePool &, const RenderStyle &style, const css::computed::TextShadowList &value) noexcept
   {
-    css::TextShadowProperty::List list;
+    css::specified::TextShadowProperty::List list;
 
     for (const auto &shadow : value | std::views::reverse)
     {
       list.Value.push_back(ConvertToCSS(shadow, style));
     }
 
-    return css::TextShadowPropertyValue::Create(css::TextShadowProperty {krys::move(list)});
+    return css::TextShadowPropertyValue::Create(css::specified::TextShadowProperty {krys::move(list)});
   }
 
-  TextShadows CSSValueConversion<TextShadows>::operator()(BuilderState &state,
-                                                          const css::Value &value) noexcept
+  css::computed::TextShadows
+    CSSValueConversion<css::computed::TextShadows>::operator()(BuilderState &state,
+                                                               const css::Value &value) noexcept
   {
     if (value.ValueId() == css::ValueId::None)
     {
@@ -90,30 +93,30 @@ namespace krys::web::style
     }
 
     return krys::SwitchOn(
-      shadow->Shadow(), [&](const css::keywords::None &) -> TextShadows { return css::keywords::None {}; },
-      [&](const typename css::TextShadowProperty::List &list) -> TextShadows
+      shadow->Shadow(),
+      [&](const css::keywords::None &) -> css::computed::TextShadows { return css::keywords::None {}; },
+      [&](const typename css::specified::TextShadowProperty::List &list) -> css::computed::TextShadows
       {
-        return TextShadows::List(std::from_range,
-                                 (list | std::views::reverse)
-                                   | std::views::transform([&](const css::TextShadow &element)
-                                                           { return ConvertToStyle(element, state); }));
+        return css::computed::TextShadows::List(
+          std::from_range, (list | std::views::reverse)
+                             | std::views::transform([&](const css::specified::TextShadow &element)
+                                                     { return ConvertToStyle(element, state); }));
       });
   }
 
   // MARK: - Serialization
-
-  void Serialiser<TextShadowList>::operator()(StringBuilder &builder,
-                                              const css::SerialisationContext &context,
-                                              const RenderStyle &style, const TextShadowList &value) noexcept
+  void Serialiser<css::computed::TextShadowList>::operator()(
+    StringBuilder &builder, const css::SerialisationContext &context, const RenderStyle &style,
+    const css::computed::TextShadowList &value) noexcept
   {
     SerialisationForCSSOnRangeLike(builder, context, style, value | std::views::reverse,
-                                   css::SerialisationSeparatorString<TextShadowList>);
+                                   css::SerialisationSeparatorString<css::computed::TextShadowList>);
   }
 
   // MARK: - Blending
-
-  TextShadow Blending<TextShadow>::Blend(const TextShadow &a, const TextShadow &b, const RenderStyle &aStyle,
-                                         const RenderStyle &bStyle, const BlendingContext &context) noexcept
+  css::computed::TextShadow Blending<css::computed::TextShadow>::Blend(
+    const css::computed::TextShadow &a, const css::computed::TextShadow &b, const RenderStyle &aStyle,
+    const RenderStyle &bStyle, const BlendingContext &context) noexcept
   {
     return {
       .Color = web::Blend(aStyle.ColorResolvingCurrentColor(a.Color),
@@ -125,9 +128,9 @@ namespace krys::web::style
 
   struct MatchingTextShadows
   {
-    static const TextShadow &ShadowForInterpolation(const TextShadow &)
+    static const css::computed::TextShadow &ShadowForInterpolation(const css::computed::TextShadow &)
     {
-      static NeverDestroyed<const TextShadow> defaultShadowData {TextShadow {
+      static NeverDestroyed<const css::computed::TextShadow> defaultShadowData {css::computed::TextShadow {
         .Color = {Colour::transparentBlack},
         .Location = {{0}, {0}},
         .Blur = {0},
@@ -136,18 +139,19 @@ namespace krys::web::style
     }
   };
 
-  bool Blending<TextShadows>::CanBlend(const TextShadows &from, const TextShadows &to,
-                                       CompositeOperation compositeOperation) noexcept
+  bool Blending<css::computed::TextShadows>::CanBlend(const css::computed::TextShadows &from,
+                                                      const css::computed::TextShadows &to,
+                                                      CompositeOperation compositeOperation) noexcept
   {
-    return ShadowInterpolation<TextShadows, MatchingTextShadows>::CanInterpolate(from, to,
-                                                                                 compositeOperation);
+    return ShadowInterpolation<css::computed::TextShadows, MatchingTextShadows>::CanInterpolate(
+      from, to, compositeOperation);
   }
 
-  TextShadows Blending<TextShadows>::Blend(const TextShadows &from, const TextShadows &to,
-                                           const RenderStyle &fromStyle, const RenderStyle &toStyle,
-                                           const BlendingContext &context) noexcept
+  css::computed::TextShadows Blending<css::computed::TextShadows>::Blend(
+    const css::computed::TextShadows &from, const css::computed::TextShadows &to,
+    const RenderStyle &fromStyle, const RenderStyle &toStyle, const BlendingContext &context) noexcept
   {
-    return ShadowInterpolation<TextShadows, MatchingTextShadows>::Interpolate(from, to, fromStyle, toStyle,
-                                                                              context);
+    return ShadowInterpolation<css::computed::TextShadows, MatchingTextShadows>::Interpolate(
+      from, to, fromStyle, toStyle, context);
   }
 }

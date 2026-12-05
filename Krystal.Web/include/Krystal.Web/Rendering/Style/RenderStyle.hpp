@@ -137,7 +137,7 @@ namespace krys::web
 
     inline void SetPageScaleTransform(float) noexcept;
 
-    inline void AddToTextDecorationLineInEffect(style::TextDecorationLine) noexcept;
+    inline void AddToTextDecorationLineInEffect(css::computed::TextDecorationLine) noexcept;
 
     inline void ContainIntrinsicWidthAddAuto() noexcept;
 

@@ -395,28 +395,12 @@ namespace krys::web
     BreakSpaces,
   };
 
-  enum class TextDecorationStyle : uint8
-  {
-    Solid,
-    Double,
-    Dotted,
-    Dashed,
-    Wavy,
-  };
-
   enum class TextJustify : uint8
   {
     Auto,
     None,
     InterWord,
     InterCharacter,
-  };
-
-  enum class TextDecorationSkipInk : uint8
-  {
-    None,
-    Auto,
-    All,
   };
 
   enum class TextGroupAlign : uint8

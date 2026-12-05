@@ -1111,25 +1111,27 @@ namespace krys::web::style
     {
       auto textDecorationLine = state.Style.TextDecorationLine();
       bool hasTextDecorationLine = textDecorationLine != ComputedStyle::InitialTextDecorationLine();
-      auto textDecorationLineValue = [&]() -> Maybe<TextDecorationLine>
+      auto textDecorationLineValue = [&]() -> Maybe<css::computed::TextDecorationLine>
       {
-        return hasTextDecorationLine ? Maybe<TextDecorationLine>(textDecorationLine) : null;
+        return hasTextDecorationLine ? Maybe<css::computed::TextDecorationLine>(textDecorationLine) : null;
       };
 
       auto textDecorationThickness = state.Style.TextDecorationThickness();
       bool hasTextDecorationThickness =
         state.Style.TextDecorationThickness() != ComputedStyle::InitialTextDecorationThickness();
-      auto textDecorationThicknessValue = [&]() -> Maybe<TextDecorationThickness>
+      auto textDecorationThicknessValue = [&]() -> Maybe<css::computed::TextDecorationThickness>
       {
-        return hasTextDecorationThickness ? Maybe<TextDecorationThickness>(textDecorationThickness) : null;
+        return hasTextDecorationThickness
+                 ? Maybe<css::computed::TextDecorationThickness>(textDecorationThickness)
+                 : null;
       };
 
       auto textDecorationStyle = state.Style.TextDecorationStyle();
       bool hasTextDecorationStyle =
         state.Style.TextDecorationStyle() != ComputedStyle::InitialTextDecorationStyle();
-      auto textDecorationStyleValue = [&]() -> Maybe<TextDecorationStyle>
+      auto textDecorationStyleValue = [&]() -> Maybe<css::computed::TextDecorationStyle>
       {
-        return hasTextDecorationStyle ? Maybe<TextDecorationStyle>(textDecorationStyle) : null;
+        return hasTextDecorationStyle ? Maybe<css::computed::TextDecorationStyle>(textDecorationStyle) : null;
       };
 
       auto textDecorationColor = state.Style.TextDecorationColor();
@@ -3162,11 +3164,11 @@ namespace krys::web::style
   {
     switch (state.Style.TextDecorationSkipInk())
     {
-      case TextDecorationSkipInk::None:
+      case css::computed::TextDecorationSkipInk::None:
         return CreateCSSValue(state.Pool, state.Style, css::keywords::None {});
-      case TextDecorationSkipInk::Auto:
+      case css::computed::TextDecorationSkipInk::Auto:
         return CreateCSSValue(state.Pool, state.Style, css::keywords::Auto {});
-      case TextDecorationSkipInk::All: return nullptr;
+      case css::computed::TextDecorationSkipInk::All: return nullptr;
     }
     krys_unreachable();
   }
@@ -3176,13 +3178,13 @@ namespace krys::web::style
   {
     switch (state.Style.TextDecorationSkipInk())
     {
-      case TextDecorationSkipInk::None:
+      case css::computed::TextDecorationSkipInk::None:
         Serialise(builder, context, state.Style, css::keywords::None {});
         return;
-      case TextDecorationSkipInk::Auto:
+      case css::computed::TextDecorationSkipInk::Auto:
         Serialise(builder, context, state.Style, css::keywords::Auto {});
         return;
-      case TextDecorationSkipInk::All: return;
+      case css::computed::TextDecorationSkipInk::All: return;
     }
     krys_unreachable();
   }

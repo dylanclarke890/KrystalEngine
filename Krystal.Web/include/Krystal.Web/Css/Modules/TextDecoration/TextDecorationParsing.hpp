@@ -29,6 +29,8 @@
 
 namespace krys::web::css
 {
+  class PropertyShorthand;
+  struct PropertyParserResult;
   struct PropertyParserState;
   class TokenRange;
   class Value;
@@ -38,5 +40,11 @@ namespace krys::web::css
     // MARK: <'text-shadow'> consuming
     // https://drafts.csswg.org/css-text-decor-3/#propdef-text-shadow
     KRYS_NODISCARD RefPtr<Value> ConsumeTextShadow(TokenRange &tokens, PropertyParserState &state) noexcept;
+
+    /// @brief Parses the `text-decoration-skip` shorthand into its longhands.
+    // https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-skip
+    KRYS_NODISCARD bool ConsumeTextDecorationSkipShorthand(TokenRange &tokens, PropertyParserState &state,
+                                                           const PropertyShorthand &shorthand,
+                                                           PropertyParserResult &result) noexcept;
   }
 }

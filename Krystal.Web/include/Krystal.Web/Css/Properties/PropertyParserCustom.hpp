@@ -50,6 +50,7 @@
 #include "Krystal.Web/Css/Modules/Overflow/OverflowParsing.hpp"
 #include "Krystal.Web/Css/Modules/Rhythm/RhythmParsing.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/ScrollbarsParsing.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/TextDecorationParsing.hpp"
 #include "Krystal.Web/Css/Modules/UI/UIParsing.hpp"
 #include "Krystal.Web/Css/Modules/WillChange/WillChangeParsing.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Anchor.hpp"
@@ -88,7 +89,6 @@
 #include "Krystal.Web/Css/Properties/Consumers/String.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/SVG.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Syntax.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/TextDecoration.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/TimeDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Timeline.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Transform.hpp"
@@ -1679,39 +1679,6 @@ namespace krys::web::css
         PrimitiveValue::Create(foundSmallCaps ? ValueId::Auto : ValueId::None));
 
       return true;
-    }
-
-    KRYS_NODISCARD static bool ConsumeTextDecorationSkipShorthand(TokenRange &tokens,
-                                                                  PropertyParserState &state,
-                                                                  const PropertyShorthand &,
-                                                                  PropertyParserResult &result) noexcept
-    {
-      if (auto skip = ConsumeIdentRaw<ValueId::None, ValueId::Auto, ValueId::Ink>(tokens))
-      {
-        switch (*skip)
-        {
-          case ValueId::None:
-          {
-            result.AddPropertyForCurrentShorthand(state, PropertyId::TextDecorationSkipInk,
-                                                  PrimitiveValue::Create(ValueId::None));
-            return tokens.IsAtEnd();
-          }
-          case ValueId::Auto:
-          case ValueId::Ink:
-          {
-            result.AddPropertyForCurrentShorthand(state, PropertyId::TextDecorationSkipInk,
-                                                  PrimitiveValue::Create(ValueId::Auto));
-            return tokens.IsAtEnd();
-          }
-          default:
-          {
-            krys_debug_assert(false);
-            return false;
-          }
-        }
-      }
-
-      return false;
     }
 
     KRYS_NODISCARD static bool ConsumeMaskBorderShorthand(TokenRange &tokens, PropertyParserState &state,

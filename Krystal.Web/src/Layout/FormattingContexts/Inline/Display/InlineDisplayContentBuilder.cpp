@@ -228,7 +228,8 @@ namespace krys::web::layout
         {
           continue;
         }
-        if (displayBox.IsText() || displayBox.Style().TextDecorationSkipInk() == TextDecorationSkipInk::None)
+        if (displayBox.IsText()
+            || displayBox.Style().TextDecorationSkipInk() == css::computed::TextDecorationSkipInk::None)
         {
           auto contentLogicalBottom = isHorizontalWritingMode ? displayBox.Bottom() : displayBox.Right();
           logicalBottom =

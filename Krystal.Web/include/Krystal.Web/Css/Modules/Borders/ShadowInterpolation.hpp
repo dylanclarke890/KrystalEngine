@@ -30,7 +30,7 @@
 namespace krys::web::style
 {
   // Generic implementation of interpolation for shadow lists for use by both `style::BoxShadow` and
-  // `style::TextShadow`. https://www.w3.org/TR/web-animations-1/#animating-shadow-lists
+  // `css::computed::TextShadow`. https://www.w3.org/TR/web-animations-1/#animating-shadow-lists
 
   template <typename ShadowsType, typename MatchingShadows>
   struct ShadowInterpolation

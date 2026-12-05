@@ -44,6 +44,7 @@
 #include "Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepSize.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/ContainIntrinsicSize.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationThickness.hpp"
 #include "Krystal.Web/Css/Modules/Viewport/Computed/Zoom.hpp"
 #include "Krystal.Web/Css/Modules/WillChange/Computed/WillChange.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
@@ -74,7 +75,6 @@
 #include "Krystal.Web/Style/Values/Shapes/ShapeImageThreshold.hpp"
 #include "Krystal.Web/Style/Values/Shapes/ShapeMargin.hpp"
 #include "Krystal.Web/Style/Values/Shapes/ShapeOutside.hpp"
-#include "Krystal.Web/Style/Values/TextDecoration/TextDecorationThickness.hpp"
 #include "Krystal.Web/Style/Values/Transforms/Perspective.hpp"
 #include "Krystal.Web/Style/Values/Transforms/PerspectiveOrigin.hpp"
 #include "Krystal.Web/Style/Values/Transforms/Rotate.hpp"
@@ -176,7 +176,7 @@ namespace krys::web
     css::computed::OffsetRotate OffsetRotate;
 
     css::computed::Color TextDecorationColor;
-    style::TextDecorationThickness TextDecorationThickness;
+    css::computed::TextDecorationThickness TextDecorationThickness;
 
     style::ScrollTimelines ScrollTimelines;
     style::ProgressTimelineAxes ScrollTimelineAxes;

@@ -26,11 +26,12 @@
 
 #include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'text-underline-offset'> = auto | <length-percentage>
   // https://drafts.csswg.org/css-text-decor-4/#propdef-text-underline-offset
-  struct TextUnderlineOffset : LengthWrapperBase<LengthPercentage<css::AllUnzoomed>, css::keywords::Auto>
+  struct TextUnderlineOffset
+      : style::LengthWrapperBase<style::LengthPercentage<css::AllUnzoomed>, css::keywords::Auto>
   {
     using Base::Base;
 
@@ -41,19 +42,24 @@ namespace krys::web::style
 
     KRYS_NODISCARD float Resolve(const RenderStyle &, float autoValue = 0.0f) const noexcept;
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Blending
 
   template <>
-  struct Blending<TextUnderlineOffset>
+  struct Blending<css::computed::TextUnderlineOffset>
   {
-    KRYS_NODISCARD static bool CanBlend(const TextUnderlineOffset &, const TextUnderlineOffset &,
-                                        const RenderStyle &, const RenderStyle &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const css::computed::TextUnderlineOffset &,
+                                        const css::computed::TextUnderlineOffset &, const RenderStyle &,
+                                        const RenderStyle &) noexcept;
 
-    KRYS_NODISCARD static TextUnderlineOffset Blend(const TextUnderlineOffset &, const TextUnderlineOffset &,
-                                                    const RenderStyle &, const RenderStyle &,
-                                                    const BlendingContext &) noexcept;
+    KRYS_NODISCARD static css::computed::TextUnderlineOffset Blend(const css::computed::TextUnderlineOffset &,
+                                                                   const css::computed::TextUnderlineOffset &,
+                                                                   const RenderStyle &, const RenderStyle &,
+                                                                   const BlendingContext &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::TextUnderlineOffset)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextUnderlineOffset)

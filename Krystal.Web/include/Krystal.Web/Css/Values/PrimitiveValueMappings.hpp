@@ -63,6 +63,11 @@
 #include "Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/EmptyCells.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Computed/TableLayout.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationLine.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationSkipInk.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationStyle.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextEmphasisPosition.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextUnderlinePosition.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/Appearance.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/CursorType.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/FieldSizing.hpp"
@@ -88,9 +93,6 @@
 #include "Krystal.Web/Style/Values/Text/TextAlign.hpp"
 #include "Krystal.Web/Style/Values/Text/TextAlignLast.hpp"
 #include "Krystal.Web/Style/Values/Text/TextTransform.hpp"
-#include "Krystal.Web/Style/Values/TextDecoration/TextDecorationLine.hpp"
-#include "Krystal.Web/Style/Values/TextDecoration/TextEmphasisPosition.hpp"
-#include "Krystal.Web/Style/Values/TextDecoration/TextUnderlinePosition.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 #include "Krystal.Web/Text/TextSpacing.hpp"
@@ -398,20 +400,8 @@ namespace krys::web
     return TextJustify::Auto;
   }
 
-#define KRYS_MAPPING_TYPE TextDecorationStyle
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Solid) CASE(Double) CASE(Dotted) CASE(Dashed) CASE(Wavy)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
 #define KRYS_MAPPING_TYPE TextSecurity
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(None) CASE(Disc)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE TextDecorationSkipInk
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(None) CASE(Auto) CASE(All)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
@@ -1379,19 +1369,19 @@ namespace krys::web
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
 
-#define KRYS_MAPPING_TYPE style::TextDecorationLine::Flag
+#define KRYS_MAPPING_TYPE css::computed::TextDecorationLine::Flag
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(Underline) CASE(Overline) CASE(LineThrough) CASE(Blink)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
 
-#define KRYS_MAPPING_TYPE style::TextEmphasisPositionValue
+#define KRYS_MAPPING_TYPE css::computed::TextEmphasisPositionValue
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(Over) CASE(Under) CASE(Left) CASE(Right)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
 
-#define KRYS_MAPPING_TYPE style::TextUnderlinePositionValue
+#define KRYS_MAPPING_TYPE css::computed::TextUnderlinePositionValue
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(FromFont) CASE(Under) CASE(Left) CASE(Right)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE

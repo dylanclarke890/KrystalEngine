@@ -27,7 +27,7 @@
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'text-emphasis-style'> = none | [ [ filled | open ] || [ dot | circle | double-circle | triangle |
   // sesame ] ] | <string> https://drafts.csswg.org/css-text-decor/#propdef-text-emphasis-style
@@ -83,15 +83,18 @@ namespace krys::web::style
 
     KRYS_NODISCARD bool operator==(const TextEmphasisStyle &) const noexcept = default;
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<TextEmphasisStyle>
+  struct CSSValueConversion<css::computed::TextEmphasisStyle>
   {
-    KRYS_NODISCARD TextEmphasisStyle operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::TextEmphasisStyle operator()(BuilderState &, const css::Value &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::TextEmphasisStyle::Shape)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::TextEmphasisStyle)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextEmphasisStyle::Shape)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextEmphasisStyle)

@@ -29,6 +29,7 @@
 
 #include "Krystal.Web/Animation/Timelines/ViewTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationLine.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/Appearance.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
@@ -69,7 +70,6 @@
 #include "Krystal.Web/Style/Values/Text/TextAutospace.hpp"
 #include "Krystal.Web/Style/Values/Text/TextSpacingTrim.hpp"
 #include "Krystal.Web/Style/Values/Text/TextTransform.hpp"
-#include "Krystal.Web/Style/Values/TextDecoration/TextDecorationLine.hpp"
 #include "Krystal.Web/Text/UnicodeBidi.hpp"
 
 namespace krys::web::style
@@ -121,9 +121,10 @@ namespace krys::web::style
             WebkitLineBoxContainValue::Replaced};
   }
 
-  constexpr TextEmphasisPosition ComputedStyleProperties::InitialTextEmphasisPosition() noexcept
+  constexpr css::computed::TextEmphasisPosition
+    ComputedStyleProperties::InitialTextEmphasisPosition() noexcept
   {
-    return {TextEmphasisPositionValue::Over, TextEmphasisPositionValue::Right};
+    return {css::computed::TextEmphasisPositionValue::Over, css::computed::TextEmphasisPositionValue::Right};
   }
 
   constexpr PositionVisibility ComputedStyleProperties::InitialPositionVisibility() noexcept

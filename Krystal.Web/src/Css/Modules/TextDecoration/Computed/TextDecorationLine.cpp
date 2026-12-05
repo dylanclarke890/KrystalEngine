@@ -23,7 +23,7 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/TextDecoration/TextDecorationLine.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationLine.hpp"
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
@@ -36,7 +36,7 @@
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   uint8 TextDecorationLine::AddOrReplaceIfNotNone(const TextDecorationLine &value) noexcept
   {
@@ -45,13 +45,16 @@ namespace krys::web::style
                    [&](const EnumSet<TextDecorationLine::Flag> &newValue) { SetFlags(newValue); });
     return _packed;
   }
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
-
-  TextDecorationLine CSSValueConversion<TextDecorationLine>::operator()(BuilderState &state,
-                                                                        const css::Value &value) noexcept
+  css::computed::TextDecorationLine
+    CSSValueConversion<css::computed::TextDecorationLine>::operator()(BuilderState &state,
+                                                                      const css::Value &value) noexcept
   {
-    auto invalidValue = [&state]() -> TextDecorationLine
+    auto invalidValue = [&state]() -> css::computed::TextDecorationLine
     {
       state.SetCurrentPropertyInvalidAtComputedValueTime();
       return css::keywords::None {};
@@ -74,7 +77,7 @@ namespace krys::web::style
 
     if (auto *valueList = DynamicDowncast<css::ValueList>(value))
     {
-      EnumSet<TextDecorationLine::Flag> flags;
+      EnumSet<css::computed::TextDecorationLine::Flag> flags;
 
       for (const auto &item : *valueList)
       {
@@ -86,11 +89,13 @@ namespace krys::web::style
 
         switch (primitiveValue->ValueId())
         {
-          case css::ValueId::Underline:   flags.Add(TextDecorationLine::Flag::Underline); break;
-          case css::ValueId::Overline:    flags.Add(TextDecorationLine::Flag::Overline); break;
-          case css::ValueId::LineThrough: flags.Add(TextDecorationLine::Flag::LineThrough); break;
-          case css::ValueId::Blink:       flags.Add(TextDecorationLine::Flag::Blink); break;
-          default:                        return invalidValue();
+          case css::ValueId::Underline: flags.Add(css::computed::TextDecorationLine::Flag::Underline); break;
+          case css::ValueId::Overline:  flags.Add(css::computed::TextDecorationLine::Flag::Overline); break;
+          case css::ValueId::LineThrough:
+            flags.Add(css::computed::TextDecorationLine::Flag::LineThrough);
+            break;
+          case css::ValueId::Blink: flags.Add(css::computed::TextDecorationLine::Flag::Blink); break;
+          default:                  return invalidValue();
         }
       }
 
@@ -105,25 +110,26 @@ namespace krys::web::style
     return invalidValue();
   }
 
-  Ref<css::Value> CSSValueCreation<EnumSet<TextDecorationLine::Flag>>::operator()(
-    css::ValuePool &, const RenderStyle &, const EnumSet<TextDecorationLine::Flag> &value) noexcept
+  Ref<css::Value> CSSValueCreation<EnumSet<css::computed::TextDecorationLine::Flag>>::operator()(
+    css::ValuePool &, const RenderStyle &,
+    const EnumSet<css::computed::TextDecorationLine::Flag> &value) noexcept
   {
     krys_debug_assert(!value.empty());
 
     css::ValueListBuilder list;
-    if (value.contains(TextDecorationLine::Flag::Underline))
+    if (value.contains(css::computed::TextDecorationLine::Flag::Underline))
     {
       list.push_back(css::PrimitiveValue::Create(css::ValueId::Underline));
     }
-    if (value.contains(TextDecorationLine::Flag::Overline))
+    if (value.contains(css::computed::TextDecorationLine::Flag::Overline))
     {
       list.push_back(css::PrimitiveValue::Create(css::ValueId::Overline));
     }
-    if (value.contains(TextDecorationLine::Flag::LineThrough))
+    if (value.contains(css::computed::TextDecorationLine::Flag::LineThrough))
     {
       list.push_back(css::PrimitiveValue::Create(css::ValueId::LineThrough));
     }
-    if (value.contains(TextDecorationLine::Flag::Blink))
+    if (value.contains(css::computed::TextDecorationLine::Flag::Blink))
     {
       list.push_back(css::PrimitiveValue::Create(css::ValueId::Blink));
     }
@@ -131,15 +137,14 @@ namespace krys::web::style
   }
 
   // MARK: - Serialization
-
-  void Serialiser<EnumSet<TextDecorationLine::Flag>>::operator()(
+  void Serialiser<EnumSet<css::computed::TextDecorationLine::Flag>>::operator()(
     StringBuilder &builder, const css::SerialisationContext &, const RenderStyle &,
-    const EnumSet<TextDecorationLine::Flag> &value) noexcept
+    const EnumSet<css::computed::TextDecorationLine::Flag> &value) noexcept
   {
     krys_debug_assert(!value.empty());
 
     bool needsSpace = false;
-    auto appendOption = [&](TextDecorationLine::Flag option, css::ValueId valueID)
+    auto appendOption = [&](css::computed::TextDecorationLine::Flag option, css::ValueId valueID)
     {
       if (value.contains(option))
       {
@@ -151,10 +156,10 @@ namespace krys::web::style
         needsSpace = true;
       }
     };
-    appendOption(TextDecorationLine::Flag::Underline, css::ValueId::Underline);
-    appendOption(TextDecorationLine::Flag::Overline, css::ValueId::Overline);
-    appendOption(TextDecorationLine::Flag::LineThrough, css::ValueId::LineThrough);
+    appendOption(css::computed::TextDecorationLine::Flag::Underline, css::ValueId::Underline);
+    appendOption(css::computed::TextDecorationLine::Flag::Overline, css::ValueId::Overline);
+    appendOption(css::computed::TextDecorationLine::Flag::LineThrough, css::ValueId::LineThrough);
     // Blink value is ignored for rendering but not for the computed value.
-    appendOption(TextDecorationLine::Flag::Blink, css::ValueId::Blink);
+    appendOption(css::computed::TextDecorationLine::Flag::Blink, css::ValueId::Blink);
   }
 }

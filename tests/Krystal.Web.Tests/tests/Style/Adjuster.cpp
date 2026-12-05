@@ -269,21 +269,22 @@ namespace krys::web::style::tests
     SECTION("Text decorations in effect")
     {
       auto parent = Adjusted(u8"text-decoration-line: underline", &div);
-      CHECK(parent->TextDecorationLineInEffect() == TextDecorationLine {TextDecorationLine::Flag::Underline});
+      CHECK(parent->TextDecorationLineInEffect()
+            == css::computed::TextDecorationLine {css::computed::TextDecorationLine::Flag::Underline});
 
       auto child = Adjusted(u8"text-decoration-line: overline", &div, parent.get());
-      CHECK(
-        child->TextDecorationLineInEffect()
-        == TextDecorationLine {{TextDecorationLine::Flag::Underline, TextDecorationLine::Flag::Overline}});
+      CHECK(child->TextDecorationLineInEffect()
+            == css::computed::TextDecorationLine {{css::computed::TextDecorationLine::Flag::Underline,
+                                                   css::computed::TextDecorationLine::Flag::Overline}});
 
       // Floats, out-of-flow boxes, inline blocks and outermost <svg> elements don't inherit them.
       CHECK(Adjusted(u8"text-decoration-line: overline; float: left", &div, parent.get())
               ->TextDecorationLineInEffect()
-            == TextDecorationLine {TextDecorationLine::Flag::Overline});
+            == css::computed::TextDecorationLine {css::computed::TextDecorationLine::Flag::Overline});
       CHECK(Adjusted(u8"display: inline-block", &div, parent.get())->TextDecorationLineInEffect().IsNone());
       CHECK(Adjusted(u8"", &ById(u8"svg"), parent.get())->TextDecorationLineInEffect().IsNone());
       CHECK(Adjusted(u8"", &ById(u8"circle"), parent.get())->TextDecorationLineInEffect()
-            == TextDecorationLine {TextDecorationLine::Flag::Underline});
+            == css::computed::TextDecorationLine {css::computed::TextDecorationLine::Flag::Underline});
     }
 
     SECTION("Touch action")

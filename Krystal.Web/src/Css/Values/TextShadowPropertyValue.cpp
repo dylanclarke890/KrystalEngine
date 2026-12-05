@@ -28,12 +28,12 @@
 
 namespace krys::web::css
 {
-  Ref<TextShadowPropertyValue> TextShadowPropertyValue::Create(TextShadowProperty shadow) noexcept
+  Ref<TextShadowPropertyValue> TextShadowPropertyValue::Create(specified::TextShadowProperty shadow) noexcept
   {
     return AdoptRef(*new TextShadowPropertyValue(krys::move(shadow)));
   }
 
-  TextShadowPropertyValue::TextShadowPropertyValue(TextShadowProperty &&shadow) noexcept
+  TextShadowPropertyValue::TextShadowPropertyValue(specified::TextShadowProperty &&shadow) noexcept
       : Value(ValueType::TextShadowProperty), _shadow(krys::move(shadow))
   {
   }

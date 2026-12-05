@@ -23,21 +23,24 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Properties/Consumers/TextDecoration.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/TextDecorationParsing.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextShadowProperty.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/LengthDefinitions.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/List.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/MetaConsumer.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/Css/Properties/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/TextDecoration/TextShadowProperty.hpp"
 #include "Krystal.Web/Css/Values/TextShadowPropertyValue.hpp"
 
 namespace krys::web::css::parse_property
 {
-  KRYS_NODISCARD static Maybe<TextShadow>
+  KRYS_NODISCARD static Maybe<css::specified::TextShadow>
     ConsumeSingleUnresolvedTextShadow(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <single-text-shadow> = [ <color>? && <length>{2,3} ]
@@ -112,16 +115,16 @@ namespace krys::web::css::parse_property
 
     tokens = rangeCopy;
 
-    return TextShadow {
+    return css::specified::TextShadow {
       .Color = krys::move(color), .Location = {krys::move(*x), krys::move(*y)}, .Blur = krys::move(blur)};
   }
 
-  KRYS_NODISCARD static Maybe<TextShadowProperty::List>
+  KRYS_NODISCARD static Maybe<css::specified::TextShadowProperty::List>
     ConsumeUnresolvedTextShadowList(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     auto rangeCopy = tokens;
 
-    TextShadowProperty::List list;
+    css::specified::TextShadowProperty::List list;
 
     do
     {
@@ -139,7 +142,7 @@ namespace krys::web::css::parse_property
     return list;
   }
 
-  KRYS_NODISCARD static Maybe<TextShadowProperty>
+  KRYS_NODISCARD static Maybe<css::specified::TextShadowProperty>
     ConsumeUnresolvedTextShadow(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     if (tokens.Peek().ValueId() == ValueId::None)
@@ -147,12 +150,12 @@ namespace krys::web::css::parse_property
       tokens.Discard();
       tokens.DiscardWhitespace();
 
-      return TextShadowProperty {keywords::None {}};
+      return css::specified::TextShadowProperty {keywords::None {}};
     }
 
     if (auto textShadowList = ConsumeUnresolvedTextShadowList(tokens, state))
     {
-      return TextShadowProperty {krys::move(*textShadowList)};
+      return css::specified::TextShadowProperty {krys::move(*textShadowList)};
     }
 
     return {};
@@ -169,5 +172,36 @@ namespace krys::web::css::parse_property
     }
 
     return nullptr;
+  }
+
+  bool ConsumeTextDecorationSkipShorthand(TokenRange &tokens, PropertyParserState &state,
+                                          const PropertyShorthand &, PropertyParserResult &result) noexcept
+  {
+    if (auto skip = ConsumeIdentRaw<ValueId::None, ValueId::Auto, ValueId::Ink>(tokens))
+    {
+      switch (*skip)
+      {
+        case ValueId::None:
+        {
+          result.AddPropertyForCurrentShorthand(state, PropertyId::TextDecorationSkipInk,
+                                                PrimitiveValue::Create(ValueId::None));
+          return tokens.IsAtEnd();
+        }
+        case ValueId::Auto:
+        case ValueId::Ink:
+        {
+          result.AddPropertyForCurrentShorthand(state, PropertyId::TextDecorationSkipInk,
+                                                PrimitiveValue::Create(ValueId::Auto));
+          return tokens.IsAtEnd();
+        }
+        default:
+        {
+          krys_debug_assert(false);
+          return false;
+        }
+      }
+    }
+
+    return false;
   }
 }

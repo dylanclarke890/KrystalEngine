@@ -24,9 +24,9 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/TextDecoration/TextShadow.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextShadow.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
   // <`text-shadow`> = none | <text-shadow>#
   // https://drafts.csswg.org/css-text-decor-3/#propdef-text-shadow

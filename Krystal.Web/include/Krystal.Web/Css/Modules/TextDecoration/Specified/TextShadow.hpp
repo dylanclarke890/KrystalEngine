@@ -29,7 +29,7 @@
 #include "Krystal.Web/Css/Modules/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Values/Primitives/NumericTypes.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
   // <text-shadow> = <color>? && [<length>{2} <length [0,∞]>?]
   // https://drafts.csswg.org/css-text-decor-3/#propdef-text-shadow
@@ -60,4 +60,4 @@ namespace krys::web::css
   }
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::TextShadow, 3)
+KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TextShadow, 3)

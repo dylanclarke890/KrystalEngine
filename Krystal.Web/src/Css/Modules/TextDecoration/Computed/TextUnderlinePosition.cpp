@@ -22,26 +22,26 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/TextDecoration/TextUnderlinePosition.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextUnderlinePosition.hpp"
 
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 
 namespace krys::web::style
 {
-  TextUnderlinePosition
-    CSSValueConversion<TextUnderlinePosition>::operator()(BuilderState &state,
-                                                          const css::Value &value) noexcept
+  css::computed::TextUnderlinePosition
+    CSSValueConversion<css::computed::TextUnderlinePosition>::operator()(BuilderState &state,
+                                                                         const css::Value &value) noexcept
   {
     if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
     {
       switch (primitiveValue->ValueId())
       {
         case css::ValueId::Auto:     return css::keywords::Auto {};
-        case css::ValueId::FromFont: return {TextUnderlinePositionValue::FromFont};
-        case css::ValueId::Under:    return {TextUnderlinePositionValue::Under};
-        case css::ValueId::Left:     return {TextUnderlinePositionValue::Left};
-        case css::ValueId::Right:    return {TextUnderlinePositionValue::Right};
+        case css::ValueId::FromFont: return {css::computed::TextUnderlinePositionValue::FromFont};
+        case css::ValueId::Under:    return {css::computed::TextUnderlinePositionValue::Under};
+        case css::ValueId::Left:     return {css::computed::TextUnderlinePositionValue::Left};
+        case css::ValueId::Right:    return {css::computed::TextUnderlinePositionValue::Right};
         default:                     state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Auto {};
       }
     }
@@ -52,42 +52,42 @@ namespace krys::web::style
       return css::keywords::Auto {};
     }
 
-    TextUnderlinePositionValueEnumSet result;
+    css::computed::TextUnderlinePositionValueEnumSet result;
     for (const auto &item : *list)
     {
       switch (item.ValueId())
       {
         case css::ValueId::FromFont:
-          if (result.contains(TextUnderlinePositionValue::Under))
+          if (result.contains(css::computed::TextUnderlinePositionValue::Under))
           {
             state.SetCurrentPropertyInvalidAtComputedValueTime();
             return css::keywords::Auto {};
           }
-          result.Value.Add(TextUnderlinePositionValue::FromFont);
+          result.Value.Add(css::computed::TextUnderlinePositionValue::FromFont);
           break;
         case css::ValueId::Under:
-          if (result.contains(TextUnderlinePositionValue::FromFont))
+          if (result.contains(css::computed::TextUnderlinePositionValue::FromFont))
           {
             state.SetCurrentPropertyInvalidAtComputedValueTime();
             return css::keywords::Auto {};
           }
-          result.Value.Add(TextUnderlinePositionValue::Under);
+          result.Value.Add(css::computed::TextUnderlinePositionValue::Under);
           break;
         case css::ValueId::Left:
-          if (result.contains(TextUnderlinePositionValue::Right))
+          if (result.contains(css::computed::TextUnderlinePositionValue::Right))
           {
             state.SetCurrentPropertyInvalidAtComputedValueTime();
             return css::keywords::Auto {};
           }
-          result.Value.Add(TextUnderlinePositionValue::Left);
+          result.Value.Add(css::computed::TextUnderlinePositionValue::Left);
           break;
         case css::ValueId::Right:
-          if (result.contains(TextUnderlinePositionValue::Left))
+          if (result.contains(css::computed::TextUnderlinePositionValue::Left))
           {
             state.SetCurrentPropertyInvalidAtComputedValueTime();
             return css::keywords::Auto {};
           }
-          result.Value.Add(TextUnderlinePositionValue::Right);
+          result.Value.Add(css::computed::TextUnderlinePositionValue::Right);
           break;
         default: state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Auto {};
       }

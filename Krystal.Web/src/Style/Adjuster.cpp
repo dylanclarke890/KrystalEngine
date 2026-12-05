@@ -702,7 +702,7 @@ namespace krys::web::style
     }
     else
     {
-      style.SetTextDecorationLineInEffect(TextDecorationLine {style.TextDecorationLine()});
+      style.SetTextDecorationLineInEffect(css::computed::TextDecorationLine {style.TextDecorationLine()});
     }
 
     bool overflowIsClipOrVisible =

@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/Values/TextDecoration/TextShadowProperty.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextShadowProperty.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
 
 namespace krys::web::css
@@ -34,14 +34,14 @@ namespace krys::web::css
   class TextShadowPropertyValue final : public Value
   {
   private:
-    TextShadowProperty _shadow;
+    specified::TextShadowProperty _shadow;
 
-    explicit TextShadowPropertyValue(TextShadowProperty &&shadow) noexcept;
+    explicit TextShadowPropertyValue(specified::TextShadowProperty &&shadow) noexcept;
 
   public:
-    KRYS_NODISCARD static Ref<TextShadowPropertyValue> Create(TextShadowProperty shadow) noexcept;
+    KRYS_NODISCARD static Ref<TextShadowPropertyValue> Create(specified::TextShadowProperty shadow) noexcept;
 
-    KRYS_NODISCARD const TextShadowProperty &Shadow() const noexcept
+    KRYS_NODISCARD const specified::TextShadowProperty &Shadow() const noexcept
     {
       return _shadow;
     }

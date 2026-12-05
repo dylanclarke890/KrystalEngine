@@ -40,6 +40,11 @@
 #include "Krystal.Web/Css/Modules/PointerEvents/Computed/TouchAction.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarColor.hpp"
 #include "Krystal.Web/Css/Modules/Speech/Computed/SpeakAs.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextEmphasisPosition.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextEmphasisStyle.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextShadow.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextUnderlineOffset.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextUnderlinePosition.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/AccentColor.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/Cursor.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
@@ -59,11 +64,6 @@
 #include "Krystal.Web/Style/Values/Text/TabSize.hpp"
 #include "Krystal.Web/Style/Values/Text/TextAlignLast.hpp"
 #include "Krystal.Web/Style/Values/Text/TextIndent.hpp"
-#include "Krystal.Web/Style/Values/TextDecoration/TextEmphasisPosition.hpp"
-#include "Krystal.Web/Style/Values/TextDecoration/TextEmphasisStyle.hpp"
-#include "Krystal.Web/Style/Values/TextDecoration/TextShadow.hpp"
-#include "Krystal.Web/Style/Values/TextDecoration/TextUnderlineOffset.hpp"
-#include "Krystal.Web/Style/Values/TextDecoration/TextUnderlinePosition.hpp"
 
 #include "Krystal.Web/Css/Modules/ColorAdjust/Computed/ColorScheme.hpp"
 
@@ -98,7 +98,7 @@ namespace krys::web
 
     css::computed::ScrollbarColor ScrollbarColor;
 
-    style::TextEmphasisStyle TextEmphasisStyle;
+    css::computed::TextEmphasisStyle TextEmphasisStyle;
 
     css::computed::Quotes Quotes;
 
@@ -115,12 +115,12 @@ namespace krys::web
 
     style::ImageOrNone ListStyleImage;
     css::computed::DynamicRangeLimit DynamicRangeLimit;
-    style::TextShadows TextShadow;
+    css::computed::TextShadows TextShadow;
     style::HyphenateCharacter HyphenateCharacter;
     DataRef<style::CustomPropertyData> CustomProperties;
     EnumSet<EventListenerRegionType> EventListenerRegionTypes;
     style::StrokeWidth StrokeWidth;
-    style::TextUnderlineOffset TextUnderlineOffset;
+    css::computed::TextUnderlineOffset TextUnderlineOffset;
     style::TabSize TabSize;
 
     style::StrokeMiterlimit StrokeMiterLimit;

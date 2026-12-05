@@ -28,6 +28,7 @@
 
 #include "Krystal.Web/Animation/Timelines/ViewTimeline.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Computed/BorderImage.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationLine.hpp"
 #include "Krystal.Web/Rendering/Style/StyleBackdropFilterData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleBackgroundData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleBorderImageData.hpp"
@@ -66,7 +67,6 @@
 #include "Krystal.Web/Style/Values/Text/TextAutospace.hpp"
 #include "Krystal.Web/Style/Values/Text/TextSpacingTrim.hpp"
 #include "Krystal.Web/Style/Values/Text/TextTransform.hpp"
-#include "Krystal.Web/Style/Values/TextDecoration/TextDecorationLine.hpp"
 
 namespace krys::web::style
 {

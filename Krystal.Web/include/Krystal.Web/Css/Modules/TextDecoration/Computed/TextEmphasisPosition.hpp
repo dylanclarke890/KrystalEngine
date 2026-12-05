@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <'text-emphasis-position'> = [ over | under ] && [ right | left ]?@(default=right)
   // https://drafts.csswg.org/css-text-decor-4/#propdef-text-emphasis-position
@@ -116,14 +116,18 @@ namespace krys::web::style
   private:
     EnumSet _value;
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<TextEmphasisPosition>
+  struct CSSValueConversion<css::computed::TextEmphasisPosition>
   {
-    KRYS_NODISCARD TextEmphasisPosition operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::TextEmphasisPosition operator()(BuilderState &,
+                                                                  const css::Value &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::TextEmphasisPosition)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextEmphasisPosition)

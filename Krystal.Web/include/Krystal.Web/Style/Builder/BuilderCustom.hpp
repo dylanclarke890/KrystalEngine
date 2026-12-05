@@ -660,20 +660,22 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline TextDecorationLine ForwardInheritedValue(const TextDecorationLine &value) noexcept
+  KRYS_NODISCARD inline css::computed::TextDecorationLine
+    ForwardInheritedValue(const css::computed::TextDecorationLine &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline TextDecorationThickness
-    ForwardInheritedValue(const TextDecorationThickness &value) noexcept
+  KRYS_NODISCARD inline css::computed::TextDecorationThickness
+    ForwardInheritedValue(const css::computed::TextDecorationThickness &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline TextEmphasisStyle ForwardInheritedValue(const TextEmphasisStyle &value) noexcept
+  KRYS_NODISCARD inline css::computed::TextEmphasisStyle
+    ForwardInheritedValue(const css::computed::TextEmphasisStyle &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -685,13 +687,15 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline TextShadows ForwardInheritedValue(const TextShadows &value) noexcept
+  KRYS_NODISCARD inline css::computed::TextShadows
+    ForwardInheritedValue(const css::computed::TextShadows &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline TextUnderlineOffset ForwardInheritedValue(const TextUnderlineOffset &value) noexcept
+  KRYS_NODISCARD inline css::computed::TextUnderlineOffset
+    ForwardInheritedValue(const css::computed::TextUnderlineOffset &value) noexcept
   {
     auto copy = value;
     return copy;

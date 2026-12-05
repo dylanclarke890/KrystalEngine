@@ -746,12 +746,12 @@ namespace krys::web::layout
     auto hasUnderTextEmphasis = false;
     if (style.GetWritingMode().IsVerticalTypographic())
     {
-      hasAboveTextEmphasis = !emphasisPosition.Contains(style::TextEmphasisPositionValue::Left);
+      hasAboveTextEmphasis = !emphasisPosition.Contains(css::computed::TextEmphasisPositionValue::Left);
       hasUnderTextEmphasis = !hasAboveTextEmphasis;
     }
     else
     {
-      hasAboveTextEmphasis = !emphasisPosition.Contains(style::TextEmphasisPositionValue::Under);
+      hasAboveTextEmphasis = !emphasisPosition.Contains(css::computed::TextEmphasisPositionValue::Under);
       hasUnderTextEmphasis = !hasAboveTextEmphasis;
     }
 

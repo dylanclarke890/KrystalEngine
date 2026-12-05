@@ -83,7 +83,8 @@ namespace krys::web
           continue;
         }
 
-        if (run->IsText() || run->Style().TextDecorationSkipInk() == TextDecorationSkipInk::None)
+        if (run->IsText()
+            || run->Style().TextDecorationSkipInk() == css::computed::TextDecorationSkipInk::None)
         {
           minLogicalTop = std::min<float>(minLogicalTop, run->LogicalTop());
         }
@@ -115,7 +116,8 @@ namespace krys::web
           continue;
         }
 
-        if (run->IsText() || run->Style().TextDecorationSkipInk() == TextDecorationSkipInk::None)
+        if (run->IsText()
+            || run->Style().TextDecorationSkipInk() == css::computed::TextDecorationSkipInk::None)
         {
           maxLogicalBottom = std::max<float>(maxLogicalBottom, run->LogicalBottom());
         }
@@ -225,7 +227,8 @@ namespace krys::web
         krys_debug_assert(context.TextUnderlinePositionUnder);
         // FIXME: This needs to be flipped for sideways-lr.
         if (styleToUse.GetWritingMode().IsVerticalTypographic()
-            && textUnderlinePosition.VerticalTypographySide() == style::TextUnderlinePosition::Side::Right)
+            && textUnderlinePosition.VerticalTypographySide()
+                 == css::computed::TextUnderlinePosition::Side::Right)
         {
           // In vertical typographic modes, the underline is aligned as for under, except it is always aligned
           // to the right edge of the text.
@@ -275,11 +278,11 @@ namespace krys::web
       WavyStrokeParameters wavyStrokeParameters;
       float wavyOffset = 0;
 
-      TextDecorationStyle decorationStyle = lineStyle.TextDecorationStyle();
+      css::computed::TextDecorationStyle decorationStyle = lineStyle.TextDecorationStyle();
       float height = lineStyle.GetFontCascade().MetricsOfPrimaryFont().Height();
       GlyphOverflow overflowResult;
 
-      if (decorationStyle == TextDecorationStyle::Wavy)
+      if (decorationStyle == css::computed::TextDecorationStyle::Wavy)
       {
         wavyStrokeParameters = GetWavyStrokeParameters(lineStyle.ComputedFontSize());
         wavyOffset = WavyOffsetFromDecoration();
@@ -293,7 +296,7 @@ namespace krys::web
       if (decoration.HasUnderline())
       {
         krys_debug_assert(underlineOffset);
-        if (decorationStyle == TextDecorationStyle::Wavy)
+        if (decorationStyle == css::computed::TextDecorationStyle::Wavy)
         {
           overflowResult.ExtendBottom(*underlineOffset + wavyOffset
                                       + wavyStrokeParameters.ControlPointDistance + strokeThickness - height);
@@ -310,9 +313,9 @@ namespace krys::web
       {
         RectF rect(PointF(), SizeF(1, strokeThickness));
         float autoTextDecorationThickness =
-          style::TextDecorationThickness {css::keywords::Auto {}}.Resolve(lineStyle);
+          css::computed::TextDecorationThickness {css::keywords::Auto {}}.Resolve(lineStyle);
         rect.Move(0, autoTextDecorationThickness - strokeThickness - wavyOffset);
-        if (decorationStyle == TextDecorationStyle::Wavy)
+        if (decorationStyle == css::computed::TextDecorationStyle::Wavy)
         {
           FloatBoxExtent wavyExpansion;
           wavyExpansion.SetTop(wavyStrokeParameters.ControlPointDistance);
@@ -326,10 +329,10 @@ namespace krys::web
       {
         RectF rect(PointF(), SizeF(1, strokeThickness));
         float autoTextDecorationThickness =
-          style::TextDecorationThickness {css::keywords::Auto {}}.Resolve(lineStyle);
+          css::computed::TextDecorationThickness {css::keywords::Auto {}}.Resolve(lineStyle);
         auto center = 2 * lineStyle.MetricsOfPrimaryFont().Ascent / 3 + autoTextDecorationThickness / 2;
         rect.Move(0, center - strokeThickness / 2);
-        if (decorationStyle == TextDecorationStyle::Wavy)
+        if (decorationStyle == css::computed::TextDecorationStyle::Wavy)
         {
           FloatBoxExtent wavyExpansion;
           wavyExpansion.SetTop(wavyStrokeParameters.ControlPointDistance);
@@ -367,11 +370,11 @@ namespace krys::web
 
     switch (underlinePosition.VerticalTypographySide())
     {
-      case style::TextUnderlinePosition::Side::Left:
-      case style::TextUnderlinePosition::Side::Right:
+      case css::computed::TextUnderlinePosition::Side::Left:
+      case css::computed::TextUnderlinePosition::Side::Right:
         // In vertical typographic modes, the underline is aligned as for under for 'left' and 'right'.
         return true;
-      case style::TextUnderlinePosition::Side::NoPreference:
+      case css::computed::TextUnderlinePosition::Side::NoPreference:
         // When left/right support is not enabled.
         // FIXME: The offset check is mostly about visual overflow, consider splitting out.
         return underlinePosition.IsAuto() && decoratingBoxStyle.TextUnderlineOffset().IsAuto();
@@ -484,7 +487,7 @@ namespace krys::web
     // If 'right' causes the underline to be drawn on the "over" side of the text, then an overline also
     // switches sides and is drawn on the "under" side.
     auto underlinePosition = style.TextUnderlinePosition();
-    return underlinePosition.VerticalTypographySide() == style::TextUnderlinePosition::Side::Right
+    return underlinePosition.VerticalTypographySide() == css::computed::TextUnderlinePosition::Side::Right
              ? InlineBoxContentBoxHeight(inlineBox) + DefaultGap(style)
              : (0.f - DefaultGap(style));
   }

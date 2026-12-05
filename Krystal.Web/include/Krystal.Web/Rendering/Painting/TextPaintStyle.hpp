@@ -27,10 +27,10 @@
 
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextShadow.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/SVG/SVGPaintOrder.hpp"
-#include "Krystal.Web/Style/Values/TextDecoration/TextShadow.hpp"
 
 namespace krys::web
 {
@@ -70,11 +70,9 @@ namespace krys::web
 
   /// @brief How the selected part of @p renderer's text is painted: @p textPaintStyle with the selection's
   /// colours, stroke and (into @p selectionShadow) shadow.
-  KRYS_NODISCARD TextPaintStyle ComputeTextSelectionPaintStyle(const TextPaintStyle &textPaintStyle,
-                                                               const RenderText &renderer,
-                                                               const RenderStyle &lineStyle,
-                                                               const PaintInfo &paintInfo,
-                                                               style::TextShadows &selectionShadow) noexcept;
+  KRYS_NODISCARD TextPaintStyle ComputeTextSelectionPaintStyle(
+    const TextPaintStyle &textPaintStyle, const RenderText &renderer, const RenderStyle &lineStyle,
+    const PaintInfo &paintInfo, css::computed::TextShadows &selectionShadow) noexcept;
 
   enum FillColorType
   {

@@ -32,16 +32,17 @@
 
 namespace krys::web
 {
-  KRYS_NODISCARD static LineStyle TextDecorationStyleToLineStyle(TextDecorationStyle decorationStyle) noexcept
+  KRYS_NODISCARD static LineStyle
+    TextDecorationStyleToLineStyle(css::computed::TextDecorationStyle decorationStyle) noexcept
   {
     LineStyle lineStyle = LineStyle::Solid;
     switch (decorationStyle)
     {
-      case TextDecorationStyle::Solid:  lineStyle = LineStyle::Solid; break;
-      case TextDecorationStyle::Double: lineStyle = LineStyle::Double; break;
-      case TextDecorationStyle::Dotted: lineStyle = LineStyle::Dotted; break;
-      case TextDecorationStyle::Dashed: lineStyle = LineStyle::Dashed; break;
-      case TextDecorationStyle::Wavy:   lineStyle = LineStyle::Wavy; break;
+      case css::computed::TextDecorationStyle::Solid:  lineStyle = LineStyle::Solid; break;
+      case css::computed::TextDecorationStyle::Double: lineStyle = LineStyle::Double; break;
+      case css::computed::TextDecorationStyle::Dotted: lineStyle = LineStyle::Dotted; break;
+      case css::computed::TextDecorationStyle::Dashed: lineStyle = LineStyle::Dashed; break;
+      case css::computed::TextDecorationStyle::Wavy:   lineStyle = LineStyle::Wavy; break;
     }
 
     return lineStyle;
@@ -183,7 +184,7 @@ namespace krys::web
   }
 
   TextDecorationPainter::TextDecorationPainter(GraphicsContext &context, const FontCascade &font,
-                                               const style::TextShadows &shadow, bool isPrinting,
+                                               const css::computed::TextShadows &shadow, bool isPrinting,
                                                WritingMode writingMode) noexcept
       : _context(context), _isPrinting(isPrinting), _writingMode(writingMode), _shadow(shadow), _font(font)
   {
@@ -192,25 +193,25 @@ namespace krys::web
   // Paint text-shadow, underline, overline
   void TextDecorationPainter::PaintBackgroundDecorations(
     const RenderStyle &style, const TextRun &textRun, const BackgroundDecorationGeometry &decorationGeometry,
-    style::TextDecorationLine decorationType, const Styles &decorationStyle) noexcept
+    css::computed::TextDecorationLine decorationType, const Styles &decorationStyle) noexcept
   {
-    using Flag = style::TextDecorationLine::Flag;
+    using Flag = css::computed::TextDecorationLine::Flag;
 
-    auto paintDecoration =
-      [&](Flag decoration, TextDecorationStyle underlineStyle, const Colour &color, const RectF &rect)
+    auto paintDecoration = [&](Flag decoration, css::computed::TextDecorationStyle underlineStyle,
+                               const Colour &color, const RectF &rect)
     {
       _context.SetStrokeColor(color);
 
       auto lineStyle = TextDecorationStyleToLineStyle(underlineStyle);
 
-      if (underlineStyle == TextDecorationStyle::Wavy)
+      if (underlineStyle == css::computed::TextDecorationStyle::Wavy)
       {
         StrokeWavyTextDecoration(_context, rect, _isPrinting, decorationGeometry.WavyParameters, lineStyle);
       }
       else if (decoration == Flag::Underline || decoration == Flag::Overline)
       {
-        if ((style.TextDecorationSkipInk() == TextDecorationSkipInk::Auto
-             || style.TextDecorationSkipInk() == TextDecorationSkipInk::All)
+        if ((style.TextDecorationSkipInk() == css::computed::TextDecorationSkipInk::Auto
+             || style.TextDecorationSkipInk() == css::computed::TextDecorationSkipInk::All)
             && !_writingMode.IsVerticalTypographic())
         {
           if (!_context.PaintingDisabled())
@@ -227,20 +228,21 @@ namespace krys::web
               // We don't use underlineBoundingBox here because drawLinesForText() will run
               // computeUnderlineBoundsForText() internally.
               _context.DrawLinesForText(rect.Location(), rect.Height(), boundaries, _isPrinting,
-                                        underlineStyle == TextDecorationStyle::Double, lineStyle);
+                                        underlineStyle == css::computed::TextDecorationStyle::Double,
+                                        lineStyle);
             }
             else
             {
-              _context.DrawLineForText(rect, _isPrinting, underlineStyle == TextDecorationStyle::Double,
-                                       lineStyle);
+              _context.DrawLineForText(
+                rect, _isPrinting, underlineStyle == css::computed::TextDecorationStyle::Double, lineStyle);
             }
           }
         }
         else
         {
           // FIXME: Need to support text-decoration-skip: none.
-          _context.DrawLineForText(rect, _isPrinting, underlineStyle == TextDecorationStyle::Double,
-                                   lineStyle);
+          _context.DrawLineForText(rect, _isPrinting,
+                                   underlineStyle == css::computed::TextDecorationStyle::Double, lineStyle);
         }
       }
       else
@@ -292,7 +294,7 @@ namespace krys::web
       overlineRect.Move(0.f, decorationGeometry.OverlineOffset);
     }
 
-    auto draw = [&](const style::TextShadow *shadow)
+    auto draw = [&](const css::computed::TextShadow *shadow)
     {
       if (decorationType.HasUnderline() && !underlineRect.IsEmpty())
       {
@@ -371,17 +373,18 @@ namespace krys::web
 
     _context.SetStrokeColor(color);
 
-    TextDecorationStyle linethroughStyle = decorationStyle.Linethrough.DecorationStyle;
+    css::computed::TextDecorationStyle linethroughStyle = decorationStyle.Linethrough.DecorationStyle;
     auto lineStyle = TextDecorationStyleToLineStyle(linethroughStyle);
 
-    if (linethroughStyle == TextDecorationStyle::Wavy)
+    if (linethroughStyle == css::computed::TextDecorationStyle::Wavy)
     {
       StrokeWavyTextDecoration(_context, rect, _isPrinting, foregroundDecorationGeometry.WavyParameters,
                                lineStyle);
     }
     else
     {
-      _context.DrawLineForText(rect, _isPrinting, linethroughStyle == TextDecorationStyle::Double, lineStyle);
+      _context.DrawLineForText(rect, _isPrinting,
+                               linethroughStyle == css::computed::TextDecorationStyle::Double, lineStyle);
     }
   }
 
@@ -392,12 +395,12 @@ namespace krys::web
   }
 
   static void CollectStylesForRenderer(TextDecorationPainter::Styles &result, const RenderObject &renderer,
-                                       style::TextDecorationLine remainingDecorations, bool firstLineStyle,
-                                       EnumSet<PaintBehavior> paintBehavior) noexcept
+                                       css::computed::TextDecorationLine remainingDecorations,
+                                       bool firstLineStyle, EnumSet<PaintBehavior> paintBehavior) noexcept
   {
-    using Flag = style::TextDecorationLine::Flag;
+    using Flag = css::computed::TextDecorationLine::Flag;
 
-    auto extractDecorations = [&](const RenderStyle &style, style::TextDecorationLine decorations)
+    auto extractDecorations = [&](const RenderStyle &style, css::computed::TextDecorationLine decorations)
     {
       if (!decorations.ContainsAny({Flag::Underline, Flag::Overline, Flag::LineThrough}))
       {
@@ -476,7 +479,7 @@ namespace krys::web
   }
 
   TextDecorationPainter::Styles TextDecorationPainter::StylesForRenderer(
-    const RenderObject &renderer, style::TextDecorationLine requestedDecorations, bool firstLineStyle,
+    const RenderObject &renderer, css::computed::TextDecorationLine requestedDecorations, bool firstLineStyle,
     EnumSet<PaintBehavior> paintBehavior) noexcept
   {
     if (requestedDecorations.IsNone())
@@ -493,10 +496,10 @@ namespace krys::web
     return result;
   }
 
-  style::TextDecorationLine TextDecorationPainter::TextDecorationsInEffectForStyle(
+  css::computed::TextDecorationLine TextDecorationPainter::TextDecorationsInEffectForStyle(
     const TextDecorationPainter::Styles &style) noexcept
   {
-    using Flag = style::TextDecorationLine::Flag;
+    using Flag = css::computed::TextDecorationLine::Flag;
 
     EnumSet<Flag> decorations;
     if (style.Underline.DecorationColor.IsValid())

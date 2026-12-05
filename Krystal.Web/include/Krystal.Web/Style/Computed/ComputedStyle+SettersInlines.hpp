@@ -44,7 +44,7 @@ namespace krys::web::style
 
   // MARK: - Style adjustment utilities
 
-  inline void ComputedStyle::AddToTextDecorationLineInEffect(style::TextDecorationLine value) noexcept
+  inline void ComputedStyle::AddToTextDecorationLineInEffect(css::computed::TextDecorationLine value) noexcept
   {
     _inheritedFlags.TextDecorationLineInEffect = TextDecorationLineInEffect().AddOrReplaceIfNotNone(value);
   }

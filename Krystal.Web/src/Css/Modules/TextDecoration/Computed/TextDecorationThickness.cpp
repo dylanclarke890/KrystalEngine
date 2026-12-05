@@ -24,7 +24,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/TextDecoration/TextDecorationThickness.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationThickness.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
@@ -40,21 +40,10 @@ namespace krys::web::style
 {
   constexpr static float textDecorationBaseFontSize = 16;
 
-  float TextDecorationThickness::Resolve(const RenderStyle &style) const noexcept
-  {
-    return krys::SwitchOn(
-      _value, [&](const css::keywords::Auto &)
-      { return style.ComputedFontSize() / textDecorationBaseFontSize; }, [&](const css::keywords::FromFont &)
-      { return style.MetricsOfPrimaryFont().UnderlineThickness.value_or(0); },
-      [&](const TextDecorationThicknessLength &length)
-      { return style::Evaluate<float>(length, style.ComputedFontSize(), style.UsedZoomForLength()); });
-  }
-
   // MARK: - Conversion
-
-  TextDecorationThickness
-    CSSValueConversion<TextDecorationThickness>::operator()(BuilderState &state,
-                                                            const css::Value &value) noexcept
+  css::computed::TextDecorationThickness
+    CSSValueConversion<css::computed::TextDecorationThickness>::operator()(BuilderState &state,
+                                                                           const css::Value &value) noexcept
   {
     auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
     if (!primitiveValue)
@@ -75,15 +64,13 @@ namespace krys::web::style
       return css::keywords::Auto {};
     }
 
-    return ConvertCSSValueToStyle<TextDecorationThicknessLength>(state, *primitiveValue);
+    return ConvertCSSValueToStyle<css::computed::TextDecorationThicknessLength>(state, *primitiveValue);
   }
 
   // MARK: - Blending
-
-  bool Blending<TextDecorationThickness>::CanBlend(const TextDecorationThickness &a,
-                                                   const TextDecorationThickness &b,
-                                                   const RenderStyle &aStyle,
-                                                   const RenderStyle &bStyle) noexcept
+  bool Blending<css::computed::TextDecorationThickness>::CanBlend(
+    const css::computed::TextDecorationThickness &a, const css::computed::TextDecorationThickness &b,
+    const RenderStyle &aStyle, const RenderStyle &bStyle) noexcept
   {
     if (a.IsAuto() || b.IsAuto())
     {
@@ -92,11 +79,9 @@ namespace krys::web::style
     return a.Resolve(aStyle) != b.Resolve(bStyle);
   }
 
-  TextDecorationThickness Blending<TextDecorationThickness>::Blend(const TextDecorationThickness &a,
-                                                                   const TextDecorationThickness &b,
-                                                                   const RenderStyle &aStyle,
-                                                                   const RenderStyle &bStyle,
-                                                                   const BlendingContext &context) noexcept
+  css::computed::TextDecorationThickness Blending<css::computed::TextDecorationThickness>::Blend(
+    const css::computed::TextDecorationThickness &a, const css::computed::TextDecorationThickness &b,
+    const RenderStyle &aStyle, const RenderStyle &bStyle, const BlendingContext &context) noexcept
   {
     if (context.IsDiscrete)
     {
@@ -104,7 +89,21 @@ namespace krys::web::style
       return context.Progress ? b : a;
     }
 
-    return TextDecorationThicknessLength {
-      TextDecorationThicknessLength::Fixed {web::Blend(a.Resolve(aStyle), b.Resolve(bStyle), context)}};
+    return css::computed::TextDecorationThicknessLength {css::computed::TextDecorationThicknessLength::Fixed {
+      web::Blend(a.Resolve(aStyle), b.Resolve(bStyle), context)}};
+  }
+}
+
+namespace krys::web::css::computed
+{
+  float TextDecorationThickness::Resolve(const RenderStyle &style) const noexcept
+  {
+    return krys::SwitchOn(
+      _value, [&](const css::keywords::Auto &)
+      { return style.ComputedFontSize() / style::textDecorationBaseFontSize; },
+      [&](const css::keywords::FromFont &)
+      { return style.MetricsOfPrimaryFont().UnderlineThickness.value_or(0); },
+      [&](const TextDecorationThicknessLength &length)
+      { return style::Evaluate<float>(length, style.ComputedFontSize(), style.UsedZoomForLength()); });
   }
 }

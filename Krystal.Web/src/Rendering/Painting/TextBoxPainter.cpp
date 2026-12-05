@@ -65,10 +65,10 @@ namespace krys::web
     }
 
     auto emphasisPosition = style.TextEmphasisPosition();
-    bool isAbove = !emphasisPosition.Contains(style::TextEmphasisPositionValue::Under);
+    bool isAbove = !emphasisPosition.Contains(css::computed::TextEmphasisPositionValue::Under);
     if (style.GetWritingMode().IsVerticalTypographic())
     {
-      isAbove = !emphasisPosition.Contains(style::TextEmphasisPositionValue::Left);
+      isAbove = !emphasisPosition.Contains(css::computed::TextEmphasisPositionValue::Left);
     }
 
     auto findRubyAnnotation = [&]() -> const RenderBlockFlow *
@@ -858,8 +858,8 @@ namespace krys::web
   KRYS_NODISCARD static inline float ComputedAutoTextDecorationThickness(const RenderStyle &styleToUse,
                                                                          float deviceScaleFactor) noexcept
   {
-    return CeilToDevicePixel(style::TextDecorationThickness {css::keywords::Auto {}}.Resolve(styleToUse),
-                             deviceScaleFactor);
+    return CeilToDevicePixel(
+      css::computed::TextDecorationThickness {css::keywords::Auto {}}.Resolve(styleToUse), deviceScaleFactor);
   }
 
   KRYS_NODISCARD static inline float ComputedLinethroughCenter(const RenderStyle &styleToUse,
@@ -870,7 +870,7 @@ namespace krys::web
     return center - textDecorationThickness / 2;
   }
 
-  KRYS_NODISCARD static inline style::TextDecorationLine
+  KRYS_NODISCARD static inline css::computed::TextDecorationLine
     ComputedTextDecorationType(const RenderStyle &styleToUse,
                                const TextDecorationPainter::Styles &textDecorationStyles) noexcept
   {
@@ -906,7 +906,7 @@ namespace krys::web
   KRYS_NODISCARD static inline bool IsDecoratingBoxForBackground(const inline_iterator::InlineBox &inlineBox,
                                                                  const RenderStyle &styleToUse) noexcept
   {
-    using Flag = style::TextDecorationLine::Flag;
+    using Flag = css::computed::TextDecorationLine::Flag;
     auto *element = DynamicDowncast<HTMLElement>(inlineBox.Renderer().GetElement());
     if (element
         && (Is<HTMLAnchorElement>(*element) || element->TagQualifiedName().TagName() == TagName::font))
@@ -1050,10 +1050,10 @@ namespace krys::web
             return 0.f;
           }
           auto baseOffset = UnderlineOffsetForTextBoxPainting(*decoratingBox.InlineBox, decoratingBox.Style);
-          auto wavyOffset =
-            decoratingBox.TextDecorationStyles.Underline.DecorationStyle == TextDecorationStyle::Wavy
-              ? WavyOffsetFromDecoration()
-              : 0.f;
+          auto wavyOffset = decoratingBox.TextDecorationStyles.Underline.DecorationStyle
+                                == css::computed::TextDecorationStyle::Wavy
+                              ? WavyOffsetFromDecoration()
+                              : 0.f;
           return baseOffset + wavyOffset;
         };
         auto autoTextDecorationThickness =
@@ -1066,10 +1066,10 @@ namespace krys::web
           }
           auto baseOffset = OverlineOffsetForTextBoxPainting(*decoratingBox.InlineBox, decoratingBox.Style);
           baseOffset += (autoTextDecorationThickness - textDecorationThickness);
-          auto wavyOffset =
-            decoratingBox.TextDecorationStyles.Overline.DecorationStyle == TextDecorationStyle::Wavy
-              ? WavyOffsetFromDecoration()
-              : 0.f;
+          auto wavyOffset = decoratingBox.TextDecorationStyles.Overline.DecorationStyle
+                                == css::computed::TextDecorationStyle::Wavy
+                              ? WavyOffsetFromDecoration()
+                              : 0.f;
           return baseOffset - wavyOffset;
         };
 

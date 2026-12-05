@@ -30,7 +30,7 @@
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // text-decoration-line = none | [ underline || overline || line-through || blink ] | spelling-error |
   // grammar-error https://www.w3.org/TR/css-text-decor-4/#text-decoration-line-property
@@ -332,30 +332,34 @@ namespace krys::web::style
 
     uint8 _packed {0};
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<TextDecorationLine>
+  struct CSSValueConversion<css::computed::TextDecorationLine>
   {
-    KRYS_NODISCARD TextDecorationLine operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::TextDecorationLine operator()(BuilderState &, const css::Value &) noexcept;
   };
 
   template <>
-  struct CSSValueCreation<EnumSet<TextDecorationLine::Flag>>
+  struct CSSValueCreation<EnumSet<css::computed::TextDecorationLine::Flag>>
   {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const EnumSet<TextDecorationLine::Flag> &) noexcept;
+    KRYS_NODISCARD Ref<css::Value>
+      operator()(css::ValuePool &, const RenderStyle &,
+                 const EnumSet<css::computed::TextDecorationLine::Flag> &) noexcept;
   };
 
   // MARK: Serialization
 
   template <>
-  struct Serialiser<EnumSet<TextDecorationLine::Flag>>
+  struct Serialiser<EnumSet<css::computed::TextDecorationLine::Flag>>
   {
     void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
-                    const EnumSet<TextDecorationLine::Flag> &) noexcept;
+                    const EnumSet<css::computed::TextDecorationLine::Flag> &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::TextDecorationLine)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextDecorationLine)

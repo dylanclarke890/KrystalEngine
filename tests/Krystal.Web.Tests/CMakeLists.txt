@@ -241,6 +241,9 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Scrollbars/ScrollbarsParsing.cpp
   tests/Css/Modules/Sizing/SizingComputed.cpp
   tests/Css/Modules/Tables/TablesComputed.cpp
+  tests/Css/Modules/TextDecoration/TextDecorationComputed.cpp
+  tests/Css/Modules/TextDecoration/TextDecorationParsing.cpp
+  tests/Css/Modules/TextDecoration/TextDecorationSpecified.cpp
   tests/Css/Modules/TypedOM/Color/CSSColorValue.cpp
   tests/Css/Modules/TypedOM/CSSNumericValue.cpp
   tests/Css/Modules/TypedOM/CSSStyleValue.cpp
@@ -280,7 +283,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Properties/Consumers/String.cpp
   tests/Css/Properties/Consumers/SVG.cpp
   tests/Css/Properties/Consumers/Syntax.cpp
-  tests/Css/Properties/Consumers/TextDecoration.cpp
   tests/Css/Properties/Consumers/Timeline.cpp
   tests/Css/Properties/Consumers/Transform.cpp
   tests/Css/Properties/Consumers/Transitions.cpp
@@ -335,7 +337,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Shapes/BasicShape.cpp
   tests/Css/Values/Shapes/PathFunction.cpp
   tests/Css/Values/Shapes/ShapeFunction.cpp
-  tests/Css/Values/TextDecoration/TextShadow.cpp
   tests/Css/Values/Aggregates.cpp
   tests/Css/Values/AttrValue.cpp
   tests/Css/Values/BackgroundRepeatValue.cpp
@@ -890,7 +891,6 @@ set(KRYSTAL_WEB_TESTS_STYLE_SOURCES
   tests/Style/Values/Primitives/Url.cpp
   tests/Style/Values/Shapes/Shapes.cpp
   tests/Style/Values/SVG/SVG.cpp
-  tests/Style/Values/TextDecoration/TextDecoration.cpp
   tests/Style/Values/Transforms/Transforms.cpp
   tests/Style/Values/AlignInlineTextGroups.cpp
   tests/Style/Values/CSSValueConversion.cpp

@@ -7677,7 +7677,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::TextShadows",
+        "render-style-type": "css::computed::TextShadows",
         "parser-function": "ConsumeTextShadow",
         "parser-grammar": "none | [ <color>? && [ <length>{2} <length [0,inf]>? ] ]#",
         "parser-grammar-unused": true,
@@ -7686,7 +7686,7 @@
       },
       "specification": {
         "module": "css-text-decor",
-        "url": "https://www.w3.org/TR/css-text-decor-3/#text-shadow-property"
+        "url": "https://drafts.csswg.org/css-text-decor-4/#propdef-text-shadow"
       }
     },
     "text-transform": {
@@ -9835,7 +9835,7 @@
       },
       "specification": {
         "module": "css-text-decor",
-        "url": "https://www.w3.org/TR/css-text-decor-3/#text-decoration"
+        "url": "https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration"
       }
     },
     "text-decoration-line": {
@@ -9857,13 +9857,13 @@
         "render-style-storage-path": ["_nonInheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "raw",
-        "render-style-type": "style::TextDecorationLine",
+        "render-style-type": "css::computed::TextDecorationLine",
         "parser-grammar": "none | [ underline || overline || line-through || blink ]@(no-single-item-opt) | spelling-error | grammar-error",
         "parser-exported": true
       },
       "specification": {
         "module": "css-text-decor",
-        "url": "https://www.w3.org/TR/css-text-decor-3/#text-decoration-line"
+        "url": "https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-line"
       }
     },
     "text-decoration-style": {
@@ -9873,12 +9873,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::TextDecorationStyle",
+        "render-style-type": "css::computed::TextDecorationStyle",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-text-decor",
-        "url": "https://www.w3.org/TR/css-text-decor-3/#text-decoration-style"
+        "url": "https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-style"
       }
     },
     "text-decoration-color": {
@@ -9893,21 +9893,21 @@
       },
       "specification": {
         "module": "css-text-decor",
-        "url": "https://www.w3.org/TR/css-text-decor-3/#text-decoration-color"
+        "url": "https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-color"
       }
     },
     "text-decoration-skip": {
       "inherited": true,
       "codegen-properties": {
         "longhands": ["text-decoration-skip-ink"],
-        "parser-function": "ConsumeTextDecorationSkipShorthand",
+        "parser-function": "parse_property::ConsumeTextDecorationSkipShorthand",
         "parser-grammar": "none | auto | ink@(aliased-to=auto)",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
         "module": "css-text-decor",
-        "url": "https://www.w3.org/TR/css-text-decor-3/#text-decoration-skip"
+        "url": "https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-skip"
       }
     },
     "text-decoration-skip-ink": {
@@ -9918,12 +9918,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::TextDecorationSkipInk",
+        "render-style-type": "css::computed::TextDecorationSkipInk",
         "parser-grammar": "<<values>>"
       },
       "specification": {
         "module": "css-text-decor",
-        "url": "https://drafts.csswg.org/css-text-decor-4/#text-decoration-skip-ink-property"
+        "url": "https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-skip-ink"
       }
     },
     "text-underline-position": {
@@ -9934,12 +9934,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "raw",
-        "render-style-type": "style::TextUnderlinePosition",
+        "render-style-type": "css::computed::TextUnderlinePosition",
         "parser-grammar": "auto | [ [ under | from-font ] || [ left | right ] ]@(no-single-item-opt)"
       },
       "specification": {
         "module": "css-text-decor",
-        "url": "https://drafts.csswg.org/css-text-decor-4/#text-underline-position-property"
+        "url": "https://drafts.csswg.org/css-text-decor-4/#propdef-text-underline-position"
       }
     },
     "text-underline-offset": {
@@ -9949,12 +9949,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::TextUnderlineOffset",
+        "render-style-type": "css::computed::TextUnderlineOffset",
         "parser-grammar": "auto | <length-percentage>"
       },
       "specification": {
         "module": "css-text-decor",
-        "url": "https://drafts.csswg.org/css-text-decor-4/#underline-offset"
+        "url": "https://drafts.csswg.org/css-text-decor-4/#propdef-text-underline-offset"
       }
     },
     "text-decoration-thickness": {
@@ -9964,12 +9964,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::TextDecorationThickness",
+        "render-style-type": "css::computed::TextDecorationThickness",
         "parser-grammar": "auto | from-font | <length-percentage>"
       },
       "specification": {
         "module": "css-text-decor",
-        "url": "https://drafts.csswg.org/css-text-decor-4/#text-decoration-thickness-property"
+        "url": "https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-thickness"
       }
     },
     "-internal-text-decorations-in-effect": {
@@ -9983,7 +9983,7 @@
         "render-style-storage-path": ["_inheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "raw",
-        "render-style-type": "style::TextDecorationLine",
+        "render-style-type": "css::computed::TextDecorationLine",
         "parser-grammar": "none | [ underline || overline || line-through || blink ]@(no-single-item-opt) | spelling-error"
       },
       "status": "non-standard"
@@ -9999,7 +9999,7 @@
       },
       "specification": {
         "module": "css-text-decor",
-        "url": "https://www.w3.org/TR/css-text-decor-3/#text-emphasis"
+        "url": "https://drafts.csswg.org/css-text-decor-4/#propdef-text-emphasis"
       }
     },
     "text-emphasis-color": {
@@ -10015,7 +10015,7 @@
       },
       "specification": {
         "module": "css-text-decor",
-        "url": "https://www.w3.org/TR/css-text-decor-3/#text-emphasis-color"
+        "url": "https://drafts.csswg.org/css-text-decor-4/#propdef-text-emphasis-color"
       }
     },
     "text-emphasis-position": {
@@ -10026,12 +10026,12 @@
         "render-style-initial-custom": true,
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "raw",
-        "render-style-type": "style::TextEmphasisPosition",
+        "render-style-type": "css::computed::TextEmphasisPosition",
         "parser-grammar": "[ [ over | under ] && [ right | left ]? ]@(no-single-item-opt)"
       },
       "specification": {
         "module": "css-text-decor",
-        "url": "https://www.w3.org/TR/css-text-decor-3/#text-emphasis-position"
+        "url": "https://drafts.csswg.org/css-text-decor-4/#propdef-text-emphasis-position"
       }
     },
     "text-emphasis-style": {
@@ -10041,12 +10041,12 @@
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::TextEmphasisStyle",
+        "render-style-type": "css::computed::TextEmphasisStyle",
         "parser-grammar": "none | [ [ filled | open ] || [ dot | circle | double-circle | triangle | sesame ] ] | <string>"
       },
       "specification": {
         "module": "css-text-decor",
-        "url": "https://www.w3.org/TR/css-text-decor-3/#text-emphasis-style"
+        "url": "https://drafts.csswg.org/css-text-decor-4/#propdef-text-emphasis-style"
       }
     },
     "-internal-text-security": {

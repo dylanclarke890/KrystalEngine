@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/TextDecoration/TextEmphasisStyle.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextEmphasisStyle.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
@@ -45,8 +45,8 @@ namespace krys::web::style
     return mode.IsVerticalTypographic() ? TextEmphasisMark::Sesame : TextEmphasisMark::Circle;
   }
 
-  KRYS_NODISCARD static TextEmphasisStyle::Shape DefaultTextEmphasisShape(WritingMode writingMode,
-                                                                          TextEmphasisFill fill) noexcept
+  KRYS_NODISCARD static css::computed::TextEmphasisStyle::Shape
+    DefaultTextEmphasisShape(WritingMode writingMode, TextEmphasisFill fill) noexcept
   {
     return {.Fill = fill, .Mark = DefaultTextEmphasisMark(writingMode)};
   }
@@ -66,7 +66,7 @@ namespace krys::web::style
     constexpr utf8_stringview WhiteSesameDot = u8"﹆";
 
     KRYS_NODISCARD const CSSOMStringAtom &
-      MarkStringFromShape(const TextEmphasisStyle::Shape &markShape) noexcept
+      MarkStringFromShape(const css::computed::TextEmphasisStyle::Shape &markShape) noexcept
     {
       auto pick = [&](const CSSOMStringAtom &filled, const CSSOMStringAtom &open) -> const CSSOMStringAtom &
       {
@@ -112,18 +112,10 @@ namespace krys::web::style
     }
   }
 
-  CSSOMStringAtom TextEmphasisStyle::MarkString() const noexcept
-  {
-    return krys::SwitchOn(
-      Value, [&](const css::keywords::None &) -> CSSOMStringAtom { return null; },
-      [&](const Shape &shape) -> CSSOMStringAtom { return MarkStringFromShape(shape); },
-      [&](const CSSOMStringAtom &customMark) -> CSSOMStringAtom { return customMark; });
-  }
-
   // MARK: - Conversion
-
-  TextEmphasisStyle CSSValueConversion<TextEmphasisStyle>::operator()(BuilderState &state,
-                                                                      const css::Value &value) noexcept
+  css::computed::TextEmphasisStyle
+    CSSValueConversion<css::computed::TextEmphasisStyle>::operator()(BuilderState &state,
+                                                                     const css::Value &value) noexcept
   {
     if (auto *list = DynamicDowncast<css::ValueList>(value))
     {
@@ -152,7 +144,7 @@ namespace krys::web::style
         state.SetCurrentPropertyInvalidAtComputedValueTime();
         return css::keywords::None {};
       }
-      return TextEmphasisStyle::Shape {.Fill = *fill, .Mark = *mark};
+      return css::computed::TextEmphasisStyle::Shape {.Fill = *fill, .Mark = *mark};
     }
 
     auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
@@ -172,7 +164,9 @@ namespace krys::web::style
         return DefaultTextEmphasisShape(state.Style().GetWritingMode(),
                                         FromCSSValue<TextEmphasisFill>(*primitiveValue));
 
-      default: return TextEmphasisStyle::Shape {.Mark = FromCSSValue<TextEmphasisMark>(*primitiveValue)};
+      default:
+        return css::computed::TextEmphasisStyle::Shape {.Mark =
+                                                          FromCSSValue<TextEmphasisMark>(*primitiveValue)};
     }
 
     if (primitiveValue->IsString())
@@ -182,5 +176,16 @@ namespace krys::web::style
 
     state.SetCurrentPropertyInvalidAtComputedValueTime();
     return css::keywords::None {};
+  }
+}
+
+namespace krys::web::css::computed
+{
+  CSSOMStringAtom TextEmphasisStyle::MarkString() const noexcept
+  {
+    return krys::SwitchOn(
+      Value, [&](const css::keywords::None &) -> CSSOMStringAtom { return null; },
+      [&](const Shape &shape) -> CSSOMStringAtom { return style::MarkStringFromShape(shape); },
+      [&](const CSSOMStringAtom &customMark) -> CSSOMStringAtom { return customMark; });
   }
 }

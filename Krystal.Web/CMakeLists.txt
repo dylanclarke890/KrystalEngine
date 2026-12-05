@@ -520,6 +520,18 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp
   include/Krystal.Web/Css/Modules/Tables/Computed/EmptyCells.hpp
   include/Krystal.Web/Css/Modules/Tables/Computed/TableLayout.hpp
+  include/Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationLine.hpp
+  include/Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationSkipInk.hpp
+  include/Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationStyle.hpp
+  include/Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationThickness.hpp
+  include/Krystal.Web/Css/Modules/TextDecoration/Computed/TextEmphasisPosition.hpp
+  include/Krystal.Web/Css/Modules/TextDecoration/Computed/TextEmphasisStyle.hpp
+  include/Krystal.Web/Css/Modules/TextDecoration/Computed/TextShadow.hpp
+  include/Krystal.Web/Css/Modules/TextDecoration/Computed/TextUnderlineOffset.hpp
+  include/Krystal.Web/Css/Modules/TextDecoration/Computed/TextUnderlinePosition.hpp
+  include/Krystal.Web/Css/Modules/TextDecoration/Specified/TextShadow.hpp
+  include/Krystal.Web/Css/Modules/TextDecoration/Specified/TextShadowProperty.hpp
+  include/Krystal.Web/Css/Modules/TextDecoration/TextDecorationParsing.hpp
   include/Krystal.Web/Css/Modules/TypedOM/Color/CSSColor.hpp
   include/Krystal.Web/Css/Modules/TypedOM/Color/CSSColorValue.hpp
   include/Krystal.Web/Css/Modules/TypedOM/Color/CSSHSL.hpp
@@ -698,7 +710,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Properties/Consumers/SVG.hpp
   include/Krystal.Web/Css/Properties/Consumers/SymbolDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/Syntax.hpp
-  include/Krystal.Web/Css/Properties/Consumers/TextDecoration.hpp
   include/Krystal.Web/Css/Properties/Consumers/TimeDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/Timeline.hpp
   include/Krystal.Web/Css/Properties/Consumers/Transform.hpp
@@ -860,8 +871,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Shapes/XywhFunction.hpp
   include/Krystal.Web/Css/Values/SideValues.hpp
   include/Krystal.Web/Css/Values/SubgridValue.hpp
-  include/Krystal.Web/Css/Values/TextDecoration/TextShadow.hpp
-  include/Krystal.Web/Css/Values/TextDecoration/TextShadowProperty.hpp
   include/Krystal.Web/Css/Values/TextShadowPropertyValue.hpp
   include/Krystal.Web/Css/Values/TransformListValue.hpp
   include/Krystal.Web/Css/Values/Types.hpp
@@ -1002,6 +1011,14 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Sizing/Computed/PreferredSize.cpp
   src/Css/Modules/Speech/Computed/SpeakAs.cpp
   src/Css/Modules/Tables/Computed/BorderSpacing.cpp
+  src/Css/Modules/TextDecoration/Computed/TextDecorationLine.cpp
+  src/Css/Modules/TextDecoration/Computed/TextDecorationThickness.cpp
+  src/Css/Modules/TextDecoration/Computed/TextEmphasisPosition.cpp
+  src/Css/Modules/TextDecoration/Computed/TextEmphasisStyle.cpp
+  src/Css/Modules/TextDecoration/Computed/TextShadow.cpp
+  src/Css/Modules/TextDecoration/Computed/TextUnderlineOffset.cpp
+  src/Css/Modules/TextDecoration/Computed/TextUnderlinePosition.cpp
+  src/Css/Modules/TextDecoration/TextDecorationParsing.cpp
   src/Css/Modules/TypedOM/Color/CSSColor.cpp
   src/Css/Modules/TypedOM/Color/CSSColorValue.cpp
   src/Css/Modules/TypedOM/Color/CSSHSL.cpp
@@ -1120,7 +1137,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Properties/Consumers/SVG.cpp
   src/Css/Properties/Consumers/Symbol.cpp
   src/Css/Properties/Consumers/Syntax.cpp
-  src/Css/Properties/Consumers/TextDecoration.cpp
   src/Css/Properties/Consumers/Timeline.cpp
   src/Css/Properties/Consumers/Transform.cpp
   src/Css/Properties/Consumers/Transitions.cpp
@@ -3485,13 +3501,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/Text/TextSpacingTrim.hpp
   include/Krystal.Web/Style/Values/Text/TextTransform.hpp
   include/Krystal.Web/Style/Values/Text/WordSpacing.hpp
-  include/Krystal.Web/Style/Values/TextDecoration/TextDecorationLine.hpp
-  include/Krystal.Web/Style/Values/TextDecoration/TextDecorationThickness.hpp
-  include/Krystal.Web/Style/Values/TextDecoration/TextEmphasisPosition.hpp
-  include/Krystal.Web/Style/Values/TextDecoration/TextEmphasisStyle.hpp
-  include/Krystal.Web/Style/Values/TextDecoration/TextShadow.hpp
-  include/Krystal.Web/Style/Values/TextDecoration/TextUnderlineOffset.hpp
-  include/Krystal.Web/Style/Values/TextDecoration/TextUnderlinePosition.hpp
   include/Krystal.Web/Style/Values/Transforms/Perspective.hpp
   include/Krystal.Web/Style/Values/Transforms/PerspectiveOrigin.hpp
   include/Krystal.Web/Style/Values/Transforms/Rotate.hpp
@@ -3683,13 +3692,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/Text/TextIndent.cpp
   src/Style/Values/Text/TextTransform.cpp
   src/Style/Values/Text/WordSpacing.cpp
-  src/Style/Values/TextDecoration/TextDecorationLine.cpp
-  src/Style/Values/TextDecoration/TextDecorationThickness.cpp
-  src/Style/Values/TextDecoration/TextEmphasisPosition.cpp
-  src/Style/Values/TextDecoration/TextEmphasisStyle.cpp
-  src/Style/Values/TextDecoration/TextShadow.cpp
-  src/Style/Values/TextDecoration/TextUnderlineOffset.cpp
-  src/Style/Values/TextDecoration/TextUnderlinePosition.cpp
   src/Style/Values/Transforms/Perspective.cpp
   src/Style/Values/Transforms/Rotate.cpp
   src/Style/Values/Transforms/Scale.cpp

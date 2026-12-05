@@ -22,13 +22,13 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/TextDecoration/TextUnderlineOffset.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextUnderlineOffset.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   float TextUnderlineOffset::Resolve(const RenderStyle &style, float autoValue) const noexcept
   {
@@ -39,11 +39,15 @@ namespace krys::web::style
       [&](const Percentage &percentage) -> float
       { return style::Evaluate<float>(percentage, style.ComputedFontSize()); });
   }
+}
 
+namespace krys::web::style
+{
   // MARK: - Blending
-
-  bool Blending<TextUnderlineOffset>::CanBlend(const TextUnderlineOffset &a, const TextUnderlineOffset &b,
-                                               const RenderStyle &aStyle, const RenderStyle &bStyle) noexcept
+  bool Blending<css::computed::TextUnderlineOffset>::CanBlend(const css::computed::TextUnderlineOffset &a,
+                                                              const css::computed::TextUnderlineOffset &b,
+                                                              const RenderStyle &aStyle,
+                                                              const RenderStyle &bStyle) noexcept
   {
     if (a.IsAuto() || b.IsAuto())
     {
@@ -53,11 +57,9 @@ namespace krys::web::style
     return a.Resolve(aStyle) != b.Resolve(bStyle);
   }
 
-  TextUnderlineOffset Blending<TextUnderlineOffset>::Blend(const TextUnderlineOffset &a,
-                                                           const TextUnderlineOffset &b,
-                                                           const RenderStyle &aStyle,
-                                                           const RenderStyle &bStyle,
-                                                           const BlendingContext &context) noexcept
+  css::computed::TextUnderlineOffset Blending<css::computed::TextUnderlineOffset>::Blend(
+    const css::computed::TextUnderlineOffset &a, const css::computed::TextUnderlineOffset &b,
+    const RenderStyle &aStyle, const RenderStyle &bStyle, const BlendingContext &context) noexcept
   {
     if (context.IsDiscrete)
     {
@@ -65,7 +67,7 @@ namespace krys::web::style
       return context.Progress ? b : a;
     }
 
-    return TextUnderlineOffset {
-      TextUnderlineOffset::Fixed {web::Blend(a.Resolve(aStyle), b.Resolve(bStyle), context)}};
+    return css::computed::TextUnderlineOffset {
+      css::computed::TextUnderlineOffset::Fixed {web::Blend(a.Resolve(aStyle), b.Resolve(bStyle), context)}};
   }
 }
