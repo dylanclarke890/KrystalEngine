@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Easing/CubicBezierEasingFunction.hpp"
+#include "Krystal.Web/Css/Modules/Easing/Computed/CubicBezierEasingFunction.hpp"
 
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
@@ -30,21 +30,22 @@
 
 namespace krys::web::style
 {
-  css::CubicBezierEasingFunction ToCSSCubicBezierEasingFunction(const CubicBezierTimingFunction &function,
-                                                                const RenderStyle &style) noexcept
+  css::specified::CubicBezierEasingFunction
+    ToCSSCubicBezierEasingFunction(const CubicBezierTimingFunction &function,
+                                   const RenderStyle &style) noexcept
   {
-    return css::CubicBezierEasingFunction {{{
-      css::CubicBezierEasingParameters::Coordinate {
+    return css::specified::CubicBezierEasingFunction {{{
+      css::specified::CubicBezierEasingParameters::Coordinate {
         ConvertToCSS(Number<css::ClosedUnitRange> {function.X1}, style),
         ConvertToCSS(Number<> {function.Y1}, style)},
-      css::CubicBezierEasingParameters::Coordinate {
+      css::specified::CubicBezierEasingParameters::Coordinate {
         ConvertToCSS(Number<css::ClosedUnitRange> {function.X2}, style),
         ConvertToCSS(Number<> {function.Y2}, style)},
     }}};
   }
 
   TimingFunction CreateTimingFunction(const BuilderState &state,
-                                      const css::CubicBezierEasingFunction &function) noexcept
+                                      const css::specified::CubicBezierEasingFunction &function) noexcept
   {
     return CubicBezierTimingFunction {ConvertToStyle(get<0>(get<0>(function->Value)), state).Value,
                                       ConvertToStyle(get<1>(get<0>(function->Value)), state).Value,
@@ -52,7 +53,8 @@ namespace krys::web::style
                                       ConvertToStyle(get<1>(get<1>(function->Value)), state).Value};
   }
 
-  TimingFunction CreateTimingFunctionDeprecated(const css::CubicBezierEasingFunction &function) noexcept
+  TimingFunction
+    CreateTimingFunctionDeprecated(const css::specified::CubicBezierEasingFunction &function) noexcept
   {
     if (!css::CollectComputedStyleDependencies(function).CanResolveDependenciesWithConversionData({}))
     {

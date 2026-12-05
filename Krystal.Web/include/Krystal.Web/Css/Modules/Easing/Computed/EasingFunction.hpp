@@ -29,42 +29,46 @@
 #include "Krystal.Maths/TimingFunction.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::computed
+{
+  /// @brief A keyword naming a cubic Bézier easing.
+  enum class CubicBezierKeyword : uint8
+  {
+    Ease,
+    EaseIn,
+    EaseOut,
+    EaseInOut,
+  };
+
+  // <easing-function> = linear | <cubic-bezier-easing-function> | <step-easing-function>
+  // https://www.w3.org/TR/css-easing-1/#typedef-easing-function
+  struct EasingFunction
+  {
+    TimingFunction Value;
+    /// @brief The keyword the easing was given as, if it's one of the cubic Bézier keywords: it serialises
+    /// as the keyword rather than as its curve.
+    Maybe<CubicBezierKeyword> Keyword;
+
+    /// @brief The easing @p keyword names.
+    KRYS_NODISCARD static EasingFunction FromKeyword(CubicBezierKeyword keyword) noexcept;
+
+    KRYS_NODISCARD bool operator==(const EasingFunction &) const noexcept = default;
+  };
+}
+
 namespace krys::web
 {
-  namespace css
+  namespace css::specified
   {
     struct EasingFunction;
   }
 
   namespace style
   {
-    /// @brief A keyword naming a cubic Bézier easing.
-    enum class CubicBezierKeyword : uint8
-    {
-      Ease,
-      EaseIn,
-      EaseOut,
-      EaseInOut,
-    };
-
-    // <easing-function> = linear | <cubic-bezier-easing-function> | <step-easing-function>
-    // https://www.w3.org/TR/css-easing-1/#typedef-easing-function
-    struct EasingFunction
-    {
-      TimingFunction Value;
-      /// @brief The keyword the easing was given as, if it's one of the cubic Bézier keywords: it serialises
-      /// as the keyword rather than as its curve.
-      Maybe<CubicBezierKeyword> Keyword;
-
-      /// @brief The easing @p keyword names.
-      KRYS_NODISCARD static EasingFunction FromKeyword(CubicBezierKeyword keyword) noexcept;
-
-      KRYS_NODISCARD bool operator==(const EasingFunction &) const noexcept = default;
-    };
-
     // MARK: - Deprecated Conversions
 
-    KRYS_NODISCARD TimingFunction CreateTimingFunctionDeprecated(const css::EasingFunction &) noexcept;
+    KRYS_NODISCARD TimingFunction
+      CreateTimingFunctionDeprecated(const css::specified::EasingFunction &) noexcept;
 
     /// @brief The timing function @p value gives; empty if it isn't an easing function.
     KRYS_NODISCARD Maybe<TimingFunction> CreateTimingFunctionDeprecated(const css::Value &) noexcept;
@@ -76,25 +80,25 @@ namespace krys::web
     // MARK: - Conversion
 
     template <>
-    struct CSSValueConversion<EasingFunction>
+    struct CSSValueConversion<css::computed::EasingFunction>
     {
-      KRYS_NODISCARD EasingFunction operator()(BuilderState &, const css::Value &) noexcept;
+      KRYS_NODISCARD css::computed::EasingFunction operator()(BuilderState &, const css::Value &) noexcept;
     };
 
     template <>
-    struct CSSValueCreation<EasingFunction>
+    struct CSSValueCreation<css::computed::EasingFunction>
     {
       KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                                const EasingFunction &) noexcept;
+                                                const css::computed::EasingFunction &) noexcept;
     };
 
     // MARK: - Serialization
 
     template <>
-    struct Serialiser<EasingFunction>
+    struct Serialiser<css::computed::EasingFunction>
     {
       void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
-                      const EasingFunction &) noexcept;
+                      const css::computed::EasingFunction &) noexcept;
     };
   }
 }

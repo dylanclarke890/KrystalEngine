@@ -28,7 +28,7 @@
 #include "Krystal.Web/Css/Values/Primitives/NumericTypes.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
   // FIXME: Contexts that allow calc() should not be defined using a closed interval -
   // https://drafts.csswg.org/css-values-4/#calc-range
@@ -74,4 +74,4 @@ namespace krys::web::css
   }
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::SpringEasingParameters, 4)
+KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::SpringEasingParameters, 4)

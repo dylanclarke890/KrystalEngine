@@ -28,12 +28,13 @@
 
 namespace krys::web::css
 {
-  Ref<EasingFunctionValue> EasingFunctionValue::Create(web::css::EasingFunction easingFunction) noexcept
+  Ref<EasingFunctionValue>
+    EasingFunctionValue::Create(web::css::specified::EasingFunction easingFunction) noexcept
   {
     return AdoptRef(*new EasingFunctionValue(krys::move(easingFunction)));
   }
 
-  EasingFunctionValue::EasingFunctionValue(web::css::EasingFunction &&easingFunction) noexcept
+  EasingFunctionValue::EasingFunctionValue(web::css::specified::EasingFunction &&easingFunction) noexcept
       : Value(ValueType::EasingFunction), _easingFunction(krys::move(easingFunction))
   {
   }

@@ -187,7 +187,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline EasingFunction ForwardInheritedValue(const EasingFunction &value) noexcept
+  KRYS_NODISCARD inline css::computed::EasingFunction
+    ForwardInheritedValue(const css::computed::EasingFunction &value) noexcept
   {
     auto copy = value;
     return copy;

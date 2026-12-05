@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Easing/StepsEasingFunction.hpp"
+#include "Krystal.Web/Css/Modules/Easing/Computed/StepsEasingFunction.hpp"
 
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
@@ -30,17 +30,21 @@
 
 namespace krys::web::style
 {
-  css::StepsEasingFunction ToCSSStepsEasingFunction(const StepsTimingFunction &function,
-                                                    const RenderStyle &) noexcept
+  css::specified::StepsEasingFunction ToCSSStepsEasingFunction(const StepsTimingFunction &function,
+                                                               const RenderStyle &) noexcept
   {
     switch (function.Position)
     {
-      case StepPosition::JumpStart: return {{css::StepsEasingParameters::JumpStart {{function.Steps}}}};
-      case StepPosition::JumpEnd:   return {{css::StepsEasingParameters::JumpEnd {{function.Steps}}}};
-      case StepPosition::JumpNone:  return {{css::StepsEasingParameters::JumpNone {{function.Steps}}}};
-      case StepPosition::JumpBoth:  return {{css::StepsEasingParameters::JumpBoth {{function.Steps}}}};
-      case StepPosition::Start:     return {{css::StepsEasingParameters::Start {{function.Steps}}}};
-      case StepPosition::End:       return {{css::StepsEasingParameters::End {{function.Steps}}}};
+      case StepPosition::JumpStart:
+        return {{css::specified::StepsEasingParameters::JumpStart {{function.Steps}}}};
+      case StepPosition::JumpEnd:
+        return {{css::specified::StepsEasingParameters::JumpEnd {{function.Steps}}}};
+      case StepPosition::JumpNone:
+        return {{css::specified::StepsEasingParameters::JumpNone {{function.Steps}}}};
+      case StepPosition::JumpBoth:
+        return {{css::specified::StepsEasingParameters::JumpBoth {{function.Steps}}}};
+      case StepPosition::Start: return {{css::specified::StepsEasingParameters::Start {{function.Steps}}}};
+      case StepPosition::End:   return {{css::specified::StepsEasingParameters::End {{function.Steps}}}};
     }
     krys_unreachable();
   }
@@ -76,7 +80,7 @@ namespace krys::web::style
   }
 
   TimingFunction CreateTimingFunction(const BuilderState &state,
-                                      const css::StepsEasingFunction &function) noexcept
+                                      const css::specified::StepsEasingFunction &function) noexcept
   {
     return krys::SwitchOn(function->Value,
                           [&](const auto &value) -> TimingFunction
@@ -86,7 +90,7 @@ namespace krys::web::style
                           });
   }
 
-  TimingFunction CreateTimingFunctionDeprecated(const css::StepsEasingFunction &function) noexcept
+  TimingFunction CreateTimingFunctionDeprecated(const css::specified::StepsEasingFunction &function) noexcept
   {
     if (!css::CollectComputedStyleDependencies(function).CanResolveDependenciesWithConversionData({}))
     {

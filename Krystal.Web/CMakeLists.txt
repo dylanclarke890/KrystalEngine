@@ -429,6 +429,17 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/CounterStyles/CounterStyleDescriptors.hpp
   include/Krystal.Web/Css/Modules/CounterStyles/CounterStyleRegistry.hpp
   include/Krystal.Web/Css/Modules/CSS2/Computed/ZIndex.hpp
+  include/Krystal.Web/Css/Modules/Easing/Computed/CubicBezierEasingFunction.hpp
+  include/Krystal.Web/Css/Modules/Easing/Computed/EasingFunction.hpp
+  include/Krystal.Web/Css/Modules/Easing/Computed/LinearEasingFunction.hpp
+  include/Krystal.Web/Css/Modules/Easing/Computed/SpringEasingFunction.hpp
+  include/Krystal.Web/Css/Modules/Easing/Computed/StepsEasingFunction.hpp
+  include/Krystal.Web/Css/Modules/Easing/EasingParsing.hpp
+  include/Krystal.Web/Css/Modules/Easing/Specified/CubicBezierEasingFunction.hpp
+  include/Krystal.Web/Css/Modules/Easing/Specified/EasingFunction.hpp
+  include/Krystal.Web/Css/Modules/Easing/Specified/LinearEasingFunction.hpp
+  include/Krystal.Web/Css/Modules/Easing/Specified/SpringEasingFunction.hpp
+  include/Krystal.Web/Css/Modules/Easing/Specified/StepsEasingFunction.hpp
   include/Krystal.Web/Css/Modules/Fonts/CSSFontSelector.hpp
   include/Krystal.Web/Css/Modules/Fonts/DocumentFontLoader.hpp
   include/Krystal.Web/Css/Modules/Fonts/FontFace.hpp
@@ -585,7 +596,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Properties/Consumers/Content.hpp
   include/Krystal.Web/Css/Properties/Consumers/CounterStyles.hpp
   include/Krystal.Web/Css/Properties/Consumers/Display.hpp
-  include/Krystal.Web/Css/Properties/Consumers/Easing.hpp
   include/Krystal.Web/Css/Properties/Consumers/Filter.hpp
   include/Krystal.Web/Css/Properties/Consumers/FlexDefinitions.hpp
   include/Krystal.Web/Css/Properties/Consumers/Font.hpp
@@ -705,11 +715,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/CursorImageValue.hpp
   include/Krystal.Web/Css/Values/CustomPropertyValue.hpp
   include/Krystal.Web/Css/Values/DynamicRangeLimitValue.hpp
-  include/Krystal.Web/Css/Values/Easing/CubicBezierEasingFunction.hpp
-  include/Krystal.Web/Css/Values/Easing/EasingFunction.hpp
-  include/Krystal.Web/Css/Values/Easing/LinearEasingFunction.hpp
-  include/Krystal.Web/Css/Values/Easing/SpringEasingFunction.hpp
-  include/Krystal.Web/Css/Values/Easing/StepsEasingFunction.hpp
   include/Krystal.Web/Css/Values/EasingFunctionValue.hpp
   include/Krystal.Web/Css/Values/FilterEffects/BlurFunction.hpp
   include/Krystal.Web/Css/Values/FilterEffects/BrightnessFunction.hpp
@@ -879,6 +884,12 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/CounterStyles/CounterStyleDescriptors.cpp
   src/Css/Modules/CounterStyles/CounterStyleRegistry.cpp
   src/Css/Modules/CSS2/Computed/ZIndex.cpp
+  src/Css/Modules/Easing/Computed/CubicBezierEasingFunction.cpp
+  src/Css/Modules/Easing/Computed/EasingFunction.cpp
+  src/Css/Modules/Easing/Computed/LinearEasingFunction.cpp
+  src/Css/Modules/Easing/Computed/SpringEasingFunction.cpp
+  src/Css/Modules/Easing/Computed/StepsEasingFunction.cpp
+  src/Css/Modules/Easing/EasingParsing.cpp
   src/Css/Modules/Fonts/CSSFontSelector.cpp
   src/Css/Modules/Fonts/DocumentFontLoader.cpp
   src/Css/Modules/Fonts/FontFace.cpp
@@ -988,7 +999,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Properties/Consumers/Content.cpp
   src/Css/Properties/Consumers/CounterStyles.cpp
   src/Css/Properties/Consumers/Display.cpp
-  src/Css/Properties/Consumers/Easing.cpp
   src/Css/Properties/Consumers/Filter.cpp
   src/Css/Properties/Consumers/Font.cpp
   src/Css/Properties/Consumers/Grid.cpp
@@ -3241,11 +3251,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/CounterStyles/CounterStyle.hpp
   include/Krystal.Web/Style/Values/CSSValueConversion.hpp
   include/Krystal.Web/Style/Values/Display/Order.hpp
-  include/Krystal.Web/Style/Values/Easing/CubicBezierEasingFunction.hpp
-  include/Krystal.Web/Style/Values/Easing/EasingFunction.hpp
-  include/Krystal.Web/Style/Values/Easing/LinearEasingFunction.hpp
-  include/Krystal.Web/Style/Values/Easing/SpringEasingFunction.hpp
-  include/Krystal.Web/Style/Values/Easing/StepsEasingFunction.hpp
   include/Krystal.Web/Style/Values/FillStroke/StrokeMiterlimit.hpp
   include/Krystal.Web/Style/Values/FillStroke/StrokeWidth.hpp
   include/Krystal.Web/Style/Values/FilterEffects/BlurFunction.hpp
@@ -3536,11 +3541,6 @@ set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Values/Content/Content.cpp
   src/Style/Values/Content/Quotes.cpp
   src/Style/Values/CounterStyles/CounterStyle.cpp
-  src/Style/Values/Easing/CubicBezierEasingFunction.cpp
-  src/Style/Values/Easing/EasingFunction.cpp
-  src/Style/Values/Easing/LinearEasingFunction.cpp
-  src/Style/Values/Easing/SpringEasingFunction.cpp
-  src/Style/Values/Easing/StepsEasingFunction.cpp
   src/Style/Values/FillStroke/StrokeWidth.cpp
   src/Style/Values/FilterEffects/BlurFunction.cpp
   src/Style/Values/FilterEffects/BrightnessFunction.cpp

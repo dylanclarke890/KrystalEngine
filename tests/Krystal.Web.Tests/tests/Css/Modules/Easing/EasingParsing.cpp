@@ -1,7 +1,7 @@
-﻿#include "Krystal.Web/Css/Properties/Consumers/Easing.hpp"
+﻿#include "Krystal.Web/Css/Modules/Easing/EasingParsing.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
-#include "Krystal.Web/Css/Values/Easing/EasingFunction.hpp"
+#include "Krystal.Web/Css/Modules/Easing/Specified/EasingFunction.hpp"
 
 namespace krys::web::css::parse_property::tests
 {
@@ -99,13 +99,14 @@ namespace krys::web::css::parse_property::tests
 
     auto ease = ConsumeUnresolvedEasingFunction(range, state);
     REQUIRE(ease);
-    CHECK(*ease == EasingFunction {keywords::Ease {}});
+    CHECK(*ease == css::specified::EasingFunction {keywords::Ease {}});
 
     auto steps = ConsumeUnresolvedEasingFunction(range, state);
     REQUIRE(steps);
-    CHECK(*steps
-          == EasingFunction {StepsEasingFunction {
-            .Parameters = {StepsEasingParameters::Start {Integer<Range {1, Range::Inf}> {2}}}}});
+    CHECK(
+      *steps
+      == css::specified::EasingFunction {css::specified::StepsEasingFunction {
+        .Parameters = {css::specified::StepsEasingParameters::Start {Integer<Range {1, Range::Inf}> {2}}}}});
 
     // A failed function leaves the range untouched.
     CHECK_FALSE(ConsumeUnresolvedEasingFunction(range, state));

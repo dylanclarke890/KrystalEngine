@@ -33,6 +33,7 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/Animation/Keyframes/BlendingKeyframes.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
+#include "Krystal.Web/Css/Modules/Easing/Computed/EasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
@@ -64,7 +65,6 @@
 #include "Krystal.Web/Style/Scope/Scope.hpp"
 #include "Krystal.Web/Style/Values/Animations/Animation.hpp"
 #include "Krystal.Web/Style/Values/Animations/SingleAnimationRangeName.hpp"
-#include "Krystal.Web/Style/Values/Easing/EasingFunction.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGSvgElement.hpp"
 

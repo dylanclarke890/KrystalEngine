@@ -28,6 +28,7 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/CompositeOperation.hpp"
+#include "Krystal.Web/Css/Modules/Easing/Computed/EasingFunction.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Animations/SingleAnimationDelay.hpp"
@@ -36,7 +37,6 @@
 #include "Krystal.Web/Style/Values/Animations/SingleAnimationName.hpp"
 #include "Krystal.Web/Style/Values/Animations/SingleAnimationRange.hpp"
 #include "Krystal.Web/Style/Values/Animations/SingleAnimationTimeline.hpp"
-#include "Krystal.Web/Style/Values/Easing/EasingFunction.hpp"
 #include "Krystal.Web/Style/Values/Primitives/CoordinatedValueListValue.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -48,7 +48,7 @@ namespace krys::web::style
 #define KRYS_FOR_EACH_ANIMATION_REFERENCE(macro)                                            \
   macro(Animation, AnimationName, SingleAnimationName, name, Name)                          \
   macro(Animation, AnimationTimeline, SingleAnimationTimeline, timeline, Timeline)          \
-  macro(Animation, AnimationTimingFunction, EasingFunction, timingFunction, TimingFunction) \
+  macro(Animation, AnimationTimingFunction, css::computed::EasingFunction, timingFunction, TimingFunction) \
   macro(Animation, AnimationRangeStart, SingleAnimationRangeStart, rangeStart, RangeStart)  \
   macro(Animation, AnimationRangeEnd, SingleAnimationRangeEnd, rangeEnd, RangeEnd)
 
@@ -83,8 +83,8 @@ namespace krys::web::style
       SingleAnimationDuration _duration;
       SingleAnimationIterationCount _iterationCount;
       SingleAnimationTimeline _timeline;
-      EasingFunction _timingFunction;
-      Maybe<EasingFunction> _defaultTimingFunctionForKeyframes;
+      css::computed::EasingFunction _timingFunction;
+      Maybe<css::computed::EasingFunction> _defaultTimingFunctionForKeyframes;
       SingleAnimationRangeStart _rangeStart;
       SingleAnimationRangeEnd _rangeEnd;
       uint8 _direction : 2;
@@ -158,7 +158,7 @@ namespace krys::web::style
       return _data->_timeline;
     }
 
-    KRYS_NODISCARD const EasingFunction &GetTimingFunction() const noexcept
+    KRYS_NODISCARD const css::computed::EasingFunction &GetTimingFunction() const noexcept
     {
       return _data->_timingFunction;
     }
@@ -223,9 +223,9 @@ namespace krys::web::style
       return css::keywords::Auto {};
     }
 
-    KRYS_NODISCARD static EasingFunction InitialTimingFunction() noexcept
+    KRYS_NODISCARD static css::computed::EasingFunction InitialTimingFunction() noexcept
     {
-      return EasingFunction::FromKeyword(CubicBezierKeyword::Ease);
+      return css::computed::EasingFunction::FromKeyword(css::computed::CubicBezierKeyword::Ease);
     }
 
     KRYS_NODISCARD static SingleAnimationRangeStart InitialRangeStart() noexcept
@@ -238,12 +238,13 @@ namespace krys::web::style
       return css::keywords::Normal {};
     }
 
-    KRYS_NODISCARD const Maybe<EasingFunction> &DefaultTimingFunctionForKeyframes() const noexcept
+    KRYS_NODISCARD const Maybe<css::computed::EasingFunction> &
+      DefaultTimingFunctionForKeyframes() const noexcept
     {
       return _data->_defaultTimingFunctionForKeyframes;
     }
 
-    void SetDefaultTimingFunctionForKeyframes(Maybe<EasingFunction> function) noexcept
+    void SetDefaultTimingFunctionForKeyframes(Maybe<css::computed::EasingFunction> function) noexcept
     {
       _data->_defaultTimingFunctionForKeyframes = krys::move(function);
     }

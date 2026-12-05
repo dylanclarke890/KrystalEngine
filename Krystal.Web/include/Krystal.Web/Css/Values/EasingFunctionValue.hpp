@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/Values/Easing/EasingFunction.hpp"
+#include "Krystal.Web/Css/Modules/Easing/Specified/EasingFunction.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
 
 namespace krys::web::css
@@ -35,14 +35,15 @@ namespace krys::web::css
   class EasingFunctionValue final : public Value
   {
   private:
-    web::css::EasingFunction _easingFunction;
+    web::css::specified::EasingFunction _easingFunction;
 
-    explicit EasingFunctionValue(web::css::EasingFunction &&easingFunction) noexcept;
+    explicit EasingFunctionValue(web::css::specified::EasingFunction &&easingFunction) noexcept;
 
   public:
-    KRYS_NODISCARD static Ref<EasingFunctionValue> Create(web::css::EasingFunction easingFunction) noexcept;
+    KRYS_NODISCARD static Ref<EasingFunctionValue>
+      Create(web::css::specified::EasingFunction easingFunction) noexcept;
 
-    KRYS_NODISCARD const web::css::EasingFunction &GetEasingFunction() const noexcept
+    KRYS_NODISCARD const web::css::specified::EasingFunction &GetEasingFunction() const noexcept
     {
       return _easingFunction;
     }

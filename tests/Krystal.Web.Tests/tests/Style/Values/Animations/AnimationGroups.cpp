@@ -1,8 +1,8 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/Easing/Computed/EasingFunction.hpp"
 #include "Krystal.Web/Style/Values/Animations/Animations.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Easing/EasingFunction.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
@@ -22,34 +22,38 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Style EasingFunction", "[Style][Values][Animations]")
   {
-    auto easeIn = Convert<EasingFunction>(PropertyId::AnimationTimingFunction, u8"ease-in");
+    auto easeIn = Convert<css::computed::EasingFunction>(PropertyId::AnimationTimingFunction, u8"ease-in");
     CHECK(easeIn.Value == TimingFunction {CubicBezierTimingFunction::EaseIn()});
-    CHECK(easeIn.Keyword == CubicBezierKeyword::EaseIn);
+    CHECK(easeIn.Keyword == css::computed::CubicBezierKeyword::EaseIn);
     CHECK(Serialised(easeIn) == "ease-in");
     CHECK(Created(easeIn) == "ease-in");
 
-    auto custom =
-      Convert<EasingFunction>(PropertyId::AnimationTimingFunction, u8"cubic-bezier(0.1, 0.2, 0.3, 2)");
+    auto custom = Convert<css::computed::EasingFunction>(PropertyId::AnimationTimingFunction,
+                                                         u8"cubic-bezier(0.1, 0.2, 0.3, 2)");
     REQUIRE(custom.Value.TryGet<CubicBezierTimingFunction>());
     CHECK(*custom.Value.TryGet<CubicBezierTimingFunction>() == CubicBezierTimingFunction {0.1, 0.2, 0.3, 2});
     CHECK_FALSE(custom.Keyword);
     // A keyword's curve written out serialises as the curve, not the keyword.
-    auto easeCurve =
-      Convert<EasingFunction>(PropertyId::AnimationTimingFunction, u8"cubic-bezier(0.25, 0.1, 0.25, 1)");
+    auto easeCurve = Convert<css::computed::EasingFunction>(PropertyId::AnimationTimingFunction,
+                                                            u8"cubic-bezier(0.25, 0.1, 0.25, 1)");
     CHECK(Serialised(easeCurve) == "cubic-bezier(0.25, 0.1, 0.25, 1)");
-    CHECK(easeCurve != EasingFunction::FromKeyword(CubicBezierKeyword::Ease));
+    CHECK(easeCurve != css::computed::EasingFunction::FromKeyword(css::computed::CubicBezierKeyword::Ease));
     CHECK(Serialised(custom) == "cubic-bezier(0.1, 0.2, 0.3, 2)");
 
-    auto steps = Convert<EasingFunction>(PropertyId::AnimationTimingFunction, u8"steps(3, jump-start)");
+    auto steps =
+      Convert<css::computed::EasingFunction>(PropertyId::AnimationTimingFunction, u8"steps(3, jump-start)");
     CHECK(steps.Value == TimingFunction {StepsTimingFunction {3, StepPosition::JumpStart}});
     CHECK(Serialised(steps) == "steps(3, jump-start)");
-    CHECK(Serialised(Convert<EasingFunction>(PropertyId::AnimationTimingFunction, u8"steps(2, end)"))
+    CHECK(Serialised(
+            Convert<css::computed::EasingFunction>(PropertyId::AnimationTimingFunction, u8"steps(2, end)"))
           == "steps(2)");
-    auto stepStart = Convert<EasingFunction>(PropertyId::AnimationTimingFunction, u8"step-start");
+    auto stepStart =
+      Convert<css::computed::EasingFunction>(PropertyId::AnimationTimingFunction, u8"step-start");
     CHECK(stepStart.Value == TimingFunction {StepsTimingFunction {1, StepPosition::Start}});
 
     // Points without an input are spread evenly between their neighbours.
-    auto linear = Convert<EasingFunction>(PropertyId::AnimationTimingFunction, u8"linear(0, 0.25, 1 75%, 1)");
+    auto linear = Convert<css::computed::EasingFunction>(PropertyId::AnimationTimingFunction,
+                                                         u8"linear(0, 0.25, 1 75%, 1)");
     REQUIRE(linear.Value.TryGet<LinearTimingFunction>());
     const auto &points = linear.Value.TryGet<LinearTimingFunction>()->Points;
     REQUIRE(points.size() == 4);
@@ -57,13 +61,15 @@ namespace krys::web::style::tests
     CHECK(points[2].Progress == 0.75);
     CHECK(points[3].Progress == 1);
     CHECK(Serialised(linear) == "linear(0 0%, 0.25 37.5%, 1 75%, 1 100%)");
-    CHECK(Serialised(Convert<EasingFunction>(PropertyId::AnimationTimingFunction, u8"linear")) == "linear");
+    CHECK(Serialised(Convert<css::computed::EasingFunction>(PropertyId::AnimationTimingFunction, u8"linear"))
+          == "linear");
 
-    auto spring = Convert<EasingFunction>(PropertyId::AnimationTimingFunction, u8"spring(1 100 10 0)");
+    auto spring =
+      Convert<css::computed::EasingFunction>(PropertyId::AnimationTimingFunction, u8"spring(1 100 10 0)");
     CHECK(spring.Value == TimingFunction {SpringTimingFunction {1, 100, 10, 0}});
     CHECK(Serialised(spring) == "spring(1 100 10 0)");
 
-    CHECK(easeIn == Convert<EasingFunction>(PropertyId::AnimationTimingFunction, u8"ease-in"));
+    CHECK(easeIn == Convert<css::computed::EasingFunction>(PropertyId::AnimationTimingFunction, u8"ease-in"));
     CHECK_FALSE(easeIn == custom);
 
     auto deprecated =
@@ -218,7 +224,7 @@ namespace krys::web::style::tests
     clone.SetDelay(SingleAnimationDelay {1});
     CHECK_FALSE(clone == named);
 
-    named.SetDefaultTimingFunctionForKeyframes(EasingFunction {});
+    named.SetDefaultTimingFunctionForKeyframes(css::computed::EasingFunction {});
     CHECK(named.DefaultTimingFunctionForKeyframes());
 
     Animations list {Animation {}};

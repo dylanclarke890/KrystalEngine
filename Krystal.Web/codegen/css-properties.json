@@ -1977,7 +1977,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "TimingFunction",
-        "coordinated-value-list-property-item-type": "style::EasingFunction",
+        "coordinated-value-list-property-item-type": "css::computed::EasingFunction",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_nonInheritedData",
@@ -7923,7 +7923,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "TimingFunction",
-        "coordinated-value-list-property-item-type": "style::EasingFunction",
+        "coordinated-value-list-property-item-type": "css::computed::EasingFunction",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_nonInheritedData",

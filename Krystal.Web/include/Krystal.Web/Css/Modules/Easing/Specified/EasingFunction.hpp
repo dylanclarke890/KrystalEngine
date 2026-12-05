@@ -25,12 +25,12 @@
 #pragma once
 
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Easing/CubicBezierEasingFunction.hpp"
-#include "Krystal.Web/Css/Values/Easing/LinearEasingFunction.hpp"
-#include "Krystal.Web/Css/Values/Easing/SpringEasingFunction.hpp"
-#include "Krystal.Web/Css/Values/Easing/StepsEasingFunction.hpp"
+#include "Krystal.Web/Css/Modules/Easing/Specified/CubicBezierEasingFunction.hpp"
+#include "Krystal.Web/Css/Modules/Easing/Specified/LinearEasingFunction.hpp"
+#include "Krystal.Web/Css/Modules/Easing/Specified/SpringEasingFunction.hpp"
+#include "Krystal.Web/Css/Modules/Easing/Specified/StepsEasingFunction.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
   // `EasingFunction` uses a wrapping a struct to allow forward declaration.
   struct EasingFunction
@@ -63,4 +63,4 @@ namespace krys::web::css
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::EasingFunction)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::EasingFunction)

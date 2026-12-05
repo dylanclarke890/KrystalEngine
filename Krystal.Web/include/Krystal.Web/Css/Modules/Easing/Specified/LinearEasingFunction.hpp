@@ -28,7 +28,7 @@
 #include "Krystal.Web/Css/Values/Primitives/NumericTypes.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
   // <linear()> = linear( [ <number> && <percentage>{0,2} ]# )
   // https://drafts.csswg.org/css-easing-2/#funcdef-linear
@@ -86,6 +86,7 @@ namespace krys::web::css
   }
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::LinearEasingParameters, 1)
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::LinearEasingParameters::Stop, 2)
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::LinearEasingParameters::Stop::Length, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::LinearEasingParameters, 1)
+KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::LinearEasingParameters::Stop, 2)
+KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(
+  krys::web::css::specified::LinearEasingParameters::Stop::Length, 2)

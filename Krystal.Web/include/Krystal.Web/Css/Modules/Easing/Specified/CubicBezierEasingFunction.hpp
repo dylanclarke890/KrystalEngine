@@ -24,24 +24,25 @@
 
 #pragma once
 
-#include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Maths/TimingFunction.hpp"
-#include "Krystal.Web/Css/Values/Easing/StepsEasingFunction.hpp"
+#include "Krystal.Web/Css/Values/Primitives/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Types.hpp"
 
-namespace krys::web
+namespace krys::web::css::specified
 {
-  class RenderStyle;
-
-  namespace style
+  // <cubic-bezier()> = cubic-bezier( [ <number [0,1]>, <number> ]#{2} )
+  // https://drafts.csswg.org/css-easing-2/#funcdef-cubic-bezier
+  struct CubicBezierEasingParameters
   {
-    class BuilderState;
+    using Coordinate = CommaSeparatedTuple<Number<ClosedUnitRange>, Number<>>;
 
-    KRYS_NODISCARD css::StepsEasingFunction ToCSSStepsEasingFunction(const StepsTimingFunction &,
-                                                                     const RenderStyle &) noexcept;
+    CommaSeparatedPair<Coordinate> Value;
 
-    KRYS_NODISCARD TimingFunction CreateTimingFunction(const BuilderState &,
-                                                       const css::StepsEasingFunction &) noexcept;
+    KRYS_NODISCARD constexpr bool operator==(const CubicBezierEasingParameters &) const noexcept = default;
+  };
 
-    KRYS_NODISCARD TimingFunction CreateTimingFunctionDeprecated(const css::StepsEasingFunction &) noexcept;
-  }
+  using CubicBezierEasingFunction = FunctionNotation<ValueId::CubicBezier, CubicBezierEasingParameters>;
+
+  KRYS_DEFINE_TYPE_WRAPPER_GET(CubicBezierEasingParameters, Value)
 }
+
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::CubicBezierEasingParameters, 1)

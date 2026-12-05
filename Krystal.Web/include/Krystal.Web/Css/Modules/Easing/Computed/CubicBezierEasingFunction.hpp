@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Maths/TimingFunction.hpp"
-#include "Krystal.Web/Css/Values/Easing/SpringEasingFunction.hpp"
+#include "Krystal.Web/Css/Modules/Easing/Specified/CubicBezierEasingFunction.hpp"
 
 namespace krys::web
 {
@@ -36,12 +36,13 @@ namespace krys::web
   {
     class BuilderState;
 
-    KRYS_NODISCARD css::SpringEasingFunction ToCSSSpringEasingFunction(const SpringTimingFunction &,
-                                                                       const RenderStyle &) noexcept;
+    KRYS_NODISCARD css::specified::CubicBezierEasingFunction
+      ToCSSCubicBezierEasingFunction(const CubicBezierTimingFunction &, const RenderStyle &) noexcept;
 
-    KRYS_NODISCARD TimingFunction CreateTimingFunction(const BuilderState &,
-                                                       const css::SpringEasingFunction &) noexcept;
+    KRYS_NODISCARD TimingFunction
+      CreateTimingFunction(const BuilderState &, const css::specified::CubicBezierEasingFunction &) noexcept;
 
-    KRYS_NODISCARD TimingFunction CreateTimingFunctionDeprecated(const css::SpringEasingFunction &) noexcept;
+    KRYS_NODISCARD TimingFunction
+      CreateTimingFunctionDeprecated(const css::specified::CubicBezierEasingFunction &) noexcept;
   }
 }

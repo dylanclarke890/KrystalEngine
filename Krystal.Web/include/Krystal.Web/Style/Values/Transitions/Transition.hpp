@@ -26,9 +26,9 @@
 
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Web/Css/Modules/Easing/Computed/EasingFunction.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Easing/EasingFunction.hpp"
 #include "Krystal.Web/Style/Values/Primitives/CoordinatedValueListValue.hpp"
 #include "Krystal.Web/Style/Values/Transitions/SingleTransitionDelay.hpp"
 #include "Krystal.Web/Style/Values/Transitions/SingleTransitionDuration.hpp"
@@ -42,7 +42,7 @@ namespace krys::web::style
   // clang-format off
 #define KRYS_FOR_EACH_TRANSITION_REFERENCE(macro)                                     \
   macro(Transition, TransitionProperty, SingleTransitionProperty, property, Property) \
-  macro(Transition, TransitionTimingFunction, EasingFunction, timingFunction, TimingFunction)
+  macro(Transition, TransitionTimingFunction, css::computed::EasingFunction, timingFunction, TimingFunction)
 
 #define KRYS_FOR_EACH_TRANSITION_VALUE(macro)                             \
   macro(Transition, TransitionDelay, SingleTransitionDelay, delay, Delay) \
@@ -66,7 +66,7 @@ namespace krys::web::style
       SingleTransitionProperty _property;
       SingleTransitionDelay _delay;
       SingleTransitionDuration _duration;
-      EasingFunction _timingFunction;
+      css::computed::EasingFunction _timingFunction;
       uint8 _behavior : 1;
 
       KRYS_FOR_EACH_TRANSITION_PROPERTY(KRYS_DECLARE_COORDINATED_VALUE_LIST_IS_SET_AND_IS_FILLED_MEMBERS)
@@ -110,7 +110,7 @@ namespace krys::web::style
       return _data->_duration;
     }
 
-    KRYS_NODISCARD const EasingFunction &GetTimingFunction() const noexcept
+    KRYS_NODISCARD const css::computed::EasingFunction &GetTimingFunction() const noexcept
     {
       return _data->_timingFunction;
     }
@@ -135,9 +135,9 @@ namespace krys::web::style
       return SingleTransitionDuration {0};
     }
 
-    KRYS_NODISCARD static EasingFunction InitialTimingFunction() noexcept
+    KRYS_NODISCARD static css::computed::EasingFunction InitialTimingFunction() noexcept
     {
-      return EasingFunction::FromKeyword(CubicBezierKeyword::Ease);
+      return css::computed::EasingFunction::FromKeyword(css::computed::CubicBezierKeyword::Ease);
     }
 
     KRYS_NODISCARD static TransitionBehavior InitialBehavior() noexcept

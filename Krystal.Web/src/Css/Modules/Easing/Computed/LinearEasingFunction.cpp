@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/Values/Easing/LinearEasingFunction.hpp"
+#include "Krystal.Web/Css/Modules/Easing/Computed/LinearEasingFunction.hpp"
 
 #include "Krystal.Web/Css/Values/Primitives/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
@@ -32,23 +32,24 @@
 
 namespace krys::web::style
 {
-  css::LinearEasingFunction ToCSSLinearEasingFunction(const LinearTimingFunction &function,
-                                                      const RenderStyle &style) noexcept
+  css::specified::LinearEasingFunction ToCSSLinearEasingFunction(const LinearTimingFunction &function,
+                                                                 const RenderStyle &style) noexcept
   {
-    css::CommaSeparatedList<css::LinearEasingParameters::Stop> stops;
+    css::CommaSeparatedList<css::specified::LinearEasingParameters::Stop> stops;
     for (const auto &point : function.Points)
     {
-      stops.Value.push_back(css::LinearEasingParameters::Stop {
+      stops.Value.push_back(css::specified::LinearEasingParameters::Stop {
         .Output = ConvertToCSS(Number<> {point.Value}, style),
-        .Input = css::LinearEasingParameters::Stop::Length {
+        .Input = css::specified::LinearEasingParameters::Stop::Length {
           .Input = ConvertToCSS(Percentage<> {point.Progress * 100}, style), .Extra = std::nullopt}});
     }
-    return css::LinearEasingFunction {{krys::move(stops)}};
+    return css::specified::LinearEasingFunction {{krys::move(stops)}};
   }
 
   template <typename Resolver>
   KRYS_NODISCARD static TimingFunction
-    CreateTimingFunctionWithResolver(const css::LinearEasingFunction &function, Resolver resolver) noexcept
+    CreateTimingFunctionWithResolver(const css::specified::LinearEasingFunction &function,
+                                     Resolver resolver) noexcept
   {
     // https://drafts.csswg.org/css-easing-2/#create-a-linear-easing-function
 
@@ -179,13 +180,13 @@ namespace krys::web::style
   }
 
   TimingFunction CreateTimingFunction(const BuilderState &state,
-                                      const css::LinearEasingFunction &function) noexcept
+                                      const css::specified::LinearEasingFunction &function) noexcept
   {
     return CreateTimingFunctionWithResolver(function, [&](const auto &value) -> double
                                             { return ConvertToStyle(value, state).Value; });
   }
 
-  TimingFunction CreateTimingFunctionDeprecated(const css::LinearEasingFunction &function) noexcept
+  TimingFunction CreateTimingFunctionDeprecated(const css::specified::LinearEasingFunction &function) noexcept
   {
     if (!css::CollectComputedStyleDependencies(function).CanResolveDependenciesWithConversionData({}))
     {

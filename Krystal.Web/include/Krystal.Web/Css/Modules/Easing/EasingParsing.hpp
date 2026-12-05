@@ -50,8 +50,8 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-easing/#typedef-easing-function
 
     // MARK: <easing-function> consuming (unresolved)
-    KRYS_NODISCARD Maybe<EasingFunction> ConsumeUnresolvedEasingFunction(TokenRange &tokens,
-                                                                         PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::EasingFunction>
+      ConsumeUnresolvedEasingFunction(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // MARK: <easing-function> consuming (Value)
     KRYS_NODISCARD RefPtr<Value> ConsumeEasingFunction(TokenRange &tokens,

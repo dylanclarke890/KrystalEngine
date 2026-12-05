@@ -2362,7 +2362,7 @@ namespace krys::web::style
                                                                const Animation &animation,
                                                                const Animations &animations) noexcept
   {
-    static const EasingFunction initialTimingFunction(Animation::InitialTimingFunction());
+    static const css::computed::EasingFunction initialTimingFunction(Animation::InitialTimingFunction());
 
     // If we have an animation-delay but no animation-duration set, we must serialise
     // the animation-duration because they're both <time> values and animation-delay
@@ -3190,7 +3190,7 @@ namespace krys::web::style
   KRYS_NODISCARD inline Ref<css::Value> ConvertSingleTransition(ExtractorState &state,
                                                                 const Transition &transition) noexcept
   {
-    static const EasingFunction initialTimingFunction(Transition::InitialTimingFunction());
+    static const css::computed::EasingFunction initialTimingFunction(Transition::InitialTimingFunction());
 
     // If we have a transition-delay but no transition-duration set, we must serialise
     // the transition-duration because they're both <time> values and transition-delay

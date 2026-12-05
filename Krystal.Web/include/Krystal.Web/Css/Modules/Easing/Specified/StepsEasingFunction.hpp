@@ -28,7 +28,7 @@
 #include "Krystal.Web/Css/Values/Primitives/NumericTypes.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
   // <steps-easing-function> = steps( <integer>, <steps-easing-function-position>? )
   // <steps-easing-function-position> = jump-start | jump-end | jump-none | jump-both | start | end
@@ -82,15 +82,19 @@ namespace krys::web::css
   {
     return value.Steps;
   }
+}
 
+namespace krys::web::css
+{
   template <typename T, typename TKeyword, auto TShouldSerialiseKeyword>
-  struct Serialiser<StepsEasingParameters::Kind<T, TKeyword, TShouldSerialiseKeyword>>
+  struct Serialiser<specified::StepsEasingParameters::Kind<T, TKeyword, TShouldSerialiseKeyword>>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const StepsEasingParameters::Kind<T, TKeyword, TShouldSerialiseKeyword> &value) noexcept
+    void operator()(
+      StringBuilder &builder, const SerialisationContext &context,
+      const specified::StepsEasingParameters::Kind<T, TKeyword, TShouldSerialiseKeyword> &value) noexcept
     {
       Serialise(builder, context, value.Steps);
-      if constexpr (TShouldSerialiseKeyword == StepsEasingParameters::ShouldSerialiseKeyword::Yes)
+      if constexpr (TShouldSerialiseKeyword == specified::StepsEasingParameters::ShouldSerialiseKeyword::Yes)
       {
         builder.Append(u8", ");
         Serialise(builder, context, value.Keyword);
@@ -99,18 +103,20 @@ namespace krys::web::css
   };
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::StepsEasingParameters, 1)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::StepsEasingParameters, 1)
 
 namespace std
 {
   template <typename T, typename TKeyword, auto TShouldSerialiseKeyword>
-  class tuple_size<krys::web::css::StepsEasingParameters::Kind<T, TKeyword, TShouldSerialiseKeyword>>
+  class tuple_size<
+    krys::web::css::specified::StepsEasingParameters::Kind<T, TKeyword, TShouldSerialiseKeyword>>
       : public std::integral_constant<size_t, 1>
   {
   };
 
   template <size_t I, typename T, typename TKeyword, auto TShouldSerialiseKeyword>
-  class tuple_element<I, krys::web::css::StepsEasingParameters::Kind<T, TKeyword, TShouldSerialiseKeyword>>
+  class tuple_element<
+    I, krys::web::css::specified::StepsEasingParameters::Kind<T, TKeyword, TShouldSerialiseKeyword>>
   {
   public:
     using type = T;
@@ -119,4 +125,4 @@ namespace std
 
 template <typename T, typename TKeyword, auto TShouldSerialiseKeyword>
 constexpr inline bool krys::web::css::TreatAsTupleLike<
-  krys::web::css::StepsEasingParameters::Kind<T, TKeyword, TShouldSerialiseKeyword>> = true;
+  krys::web::css::specified::StepsEasingParameters::Kind<T, TKeyword, TShouldSerialiseKeyword>> = true;
