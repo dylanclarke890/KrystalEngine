@@ -29,12 +29,13 @@
 #include "Krystal.Web/Animation/Timelines/AnimationTimelinesController.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
 #include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollPadding.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnitValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperDeprecatedCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
+#include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollingConstraints.hpp"
@@ -46,6 +47,7 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGModelObject.hpp"
 #include <utility>
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueCreation.hpp"
 
 namespace krys::web
 {
@@ -125,14 +127,17 @@ namespace krys::web
         return Exception {ExceptionCode::TypeError};
       }
 
-      if (RefPtr insetPair = DynamicDowncast<css::ValuePair>(consumedInset))
+      // FIXME: Keep the typed insets once ViewTimeline converts them itself.
+      auto primitiveValueFor =
+        [](const css::specified::ViewTimelineInset &inset) -> RefPtr<css::PrimitiveValue>
       {
-        return SpecifiedViewTimelineInsets {
-          ShareRefPtr(DynamicDowncast<css::PrimitiveValue>(insetPair->First())),
-          ShareRefPtr(DynamicDowncast<css::PrimitiveValue>(insetPair->Second())),
-        };
-      }
-      return SpecifiedViewTimelineInsets {DynamicDowncast<css::PrimitiveValue>(consumedInset), nullptr};
+        return DynamicDowncast<css::PrimitiveValue>(
+          css::CreateValue(css::ValuePool::MainThreadPool(), inset));
+      };
+      const auto &item =
+        Downcast<css::TypedValue<css::specified::ViewTimelineInsetItem>>(*consumedInset).Get();
+      return SpecifiedViewTimelineInsets {primitiveValueFor(item.Start),
+                                          item.End ? primitiveValueFor(*item.End) : nullptr};
     }
 
     auto cssPrimitiveValueForCSSNumericValue =

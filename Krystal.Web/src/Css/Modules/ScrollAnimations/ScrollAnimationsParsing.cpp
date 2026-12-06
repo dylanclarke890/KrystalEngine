@@ -26,11 +26,14 @@
 #include "Krystal.Web/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/LengthPercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
@@ -131,21 +134,19 @@ namespace krys::web::css::parse_property
     // <single-view-timeline-inset-item-item> = <single-view-timeline-inset>{1,2}
     // https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-inset
 
-    auto startInset = PropertyParsing::ConsumeSingleViewTimelineInset(tokens, state);
-    if (!startInset)
+    using Consumer = MetaConsumer<keywords::Auto, css::specified::LengthPercentage<>>;
+    auto start = Consumer::Consume(tokens, state);
+    if (!start)
     {
       return nullptr;
     }
 
-    if (auto endInset = PropertyParsing::ConsumeSingleViewTimelineInset(tokens, state))
+    css::specified::ViewTimelineInsetItem item {.Start = krys::move(*start)};
+    if (auto end = Consumer::Consume(tokens, state); end && *end != item.Start)
     {
-      if (endInset != startInset)
-      {
-        return ValuePair::CreateNonCoalescing(krys::move(startInset), krys::move(endInset));
-      }
+      item.End = krys::move(*end);
     }
-
-    return startInset;
+    return TypedValue<css::specified::ViewTimelineInsetItem>::Create(krys::move(item));
   }
 
   RefPtr<Value> ParseSingleViewTimelineInsetItem(const CSSOMString &input,

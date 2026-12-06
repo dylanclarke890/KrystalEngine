@@ -32,7 +32,6 @@ namespace krys::web
   namespace css
   {
     class PrimitiveValue;
-    class ValuePair;
   }
 }
 
@@ -115,12 +114,13 @@ namespace krys::web::style
   {
     KRYS_NODISCARD css::computed::ViewTimelineInsetItem operator()(BuilderState &,
                                                                    const css::Value &) noexcept;
+  };
 
-    KRYS_NODISCARD css::computed::ViewTimelineInsetItem operator()(BuilderState &,
-                                                                   const css::PrimitiveValue &) noexcept;
-
-    KRYS_NODISCARD css::computed::ViewTimelineInsetItem operator()(BuilderState &,
-                                                                   const css::ValuePair &) noexcept;
+  template <>
+  struct CSSValueCreation<css::computed::ViewTimelineInsetItem>
+  {
+    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
+                                              const css::computed::ViewTimelineInsetItem &) noexcept;
   };
 
   template <>

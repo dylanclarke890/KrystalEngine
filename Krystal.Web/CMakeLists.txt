@@ -809,6 +809,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/ScrollAnimations/Computed/ViewTimelineInsets.hpp
   include/Krystal.Web/Css/Modules/ScrollAnimations/Computed/ViewTimelines.hpp
   include/Krystal.Web/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.hpp
+  include/Krystal.Web/Css/Modules/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp
   include/Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarColor.hpp
   include/Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp
   include/Krystal.Web/Css/Modules/Scrollbars/ScrollbarsParsing.hpp
@@ -1543,6 +1544,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/ScrollAnimations/Computed/ViewFunction.cpp
   src/Css/Modules/ScrollAnimations/Computed/ViewTimelineInsets.cpp
   src/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.cpp
+  src/Css/Modules/ScrollAnimations/Specified/ViewTimelineInsetItem.cpp
   src/Css/Modules/Scrollbars/Computed/ScrollbarColor.cpp
   src/Css/Modules/Scrollbars/Computed/ScrollbarWidth.cpp
   src/Css/Modules/Scrollbars/ScrollbarsParsing.cpp
