@@ -154,6 +154,13 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::TextAutospace operator()(BuilderState &, const css::Value &) noexcept;
   };
 
+  template <>
+  struct CSSValueCreation<css::computed::TextAutospace>
+  {
+    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
+                                              const css::computed::TextAutospace &) noexcept;
+  };
+
   // MARK: - Platform
 
   template <>

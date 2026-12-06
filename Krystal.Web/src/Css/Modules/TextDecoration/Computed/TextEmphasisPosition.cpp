@@ -25,6 +25,7 @@
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextEmphasisPosition.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextEmphasisPosition.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
@@ -33,94 +34,38 @@ namespace krys::web::style
     CSSValueConversion<css::computed::TextEmphasisPosition>::operator()(BuilderState &state,
                                                                         const css::Value &value) noexcept
   {
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
+    using css::computed::TextEmphasisPositionValue;
+    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::TextEmphasisPosition>>(state, value);
+    if (!typed)
     {
-      switch (primitiveValue->ValueId())
-      {
-        case css::ValueId::Over:
-          return {css::computed::TextEmphasisPositionValue::Over,
-                  css::computed::TextEmphasisPositionValue::Right};
-        case css::ValueId::Under:
-          return {css::computed::TextEmphasisPositionValue::Under,
-                  css::computed::TextEmphasisPositionValue::Right};
-        default:
-          state.SetCurrentPropertyInvalidAtComputedValueTime();
-          return {css::computed::TextEmphasisPositionValue::Over,
-                  css::computed::TextEmphasisPositionValue::Right};
-      }
+      return {TextEmphasisPositionValue::Over, TextEmphasisPositionValue::Right};
     }
-
-    auto list = RequiredListDowncast<css::ValueList, css::PrimitiveValue>(state, value);
-    if (!list)
+    const auto &position = typed->Get();
+    auto vertical = krys::SwitchOn(
+      position.Vertical, [](css::keywords::Over) { return TextEmphasisPositionValue::Over; },
+      [](css::keywords::Under) { return TextEmphasisPositionValue::Under; });
+    auto horizontal = TextEmphasisPositionValue::Right;
+    if (position.Horizontal && krys::HoldsAlternative<css::keywords::Left>(*position.Horizontal))
     {
-      return {css::computed::TextEmphasisPositionValue::Over,
-              css::computed::TextEmphasisPositionValue::Right};
+      horizontal = TextEmphasisPositionValue::Left;
     }
+    return {vertical, horizontal};
+  }
 
-    css::computed::TextEmphasisPositionValueEnumSet result;
-    for (const auto &item : *list)
+  Ref<css::Value> CSSValueCreation<css::computed::TextEmphasisPosition>::operator()(
+    css::ValuePool &, const RenderStyle &, const css::computed::TextEmphasisPosition &value) noexcept
+  {
+    using css::computed::TextEmphasisPositionValue;
+    // The side is left out when it's the default, right.
+    css::specified::TextEmphasisPosition position {.Vertical = css::keywords::Over {}};
+    if (value.Contains(TextEmphasisPositionValue::Under))
     {
-      switch (item.ValueId())
-      {
-        case css::ValueId::Over:
-          if (result.contains(css::computed::TextEmphasisPositionValue::Under))
-          {
-            state.SetCurrentPropertyInvalidAtComputedValueTime();
-            return {css::computed::TextEmphasisPositionValue::Over,
-                    css::computed::TextEmphasisPositionValue::Right};
-          }
-          result.Value.Add(css::computed::TextEmphasisPositionValue::Over);
-          break;
-        case css::ValueId::Under:
-          if (result.contains(css::computed::TextEmphasisPositionValue::Over))
-          {
-            state.SetCurrentPropertyInvalidAtComputedValueTime();
-            return {css::computed::TextEmphasisPositionValue::Over,
-                    css::computed::TextEmphasisPositionValue::Right};
-          }
-          result.Value.Add(css::computed::TextEmphasisPositionValue::Under);
-          break;
-        case css::ValueId::Left:
-          if (result.contains(css::computed::TextEmphasisPositionValue::Right))
-          {
-            state.SetCurrentPropertyInvalidAtComputedValueTime();
-            return {css::computed::TextEmphasisPositionValue::Over,
-                    css::computed::TextEmphasisPositionValue::Right};
-          }
-          result.Value.Add(css::computed::TextEmphasisPositionValue::Left);
-          break;
-        case css::ValueId::Right:
-          if (result.contains(css::computed::TextEmphasisPositionValue::Left))
-          {
-            state.SetCurrentPropertyInvalidAtComputedValueTime();
-            return {css::computed::TextEmphasisPositionValue::Over,
-                    css::computed::TextEmphasisPositionValue::Right};
-          }
-          result.Value.Add(css::computed::TextEmphasisPositionValue::Right);
-          break;
-        default:
-          state.SetCurrentPropertyInvalidAtComputedValueTime();
-          return {css::computed::TextEmphasisPositionValue::Over,
-                  css::computed::TextEmphasisPositionValue::Right};
-      }
+      position.Vertical = css::keywords::Under {};
     }
-
-    // Result must contain either `over` or `under`.
-    if (!result.ContainsAny(
-          {css::computed::TextEmphasisPositionValue::Over, css::computed::TextEmphasisPositionValue::Under}))
+    if (value.Contains(TextEmphasisPositionValue::Left))
     {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return {css::computed::TextEmphasisPositionValue::Over,
-              css::computed::TextEmphasisPositionValue::Right};
+      position.Horizontal = css::keywords::Left {};
     }
-
-    // If neither `left` nor `right` has been specified, `right` is added as the default.
-    if (!result.ContainsAny(
-          {css::computed::TextEmphasisPositionValue::Left, css::computed::TextEmphasisPositionValue::Right}))
-    {
-      result.Value.Add(css::computed::TextEmphasisPositionValue::Right);
-    }
-
-    return result;
+    return css::TypedValue<css::specified::TextEmphasisPosition>::Create(krys::move(position));
   }
 }

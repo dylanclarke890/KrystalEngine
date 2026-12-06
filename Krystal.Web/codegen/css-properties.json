@@ -1477,7 +1477,10 @@
         ],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::TextAutospace",
-        "parser-grammar": "normal | auto | no-autospace | [ ideograph-alpha || ideograph-numeric ]@(no-single-item-opt)",
+        "parser-function": "ConsumeTextAutospace",
+        "parser-grammar": "normal | auto | no-autospace | [ ideograph-alpha || ideograph-numeric ]",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value.",
         "parser-grammar-comment": "Current spec grammar is 'normal | auto | no-autospace | [ [ ideograph-alpha || ideograph-numeric || punctuation ] || [ insert | replace ] ]'"
       },
       "status": "in development",
@@ -4709,7 +4712,10 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "raw",
         "render-style-type": "css::computed::HangingPunctuation",
-        "parser-grammar": "none | [ first || [ force-end | allow-end ] || last ]@(preserve-order no-single-item-opt)"
+        "parser-function": "ConsumeHangingPunctuation",
+        "parser-grammar": "none | [ first || [ force-end | allow-end ] || last ]",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-text",
@@ -7786,7 +7792,10 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "raw",
         "render-style-type": "css::computed::TextTransform",
-        "parser-grammar": "none | [ [ capitalize | uppercase | lowercase ] || full-width || full-size-kana ]@(no-single-item-opt) | math-auto"
+        "parser-function": "ConsumeTextTransform",
+        "parser-grammar": "none | [ [ capitalize | uppercase | lowercase ] || full-width || full-size-kana ] | math-auto",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-text",
@@ -9952,7 +9961,10 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "raw",
         "render-style-type": "css::computed::TextDecorationLine",
-        "parser-grammar": "none | [ underline || overline || line-through || blink ]@(no-single-item-opt) | spelling-error | grammar-error",
+        "parser-function": "ConsumeTextDecorationLine",
+        "parser-grammar": "none | [ underline || overline || line-through || blink ] | spelling-error | grammar-error",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value.",
         "parser-exported": true
       },
       "specification": {
@@ -10029,7 +10041,10 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "raw",
         "render-style-type": "css::computed::TextUnderlinePosition",
-        "parser-grammar": "auto | [ [ under | from-font ] || [ left | right ] ]@(no-single-item-opt)"
+        "parser-function": "ConsumeTextUnderlinePosition",
+        "parser-grammar": "auto | [ [ under | from-font ] || [ left | right ] ]",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-text-decor",
@@ -10121,7 +10136,10 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "raw",
         "render-style-type": "css::computed::TextEmphasisPosition",
-        "parser-grammar": "[ [ over | under ] && [ right | left ]? ]@(no-single-item-opt)"
+        "parser-function": "ConsumeTextEmphasisPosition",
+        "parser-grammar": "[ [ over | under ] && [ right | left ]? ]",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-text-decor",

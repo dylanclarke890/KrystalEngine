@@ -46,5 +46,21 @@ namespace krys::web::css
     KRYS_NODISCARD bool ConsumeTextDecorationSkipShorthand(TokenRange &tokens, PropertyParserState &state,
                                                            const PropertyShorthand &shorthand,
                                                            PropertyParserResult &result) noexcept;
+
+    // <'text-decoration-line'> = none | [ underline || overline || line-through || blink ] | spelling-error |
+    //                           grammar-error
+    // https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-line
+    KRYS_NODISCARD RefPtr<Value> ConsumeTextDecorationLine(TokenRange &tokens,
+                                                           PropertyParserState &state) noexcept;
+
+    // <'text-emphasis-position'> = [ over | under ] && [ right | left ]?
+    // https://drafts.csswg.org/css-text-decor-4/#propdef-text-emphasis-position
+    KRYS_NODISCARD RefPtr<Value> ConsumeTextEmphasisPosition(TokenRange &tokens,
+                                                             PropertyParserState &state) noexcept;
+
+    // <'text-underline-position'> = auto | [ [ under | from-font ] || [ left | right ] ]
+    // https://drafts.csswg.org/css-text-decor-4/#propdef-text-underline-position
+    KRYS_NODISCARD RefPtr<Value> ConsumeTextUnderlinePosition(TokenRange &tokens,
+                                                              PropertyParserState &state) noexcept;
   }
 }

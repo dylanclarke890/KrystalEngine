@@ -25,6 +25,7 @@
 #include "Krystal.Web/Css/Modules/Text/Computed/HangingPunctuation.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Text/Specified/HangingPunctuation.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
@@ -33,51 +34,63 @@ namespace krys::web::style
     CSSValueConversion<css::computed::HangingPunctuation>::operator()(BuilderState &state,
                                                                       const css::Value &value) noexcept
   {
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      switch (primitiveValue->ValueId())
-      {
-        case css::ValueId::None:     return css::keywords::None {};
-        case css::ValueId::First:    return {css::computed::HangingPunctuationValue::First};
-        case css::ValueId::ForceEnd: return {css::computed::HangingPunctuationValue::ForceEnd};
-        case css::ValueId::AllowEnd: return {css::computed::HangingPunctuationValue::AllowEnd};
-        case css::ValueId::Last:     return {css::computed::HangingPunctuationValue::Last};
-        default:                     state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::None {};
-      }
-    }
-
-    auto list = RequiredListDowncast<css::ValueList, css::PrimitiveValue>(state, value);
-    if (!list)
+    using css::computed::HangingPunctuationValue;
+    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::HangingPunctuation>>(state, value);
+    if (!typed)
     {
       return css::keywords::None {};
     }
-
-    css::computed::HangingPunctuationValueEnumSet result;
-    for (const auto &item : *list)
-    {
-      switch (item.ValueId())
+    return krys::SwitchOn(
+      typed->Get().Value,
+      [](css::keywords::None) -> css::computed::HangingPunctuation { return css::keywords::None {}; },
+      [](const css::specified::HangingPunctuationKeywords &combination) -> css::computed::HangingPunctuation
       {
-        case css::ValueId::First: result.Value.Add(css::computed::HangingPunctuationValue::First); break;
-        case css::ValueId::ForceEnd:
-          if (result.Value.contains(css::computed::HangingPunctuationValue::AllowEnd))
-          {
-            state.SetCurrentPropertyInvalidAtComputedValueTime();
-            return css::keywords::None {};
-          }
-          result.Value.Add(css::computed::HangingPunctuationValue::ForceEnd);
-          break;
-        case css::ValueId::AllowEnd:
-          if (result.Value.contains(css::computed::HangingPunctuationValue::ForceEnd))
-          {
-            state.SetCurrentPropertyInvalidAtComputedValueTime();
-            return css::keywords::None {};
-          }
-          result.Value.Add(css::computed::HangingPunctuationValue::AllowEnd);
-          break;
-        case css::ValueId::Last: result.Value.Add(css::computed::HangingPunctuationValue::Last); break;
-        default:                 state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::None {};
-      }
+        css::computed::HangingPunctuationValueEnumSet result;
+        if (combination.First)
+        {
+          result.Value.Add(HangingPunctuationValue::First);
+        }
+        if (combination.End)
+        {
+          result.Value.Add(krys::SwitchOn(
+            *combination.End, [](css::keywords::ForceEnd) { return HangingPunctuationValue::ForceEnd; },
+            [](css::keywords::AllowEnd) { return HangingPunctuationValue::AllowEnd; }));
+        }
+        if (combination.Last)
+        {
+          result.Value.Add(HangingPunctuationValue::Last);
+        }
+        return krys::move(result);
+      });
+  }
+
+  Ref<css::Value> CSSValueCreation<css::computed::HangingPunctuation>::operator()(
+    css::ValuePool &, const RenderStyle &, const css::computed::HangingPunctuation &value) noexcept
+  {
+    using css::computed::HangingPunctuationValue;
+    using css::specified::HangingPunctuation;
+    if (value.IsNone())
+    {
+      return css::TypedValue<HangingPunctuation>::Create(HangingPunctuation {css::keywords::None {}});
     }
-    return result;
+
+    css::specified::HangingPunctuationKeywords combination;
+    if (value.Contains(HangingPunctuationValue::First))
+    {
+      combination.First = css::keywords::First {};
+    }
+    if (value.Contains(HangingPunctuationValue::ForceEnd))
+    {
+      combination.End = css::keywords::ForceEnd {};
+    }
+    else if (value.Contains(HangingPunctuationValue::AllowEnd))
+    {
+      combination.End = css::keywords::AllowEnd {};
+    }
+    if (value.Contains(HangingPunctuationValue::Last))
+    {
+      combination.Last = css::keywords::Last {};
+    }
+    return css::TypedValue<HangingPunctuation>::Create(HangingPunctuation {krys::move(combination)});
   }
 }

@@ -27,11 +27,17 @@
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextDecorationLine.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextEmphasisPosition.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextShadowProperty.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextUnderlinePosition.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/LengthDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/List.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
@@ -202,5 +208,52 @@ namespace krys::web::css::parse_property
     }
 
     return false;
+  }
+
+  RefPtr<Value> ConsumeTextDecorationLine(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::TextDecorationLine;
+    if (auto keyword = MetaConsumer<keywords::None, keywords::SpellingError, keywords::GrammarError>::Consume(
+          tokens, state))
+    {
+      return krys::SwitchOn(*keyword, [](auto keyword) -> RefPtr<Value>
+                            { return TypedValue<TextDecorationLine>::Create(TextDecorationLine {keyword}); });
+    }
+
+    css::specified::TextDecorationLineKeywords combination;
+    if (!ConsumeAnyOrder(tokens, state, combination.Underline, combination.Overline, combination.LineThrough,
+                         combination.Blink))
+    {
+      return nullptr;
+    }
+    return TypedValue<TextDecorationLine>::Create(TextDecorationLine {krys::move(combination)});
+  }
+
+  RefPtr<Value> ConsumeTextEmphasisPosition(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    Maybe<Variant<keywords::Over, keywords::Under>> vertical;
+    Maybe<Variant<keywords::Right, keywords::Left>> horizontal;
+    if (!ConsumeAnyOrder(tokens, state, vertical, horizontal) || !vertical)
+    {
+      return nullptr;
+    }
+    return TypedValue<css::specified::TextEmphasisPosition>::Create(css::specified::TextEmphasisPosition {
+      .Vertical = krys::move(*vertical), .Horizontal = krys::move(horizontal)});
+  }
+
+  RefPtr<Value> ConsumeTextUnderlinePosition(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::TextUnderlinePosition;
+    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
+    {
+      return TypedValue<TextUnderlinePosition>::Create(TextUnderlinePosition {keywords::Auto {}});
+    }
+
+    css::specified::TextUnderlinePositionKeywords combination;
+    if (!ConsumeAnyOrder(tokens, state, combination.Vertical, combination.Side))
+    {
+      return nullptr;
+    }
+    return TypedValue<TextUnderlinePosition>::Create(TextUnderlinePosition {krys::move(combination)});
   }
 }

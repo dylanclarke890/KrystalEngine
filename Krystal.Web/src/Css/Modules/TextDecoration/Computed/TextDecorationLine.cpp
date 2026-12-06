@@ -28,6 +28,7 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextDecorationLine.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
@@ -54,89 +55,69 @@ namespace krys::web::style
     CSSValueConversion<css::computed::TextDecorationLine>::operator()(BuilderState &state,
                                                                       const css::Value &value) noexcept
   {
-    auto invalidValue = [&state]() -> css::computed::TextDecorationLine
+    using Flag = css::computed::TextDecorationLine::Flag;
+    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::TextDecorationLine>>(state, value);
+    if (!typed)
     {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
       return css::keywords::None {};
-    };
-
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      if (primitiveValue->IsValueId())
-      {
-        switch (primitiveValue->ValueId())
-        {
-          case css::ValueId::None:          return css::keywords::None {};
-          case css::ValueId::SpellingError: return css::keywords::SpellingError {};
-          case css::ValueId::GrammarError:  return css::keywords::GrammarError {};
-          default:                          break;
-        }
-      }
-      return invalidValue();
     }
-
-    if (auto *valueList = DynamicDowncast<css::ValueList>(value))
-    {
-      EnumSet<css::computed::TextDecorationLine::Flag> flags;
-
-      for (const auto &item : *valueList)
+    return krys::SwitchOn(
+      typed->Get().Value,
+      [](const css::specified::TextDecorationLineKeywords &combination) -> css::computed::TextDecorationLine
       {
-        auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, item);
-        if (!primitiveValue)
+        EnumSet<Flag> flags;
+        if (combination.Underline)
         {
-          return invalidValue();
+          flags.Add(Flag::Underline);
         }
-
-        switch (primitiveValue->ValueId())
+        if (combination.Overline)
         {
-          case css::ValueId::Underline: flags.Add(css::computed::TextDecorationLine::Flag::Underline); break;
-          case css::ValueId::Overline:  flags.Add(css::computed::TextDecorationLine::Flag::Overline); break;
-          case css::ValueId::LineThrough:
-            flags.Add(css::computed::TextDecorationLine::Flag::LineThrough);
-            break;
-          case css::ValueId::Blink: flags.Add(css::computed::TextDecorationLine::Flag::Blink); break;
-          default:                  return invalidValue();
+          flags.Add(Flag::Overline);
         }
-      }
-
-      if (flags.empty())
-      {
-        return invalidValue();
-      }
-
-      return flags;
-    }
-
-    return invalidValue();
+        if (combination.LineThrough)
+        {
+          flags.Add(Flag::LineThrough);
+        }
+        if (combination.Blink)
+        {
+          flags.Add(Flag::Blink);
+        }
+        return flags;
+      },
+      [](auto keyword) -> css::computed::TextDecorationLine { return keyword; });
   }
 
-  Ref<css::Value> CSSValueCreation<EnumSet<css::computed::TextDecorationLine::Flag>>::operator()(
-    css::ValuePool &, const RenderStyle &,
-    const EnumSet<css::computed::TextDecorationLine::Flag> &value) noexcept
+  Ref<css::Value> CSSValueCreation<css::computed::TextDecorationLine>::operator()(
+    css::ValuePool &, const RenderStyle &, const css::computed::TextDecorationLine &value) noexcept
   {
-    krys_debug_assert(!value.empty());
-
-    css::ValueListBuilder list;
-    if (value.contains(css::computed::TextDecorationLine::Flag::Underline))
-    {
-      list.push_back(css::PrimitiveValue::Create(css::ValueId::Underline));
-    }
-    if (value.contains(css::computed::TextDecorationLine::Flag::Overline))
-    {
-      list.push_back(css::PrimitiveValue::Create(css::ValueId::Overline));
-    }
-    if (value.contains(css::computed::TextDecorationLine::Flag::LineThrough))
-    {
-      list.push_back(css::PrimitiveValue::Create(css::ValueId::LineThrough));
-    }
-    if (value.contains(css::computed::TextDecorationLine::Flag::Blink))
-    {
-      list.push_back(css::PrimitiveValue::Create(css::ValueId::Blink));
-    }
-    return css::ValueList::CreateSpaceSeparated(krys::move(list));
+    using Flag = css::computed::TextDecorationLine::Flag;
+    using css::specified::TextDecorationLine;
+    auto specified = value.SwitchOn(
+      [](const EnumSet<Flag> &flags) -> TextDecorationLine
+      {
+        css::specified::TextDecorationLineKeywords combination;
+        if (flags.contains(Flag::Underline))
+        {
+          combination.Underline = css::keywords::Underline {};
+        }
+        if (flags.contains(Flag::Overline))
+        {
+          combination.Overline = css::keywords::Overline {};
+        }
+        if (flags.contains(Flag::LineThrough))
+        {
+          combination.LineThrough = css::keywords::LineThrough {};
+        }
+        if (flags.contains(Flag::Blink))
+        {
+          combination.Blink = css::keywords::Blink {};
+        }
+        return {krys::move(combination)};
+      },
+      [](auto keyword) -> TextDecorationLine { return {keyword}; });
+    return css::TypedValue<TextDecorationLine>::Create(krys::move(specified));
   }
 
-  // MARK: - Serialization
   void Serialiser<EnumSet<css::computed::TextDecorationLine::Flag>>::operator()(
     StringBuilder &builder, const css::SerialisationContext &, const RenderStyle &,
     const EnumSet<css::computed::TextDecorationLine::Flag> &value) noexcept

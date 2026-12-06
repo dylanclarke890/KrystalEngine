@@ -25,6 +25,7 @@
 #include "Krystal.Web/Css/Modules/Text/Computed/TextTransform.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Text/Specified/TextTransform.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
@@ -33,66 +34,73 @@ namespace krys::web::style
     CSSValueConversion<css::computed::TextTransform>::operator()(BuilderState &state,
                                                                  const css::Value &value) noexcept
   {
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      switch (primitiveValue->ValueId())
-      {
-        case css::ValueId::None:         return css::keywords::None {};
-        case css::ValueId::Capitalize:   return {css::computed::TextTransformValue::Capitalize};
-        case css::ValueId::Uppercase:    return {css::computed::TextTransformValue::Uppercase};
-        case css::ValueId::Lowercase:    return {css::computed::TextTransformValue::Lowercase};
-        case css::ValueId::FullWidth:    return {css::computed::TextTransformValue::FullWidth};
-        case css::ValueId::FullSizeKana: return {css::computed::TextTransformValue::FullSizeKana};
-        case css::ValueId::MathAuto:     return {css::computed::TextTransformValue::MathAuto};
-        default:                         state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::None {};
-      }
-    }
-
-    auto list = RequiredListDowncast<css::ValueList, css::PrimitiveValue>(state, value);
-    if (!list)
+    using css::computed::TextTransformValue;
+    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::TextTransform>>(state, value);
+    if (!typed)
     {
       return css::keywords::None {};
     }
-
-    css::computed::TextTransformValueEnumSet result;
-    for (const auto &item : *list)
-    {
-      switch (item.ValueId())
+    return krys::SwitchOn(
+      typed->Get().Value,
+      [](css::keywords::None) -> css::computed::TextTransform { return css::keywords::None {}; },
+      [](css::keywords::MathAuto) -> css::computed::TextTransform { return {TextTransformValue::MathAuto}; },
+      [](const css::specified::TextTransformKeywords &combination) -> css::computed::TextTransform
       {
-        case css::ValueId::Capitalize:
-          if (result.Value.ContainsAny(
-                {css::computed::TextTransformValue::Uppercase, css::computed::TextTransformValue::Lowercase}))
-          {
-            state.SetCurrentPropertyInvalidAtComputedValueTime();
-            return css::keywords::None {};
-          }
-          result.Value.Add(css::computed::TextTransformValue::Capitalize);
-          break;
-        case css::ValueId::Uppercase:
-          if (result.Value.ContainsAny({css::computed::TextTransformValue::Capitalize,
-                                        css::computed::TextTransformValue::Lowercase}))
-          {
-            state.SetCurrentPropertyInvalidAtComputedValueTime();
-            return css::keywords::None {};
-          }
-          result.Value.Add(css::computed::TextTransformValue::Uppercase);
-          break;
-        case css::ValueId::Lowercase:
-          if (result.Value.ContainsAny({css::computed::TextTransformValue::Capitalize,
-                                        css::computed::TextTransformValue::Uppercase}))
-          {
-            state.SetCurrentPropertyInvalidAtComputedValueTime();
-            return css::keywords::None {};
-          }
-          result.Value.Add(css::computed::TextTransformValue::Lowercase);
-          break;
-        case css::ValueId::FullWidth: result.Value.Add(css::computed::TextTransformValue::FullWidth); break;
-        case css::ValueId::FullSizeKana:
-          result.Value.Add(css::computed::TextTransformValue::FullSizeKana);
-          break;
-        default: state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::None {};
-      }
+        css::computed::TextTransformValueEnumSet result;
+        if (combination.Case)
+        {
+          result.Value.Add(krys::SwitchOn(
+            *combination.Case, [](css::keywords::Capitalize) { return TextTransformValue::Capitalize; },
+            [](css::keywords::Uppercase) { return TextTransformValue::Uppercase; },
+            [](css::keywords::Lowercase) { return TextTransformValue::Lowercase; }));
+        }
+        if (combination.FullWidth)
+        {
+          result.Value.Add(TextTransformValue::FullWidth);
+        }
+        if (combination.FullSizeKana)
+        {
+          result.Value.Add(TextTransformValue::FullSizeKana);
+        }
+        return krys::move(result);
+      });
+  }
+
+  Ref<css::Value> CSSValueCreation<css::computed::TextTransform>::operator()(
+    css::ValuePool &, const RenderStyle &, const css::computed::TextTransform &value) noexcept
+  {
+    using css::computed::TextTransformValue;
+    using css::specified::TextTransform;
+    if (value.IsNone())
+    {
+      return css::TypedValue<TextTransform>::Create(TextTransform {css::keywords::None {}});
     }
-    return result;
+    if (value.Contains(TextTransformValue::MathAuto))
+    {
+      return css::TypedValue<TextTransform>::Create(TextTransform {css::keywords::MathAuto {}});
+    }
+
+    css::specified::TextTransformKeywords combination;
+    if (value.Contains(TextTransformValue::Capitalize))
+    {
+      combination.Case = css::keywords::Capitalize {};
+    }
+    else if (value.Contains(TextTransformValue::Uppercase))
+    {
+      combination.Case = css::keywords::Uppercase {};
+    }
+    else if (value.Contains(TextTransformValue::Lowercase))
+    {
+      combination.Case = css::keywords::Lowercase {};
+    }
+    if (value.Contains(TextTransformValue::FullWidth))
+    {
+      combination.FullWidth = css::keywords::FullWidth {};
+    }
+    if (value.Contains(TextTransformValue::FullSizeKana))
+    {
+      combination.FullSizeKana = css::keywords::FullSizeKana {};
+    }
+    return css::TypedValue<TextTransform>::Create(TextTransform {krys::move(combination)});
   }
 }

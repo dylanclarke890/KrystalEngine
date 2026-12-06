@@ -25,6 +25,7 @@
 #include "Krystal.Web/Css/Modules/Text/Computed/TextAutospace.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Text/Specified/TextAutospace.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
@@ -34,60 +35,54 @@ namespace krys::web::style
     CSSValueConversion<css::computed::TextAutospace>::operator()(BuilderState &state,
                                                                  const css::Value &value) noexcept
   {
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      switch (primitiveValue->ValueId())
-      {
-        case css::ValueId::Normal:           return css::keywords::Normal {};
-        case css::ValueId::Auto:             return css::keywords::Auto {};
-        case css::ValueId::NoAutospace:      return css::keywords::NoAutospace {};
-        case css::ValueId::IdeographAlpha:   return css::keywords::IdeographAlpha {};
-        case css::ValueId::IdeographNumeric: return css::keywords::IdeographNumeric {};
-        default:                             state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::NoAutospace {};
-      }
-    }
-
-    auto list = RequiredListDowncast<css::ValueList, css::PrimitiveValue>(state, value);
-    if (!list)
+    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::TextAutospace>>(state, value);
+    if (!typed)
     {
       return css::keywords::NoAutospace {};
     }
-
-    if (list->size() == 1)
-    {
-      switch (const auto &first = (*list)[0]; first.ValueId())
+    return krys::SwitchOn(
+      typed->Get().Value,
+      [](const css::specified::TextAutospaceKeywords &combination) -> css::computed::TextAutospace
       {
-        case css::ValueId::Normal:           return css::keywords::Normal {};
-        case css::ValueId::Auto:             return css::keywords::Auto {};
-        case css::ValueId::NoAutospace:      return css::keywords::NoAutospace {};
-        case css::ValueId::IdeographAlpha:   return css::keywords::IdeographAlpha {};
-        case css::ValueId::IdeographNumeric: return css::keywords::IdeographNumeric {};
-        default:                             state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::NoAutospace {};
-      }
-    }
-    if (list->size() == 2)
+        if (combination.IdeographAlpha && combination.IdeographNumeric)
+        {
+          return {css::keywords::IdeographAlpha {}, css::keywords::IdeographNumeric {}};
+        }
+        if (combination.IdeographAlpha)
+        {
+          return css::keywords::IdeographAlpha {};
+        }
+        return css::keywords::IdeographNumeric {};
+      },
+      [](auto keyword) -> css::computed::TextAutospace { return keyword; });
+  }
+
+  Ref<css::Value> CSSValueCreation<css::computed::TextAutospace>::operator()(
+    css::ValuePool &, const RenderStyle &, const css::computed::TextAutospace &value) noexcept
+  {
+    using css::specified::TextAutospace;
+    if (value.IsNormal())
     {
-      switch (const auto &first = (*list)[0]; first.ValueId())
-      {
-        case css::ValueId::IdeographAlpha:
-          if (const auto &second = (*list)[1]; second.ValueId() == css::ValueId::IdeographNumeric)
-          {
-            return {css::keywords::IdeographAlpha {}, css::keywords::IdeographNumeric {}};
-          }
-          break;
-        case css::ValueId::IdeographNumeric:
-          if (const auto &second = (*list)[1]; second.ValueId() == css::ValueId::IdeographAlpha)
-          {
-            return {css::keywords::IdeographAlpha {}, css::keywords::IdeographNumeric {}};
-          }
-          break;
-        default: break;
-      }
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::NoAutospace {};
+      return css::TypedValue<TextAutospace>::Create(TextAutospace {css::keywords::Normal {}});
+    }
+    if (value.IsAuto())
+    {
+      return css::TypedValue<TextAutospace>::Create(TextAutospace {css::keywords::Auto {}});
+    }
+    if (value.IsNoAutospace())
+    {
+      return css::TypedValue<TextAutospace>::Create(TextAutospace {css::keywords::NoAutospace {}});
     }
 
-    state.SetCurrentPropertyInvalidAtComputedValueTime();
-    return css::keywords::NoAutospace {};
+    css::specified::TextAutospaceKeywords combination;
+    if (value.HasIdeographAlpha())
+    {
+      combination.IdeographAlpha = css::keywords::IdeographAlpha {};
+    }
+    if (value.HasIdeographNumeric())
+    {
+      combination.IdeographNumeric = css::keywords::IdeographNumeric {};
+    }
+    return css::TypedValue<TextAutospace>::Create(TextAutospace {krys::move(combination)});
   }
 }

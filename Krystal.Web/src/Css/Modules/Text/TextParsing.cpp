@@ -25,7 +25,14 @@
 #include "Krystal.Web/Css/Modules/Text/TextParsing.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Text/Specified/HangingPunctuation.hpp"
+#include "Krystal.Web/Css/Modules/Text/Specified/TextAutospace.hpp"
+#include "Krystal.Web/Css/Modules/Text/Specified/TextTransform.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
@@ -163,5 +170,56 @@ namespace krys::web::css::parse_property
     result.AddPropertyForCurrentShorthand(state, PropertyId::TextWrapMode, krys::move(textWrapMode));
 
     return true;
+  }
+
+  RefPtr<Value> ConsumeTextTransform(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::TextTransform;
+    if (auto keyword = MetaConsumer<keywords::None, keywords::MathAuto>::Consume(tokens, state))
+    {
+      return krys::SwitchOn(*keyword, [](auto keyword) -> RefPtr<Value>
+                            { return TypedValue<TextTransform>::Create(TextTransform {keyword}); });
+    }
+
+    css::specified::TextTransformKeywords combination;
+    if (!ConsumeAnyOrder(tokens, state, combination.Case, combination.FullWidth, combination.FullSizeKana))
+    {
+      return nullptr;
+    }
+    return TypedValue<TextTransform>::Create(TextTransform {krys::move(combination)});
+  }
+
+  RefPtr<Value> ConsumeHangingPunctuation(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::HangingPunctuation;
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    {
+      return TypedValue<HangingPunctuation>::Create(HangingPunctuation {keywords::None {}});
+    }
+
+    css::specified::HangingPunctuationKeywords combination;
+    if (!ConsumeAnyOrder(tokens, state, combination.First, combination.End, combination.Last))
+    {
+      return nullptr;
+    }
+    return TypedValue<HangingPunctuation>::Create(HangingPunctuation {krys::move(combination)});
+  }
+
+  RefPtr<Value> ConsumeTextAutospace(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::TextAutospace;
+    if (auto keyword =
+          MetaConsumer<keywords::Normal, keywords::Auto, keywords::NoAutospace>::Consume(tokens, state))
+    {
+      return krys::SwitchOn(*keyword, [](auto keyword) -> RefPtr<Value>
+                            { return TypedValue<TextAutospace>::Create(TextAutospace {keyword}); });
+    }
+
+    css::specified::TextAutospaceKeywords combination;
+    if (!ConsumeAnyOrder(tokens, state, combination.IdeographAlpha, combination.IdeographNumeric))
+    {
+      return nullptr;
+    }
+    return TypedValue<TextAutospace>::Create(TextAutospace {krys::move(combination)});
   }
 }

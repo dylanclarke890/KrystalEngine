@@ -46,5 +46,22 @@ namespace krys::web::css
     KRYS_NODISCARD bool ConsumeWhiteSpaceShorthand(TokenRange &tokens, PropertyParserState &state,
                                                    const PropertyShorthand &shorthand,
                                                    PropertyParserResult &result) noexcept;
+
+    // <'text-transform'> = none | [ [ capitalize | uppercase | lowercase ] || full-width || full-size-kana ]
+    // |
+    //                     math-auto
+    // https://drafts.csswg.org/css-text-4/#propdef-text-transform
+    KRYS_NODISCARD RefPtr<Value> ConsumeTextTransform(TokenRange &tokens,
+                                                      PropertyParserState &state) noexcept;
+
+    // <'hanging-punctuation'> = none | [ first || [ force-end | allow-end ] || last ]
+    // https://drafts.csswg.org/css-text-4/#propdef-hanging-punctuation
+    KRYS_NODISCARD RefPtr<Value> ConsumeHangingPunctuation(TokenRange &tokens,
+                                                           PropertyParserState &state) noexcept;
+
+    // <'text-autospace'> = normal | auto | no-autospace | [ ideograph-alpha || ideograph-numeric ]
+    // https://drafts.csswg.org/css-text-4/#propdef-text-autospace
+    KRYS_NODISCARD RefPtr<Value> ConsumeTextAutospace(TokenRange &tokens,
+                                                      PropertyParserState &state) noexcept;
   }
 }

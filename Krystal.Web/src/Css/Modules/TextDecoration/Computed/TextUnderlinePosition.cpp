@@ -25,6 +25,7 @@
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextUnderlinePosition.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextUnderlinePosition.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
@@ -33,65 +34,63 @@ namespace krys::web::style
     CSSValueConversion<css::computed::TextUnderlinePosition>::operator()(BuilderState &state,
                                                                          const css::Value &value) noexcept
   {
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      switch (primitiveValue->ValueId())
-      {
-        case css::ValueId::Auto:     return css::keywords::Auto {};
-        case css::ValueId::FromFont: return {css::computed::TextUnderlinePositionValue::FromFont};
-        case css::ValueId::Under:    return {css::computed::TextUnderlinePositionValue::Under};
-        case css::ValueId::Left:     return {css::computed::TextUnderlinePositionValue::Left};
-        case css::ValueId::Right:    return {css::computed::TextUnderlinePositionValue::Right};
-        default:                     state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Auto {};
-      }
-    }
-
-    auto list = RequiredListDowncast<css::ValueList, css::PrimitiveValue>(state, value);
-    if (!list)
+    using css::computed::TextUnderlinePositionValue;
+    const auto *typed =
+      RequiredDowncast<css::TypedValue<css::specified::TextUnderlinePosition>>(state, value);
+    if (!typed)
     {
       return css::keywords::Auto {};
     }
-
-    css::computed::TextUnderlinePositionValueEnumSet result;
-    for (const auto &item : *list)
-    {
-      switch (item.ValueId())
+    return krys::SwitchOn(
+      typed->Get().Value,
+      [](css::keywords::Auto) -> css::computed::TextUnderlinePosition { return css::keywords::Auto {}; },
+      [](const css::specified::TextUnderlinePositionKeywords &combination)
+        -> css::computed::TextUnderlinePosition
       {
-        case css::ValueId::FromFont:
-          if (result.contains(css::computed::TextUnderlinePositionValue::Under))
-          {
-            state.SetCurrentPropertyInvalidAtComputedValueTime();
-            return css::keywords::Auto {};
-          }
-          result.Value.Add(css::computed::TextUnderlinePositionValue::FromFont);
-          break;
-        case css::ValueId::Under:
-          if (result.contains(css::computed::TextUnderlinePositionValue::FromFont))
-          {
-            state.SetCurrentPropertyInvalidAtComputedValueTime();
-            return css::keywords::Auto {};
-          }
-          result.Value.Add(css::computed::TextUnderlinePositionValue::Under);
-          break;
-        case css::ValueId::Left:
-          if (result.contains(css::computed::TextUnderlinePositionValue::Right))
-          {
-            state.SetCurrentPropertyInvalidAtComputedValueTime();
-            return css::keywords::Auto {};
-          }
-          result.Value.Add(css::computed::TextUnderlinePositionValue::Left);
-          break;
-        case css::ValueId::Right:
-          if (result.contains(css::computed::TextUnderlinePositionValue::Left))
-          {
-            state.SetCurrentPropertyInvalidAtComputedValueTime();
-            return css::keywords::Auto {};
-          }
-          result.Value.Add(css::computed::TextUnderlinePositionValue::Right);
-          break;
-        default: state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Auto {};
-      }
+        css::computed::TextUnderlinePositionValueEnumSet result;
+        if (combination.Vertical)
+        {
+          result.Value.Add(krys::SwitchOn(
+            *combination.Vertical, [](css::keywords::Under) { return TextUnderlinePositionValue::Under; },
+            [](css::keywords::FromFont) { return TextUnderlinePositionValue::FromFont; }));
+        }
+        if (combination.Side)
+        {
+          result.Value.Add(krys::SwitchOn(
+            *combination.Side, [](css::keywords::Left) { return TextUnderlinePositionValue::Left; },
+            [](css::keywords::Right) { return TextUnderlinePositionValue::Right; }));
+        }
+        return krys::move(result);
+      });
+  }
+
+  Ref<css::Value> CSSValueCreation<css::computed::TextUnderlinePosition>::operator()(
+    css::ValuePool &, const RenderStyle &, const css::computed::TextUnderlinePosition &value) noexcept
+  {
+    using css::computed::TextUnderlinePositionValue;
+    using css::specified::TextUnderlinePosition;
+    if (value.IsAuto())
+    {
+      return css::TypedValue<TextUnderlinePosition>::Create(TextUnderlinePosition {css::keywords::Auto {}});
     }
-    return result;
+
+    css::specified::TextUnderlinePositionKeywords combination;
+    if (value.Contains(TextUnderlinePositionValue::Under))
+    {
+      combination.Vertical = css::keywords::Under {};
+    }
+    else if (value.Contains(TextUnderlinePositionValue::FromFont))
+    {
+      combination.Vertical = css::keywords::FromFont {};
+    }
+    if (value.Contains(TextUnderlinePositionValue::Left))
+    {
+      combination.Side = css::keywords::Left {};
+    }
+    else if (value.Contains(TextUnderlinePositionValue::Right))
+    {
+      combination.Side = css::keywords::Right {};
+    }
+    return css::TypedValue<TextUnderlinePosition>::Create(TextUnderlinePosition {krys::move(combination)});
   }
 }

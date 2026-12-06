@@ -345,11 +345,10 @@ namespace krys::web::style
   };
 
   template <>
-  struct CSSValueCreation<EnumSet<css::computed::TextDecorationLine::Flag>>
+  struct CSSValueCreation<css::computed::TextDecorationLine>
   {
-    KRYS_NODISCARD Ref<css::Value>
-      operator()(css::ValuePool &, const RenderStyle &,
-                 const EnumSet<css::computed::TextDecorationLine::Flag> &) noexcept;
+    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
+                                              const css::computed::TextDecorationLine &) noexcept;
   };
 
   // MARK: Serialization

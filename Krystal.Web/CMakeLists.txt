@@ -941,6 +941,9 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Text/Computed/WhiteSpaceCollapse.hpp
   include/Krystal.Web/Css/Modules/Text/Computed/WordBreak.hpp
   include/Krystal.Web/Css/Modules/Text/Computed/WordSpacing.hpp
+  include/Krystal.Web/Css/Modules/Text/Specified/HangingPunctuation.hpp
+  include/Krystal.Web/Css/Modules/Text/Specified/TextAutospace.hpp
+  include/Krystal.Web/Css/Modules/Text/Specified/TextTransform.hpp
   include/Krystal.Web/Css/Modules/Text/TextParsing.hpp
   include/Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationLine.hpp
   include/Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationSkipInk.hpp
@@ -951,8 +954,11 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/TextDecoration/Computed/TextShadow.hpp
   include/Krystal.Web/Css/Modules/TextDecoration/Computed/TextUnderlineOffset.hpp
   include/Krystal.Web/Css/Modules/TextDecoration/Computed/TextUnderlinePosition.hpp
+  include/Krystal.Web/Css/Modules/TextDecoration/Specified/TextDecorationLine.hpp
+  include/Krystal.Web/Css/Modules/TextDecoration/Specified/TextEmphasisPosition.hpp
   include/Krystal.Web/Css/Modules/TextDecoration/Specified/TextShadow.hpp
   include/Krystal.Web/Css/Modules/TextDecoration/Specified/TextShadowProperty.hpp
+  include/Krystal.Web/Css/Modules/TextDecoration/Specified/TextUnderlinePosition.hpp
   include/Krystal.Web/Css/Modules/TextDecoration/TextDecorationParsing.hpp
   include/Krystal.Web/Css/Modules/Transforms/Computed/BackfaceVisibility.hpp
   include/Krystal.Web/Css/Modules/Transforms/Computed/Perspective.hpp
@@ -1078,6 +1084,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Values/NumericRaw.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/AngleDefinitions.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/AnglePercentageDefinitions.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/AnyOrder.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/Attr.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/FlexDefinitions.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/FrequencyDefinitions.hpp
@@ -1630,6 +1637,9 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Text/Computed/TextIndent.cpp
   src/Css/Modules/Text/Computed/TextTransform.cpp
   src/Css/Modules/Text/Computed/WordSpacing.cpp
+  src/Css/Modules/Text/Specified/HangingPunctuation.cpp
+  src/Css/Modules/Text/Specified/TextAutospace.cpp
+  src/Css/Modules/Text/Specified/TextTransform.cpp
   src/Css/Modules/Text/TextParsing.cpp
   src/Css/Modules/TextDecoration/Computed/TextDecorationLine.cpp
   src/Css/Modules/TextDecoration/Computed/TextDecorationThickness.cpp
@@ -1638,7 +1648,10 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/TextDecoration/Computed/TextShadow.cpp
   src/Css/Modules/TextDecoration/Computed/TextUnderlineOffset.cpp
   src/Css/Modules/TextDecoration/Computed/TextUnderlinePosition.cpp
+  src/Css/Modules/TextDecoration/Specified/TextDecorationLine.cpp
+  src/Css/Modules/TextDecoration/Specified/TextEmphasisPosition.cpp
   src/Css/Modules/TextDecoration/Specified/TextShadowProperty.cpp
+  src/Css/Modules/TextDecoration/Specified/TextUnderlinePosition.cpp
   src/Css/Modules/TextDecoration/TextDecorationParsing.cpp
   src/Css/Modules/Transforms/Computed/Perspective.cpp
   src/Css/Modules/Transforms/Computed/Rotate.cpp
