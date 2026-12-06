@@ -6,17 +6,17 @@ namespace krys::web::css::parse_property::tests
 {
   using css::tests::ConsumeToText;
 
-  TEST_CASE("parse_property(ConsumeClipRectFunction)", "[CSS][Properties][Consumers]")
+  TEST_CASE("parse_property(ConsumeClip)", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"rect(1px, 2px, 3px, 4px)", ConsumeClipRectFunction) == "rect(1px, 2px, 3px, 4px)");
-    CHECK(ConsumeToText(u8"rect(auto, 2px, auto, 4px)", ConsumeClipRectFunction)
-          == "rect(auto, 2px, auto, 4px)");
-
-    // The legacy space-separated form, serialised with commas.
-    CHECK(ConsumeToText(u8"rect(1px 2px 3px 4px)", ConsumeClipRectFunction) == "rect(1px, 2px, 3px, 4px)");
-
-    // The two forms can't be mixed.
-    CHECK(ConsumeToText(u8"rect(1px, 2px 3px, 4px)", ConsumeClipRectFunction) == "<null>");
+    CHECK(ConsumeToText(u8"auto", ConsumeClip) == "auto");
+    CHECK(ConsumeToText(u8"rect(1px, 2px, 3px, 4px)", ConsumeClip) == "rect(1px, 2px, 3px, 4px)");
+    CHECK(ConsumeToText(u8"rect(auto, 2px, auto, 4px)", ConsumeClip) == "rect(auto, 2px, auto, 4px)");
+    // Space separation is accepted, and serialised with commas.
+    CHECK(ConsumeToText(u8"rect(1px 2px 3px 4px)", ConsumeClip) == "rect(1px, 2px, 3px, 4px)");
+    // But not a mix.
+    CHECK(ConsumeToText(u8"rect(1px, 2px 3px, 4px)", ConsumeClip) == "<null>");
+    CHECK(ConsumeToText(u8"rect(1px, 2px, 3px)", ConsumeClip) == "<null>");
+    CHECK(ConsumeToText(u8"rect(1%, 2px, 3px, 4px)", ConsumeClip) == "<null>");
   }
 
   TEST_CASE("parse_property(ConsumeClipPath)", "[CSS][Properties][Consumers]")

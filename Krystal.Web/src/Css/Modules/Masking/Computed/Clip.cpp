@@ -25,11 +25,12 @@
 #include "Krystal.Web/Css/Modules/Masking/Computed/Clip.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Masking/Specified/Clip.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/RectValue.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
@@ -40,66 +41,47 @@ namespace krys::web::style
   css::computed::Clip CSSValueConversion<css::computed::Clip>::operator()(BuilderState &state,
                                                                           const css::Value &value) noexcept
   {
-    if (value.ValueId() == css::ValueId::Auto)
+    auto convertEdge = [&](const css::specified::ClipEdge &edge) -> css::computed::ClipEdge
     {
-      return css::keywords::Auto {};
-    }
+      return krys::SwitchOn(
+        edge, [](const css::keywords::Auto &keyword) -> css::computed::ClipEdge { return keyword; },
+        [&](const css::specified::Length<> &length) -> css::computed::ClipEdge
+        { return ConvertToStyle(length, state); });
+    };
 
-    const auto *rectValue = RequiredDowncast<css::RectValue>(state, value);
-    if (!rectValue)
-    {
-      return css::keywords::Auto {};
-    }
-
-    const auto *primitiveValueTop = RequiredDowncast<css::PrimitiveValue>(state, *rectValue->Sides().Top);
-    if (!primitiveValueTop)
-    {
-      return css::keywords::Auto {};
-    }
-    const auto *primitiveValueRight = RequiredDowncast<css::PrimitiveValue>(state, *rectValue->Sides().Right);
-    if (!primitiveValueRight)
-    {
-      return css::keywords::Auto {};
-    }
-    const auto *primitiveValueBottom =
-      RequiredDowncast<css::PrimitiveValue>(state, *rectValue->Sides().Bottom);
-    if (!primitiveValueBottom)
-    {
-      return css::keywords::Auto {};
-    }
-    const auto *primitiveValueLeft = RequiredDowncast<css::PrimitiveValue>(state, *rectValue->Sides().Left);
-    if (!primitiveValueLeft)
-    {
-      return css::keywords::Auto {};
-    }
-
-    auto convertEdge = [&](const css::PrimitiveValue &primitiveValue) -> css::computed::ClipEdge
-    {
-      if (primitiveValue.ValueId() == css::ValueId::Auto)
+    return krys::SwitchOn(
+      Downcast<css::TypedValue<css::specified::Clip>>(value).Get().Value,
+      [](const css::keywords::Auto &keyword) -> css::computed::Clip { return keyword; },
+      [&](const css::specified::ClipRect &rect) -> css::computed::Clip
       {
-        return css::keywords::Auto {};
-      }
-      return ConvertCSSValueToStyle<css::computed::Length<>>(state, primitiveValue);
-    };
-
-    return css::computed::ClipRect {
-      convertEdge(*primitiveValueTop),
-      convertEdge(*primitiveValueRight),
-      convertEdge(*primitiveValueBottom),
-      convertEdge(*primitiveValueLeft),
-    };
+        return css::computed::ClipRect {convertEdge(rect->Top()), convertEdge(rect->Right()),
+                                        convertEdge(rect->Bottom()), convertEdge(rect->Left())};
+      });
   }
 
-  Ref<css::Value>
-    CSSValueCreation<css::computed::ClipRect>::operator()(css::ValuePool &pool, const RenderStyle &style,
-                                                          const css::computed::ClipRect &clipRect) noexcept
+  Ref<css::Value> CSSValueCreation<css::computed::Clip>::operator()(css::ValuePool &,
+                                                                    const RenderStyle &style,
+                                                                    const css::computed::Clip &value) noexcept
   {
-    return css::RectValue::Create({
-      CreateCSSValue(pool, style, clipRect.Value->Top()),
-      CreateCSSValue(pool, style, clipRect.Value->Right()),
-      CreateCSSValue(pool, style, clipRect.Value->Bottom()),
-      CreateCSSValue(pool, style, clipRect.Value->Left()),
-    });
+    using TypedClip = css::TypedValue<css::specified::Clip>;
+    auto convertEdge = [&](const css::computed::ClipEdge &edge) -> css::specified::ClipEdge
+    {
+      if (auto length = edge.TryLength())
+      {
+        return ConvertToCSS(*length, style);
+      }
+      return css::keywords::Auto {};
+    };
+
+    return value.SwitchOn([](const css::keywords::Auto &keyword) -> Ref<css::Value>
+                          { return TypedClip::Create(css::specified::Clip {keyword}); },
+                          [&](const css::computed::ClipRect &rect) -> Ref<css::Value>
+                          {
+                            return TypedClip::Create(css::specified::Clip {css::specified::ClipRect {
+                              css::CommaSeparatedRectEdges<css::specified::ClipEdge> {
+                                convertEdge(rect.Value->Top()), convertEdge(rect.Value->Right()),
+                                convertEdge(rect.Value->Bottom()), convertEdge(rect.Value->Left())}}});
+                          });
   }
 
   // MARK: - Blending

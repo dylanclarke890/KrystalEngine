@@ -39,10 +39,9 @@ namespace krys::web::css
 
   namespace parse_property
   {
-    // rect() = rect( [ <length> | auto ]#{4} | [ <length> | auto ]{4} )
-    // https://drafts.csswg.org/css-masking-1/#funcdef-clip-rect
-    KRYS_NODISCARD RefPtr<Value> ConsumeClipRectFunction(TokenRange &tokens,
-                                                         PropertyParserState &state) noexcept;
+    // <'clip'> = <rect()> | auto
+    // https://drafts.csswg.org/css-masking-1/#propdef-clip
+    KRYS_NODISCARD RefPtr<Value> ConsumeClip(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // <geometry-box> = <shape-box> | fill-box | stroke-box | view-box
     // https://drafts.csswg.org/css-masking-1/#typedef-geometry-box

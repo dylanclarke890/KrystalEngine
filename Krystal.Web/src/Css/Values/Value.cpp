@@ -57,7 +57,6 @@
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/QuadValue.hpp"
-#include "Krystal.Web/Css/Values/RectValue.hpp"
 #include "Krystal.Web/Css/Values/ScrollValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/SubgridValue.hpp"
@@ -185,10 +184,6 @@ namespace krys::web::css
       case ValueType::Quad:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<QuadValue>(*this));
-      }
-      case ValueType::Rect:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<RectValue>(*this));
       }
       case ValueType::Scroll:
       {

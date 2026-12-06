@@ -28,11 +28,13 @@
 #include "Krystal.Web/Css/Modules/Borders/BordersParsing.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderImage.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Modules/Masking/Specified/Clip.hpp"
 #include "Krystal.Web/Css/Modules/Masking/Specified/ClipPath.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/ShapesParsing.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/LengthDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Position.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
@@ -42,34 +44,42 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/RectValue.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumeClipRectFunction(TokenRange &tokens, PropertyParserState &state) noexcept
+  RefPtr<Value> ConsumeClip(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    // rect() = rect( <top>, <right>, <bottom>, <left> )
+    using css::specified::Clip;
+    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
+    {
+      return TypedValue<Clip>::Create(Clip {keywords::Auto {}});
+    }
+
+    // rect() = rect( [ <length> | auto ]#{4} | [ <length> | auto ]{4} )
     // "<top>, <right>, <bottom>, and <left> may either have a <length> value or auto."
     // https://drafts.csswg.org/css-masking-1/#funcdef-clip-rect
-
     if (tokens.Peek().FunctionId() != ValueId::Rect)
     {
       return nullptr;
     }
 
-    TokenRange args = ConsumeFunction(tokens);
+    auto rangeCopy = tokens;
+    TokenRange args = ConsumeFunction(rangeCopy);
 
-    auto ConsumeClipComponent = [&] -> RefPtr<PrimitiveValue>
+    auto consumeEdge = [&] -> Maybe<css::specified::ClipEdge>
     {
-      if (args.Peek().ValueId() == ValueId::Auto)
+      if (ConsumeIdentRaw<ValueId::Auto>(args))
       {
-        return ConsumeIdent(args);
+        return css::specified::ClipEdge {keywords::Auto {}};
       }
-
-      return PrimitiveValueResolver<css::specified::Length<>>::ConsumeAndResolve(args, state);
+      if (auto length = MetaConsumer<css::specified::Length<>>::Consume(args, state))
+      {
+        return css::specified::ClipEdge {krys::move(*length)};
+      }
+      return null;
     };
 
     // Support both rect(t, r, b, l) and rect(t r b l).
@@ -77,7 +87,7 @@ namespace krys::web::css::parse_property
     // "User agents must support separation with commas, but may also support
     //  separation without commas (but not a combination), because a previous
     //  revision of this specification was ambiguous in this respect"
-    auto top = ConsumeClipComponent();
+    auto top = consumeEdge();
     if (!top)
     {
       return nullptr;
@@ -85,26 +95,28 @@ namespace krys::web::css::parse_property
 
     bool needsComma = ConsumeComma(args);
 
-    auto right = ConsumeClipComponent();
+    auto right = consumeEdge();
     if (!right || (needsComma && !ConsumeComma(args)))
     {
       return nullptr;
     }
 
-    auto bottom = ConsumeClipComponent();
+    auto bottom = consumeEdge();
     if (!bottom || (needsComma && !ConsumeComma(args)))
     {
       return nullptr;
     }
 
-    auto left = ConsumeClipComponent();
+    auto left = consumeEdge();
     if (!left || !args.IsAtEnd())
     {
       return nullptr;
     }
 
-    return RectValue::Create(
-      SideValues {krys::move(top), krys::move(right), krys::move(bottom), krys::move(left)});
+    tokens = rangeCopy;
+    return TypedValue<Clip>::Create(
+      Clip {css::specified::ClipRect {CommaSeparatedRectEdges<css::specified::ClipEdge> {
+        krys::move(*top), krys::move(*right), krys::move(*bottom), krys::move(*left)}}});
   }
 
   Maybe<css::specified::GeometryBox> ConsumeGeometryBox(TokenRange &tokens) noexcept

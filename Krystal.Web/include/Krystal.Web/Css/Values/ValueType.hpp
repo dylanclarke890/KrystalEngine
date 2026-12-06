@@ -34,7 +34,6 @@ namespace krys::web::css
     PendingSubstitution,
     Primitive,
     Quad,
-    Rect,
     Scroll,
     Subgrid,
     TransformList,

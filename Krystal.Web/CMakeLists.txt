@@ -724,6 +724,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Masking/Computed/MaskType.hpp
   include/Krystal.Web/Css/Modules/Masking/Computed/PathOperationWrappers.hpp
   include/Krystal.Web/Css/Modules/Masking/MaskingParsing.hpp
+  include/Krystal.Web/Css/Modules/Masking/Specified/Clip.hpp
   include/Krystal.Web/Css/Modules/Masking/Specified/ClipPath.hpp
   include/Krystal.Web/Css/Modules/Masking/Specified/GeometryBox.hpp
   include/Krystal.Web/Css/Modules/MathML/Computed/MathDepth.hpp
@@ -1183,7 +1184,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/PendingSubstitutionValue.hpp
   include/Krystal.Web/Css/Values/PrimitiveValue.hpp
   include/Krystal.Web/Css/Values/QuadValue.hpp
-  include/Krystal.Web/Css/Values/RectValue.hpp
   include/Krystal.Web/Css/Values/ScrollValue.hpp
   include/Krystal.Web/Css/Values/SerialisationContext.hpp
   include/Krystal.Web/Css/Values/SideValues.hpp
@@ -1473,6 +1473,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Masking/Computed/MaskMode.cpp
   src/Css/Modules/Masking/Computed/PathOperationWrappers.cpp
   src/Css/Modules/Masking/MaskingParsing.cpp
+  src/Css/Modules/Masking/Specified/Clip.cpp
   src/Css/Modules/Masking/Specified/ClipPath.cpp
   src/Css/Modules/MathML/Computed/MathDepth.cpp
   src/Css/Modules/MediaQueries/GenericMediaQueryEvaluator.cpp
@@ -1749,7 +1750,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/PendingSubstitutionValue.cpp
   src/Css/Values/PrimitiveValue.cpp
   src/Css/Values/QuadValue.cpp
-  src/Css/Values/RectValue.cpp
   src/Css/Values/ScrollValue.cpp
   src/Css/Values/SerialisationContext.cpp
   src/Css/Values/SideValues.cpp
