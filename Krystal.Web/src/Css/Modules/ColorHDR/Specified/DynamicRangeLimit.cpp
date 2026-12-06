@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Css/Modules/ColorHDR/Specified/DynamicRangeLimit.hpp"
 #include "Krystal.Web/Css/Modules/ColorHDR/Specified/DynamicRangeLimitMix.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 

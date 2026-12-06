@@ -181,6 +181,15 @@ namespace krys::web::css
                     const specified::ImageUrl &value) noexcept;
   };
 
+  /// @brief Depends on no computed style.
+  template <>
+  struct ComputedStyleDependenciesCollector<specified::ImageUrl>
+  {
+    void operator()(ComputedStyleDependencies &, const specified::ImageUrl &) noexcept
+    {
+    }
+  };
+
   template <>
   struct ValueChildrenVisitor<specified::ImageUrl>
   {

@@ -67,6 +67,15 @@ namespace krys::web::css
   };
 
   /// @brief Area names hold no `Value`s.
+  /// @brief Depends on no computed style.
+  template <>
+  struct ComputedStyleDependenciesCollector<specified::GridNamedAreaMap>
+  {
+    void operator()(ComputedStyleDependencies &, const specified::GridNamedAreaMap &) noexcept
+    {
+    }
+  };
+
   template <>
   struct ValueChildrenVisitor<specified::GridNamedAreaMap>
   {

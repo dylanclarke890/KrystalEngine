@@ -35,6 +35,17 @@ namespace krys::web::css
   };
 
   template <>
+  struct ComputedStyleDependenciesCollector<specified::ContentWithAltText>
+  {
+    void operator()(ComputedStyleDependencies &dependencies,
+                    const specified::ContentWithAltText &value) noexcept
+    {
+      value.Content->CollectComputedStyleDependencies(dependencies);
+      value.AltText->CollectComputedStyleDependencies(dependencies);
+    }
+  };
+
+  template <>
   struct ValueChildrenVisitor<specified::ContentWithAltText>
   {
     IterationStatus operator()(KRYS_NOESCAPE const Func<IterationStatus(Value &)> &func,

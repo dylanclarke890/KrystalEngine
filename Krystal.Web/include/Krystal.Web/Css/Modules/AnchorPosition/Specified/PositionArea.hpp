@@ -63,6 +63,15 @@ namespace krys::web::css
     }
   };
 
+  /// @brief Depends on no computed style.
+  template <>
+  struct ComputedStyleDependenciesCollector<specified::PositionAreaKeyword>
+  {
+    void operator()(ComputedStyleDependencies &, const specified::PositionAreaKeyword &) noexcept
+    {
+    }
+  };
+
   template <>
   struct ValueChildrenVisitor<specified::PositionAreaKeyword>
   {

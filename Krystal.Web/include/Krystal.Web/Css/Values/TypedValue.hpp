@@ -76,6 +76,8 @@ namespace krys::web::css
                                        KRYS_NOESCAPE const Func<IterationStatus(Value &)> &) noexcept;
       css::ValueId (*Keyword)(const TypedValueBase &) noexcept;
       bool (*MayDependOnBaseUrl)(const TypedValueBase &) noexcept;
+      void (*CollectComputedStyleDependencies)(const TypedValueBase &,
+                                               css::ComputedStyleDependencies &) noexcept;
       void (*Destroy)(TypedValueBase &) noexcept;
     };
 
@@ -155,6 +157,12 @@ namespace krys::web::css
       return _operations->Keyword(*this);
     }
 
+    /// @brief Adds the computed style the held value depends on (its units' fonts, viewport and so on).
+    void CollectComputedStyleDependencies(css::ComputedStyleDependencies &dependencies) const noexcept
+    {
+      _operations->CollectComputedStyleDependencies(*this, dependencies);
+    }
+
     /// @brief Destroys the value as the `TypedValue` it is, for `Value`'s destroying delete.
     void Destroy() noexcept
     {
@@ -222,6 +230,12 @@ namespace krys::web::css
       return MayDependOnBaseUrlIn(Of(value)._value);
     }
 
+    static void CollectComputedStyleDependenciesOf(const TypedValueBase &value,
+                                                   css::ComputedStyleDependencies &dependencies) noexcept
+    {
+      css::CollectComputedStyleDependencies(dependencies, Of(value)._value);
+    }
+
     static void DestroyOf(TypedValueBase &value) noexcept
     {
       auto *typed = static_cast<TypedValue *>(&value);
@@ -237,6 +251,7 @@ namespace krys::web::css
     .VisitChildren = &TypedValue::VisitChildrenOf,
     .Keyword = &TypedValue::KeywordOf,
     .MayDependOnBaseUrl = &TypedValue::MayDependOnBaseUrlOf,
+    .CollectComputedStyleDependencies = &TypedValue::CollectComputedStyleDependenciesOf,
     .Destroy = &TypedValue::DestroyOf,
   };
 

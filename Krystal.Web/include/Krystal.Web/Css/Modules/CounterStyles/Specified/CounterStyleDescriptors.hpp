@@ -146,6 +146,15 @@ namespace krys::web::css
   };
 
   template <>
+  struct ComputedStyleDependenciesCollector<specified::AdditiveSymbol>
+  {
+    void operator()(ComputedStyleDependencies &dependencies, const specified::AdditiveSymbol &value) noexcept
+    {
+      value.Symbol->CollectComputedStyleDependencies(dependencies);
+    }
+  };
+
+  template <>
   struct ValueChildrenVisitor<specified::AdditiveSymbol>
   {
     IterationStatus operator()(KRYS_NOESCAPE const Func<IterationStatus(Value &)> &func,

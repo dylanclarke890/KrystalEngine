@@ -85,6 +85,15 @@ namespace krys::web::css
     }
   };
 
+  /// @brief Depends on no computed style.
+  template <>
+  struct ComputedStyleDependenciesCollector<specified::CursorPredefined>
+  {
+    void operator()(ComputedStyleDependencies &, const specified::CursorPredefined &) noexcept
+    {
+    }
+  };
+
   template <>
   struct ValueChildrenVisitor<specified::CursorPredefined>
   {

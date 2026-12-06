@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/Css/Modules/Align/Specified/Alignment.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 

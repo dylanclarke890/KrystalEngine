@@ -252,6 +252,12 @@ namespace krys::web::css
     if (auto *asPrimitiveValue = DynamicDowncast<PrimitiveValue>(*this))
     {
       asPrimitiveValue->CollectComputedStyleDependencies(dependencies);
+      return;
+    }
+
+    if (auto *asTypedValue = DynamicDowncast<TypedValueBase>(*this))
+    {
+      asTypedValue->CollectComputedStyleDependencies(dependencies);
     }
   }
 
