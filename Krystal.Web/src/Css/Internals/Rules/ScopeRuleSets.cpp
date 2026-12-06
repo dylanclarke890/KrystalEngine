@@ -28,6 +28,7 @@
 
 #include "Krystal.Web/Css/Internals/Rules/ScopeRuleSets.hpp"
 #include "Krystal.Core/Assert.hpp"
+#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Internals/Resolver.hpp"
 #include "Krystal.Web/Css/Internals/Rules/RuleSetBuilder.hpp"
 #include "Krystal.Web/Css/Internals/Scope.hpp"
@@ -36,7 +37,6 @@
 #include "Krystal.Web/Css/Modules/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StyleSheetContents.hpp"
 #include "Krystal.Web/Css/Modules/MediaQueries/MediaQueryEvaluator.hpp"
-#include "Krystal.Web/Css/Syntax/KeywordLookup.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include <algorithm>
 #include <ranges>

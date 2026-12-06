@@ -30,6 +30,7 @@
 
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Web/Css/Internals/ParserFastPaths.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
@@ -69,7 +70,6 @@
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Rules/RuleType.hpp"
-#include "Krystal.Web/Css/Syntax/ParserFastPaths.hpp"
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/FunctionValue.hpp"

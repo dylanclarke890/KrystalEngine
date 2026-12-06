@@ -55,6 +55,8 @@ namespace krys::web::css
 
   /// @brief Evaluates the `calc()` of a `sizes` attribute, before style is resolved: lengths resolve against
   /// the initial style, and only `+`, `-`, `*`, `/` and parentheses are allowed.
+  // FIXME: Not from any spec: parse the size as a <length> and evaluate the calc tree with media-query length
+  // resolution instead, so sizes accepts every math function.
   class SizesCalcParser
   {
   private:

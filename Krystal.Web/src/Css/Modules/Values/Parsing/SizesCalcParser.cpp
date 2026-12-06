@@ -27,7 +27,7 @@
 // (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-#include "Krystal.Web/Html/Images/SizesCalcParser.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/SizesCalcParser.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Modules/Values/Units.hpp"
 #include "Krystal.Web/Css/Modules/Values/UnitType.hpp"
@@ -169,7 +169,7 @@ namespace krys::web::css
       return false;
     }
     SizesCalcValue value;
-    value.Value = SizesAttributeParser::ComputeLength(token.NumericValue(), *lengthUnit, _document);
+    value.Value = html::SizesAttributeParser::ComputeLength(token.NumericValue(), *lengthUnit, _document);
     value.IsLength = true;
     _valueList.push_back(value);
     return true;

@@ -340,6 +340,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Internals/Invalidation/Invalidator.hpp
   include/Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp
   include/Krystal.Web/Css/Internals/Invalidation/PseudoClassStateInvalidation.hpp
+  include/Krystal.Web/Css/Internals/KeywordLookup.hpp
+  include/Krystal.Web/Css/Internals/ParserFastPaths.hpp
   include/Krystal.Web/Css/Internals/PendingResources.hpp
   include/Krystal.Web/Css/Internals/Relations.hpp
   include/Krystal.Web/Css/Internals/ResolvedStyle.hpp
@@ -356,6 +358,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Internals/Rules/StyleSheetContentsCache.hpp
   include/Krystal.Web/Css/Internals/Rules/UserAgentStyle.hpp
   include/Krystal.Web/Css/Internals/Scope.hpp
+  include/Krystal.Web/Css/Internals/SelectorFilter.hpp
   include/Krystal.Web/Css/Internals/Styleable.hpp
   include/Krystal.Web/Css/Internals/TreeResolutionState.hpp
   include/Krystal.Web/Css/Internals/TreeResolver.hpp
@@ -1057,6 +1060,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Values/Parsing/Quads.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/Ratio.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/ResolutionDefinitions.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/SizesCalcParser.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/String.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/SymbolDefinitions.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/TimeDefinitions.hpp
@@ -1130,15 +1134,12 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/ResizeObserver/ResizeObserverCallback.hpp
   include/Krystal.Web/ResizeObserver/ResizeObserverEntry.hpp
   include/Krystal.Web/ResizeObserver/ResizeObserverOptions.hpp
-  include/Krystal.Web/Css/Syntax/KeywordLookup.hpp
-  include/Krystal.Web/Css/Syntax/ParserFastPaths.hpp
   include/Krystal.Web/Css/Values/KeywordMappings.hpp
   include/Krystal.Web/Css/Values/PrimitiveValueMappings.hpp
   include/Krystal.Web/Css/Modules/Fonts/FontVariantLigaturesParser.hpp
   include/Krystal.Web/Css/Modules/Fonts/FontVariantNumericParser.hpp
   include/Krystal.Web/Css/Rules/Rule.hpp
   include/Krystal.Web/Css/Rules/RuleType.hpp
-  include/Krystal.Web/Css/Selectors/SelectorFilter.hpp
   include/Krystal.Web/Css/Values/ToLengthConversionData.hpp
   include/Krystal.Web/Css/Values/Aggregates.hpp
   include/Krystal.Web/Css/Values/AttrValue.hpp
@@ -1217,6 +1218,8 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Internals/Invalidation/Invalidator.cpp
   src/Css/Internals/Invalidation/PseudoClassChangeInvalidation.cpp
   src/Css/Internals/Invalidation/PseudoClassStateInvalidation.cpp
+  src/Css/Internals/KeywordLookup.cpp
+  src/Css/Internals/ParserFastPaths.cpp
   src/Css/Internals/PendingResources.cpp
   src/Css/Internals/Relations.cpp
   src/Css/Internals/ResolveForDocument.cpp
@@ -1231,6 +1234,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Internals/Rules/StyleSheetContentsCache.cpp
   src/Css/Internals/Rules/UserAgentStyle.cpp
   src/Css/Internals/Scope.cpp
+  src/Css/Internals/SelectorFilter.cpp
   src/Css/Internals/Styleable.cpp
   src/Css/Internals/TreeResolver.cpp
   src/Css/Internals/Update.cpp
@@ -1663,6 +1667,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Values/Parsing/Position.cpp
   src/Css/Modules/Values/Parsing/Primitives.cpp
   src/Css/Modules/Values/Parsing/Ratio.cpp
+  src/Css/Modules/Values/Parsing/SizesCalcParser.cpp
   src/Css/Modules/Values/Parsing/String.cpp
   src/Css/Modules/Values/Parsing/Symbol.cpp
   src/Css/Modules/Values/Parsing/Url.cpp
@@ -1702,9 +1707,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Geometry/DOMRectList.cpp
   src/ResizeObserver/ResizeObservation.cpp
   src/Css/Rules/Rule.cpp
-  src/Css/Selectors/SelectorFilter.cpp
-  src/Css/Syntax/KeywordLookup.cpp
-  src/Css/Syntax/ParserFastPaths.cpp
   src/Css/Values/ToLengthConversionData.cpp
   src/Css/Values/AttrValue.cpp
   src/Css/Values/BackgroundRepeatValue.cpp
@@ -2534,7 +2536,6 @@ set(KRYSTAL_WEB_HTML_HEADERS
   include/Krystal.Web/Html/Images/ImageDocument.hpp
   include/Krystal.Web/Html/Images/LazyLoadImageObserver.hpp
   include/Krystal.Web/Html/Images/SizesAttributeParser.hpp
-  include/Krystal.Web/Html/Images/SizesCalcParser.hpp
   include/Krystal.Web/Html/Images/SrcsetParser.hpp
   include/Krystal.Web/Html/Interaction/CloseWatcher/CloseWatcher.hpp
   include/Krystal.Web/Html/Interaction/CloseWatcher/CloseWatcherManager.hpp
@@ -2753,7 +2754,6 @@ set(KRYSTAL_WEB_HTML_SOURCES
   src/Html/Images/ImageDocument.cpp
   src/Html/Images/LazyLoadImageObserver.cpp
   src/Html/Images/SizesAttributeParser.cpp
-  src/Html/Images/SizesCalcParser.cpp
   src/Html/Images/SrcsetParser.cpp
   src/Html/Interaction/CloseWatcher/CloseWatcher.cpp
   src/Html/Interaction/CloseWatcher/CloseWatcherManager.cpp

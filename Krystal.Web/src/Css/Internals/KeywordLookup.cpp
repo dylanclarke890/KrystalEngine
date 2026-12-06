@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Syntax/KeywordLookup.hpp"
+﻿#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 

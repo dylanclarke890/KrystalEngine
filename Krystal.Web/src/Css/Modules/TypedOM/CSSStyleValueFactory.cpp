@@ -29,6 +29,7 @@
 
 #include "Krystal.Web/Css/Modules/TypedOM/CSSStyleValueFactory.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
+#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StylePropertiesInlines.hpp"
@@ -44,7 +45,6 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableData.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
-#include "Krystal.Web/Css/Syntax/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Values/BoxShadowPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/EasingFunctionValue.hpp"

@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Syntax/ParserFastPaths.hpp"
+﻿#include "Krystal.Web/Css/Internals/ParserFastPaths.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"

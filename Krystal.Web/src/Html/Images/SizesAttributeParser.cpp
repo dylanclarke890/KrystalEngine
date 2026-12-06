@@ -35,17 +35,18 @@
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/SizesCalcParser.hpp"
 #include "Krystal.Web/Css/Modules/Values/Units.hpp"
 #include "Krystal.Web/Css/Modules/Values/UnitType.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
-#include "Krystal.Web/Html/Images/SizesCalcParser.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 
-namespace krys::web::css
+namespace krys::web::html
 {
-  float SizesAttributeParser::ComputeLength(double value, LengthUnit unit, const Document &document) noexcept
+  float SizesAttributeParser::ComputeLength(double value, css::LengthUnit unit,
+                                            const Document &document) noexcept
   {
     auto *renderer = document.GetRenderView();
     if (!renderer)
@@ -54,11 +55,12 @@ namespace krys::web::css
     }
     auto &style = renderer->Style();
 
-    ToLengthConversionData conversionData(style, &style, renderer->ParentStyle(), renderer);
+    css::ToLengthConversionData conversionData(style, &style, renderer->ParentStyle(), renderer);
     // "sizes" is evaluated as it's parsed, before style is resolved, so the font selector may not be
     // consistent yet. The font-relative units measure the view's fonts without it: its style's font is the
     // standard family, which needs no font selector.
-    if (unit == LengthUnit::Ex || unit == LengthUnit::Cap || unit == LengthUnit::Ch || unit == LengthUnit::Ic)
+    if (unit == css::LengthUnit::Ex || unit == css::LengthUnit::Cap || unit == css::LengthUnit::Ch
+        || unit == css::LengthUnit::Ic)
     {
       RefPtr<FontSelector> fontSelector = ShareRefPtr(style.GetFontCascade().GetFontSelector());
       style.GetFontCascade().Update(nullptr);
@@ -72,10 +74,10 @@ namespace krys::web::css
   SizesAttributeParser::SizesAttributeParser(CSSOMStringView attribute, const Document &document) noexcept
       : _document(CreateWeakPtr(&document))
   {
-    InputStream inputStream {attribute};
-    Tokenizer tokenizer(inputStream);
+    css::InputStream inputStream {attribute};
+    css::Tokenizer tokenizer(inputStream);
     std::ignore = tokenizer.PumpTokenizer();
-    _isValid = Parse(tokenizer.Tokens(), ParserContext(document));
+    _isValid = Parse(tokenizer.Tokens(), css::ParserContext(document));
   }
 
   float SizesAttributeParser::Length() const noexcept
@@ -87,13 +89,13 @@ namespace krys::web::css
     return EffectiveSizeDefaultValue();
   }
 
-  Maybe<float> SizesAttributeParser::CalculateLengthInPixels(TokenRange range) const noexcept
+  Maybe<float> SizesAttributeParser::CalculateLengthInPixels(css::TokenRange range) const noexcept
   {
-    const Token &startToken = range.Peek();
-    TokenType type = startToken.Type();
-    if (type == TokenType::Dimension)
+    const css::Token &startToken = range.Peek();
+    css::TokenType type = startToken.Type();
+    if (type == css::TokenType::Dimension)
     {
-      auto lengthUnit = ToUnit<LengthUnit>(ParseUnitType(startToken.Unit()));
+      auto lengthUnit = css::ToUnit<css::LengthUnit>(css::ParseUnitType(startToken.Unit()));
       if (!lengthUnit)
       {
         return null;
@@ -104,16 +106,16 @@ namespace krys::web::css
         return result;
       }
     }
-    else if (type == TokenType::Function)
+    else if (type == css::TokenType::Function)
     {
-      SizesCalcParser calcParser(range, *_document);
+      css::SizesCalcParser calcParser(range, *_document);
       if (!calcParser.IsValid())
       {
         return null;
       }
       return calcParser.Result();
     }
-    else if (type == TokenType::Number && !startToken.NumericValue())
+    else if (type == css::TokenType::Number && !startToken.NumericValue())
     {
       return 0.f;
     }
@@ -121,7 +123,7 @@ namespace krys::web::css
     return null;
   }
 
-  bool SizesAttributeParser::MediaConditionMatches(const mq::MediaQuery &mediaCondition) const noexcept
+  bool SizesAttributeParser::MediaConditionMatches(const css::mq::MediaQuery &mediaCondition) const noexcept
   {
     // A Media Condition cannot have a media type other than screen.
     auto *renderer = _document->GetRenderView();
@@ -130,10 +132,10 @@ namespace krys::web::css
       return false;
     }
     auto &style = renderer->Style();
-    return mq::MediaQueryEvaluator {mq::ScreenAtom(), *_document, &style}.Evaluate(mediaCondition);
+    return css::mq::MediaQueryEvaluator {css::mq::ScreenAtom(), *_document, &style}.Evaluate(mediaCondition);
   }
 
-  bool SizesAttributeParser::Parse(TokenRange range, const ParserContext &context) noexcept
+  bool SizesAttributeParser::Parse(css::TokenRange range, const css::ParserContext &context) noexcept
   {
     // 1. If sizes is null, then return 100vw.
     // (An absent attribute is parsed as the empty string, which has no sizes.)
@@ -151,7 +153,7 @@ namespace krys::web::css
       // The length is the last component value before the comma which isn't whitespace or a comment
       auto lengthTokenStart = range;
       auto lengthTokenEnd = range;
-      while (!range.IsAtEnd() && range.Peek().Type() != TokenType::Comma)
+      while (!range.IsAtEnd() && range.Peek().Type() != css::TokenType::Comma)
       {
         lengthTokenStart = range;
         range.DiscardComponentValue();
@@ -182,17 +184,17 @@ namespace krys::web::css
       //     parse correctly, or it does parse correctly but the <media-condition> evaluates to false, then
       //     continue.
       auto mediaCondition =
-        mq::MediaQueryParser::ParseCondition(mediaConditionStart.RangeUntil(lengthTokenStart), context);
+        css::mq::MediaQueryParser::ParseCondition(mediaConditionStart.RangeUntil(lengthTokenStart), context);
       if (!mediaCondition)
       {
         continue;
       }
       bool matches = MediaConditionMatches(*mediaCondition);
-      mq::MediaQueryEvaluator evaluator {mq::ScreenAtom()};
+      css::mq::MediaQueryEvaluator evaluator {css::mq::ScreenAtom()};
       if (evaluator.CollectDynamicDependencies(*mediaCondition)
-          != EnumSet<mq::MediaQueryDynamicDependency> {})
+          != EnumSet<css::mq::MediaQueryDynamicDependency> {})
       {
-        _dynamicMediaQueryResults.push_back({mq::MediaQueryList {*mediaCondition}, matches});
+        _dynamicMediaQueryResults.push_back({css::mq::MediaQueryList {*mediaCondition}, matches});
       }
       if (!matches)
       {
@@ -228,6 +230,6 @@ namespace krys::web::css
     auto &style = renderer->Style();
     // The default is truncated to whole pixels.
     return static_cast<float>(static_cast<uint32>(ClampTo<float>(
-      style::ComputeNonCalcLengthDouble(100.0, LengthUnit::Vw, {style, &style, nullptr, renderer}))));
+      style::ComputeNonCalcLengthDouble(100.0, css::LengthUnit::Vw, {style, &style, nullptr, renderer}))));
   }
 }

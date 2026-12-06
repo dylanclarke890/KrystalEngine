@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Syntax/KeywordLookup.hpp"
+﻿#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 

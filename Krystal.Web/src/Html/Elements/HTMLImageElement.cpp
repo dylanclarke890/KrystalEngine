@@ -723,7 +723,7 @@ namespace krys::web
       }
 
       // 5j. Set source set's source size to the result of parsing childSizes with img.
-      css::SizesAttributeParser sizesParser(childSizes.value_or(DOMString()), document);
+      html::SizesAttributeParser sizesParser(childSizes.value_or(DOMString()), document);
       auto sourceSize = sizesParser.Length();
 
       // 5d. Parse child's srcset attribute and let source set be the returned source set.
@@ -771,7 +771,7 @@ namespace krys::web
       else
       {
         auto &document = NodeDocument();
-        css::SizesAttributeParser sizesParser(AttributeOrEmpty(u8"sizes"), document);
+        html::SizesAttributeParser sizesParser(AttributeOrEmpty(u8"sizes"), document);
         auto sourceSize = sizesParser.Length();
         candidate = html::BestFitSourceForImageAttributes(
           document.DeviceScaleFactor(), srcAttribute ? Maybe<DOMStringView>(*srcAttribute) : null,

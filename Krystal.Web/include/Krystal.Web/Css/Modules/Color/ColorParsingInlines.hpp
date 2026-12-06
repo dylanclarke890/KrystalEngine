@@ -25,9 +25,9 @@
 #pragma once
 
 #include "Krystal.Colour/Colour.hpp"
+#include "Krystal.Web/Css/Internals/ParserFastPaths.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Modules/Color/PlatformColorResolutionState.hpp"
-#include "Krystal.Web/Css/Syntax/ParserFastPaths.hpp"
 
 namespace krys::web::css::parse_property
 {

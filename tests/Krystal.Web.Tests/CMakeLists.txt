@@ -170,6 +170,8 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Internals/Invalidation/ChildChangeInvalidation.cpp
   tests/Css/Internals/Invalidation/Invalidator.cpp
   tests/Css/Internals/Invalidation/PseudoClassChangeInvalidation.cpp
+  tests/Css/Internals/KeywordLookup.cpp
+  tests/Css/Internals/ParserFastPaths.cpp
   tests/Css/Internals/ResolveForDocument.cpp
   tests/Css/Internals/Resolver.cpp
   tests/Css/Internals/Rules/MatchedDeclarationsCache.cpp
@@ -178,6 +180,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Internals/Rules/StyleSheetContentsCache.cpp
   tests/Css/Internals/Rules/UserAgentStyle.cpp
   tests/Css/Internals/Scope.cpp
+  tests/Css/Internals/SelectorFilter.cpp
   tests/Css/Internals/TreeResolver.cpp
   tests/Css/Modules/Align/AlignComputed.cpp
   tests/Css/Modules/Align/AlignParsing.cpp
@@ -408,9 +411,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Properties/PropertyQueries.cpp
   tests/Css/Rules/DescriptorRules.cpp
   tests/Css/Rules/Rule.cpp
-  tests/Css/Selectors/SelectorFilter.cpp
-  tests/Css/Syntax/KeywordLookup.cpp
-  tests/Css/Syntax/ParserFastPaths.cpp
   tests/Css/Values/Aggregates.cpp
   tests/Css/Values/AttrValue.cpp
   tests/Css/Values/BackgroundRepeatValue.cpp

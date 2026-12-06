@@ -4,7 +4,7 @@
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 
-namespace krys::web::css::tests
+namespace krys::web::html::tests
 {
   namespace
   {
@@ -18,7 +18,7 @@ namespace krys::web::css::tests
   }
 
   TEST_CASE("SizesAttributeParser: the first entry whose condition matches",
-            "[CSS][Parser][SizesAttributeParser][html:parse-a-sizes-attribute][html:valid-source-size-list]")
+            "[HTML][Parser][SizesAttributeParser][html:parse-a-sizes-attribute][html:valid-source-size-list]")
   {
     CHECK(SizesLength(u8"") == 400);
     CHECK(SizesLength(u8"50vw") == 200);
@@ -31,7 +31,7 @@ namespace krys::web::css::tests
   }
 
   TEST_CASE("SizesAttributeParser: font-relative units measure the view's font, keeping its font selector",
-            "[CSS][Parser][SizesAttributeParser][html:parse-a-sizes-attribute]")
+            "[HTML][Parser][SizesAttributeParser][html:parse-a-sizes-attribute]")
   {
     web::tests::PaintFixture fixture(u8"<!DOCTYPE html>", {400, 300});
     (void)fixture.Document->UpdateLayout();
@@ -50,7 +50,7 @@ namespace krys::web::css::tests
   }
 
   TEST_CASE("SizesAttributeParser: invalid entries are skipped",
-            "[CSS][Parser][SizesAttributeParser][html:parse-a-sizes-attribute]")
+            "[HTML][Parser][SizesAttributeParser][html:parse-a-sizes-attribute]")
   {
     CHECK(SizesLength(u8"-10px, 30px") == 30);
     CHECK(SizesLength(u8"10%, 30px") == 30);
@@ -58,7 +58,7 @@ namespace krys::web::css::tests
     CHECK(SizesLength(u8"(bogus) 10px, 30px") == 30);
   }
 
-  TEST_CASE("SizesCalcParser: calc() in sizes", "[CSS][Parser][SizesAttributeParser]")
+  TEST_CASE("SizesCalcParser: calc() in sizes", "[HTML][Parser][SizesAttributeParser]")
   {
     CHECK(SizesLength(u8"calc(50vw - 20px)") == 180);
     CHECK(SizesLength(u8"calc((10px + 20px) * 2)") == 60);

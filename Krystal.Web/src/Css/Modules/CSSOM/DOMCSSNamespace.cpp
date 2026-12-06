@@ -54,6 +54,7 @@
  */
 
 #include "Krystal.Web/Css/Modules/CSSOM/DOMCSSNamespace.hpp"
+#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Modules/Conditional/SupportsParser.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Markup.hpp"
@@ -67,7 +68,6 @@
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
-#include "Krystal.Web/Css/Syntax/KeywordLookup.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 
 namespace krys::web

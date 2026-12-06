@@ -45,7 +45,10 @@ namespace krys::web::css
 {
   enum class LengthUnit : uint8;
   struct ParserContext;
+}
 
+namespace krys::web::html
+{
   /// @brief Evaluates a `sizes` attribute: the length of its first entry whose media condition matches, or
   /// `100vw`.
   /// @see https://html.spec.whatwg.org/multipage/images.html#sizes-attributes
@@ -54,7 +57,7 @@ namespace krys::web::css
   {
   private:
     WeakPtr<const Document> _document;
-    List<mq::MediaQueryResult> _dynamicMediaQueryResults;
+    List<css::mq::MediaQueryResult> _dynamicMediaQueryResults;
     float _length {0};
     bool _lengthWasSet {false};
     bool _isValid {false};
@@ -64,23 +67,23 @@ namespace krys::web::css
 
     KRYS_NODISCARD float Length() const noexcept;
 
-    KRYS_NODISCARD static float ComputeLength(double value, LengthUnit unit,
+    KRYS_NODISCARD static float ComputeLength(double value, css::LengthUnit unit,
                                               const Document &document) noexcept;
 
     /// @brief The media conditions whose result depends on the viewport or the user's preferences.
-    KRYS_NODISCARD const List<mq::MediaQueryResult> &DynamicMediaQueryResults() const noexcept
+    KRYS_NODISCARD const List<css::mq::MediaQueryResult> &DynamicMediaQueryResults() const noexcept
     {
       return _dynamicMediaQueryResults;
     }
 
   private:
-    KRYS_NODISCARD bool Parse(TokenRange range, const ParserContext &context) noexcept;
+    KRYS_NODISCARD bool Parse(css::TokenRange range, const css::ParserContext &context) noexcept;
 
     KRYS_NODISCARD float EffectiveSize() const noexcept;
 
-    KRYS_NODISCARD Maybe<float> CalculateLengthInPixels(TokenRange range) const noexcept;
+    KRYS_NODISCARD Maybe<float> CalculateLengthInPixels(css::TokenRange range) const noexcept;
 
-    KRYS_NODISCARD bool MediaConditionMatches(const mq::MediaQuery &mediaCondition) const noexcept;
+    KRYS_NODISCARD bool MediaConditionMatches(const css::mq::MediaQuery &mediaCondition) const noexcept;
 
     KRYS_NODISCARD float EffectiveSizeDefaultValue() const noexcept;
   };

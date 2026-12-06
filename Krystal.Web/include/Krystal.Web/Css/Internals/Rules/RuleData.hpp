@@ -25,9 +25,9 @@
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Memory/CompactRefPtrTuple.hpp"
 #include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Internals/SelectorFilter.hpp"
 #include "Krystal.Web/Css/Modules/Pseudo/PropertyAllowlist.hpp"
 #include "Krystal.Web/Css/Rules/Rule.hpp"
-#include "Krystal.Web/Css/Selectors/SelectorFilter.hpp"
 
 namespace krys::web::style
 {

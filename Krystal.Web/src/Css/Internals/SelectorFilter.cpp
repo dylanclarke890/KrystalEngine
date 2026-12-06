@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Selectors/SelectorFilter.hpp"
+﻿#include "Krystal.Web/Css/Internals/SelectorFilter.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/Css/Modules/Selectors/Selector.hpp"
