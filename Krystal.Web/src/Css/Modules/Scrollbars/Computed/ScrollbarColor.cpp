@@ -27,9 +27,9 @@
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarColor.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
+#include "Krystal.Web/Css/Modules/Scrollbars/Specified/ScrollbarColor.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
+#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
@@ -40,24 +40,39 @@ namespace krys::web::style
     CSSValueConversion<css::computed::ScrollbarColor>::operator()(BuilderState &state,
                                                                   const css::Value &value) noexcept
   {
-    if (value.ValueId() == css::ValueId::Auto)
+    const auto *color = RequiredDowncast<css::TypedValue<css::specified::ScrollbarColor>>(state, value);
+    if (!color)
     {
       return css::keywords::Auto {};
     }
+    return krys::SwitchOn(
+      color->Get().Value,
+      [](css::keywords::Auto) -> css::computed::ScrollbarColor { return css::keywords::Auto {}; },
+      [&](const css::specified::ScrollbarColorParts &parts) -> css::computed::ScrollbarColor
+      {
+        return css::computed::ScrollbarColor::Parts {
+          .Thumb = ConvertToStyle(parts.Thumb, state),
+          .Track = ConvertToStyle(parts.Track, state),
+        };
+      });
+  }
 
-    auto *pair = RequiredDowncast<css::ValuePair>(state, value);
-    if (!pair)
+  Ref<css::Value> CSSValueCreation<css::computed::ScrollbarColor>::operator()(
+    css::ValuePool &, const RenderStyle &style, const css::computed::ScrollbarColor &value) noexcept
+  {
+    using css::specified::ScrollbarColor;
+    auto parts = value.TryValue();
+    if (!parts)
     {
-      return css::keywords::Auto {};
+      return css::TypedValue<ScrollbarColor>::Create(ScrollbarColor {css::keywords::Auto {}});
     }
-
-    const auto &thumb = pair->First();
-    const auto &track = pair->Second();
-
-    return css::computed::ScrollbarColor::Parts {
-      .Thumb = ConvertCSSValueToStyle<css::computed::Color>(state, thumb),
-      .Track = ConvertCSSValueToStyle<css::computed::Color>(state, track),
+    // As a colour's computed value, currentcolor resolved.
+    auto specified = [&](const css::computed::Color &color)
+    {
+      return css::specified::Color {css::specified::ResolvedColor {style.ColorResolvingCurrentColor(color)}};
     };
+    return css::TypedValue<ScrollbarColor>::Create(ScrollbarColor {css::specified::ScrollbarColorParts {
+      .Thumb = specified(parts->Thumb), .Track = specified(parts->Track)}});
   }
 
   // MARK: - Blending

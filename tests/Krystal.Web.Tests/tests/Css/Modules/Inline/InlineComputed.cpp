@@ -5,7 +5,6 @@
 #include "Krystal.Web/Css/Modules/Inline/Computed/SVGBaselineShift.hpp"
 #include "Krystal.Web/Css/Modules/Inline/Computed/TextBoxEdge.hpp"
 #include "Krystal.Web/Css/Modules/Inline/Computed/VerticalAlign.hpp"
-#include "Krystal.Web/Css/Modules/Inline/TextEdgeCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"

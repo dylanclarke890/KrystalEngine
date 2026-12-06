@@ -1719,15 +1719,7 @@ namespace krys::web::css
     {
       auto textBoxTrim = LonghandValueId(0);
       auto &textBoxEdge = LonghandValue(LonghandIndex(1, PropertyId::TextBoxEdge));
-      auto textBoxEdgeIsAuto = [&]()
-      {
-        if (auto *primitiveValue = DynamicDowncast<PrimitiveValue>(textBoxEdge))
-        {
-          return primitiveValue->ValueId() == ValueId::Auto;
-        }
-
-        return false;
-      }();
+      bool textBoxEdgeIsAuto = textBoxEdge.ValueId() == ValueId::Auto;
 
       if (textBoxTrim == ValueId::None && textBoxEdgeIsAuto)
       {

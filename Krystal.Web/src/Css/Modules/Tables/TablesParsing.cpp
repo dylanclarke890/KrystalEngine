@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Css/Modules/Tables/TablesParsing.hpp"
 #include "Krystal.Web/Css/Modules/Tables/Specified/BorderSpacing.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/LengthDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Pairs.hpp"
 

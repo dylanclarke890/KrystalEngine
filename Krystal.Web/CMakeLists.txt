@@ -671,6 +671,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp
   include/Krystal.Web/Css/Modules/Fonts/ResolveForFont.hpp
   include/Krystal.Web/Css/Modules/Fonts/SegmentedFontFace.hpp
+  include/Krystal.Web/Css/Modules/Fonts/Specified/FontSizeAdjust.hpp
   include/Krystal.Web/Css/Modules/Grid/Computed/GridAutoFlow.hpp
   include/Krystal.Web/Css/Modules/Grid/Computed/GridNamedAreaMap.hpp
   include/Krystal.Web/Css/Modules/Grid/Computed/GridNamedLinesMap.hpp
@@ -713,7 +714,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Inline/Computed/WebKitInitialLetter.hpp
   include/Krystal.Web/Css/Modules/Inline/InlineParsing.hpp
   include/Krystal.Web/Css/Modules/Inline/Specified/InitialLetter.hpp
-  include/Krystal.Web/Css/Modules/Inline/TextEdgeCSSValueConversion.hpp
+  include/Krystal.Web/Css/Modules/Inline/Specified/TextEdge.hpp
   include/Krystal.Web/Css/Modules/Lists/Computed/ListStylePosition.hpp
   include/Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp
   include/Krystal.Web/Css/Modules/Lists/ListsParsing.hpp
@@ -807,6 +808,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarColor.hpp
   include/Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp
   include/Krystal.Web/Css/Modules/Scrollbars/ScrollbarsParsing.hpp
+  include/Krystal.Web/Css/Modules/Scrollbars/Specified/ScrollbarColor.hpp
   include/Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollMargin.hpp
   include/Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollPadding.hpp
   include/Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollSnapAlign.hpp
@@ -1444,6 +1446,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Fonts/GenericFontFamilyNames.cpp
   src/Css/Modules/Fonts/ResolveForFont.cpp
   src/Css/Modules/Fonts/SegmentedFontFace.cpp
+  src/Css/Modules/Fonts/Specified/FontSizeAdjust.cpp
   src/Css/Modules/Grid/Computed/GridAutoFlow.cpp
   src/Css/Modules/Grid/Computed/GridPosition.cpp
   src/Css/Modules/Grid/Computed/GridTemplateAreas.cpp
@@ -1467,10 +1470,12 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Images/Specified/Image.cpp
   src/Css/Modules/Images/Specified/ImageOrNone.cpp
   src/Css/Modules/Inline/Computed/LineHeight.cpp
+  src/Css/Modules/Inline/Computed/TextEdge.cpp
   src/Css/Modules/Inline/Computed/VerticalAlign.cpp
   src/Css/Modules/Inline/Computed/WebKitInitialLetter.cpp
   src/Css/Modules/Inline/InlineParsing.cpp
   src/Css/Modules/Inline/Specified/InitialLetter.cpp
+  src/Css/Modules/Inline/Specified/TextEdge.cpp
   src/Css/Modules/Lists/Computed/ListStyleType.cpp
   src/Css/Modules/Lists/ListsParsing.cpp
   src/Css/Modules/Masking/Computed/Clip.cpp
@@ -1534,6 +1539,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Scrollbars/Computed/ScrollbarColor.cpp
   src/Css/Modules/Scrollbars/Computed/ScrollbarWidth.cpp
   src/Css/Modules/Scrollbars/ScrollbarsParsing.cpp
+  src/Css/Modules/Scrollbars/Specified/ScrollbarColor.cpp
   src/Css/Modules/ScrollSnap/Computed/ScrollMargin.cpp
   src/Css/Modules/ScrollSnap/Computed/ScrollPadding.cpp
   src/Css/Modules/ScrollSnap/Computed/ScrollSnapAlign.cpp

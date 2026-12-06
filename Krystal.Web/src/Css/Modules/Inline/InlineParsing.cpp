@@ -26,8 +26,11 @@
 #include "Krystal.Web/Css/Modules/Inline/InlineParsing.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/Inline/Specified/InitialLetter.hpp"
+#include "Krystal.Web/Css/Modules/Inline/Specified/TextEdge.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Pairs.hpp"
@@ -35,77 +38,74 @@
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
 
 namespace krys::web::css::parse_property
 {
-  KRYS_NODISCARD static RefPtr<Value> ConsumeTextEdge(TokenRange &range) noexcept
+  KRYS_NODISCARD static Maybe<css::specified::TextEdge> ConsumeTextEdge(TokenRange &tokens,
+                                                                        PropertyParserState &state) noexcept
   {
     // <text-edge> = [ text | cap | ex | ideographic | ideographic-ink ]
     //               [ text | alphabetic | ideographic | ideographic-ink ]?
     // https://drafts.csswg.org/css-inline-3/#typedef-text-edge
 
-    auto firstValue =
-      ConsumeIdent<ValueId::Text, ValueId::Cap, ValueId::Ex, ValueId::Ideographic, ValueId::IdeographicInk>(
-        range);
-    if (!firstValue)
+    auto over = MetaConsumer<keywords::Text, keywords::Cap, keywords::Ex, keywords::Ideographic,
+                             keywords::IdeographicInk>::Consume(tokens, state);
+    if (!over)
     {
-      return nullptr;
+      return null;
     }
 
-    auto secondValue =
-      ConsumeIdent<ValueId::Text, ValueId::Alphabetic, ValueId::Ideographic, ValueId::IdeographicInk>(range);
+    css::specified::TextEdge edge {.Over = krys::move(*over)};
+    auto under = MetaConsumer<keywords::Text, keywords::Alphabetic, keywords::Ideographic,
+                              keywords::IdeographicInk>::Consume(tokens, state);
+    if (!under)
+    {
+      return edge;
+    }
 
     // https://drafts.csswg.org/css-inline-3/#text-edges
     // "If only one value is specified, both edges are assigned that same keyword if possible; else text is
     // assumed as the missing value."
-    auto shouldSerialiseSecondValue = [&]()
+    auto overKeyword = krys::SwitchOn(edge.Over, [](auto keyword) { return keyword.Value; });
+    auto underKeyword = krys::SwitchOn(*under, [](auto keyword) { return keyword.Value; });
+    auto implied = overKeyword == ValueId::Cap || overKeyword == ValueId::Ex ? ValueId::Text : overKeyword;
+    if (underKeyword != implied)
     {
-      if (!secondValue)
-      {
-        return false;
-      }
-
-      if (firstValue->ValueId() == ValueId::Cap || firstValue->ValueId() == ValueId::Ex)
-      {
-        return secondValue->ValueId() != ValueId::Text;
-      }
-
-      return firstValue->ValueId() != secondValue->ValueId();
-    }();
-
-    if (!shouldSerialiseSecondValue)
-    {
-      return firstValue;
+      edge.Under = krys::move(*under);
     }
-
-    return ValuePair::Create(krys::move(firstValue), krys::move(secondValue));
+    return edge;
   }
 
-  RefPtr<Value> ConsumeLineFitEdge(TokenRange &tokens, PropertyParserState &) noexcept
+  RefPtr<Value> ConsumeLineFitEdge(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <'line-fit-edge'> = leading | <text-edge>
     // https://drafts.csswg.org/css-inline-3/#propdef-line-fit-edge
-
-    if (tokens.Peek().ValueId() == ValueId::Leading)
+    using css::specified::LineFitEdge;
+    if (ConsumeIdentRaw<ValueId::Leading>(tokens))
     {
-      return ConsumeIdent(tokens);
+      return TypedValue<LineFitEdge>::Create(LineFitEdge {keywords::Leading {}});
     }
-
-    return ConsumeTextEdge(tokens);
+    if (auto edge = ConsumeTextEdge(tokens, state))
+    {
+      return TypedValue<LineFitEdge>::Create(LineFitEdge {krys::move(*edge)});
+    }
+    return nullptr;
   }
 
-  RefPtr<Value> ConsumeTextBoxEdge(TokenRange &tokens, PropertyParserState &) noexcept
+  RefPtr<Value> ConsumeTextBoxEdge(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <'text-box-edge'> = auto | <text-edge>
     // https://drafts.csswg.org/css-inline-3/#propdef-text-box-edge
-
-    if (tokens.Peek().ValueId() == ValueId::Auto)
+    using css::specified::TextBoxEdge;
+    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
     {
-      return ConsumeIdent(tokens);
+      return TypedValue<TextBoxEdge>::Create(TextBoxEdge {keywords::Auto {}});
     }
-
-    return ConsumeTextEdge(tokens);
+    if (auto edge = ConsumeTextEdge(tokens, state))
+    {
+      return TypedValue<TextBoxEdge>::Create(TextBoxEdge {krys::move(*edge)});
+    }
+    return nullptr;
   }
 
   bool ConsumeTextBoxShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
@@ -116,8 +116,9 @@ namespace krys::web::css::parse_property
       // if the single keyword normal is specified, it sets text-box-trim to none and text-box-edge to auto.
       result.AddPropertyForCurrentShorthand(state, PropertyId::TextBoxTrim,
                                             PrimitiveValue::Create(ValueId::None));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::TextBoxEdge,
-                                            PrimitiveValue::Create(ValueId::Auto));
+      result.AddPropertyForCurrentShorthand(
+        state, PropertyId::TextBoxEdge,
+        TypedValue<css::specified::TextBoxEdge>::Create(css::specified::TextBoxEdge {keywords::Auto {}}));
 
       DiscardIdent(tokens);
       return tokens.IsAtEnd();
@@ -150,7 +151,8 @@ namespace krys::web::css::parse_property
     // Omitting the text-box-edge value sets it to auto (the initial value)
     if (!textBoxEdge)
     {
-      textBoxEdge = PrimitiveValue::Create(ValueId::Auto);
+      textBoxEdge =
+        TypedValue<css::specified::TextBoxEdge>::Create(css::specified::TextBoxEdge {keywords::Auto {}});
     }
 
     // Omitting the text-box-trim value sets it to both (not the initial value)

@@ -30,7 +30,9 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontSizeAdjust.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
@@ -56,80 +58,97 @@ namespace krys::web::style
 {
   constexpr auto DefaultMetric = css::computed::FontSizeAdjust::Metric::ExHeight;
 
+  namespace
+  {
+    using FontSizeAdjustMetric = css::computed::FontSizeAdjust::Metric;
+
+    KRYS_NODISCARD FontSizeAdjustMetric
+      ComputedFontSizeAdjustMetric(const Maybe<css::specified::FontSizeAdjustMetric> &metric) noexcept
+    {
+      if (!metric)
+      {
+        return DefaultMetric;
+      }
+      return krys::SwitchOn(
+        *metric, [](css::keywords::ExHeight) { return FontSizeAdjustMetric::ExHeight; },
+        [](css::keywords::CapHeight) { return FontSizeAdjustMetric::CapHeight; },
+        [](css::keywords::ChWidth) { return FontSizeAdjustMetric::ChWidth; },
+        [](css::keywords::IcWidth) { return FontSizeAdjustMetric::IcWidth; },
+        [](css::keywords::IcHeight) { return FontSizeAdjustMetric::IcHeight; });
+    }
+
+    KRYS_NODISCARD Maybe<css::specified::FontSizeAdjustMetric>
+      SpecifiedFontSizeAdjustMetric(FontSizeAdjustMetric metric) noexcept
+    {
+      switch (metric)
+      {
+        case FontSizeAdjustMetric::ExHeight: return null;
+        case FontSizeAdjustMetric::CapHeight:
+          return css::specified::FontSizeAdjustMetric {css::keywords::CapHeight {}};
+        case FontSizeAdjustMetric::ChWidth:
+          return css::specified::FontSizeAdjustMetric {css::keywords::ChWidth {}};
+        case FontSizeAdjustMetric::IcWidth:
+          return css::specified::FontSizeAdjustMetric {css::keywords::IcWidth {}};
+        case FontSizeAdjustMetric::IcHeight:
+          return css::specified::FontSizeAdjustMetric {css::keywords::IcHeight {}};
+      }
+      std::unreachable();
+    }
+  }
+
   // MARK: - Conversion
   css::computed::FontSizeAdjust
     CSSValueConversion<css::computed::FontSizeAdjust>::operator()(BuilderState &state,
                                                                   const css::Value &value) noexcept
   {
-    if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      switch (auto valueID = primitiveValue->ValueId(); valueID)
-      {
-        case css::ValueId::None: return css::keywords::None {};
-
-        case css::ValueId::FromFont:
-          // We cannot determine the primary font here, so we defer resolving the
-          // aspect value for from-font to when the primary font is created.
-          // See FontCascade::PrimaryFont().
-          return {DefaultMetric, css::keywords::FromFont {}};
-
-        case css::ValueId::Invalid:
-          return {DefaultMetric,
-                  ConvertCSSValueToStyle<css::computed::FontSizeAdjust::Number>(state, *primitiveValue)};
-
-        default:
-          if (css::parse_property::IsSystemFontShorthand(valueID))
-          {
-            return css::keywords::None {};
-          }
-
-          state.SetCurrentPropertyInvalidAtComputedValueTime();
-          return css::keywords::None {};
-      }
-    }
-
-    auto pair = RequiredPairDowncast<css::PrimitiveValue>(state, value);
-    if (!pair)
+    // The font shorthand's system fonts set it to their keyword.
+    if (css::parse_property::IsSystemFontShorthand(value.ValueId()))
     {
       return css::keywords::None {};
     }
 
-    auto metric = FromValueId<css::computed::FontSizeAdjust::Metric>(pair->first->ValueId());
-
-    if (pair->second->ValueId() == css::ValueId::FromFont)
+    const auto *adjust = RequiredDowncast<css::TypedValue<css::specified::FontSizeAdjust>>(state, value);
+    if (!adjust)
     {
-      // We cannot determine the primary font here, so we defer resolving the
-      // aspect value for from-font to when the primary font is created.
-      // See FontCascade::PrimaryFont().
-      return {metric, css::keywords::FromFont {}};
+      return css::keywords::None {};
     }
-
-    return {metric, ConvertCSSValueToStyle<css::computed::FontSizeAdjust::Number>(state, *pair->second)};
+    return krys::SwitchOn(
+      adjust->Get().Value,
+      [](css::keywords::None) -> css::computed::FontSizeAdjust { return css::keywords::None {}; },
+      [&](const css::specified::FontSizeAdjustValue &specified) -> css::computed::FontSizeAdjust
+      {
+        auto metric = ComputedFontSizeAdjustMetric(specified.Metric);
+        return krys::SwitchOn(
+          specified.Value,
+          [&](css::keywords::FromFont) -> css::computed::FontSizeAdjust
+          {
+            // We cannot determine the primary font here, so we defer resolving the
+            // aspect value for from-font to when the primary font is created.
+            // See FontCascade::PrimaryFont().
+            return {metric, css::keywords::FromFont {}};
+          },
+          [&](const css::specified::Number<css::NonNegative, float> &number) -> css::computed::FontSizeAdjust
+          { return {metric, ConvertToStyle(number, state)}; });
+      });
   }
 
   Ref<css::Value> CSSValueCreation<css::computed::FontSizeAdjust>::operator()(
-    css::ValuePool &pool, const RenderStyle &style, const css::computed::FontSizeAdjust &value) noexcept
+    css::ValuePool &, const RenderStyle &style, const css::computed::FontSizeAdjust &value) noexcept
   {
-    if (value.IsNone())
+    using css::specified::FontSizeAdjust;
+    Maybe<float> metricValue;
+    if (!value.IsNone())
     {
-      return CreateCSSValue(pool, style, css::keywords::None {});
+      metricValue = value.ResolvedMetricValue(style);
     }
-
-    auto metric = value.GetMetric();
-    auto metricValue = value.ResolvedMetricValue(style);
-
     if (!metricValue)
     {
-      return CreateCSSValue(pool, style, css::keywords::None {});
+      return css::TypedValue<FontSizeAdjust>::Create(FontSizeAdjust {css::keywords::None {}});
     }
-
-    if (metric == DefaultMetric)
-    {
-      return CreateCSSValue(pool, style, css::computed::FontSizeAdjust::Number {*metricValue});
-    }
-
-    return CreateCSSValue(
-      pool, style, css::SpaceSeparatedTuple {metric, css::computed::FontSizeAdjust::Number {*metricValue}});
+    return css::TypedValue<FontSizeAdjust>::Create(FontSizeAdjust {css::specified::FontSizeAdjustValue {
+      .Metric = SpecifiedFontSizeAdjustMetric(value.GetMetric()),
+      .Value = ConvertToCSS(css::computed::FontSizeAdjust::Number {*metricValue}, style),
+    }});
   }
 
   // MARK: - Serialization

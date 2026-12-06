@@ -41,4 +41,20 @@ namespace krys::web::css::computed
   };
 }
 
+namespace krys::web::style
+{
+  template <>
+  struct CSSValueConversion<css::computed::LineFitEdge>
+  {
+    KRYS_NODISCARD css::computed::LineFitEdge operator()(BuilderState &, const css::Value &) noexcept;
+  };
+
+  template <>
+  struct CSSValueCreation<css::computed::LineFitEdge>
+  {
+    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
+                                              const css::computed::LineFitEdge &) noexcept;
+  };
+}
+
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::LineFitEdge)

@@ -25,10 +25,10 @@
 
 #include "Krystal.Web/Css/Modules/Scrollbars/ScrollbarsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
+#include "Krystal.Web/Css/Modules/Scrollbars/Specified/ScrollbarColor.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -37,19 +37,23 @@ namespace krys::web::css::parse_property
     // <'scrollbar-color'> = auto | <color>{2}
     // https://drafts.csswg.org/css-scrollbars/#propdef-scrollbar-color
 
-    if (auto ident = ConsumeIdent<ValueId::Auto>(tokens))
+    using css::specified::ScrollbarColor;
+    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
     {
-      return ident;
+      return TypedValue<ScrollbarColor>::Create(ScrollbarColor {keywords::Auto {}});
     }
 
-    if (auto thumbColor = ConsumeColor(tokens, state))
+    auto thumb = ConsumeUnresolvedColor(tokens, state);
+    if (!thumb)
     {
-      if (auto trackColor = ConsumeColor(tokens, state))
-      {
-        return ValuePair::CreateNonCoalescing(krys::move(thumbColor), krys::move(trackColor));
-      }
+      return nullptr;
     }
-
-    return nullptr;
+    auto track = ConsumeUnresolvedColor(tokens, state);
+    if (!track)
+    {
+      return nullptr;
+    }
+    return TypedValue<ScrollbarColor>::Create(ScrollbarColor {
+      css::specified::ScrollbarColorParts {.Thumb = krys::move(*thumb), .Track = krys::move(*track)}});
   }
 }

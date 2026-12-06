@@ -33,6 +33,7 @@
 #include "Krystal.Web/Css/Modules/Fonts/FontVariantLigaturesParser.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontVariantNumericParser.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontSizeAdjust.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserMode.hpp"
@@ -47,6 +48,7 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/LengthPercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/List.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
@@ -541,26 +543,30 @@ namespace krys::web::css::parse_property
 
   RefPtr<Value> ConsumeFontSizeAdjust(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    if (tokens.Peek().ValueId() == ValueId::None || tokens.Peek().ValueId() == ValueId::FromFont)
+    using css::specified::FontSizeAdjust;
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return ConsumeIdent(tokens);
+      return TypedValue<FontSizeAdjust>::Create(FontSizeAdjust {keywords::None {}});
     }
 
-    auto metric = ConsumeIdent<ValueId::ExHeight, ValueId::CapHeight, ValueId::ChWidth, ValueId::IcWidth,
-                               ValueId::IcHeight>(tokens);
+    css::specified::FontSizeAdjustValue adjust {.Value = keywords::FromFont {}};
+    if (auto metric = MetaConsumer<keywords::ExHeight, keywords::CapHeight, keywords::ChWidth,
+                                   keywords::IcWidth, keywords::IcHeight>::Consume(tokens, state))
+    {
+      // ex-height is the default, so it's left out.
+      if (!krys::HoldsAlternative<keywords::ExHeight>(*metric))
+      {
+        adjust.Metric = krys::move(*metric);
+      }
+    }
     auto value =
-      PrimitiveValueResolver<css::specified::Number<NonNegative>>::ConsumeAndResolve(tokens, state);
+      MetaConsumer<keywords::FromFont, css::specified::Number<NonNegative, float>>::Consume(tokens, state);
     if (!value)
     {
-      value = ConsumeIdent<ValueId::FromFont>(tokens);
+      return nullptr;
     }
-
-    if (!value || !metric || metric->ValueId() == ValueId::ExHeight)
-    {
-      return value;
-    }
-
-    return ValuePair::Create(krys::move(metric), krys::move(value));
+    adjust.Value = krys::move(*value);
+    return TypedValue<FontSizeAdjust>::Create(FontSizeAdjust {krys::move(adjust)});
   }
 
   // MARK: - @-rule descriptor consumers:
