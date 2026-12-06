@@ -63,7 +63,6 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesEvaluateCalc.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
-#include "Krystal.Web/Css/Values/DynamicRangeLimitValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
@@ -1313,6 +1312,6 @@ namespace krys::web::css::parse_property
     {
       return {};
     }
-    return DynamicRangeLimitValue::Create(krys::move(*dynamicRangeLimit));
+    return TypedValue<css::specified::DynamicRangeLimit>::Create(krys::move(*dynamicRangeLimit));
   }
 }

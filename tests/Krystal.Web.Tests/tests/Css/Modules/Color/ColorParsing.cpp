@@ -15,7 +15,6 @@
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/DynamicRangeLimitValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
@@ -586,7 +585,7 @@ namespace krys::web::css::tests
 
     auto value = ConsumeValue(u8"no-limit", context, consume);
     REQUIRE(value);
-    CHECK(Is<DynamicRangeLimitValue>(*value));
+    CHECK(Is<TypedValue<specified::DynamicRangeLimit>>(*value));
     CHECK(CssText(*value) == "no-limit");
 
     CHECK_FALSE(ConsumeValue(u8"high", context, consume));

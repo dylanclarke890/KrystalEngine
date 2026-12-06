@@ -46,4 +46,6 @@ namespace krys::web::css
       Serialise(builder, context, *value.Only);
     }
   }
+
+  template class TypedValue<specified::ColorScheme>;
 }

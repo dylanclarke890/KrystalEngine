@@ -3,6 +3,7 @@
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/Opacity.hpp"
 #include "Krystal.Web/Css/Modules/ColorHDR/Computed/DynamicRangeLimit.hpp"
+#include "Krystal.Web/Css/Modules/ColorHDR/Specified/DynamicRangeLimit.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 
 namespace krys::web::style::tests
@@ -38,19 +39,17 @@ namespace krys::web::style::tests
   {
     // `dynamic-range-limit` is behind a setting that's off without settings, so the values are built
     // directly.
+    using TypedDynamicRangeLimit = css::TypedValue<css::specified::DynamicRangeLimit>;
     CHECK(ConvertCSSValueToStyle<css::computed::DynamicRangeLimit>(
-            *State, *css::PrimitiveValue::Create(css::ValueId::Standard))
+            *State,
+            *TypedDynamicRangeLimit::Create(css::specified::DynamicRangeLimit {css::keywords::Standard {}}))
           == css::computed::DynamicRangeLimit {css::keywords::Standard {}});
     CHECK(ConvertCSSValueToStyle<css::computed::DynamicRangeLimit>(
-            *State, *css::PrimitiveValue::Create(css::ValueId::Constrained))
+            *State, *TypedDynamicRangeLimit::Create(
+                      css::specified::DynamicRangeLimit {css::keywords::Constrained {}}))
           == css::computed::DynamicRangeLimit {css::keywords::Constrained {}});
     CHECK(Created(css::computed::DynamicRangeLimit {css::keywords::NoLimit {}}) == "no-limit");
     CHECK_FALSE(IsInvalid());
-
-    CHECK(ConvertCSSValueToStyle<css::computed::DynamicRangeLimit>(
-            *State, *css::PrimitiveValue::Create(css::ValueId::Auto))
-          == css::computed::DynamicRangeLimit {css::keywords::NoLimit {}});
-    CHECK(IsInvalid());
   }
 
   TEST_CASE_METHOD(BuilderFixture, "CSSValueConversion: opacity", "[Style][CSSValueConversion]")

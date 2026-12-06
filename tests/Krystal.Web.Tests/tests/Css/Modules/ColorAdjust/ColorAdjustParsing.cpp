@@ -6,7 +6,6 @@
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/ColorSchemeValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include <string>
 
@@ -82,7 +81,7 @@ namespace krys::web::css::tests
 
     auto value = consume(u8"only light dark");
     REQUIRE(value);
-    CHECK(Is<ColorSchemeValue>(*value));
+    CHECK(Is<TypedValue<specified::ColorScheme>>(*value));
     CHECK(CssText(*value) == "light dark only");
 
     CHECK_FALSE(consume(u8"normal light"));

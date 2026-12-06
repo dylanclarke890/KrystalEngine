@@ -30,7 +30,6 @@
 #include "Krystal.Web/Css/Modules/ColorHDR/Specified/DynamicRangeLimit.hpp"
 #include "Krystal.Web/Css/Modules/ColorHDR/Specified/DynamicRangeLimitMix.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/DynamicRangeLimitValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/PlatformDynamicRangeLimit.hpp"
@@ -128,33 +127,14 @@ namespace krys::web::style
   Ref<css::Value> CSSValueCreation<css::computed::DynamicRangeLimit>::operator()(
     css::ValuePool &, const RenderStyle &style, const css::computed::DynamicRangeLimit &value) noexcept
   {
-    return css::DynamicRangeLimitValue::Create(ConvertToCSS(value, style));
+    return css::TypedValue<css::specified::DynamicRangeLimit>::Create(ConvertToCSS(value, style));
   }
 
   css::computed::DynamicRangeLimit
     CSSValueConversion<css::computed::DynamicRangeLimit>::operator()(BuilderState &state,
                                                                      const css::Value &value) noexcept
   {
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      switch (primitiveValue->ValueId())
-      {
-        case css::ValueId::Standard:    return css::keywords::Standard {};
-        case css::ValueId::Constrained: return css::keywords::Constrained {};
-        case css::ValueId::NoLimit:     return css::keywords::NoLimit {};
-        default:                        break;
-      }
-
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::NoLimit {};
-    }
-
-    auto *dynamicRangeLimit = RequiredDowncast<css::DynamicRangeLimitValue>(state, value);
-    if (!dynamicRangeLimit)
-    {
-      return css::keywords::NoLimit {};
-    }
-    return ConvertToStyle(dynamicRangeLimit->GetDynamicRangeLimit(), state);
+    return ConvertToStyle(Downcast<css::TypedValue<css::specified::DynamicRangeLimit>>(value).Get(), state);
   }
 
   // MARK: - Serialisation

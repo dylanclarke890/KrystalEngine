@@ -31,17 +31,14 @@
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Values/AttrValue.hpp"
-#include "Krystal.Web/Css/Values/BackgroundRepeatValue.hpp"
 #include "Krystal.Web/Css/Values/BorderImageSliceValue.hpp"
 #include "Krystal.Web/Css/Values/BorderImageWidthValue.hpp"
 #include "Krystal.Web/Css/Values/BoxShadowPropertyValue.hpp"
-#include "Krystal.Web/Css/Values/ColorSchemeValue.hpp"
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/CounterValue.hpp"
 #include "Krystal.Web/Css/Values/CrossFadeValue.hpp"
 #include "Krystal.Web/Css/Values/CursorImageValue.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
-#include "Krystal.Web/Css/Values/DynamicRangeLimitValue.hpp"
 #include "Krystal.Web/Css/Values/EasingFunctionValue.hpp"
 #include "Krystal.Web/Css/Values/FilterImageValue.hpp"
 #include "Krystal.Web/Css/Values/FilterValue.hpp"
@@ -99,10 +96,6 @@ namespace krys::web::css
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<AttrValue>(*this));
       }
-      case ValueType::BackgroundRepeat:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<BackgroundRepeatValue>(*this));
-      }
       case ValueType::BorderImageSlice:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<BorderImageSliceValue>(*this));
@@ -114,10 +107,6 @@ namespace krys::web::css
       case ValueType::BoxShadowProperty:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<BoxShadowPropertyValue>(*this));
-      }
-      case ValueType::ColorScheme:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<ColorSchemeValue>(*this));
       }
       case ValueType::Counter:
       {
@@ -134,10 +123,6 @@ namespace krys::web::css
       case ValueType::CustomProperty:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<CustomPropertyValue>(*this));
-      }
-      case ValueType::DynamicRangeLimit:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<DynamicRangeLimitValue>(*this));
       }
       case ValueType::EasingFunction:
       {

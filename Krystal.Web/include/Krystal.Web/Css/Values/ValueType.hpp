@@ -8,16 +8,13 @@ namespace krys::web::css
   enum class ValueType : uint8
   {
     Attr,
-    BackgroundRepeat,
     BorderImageSlice,
     BorderImageWidth,
     BoxShadowProperty,
-    ColorScheme,
     Counter,
     CrossFade,
     CursorImage,
     CustomProperty,
-    DynamicRangeLimit,
     EasingFunction,
     Filter,
     FilterImage,

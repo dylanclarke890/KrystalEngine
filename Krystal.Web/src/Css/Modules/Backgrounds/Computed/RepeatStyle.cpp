@@ -25,55 +25,24 @@
 
 #include "Krystal.Web/Css/Modules/Backgrounds/Computed/RepeatStyle.hpp"
 
+#include "Krystal.Web/Css/Modules/Backgrounds/Specified/RepeatStyle.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/BackgroundRepeatValue.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
   css::computed::RepeatStyle
-    CSSValueConversion<css::computed::RepeatStyle>::operator()(BuilderState &state,
+    CSSValueConversion<css::computed::RepeatStyle>::operator()(BuilderState &,
                                                                const css::Value &value) noexcept
   {
-    if (auto *repeatValue = DynamicDowncast<css::BackgroundRepeatValue>(value))
+    auto toFillRepeat = [](const css::specified::Repetition &repetition)
     {
-      return css::computed::RepeatStyle {.Values {
-        FromValueId<FillRepeat>(repeatValue->XValue()),
-        FromValueId<FillRepeat>(repeatValue->YValue()),
-      }};
-    }
-
-    // Values coming from CSS Typed OM may not have been converted to a css::BackgroundRepeatValue.
-    auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
-    {
-      return css::computed::RepeatStyle {.Values {
-        FillRepeat::Repeat,
-        FillRepeat::Repeat,
-      }};
-    }
-
-    if (primitiveValue->ValueId() == css::ValueId::RepeatX)
-    {
-      return css::computed::RepeatStyle {.Values {
-        FillRepeat::Repeat,
-        FillRepeat::NoRepeat,
-      }};
-    }
-    if (primitiveValue->ValueId() == css::ValueId::RepeatY)
-    {
-      return css::computed::RepeatStyle {.Values {
-        FillRepeat::NoRepeat,
-        FillRepeat::Repeat,
-      }};
-    }
-
-    auto repeat = ConvertCSSValueToStyle<FillRepeat>(state, *primitiveValue);
-    return css::computed::RepeatStyle {.Values {
-      repeat,
-      repeat,
-    }};
+      return krys::SwitchOn(repetition, []<css::ValueId Id>(css::KeywordValueConstant<Id>)
+                            { return FromValueId<FillRepeat>(Id); });
+    };
+    const auto &repeatStyle = Downcast<css::TypedValue<css::specified::RepeatStyle>>(value).Get();
+    return css::computed::RepeatStyle {
+      .Values {toFillRepeat(repeatStyle.X()), toFillRepeat(repeatStyle.Y())}};
   }
 }

@@ -31,7 +31,6 @@
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/ColorSchemeValue.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -153,6 +152,6 @@ namespace krys::web::css::parse_property
       return {};
     }
 
-    return ColorSchemeValue::Create(krys::move(*colorScheme));
+    return TypedValue<css::specified::ColorScheme>::Create(krys::move(*colorScheme));
   }
 }

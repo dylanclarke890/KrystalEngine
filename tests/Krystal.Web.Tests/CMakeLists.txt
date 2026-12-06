@@ -413,16 +413,13 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Rules/Rule.cpp
   tests/Css/Values/Aggregates.cpp
   tests/Css/Values/AttrValue.cpp
-  tests/Css/Values/BackgroundRepeatValue.cpp
   tests/Css/Values/BorderImageSliceValue.cpp
   tests/Css/Values/BorderImageWidthValue.cpp
   tests/Css/Values/BoxShadowPropertyValue.cpp
-  tests/Css/Values/ColorSchemeValue.cpp
   tests/Css/Values/CounterValue.cpp
   tests/Css/Values/CrossFadeValue.cpp
   tests/Css/Values/CursorImageValue.cpp
   tests/Css/Values/CustomPropertyValue.cpp
-  tests/Css/Values/DynamicRangeLimitValue.cpp
   tests/Css/Values/EasingFunctionValue.cpp
   tests/Css/Values/FilterImageValue.cpp
   tests/Css/Values/FilterValue.cpp

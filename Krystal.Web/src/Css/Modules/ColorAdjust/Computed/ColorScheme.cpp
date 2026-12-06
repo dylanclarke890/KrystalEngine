@@ -26,7 +26,6 @@
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/ColorSchemeValue.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
@@ -59,19 +58,14 @@ namespace krys::web::style
     CSSValueCreation<css::computed::ColorScheme>::operator()(css::ValuePool &, const RenderStyle &style,
                                                              const css::computed::ColorScheme &value) noexcept
   {
-    return css::ColorSchemeValue::Create(ConvertToCSS(value, style));
+    return css::TypedValue<css::specified::ColorScheme>::Create(ConvertToCSS(value, style));
   }
 
   css::computed::ColorScheme
     CSSValueConversion<css::computed::ColorScheme>::operator()(BuilderState &state,
                                                                const css::Value &value) noexcept
   {
-    auto *colorSchemeValue = RequiredDowncast<css::ColorSchemeValue>(state, value);
-    if (!colorSchemeValue)
-    {
-      return css::keywords::Normal {};
-    }
-    return ConvertToStyle(colorSchemeValue->GetColorScheme(), state);
+    return ConvertToStyle(Downcast<css::TypedValue<css::specified::ColorScheme>>(value).Get(), state);
   }
 
   // MARK: - Serialisation

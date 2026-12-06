@@ -418,6 +418,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Backgrounds/Computed/FillBox.hpp
   include/Krystal.Web/Css/Modules/Backgrounds/Computed/RepeatStyle.hpp
   include/Krystal.Web/Css/Modules/Backgrounds/FillLayers.hpp
+  include/Krystal.Web/Css/Modules/Backgrounds/Specified/RepeatStyle.hpp
   include/Krystal.Web/Css/Modules/Borders/BordersParsing.hpp
   include/Krystal.Web/Css/Modules/Borders/Computed/BorderImage.hpp
   include/Krystal.Web/Css/Modules/Borders/Computed/BorderImageOutset.hpp
@@ -1147,17 +1148,14 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/ToLengthConversionData.hpp
   include/Krystal.Web/Css/Values/Aggregates.hpp
   include/Krystal.Web/Css/Values/AttrValue.hpp
-  include/Krystal.Web/Css/Values/BackgroundRepeatValue.hpp
   include/Krystal.Web/Css/Values/BorderImageSliceValue.hpp
   include/Krystal.Web/Css/Values/BorderImageWidthValue.hpp
   include/Krystal.Web/Css/Values/BoxShadowPropertyValue.hpp
-  include/Krystal.Web/Css/Values/ColorSchemeValue.hpp
   include/Krystal.Web/Css/Values/Concepts.hpp
   include/Krystal.Web/Css/Values/CounterValue.hpp
   include/Krystal.Web/Css/Values/CrossFadeValue.hpp
   include/Krystal.Web/Css/Values/CursorImageValue.hpp
   include/Krystal.Web/Css/Values/CustomPropertyValue.hpp
-  include/Krystal.Web/Css/Values/DynamicRangeLimitValue.hpp
   include/Krystal.Web/Css/Values/EasingFunctionValue.hpp
   include/Krystal.Web/Css/Values/FilterImageValue.hpp
   include/Krystal.Web/Css/Values/FilterValue.hpp
@@ -1270,6 +1268,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Backgrounds/Computed/BackgroundLayer.cpp
   src/Css/Modules/Backgrounds/Computed/BackgroundSize.cpp
   src/Css/Modules/Backgrounds/Computed/RepeatStyle.cpp
+  src/Css/Modules/Backgrounds/Specified/RepeatStyle.cpp
   src/Css/Modules/Borders/BordersParsing.cpp
   src/Css/Modules/Borders/Computed/BorderImage.cpp
   src/Css/Modules/Borders/Computed/BorderImageOutset.cpp
@@ -1713,16 +1712,13 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Rules/Rule.cpp
   src/Css/Values/ToLengthConversionData.cpp
   src/Css/Values/AttrValue.cpp
-  src/Css/Values/BackgroundRepeatValue.cpp
   src/Css/Values/BorderImageSliceValue.cpp
   src/Css/Values/BorderImageWidthValue.cpp
   src/Css/Values/BoxShadowPropertyValue.cpp
-  src/Css/Values/ColorSchemeValue.cpp
   src/Css/Values/CounterValue.cpp
   src/Css/Values/CrossFadeValue.cpp
   src/Css/Values/CursorImageValue.cpp
   src/Css/Values/CustomPropertyValue.cpp
-  src/Css/Values/DynamicRangeLimitValue.cpp
   src/Css/Values/EasingFunctionValue.cpp
   src/Css/Values/FilterImageValue.cpp
   src/Css/Values/FilterValue.cpp

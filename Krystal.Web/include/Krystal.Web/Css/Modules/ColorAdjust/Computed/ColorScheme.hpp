@@ -83,7 +83,6 @@ namespace krys::web::style
 
   // MARK: - Conversion
 
-  // `ColorScheme` is special-cased to return a `css::ColorSchemeValue`.
   template <>
   struct CSSValueCreation<css::computed::ColorScheme>
   {

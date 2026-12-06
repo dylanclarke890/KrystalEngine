@@ -28,6 +28,7 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/CompactVariant.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -82,6 +83,12 @@ namespace krys::web::css::specified
       [&]<ValueId Id>(const KeywordValueConstant<Id> &keyword) -> ResultType { return visitor(keyword); },
       [&](const UniquePtr<DynamicRangeLimitMixFunction> &mix) -> ResultType { return visitor(*mix); });
   }
+}
+
+namespace krys::web::css
+{
+  // Instantiated in DynamicRangeLimit.cpp, with the serialisation and visitation of the types it holds.
+  extern template class TypedValue<specified::DynamicRangeLimit>;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::DynamicRangeLimit)

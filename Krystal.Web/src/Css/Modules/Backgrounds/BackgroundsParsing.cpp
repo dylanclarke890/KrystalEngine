@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Modules/Backgrounds/BackgroundsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Backgrounds/Specified/RepeatStyle.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Modules/Images/ImagesParsing.hpp"
@@ -41,7 +42,6 @@
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/TreeParser.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Values/BackgroundRepeatValue.hpp"
 #include "Krystal.Web/Css/Values/PositionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
@@ -126,34 +126,52 @@ namespace krys::web::css::parse_property
 
   // MARK: - Background Repeat
 
+  /// @brief A `<repetition>`, if the next token is one.
+  KRYS_NODISCARD static Maybe<css::specified::Repetition> ConsumeRepetition(TokenRange &tokens) noexcept
+  {
+    // <repetition> = repeat | space | round | no-repeat
+    // https://drafts.csswg.org/css-backgrounds-4/#typedef-repetition
+    auto keyword =
+      ConsumeIdentRaw<ValueId::Repeat, ValueId::NoRepeat, ValueId::Round, ValueId::Space>(tokens);
+    if (!keyword)
+    {
+      return null;
+    }
+    switch (*keyword)
+    {
+      case ValueId::Repeat:   return css::specified::Repetition {keywords::Repeat {}};
+      case ValueId::NoRepeat: return css::specified::Repetition {keywords::NoRepeat {}};
+      case ValueId::Round:    return css::specified::Repetition {keywords::Round {}};
+      default:                return css::specified::Repetition {keywords::Space {}};
+    }
+  }
+
   RefPtr<Value> ConsumeRepeatStyle(TokenRange &tokens, PropertyParserState &) noexcept
   {
-    // <repeat-style> = repeat-x | repeat-y | [repeat | space | round | no-repeat]{1,2}
+    // <repeat-style> = repeat-x | repeat-y | <repetition>{1,2}
     // https://drafts.csswg.org/css-backgrounds/#typedef-repeat-style
+    using css::specified::RepeatStyle;
+    using css::specified::Repetition;
 
     if (ConsumeIdentRaw<ValueId::RepeatX>(tokens))
     {
-      return BackgroundRepeatValue::Create(ValueId::Repeat, ValueId::NoRepeat);
+      return TypedValue<RepeatStyle>::Create(
+        RepeatStyle {.Values {Repetition {keywords::Repeat {}}, Repetition {keywords::NoRepeat {}}}});
     }
 
     if (ConsumeIdentRaw<ValueId::RepeatY>(tokens))
     {
-      return BackgroundRepeatValue::Create(ValueId::NoRepeat, ValueId::Repeat);
+      return TypedValue<RepeatStyle>::Create(
+        RepeatStyle {.Values {Repetition {keywords::NoRepeat {}}, Repetition {keywords::Repeat {}}}});
     }
 
-    auto value1 = ConsumeIdentRaw<ValueId::Repeat, ValueId::NoRepeat, ValueId::Round, ValueId::Space>(tokens);
-    if (!value1)
+    auto x = ConsumeRepetition(tokens);
+    if (!x)
     {
       return nullptr;
     }
-
-    auto value2 = ConsumeIdentRaw<ValueId::Repeat, ValueId::NoRepeat, ValueId::Round, ValueId::Space>(tokens);
-    if (!value2)
-    {
-      value2 = value1;
-    }
-
-    return BackgroundRepeatValue::Create(*value1, *value2);
+    auto y = ConsumeRepetition(tokens);
+    return TypedValue<RepeatStyle>::Create(RepeatStyle {.Values {*x, y ? *y : *x}});
   }
 
   bool ConsumeBackgroundShorthand(TokenRange &tokens, PropertyParserState &state,
