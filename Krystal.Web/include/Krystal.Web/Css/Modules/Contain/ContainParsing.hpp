@@ -31,6 +31,7 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Memory/RefPtr.hpp"
 
 namespace krys::web::css
 {
@@ -38,6 +39,7 @@ namespace krys::web::css
   struct PropertyParserState;
   class PropertyShorthand;
   class TokenRange;
+  class Value;
 
   namespace parse_property
   {
@@ -47,5 +49,9 @@ namespace krys::web::css
     KRYS_NODISCARD bool ConsumeContainerShorthand(TokenRange &tokens, PropertyParserState &state,
                                                   const PropertyShorthand &shorthand,
                                                   PropertyParserResult &result) noexcept;
+
+    // <'contain'> = none | strict | content | [ [ size | inline-size ] || layout || style || paint ]
+    // https://drafts.csswg.org/css-contain-3/#contain-property
+    KRYS_NODISCARD RefPtr<Value> ConsumeContain(TokenRange &tokens, PropertyParserState &state) noexcept;
   }
 }

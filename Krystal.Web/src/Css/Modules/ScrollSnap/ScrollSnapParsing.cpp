@@ -25,7 +25,9 @@
 
 #include "Krystal.Web/Css/Modules/ScrollSnap/ScrollSnapParsing.hpp"
 #include "Krystal.Web/Css/Modules/ScrollSnap/Specified/ScrollSnapAlign.hpp"
+#include "Krystal.Web/Css/Modules/ScrollSnap/Specified/ScrollSnapType.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
@@ -37,35 +39,32 @@
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumeScrollSnapType(TokenRange &tokens, PropertyParserState &) noexcept
+  RefPtr<Value> ConsumeScrollSnapType(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    // <'scroll-snap-type'> = none | [ x | y | block | inline | both ] [ mandatory | proximity
-    // ]?@(default=proximity) https://drafts.csswg.org/css-scroll-snap-1/#scroll-snap-type
+    // <'scroll-snap-type'> = none | [ x | y | block | inline | both ] [ mandatory | proximity ]?
+    // https://drafts.csswg.org/css-scroll-snap-1/#scroll-snap-type
+    using css::specified::ScrollSnapType;
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    {
+      return TypedValue<ScrollSnapType>::Create(ScrollSnapType {keywords::None {}});
+    }
 
-    auto firstValue =
-      ConsumeIdentRaw<ValueId::None, ValueId::X, ValueId::Y, ValueId::Block, ValueId::Inline, ValueId::Both>(
-        tokens);
-    if (!firstValue)
+    auto axis =
+      MetaConsumer<keywords::X, keywords::Y, keywords::Block, keywords::Inline, keywords::Both>::Consume(
+        tokens, state);
+    if (!axis)
     {
       return nullptr;
     }
 
-    if (*firstValue == ValueId::None)
+    // The default strictness, proximity, is left out so that the value serialises canonically.
+    css::specified::ScrollSnapTypeAxis type {.Axis = krys::move(*axis)};
+    if (auto strictness = ConsumeIdentRaw<ValueId::Mandatory, ValueId::Proximity>(tokens);
+        strictness == ValueId::Mandatory)
     {
-      return PrimitiveValue::Create(ValueId::None);
+      type.Strictness = keywords::Mandatory {};
     }
-
-    // We only add the second value if it is not the initial value as described in specification
-    // so that serialization of this ValueList produces the canonical serialization.
-
-    auto secondValue = ConsumeIdentRaw<ValueId::Proximity, ValueId::Mandatory>(tokens);
-    if (secondValue.value_or(ValueId::Proximity) == ValueId::Proximity)
-    {
-      return PrimitiveValue::Create(*firstValue);
-    }
-
-    return ValueList::CreateSpaceSeparated(PrimitiveValue::Create(*firstValue),
-                                           PrimitiveValue::Create(ValueId::Mandatory));
+    return TypedValue<ScrollSnapType>::Create(ScrollSnapType {krys::move(type)});
   }
 
   RefPtr<Value> ConsumeScrollSnapAlign(TokenRange &tokens, PropertyParserState &state) noexcept

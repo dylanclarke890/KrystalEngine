@@ -24,6 +24,7 @@
 
 #include "Krystal.Web/Css/Modules/Box/Computed/MarginTrim.hpp"
 
+#include "Krystal.Web/Css/Modules/Box/Specified/MarginTrim.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
@@ -33,49 +34,97 @@ namespace krys::web::style
     CSSValueConversion<css::computed::MarginTrim>::operator()(BuilderState &state,
                                                               const css::Value &value) noexcept
   {
-    // See if value is "block" or "inline" before trying to parse a list
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      switch (primitiveValue->ValueId())
-      {
-        case css::ValueId::Block:
-          return {css::computed::MarginTrimSide::BlockStart, css::computed::MarginTrimSide::BlockEnd};
-        case css::ValueId::Inline:
-          return {css::computed::MarginTrimSide::InlineStart, css::computed::MarginTrimSide::InlineEnd};
-        case css::ValueId::BlockStart:  return {css::computed::MarginTrimSide::BlockStart};
-        case css::ValueId::BlockEnd:    return {css::computed::MarginTrimSide::BlockEnd};
-        case css::ValueId::InlineStart: return {css::computed::MarginTrimSide::InlineStart};
-        case css::ValueId::InlineEnd:   return {css::computed::MarginTrimSide::InlineEnd};
-        default:                        state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::None {};
-      }
-    }
-
-    auto list = RequiredListDowncast<css::ValueList, css::PrimitiveValue>(state, value);
-    if (!list)
+    using css::computed::MarginTrimSide;
+    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::MarginTrim>>(state, value);
+    if (!typed)
     {
       return css::keywords::None {};
     }
-
-    css::computed::MarginTrimSideEnumSet result;
-    for (const auto &item : *list)
-    {
-      switch (item.ValueId())
+    return krys::SwitchOn(
+      typed->Get().Value,
+      [](css::keywords::None) -> css::computed::MarginTrim { return css::keywords::None {}; },
+      [](const css::specified::MarginTrimAxes &axes) -> css::computed::MarginTrim
       {
-        case css::ValueId::Block:
-          result.Value.Add(
-            {css::computed::MarginTrimSide::BlockStart, css::computed::MarginTrimSide::BlockEnd});
-          break;
-        case css::ValueId::Inline:
-          result.Value.Add(
-            {css::computed::MarginTrimSide::InlineStart, css::computed::MarginTrimSide::InlineEnd});
-          break;
-        case css::ValueId::BlockStart:  result.Value.Add(css::computed::MarginTrimSide::BlockStart); break;
-        case css::ValueId::BlockEnd:    result.Value.Add(css::computed::MarginTrimSide::BlockEnd); break;
-        case css::ValueId::InlineStart: result.Value.Add(css::computed::MarginTrimSide::InlineStart); break;
-        case css::ValueId::InlineEnd:   result.Value.Add(css::computed::MarginTrimSide::InlineEnd); break;
-        default:                        state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::None {};
-      }
+        css::computed::MarginTrimSideEnumSet result;
+        if (axes.Block)
+        {
+          result.Value.Add({MarginTrimSide::BlockStart, MarginTrimSide::BlockEnd});
+        }
+        if (axes.Inline)
+        {
+          result.Value.Add({MarginTrimSide::InlineStart, MarginTrimSide::InlineEnd});
+        }
+        return krys::move(result);
+      },
+      [](const css::specified::MarginTrimSides &sides) -> css::computed::MarginTrim
+      {
+        css::computed::MarginTrimSideEnumSet result;
+        if (sides.BlockStart)
+        {
+          result.Value.Add(MarginTrimSide::BlockStart);
+        }
+        if (sides.InlineStart)
+        {
+          result.Value.Add(MarginTrimSide::InlineStart);
+        }
+        if (sides.BlockEnd)
+        {
+          result.Value.Add(MarginTrimSide::BlockEnd);
+        }
+        if (sides.InlineEnd)
+        {
+          result.Value.Add(MarginTrimSide::InlineEnd);
+        }
+        return krys::move(result);
+      });
+  }
+
+  Ref<css::Value>
+    CSSValueCreation<css::computed::MarginTrim>::operator()(css::ValuePool &, const RenderStyle &,
+                                                            const css::computed::MarginTrim &value) noexcept
+  {
+    using css::computed::MarginTrimSide;
+    using css::specified::MarginTrim;
+    if (value.IsNone())
+    {
+      return css::TypedValue<MarginTrim>::Create(MarginTrim {css::keywords::None {}});
     }
-    return result;
+
+    bool blockStart = value.Contains(MarginTrimSide::BlockStart);
+    bool blockEnd = value.Contains(MarginTrimSide::BlockEnd);
+    bool inlineStart = value.Contains(MarginTrimSide::InlineStart);
+    bool inlineEnd = value.Contains(MarginTrimSide::InlineEnd);
+    if (blockStart == blockEnd && inlineStart == inlineEnd)
+    {
+      css::specified::MarginTrimAxes axes;
+      if (blockStart)
+      {
+        axes.Block = css::keywords::Block {};
+      }
+      if (inlineStart)
+      {
+        axes.Inline = css::keywords::Inline {};
+      }
+      return css::TypedValue<MarginTrim>::Create(MarginTrim {krys::move(axes)});
+    }
+
+    css::specified::MarginTrimSides sides;
+    if (blockStart)
+    {
+      sides.BlockStart = css::keywords::BlockStart {};
+    }
+    if (inlineStart)
+    {
+      sides.InlineStart = css::keywords::InlineStart {};
+    }
+    if (blockEnd)
+    {
+      sides.BlockEnd = css::keywords::BlockEnd {};
+    }
+    if (inlineEnd)
+    {
+      sides.InlineEnd = css::keywords::InlineEnd {};
+    }
+    return css::TypedValue<MarginTrim>::Create(MarginTrim {krys::move(sides)});
   }
 }

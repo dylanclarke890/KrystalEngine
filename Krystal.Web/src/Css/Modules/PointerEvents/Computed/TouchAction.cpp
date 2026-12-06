@@ -25,6 +25,7 @@
 #include "Krystal.Web/Css/Modules/PointerEvents/Computed/TouchAction.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/PointerEvents/Specified/TouchAction.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
@@ -33,38 +34,60 @@ namespace krys::web::style
     CSSValueConversion<css::computed::TouchAction>::operator()(BuilderState &state,
                                                                const css::Value &value) noexcept
   {
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      switch (primitiveValue->ValueId())
-      {
-        case css::ValueId::Auto:         return css::keywords::Auto {};
-        case css::ValueId::None:         return css::keywords::None {};
-        case css::ValueId::Manipulation: return css::keywords::Manipulation {};
-        case css::ValueId::PanX:         return css::computed::TouchActionValue::PanX;
-        case css::ValueId::PanY:         return css::computed::TouchActionValue::PanY;
-        case css::ValueId::PinchZoom:    return css::computed::TouchActionValue::PinchZoom;
-        default:                         state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Auto {};
-      }
-    }
-
-    auto list = RequiredListDowncast<css::ValueList, css::PrimitiveValue>(state, value);
-    if (!list)
+    using css::computed::TouchActionValue;
+    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::TouchAction>>(state, value);
+    if (!typed)
     {
       return css::keywords::Auto {};
     }
-
-    css::computed::TouchActionValueEnumSet result;
-    for (const auto &item : *list)
-    {
-      switch (item.ValueId())
+    return krys::SwitchOn(
+      typed->Get().Value,
+      [](const css::specified::TouchActionKeywords &combination) -> css::computed::TouchAction
       {
-        case css::ValueId::PanX:      result.Value.Add(css::computed::TouchActionValue::PanX); break;
-        case css::ValueId::PanY:      result.Value.Add(css::computed::TouchActionValue::PanY); break;
-        case css::ValueId::PinchZoom: result.Value.Add(css::computed::TouchActionValue::PinchZoom); break;
-        default:                      state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Auto {};
-      }
-    }
-    return result;
+        css::computed::TouchActionValueEnumSet result;
+        if (combination.PanX)
+        {
+          result.Value.Add(TouchActionValue::PanX);
+        }
+        if (combination.PanY)
+        {
+          result.Value.Add(TouchActionValue::PanY);
+        }
+        if (combination.PinchZoom)
+        {
+          result.Value.Add(TouchActionValue::PinchZoom);
+        }
+        return krys::move(result);
+      },
+      [](auto keyword) -> css::computed::TouchAction { return keyword; });
+  }
+
+  Ref<css::Value>
+    CSSValueCreation<css::computed::TouchAction>::operator()(css::ValuePool &, const RenderStyle &,
+                                                             const css::computed::TouchAction &value) noexcept
+  {
+    using css::computed::TouchActionValue;
+    using css::specified::TouchAction;
+    auto specified = value.SwitchOn(
+      [](const css::computed::TouchActionValueEnumSet &set) -> TouchAction
+      {
+        css::specified::TouchActionKeywords combination;
+        if (set.contains(TouchActionValue::PanX))
+        {
+          combination.PanX = css::keywords::PanX {};
+        }
+        if (set.contains(TouchActionValue::PanY))
+        {
+          combination.PanY = css::keywords::PanY {};
+        }
+        if (set.contains(TouchActionValue::PinchZoom))
+        {
+          combination.PinchZoom = css::keywords::PinchZoom {};
+        }
+        return {krys::move(combination)};
+      },
+      [](auto keyword) -> TouchAction { return {keyword}; });
+    return css::TypedValue<TouchAction>::Create(krys::move(specified));
   }
 
   // MARK: - Platform

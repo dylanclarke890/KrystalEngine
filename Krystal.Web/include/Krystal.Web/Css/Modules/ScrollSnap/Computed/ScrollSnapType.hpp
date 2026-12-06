@@ -46,7 +46,8 @@ namespace krys::web::css::computed
     }
 
     constexpr ScrollSnapType(css::computed::ScrollSnapAxis axis,
-                             css::computed::ScrollSnapStrictness strictness = css::computed::ScrollSnapStrictness::Proximity) noexcept
+                             css::computed::ScrollSnapStrictness strictness =
+                               css::computed::ScrollSnapStrictness::Proximity) noexcept
         : _value {ScrollSnapContainer {axis, strictness}}
     {
     }
@@ -100,6 +101,13 @@ namespace krys::web::style
   struct CSSValueConversion<css::computed::ScrollSnapType>
   {
     KRYS_NODISCARD css::computed::ScrollSnapType operator()(BuilderState &, const css::Value &) noexcept;
+  };
+
+  template <>
+  struct CSSValueCreation<css::computed::ScrollSnapType>
+  {
+    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
+                                              const css::computed::ScrollSnapType &) noexcept;
   };
 }
 

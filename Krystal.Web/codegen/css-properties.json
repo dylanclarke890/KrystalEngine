@@ -7550,8 +7550,10 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "raw",
         "render-style-type": "css::computed::SpeakAs",
-        "parser-grammar": "none | [ [ normal | spell-out ] || digits || [ literal-punctuation | no-punctuation ] ]@(no-single-item-opt)",
-        "parser-grammar-comment": "Current spec grammar is 'normal | [ spell-out || digits || [ literal-punctuation | no-punctuation ] ]'."
+        "parser-function": "ConsumeSpeakAs",
+        "parser-grammar": "normal | [ spell-out || digits || [ literal-punctuation | no-punctuation ] ]",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-speech",
@@ -8520,7 +8522,10 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "raw",
         "render-style-type": "css::computed::Contain",
-        "parser-grammar": "none | strict | content | [ [size | inline-size] || layout || style || paint ]@(no-single-item-opt)"
+        "parser-function": "ConsumeContain",
+        "parser-grammar": "none | strict | content | [ [size | inline-size] || layout || style || paint ]",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-contain",
@@ -11357,6 +11362,10 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "value",
+        "parser-function": "ConsumeTouchAction",
+        "parser-grammar": "auto | none | [ pan-x || pan-y || pinch-zoom ] | manipulation",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value.",
         "render-style-type": "css::computed::TouchAction",
         "parser-grammar": "auto | none | [ pan-x || pan-y || pinch-zoom ]@(no-single-item-opt) | manipulation",
         "parser-grammar-comment": "Current spec grammar is 'auto | none | [ [ pan-x | pan-left | pan-right ] || [ pan-y | pan-up | pan-down ] ] | manipulation'"

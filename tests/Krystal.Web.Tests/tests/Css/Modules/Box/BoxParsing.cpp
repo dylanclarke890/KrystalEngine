@@ -10,9 +10,9 @@ namespace krys::web::css::parse_property::tests
   {
     CHECK(ConsumeToText(u8"none", ConsumeMarginTrim) == "none");
     CHECK(ConsumeToText(u8"block", ConsumeMarginTrim) == "block");
-    CHECK(ConsumeToText(u8"inline block", ConsumeMarginTrim) == "inline block");
+    CHECK(ConsumeToText(u8"inline block", ConsumeMarginTrim) == "block inline");
     CHECK(ConsumeToText(u8"block-start", ConsumeMarginTrim) == "block-start");
-    CHECK(ConsumeToText(u8"inline-end block-start", ConsumeMarginTrim) == "inline-end block-start");
+    CHECK(ConsumeToText(u8"inline-end block-start", ConsumeMarginTrim) == "block-start inline-end");
 
     // Pairs and the full set collapse to the shorter forms.
     CHECK(ConsumeToText(u8"block-end block-start", ConsumeMarginTrim) == "block");
@@ -20,8 +20,9 @@ namespace krys::web::css::parse_property::tests
     CHECK(ConsumeToText(u8"block-start inline-start block-end inline-end", ConsumeMarginTrim)
           == "block inline");
 
-    CHECK(ConsumeToText(u8"block block", ConsumeMarginTrim) == "<null>");
-    CHECK(ConsumeToText(u8"block-start block-start", ConsumeMarginTrim) == "<null>");
+    // A repeated keyword isn't consumed, so the declaration is invalid.
+    CHECK(ConsumeToText(u8"block block", ConsumeMarginTrim) == "<partial>");
+    CHECK(ConsumeToText(u8"block-start block-start", ConsumeMarginTrim) == "<partial>");
     CHECK(ConsumeToText(u8"block block-start", ConsumeMarginTrim) == "<partial>");
   }
 }

@@ -25,6 +25,7 @@
 #include "Krystal.Web/Css/Modules/Contain/Computed/Contain.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Contain/Specified/Contain.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
@@ -33,55 +34,73 @@ namespace krys::web::style
     CSSValueConversion<css::computed::Contain>::operator()(BuilderState &state,
                                                            const css::Value &value) noexcept
   {
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      switch (primitiveValue->ValueId())
-      {
-        case css::ValueId::None:       return css::keywords::None {};
-        case css::ValueId::Strict:     return css::keywords::Strict {};
-        case css::ValueId::Content:    return css::keywords::Content {};
-        case css::ValueId::Size:       return {css::computed::ContainValue::Size};
-        case css::ValueId::InlineSize: return {css::computed::ContainValue::InlineSize};
-        case css::ValueId::Layout:     return {css::computed::ContainValue::Layout};
-        case css::ValueId::Style:      return {css::computed::ContainValue::Style};
-        case css::ValueId::Paint:      return {css::computed::ContainValue::Paint};
-        default:                       state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::None {};
-      }
-    }
-
-    auto list = RequiredListDowncast<css::ValueList, css::PrimitiveValue>(state, value);
-    if (!list)
+    using css::computed::ContainValue;
+    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::Contain>>(state, value);
+    if (!typed)
     {
       return css::keywords::None {};
     }
-
-    css::computed::ContainValueEnumSet result;
-    for (const auto &item : *list)
-    {
-      switch (item.ValueId())
+    return krys::SwitchOn(
+      typed->Get().Value,
+      [](const css::specified::ContainKeywords &combination) -> css::computed::Contain
       {
-        case css::ValueId::Size:
-          if (result.contains(css::computed::ContainValue::InlineSize))
-          {
-            state.SetCurrentPropertyInvalidAtComputedValueTime();
-            return css::keywords::None {};
-          }
-          result.Value.Add(css::computed::ContainValue::Size);
-          break;
-        case css::ValueId::InlineSize:
-          if (result.contains(css::computed::ContainValue::Size))
-          {
-            state.SetCurrentPropertyInvalidAtComputedValueTime();
-            return css::keywords::None {};
-          }
-          result.Value.Add(css::computed::ContainValue::InlineSize);
-          break;
-        case css::ValueId::Layout: result.Value.Add(css::computed::ContainValue::Layout); break;
-        case css::ValueId::Style:  result.Value.Add(css::computed::ContainValue::Style); break;
-        case css::ValueId::Paint:  result.Value.Add(css::computed::ContainValue::Paint); break;
-        default:                   state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::None {};
-      }
-    }
-    return result;
+        css::computed::ContainValueEnumSet result;
+        if (combination.Size)
+        {
+          result.Value.Add(krys::SwitchOn(
+            *combination.Size, [](css::keywords::Size) { return ContainValue::Size; },
+            [](css::keywords::InlineSize) { return ContainValue::InlineSize; }));
+        }
+        if (combination.Layout)
+        {
+          result.Value.Add(ContainValue::Layout);
+        }
+        if (combination.Style)
+        {
+          result.Value.Add(ContainValue::Style);
+        }
+        if (combination.Paint)
+        {
+          result.Value.Add(ContainValue::Paint);
+        }
+        return krys::move(result);
+      },
+      [](auto keyword) -> css::computed::Contain { return keyword; });
+  }
+
+  Ref<css::Value>
+    CSSValueCreation<css::computed::Contain>::operator()(css::ValuePool &, const RenderStyle &,
+                                                         const css::computed::Contain &value) noexcept
+  {
+    using css::computed::ContainValue;
+    using css::specified::Contain;
+    auto specified = value.SwitchOn(
+      [](const css::computed::ContainValueEnumSet &set) -> Contain
+      {
+        css::specified::ContainKeywords combination;
+        if (set.contains(ContainValue::Size))
+        {
+          combination.Size = css::keywords::Size {};
+        }
+        else if (set.contains(ContainValue::InlineSize))
+        {
+          combination.Size = css::keywords::InlineSize {};
+        }
+        if (set.contains(ContainValue::Layout))
+        {
+          combination.Layout = css::keywords::Layout {};
+        }
+        if (set.contains(ContainValue::Style))
+        {
+          combination.Style = css::keywords::Style {};
+        }
+        if (set.contains(ContainValue::Paint))
+        {
+          combination.Paint = css::keywords::Paint {};
+        }
+        return {krys::move(combination)};
+      },
+      [](auto keyword) -> Contain { return {keyword}; });
+    return css::TypedValue<Contain>::Create(krys::move(specified));
   }
 }

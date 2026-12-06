@@ -25,6 +25,7 @@
 #include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollSnapType.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/ScrollSnap/Specified/ScrollSnapType.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 
@@ -34,30 +35,54 @@ namespace krys::web::style
     CSSValueConversion<css::computed::ScrollSnapType>::operator()(BuilderState &state,
                                                                   const css::Value &value) noexcept
   {
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      switch (primitiveValue->ValueId())
-      {
-        case css::ValueId::None: return css::keywords::None {};
-        default:                 break;
-      }
-
-      return FromCSSValue<css::computed::ScrollSnapAxis>(*primitiveValue);
-    }
-
-    auto list = RequiredListDowncast<css::ValueList, css::PrimitiveValue>(state, value);
-    if (!list)
+    using css::computed::ScrollSnapAxis;
+    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::ScrollSnapType>>(state, value);
+    if (!typed)
     {
       return css::keywords::None {};
     }
+    return krys::SwitchOn(
+      typed->Get().Value,
+      [](css::keywords::None) -> css::computed::ScrollSnapType { return css::keywords::None {}; },
+      [](const css::specified::ScrollSnapTypeAxis &type) -> css::computed::ScrollSnapType
+      {
+        auto axis = krys::SwitchOn(
+          type.Axis, [](css::keywords::X) { return ScrollSnapAxis::XAxis; }, [](css::keywords::Y)
+          { return ScrollSnapAxis::YAxis; }, [](css::keywords::Block) { return ScrollSnapAxis::Block; },
+          [](css::keywords::Inline) { return ScrollSnapAxis::Inline; },
+          [](css::keywords::Both) { return ScrollSnapAxis::Both; });
+        return {axis, type.Strictness ? css::computed::ScrollSnapStrictness::Mandatory
+                                      : css::computed::ScrollSnapStrictness::Proximity};
+      });
+  }
 
-    auto axis = FromCSSValue<css::computed::ScrollSnapAxis>((*list)[0]);
-
-    if (list->size() == 1)
+  Ref<css::Value> CSSValueCreation<css::computed::ScrollSnapType>::operator()(
+    css::ValuePool &, const RenderStyle &, const css::computed::ScrollSnapType &value) noexcept
+  {
+    using css::computed::ScrollSnapAxis;
+    using css::specified::ScrollSnapType;
+    auto container = value.TryContainer();
+    if (!container)
     {
-      return {axis};
+      return css::TypedValue<ScrollSnapType>::Create(ScrollSnapType {css::keywords::None {}});
     }
 
-    return {axis, FromCSSValue<css::computed::ScrollSnapStrictness>((*list)[1])};
+    using Axis = Variant<css::keywords::X, css::keywords::Y, css::keywords::Block, css::keywords::Inline,
+                         css::keywords::Both>;
+    Axis axis = css::keywords::Both {};
+    switch (container->Axis)
+    {
+      case ScrollSnapAxis::XAxis:  axis = css::keywords::X {}; break;
+      case ScrollSnapAxis::YAxis:  axis = css::keywords::Y {}; break;
+      case ScrollSnapAxis::Block:  axis = css::keywords::Block {}; break;
+      case ScrollSnapAxis::Inline: axis = css::keywords::Inline {}; break;
+      case ScrollSnapAxis::Both:   break;
+    }
+    css::specified::ScrollSnapTypeAxis type {.Axis = krys::move(axis)};
+    if (container->Strictness == css::computed::ScrollSnapStrictness::Mandatory)
+    {
+      type.Strictness = css::keywords::Mandatory {};
+    }
+    return css::TypedValue<ScrollSnapType>::Create(ScrollSnapType {krys::move(type)});
   }
 }

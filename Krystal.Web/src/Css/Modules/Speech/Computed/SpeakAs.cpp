@@ -25,6 +25,7 @@
 #include "Krystal.Web/Css/Modules/Speech/Computed/SpeakAs.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Speech/Specified/SpeakAs.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
@@ -33,52 +34,65 @@ namespace krys::web::style
     CSSValueConversion<css::computed::SpeakAs>::operator()(BuilderState &state,
                                                            const css::Value &value) noexcept
   {
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      switch (primitiveValue->ValueId())
-      {
-        case css::ValueId::None:
-        case css::ValueId::Normal:             return css::keywords::Normal {};
-        case css::ValueId::SpellOut:           return {css::computed::SpeakAsValue::SpellOut};
-        case css::ValueId::Digits:             return {css::computed::SpeakAsValue::Digits};
-        case css::ValueId::LiteralPunctuation: return {css::computed::SpeakAsValue::LiteralPunctuation};
-        case css::ValueId::NoPunctuation:      return {css::computed::SpeakAsValue::NoPunctuation};
-        default:                               state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Normal {};
-      }
-    }
-
-    auto list = RequiredListDowncast<css::ValueList, css::PrimitiveValue>(state, value);
-    if (!list)
+    using css::computed::SpeakAsValue;
+    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::SpeakAs>>(state, value);
+    if (!typed)
     {
       return css::keywords::Normal {};
     }
-
-    css::computed::SpeakAsValueEnumSet result;
-    for (const auto &item : *list)
-    {
-      switch (item.ValueId())
+    return krys::SwitchOn(
+      typed->Get().Value,
+      [](css::keywords::Normal) -> css::computed::SpeakAs { return css::keywords::Normal {}; },
+      [](const css::specified::SpeakAsKeywords &combination) -> css::computed::SpeakAs
       {
-        case css::ValueId::SpellOut: result.Value.Add(css::computed::SpeakAsValue::SpellOut); break;
-        case css::ValueId::Digits:   result.Value.Add(css::computed::SpeakAsValue::Digits); break;
-        case css::ValueId::LiteralPunctuation:
-          if (result.contains(css::computed::SpeakAsValue::NoPunctuation))
-          {
-            state.SetCurrentPropertyInvalidAtComputedValueTime();
-            return css::keywords::Normal {};
-          }
-          result.Value.Add(css::computed::SpeakAsValue::LiteralPunctuation);
-          break;
-        case css::ValueId::NoPunctuation:
-          if (result.contains(css::computed::SpeakAsValue::LiteralPunctuation))
-          {
-            state.SetCurrentPropertyInvalidAtComputedValueTime();
-            return css::keywords::Normal {};
-          }
-          result.Value.Add(css::computed::SpeakAsValue::NoPunctuation);
-          break;
-        default: state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Normal {};
-      }
+        css::computed::SpeakAsValueEnumSet result;
+        if (combination.SpellOut)
+        {
+          result.Value.Add(SpeakAsValue::SpellOut);
+        }
+        if (combination.Digits)
+        {
+          result.Value.Add(SpeakAsValue::Digits);
+        }
+        if (combination.Punctuation)
+        {
+          result.Value.Add(krys::SwitchOn(
+            *combination.Punctuation,
+            [](css::keywords::LiteralPunctuation) { return SpeakAsValue::LiteralPunctuation; },
+            [](css::keywords::NoPunctuation) { return SpeakAsValue::NoPunctuation; }));
+        }
+        return krys::move(result);
+      });
+  }
+
+  Ref<css::Value>
+    CSSValueCreation<css::computed::SpeakAs>::operator()(css::ValuePool &, const RenderStyle &,
+                                                         const css::computed::SpeakAs &value) noexcept
+  {
+    using css::computed::SpeakAsValue;
+    using css::specified::SpeakAs;
+    if (value.IsNormal())
+    {
+      return css::TypedValue<SpeakAs>::Create(SpeakAs {css::keywords::Normal {}});
     }
-    return result;
+
+    css::specified::SpeakAsKeywords combination;
+    if (value.Contains(SpeakAsValue::SpellOut))
+    {
+      combination.SpellOut = css::keywords::SpellOut {};
+    }
+    if (value.Contains(SpeakAsValue::Digits))
+    {
+      combination.Digits = css::keywords::Digits {};
+    }
+    if (value.Contains(SpeakAsValue::LiteralPunctuation))
+    {
+      combination.Punctuation = css::keywords::LiteralPunctuation {};
+    }
+    else if (value.Contains(SpeakAsValue::NoPunctuation))
+    {
+      combination.Punctuation = css::keywords::NoPunctuation {};
+    }
+    return css::TypedValue<SpeakAs>::Create(SpeakAs {krys::move(combination)});
   }
 }

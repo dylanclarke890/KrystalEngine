@@ -58,11 +58,8 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Style css::computed::MarginTrim", "[Style][Values][Box]")
   {
-    // `none` isn't one of the converted keywords, so it's invalid at computed-value time and computes to the
-    // initial `none`.
     CHECK(Convert<css::computed::MarginTrim>(PropertyId::MarginTrim, u8"none").IsNone());
-    CHECK(IsInvalid());
-    Reset();
+    CHECK_FALSE(IsInvalid());
 
     auto block = Convert<css::computed::MarginTrim>(PropertyId::MarginTrim, u8"block");
     CHECK(block.ContainsAll(

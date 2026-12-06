@@ -24,8 +24,13 @@
  */
 
 #include "Krystal.Web/Css/Modules/Box/BoxParsing.hpp"
+#include "Krystal.Web/Css/Modules/Box/Specified/MarginTrim.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
@@ -34,77 +39,46 @@
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumeMarginTrim(TokenRange &tokens, PropertyParserState &) noexcept
+  RefPtr<Value> ConsumeMarginTrim(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <'margin-trim'> = none | [ block || inline ] | [ block-start || inline-start || block-end || inline-end
-    // ] https://drafts.csswg.org/css-box/#margin-trim
-
-    auto firstValue = tokens.Peek().ValueId();
-    if (firstValue == ValueId::None)
+    // ]
+    // https://drafts.csswg.org/css-box-4/#margin-trim
+    using css::specified::MarginTrim;
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return ConsumeIdent(tokens);
+      return TypedValue<MarginTrim>::Create(MarginTrim {keywords::None {}});
     }
 
-    // FIXME: Multiple values should be appended in canonical order.
-    SmallList<ValueId, 4uz> idents;
-    if (firstValue == ValueId::Block || firstValue == ValueId::Inline)
+    css::specified::MarginTrimAxes axes;
+    if (ConsumeAnyOrder(tokens, state, axes.Block, axes.Inline))
     {
-      while (auto ident = ConsumeIdentRaw<ValueId::Block, ValueId::Inline>(tokens))
-      {
-        if (std::ranges::contains(idents, *ident))
-        {
-          return nullptr;
-        }
-
-        idents.push_back(*ident);
-      }
-    }
-    else
-    {
-      while (
-        auto ident =
-          ConsumeIdentRaw<ValueId::BlockStart, ValueId::BlockEnd, ValueId::InlineStart, ValueId::InlineEnd>(
-            tokens))
-      {
-        if (std::ranges::contains(idents, *ident))
-        {
-          return nullptr;
-        }
-
-        idents.push_back(*ident);
-      }
-
-      // Try to serialize into either block or inline form
-      if (idents.size() == 2uz)
-      {
-        if (std::ranges::contains(idents, ValueId::BlockStart)
-            && std::ranges::contains(idents, ValueId::BlockEnd))
-        {
-          return PrimitiveValue::Create(ValueId::Block);
-        }
-
-        if (std::ranges::contains(idents, ValueId::InlineStart)
-            && std::ranges::contains(idents, ValueId::InlineEnd))
-        {
-          return PrimitiveValue::Create(ValueId::Inline);
-        }
-      }
-      else if (idents.size() == 4uz)
-      {
-        ValueListBuilder list;
-        list.push_back(PrimitiveValue::Create(ValueId::Block));
-        list.push_back(PrimitiveValue::Create(ValueId::Inline));
-
-        return ValueList::CreateSpaceSeparated(krys::move(list));
-      }
+      return TypedValue<MarginTrim>::Create(MarginTrim {krys::move(axes)});
     }
 
-    ValueListBuilder list;
-    for (auto ident : idents)
+    css::specified::MarginTrimSides sides;
+    if (!ConsumeAnyOrder(tokens, state, sides.BlockStart, sides.InlineStart, sides.BlockEnd, sides.InlineEnd))
     {
-      list.push_back(PrimitiveValue::Create(ident));
+      return nullptr;
     }
 
-    return ValueList::CreateSpaceSeparated(krys::move(list));
+    // Both sides of an axis are the axis.
+    bool block = sides.BlockStart && sides.BlockEnd;
+    bool inlineAxis = sides.InlineStart && sides.InlineEnd;
+    bool anyBlock = sides.BlockStart || sides.BlockEnd;
+    bool anyInline = sides.InlineStart || sides.InlineEnd;
+    if ((block || !anyBlock) && (inlineAxis || !anyInline))
+    {
+      if (block)
+      {
+        axes.Block = keywords::Block {};
+      }
+      if (inlineAxis)
+      {
+        axes.Inline = keywords::Inline {};
+      }
+      return TypedValue<MarginTrim>::Create(MarginTrim {krys::move(axes)});
+    }
+    return TypedValue<MarginTrim>::Create(MarginTrim {krys::move(sides)});
   }
 }

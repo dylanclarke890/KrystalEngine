@@ -29,7 +29,13 @@
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "Krystal.Web/Css/Modules/Contain/ContainParsing.hpp"
+#include "Krystal.Web/Css/Modules/Contain/Specified/Contain.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/AnyOrder.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
@@ -73,5 +79,24 @@ namespace krys::web::css::parse_property
     result.AddPropertyForCurrentShorthand(state, PropertyId::ContainerType, krys::move(type));
 
     return true;
+  }
+
+  RefPtr<Value> ConsumeContain(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::Contain;
+    if (auto keyword =
+          MetaConsumer<keywords::None, keywords::Strict, keywords::Content>::Consume(tokens, state))
+    {
+      return krys::SwitchOn(*keyword, [](auto keyword) -> RefPtr<Value>
+                            { return TypedValue<Contain>::Create(Contain {keyword}); });
+    }
+
+    css::specified::ContainKeywords combination;
+    if (!ConsumeAnyOrder(tokens, state, combination.Size, combination.Layout, combination.Style,
+                         combination.Paint))
+    {
+      return nullptr;
+    }
+    return TypedValue<Contain>::Create(Contain {krys::move(combination)});
   }
 }
