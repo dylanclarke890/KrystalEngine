@@ -47,14 +47,12 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
-#include "Krystal.Web/Css/Modules/Variables/VariableData.hpp"
 #include "Krystal.Web/Css/Values/CrossFadeValue.hpp"
 #include "Krystal.Web/Css/Values/FilterImageValue.hpp"
 #include "Krystal.Web/Css/Values/GradientValue.hpp"
 #include "Krystal.Web/Css/Values/ImageSetOptionValue.hpp"
 #include "Krystal.Web/Css/Values/ImageSetValue.hpp"
 #include "Krystal.Web/Css/Values/ImageValue.hpp"
-#include "Krystal.Web/Css/Values/PaintImageValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
 
@@ -881,32 +879,6 @@ namespace krys::web::css
       return FilterImageValue::Create(krys::move(imageValueOrNone), krys::move(*filter));
     }
 
-    // MARK: <paint()>
-    // https://drafts.css-houdini.org/css-paint-api/#funcdef-paint
-
-    KRYS_NODISCARD static RefPtr<Value> ConsumeCustomPaint(TokenRange &args, PropertyParserState &) noexcept
-    {
-      if (args.Peek().Type() != TokenType::Ident)
-      {
-        return nullptr;
-      }
-
-      auto name = CSSOMString(args.ConsumeIncludingWhitespace().IdentCodePoints());
-
-      if (!args.IsAtEnd() && args.Peek().Type() != TokenType::Comma)
-      {
-        return nullptr;
-      }
-
-      if (!args.IsAtEnd())
-      {
-        args.Discard();
-      }
-
-      auto argumentList = VariableData::Create(args.ConsumeAll());
-      return PaintImageValue::Create(krys::move(name), krys::move(argumentList));
-    }
-
     // MARK: <image-set()>
 
     struct ImageSetTypeFunctionRaw
@@ -1152,10 +1124,6 @@ namespace krys::web::css
           case ValueId::Filter:
           {
             return consumeGeneratedImage([&](TokenRange &args) { return ConsumeFilterImage(args, state); });
-          }
-          case ValueId::Paint:
-          {
-            return consumeGeneratedImage([&](TokenRange &args) { return ConsumeCustomPaint(args, state); });
           }
           case ValueId::ImageSet:
           {

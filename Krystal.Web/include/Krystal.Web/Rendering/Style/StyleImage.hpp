@@ -59,7 +59,6 @@ namespace krys::web
       CrossfadeImage,
       GradientImage,
       InvalidImage,
-      PaintImage,
     };
 
   private:
@@ -204,7 +203,7 @@ namespace krys::web
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsGeneratedImage() const noexcept
     {
-      return IsFilterImage() || IsCrossfadeImage() || IsGradientImage() || IsPaintImage() || IsInvalidImage();
+      return IsFilterImage() || IsCrossfadeImage() || IsGradientImage() || IsInvalidImage();
     }
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsFilterImage() const noexcept
@@ -220,11 +219,6 @@ namespace krys::web
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsGradientImage() const noexcept
     {
       return _type == Type::GradientImage;
-    }
-
-    KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsPaintImage() const noexcept
-    {
-      return _type == Type::PaintImage;
     }
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsInvalidImage() const noexcept

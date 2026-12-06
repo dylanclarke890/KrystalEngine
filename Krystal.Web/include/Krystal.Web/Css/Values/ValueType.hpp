@@ -28,7 +28,6 @@ namespace krys::web::css
     Image,
     ImageSet,
     ImageSetOption,
-    PaintImage,
     PendingSubstitution,
     Primitive,
     Quad,

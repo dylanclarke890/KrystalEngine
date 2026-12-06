@@ -51,7 +51,6 @@
 #include "Krystal.Web/Css/Values/ImageSetOptionValue.hpp"
 #include "Krystal.Web/Css/Values/ImageSetValue.hpp"
 #include "Krystal.Web/Css/Values/ImageValue.hpp"
-#include "Krystal.Web/Css/Values/PaintImageValue.hpp"
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/QuadValue.hpp"
@@ -210,10 +209,6 @@ namespace krys::web::css
       case ValueType::View:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<ViewValue>(*this));
-      }
-      case ValueType::PaintImage:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<PaintImageValue>(*this));
       }
     }
 

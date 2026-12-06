@@ -45,7 +45,6 @@
 #include "Krystal.Web/Css/Values/GradientValue.hpp"
 #include "Krystal.Web/Css/Values/ImageSetValue.hpp"
 #include "Krystal.Web/Css/Values/ImageValue.hpp"
-#include "Krystal.Web/Css/Values/PaintImageValue.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
@@ -126,10 +125,6 @@ namespace krys::web::style
     if (const auto *gradientValue = DynamicDowncast<css::GradientValue>(value))
     {
       return gradientValue->CreateStyleImage(*this);
-    }
-    if (const auto *paintImageValue = DynamicDowncast<css::PaintImageValue>(value))
-    {
-      return paintImageValue->CreateStyleImage(*this);
     }
     return nullptr;
   }

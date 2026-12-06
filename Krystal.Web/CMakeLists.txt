@@ -1183,7 +1183,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/ImageSetValue.hpp
   include/Krystal.Web/Css/Values/ImageValue.hpp
   include/Krystal.Web/Css/Values/NoConversionDataRequiredTag.hpp
-  include/Krystal.Web/Css/Values/PaintImageValue.hpp
   include/Krystal.Web/Css/Values/PendingSubstitutionValue.hpp
   include/Krystal.Web/Css/Values/PrimitiveValue.hpp
   include/Krystal.Web/Css/Values/QuadValue.hpp
@@ -1751,7 +1750,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/ImageSetOptionValue.cpp
   src/Css/Values/ImageSetValue.cpp
   src/Css/Values/ImageValue.cpp
-  src/Css/Values/PaintImageValue.cpp
   src/Css/Values/PendingSubstitutionValue.cpp
   src/Css/Values/PrimitiveValue.cpp
   src/Css/Values/QuadValue.cpp
@@ -3394,7 +3392,6 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/Style/StyleMultiColData.hpp
   include/Krystal.Web/Rendering/Style/StyleMultiImage.hpp
   include/Krystal.Web/Rendering/Style/StyleNonInheritedData.hpp
-  include/Krystal.Web/Rendering/Style/StylePaintImage.hpp
   include/Krystal.Web/Rendering/Style/StyleRareInheritedData.hpp
   include/Krystal.Web/Rendering/Style/StyleRareNonInheritedData.hpp
   include/Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp
@@ -3633,7 +3630,6 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/Style/StyleMultiColData.cpp
   src/Rendering/Style/StyleMultiImage.cpp
   src/Rendering/Style/StyleNonInheritedData.cpp
-  src/Rendering/Style/StylePaintImage.cpp
   src/Rendering/Style/StyleRareInheritedData.cpp
   src/Rendering/Style/StyleRareNonInheritedData.cpp
   src/Rendering/Style/StyleSelfAlignmentData.cpp

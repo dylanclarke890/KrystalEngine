@@ -158,8 +158,7 @@ namespace krys::web::css
       {
         case ValueType::CrossFade:
         case ValueType::FilterImage:
-        case ValueType::Gradient:
-        case ValueType::PaintImage:  return true;
+        case ValueType::Gradient:    return true;
         default:                     return false;
       }
     }
