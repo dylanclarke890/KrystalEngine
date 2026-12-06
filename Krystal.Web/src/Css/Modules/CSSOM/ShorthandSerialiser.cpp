@@ -26,6 +26,7 @@
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Specified/BorderRadius.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyInitialValues.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Extractor/Extractor.hpp"
@@ -1092,60 +1093,22 @@ namespace krys::web::css
     CSSOMString ShorthandSerialiser::SerialiseBorderRadius() const noexcept
     {
       krys_debug_assert(Length() == 4);
-      Array<const Value *, 4> horizontalRadii;
-      Array<const Value *, 4> verticalRadii;
-      for (auto i = 0uz; i < 4uz; ++i)
+      using Corner = specified::BorderRadius::Corner;
+      auto corner = [&](size_t i) -> const Corner &
       {
-        auto &value = LonghandValue(i);
-        horizontalRadii[i] = &value.First();
-        verticalRadii[i] = &value.Second();
-      }
-
-      bool serialiseBoth = false;
-      for (auto i = 0uz; i < 4uz; ++i)
-      {
-        if (!horizontalRadii[i]->Equals(*verticalRadii[i]))
-        {
-          serialiseBoth = true;
-          break;
-        }
-      }
-
-      StringBuilder result;
-      auto serialiseRadii = [&](const Array<const Value *, 4> &r)
-      {
-        auto count = 1uz;
-        if (!r[3]->Equals(*r[1]))
-        {
-          count = 4uz;
-        }
-        else if (!r[2]->Equals(*r[0]))
-        {
-          count = 3uz;
-        }
-        else if (!r[1]->Equals(*r[0]))
-        {
-          count = 2uz;
-        }
-
-        for (auto i = 0uz; i < count; ++i)
-        {
-          if (i)
-          {
-            result.Append(u8' ');
-          }
-
-          result.Append(r[i]->CssText(_serialisationContext));
-        }
+        return Downcast<TypedValue<Corner>>(LonghandValue(i)).Get();
       };
-
-      serialiseRadii(horizontalRadii);
-      if (serialiseBoth)
-      {
-        result.Append(u8" / ");
-        serialiseRadii(verticalRadii);
-      }
-
+      // The longhands are top-left, top-right, bottom-right and bottom-left, as the axes' quads.
+      auto &topLeft = corner(0uz);
+      auto &topRight = corner(1uz);
+      auto &bottomRight = corner(2uz);
+      auto &bottomLeft = corner(3uz);
+      specified::BorderRadius radii {
+        .Horizontal = {topLeft.Width(), topRight.Width(), bottomRight.Width(), bottomLeft.Width()},
+        .Vertical = {topLeft.Height(), topRight.Height(), bottomRight.Height(), bottomLeft.Height()},
+      };
+      StringBuilder result;
+      css::Serialise(result, _serialisationContext, radii);
       return krys::move(result).ToString();
     }
 

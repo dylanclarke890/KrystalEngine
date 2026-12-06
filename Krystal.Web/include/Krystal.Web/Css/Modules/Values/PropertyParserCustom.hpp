@@ -75,6 +75,7 @@
 #include "Krystal.Web/Css/Modules/Syntax/Parsing/UnicodeRange.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRangeGuard.hpp"
+#include "Krystal.Web/Css/Modules/Tables/TablesParsing.hpp"
 #include "Krystal.Web/Css/Modules/Text/TextParsing.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/TextDecorationParsing.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/TransformsParsing.hpp"

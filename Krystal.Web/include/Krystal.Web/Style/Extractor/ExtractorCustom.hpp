@@ -32,6 +32,8 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Computed/BorderRadius.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Specified/BorderRadius.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Extractor/ExtractorGenerated.hpp"
@@ -1890,96 +1892,8 @@ namespace krys::web::style
 
   KRYS_NODISCARD inline Ref<css::Value> ExtractBorderRadiusShorthand(ExtractorState &state) noexcept
   {
-    auto itemsEqual = [](const css::ValueListBuilder &a, const css::ValueListBuilder &b) -> bool
-    {
-      auto size = a.size();
-      if (size != b.size())
-      {
-        return false;
-      }
-      for (size_t i = 0; i < size; ++i)
-      {
-        if (!a[i]->Equals(*b[i]))
-        {
-          return false;
-        }
-      }
-      return true;
-    };
-
-    auto extractBorderRadiusCornerValues = [&](auto &state, const auto &radius)
-    {
-      auto x = CreateCSSValue(state.Pool, state.Style, radius.Width());
-      auto y =
-        radius.Width() == radius.Height() ? x : CreateCSSValue(state.Pool, state.Style, radius.Height());
-      return Pair<Ref<css::Value>, Ref<css::Value>> {krys::move(x), krys::move(y)};
-    };
-
-    bool showHorizontalBottomLeft =
-      state.Style.BorderTopRightRadius().Width() != state.Style.BorderBottomLeftRadius().Width();
-    bool showHorizontalBottomRight =
-      showHorizontalBottomLeft
-      || (state.Style.BorderBottomRightRadius().Width() != state.Style.BorderTopLeftRadius().Width());
-    bool showHorizontalTopRight =
-      showHorizontalBottomRight
-      || (state.Style.BorderTopRightRadius().Width() != state.Style.BorderTopLeftRadius().Width());
-
-    bool showVerticalBottomLeft =
-      state.Style.BorderTopRightRadius().Height() != state.Style.BorderBottomLeftRadius().Height();
-    bool showVerticalBottomRight =
-      showVerticalBottomLeft
-      || (state.Style.BorderBottomRightRadius().Height() != state.Style.BorderTopLeftRadius().Height());
-    bool showVerticalTopRight =
-      showVerticalBottomRight
-      || (state.Style.BorderTopRightRadius().Height() != state.Style.BorderTopLeftRadius().Height());
-
-    auto [topLeftRadiusX, topLeftRadiusY] =
-      extractBorderRadiusCornerValues(state, state.Style.BorderTopLeftRadius());
-    auto [topRightRadiusX, topRightRadiusY] =
-      extractBorderRadiusCornerValues(state, state.Style.BorderTopRightRadius());
-    auto [bottomRightRadiusX, bottomRightRadiusY] =
-      extractBorderRadiusCornerValues(state, state.Style.BorderBottomRightRadius());
-    auto [bottomLeftRadiusX, bottomLeftRadiusY] =
-      extractBorderRadiusCornerValues(state, state.Style.BorderBottomLeftRadius());
-
-    css::ValueListBuilder horizontalRadii;
-    horizontalRadii.push_back(krys::move(topLeftRadiusX));
-    if (showHorizontalTopRight)
-    {
-      horizontalRadii.push_back(krys::move(topRightRadiusX));
-    }
-    if (showHorizontalBottomRight)
-    {
-      horizontalRadii.push_back(krys::move(bottomRightRadiusX));
-    }
-    if (showHorizontalBottomLeft)
-    {
-      horizontalRadii.push_back(krys::move(bottomLeftRadiusX));
-    }
-
-    css::ValueListBuilder verticalRadii;
-    verticalRadii.push_back(krys::move(topLeftRadiusY));
-    if (showVerticalTopRight)
-    {
-      verticalRadii.push_back(krys::move(topRightRadiusY));
-    }
-    if (showVerticalBottomRight)
-    {
-      verticalRadii.push_back(krys::move(bottomRightRadiusY));
-    }
-    if (showVerticalBottomLeft)
-    {
-      verticalRadii.push_back(krys::move(bottomLeftRadiusY));
-    }
-
-    if (itemsEqual(horizontalRadii, verticalRadii))
-    {
-      return css::ValueList::CreateSlashSeparated(
-        {css::ValueList::CreateSpaceSeparated(krys::move(horizontalRadii))});
-    }
-    return css::ValueList::CreateSlashSeparated(
-      css::ValueList::CreateSpaceSeparated(krys::move(horizontalRadii)),
-      css::ValueList::CreateSpaceSeparated(krys::move(verticalRadii)));
+    return css::TypedValue<css::specified::BorderRadius>::Create(
+      ConvertToCSS(state.Style.BorderRadii(), state.Style));
   }
 
   template <css::PropertyId property>

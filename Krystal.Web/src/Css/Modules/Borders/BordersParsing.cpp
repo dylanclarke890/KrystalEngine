@@ -47,6 +47,7 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Quads.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/Sizes.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/TreeParser.hpp"
@@ -204,6 +205,17 @@ namespace krys::web::css::parse_property
     return css::specified::BorderRadius {
       .Horizontal = CompleteQuadFromArray<css::specified::BorderRadius::Axis>(krys::move(horizontalRadii)),
       .Vertical = CompleteQuadFromArray<css::specified::BorderRadius::Axis>(krys::move(verticalRadii))};
+  }
+
+  RefPtr<Value> ConsumeBorderRadiusCorner(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using Corner = css::specified::BorderRadius::Corner;
+    auto corner = ConsumeSizeOfOneOrTwo<Corner::value_type>(tokens, state);
+    if (!corner)
+    {
+      return nullptr;
+    }
+    return TypedValue<Corner>::Create(krys::move(*corner));
   }
 
   // MARK: - Border Image
@@ -728,14 +740,18 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::BorderTopLeftRadius,
-                                          CreateValue(state.Pool, borderRadius->TopLeft()));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::BorderTopRightRadius,
-                                          CreateValue(state.Pool, borderRadius->TopRight()));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::BorderBottomRightRadius,
-                                          CreateValue(state.Pool, borderRadius->BottomRight()));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::BorderBottomLeftRadius,
-                                          CreateValue(state.Pool, borderRadius->BottomLeft()));
+    result.AddPropertyForCurrentShorthand(
+      state, PropertyId::BorderTopLeftRadius,
+      TypedValue<css::specified::BorderRadius::Corner>::Create(borderRadius->TopLeft()));
+    result.AddPropertyForCurrentShorthand(
+      state, PropertyId::BorderTopRightRadius,
+      TypedValue<css::specified::BorderRadius::Corner>::Create(borderRadius->TopRight()));
+    result.AddPropertyForCurrentShorthand(
+      state, PropertyId::BorderBottomRightRadius,
+      TypedValue<css::specified::BorderRadius::Corner>::Create(borderRadius->BottomRight()));
+    result.AddPropertyForCurrentShorthand(
+      state, PropertyId::BorderBottomLeftRadius,
+      TypedValue<css::specified::BorderRadius::Corner>::Create(borderRadius->BottomLeft()));
 
     return true;
   }

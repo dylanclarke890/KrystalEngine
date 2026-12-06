@@ -26,6 +26,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 
 namespace krys::web::css
 {
@@ -88,18 +89,18 @@ namespace krys::web::css
   {
     // <'border-radius'> = <length-percentage [0,∞]>{1,4} [ / <length-percentage [0,∞]>{1,4} ]?
 
-    auto [horizontal, horizontalIsDefault] = GatherSerialisableRadiiForAxis(value.Horizontal);
-    auto [vertical, verticalIsDefault] = GatherSerialisableRadiiForAxis(value.Vertical);
+    // The shapes' `round` leaves out default radii before serialising them (HasDefaultValue).
+    auto horizontal = GatherSerialisableRadiiForAxis(value.Horizontal).first;
+    auto vertical = GatherSerialisableRadiiForAxis(value.Vertical).first;
 
-    if (!horizontalIsDefault || !verticalIsDefault)
+    Serialise(builder, context, horizontal);
+    if (horizontal != vertical)
     {
-      Serialise(builder, context, horizontal);
-
-      if (horizontal != vertical)
-      {
-        builder.Append(u8" / ");
-        Serialise(builder, context, vertical);
-      }
+      builder.Append(u8" / ");
+      Serialise(builder, context, vertical);
     }
   }
+
+  template class TypedValue<specified::BorderRadius>;
+  template class TypedValue<specified::BorderRadius::Corner>;
 }

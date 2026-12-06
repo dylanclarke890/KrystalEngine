@@ -2681,7 +2681,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::BorderRadiusValue",
-        "parser-grammar": "<length-percentage [0,inf]>{1,2}@(type=ValuePair default=previous)"
+        "parser-function": "ConsumeBorderRadiusCorner",
+        "parser-grammar": "<length-percentage [0,inf]>{1,2}",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-borders",
@@ -2710,7 +2713,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::BorderRadiusValue",
-        "parser-grammar": "<length-percentage [0,inf]>{1,2}@(type=ValuePair default=previous)"
+        "parser-function": "ConsumeBorderRadiusCorner",
+        "parser-grammar": "<length-percentage [0,inf]>{1,2}",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-borders",
@@ -2830,7 +2836,10 @@
         },
         "skip-style-builder": true,
         "disables-native-appearance": true,
-        "parser-grammar": "<length-percentage [0,inf]>{1,2}@(type=ValuePair default=previous)"
+        "parser-function": "ConsumeBorderRadiusCorner",
+        "parser-grammar": "<length-percentage [0,inf]>{1,2}",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-borders",
@@ -2847,7 +2856,10 @@
         },
         "skip-style-builder": true,
         "disables-native-appearance": true,
-        "parser-grammar": "<length-percentage [0,inf]>{1,2}@(type=ValuePair default=previous)"
+        "parser-function": "ConsumeBorderRadiusCorner",
+        "parser-grammar": "<length-percentage [0,inf]>{1,2}",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-borders",
@@ -3477,7 +3489,10 @@
         "render-style-storage-path": ["_inheritedData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::BorderSpacing",
-        "parser-grammar": "<length [0,inf]>{1,2}@(type=ValuePair default=previous)"
+        "parser-function": "ConsumeBorderSpacing",
+        "parser-grammar": "<length [0,inf]>{1,2}",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-tables-3",
@@ -3494,7 +3509,10 @@
         },
         "skip-style-builder": true,
         "disables-native-appearance": true,
-        "parser-grammar": "<length-percentage [0,inf]>{1,2}@(type=ValuePair default=previous)"
+        "parser-function": "ConsumeBorderRadiusCorner",
+        "parser-grammar": "<length-percentage [0,inf]>{1,2}",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-borders",
@@ -3511,7 +3529,10 @@
         },
         "skip-style-builder": true,
         "disables-native-appearance": true,
-        "parser-grammar": "<length-percentage [0,inf]>{1,2}@(type=ValuePair default=previous)"
+        "parser-function": "ConsumeBorderRadiusCorner",
+        "parser-grammar": "<length-percentage [0,inf]>{1,2}",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-borders",
@@ -3601,7 +3622,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::BorderRadiusValue",
-        "parser-grammar": "<length-percentage [0,inf]>{1,2}@(type=ValuePair default=previous)"
+        "parser-function": "ConsumeBorderRadiusCorner",
+        "parser-grammar": "<length-percentage [0,inf]>{1,2}",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-borders",
@@ -3630,7 +3654,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::BorderRadiusValue",
-        "parser-grammar": "<length-percentage [0,inf]>{1,2}@(type=ValuePair default=previous)"
+        "parser-function": "ConsumeBorderRadiusCorner",
+        "parser-grammar": "<length-percentage [0,inf]>{1,2}",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-borders",

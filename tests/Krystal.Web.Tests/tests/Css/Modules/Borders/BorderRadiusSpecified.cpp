@@ -41,8 +41,8 @@ namespace krys::web::css::tests
 
   TEST_CASE("BorderRadius(Serialise)", "[CSS][Borders][BorderRadius]")
   {
-    // The default value serialises as nothing.
-    CHECK(SerialiseForTest(css::specified::BorderRadius::DefaultValue()).empty());
+    // The default value serialises too: the shapes' `round` checks HasDefaultValue to leave it out.
+    CHECK(SerialiseForTest(css::specified::BorderRadius::DefaultValue()) == u8"0px");
 
     CHECK(SerialiseForTest(css::specified::BorderRadius {.Horizontal = Axis(NonNegativeLP {10_css_px}),
                                                          .Vertical = Axis(NonNegativeLP {10_css_px})})

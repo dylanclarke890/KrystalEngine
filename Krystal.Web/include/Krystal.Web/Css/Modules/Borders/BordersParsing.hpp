@@ -52,6 +52,12 @@ namespace krys::web::css
     KRYS_NODISCARD Maybe<css::specified::BorderRadius>
       ConsumeUnresolvedBorderRadius(TokenRange &tokens, PropertyParserState &state) noexcept;
 
+    // <'border-top-left-radius'> = <length-percentage [0,∞]>{1,2}
+    // https://drafts.csswg.org/css-borders-4/#propdef-border-top-left-radius
+    /// @brief A corner's radii (also the other physical and the logical corners').
+    KRYS_NODISCARD RefPtr<Value> ConsumeBorderRadiusCorner(TokenRange &tokens,
+                                                           PropertyParserState &state) noexcept;
+
     // MARK: - Border Image
 
     // <'border-image-slice'> = [<number [0,∞]> | <percentage [0,∞]>]{1,4} && fill?

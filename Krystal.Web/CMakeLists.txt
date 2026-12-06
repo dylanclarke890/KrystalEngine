@@ -900,6 +900,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Tables/Computed/CaptionSide.hpp
   include/Krystal.Web/Css/Modules/Tables/Computed/EmptyCells.hpp
   include/Krystal.Web/Css/Modules/Tables/Computed/TableLayout.hpp
+  include/Krystal.Web/Css/Modules/Tables/Specified/BorderSpacing.hpp
+  include/Krystal.Web/Css/Modules/Tables/TablesParsing.hpp
   include/Krystal.Web/Css/Modules/Text/Computed/HangingPunctuation.hpp
   include/Krystal.Web/Css/Modules/Text/Computed/HyphenateCharacter.hpp
   include/Krystal.Web/Css/Modules/Text/Computed/HyphenateLimitChars.hpp
@@ -1081,6 +1083,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Values/Parsing/Quads.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/Ratio.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/ResolutionDefinitions.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/Sizes.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/SizesCalcParser.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/String.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/SymbolDefinitions.hpp
@@ -1584,6 +1587,8 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Syntax/Token.cpp
   src/Css/Modules/Syntax/Tokenizer.cpp
   src/Css/Modules/Tables/Computed/BorderSpacing.cpp
+  src/Css/Modules/Tables/Specified/BorderSpacing.cpp
+  src/Css/Modules/Tables/TablesParsing.cpp
   src/Css/Modules/Text/Computed/HangingPunctuation.cpp
   src/Css/Modules/Text/Computed/HyphenateLimitChars.cpp
   src/Css/Modules/Text/Computed/LetterSpacing.cpp

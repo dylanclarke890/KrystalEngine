@@ -1,0 +1,18 @@
+﻿#include "Krystal.Web/Css/Modules/Tables/TablesParsing.hpp"
+#include "Krystal.Web/Css/Modules/Tables/Specified/BorderSpacing.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/LengthDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/Sizes.hpp"
+
+namespace krys::web::css::parse_property
+{
+  RefPtr<Value> ConsumeBorderSpacing(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    auto spacing = ConsumeSizeOfOneOrTwo<css::specified::BorderSpacing::value_type>(tokens, state);
+    if (!spacing)
+    {
+      return nullptr;
+    }
+    return TypedValue<css::specified::BorderSpacing>::Create(krys::move(*spacing));
+  }
+}

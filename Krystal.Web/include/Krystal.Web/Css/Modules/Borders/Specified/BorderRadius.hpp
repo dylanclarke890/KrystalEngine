@@ -27,6 +27,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 
 namespace krys::web::css::specified
 {
@@ -91,12 +92,17 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
+  /// @brief The radii minimally: each axis as a quad, and the vertical one only when it differs.
   template <>
   struct Serialiser<specified::BorderRadius>
   {
     void operator()(StringBuilder &builder, const SerialisationContext &context,
                     const specified::BorderRadius &value) noexcept;
   };
+
+  // Instantiated in BorderRadius.cpp, with the serialisation and visitation of the types they hold.
+  extern template class TypedValue<specified::BorderRadius>;
+  extern template class TypedValue<specified::BorderRadius::Corner>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::BorderRadius, 2)

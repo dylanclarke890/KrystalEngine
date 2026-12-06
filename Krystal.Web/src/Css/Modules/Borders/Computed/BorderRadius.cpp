@@ -29,8 +29,6 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Units.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
@@ -74,19 +72,21 @@ namespace krys::web::style
     CSSValueConversion<css::computed::BorderRadiusValue>::operator()(BuilderState &state,
                                                                      const css::Value &value) noexcept
   {
-    if (!Is<css::ValuePair>(value))
+    const auto *corner =
+      RequiredDowncast<css::TypedValue<css::specified::BorderRadius::Corner>>(state, value);
+    if (!corner)
     {
       return {0_css_px, 0_css_px};
     }
+    return {ConvertToStyle(corner->Get().Width(), state), ConvertToStyle(corner->Get().Height(), state)};
+  }
 
-    auto pair = RequiredPairDowncast<css::PrimitiveValue>(state, value);
-    if (!pair)
-    {
-      return {0_css_px, 0_css_px};
-    }
-
-    return {ConvertCSSValueToStyle<css::computed::LengthPercentage<css::NonNegative>>(state, *pair->first),
-            ConvertCSSValueToStyle<css::computed::LengthPercentage<css::NonNegative>>(state, *pair->second)};
+  Ref<css::Value> CSSValueCreation<css::computed::BorderRadiusValue>::operator()(
+    css::ValuePool &, const RenderStyle &style, const css::computed::BorderRadiusValue &value) noexcept
+  {
+    return css::TypedValue<css::specified::BorderRadius::Corner>::Create(
+      css::specified::BorderRadius::Corner {ConvertToCSS(value.Width(), style),
+                                            ConvertToCSS(value.Height(), style)});
   }
 
   // MARK: - Evaluation
