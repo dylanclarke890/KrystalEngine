@@ -25,7 +25,9 @@
 
 #include "Krystal.Web/Css/Modules/Lists/ListsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Modules/CounterStyles/CounterStylesParsing.hpp"
 #include "Krystal.Web/Css/Modules/Lists/Specified/CounterDirectives.hpp"
+#include "Krystal.Web/Css/Modules/Lists/Specified/ListStyleType.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/IntegerDefinitions.hpp"
@@ -144,14 +146,16 @@ namespace krys::web::css::parse_property
     {
       // Using implicit none for list-style-image is how we serialize "none" instead of "none none".
       image = nullptr;
-      type = PrimitiveValue::Create(ValueId::None);
+      type =
+        TypedValue<css::specified::ListStyleType>::Create(css::specified::ListStyleType {keywords::None {}});
     }
     else if (noneCount == 1uz)
     {
       // Use implicit none for list-style-image, but non-implicit for type.
       if (!type)
       {
-        type = PrimitiveValue::Create(ValueId::None);
+        type = TypedValue<css::specified::ListStyleType>::Create(
+          css::specified::ListStyleType {keywords::None {}});
       }
     }
 
@@ -160,5 +164,24 @@ namespace krys::web::css::parse_property
     result.AddPropertyForCurrentShorthand(state, PropertyId::ListStyleType, krys::move(type));
 
     return tokens.IsAtEnd();
+  }
+
+  RefPtr<Value> ConsumeListStyleType(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::ListStyleType;
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    {
+      return TypedValue<ListStyleType>::Create(ListStyleType {keywords::None {}});
+    }
+    if (tokens.Peek().Type() == TokenType::String)
+    {
+      return TypedValue<ListStyleType>::Create(ListStyleType {CSSOMStringAtom {ConsumeStringRaw(tokens)}});
+    }
+    if (auto style = ConsumeCounterStyle(tokens, state))
+    {
+      return TypedValue<ListStyleType>::Create(
+        ListStyleType {CustomIdentifier {CSSOMStringAtom {Downcast<PrimitiveValue>(*style).StringValue()}}});
+    }
+    return nullptr;
   }
 }

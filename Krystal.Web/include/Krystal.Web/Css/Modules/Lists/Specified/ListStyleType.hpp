@@ -1,0 +1,31 @@
+﻿#pragma once
+
+#include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/Values/Aggregates.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/ValueId.hpp"
+
+namespace krys::web::css::specified
+{
+  /// @brief The <counter-style> is its name, a predefined style's lowercased.
+  // FIXME: Hold symbols() once <counter-style> supports it.
+  // <'list-style-type'> = <counter-style> | <string> | none
+  // https://drafts.csswg.org/css-lists-3/#propdef-list-style-type
+  struct ListStyleType
+  {
+    Variant<keywords::None, CustomIdentifier, CSSOMStringAtom> Value;
+
+    KRYS_NODISCARD bool operator==(const ListStyleType &) const noexcept = default;
+  };
+
+  KRYS_DEFINE_TYPE_WRAPPER_GET(ListStyleType, Value);
+}
+
+namespace krys::web::css
+{
+  // Instantiated in ListStyleType.cpp.
+  extern template class TypedValue<specified::ListStyleType>;
+}
+
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::ListStyleType);

@@ -49,5 +49,10 @@ namespace krys::web::css
     KRYS_NODISCARD bool ConsumeListStyleShorthand(TokenRange &tokens, PropertyParserState &state,
                                                   const PropertyShorthand &shorthand,
                                                   PropertyParserResult &result) noexcept;
+
+    // <'list-style-type'> = <counter-style> | <string> | none
+    // https://drafts.csswg.org/css-lists-3/#propdef-list-style-type
+    KRYS_NODISCARD RefPtr<Value> ConsumeListStyleType(TokenRange &tokens,
+                                                      PropertyParserState &state) noexcept;
   }
 }

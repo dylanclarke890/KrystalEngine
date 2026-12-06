@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Lists/Specified/ListStyleType.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
@@ -64,37 +65,27 @@ namespace krys::web::style
     CSSValueConversion<css::computed::ListStyleType>::operator()(BuilderState &state,
                                                                  const css::Value &value) noexcept
   {
-    auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
+    using Computed = css::computed::ListStyleType;
+    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::ListStyleType>>(state, value);
+    if (!typed)
     {
       return css::keywords::None {};
     }
-
-    if (primitiveValue->IsValueId())
-    {
-      if (primitiveValue->ValueId() == css::ValueId::None)
-      {
-        return css::keywords::None {};
-      }
-      return css::computed::CounterStyle {{CSSOMStringAtom {primitiveValue->StringValue()}}};
-    }
-    if (primitiveValue->IsCustomIdent())
-    {
-      return css::computed::CounterStyle {{CSSOMStringAtom {primitiveValue->StringValue()}}};
-    }
-
-    return CSSOMStringAtom {primitiveValue->StringValue()};
+    return krys::SwitchOn(
+      typed->Get().Value, [](css::keywords::None) -> Computed { return css::keywords::None {}; },
+      [](const css::CustomIdentifier &name) -> Computed { return css::computed::CounterStyle {name}; },
+      [](const CSSOMStringAtom &string) -> Computed { return CSSOMStringAtom {string}; });
   }
 
   Ref<css::Value> CSSValueCreation<css::computed::ListStyleType>::operator()(
-    css::ValuePool &pool, const RenderStyle &style, const css::computed::ListStyleType &value) noexcept
+    css::ValuePool &, const RenderStyle &, const css::computed::ListStyleType &value) noexcept
   {
-    return krys::SwitchOn(
-      value,
-      [&](const css::keywords::None &none) { return style::CreateCSSValue(pool, style, none); }, // none
-      [&](const css::computed::CounterStyle &counterStyle)
-      { return style::CreateCSSValue(pool, style, counterStyle.Identifier); }, // custom-ident
-      [&](const CSSOMStringAtom &identifier)
-      { return style::CreateCSSValue(pool, style, identifier); }); // string
+    using css::specified::ListStyleType;
+    auto specified = krys::SwitchOn(
+      value, [](const css::keywords::None &) -> ListStyleType { return {css::keywords::None {}}; },
+      [](const css::computed::CounterStyle &counterStyle) -> ListStyleType
+      { return {counterStyle.Identifier}; },
+      [](const CSSOMStringAtom &string) -> ListStyleType { return {string}; });
+    return css::TypedValue<ListStyleType>::Create(krys::move(specified));
   }
 }

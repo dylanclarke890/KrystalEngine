@@ -735,6 +735,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp
   include/Krystal.Web/Css/Modules/Lists/ListsParsing.hpp
   include/Krystal.Web/Css/Modules/Lists/Specified/CounterDirectives.hpp
+  include/Krystal.Web/Css/Modules/Lists/Specified/ListStyleType.hpp
   include/Krystal.Web/Css/Modules/Masking/Computed/Clip.hpp
   include/Krystal.Web/Css/Modules/Masking/Computed/ClipPath.hpp
   include/Krystal.Web/Css/Modules/Masking/Computed/MaskBorder.hpp
@@ -1525,6 +1526,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Lists/Computed/ListStyleType.cpp
   src/Css/Modules/Lists/ListsParsing.cpp
   src/Css/Modules/Lists/Specified/CounterDirectives.cpp
+  src/Css/Modules/Lists/Specified/ListStyleType.cpp
   src/Css/Modules/Masking/Computed/Clip.cpp
   src/Css/Modules/Masking/Computed/ClipPath.cpp
   src/Css/Modules/Masking/Computed/MaskBorder.cpp

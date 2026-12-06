@@ -5245,8 +5245,10 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ListStyleType",
+        "parser-function": "ConsumeListStyleType",
         "parser-grammar": "<counter-style> | <string> | none",
-        "parser-exported": true
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-lists",
