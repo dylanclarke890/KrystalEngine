@@ -35,7 +35,6 @@
 #include "Krystal.Web/Css/Values/FunctionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
 #include <iterator>
 
 namespace krys::web::style
@@ -59,10 +58,6 @@ namespace krys::web::style
 
   template <typename ValueType>
   KRYS_NODISCARD const ValueType *RequiredDowncast(BuilderState &, const css::Value &) noexcept;
-
-  template <typename ValueType>
-  KRYS_NODISCARD Maybe<Pair<Ref<const ValueType>, Ref<const ValueType>>>
-    RequiredPairDowncast(BuilderState &, const css::Value &) noexcept;
 
   template <typename ValueType>
   struct TypedRequiredListIterator
@@ -162,28 +157,6 @@ namespace krys::web::style
       }
       return typedValue;
     }
-  }
-
-  template <typename ValueType>
-  inline Maybe<Pair<Ref<const ValueType>, Ref<const ValueType>>>
-    RequiredPairDowncast(BuilderState &builderState, const css::Value &value) noexcept
-  {
-    auto *pairValue = RequiredDowncast<css::ValuePair>(builderState, value);
-    if (!pairValue) KRYS_UNLIKELY
-    {
-      return null;
-    }
-    auto *firstValue = RequiredDowncast<ValueType>(builderState, pairValue->First());
-    if (!firstValue) KRYS_UNLIKELY
-    {
-      return null;
-    }
-    auto *secondValue = RequiredDowncast<ValueType>(builderState, pairValue->Second());
-    if (!secondValue) KRYS_UNLIKELY
-    {
-      return null;
-    }
-    return Pair<Ref<const ValueType>, Ref<const ValueType>> {ShareRef(*firstValue), ShareRef(*secondValue)};
   }
 
   template <typename ListType, typename ValueType, uint32 MinimumSize>

@@ -56,7 +56,6 @@
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/UnicodeRangeValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
 #include "Krystal.Web/Css/Values/ViewValue.hpp"
 #include "Krystal.Web/Dom/Events/EventTarget.hpp"
@@ -163,10 +162,6 @@ namespace krys::web::css
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<ValueList>(*this));
       }
-      case ValueType::ValuePair:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<ValuePair>(*this));
-      }
       case ValueType::VariableReference:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<VariableReferenceValue>(*this));
@@ -244,7 +239,7 @@ namespace krys::web::css
 
   void Value::CollectComputedStyleDependencies(css::ComputedStyleDependencies &dependencies) const noexcept
   {
-    // FIXME: Unclear why it's OK that we do not cover CSSValuePair, CSSQuadValue, CSSRectValue,
+    // FIXME: Unclear why it's OK that we do not cover CSSQuadValue, CSSRectValue,
     // CSSBorderImageSliceValue, CSSBorderImageWidthValue, and others here. Probably should use visitDerived
     // unless they don't allow the primitive values that can have dependencies. May want to base this on a
     // traverseValues or forEachValue function instead.

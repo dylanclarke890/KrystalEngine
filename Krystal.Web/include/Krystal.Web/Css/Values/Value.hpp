@@ -66,14 +66,14 @@ namespace krys::web::css
     {
       // Ordered to pack into three bytes.
       ValueType Type : EnumBitWidth<ValueType>;
-      /// @brief Used by the lists, `ValuePair` and `QuadValue`.
+      /// @brief Used by the lists and `QuadValue`.
       ValueSeparator Separator : EnumBitWidth<ValueSeparator> {ValueSeparator::Space};
       /// @brief Used by `PrimitiveValue`.
       detail::PrimitiveKind PrimitiveKind
         : EnumBitWidth<detail::PrimitiveKind> {detail::PrimitiveKind::Number};
       /// @brief The `initial` a declaration block fills in for a longhand that a shorthand left out.
       bool IsImplicitInitialValue : 1 {false};
-      /// @brief Used by `ValuePair` and `QuadValue`: whether equal values serialise as one.
+      /// @brief Used by `QuadValue`: whether equal values serialise as one.
       bool CoalesceIdenticalValues : 1 {true};
       /// @brief Used by `PrimitiveValue`.
       UnitType Unit : EnumBitWidth<UnitType> {UnitType::Unknown};
@@ -204,7 +204,7 @@ namespace krys::web::css
     KRYS_NODISCARD bool
       TraverseSubresources(const Func<bool(const CachedResource &)> &handler) const noexcept;
 
-    // Shortcuts into PrimitiveValue and ValuePair, defined with them.
+    // Shortcuts into PrimitiveValue, defined with it.
 
     /// @brief Whether this is a `PrimitiveValue` holding a keyword.
     KRYS_NODISCARD inline bool IsValueId() const noexcept;
@@ -214,12 +214,6 @@ namespace krys::web::css
 
     /// @brief Whether this is a `PrimitiveValue` holding a custom identifier.
     KRYS_NODISCARD inline bool IsCustomIdent() const noexcept;
-
-    /// @pre This is a `ValuePair`.
-    KRYS_NODISCARD inline const Value &First() const noexcept;
-
-    /// @pre This is a `ValuePair`.
-    KRYS_NODISCARD inline const Value &Second() const noexcept;
 
   protected:
     explicit Value(ValueType type) noexcept : _header {.Type = type}

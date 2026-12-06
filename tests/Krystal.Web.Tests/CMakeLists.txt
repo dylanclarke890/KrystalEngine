@@ -447,7 +447,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Types.cpp
   tests/Css/Values/UnicodeRangeValue.cpp
   tests/Css/Values/ValueList.cpp
-  tests/Css/Values/ValuePair.cpp
   tests/Css/Values/VariableReferenceValue.cpp
   tests/Css/Values/ViewValue.cpp
   tests/ResizeObserver/ResizeObserver.cpp

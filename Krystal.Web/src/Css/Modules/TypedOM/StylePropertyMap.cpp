@@ -35,7 +35,6 @@
 #include "Krystal.Web/Css/Values/QuadValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
 
 namespace krys::web
@@ -179,11 +178,7 @@ namespace krys::web
       return Exception {ExceptionCode::TypeError};
     }
 
-    // A pair or quad of equal values serialises as fewer, so its serialisation wouldn't represent it.
-    if (const auto *pair = DynamicDowncast<css::ValuePair>(*value); pair && pair->CanBeCoalesced())
-    {
-      return Exception {ExceptionCode::NotSupportedError};
-    }
+    // A quad of equal values serialises as fewer, so its serialisation wouldn't represent it.
     if (const auto *quad = DynamicDowncast<css::QuadValue>(*value); quad && quad->CanBeCoalesced())
     {
       return Exception {ExceptionCode::TypeError};

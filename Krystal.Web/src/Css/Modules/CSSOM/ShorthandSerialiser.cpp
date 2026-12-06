@@ -47,7 +47,6 @@
 #include "Krystal.Web/Css/Values/SideValues.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
 #include <algorithm>
 
@@ -675,14 +674,6 @@ namespace krys::web::css
       {
         auto result = GetValueId(index);
         return result && *result != ValueId::Invalid;
-      }
-
-      KRYS_NODISCARD bool IsPair(size_t index) const noexcept
-      {
-        // This returns false for implicit initial values that are pairs, which is OK for now.
-        krys_debug_assert(index < _shorthand.Size());
-        auto *value = _values[index].get();
-        return value && Is<ValuePair>(*value);
       }
 
       void Serialise(StringBuilder &builder, const SerialisationContext &context) const noexcept

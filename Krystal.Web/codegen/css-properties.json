@@ -10990,7 +10990,7 @@
         "parser-function": "ConsumeScrollbarColor",
         "parser-grammar": "auto | <color>{2}",
         "parser-grammar-unused": true,
-        "parser-grammar-unused-reason": "Needs support for non-coalescing ValuePair."
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-scrollbars",
@@ -11407,7 +11407,7 @@
           "parser-function": "ConsumeCounterStyleRange",
           "parser-grammar": "[ [ <integer> | infinite ]{2} ]# | auto",
           "parser-grammar-unused": true,
-          "parser-grammar-unused-reason": "Needs support for non-coalescing ValuePair and custom validation of lists."
+          "parser-grammar-unused-reason": "Parses into the strongly typed value."
         },
         "specification": {
           "module": "css-counter-styles",
@@ -12907,7 +12907,7 @@
       "grammar-function": "ConsumeSingleViewTimelineInsetItem",
       "grammar": "<single-view-timeline-inset>{1,2}",
       "grammar-unused": true,
-      "grammar-unused-reason": "Needs support for non-coalescing ValuePair.",
+      "grammar-unused-reason": "Parses into the strongly typed value.",
       "specification": {
         "module": "scroll-animations",
         "url": "https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-inset"

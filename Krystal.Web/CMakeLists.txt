@@ -1212,7 +1212,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Value.hpp
   include/Krystal.Web/Css/Values/ValueList.hpp
   include/Krystal.Web/Css/Values/ValueListBuilder.hpp
-  include/Krystal.Web/Css/Values/ValuePair.hpp
   include/Krystal.Web/Css/Values/ValuePool.hpp
   include/Krystal.Web/Css/Values/ValueSeparator.hpp
   include/Krystal.Web/Css/Values/ValueType.hpp
@@ -1794,7 +1793,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/UnicodeRangeValue.cpp
   src/Css/Values/Value.cpp
   src/Css/Values/ValueList.cpp
-  src/Css/Values/ValuePair.cpp
   src/Css/Values/ValuePool.cpp
   src/Css/Values/VariableReferenceValue.cpp
   src/Css/Values/ViewValue.cpp

@@ -30,7 +30,6 @@ namespace krys::web::css
     Typed,
     UnicodeRange,
     ValueList,
-    ValuePair,
     VariableReference,
     View,
   };
