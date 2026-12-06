@@ -32,6 +32,7 @@
 #include "Krystal.Web/Css/Modules/CSSOM/StylePropertiesInlines.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Grid/GridParsing.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridTemplateAreas.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
@@ -39,7 +40,6 @@
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Values/BorderImageWidthValue.hpp"
 #include "Krystal.Web/Css/Values/GridLineNamesValue.hpp"
-#include "Krystal.Web/Css/Values/GridTemplateAreasValue.hpp"
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
@@ -1539,8 +1539,9 @@ namespace krys::web::css
       auto columnsIndex = LonghandIndex(1, PropertyId::GridTemplateColumns);
       auto areasIndex = LonghandIndex(2, PropertyId::GridTemplateAreas);
 
-      auto *areasValue = DynamicDowncast<GridTemplateAreasValue>(LonghandValue(areasIndex));
-      if (!areasValue)
+      auto *areasValue =
+        DynamicDowncast<TypedValue<css::specified::GridTemplateAreas>>(LonghandValue(areasIndex));
+      if (!areasValue || areasValue->Get().IsNone())
       {
         if (IsLonghandValueNone(rowsIndex) && IsLonghandValueNone(columnsIndex))
         {
@@ -1620,7 +1621,7 @@ namespace krys::web::css
         else
         {
           result.Append(u8'"');
-          result.Append(areasValue->StringForRow(row));
+          result.Append(areasValue->Get().StringForRow(row));
           result.Append(u8'"');
           if (!isValidTrackSize(currentValue))
           {

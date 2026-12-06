@@ -33,6 +33,7 @@
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StylePropertiesInlines.hpp"
+#include "Krystal.Web/Css/Modules/FilterEffects/Specified/Filter.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
@@ -47,8 +48,6 @@
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Values/BoxShadowPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
-#include "Krystal.Web/Css/Values/EasingFunctionValue.hpp"
-#include "Krystal.Web/Css/Values/FilterValue.hpp"
 #include "Krystal.Web/Css/Values/ImageValue.hpp"
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
@@ -343,9 +342,9 @@ namespace krys::web
       }
       return Ref<CSSStyleValue>(transformValue.ReleaseValue());
     }
-    else if (const auto *filterValue = DynamicDowncast<css::FilterValue>(value))
+    else if (const auto *filterValue = DynamicDowncast<css::TypedValue<css::specified::Filter>>(value))
     {
-      return ReifyListOrNone(filterValue->GetFilter(), value);
+      return ReifyListOrNone(filterValue->Get(), value);
     }
     else if (const auto *boxShadowValue = DynamicDowncast<css::BoxShadowPropertyValue>(value))
     {
@@ -354,13 +353,6 @@ namespace krys::web
     else if (const auto *textShadowValue = DynamicDowncast<css::TextShadowPropertyValue>(value))
     {
       return ReifyListOrNone(textShadowValue->Shadow(), value);
-    }
-    else if (const auto *easingValue = DynamicDowncast<css::EasingFunctionValue>(value))
-    {
-      // A keyword easing function is that keyword.
-      return easingValue->GetEasingFunction().SwitchOn(
-        [&]<css::ValueId keyword>(css::KeywordValueConstant<keyword>) { return ReifyKeyword(keyword); },
-        [&](const auto &) { return CSSStyleValue::Create(ShareRefPtr(const_cast<css::Value *>(&value))); });
     }
     else if (const auto *valueList = DynamicDowncast<css::ValueList>(value))
     {

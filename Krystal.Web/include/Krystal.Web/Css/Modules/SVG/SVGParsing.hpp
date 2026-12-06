@@ -41,6 +41,10 @@ namespace krys::web::css
     // https://svgwg.org/svg2-draft/painting.html#PaintOrderProperty
     KRYS_NODISCARD RefPtr<Value> ConsumePaintOrder(TokenRange &tokens, PropertyParserState &state) noexcept;
 
+    // <'d'> = none | <path()>
+    // https://svgwg.org/svg2-draft/paths.html#TheDProperty
+    KRYS_NODISCARD RefPtr<Value> ConsumeD(TokenRange &tokens, PropertyParserState &state) noexcept;
+
     /// @brief Parses the `marker` shorthand into its longhands.
     // https://www.w3.org/TR/SVG/painting.html#MarkerProperty
     KRYS_NODISCARD bool ConsumeMarkerShorthand(TokenRange &tokens, PropertyParserState &state,

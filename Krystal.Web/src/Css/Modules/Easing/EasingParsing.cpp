@@ -35,7 +35,6 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/PercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/EasingFunctionValue.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -441,26 +440,9 @@ namespace krys::web::css::parse_property
 
   RefPtr<Value> ConsumeEasingFunction(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    // Avoid allocation of a EasingFunctionValue when the result is a just a value ID.
-    switch (tokens.Peek().ValueId())
-    {
-      case ValueId::Linear:
-      case ValueId::Ease:
-      case ValueId::EaseIn:
-      case ValueId::EaseOut:
-      case ValueId::EaseInOut:
-      {
-        return ConsumeIdent(tokens);
-      }
-      default:
-      {
-        break;
-      }
-    }
-
     if (auto value = ConsumeUnresolvedEasingFunction(tokens, state))
     {
-      return EasingFunctionValue::Create(krys::move(*value));
+      return TypedValue<css::specified::EasingFunction>::Create(krys::move(*value));
     }
 
     return {};

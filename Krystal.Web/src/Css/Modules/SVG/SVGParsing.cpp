@@ -25,6 +25,8 @@
 
 #include "Krystal.Web/Css/Modules/SVG/SVGParsing.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Modules/Shapes/ShapesParsing.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Specified/SVGPathData.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/LengthPercentageDefinitions.hpp"
@@ -40,6 +42,19 @@
 
 namespace krys::web::css::parse_property
 {
+  RefPtr<Value> ConsumeD(TokenRange &tokens, PropertyParserState &) noexcept
+  {
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    {
+      return TypedValue<css::specified::SVGPathData>::Create(css::specified::SVGPathData {keywords::None {}});
+    }
+    if (auto path = ConsumePathFunction(tokens))
+    {
+      return TypedValue<css::specified::SVGPathData>::Create(css::specified::SVGPathData {krys::move(*path)});
+    }
+    return nullptr;
+  }
+
   RefPtr<Value> ConsumePaintOrder(TokenRange &tokens, PropertyParserState &) noexcept
   {
     // <'paint-order'> = normal | [ fill || stroke || markers ]

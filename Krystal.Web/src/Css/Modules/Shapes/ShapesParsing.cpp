@@ -39,7 +39,6 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/Quads.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Values/PathValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
@@ -1292,28 +1291,26 @@ namespace krys::web::css::parse_property
     return result;
   }
 
-  RefPtr<Value> ConsumePath(TokenRange &tokens, PropertyParserState &) noexcept
+  Maybe<css::specified::PathFunction> ConsumePathFunction(TokenRange &tokens) noexcept
   {
     // <path()> = path( <'fill-rule'>? , <string> )
     // https://drafts.csswg.org/css-shapes/#funcdef-basic-shape-path
 
-    if (tokens.Peek().Type() != TokenType::Function)
+    if (tokens.Peek().Type() != TokenType::Function || tokens.Peek().FunctionId() != ValueId::Path)
     {
-      return nullptr;
-    }
-    if (tokens.Peek().FunctionId() != ValueId::Path)
-    {
-      return nullptr;
+      return null;
     }
 
-    auto args = ConsumeFunction(tokens);
+    auto rangeCopy = tokens;
+    auto args = ConsumeFunction(rangeCopy);
     auto result = ConsumeBasicShapePathFunctionParameters(args, {});
     if (!result || !args.IsAtEnd())
     {
-      return nullptr;
+      return null;
     }
 
-    return PathValue::Create(css::specified::PathFunction {.Parameters = krys::move(*result)});
+    tokens = rangeCopy;
+    return css::specified::PathFunction {.Parameters = krys::move(*result)};
   }
 
   namespace

@@ -26,6 +26,7 @@
 
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Modules/Grid/Specified/GridNamedAreaMap.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
@@ -67,8 +68,17 @@ namespace krys::web::css::specified
       return visitor(Map);
     }
 
+    /// @brief Row @p row as its string: the names of its cells, an unnamed one as `.`.
+    KRYS_NODISCARD CSSOMString StringForRow(size_t row) const noexcept;
+
     KRYS_NODISCARD bool operator==(const GridTemplateAreas &) const noexcept = default;
   };
+}
+
+namespace krys::web::css
+{
+  // Instantiated in GridTemplateAreas.cpp.
+  extern template class TypedValue<specified::GridTemplateAreas>;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::GridTemplateAreas)

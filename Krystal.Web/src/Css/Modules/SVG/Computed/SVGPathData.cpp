@@ -32,8 +32,8 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Specified/SVGPathData.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/PathValue.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
@@ -44,36 +44,24 @@ namespace krys::web::style
     CSSValueConversion<css::computed::SVGPathData>::operator()(BuilderState &state,
                                                                const css::Value &value) noexcept
   {
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      if (primitiveValue->ValueId() == css::ValueId::None)
-      {
-        return css::keywords::None {};
-      }
-
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::None {};
-    }
-
-    auto *pathValue = RequiredDowncast<css::PathValue>(state, value);
-    if (!pathValue)
-    {
-      return css::keywords::None {};
-    }
-
-    return ConvertToStyle(pathValue->GetPath(), state);
+    return krys::SwitchOn(
+      Downcast<css::TypedValue<css::specified::SVGPathData>>(value).Get().Value,
+      [](const css::keywords::None &keyword) -> css::computed::SVGPathData { return keyword; },
+      [&](const css::specified::PathFunction &path) -> css::computed::SVGPathData
+      { return ConvertToStyle(path, state); });
   }
 
   Ref<css::Value>
-    CSSValueCreation<css::computed::SVGPathData>::operator()(css::ValuePool &pool, const RenderStyle &style,
+    CSSValueCreation<css::computed::SVGPathData>::operator()(css::ValuePool &, const RenderStyle &style,
                                                              const css::computed::SVGPathData &value) noexcept
   {
+    using TypedPathData = css::TypedValue<css::specified::SVGPathData>;
     if (value.IsNone())
     {
-      return CreateCSSValue(pool, style, css::keywords::None {});
+      return TypedPathData::Create(css::specified::SVGPathData {css::keywords::None {}});
     }
-    return css::PathValue::Create(
-      ConvertToCSS(*value.TryPath(), style, css::computed::PathConversion::ForceAbsolute));
+    return TypedPathData::Create(css::specified::SVGPathData {
+      ConvertToCSS(*value.TryPath(), style, css::computed::PathConversion::ForceAbsolute)});
   }
 
   // MARK: - Serialization

@@ -31,6 +31,7 @@
 #include "Krystal.Web/Css/Modules/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Modules/Grid/Computed/GridPosition.hpp"
 #include "Krystal.Web/Css/Modules/Grid/Specified/GridNamedAreaMap.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridTemplateAreas.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/IntegerDefinitions.hpp"
@@ -45,7 +46,6 @@
 #include "Krystal.Web/Css/Values/GridIntegerRepeatValue.hpp"
 #include "Krystal.Web/Css/Values/GridLineNamesValue.hpp"
 #include "Krystal.Web/Css/Values/GridLineValue.hpp"
-#include "Krystal.Web/Css/Values/GridTemplateAreasValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SubgridValue.hpp"
 
@@ -621,9 +621,10 @@ namespace krys::web::css::parse_property
 
   RefPtr<Value> ConsumeGridTemplateAreas(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    if (tokens.Peek().ValueId() == ValueId::None)
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return ConsumeIdent(tokens);
+      return TypedValue<css::specified::GridTemplateAreas>::Create(
+        css::specified::GridTemplateAreas {keywords::None {}});
     }
 
     css::specified::GridNamedAreaMap map;
@@ -641,7 +642,8 @@ namespace krys::web::css::parse_property
       return nullptr;
     }
 
-    return GridTemplateAreasValue::Create({krys::move(map)});
+    return TypedValue<css::specified::GridTemplateAreas>::Create(
+      css::specified::GridTemplateAreas {krys::move(map)});
   }
 
   RefPtr<Value> ConsumeGridAutoFlow(TokenRange &tokens, PropertyParserState &) noexcept
@@ -732,7 +734,8 @@ namespace krys::web::css::parse_property
       result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateColumns,
                                             PrimitiveValue::Create(ValueId::None));
       result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateAreas,
-                                            PrimitiveValue::Create(ValueId::None));
+                                            TypedValue<css::specified::GridTemplateAreas>::Create(
+                                              css::specified::GridTemplateAreas {keywords::None {}}));
 
       return true;
     }
@@ -759,7 +762,8 @@ namespace krys::web::css::parse_property
       result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateRows, krys::move(rowsValue));
       result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateColumns, krys::move(columnsValue));
       result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateAreas,
-                                            PrimitiveValue::Create(ValueId::None));
+                                            TypedValue<css::specified::GridTemplateAreas>::Create(
+                                              css::specified::GridTemplateAreas {keywords::None {}}));
 
       return true;
     }
@@ -843,7 +847,8 @@ namespace krys::web::css::parse_property
                                           ValueList::CreateSpaceSeparated(krys::move(templateRows)));
     result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateColumns, krys::move(columnsValue));
     result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateAreas,
-                                          GridTemplateAreasValue::Create({krys::move(gridAreaMap)}));
+                                          TypedValue<css::specified::GridTemplateAreas>::Create(
+                                            css::specified::GridTemplateAreas {krys::move(gridAreaMap)}));
 
     return true;
   }
@@ -992,7 +997,8 @@ namespace krys::web::css::parse_property
                                           krys::move(templateColumns));
     result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateRows, krys::move(templateRows));
     result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateAreas,
-                                          PrimitiveValue::Create(ValueId::None));
+                                          TypedValue<css::specified::GridTemplateAreas>::Create(
+                                            css::specified::GridTemplateAreas {keywords::None {}}));
     result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoFlow, krys::move(gridAutoFlow));
     result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoColumns, krys::move(autoColumnsValue));
     result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoRows, krys::move(autoRowsValue));

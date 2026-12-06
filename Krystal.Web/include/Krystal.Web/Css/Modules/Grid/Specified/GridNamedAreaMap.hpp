@@ -65,4 +65,15 @@ namespace krys::web::css
     void operator()(StringBuilder &builder, const SerialisationContext &context,
                     const specified::GridNamedAreaMap &value) noexcept;
   };
+
+  /// @brief Area names hold no `Value`s.
+  template <>
+  struct ValueChildrenVisitor<specified::GridNamedAreaMap>
+  {
+    KRYS_NODISCARD constexpr IterationStatus operator()(KRYS_NOESCAPE const Func<IterationStatus(Value &)> &,
+                                                        const specified::GridNamedAreaMap &) noexcept
+    {
+      return IterationStatus::Continue;
+    }
+  };
 }

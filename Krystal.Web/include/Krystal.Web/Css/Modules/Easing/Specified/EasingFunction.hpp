@@ -29,6 +29,7 @@
 #include "Krystal.Web/Css/Modules/Easing/Specified/LinearEasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Easing/Specified/SpringEasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Easing/Specified/StepsEasingFunction.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 
 namespace krys::web::css::specified
 {
@@ -61,6 +62,12 @@ namespace krys::web::css::specified
 
     KRYS_NODISCARD constexpr bool operator==(const EasingFunction &) const noexcept = default;
   };
+}
+
+namespace krys::web::css
+{
+  // Instantiated in EasingFunction.cpp, with the serialisation and visitation of the types it holds.
+  extern template class TypedValue<specified::EasingFunction>;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::EasingFunction)

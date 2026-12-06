@@ -34,7 +34,6 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
-#include "Krystal.Web/Css/Values/PathValue.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathUtilities.hpp"
 
@@ -134,13 +133,6 @@ namespace krys::web::style
     return {.FillRule = ConvertToStyle(value.FillRule, state),
             .Data = ConvertToStyle(value.Data, state),
             .Zoom = zoom.value_or(state.Style().UsedZoom())};
-  }
-
-  Ref<css::Value> CSSValueCreation<css::computed::PathFunction>::operator()(
-    css::ValuePool &, const RenderStyle &style, const css::computed::PathFunction &value,
-    css::computed::PathConversion conversion) noexcept
-  {
-    return css::PathValue::Create(ConvertToCSS(value, style, conversion));
   }
 
   // MARK: - Serialization

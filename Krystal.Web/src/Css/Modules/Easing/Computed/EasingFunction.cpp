@@ -34,7 +34,6 @@
 #include "Krystal.Web/Css/Modules/Easing/Computed/StepsEasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Easing/Specified/EasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/EasingFunctionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 
 namespace krys::web::css::computed
@@ -123,42 +122,11 @@ namespace krys::web::style
       .Value;
   }
 
-  /// @brief The easing a keyword gives; empty if @p valueId isn't one.
-  KRYS_NODISCARD static Maybe<css::computed::EasingFunction>
-    EasingFunctionForValueId(css::ValueId valueId) noexcept
-  {
-    switch (valueId)
-    {
-      case css::ValueId::Linear: return css::computed::EasingFunction {TimingFunction {}};
-      case css::ValueId::Ease:
-        return css::computed::EasingFunction::FromKeyword(css::computed::CubicBezierKeyword::Ease);
-      case css::ValueId::EaseIn:
-        return css::computed::EasingFunction::FromKeyword(css::computed::CubicBezierKeyword::EaseIn);
-      case css::ValueId::EaseOut:
-        return css::computed::EasingFunction::FromKeyword(css::computed::CubicBezierKeyword::EaseOut);
-      case css::ValueId::EaseInOut:
-        return css::computed::EasingFunction::FromKeyword(css::computed::CubicBezierKeyword::EaseInOut);
-      case css::ValueId::StepStart:
-        return css::computed::EasingFunction {StepsTimingFunction {1, StepPosition::Start}};
-      case css::ValueId::StepEnd:
-        return css::computed::EasingFunction {StepsTimingFunction {1, StepPosition::End}};
-      default: return null;
-    }
-  }
-
   Maybe<TimingFunction> CreateTimingFunctionDeprecated(const css::Value &value) noexcept
   {
-    if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
+    if (const auto *easing = DynamicDowncast<css::TypedValue<css::specified::EasingFunction>>(value))
     {
-      if (auto function = EasingFunctionForValueId(primitiveValue->ValueId()))
-      {
-        return krys::move(function->Value);
-      }
-      return null;
-    }
-    if (const auto *easingFunctionValue = DynamicDowncast<css::EasingFunctionValue>(value))
-    {
-      return CreateTimingFunctionDeprecated(easingFunctionValue->GetEasingFunction());
+      return CreateTimingFunctionDeprecated(easing->Get());
     }
     return null;
   }
@@ -275,26 +243,14 @@ namespace krys::web::style
     CSSValueConversion<css::computed::EasingFunction>::operator()(BuilderState &state,
                                                                   const css::Value &value) noexcept
   {
-    if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      if (auto function = EasingFunctionForValueId(primitiveValue->ValueId()))
-      {
-        return krys::move(*function);
-      }
-    }
-    else if (const auto *easingFunctionValue = DynamicDowncast<css::EasingFunctionValue>(value))
-    {
-      return CreateEasingFunction(state, easingFunctionValue->GetEasingFunction());
-    }
-
-    state.SetCurrentPropertyInvalidAtComputedValueTime();
-    return {TimingFunction {}};
+    return CreateEasingFunction(state,
+                                Downcast<css::TypedValue<css::specified::EasingFunction>>(value).Get());
   }
 
   Ref<css::Value> CSSValueCreation<css::computed::EasingFunction>::operator()(
     css::ValuePool &, const RenderStyle &style, const css::computed::EasingFunction &value) noexcept
   {
-    return css::EasingFunctionValue::Create(ToCSSEasingFunction(value, style));
+    return css::TypedValue<css::specified::EasingFunction>::Create(ToCSSEasingFunction(value, style));
   }
 
   // MARK: - Serialization

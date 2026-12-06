@@ -22,7 +22,7 @@
 #include "Krystal.Web/Svg/Elements/SVGPathElement.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/PathComputation.hpp"
-#include "Krystal.Web/Css/Values/PathValue.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Specified/SVGPathData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGPath.hpp"
@@ -198,10 +198,11 @@ namespace krys::web
     // the path data to be parsed again and path data can be unwieldy.
     auto property = CssPropertyIdForSVGAttributeName(SVGNames::DAttr().LocalName(), null);
     // The fill rule value passed here is not relevant for the `d` property.
-    auto cssPathValue = css::PathValue::Create(css::specified::PathFunction {
-      .Parameters = css::specified::Path {
-        .FillRule = css::specified::FillRule {css::keywords::Nonzero {}},
-        .Data = css::specified::Path::PathData {.ByteStream = _pathSegList->CurrentPathByteStream()}}});
+    auto cssPathValue = css::TypedValue<css::specified::SVGPathData>::Create(
+      css::specified::SVGPathData {css::specified::PathFunction {
+        .Parameters = css::specified::Path {
+          .FillRule = css::specified::FillRule {css::keywords::Nonzero {}},
+          .Data = css::specified::Path::PathData {.ByteStream = _pathSegList->CurrentPathByteStream()}}}});
     AddPropertyToPresentationalHintStyle(style, property, krys::move(cssPathValue));
   }
 

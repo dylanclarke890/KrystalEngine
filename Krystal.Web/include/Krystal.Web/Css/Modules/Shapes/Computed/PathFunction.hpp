@@ -129,14 +129,6 @@ namespace krys::web::style
                                                             const BuilderState &) noexcept;
   };
 
-  template <>
-  struct CSSValueCreation<css::computed::PathFunction>
-  {
-    KRYS_NODISCARD Ref<css::Value>
-      operator()(css::ValuePool &, const RenderStyle &, const css::computed::PathFunction &,
-                 css::computed::PathConversion = css::computed::PathConversion::None) noexcept;
-  };
-
   // MARK: - Serialization
 
   template <>

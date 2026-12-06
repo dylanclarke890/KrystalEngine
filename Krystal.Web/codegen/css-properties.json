@@ -4419,7 +4419,10 @@
         "render-style-storage-path": ["_svgStyle", "LayoutData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGPathData",
-        "parser-grammar": "none | <path()>"
+        "parser-function": "ConsumeD",
+        "parser-grammar": "none | <path()>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "svg",

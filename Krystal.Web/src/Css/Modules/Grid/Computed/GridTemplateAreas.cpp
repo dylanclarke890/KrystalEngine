@@ -26,7 +26,6 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/GridTemplateAreasValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include <algorithm>
 
@@ -61,31 +60,32 @@ namespace krys::web::style
 
   // MARK: - Conversion
   css::computed::GridTemplateAreas
-    CSSValueConversion<css::computed::GridTemplateAreas>::operator()(BuilderState &state,
+    CSSValueConversion<css::computed::GridTemplateAreas>::operator()(BuilderState &,
                                                                      const css::Value &value) noexcept
   {
-    if (value.ValueId() == css::ValueId::None)
+    const auto &areas = Downcast<css::TypedValue<css::specified::GridTemplateAreas>>(value).Get();
+    if (areas.IsNone())
     {
       return css::keywords::None {};
     }
-
-    auto *gridTemplateAreasValue = RequiredDowncast<css::GridTemplateAreasValue>(state, value);
-    if (!gridTemplateAreasValue)
-    {
-      return css::keywords::None {};
-    }
-
-    return css::computed::GridTemplateAreas {gridTemplateAreasValue->Areas().Map};
+    return css::computed::GridTemplateAreas {areas.Map};
   }
 
   Ref<css::Value> CSSValueCreation<css::computed::GridTemplateAreas>::operator()(
-    css::ValuePool &pool, const RenderStyle &style, const css::computed::GridTemplateAreas &value) noexcept
+    css::ValuePool &, const RenderStyle &, const css::computed::GridTemplateAreas &value) noexcept
   {
     return krys::SwitchOn(
-      value, [&](const css::keywords::None &keyword) -> Ref<css::Value>
-      { return CreateCSSValue(pool, style, keyword); },
+      value,
+      [&](const css::keywords::None &keyword) -> Ref<css::Value>
+      {
+        return css::TypedValue<css::specified::GridTemplateAreas>::Create(
+          css::specified::GridTemplateAreas {keyword});
+      },
       [&](const css::computed::GridNamedAreaMap &map) -> Ref<css::Value>
-      { return css::GridTemplateAreasValue::Create(css::specified::GridTemplateAreas {map}); });
+      {
+        return css::TypedValue<css::specified::GridTemplateAreas>::Create(
+          css::specified::GridTemplateAreas {map});
+      });
   }
 
   // MARK: - Serialization

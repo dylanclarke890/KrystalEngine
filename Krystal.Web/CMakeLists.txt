@@ -863,6 +863,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/FillStroke/Computed/SVGStrokeDashoffset.hpp
   include/Krystal.Web/Css/Modules/SVG/Computed/TextAnchor.hpp
   include/Krystal.Web/Css/Modules/SVG/Computed/VectorEffect.hpp
+  include/Krystal.Web/Css/Modules/SVG/Specified/SVGPathData.hpp
   include/Krystal.Web/Css/Modules/SVG/SVGParsing.hpp
   include/Krystal.Web/Css/Modules/Syntax/AtRuleId.hpp
   include/Krystal.Web/Css/Modules/Syntax/InputStream.hpp
@@ -1156,9 +1157,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/CrossFadeValue.hpp
   include/Krystal.Web/Css/Values/CursorImageValue.hpp
   include/Krystal.Web/Css/Values/CustomPropertyValue.hpp
-  include/Krystal.Web/Css/Values/EasingFunctionValue.hpp
   include/Krystal.Web/Css/Values/FilterImageValue.hpp
-  include/Krystal.Web/Css/Values/FilterValue.hpp
   include/Krystal.Web/Css/Values/FontFaceSrcValue.hpp
   include/Krystal.Web/Css/Values/FontFeatureValue.hpp
   include/Krystal.Web/Css/Values/FontStyleRangeValue.hpp
@@ -1170,14 +1169,12 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/GridIntegerRepeatValue.hpp
   include/Krystal.Web/Css/Values/GridLineNamesValue.hpp
   include/Krystal.Web/Css/Values/GridLineValue.hpp
-  include/Krystal.Web/Css/Values/GridTemplateAreasValue.hpp
   include/Krystal.Web/Css/Values/ImageSetOptionValue.hpp
   include/Krystal.Web/Css/Values/ImageSetValue.hpp
   include/Krystal.Web/Css/Values/ImageValue.hpp
   include/Krystal.Web/Css/Values/NoConversionDataRequiredTag.hpp
   include/Krystal.Web/Css/Values/OffsetRotateValue.hpp
   include/Krystal.Web/Css/Values/PaintImageValue.hpp
-  include/Krystal.Web/Css/Values/PathValue.hpp
   include/Krystal.Web/Css/Values/PendingSubstitutionValue.hpp
   include/Krystal.Web/Css/Values/PositionValue.hpp
   include/Krystal.Web/Css/Values/PrimitiveValue.hpp
@@ -1390,6 +1387,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Easing/Computed/SpringEasingFunction.cpp
   src/Css/Modules/Easing/Computed/StepsEasingFunction.cpp
   src/Css/Modules/Easing/EasingParsing.cpp
+  src/Css/Modules/Easing/Specified/EasingFunction.cpp
   src/Css/Modules/FillStroke/Computed/StrokeWidth.cpp
   src/Css/Modules/FillStroke/FillStrokeParsing.cpp
   src/Css/Modules/FilterEffects/Computed/BlurFunction.cpp
@@ -1405,6 +1403,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/FilterEffects/Computed/SaturateFunction.cpp
   src/Css/Modules/FilterEffects/Computed/SepiaFunction.cpp
   src/Css/Modules/FilterEffects/FilterEffectsParsing.cpp
+  src/Css/Modules/FilterEffects/Specified/Filter.cpp
   src/Css/Modules/Flexbox/Computed/FlexBasis.cpp
   src/Css/Modules/Flexbox/FlexboxParsing.cpp
   src/Css/Modules/Fonts/Computed/FontFamily.cpp
@@ -1445,6 +1444,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Grid/GridParsing.cpp
   src/Css/Modules/Grid/GridPositionsResolver.cpp
   src/Css/Modules/Grid/Specified/GridNamedAreaMap.cpp
+  src/Css/Modules/Grid/Specified/GridTemplateAreas.cpp
   src/Css/Modules/HighlightApi/Highlight.cpp
   src/Css/Modules/HighlightApi/HighlightRegistry.cpp
   src/Css/Modules/Images/Computed/Gradient.cpp
@@ -1559,6 +1559,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/SVG/Computed/SVGPathData.cpp
   src/Css/Modules/FillStroke/Computed/SVGStrokeDasharray.cpp
   src/Css/Modules/FillStroke/Computed/SVGStrokeDashoffset.cpp
+  src/Css/Modules/SVG/Specified/SVGPathData.cpp
   src/Css/Modules/SVG/SVGParsing.cpp
   src/Css/Modules/Syntax/AtRuleId.cpp
   src/Css/Modules/Syntax/Parser.cpp
@@ -1719,9 +1720,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/CrossFadeValue.cpp
   src/Css/Values/CursorImageValue.cpp
   src/Css/Values/CustomPropertyValue.cpp
-  src/Css/Values/EasingFunctionValue.cpp
   src/Css/Values/FilterImageValue.cpp
-  src/Css/Values/FilterValue.cpp
   src/Css/Values/FontFaceSrcValue.cpp
   src/Css/Values/FontFeatureValue.cpp
   src/Css/Values/FontStyleRangeValue.cpp
@@ -1733,13 +1732,11 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/GridIntegerRepeatValue.cpp
   src/Css/Values/GridLineNamesValue.cpp
   src/Css/Values/GridLineValue.cpp
-  src/Css/Values/GridTemplateAreasValue.cpp
   src/Css/Values/ImageSetOptionValue.cpp
   src/Css/Values/ImageSetValue.cpp
   src/Css/Values/ImageValue.cpp
   src/Css/Values/OffsetRotateValue.cpp
   src/Css/Values/PaintImageValue.cpp
-  src/Css/Values/PathValue.cpp
   src/Css/Values/PendingSubstitutionValue.cpp
   src/Css/Values/PositionValue.cpp
   src/Css/Values/PrimitiveValue.cpp

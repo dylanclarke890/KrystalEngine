@@ -39,9 +39,7 @@
 #include "Krystal.Web/Css/Values/CrossFadeValue.hpp"
 #include "Krystal.Web/Css/Values/CursorImageValue.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
-#include "Krystal.Web/Css/Values/EasingFunctionValue.hpp"
 #include "Krystal.Web/Css/Values/FilterImageValue.hpp"
-#include "Krystal.Web/Css/Values/FilterValue.hpp"
 #include "Krystal.Web/Css/Values/FontFaceSrcValue.hpp"
 #include "Krystal.Web/Css/Values/FontFeatureValue.hpp"
 #include "Krystal.Web/Css/Values/FontStyleRangeValue.hpp"
@@ -53,13 +51,11 @@
 #include "Krystal.Web/Css/Values/GridIntegerRepeatValue.hpp"
 #include "Krystal.Web/Css/Values/GridLineNamesValue.hpp"
 #include "Krystal.Web/Css/Values/GridLineValue.hpp"
-#include "Krystal.Web/Css/Values/GridTemplateAreasValue.hpp"
 #include "Krystal.Web/Css/Values/ImageSetOptionValue.hpp"
 #include "Krystal.Web/Css/Values/ImageSetValue.hpp"
 #include "Krystal.Web/Css/Values/ImageValue.hpp"
 #include "Krystal.Web/Css/Values/OffsetRotateValue.hpp"
 #include "Krystal.Web/Css/Values/PaintImageValue.hpp"
-#include "Krystal.Web/Css/Values/PathValue.hpp"
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
 #include "Krystal.Web/Css/Values/PositionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
@@ -124,17 +120,9 @@ namespace krys::web::css
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<CustomPropertyValue>(*this));
       }
-      case ValueType::EasingFunction:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<EasingFunctionValue>(*this));
-      }
       case ValueType::FilterImage:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<FilterImageValue>(*this));
-      }
-      case ValueType::Filter:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<FilterValue>(*this));
       }
       case ValueType::FontFaceSrcLocal:
       {
@@ -184,10 +172,6 @@ namespace krys::web::css
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<GridLineValue>(*this));
       }
-      case ValueType::GridTemplateAreas:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<GridTemplateAreasValue>(*this));
-      }
       case ValueType::Image:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<ImageValue>(*this));
@@ -203,10 +187,6 @@ namespace krys::web::css
       case ValueType::OffsetRotate:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<OffsetRotateValue>(*this));
-      }
-      case ValueType::Path:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<PathValue>(*this));
       }
       case ValueType::PendingSubstitution:
       {

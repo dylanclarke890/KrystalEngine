@@ -41,7 +41,6 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/FilterValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
@@ -501,7 +500,7 @@ namespace krys::web::css::parse_property
   {
     if (auto property = ConsumeUnresolvedFilter(tokens, state))
     {
-      return FilterValue::Create({krys::move(*property)});
+      return TypedValue<css::specified::Filter>::Create(krys::move(*property));
     }
 
     return nullptr;

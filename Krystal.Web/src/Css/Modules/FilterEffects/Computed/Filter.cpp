@@ -23,6 +23,7 @@
  */
 
 #include "Krystal.Web/Css/Modules/FilterEffects/Computed/Filter.hpp"
+#include "Krystal.Web/Css/Modules/FilterEffects/Specified/Filter.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
@@ -38,7 +39,6 @@
 #include "Krystal.Web/Css/Modules/FilterEffects/Computed/SaturateFunction.hpp"
 #include "Krystal.Web/Css/Modules/FilterEffects/Computed/SepiaFunction.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/FilterValue.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterFunctions.hpp"
@@ -152,25 +152,14 @@ namespace krys::web::style
     CSSValueConversion<css::computed::Filter>::operator()(BuilderState &state,
                                                           const css::Value &value) noexcept
   {
-    if (value.ValueId() == css::ValueId::None)
-    {
-      return css::keywords::None {};
-    }
-
-    const auto *filter = RequiredDowncast<css::FilterValue>(state, value);
-    if (!filter)
-    {
-      return css::keywords::None {};
-    }
-
-    return ConvertToStyle(filter->GetFilter(), state);
+    return ConvertToStyle(Downcast<css::TypedValue<css::specified::Filter>>(value).Get(), state);
   }
 
   Ref<css::Value>
     CSSValueCreation<css::computed::Filter>::operator()(css::ValuePool &, const RenderStyle &style,
                                                         const css::computed::Filter &value) noexcept
   {
-    return css::FilterValue::Create(ConvertToCSS(value, style));
+    return css::TypedValue<css::specified::Filter>::Create(ConvertToCSS(value, style));
   }
 
   // MARK: - Serialization

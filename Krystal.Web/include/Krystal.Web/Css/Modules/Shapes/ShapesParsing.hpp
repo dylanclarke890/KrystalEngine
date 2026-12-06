@@ -58,7 +58,7 @@ namespace krys::web::css
 
     // <path()> = path( <'fill-rule'>? , <string> )
     // https://drafts.csswg.org/css-shapes/#funcdef-basic-shape-path
-    KRYS_NODISCARD RefPtr<Value> ConsumePath(TokenRange &tokens, PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::PathFunction> ConsumePathFunction(TokenRange &tokens) noexcept;
 
     // <'shape-outside'> = none | [ <basic-shape> || <shape-box> ] | <image>
     // https://drafts.csswg.org/css-shapes/#propdef-shape-outside
