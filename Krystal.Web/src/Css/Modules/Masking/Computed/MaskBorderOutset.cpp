@@ -25,12 +25,13 @@
 
 #include "Krystal.Web/Css/Modules/Masking/Computed/MaskBorderOutset.hpp"
 
+#include "Krystal.Web/Css/Modules/Borders/Specified/BorderImageOutset.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/QuadValue.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
@@ -39,50 +40,33 @@ namespace krys::web::style
   using namespace css::literals;
 
   // MARK: - Conversion
-  KRYS_NODISCARD static css::computed::MaskBorderOutsetValue
-    ConvertMaskBorderOutsetValue(BuilderState &state, const css::Value &value) noexcept
-  {
-    auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
-    {
-      return css::computed::MaskBorderOutsetValue {0_css_number};
-    }
-
-    if (primitiveValue->IsNumber())
-    {
-      return ConvertCSSValueToStyle<css::computed::MaskBorderOutsetValue::Number>(state, *primitiveValue);
-    }
-    return ConvertCSSValueToStyle<css::computed::MaskBorderOutsetValue::Length>(state, *primitiveValue);
-  }
-
   css::computed::MaskBorderOutset
     CSSValueConversion<css::computed::MaskBorderOutset>::operator()(BuilderState &state,
                                                                     const css::Value &value) noexcept
   {
-    if (auto *quadValue = DynamicDowncast<css::QuadValue>(value))
+    auto &outset = Downcast<css::TypedValue<css::specified::BorderImageOutset>>(value).Get();
+    auto convert =
+      [&](const css::specified::BorderImageOutsetValue &edge) -> css::computed::MaskBorderOutsetValue
     {
-      auto &quad = quadValue->Sides();
-      return css::computed::MaskBorderOutset {
-        ConvertMaskBorderOutsetValue(state, *quad.Top),
-        ConvertMaskBorderOutsetValue(state, *quad.Right),
-        ConvertMaskBorderOutsetValue(state, *quad.Bottom),
-        ConvertMaskBorderOutsetValue(state, *quad.Left),
-      };
-    }
-
-    // Values coming from CSS Typed OM may not have been converted to a Quad.
-    return ConvertMaskBorderOutsetValue(state, value);
+      return krys::SwitchOn(edge, [&](const auto &numeric) -> css::computed::MaskBorderOutsetValue
+                            { return ConvertToStyle(numeric, state); });
+    };
+    return css::computed::MaskBorderOutset {convert(outset.Values.Top()), convert(outset.Values.Right()),
+                                            convert(outset.Values.Bottom()), convert(outset.Values.Left())};
   }
 
   Ref<css::Value> CSSValueCreation<css::computed::MaskBorderOutset>::operator()(
-    css::ValuePool &pool, const RenderStyle &style, const css::computed::MaskBorderOutset &value) noexcept
+    css::ValuePool &, const RenderStyle &style, const css::computed::MaskBorderOutset &value) noexcept
   {
-    return css::QuadValue::Create({
-      CreateCSSValue(pool, style, value.Values.Top()),
-      CreateCSSValue(pool, style, value.Values.Right()),
-      CreateCSSValue(pool, style, value.Values.Bottom()),
-      CreateCSSValue(pool, style, value.Values.Left()),
-    });
+    auto convert =
+      [&](const css::computed::MaskBorderOutsetValue &edge) -> css::specified::BorderImageOutsetValue
+    {
+      return edge.SwitchOn([&](const auto &numeric) -> css::specified::BorderImageOutsetValue
+                           { return ConvertToCSS(numeric, style); });
+    };
+    return css::TypedValue<css::specified::BorderImageOutset>::Create(
+      css::specified::BorderImageOutset {{convert(value.Values.Top()), convert(value.Values.Right()),
+                                          convert(value.Values.Bottom()), convert(value.Values.Left())}});
   }
 
   // MARK: - Blending

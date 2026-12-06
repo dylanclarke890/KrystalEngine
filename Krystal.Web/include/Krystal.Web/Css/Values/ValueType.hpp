@@ -8,8 +8,6 @@ namespace krys::web::css
   enum class ValueType : uint8
   {
     Attr,
-    BorderImageSlice,
-    BorderImageWidth,
     Counter,
     CrossFade,
     CursorImage,

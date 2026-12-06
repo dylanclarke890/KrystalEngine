@@ -2888,8 +2888,10 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::BorderImageOutset",
-        "parser-grammar": "[ <number [0,inf]> | <length [0,inf]> ]{1,4}@(type=QuadValue no-single-item-opt)",
-        "parser-exported": true
+        "parser-function": "ConsumeBorderImageOutset",
+        "parser-grammar": "[ <number [0,inf]> | <length [0,inf]> ]{1,4}",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-borders",
@@ -2912,8 +2914,10 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::BorderImageRepeat",
-        "parser-grammar": "[ stretch | repeat | round | space ]{1,2}@(type=ValuePair default=previous)",
-        "parser-exported": true
+        "parser-function": "ConsumeBorderImageRepeat",
+        "parser-grammar": "[ stretch | repeat | round | space ]{1,2}",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-borders",
@@ -5576,7 +5580,10 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MaskBorderOutset",
-        "parser-grammar": "[ <number [0,inf]> | <length [0,inf]> ]{1,4}@(type=QuadValue no-single-item-opt)"
+        "parser-function": "ConsumeBorderImageOutset",
+        "parser-grammar": "[ <number [0,inf]> | <length [0,inf]> ]{1,4}",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-masking",
@@ -5598,7 +5605,10 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MaskBorderRepeat",
-        "parser-grammar": "[ stretch | repeat | round | space ]{1,2}@(type=ValuePair default=previous)"
+        "parser-function": "ConsumeBorderImageRepeat",
+        "parser-grammar": "[ stretch | repeat | round | space ]{1,2}",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-masking",

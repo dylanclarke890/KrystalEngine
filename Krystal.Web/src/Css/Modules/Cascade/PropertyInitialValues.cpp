@@ -25,13 +25,13 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/PropertyInitialValues.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Specified/BorderImageOutset.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Specified/BorderImageRepeat.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Specified/BorderImageSlice.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Specified/BorderImageWidth.hpp"
 #include "Krystal.Web/Css/Modules/Motion/Specified/OffsetRotate.hpp"
 #include "Krystal.Web/Css/Properties/InitialValues.hpp"
-#include "Krystal.Web/Css/Values/BorderImageSliceValue.hpp"
-#include "Krystal.Web/Css/Values/BorderImageWidthValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/QuadValue.hpp"
-#include "Krystal.Web/Css/Values/SideValues.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
 
 namespace krys::web::css
@@ -60,21 +60,12 @@ namespace krys::web::css
       return IsNumber(DynamicDowncast<PrimitiveValue>(value), number, type);
     }
 
-    KRYS_NODISCARD bool IsNumber(const SideValues &quad, double number, UnitType type) noexcept
+    /// @brief Whether @p value is a typed value holding @p expected.
+    template <typename T>
+    KRYS_NODISCARD bool IsTypedValueEqualTo(const Value &value, const T &expected) noexcept
     {
-      return IsNumber(*quad.Top, number, type) && IsNumber(*quad.Right, number, type)
-             && IsNumber(*quad.Bottom, number, type) && IsNumber(*quad.Left, number, type);
-    }
-
-    KRYS_NODISCARD bool IsValueId(const SideValues &quad, ValueId valueId) noexcept
-    {
-      return quad.Top->ValueId() == valueId && quad.Right->ValueId() == valueId
-             && quad.Bottom->ValueId() == valueId && quad.Left->ValueId() == valueId;
-    }
-
-    KRYS_NODISCARD bool IsNumericQuad(const Value &value, double number, UnitType type) noexcept
-    {
-      return Is<QuadValue>(value) && IsNumber(Downcast<QuadValue>(value).Sides(), number, type);
+      auto *typedValue = DynamicDowncast<TypedValue<T>>(value);
+      return typedValue && typedValue->Get() == expected;
     }
   }
 
@@ -99,7 +90,8 @@ namespace krys::web::css
       case PropertyId::BorderImageOutset:
       case PropertyId::MaskBorderOutset:
       {
-        if (IsNumericQuad(value, 0, UnitType::Number))
+        if (IsTypedValueEqualTo(value, css::specified::BorderImageOutset {
+                                         {css::specified::Number<NonNegative, float> {0_css_number}}}))
         {
           return true;
         }
@@ -108,7 +100,7 @@ namespace krys::web::css
       case PropertyId::BorderImageRepeat:
       case PropertyId::MaskBorderRepeat:
       {
-        if (IsValueIdPair(value, ValueId::Stretch))
+        if (IsTypedValueEqualTo(value, css::specified::BorderImageRepeat {{keywords::Stretch {}}}))
         {
           return true;
         }
@@ -116,23 +108,20 @@ namespace krys::web::css
       }
       case PropertyId::BorderImageSlice:
       {
-        if (auto *sliceValue = DynamicDowncast<BorderImageSliceValue>(value))
+        if (IsTypedValueEqualTo(value,
+                                css::specified::BorderImageSlice {
+                                  {css::specified::Percentage<NonNegative, float> {100_css_percentage}}}))
         {
-          if (!sliceValue->Fill() && IsNumber(sliceValue->Slices(), 100, UnitType::Percentage))
-          {
-            return true;
-          }
+          return true;
         }
         break;
       }
       case PropertyId::BorderImageWidth:
       {
-        if (auto *widthValue = DynamicDowncast<BorderImageWidthValue>(value))
+        if (IsTypedValueEqualTo(value, css::specified::BorderImageWidth {
+                                         {css::specified::Number<NonNegative, float> {1_css_number}}}))
         {
-          if (IsNumber(widthValue->Widths(), 1, UnitType::Number))
-          {
-            return true;
-          }
+          return true;
         }
         break;
       }
@@ -149,23 +138,18 @@ namespace krys::web::css
       }
       case PropertyId::MaskBorderSlice:
       {
-        if (auto *sliceValue = DynamicDowncast<BorderImageSliceValue>(value))
+        if (IsTypedValueEqualTo(value, css::specified::BorderImageSlice {
+                                         {css::specified::Number<NonNegative, float> {0_css_number}}}))
         {
-          if (!sliceValue->Fill() && IsNumber(sliceValue->Slices(), 0, UnitType::Number))
-          {
-            return true;
-          }
+          return true;
         }
-        return false;
+        break;
       }
       case PropertyId::MaskBorderWidth:
       {
-        if (auto *widthValue = DynamicDowncast<BorderImageWidthValue>(value))
+        if (IsTypedValueEqualTo(value, css::specified::BorderImageWidth {{keywords::Auto {}}}))
         {
-          if (IsValueId(widthValue->Widths(), ValueId::Auto))
-          {
-            return true;
-          }
+          return true;
         }
         break;
       }

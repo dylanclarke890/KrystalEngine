@@ -31,8 +31,6 @@
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Values/AttrValue.hpp"
-#include "Krystal.Web/Css/Values/BorderImageSliceValue.hpp"
-#include "Krystal.Web/Css/Values/BorderImageWidthValue.hpp"
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/CounterValue.hpp"
 #include "Krystal.Web/Css/Values/CrossFadeValue.hpp"
@@ -84,14 +82,6 @@ namespace krys::web::css
       case ValueType::Attr:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<AttrValue>(*this));
-      }
-      case ValueType::BorderImageSlice:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<BorderImageSliceValue>(*this));
-      }
-      case ValueType::BorderImageWidth:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<BorderImageWidthValue>(*this));
       }
       case ValueType::Counter:
       {

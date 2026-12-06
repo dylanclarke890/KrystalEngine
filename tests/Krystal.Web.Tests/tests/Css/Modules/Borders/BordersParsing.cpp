@@ -38,6 +38,35 @@ namespace krys::web::css::parse_property::tests
     CHECK(ConsumeToText(u8"-1px", width) == "<null>");
   }
 
+  TEST_CASE("parse_property(ConsumeBorderImageOutset)", "[CSS][Properties][Consumers]")
+  {
+    auto outset = [](TokenRange &tokens, PropertyParserState &state)
+    {
+      return ConsumeBorderImageOutset(tokens, state);
+    };
+
+    CHECK(ConsumeToText(u8"0", outset) == "0");
+    CHECK(ConsumeToText(u8"1px 2", outset) == "1px 2");
+    CHECK(ConsumeToText(u8"1 2 1 2", outset) == "1 2");
+    CHECK(ConsumeToText(u8"1 2 3 4", outset) == "1 2 3 4");
+    CHECK(ConsumeToText(u8"10%", outset) == "<null>");
+    CHECK(ConsumeToText(u8"-1px", outset) == "<null>");
+  }
+
+  TEST_CASE("parse_property(ConsumeBorderImageRepeat)", "[CSS][Properties][Consumers]")
+  {
+    auto repeat = [](TokenRange &tokens, PropertyParserState &state)
+    {
+      return ConsumeBorderImageRepeat(tokens, state);
+    };
+
+    CHECK(ConsumeToText(u8"round", repeat) == "round");
+    CHECK(ConsumeToText(u8"round space", repeat) == "round space");
+    CHECK(ConsumeToText(u8"stretch stretch", repeat) == "stretch");
+    CHECK(ConsumeToText(u8"auto", repeat) == "<null>");
+    CHECK(ConsumeToText(u8"round space repeat", repeat) == "<partial>");
+  }
+
   TEST_CASE("parse_property(ConsumeBorderImageComponents)", "[CSS][Properties][Consumers]")
   {
     auto components = [](TokenRange &tokens, PropertyParserState &state) -> RefPtr<Value>

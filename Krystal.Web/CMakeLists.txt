@@ -434,6 +434,10 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Borders/Shadow.hpp
   include/Krystal.Web/Css/Modules/Borders/ShadowInterpolation.hpp
   include/Krystal.Web/Css/Modules/Borders/Specified/BorderImage.hpp
+  include/Krystal.Web/Css/Modules/Borders/Specified/BorderImageOutset.hpp
+  include/Krystal.Web/Css/Modules/Borders/Specified/BorderImageRepeat.hpp
+  include/Krystal.Web/Css/Modules/Borders/Specified/BorderImageSlice.hpp
+  include/Krystal.Web/Css/Modules/Borders/Specified/BorderImageWidth.hpp
   include/Krystal.Web/Css/Modules/Borders/Specified/BorderRadius.hpp
   include/Krystal.Web/Css/Modules/Borders/Specified/BoxShadow.hpp
   include/Krystal.Web/Css/Modules/Borders/Specified/BoxShadowProperty.hpp
@@ -1157,8 +1161,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/ToLengthConversionData.hpp
   include/Krystal.Web/Css/Values/Aggregates.hpp
   include/Krystal.Web/Css/Values/AttrValue.hpp
-  include/Krystal.Web/Css/Values/BorderImageSliceValue.hpp
-  include/Krystal.Web/Css/Values/BorderImageWidthValue.hpp
   include/Krystal.Web/Css/Values/Concepts.hpp
   include/Krystal.Web/Css/Values/CounterValue.hpp
   include/Krystal.Web/Css/Values/CrossFadeValue.hpp
@@ -1279,6 +1281,10 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Borders/Computed/CornerShapeValue.cpp
   src/Css/Modules/Borders/Computed/LineWidth.cpp
   src/Css/Modules/Borders/Specified/BorderImage.cpp
+  src/Css/Modules/Borders/Specified/BorderImageOutset.cpp
+  src/Css/Modules/Borders/Specified/BorderImageRepeat.cpp
+  src/Css/Modules/Borders/Specified/BorderImageSlice.cpp
+  src/Css/Modules/Borders/Specified/BorderImageWidth.cpp
   src/Css/Modules/Borders/Specified/BorderRadius.cpp
   src/Css/Modules/Borders/Specified/BoxShadowProperty.cpp
   src/Css/Modules/Box/BoxParsing.cpp
@@ -1725,8 +1731,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Rules/Rule.cpp
   src/Css/Values/ToLengthConversionData.cpp
   src/Css/Values/AttrValue.cpp
-  src/Css/Values/BorderImageSliceValue.cpp
-  src/Css/Values/BorderImageWidthValue.cpp
   src/Css/Values/CounterValue.cpp
   src/Css/Values/CrossFadeValue.cpp
   src/Css/Values/CursorImageValue.cpp

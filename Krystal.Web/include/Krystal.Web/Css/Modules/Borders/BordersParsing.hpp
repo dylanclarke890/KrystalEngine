@@ -63,6 +63,16 @@ namespace krys::web::css
     KRYS_NODISCARD RefPtr<Value> ConsumeBorderImageWidth(TokenRange &tokens,
                                                          PropertyParserState &state) noexcept;
 
+    // <'border-image-outset'> = [ <length [0,∞]> | <number [0,∞]> ]{1,4}
+    // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-outset
+    KRYS_NODISCARD RefPtr<Value> ConsumeBorderImageOutset(TokenRange &tokens,
+                                                          PropertyParserState &state) noexcept;
+
+    // <'border-image-repeat'> = [ stretch | repeat | round | space ]{1,2}
+    // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-repeat
+    KRYS_NODISCARD RefPtr<Value> ConsumeBorderImageRepeat(TokenRange &tokens,
+                                                          PropertyParserState &state) noexcept;
+
     // https://drafts.csswg.org/css-backgrounds/#border-image
     KRYS_NODISCARD Maybe<css::specified::BorderImageComponents>
       ConsumeBorderImageComponents(TokenRange &tokens, PropertyParserState &state) noexcept;

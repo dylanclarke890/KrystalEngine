@@ -25,13 +25,14 @@
 
 #include "Krystal.Web/Css/Modules/Borders/Computed/BorderImageWidth.hpp"
 
+#include "Krystal.Web/Css/Modules/Borders/Specified/BorderImageWidth.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
-#include "Krystal.Web/Css/Values/BorderImageWidthValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
@@ -41,56 +42,44 @@ namespace krys::web::style
   using namespace css::literals;
 
   // MARK: - Conversion
-  KRYS_NODISCARD static css::computed::BorderImageWidthValue
-    ConvertBorderImageWidthValue(BuilderState &state, const css::Value &value) noexcept
-  {
-    auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
-    {
-      return css::computed::BorderImageWidthValue {1_css_number};
-    }
-
-    if (primitiveValue->ValueId() == css::ValueId::Auto)
-    {
-      return css::keywords::Auto {};
-    }
-
-    if (primitiveValue->IsNumber())
-    {
-      return ConvertCSSValueToStyle<css::computed::BorderImageWidthValue::Number>(state, *primitiveValue);
-    }
-    return ConvertCSSValueToStyle<css::computed::BorderImageWidthValue::LengthPercentage>(state,
-                                                                                          *primitiveValue);
-  }
-
   css::computed::BorderImageWidth
     CSSValueConversion<css::computed::BorderImageWidth>::operator()(BuilderState &state,
                                                                     const css::Value &value) noexcept
   {
-    if (auto *widthValue = DynamicDowncast<css::BorderImageWidthValue>(value))
+    auto &width = Downcast<css::TypedValue<css::specified::BorderImageWidth>>(value).Get();
+    auto convert =
+      [&](const css::specified::BorderImageWidthValue &edge) -> css::computed::BorderImageWidthValue
     {
-      auto &widths = widthValue->Widths();
-      return css::computed::BorderImageWidth {
-        ConvertBorderImageWidthValue(state, *widths.Top),
-        ConvertBorderImageWidthValue(state, *widths.Right),
-        ConvertBorderImageWidthValue(state, *widths.Bottom),
-        ConvertBorderImageWidthValue(state, *widths.Left),
-      };
-    }
-
-    // Values coming from CSS Typed OM may not have been converted to a css::BorderImageWidthValue.
-    return ConvertBorderImageWidthValue(state, value);
+      return krys::SwitchOn(
+        edge,
+        [](const css::keywords::Auto &keyword) -> css::computed::BorderImageWidthValue { return keyword; },
+        [&](const css::specified::LengthPercentage<css::NonNegative, float> &length)
+          -> css::computed::BorderImageWidthValue
+        { return css::computed::BorderImageWidthValue::LengthPercentage {ConvertToStyle(length, state)}; },
+        [&](const css::specified::Number<css::NonNegative, float> &number)
+          -> css::computed::BorderImageWidthValue { return ConvertToStyle(number, state); });
+    };
+    return css::computed::BorderImageWidth {convert(width.Values.Top()), convert(width.Values.Right()),
+                                            convert(width.Values.Bottom()), convert(width.Values.Left())};
   }
 
   Ref<css::Value> CSSValueCreation<css::computed::BorderImageWidth>::operator()(
-    css::ValuePool &pool, const RenderStyle &style, const css::computed::BorderImageWidth &value) noexcept
+    css::ValuePool &, const RenderStyle &style, const css::computed::BorderImageWidth &value) noexcept
   {
-    return css::BorderImageWidthValue::Create({
-      CreateCSSValue(pool, style, value.Values.Top()),
-      CreateCSSValue(pool, style, value.Values.Right()),
-      CreateCSSValue(pool, style, value.Values.Bottom()),
-      CreateCSSValue(pool, style, value.Values.Left()),
-    });
+    auto convert =
+      [&](const css::computed::BorderImageWidthValue &edge) -> css::specified::BorderImageWidthValue
+    {
+      return edge.SwitchOn(
+        [](const css::keywords::Auto &keyword) -> css::specified::BorderImageWidthValue { return keyword; },
+        [&](const css::computed::BorderImageWidthValue::LengthPercentage &length)
+          -> css::specified::BorderImageWidthValue { return ConvertToCSS(*length.TrySpecified(), style); },
+        [&](
+          const css::computed::BorderImageWidthValue::Number &number) -> css::specified::BorderImageWidthValue
+        { return ConvertToCSS(number, style); });
+    };
+    return css::TypedValue<css::specified::BorderImageWidth>::Create(
+      css::specified::BorderImageWidth {{convert(value.Values.Top()), convert(value.Values.Right()),
+                                         convert(value.Values.Bottom()), convert(value.Values.Left())}});
   }
 
   // MARK: - Blending

@@ -209,7 +209,7 @@ namespace krys::web::style
   KRYS_NODISCARD constexpr css::computed::Number<R, V>
     Canonicalize(const css::NumberRaw<R, V> &raw, css::NoConversionDataRequiredTag, Rest &&...) noexcept
   {
-    return {raw.Value};
+    return {static_cast<V>(raw.Value)};
   }
 
   template <auto R, typename V, typename... Rest>

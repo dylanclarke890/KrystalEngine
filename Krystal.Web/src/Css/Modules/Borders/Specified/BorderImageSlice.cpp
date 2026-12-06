@@ -1,0 +1,8 @@
+﻿#include "Krystal.Web/Css/Modules/Borders/Specified/BorderImageSlice.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
+
+namespace krys::web::css
+{
+  template class TypedValue<specified::BorderImageSlice>;
+}

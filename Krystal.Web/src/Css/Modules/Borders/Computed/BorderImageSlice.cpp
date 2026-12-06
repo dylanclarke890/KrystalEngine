@@ -25,11 +25,12 @@
 
 #include "Krystal.Web/Css/Modules/Borders/Computed/BorderImageSlice.hpp"
 
+#include "Krystal.Web/Css/Modules/Borders/Specified/BorderImageSlice.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
-#include "Krystal.Web/Css/Values/BorderImageSliceValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
@@ -39,53 +40,35 @@ namespace krys::web::style
   using namespace css::literals;
 
   // MARK: - Conversion
-  KRYS_NODISCARD static css::computed::BorderImageSliceValue
-    ConvertBorderImageSliceValue(BuilderState &state, const css::Value &value) noexcept
-  {
-    auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
-    {
-      return css::computed::BorderImageSliceValue {100_css_percentage};
-    }
-
-    if (primitiveValue->IsNumber())
-    {
-      return ConvertCSSValueToStyle<css::computed::BorderImageSliceValue::Number>(state, *primitiveValue);
-    }
-    return ConvertCSSValueToStyle<css::computed::BorderImageSliceValue::Percentage>(state, *primitiveValue);
-  }
-
   css::computed::BorderImageSlice
     CSSValueConversion<css::computed::BorderImageSlice>::operator()(BuilderState &state,
                                                                     const css::Value &value) noexcept
   {
-    if (auto *sliceValue = DynamicDowncast<css::BorderImageSliceValue>(value))
+    auto &slice = Downcast<css::TypedValue<css::specified::BorderImageSlice>>(value).Get();
+    auto convert =
+      [&](const css::specified::BorderImageSliceValue &edge) -> css::computed::BorderImageSliceValue
     {
-      auto &slices = sliceValue->Slices();
-      return css::computed::BorderImageSlice {
-        ConvertBorderImageSliceValue(state, *slices.Top),
-        ConvertBorderImageSliceValue(state, *slices.Right),
-        ConvertBorderImageSliceValue(state, *slices.Bottom),
-        ConvertBorderImageSliceValue(state, *slices.Left),
-        sliceValue->Fill() ? Maybe<css::keywords::Fill> {css::keywords::Fill {}} : std::nullopt,
-      };
-    }
-
-    // Values coming from CSS Typed OM may not have been converted to a css::BorderImageSliceValue.
-    return ConvertBorderImageSliceValue(state, value);
+      return krys::SwitchOn(edge, [&](const auto &numeric) -> css::computed::BorderImageSliceValue
+                            { return ConvertToStyle(numeric, state); });
+    };
+    return css::computed::BorderImageSlice {convert(slice.Values.Top()), convert(slice.Values.Right()),
+                                            convert(slice.Values.Bottom()), convert(slice.Values.Left()),
+                                            slice.Fill};
   }
 
   Ref<css::Value> CSSValueCreation<css::computed::BorderImageSlice>::operator()(
-    css::ValuePool &pool, const RenderStyle &style, const css::computed::BorderImageSlice &value) noexcept
+    css::ValuePool &, const RenderStyle &style, const css::computed::BorderImageSlice &value) noexcept
   {
-    return css::BorderImageSliceValue::Create(
-      {
-        CreateCSSValue(pool, style, value.Values.Top()),
-        CreateCSSValue(pool, style, value.Values.Right()),
-        CreateCSSValue(pool, style, value.Values.Bottom()),
-        CreateCSSValue(pool, style, value.Values.Left()),
-      },
-      value.Fill.has_value());
+    auto convert =
+      [&](const css::computed::BorderImageSliceValue &edge) -> css::specified::BorderImageSliceValue
+    {
+      return edge.SwitchOn([&](const auto &numeric) -> css::specified::BorderImageSliceValue
+                           { return ConvertToCSS(numeric, style); });
+    };
+    return css::TypedValue<css::specified::BorderImageSlice>::Create(css::specified::BorderImageSlice {
+      .Values = {convert(value.Values.Top()), convert(value.Values.Right()), convert(value.Values.Bottom()),
+                 convert(value.Values.Left())},
+      .Fill = value.Fill});
   }
 
   // MARK: - Blending

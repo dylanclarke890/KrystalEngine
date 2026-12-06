@@ -38,7 +38,6 @@
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Values/BorderImageWidthValue.hpp"
 #include "Krystal.Web/Css/Values/GridLineNamesValue.hpp"
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
@@ -1063,16 +1062,7 @@ namespace krys::web::css
           return null;
         }
 
-        CSSOMString valueText;
-
-        if (auto *width = DynamicDowncast<BorderImageWidthValue>(longhand.Value))
-        {
-          valueText = SerialiseSides(width->Widths(), _serialisationContext);
-        }
-        else
-        {
-          valueText = SerialiseValue(longhand);
-        }
+        CSSOMString valueText = SerialiseValue(longhand);
 
         // Append separator and text.
         if (longhand.Property == PropertyId::BorderImageWidth

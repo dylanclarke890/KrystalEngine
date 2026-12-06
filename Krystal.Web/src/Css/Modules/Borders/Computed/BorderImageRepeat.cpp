@@ -25,26 +25,45 @@
 
 #include "Krystal.Web/Css/Modules/Borders/Computed/BorderImageRepeat.hpp"
 
+#include "Krystal.Web/Css/Modules/Borders/Specified/BorderImageRepeat.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
   css::computed::BorderImageRepeat
-    CSSValueConversion<css::computed::BorderImageRepeat>::operator()(BuilderState &state,
+    CSSValueConversion<css::computed::BorderImageRepeat>::operator()(BuilderState &,
                                                                      const css::Value &value) noexcept
   {
-    if (auto *pairValue = DynamicDowncast<css::ValuePair>(value))
+    auto &repeat = Downcast<css::TypedValue<css::specified::BorderImageRepeat>>(value).Get();
+    auto convert = [](const css::specified::BorderImageRepeatRule &rule)
     {
-      return css::computed::BorderImageRepeat {
-        ConvertCSSValueToStyle<NinePieceImageRule>(state, pairValue->First()),
-        ConvertCSSValueToStyle<NinePieceImageRule>(state, pairValue->Second()),
-      };
-    }
+      return krys::SwitchOn(
+        rule, [](const css::keywords::Stretch &) { return NinePieceImageRule::Stretch; },
+        [](const css::keywords::Repeat &) { return NinePieceImageRule::Repeat; },
+        [](const css::keywords::Round &) { return NinePieceImageRule::Round; },
+        [](const css::keywords::Space &) { return NinePieceImageRule::Space; });
+    };
+    return css::computed::BorderImageRepeat {convert(repeat.Values.Width()), convert(repeat.Values.Height())};
+  }
 
-    // Values coming from CSS Typed OM may not have been converted to a css::ValuePair.
-    return ConvertCSSValueToStyle<NinePieceImageRule>(state, value);
+  Ref<css::Value> CSSValueCreation<css::computed::BorderImageRepeat>::operator()(
+    css::ValuePool &, const RenderStyle &, const css::computed::BorderImageRepeat &value) noexcept
+  {
+    auto convert = [](NinePieceImageRule rule) -> css::specified::BorderImageRepeatRule
+    {
+      switch (rule)
+      {
+        case NinePieceImageRule::Stretch: return css::keywords::Stretch {};
+        case NinePieceImageRule::Repeat:  return css::keywords::Repeat {};
+        case NinePieceImageRule::Round:   return css::keywords::Round {};
+        case NinePieceImageRule::Space:   return css::keywords::Space {};
+      }
+      krys_unreachable();
+    };
+    return css::TypedValue<css::specified::BorderImageRepeat>::Create(
+      css::specified::BorderImageRepeat {{convert(value.HorizontalRule()), convert(value.VerticalRule())}});
   }
 }

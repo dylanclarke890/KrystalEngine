@@ -1,0 +1,35 @@
+﻿#pragma once
+
+#include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Aggregates.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/ValueId.hpp"
+
+namespace krys::web::css::specified
+{
+  // stretch | repeat | round | space
+  using BorderImageRepeatRule =
+    Variant<keywords::Stretch, keywords::Repeat, keywords::Round, keywords::Space>;
+
+  // <'border-image-repeat'> = [ stretch | repeat | round | space ]{1,2}
+  // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-repeat
+  /// @brief Also `mask-border-repeat`'s value: the horizontal rule, then the vertical one.
+  struct BorderImageRepeat
+  {
+    MinimallySerialisingSpaceSeparatedSize<BorderImageRepeatRule> Values;
+
+    KRYS_NODISCARD bool operator==(const BorderImageRepeat &) const noexcept = default;
+  };
+
+  KRYS_DEFINE_TYPE_WRAPPER_GET(BorderImageRepeat, Values);
+}
+
+namespace krys::web::css
+{
+  // Instantiated in BorderImageRepeat.cpp, with the serialisation and visitation of the types it holds.
+  extern template class TypedValue<specified::BorderImageRepeat>;
+}
+
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::BorderImageRepeat);

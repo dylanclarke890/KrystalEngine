@@ -26,14 +26,14 @@
 #include "Krystal.Web/Css/Modules/Masking/Computed/MaskBorder.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderImage.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Specified/BorderImageRepeat.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Specified/BorderImageSlice.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Specified/BorderImageWidth.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/BorderImageSliceValue.hpp"
-#include "Krystal.Web/Css/Values/BorderImageWidthValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
@@ -78,30 +78,28 @@ namespace krys::web::style
       {
         result.Source = ConvertCSSValueToStyle<css::computed::MaskBorderSource>(state, current);
       }
-      else if (const auto *slice = DynamicDowncast<css::BorderImageSliceValue>(current))
+      else if (Is<css::TypedValue<css::specified::BorderImageSlice>>(current))
       {
-        result.Slice = ConvertCSSValueToStyle<css::computed::MaskBorderSlice>(state, *slice);
+        result.Slice = ConvertCSSValueToStyle<css::computed::MaskBorderSlice>(state, current);
       }
       else if (const auto *slashList = DynamicDowncast<css::ValueList>(current))
       {
         // `slice / width / outset`, of which the later parts may be left out.
         auto size = slashList->size();
-        if (const auto *slashSlice =
-              size > 0u ? DynamicDowncast<css::BorderImageSliceValue>((*slashList)[0u]) : nullptr)
+        if (size > 0u && Is<css::TypedValue<css::specified::BorderImageSlice>>((*slashList)[0u]))
         {
-          result.Slice = ConvertCSSValueToStyle<css::computed::MaskBorderSlice>(state, *slashSlice);
+          result.Slice = ConvertCSSValueToStyle<css::computed::MaskBorderSlice>(state, (*slashList)[0u]);
         }
-        if (const auto *width =
-              size > 1u ? DynamicDowncast<css::BorderImageWidthValue>((*slashList)[1u]) : nullptr)
+        if (size > 1u && Is<css::TypedValue<css::specified::BorderImageWidth>>((*slashList)[1u]))
         {
-          result.Width = ConvertCSSValueToStyle<css::computed::MaskBorderWidth>(state, *width);
+          result.Width = ConvertCSSValueToStyle<css::computed::MaskBorderWidth>(state, (*slashList)[1u]);
         }
         if (size > 2u)
         {
           result.Outset = ConvertCSSValueToStyle<css::computed::MaskBorderOutset>(state, (*slashList)[2u]);
         }
       }
-      else if (Is<css::ValuePair>(current))
+      else if (Is<css::TypedValue<css::specified::BorderImageRepeat>>(current))
       {
         result.Repeat = ConvertCSSValueToStyle<css::computed::MaskBorderRepeat>(state, current);
       }
