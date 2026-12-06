@@ -24,626 +24,189 @@
  */
 
 #include "Krystal.Web/Css/Modules/Align/AlignParsing.hpp"
+#include "Krystal.Web/Css/Modules/Align/Specified/Alignment.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
 
 namespace krys::web::css::parse_property
 {
   namespace
   {
-    KRYS_NODISCARD RefPtr<Value> ConsumeAlignmentBaseline(TokenRange &tokens, PropertyParserState &) noexcept
+    // <baseline-position> = [ first | last ]? && baseline
+    KRYS_NODISCARD Maybe<css::specified::BaselinePosition>
+      ConsumeBaselinePosition(TokenRange &tokens) noexcept
     {
-      krys_debug_assert(tokens.Peek().ValueId() == ValueId::Baseline);
-
-      // FIXME: The spec states that <baseline-position> is defined as `<baseline-position> = [ first | last
-      // ]? && baseline`, allowing any ordering, but tests expect `[ first | last ]` to always be precede
-      // `baseline`.
-
-      tokens.Discard();
-      tokens.DiscardWhitespace();
-
-      return PrimitiveValue::Create(ValueId::Baseline);
-    }
-
-    KRYS_NODISCARD RefPtr<Value> ConsumeAlignmentFirstBaseline(TokenRange &tokens,
-                                                               PropertyParserState &) noexcept
-    {
-      krys_debug_assert(tokens.Peek().ValueId() == ValueId::First);
-
       auto copy = tokens;
-      copy.Discard();
-      copy.DiscardWhitespace();
-
-      if (copy.Peek().ValueId() != ValueId::Baseline)
+      css::specified::BaselinePosition position;
+      if (ConsumeIdentRaw<ValueId::Last>(copy))
       {
-        return nullptr;
+        position.Last = keywords::Last {};
       }
-
-      tokens = copy;
-      tokens.Discard();
-      tokens.DiscardWhitespace();
-
-      return PrimitiveValue::Create(ValueId::Baseline);
-    }
-
-    KRYS_NODISCARD RefPtr<Value> ConsumeAlignmentLastBaseline(TokenRange &tokens,
-                                                              PropertyParserState &) noexcept
-    {
-      krys_debug_assert(tokens.Peek().ValueId() == ValueId::Last);
-
-      auto copy = tokens;
-      copy.Discard();
-      copy.DiscardWhitespace();
-
-      if (copy.Peek().ValueId() != ValueId::Baseline)
+      else
       {
-        return nullptr;
+        // `first baseline` is `baseline`.
+        (void)ConsumeIdentRaw<ValueId::First>(copy);
       }
-
+      if (!ConsumeIdentRaw<ValueId::Baseline>(copy))
+      {
+        return null;
+      }
       tokens = copy;
-      tokens.Discard();
-      tokens.DiscardWhitespace();
-
-      return ValuePair::Create(PrimitiveValue::Create(ValueId::Last),
-                               PrimitiveValue::Create(ValueId::Baseline));
+      return position;
     }
 
-    template <typename F>
-    KRYS_NODISCARD RefPtr<Value> ConsumeAlignmentOverflowPosition(TokenRange &tokens, PropertyParserState &,
-                                                                  ValueId overflowSafety,
-                                                                  F predicate) noexcept
+    /// @brief The next token as an alternative of the keyword variant @p V, consumed when it is one.
+    template <typename V>
+    KRYS_NODISCARD Maybe<V> ConsumeKeywordAlternative(TokenRange &tokens) noexcept
     {
-      krys_debug_assert(tokens.Peek().ValueId() == ValueId::Safe
-                        || tokens.Peek().ValueId() == ValueId::Unsafe);
+      auto keyword = KeywordAlternative<V>(tokens.Peek().ValueId());
+      if (keyword)
+      {
+        (void)ConsumeIdentRaw(tokens);
+      }
+      return keyword;
+    }
 
+    // legacy | legacy && [ left | right | center ]
+    KRYS_NODISCARD Maybe<css::specified::LegacyAlignment> ConsumeLegacyAlignment(TokenRange &tokens) noexcept
+    {
+      using css::specified::LegacyPosition;
       auto copy = tokens;
-      copy.Discard();
-      copy.DiscardWhitespace();
-
-      if (auto position = copy.Peek().ValueId(); predicate(position))
+      if (ConsumeIdentRaw<ValueId::Legacy>(copy))
       {
         tokens = copy;
-        tokens.Discard();
-        tokens.DiscardWhitespace();
+        return css::specified::LegacyAlignment {.Position =
+                                                  ConsumeKeywordAlternative<LegacyPosition>(tokens)};
+      }
+      auto position = ConsumeKeywordAlternative<LegacyPosition>(copy);
+      if (!position || !ConsumeIdentRaw<ValueId::Legacy>(copy))
+      {
+        return null;
+      }
+      tokens = copy;
+      return css::specified::LegacyAlignment {.Position = position};
+    }
 
-        return ValuePair::Create(PrimitiveValue::Create(overflowSafety), PrimitiveValue::Create(position));
+    /// @brief One of @p Specified's own keywords (or its distribution's), as its value.
+    template <typename Specified>
+    KRYS_NODISCARD Maybe<decltype(Specified::Value)> ConsumeAlignmentKeyword(TokenRange &tokens) noexcept
+    {
+      using V = decltype(Specified::Value);
+      auto keyword = tokens.Peek().ValueId();
+      Maybe<V> result;
+      [&]<size_t... I>(std::index_sequence<I...>)
+      {
+        auto tryAlternative = [&]<typename A>() -> bool
+        {
+          if constexpr (IsKeywordConstant<A>)
+          {
+            if (A::Value == keyword)
+            {
+              result = V {A {}};
+              return true;
+            }
+          }
+          else if constexpr (IsKeywordVariant<A>)
+          {
+            if (auto alternative = KeywordAlternative<A>(keyword))
+            {
+              result = V {*alternative};
+              return true;
+            }
+          }
+          return false;
+        };
+        (void)(tryAlternative.template operator()<std::variant_alternative_t<I, V>>() || ...);
+      }(std::make_index_sequence<std::variant_size_v<V>> {});
+      if (result)
+      {
+        (void)ConsumeIdentRaw(tokens);
+      }
+      return result;
+    }
+
+    /// @brief An alignment property's value: its keywords, a baseline position, a position with an optional
+    /// overflow position, and justify-items' legacy alignment.
+    template <typename Specified>
+    KRYS_NODISCARD RefPtr<Value> ConsumeAlignment(TokenRange &tokens) noexcept
+    {
+      using V = decltype(Specified::Value);
+      using Positioned = typename Specified::Positioned;
+      using Position = typename Positioned::PositionType;
+      auto create = [](V value) -> RefPtr<Value>
+      {
+        return TypedValue<Specified>::Create(Specified {krys::move(value)});
+      };
+
+      if constexpr (HasAlternative<V, css::specified::LegacyAlignment>)
+      {
+        if (auto legacy = ConsumeLegacyAlignment(tokens))
+        {
+          return create(krys::move(*legacy));
+        }
+      }
+      if constexpr (HasAlternative<V, css::specified::BaselinePosition>)
+      {
+        if (auto baseline = ConsumeBaselinePosition(tokens))
+        {
+          return create(*baseline);
+        }
       }
 
+      // <overflow-position>? <position>
+      auto copy = tokens;
+      auto overflow = ConsumeKeywordAlternative<css::specified::OverflowPosition>(copy);
+      if (auto position = ConsumeKeywordAlternative<Position>(copy))
+      {
+        tokens = copy;
+        return create(Positioned {.Overflow = overflow, .Position = *position});
+      }
+      if (overflow)
+      {
+        return nullptr;
+      }
+
+      if (auto keyword = ConsumeAlignmentKeyword<Specified>(tokens))
+      {
+        return create(krys::move(*keyword));
+      }
       return nullptr;
     }
   }
 
-  RefPtr<Value> ConsumeAlignContent(TokenRange &tokens, PropertyParserState &state) noexcept
+  RefPtr<Value> ConsumeAlignContent(TokenRange &tokens, PropertyParserState &) noexcept
   {
-    // <'align-content'> = normal | <baseline-position> | <content-distribution> | <overflow-position>?
-    // <content-position>
-    // https://drafts.csswg.org/css-align/#propdef-align-content
-
-    switch (auto initial = tokens.Peek().ValueId(); initial)
-    {
-      // normal
-      case ValueId::Normal:
-      // <content-distribution>
-      case ValueId::SpaceBetween:
-      case ValueId::SpaceAround:
-      case ValueId::SpaceEvenly:
-      case ValueId::Stretch:
-      // <content-position>
-      case ValueId::Start:
-      case ValueId::End:
-      case ValueId::Center:
-      case ValueId::FlexStart:
-      case ValueId::FlexEnd:
-      {
-        tokens.Discard();
-        tokens.DiscardWhitespace();
-
-        return PrimitiveValue::Create(initial);
-      }
-      // <baseline-position>
-      case ValueId::First:
-      {
-        return ConsumeAlignmentFirstBaseline(tokens, state);
-      }
-      case ValueId::Last:
-      {
-        return ConsumeAlignmentLastBaseline(tokens, state);
-      }
-      case ValueId::Baseline:
-      {
-        return ConsumeAlignmentBaseline(tokens, state);
-      }
-      // <overflow-position>? <content-position>
-      case ValueId::Unsafe:
-      case ValueId::Safe:
-      {
-        return ConsumeAlignmentOverflowPosition(tokens, state, initial,
-                                                [](auto second)
-                                                {
-                                                  switch (second)
-                                                  {
-                                                    case ValueId::Start:
-                                                    case ValueId::End:
-                                                    case ValueId::Center:
-                                                    case ValueId::FlexStart:
-                                                    case ValueId::FlexEnd:
-                                                    {
-                                                      return true;
-                                                    }
-                                                    default:
-                                                    {
-                                                      return false;
-                                                    }
-                                                  }
-                                                });
-      }
-      default:
-      {
-        return nullptr;
-      }
-    }
+    return ConsumeAlignment<css::specified::AlignContent>(tokens);
   }
 
-  RefPtr<Value> ConsumeJustifyContent(TokenRange &tokens, PropertyParserState &state) noexcept
+  RefPtr<Value> ConsumeJustifyContent(TokenRange &tokens, PropertyParserState &) noexcept
   {
-    // <'justify-content'> = normal | <content-distribution> | <overflow-position>? [ <content-position> |
-    // left | right ]
-    // https://drafts.csswg.org/css-align/#propdef-justify-content
-
-    switch (auto initial = tokens.Peek().ValueId(); initial)
-    {
-      // normal
-      case ValueId::Normal:
-      // <content-distribution>
-      case ValueId::SpaceBetween:
-      case ValueId::SpaceAround:
-      case ValueId::SpaceEvenly:
-      case ValueId::Stretch:
-      // [ <content-position> | left | right ]
-      case ValueId::Start:
-      case ValueId::End:
-      case ValueId::Center:
-      case ValueId::FlexStart:
-      case ValueId::FlexEnd:
-      case ValueId::Left:
-      case ValueId::Right:
-      {
-        tokens.Discard();
-        tokens.DiscardWhitespace();
-
-        return PrimitiveValue::Create(initial);
-      }
-      // <overflow-position>? [ <content-position> | left | right ]
-      case ValueId::Unsafe:
-      case ValueId::Safe:
-      {
-        return ConsumeAlignmentOverflowPosition(tokens, state, initial,
-                                                [](auto second)
-                                                {
-                                                  switch (second)
-                                                  {
-                                                    case ValueId::Start:
-                                                    case ValueId::End:
-                                                    case ValueId::Center:
-                                                    case ValueId::FlexStart:
-                                                    case ValueId::FlexEnd:
-                                                    case ValueId::Left:
-                                                    case ValueId::Right:
-                                                    {
-                                                      return true;
-                                                    }
-                                                    default:
-                                                    {
-                                                      return false;
-                                                    }
-                                                  }
-                                                });
-      }
-      default:
-      {
-        return nullptr;
-      }
-    }
+    return ConsumeAlignment<css::specified::JustifyContent>(tokens);
   }
 
-  RefPtr<Value> ConsumeAlignSelf(TokenRange &tokens, PropertyParserState &state) noexcept
+  RefPtr<Value> ConsumeAlignSelf(TokenRange &tokens, PropertyParserState &) noexcept
   {
-    // <'align-self'> = auto | normal | stretch | <baseline-position> | <overflow-position>? <self-position>
-    // https://drafts.csswg.org/css-align/#propdef-align-self
-
-    switch (auto initial = tokens.Peek().ValueId(); initial)
-    {
-      // auto
-      case ValueId::Auto:
-      // normal
-      case ValueId::Normal:
-      // stretch
-      case ValueId::Stretch:
-      {
-        tokens.Discard();
-        tokens.DiscardWhitespace();
-
-        return PrimitiveValue::Create(initial);
-      }
-      // <self-position>
-      case ValueId::AnchorCenter:
-      {
-        KRYS_FALLTHROUGH;
-      }
-      case ValueId::Start:
-      case ValueId::End:
-      case ValueId::Center:
-      case ValueId::SelfStart:
-      case ValueId::SelfEnd:
-      case ValueId::FlexStart:
-      case ValueId::FlexEnd:
-      {
-        tokens.Discard();
-        tokens.DiscardWhitespace();
-
-        return PrimitiveValue::Create(initial);
-      }
-      // <baseline-position>
-      case ValueId::First:
-      {
-        return ConsumeAlignmentFirstBaseline(tokens, state);
-      }
-      case ValueId::Last:
-      {
-        return ConsumeAlignmentLastBaseline(tokens, state);
-      }
-      case ValueId::Baseline:
-      {
-        return ConsumeAlignmentBaseline(tokens, state);
-      }
-      // <overflow-position>? <self-position>
-      case ValueId::Unsafe:
-      case ValueId::Safe:
-      {
-        return ConsumeAlignmentOverflowPosition(tokens, state, initial,
-                                                [&](auto second)
-                                                {
-                                                  switch (second)
-                                                  {
-                                                    case ValueId::AnchorCenter:
-                                                    {
-                                                      KRYS_FALLTHROUGH;
-                                                    }
-                                                    case ValueId::Start:
-                                                    case ValueId::End:
-                                                    case ValueId::Center:
-                                                    case ValueId::SelfStart:
-                                                    case ValueId::SelfEnd:
-                                                    case ValueId::FlexStart:
-                                                    case ValueId::FlexEnd:
-                                                    {
-                                                      return true;
-                                                    }
-                                                    default:
-                                                    {
-                                                      return false;
-                                                    }
-                                                  }
-                                                });
-      }
-      default:
-      {
-        return nullptr;
-      }
-    }
+    return ConsumeAlignment<css::specified::AlignSelf>(tokens);
   }
 
-  RefPtr<Value> ConsumeJustifySelf(TokenRange &tokens, PropertyParserState &state) noexcept
+  RefPtr<Value> ConsumeJustifySelf(TokenRange &tokens, PropertyParserState &) noexcept
   {
-    // <'justify-self'> = auto | normal | stretch | <baseline-position> | <overflow-position>? [
-    // <self-position> | left | right ]
-    // https://drafts.csswg.org/css-align/#propdef-justify-self
-
-    switch (auto initial = tokens.Peek().ValueId(); initial)
-    {
-      // auto
-      case ValueId::Auto:
-      // normal
-      case ValueId::Normal:
-      // stretch
-      case ValueId::Stretch:
-      {
-        tokens.Discard();
-        tokens.DiscardWhitespace();
-        return PrimitiveValue::Create(initial);
-      }
-      // [ <self-position> | left | right ]
-      case ValueId::AnchorCenter:
-      {
-        KRYS_FALLTHROUGH;
-      }
-      case ValueId::Start:
-      case ValueId::End:
-      case ValueId::Center:
-      case ValueId::SelfStart:
-      case ValueId::SelfEnd:
-      case ValueId::FlexStart:
-      case ValueId::FlexEnd:
-      case ValueId::Left:
-      case ValueId::Right:
-      {
-        tokens.Discard();
-        tokens.DiscardWhitespace();
-
-        return PrimitiveValue::Create(initial);
-      }
-      // <baseline-position>
-      case ValueId::First:
-      {
-        return ConsumeAlignmentFirstBaseline(tokens, state);
-      }
-      case ValueId::Last:
-      {
-        return ConsumeAlignmentLastBaseline(tokens, state);
-      }
-      case ValueId::Baseline:
-      {
-        return ConsumeAlignmentBaseline(tokens, state);
-      }
-      // <overflow-position>? [ <self-position> | left | right ]
-      case ValueId::Unsafe:
-      case ValueId::Safe:
-      {
-        return ConsumeAlignmentOverflowPosition(tokens, state, initial,
-                                                [&](auto second)
-                                                {
-                                                  switch (second)
-                                                  {
-                                                    case ValueId::AnchorCenter:
-                                                    {
-                                                      KRYS_FALLTHROUGH;
-                                                    }
-                                                    case ValueId::Start:
-                                                    case ValueId::End:
-                                                    case ValueId::Center:
-                                                    case ValueId::SelfStart:
-                                                    case ValueId::SelfEnd:
-                                                    case ValueId::FlexStart:
-                                                    case ValueId::FlexEnd:
-                                                    case ValueId::Left:
-                                                    case ValueId::Right:
-                                                    {
-                                                      return true;
-                                                    }
-                                                    default:
-                                                    {
-                                                      return false;
-                                                    }
-                                                  }
-                                                });
-      }
-      default:
-      {
-        return nullptr;
-      }
-    }
+    return ConsumeAlignment<css::specified::JustifySelf>(tokens);
   }
 
-  RefPtr<Value> ConsumeAlignItems(TokenRange &tokens, PropertyParserState &state) noexcept
+  RefPtr<Value> ConsumeAlignItems(TokenRange &tokens, PropertyParserState &) noexcept
   {
-    // <'align-items'> = normal | stretch | <baseline-position> | <overflow-position>? <self-position>
-    // https://drafts.csswg.org/css-align/#propdef-align-items
-
-    switch (auto initial = tokens.Peek().ValueId(); initial)
-    {
-      // normal
-      case ValueId::Normal:
-      // stretch
-      case ValueId::Stretch:
-      {
-        tokens.Discard();
-        tokens.DiscardWhitespace();
-
-        return PrimitiveValue::Create(initial);
-      }
-      // <self-position>
-      case ValueId::AnchorCenter:
-      {
-        KRYS_FALLTHROUGH;
-      }
-      case ValueId::Start:
-      case ValueId::End:
-      case ValueId::Center:
-      case ValueId::SelfStart:
-      case ValueId::SelfEnd:
-      case ValueId::FlexStart:
-      case ValueId::FlexEnd:
-      {
-        tokens.Discard();
-        tokens.DiscardWhitespace();
-
-        return PrimitiveValue::Create(initial);
-      }
-      // <baseline-position>
-      case ValueId::First:
-      {
-        return ConsumeAlignmentFirstBaseline(tokens, state);
-      }
-      case ValueId::Last:
-      {
-        return ConsumeAlignmentLastBaseline(tokens, state);
-      }
-      case ValueId::Baseline:
-      {
-        return ConsumeAlignmentBaseline(tokens, state);
-      }
-      // <overflow-position>? <self-position>
-      case ValueId::Unsafe:
-      case ValueId::Safe:
-      {
-        return ConsumeAlignmentOverflowPosition(tokens, state, initial,
-                                                [&](auto second)
-                                                {
-                                                  switch (second)
-                                                  {
-                                                    case ValueId::AnchorCenter:
-                                                    {
-                                                      KRYS_FALLTHROUGH;
-                                                    }
-                                                    case ValueId::Start:
-                                                    case ValueId::End:
-                                                    case ValueId::Center:
-                                                    case ValueId::SelfStart:
-                                                    case ValueId::SelfEnd:
-                                                    case ValueId::FlexStart:
-                                                    case ValueId::FlexEnd:
-                                                    {
-                                                      return true;
-                                                    }
-                                                    default:
-                                                    {
-                                                      return false;
-                                                    }
-                                                  }
-                                                });
-      }
-
-      default: return nullptr;
-    }
+    return ConsumeAlignment<css::specified::AlignItems>(tokens);
   }
 
-  RefPtr<Value> ConsumeJustifyItems(TokenRange &tokens, PropertyParserState &state) noexcept
+  RefPtr<Value> ConsumeJustifyItems(TokenRange &tokens, PropertyParserState &) noexcept
   {
-    // <'justify-items'> = normal | stretch | <baseline-position> | <overflow-position>? [ <self-position> |
-    // left | right ] | legacy | legacy && [ left | right | center ]
-    // https://drafts.csswg.org/css-align/#propdef-justify-items
-
-    switch (auto initial = tokens.Peek().ValueId(); initial)
-    {
-      // normal
-      case ValueId::Normal:
-      // stretch
-      case ValueId::Stretch:
-      {
-        tokens.Discard();
-        tokens.DiscardWhitespace();
-
-        return PrimitiveValue::Create(initial);
-      }
-      // [ <self-position> | left | right ] - NOTE: `left`, `right`, and `center` handled further below to
-      // account for additional `legacy` keyword.
-      case ValueId::AnchorCenter:
-      {
-        KRYS_FALLTHROUGH;
-      }
-      case ValueId::Start:
-      case ValueId::End:
-      case ValueId::SelfStart:
-      case ValueId::SelfEnd:
-      case ValueId::FlexStart:
-      case ValueId::FlexEnd:
-      {
-        tokens.Discard();
-        tokens.DiscardWhitespace();
-        return PrimitiveValue::Create(initial);
-      }
-      // <baseline-position>
-      case ValueId::First:
-      {
-        return ConsumeAlignmentFirstBaseline(tokens, state);
-      }
-      case ValueId::Last:
-      {
-        return ConsumeAlignmentLastBaseline(tokens, state);
-      }
-      case ValueId::Baseline:
-      {
-        return ConsumeAlignmentBaseline(tokens, state);
-      }
-      // <overflow-position>? [ <self-position> | left | right ]
-      case ValueId::Unsafe:
-      case ValueId::Safe:
-      {
-        return ConsumeAlignmentOverflowPosition(tokens, state, initial,
-                                                [&](auto second)
-                                                {
-                                                  switch (second)
-                                                  {
-                                                    case ValueId::AnchorCenter:
-                                                    {
-                                                      KRYS_FALLTHROUGH;
-                                                    }
-                                                    case ValueId::Start:
-                                                    case ValueId::End:
-                                                    case ValueId::Center:
-                                                    case ValueId::SelfStart:
-                                                    case ValueId::SelfEnd:
-                                                    case ValueId::FlexStart:
-                                                    case ValueId::FlexEnd:
-                                                    case ValueId::Left:
-                                                    case ValueId::Right:
-                                                    {
-                                                      return true;
-                                                    }
-                                                    default:
-                                                    {
-                                                      return false;
-                                                    }
-                                                  }
-                                                });
-      }
-
-      // legacy | legacy && [ left | right | center ]
-      case ValueId::Legacy:
-      {
-        tokens.Discard();
-        tokens.DiscardWhitespace();
-
-        switch (auto second = tokens.Peek().ValueId(); second)
-        {
-          case ValueId::Left:
-          case ValueId::Right:
-          case ValueId::Center:
-          {
-            tokens.Discard();
-            tokens.DiscardWhitespace();
-
-            return ValuePair::Create(PrimitiveValue::Create(initial), PrimitiveValue::Create(second));
-          }
-          default:
-          {
-            return PrimitiveValue::Create(initial);
-          }
-        }
-      }
-      case ValueId::Center:
-      case ValueId::Left:
-      case ValueId::Right:
-      {
-        tokens.Discard();
-        tokens.DiscardWhitespace();
-
-        switch (auto second = tokens.Peek().ValueId(); second)
-        {
-          case ValueId::Legacy:
-          {
-            tokens.Discard();
-            tokens.DiscardWhitespace();
-
-            // NOTE: Order is flipped to canonicalize to 'legacy *foo*' for serialization.
-            return ValuePair::Create(PrimitiveValue::Create(second), PrimitiveValue::Create(initial));
-          }
-          default:
-          {
-            return PrimitiveValue::Create(initial);
-          }
-        }
-      }
-      default:
-      {
-        return nullptr;
-      }
-    }
+    return ConsumeAlignment<css::specified::JustifyItems>(tokens);
   }
 
   bool ConsumeAlignShorthand(TokenRange &tokens, PropertyParserState &state,

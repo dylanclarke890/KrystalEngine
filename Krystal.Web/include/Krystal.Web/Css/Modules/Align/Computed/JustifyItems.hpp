@@ -420,6 +420,13 @@ namespace krys::web::style
   {
     KRYS_NODISCARD css::computed::JustifyItems operator()(BuilderState &, const css::Value &) noexcept;
   };
+
+  template <>
+  struct CSSValueCreation<css::computed::JustifyItems>
+  {
+    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
+                                              const css::computed::JustifyItems &) noexcept;
+  };
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::JustifyItems)

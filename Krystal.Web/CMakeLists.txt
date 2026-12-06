@@ -367,6 +367,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Align/AlignParsing.hpp
   include/Krystal.Web/Css/Modules/Align/Computed/AlignContent.hpp
   include/Krystal.Web/Css/Modules/Align/Computed/AlignItems.hpp
+  include/Krystal.Web/Css/Modules/Align/Computed/AlignmentConversion.hpp
   include/Krystal.Web/Css/Modules/Align/Computed/AlignSelf.hpp
   include/Krystal.Web/Css/Modules/Align/Computed/BaselineAlignmentPreference.hpp
   include/Krystal.Web/Css/Modules/Align/Computed/GapGutter.hpp
@@ -375,6 +376,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Align/Computed/JustifySelf.hpp
   include/Krystal.Web/Css/Modules/Align/Computed/LegacyPosition.hpp
   include/Krystal.Web/Css/Modules/Align/Computed/OverflowPosition.hpp
+  include/Krystal.Web/Css/Modules/Align/Specified/Alignment.hpp
   include/Krystal.Web/Css/Modules/AnchorPosition/AnchorPositionEvaluator.hpp
   include/Krystal.Web/Css/Modules/AnchorPosition/AnchorPositionParsing.hpp
   include/Krystal.Web/Css/Modules/AnchorPosition/Computed/AnchorName.hpp
@@ -1251,6 +1253,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Align/Computed/JustifyContent.cpp
   src/Css/Modules/Align/Computed/JustifyItems.cpp
   src/Css/Modules/Align/Computed/JustifySelf.cpp
+  src/Css/Modules/Align/Specified/Alignment.cpp
   src/Css/Modules/AnchorPosition/AnchorPositionEvaluator.cpp
   src/Css/Modules/AnchorPosition/AnchorPositionParsing.cpp
   src/Css/Modules/AnchorPosition/Computed/NameScope.cpp

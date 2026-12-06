@@ -35,6 +35,7 @@
 #include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleInvalidImage.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
 
 namespace krys::web::style
 {

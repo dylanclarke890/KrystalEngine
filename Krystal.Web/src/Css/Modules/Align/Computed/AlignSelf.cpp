@@ -28,6 +28,7 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
+#include "Krystal.Web/Css/Modules/Align/Computed/AlignmentConversion.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
@@ -83,88 +84,40 @@ namespace krys::web::style
     CSSValueConversion<css::computed::AlignSelf>::operator()(BuilderState &state,
                                                              const css::Value &value) noexcept
   {
-    auto applyPositionTryFallbackTactics = [](auto &state, auto position) -> css::ValueId
+    // Flip the position according to position-try fallback, if specified.
+    auto flip = [&](css::ValueId position)
     {
-      // Flip the position according to position-try fallback, if specified.
-      if (const auto &positionTryFallback = state.GetPositionTryFallback())
+      const auto &positionTryFallback = state.GetPositionTryFallback();
+      if (!positionTryFallback)
       {
-        position = AnchorPositionEvaluator::ResolvePositionTryFallbackValueForSelfPosition(
-          state.CssPropertyId(), position, state.Style().GetWritingMode(), *positionTryFallback);
+        return position;
       }
-      return position;
+      return AnchorPositionEvaluator::ResolvePositionTryFallbackValueForSelfPosition(
+        state.CssPropertyId(), position, state.Style().GetWritingMode(), *positionTryFallback);
     };
 
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
+    // `flip-start` applies the other axis's self-alignment.
+    if (const auto *other = DynamicDowncast<css::TypedValue<css::specified::JustifySelf>>(value))
     {
-      switch (applyPositionTryFallbackTactics(state, primitiveValue->ValueId()))
+      auto retyped = RetypedSelfAlignment<css::specified::AlignSelf>(other->Get(), flip);
+      if (!retyped)
       {
-        // auto
-        case css::ValueId::Auto:         return css::keywords::Auto {};
-        // normal
-        case css::ValueId::Normal:       return css::keywords::Normal {};
-        // stretch
-        case css::ValueId::Stretch:      return css::keywords::Stretch {};
-        // <baseline-position>
-        case css::ValueId::Baseline:     return css::keywords::Baseline {};
-        // <overflow-position>? <self-position>
-        case css::ValueId::Center:       return css::keywords::Center {};
-        case css::ValueId::Start:        return css::keywords::Start {};
-        case css::ValueId::End:          return css::keywords::End {};
-        case css::ValueId::SelfStart:    return css::keywords::SelfStart {};
-        case css::ValueId::SelfEnd:      return css::keywords::SelfEnd {};
-        case css::ValueId::FlexStart:    return css::keywords::FlexStart {};
-        case css::ValueId::FlexEnd:      return css::keywords::FlexEnd {};
-        case css::ValueId::AnchorCenter: return css::keywords::AnchorCenter {};
-        default:                         state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Auto {};
+        state.SetCurrentPropertyInvalidAtComputedValueTime();
+        return css::keywords::Auto {};
       }
+      return ComputedAlignment<css::computed::AlignSelf>(*retyped,
+                                                         [](const auto &position) { return position; });
     }
 
-    auto pair = RequiredPairDowncast<css::PrimitiveValue>(state, value);
-    if (!pair)
-    {
-      return css::keywords::Auto {};
-    }
+    return ConvertAlignment<css::computed::AlignSelf, css::specified::AlignSelf>(
+      state, value, css::keywords::Auto {}, [&]<typename P>(const P &position) -> P
+      { return css::KeywordAlternative<P>(flip(css::KeywordOf(position))).value_or(position); });
+  }
 
-    auto consumeAfterBaselinePositionPreference = [&](auto baselinePositionPreference,
-                                                      auto secondValueID) -> css::computed::AlignSelf
-    {
-      switch (secondValueID)
-      {
-        case css::ValueId::Baseline: return {css::keywords::Baseline {}, {baselinePositionPreference}};
-        default:                     state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Auto {};
-      }
-    };
-
-    auto consumeAfterOverflowPosition = [&](auto overflowPosition,
-                                            auto secondValueID) -> css::computed::AlignSelf
-    {
-      switch (applyPositionTryFallbackTactics(state, secondValueID))
-      {
-        case css::ValueId::Start:        return {css::keywords::Start {}, overflowPosition};
-        case css::ValueId::End:          return {css::keywords::End {}, overflowPosition};
-        case css::ValueId::Center:       return {css::keywords::Center {}, overflowPosition};
-        case css::ValueId::SelfStart:    return {css::keywords::SelfStart {}, overflowPosition};
-        case css::ValueId::SelfEnd:      return {css::keywords::SelfEnd {}, overflowPosition};
-        case css::ValueId::FlexStart:    return {css::keywords::FlexStart {}, overflowPosition};
-        case css::ValueId::FlexEnd:      return {css::keywords::FlexEnd {}, overflowPosition};
-        case css::ValueId::AnchorCenter: return {css::keywords::AnchorCenter {}, overflowPosition};
-        default:                         state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Auto {};
-      }
-    };
-
-    switch (pair->first->ValueId())
-    {
-      // <baseline-position>
-      case css::ValueId::First:
-        return consumeAfterBaselinePositionPreference(css::keywords::First {}, pair->second->ValueId());
-      case css::ValueId::Last:
-        return consumeAfterBaselinePositionPreference(css::keywords::Last {}, pair->second->ValueId());
-      // <overflow-position>? <self-position>
-      case css::ValueId::Unsafe:
-        return consumeAfterOverflowPosition(css::keywords::Unsafe {}, pair->second->ValueId());
-      case css::ValueId::Safe:
-        return consumeAfterOverflowPosition(css::keywords::Safe {}, pair->second->ValueId());
-      default: state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Auto {};
-    }
+  Ref<css::Value>
+    CSSValueCreation<css::computed::AlignSelf>::operator()(css::ValuePool &, const RenderStyle &,
+                                                           const css::computed::AlignSelf &value) noexcept
+  {
+    return CreateAlignment<css::specified::AlignSelf>(value);
   }
 }

@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Css/Modules/Align/Computed/JustifyItems.hpp"
 
+#include "Krystal.Web/Css/Modules/Align/Computed/AlignmentConversion.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
@@ -93,106 +94,13 @@ namespace krys::web::style
     CSSValueConversion<css::computed::JustifyItems>::operator()(BuilderState &state,
                                                                 const css::Value &value) noexcept
   {
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      switch (primitiveValue->ValueId())
-      {
-        // normal
-        case css::ValueId::Normal:       return css::keywords::Normal {};
-        // stretch
-        case css::ValueId::Stretch:      return css::keywords::Stretch {};
-        // <baseline-position>
-        case css::ValueId::Baseline:     return css::keywords::Baseline {};
-        // <overflow-position>? [ <self-position> | left | right ]
-        case css::ValueId::Center:       return css::keywords::Center {};
-        case css::ValueId::Start:        return css::keywords::Start {};
-        case css::ValueId::End:          return css::keywords::End {};
-        case css::ValueId::SelfStart:    return css::keywords::SelfStart {};
-        case css::ValueId::SelfEnd:      return css::keywords::SelfEnd {};
-        case css::ValueId::FlexStart:    return css::keywords::FlexStart {};
-        case css::ValueId::FlexEnd:      return css::keywords::FlexEnd {};
-        case css::ValueId::Left:         return css::keywords::Left {};
-        case css::ValueId::Right:        return css::keywords::Right {};
-        case css::ValueId::AnchorCenter: return css::keywords::AnchorCenter {};
-        // legacy
-        case css::ValueId::Legacy:       return css::keywords::Legacy {};
-        default:                         state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Legacy {};
-      }
-    }
+    return ConvertAlignment<css::computed::JustifyItems, css::specified::JustifyItems>(
+      state, value, css::keywords::Legacy {}, [](const auto &position) { return position; });
+  }
 
-    auto pair = RequiredPairDowncast<css::PrimitiveValue>(state, value);
-    if (!pair)
-    {
-      return css::keywords::Legacy {};
-    }
-
-    auto consumeAfterBaselinePositionPreference = [&](auto baselinePositionPreference,
-                                                      auto secondValueID) -> css::computed::JustifyItems
-    {
-      switch (secondValueID)
-      {
-        case css::ValueId::Baseline: return {css::keywords::Baseline {}, {baselinePositionPreference}};
-        default:                     state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Legacy {};
-      }
-    };
-
-    auto consumeAfterOverflowPosition = [&](auto overflowPosition,
-                                            auto secondValueID) -> css::computed::JustifyItems
-    {
-      switch (secondValueID)
-      {
-        case css::ValueId::Center:       return {css::keywords::Center {}, overflowPosition};
-        case css::ValueId::Start:        return {css::keywords::Start {}, overflowPosition};
-        case css::ValueId::End:          return {css::keywords::End {}, overflowPosition};
-        case css::ValueId::SelfStart:    return {css::keywords::SelfStart {}, overflowPosition};
-        case css::ValueId::SelfEnd:      return {css::keywords::SelfEnd {}, overflowPosition};
-        case css::ValueId::FlexStart:    return {css::keywords::FlexStart {}, overflowPosition};
-        case css::ValueId::FlexEnd:      return {css::keywords::FlexEnd {}, overflowPosition};
-        case css::ValueId::Left:         return {css::keywords::Left {}, overflowPosition};
-        case css::ValueId::Right:        return {css::keywords::Right {}, overflowPosition};
-        case css::ValueId::AnchorCenter: return {css::keywords::AnchorCenter {}, overflowPosition};
-        default:                         state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Legacy {};
-      }
-    };
-
-    auto consumeAfterLegacyPosition = [&](auto legacyPosition,
-                                          auto secondValueID) -> css::computed::JustifyItems
-    {
-      switch (secondValueID)
-      {
-        case css::ValueId::Legacy: return {css::keywords::Legacy {}, {legacyPosition}};
-        default:                   state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Legacy {};
-      }
-    };
-
-    switch (pair->first->ValueId())
-    {
-      // <baseline-position>
-      case css::ValueId::First:
-        return consumeAfterBaselinePositionPreference(css::keywords::First {}, pair->second->ValueId());
-      case css::ValueId::Last:
-        return consumeAfterBaselinePositionPreference(css::keywords::Last {}, pair->second->ValueId());
-      // <overflow-position>? <self-position>
-      case css::ValueId::Unsafe:
-        return consumeAfterOverflowPosition(css::keywords::Unsafe {}, pair->second->ValueId());
-      case css::ValueId::Safe:
-        return consumeAfterOverflowPosition(css::keywords::Safe {}, pair->second->ValueId());
-      // legacy && [ left | right | center ]
-      case css::ValueId::Legacy:
-        switch (pair->second->ValueId())
-        {
-          case css::ValueId::Left:   return {css::keywords::Legacy {}, {css::keywords::Left {}}};
-          case css::ValueId::Right:  return {css::keywords::Legacy {}, {css::keywords::Right {}}};
-          case css::ValueId::Center: return {css::keywords::Legacy {}, {css::keywords::Center {}}};
-          default:                   state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Legacy {};
-        }
-      case css::ValueId::Left:
-        return consumeAfterLegacyPosition(css::keywords::Left {}, pair->second->ValueId());
-      case css::ValueId::Right:
-        return consumeAfterLegacyPosition(css::keywords::Right {}, pair->second->ValueId());
-      case css::ValueId::Center:
-        return consumeAfterLegacyPosition(css::keywords::Center {}, pair->second->ValueId());
-      default: state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Legacy {};
-    }
+  Ref<css::Value> CSSValueCreation<css::computed::JustifyItems>::operator()(
+    css::ValuePool &, const RenderStyle &, const css::computed::JustifyItems &value) noexcept
+  {
+    return CreateAlignment<css::specified::JustifyItems>(value);
   }
 }

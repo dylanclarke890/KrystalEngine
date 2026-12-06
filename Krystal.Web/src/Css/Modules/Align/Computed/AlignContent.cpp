@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Css/Modules/Align/Computed/AlignContent.hpp"
 
+#include "Krystal.Web/Css/Modules/Align/Computed/AlignmentConversion.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
@@ -78,72 +79,13 @@ namespace krys::web::style
     CSSValueConversion<css::computed::AlignContent>::operator()(BuilderState &state,
                                                                 const css::Value &value) noexcept
   {
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      switch (primitiveValue->ValueId())
-      {
-        // <normal>
-        case css::ValueId::Normal:       return css::keywords::Normal {};
-        // <baseline-position>
-        case css::ValueId::Baseline:     return css::keywords::Baseline {};
-        // <content-distribution>
-        case css::ValueId::SpaceBetween: return css::keywords::SpaceBetween {};
-        case css::ValueId::SpaceAround:  return css::keywords::SpaceAround {};
-        case css::ValueId::SpaceEvenly:  return css::keywords::SpaceEvenly {};
-        case css::ValueId::Stretch:      return css::keywords::Stretch {};
-        // <overflow-position>? <content-position>
-        case css::ValueId::Start:        return css::keywords::Start {};
-        case css::ValueId::End:          return css::keywords::End {};
-        case css::ValueId::Center:       return css::keywords::Center {};
-        case css::ValueId::FlexStart:    return css::keywords::FlexStart {};
-        case css::ValueId::FlexEnd:      return css::keywords::FlexEnd {};
-        default:                         state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Normal {};
-      }
-    }
+    return ConvertAlignment<css::computed::AlignContent, css::specified::AlignContent>(
+      state, value, css::keywords::Normal {}, [](const auto &position) { return position; });
+  }
 
-    auto pair = RequiredPairDowncast<css::PrimitiveValue>(state, value);
-    if (!pair)
-    {
-      return css::keywords::Normal {};
-    }
-
-    auto consumeAfterBaselinePositionPreference = [&](auto baselinePositionPreference,
-                                                      auto secondValueID) -> css::computed::AlignContent
-    {
-      switch (secondValueID)
-      {
-        case css::ValueId::Baseline: return {css::keywords::Baseline {}, {baselinePositionPreference}};
-        default:                     state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Normal {};
-      }
-    };
-
-    auto consumeAfterOverflowPosition = [&](auto overflowPosition,
-                                            auto secondValueID) -> css::computed::AlignContent
-    {
-      switch (secondValueID)
-      {
-        case css::ValueId::Start:     return {css::keywords::Start {}, overflowPosition};
-        case css::ValueId::End:       return {css::keywords::End {}, overflowPosition};
-        case css::ValueId::Center:    return {css::keywords::Center {}, overflowPosition};
-        case css::ValueId::FlexStart: return {css::keywords::FlexStart {}, overflowPosition};
-        case css::ValueId::FlexEnd:   return {css::keywords::FlexEnd {}, overflowPosition};
-        default:                      state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Normal {};
-      }
-    };
-
-    switch (pair->first->ValueId())
-    {
-      // <baseline-position>
-      case css::ValueId::First:
-        return consumeAfterBaselinePositionPreference(css::keywords::First {}, pair->second->ValueId());
-      case css::ValueId::Last:
-        return consumeAfterBaselinePositionPreference(css::keywords::Last {}, pair->second->ValueId());
-      // <overflow-position>? <content-position>
-      case css::ValueId::Unsafe:
-        return consumeAfterOverflowPosition(css::keywords::Unsafe {}, pair->second->ValueId());
-      case css::ValueId::Safe:
-        return consumeAfterOverflowPosition(css::keywords::Safe {}, pair->second->ValueId());
-      default: state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Normal {};
-    }
+  Ref<css::Value> CSSValueCreation<css::computed::AlignContent>::operator()(
+    css::ValuePool &, const RenderStyle &, const css::computed::AlignContent &value) noexcept
+  {
+    return CreateAlignment<css::specified::AlignContent>(value);
   }
 }
