@@ -7996,7 +7996,10 @@
           "MiscData",
           "Transitions"
         ],
-        "parser-grammar": "none  | <single-transition-property>#"
+        "parser-function": "ConsumeTransitionProperty",
+        "parser-grammar": "none  | <single-transition-property>#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-transitions",
@@ -11125,7 +11128,10 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "style::NameScope",
-        "parser-grammar": "none | all | <dashed-ident>#"
+        "parser-function": "ConsumeNameScope",
+        "parser-grammar": "none | all | <dashed-ident>#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "scroll-animations",
@@ -11223,7 +11229,10 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "style::NameScope",
-        "parser-grammar": "none | all | <dashed-ident>#"
+        "parser-function": "ConsumeNameScope",
+        "parser-grammar": "none | all | <dashed-ident>#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-anchor-position",

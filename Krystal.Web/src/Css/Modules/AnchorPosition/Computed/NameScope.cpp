@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Modules/AnchorPosition/Computed/NameScope.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Specified/NameScope.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
@@ -35,32 +36,39 @@ namespace krys::web::style
 
   NameScope CSSValueConversion<NameScope>::operator()(BuilderState &state, const css::Value &value) noexcept
   {
-    if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(&value))
-    {
-      switch (primitiveValue->ValueId())
-      {
-        case css::ValueId::None: return css::keywords::None {};
-        case css::ValueId::All:  return {css::keywords::All {}, state.StyleScopeOrdinal()};
-        case css::ValueId::Invalid:
-          return {css::CommaSeparatedListHashSet<css::CustomIdentifier> {
-                    {CSSOMStringAtom {primitiveValue->StringValue()}}},
-                  state.StyleScopeOrdinal()};
-        default: state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::None {};
-      }
-    }
-
-    auto list = RequiredListDowncast<css::ValueList, css::PrimitiveValue>(state, value);
-    if (!list)
+    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::NameScope>>(state, value);
+    if (!typed)
     {
       return css::keywords::None {};
     }
+    return krys::SwitchOn(
+      typed->Get().Value, [](css::keywords::None) -> NameScope { return css::keywords::None {}; },
+      [&](css::keywords::All) -> NameScope { return {css::keywords::All {}, state.StyleScopeOrdinal()}; },
+      [&](const css::CommaSeparatedList<css::CustomIdentifier> &names) -> NameScope
+      {
+        css::CommaSeparatedListHashSet<css::CustomIdentifier> set;
+        for (const auto &name : names)
+        {
+          set.Value.insert(name);
+        }
+        return {krys::move(set), state.StyleScopeOrdinal()};
+      });
+  }
 
-    css::CommaSeparatedListHashSet<css::CustomIdentifier> names;
-    for (const auto &item : *list)
-    {
-      names.Value.insert({CSSOMStringAtom {item.StringValue()}});
-    }
-
-    return {krys::move(names), state.StyleScopeOrdinal()};
+  Ref<css::Value> CSSValueCreation<NameScope>::operator()(css::ValuePool &, const RenderStyle &,
+                                                          const NameScope &value) noexcept
+  {
+    auto specified = value.SwitchOn(
+      [](const css::CommaSeparatedListHashSet<css::CustomIdentifier> &set) -> css::specified::NameScope
+      {
+        css::CommaSeparatedList<css::CustomIdentifier> names;
+        for (const auto &name : set)
+        {
+          names.Value.push_back(name);
+        }
+        return {krys::move(names)};
+      },
+      [](auto keyword) -> css::specified::NameScope { return {keyword}; });
+    return css::TypedValue<css::specified::NameScope>::Create(krys::move(specified));
   }
 }

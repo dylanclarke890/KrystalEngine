@@ -47,6 +47,11 @@ namespace krys::web::css
     KRYS_NODISCARD RefPtr<Value> ConsumeSingleTransitionProperty(TokenRange &tokens,
                                                                  PropertyParserState &state) noexcept;
 
+    // <'transition-property'> = none | <single-transition-property>#
+    // https://drafts.csswg.org/css-transitions-1/#propdef-transition-property
+    KRYS_NODISCARD RefPtr<Value> ConsumeTransitionProperty(TokenRange &tokens,
+                                                           PropertyParserState &state) noexcept;
+
     /// @brief Parses the `transition` shorthand into its longhands.
     // https://drafts.csswg.org/css-transitions-1/#propdef-transition
     KRYS_NODISCARD bool ConsumeTransitionShorthand(TokenRange &tokens, PropertyParserState &state,

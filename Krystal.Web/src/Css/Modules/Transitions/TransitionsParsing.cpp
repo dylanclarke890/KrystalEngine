@@ -27,7 +27,9 @@
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/Easing/EasingParsing.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Transitions/Specified/SingleTransitionProperty.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/List.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
@@ -45,9 +47,10 @@ namespace krys::web::css::parse_property
     KRYS_NODISCARD RefPtr<Value> ConsumeSingleTransitionPropertyIdent(TokenRange &tokens,
                                                                       const Token &token) noexcept
     {
-      if (token.ValueId() == ValueId::All)
+      using css::specified::SingleTransitionProperty;
+      if (ConsumeIdentRaw<ValueId::All>(tokens))
       {
-        return ConsumeIdent(tokens);
+        return TypedValue<SingleTransitionProperty>::Create(SingleTransitionProperty {keywords::All {}});
       }
 
       if (auto property = token.PropertyId(); property != PropertyId::Invalid)
@@ -55,10 +58,16 @@ namespace krys::web::css::parse_property
         tokens.Discard();
         tokens.DiscardWhitespace();
 
-        return PrimitiveValue::Create(property);
+        return TypedValue<SingleTransitionProperty>::Create(
+          SingleTransitionProperty {PropertyIdentifier {property}});
       }
 
-      return ConsumeCustomIdent(tokens);
+      if (auto name = ConsumeCustomIdentRaw(tokens))
+      {
+        return TypedValue<SingleTransitionProperty>::Create(
+          SingleTransitionProperty {CustomIdentifier {CSSOMStringAtom {*name}}});
+      }
+      return nullptr;
     }
   }
 
@@ -76,9 +85,10 @@ namespace krys::web::css::parse_property
       return nullptr;
     }
 
-    if (token.ValueId() == ValueId::None)
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return ConsumeIdent(tokens);
+      return TypedValue<css::specified::SingleTransitionProperty>::Create(
+        css::specified::SingleTransitionProperty {keywords::None {}});
     }
 
     return ConsumeSingleTransitionPropertyIdent(tokens, token);
@@ -104,6 +114,20 @@ namespace krys::web::css::parse_property
     }
 
     return ConsumeSingleTransitionPropertyIdent(tokens, token);
+  }
+
+  RefPtr<Value> ConsumeTransitionProperty(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    // <'transition-property'> = none | <single-transition-property>#
+    // https://drafts.csswg.org/css-transitions-1/#propdef-transition-property
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    {
+      return TypedValue<css::specified::SingleTransitionProperty>::Create(
+        css::specified::SingleTransitionProperty {keywords::None {}});
+    }
+    return ConsumeListSeparatedBy<',', ListBounds::MinimumOf(1), ListOptimization::SingleValue, ValueList>(
+      tokens, [](TokenRange &tokens, PropertyParserState &state)
+      { return ConsumeSingleTransitionProperty(tokens, state); }, state);
   }
 
   bool ConsumeTransitionShorthand(TokenRange &tokens, PropertyParserState &state,

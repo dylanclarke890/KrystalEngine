@@ -25,14 +25,20 @@
  */
 
 #include "Krystal.Web/Css/Modules/AnchorPosition/AnchorPositionParsing.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Specified/NameScope.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/Specified/PositionArea.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -460,5 +466,27 @@ namespace krys::web::css::parse_property
     result.AddPropertyForCurrentShorthand(state, PropertyId::PositionTryOrder, krys::move(order));
     result.AddPropertyForCurrentShorthand(state, PropertyId::PositionTryFallbacks, krys::move(fallbacks));
     return tokens.IsAtEnd();
+  }
+
+  RefPtr<Value> ConsumeNameScope(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::NameScope;
+    if (auto keyword = MetaConsumer<keywords::None, keywords::All>::Consume(tokens, state))
+    {
+      return krys::SwitchOn(*keyword, [](auto keyword) -> RefPtr<Value>
+                            { return TypedValue<NameScope>::Create(NameScope {keyword}); });
+    }
+
+    CommaSeparatedList<CustomIdentifier> names;
+    do
+    {
+      auto name = ConsumeDashedIdentRaw(tokens);
+      if (!name)
+      {
+        return nullptr;
+      }
+      names.Value.push_back(CustomIdentifier {CSSOMStringAtom {*name}});
+    } while (ConsumeComma(tokens));
+    return TypedValue<NameScope>::Create(NameScope {krys::move(names)});
   }
 }

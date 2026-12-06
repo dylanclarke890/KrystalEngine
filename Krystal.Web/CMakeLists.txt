@@ -397,6 +397,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/AnchorPosition/CSSPositionTryRule.hpp
   include/Krystal.Web/Css/Modules/AnchorPosition/PositionTryParsing.hpp
   include/Krystal.Web/Css/Modules/AnchorPosition/PositionTryRule.hpp
+  include/Krystal.Web/Css/Modules/AnchorPosition/Specified/NameScope.hpp
   include/Krystal.Web/Css/Modules/AnchorPosition/Specified/PositionArea.hpp
   include/Krystal.Web/Css/Modules/Animations/AnimationsParsing.hpp
   include/Krystal.Web/Css/Modules/Animations/Computed/Animation.hpp
@@ -999,6 +1000,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Transitions/Computed/TransitionBehavior.hpp
   include/Krystal.Web/Css/Modules/Transitions/Computed/Transitions.hpp
   include/Krystal.Web/Css/Modules/Transitions/CSSStartingStyleRule.hpp
+  include/Krystal.Web/Css/Modules/Transitions/Specified/SingleTransitionProperty.hpp
   include/Krystal.Web/Css/Modules/Transitions/TransitionsParsing.hpp
   include/Krystal.Web/Css/Modules/TypedOM/Color/CSSColor.hpp
   include/Krystal.Web/Css/Modules/TypedOM/Color/CSSColorValue.hpp
@@ -1289,6 +1291,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/AnchorPosition/CSSPositionTryDescriptors.cpp
   src/Css/Modules/AnchorPosition/CSSPositionTryRule.cpp
   src/Css/Modules/AnchorPosition/PositionTryParsing.cpp
+  src/Css/Modules/AnchorPosition/Specified/NameScope.cpp
   src/Css/Modules/AnchorPosition/Specified/PositionArea.cpp
   src/Css/Modules/Animations/AnimationsParsing.cpp
   src/Css/Modules/Animations/Computed/Animation.cpp
@@ -1693,6 +1696,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Transitions/Computed/SingleTransitionProperty.cpp
   src/Css/Modules/Transitions/Computed/Transition.cpp
   src/Css/Modules/Transitions/CSSStartingStyleRule.cpp
+  src/Css/Modules/Transitions/Specified/SingleTransitionProperty.cpp
   src/Css/Modules/Transitions/TransitionsParsing.cpp
   src/Css/Modules/TypedOM/Color/CSSColor.cpp
   src/Css/Modules/TypedOM/Color/CSSColorValue.cpp

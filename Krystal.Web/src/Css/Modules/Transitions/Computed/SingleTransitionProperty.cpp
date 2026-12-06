@@ -26,6 +26,7 @@
 #include "Krystal.Web/Css/Modules/Transitions/Computed/SingleTransitionProperty.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Transitions/Specified/SingleTransitionProperty.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
@@ -36,25 +37,29 @@ namespace krys::web::style
     CSSValueConversion<css::computed::SingleTransitionProperty>::operator()(BuilderState &state,
                                                                             const css::Value &value) noexcept
   {
-    const auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
+    using Computed = css::computed::SingleTransitionProperty;
+    const auto *typed =
+      RequiredDowncast<css::TypedValue<css::specified::SingleTransitionProperty>>(state, value);
+    if (!typed)
     {
       return css::keywords::All {};
     }
+    return krys::SwitchOn(
+      typed->Get().Value, [](const css::PropertyIdentifier &property) -> Computed { return property.Value; },
+      [](const css::CustomIdentifier &name) -> Computed { return css::CustomIdentifier {name}; },
+      [](auto keyword) -> Computed { return keyword; });
+  }
 
-    switch (primitiveValue->ValueId())
-    {
-      case css::ValueId::All:  return css::keywords::All {};
-      case css::ValueId::None: return css::keywords::None {};
-      default:                 break;
-    }
-
-    auto propertyID = primitiveValue->PropertyId();
-    if (propertyID == css::PropertyId::Invalid)
-    {
-      return css::CustomIdentifier {CSSOMStringAtom {primitiveValue->StringValue()}};
-    }
-
-    return propertyID;
+  Ref<css::Value> CSSValueCreation<css::computed::SingleTransitionProperty>::operator()(
+    css::ValuePool &, const RenderStyle &, const css::computed::SingleTransitionProperty &value) noexcept
+  {
+    using Computed = css::computed::SingleTransitionProperty;
+    using css::specified::SingleTransitionProperty;
+    auto specified = value.SwitchOn(
+      [](const Computed::UnknownProperty &property) -> SingleTransitionProperty { return {property.Value}; },
+      [](const Computed::SingleProperty &property) -> SingleTransitionProperty
+      { return {css::CustomIdentifier {AnimatablePropertyAsString(property.Value)}}; },
+      [](auto keyword) -> SingleTransitionProperty { return {keyword}; });
+    return css::TypedValue<SingleTransitionProperty>::Create(krys::move(specified));
   }
 }

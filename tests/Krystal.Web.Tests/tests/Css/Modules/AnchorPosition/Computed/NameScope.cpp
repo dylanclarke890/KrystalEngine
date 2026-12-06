@@ -54,8 +54,8 @@ namespace krys::web::style::tests
       return CSSValueConversion<NameScope> {}(*State, value);
     };
 
-    CHECK(convert(*PrimitiveValue::Create(ValueId::None)).Type == NameScope::Type::None);
-    CHECK_FALSE(IsInvalid());
+    Build(css::PropertyId::AnchorScope, u8"none");
+    CHECK(Style.AnchorScope().Type == NameScope::Type::None);
 
     // Names are scoped to the declaration's style scope.
     Build(css::PropertyId::AnchorScope, u8"all");
@@ -65,6 +65,7 @@ namespace krys::web::style::tests
     Build(css::PropertyId::TimelineScope, u8"--a, --b");
     CHECK(Style.TimelineScope() == NameScope {Names({u8"--a", u8"--b"}), ScopeOrdinal::Element});
 
+    // A value that isn't a parsed scope is invalid at computed-value time.
     CHECK(convert(*PrimitiveValue::Create(ValueId::Auto)).Type == NameScope::Type::None);
     CHECK(IsInvalid());
   }

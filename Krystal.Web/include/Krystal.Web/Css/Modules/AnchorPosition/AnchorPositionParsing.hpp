@@ -78,5 +78,9 @@ namespace krys::web::css
     KRYS_NODISCARD bool ConsumePositionTryShorthand(TokenRange &tokens, PropertyParserState &state,
                                                     const PropertyShorthand &shorthand,
                                                     PropertyParserResult &result) noexcept;
+
+    // <'anchor-scope'> = <'timeline-scope'> = none | all | <dashed-ident>#
+    // https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-scope
+    KRYS_NODISCARD RefPtr<Value> ConsumeNameScope(TokenRange &tokens, PropertyParserState &state) noexcept;
   }
 }

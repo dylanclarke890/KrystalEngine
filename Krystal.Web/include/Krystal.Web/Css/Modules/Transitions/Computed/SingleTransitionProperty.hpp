@@ -130,6 +130,13 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::SingleTransitionProperty operator()(BuilderState &,
                                                                       const css::Value &) noexcept;
   };
+
+  template <>
+  struct CSSValueCreation<css::computed::SingleTransitionProperty>
+  {
+    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
+                                              const css::computed::SingleTransitionProperty &) noexcept;
+  };
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(
