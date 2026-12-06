@@ -25,9 +25,12 @@
 
 #include "Krystal.Web/Css/Modules/Lists/ListsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Modules/Lists/Specified/CounterDirectives.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/IntegerDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/String.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
@@ -36,40 +39,35 @@
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
 
 namespace krys::web::css::parse_property
 {
   KRYS_NODISCARD static RefPtr<Value> ConsumeCounter(TokenRange &range, PropertyParserState &state,
                                                      int defaultValue) noexcept
   {
-    if (range.Peek().ValueId() == ValueId::None)
+    using css::specified::CounterDirectives;
+    if (ConsumeIdentRaw<ValueId::None>(range))
     {
-      return ConsumeIdent(range);
+      return TypedValue<CounterDirectives>::Create(CounterDirectives {keywords::None {}});
     }
 
-    ValueListBuilder list;
+    SpaceSeparatedList<css::specified::CounterDirective> directives;
     do
     {
-      auto counterName = ConsumeCustomIdent(range);
-      if (!counterName)
+      auto name = ConsumeCustomIdentRaw(range);
+      if (!name)
       {
         return nullptr;
       }
 
-      if (auto counterValue =
-            PrimitiveValueResolver<css::specified::Integer<>>::ConsumeAndResolve(range, state))
-      {
-        list.push_back(ValuePair::Create(krys::move(counterName), krys::move(counterValue)));
-      }
-      else
-      {
-        list.push_back(
-          ValuePair::Create(krys::move(counterName), PrimitiveValue::CreateInteger(defaultValue)));
-      }
+      auto value = MetaConsumer<css::specified::Integer<>>::Consume(range, state);
+      directives.Value.push_back(css::specified::CounterDirective {
+        .Name = CustomIdentifier {CSSOMStringAtom {*name}},
+        .Value = value ? krys::move(*value) : css::specified::Integer<> {css::IntegerRaw<> {defaultValue}},
+      });
     } while (!range.IsAtEnd());
 
-    return ValueList::CreateSpaceSeparated(krys::move(list));
+    return TypedValue<CounterDirectives>::Create(CounterDirectives {krys::move(directives)});
   }
 
   RefPtr<Value> ConsumeCounterReset(TokenRange &tokens, PropertyParserState &state) noexcept

@@ -32,12 +32,12 @@
 #include "Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontSizeFunctions.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Lists/Specified/CounterDirectives.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/CoordinatedValueListValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -1381,7 +1381,10 @@ namespace krys::web::style
   {
     bool setCounterIncrementToNone = counterBehavior == Increment && value.ValueId() == css::ValueId::None;
 
-    if (!Is<css::ValueList>(value) && !setCounterIncrementToNone)
+    using DirectiveList = css::SpaceSeparatedList<css::specified::CounterDirective>;
+    const auto *typed = DynamicDowncast<css::TypedValue<css::specified::CounterDirectives>>(value);
+    const auto *list = typed ? std::get_if<DirectiveList>(&typed->Get().Value) : nullptr;
+    if (!list && !setCounterIncrementToNone)
     {
       return;
     }
@@ -1408,23 +1411,15 @@ namespace krys::web::style
       return;
     }
 
-    auto &conversionData = builderState.CssToLengthConversionData();
-
-    auto list = RequiredListDowncast<css::ValueList, css::ValuePair>(builderState, value);
     if (!list)
     {
       return;
     }
 
-    for (auto &pairValue : *list)
+    for (const auto &directive : list->Value)
     {
-      auto pair = RequiredPairDowncast<css::PrimitiveValue>(builderState, pairValue);
-      if (!pair)
-      {
-        return;
-      }
-      CSSOMStringAtom identifier {pair->first->StringValue()};
-      int32 counterValue = pair->second->ResolveAsNumber<int32>(conversionData);
+      const auto &identifier = directive.Name.Value;
+      auto counterValue = static_cast<int32>(ConvertToStyle(directive.Value, builderState).Value);
       auto &directives = map.try_emplace(identifier).first->second;
       if constexpr (counterBehavior == Reset)
       {

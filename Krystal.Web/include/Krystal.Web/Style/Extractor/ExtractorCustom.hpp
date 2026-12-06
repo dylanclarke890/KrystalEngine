@@ -41,6 +41,7 @@
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontSelectionValueInlines.hpp"
 #include "Krystal.Web/Css/Modules/Grid/OrderedNamedLinesCollector.hpp"
+#include "Krystal.Web/Css/Modules/Lists/Specified/CounterDirectives.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/TransformResolver.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/CoordinatedValueListValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
@@ -1391,20 +1392,23 @@ namespace krys::web::style
       return CreateCSSValue(state.Pool, state.Style, css::keywords::None {});
     }
 
-    css::ValueListBuilder list;
+    using css::specified::CounterDirectives;
+    css::SpaceSeparatedList<css::specified::CounterDirective> list;
     for (auto &[key, value] : map)
     {
       if (auto number = CounterDirectiveValue<propertyID>(value))
       {
-        list.push_back(CreateCSSValue(state.Pool, state.Style, css::CustomIdentifier {key}));
-        list.push_back(CreateCSSValue(state.Pool, state.Style, css::computed::Integer<> {*number}));
+        list.Value.push_back(css::specified::CounterDirective {
+          .Name = css::CustomIdentifier {key},
+          .Value = ConvertToCSS(css::computed::Integer<> {*number}, state.Style),
+        });
       }
     }
-    if (!list.empty())
+    if (list.Value.empty())
     {
-      return css::ValueList::CreateSpaceSeparated(krys::move(list));
+      return css::TypedValue<CounterDirectives>::Create(CounterDirectives {css::keywords::None {}});
     }
-    return CreateCSSValue(state.Pool, state.Style, css::keywords::None {});
+    return css::TypedValue<CounterDirectives>::Create(CounterDirectives {krys::move(list)});
   }
 
   template <css::PropertyId propertyID>
