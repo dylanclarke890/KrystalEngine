@@ -26,13 +26,6 @@ namespace krys::web::style::tests
             == css::computed::Color {Colour::transparentBlack});
     }
 
-    SECTION("A non-colour value is invalid at computed-value time")
-    {
-      CHECK(ConvertCSSValueToStyle<css::computed::Color>(*State, *css::PrimitiveValue::Create(3))
-            == css::computed::Color {Colour {}});
-      CHECK(IsInvalid());
-    }
-
     SECTION("Creation resolves currentcolor")
     {
       Style.SetColor(Colour::blue);

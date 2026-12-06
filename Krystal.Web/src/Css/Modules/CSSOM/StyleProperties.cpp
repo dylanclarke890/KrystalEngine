@@ -8,11 +8,11 @@
 #include "Krystal.Web/Css/Modules/CSSOM/StylePropertiesInlines.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Values/ColorValue.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include <algorithm>
@@ -137,9 +137,12 @@ namespace krys::web::css
     {
       return null;
     }
-    if (Is<ColorValue>(*value))
+    if (auto *color = DynamicDowncast<TypedValue<css::specified::Color>>(*value))
     {
-      return ColorValue::GetAbsoluteColor(*value);
+      if (auto absolute = color->Get().GetAbsoluteColor(); absolute.IsValid())
+      {
+        return absolute;
+      }
     }
     // Other colours, such as named ones, are parsed from their text.
     return parse_property::DeprecatedParseColorRawWithoutContext(

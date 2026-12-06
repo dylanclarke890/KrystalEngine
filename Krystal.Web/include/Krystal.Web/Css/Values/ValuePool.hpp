@@ -34,7 +34,6 @@
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Values/ColorValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
@@ -43,7 +42,7 @@ namespace krys::web::css
   class ValueList;
   class ValuePool;
 
-  /// @brief The values shared by every pool: keywords, small integers, and the most common colours.
+  /// @brief The values shared by every pool: keywords and small integers.
   class StaticValuePool
   {
     friend class PrimitiveValue;
@@ -54,10 +53,6 @@ namespace krys::web::css
     constexpr static size_t MaximumCacheableIntegerValue = 255uz;
 
     PrimitiveValue _implicitInitialValue;
-
-    ColorValue _transparentColor;
-    ColorValue _whiteColor;
-    ColorValue _blackColor;
 
     Array<AlignedStorage<PrimitiveValue>, MaximumCacheableIntegerValue + 1uz> _pixelValues;
     Array<AlignedStorage<PrimitiveValue>, MaximumCacheableIntegerValue + 1uz> _percentageValues;
@@ -77,17 +72,7 @@ namespace krys::web::css
   {
     KRYS_NON_COPYABLE(ValuePool);
 
-    // Lets `HashMap` use `DefaultHash<Colour>`.
-    struct ColorHash
-    {
-      KRYS_NODISCARD size_t operator()(const Colour &color) const noexcept
-      {
-        return FastHash<Colour> {}(color);
-      }
-    };
-
   private:
-    HashMap<Colour, Ref<ColorValue>, ColorHash> _colorValueCache;
     HashMap<CSSOMStringAtom, RefPtr<ValueList>> _fontFaceValueCache;
     HashMap<CSSOMStringAtom, Ref<PrimitiveValue>> _fontFamilyValueCache;
 
@@ -103,8 +88,6 @@ namespace krys::web::css
     KRYS_NODISCARD static ValuePool &MainThreadPool() noexcept;
 
     void Drain() noexcept;
-
-    KRYS_NODISCARD Ref<ColorValue> CreateColorValue(const Colour &color) noexcept;
 
     KRYS_NODISCARD RefPtr<ValueList> CreateFontFaceValue(const CSSOMStringAtom &string) noexcept;
 

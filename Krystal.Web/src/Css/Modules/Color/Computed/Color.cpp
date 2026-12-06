@@ -46,7 +46,7 @@
 #include "Krystal.Web/Css/Modules/Color/Computed/RelativeColor.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/KeywordColor.hpp"
 #include "Krystal.Web/Css/Modules/Selectors/SelectorCheckerTestFunctions.hpp"
-#include "Krystal.Web/Css/Values/ColorValue.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
@@ -362,26 +362,15 @@ namespace krys::web::style
   css::computed::Color CSSValueConversion<css::computed::Color>::operator()(BuilderState &builderState,
                                                                             const css::Value &value) noexcept
   {
-    if (auto *color = DynamicDowncast<css::ColorValue>(value))
-    {
-      return ConvertToStyle(color->GetColor(), builderState);
-    }
-
-    if (css::specified::IsColorKeyword(value.ValueId()))
-    {
-      return ConvertToStyle(css::specified::Color {css::specified::KeywordColor {value.ValueId()}},
-                            builderState);
-    }
-
-    builderState.SetCurrentPropertyInvalidAtComputedValueTime();
-    return css::computed::Color {Colour {}};
+    return ConvertToStyle(Downcast<css::TypedValue<css::specified::Color>>(value).Get(), builderState);
   }
 
   Ref<css::Value>
-    CSSValueCreation<css::computed::Color>::operator()(css::ValuePool &pool, const RenderStyle &style,
+    CSSValueCreation<css::computed::Color>::operator()(css::ValuePool &, const RenderStyle &style,
                                                        const css::computed::Color &value) noexcept
   {
-    return pool.CreateColorValue(style.ColorResolvingCurrentColor(value));
+    return css::TypedValue<css::specified::Color>::Create(
+      css::specified::Color {css::specified::ResolvedColor {style.ColorResolvingCurrentColor(value)}});
   }
 
   // MARK: - Blending

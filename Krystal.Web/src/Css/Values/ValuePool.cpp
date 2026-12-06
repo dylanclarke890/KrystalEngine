@@ -52,9 +52,7 @@ namespace krys::web::css
   LazyNeverDestroyed<StaticValuePool> CommonValuePool;
 
   StaticValuePool::StaticValuePool() noexcept
-      : _implicitInitialValue(Value::StaticValue, PrimitiveValue::CreateImplicitInitialValue),
-        _transparentColor(Value::StaticValue, Colour::transparentBlack),
-        _whiteColor(Value::StaticValue, Colour::white), _blackColor(Value::StaticValue, Colour::black)
+      : _implicitInitialValue(Value::StaticValue, PrimitiveValue::CreateImplicitInitialValue)
   {
     for (auto keyword : AllValueKeywords())
     {
@@ -87,33 +85,6 @@ namespace krys::web::css
 
   ValuePool::~ValuePool() noexcept = default;
 
-  Ref<ColorValue> ValuePool::CreateColorValue(const Colour &color) noexcept
-  {
-    // These are the empty and deleted values of the hash table.
-    if (color == Colour::transparentBlack)
-    {
-      return ShareRef(CommonValuePool->_transparentColor);
-    }
-    if (color == Colour::white)
-    {
-      return ShareRef(CommonValuePool->_whiteColor);
-    }
-    // Just because it is common.
-    if (color == Colour::black)
-    {
-      return ShareRef(CommonValuePool->_blackColor);
-    }
-
-    constexpr size_t maximumColorCacheSize = 512uz;
-    RemoveRandomEntryIfFull(_colorValueCache, maximumColorCacheSize);
-
-    if (auto it = _colorValueCache.find(color); it != _colorValueCache.end())
-    {
-      return it->second;
-    }
-    return _colorValueCache.emplace(color, ColorValue::Create(color)).first->second;
-  }
-
   RefPtr<ValueList> ValuePool::CreateFontFaceValue(const CSSOMStringAtom &string) noexcept
   {
     constexpr size_t maximumFontFaceCacheSize = 128uz;
@@ -145,7 +116,6 @@ namespace krys::web::css
 
   void ValuePool::Drain() noexcept
   {
-    _colorValueCache.clear();
     _fontFaceValueCache.clear();
     _fontFamilyValueCache.clear();
   }

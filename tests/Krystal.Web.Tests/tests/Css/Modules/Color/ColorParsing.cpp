@@ -15,10 +15,10 @@
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/ColorValue.hpp"
 #include "Krystal.Web/Css/Values/DynamicRangeLimitValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include <string>
 
 namespace krys::web::css::tests
@@ -536,40 +536,37 @@ namespace krys::web::css::tests
   {
     ParserContext context {ParserMode::HTMLStandard};
 
-    SECTION("Keywords are primitive values")
+    using TypedColor = TypedValue<specified::Color>;
+
+    SECTION("Keywords are typed colours, still read as keywords")
     {
-      auto value = ConsumeColorValue(u8"red", context);
+      auto value = ConsumeColorValue(u8"currentcolor", context);
       REQUIRE(value);
-      CHECK(Is<PrimitiveValue>(*value));
-      CHECK(value->ValueId() == ValueId::Red);
-      CHECK(CssText(*value) == "red");
+      REQUIRE(Is<TypedColor>(*value));
+      CHECK(Downcast<TypedColor>(*value).Get().Keyword() == specified::KeywordColor {ValueId::Currentcolor});
+      CHECK(value->IsValueId());
+      CHECK(value->ValueId() == ValueId::Currentcolor);
+      CHECK(CssText(*value) == "currentcolor");
     }
 
-    SECTION("Hex colours are pooled colour values")
+    SECTION("Hex and absolute colours are resolved, serialised as rgb()")
     {
-      auto value = ConsumeColorValue(u8"#ff8000", context);
-      REQUIRE(value);
-      CHECK(Is<ColorValue>(*value));
-      CHECK(CssText(*value) == "rgb(255, 128, 0)");
-      CHECK(ConsumeColorValue(u8"#ff8000", context).get() == value.get());
+      auto hex = ConsumeColorValue(u8"#ff8000", context);
+      REQUIRE(hex);
+      REQUIRE(Is<TypedColor>(*hex));
+      CHECK(Downcast<TypedColor>(*hex).Get().IsResolved());
+      CHECK_FALSE(hex->IsValueId());
+      CHECK(CssText(*hex) == "rgb(255, 128, 0)");
+      CHECK(CssText(*ConsumeColorValue(u8"rgb(0 128 255)", context)) == "rgb(0, 128, 255)");
     }
 
-    SECTION("Absolute colours are pooled colour values")
-    {
-      auto value = ConsumeColorValue(u8"rgb(0 128 255)", context);
-      REQUIRE(value);
-      CHECK(Is<ColorValue>(*value));
-      CHECK(CssText(*value) == "rgb(0, 128, 255)");
-      CHECK(ConsumeColorValue(u8"rgb(0 128 255)", context).get() == value.get());
-    }
-
-    SECTION("Unresolved colours are new colour values")
+    SECTION("Unresolved colours")
     {
       auto value = ConsumeColorValue(u8"light-dark(red, blue)", context);
       REQUIRE(value);
-      CHECK(Is<ColorValue>(*value));
       CHECK(CssText(*value) == "light-dark(red, blue)");
-      CHECK(ConsumeColorValue(u8"light-dark(red, blue)", context).get() != value.get());
+      CHECK(value->Equals(*ConsumeColorValue(u8"light-dark(red, blue)", context)));
+      CHECK_FALSE(value->Equals(*ConsumeColorValue(u8"light-dark(red, green)", context)));
     }
 
     SECTION("Invalid colours")

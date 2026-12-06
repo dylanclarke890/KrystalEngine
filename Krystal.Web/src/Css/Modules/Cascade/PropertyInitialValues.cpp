@@ -25,7 +25,6 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/PropertyInitialValues.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Css/Modules/Motion/Specified/OffsetPath.hpp"
 #include "Krystal.Web/Css/Properties/InitialValues.hpp"
 #include "Krystal.Web/Css/Values/BorderImageSliceValue.hpp"
 #include "Krystal.Web/Css/Values/BorderImageWidthValue.hpp"
@@ -33,7 +32,6 @@
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/QuadValue.hpp"
 #include "Krystal.Web/Css/Values/SideValues.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
 
 namespace krys::web::css
@@ -137,12 +135,6 @@ namespace krys::web::css
           }
         }
         break;
-      }
-      case PropertyId::OffsetPath:
-      {
-        // A typed value: none is its initial value.
-        const auto *offsetPath = DynamicDowncast<TypedValue<specified::OffsetPath>>(value);
-        return offsetPath && HoldsAlternative<keywords::None>(offsetPath->Get().Value);
       }
       case PropertyId::OffsetRotate:
       {

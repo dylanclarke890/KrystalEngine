@@ -51,6 +51,7 @@
 #include "Krystal.Web/Css/Values/FunctionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/TransformListValue.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include <array>
 #include <charconv>
@@ -912,12 +913,14 @@ namespace krys::web::css
           return nullptr;
         }
 
-        return PrimitiveValue::Create(valueId);
+        return TypedValue<css::specified::Color>::Create(
+          css::specified::Color {css::specified::KeywordColor {valueId}});
       }
 
       if (auto color = ParseNumericColor(string, context))
       {
-        return ValuePool::MainThreadPool().CreateColorValue(*color);
+        return TypedValue<css::specified::Color>::Create(
+          css::specified::Color {css::specified::ResolvedColor {*color}});
       }
 
       return nullptr;

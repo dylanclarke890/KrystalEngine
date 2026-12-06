@@ -9,6 +9,7 @@
 #include "Krystal.Web/Css/Modules/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/InlineStylePropertyMap.hpp"
+#include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
@@ -315,7 +316,17 @@ namespace krys::web
                                                            css::PropertyId property,
                                                            css::ValueId identifier) noexcept
   {
-    style.SetProperty(property, css::PrimitiveValue::Create(identifier));
+    if (css::IsLonghand(property))
+    {
+      (void)style.SetProperty(property, identifier);
+      return;
+    }
+    // A shorthand is parsed, so its longhands get the values they parse to; a keyword authors can't write
+    // stays a keyword.
+    if (!style.SetProperty(property, css::ToString(identifier), css::StrictParserContext()))
+    {
+      style.SetProperty(property, css::PrimitiveValue::Create(identifier));
+    }
   }
 
   void StyledElement::AddPropertyToPresentationalHintStyle(css::MutableStyleProperties &style,

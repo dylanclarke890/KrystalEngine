@@ -2,12 +2,14 @@
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Internals/ParserFastPaths.hpp"
+#include "Krystal.Web/Css/Modules/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/Selectors/SelectorEnums.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Ratio.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/RatioValue.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
@@ -1526,7 +1528,8 @@ namespace krys::web
   {
     if (auto color = html::Colors::ParseLegacyColorValue(attributeValue))
     {
-      style.SetProperty(property, css::ValuePool::MainThreadPool().CreateColorValue(Colour(*color)));
+      style.SetProperty(property, css::TypedValue<css::specified::Color>::Create(
+                                    css::specified::Color {css::specified::ResolvedColor {Colour(*color)}}));
     }
   }
 

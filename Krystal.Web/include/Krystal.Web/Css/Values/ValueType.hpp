@@ -12,7 +12,6 @@ namespace krys::web::css
     BorderImageSlice,
     BorderImageWidth,
     BoxShadowProperty,
-    Color,
     ColorScheme,
     Counter,
     CrossFade,

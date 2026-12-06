@@ -459,16 +459,26 @@ namespace krys::web::css
 {
 #pragma region Value inline definitions
 
+  // A typed value that holds only a keyword answers as that keyword, so code that reads keywords from Values
+  // keeps working as properties move to typed values.
+  // FIXME: Remove with TypedValue, once declarations hold typed values directly.
+
   inline bool Value::IsValueId() const noexcept
   {
-    auto *value = DynamicDowncast<PrimitiveValue>(*this);
-    return value && value->IsValueId();
+    if (auto *value = DynamicDowncast<PrimitiveValue>(*this))
+    {
+      return value->IsValueId();
+    }
+    return Type() == ValueType::Typed && TypedValueKeyword() != css::ValueId::Invalid;
   }
 
   inline css::ValueId Value::ValueId() const noexcept
   {
-    auto *value = DynamicDowncast<PrimitiveValue>(*this);
-    return value ? value->ValueId() : css::ValueId::Invalid;
+    if (auto *value = DynamicDowncast<PrimitiveValue>(*this))
+    {
+      return value->ValueId();
+    }
+    return Type() == ValueType::Typed ? TypedValueKeyword() : css::ValueId::Invalid;
   }
 
   inline bool Value::IsCustomIdent() const noexcept

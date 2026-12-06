@@ -1152,7 +1152,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/BorderImageWidthValue.hpp
   include/Krystal.Web/Css/Values/BoxShadowPropertyValue.hpp
   include/Krystal.Web/Css/Values/ColorSchemeValue.hpp
-  include/Krystal.Web/Css/Values/ColorValue.hpp
   include/Krystal.Web/Css/Values/Concepts.hpp
   include/Krystal.Web/Css/Values/CounterValue.hpp
   include/Krystal.Web/Css/Values/CrossFadeValue.hpp
@@ -1720,7 +1719,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/BorderImageWidthValue.cpp
   src/Css/Values/BoxShadowPropertyValue.cpp
   src/Css/Values/ColorSchemeValue.cpp
-  src/Css/Values/ColorValue.cpp
   src/Css/Values/CounterValue.cpp
   src/Css/Values/CrossFadeValue.cpp
   src/Css/Values/CursorImageValue.cpp

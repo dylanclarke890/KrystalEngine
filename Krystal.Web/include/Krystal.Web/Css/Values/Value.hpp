@@ -271,6 +271,9 @@ namespace krys::web::css
     }
 
   private:
+    /// @brief The keyword a `TypedValue` holds, if it holds only a keyword, for `ValueId()`.
+    KRYS_NODISCARD css::ValueId TypedValueKeyword() const noexcept;
+
     /// @brief Calls @p visitor with this value as its own class.
     template <typename Visitor>
     constexpr decltype(auto) VisitDerived(Visitor &&visitor) noexcept;

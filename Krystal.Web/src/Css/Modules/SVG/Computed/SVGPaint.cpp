@@ -66,19 +66,15 @@ namespace krys::web::style
         return url;
       }
 
-      const auto *secondItem = &(*list)[1];
-      if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(secondItem))
+      switch ((*list)[1].ValueId())
       {
-        switch (primitiveValue->ValueId())
-        {
-          case css::ValueId::None: return css::computed::SVGPaint::UrlNone {url, css::keywords::None {}};
+        case css::ValueId::None: return css::computed::SVGPaint::UrlNone {url, css::keywords::None {}};
 
-          case css::ValueId::Currentcolor:
-            state.Style().SetDisallowsFastPathInheritance();
-            return css::computed::SVGPaint::UrlColor {url, css::computed::Color::GetCurrentColor()};
+        case css::ValueId::Currentcolor:
+          state.Style().SetDisallowsFastPathInheritance();
+          return css::computed::SVGPaint::UrlColor {url, css::computed::Color::GetCurrentColor()};
 
-          default: break;
-        }
+        default: break;
       }
 
       return css::computed::SVGPaint::UrlColor {
@@ -90,18 +86,15 @@ namespace krys::web::style
       return ConvertToStyle(urlValue->Url(), state);
     }
 
-    if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
+    switch (value.ValueId())
     {
-      switch (primitiveValue->ValueId())
-      {
-        case css::ValueId::None: return css::keywords::None {};
+      case css::ValueId::None: return css::keywords::None {};
 
-        case css::ValueId::Currentcolor:
-          state.Style().SetDisallowsFastPathInheritance();
-          return css::computed::Color {css::computed::Color::GetCurrentColor()};
+      case css::ValueId::Currentcolor:
+        state.Style().SetDisallowsFastPathInheritance();
+        return css::computed::Color {css::computed::Color::GetCurrentColor()};
 
-        default: break;
-      }
+      default: break;
     }
 
     return ConvertCSSValueToStyle<css::computed::Color>(state, value);

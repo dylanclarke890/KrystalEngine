@@ -6400,7 +6400,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
-        "parser-grammar": "-webkit-focus-ring-color | <color>",
+        "parser-grammar": "<color>",
         "parser-grammar-comment": "Current spec grammar is 'auto | <color> | <image-1D>'"
       },
       "specification": {

@@ -418,7 +418,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/BorderImageWidthValue.cpp
   tests/Css/Values/BoxShadowPropertyValue.cpp
   tests/Css/Values/ColorSchemeValue.cpp
-  tests/Css/Values/ColorValue.cpp
   tests/Css/Values/CounterValue.cpp
   tests/Css/Values/CrossFadeValue.cpp
   tests/Css/Values/CursorImageValue.cpp

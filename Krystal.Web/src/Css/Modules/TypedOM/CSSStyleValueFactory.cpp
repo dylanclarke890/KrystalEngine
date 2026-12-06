@@ -55,6 +55,7 @@
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/TextShadowPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/TransformListValue.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
 
@@ -274,6 +275,12 @@ namespace krys::web
                                                                    Maybe<css::PropertyId> property) noexcept
   {
     // https://drafts.css-houdini.org/css-typed-om/#reify-as-a-cssstylevalue
+    // https://drafts.css-houdini.org/css-typed-om/#reify-ident
+    if (Is<css::TypedValueBase>(value) && value.IsValueId())
+    {
+      return Ref<CSSStyleValue>(
+        CSSKeywordValue::RectifyKeywordish(value.CssText(css::DefaultSerialisationContext())));
+    }
     if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
     {
       // https://drafts.css-houdini.org/css-typed-om/#reify-a-math-expression

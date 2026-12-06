@@ -36,7 +36,6 @@
 #include "Krystal.Web/Css/Values/BorderImageWidthValue.hpp"
 #include "Krystal.Web/Css/Values/BoxShadowPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/ColorSchemeValue.hpp"
-#include "Krystal.Web/Css/Values/ColorValue.hpp"
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/CounterValue.hpp"
 #include "Krystal.Web/Css/Values/CrossFadeValue.hpp"
@@ -116,10 +115,6 @@ namespace krys::web::css
       case ValueType::BoxShadowProperty:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<BoxShadowPropertyValue>(*this));
-      }
-      case ValueType::Color:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<ColorValue>(*this));
       }
       case ValueType::ColorScheme:
       {
@@ -453,6 +448,11 @@ namespace krys::web::css
           return false;
         }
       });
+  }
+
+  css::ValueId Value::TypedValueKeyword() const noexcept
+  {
+    return Downcast<TypedValueBase>(*this).Keyword();
   }
 
   CSSOMString Value::CssText(const SerialisationContext &context) const noexcept

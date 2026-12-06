@@ -31,6 +31,7 @@
 #include "Krystal.Web/Css/Modules/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserMode.hpp"
+#include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
@@ -315,7 +316,13 @@ namespace krys::web::css
                                            IsImportant important) noexcept
   {
     krys_debug_assert(IsLonghand(property));
-    return SetProperty(Property(property, PrimitiveValue::Create(identifier), important));
+    // Parsed, so a property whose values are typed gets its typed value; a keyword authors can't write
+    // stays a keyword.
+    RefPtr<Value> parsed = PropertyParser::ParseStylePropertyLonghand(
+      property, CSSOMString(ToString(identifier)), StrictParserContext());
+    Ref<Value> value =
+      parsed ? Ref<Value> {krys::move(parsed)} : Ref<Value> {PrimitiveValue::Create(identifier)};
+    return SetProperty(Property(property, krys::move(value), important));
   }
 
   bool MutableStyleProperties::ParseDeclaration(const CSSOMString &styleDeclaration,

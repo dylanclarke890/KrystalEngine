@@ -29,6 +29,7 @@
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnparsedValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/QuadValue.hpp"
@@ -188,7 +189,11 @@ namespace krys::web
       return Exception {ExceptionCode::TypeError};
     }
 
-    if (!SetProperty(propertyId, Ref<css::Value>(krys::move(value))))
+    // Parsed again from its serialisation, so a property whose values are typed gets its typed value.
+    // FIXME: Convert Typed OM values to typed values directly once css::Value is gone, not via text.
+    auto parsed = css::PropertyParser::ParseStylePropertyLonghand(
+      propertyId, value->CssText(css::DefaultSerialisationContext()), css::StrictParserContext());
+    if (!parsed || !SetProperty(propertyId, Ref<css::Value>(krys::move(parsed))))
     {
       return Exception {ExceptionCode::TypeError};
     }
@@ -257,7 +262,13 @@ namespace krys::web
 
     // IsListValuedProperty was checked above, and custom properties were turned away.
     auto separator = *css::ListValuedPropertySeparator(propertyId);
-    if (!SetProperty(propertyId, css::ValueList::Create(separator, krys::move(list))))
+    // Parsed again from its serialisation, so a property whose values are typed gets its typed values.
+    // FIXME: Convert Typed OM values to typed values directly once css::Value is gone, not via text.
+    auto parsed = css::PropertyParser::ParseStylePropertyLonghand(
+      propertyId,
+      css::ValueList::Create(separator, krys::move(list))->CssText(css::DefaultSerialisationContext()),
+      css::StrictParserContext());
+    if (!parsed || !SetProperty(propertyId, Ref<css::Value>(krys::move(parsed))))
     {
       return Exception {ExceptionCode::TypeError};
     }

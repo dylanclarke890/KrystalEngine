@@ -63,10 +63,10 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesEvaluateCalc.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
-#include "Krystal.Web/Css/Values/ColorValue.hpp"
 #include "Krystal.Web/Css/Values/DynamicRangeLimitValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include <string>
@@ -1176,22 +1176,13 @@ namespace krys::web::css::parse_property
   {
     if (auto color = ConsumeUnresolvedColor(tokens, state, options))
     {
-      // Special case top level color keywords, hex (SRGBA<uint8>) and absolute color values to maintain
-      // backwards compatibility and existing optimizations.
-      if (auto keyword = color->Keyword())
-      {
-        return PrimitiveValue::Create(keyword->Value);
-      }
+      // A hex colour serialises as the colour it is, `rgb()`.
       if (auto hex = color->Hex())
       {
-        return state.Pool.CreateColorValue(Colour {hex->Value});
+        return TypedValue<css::specified::Color>::Create(
+          css::specified::Color {css::specified::ResolvedColor {Colour {hex->Value}}});
       }
-      if (auto resolved = color->Resolved())
-      {
-        return state.Pool.CreateColorValue(krys::move(resolved->Value));
-      }
-
-      return ColorValue::Create(krys::move(*color));
+      return TypedValue<css::specified::Color>::Create(krys::move(*color));
     }
 
     return nullptr;

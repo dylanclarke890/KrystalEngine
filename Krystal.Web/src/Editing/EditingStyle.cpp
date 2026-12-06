@@ -37,11 +37,11 @@
 #include "Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/ResolveForFont.hpp"
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
-#include "Krystal.Web/Css/Values/ColorValue.hpp"
 #include "Krystal.Web/Css/Values/FontStyleWithAngleValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -604,7 +604,8 @@ namespace krys::web
         return Colour::transparentBlack;
       }
 
-      auto color = css::ColorValue::GetAbsoluteColor(*value);
+      auto *colorValue = DynamicDowncast<css::TypedValue<css::specified::Color>>(*value);
+      auto color = colorValue ? colorValue->Get().GetAbsoluteColor() : Colour {};
       if (!color.IsValid())
       {
         return Colour::transparentBlack;

@@ -65,10 +65,10 @@
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableData.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableParser.hpp"
-#include "Krystal.Web/Css/Values/ColorValue.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -1054,7 +1054,8 @@ namespace krys::web::css
 
         auto key = Downcast<PrimitiveValue>(pair.First())
                      .ResolveAsInteger<uint32>(css::ToLengthConversionData::WithoutElement());
-        auto color = ColorValue::GetAbsoluteColor(pair.Second());
+        auto *colorValue = DynamicDowncast<TypedValue<css::specified::Color>>(pair.Second());
+        auto color = colorValue ? colorValue->Get().GetAbsoluteColor() : Colour {};
         if (!color.IsValid())
         {
           continue;

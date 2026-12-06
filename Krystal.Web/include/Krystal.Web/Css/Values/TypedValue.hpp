@@ -1,11 +1,14 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/IterationStatus.hpp"
+#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
+#include "Krystal.Web/Css/Values/ValueId.hpp"
 #include <memory>
 #include <tuple>
 
@@ -16,6 +19,46 @@ namespace krys::web
 
 namespace krys::web::css
 {
+  namespace detail
+  {
+    template <ValueId C>
+    KRYS_NODISCARD constexpr ValueId TypedKeyword(const KeywordValueConstant<C> &) noexcept
+    {
+      return C;
+    }
+
+    /// @brief The keyword @p value is, if it's only a keyword (through variants and single-value wrappers);
+    /// otherwise `ValueId::Invalid`.
+    template <typename T>
+    KRYS_NODISCARD ValueId TypedKeyword(const T &value) noexcept
+    {
+      if constexpr (requires { value.Keyword(); })
+      {
+        auto keyword = value.Keyword();
+        return keyword ? keyword->Value : ValueId::Invalid;
+      }
+      else if constexpr (VariantLike<T>)
+      {
+        return krys::SwitchOn(value, [](const auto &alternative) { return TypedKeyword(alternative); });
+      }
+      else if constexpr (TupleLike<T>)
+      {
+        if constexpr (std::tuple_size_v<T> == 1uz)
+        {
+          return TypedKeyword(get<0>(value));
+        }
+        else
+        {
+          return ValueId::Invalid;
+        }
+      }
+      else
+      {
+        return ValueId::Invalid;
+      }
+    }
+  }
+
   /// @brief A `Value` holding a property's strongly typed specified value, so the property can parse into its
   /// own type while declaration blocks still hold `Value`s.
   /// @details Every typed value shares `ValueType::Typed`; the held type's operations (serialisation,
@@ -31,6 +74,7 @@ namespace krys::web::css
       bool (*Equals)(const TypedValueBase &, const TypedValueBase &) noexcept;
       IterationStatus (*VisitChildren)(const TypedValueBase &,
                                        KRYS_NOESCAPE const Func<IterationStatus(Value &)> &) noexcept;
+      css::ValueId (*Keyword)(const TypedValueBase &) noexcept;
       void (*Destroy)(TypedValueBase &) noexcept;
     };
 
@@ -64,6 +108,13 @@ namespace krys::web::css
       return _operations->VisitChildren(*this, func);
     }
 
+    /// @brief Adds the held value to @p seed by its serialisation, which equal values share.
+    KRYS_NODISCARD bool AddDerivedHash(size_t &seed) const noexcept
+    {
+      seed = CombineFastHashes(seed, CustomCSSText(DefaultSerialisationContext()));
+      return true;
+    }
+
     /// @brief Whether a value the held one contains (such as an image's URL) may resolve differently against
     /// another base URL.
     KRYS_NODISCARD bool CustomMayDependOnBaseUrl() const noexcept
@@ -90,6 +141,12 @@ namespace krys::web::css
           return handled ? IterationStatus::Done : IterationStatus::Continue;
         });
       return handled;
+    }
+
+    /// @brief The keyword the held value is, if it's only a keyword; otherwise `ValueId::Invalid`.
+    KRYS_NODISCARD css::ValueId Keyword() const noexcept
+    {
+      return _operations->Keyword(*this);
     }
 
     /// @brief Destroys the value as the `TypedValue` it is, for `Value`'s destroying delete.
@@ -149,6 +206,11 @@ namespace krys::web::css
       return VisitValueChildren(func, Of(value)._value);
     }
 
+    KRYS_NODISCARD static css::ValueId KeywordOf(const TypedValueBase &value) noexcept
+    {
+      return detail::TypedKeyword(Of(value)._value);
+    }
+
     static void DestroyOf(TypedValueBase &value) noexcept
     {
       auto *typed = static_cast<TypedValue *>(&value);
@@ -162,6 +224,7 @@ namespace krys::web::css
     .CssText = &TypedValue::CssTextOf,
     .Equals = &TypedValue::EqualsOf,
     .VisitChildren = &TypedValue::VisitChildrenOf,
+    .Keyword = &TypedValue::KeywordOf,
     .Destroy = &TypedValue::DestroyOf,
   };
 
