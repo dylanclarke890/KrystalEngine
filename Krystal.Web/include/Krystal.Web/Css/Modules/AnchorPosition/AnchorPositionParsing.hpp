@@ -82,5 +82,14 @@ namespace krys::web::css
     // <'anchor-scope'> = <'timeline-scope'> = none | all | <dashed-ident>#
     // https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-scope
     KRYS_NODISCARD RefPtr<Value> ConsumeNameScope(TokenRange &tokens, PropertyParserState &state) noexcept;
+
+    // <'anchor-name'> = none | <dashed-ident>#
+    // https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-name
+    KRYS_NODISCARD RefPtr<Value> ConsumeAnchorName(TokenRange &tokens, PropertyParserState &state) noexcept;
+
+    // <'position-anchor'> = auto | <dashed-ident>
+    // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-anchor
+    KRYS_NODISCARD RefPtr<Value> ConsumePositionAnchor(TokenRange &tokens,
+                                                       PropertyParserState &state) noexcept;
   }
 }

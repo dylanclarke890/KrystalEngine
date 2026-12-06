@@ -1,0 +1,29 @@
+﻿#pragma once
+
+#include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/Values/Aggregates.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/ValueId.hpp"
+
+namespace krys::web::css::specified
+{
+  // <'anchor-name'> = none | <dashed-ident>#
+  // https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-name
+  struct AnchorNames
+  {
+    Variant<keywords::None, CommaSeparatedList<CustomIdentifier>> Value;
+
+    KRYS_NODISCARD bool operator==(const AnchorNames &) const noexcept = default;
+  };
+
+  KRYS_DEFINE_TYPE_WRAPPER_GET(AnchorNames, Value);
+}
+
+namespace krys::web::css
+{
+  // Instantiated in AnchorNames.cpp.
+  extern template class TypedValue<specified::AnchorNames>;
+}
+
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::AnchorNames);

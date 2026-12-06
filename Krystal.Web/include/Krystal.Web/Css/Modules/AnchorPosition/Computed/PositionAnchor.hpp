@@ -52,4 +52,22 @@ namespace krys::web::css::computed
   };
 }
 
+namespace krys::web::style
+{
+  // MARK: - Conversion
+
+  template <>
+  struct CSSValueConversion<css::computed::PositionAnchor>
+  {
+    KRYS_NODISCARD css::computed::PositionAnchor operator()(BuilderState &, const css::Value &) noexcept;
+  };
+
+  template <>
+  struct CSSValueCreation<css::computed::PositionAnchor>
+  {
+    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
+                                              const css::computed::PositionAnchor &) noexcept;
+  };
+}
+
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::PositionAnchor)

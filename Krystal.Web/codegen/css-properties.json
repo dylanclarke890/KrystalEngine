@@ -11217,7 +11217,10 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::AnchorNames",
-        "parser-grammar": "none | <dashed-ident>#"
+        "parser-function": "ConsumeAnchorName",
+        "parser-grammar": "none | <dashed-ident>#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-anchor-position",
@@ -11249,7 +11252,10 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::PositionAnchor",
-        "parser-grammar": "auto | <dashed-ident>"
+        "parser-function": "ConsumePositionAnchor",
+        "parser-grammar": "auto | <dashed-ident>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-anchor-position",

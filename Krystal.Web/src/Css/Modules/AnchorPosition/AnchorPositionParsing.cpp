@@ -25,7 +25,9 @@
  */
 
 #include "Krystal.Web/Css/Modules/AnchorPosition/AnchorPositionParsing.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Specified/AnchorNames.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/Specified/NameScope.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Specified/PositionAnchor.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/Specified/PositionArea.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
@@ -34,11 +36,11 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -488,5 +490,40 @@ namespace krys::web::css::parse_property
       names.Value.push_back(CustomIdentifier {CSSOMStringAtom {*name}});
     } while (ConsumeComma(tokens));
     return TypedValue<NameScope>::Create(NameScope {krys::move(names)});
+  }
+
+  RefPtr<Value> ConsumeAnchorName(TokenRange &tokens, PropertyParserState &) noexcept
+  {
+    using css::specified::AnchorNames;
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    {
+      return TypedValue<AnchorNames>::Create(AnchorNames {keywords::None {}});
+    }
+
+    CommaSeparatedList<CustomIdentifier> names;
+    do
+    {
+      auto name = ConsumeDashedIdentRaw(tokens);
+      if (!name)
+      {
+        return nullptr;
+      }
+      names.Value.push_back(CustomIdentifier {CSSOMStringAtom {*name}});
+    } while (ConsumeComma(tokens));
+    return TypedValue<AnchorNames>::Create(AnchorNames {krys::move(names)});
+  }
+
+  RefPtr<Value> ConsumePositionAnchor(TokenRange &tokens, PropertyParserState &) noexcept
+  {
+    using css::specified::PositionAnchor;
+    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
+    {
+      return TypedValue<PositionAnchor>::Create(PositionAnchor {keywords::Auto {}});
+    }
+    if (auto name = ConsumeDashedIdentRaw(tokens))
+    {
+      return TypedValue<PositionAnchor>::Create(PositionAnchor {CustomIdentifier {CSSOMStringAtom {*name}}});
+    }
+    return nullptr;
   }
 }

@@ -397,7 +397,9 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/AnchorPosition/CSSPositionTryRule.hpp
   include/Krystal.Web/Css/Modules/AnchorPosition/PositionTryParsing.hpp
   include/Krystal.Web/Css/Modules/AnchorPosition/PositionTryRule.hpp
+  include/Krystal.Web/Css/Modules/AnchorPosition/Specified/AnchorNames.hpp
   include/Krystal.Web/Css/Modules/AnchorPosition/Specified/NameScope.hpp
+  include/Krystal.Web/Css/Modules/AnchorPosition/Specified/PositionAnchor.hpp
   include/Krystal.Web/Css/Modules/AnchorPosition/Specified/PositionArea.hpp
   include/Krystal.Web/Css/Modules/AnchorPosition/Specified/PositionTryFallback.hpp
   include/Krystal.Web/Css/Modules/Animations/AnimationsParsing.hpp
@@ -1285,7 +1287,9 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Align/Specified/Alignment.cpp
   src/Css/Modules/AnchorPosition/AnchorPositionEvaluator.cpp
   src/Css/Modules/AnchorPosition/AnchorPositionParsing.cpp
+  src/Css/Modules/AnchorPosition/Computed/AnchorName.cpp
   src/Css/Modules/AnchorPosition/Computed/NameScope.cpp
+  src/Css/Modules/AnchorPosition/Computed/PositionAnchor.cpp
   src/Css/Modules/AnchorPosition/Computed/PositionArea.cpp
   src/Css/Modules/AnchorPosition/Computed/PositionAreaAxis.cpp
   src/Css/Modules/AnchorPosition/Computed/PositionAreaSelf.cpp
@@ -1295,7 +1299,9 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/AnchorPosition/CSSPositionTryDescriptors.cpp
   src/Css/Modules/AnchorPosition/CSSPositionTryRule.cpp
   src/Css/Modules/AnchorPosition/PositionTryParsing.cpp
+  src/Css/Modules/AnchorPosition/Specified/AnchorNames.cpp
   src/Css/Modules/AnchorPosition/Specified/NameScope.cpp
+  src/Css/Modules/AnchorPosition/Specified/PositionAnchor.cpp
   src/Css/Modules/AnchorPosition/Specified/PositionArea.cpp
   src/Css/Modules/AnchorPosition/Specified/PositionTryFallback.cpp
   src/Css/Modules/Animations/AnimationsParsing.cpp
