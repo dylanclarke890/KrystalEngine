@@ -57,7 +57,6 @@
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/TransformListValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
@@ -1707,7 +1706,12 @@ namespace krys::web::style
       return nullptr;
     }
 
-    return css::ValuePair::Create(krys::move(startValue), krys::move(endValue));
+    // Equal values are one.
+    if (startValue->Equals(*endValue))
+    {
+      return startValue;
+    }
+    return css::ValueList::CreateSpaceSeparated(krys::move(startValue), krys::move(endValue));
   }
 
   inline void ExtractCoalescingPairShorthandSerialisation(ExtractorState &state, StringBuilder &builder,
@@ -3030,8 +3034,8 @@ namespace krys::web::style
       }
       else
       {
-        list.push_back(
-          css::ValuePair::CreateNonCoalescing(nameCSSValue, CreateCSSValue(state.Pool, state.Style, axis)));
+        list.push_back(css::ValueList::CreateSpaceSeparated(krys::move(nameCSSValue),
+                                                            CreateCSSValue(state.Pool, state.Style, axis)));
       }
     }
     return css::ValueList::CreateCommaSeparated(krys::move(list));
@@ -3198,13 +3202,13 @@ namespace krys::web::style
       }
       else if (hasDefaultAxis)
       {
-        list.push_back(
-          css::ValuePair::CreateNonCoalescing(nameCSSValue, CreateCSSValue(state.Pool, state.Style, insets)));
+        list.push_back(css::ValueList::CreateSpaceSeparated(krys::move(nameCSSValue),
+                                                            CreateCSSValue(state.Pool, state.Style, insets)));
       }
       else if (hasDefaultInsets)
       {
-        list.push_back(
-          css::ValuePair::CreateNonCoalescing(nameCSSValue, CreateCSSValue(state.Pool, state.Style, axis)));
+        list.push_back(css::ValueList::CreateSpaceSeparated(krys::move(nameCSSValue),
+                                                            CreateCSSValue(state.Pool, state.Style, axis)));
       }
       else
       {
