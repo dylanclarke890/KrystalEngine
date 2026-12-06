@@ -978,6 +978,11 @@ namespace krys::web::css
 
       if (PropertyParsing::IsKeywordValidForStyleProperty(property, valueId, state))
       {
+        // Properties whose keywords mix with other values still parse their keywords as primitives.
+        if (auto value = PropertyParsing::CreateKeywordValue(property, valueId))
+        {
+          return value;
+        }
         return PrimitiveValue::Create(valueId);
       }
 

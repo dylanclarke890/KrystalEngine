@@ -196,15 +196,19 @@ namespace krys::web
         {
           return ValueId::Bold;
         }
-        auto identifier = primitiveValue->ValueId();
-        if (identifier == ValueId::Oblique)
-        {
-          krys_debug_assert(propertyID == PropertyId::FontStyle);
-          return ValueId::Italic;
-        }
-        return identifier;
       }
-      return ValueId::Invalid;
+      if (!value)
+      {
+        return ValueId::Invalid;
+      }
+      // Keyword-only properties' keywords are typed values.
+      auto identifier = value->ValueId();
+      if (identifier == ValueId::Oblique)
+      {
+        krys_debug_assert(propertyID == PropertyId::FontStyle);
+        return ValueId::Italic;
+      }
+      return identifier;
     }
 
     enum class LegacyFontSizeMode : bool
@@ -223,8 +227,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool IsValueID(const css::Value &value, ValueId valueID) noexcept
     {
-      auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value);
-      return primitiveValue && primitiveValue->ValueId() == valueID;
+      return value.ValueId() == valueID;
     }
 
     bool RemoveAll(css::ValueListBuilder &list, ValueId valueID) noexcept

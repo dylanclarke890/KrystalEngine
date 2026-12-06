@@ -5553,6 +5553,12 @@ class FastPathKeywordOnlyPropertyConsumer(PropertyConsumer):
     def generate_call_string(self, *, range_string, state_string):
         # NOTE: Even in the case that we generate a `consume` function, we don't generate a call to it,
         # but rather always directly use `consumeIdent` with the keyword-only fast path predicate.
+        if isinstance(self.property, StyleProperty):
+            # A style property's keyword is its typed keyword value.
+            parameters = [range_string, self.keyword_fast_path_generator.generate_reference_string()]
+            if self.keyword_fast_path_generator.requires_state:
+                parameters.append(state_string)
+            return f"PropertyParsing::CreateKeywordValue({self.property.id}, ConsumeIdentRaw({', '.join(parameters)}))"
         return self.term_generator.generate_call_string(range_string=range_string, state_string=state_string)
 
     # For "direct" and "fast-path keyword only" consumers, we only generate the property specific
@@ -8680,6 +8686,106 @@ class GeneratePropertyParsing:
     def generate(self):
         self._generate_property_parsing_hpp()
         self._generate_property_parsing_cpp()
+        self._generate_keyword_values_hpp()
+        self._generate_keyword_values_cpp()
+
+    @property
+    def keyword_only_style_property_consumers(self):
+        return [
+            consumer
+            for consumer in self.all_property_consumers
+            if isinstance(consumer, FastPathKeywordOnlyPropertyConsumer) and isinstance(consumer.property, StyleProperty)
+        ]
+
+    @staticmethod
+    def _keyword_value_type_name(property):
+        return f"{property.property_name.id_without_prefix}Keyword"
+
+    def _generate_keyword_values_hpp(self):
+        with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/KeywordValues.hpp"), "w") as output_file:
+            writer = Writer(output_file)
+            writer.hpp_prelude(
+                generator_name=GENERATOR_NAME,
+                headers=[
+                    "Krystal.Core/Types/Variant.hpp",
+                    "Krystal.Web/Css/Values/TypedValue.hpp",
+                    "Krystal.Web/Css/Values/Types.hpp",
+                    "Krystal.Web/Css/Values/ValueId.hpp",
+                ],
+            )
+
+            consumers = self.keyword_only_style_property_consumers
+            with writer.namespace(namespace="krys::web::css::specified"):
+                for consumer in consumers:
+                    name = self._keyword_value_type_name(consumer.property)
+                    keywords = ", ".join(
+                        f"keywords::{term.value.id_without_prefix}"
+                        for term in consumer.keyword_fast_path_generator.keyword_terms
+                    )
+                    writer.write(f"/// @brief A keyword of `{consumer.property.name}`.")
+                    with writer.struct_block(name=name):
+                        writer.write(f"Variant<{keywords}> Value;")
+                        writer.newline()
+                        writer.write(f"KRYS_NODISCARD bool operator==(const {name} &) const noexcept = default;")
+                    writer.newline()
+                    writer.write(f"KRYS_DEFINE_TYPE_WRAPPER_GET({name}, Value);")
+                    writer.newline()
+
+            with writer.namespace(namespace="krys::web::css"):
+                writer.write("// Instantiated in KeywordValues.cpp.")
+                for consumer in consumers:
+                    writer.write(
+                        f"extern template class TypedValue<specified::{self._keyword_value_type_name(consumer.property)}>;"
+                    )
+            writer.newline()
+
+            for consumer in consumers:
+                writer.write(
+                    f"KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::{self._keyword_value_type_name(consumer.property)});"
+                )
+
+    def _generate_keyword_values_cpp(self):
+        with open(self.generation_context.output_cpp_path("Css/Properties/KeywordValues.cpp"), "w") as output_file:
+            writer = Writer(output_file)
+            writer.cpp_prelude(
+                generator_name=GENERATOR_NAME,
+                for_header="Krystal.Web/Css/Properties/KeywordValues.hpp",
+                headers=[
+                    "Krystal.Web/Css/Properties/PropertyParsing.hpp",
+                    "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp",
+                    "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp",
+                ],
+            )
+
+            consumers = self.keyword_only_style_property_consumers
+            with writer.namespace(namespace="krys::web::css"):
+                for consumer in consumers:
+                    writer.write(
+                        f"template class TypedValue<specified::{self._keyword_value_type_name(consumer.property)}>;"
+                    )
+                writer.newline()
+
+                with writer.function_block(
+                    signature="RefPtr<Value> PropertyParsing::CreateKeywordValue(PropertyId id, Maybe<ValueId> keyword) noexcept"
+                ):
+                    writer.write("if (!keyword)")
+                    writer.write("{")
+                    writer.write("  return nullptr;")
+                    writer.write("}")
+                    with writer.switch_block(expr="id"):
+                        for consumer in consumers:
+                            name = self._keyword_value_type_name(consumer.property)
+                            with writer.multi_case_block(cases=[consumer.property.id]):
+                                with writer.switch_block(expr="*keyword"):
+                                    for term in consumer.keyword_fast_path_generator.keyword_terms:
+                                        with writer.multi_case_block(cases=[term.value.id]):
+                                            writer.write(
+                                                f"return TypedValue<specified::{name}>::Create(specified::{name} {{keywords::{term.value.id_without_prefix} {{}}}});"
+                                            )
+                                    with writer.default_case_block():
+                                        writer.write("return nullptr;")
+                        with writer.default_case_block():
+                            writer.write("return nullptr;")
 
     def _generate_property_parsing_hpp(self):
         with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/PropertyParsing.hpp"), "w") as output_file:
@@ -8690,6 +8796,7 @@ class GeneratePropertyParsing:
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
                     "Krystal.Web/Css/Values/ValueId.hpp",
                     "Krystal.Core/Memory/RefPtr.hpp",
+                    "Krystal.Core/Types/Maybe.hpp",
                 ],
             )
 
@@ -8734,6 +8841,12 @@ class GeneratePropertyParsing:
                             f"KRYS_NODISCARD static bool IsKeywordFastPathEligible{parsing_collection.id}(PropertyId id) noexcept;"
                         )
                         writer.newline()
+
+                    writer.write(f"/// @brief The typed value of a keyword-only style property's keyword, or null for none.")
+                    writer.write(
+                        f"KRYS_NODISCARD static RefPtr<Value> CreateKeywordValue(PropertyId id, Maybe<ValueId> keyword) noexcept;"
+                    )
+                    writer.newline()
 
                     writer.write(f"// Direct consumers.")
                     for description, consumers in self.all_consumers_grouped_by_kind:

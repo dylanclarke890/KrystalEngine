@@ -36,19 +36,13 @@ namespace krys::web::style
     CSSValueConversion<css::computed::Resize>::operator()(BuilderState &state,
                                                           const css::Value &value) noexcept
   {
-    auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
-    {
-      return css::computed::Resize::None;
-    }
-
-    if (!primitiveValue->IsValueId())
+    if (!value.IsValueId())
     {
       state.SetCurrentPropertyInvalidAtComputedValueTime();
       return css::computed::Resize::None;
     }
 
-    if (primitiveValue->ValueId() == css::ValueId::InternalTextareaAuto)
+    if (value.ValueId() == css::ValueId::InternalTextareaAuto)
     {
       return state.GetDocument().GetSettings().TextAreasAreResizable ? css::computed::Resize::Both
                                                                      : css::computed::Resize::None;

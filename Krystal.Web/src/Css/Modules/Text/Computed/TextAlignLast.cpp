@@ -36,19 +36,13 @@ namespace krys::web::style
     CSSValueConversion<css::computed::TextAlignLast>::operator()(BuilderState &state,
                                                                  const css::Value &value) noexcept
   {
-    auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
-    {
-      return css::computed::TextAlignLast::Auto;
-    }
-
-    if (!primitiveValue->IsValueId())
+    if (!value.IsValueId())
     {
       state.SetCurrentPropertyInvalidAtComputedValueTime();
       return css::computed::TextAlignLast::Auto;
     }
 
-    if (primitiveValue->ValueId() == css::ValueId::MatchParent)
+    if (value.ValueId() == css::ValueId::MatchParent)
     {
       auto &parentStyle = state.ParentStyle();
 

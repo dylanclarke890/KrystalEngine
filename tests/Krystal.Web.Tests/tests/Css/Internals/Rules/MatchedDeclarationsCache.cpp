@@ -55,8 +55,9 @@ namespace krys::web::style::tests
 
     SECTION("Writing mode")
     {
+      auto verticalWritingMode = Matched(u8"writing-mode: vertical-rl");
       Builder builder {*style, BuilderContext {.Document = Document, .ParentStyle = parentStyle.get()},
-                       *Matched(u8"writing-mode: vertical-rl")};
+                       *verticalWritingMode};
       builder.ApplyAllProperties();
       CHECK_FALSE(MatchedDeclarationsCache::IsCacheable(x, *style, *parentStyle));
     }
@@ -122,8 +123,9 @@ namespace krys::web::style::tests
     SECTION("Found with different inherited properties")
     {
       auto otherParent = DefaultStyle();
+      auto hidden = Matched(u8"visibility: hidden");
       Builder builder {*otherParent, BuilderContext {.Document = Document, .ParentStyle = parentStyle.get()},
-                       *Matched(u8"visibility: hidden")};
+                       *hidden};
       builder.ApplyAllProperties();
       auto result = cache.Find(hash, *matched, customProperties, *otherParent);
       REQUIRE(result);

@@ -36,13 +36,7 @@ namespace krys::web::style
     CSSValueConversion<css::computed::ScrollbarWidth>::operator()(BuilderState &state,
                                                                   const css::Value &value) noexcept
   {
-    auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
-    {
-      return css::computed::ScrollbarWidth::Auto;
-    }
-
-    switch (primitiveValue->ValueId())
+    switch (value.ValueId())
     {
       case css::ValueId::Auto: return css::computed::ScrollbarWidth::Auto;
       case css::ValueId::Thin: return css::computed::ScrollbarWidth::Thin;

@@ -38,13 +38,7 @@ namespace krys::web::style
     CSSValueConversion<css::computed::TextAlign>::operator()(BuilderState &state,
                                                              const css::Value &value) noexcept
   {
-    auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
-    {
-      return css::computed::TextAlign::Start;
-    }
-
-    if (!primitiveValue->IsValueId())
+    if (!value.IsValueId())
     {
       state.SetCurrentPropertyInvalidAtComputedValueTime();
       return css::computed::TextAlign::Start;
@@ -56,7 +50,7 @@ namespace krys::web::style
     // have a parent node whose computed value for the 'text-align' property is its initial value, whose
     // declaration block consists of just a single declaration that sets the 'text-align' property to the
     // value 'center'. https://html.spec.whatwg.org/multipage/rendering.html#rendering
-    if (primitiveValue->ValueId() == css::ValueId::InternalThCenter)
+    if (value.ValueId() == css::ValueId::InternalThCenter)
     {
       if (parentStyle.TextAlign() == css::computed::TextAlign::Start)
       {
@@ -65,7 +59,7 @@ namespace krys::web::style
       return parentStyle.TextAlign();
     }
 
-    if (primitiveValue->ValueId() == css::ValueId::MatchParent)
+    if (value.ValueId() == css::ValueId::MatchParent)
     {
       const auto *element = state.GetElement();
 
