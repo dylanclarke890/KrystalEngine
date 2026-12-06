@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Css/Modules/ColorHDR/Computed/DynamicRangeLimit.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/ColorHDR/Computed/DynamicRangeLimitMix.hpp"
 #include "Krystal.Web/Css/Modules/ColorHDR/Specified/DynamicRangeLimit.hpp"
 #include "Krystal.Web/Css/Modules/ColorHDR/Specified/DynamicRangeLimitMix.hpp"
@@ -34,7 +35,6 @@
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/PlatformDynamicRangeLimit.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Builder/BuilderState.hpp"
 
 namespace krys::web::css::computed
 {

@@ -26,7 +26,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Computed/ComputedStyle.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyle.hpp"
 
 namespace krys::web
 {

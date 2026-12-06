@@ -54,6 +54,7 @@
 #include "Krystal.Web/Css/Modules/CSSOM/StyleAttributeMutationScope.hpp"
 #include "Krystal.Web/Css/Modules/Masking/Computed/ClipPath.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/Computed/BasicShape.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/TransformResolver.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/StyledElement.hpp"
@@ -92,7 +93,6 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceClipper.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
 #include "Krystal.Web/Style/Styleable.hpp"
-#include "Krystal.Web/Style/TransformResolver.hpp"
 #include <algorithm>
 #include <limits>
 

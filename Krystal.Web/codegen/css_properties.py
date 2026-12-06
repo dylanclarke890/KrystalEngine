@@ -7268,8 +7268,8 @@ class GenerationContext:
         self.output_cpp_dir = output_cpp_dir
 
     # Shared generation constants.
-    # Generated files mirror the layout of the hand-written ones (`Krystal.Web/Style/Computed/...` in the generated
-    # headers directory is included as `"Krystal.Web/Style/Computed/..."`), so these create the directories.
+    # Generated files mirror the layout of the hand-written ones (`Krystal.Web/Css/Modules/Cascade/ComputedStyle/...` in the generated
+    # headers directory is included as `"Krystal.Web/Css/Modules/Cascade/ComputedStyle/..."`), so these create the directories.
     def output_hpp_path(self, relative_path: str) -> str:
         path = os.path.join(self.output_hpp_dir, relative_path)
         os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -9155,7 +9155,7 @@ class GeneratePropertyShorthandFunctions:
                     to.write("return {};")
 
 
-# Generates `Style/Builder/BuilderGenerated.cpp`.
+# Generates `Css/Modules/Cascade/Builder/BuilderGenerated.cpp`.
 class GenerateStyleBuilderGenerated:
     def __init__(self, generation_context: GenerationContext):
         self.generation_context = generation_context
@@ -9373,20 +9373,20 @@ class GenerateStyleBuilderGenerated:
         to.write("}")
 
     def generate_style_builder_generated_cpp(self):
-        with open(self.generation_context.output_cpp_path("Style/Builder/BuilderGenerated.cpp"), "w") as output_file:
+        with open(self.generation_context.output_cpp_path("Css/Modules/Cascade/Builder/BuilderGenerated.cpp"), "w") as output_file:
             writer = Writer(output_file)
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/Style/Builder/BuilderGenerated.hpp",
+                for_header="Krystal.Web/Css/Modules/Cascade/Builder/BuilderGenerated.hpp",
                 headers=[
                     "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp",
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
                     "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp",
                     "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp",
                     "Krystal.Web/Style/Builder/BuilderCustom.hpp",
-                    "Krystal.Web/Style/Builder/BuilderState.hpp",
-                    "Krystal.Web/Style/Builder/BuilderStateInlines.hpp",
-                    "Krystal.Web/Style/Computed/ComputedStyle+InitialInlines.hpp",
+                    "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp",
+                    "Krystal.Web/Css/Modules/Cascade/Builder/BuilderStateInlines.hpp",
+                    "Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp",
                 ],
             )
 
@@ -9398,7 +9398,7 @@ class GenerateStyleBuilderGenerated:
             writer.write("// NOLINTEND(bugprone-branch-clone)")
 
 
-# Generates `Style/Extractor/ExtractorGenerated.cpp`.
+# Generates `Css/Modules/CSSOM/Extractor/ExtractorGenerated.cpp`.
 class GenerateStyleExtractorGenerated:
     def __init__(self, generation_context: GenerationContext):
         self.generation_context = generation_context
@@ -9645,12 +9645,12 @@ class GenerateStyleExtractorGenerated:
         )
 
     def generate_style_extractor_generated_cpp(self):
-        with open(self.generation_context.output_cpp_path("Style/Extractor/ExtractorGenerated.cpp"), "w") as output_file:
+        with open(self.generation_context.output_cpp_path("Css/Modules/CSSOM/Extractor/ExtractorGenerated.cpp"), "w") as output_file:
             writer = Writer(output_file)
 
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/Style/Extractor/ExtractorGenerated.hpp",
+                for_header="Krystal.Web/Css/Modules/CSSOM/Extractor/ExtractorGenerated.hpp",
                 headers=[
                     "Krystal.Web/Css/Properties/Property.hpp",
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
@@ -9658,7 +9658,7 @@ class GenerateStyleExtractorGenerated:
                     "Krystal.Colour/ColourSerialisation.hpp",
                     "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp",
                     "Krystal.Web/Style/Extractor/ExtractorCustom.hpp",
-                    "Krystal.Web/Style/Extractor/ExtractorState.hpp",
+                    "Krystal.Web/Css/Modules/CSSOM/Extractor/ExtractorState.hpp",
                 ],
             )
 
@@ -9690,7 +9690,7 @@ class GenerateStyleInterpolationWrapperMap:
 
     def generate_css_property_animation_wrapper_map_h(self):
         with open(
-            self.generation_context.output_hpp_path("Krystal.Web/Style/Interpolation/InterpolationWrapperMap.hpp"),
+            self.generation_context.output_hpp_path("Krystal.Web/Css/Modules/Values/Interpolation/InterpolationWrapperMap.hpp"),
             "w",
         ) as output_file:
             writer = Writer(output_file)
@@ -9709,12 +9709,12 @@ class GenerateStyleInterpolationWrapperMap:
                 self._generate_css_property_animation_wrapper_map_h_wrapper_map_declaration(to=writer)
 
     def generate_css_property_animation_wrapper_map_cpp(self):
-        with open(self.generation_context.output_cpp_path("Style/Interpolation/InterpolationWrapperMap.cpp"), "w") as output_file:
+        with open(self.generation_context.output_cpp_path("Css/Modules/Values/Interpolation/InterpolationWrapperMap.cpp"), "w") as output_file:
             writer = Writer(output_file)
 
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/Style/Interpolation/InterpolationWrapperMap.hpp",
+                for_header="Krystal.Web/Css/Modules/Values/Interpolation/InterpolationWrapperMap.hpp",
                 headers=[
                     "Krystal.Web/Css/Properties/PropertyShorthand.hpp",
                     "Krystal.Core/Containers/List.hpp",
@@ -9722,7 +9722,7 @@ class GenerateStyleInterpolationWrapperMap:
             )
 
             writer.write("#define KRYS_STYLE_INTERPOLATION_GENERATED_INCLUDE_TRAP 1")
-            writer.write('#include "Krystal.Web/Style/Interpolation/InterpolationWrappers.hpp"')
+            writer.write('#include "Krystal.Web/Css/Modules/Values/Interpolation/InterpolationWrappers.hpp"')
             writer.write("#undef KRYS_STYLE_INTERPOLATION_GENERATED_INCLUDE_TRAP")
 
             with writer.namespace(namespace="krys::web::style::interpolation"):
@@ -10189,14 +10189,14 @@ class GenerateStyleComputedStyleProperties:
 
     def generate_style_computed_style_properties_h(self):
         with open(
-            self.generation_context.output_hpp_path("Krystal.Web/Style/Computed/ComputedStyleProperties.hpp"),
+            self.generation_context.output_hpp_path("Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyleProperties.hpp"),
             "w",
         ) as output_file:
             writer = Writer(output_file)
 
             writer.hpp_prelude(
                 generator_name=GENERATOR_NAME,
-                headers=["Krystal.Web/Style/Computed/ComputedStyleBase.hpp"],
+                headers=["Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyleBase.hpp"],
             )
             with writer.namespace(namespace="krys::web::style"):
                 writer.write(f"class ComputedStyleProperties : public ComputedStyleBase {{")
@@ -10508,7 +10508,7 @@ class GenerateStyleComputedStyleProperties:
 
     def generate_style_computed_style_properties_getters_inlines_h(self):
         with open(
-            self.generation_context.output_hpp_path("Krystal.Web/Style/Computed/ComputedStyleProperties+GettersInlines.hpp"),
+            self.generation_context.output_hpp_path("Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyleProperties+GettersInlines.hpp"),
             "w",
         ) as output_file:
             writer = Writer(output_file)
@@ -10522,7 +10522,7 @@ class GenerateStyleComputedStyleProperties:
             """)
 
             writer.includes(
-                headers=["Krystal.Web/Style/Computed/ComputedStyleProperties+GettersCustomInlines.hpp"],
+                headers=["Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyleProperties+GettersCustomInlines.hpp"],
             )
 
             with writer.namespace(namespace="krys::web::style"):
@@ -10848,7 +10848,7 @@ class GenerateStyleComputedStyleProperties:
 
     def generate_style_computed_style_properties_setters_inlines_h(self):
         with open(
-            self.generation_context.output_hpp_path("Krystal.Web/Style/Computed/ComputedStyleProperties+SettersInlines.hpp"),
+            self.generation_context.output_hpp_path("Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyleProperties+SettersInlines.hpp"),
             "w",
         ) as output_file:
             writer = Writer(output_file)
@@ -10863,7 +10863,7 @@ class GenerateStyleComputedStyleProperties:
 
             writer.includes(
                 headers=[
-                    "Krystal.Web/Style/Computed/ComputedStyleProperties+SettersCustomInlines.hpp",
+                    "Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyleProperties+SettersCustomInlines.hpp",
                 ],
             )
 
@@ -10925,7 +10925,7 @@ class GenerateStyleComputedStyleProperties:
 
     def generate_style_computed_style_properties_initial_inlines_h(self):
         with open(
-            self.generation_context.output_hpp_path("Krystal.Web/Style/Computed/ComputedStyleProperties+InitialInlines.hpp"),
+            self.generation_context.output_hpp_path("Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyleProperties+InitialInlines.hpp"),
             "w",
         ) as output_file:
             writer = Writer(output_file)
@@ -10940,7 +10940,7 @@ class GenerateStyleComputedStyleProperties:
 
             writer.includes(
                 headers=[
-                    "Krystal.Web/Style/Computed/ComputedStyleProperties+InitialCustomInlines.hpp",
+                    "Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyleProperties+InitialCustomInlines.hpp",
                 ],
             )
 
@@ -11312,7 +11312,7 @@ class GenerateRenderStyleProperties:
             writer.includes(
                 headers=[
                     "Krystal.Web/Rendering/Style/RenderStyleBase+GettersInlines.hpp",
-                    "Krystal.Web/Style/Computed/ComputedStyle+GettersInlines.hpp",
+                    "Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp",
                 ],
             )
 
@@ -11468,7 +11468,7 @@ class GenerateRenderStyleProperties:
             writer.includes(
                 headers=[
                     "Krystal.Web/Rendering/Style/RenderStyleBase+SettersInlines.hpp",
-                    "Krystal.Web/Style/Computed/ComputedStyle+SettersInlines.hpp",
+                    "Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp",
                 ],
             )
 
@@ -11693,16 +11693,16 @@ class GenerateStyleChangedAnimatablePropertiesGenerated:
 
     def generate_style_changed_animatable_properties_generated_cpp(self):
         with open(
-            self.generation_context.output_cpp_path("Style/Interpolation/ChangedAnimatablePropertiesGenerated.cpp"),
+            self.generation_context.output_cpp_path("Css/Modules/Transitions/ChangedAnimatablePropertiesGenerated.cpp"),
             "w",
         ) as output_file:
             writer = Writer(output_file)
 
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/Style/Interpolation/ChangedAnimatablePropertiesGenerated.hpp",
+                for_header="Krystal.Web/Css/Modules/Transitions/ChangedAnimatablePropertiesGenerated.hpp",
                 headers=[
-                    "Krystal.Web/Style/Interpolation/ChangedAnimatablePropertiesCustom.hpp",
+                    "Krystal.Web/Css/Modules/Transitions/ChangedAnimatablePropertiesCustom.hpp",
                 ],
             )
             with writer.namespace(namespace="krys::web::style"):

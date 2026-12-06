@@ -47,6 +47,7 @@
 #include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/AnchorPositionEvaluator.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
@@ -74,7 +75,6 @@
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/AnchorPositionEvaluator.hpp"
 #include <algorithm>
 #include <cmath>
 

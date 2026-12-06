@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Modules/FilterEffects/FilterEffectsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Modules/FilterEffects/Computed/Filter.hpp"
@@ -44,7 +45,6 @@
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Style/Builder/BuilderState.hpp"
 
 namespace krys::web::css::parse_property
 {

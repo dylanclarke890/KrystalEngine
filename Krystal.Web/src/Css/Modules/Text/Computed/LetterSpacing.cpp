@@ -24,10 +24,10 @@
 
 #include "Krystal.Web/Css/Modules/Text/Computed/LetterSpacing.hpp"
 
+#include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Builder/BuilderState.hpp"
 
 namespace krys::web::style
 {

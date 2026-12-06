@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Dom/Nodes/Node.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Modules/Pseudo/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Dom/Collections/NodeList.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
@@ -34,7 +35,6 @@
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
-#include "Krystal.Web/Style/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/Svg/Elements/SVGUseElement.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 #include <tuple>

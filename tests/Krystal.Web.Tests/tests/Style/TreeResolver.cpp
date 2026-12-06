@@ -4,6 +4,7 @@
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
 #include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Style/StyleTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/Conditional/ContainerQueryEvaluator.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/ComposedTreeIterator.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
@@ -11,7 +12,6 @@
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
 #include "Krystal.Web/Html/Elements/HTMLStyleElement.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/ContainerQueryEvaluator.hpp"
 #include "Krystal.Web/Style/Update.hpp"
 
 namespace krys::web::style::tests

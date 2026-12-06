@@ -30,6 +30,7 @@
 
 #include "Krystal.Web/Css/Properties/PropertyParser.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/ImageWrapper.hpp"
@@ -50,6 +51,7 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/String.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/TimeDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Url.hpp"
+#include "Krystal.Web/Css/Modules/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/List.hpp"
 #include "Krystal.Web/Css/Properties/ParsedPropertyList.hpp"
 #include "Krystal.Web/Css/Properties/Property.hpp"
@@ -77,8 +79,6 @@
 #include "Krystal.Web/Css/Values/UrlValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
-#include "Krystal.Web/Style/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/CustomProperty.hpp"
 
 namespace krys::web::css
 {

@@ -28,8 +28,8 @@
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Web/Css/Modules/Conditional/ContainerQueryEvaluator.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorFilter.hpp"
-#include "Krystal.Web/Style/ContainerQueryEvaluator.hpp"
 #include "Krystal.Web/Style/Invalidation/HasSelectorFilter.hpp"
 
 namespace krys::web::style

@@ -55,6 +55,7 @@
 
 #include "Krystal.Web/Css/Modules/CSSOM/DOMCSSNamespace.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Markup.hpp"
+#include "Krystal.Web/Css/Modules/PropertiesValuesApi/CustomPropertyRegistry.hpp"
 #include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Properties/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
@@ -67,7 +68,6 @@
 #include "Krystal.Web/Css/Syntax/SupportsParser.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Style/CustomPropertyRegistry.hpp"
 #include "Krystal.Web/Style/Scope/Scope.hpp"
 
 namespace krys::web

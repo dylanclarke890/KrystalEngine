@@ -4,6 +4,8 @@
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
 #include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/Builder/Builder.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Css/Modules/PointerEvents/Computed/TouchAction.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
@@ -11,10 +13,8 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+ContainmentInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
-#include "Krystal.Web/Style/Builder/Builder.hpp"
 #include "Krystal.Web/Style/Change.hpp"
 #include "Krystal.Web/Style/Resolver.hpp"
-#include "Krystal.Web/Style/Rules/MatchResult.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 
 namespace krys::web::style::tests

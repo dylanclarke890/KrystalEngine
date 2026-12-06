@@ -30,13 +30,13 @@
 #include "Krystal.Web/Style/Rules/MatchedDeclarationsCache.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp"
+#include "Krystal.Web/Css/Modules/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Computed/ComputedStyle+InitialInlines.hpp"
-#include "Krystal.Web/Style/CustomProperty.hpp"
 #include "Krystal.Web/Style/Resolver.hpp"
 #include <algorithm>
 

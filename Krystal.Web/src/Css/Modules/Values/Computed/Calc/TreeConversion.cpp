@@ -24,6 +24,7 @@
 
 #include "Krystal.Web/Css/Modules/Values/Computed/Calc/TreeConversion.hpp"
 #include "Krystal.Core/Utils/Apply.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Css/Modules/Values/NumericCategory.hpp"
@@ -35,7 +36,6 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/TreeSimplification.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/UnevaluatedCalc.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Builder/BuilderState.hpp"
 
 namespace krys::web::css::computed::calc
 {
@@ -389,8 +389,8 @@ namespace krys::web::css::computed::calc
         {
           return CreateDimension(style::ComputeNonCalcLengthDouble(root.Value, css::LengthUnit::Px, {}));
         }
-        return CreateDimension(
-          style::ComputeNonCalcLengthDouble(root.Value, css::LengthUnit::Px, *options.Evaluation.ConversionData));
+        return CreateDimension(style::ComputeNonCalcLengthDouble(root.Value, css::LengthUnit::Px,
+                                                                 *options.Evaluation.ConversionData));
       }
 
       case css::specified::calc::Dimension::Angle:

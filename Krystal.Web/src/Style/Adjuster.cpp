@@ -28,6 +28,7 @@
  */
 
 #include "Krystal.Web/Style/Adjuster.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
@@ -46,7 +47,6 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+ContainmentInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
-#include "Krystal.Web/Style/Computed/ComputedStyle+InitialInlines.hpp"
 #include "Krystal.Web/Style/Update.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGForeignObjectElement.hpp"

@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Rendering/Style/StyleFontData.hpp"
 
-#include "Krystal.Web/Style/Computed/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 
 namespace krys::web
 {

@@ -25,11 +25,11 @@
 #include "Krystal.Web/Css/Modules/ColorAdjust/Computed/ColorScheme.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/ColorSchemeValue.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Builder/BuilderState.hpp"
 
 namespace krys::web::css::computed
 {

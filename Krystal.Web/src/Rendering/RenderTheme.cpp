@@ -23,6 +23,7 @@
 #include "Krystal.Colour/ColourBlending.hpp"
 #include "Krystal.Colour/ColourLuminance.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/ContrastColorResolver.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
@@ -72,7 +73,6 @@
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
-#include "Krystal.Web/Style/Computed/ComputedStyle.hpp"
 #include <cmath>
 
 namespace krys::web

@@ -25,6 +25,7 @@
 #include "Krystal.Web/Css/Properties/ShorthandSerialiser.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Extractor/Extractor.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Grid/GridParsing.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.hpp"
@@ -47,7 +48,6 @@
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
-#include "Krystal.Web/Style/Extractor/Extractor.hpp"
 #include <algorithm>
 
 namespace krys::web::css

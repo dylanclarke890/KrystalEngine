@@ -28,8 +28,8 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Modules/Scoping/ScopeOrdinal.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Style/Scope/ScopeOrdinal.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 #include <algorithm>

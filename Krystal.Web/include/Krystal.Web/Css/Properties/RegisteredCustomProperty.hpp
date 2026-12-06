@@ -27,9 +27,9 @@
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Modules/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Css/Syntax/CustomPropertySyntax.hpp"
 #include "Krystal.Web/Css/Values/VariableData.hpp"
-#include "Krystal.Web/Style/CustomProperty.hpp"
 
 namespace krys::web::css
 {

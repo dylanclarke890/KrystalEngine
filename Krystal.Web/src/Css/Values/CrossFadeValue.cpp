@@ -25,8 +25,8 @@
  */
 
 #include "Krystal.Web/Css/Values/CrossFadeValue.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCrossfadeImage.hpp"
-#include "Krystal.Web/Style/Builder/BuilderState.hpp"
 
 namespace krys::web::css
 {

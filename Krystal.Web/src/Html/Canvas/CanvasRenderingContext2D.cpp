@@ -34,6 +34,7 @@
 #include "Krystal.Web/Css/Modules/FilterEffects/FilterEffectsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/ResolveForFont.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/ParserMode.hpp"
@@ -48,7 +49,6 @@
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/ResolveForFont.hpp"
 #include "Krystal.Web/Text/UnicodeBidi.hpp"
 
 namespace krys::web::html

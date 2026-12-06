@@ -24,6 +24,7 @@
 
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/CSSFontSelector.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/FontSizeFunctions.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorSVGTextBox.hpp"
@@ -32,7 +33,6 @@
 #include "Krystal.Web/Rendering/SVG/RenderSVGText.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderingContext.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGTextBoxPainter.hpp"
-#include "Krystal.Web/Style/Builder/FontSizeFunctions.hpp"
 #include <cmath>
 #include <limits>
 

@@ -27,8 +27,8 @@
 
 #include "Krystal.Web/Animation/Timing/AnimationEffectPhase.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
+#include "Krystal.Web/Css/Modules/Pseudo/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/PseudoElementIdentifier.hpp"
 
 namespace krys::web
 {

@@ -24,9 +24,9 @@
 
 #include "Krystal.Web/Css/Modules/Easing/Computed/LinearEasingFunction.hpp"
 
+#include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
-#include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include <algorithm>
 #include <limits>
 

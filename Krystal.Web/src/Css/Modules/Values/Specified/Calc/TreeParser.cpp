@@ -23,6 +23,7 @@
  */
 
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/TreeParser.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/AnchorSizeDimension.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
@@ -37,7 +38,6 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRangeGuard.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"
-#include "Krystal.Web/Style/AnchorSizeDimension.hpp"
 #include <limits>
 #include <numbers>
 

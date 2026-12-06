@@ -4,8 +4,8 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSStyleProperties.hpp"
-#include "Krystal.Web/Style/Extractor/Extractor.hpp"
-#include "Krystal.Web/Style/PseudoElementIdentifier.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Extractor/Extractor.hpp"
+#include "Krystal.Web/Css/Modules/Pseudo/PseudoElementIdentifier.hpp"
 
 namespace krys::web::css
 {

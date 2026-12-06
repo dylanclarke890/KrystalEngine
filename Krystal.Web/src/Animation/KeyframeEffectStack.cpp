@@ -31,9 +31,9 @@
 #include "Krystal.Web/Css/Modules/Transforms/Computed/Rotate.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/Computed/Scale.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/Computed/Translate.hpp"
+#include "Krystal.Web/Css/Modules/Values/Interpolation/Interpolation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
-#include "Krystal.Web/Style/Interpolation/Interpolation.hpp"
 #include <algorithm>
 
 namespace krys::web

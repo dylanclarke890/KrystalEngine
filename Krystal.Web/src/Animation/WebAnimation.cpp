@@ -33,6 +33,7 @@
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Extractor/Extractor.hpp"
 #include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Properties/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
@@ -48,7 +49,6 @@
 #include "Krystal.Web/Dom/Nodes/StyledElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Style/Extractor/Extractor.hpp"
 #include "Krystal.Web/Style/Resolver.hpp"
 #include "Krystal.Web/Style/Styleable.hpp"
 #include <algorithm>

@@ -25,9 +25,9 @@
 
 #include "Krystal.Web/Css/Modules/Backgrounds/Computed/RepeatStyle.hpp"
 
+#include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/BackgroundRepeatValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 
 namespace krys::web::style

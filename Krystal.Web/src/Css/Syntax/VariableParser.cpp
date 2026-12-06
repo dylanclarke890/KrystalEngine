@@ -30,6 +30,7 @@
 #include "Krystal.Web/Css/Syntax/VariableParser.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
+#include "Krystal.Web/Css/Modules/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Css/Syntax/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/ParserIdioms.hpp"
@@ -37,7 +38,6 @@
 #include "Krystal.Web/Css/Values/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Values/VariableData.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
-#include "Krystal.Web/Style/CustomProperty.hpp"
 
 namespace krys::web::css
 {

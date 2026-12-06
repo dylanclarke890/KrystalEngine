@@ -26,10 +26,10 @@
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Web/Css/Modules/Values/Interpolation/InterpolationClient.hpp"
+#include "Krystal.Web/Css/Modules/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
-#include "Krystal.Web/Style/Interpolation/InterpolationClient.hpp"
-#include "Krystal.Web/Style/Interpolation/InterpolationContext.hpp"
 
 namespace krys::web::css::computed
 {

@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Scope/ScopedName.hpp"
+#include "Krystal.Web/Css/Modules/Scoping/ScopedName.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed

@@ -25,8 +25,8 @@
 
 #include "Krystal.Web/Css/Modules/Grid/Computed/GridAutoFlow.hpp"
 
+#include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Builder/BuilderState.hpp"
 
 namespace krys::web::style
 {

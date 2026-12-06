@@ -24,8 +24,8 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleBase.hpp"
-#include "Krystal.Web/Style/Computed/ComputedStyle+GettersInlines.hpp"
 
 namespace krys::web
 {

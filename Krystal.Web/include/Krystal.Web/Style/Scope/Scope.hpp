@@ -41,13 +41,13 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/Modules/Scoping/ScopedName.hpp"
+#include "Krystal.Web/Css/Modules/Scoping/ScopeIdentifier.hpp"
+#include "Krystal.Web/Css/Modules/Scoping/ScopeOrdinal.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
-#include "Krystal.Web/Style/AnchorPositionEvaluator.hpp"
-#include "Krystal.Web/Style/Scope/ScopedName.hpp"
-#include "Krystal.Web/Style/Scope/ScopeIdentifier.hpp"
-#include "Krystal.Web/Style/Scope/ScopeOrdinal.hpp"
 #include <tuple>
 
 namespace krys::web

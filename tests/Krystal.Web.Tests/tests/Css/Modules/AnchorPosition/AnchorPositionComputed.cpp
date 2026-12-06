@@ -7,7 +7,7 @@
 #include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionArea.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionTryFallbacks.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionVisibility.hpp"
-#include "Krystal.Web/Style/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"

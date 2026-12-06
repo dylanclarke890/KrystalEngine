@@ -27,6 +27,7 @@
 #include "Krystal.Core/Strings/NumberFormatting.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Easing/Computed/CubicBezierEasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Easing/Computed/LinearEasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Easing/Computed/SpringEasingFunction.hpp"
@@ -35,7 +36,6 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/EasingFunctionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Style/Builder/BuilderState.hpp"
 
 namespace krys::web::css::computed
 {

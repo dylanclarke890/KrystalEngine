@@ -26,6 +26,8 @@
 #include "Krystal.Core/Utils/Apply.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Css/Modules/Values/NumericCategory.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Executor.hpp"
@@ -39,8 +41,6 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/TreeTraversal.hpp"
 #include "Krystal.Web/Css/Modules/Values/Units.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"
-#include "Krystal.Web/Style/AnchorPositionEvaluator.hpp"
-#include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include <algorithm>
 #include <array>
 #include <utility>

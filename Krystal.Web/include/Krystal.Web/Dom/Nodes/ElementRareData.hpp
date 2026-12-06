@@ -9,12 +9,12 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Web/Css/Modules/Contain/ContentRelevancy.hpp"
+#include "Krystal.Web/Css/Modules/Pseudo/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/RandomCachingKeyMap.hpp"
 #include "Krystal.Web/Dom/Nodes/NodeRareData.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Html/CustomElements/CustomStateSet.hpp"
-#include "Krystal.Web/Style/PseudoElementIdentifier.hpp"
 
 namespace krys::web
 {

@@ -27,7 +27,7 @@
 
 #include "Krystal.Web/Animation/Events/AnimationEventBase.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Style/PseudoElementIdentifier.hpp"
+#include "Krystal.Web/Css/Modules/Pseudo/PseudoElementIdentifier.hpp"
 
 namespace krys::web
 {

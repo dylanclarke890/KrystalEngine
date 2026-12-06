@@ -26,8 +26,8 @@
 
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollbarGutter.hpp"
 
+#include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Builder/BuilderState.hpp"
 
 namespace krys::web::style
 {

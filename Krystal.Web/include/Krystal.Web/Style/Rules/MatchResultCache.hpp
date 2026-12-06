@@ -30,7 +30,7 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Style/PropertyCascade.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/PropertyCascade.hpp"
 #include "Krystal.Web/Style/ResolvedStyle.hpp"
 
 namespace krys::web::css

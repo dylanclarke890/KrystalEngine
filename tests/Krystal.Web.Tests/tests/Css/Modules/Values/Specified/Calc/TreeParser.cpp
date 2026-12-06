@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Css/Modules/Values/Specified/Calc/TreeParser.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/AnchorSizeDimension.hpp"
 #include "Krystal.Web/Css/Modules/Values/NumericCategory.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/AllowedSymbols.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/SymbolTable.hpp"
@@ -13,7 +14,6 @@
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Values/NoConversionDataRequiredTag.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Style/AnchorSizeDimension.hpp"
 #include <cmath>
 #include <string>
 

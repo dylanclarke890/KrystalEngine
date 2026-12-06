@@ -25,6 +25,7 @@
 #include "Krystal.Web/Css/Modules/FilterEffects/Computed/Filter.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/FilterEffects/Computed/BlurFunction.hpp"
 #include "Krystal.Web/Css/Modules/FilterEffects/Computed/BrightnessFunction.hpp"
 #include "Krystal.Web/Css/Modules/FilterEffects/Computed/ContrastFunction.hpp"
@@ -42,7 +43,6 @@
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterFunctions.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include <algorithm>
 #include <ranges>
 

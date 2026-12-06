@@ -33,6 +33,7 @@
 #include "Krystal.Web/Css/Modules/Transforms/Computed/Scale.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/Computed/Transform.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/Computed/Translate.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/TransformResolver.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
@@ -54,7 +55,6 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Style/Styleable.hpp"
-#include "Krystal.Web/Style/TransformResolver.hpp"
 
 namespace krys::web
 {

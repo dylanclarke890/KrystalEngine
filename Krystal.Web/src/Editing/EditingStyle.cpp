@@ -28,8 +28,11 @@
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSStyleProperties.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Extractor/Extractor.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/FontSizeFunctions.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/ResolveForFont.hpp"
 #include "Krystal.Web/Css/Properties/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Properties/StylePropertiesInlines.hpp"
 #include "Krystal.Web/Css/Values/ColorValue.hpp"
@@ -57,9 +60,6 @@
 #include "Krystal.Web/Graphics/Fonts/FontSelectionAlgorithm.hpp"
 #include "Krystal.Web/Html/Elements/HTMLFontElement.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Style/Builder/FontSizeFunctions.hpp"
-#include "Krystal.Web/Style/Extractor/Extractor.hpp"
-#include "Krystal.Web/Style/ResolveForFont.hpp"
 #include "Krystal.Web/Style/Resolver.hpp"
 #include <algorithm>
 #include <array>

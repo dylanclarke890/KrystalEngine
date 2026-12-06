@@ -25,11 +25,11 @@
 
 #include "Krystal.Web/Css/Modules/Animations/Computed/SingleAnimationTimeline.hpp"
 
+#include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Css/Values/ScrollValue.hpp"
 #include "Krystal.Web/Css/Values/ViewValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 
 namespace krys::web::style

@@ -24,6 +24,8 @@
 
 #include "Krystal.Web/Css/Queries/ContainerQueryFeatures.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/Builder/Builder.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/FrequencyDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/LengthDefinitions.hpp"
@@ -32,6 +34,7 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/ResolutionDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/TimeDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Queries/GenericMediaQueryEvaluator.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
@@ -43,9 +46,6 @@
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Builder/Builder.hpp"
-#include "Krystal.Web/Style/CustomProperty.hpp"
-#include "Krystal.Web/Style/Rules/MatchResult.hpp"
 
 namespace krys::web::css::cq
 {

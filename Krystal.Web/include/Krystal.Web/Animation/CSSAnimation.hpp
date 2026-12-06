@@ -30,7 +30,7 @@
 #include "Krystal.Web/Animation/StyleOriginatedAnimation.hpp"
 #include "Krystal.Web/Animation/Timing/OptionalEffectTiming.hpp"
 #include "Krystal.Web/Css/Modules/Animations/Computed/Animation.hpp"
-#include "Krystal.Web/Style/Scope/ScopedName.hpp"
+#include "Krystal.Web/Css/Modules/Scoping/ScopedName.hpp"
 
 namespace krys::web
 {

@@ -29,6 +29,7 @@
 #include "Krystal.Web/Style/ResolveForDocument.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/CSSFontSelector.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/FontSizeFunctions.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
@@ -37,7 +38,6 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Style/Adjuster.hpp"
-#include "Krystal.Web/Style/Builder/FontSizeFunctions.hpp"
 #include "Krystal.Web/Svg/SVGDocument.hpp"
 
 namespace krys::web::style

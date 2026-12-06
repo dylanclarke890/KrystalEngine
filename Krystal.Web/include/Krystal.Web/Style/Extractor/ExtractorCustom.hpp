@@ -32,7 +32,12 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Extractor/ExtractorGenerated.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Extractor/ExtractorState.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontSelectionValueInlines.hpp"
+#include "Krystal.Web/Css/Modules/Grid/OrderedNamedLinesCollector.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/TransformResolver.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/CoordinatedValueListValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
@@ -58,11 +63,6 @@
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
-#include "Krystal.Web/Style/Computed/ComputedStyle+InitialInlines.hpp"
-#include "Krystal.Web/Style/Extractor/ExtractorGenerated.hpp"
-#include "Krystal.Web/Style/Extractor/ExtractorState.hpp"
-#include "Krystal.Web/Style/OrderedNamedLinesCollector.hpp"
-#include "Krystal.Web/Style/TransformResolver.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 #include <algorithm>

@@ -22,6 +22,7 @@
 #include "Krystal.Web/Css/Modules/Color/ColorOptions.hpp"
 #include "Krystal.Web/Css/Modules/Contain/ContentRelevancy.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Modules/Pseudo/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/Dom/Collections/LiveCollection.hpp"
 #include "Krystal.Web/Dom/Mixins/DocumentOrShadowRoot.hpp"
 #include "Krystal.Web/Dom/Nodes/ContainerNode.hpp"
@@ -44,7 +45,6 @@
 #include "Krystal.Web/Page/RenderingUpdateStep.hpp"
 #include "Krystal.Web/Rendering/RenderPtr.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/PseudoElementIdentifier.hpp"
 
 namespace krys::text
 {

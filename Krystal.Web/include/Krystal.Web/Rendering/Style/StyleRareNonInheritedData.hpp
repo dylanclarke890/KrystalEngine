@@ -52,6 +52,7 @@
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp"
 #include "Krystal.Web/Css/Modules/PointerEvents/Computed/TouchAction.hpp"
 #include "Krystal.Web/Css/Modules/Rhythm/Computed/BlockStepSize.hpp"
+#include "Krystal.Web/Css/Modules/Scoping/ScopedName.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/ProgressTimelineAxes.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/ProgressTimelineName.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/ScrollTimelines.hpp"
@@ -79,7 +80,6 @@
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/Style/CounterDirectives.hpp"
 #include "Krystal.Web/Style/Scope/NameScope.hpp"
-#include "Krystal.Web/Style/Scope/ScopedName.hpp"
 #include <memory>
 
 namespace krys::web

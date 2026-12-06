@@ -1,10 +1,10 @@
 ﻿#include "Krystal.Web/Css/Values/CursorImageValue.hpp"
 #include "Krystal.Core/Memory/PointerComparison.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/ImageValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
-#include "Krystal.Web/Style/Builder/BuilderState.hpp"
 
 namespace krys::web::css
 {

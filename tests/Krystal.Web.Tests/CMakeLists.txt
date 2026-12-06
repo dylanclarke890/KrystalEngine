@@ -165,6 +165,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Align/AlignComputed.cpp
   tests/Css/Modules/Align/AlignParsing.cpp
   tests/Css/Modules/AnchorPosition/AnchorPositionComputed.cpp
+  tests/Css/Modules/AnchorPosition/AnchorPositionEvaluator.cpp
   tests/Css/Modules/AnchorPosition/AnchorPositionParsing.cpp
   tests/Css/Modules/AnchorPosition/CSSPositionTryRule.cpp
   tests/Css/Modules/AnchorPosition/PositionTryParsing.cpp
@@ -180,9 +181,15 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Box/BoxComputed.cpp
   tests/Css/Modules/Box/BoxParsing.cpp
   tests/Css/Modules/Break/BreakComputed.cpp
+  tests/Css/Modules/Cascade/Builder/Builder.cpp
+  tests/Css/Modules/Cascade/Builder/BuilderGenerated.cpp
+  tests/Css/Modules/Cascade/Builder/BuilderState.cpp
+  tests/Css/Modules/Cascade/ComputedStyle/ComputedStyleInitial.cpp
   tests/Css/Modules/Cascade/CSSLayerBlockRule.cpp
   tests/Css/Modules/Cascade/CSSLayerStatementRule.cpp
   tests/Css/Modules/Cascade/CSSScopeRule.cpp
+  tests/Css/Modules/Cascade/ElementRuleCollector.cpp
+  tests/Css/Modules/Cascade/PropertyCascade.cpp
   tests/Css/Modules/Color/ColorComputed.cpp
   tests/Css/Modules/Color/ColorConversion.cpp
   tests/Css/Modules/Color/ColorParsing.cpp
@@ -190,6 +197,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/ColorAdjust/ColorAdjustComputed.cpp
   tests/Css/Modules/ColorAdjust/ColorAdjustParsing.cpp
   tests/Css/Modules/ColorHDR/ColorHDRComputed.cpp
+  tests/Css/Modules/Conditional/ContainerQueryEvaluator.cpp
   tests/Css/Modules/Conditional/CSSContainerRule.cpp
   tests/Css/Modules/Conditional/CSSMediaRule.cpp
   tests/Css/Modules/Conditional/CSSSupportsRule.cpp
@@ -213,6 +221,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/CSSOM/CSSStyleSheet.cpp
   tests/Css/Modules/CSSOM/CSSStyleSheetObservableArray.cpp
   tests/Css/Modules/CSSOM/DOMCSSNamespace.cpp
+  tests/Css/Modules/CSSOM/Extractor/Extractor.cpp
   tests/Css/Modules/CSSOM/Markup.cpp
   tests/Css/Modules/CSSOM/MediaList.cpp
   tests/Css/Modules/CSSOM/PropertySetCSSDescriptors.cpp
@@ -235,6 +244,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Fonts/CSSFontSelector.cpp
   tests/Css/Modules/Fonts/FontFace.cpp
   tests/Css/Modules/Fonts/FontsComputed.cpp
+  tests/Css/Modules/Fonts/FontSizeFunctions.cpp
   tests/Css/Modules/Fonts/FontsParsing.cpp
   tests/Css/Modules/Grid/GridParsing.cpp
   tests/Css/Modules/Grid/GridPositionComputed.cpp
@@ -261,7 +271,9 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/PointerEvents/PointerEventsComputed.cpp
   tests/Css/Modules/Position/PositionComputed.cpp
   tests/Css/Modules/PropertiesValuesApi/CSSPropertyRule.cpp
+  tests/Css/Modules/PropertiesValuesApi/CustomPropertyRegistry.cpp
   tests/Css/Modules/Rhythm/RhythmComputed.cpp
+  tests/Css/Modules/Scoping/ScopedName.cpp
   tests/Css/Modules/ScrollAnimations/ScrollAnimationsComputed.cpp
   tests/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.cpp
   tests/Css/Modules/Scrollbars/ScrollbarsComputed.cpp
@@ -304,6 +316,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Values/Computed/Position.cpp
   tests/Css/Modules/Values/Computed/PrimitiveNumeric.cpp
   tests/Css/Modules/Values/Computed/Url.cpp
+  tests/Css/Modules/Values/Interpolation/Interpolation.cpp
   tests/Css/Modules/Values/NumericRaw.cpp
   tests/Css/Modules/Values/Parsing/Attr.cpp
   tests/Css/Modules/Values/Parsing/Definitions.cpp
@@ -331,6 +344,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Values/Specified/Ratio.cpp
   tests/Css/Modules/Values/Specified/Url.cpp
   tests/Css/Modules/Values/Units.cpp
+  tests/Css/Modules/Variables/Computed/CustomProperty.cpp
   tests/Css/Modules/Viewport/ViewportComputed.cpp
   tests/Css/Modules/WillChange/WillChangeComputed.cpp
   tests/Css/Modules/WillChange/WillChangeParsing.cpp
@@ -891,19 +905,11 @@ set(KRYSTAL_WEB_TESTS_SELECTIONAPI_SOURCES
 )
 
 set(KRYSTAL_WEB_TESTS_STYLE_SOURCES
-  tests/Style/Builder/Builder.cpp
   tests/Style/Builder/BuilderCustom.cpp
-  tests/Style/Builder/BuilderGenerated.cpp
-  tests/Style/Builder/BuilderState.cpp
-  tests/Style/Builder/FontSizeFunctions.cpp
-  tests/Style/Computed/ComputedStyleInitial.cpp
-  tests/Style/Extractor/Extractor.cpp
-  tests/Style/Interpolation/Interpolation.cpp
   tests/Style/Invalidation/AttributeChangeInvalidation.cpp
   tests/Style/Invalidation/ChildChangeInvalidation.cpp
   tests/Style/Invalidation/Invalidator.cpp
   tests/Style/Invalidation/PseudoClassChangeInvalidation.cpp
-  tests/Style/Rules/ElementRuleCollector.cpp
   tests/Style/Rules/MatchedDeclarationsCache.cpp
   tests/Style/Rules/MatchResultCache.cpp
   tests/Style/Rules/RuleSet.cpp
@@ -911,16 +917,10 @@ set(KRYSTAL_WEB_TESTS_STYLE_SOURCES
   tests/Style/Rules/UserAgentStyle.cpp
   tests/Style/Scope/NameScope.cpp
   tests/Style/Scope/Scope.cpp
-  tests/Style/Scope/ScopedName.cpp
   tests/Style/Values/CSSValueConversion.cpp
   tests/Style/Values/Types.cpp
   tests/Style/Adjuster.cpp
-  tests/Style/AnchorPositionEvaluator.cpp
-  tests/Style/ContainerQueryEvaluator.cpp
-  tests/Style/CustomProperty.cpp
-  tests/Style/CustomPropertyRegistry.cpp
   tests/Style/Difference.cpp
-  tests/Style/PropertyCascade.cpp
   tests/Style/ResolveForDocument.cpp
   tests/Style/Resolver.cpp
   tests/Style/TreeResolver.cpp

@@ -21,9 +21,9 @@
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Style/Relations.hpp"
-#include "Krystal.Web/Style/Rules/MatchResult.hpp"
 
 namespace krys::web::style
 {

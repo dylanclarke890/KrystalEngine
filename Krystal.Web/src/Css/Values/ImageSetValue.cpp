@@ -24,9 +24,9 @@
  */
 
 #include "Krystal.Web/Css/Values/ImageSetValue.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/ImageSetOptionValue.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImageSet.hpp"
-#include "Krystal.Web/Style/Builder/BuilderState.hpp"
 #include <numeric>
 
 namespace krys::web::css

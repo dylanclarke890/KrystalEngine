@@ -34,6 +34,7 @@
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorResolutionState.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/AbsoluteColor.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/ColorLayers.hpp"
@@ -52,7 +53,6 @@
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
-#include "Krystal.Web/Style/Builder/BuilderState.hpp"
 
 namespace krys::web::css::computed
 {

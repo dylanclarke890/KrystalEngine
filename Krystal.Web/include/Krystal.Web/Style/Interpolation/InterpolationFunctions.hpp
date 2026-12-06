@@ -30,9 +30,9 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Interpolation/InterpolationContext.hpp"
 
 namespace krys::web::style::interpolation
 {

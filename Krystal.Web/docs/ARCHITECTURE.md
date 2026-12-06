@@ -50,7 +50,7 @@ How each area of Krystal.Web is put together, by area. `DIFFERENCES.md` and `KNO
 - Font-relative units in media queries resolve against the document element's user agent style, with the css-values-4 fallback metrics (ascent = font size, line spacing 1.2em, `ex` 0.5em, `ch` 0.5em, `ic` 1em) when there is no font data. Container query size features evaluate as unknown without a principal box; `style()` container queries evaluate fully.
 - Constructed `CSSStyleSheet`s use the document's base URL and parser context (default settings).
 - The Typed OM (`Css/Modules/TypedOM/`) reifies `Value`s as `CSSStyleValue`s (`CSSStyleValueFactory::ReifyValue`) and converts them back with `ToCSSValue()`. Numeric values are in `Numeric/`, transform components in `Transform/` and colour values in `Color/`. The property maps are `Element::ComputedStyleMap()` (`ComputedStylePropertyMapReadOnly`, over `style::Extractor`), `StyledElement::AttributeStyleMap()` (`InlineStylePropertyMap`) and `CSSStyleRule::StyleMap()` (`DeclaredStylePropertyMap`), the first two kept in the element's rare data. A map sets a value by serialising it and parsing the text for the property. Values the Typed OM has no class for (colours among them) are generic `CSSStyleValue`s wrapping the `Value`.
-- Generated builder and extractor code (`Style/Builder/BuilderGenerated.cpp`, `Style/Extractor/ExtractorGenerated.cpp`) goes in the build's codegen directory (not committed) and is compiled with `/bigobj`.
+- Generated builder and extractor code (`Css/Modules/Cascade/Builder/BuilderGenerated.cpp`, `Css/Modules/CSSOM/Extractor/ExtractorGenerated.cpp`) goes in the build's codegen directory (not committed) and is compiled with `/bigobj`.
 
 ## Style (cascade and computed values)
 

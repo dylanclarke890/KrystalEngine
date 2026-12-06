@@ -25,6 +25,7 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/TreeSerialisation.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/AnchorSizeDimension.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/TreeTraversal.hpp"
@@ -32,7 +33,6 @@
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"
-#include "Krystal.Web/Style/AnchorSizeDimension.hpp"
 #include <algorithm>
 #include <cmath>
 #include <utility>

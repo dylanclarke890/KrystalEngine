@@ -36,10 +36,10 @@
 #include "Krystal.Web/Animation/Keyframes/KeyframeInput.hpp"
 #include "Krystal.Web/Animation/Keyframes/KeyframeInterpolation.hpp"
 #include "Krystal.Web/Animation/Timelines/TimelineRangeOffset.hpp"
+#include "Krystal.Web/Css/Modules/Pseudo/PseudoElementIdentifier.hpp"
+#include "Krystal.Web/Css/Modules/Values/Interpolation/InterpolationClient.hpp"
 #include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
 #include "Krystal.Web/Graphics/Blending/IterationCompositeOperation.hpp"
-#include "Krystal.Web/Style/Interpolation/InterpolationClient.hpp"
-#include "Krystal.Web/Style/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/Style/Styleable.hpp"
 
 namespace krys::web::style

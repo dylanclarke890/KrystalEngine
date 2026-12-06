@@ -26,6 +26,7 @@
 #include "Krystal.Web/Css/Modules/Fonts/FontFace.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontFaceSource.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/ResolveForFont.hpp"
 #include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Rules/Rule.hpp"
 #include "Krystal.Web/Css/Values/FontFaceSrcValue.hpp"
@@ -42,7 +43,6 @@
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCreationContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDescription.hpp"
-#include "Krystal.Web/Style/ResolveForFont.hpp"
 #include <algorithm>
 #include <utility>
 
