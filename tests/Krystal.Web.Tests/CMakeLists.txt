@@ -441,6 +441,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/ImageSetOptionValue.cpp
   tests/Css/Values/ImageSetValue.cpp
   tests/Css/Values/ImageValue.cpp
+  tests/Css/Values/Indirect.cpp
   tests/Css/Values/PaintImageValue.cpp
   tests/Css/Values/PrimitiveValue.cpp
   tests/Css/Values/PrimitiveValueMappings.cpp

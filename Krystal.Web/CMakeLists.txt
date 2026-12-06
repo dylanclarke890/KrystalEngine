@@ -1136,6 +1136,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/WillChange/Computed/WillChange.hpp
   include/Krystal.Web/Css/Modules/WillChange/WillChangeParsing.hpp
   include/Krystal.Web/Css/Values/ComputedStyleDependencies.hpp
+  include/Krystal.Web/Css/Values/Indirect.hpp
   include/Krystal.Web/Geometry/DOMMatrix.hpp
   include/Krystal.Web/Geometry/DOMMatrix2DInit.hpp
   include/Krystal.Web/Geometry/DOMMatrixInit.hpp

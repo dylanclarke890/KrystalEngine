@@ -102,6 +102,18 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
+  template <>
+  struct BaseUrlDependency<specified::Url>
+  {
+    KRYS_NODISCARD bool operator()(const specified::Url &url) const noexcept
+    {
+      return specified::MayDependOnBaseUrl(url);
+    }
+  };
+}
+
+namespace krys::web::css
+{
   // Instantiated in Url.cpp.
   extern template class TypedValue<specified::Url>;
 }

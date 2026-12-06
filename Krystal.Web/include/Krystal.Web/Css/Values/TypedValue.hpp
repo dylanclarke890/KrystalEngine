@@ -75,6 +75,7 @@ namespace krys::web::css
       IterationStatus (*VisitChildren)(const TypedValueBase &,
                                        KRYS_NOESCAPE const Func<IterationStatus(Value &)> &) noexcept;
       css::ValueId (*Keyword)(const TypedValueBase &) noexcept;
+      bool (*MayDependOnBaseUrl)(const TypedValueBase &) noexcept;
       void (*Destroy)(TypedValueBase &) noexcept;
     };
 
@@ -115,10 +116,15 @@ namespace krys::web::css
       return true;
     }
 
-    /// @brief Whether a value the held one contains (such as an image's URL) may resolve differently against
-    /// another base URL.
+    /// @brief Whether the held value, or a value it contains, holds a URL that may resolve differently
+    /// against another base URL.
     KRYS_NODISCARD bool CustomMayDependOnBaseUrl() const noexcept
     {
+      if (_operations->MayDependOnBaseUrl(*this))
+      {
+        return true;
+      }
+
       bool mayDepend = false;
       std::ignore = CustomVisitChildren(
         [&](Value &child)
@@ -211,6 +217,11 @@ namespace krys::web::css
       return detail::TypedKeyword(Of(value)._value);
     }
 
+    KRYS_NODISCARD static bool MayDependOnBaseUrlOf(const TypedValueBase &value) noexcept
+    {
+      return MayDependOnBaseUrlIn(Of(value)._value);
+    }
+
     static void DestroyOf(TypedValueBase &value) noexcept
     {
       auto *typed = static_cast<TypedValue *>(&value);
@@ -225,6 +236,7 @@ namespace krys::web::css
     .Equals = &TypedValue::EqualsOf,
     .VisitChildren = &TypedValue::VisitChildrenOf,
     .Keyword = &TypedValue::KeywordOf,
+    .MayDependOnBaseUrl = &TypedValue::MayDependOnBaseUrlOf,
     .Destroy = &TypedValue::DestroyOf,
   };
 

@@ -501,6 +501,62 @@ namespace krys::web::css
 
 #pragma endregion
 
+#pragma region BaseUrlDependency
+
+  /// @brief Whether a value of @p CSSType may resolve differently against another base URL: whether it holds
+  /// a relative URL. The URL types specialise it; aggregates ask their parts, and other types have none.
+  template <typename CSSType>
+  struct BaseUrlDependency;
+
+  struct BaseUrlDependencyInvoker
+  {
+    template <typename CSSType>
+    KRYS_NODISCARD bool operator()(const CSSType &value) const noexcept
+    {
+      return BaseUrlDependency<CSSType> {}(value);
+    }
+  };
+
+  constexpr BaseUrlDependencyInvoker MayDependOnBaseUrlIn {};
+
+  template <typename CSSType>
+  struct BaseUrlDependency
+  {
+    KRYS_NODISCARD bool operator()(const CSSType &value) const noexcept
+    {
+      if constexpr (OptionalLike<CSSType>)
+      {
+        return value && MayDependOnBaseUrlIn(*value);
+      }
+      else if constexpr (VariantLike<CSSType>)
+      {
+        return krys::SwitchOn(value,
+                              [](const auto &alternative) { return MayDependOnBaseUrlIn(alternative); });
+      }
+      else if constexpr (RangeLike<CSSType>)
+      {
+        for (const auto &element : value)
+        {
+          if (MayDependOnBaseUrlIn(element))
+          {
+            return true;
+          }
+        }
+        return false;
+      }
+      else if constexpr (TupleLike<CSSType>)
+      {
+        return krys::apply([](const auto &...part) { return (MayDependOnBaseUrlIn(part) || ...); }, value);
+      }
+      else
+      {
+        return false;
+      }
+    }
+  };
+
+#pragma endregion
+
 #pragma region ValueChildrenVisitor
 
   template <typename CSSType>

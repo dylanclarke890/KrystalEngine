@@ -3,6 +3,8 @@
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/ShapesParsing.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/Specified/ShapeOutside.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
+#include "Krystal.Web/Css/Values/Indirect.hpp"
 
 namespace krys::web::css::tests
 {
@@ -86,5 +88,27 @@ namespace krys::web::css::tests
       CHECK(children == 0);
       CHECK_FALSE(value->MayDependOnBaseUrl());
     }
+  }
+
+  TEST_CASE("TypedValue: finds the URLs the held value holds", "[CSS][Values][TypedValue]")
+  {
+    auto url = [](CSSOMString text)
+    {
+      return *specified::CompleteUrl(text, ContextWithBaseUrl());
+    };
+
+    // A relative URL may resolve differently against another base URL; a fragment or data URL can't.
+    CHECK(TypedValue<specified::Url>::Create(url(u8"a.png"))->MayDependOnBaseUrl());
+    CHECK_FALSE(TypedValue<specified::Url>::Create(url(u8"#a"))->MayDependOnBaseUrl());
+    CHECK_FALSE(TypedValue<specified::Url>::Create(url(u8"data:,a"))->MayDependOnBaseUrl());
+
+    // Through optionals, variants, aggregates and indirections.
+    CHECK(MayDependOnBaseUrlIn(Maybe<specified::Url> {url(u8"a.png")}));
+    CHECK_FALSE(MayDependOnBaseUrlIn(Maybe<specified::Url> {}));
+    CHECK(MayDependOnBaseUrlIn(Variant<keywords::None, specified::Url> {url(u8"a.png")}));
+    CHECK_FALSE(MayDependOnBaseUrlIn(Variant<keywords::None, specified::Url> {keywords::None {}}));
+    CHECK(MayDependOnBaseUrlIn(Indirect<specified::Url> {url(u8"a.png")}));
+    CHECK(MayDependOnBaseUrlIn(SpaceSeparatedPair<specified::Url> {url(u8"#a"), url(u8"a.png")}));
+    CHECK_FALSE(MayDependOnBaseUrlIn(keywords::None {}));
   }
 }
