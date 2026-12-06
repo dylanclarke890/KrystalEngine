@@ -12162,6 +12162,9 @@
     },
     "<bg-image>": {
       "grammar": "<image> | none",
+      "grammar-unused": true,
+      "grammar-unused-reason": "Parses into the strongly typed value.",
+      "grammar-function": "ConsumeImageOrNone",
       "specification": {
         "module": "css-backgrounds",
         "url": "https://www.w3.org/TR/css-backgrounds-3/#typedef-bg-image"
@@ -12176,6 +12179,9 @@
     },
     "<mask-reference>": {
       "grammar": "<image> | none",
+      "grammar-unused": true,
+      "grammar-unused-reason": "Parses into the strongly typed value.",
+      "grammar-function": "ConsumeImageOrNone",
       "specification": {
         "module": "css-masking",
         "url": "https://drafts.fxtf.org/css-masking-1/#typedef-mask-reference"
