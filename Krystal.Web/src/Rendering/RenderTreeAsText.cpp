@@ -249,7 +249,6 @@ namespace krys::web
       LayoutUnit borderRight = box->BorderRight();
       LayoutUnit borderBottom = box->BorderBottom();
       LayoutUnit borderLeft = box->BorderLeft();
-      bool overridden = renderElement->Style().BorderImageWidth().OverridesBorderWidths();
       if (box->IsFieldset())
       {
         auto &block = Downcast<RenderBlock>(*box);
@@ -285,22 +284,21 @@ namespace krys::web
         printBorder(borderTop, renderElement->Style().BorderTopStyle(),
                     renderElement->Style().BorderTopColor());
 
-        if (renderElement->Style().BorderRight() != *prevBorder || (overridden && borderRight != borderTop))
+        if (renderElement->Style().BorderRight() != *prevBorder)
         {
           prevBorder = &renderElement->Style().BorderRight();
           printBorder(borderRight, renderElement->Style().BorderRightStyle(),
                       renderElement->Style().BorderRightColor());
         }
 
-        if (renderElement->Style().BorderBottom() != *prevBorder
-            || (overridden && borderBottom != borderRight))
+        if (renderElement->Style().BorderBottom() != *prevBorder)
         {
           prevBorder = &renderElement->Style().BorderBottom();
           printBorder(borderBottom, renderElement->Style().BorderBottomStyle(),
                       renderElement->Style().BorderBottomColor());
         }
 
-        if (renderElement->Style().BorderLeft() != *prevBorder || (overridden && borderLeft != borderBottom))
+        if (renderElement->Style().BorderLeft() != *prevBorder)
         {
           prevBorder = &renderElement->Style().BorderLeft();
           printBorder(borderLeft, renderElement->Style().BorderLeftStyle(),

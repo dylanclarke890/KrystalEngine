@@ -75,7 +75,6 @@ namespace krys::web::style
         ConvertBorderImageWidthValue(state, *widths.Right),
         ConvertBorderImageWidthValue(state, *widths.Bottom),
         ConvertBorderImageWidthValue(state, *widths.Left),
-        widthValue->OverridesBorderWidths(),
       };
     }
 
@@ -86,14 +85,12 @@ namespace krys::web::style
   Ref<css::Value> CSSValueCreation<css::computed::BorderImageWidth>::operator()(
     css::ValuePool &pool, const RenderStyle &style, const css::computed::BorderImageWidth &value) noexcept
   {
-    return css::BorderImageWidthValue::Create(
-      {
-        CreateCSSValue(pool, style, value.Values.Top()),
-        CreateCSSValue(pool, style, value.Values.Right()),
-        CreateCSSValue(pool, style, value.Values.Bottom()),
-        CreateCSSValue(pool, style, value.Values.Left()),
-      },
-      value.LegacyWebkitBorderImage);
+    return css::BorderImageWidthValue::Create({
+      CreateCSSValue(pool, style, value.Values.Top()),
+      CreateCSSValue(pool, style, value.Values.Right()),
+      CreateCSSValue(pool, style, value.Values.Bottom()),
+      CreateCSSValue(pool, style, value.Values.Left()),
+    });
   }
 
   // MARK: - Blending
@@ -137,11 +134,6 @@ namespace krys::web::style
   bool Blending<css::computed::BorderImageWidth>::CanBlend(const css::computed::BorderImageWidth &a,
                                                            const css::computed::BorderImageWidth &b) noexcept
   {
-    if (a.LegacyWebkitBorderImage != b.LegacyWebkitBorderImage)
-    {
-      return false;
-    }
-
     return style::CanBlend(a.Values.Top(), b.Values.Top())
            && style::CanBlend(a.Values.Right(), b.Values.Right())
            && style::CanBlend(a.Values.Bottom(), b.Values.Bottom())
@@ -173,7 +165,6 @@ namespace krys::web::style
       style::Blend(a.Values.Right(), b.Values.Right(), context),
       style::Blend(a.Values.Bottom(), b.Values.Bottom(), context),
       style::Blend(a.Values.Left(), b.Values.Left(), context),
-      (!context.Progress || !context.IsDiscrete ? a : b).LegacyWebkitBorderImage,
     };
   }
 }

@@ -1186,7 +1186,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/QuadValue.hpp
   include/Krystal.Web/Css/Values/RatioValue.hpp
   include/Krystal.Web/Css/Values/RectValue.hpp
-  include/Krystal.Web/Css/Values/ReflectValue.hpp
   include/Krystal.Web/Css/Values/ScrollValue.hpp
   include/Krystal.Web/Css/Values/SerialisationContext.hpp
   include/Krystal.Web/Css/Values/SideValues.hpp
@@ -1751,7 +1750,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/QuadValue.cpp
   src/Css/Values/RatioValue.cpp
   src/Css/Values/RectValue.cpp
-  src/Css/Values/ReflectValue.cpp
   src/Css/Values/ScrollValue.cpp
   src/Css/Values/SerialisationContext.cpp
   src/Css/Values/SideValues.cpp

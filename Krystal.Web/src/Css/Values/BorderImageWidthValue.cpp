@@ -27,33 +27,23 @@
 
 namespace krys::web::css
 {
-  BorderImageWidthValue::BorderImageWidthValue(SideValues widths, bool overridesBorderWidths) noexcept
-      : Value(ValueType::BorderImageWidth), _widths(krys::move(widths)),
-        _overridesBorderWidths(overridesBorderWidths)
+  BorderImageWidthValue::BorderImageWidthValue(SideValues widths) noexcept
+      : Value(ValueType::BorderImageWidth), _widths(krys::move(widths))
   {
   }
 
-  Ref<BorderImageWidthValue> BorderImageWidthValue::Create(SideValues widths,
-                                                           bool overridesBorderWidths) noexcept
+  Ref<BorderImageWidthValue> BorderImageWidthValue::Create(SideValues widths) noexcept
   {
-    return AdoptRef(*new BorderImageWidthValue(krys::move(widths), overridesBorderWidths));
+    return AdoptRef(*new BorderImageWidthValue(krys::move(widths)));
   }
 
   CSSOMString BorderImageWidthValue::CustomCSSText(const SerialisationContext &context) const noexcept
   {
-    // The border-image-width longhand can't set _overridesBorderWidths to true, so serialise as empty string.
-    // This can only be created by the -webkit-border-image shorthand, which will not serialise as empty
-    // string in this case. This is an unconventional relationship between a longhand and a shorthand, which
-    // we may want to revise.
-    if (_overridesBorderWidths)
-    {
-      return CSSOMString();
-    }
     return SerialiseSides(_widths, context);
   }
 
   bool BorderImageWidthValue::Equals(const BorderImageWidthValue &other) const noexcept
   {
-    return _overridesBorderWidths == other._overridesBorderWidths && _widths == other._widths;
+    return _widths == other._widths;
   }
 }

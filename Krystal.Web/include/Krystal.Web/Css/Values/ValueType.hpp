@@ -48,7 +48,6 @@ namespace krys::web::css
     Quad,
     Ratio,
     Rect,
-    Reflect,
     Scroll,
     Subgrid,
     TextShadowProperty,

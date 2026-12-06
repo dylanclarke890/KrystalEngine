@@ -206,8 +206,7 @@ namespace krys::web::css::parse_property
 
   // MARK: - Border Image
 
-  RefPtr<Value> ConsumeBorderImageSlice(TokenRange &tokens, PropertyParserState &state,
-                                        BorderImageSliceFillDefault defaultFill) noexcept
+  RefPtr<Value> ConsumeBorderImageSlice(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <'border-image-slice'> = [<number [0,∞]> | <percentage [0,∞]>]{1,4} && fill?
     // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-slice
@@ -245,26 +244,17 @@ namespace krys::web::css::parse_property
 
     Complete4Sides(slices);
 
-    // NOTE: For backwards compatibility, -webkit-border-image, -webkit-mask-box-image and -webkit-box-reflect
-    // set fill unconditionally.
-    if (defaultFill == BorderImageSliceFillDefault::Yes)
-    {
-      fill = true;
-    }
-
     return BorderImageSliceValue::Create(
       {krys::move(slices[0]), krys::move(slices[1]), krys::move(slices[2]), krys::move(slices[3])}, fill);
   }
 
-  RefPtr<Value> ConsumeBorderImageWidth(TokenRange &tokens, PropertyParserState &state,
-                                        BorderImageWidthOverridesWidthForLength overridesWidth) noexcept
+  RefPtr<Value> ConsumeBorderImageWidth(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <'border-image-width'> = [ <length-percentage [0,∞]> | <number [0,∞]> | auto ]{1,4}
     // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-width
 
     Array<RefPtr<PrimitiveValue>, 4> widths;
 
-    bool hasLength = false;
     for (auto &value : widths)
     {
       value = PrimitiveValueResolver<css::specified::Number<NonNegative>>::ConsumeAndResolve(tokens, state);
@@ -281,11 +271,6 @@ namespace krys::web::css::parse_property
             PrimitiveValueResolver<css::specified::LengthPercentage<NonNegative>>::ConsumeAndResolve(
               tokens, state, {.OverrideParserMode = ParserMode::HTMLStandard}))
       {
-        if (numericValue->IsLength())
-        {
-          hasLength = true;
-        }
-
         value = numericValue;
         continue;
       }
@@ -305,14 +290,11 @@ namespace krys::web::css::parse_property
     Complete4Sides(widths);
 
     return BorderImageWidthValue::Create(
-      {krys::move(widths[0]), krys::move(widths[1]), krys::move(widths[2]), krys::move(widths[3])},
-      overridesWidth == BorderImageWidthOverridesWidthForLength::Yes && hasLength);
+      {krys::move(widths[0]), krys::move(widths[1]), krys::move(widths[2]), krys::move(widths[3])});
   }
 
   Maybe<css::specified::BorderImageComponents>
-    ConsumeBorderImageComponents(TokenRange &tokens, PropertyParserState &state,
-                                 BorderImageSliceFillDefault defaultFill,
-                                 BorderImageWidthOverridesWidthForLength overridesWidth) noexcept
+    ConsumeBorderImageComponents(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <'border-image'> = <'border-image-source'>
     //                 || <'border-image-slice'> [ / <'border-image-width'> | / <'border-image-width'>? /
@@ -342,13 +324,13 @@ namespace krys::web::css::parse_property
       }
       if (!components.Slice)
       {
-        components.Slice = ConsumeBorderImageSlice(tokens, state, defaultFill);
+        components.Slice = ConsumeBorderImageSlice(tokens, state);
         if (components.Slice)
         {
           krys_debug_assert(!components.Width && !components.Outset);
           if (ConsumeSlash(tokens))
           {
-            components.Width = ConsumeBorderImageWidth(tokens, state, overridesWidth);
+            components.Width = ConsumeBorderImageWidth(tokens, state);
             if (ConsumeSlash(tokens))
             {
               components.Outset = PropertyParsing::ConsumeBorderImageOutset(tokens, state);

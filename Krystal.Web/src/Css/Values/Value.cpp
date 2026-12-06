@@ -69,7 +69,6 @@
 #include "Krystal.Web/Css/Values/QuadValue.hpp"
 #include "Krystal.Web/Css/Values/RatioValue.hpp"
 #include "Krystal.Web/Css/Values/RectValue.hpp"
-#include "Krystal.Web/Css/Values/ReflectValue.hpp"
 #include "Krystal.Web/Css/Values/ScrollValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/SubgridValue.hpp"
@@ -255,10 +254,6 @@ namespace krys::web::css
       case ValueType::Rect:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<RectValue>(*this));
-      }
-      case ValueType::Reflect:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<ReflectValue>(*this));
       }
       case ValueType::Scroll:
       {

@@ -2178,24 +2178,14 @@ namespace krys::web::style
 
   inline RefPtr<css::Value> ExtractorCustom::ExtractBorderImageWidth(ExtractorState &state) noexcept
   {
-    auto &borderImageWidth = state.Style.BorderImageWidth();
-    if (borderImageWidth.OverridesBorderWidths())
-    {
-      return nullptr;
-    }
-    return CreateCSSValue(state.Pool, state.Style, borderImageWidth);
+    return CreateCSSValue(state.Pool, state.Style, state.Style.BorderImageWidth());
   }
 
   inline void
     ExtractorCustom::ExtractBorderImageWidthSerialisation(ExtractorState &state, StringBuilder &builder,
                                                           const css::SerialisationContext &context) noexcept
   {
-    auto &borderImageWidth = state.Style.BorderImageWidth();
-    if (borderImageWidth.OverridesBorderWidths())
-    {
-      return;
-    }
-    Serialise(builder, context, state.Style, borderImageWidth);
+    Serialise(builder, context, state.Style, state.Style.BorderImageWidth());
   }
 
   inline Ref<css::Value> ExtractorCustom::ExtractTransform(ExtractorState &state) noexcept
@@ -2735,10 +2725,6 @@ namespace krys::web::style
     {
       return CreateCSSValue(state.Pool, state.Style, css::keywords::None {});
     }
-    if (borderImage.Width.OverridesBorderWidths())
-    {
-      return nullptr;
-    }
     return CreateCSSValue(state.Pool, state.Style, borderImage);
   }
 
@@ -2749,10 +2735,6 @@ namespace krys::web::style
     if (borderImage.Source.IsNone())
     {
       Serialise(builder, context, state.Style, css::keywords::None {});
-      return;
-    }
-    if (borderImage.Width.OverridesBorderWidths())
-    {
       return;
     }
     Serialise(builder, context, state.Style, borderImage);

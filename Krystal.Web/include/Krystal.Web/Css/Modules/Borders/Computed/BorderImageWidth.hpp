@@ -137,62 +137,43 @@ namespace krys::web::css::computed
     using Edges = css::MinimallySerialisingSpaceSeparatedRectEdges<Value>;
 
     Edges Values {Value::Number {1}};
-    bool LegacyWebkitBorderImage {false};
 
-    BorderImageWidth(Edges values, bool legacyWebkitBorderImage = false) noexcept
-        : Values {krys::move(values)}, LegacyWebkitBorderImage {legacyWebkitBorderImage}
+    BorderImageWidth(Edges values) noexcept : Values {krys::move(values)}
     {
     }
 
-    BorderImageWidth(Value top, Value right, Value bottom, Value left,
-                     bool legacyWebkitBorderImage = false) noexcept
-        : Values {krys::move(top), krys::move(right), krys::move(bottom), krys::move(left)},
-          LegacyWebkitBorderImage {legacyWebkitBorderImage}
+    BorderImageWidth(Value top, Value right, Value bottom, Value left) noexcept
+        : Values {krys::move(top), krys::move(right), krys::move(bottom), krys::move(left)}
     {
     }
 
-    BorderImageWidth(Value value, bool legacyWebkitBorderImage = false) noexcept
-        : Values {krys::move(value)}, LegacyWebkitBorderImage {legacyWebkitBorderImage}
+    BorderImageWidth(Value value) noexcept : Values {krys::move(value)}
     {
     }
 
-    BorderImageWidth(css::keywords::Auto keyword, bool legacyWebkitBorderImage = false) noexcept
-        : Values {keyword}, LegacyWebkitBorderImage {legacyWebkitBorderImage}
+    BorderImageWidth(css::keywords::Auto keyword) noexcept : Values {keyword}
     {
     }
 
-    BorderImageWidth(Value::LengthPercentage &&lengthPercentage,
-                     bool legacyWebkitBorderImage = false) noexcept
-        : Values {krys::move(lengthPercentage)}, LegacyWebkitBorderImage {legacyWebkitBorderImage}
+    BorderImageWidth(Value::LengthPercentage &&lengthPercentage) noexcept
+        : Values {krys::move(lengthPercentage)}
     {
     }
 
-    BorderImageWidth(css::ValueLiteral<css::LengthUnit::Px> literal,
-                     bool legacyWebkitBorderImage = false) noexcept
-        : Values {literal}, LegacyWebkitBorderImage {legacyWebkitBorderImage}
+    BorderImageWidth(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept : Values {literal}
     {
     }
 
-    BorderImageWidth(css::ValueLiteral<css::PercentageUnit::Percentage> literal,
-                     bool legacyWebkitBorderImage = false) noexcept
-        : Values {literal}, LegacyWebkitBorderImage {legacyWebkitBorderImage}
+    BorderImageWidth(css::ValueLiteral<css::PercentageUnit::Percentage> literal) noexcept : Values {literal}
     {
     }
 
-    BorderImageWidth(Value::Number number, bool legacyWebkitBorderImage = false) noexcept
-        : Values {number}, LegacyWebkitBorderImage {legacyWebkitBorderImage}
+    BorderImageWidth(Value::Number number) noexcept : Values {number}
     {
     }
 
-    BorderImageWidth(css::ValueLiteral<css::NumberUnit::Number> literal,
-                     bool legacyWebkitBorderImage = false) noexcept
-        : Values {literal}, LegacyWebkitBorderImage {legacyWebkitBorderImage}
+    BorderImageWidth(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept : Values {literal}
     {
-    }
-
-    KRYS_NODISCARD bool OverridesBorderWidths() const noexcept
-    {
-      return LegacyWebkitBorderImage;
     }
 
     KRYS_NODISCARD bool operator==(const BorderImageWidth &) const noexcept = default;

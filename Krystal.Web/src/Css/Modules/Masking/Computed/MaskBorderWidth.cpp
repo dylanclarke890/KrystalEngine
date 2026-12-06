@@ -69,7 +69,6 @@ namespace krys::web::style
   {
     if (auto *widthValue = DynamicDowncast<css::BorderImageWidthValue>(value))
     {
-      krys_debug_assert(!widthValue->OverridesBorderWidths());
       auto &widths = widthValue->Widths();
       return css::computed::MaskBorderWidth {
         ConvertMaskBorderWidthValue(state, *widths.Top),
@@ -86,14 +85,12 @@ namespace krys::web::style
   Ref<css::Value> CSSValueCreation<css::computed::MaskBorderWidth>::operator()(
     css::ValuePool &pool, const RenderStyle &style, const css::computed::MaskBorderWidth &value) noexcept
   {
-    return css::BorderImageWidthValue::Create(
-      {
-        CreateCSSValue(pool, style, value.Values.Top()),
-        CreateCSSValue(pool, style, value.Values.Right()),
-        CreateCSSValue(pool, style, value.Values.Bottom()),
-        CreateCSSValue(pool, style, value.Values.Left()),
-      },
-      false);
+    return css::BorderImageWidthValue::Create({
+      CreateCSSValue(pool, style, value.Values.Top()),
+      CreateCSSValue(pool, style, value.Values.Right()),
+      CreateCSSValue(pool, style, value.Values.Bottom()),
+      CreateCSSValue(pool, style, value.Values.Left()),
+    });
   }
 
   // MARK: - Blending

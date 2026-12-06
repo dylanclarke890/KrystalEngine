@@ -31,27 +31,20 @@
 
 namespace krys::web::css
 {
-  /// @brief A `border-image-width` value: four widths, plus whether they override the border widths.
+  /// @brief A `border-image-width` value: four widths.
   class BorderImageWidthValue final : public Value
   {
   private:
     SideValues _widths;
-    bool _overridesBorderWidths {false};
 
-    BorderImageWidthValue(SideValues widths, bool overridesBorderWidths) noexcept;
+    explicit BorderImageWidthValue(SideValues widths) noexcept;
 
   public:
-    KRYS_NODISCARD static Ref<BorderImageWidthValue> Create(SideValues widths,
-                                                            bool overridesBorderWidths) noexcept;
+    KRYS_NODISCARD static Ref<BorderImageWidthValue> Create(SideValues widths) noexcept;
 
     KRYS_NODISCARD const SideValues &Widths() const noexcept
     {
       return _widths;
-    }
-
-    KRYS_NODISCARD bool OverridesBorderWidths() const noexcept
-    {
-      return _overridesBorderWidths;
     }
 
     KRYS_NODISCARD CSSOMString CustomCSSText(const SerialisationContext &context) const noexcept;

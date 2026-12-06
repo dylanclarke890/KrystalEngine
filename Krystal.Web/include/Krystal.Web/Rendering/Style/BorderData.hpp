@@ -70,13 +70,6 @@ namespace krys::web
       {
         return 0_css_px;
       }
-      if (BorderImage->BorderImage.Width.OverridesBorderWidths())
-      {
-        if (auto fixedBorderWidthValue = BorderImage->BorderImage.Width.Values[side].TryFixed())
-        {
-          return css::computed::LineWidth {fixedBorderWidthValue->UnresolvedValue()};
-        }
-      }
       return Edges[side].Width;
     }
 

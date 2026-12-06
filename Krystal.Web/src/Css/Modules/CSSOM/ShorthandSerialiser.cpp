@@ -1065,14 +1065,8 @@ namespace krys::web::css
 
         CSSOMString valueText;
 
-        // Only the legacy border-image shorthand lets fixed border slices also set the border widths.
         if (auto *width = DynamicDowncast<BorderImageWidthValue>(longhand.Value))
         {
-          if (width->OverridesBorderWidths())
-          {
-            return null;
-          }
-
           valueText = SerialiseSides(width->Widths(), _serialisationContext);
         }
         else

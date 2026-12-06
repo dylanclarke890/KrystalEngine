@@ -44,21 +44,6 @@ namespace krys::web::css
 
   namespace parse_property
   {
-    // Default value of the `fill` parameter for `border-image-slice`.
-    enum class BorderImageSliceFillDefault : bool
-    {
-      No,
-      Yes,
-    };
-
-    // Legacy behavior needed by -webkit-border-image that makes fixed border slices also set the border
-    // widths.
-    enum class BorderImageWidthOverridesWidthForLength : bool
-    {
-      No,
-      Yes,
-    };
-
     // MARK: - Border Radius
 
     // <'border-radius'> = <length-percentage [0,∞]>{1,4} [ / <length-percentage [0,∞]>{1,4} ]?
@@ -70,23 +55,17 @@ namespace krys::web::css
 
     // <'border-image-slice'> = [<number [0,∞]> | <percentage [0,∞]>]{1,4} && fill?
     // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-slice
-    KRYS_NODISCARD RefPtr<Value> ConsumeBorderImageSlice(
-      TokenRange &tokens, PropertyParserState &state,
-      BorderImageSliceFillDefault defaultFill = BorderImageSliceFillDefault::No) noexcept;
+    KRYS_NODISCARD RefPtr<Value> ConsumeBorderImageSlice(TokenRange &tokens,
+                                                         PropertyParserState &state) noexcept;
 
     // <'border-image-width'> = [ <length-percentage [0,∞]> | <number [0,∞]> | auto ]{1,4}
     // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-width
-    KRYS_NODISCARD RefPtr<Value>
-      ConsumeBorderImageWidth(TokenRange &tokens, PropertyParserState &state,
-                              BorderImageWidthOverridesWidthForLength overridesWidth =
-                                BorderImageWidthOverridesWidthForLength::No) noexcept;
+    KRYS_NODISCARD RefPtr<Value> ConsumeBorderImageWidth(TokenRange &tokens,
+                                                         PropertyParserState &state) noexcept;
 
     // https://drafts.csswg.org/css-backgrounds/#border-image
     KRYS_NODISCARD Maybe<css::specified::BorderImageComponents>
-      ConsumeBorderImageComponents(TokenRange &tokens, PropertyParserState &state,
-                                   BorderImageSliceFillDefault defaultFill = BorderImageSliceFillDefault::No,
-                                   BorderImageWidthOverridesWidthForLength overridesWidth =
-                                     BorderImageWidthOverridesWidthForLength::No) noexcept;
+      ConsumeBorderImageComponents(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // MARK: - Shadows
 

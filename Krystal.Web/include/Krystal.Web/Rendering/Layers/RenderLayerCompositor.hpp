@@ -85,7 +85,6 @@ namespace krys::web
     TransformWithCompositedDescendants,
     OpacityWithCompositedDescendants,
     MaskWithCompositedDescendants,
-    ReflectionWithCompositedDescendants,
     FilterWithCompositedDescendants,
     BlendingWithCompositedDescendants,
     Perspective,

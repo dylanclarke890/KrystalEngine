@@ -3836,8 +3836,6 @@ namespace krys::web
         case CompositingReason::OpacityWithCompositedDescendants:
           return u8"opacity with composited descendants";
         case CompositingReason::MaskWithCompositedDescendants: return u8"mask with composited descendants";
-        case CompositingReason::ReflectionWithCompositedDescendants:
-          return u8"reflection with composited descendants";
         case CompositingReason::FilterWithCompositedDescendants:
           return u8"filter with composited descendants";
         case CompositingReason::BlendingWithCompositedDescendants:

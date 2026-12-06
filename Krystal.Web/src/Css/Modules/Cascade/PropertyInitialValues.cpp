@@ -129,7 +129,7 @@ namespace krys::web::css
       {
         if (auto *widthValue = DynamicDowncast<BorderImageWidthValue>(value))
         {
-          if (!widthValue->OverridesBorderWidths() && IsNumber(widthValue->Widths(), 1, UnitType::Number))
+          if (IsNumber(widthValue->Widths(), 1, UnitType::Number))
           {
             return true;
           }
@@ -162,7 +162,7 @@ namespace krys::web::css
       {
         if (auto *widthValue = DynamicDowncast<BorderImageWidthValue>(value))
         {
-          if (!widthValue->OverridesBorderWidths() && IsValueId(widthValue->Widths(), ValueId::Auto))
+          if (IsValueId(widthValue->Widths(), ValueId::Auto))
           {
             return true;
           }
