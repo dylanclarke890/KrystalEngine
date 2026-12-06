@@ -30,6 +30,7 @@
 #include "Krystal.Web/Css/Modules/FilterEffects/Specified/Filter.hpp"
 #include "Krystal.Web/Css/Modules/Images/Specified/Gradient.hpp"
 #include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/ImageOrNone.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/AnglePercentageDefinitions.hpp"
@@ -1139,12 +1140,16 @@ namespace krys::web::css
     RefPtr<Value> ConsumeImageOrNone(TokenRange &tokens, PropertyParserState &state,
                                      EnumSet<AllowedImageType> allowedImageTypes) noexcept
     {
-      if (tokens.Peek().ValueId() == ValueId::None)
+      using css::specified::ImageOrNone;
+      if (ConsumeIdentRaw<ValueId::None>(tokens))
       {
-        return ConsumeIdent(tokens);
+        return TypedValue<ImageOrNone>::Create(ImageOrNone {keywords::None {}});
       }
-
-      return ConsumeImage(tokens, state, allowedImageTypes);
+      if (auto image = ConsumeImageRaw(tokens, state, allowedImageTypes))
+      {
+        return TypedValue<ImageOrNone>::Create(ImageOrNone {krys::move(*image)});
+      }
+      return nullptr;
     }
   }
 }

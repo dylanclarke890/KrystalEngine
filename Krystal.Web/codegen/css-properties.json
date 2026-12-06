@@ -2968,7 +2968,10 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::BorderImageSource",
-        "parser-grammar": "none | <image>"
+        "parser-function": "ConsumeImageOrNone",
+        "parser-grammar": "none | <image>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-borders",
@@ -5069,7 +5072,10 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ImageOrNone",
-        "parser-grammar": "<image> | none"
+        "parser-function": "ConsumeImageOrNone",
+        "parser-grammar": "<image> | none",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-lists",
@@ -5656,7 +5662,10 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MaskBorderSource",
-        "parser-grammar": "none | <image>"
+        "parser-function": "ConsumeImageOrNone",
+        "parser-grammar": "none | <image>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-masking",

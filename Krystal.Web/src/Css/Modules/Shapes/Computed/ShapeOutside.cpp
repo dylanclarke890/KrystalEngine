@@ -26,6 +26,7 @@
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/Specified/ShapeOutside.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
@@ -78,10 +79,10 @@ namespace krys::web::style
         }
         return css::computed::ShapeOutside::ShapeAndShapeBox {.Shape = krys::move(shape), .Box = box};
       },
-      [&](const css::specified::ShapeOutside::Image &image) -> css::computed::ShapeOutside
+      [&](const css::specified::Image &image) -> css::computed::ShapeOutside
       {
         return css::computed::ShapeOutside::Image {
-          css::computed::ImageWrapper {Ref<StyleImage> {state.CreateStyleImage(*image.Value)}}};
+          css::computed::ImageWrapper {Ref<StyleImage> {state.CreateStyleImage(image)}}};
       });
   }
 
@@ -121,7 +122,7 @@ namespace krys::web::style
         return {ShapeAndBox {.Shape = ConvertToCSS(shapeAndBox.Shape, style), .Box = krys::move(box)}};
       },
       [&](const css::computed::ShapeOutside::Image &image) -> css::specified::ShapeOutside
-      { return {css::specified::ShapeOutside::Image {image.Value.Value->ComputedStyleValue(style)}}; });
+      { return {image.Value.Value->ToSpecified(style)}; });
     return css::TypedValue<css::specified::ShapeOutside>::Create(krys::move(specified));
   }
 

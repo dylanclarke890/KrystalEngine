@@ -27,6 +27,7 @@
 #include "Krystal.Web/Css/Modules/Backgrounds/BackgroundsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Borders/BordersParsing.hpp"
 #include "Krystal.Web/Css/Modules/Images/ImagesParsing.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/Specified/BasicShape.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/Specified/ShapeOutside.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
@@ -1343,14 +1344,13 @@ namespace krys::web::css::parse_property
     // https://drafts.csswg.org/css-shapes-1/#propdef-shape-outside
     using ShapeOutsideValue = TypedValue<css::specified::ShapeOutside>;
 
-    if (auto imageOrNone = ConsumeImageOrNone(tokens, state))
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      if (imageOrNone->ValueId() == ValueId::None)
-      {
-        return ShapeOutsideValue::Create({keywords::None {}});
-      }
-      Ref<Value> image = krys::move(imageOrNone);
-      return ShapeOutsideValue::Create({css::specified::ShapeOutside::Image {krys::move(image)}});
+      return ShapeOutsideValue::Create({keywords::None {}});
+    }
+    if (auto image = ConsumeImageRaw(tokens, state))
+    {
+      return ShapeOutsideValue::Create({krys::move(*image)});
     }
 
     auto box = ConsumeShapeBoxRaw(tokens);

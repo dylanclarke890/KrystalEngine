@@ -1,13 +1,12 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/Specified/BasicShape.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
-#include "Krystal.Web/Css/Values/Value.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
 namespace krys::web::css::specified
@@ -30,18 +29,6 @@ namespace krys::web::css::specified
       Maybe<ShapeBox> Box;
 
       KRYS_NODISCARD bool operator==(const ShapeAndBox &) const noexcept = default;
-    };
-
-    /// @brief An `<image>`.
-    // FIXME: Hold a typed image once <image> parses into one.
-    struct Image
-    {
-      Ref<css::Value> Value;
-
-      KRYS_NODISCARD bool operator==(const Image &other) const noexcept
-      {
-        return Value->Equals(*other.Value);
-      }
     };
 
     Variant<keywords::None, ShapeAndBox, Image> Value;
@@ -67,27 +54,6 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
-  template <>
-  struct Serialiser<specified::ShapeOutside::Image>
-  {
-    template <typename... Rest>
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::ShapeOutside::Image &value, Rest &&...) noexcept
-    {
-      builder.Append(value.Value->CssText(context));
-    }
-  };
-
-  template <>
-  struct ValueChildrenVisitor<specified::ShapeOutside::Image>
-  {
-    IterationStatus operator()(KRYS_NOESCAPE const Func<IterationStatus(Value &)> &func,
-                               const specified::ShapeOutside::Image &value) noexcept
-    {
-      return func(*value.Value);
-    }
-  };
-
   // Instantiated in ShapeOutside.cpp, with the serialisation and visitation of the types it holds.
   extern template class TypedValue<specified::ShapeOutside>;
 }

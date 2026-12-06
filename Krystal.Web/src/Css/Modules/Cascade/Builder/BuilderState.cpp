@@ -63,6 +63,7 @@
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGSvgElement.hpp"
 
+#include "Krystal.Web/Css/Modules/Images/Specified/ImageOrNone.hpp"
 #include <algorithm>
 #include <numeric>
 
@@ -115,6 +116,11 @@ namespace krys::web::style
     if (const auto *image = DynamicDowncast<css::TypedValue<css::specified::Image>>(value))
     {
       return CreateStyleImage(image->Get());
+    }
+    if (const auto *imageOrNone = DynamicDowncast<css::TypedValue<css::specified::ImageOrNone>>(value))
+    {
+      const auto *image = std::get_if<css::specified::Image>(&imageOrNone->Get().Value);
+      return image ? CreateStyleImage(*image) : nullptr;
     }
     return nullptr;
   }

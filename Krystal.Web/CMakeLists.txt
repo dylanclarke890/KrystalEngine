@@ -701,6 +701,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Images/ImagesParsing.hpp
   include/Krystal.Web/Css/Modules/Images/Specified/Gradient.hpp
   include/Krystal.Web/Css/Modules/Images/Specified/Image.hpp
+  include/Krystal.Web/Css/Modules/Images/Specified/ImageOrNone.hpp
   include/Krystal.Web/Css/Modules/Inline/Computed/AlignmentBaseline.hpp
   include/Krystal.Web/Css/Modules/Inline/Computed/DominantBaseline.hpp
   include/Krystal.Web/Css/Modules/Inline/Computed/LineFitEdge.hpp
@@ -1457,6 +1458,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Images/ImagesParsing.cpp
   src/Css/Modules/Images/Specified/Gradient.cpp
   src/Css/Modules/Images/Specified/Image.cpp
+  src/Css/Modules/Images/Specified/ImageOrNone.cpp
   src/Css/Modules/Inline/Computed/LineHeight.cpp
   src/Css/Modules/Inline/Computed/VerticalAlign.cpp
   src/Css/Modules/Inline/Computed/WebKitInitialLetter.cpp

@@ -74,6 +74,7 @@ namespace krys::web::css
                      AllowedImageType::UrlFunction, AllowedImageType::ImageSet,
                      AllowedImageType::GeneratedImage}) noexcept;
 
+    // none | <image>
     KRYS_NODISCARD RefPtr<Value>
       ConsumeImageOrNone(TokenRange &tokens, PropertyParserState &state,
                          EnumSet<AllowedImageType> allowedImageTypes = EnumSet<AllowedImageType> {

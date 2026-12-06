@@ -36,6 +36,7 @@
 #include "Krystal.Web/Css/Modules/CSSOM/StylePropertiesInlines.hpp"
 #include "Krystal.Web/Css/Modules/FilterEffects/Specified/Filter.hpp"
 #include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/ImageOrNone.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
@@ -309,6 +310,14 @@ namespace krys::web
     {
       return Ref<CSSStyleValue>(CSSImageValue::Create(
         ShareRef(const_cast<css::TypedValue<css::specified::Image> &>(*imageValue)), document));
+    }
+    else if (const auto *imageOrNone = DynamicDowncast<css::TypedValue<css::specified::ImageOrNone>>(value))
+    {
+      if (const auto *image = std::get_if<css::specified::Image>(&imageOrNone->Get().Value))
+      {
+        return Ref<CSSStyleValue>(
+          CSSImageValue::Create(css::TypedValue<css::specified::Image>::Create(*image), document));
+      }
     }
     else if (const auto *referenceValue = DynamicDowncast<css::VariableReferenceValue>(value))
     {
