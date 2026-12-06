@@ -23,8 +23,8 @@
  */
 
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperData.hpp"
-#include "Krystal.Web/Style/Calc/Value.hpp"
-#include "Krystal.Web/Style/Calc/ValueMap.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Calc/Value.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Calc/ValueMap.hpp"
 #include <cmath>
 
 namespace krys::web::css::computed

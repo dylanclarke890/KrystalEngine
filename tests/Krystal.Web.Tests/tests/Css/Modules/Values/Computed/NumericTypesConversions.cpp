@@ -1,8 +1,9 @@
 ﻿#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Css/Calc/AllowedSymbols.hpp"
-#include "Krystal.Web/Css/Calc/Value.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Calc/TreeEvaluation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCalc.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Calc/AllowedSymbols.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserOptions.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
@@ -10,7 +11,6 @@
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Values/NoConversionDataRequiredTag.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
-#include "Krystal.Web/Style/Calc/TreeEvaluation.hpp"
 
 namespace krys::web::style::tests
 {

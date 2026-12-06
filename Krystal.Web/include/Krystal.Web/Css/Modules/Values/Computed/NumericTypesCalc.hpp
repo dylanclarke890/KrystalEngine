@@ -26,9 +26,9 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Calc/Tree.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Calc/Value.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
-#include "Krystal.Web/Style/Calc/Tree.hpp"
-#include "Krystal.Web/Style/Calc/Value.hpp"
 
 namespace krys::web::style
 {

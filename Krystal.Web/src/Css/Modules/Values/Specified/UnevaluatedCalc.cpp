@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/Modules/Values/Specified/UnevaluatedCalc.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Calc/Value.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Calc/Value.hpp"
 
 namespace krys::web::css::specified
 {

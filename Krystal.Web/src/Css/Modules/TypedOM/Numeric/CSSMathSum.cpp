@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Css/Modules/TypedOM/Numeric/CSSMathSum.hpp"
-#include "Krystal.Web/Css/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/Numeric/CSSMathNegate.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Calc/Tree.hpp"
 #include <algorithm>
 
 namespace krys::web

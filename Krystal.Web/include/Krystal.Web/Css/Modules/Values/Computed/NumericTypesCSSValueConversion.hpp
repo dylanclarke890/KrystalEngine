@@ -24,10 +24,10 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Calc/SymbolTable.hpp"
-#include "Krystal.Web/Css/Calc/Value.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Calc/SymbolTable.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/Css/Modules/Values/Units.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"

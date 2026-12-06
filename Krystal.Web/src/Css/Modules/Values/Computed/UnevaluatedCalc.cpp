@@ -23,7 +23,7 @@
  */
 
 #include "Krystal.Web/Css/Modules/Values/Computed/UnevaluatedCalc.hpp"
-#include "Krystal.Web/Style/Calc/Value.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Calc/Value.hpp"
 
 namespace krys::web::css::computed
 {

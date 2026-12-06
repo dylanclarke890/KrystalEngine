@@ -1,11 +1,11 @@
 ﻿#include "Krystal.Web/Css/Modules/Values/Computed/PrimitiveNumeric.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Calc/Tree.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Calc/Value.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/PrimitiveNumericOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
-#include "Krystal.Web/Style/Calc/Tree.hpp"
-#include "Krystal.Web/Style/Calc/Value.hpp"
 
 namespace krys::web::style::tests
 {

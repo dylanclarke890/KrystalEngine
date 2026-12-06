@@ -26,11 +26,11 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Calc/Tree.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Calc/Value.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Calc/Tree.hpp"
-#include "Krystal.Web/Style/Calc/Value.hpp"
 
 namespace krys::web::style
 {

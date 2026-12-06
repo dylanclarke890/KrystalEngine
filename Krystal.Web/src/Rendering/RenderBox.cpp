@@ -28,6 +28,7 @@
 #include "Krystal.Web/Css/Modules/Masking/Computed/ClipPath.hpp"
 #include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollPadding.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/Computed/BasicShape.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Calc/TreeEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
@@ -85,7 +86,6 @@
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
-#include "Krystal.Web/Style/Calc/TreeEvaluation.hpp"
 #include "Krystal.Web/Style/TransformResolver.hpp"
 #include "Krystal.Web/Svg/Elements/SVGClipPathElement.hpp"
 #include <cmath>

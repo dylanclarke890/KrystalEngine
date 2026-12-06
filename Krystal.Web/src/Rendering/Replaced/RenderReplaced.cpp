@@ -23,6 +23,7 @@
  */
 
 #include "Krystal.Web/Rendering/Replaced/RenderReplaced.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Calc/TreeEvaluation.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/TextAffinity.hpp"
@@ -41,7 +42,6 @@
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+ContainmentInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Calc/TreeEvaluation.hpp"
 #include "Krystal.Web/Style/Computed/ComputedStyle+InitialInlines.hpp"
 #include <algorithm>
 

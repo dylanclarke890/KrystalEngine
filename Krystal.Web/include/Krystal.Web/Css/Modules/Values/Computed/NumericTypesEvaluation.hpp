@@ -27,13 +27,13 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Calc/Tree.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Calc/Value.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCalc.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutPoint.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
-#include "Krystal.Web/Style/Calc/Tree.hpp"
-#include "Krystal.Web/Style/Calc/Value.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 #include <algorithm>
 

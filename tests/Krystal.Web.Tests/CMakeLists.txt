@@ -162,15 +162,6 @@ set(KRYSTAL_WEB_TESTS_CSS_HEADERS
 )
 
 set(KRYSTAL_WEB_TESTS_CSS_SOURCES
-  tests/Css/Calc/CalcType.cpp
-  tests/Css/Calc/Executor.cpp
-  tests/Css/Calc/SymbolTable.cpp
-  tests/Css/Calc/Tree.cpp
-  tests/Css/Calc/TreeEvaluation.cpp
-  tests/Css/Calc/TreeParser.cpp
-  tests/Css/Calc/TreeSerialisation.cpp
-  tests/Css/Calc/TreeSimplification.cpp
-  tests/Css/Calc/Value.cpp
   tests/Css/Modules/Align/AlignComputed.cpp
   tests/Css/Modules/Align/AlignParsing.cpp
   tests/Css/Modules/AnchorPosition/AnchorPositionComputed.cpp
@@ -304,6 +295,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/TypedOM/Transform/CSSTransformValue.cpp
   tests/Css/Modules/UI/UIComputed.cpp
   tests/Css/Modules/UI/UIParsing.cpp
+  tests/Css/Modules/Values/Computed/Calc/Tree.cpp
   tests/Css/Modules/Values/Computed/CoordinatedValueList.cpp
   tests/Css/Modules/Values/Computed/LengthResolution.cpp
   tests/Css/Modules/Values/Computed/LengthWrapper.cpp
@@ -324,6 +316,15 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Values/Parsing/Ratio.cpp
   tests/Css/Modules/Values/Parsing/String.cpp
   tests/Css/Modules/Values/Parsing/Url.cpp
+  tests/Css/Modules/Values/Specified/Calc/CalcType.cpp
+  tests/Css/Modules/Values/Specified/Calc/Executor.cpp
+  tests/Css/Modules/Values/Specified/Calc/SymbolTable.cpp
+  tests/Css/Modules/Values/Specified/Calc/Tree.cpp
+  tests/Css/Modules/Values/Specified/Calc/TreeEvaluation.cpp
+  tests/Css/Modules/Values/Specified/Calc/TreeParser.cpp
+  tests/Css/Modules/Values/Specified/Calc/TreeSerialisation.cpp
+  tests/Css/Modules/Values/Specified/Calc/TreeSimplification.cpp
+  tests/Css/Modules/Values/Specified/Calc/Value.cpp
   tests/Css/Modules/Values/Specified/NumericTypesSerialisation.cpp
   tests/Css/Modules/Values/Specified/Position.cpp
   tests/Css/Modules/Values/Specified/PrimitiveNumeric.cpp
@@ -895,7 +896,6 @@ set(KRYSTAL_WEB_TESTS_STYLE_SOURCES
   tests/Style/Builder/BuilderGenerated.cpp
   tests/Style/Builder/BuilderState.cpp
   tests/Style/Builder/FontSizeFunctions.cpp
-  tests/Style/Calc/Tree.cpp
   tests/Style/Computed/ComputedStyleInitial.cpp
   tests/Style/Extractor/Extractor.cpp
   tests/Style/Interpolation/Interpolation.cpp

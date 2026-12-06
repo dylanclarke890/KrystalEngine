@@ -26,11 +26,11 @@
 #pragma once
 
 #include "Krystal.Colour/Colour.hpp"
-#include "Krystal.Web/Css/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorDescriptors.hpp"
 #include "Krystal.Web/Css/Modules/Color/Convert/ToColor.hpp"
 #include "Krystal.Web/Css/Modules/Color/Convert/ToTypedColor.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSymbolReplacement.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"
 

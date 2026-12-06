@@ -22,8 +22,8 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Calc/SymbolTable.hpp"
-#include "Krystal.Web/Css/Calc/Value.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Calc/SymbolTable.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/UnevaluatedCalc.hpp"
 #include "Krystal.Web/Css/Values/NoConversionDataRequiredTag.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"

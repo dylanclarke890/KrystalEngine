@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Css/Modules/TypedOM/Numeric/CSSMathValue.hpp"
-#include "Krystal.Web/Css/Calc/Tree.hpp"
-#include "Krystal.Web/Css/Calc/Value.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Calc/Tree.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 
 namespace krys::web

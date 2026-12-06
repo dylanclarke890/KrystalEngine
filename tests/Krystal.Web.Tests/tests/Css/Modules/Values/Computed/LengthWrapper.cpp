@@ -1,10 +1,10 @@
 ﻿#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Calc/Tree.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Calc/ValueMap.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Calc/Tree.hpp"
-#include "Krystal.Web/Style/Calc/ValueMap.hpp"
 
 namespace krys::web::style::tests
 {

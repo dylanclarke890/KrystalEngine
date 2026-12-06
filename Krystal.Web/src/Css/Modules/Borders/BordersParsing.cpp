@@ -24,7 +24,6 @@
  */
 
 #include "Krystal.Web/Css/Modules/Borders/BordersParsing.hpp"
-#include "Krystal.Web/Css/Calc/TreeParser.hpp"
 #include "Krystal.Web/Css/Modules/Backgrounds/BackgroundsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderImage.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderRadius.hpp"
@@ -40,6 +39,7 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/PercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Calc/TreeParser.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueCreation.hpp"
 #include "Krystal.Web/Css/Properties/Consumers/Quads.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParserResult.hpp"

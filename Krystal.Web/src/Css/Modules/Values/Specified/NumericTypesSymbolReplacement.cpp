@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSymbolReplacement.hpp"
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Web/Css/Calc/SymbolTable.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Calc/SymbolTable.hpp"
 
 namespace krys::web::css
 {
