@@ -28,7 +28,6 @@
 namespace krys::web
 {
   class Document;
-  class Element;
   class RenderStyle;
 }
 
@@ -36,5 +35,5 @@ namespace krys::web::style
 {
   /// @brief Starts loading the images @p style uses that haven't loaded (backgrounds, generated content,
   /// cursors, list markers, border images, masks and `shape-outside`), and its first line style's.
-  void LoadPendingResources(RenderStyle &, web::Document &, const web::Element *) noexcept;
+  void LoadPendingResources(RenderStyle &, web::Document &) noexcept;
 }

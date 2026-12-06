@@ -153,7 +153,7 @@ namespace krys::web
       if (RefPtr styleImage = MinimallySupportedContentDataImage(style.Content());
           styleImage && !Is<PseudoElement>(element))
       {
-        style::LoadPendingResources(style, element.NodeDocument(), &element);
+        style::LoadPendingResources(style, element.NodeDocument());
         auto image = CreateRenderer<RenderImage>(Type::Image, element, krys::move(style), styleImage.get());
         image->SetIsGeneratedContent();
         image->UpdateAltText();
@@ -349,7 +349,7 @@ namespace krys::web
 
   void RenderElement::InitializeStyle() noexcept
   {
-    style::LoadPendingResources(_style, GetDocument(), GetElement());
+    style::LoadPendingResources(_style, GetDocument());
 
     StyleWillChange(style::DifferenceResult::NewStyle, Style());
     _hasInitializedStyle = true;
@@ -375,7 +375,7 @@ namespace krys::web
     diff.Result = std::max(diff.Result, minimalStyleDifference);
     diff = AdjustStyleDifference(diff);
 
-    style::LoadPendingResources(style, GetDocument(), GetElement());
+    style::LoadPendingResources(style, GetDocument());
 
     auto didRepaint = RepaintBeforeStyleChange(diff, _style, style);
     StyleWillChange(diff, style);
@@ -1220,7 +1220,7 @@ namespace krys::web
       return nullptr;
     }
 
-    style::LoadPendingResources(*resolvedStyle->Style, GetDocument(), element.get());
+    style::LoadPendingResources(*resolvedStyle->Style, GetDocument());
 
     return krys::move(resolvedStyle->Style);
   }

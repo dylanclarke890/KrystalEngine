@@ -1736,7 +1736,7 @@ namespace krys::web
       {
         if (auto *style = const_cast<RenderStyle *>(keyframe.Style()))
         {
-          style::LoadPendingResources(*style, *Document(), _target.get());
+          style::LoadPendingResources(*style, *Document());
         }
       }
     }
@@ -1766,7 +1766,7 @@ namespace krys::web
     auto toStyle = RenderStyle::ClonePtr(newStyle);
     if (_target)
     {
-      style::LoadPendingResources(*toStyle, *Document(), _target.get());
+      style::LoadPendingResources(*toStyle, *Document());
     }
 
     BlendingKeyframes blendingKeyframes(_blendingKeyframes.Identifier());

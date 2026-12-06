@@ -33,16 +33,7 @@ namespace krys::web::style
 {
   namespace
   {
-    // <https://html.spec.whatwg.org/multipage/urls-and-fetching.html#cors-settings-attributes>
-    enum class LoadPolicy : uint8
-    {
-      CORS,
-      NoCORS,
-      Anonymous,
-    };
-
-    void LoadPendingImage(web::Document &document, const StyleImage *styleImage, const web::Element *,
-                          LoadPolicy = LoadPolicy::NoCORS) noexcept
+    void LoadPendingImage(web::Document &document, const StyleImage *styleImage) noexcept
     {
       if (!styleImage || !styleImage->IsPending())
       {
@@ -55,11 +46,11 @@ namespace krys::web::style
     }
   }
 
-  void LoadPendingResources(RenderStyle &style, web::Document &document, const web::Element *element) noexcept
+  void LoadPendingResources(RenderStyle &style, web::Document &document) noexcept
   {
     for (auto &backgroundLayer : style.BackgroundLayers().UsedValues())
     {
-      LoadPendingImage(document, backgroundLayer.GetImage().TryStyleImage().get(), element);
+      LoadPendingImage(document, backgroundLayer.GetImage().TryStyleImage().get());
     }
 
     if (auto *contentData = style.Content().TryData())
@@ -68,7 +59,7 @@ namespace krys::web::style
       {
         if (auto *image = std::get_if<css::computed::Content::Image>(&contentItem))
         {
-          LoadPendingImage(document, image->Value.Value.get(), element);
+          LoadPendingImage(document, image->Value.Value.get());
         }
       }
     }
@@ -77,31 +68,28 @@ namespace krys::web::style
     {
       for (auto &cursorImage : *cursorImages)
       {
-        LoadPendingImage(document, cursorImage.Image.get(), element);
+        LoadPendingImage(document, cursorImage.Image.get());
       }
     }
 
-    LoadPendingImage(document, style.ListStyleImage().TryStyleImage().get(), element);
-    LoadPendingImage(document, style.BorderImageSource().TryStyleImage().get(), element);
-    LoadPendingImage(document, style.MaskBorderSource().TryStyleImage().get(), element);
+    LoadPendingImage(document, style.ListStyleImage().TryStyleImage().get());
+    LoadPendingImage(document, style.BorderImageSource().TryStyleImage().get());
+    LoadPendingImage(document, style.MaskBorderSource().TryStyleImage().get());
 
-    // Masking operations may be sensitive to timing attacks that can be used to reveal the pixel data of
-    // the image used as the mask. As a means to mitigate such attacks CSS mask images and shape-outside
-    // images are retrieved in "Anonymous" mode, which uses a potentially CORS-enabled fetch.
     for (auto &maskLayer : style.MaskLayers().UsedValues())
     {
-      LoadPendingImage(document, maskLayer.GetImage().TryStyleImage().get(), element, LoadPolicy::CORS);
+      LoadPendingImage(document, maskLayer.GetImage().TryStyleImage().get());
     }
 
     if (RefPtr<StyleImage> shapeValueImage = style.ShapeOutside().GetImage())
     {
-      LoadPendingImage(document, shapeValueImage.get(), element, LoadPolicy::Anonymous);
+      LoadPendingImage(document, shapeValueImage.get());
     }
 
     // Are there other pseudo-elements that need resource loading?
     if (auto *firstLineStyle = style.GetCachedPseudoStyle({PseudoElementType::FirstLine}))
     {
-      LoadPendingResources(*firstLineStyle, document, element);
+      LoadPendingResources(*firstLineStyle, document);
     }
   }
 }
