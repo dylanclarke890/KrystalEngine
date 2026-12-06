@@ -27,6 +27,7 @@
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/SingleAnimationRange.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/SingleScrollTimelineName.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
@@ -256,7 +257,7 @@ namespace krys::web::css::parse_property
     do
     {
       // A valid scroll-timeline-name is required.
-      if (auto name = PropertyParsing::ConsumeSingleScrollTimelineName(tokens))
+      if (auto name = ConsumeSingleScrollTimelineName(tokens, state))
       {
         namesList.push_back(krys::move(name));
       }
@@ -316,7 +317,7 @@ namespace krys::web::css::parse_property
     do
     {
       // A valid view-timeline-name is required.
-      if (auto name = PropertyParsing::ConsumeSingleScrollTimelineName(tokens))
+      if (auto name = ConsumeSingleScrollTimelineName(tokens, state))
       {
         namesList.push_back(krys::move(name));
       }
@@ -441,5 +442,20 @@ namespace krys::web::css::parse_property
                                           ValueList::CreateCommaSeparated(krys::move(endList)));
 
     return true;
+  }
+
+  RefPtr<Value> ConsumeSingleScrollTimelineName(TokenRange &tokens, PropertyParserState &) noexcept
+  {
+    using css::specified::SingleScrollTimelineName;
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    {
+      return TypedValue<SingleScrollTimelineName>::Create(SingleScrollTimelineName {keywords::None {}});
+    }
+    if (auto name = ConsumeDashedIdentRaw(tokens))
+    {
+      return TypedValue<SingleScrollTimelineName>::Create(
+        SingleScrollTimelineName {CustomIdentifier {CSSOMStringAtom {*name}}});
+    }
+    return nullptr;
   }
 }

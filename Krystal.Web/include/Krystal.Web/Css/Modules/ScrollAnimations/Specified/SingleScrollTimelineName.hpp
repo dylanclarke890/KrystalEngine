@@ -1,0 +1,29 @@
+﻿#pragma once
+
+#include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/Values/Aggregates.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/ValueId.hpp"
+
+namespace krys::web::css::specified
+{
+  // <single-scroll-timeline-name> = none | <dashed-ident>
+  // https://drafts.csswg.org/scroll-animations-1/#scroll-timeline-name
+  struct SingleScrollTimelineName
+  {
+    Variant<keywords::None, CustomIdentifier> Value;
+
+    KRYS_NODISCARD bool operator==(const SingleScrollTimelineName &) const noexcept = default;
+  };
+
+  KRYS_DEFINE_TYPE_WRAPPER_GET(SingleScrollTimelineName, Value);
+}
+
+namespace krys::web::css
+{
+  // Instantiated in SingleScrollTimelineName.cpp.
+  extern template class TypedValue<specified::SingleScrollTimelineName>;
+}
+
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::SingleScrollTimelineName);

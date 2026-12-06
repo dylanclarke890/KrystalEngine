@@ -413,6 +413,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Animations/CSSKeyframesRule.hpp
   include/Krystal.Web/Css/Modules/Animations/KeyframeRule.hpp
   include/Krystal.Web/Css/Modules/Animations/KeyframesRule.hpp
+  include/Krystal.Web/Css/Modules/Animations/Specified/SingleAnimationName.hpp
   include/Krystal.Web/Css/Modules/Backgrounds/BackgroundsParsing.hpp
   include/Krystal.Web/Css/Modules/Backgrounds/Computed/BackgroundLayer.hpp
   include/Krystal.Web/Css/Modules/Backgrounds/Computed/BackgroundLayers.hpp
@@ -822,6 +823,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/ScrollAnimations/Computed/ViewTimelines.hpp
   include/Krystal.Web/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.hpp
   include/Krystal.Web/Css/Modules/ScrollAnimations/Specified/SingleAnimationRange.hpp
+  include/Krystal.Web/Css/Modules/ScrollAnimations/Specified/SingleScrollTimelineName.hpp
   include/Krystal.Web/Css/Modules/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp
   include/Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarColor.hpp
   include/Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp
@@ -1296,6 +1298,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Animations/CSSKeyframesRule.cpp
   src/Css/Modules/Animations/KeyframeRule.cpp
   src/Css/Modules/Animations/KeyframesRule.cpp
+  src/Css/Modules/Animations/Specified/SingleAnimationName.cpp
   src/Css/Modules/Backgrounds/BackgroundsParsing.cpp
   src/Css/Modules/Backgrounds/Computed/BackgroundLayer.cpp
   src/Css/Modules/Backgrounds/Computed/BackgroundSize.cpp
@@ -1577,6 +1580,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/ScrollAnimations/Computed/ViewTimelineInsets.cpp
   src/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.cpp
   src/Css/Modules/ScrollAnimations/Specified/SingleAnimationRange.cpp
+  src/Css/Modules/ScrollAnimations/Specified/SingleScrollTimelineName.cpp
   src/Css/Modules/ScrollAnimations/Specified/ViewTimelineInsetItem.cpp
   src/Css/Modules/Scrollbars/Computed/ScrollbarColor.cpp
   src/Css/Modules/Scrollbars/Computed/ScrollbarWidth.cpp

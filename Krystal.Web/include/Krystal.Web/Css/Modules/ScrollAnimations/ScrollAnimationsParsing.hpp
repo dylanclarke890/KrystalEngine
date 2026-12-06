@@ -101,5 +101,10 @@ namespace krys::web::css
     KRYS_NODISCARD bool ConsumeAnimationRangeShorthand(TokenRange &tokens, PropertyParserState &state,
                                                        const PropertyShorthand &shorthand,
                                                        PropertyParserResult &result) noexcept;
+
+    // <single-scroll-timeline-name> = none | <dashed-ident>
+    // https://drafts.csswg.org/scroll-animations-1/#scroll-timeline-name
+    KRYS_NODISCARD RefPtr<Value> ConsumeSingleScrollTimelineName(TokenRange &tokens,
+                                                                 PropertyParserState &state) noexcept;
   }
 }

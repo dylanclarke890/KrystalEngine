@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Css/Modules/Animations/AnimationsParsing.hpp"
 #include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Modules/Animations/Specified/SingleAnimationName.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Modules/Easing/EasingParsing.hpp"
@@ -175,26 +176,36 @@ namespace krys::web::css::parse_property
     return result;
   }
 
-  RefPtr<Value> ConsumeKeyframesName(TokenRange &tokens, PropertyParserState &) noexcept
+  RefPtr<Value> ConsumeSingleAnimationName(TokenRange &tokens, PropertyParserState &) noexcept
   {
-    // <keyframes-name> = <custom-ident> | <string>
-    // https://drafts.csswg.org/css-animations/#typedef-keyframes-name
+    using css::specified::SingleAnimationName;
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    {
+      return TypedValue<SingleAnimationName>::Create(SingleAnimationName {keywords::None {}});
+    }
 
     if (tokens.Peek().Type() == TokenType::String)
     {
       auto &token = tokens.Consume();
       tokens.DiscardWhitespace();
 
+      // A string that is a valid <custom-ident> other than `none` becomes one.
+      CSSOMStringAtom name {token.IdentCodePoints()};
       auto valueId = ValueIdFromName(token.IdentCodePoints());
       if (IsValidCustomIdentifier(valueId) && valueId != ValueId::None)
       {
-        return PrimitiveValue::CreateCustomIdent(CSSOMStringAtom(token.IdentCodePoints()));
+        return TypedValue<SingleAnimationName>::Create(
+          SingleAnimationName {CustomIdentifier {krys::move(name)}});
       }
-
-      return PrimitiveValue::Create(CSSOMStringAtom(token.IdentCodePoints()));
+      return TypedValue<SingleAnimationName>::Create(SingleAnimationName {krys::move(name)});
     }
 
-    return ConsumeCustomIdent(tokens);
+    if (auto name = ConsumeCustomIdentRaw(tokens))
+    {
+      return TypedValue<SingleAnimationName>::Create(
+        SingleAnimationName {CustomIdentifier {CSSOMStringAtom {*name}}});
+    }
+    return nullptr;
   }
 
   bool ConsumeAnimationShorthand(TokenRange &tokens, PropertyParserState &state,
@@ -226,7 +237,7 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::AnimationName:
         {
-          return PropertyParsing::ConsumeSingleAnimationName(tokens, state);
+          return ConsumeSingleAnimationName(tokens, state);
         }
         case PropertyId::AnimationPlayState:
         {

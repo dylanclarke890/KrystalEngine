@@ -12445,7 +12445,9 @@
     },
     "<single-animation-name>": {
       "grammar": "none | <keyframes-name>",
-      "exported": true,
+      "grammar-unused": true,
+      "grammar-unused-reason": "Parses into the strongly typed value.",
+      "grammar-function": "ConsumeSingleAnimationName",
       "specification": {
         "module": "css-animations",
         "url": "https://www.w3.org/TR/css-animations-1/#animation-name"
@@ -12924,7 +12926,9 @@
     },
     "<single-scroll-timeline-name>": {
       "grammar": "none | <dashed-ident>",
-      "exported": true,
+      "grammar-unused": true,
+      "grammar-unused-reason": "Parses into the strongly typed value.",
+      "grammar-function": "ConsumeSingleScrollTimelineName",
       "specification": {
         "module": "scroll-animations",
         "url": "https://drafts.csswg.org/scroll-animations-1/#scroll-timeline-name"

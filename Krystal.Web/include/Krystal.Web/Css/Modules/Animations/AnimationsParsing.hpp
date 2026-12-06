@@ -52,10 +52,10 @@ namespace krys::web::css
     KRYS_NODISCARD SmallList<Pair<ValueId, double>>
       ParseKeyframeKeyList(const CSSOMString &str, const ParserContext &context) noexcept;
 
-    /// @grammar <keyframes-name>
-    /// @see https://drafts.csswg.org/css-animations/#typedef-keyframes-name
-    KRYS_NODISCARD RefPtr<Value> ConsumeKeyframesName(TokenRange &tokens,
-                                                      PropertyParserState &state) noexcept;
+    /// @grammar <single-animation-name> = none | <keyframes-name>
+    /// @see https://drafts.csswg.org/css-animations-1/#typedef-single-animation-name
+    KRYS_NODISCARD RefPtr<Value> ConsumeSingleAnimationName(TokenRange &tokens,
+                                                            PropertyParserState &state) noexcept;
 
     /// @brief Parses the `animation` shorthand into its longhands.
     // https://drafts.csswg.org/css-animations-1/#propdef-animation

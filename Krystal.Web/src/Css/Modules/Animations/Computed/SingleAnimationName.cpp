@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Css/Modules/Animations/Computed/SingleAnimationName.hpp"
 
+#include "Krystal.Web/Css/Modules/Animations/Specified/SingleAnimationName.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
@@ -36,19 +37,34 @@ namespace krys::web::style
     CSSValueConversion<css::computed::SingleAnimationName>::operator()(BuilderState &state,
                                                                        const css::Value &value) noexcept
   {
-    const auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
+    using css::computed::SingleAnimationName;
+    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::SingleAnimationName>>(state, value);
+    if (!typed)
     {
-      return css::computed::SingleAnimationName {css::keywords::None {}};
+      return SingleAnimationName {css::keywords::None {}};
     }
+    return krys::SwitchOn(
+      typed->Get().Value, [](css::keywords::None) { return SingleAnimationName {css::keywords::None {}}; },
+      [&](const css::CustomIdentifier &name)
+      { return SingleAnimationName {ScopedName {name.Value, state.StyleScopeOrdinal(), true}}; },
+      [&](const CSSOMStringAtom &name)
+      { return SingleAnimationName {ScopedName {name, state.StyleScopeOrdinal(), false}}; });
+  }
 
-    if (primitiveValue->ValueId() == css::ValueId::None)
+  Ref<css::Value> CSSValueCreation<css::computed::SingleAnimationName>::operator()(
+    css::ValuePool &, const RenderStyle &, const css::computed::SingleAnimationName &value) noexcept
+  {
+    using css::specified::SingleAnimationName;
+    auto name = value.TryKeyframesName();
+    if (!name)
     {
-      return css::computed::SingleAnimationName {css::keywords::None {}};
+      return css::TypedValue<SingleAnimationName>::Create(SingleAnimationName {css::keywords::None {}});
     }
-
-    return css::computed::SingleAnimationName {ScopedName {CSSOMStringAtom {primitiveValue->StringValue()},
-                                                           state.StyleScopeOrdinal(),
-                                                           primitiveValue->IsCustomIdent()}};
+    if (name->IsIdentifier)
+    {
+      return css::TypedValue<SingleAnimationName>::Create(
+        SingleAnimationName {css::CustomIdentifier {name->Name}});
+    }
+    return css::TypedValue<SingleAnimationName>::Create(SingleAnimationName {name->Name});
   }
 }

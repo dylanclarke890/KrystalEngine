@@ -25,6 +25,7 @@
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/ProgressTimelineName.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/SingleScrollTimelineName.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
@@ -35,16 +36,20 @@ namespace krys::web::style
     CSSValueConversion<css::computed::ProgressTimelineName>::operator()(BuilderState &state,
                                                                         const css::Value &value) noexcept
   {
-    // FIXME: This should really be checking for `value.valueId() == css::ValueId::None` with
-    // `ProgressTimelineName` modeling that state - https://bugs.webkit.org/show_bug.cgi?id=295467.
-
-    const auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
+    // FIXME: `none` should be modelled by `ProgressTimelineName` rather than named "none".
+    const auto *typed =
+      RequiredDowncast<css::TypedValue<css::specified::SingleScrollTimelineName>>(state, value);
+    if (!typed)
     {
       return css::computed::ProgressTimelineName {css::CustomIdentifier {CSSOMStringAtom::Empty()}};
     }
-
-    return css::computed::ProgressTimelineName {
-      css::CustomIdentifier {CSSOMStringAtom {primitiveValue->StringValue()}}};
+    return krys::SwitchOn(
+      typed->Get().Value,
+      [](css::keywords::None)
+      {
+        return css::computed::ProgressTimelineName {
+          css::CustomIdentifier {CSSOMStringAtom {css::ToString(css::ValueId::None)}}};
+      },
+      [](const css::CustomIdentifier &name) { return css::computed::ProgressTimelineName {name}; });
   }
 }

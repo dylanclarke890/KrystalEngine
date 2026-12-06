@@ -26,6 +26,7 @@
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Modules/Animations/Specified/SingleAnimationName.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderRadius.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyInitialValues.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
@@ -659,6 +660,14 @@ namespace krys::web::css
         if (value && value->IsCustomIdent())
         {
           return ValueIdFromName(value->StringValue());
+        }
+        if (const auto *name =
+              DynamicDowncast<TypedValue<css::specified::SingleAnimationName>>(_values[index].get()))
+        {
+          if (const auto *identifier = std::get_if<CustomIdentifier>(&name->Get().Value))
+          {
+            return ValueIdFromName(identifier->Value.View());
+          }
         }
 
         return GetValueId(index).value_or(ValueId::Invalid);
