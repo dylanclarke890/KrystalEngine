@@ -31,6 +31,7 @@
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderImageWidth.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
@@ -74,7 +75,7 @@ namespace krys::web::style
 
     for (const auto &current : *maskBorder)
     {
-      if (current.IsImage())
+      if (css::specified::IsImage(current))
       {
         result.Source = ConvertCSSValueToStyle<css::computed::MaskBorderSource>(state, current);
       }

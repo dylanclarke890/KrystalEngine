@@ -45,6 +45,11 @@ namespace krys::web
   class StyleImage;
 }
 
+namespace krys::web::css::specified
+{
+  struct Image;
+}
+
 namespace krys::web::css::specified::calc
 {
   struct RandomCachingKey;
@@ -198,6 +203,8 @@ namespace krys::web::style
     }
 
     KRYS_NODISCARD RefPtr<StyleImage> CreateStyleImage(const css::Value &) const noexcept;
+
+    KRYS_NODISCARD RefPtr<StyleImage> CreateStyleImage(const css::specified::Image &) const noexcept;
 
     KRYS_NODISCARD const List<CSSOMStringAtom> &RegisteredContentAttributes() const noexcept
     {

@@ -30,7 +30,13 @@
 
 namespace krys::web::css
 {
-  class ImageValue;
+  template <typename T>
+  class TypedValue;
+}
+
+namespace krys::web::css::specified
+{
+  struct Image;
 }
 
 namespace krys::web
@@ -38,23 +44,23 @@ namespace krys::web
   class CachedImage;
   class Document;
 
-  /// @brief An image value (`url()`), as the Typed OM represents it.
+  /// @brief An `<image>` value, as the Typed OM represents it.
   /// @see https://drafts.css-houdini.org/css-typed-om/#cssimagevalue
   class CSSImageValue final : public CSSStyleValue
   {
   private:
-    const Ref<css::ImageValue> _cssValue;
+    const Ref<css::TypedValue<css::specified::Image>> _cssValue;
     WeakPtr<web::Document> _document;
 
   public:
-    KRYS_NODISCARD static Ref<CSSImageValue> Create(Ref<css::ImageValue> cssValue,
+    KRYS_NODISCARD static Ref<CSSImageValue> Create(Ref<css::TypedValue<css::specified::Image>> cssValue,
                                                     web::Document &document) noexcept;
 
     ~CSSImageValue() noexcept override;
 
     void Serialise(StringBuilder &builder, EnumSet<SerialisationArguments> arguments) const noexcept final;
 
-    /// @brief The image, once it has started loading.
+    /// @brief The image a `url()` names, once the document has requested it.
     KRYS_NODISCARD CachedImage *Image() const noexcept;
 
     KRYS_NODISCARD web::Document *Document() const noexcept;
@@ -67,7 +73,7 @@ namespace krys::web
     KRYS_NODISCARD RefPtr<css::Value> ToCSSValue() const noexcept final;
 
   private:
-    CSSImageValue(Ref<css::ImageValue> cssValue, web::Document &document) noexcept;
+    CSSImageValue(Ref<css::TypedValue<css::specified::Image>> cssValue, web::Document &document) noexcept;
   };
 }
 

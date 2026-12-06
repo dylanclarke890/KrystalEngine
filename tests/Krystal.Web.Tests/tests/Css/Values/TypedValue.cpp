@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/ShapesParsing.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/Specified/ShapeOutside.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
@@ -67,7 +68,7 @@ namespace krys::web::css::tests
       std::ignore = value->VisitChildren(
         [&](Value &child)
         {
-          CHECK(child.IsImage());
+          CHECK(specified::IsImage(child));
           ++children;
           return IterationStatus::Continue;
         });

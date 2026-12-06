@@ -2,7 +2,7 @@
 #include "algorithm"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Values/ImageValue.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Dom/Collections/LiveHTMLCollection.hpp"
@@ -813,7 +813,8 @@ namespace krys::web
       if (auto url = infra::StringAlgorithms::StripLeadingAndTrailingWhitespace(value); !url.empty())
       {
         style.SetProperty(css::PropertyId::BackgroundImage,
-                          css::ImageValue::Create(NodeDocument().CompleteUrl(url)));
+                          css::TypedValue<css::specified::Image>::Create(
+                            css::specified::ImageAtUrl(NodeDocument().CompleteUrl(url))));
       }
       return;
     }

@@ -29,6 +29,7 @@
 #include "Krystal.Web/Css/Modules/FilterEffects/FilterEffectsParsing.hpp"
 #include "Krystal.Web/Css/Modules/FilterEffects/Specified/Filter.hpp"
 #include "Krystal.Web/Css/Modules/Images/Specified/Gradient.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/AnglePercentageDefinitions.hpp"
@@ -49,10 +50,8 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Values/CrossFadeValue.hpp"
 #include "Krystal.Web/Css/Values/FilterImageValue.hpp"
-#include "Krystal.Web/Css/Values/GradientValue.hpp"
 #include "Krystal.Web/Css/Values/ImageSetOptionValue.hpp"
 #include "Krystal.Web/Css/Values/ImageSetValue.hpp"
-#include "Krystal.Web/Css/Values/ImageValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
 
@@ -60,6 +59,12 @@ namespace krys::web::css
 {
   namespace parse_property
   {
+    /// @brief @p gradient as an image value.
+    KRYS_NODISCARD static Ref<Value> CreateGradientImage(css::specified::Gradient gradient) noexcept
+    {
+      return TypedValue<css::specified::Image>::Create(css::specified::Image {krys::move(gradient)});
+    }
+
     // Used by radial gradient consumers internally.
     enum class ShapeKeyword : bool
     {
@@ -444,7 +449,7 @@ namespace krys::web::css
       auto computedColorInterpolationMethod =
         ComputeGradientColorInterpolationMethod(colorInterpolationMethod, *stops);
 
-      return GradientValue::Create(
+      return CreateGradientImage(
         FunctionNotation<Name, css::specified::LinearGradient> {css::specified::LinearGradient {
           .ColourInterpolationMethod = computedColorInterpolationMethod,
           .GradientLine =
@@ -715,7 +720,7 @@ namespace krys::web::css
       auto computedColorInterpolationMethod =
         ComputeGradientColorInterpolationMethod(colorInterpolationMethod, *stops);
 
-      return GradientValue::Create(
+      return CreateGradientImage(
         FunctionNotation<Name, css::specified::RadialGradient> {css::specified::RadialGradient {
           .ColourInterpolationMethod = computedColorInterpolationMethod,
           .GradientBox = krys::move(*gradientBox),
@@ -796,7 +801,7 @@ namespace krys::web::css
       auto computedColorInterpolationMethod =
         ComputeGradientColorInterpolationMethod(colorInterpolationMethod, *stops);
 
-      return GradientValue::Create(
+      return CreateGradientImage(
         FunctionNotation<Name, css::specified::ConicGradient> {css::specified::ConicGradient {
           .ColourInterpolationMethod = computedColorInterpolationMethod,
           .GradientBox =
@@ -1038,7 +1043,8 @@ namespace krys::web::css
 
         tokens.Discard();
         tokens.DiscardWhitespace();
-        return ImageValue::Create(krys::move(*imageUrl));
+        return TypedValue<css::specified::Image>::Create(css::specified::Image {
+          css::specified::ImageUrl {.Location = krys::move(*imageUrl), .InitiatorType = {}}});
       }
 
       if (tokens.Peek().Type() == TokenType::Function)
@@ -1148,7 +1154,8 @@ namespace krys::web::css
               tokens, state,
               AllowedUrlModifiers {AllowedUrlModifier::CrossOrigin, AllowedUrlModifier::ReferrerPolicy}))
         {
-          return ImageValue::Create(krys::move(*imageUrl));
+          return TypedValue<css::specified::Image>::Create(css::specified::Image {
+            css::specified::ImageUrl {.Location = krys::move(*imageUrl), .InitiatorType = {}}});
         }
       }
 

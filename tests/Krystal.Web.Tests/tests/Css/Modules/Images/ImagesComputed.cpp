@@ -142,14 +142,16 @@ namespace krys::web::style::tests
       CHECK(bestSupported.ScaleFactor == 3);
     }
 
-    SECTION("caching")
+    SECTION("equality")
     {
-      // A gradient that doesn't depend on the style is created once per CSS value.
+      // Each style resolution makes its own style image of a gradient, equal to the others.
       auto value = Parse(PropertyId::ListStyleImage, u8"linear-gradient(red, blue)");
-      CHECK(State->CreateStyleImage(*value) == State->CreateStyleImage(*value));
-
-      auto dependent = Parse(PropertyId::ListStyleImage, u8"linear-gradient(currentcolor, blue)");
-      CHECK(State->CreateStyleImage(*dependent) != State->CreateStyleImage(*dependent));
+      auto a = State->CreateStyleImage(*value);
+      auto b = State->CreateStyleImage(*value);
+      REQUIRE(a);
+      REQUIRE(b);
+      CHECK(a != b);
+      CHECK(a->Equals(*b));
     }
 
     SECTION("blending")

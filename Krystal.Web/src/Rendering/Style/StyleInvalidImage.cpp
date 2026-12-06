@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Rendering/Style/StyleInvalidImage.hpp"
-#include "Krystal.Web/Css/Values/ImageValue.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 
 namespace krys::web
 {
@@ -42,6 +42,7 @@ namespace krys::web
 
   Ref<css::Value> StyleInvalidImage::ComputedStyleValue(const RenderStyle &) const noexcept
   {
-    return css::ImageValue::CreateInvalid();
+    return css::TypedValue<css::specified::Image>::Create(
+      css::specified::Image {css::specified::ImageUrl::Invalid()});
   }
 }

@@ -28,18 +28,23 @@
  */
 
 #include "Krystal.Web/Css/Modules/TypedOM/CSSImageValue.hpp"
-#include "Krystal.Web/Css/Values/ImageValue.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/Loader/Cache/CachedImage.hpp"
+#include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"
+#include "Krystal.Web/Loader/Cache/MemoryCache.hpp"
 
 namespace krys::web
 {
-  Ref<CSSImageValue> CSSImageValue::Create(Ref<css::ImageValue> cssValue, web::Document &document) noexcept
+  Ref<CSSImageValue> CSSImageValue::Create(Ref<css::TypedValue<css::specified::Image>> cssValue,
+                                           web::Document &document) noexcept
   {
     return AdoptRef(*new CSSImageValue(krys::move(cssValue), document));
   }
 
-  CSSImageValue::CSSImageValue(Ref<css::ImageValue> cssValue, web::Document &document) noexcept
+  CSSImageValue::CSSImageValue(Ref<css::TypedValue<css::specified::Image>> cssValue,
+                               web::Document &document) noexcept
       : _cssValue(krys::move(cssValue)), _document(CreateWeakPtr(&document))
   {
   }
@@ -53,7 +58,13 @@ namespace krys::web
 
   CachedImage *CSSImageValue::Image() const noexcept
   {
-    return _cssValue->GetCachedImage();
+    const auto *imageUrl = std::get_if<css::specified::ImageUrl>(&_cssValue->Get().Value);
+    if (!imageUrl || imageUrl->IsInvalid() || !_document)
+    {
+      return nullptr;
+    }
+    auto resourceUrl = MemoryCache::RemoveFragmentIdentifierIfNeeded(imageUrl->Location.Resolved);
+    return DynamicDowncast<CachedImage>(_document->GetCachedResourceLoader().GetCachedResource(resourceUrl));
   }
 
   web::Document *CSSImageValue::Document() const noexcept

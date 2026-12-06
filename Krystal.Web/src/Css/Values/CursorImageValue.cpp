@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Css/Values/CursorImageValue.hpp"
 #include "Krystal.Core/Memory/PointerComparison.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/ImageValue.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
@@ -19,8 +19,10 @@ namespace krys::web::css
 
   Ref<CursorImageValue> CursorImageValue::Create(Ref<Value> image, RefPtr<ValuePair> hotSpot) noexcept
   {
-    auto *imageValue = DynamicDowncast<ImageValue>(*image);
-    auto originalUrl = imageValue ? imageValue->Url() : css::specified::Url::None();
+    const auto *imageValue = DynamicDowncast<TypedValue<css::specified::Image>>(*image);
+    const auto *imageUrl =
+      imageValue ? std::get_if<css::specified::ImageUrl>(&imageValue->Get().Value) : nullptr;
+    auto originalUrl = imageUrl ? imageUrl->Location : css::specified::Url::None();
     return Create(krys::move(image), krys::move(hotSpot), krys::move(originalUrl));
   }
 

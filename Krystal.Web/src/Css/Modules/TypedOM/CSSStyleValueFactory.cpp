@@ -35,6 +35,7 @@
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StylePropertiesInlines.hpp"
 #include "Krystal.Web/Css/Modules/FilterEffects/Specified/Filter.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
@@ -49,7 +50,6 @@
 #include "Krystal.Web/Css/Modules/Variables/VariableData.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
-#include "Krystal.Web/Css/Values/ImageValue.hpp"
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
@@ -305,10 +305,10 @@ namespace krys::web
         return nonNullNumeric;
       }
     }
-    else if (const auto *imageValue = DynamicDowncast<css::ImageValue>(value))
+    else if (const auto *imageValue = DynamicDowncast<css::TypedValue<css::specified::Image>>(value))
     {
-      return Ref<CSSStyleValue>(
-        CSSImageValue::Create(ShareRef(const_cast<css::ImageValue &>(*imageValue)), document));
+      return Ref<CSSStyleValue>(CSSImageValue::Create(
+        ShareRef(const_cast<css::TypedValue<css::specified::Image> &>(*imageValue)), document));
     }
     else if (const auto *referenceValue = DynamicDowncast<css::VariableReferenceValue>(value))
     {

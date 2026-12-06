@@ -28,6 +28,7 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Values/AttrValue.hpp"
 #include "Krystal.Web/Css/Values/CounterValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
@@ -100,7 +101,7 @@ namespace krys::web::style
           | std::views::transform(
             [&](const css::Value &item) -> css::computed::Content::ListItem
             {
-              if (item.IsImage())
+              if (css::specified::IsImage(item))
               {
                 if (auto image = state.CreateStyleImage(item))
                 {

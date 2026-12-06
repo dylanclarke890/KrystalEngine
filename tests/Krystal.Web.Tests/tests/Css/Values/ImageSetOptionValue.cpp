@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Css/Values/ImageSetOptionValue.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Values/ImageValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 
 namespace krys::web::css::tests
@@ -11,8 +11,10 @@ namespace krys::web::css::tests
   {
     Ref<Value> Image(utf8_stringview url)
     {
-      return ImageValue::Create(*css::specified::CompleteUrl(
-        CSSOMString {url}, ParserContext {ParserMode::HTMLStandard, net::Url {u8"https://example.com/"}}));
+      return TypedValue<css::specified::Image>::Create(css::specified::Image {css::specified::ImageUrl {
+        .Location = *css::specified::CompleteUrl(
+          CSSOMString {url}, ParserContext {ParserMode::HTMLStandard, net::Url {u8"https://example.com/"}}),
+        .InitiatorType = {}}});
     }
 
     Ref<PrimitiveValue> X(double value)
@@ -28,7 +30,7 @@ namespace krys::web::css::tests
       auto option = ImageSetOptionValue::Create(Image(u8"a.png"));
       CHECK(Is<ImageSetOptionValue>(*option));
       CHECK_FALSE(option->IsImage());
-      CHECK(Is<ImageValue>(option->Image()));
+      CHECK(Is<TypedValue<css::specified::Image>>(option->Image()));
       CHECK(CssText(option->Resolution()) == "1x");
       CHECK_FALSE(option->Type());
       CHECK(CssText(*option) == "url(\"a.png\") 1x");

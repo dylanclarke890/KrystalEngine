@@ -1,9 +1,9 @@
 ﻿#include "Krystal.Web/Css/Values/ImageSetValue.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Values/ImageSetOptionValue.hpp"
-#include "Krystal.Web/Css/Values/ImageValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 
 namespace krys::web::css::tests
@@ -13,8 +13,10 @@ namespace krys::web::css::tests
     Ref<Value> Option(utf8_stringview url, double resolution)
     {
       return ImageSetOptionValue::Create(
-        ImageValue::Create(*css::specified::CompleteUrl(
-          CSSOMString {url}, ParserContext {ParserMode::HTMLStandard, net::Url {u8"https://example.com/"}})),
+        TypedValue<css::specified::Image>::Create(css::specified::Image {css::specified::ImageUrl {
+          .Location = *css::specified::CompleteUrl(
+            CSSOMString {url}, ParserContext {ParserMode::HTMLStandard, net::Url {u8"https://example.com/"}}),
+          .InitiatorType = {}}}),
         PrimitiveValue::Create(resolution, UnitType::x));
     }
   }

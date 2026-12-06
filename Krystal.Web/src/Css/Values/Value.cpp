@@ -43,14 +43,12 @@
 #include "Krystal.Web/Css/Values/FontStyleWithAngleValue.hpp"
 #include "Krystal.Web/Css/Values/FontVariationValue.hpp"
 #include "Krystal.Web/Css/Values/FunctionValue.hpp"
-#include "Krystal.Web/Css/Values/GradientValue.hpp"
 #include "Krystal.Web/Css/Values/GridAutoRepeatValue.hpp"
 #include "Krystal.Web/Css/Values/GridIntegerRepeatValue.hpp"
 #include "Krystal.Web/Css/Values/GridLineNamesValue.hpp"
 #include "Krystal.Web/Css/Values/GridLineValue.hpp"
 #include "Krystal.Web/Css/Values/ImageSetOptionValue.hpp"
 #include "Krystal.Web/Css/Values/ImageSetValue.hpp"
-#include "Krystal.Web/Css/Values/ImageValue.hpp"
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/QuadValue.hpp"
@@ -130,10 +128,6 @@ namespace krys::web::css
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<FunctionValue>(*this));
       }
-      case ValueType::Gradient:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<GradientValue>(*this));
-      }
       case ValueType::GridAutoRepeat:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<GridAutoRepeatValue>(*this));
@@ -149,10 +143,6 @@ namespace krys::web::css
       case ValueType::GridLine:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<GridLineValue>(*this));
-      }
-      case ValueType::Image:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<ImageValue>(*this));
       }
       case ValueType::ImageSetOption:
       {

@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Values/ImageSetOptionValue.hpp"
-#include "Krystal.Web/Css/Values/ImageValue.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 
 namespace krys::web::css
 {
@@ -42,21 +42,21 @@ namespace krys::web::css
 
   Ref<ImageSetOptionValue> ImageSetOptionValue::Create(Ref<Value> &&image) noexcept
   {
-    krys_debug_assert(Is<ImageValue>(*image) || image->IsImageGeneratorValue());
+    krys_debug_assert(css::specified::IsImage(*image));
     return AdoptRef(*new ImageSetOptionValue(krys::move(image), PrimitiveValue::Create(1.0, UnitType::x)));
   }
 
   Ref<ImageSetOptionValue> ImageSetOptionValue::Create(Ref<Value> &&image,
                                                        Ref<PrimitiveValue> &&resolution) noexcept
   {
-    krys_debug_assert(Is<ImageValue>(*image) || image->IsImageGeneratorValue());
+    krys_debug_assert(css::specified::IsImage(*image));
     return AdoptRef(*new ImageSetOptionValue(krys::move(image), krys::move(resolution)));
   }
 
   Ref<ImageSetOptionValue> ImageSetOptionValue::Create(Ref<Value> &&image, Ref<PrimitiveValue> &&resolution,
                                                        CSSOMString type) noexcept
   {
-    krys_debug_assert(Is<ImageValue>(*image) || image->IsImageGeneratorValue());
+    krys_debug_assert(css::specified::IsImage(*image));
     return AdoptRef(*new ImageSetOptionValue(krys::move(image), krys::move(resolution), krys::move(type)));
   }
 

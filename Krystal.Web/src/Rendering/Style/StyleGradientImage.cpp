@@ -25,8 +25,8 @@
  */
 
 #include "Krystal.Web/Rendering/Style/StyleGradientImage.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/GradientValue.hpp"
 #include "Krystal.Web/Graphics/Images/GradientImage.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 
@@ -53,7 +53,8 @@ namespace krys::web
 
   Ref<css::Value> StyleGradientImage::ComputedStyleValue(const RenderStyle &style) const noexcept
   {
-    return css::GradientValue::Create(style::ConvertToCSS(_gradient, style));
+    return css::TypedValue<css::specified::Image>::Create(
+      css::specified::Image {style::ConvertToCSS(_gradient, style)});
   }
 
   bool StyleGradientImage::IsPending() const noexcept

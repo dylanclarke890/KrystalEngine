@@ -36,23 +36,30 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontSizeFunctions.hpp"
+#include "Krystal.Web/Css/Modules/Images/Computed/Gradient.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Url.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/RandomCachingKey.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Values/CrossFadeValue.hpp"
 #include "Krystal.Web/Css/Values/CursorImageValue.hpp"
 #include "Krystal.Web/Css/Values/FilterImageValue.hpp"
-#include "Krystal.Web/Css/Values/GradientValue.hpp"
 #include "Krystal.Web/Css/Values/ImageSetValue.hpp"
-#include "Krystal.Web/Css/Values/ImageValue.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
+#include "Krystal.Web/Loader/Cache/CachedImage.hpp"
+#include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"
+#include "Krystal.Web/Loader/Cache/MemoryCache.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
+#include "Krystal.Web/Rendering/Style/StyleCachedImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
+#include "Krystal.Web/Rendering/Style/StyleGradientImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
+#include "Krystal.Web/Rendering/Style/StyleInvalidImage.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGSvgElement.hpp"
 
@@ -102,9 +109,9 @@ namespace krys::web::style
 
   RefPtr<StyleImage> BuilderState::CreateStyleImage(const css::Value &value) const noexcept
   {
-    if (const auto *imageValue = DynamicDowncast<css::ImageValue>(value))
+    if (const auto *image = DynamicDowncast<css::TypedValue<css::specified::Image>>(value))
     {
-      return imageValue->CreateStyleImage(*this);
+      return CreateStyleImage(image->Get());
     }
     if (const auto *imageSetValue = DynamicDowncast<css::ImageSetValue>(value))
     {
@@ -122,11 +129,36 @@ namespace krys::web::style
     {
       return filterImageValue->CreateStyleImage(*this);
     }
-    if (const auto *gradientValue = DynamicDowncast<css::GradientValue>(value))
-    {
-      return gradientValue->CreateStyleImage(*this);
-    }
     return nullptr;
+  }
+
+  RefPtr<StyleImage> BuilderState::CreateStyleImage(const css::specified::Image &image) const noexcept
+  {
+    return krys::SwitchOn(
+      image.Value,
+      [&](const css::specified::ImageUrl &imageUrl) -> RefPtr<StyleImage>
+      {
+        if (imageUrl.IsInvalid())
+        {
+          return StyleInvalidImage::Create();
+        }
+
+        // An image the document has already requested starts out loaded, so it isn't requested again.
+        auto location = ConvertToStyle(imageUrl.Location, *this);
+        CachedResourceHandle<CachedImage> cachedImage;
+        auto resourceUrl = MemoryCache::RemoveFragmentIdentifierIfNeeded(location.Resolved);
+        if (auto *resource = GetDocument().GetCachedResourceLoader().GetCachedResource(resourceUrl))
+        {
+          if (auto *loadedImage = DynamicDowncast<CachedImage>(*resource))
+          {
+            cachedImage = loadedImage;
+          }
+        }
+        return StyleCachedImage::Create(krys::move(location), imageUrl.InitiatorType,
+                                        krys::move(cachedImage));
+      },
+      [&](const css::specified::Gradient &gradient) -> RefPtr<StyleImage>
+      { return StyleGradientImage::Create(ConvertToStyle(gradient, *this)); });
   }
 
   void BuilderState::RegisterContentAttribute(const CSSOMStringAtom &attributeLocalName) noexcept

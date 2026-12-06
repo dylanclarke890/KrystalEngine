@@ -23,7 +23,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/ImageValue.hpp"
+#include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceHandle.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 
@@ -38,7 +38,8 @@ namespace krys::web
   {
   private:
     css::computed::Url _url;
-    const Ref<css::ImageValue> _cssValue;
+    /// @brief As `css::specified::ImageUrl::InitiatorType`.
+    CSSOMStringAtom _initiatorType;
     bool _isPending {true};
     mutable float _scaleFactor {1};
     CachedResourceHandle<CachedImage> _cachedImage;
@@ -46,11 +47,12 @@ namespace krys::web
     SizeF _containerSize;
 
   public:
-    KRYS_NODISCARD static Ref<StyleCachedImage> Create(css::computed::Url &&, Ref<css::ImageValue> &&,
+    /// @param initiatorType As `css::specified::ImageUrl::InitiatorType`.
+    /// @param cachedImage The image, if the document has already requested it; the style image is then
+    /// loaded.
+    KRYS_NODISCARD static Ref<StyleCachedImage> Create(css::computed::Url url, CSSOMStringAtom initiatorType,
+                                                       CachedResourceHandle<CachedImage> cachedImage = {},
                                                        float scaleFactor = 1) noexcept;
-
-    KRYS_NODISCARD static Ref<StyleCachedImage>
-      Create(const css::computed::Url &, const Ref<css::ImageValue> &, float scaleFactor = 1) noexcept;
 
     KRYS_NODISCARD static Ref<StyleCachedImage> CopyOverridingScaleFactor(StyleCachedImage &,
                                                                           float scaleFactor) noexcept;
@@ -110,7 +112,7 @@ namespace krys::web
     KRYS_NODISCARD css::computed::Url Url() const noexcept final;
 
   private:
-    StyleCachedImage(css::computed::Url &&, Ref<css::ImageValue> &&, float) noexcept;
+    StyleCachedImage(css::computed::Url, CSSOMStringAtom, CachedResourceHandle<CachedImage>, float) noexcept;
 
     KRYS_NODISCARD LegacyRenderSVGResourceContainer *
       UncheckedRenderSVGResource(DocumentOrShadowRoot &, const DOMStringAtom &fragment) const noexcept;
@@ -122,8 +124,6 @@ namespace krys::web
       LegacyRenderSVGResource(const RenderElement *) const noexcept;
 
     KRYS_NODISCARD bool IsRenderSVGResource(const RenderElement *) const noexcept;
-
-    StyleCachedImage(const css::computed::Url &, const Ref<css::ImageValue> &, float) noexcept;
   };
 }
 

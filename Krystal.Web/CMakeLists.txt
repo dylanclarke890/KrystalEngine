@@ -700,6 +700,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Images/Computed/ObjectPosition.hpp
   include/Krystal.Web/Css/Modules/Images/ImagesParsing.hpp
   include/Krystal.Web/Css/Modules/Images/Specified/Gradient.hpp
+  include/Krystal.Web/Css/Modules/Images/Specified/Image.hpp
   include/Krystal.Web/Css/Modules/Inline/Computed/AlignmentBaseline.hpp
   include/Krystal.Web/Css/Modules/Inline/Computed/DominantBaseline.hpp
   include/Krystal.Web/Css/Modules/Inline/Computed/LineFitEdge.hpp
@@ -1174,14 +1175,12 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/FontStyleWithAngleValue.hpp
   include/Krystal.Web/Css/Values/FontVariationValue.hpp
   include/Krystal.Web/Css/Values/FunctionValue.hpp
-  include/Krystal.Web/Css/Values/GradientValue.hpp
   include/Krystal.Web/Css/Values/GridAutoRepeatValue.hpp
   include/Krystal.Web/Css/Values/GridIntegerRepeatValue.hpp
   include/Krystal.Web/Css/Values/GridLineNamesValue.hpp
   include/Krystal.Web/Css/Values/GridLineValue.hpp
   include/Krystal.Web/Css/Values/ImageSetOptionValue.hpp
   include/Krystal.Web/Css/Values/ImageSetValue.hpp
-  include/Krystal.Web/Css/Values/ImageValue.hpp
   include/Krystal.Web/Css/Values/NoConversionDataRequiredTag.hpp
   include/Krystal.Web/Css/Values/PendingSubstitutionValue.hpp
   include/Krystal.Web/Css/Values/PrimitiveValue.hpp
@@ -1461,6 +1460,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Images/Computed/ImageWrapper.cpp
   src/Css/Modules/Images/ImagesParsing.cpp
   src/Css/Modules/Images/Specified/Gradient.cpp
+  src/Css/Modules/Images/Specified/Image.cpp
   src/Css/Modules/Inline/Computed/LineHeight.cpp
   src/Css/Modules/Inline/Computed/VerticalAlign.cpp
   src/Css/Modules/Inline/Computed/WebKitInitialLetter.cpp
@@ -1742,14 +1742,12 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/FontStyleWithAngleValue.cpp
   src/Css/Values/FontVariationValue.cpp
   src/Css/Values/FunctionValue.cpp
-  src/Css/Values/GradientValue.cpp
   src/Css/Values/GridAutoRepeatValue.cpp
   src/Css/Values/GridIntegerRepeatValue.cpp
   src/Css/Values/GridLineNamesValue.cpp
   src/Css/Values/GridLineValue.cpp
   src/Css/Values/ImageSetOptionValue.cpp
   src/Css/Values/ImageSetValue.cpp
-  src/Css/Values/ImageValue.cpp
   src/Css/Values/PendingSubstitutionValue.cpp
   src/Css/Values/PrimitiveValue.cpp
   src/Css/Values/QuadValue.cpp

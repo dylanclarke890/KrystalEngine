@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLTablePartElement.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Values/ImageValue.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableElement.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
@@ -60,7 +60,8 @@ namespace krys::web
       if (!infra::StringAlgorithms::StripLeadingAndTrailingWhitespace(value).empty())
       {
         style.SetProperty(css::PropertyId::BackgroundImage,
-                          css::ImageValue::Create(NodeDocument().CompleteUrl(value)));
+                          css::TypedValue<css::specified::Image>::Create(
+                            css::specified::ImageAtUrl(NodeDocument().CompleteUrl(value))));
       }
       return;
     }

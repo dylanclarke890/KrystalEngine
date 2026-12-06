@@ -286,6 +286,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Grid/GridTemplateAreasTypedValue.cpp
   tests/Css/Modules/Grid/GridTemplateComputed.cpp
   tests/Css/Modules/HighlightApi/Highlight.cpp
+  tests/Css/Modules/Images/ImageTypedValue.cpp
   tests/Css/Modules/Images/ImagesComputed.cpp
   tests/Css/Modules/Images/ImagesParsing.cpp
   tests/Css/Modules/Images/ImagesSpecified.cpp
@@ -433,14 +434,12 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/FontStyleWithAngleValue.cpp
   tests/Css/Values/FontVariationValue.cpp
   tests/Css/Values/FunctionValue.cpp
-  tests/Css/Values/GradientValue.cpp
   tests/Css/Values/GridAutoRepeatValue.cpp
   tests/Css/Values/GridIntegerRepeatValue.cpp
   tests/Css/Values/GridLineNamesValue.cpp
   tests/Css/Values/GridLineValue.cpp
   tests/Css/Values/ImageSetOptionValue.cpp
   tests/Css/Values/ImageSetValue.cpp
-  tests/Css/Values/ImageValue.cpp
   tests/Css/Values/Indirect.cpp
   tests/Css/Values/PrimitiveValue.cpp
   tests/Css/Values/PrimitiveValueMappings.cpp

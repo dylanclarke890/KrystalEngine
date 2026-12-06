@@ -146,8 +146,7 @@ namespace krys::web::css
     /// @see https://www.w3.org/TR/css-images-4/#image-values
     KRYS_NODISCARD bool IsImage() const noexcept
     {
-      return _header.Type == ValueType::Image || _header.Type == ValueType::ImageSet
-             || IsImageGeneratorValue();
+      return _header.Type == ValueType::ImageSet || IsImageGeneratorValue();
     }
 
     /// @brief Whether this is an image drawn from a description rather than loaded: a gradient, `paint()`,
@@ -157,8 +156,7 @@ namespace krys::web::css
       switch (_header.Type)
       {
         case ValueType::CrossFade:
-        case ValueType::FilterImage:
-        case ValueType::Gradient:    return true;
+        case ValueType::FilterImage: return true;
         default:                     return false;
       }
     }
