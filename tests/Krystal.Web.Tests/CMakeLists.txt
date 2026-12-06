@@ -459,6 +459,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/SubgridValue.cpp
   tests/Css/Values/TextShadowPropertyValue.cpp
   tests/Css/Values/TransformListValue.cpp
+  tests/Css/Values/TypedValue.cpp
   tests/Css/Values/Types.cpp
   tests/Css/Values/UnicodeRangeValue.cpp
   tests/Css/Values/UrlValue.cpp

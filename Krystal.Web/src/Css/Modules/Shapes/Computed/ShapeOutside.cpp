@@ -26,12 +26,10 @@
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Shapes/Specified/ShapeOutside.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/BasicShapeValue.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 
 namespace krys::web::css::computed
 {
@@ -54,67 +52,77 @@ namespace krys::web::style
     CSSValueConversion<css::computed::ShapeOutside>::operator()(BuilderState &state,
                                                                 const css::Value &value) noexcept
   {
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      if (primitiveValue->ValueId() == css::ValueId::None)
+    const auto &shapeOutside = Downcast<css::TypedValue<css::specified::ShapeOutside>>(value).Get();
+    return krys::SwitchOn(
+      shapeOutside.Value,
+      [](css::keywords::None) -> css::computed::ShapeOutside { return css::keywords::None {}; },
+      [&](const css::specified::ShapeOutside::ShapeAndBox &shapeAndBox) -> css::computed::ShapeOutside
       {
-        return css::keywords::None {};
-      }
-
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::None {};
-    }
-
-    if (value.IsImage())
-    {
-      return css::computed::ShapeOutside::Image {
-        css::computed::ImageWrapper {Ref<StyleImage> {state.CreateStyleImage(value)}}};
-    }
-
-    Maybe<css::computed::BasicShape> shape;
-    auto referenceBox = CSSBoxType::BoxMissing;
-
-    auto processSingleValue = [&](const css::Value &currentValue)
-    {
-      if (auto *shapeValue = DynamicDowncast<css::BasicShapeValue>(currentValue))
+        auto box = CSSBoxType::BoxMissing;
+        if (shapeAndBox.Box)
+        {
+          box = krys::SwitchOn(
+            *shapeAndBox.Box, [](css::keywords::ContentBox) { return CSSBoxType::ContentBox; },
+            [](css::keywords::PaddingBox) { return CSSBoxType::PaddingBox; },
+            [](css::keywords::BorderBox) { return CSSBoxType::BorderBox; },
+            [](css::keywords::MarginBox) { return CSSBoxType::MarginBox; });
+        }
+        if (!shapeAndBox.Shape)
+        {
+          return css::computed::ShapeOutside::ShapeBox {box};
+        }
+        auto shape = ConvertToStyle(*shapeAndBox.Shape, state, 1.0f);
+        if (box == CSSBoxType::BoxMissing)
+        {
+          return css::computed::ShapeOutside::Shape {krys::move(shape)};
+        }
+        return css::computed::ShapeOutside::ShapeAndShapeBox {.Shape = krys::move(shape), .Box = box};
+      },
+      [&](const css::specified::ShapeOutside::Image &image) -> css::computed::ShapeOutside
       {
-        shape = ConvertToStyle(shapeValue->GetShape(), state, 1.0f);
-      }
-      else
+        return css::computed::ShapeOutside::Image {
+          css::computed::ImageWrapper {Ref<StyleImage> {state.CreateStyleImage(*image.Value)}}};
+      });
+  }
+
+  Ref<css::Value> CSSValueCreation<css::computed::ShapeOutside>::operator()(
+    css::ValuePool &, const RenderStyle &style, const css::computed::ShapeOutside &value) noexcept
+  {
+    auto toShapeBox = [](CSSBoxType box) -> css::specified::ShapeBox
+    {
+      switch (box)
       {
-        referenceBox = ConvertCSSValueToStyle<CSSBoxType>(state, currentValue);
+        case CSSBoxType::ContentBox: return css::keywords::ContentBox {};
+        case CSSBoxType::PaddingBox: return css::keywords::PaddingBox {};
+        case CSSBoxType::BorderBox:  return css::keywords::BorderBox {};
+        default:
+        {
+          krys_debug_assert(box == CSSBoxType::MarginBox);
+          return css::keywords::MarginBox {};
+        }
       }
     };
 
-    if (auto *list = DynamicDowncast<css::ValueList>(value))
-    {
-      for (const auto &currentValue : *list)
+    using ShapeAndBox = css::specified::ShapeOutside::ShapeAndBox;
+    auto specified = value.SwitchOn(
+      [](css::keywords::None) -> css::specified::ShapeOutside { return {css::keywords::None {}}; },
+      [&](const css::computed::ShapeOutside::Shape &shape) -> css::specified::ShapeOutside
+      { return {ShapeAndBox {.Shape = ConvertToCSS(shape, style)}}; },
+      [&](const css::computed::ShapeOutside::ShapeBox &box) -> css::specified::ShapeOutside
+      { return {ShapeAndBox {.Box = toShapeBox(box)}}; },
+      [&](const css::computed::ShapeOutside::ShapeAndShapeBox &shapeAndBox) -> css::specified::ShapeOutside
       {
-        processSingleValue(currentValue);
-      }
-    }
-    else
-    {
-      processSingleValue(value);
-    }
-
-    if (shape)
-    {
-      if (referenceBox != CSSBoxType::BoxMissing)
-      {
-        return css::computed::ShapeOutside::ShapeAndShapeBox {.Shape = krys::move(*shape),
-                                                              .Box = referenceBox};
-      }
-      return css::computed::ShapeOutside::Shape {krys::move(*shape)};
-    }
-
-    if (referenceBox != CSSBoxType::BoxMissing)
-    {
-      return referenceBox;
-    }
-
-    state.SetCurrentPropertyInvalidAtComputedValueTime();
-    return css::keywords::None {};
+        // As when parsing, a margin-box beside a shape is the default, so it's left out.
+        Maybe<css::specified::ShapeBox> box;
+        if (shapeAndBox.Box != CSSBoxType::MarginBox)
+        {
+          box = toShapeBox(shapeAndBox.Box);
+        }
+        return {ShapeAndBox {.Shape = ConvertToCSS(shapeAndBox.Shape, style), .Box = krys::move(box)}};
+      },
+      [&](const css::computed::ShapeOutside::Image &image) -> css::specified::ShapeOutside
+      { return {css::specified::ShapeOutside::Image {image.Value.Value->ComputedStyleValue(style)}}; });
+    return css::TypedValue<css::specified::ShapeOutside>::Create(krys::move(specified));
   }
 
   // MARK: - Blending

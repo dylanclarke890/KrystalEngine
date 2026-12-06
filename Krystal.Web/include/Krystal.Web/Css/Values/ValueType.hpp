@@ -56,6 +56,7 @@ namespace krys::web::css
     Subgrid,
     TextShadowProperty,
     TransformList,
+    Typed,
     UnicodeRange,
     Url,
     ValueList,

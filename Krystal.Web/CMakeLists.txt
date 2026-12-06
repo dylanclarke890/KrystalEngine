@@ -832,6 +832,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Shapes/Specified/PolygonFunction.hpp
   include/Krystal.Web/Css/Modules/Shapes/Specified/RectFunction.hpp
   include/Krystal.Web/Css/Modules/Shapes/Specified/ShapeFunction.hpp
+  include/Krystal.Web/Css/Modules/Shapes/Specified/ShapeOutside.hpp
   include/Krystal.Web/Css/Modules/Shapes/Specified/XywhFunction.hpp
   include/Krystal.Web/Css/Modules/Shapes/WindRuleComputation.hpp
   include/Krystal.Web/Css/Modules/Sizing/Computed/AspectRatio.hpp
@@ -1192,6 +1193,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/SubgridValue.hpp
   include/Krystal.Web/Css/Values/TextShadowPropertyValue.hpp
   include/Krystal.Web/Css/Values/TransformListValue.hpp
+  include/Krystal.Web/Css/Values/TypedValue.hpp
   include/Krystal.Web/Css/Values/Types.hpp
   include/Krystal.Web/Css/Values/UnicodeRangeValue.hpp
   include/Krystal.Web/Css/Values/UrlValue.hpp
@@ -1543,6 +1545,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Shapes/Specified/PolygonFunction.cpp
   src/Css/Modules/Shapes/Specified/RectFunction.cpp
   src/Css/Modules/Shapes/Specified/ShapeFunction.cpp
+  src/Css/Modules/Shapes/Specified/ShapeOutside.cpp
   src/Css/Modules/Shapes/Specified/XywhFunction.cpp
   src/Css/Modules/Sizing/Computed/AspectRatio.cpp
   src/Css/Modules/Sizing/Computed/ContainIntrinsicSize.cpp

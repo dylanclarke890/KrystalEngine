@@ -215,6 +215,14 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::ShapeOutside operator()(BuilderState &, const css::Value &) noexcept;
   };
 
+  /// @brief The specified value a computed `shape-outside` serialises as, held as a typed value.
+  template <>
+  struct CSSValueCreation<css::computed::ShapeOutside>
+  {
+    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
+                                              const css::computed::ShapeOutside &) noexcept;
+  };
+
   // MARK: - Blending
 
   template <>

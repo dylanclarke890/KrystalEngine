@@ -1,0 +1,201 @@
+﻿#pragma once
+
+#include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Core/Types/Func.hpp"
+#include "Krystal.Core/Types/IterationStatus.hpp"
+#include "Krystal.Web/Css/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Value.hpp"
+#include <memory>
+#include <tuple>
+
+namespace krys::web
+{
+  class CachedResource;
+}
+
+namespace krys::web::css
+{
+  /// @brief A `Value` holding a property's strongly typed specified value, so the property can parse into its
+  /// own type while declaration blocks still hold `Value`s.
+  /// @details Every typed value shares `ValueType::Typed`; the held type's operations (serialisation,
+  /// comparison, its children and its destruction) are reached through a table each `TypedValue<T>` shares.
+  // FIXME: Remove once declarations hold typed values directly instead of `Value`s.
+  class TypedValueBase : public Value
+  {
+  protected:
+    /// @brief The operations of a held type.
+    struct Operations
+    {
+      CSSOMString (*CssText)(const TypedValueBase &, const SerialisationContext &) noexcept;
+      bool (*Equals)(const TypedValueBase &, const TypedValueBase &) noexcept;
+      IterationStatus (*VisitChildren)(const TypedValueBase &,
+                                       KRYS_NOESCAPE const Func<IterationStatus(Value &)> &) noexcept;
+      void (*Destroy)(TypedValueBase &) noexcept;
+    };
+
+  private:
+    const Operations *_operations;
+
+  protected:
+    explicit TypedValueBase(const Operations &operations) noexcept
+        : Value(ValueType::Typed), _operations(&operations)
+    {
+    }
+
+  public:
+    /// @brief Whether this holds a @p T.
+    template <typename T>
+    KRYS_NODISCARD bool Holds() const noexcept;
+
+    KRYS_NODISCARD CSSOMString CustomCSSText(const SerialisationContext &context) const noexcept
+    {
+      return _operations->CssText(*this, context);
+    }
+
+    KRYS_NODISCARD bool Equals(const TypedValueBase &other) const noexcept
+    {
+      return _operations == other._operations && _operations->Equals(*this, other);
+    }
+
+    KRYS_NODISCARD IterationStatus
+      CustomVisitChildren(KRYS_NOESCAPE const Func<IterationStatus(Value &)> &func) const noexcept
+    {
+      return _operations->VisitChildren(*this, func);
+    }
+
+    /// @brief Whether a value the held one contains (such as an image's URL) may resolve differently against
+    /// another base URL.
+    KRYS_NODISCARD bool CustomMayDependOnBaseUrl() const noexcept
+    {
+      bool mayDepend = false;
+      std::ignore = CustomVisitChildren(
+        [&](Value &child)
+        {
+          mayDepend = child.MayDependOnBaseUrl();
+          return mayDepend ? IterationStatus::Done : IterationStatus::Continue;
+        });
+      return mayDepend;
+    }
+
+    /// @brief Calls @p handler with the loaded resources of the values the held one contains.
+    KRYS_NODISCARD bool
+      CustomTraverseSubresources(const Func<bool(const CachedResource &)> &handler) const noexcept
+    {
+      bool handled = false;
+      std::ignore = CustomVisitChildren(
+        [&](Value &child)
+        {
+          handled = child.TraverseSubresources(handler);
+          return handled ? IterationStatus::Done : IterationStatus::Continue;
+        });
+      return handled;
+    }
+
+    /// @brief Destroys the value as the `TypedValue` it is, for `Value`'s destroying delete.
+    void Destroy() noexcept
+    {
+      _operations->Destroy(*this);
+    }
+  };
+
+  /// @brief A `Value` holding a @p T, a property's specified value.
+  template <typename T>
+  class TypedValue final : public TypedValueBase
+  {
+    friend class TypedValueBase;
+
+  private:
+    T _value;
+
+    static const Operations TypeOperations;
+
+    explicit TypedValue(T &&value) noexcept : TypedValueBase(TypeOperations), _value(krys::move(value))
+    {
+    }
+
+  public:
+    KRYS_NODISCARD static Ref<TypedValue> Create(T value) noexcept
+    {
+      return AdoptRef(*new TypedValue(krys::move(value)));
+    }
+
+    KRYS_NODISCARD const T &Get() const noexcept
+    {
+      return _value;
+    }
+
+  private:
+    KRYS_NODISCARD static const TypedValue &Of(const TypedValueBase &value) noexcept
+    {
+      return static_cast<const TypedValue &>(value);
+    }
+
+    KRYS_NODISCARD static CSSOMString CssTextOf(const TypedValueBase &value,
+                                                const SerialisationContext &context) noexcept
+    {
+      return Serialise(context, Of(value)._value);
+    }
+
+    KRYS_NODISCARD static bool EqualsOf(const TypedValueBase &a, const TypedValueBase &b) noexcept
+    {
+      return Of(a)._value == Of(b)._value;
+    }
+
+    KRYS_NODISCARD static IterationStatus
+      VisitChildrenOf(const TypedValueBase &value,
+                      KRYS_NOESCAPE const Func<IterationStatus(Value &)> &func) noexcept
+    {
+      return VisitValueChildren(func, Of(value)._value);
+    }
+
+    static void DestroyOf(TypedValueBase &value) noexcept
+    {
+      auto *typed = static_cast<TypedValue *>(&value);
+      std::destroy_at(typed);
+      ::operator delete(typed);
+    }
+  };
+
+  template <typename T>
+  const TypedValueBase::Operations TypedValue<T>::TypeOperations {
+    .CssText = &TypedValue::CssTextOf,
+    .Equals = &TypedValue::EqualsOf,
+    .VisitChildren = &TypedValue::VisitChildrenOf,
+    .Destroy = &TypedValue::DestroyOf,
+  };
+
+  template <typename T>
+  bool TypedValueBase::Holds() const noexcept
+  {
+    return _operations == &TypedValue<T>::TypeOperations;
+  }
+}
+
+KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::css::TypedValueBase)
+  KRYS_NODISCARD static bool IsType(const krys::web::css::Value &value) noexcept
+  {
+    return value.Type() == krys::web::css::ValueType::Typed;
+  }
+KRYS_SPECIALIZE_TYPE_CAST_TRAITS_END()
+
+namespace krys
+{
+  template <typename T, typename Source>
+  class TypeCastTraits<const web::css::TypedValue<T>, Source>
+  {
+  public:
+    KRYS_NODISCARD constexpr static bool IsOfType(Source &source) noexcept
+    {
+      if constexpr (SameType<remove_cv_t<Source>, web::css::TypedValueBase>)
+      {
+        return source.template Holds<T>();
+      }
+      else
+      {
+        const auto *typed = DynamicDowncast<web::css::TypedValueBase>(source);
+        return typed && typed->template Holds<T>();
+      }
+    }
+  };
+}

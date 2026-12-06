@@ -79,6 +79,7 @@
 #include "Krystal.Web/Css/Values/TextShadowPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/TransformListValue.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/UnicodeRangeValue.hpp"
 #include "Krystal.Web/Css/Values/UrlValue.hpp"
@@ -290,6 +291,10 @@ namespace krys::web::css
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<TransformListValue>(*this));
       }
+      case ValueType::Typed:
+      {
+        return std::invoke(std::forward<Visitor>(visitor), Downcast<TypedValueBase>(*this));
+      }
       case ValueType::Url:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<UrlValue>(*this));
@@ -470,8 +475,16 @@ namespace krys::web::css
     value->VisitDerived(
       []<typename TValue>(TValue &value)
       {
-        std::destroy_at(&value);
-        ::operator delete(&value);
+        // A typed value is destroyed as the `TypedValue` it is.
+        if constexpr (requires { value.Destroy(); })
+        {
+          value.Destroy();
+        }
+        else
+        {
+          std::destroy_at(&value);
+          ::operator delete(&value);
+        }
       });
   }
 }

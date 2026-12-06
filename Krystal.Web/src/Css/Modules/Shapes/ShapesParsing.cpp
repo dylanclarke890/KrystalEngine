@@ -28,6 +28,7 @@
 #include "Krystal.Web/Css/Modules/Borders/BordersParsing.hpp"
 #include "Krystal.Web/Css/Modules/Images/ImagesParsing.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/Specified/BasicShape.hpp"
+#include "Krystal.Web/Css/Modules/Shapes/Specified/ShapeOutside.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
@@ -41,6 +42,7 @@
 #include "Krystal.Web/Css/Values/BasicShapeValue.hpp"
 #include "Krystal.Web/Css/Values/PathValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathByteStream.hpp"
@@ -1231,64 +1233,80 @@ namespace krys::web::css::parse_property
 
   // MARK: - <basic-shape>
 
+  namespace
+  {
+    /// @brief Consumes a `<basic-shape>` as its specified type.
+    KRYS_NODISCARD Maybe<css::specified::BasicShape>
+      ConsumeBasicShapeRaw(TokenRange &tokens, PropertyParserState &state,
+                           EnumSet<PathParsingOption> options) noexcept
+    {
+      // <basic-shape> = <circle()> | <ellipse() | <inset()> | <path()> | <polygon()> | <rect()> | <shape()> |
+      // <xywh()>
+      // https://drafts.csswg.org/css-shapes/#typedef-basic-shape
+
+      auto tokensCopy = tokens;
+
+      if (tokensCopy.Peek().Type() != TokenType::Function)
+      {
+        return {};
+      }
+
+      auto id = tokensCopy.Peek().FunctionId();
+      auto args = ConsumeFunction(tokensCopy);
+
+      Maybe<css::specified::BasicShape> result;
+      if (id == ValueId::Circle)
+      {
+        result = ToBasicShape<ValueId::Circle>(ConsumeBasicShapeCircleFunctionParameters(args, state));
+      }
+      else if (id == ValueId::Ellipse)
+      {
+        result = ToBasicShape<ValueId::Ellipse>(ConsumeBasicShapeEllipseFunctionParameters(args, state));
+      }
+      else if (id == ValueId::Polygon)
+      {
+        result = ToBasicShape<ValueId::Polygon>(ConsumeBasicShapePolygonFunctionParameters(args, state));
+      }
+      else if (id == ValueId::Inset)
+      {
+        result = ToBasicShape<ValueId::Inset>(ConsumeBasicShapeInsetFunctionParameters(args, state));
+      }
+      else if (id == ValueId::Rect)
+      {
+        result = ToBasicShape<ValueId::Rect>(ConsumeBasicShapeRectFunctionParameters(args, state));
+      }
+      else if (id == ValueId::Xywh)
+      {
+        result = ToBasicShape<ValueId::Xywh>(ConsumeBasicShapeXywhFunctionParameters(args, state));
+      }
+      else if (id == ValueId::Path)
+      {
+        result = ToBasicShape<ValueId::Path>(ConsumeBasicShapePathFunctionParameters(args, options));
+      }
+      else if (id == ValueId::Shape)
+      {
+        result = ToBasicShape<ValueId::Shape>(ConsumeBasicShapeShapeFunctionParameters(args, state));
+      }
+
+      if (!result || !args.IsAtEnd())
+      {
+        return {};
+      }
+
+      tokens = tokensCopy;
+      return result;
+    }
+  }
+
   RefPtr<Value> ConsumeBasicShape(TokenRange &tokens, PropertyParserState &state,
                                   EnumSet<PathParsingOption> options) noexcept
   {
-    // <basic-shape> = <circle()> | <ellipse() | <inset()> | <path()> | <polygon()> | <rect()> | <shape()> |
-    // <xywh()>
-    // https://drafts.csswg.org/css-shapes/#typedef-basic-shape
-
-    auto tokensCopy = tokens;
-
-    if (tokensCopy.Peek().Type() != TokenType::Function)
+    auto shape = ConsumeBasicShapeRaw(tokens, state, options);
+    if (!shape)
     {
-      return {};
+      return nullptr;
     }
-
-    auto id = tokensCopy.Peek().FunctionId();
-    auto args = ConsumeFunction(tokensCopy);
-
-    Maybe<css::specified::BasicShape> result;
-    if (id == ValueId::Circle)
-    {
-      result = ToBasicShape<ValueId::Circle>(ConsumeBasicShapeCircleFunctionParameters(args, state));
-    }
-    else if (id == ValueId::Ellipse)
-    {
-      result = ToBasicShape<ValueId::Ellipse>(ConsumeBasicShapeEllipseFunctionParameters(args, state));
-    }
-    else if (id == ValueId::Polygon)
-    {
-      result = ToBasicShape<ValueId::Polygon>(ConsumeBasicShapePolygonFunctionParameters(args, state));
-    }
-    else if (id == ValueId::Inset)
-    {
-      result = ToBasicShape<ValueId::Inset>(ConsumeBasicShapeInsetFunctionParameters(args, state));
-    }
-    else if (id == ValueId::Rect)
-    {
-      result = ToBasicShape<ValueId::Rect>(ConsumeBasicShapeRectFunctionParameters(args, state));
-    }
-    else if (id == ValueId::Xywh)
-    {
-      result = ToBasicShape<ValueId::Xywh>(ConsumeBasicShapeXywhFunctionParameters(args, state));
-    }
-    else if (id == ValueId::Path)
-    {
-      result = ToBasicShape<ValueId::Path>(ConsumeBasicShapePathFunctionParameters(args, options));
-    }
-    else if (id == ValueId::Shape)
-    {
-      result = ToBasicShape<ValueId::Shape>(ConsumeBasicShapeShapeFunctionParameters(args, state));
-    }
-
-    if (!result || !args.IsAtEnd())
-    {
-      return {};
-    }
-
-    tokens = tokensCopy;
-    return BasicShapeValue::Create(krys::move(*result));
+    return BasicShapeValue::Create(krys::move(*shape));
   }
 
   RefPtr<Value> ConsumePath(TokenRange &tokens, PropertyParserState &) noexcept
@@ -1315,42 +1333,64 @@ namespace krys::web::css::parse_property
     return PathValue::Create(css::specified::PathFunction {.Parameters = krys::move(*result)});
   }
 
+  namespace
+  {
+    // <shape-box> = <visual-box> | margin-box
+    // <visual-box> = content-box | padding-box | border-box
+    // https://drafts.csswg.org/css-shapes-1/#typedef-shape-box
+    KRYS_NODISCARD Maybe<css::specified::ShapeBox> ConsumeShapeBoxRaw(TokenRange &tokens) noexcept
+    {
+      auto keyword =
+        ConsumeIdentRaw<ValueId::ContentBox, ValueId::PaddingBox, ValueId::BorderBox, ValueId::MarginBox>(
+          tokens);
+      if (!keyword)
+      {
+        return null;
+      }
+      switch (*keyword)
+      {
+        case ValueId::ContentBox: return css::specified::ShapeBox {keywords::ContentBox {}};
+        case ValueId::PaddingBox: return css::specified::ShapeBox {keywords::PaddingBox {}};
+        case ValueId::BorderBox:  return css::specified::ShapeBox {keywords::BorderBox {}};
+        default:                  return css::specified::ShapeBox {keywords::MarginBox {}};
+      }
+    }
+  }
+
   RefPtr<Value> ConsumeShapeOutside(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <'shape-outside'> = none | [ <basic-shape> || <shape-box> ] | <image>
     // https://drafts.csswg.org/css-shapes-1/#propdef-shape-outside
+    using ShapeOutsideValue = TypedValue<css::specified::ShapeOutside>;
 
-    if (auto imageOrNoneValue = ConsumeImageOrNone(tokens, state))
+    if (auto imageOrNone = ConsumeImageOrNone(tokens, state))
     {
-      return imageOrNoneValue;
+      if (imageOrNone->ValueId() == ValueId::None)
+      {
+        return ShapeOutsideValue::Create({keywords::None {}});
+      }
+      Ref<Value> image = krys::move(imageOrNone);
+      return ShapeOutsideValue::Create({css::specified::ShapeOutside::Image {krys::move(image)}});
     }
 
-    ValueListBuilder list;
-    auto boxValue = PropertyParsing::ConsumeShapeBox(tokens);
-    bool hasShapeValue = false;
-
+    auto box = ConsumeShapeBoxRaw(tokens);
     // FIXME: The spec says we should allows `path()` functions.
-    if (auto basicShape = ConsumeBasicShape(tokens, state, PathParsingOption::RejectPath))
+    auto shape = ConsumeBasicShapeRaw(tokens, state, PathParsingOption::RejectPath);
+    if (!box)
     {
-      list.push_back(krys::move(basicShape));
-      hasShapeValue = true;
+      box = ConsumeShapeBoxRaw(tokens);
     }
-    if (!boxValue)
-    {
-      boxValue = PropertyParsing::ConsumeShapeBox(tokens);
-    }
-
-    // margin-box is the default.
-    if (boxValue && (boxValue->ValueId() != ValueId::MarginBox || !hasShapeValue))
-    {
-      list.push_back(krys::move(boxValue));
-    }
-
-    if (list.empty())
+    if (!shape && !box)
     {
       return nullptr;
     }
 
-    return ValueList::CreateSpaceSeparated(krys::move(list));
+    // margin-box is the default beside a shape.
+    if (shape && box && HoldsAlternative<keywords::MarginBox>(*box))
+    {
+      box = null;
+    }
+    return ShapeOutsideValue::Create(
+      {css::specified::ShapeOutside::ShapeAndBox {.Shape = krys::move(shape), .Box = krys::move(box)}});
   }
 }
