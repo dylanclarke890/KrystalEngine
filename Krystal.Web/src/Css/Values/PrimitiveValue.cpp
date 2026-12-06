@@ -58,7 +58,8 @@ namespace krys::web::css
     _payload.String = krys::move(value).LeakStorage();
   }
 
-  PrimitiveValue::PrimitiveValue(Ref<calc::Value> value) noexcept : css::Value(ValueType::Primitive)
+  PrimitiveValue::PrimitiveValue(Ref<css::specified::calc::Value> value) noexcept
+      : css::Value(ValueType::Primitive)
   {
     _header.PrimitiveKind = PrimitiveKind::Calc;
     _payload.Calc = value.release();
@@ -121,7 +122,7 @@ namespace krys::web::css
     return Create(value, UnitType::Integer);
   }
 
-  Ref<PrimitiveValue> PrimitiveValue::Create(Ref<calc::Value> value) noexcept
+  Ref<PrimitiveValue> PrimitiveValue::Create(Ref<css::specified::calc::Value> value) noexcept
   {
     return AdoptRef(*new PrimitiveValue(krys::move(value)));
   }

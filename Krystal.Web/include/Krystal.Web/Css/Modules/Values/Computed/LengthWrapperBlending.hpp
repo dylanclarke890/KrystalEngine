@@ -47,11 +47,11 @@ namespace krys::web::style
       krys_debug_assert(a.IsSpecified());
       krys_debug_assert(b.IsSpecified());
 
-      auto copyCalculation = [](const T &value) -> calc::Child
+      auto copyCalculation = [](const T &value) -> css::computed::calc::Child
       {
         if (value.IsPercent())
         {
-          return calc::CreatePercentage(value._value.Value());
+          return css::computed::calc::CreatePercentage(value._value.Value());
         }
 
         if (value.IsCalculated())
@@ -60,7 +60,7 @@ namespace krys::web::style
         }
 
         krys_debug_assert(value.IsFixed());
-        return calc::CreateDimension(value._value.Value());
+        return css::computed::calc::CreateDimension(value._value.Value());
       };
 
       auto isTooDeepToBlendWithNode = [](const T &value)
@@ -70,13 +70,13 @@ namespace krys::web::style
           return false;
         }
 
-        auto treeDepth = calc::ComputeDepth(value._value.CalculationValue().GetTree());
+        auto treeDepth = css::computed::calc::ComputeDepth(value._value.CalculationValue().GetTree());
         return treeDepth > MaximumBlendTreeDepth;
       };
 
       if (context.CompositeOperation != CompositeOperation::Replace)
       {
-        return typename T::Calc {calc::Add(copyCalculation(a), copyCalculation(b))};
+        return typename T::Calc {css::computed::calc::Add(copyCalculation(a), copyCalculation(b))};
       }
 
       auto isFixedZero = [](const T &value)
@@ -116,7 +116,8 @@ namespace krys::web::style
         return typename T::Calc {copyCalculation(b)};
       }
 
-      return typename T::Calc {calc::BlendChildren(copyCalculation(a), copyCalculation(b), context.Progress)};
+      return typename T::Calc {
+        css::computed::calc::BlendChildren(copyCalculation(a), copyCalculation(b), context.Progress)};
     }
   };
 

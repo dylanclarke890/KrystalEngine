@@ -453,7 +453,7 @@ namespace krys::web
 
       auto node = ToCalcTreeNode();
       krys_debug_assert(node);
-      auto type = css::calc::GetType(*node);
+      auto type = css::specified::calc::GetType(*node);
 
       auto range = RangeForProperty(propertyId, _unit);
       auto category = CalculationCategoryForProperty(propertyId, _unit);
@@ -463,22 +463,24 @@ namespace krys::web
         return nullptr;
       }
 
-      List<css::calc::Child> sumChildren;
+      List<css::specified::calc::Child> sumChildren;
       sumChildren.push_back(krys::move(*node));
-      auto sum = css::calc::CreateChild(css::calc::Sum {.Children = krys::move(sumChildren)}, type);
+      auto sum = css::specified::calc::CreateChild(
+        css::specified::calc::Sum {.Children = krys::move(sumChildren)}, type);
 
-      return css::PrimitiveValue::Create(css::calc::Value::Create(category, range,
-                                                                  css::calc::Tree {
-                                                                    .Root = krys::move(sum),
-                                                                    .Type = type,
-                                                                    .Stage = css::calc::Stage::Specified,
-                                                                  }));
+      return css::PrimitiveValue::Create(
+        css::specified::calc::Value::Create(category, range,
+                                            css::specified::calc::Tree {
+                                              .Root = krys::move(sum),
+                                              .Type = type,
+                                              .Stage = css::specified::calc::Stage::Specified,
+                                            }));
     }
     return ToCSSValue();
   }
 
-  Maybe<css::calc::Child> CSSUnitValue::ToCalcTreeNode() const noexcept
+  Maybe<css::specified::calc::Child> CSSUnitValue::ToCalcTreeNode() const noexcept
   {
-    return css::calc::CreateNumeric(_value, _unit);
+    return css::specified::calc::CreateNumeric(_value, _unit);
   }
 }

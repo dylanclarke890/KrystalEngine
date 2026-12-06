@@ -3,7 +3,7 @@
 #include "Krystal.Web/Css/Modules/Values/NumericCategory.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"
 
-namespace krys::web::css::calc::tests
+namespace krys::web::css::specified::calc::tests
 {
   TEST_CASE("CalcType(determining types)", "[CSS][Calc][CalcType]")
   {

@@ -15,8 +15,8 @@ namespace krys::web::style::tests
 
     css::computed::LengthPercentage<> CalcLengthPercentage(double length, double percentage)
     {
-      return css::computed::LengthPercentage<>::Calc {
-        calc::Add(calc::CreateDimension(length), calc::CreatePercentage(percentage))};
+      return css::computed::LengthPercentage<>::Calc {css::computed::calc::Add(
+        css::computed::calc::CreateDimension(length), css::computed::calc::CreatePercentage(percentage))};
     }
   }
 

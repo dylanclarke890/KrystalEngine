@@ -29,7 +29,7 @@ namespace krys::web::css
   struct ComputedStyleDependencies;
 }
 
-namespace krys::web::css::calc
+namespace krys::web::css::specified::calc
 {
   struct Tree;
 

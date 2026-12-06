@@ -26,7 +26,7 @@
 #include "Krystal.Core/Utils/Apply.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/Calc/Tree.hpp"
 
-namespace krys::web::style::calc
+namespace krys::web::css::computed::calc
 {
   KRYS_NODISCARD static auto Copy(double) noexcept -> double;
 

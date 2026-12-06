@@ -43,7 +43,7 @@ namespace krys::web
   class RenderStyle;
 }
 
-namespace krys::web::style::calc
+namespace krys::web::css::computed::calc
 {
   class Value;
 }
@@ -65,7 +65,7 @@ namespace krys::web::css
   enum class UnitType : uint8;
 }
 
-namespace krys::web::css::calc
+namespace krys::web::css::specified::calc
 {
   /// @brief Boxes a `calc::Tree` along with the `css::Category` and `css::Range` used to construct it.
   class Value final : public RefCounted<Value>
@@ -79,7 +79,7 @@ namespace krys::web::css::calc
     KRYS_NODISCARD static RefPtr<Value> Parse(TokenRange &, PropertyParserState &, css::Category, css::Range,
                                               AllowedSymbols, PropertyParserOptions) noexcept;
 
-    KRYS_NODISCARD static Ref<Value> Create(const style::calc::Value &, const RenderStyle &) noexcept;
+    KRYS_NODISCARD static Ref<Value> Create(const css::computed::calc::Value &, const RenderStyle &) noexcept;
 
     KRYS_NODISCARD static Ref<Value> Create(css::Category, css::Range, calc::Tree &&) noexcept;
 
@@ -131,16 +131,17 @@ namespace krys::web::css::calc
 
     KRYS_NODISCARD double ComputeLengthPx(const ToLengthConversionData &, const SymbolTable &) const noexcept;
 
-    KRYS_NODISCARD Ref<style::calc::Value> CreateCalculationValue(NoConversionDataRequiredTag) const noexcept;
+    KRYS_NODISCARD Ref<css::computed::calc::Value>
+      CreateCalculationValue(NoConversionDataRequiredTag) const noexcept;
 
-    KRYS_NODISCARD Ref<style::calc::Value> CreateCalculationValue(NoConversionDataRequiredTag,
-                                                                  const SymbolTable &) const noexcept;
+    KRYS_NODISCARD Ref<css::computed::calc::Value> CreateCalculationValue(NoConversionDataRequiredTag,
+                                                                          const SymbolTable &) const noexcept;
 
-    KRYS_NODISCARD Ref<style::calc::Value>
+    KRYS_NODISCARD Ref<css::computed::calc::Value>
       CreateCalculationValue(const ToLengthConversionData &) const noexcept;
 
-    KRYS_NODISCARD Ref<style::calc::Value> CreateCalculationValue(const ToLengthConversionData &,
-                                                                  const SymbolTable &) const noexcept;
+    KRYS_NODISCARD Ref<css::computed::calc::Value> CreateCalculationValue(const ToLengthConversionData &,
+                                                                          const SymbolTable &) const noexcept;
 
     void CollectComputedStyleDependencies(ComputedStyleDependencies &) const noexcept;
 

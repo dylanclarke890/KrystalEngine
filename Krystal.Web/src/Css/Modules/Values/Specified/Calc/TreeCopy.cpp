@@ -26,7 +26,7 @@
 #include "Krystal.Core/Utils/Apply.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Tree.hpp"
 
-namespace krys::web::css::calc
+namespace krys::web::css::specified::calc
 {
   KRYS_NODISCARD static auto Copy(const Random::SharingType &) noexcept -> Random::SharingType;
 

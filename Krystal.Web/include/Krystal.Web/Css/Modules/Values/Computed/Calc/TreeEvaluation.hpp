@@ -32,13 +32,13 @@ namespace krys::web::style
   struct ZoomNeeded;
 }
 
-namespace krys::web::style::calc
+namespace krys::web::css::computed::calc
 {
   struct Tree;
 
   // MARK: Evaluation.
 
-  KRYS_NODISCARD double Evaluate(const Tree &, double percentResolutionLength, const ZoomFactor &) noexcept;
+  KRYS_NODISCARD double Evaluate(const Tree &, double percentResolutionLength, const style::ZoomFactor &) noexcept;
 
-  KRYS_NODISCARD double Evaluate(const Tree &, double percentResolutionLength, const ZoomNeeded &) noexcept;
+  KRYS_NODISCARD double Evaluate(const Tree &, double percentResolutionLength, const style::ZoomNeeded &) noexcept;
 }

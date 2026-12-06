@@ -21,13 +21,14 @@ namespace krys::web::css::tests
   namespace
   {
     // calc(5em): a length that needs conversion data to resolve.
-    Ref<calc::Value> CreateEmLengthCalc()
+    Ref<css::specified::calc::Value> CreateEmLengthCalc()
     {
-      return calc::Value::Create(Category::Length, All,
-                                 calc::Tree {.Root = calc::CreateNumeric(5.0, UnitType::em),
-                                             .Type = calc::Type::CreateLength(),
-                                             .Stage = calc::Stage::Specified,
-                                             .RequiresConversionData = true});
+      return css::specified::calc::Value::Create(
+        Category::Length, All,
+        css::specified::calc::Tree {.Root = css::specified::calc::CreateNumeric(5.0, UnitType::em),
+                                    .Type = css::specified::calc::Type::CreateLength(),
+                                    .Stage = css::specified::calc::Stage::Specified,
+                                    .RequiresConversionData = true});
     }
   }
 
@@ -86,12 +87,12 @@ namespace krys::web::css::tests
     REQUIRE(value->HasOneRef());
 
     {
-      css::specified::Length<> length {css::specified::Length<>::Calc {
-        calc::Value::Create(value->GetCategory(), value->GetRange(),
-                            calc::Tree {.Root = calc::CreateNumeric(5.0, UnitType::em),
-                                        .Type = calc::Type::CreateLength(),
-                                        .Stage = calc::Stage::Specified,
-                                        .RequiresConversionData = true})}};
+      css::specified::Length<> length {css::specified::Length<>::Calc {css::specified::calc::Value::Create(
+        value->GetCategory(), value->GetRange(),
+        css::specified::calc::Tree {.Root = css::specified::calc::CreateNumeric(5.0, UnitType::em),
+                                    .Type = css::specified::calc::Type::CreateLength(),
+                                    .Stage = css::specified::calc::Stage::Specified,
+                                    .RequiresConversionData = true})}};
       css::specified::Length<> sharing {css::specified::Length<>::Calc {*value}};
       CHECK(sharing.IsCalc());
       CHECK_FALSE(sharing.IsRaw());
@@ -207,13 +208,15 @@ namespace krys::web::css::tests
   TEST_CASE("PrimitiveNumeric(calc evaluation)", "[CSS][Primitives][PrimitiveNumeric]")
   {
     // calc(1in + 4px) doesn't need conversion data, so it evaluates to a raw value in the canonical unit.
-    auto absolute = css::specified::Length<>::Calc {calc::Value::Create(
+    auto absolute = css::specified::Length<>::Calc {css::specified::calc::Value::Create(
       Category::Length, All,
-      calc::Tree {.Root = calc::CreateChild(
-                    calc::Add(calc::CreateNumeric(1.0, UnitType::in), calc::CreateNumeric(4.0, UnitType::px)),
-                    calc::Type::CreateLength()),
-                  .Type = calc::Type::CreateLength(),
-                  .Stage = calc::Stage::Specified})};
+      css::specified::calc::Tree {
+        .Root = css::specified::calc::CreateChild(
+          css::specified::calc::Add(css::specified::calc::CreateNumeric(1.0, UnitType::in),
+                                    css::specified::calc::CreateNumeric(4.0, UnitType::px)),
+          css::specified::calc::Type::CreateLength()),
+        .Type = css::specified::calc::Type::CreateLength(),
+        .Stage = css::specified::calc::Stage::Specified})};
     CHECK(absolute.Evaluate(Category::Length, NoConversionDataRequiredTag {}) == 100.0);
     CHECK(EvaluateCalc(absolute, NoConversionDataRequiredTag {}, {}) == LengthRaw<> {LengthUnit::Px, 100.0});
 
@@ -226,11 +229,12 @@ namespace krys::web::css::tests
 
     // Symbols are resolved from the table.
     SymbolTable symbols {{ValueId::R, UnitType::Number, 128.0}};
-    auto symbol = css::specified::Number<>::Calc {calc::Value::Create(
+    auto symbol = css::specified::Number<>::Calc {css::specified::calc::Value::Create(
       Category::Number, All,
-      calc::Tree {.Root = calc::CreateChild(calc::Symbol {.Id = ValueId::R, .Unit = UnitType::Number}),
-                  .Type = calc::Type::CreateNumber(),
-                  .Stage = calc::Stage::Specified})};
+      css::specified::calc::Tree {.Root = css::specified::calc::CreateChild(css::specified::calc::Symbol {
+                                    .Id = ValueId::R, .Unit = UnitType::Number}),
+                                  .Type = css::specified::calc::Type::CreateNumber(),
+                                  .Stage = css::specified::calc::Stage::Specified})};
     CHECK(EvaluateCalcIfNoConversionDataRequired(css::specified::Number<> {symbol}, symbols)
           == css::specified::Number<> {128.0});
   }

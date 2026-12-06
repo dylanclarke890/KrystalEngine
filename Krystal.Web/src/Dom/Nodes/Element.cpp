@@ -4640,7 +4640,7 @@ namespace krys::web
 
   double
     Element::LookupCSSRandomBaseValue(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier,
-                                      const css::calc::RandomCachingKey &key) const noexcept
+                                      const css::specified::calc::RandomCachingKey &key) const noexcept
   {
     return const_cast<Element *>(this)
       ->EnsureElementRareData()

@@ -48,9 +48,10 @@ namespace krys::web::style
   struct ZoomNeeded;
 }
 
-namespace krys::web::style::calc
+namespace krys::web::css::computed::calc
 {
-  /// @brief Boxes a `style::calc::Tree` along with the `css::Category` and `css::Range` used to construct it.
+  /// @brief Boxes a `css::computed::calc::Tree` along with the `css::Category` and `css::Range` used to
+  /// construct it.
   class Value final : public RefCounted<Value>
   {
   private:
@@ -63,9 +64,9 @@ namespace krys::web::style::calc
 
     ~Value() noexcept;
 
-    KRYS_NODISCARD double Evaluate(double percentResolutionLength, const ZoomFactor &usedZoom) const noexcept;
+    KRYS_NODISCARD double Evaluate(double percentResolutionLength, const style::ZoomFactor &usedZoom) const noexcept;
 
-    KRYS_NODISCARD double Evaluate(double percentResolutionLength, const ZoomNeeded &) const noexcept;
+    KRYS_NODISCARD double Evaluate(double percentResolutionLength, const style::ZoomNeeded &) const noexcept;
 
     KRYS_NODISCARD css::Category GetCategory() const noexcept
     {

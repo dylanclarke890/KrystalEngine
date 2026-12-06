@@ -70,7 +70,7 @@ namespace krys::web::css::computed
 
     LengthWrapperData(uint8 opaqueType, float value, bool hasQuirk = false) noexcept;
 
-    explicit LengthWrapperData(uint8 opaqueType, Ref<style::calc::Value> &&) noexcept;
+    explicit LengthWrapperData(uint8 opaqueType, Ref<css::computed::calc::Value> &&) noexcept;
 
     LengthWrapperData(const LengthWrapperData &) noexcept;
 
@@ -100,7 +100,7 @@ namespace krys::web::css::computed
       return _floatValue;
     }
 
-    KRYS_NODISCARD style::calc::Value &CalculationValue() const noexcept;
+    KRYS_NODISCARD css::computed::calc::Value &CalculationValue() const noexcept;
 
     KRYS_NODISCARD bool IsKnownZero(LengthWrapperDataEvaluationKind) const noexcept;
 

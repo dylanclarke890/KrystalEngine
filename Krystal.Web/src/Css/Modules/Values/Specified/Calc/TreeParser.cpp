@@ -41,7 +41,7 @@
 #include <limits>
 #include <numbers>
 
-namespace krys::web::css::calc
+namespace krys::web::css::specified::calc
 {
   // MARK: - Constants
 

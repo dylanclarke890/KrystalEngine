@@ -29,7 +29,7 @@
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"
 
-namespace krys::web::css::calc
+namespace krys::web::css::specified::calc
 {
   static void CollectComputedStyleDependencies(const Child &root,
                                                ComputedStyleDependencies &dependencies) noexcept

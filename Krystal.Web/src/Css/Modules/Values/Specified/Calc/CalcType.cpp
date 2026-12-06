@@ -27,7 +27,7 @@
 #include "Krystal.Web/Css/Modules/Values/NumericCategory.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"
 
-namespace krys::web::css::calc
+namespace krys::web::css::specified::calc
 {
   Maybe<Type> Type::Add(Type type1, Type type2) noexcept
   {

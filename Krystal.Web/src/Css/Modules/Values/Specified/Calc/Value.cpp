@@ -38,7 +38,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace krys::web::css::calc
+namespace krys::web::css::specified::calc
 {
   Ref<Value> Value::Create(css::Category category, css::Range range, calc::Tree &&tree) noexcept
   {

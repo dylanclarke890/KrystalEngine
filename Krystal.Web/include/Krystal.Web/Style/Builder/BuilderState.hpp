@@ -45,7 +45,7 @@ namespace krys::web
   class StyleImage;
 }
 
-namespace krys::web::css::calc
+namespace krys::web::css::specified::calc
 {
   struct RandomCachingKey;
 }
@@ -231,7 +231,7 @@ namespace krys::web::style
 
     void SetUsesContainerUnits() noexcept;
 
-    KRYS_NODISCARD double LookupCSSRandomBaseValue(const css::calc::RandomCachingKey &,
+    KRYS_NODISCARD double LookupCSSRandomBaseValue(const css::specified::calc::RandomCachingKey &,
                                                    Maybe<css::keywords::ElementShared>) const noexcept;
 
     // Accessors for sibling information used by the sibling-count() and sibling-index() CSS functions.

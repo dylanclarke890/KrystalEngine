@@ -31,16 +31,16 @@ namespace krys::web::style::tests
       css::ParserContext context {css::ParserMode::HTMLStandard};
       css::PropertyParserState state {.Context = context};
       auto tokens = tokenizer.Tokens();
-      auto value = css::calc::Value::Parse(tokens, state, category, css::All, css::AllowedSymbols {},
-                                           css::PropertyParserOptions {});
+      auto value = css::specified::calc::Value::Parse(tokens, state, category, css::All,
+                                                      css::AllowedSymbols {}, css::PropertyParserOptions {});
       REQUIRE(value);
       return CalcType {*value};
     }
 
-    double EvaluateChild(calc::Child &&child, double percentResolutionLength = 0)
+    double EvaluateChild(css::computed::calc::Child &&child, double percentResolutionLength = 0)
     {
-      return calc::Evaluate(calc::Tree {.Root = krys::move(child)}, percentResolutionLength,
-                            ZoomFactor {1.0f, 1.0f});
+      return css::computed::calc::Evaluate(css::computed::calc::Tree {.Root = krys::move(child)},
+                                           percentResolutionLength, ZoomFactor {1.0f, 1.0f});
     }
   }
 

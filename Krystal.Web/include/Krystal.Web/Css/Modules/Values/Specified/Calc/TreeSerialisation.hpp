@@ -34,7 +34,7 @@ namespace krys::web::css
   struct SerialisationContext;
 }
 
-namespace krys::web::css::calc
+namespace krys::web::css::specified::calc
 {
   struct Child;
   struct Tree;

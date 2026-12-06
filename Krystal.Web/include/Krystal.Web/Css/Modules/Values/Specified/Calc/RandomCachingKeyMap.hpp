@@ -30,7 +30,7 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/RandomCachingKey.hpp"
 #include <random>
 
-namespace krys::web::css::calc
+namespace krys::web::css::specified::calc
 {
   class RandomCachingKeyMap final : public RefCounted<RandomCachingKeyMap>
   {

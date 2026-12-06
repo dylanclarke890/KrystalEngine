@@ -38,9 +38,9 @@
 #include <numeric>
 #include <ranges>
 
-namespace krys::web::css::calc
+namespace krys::web::css::specified::calc
 {
-  // This file contains an implementation of math operations used by calc::Tree and style::calc::Tree.
+  // This file contains an implementation of math operations used by calc::Tree and css::computed::calc::Tree.
 
   template <typename Range>
   concept FloatingPointRange =

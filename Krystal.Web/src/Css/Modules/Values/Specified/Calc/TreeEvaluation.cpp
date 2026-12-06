@@ -35,7 +35,7 @@
 #include "Krystal.Web/Style/AnchorPositionEvaluator.hpp"
 #include "Krystal.Web/Style/Builder/BuilderState.hpp"
 
-namespace krys::web::css::calc
+namespace krys::web::css::specified::calc
 {
   static auto Evaluate(const keywords::None &, const EvaluationOptions &) noexcept -> Maybe<keywords::None>;
 

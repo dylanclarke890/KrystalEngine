@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 
-namespace krys::web::style::calc
+namespace krys::web::css::computed::calc
 {
   struct Tree;
 

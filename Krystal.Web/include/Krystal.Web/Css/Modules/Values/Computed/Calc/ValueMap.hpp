@@ -34,7 +34,7 @@
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/Calc/Value.hpp"
 
-namespace krys::web::style::calc
+namespace krys::web::css::computed::calc
 {
   /// @brief Maps integer handles to calculation values, so that a calculated length fits in the 32 bits of a
   /// float. Each handle carries its own reference count.

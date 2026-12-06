@@ -34,40 +34,44 @@ namespace krys::web::style
 {
   // MARK: - Conversion to `calc::Child`.
 
-  KRYS_NODISCARD inline calc::Child CopyCalculation(const Ref<calc::Value> &value) noexcept
+  KRYS_NODISCARD inline css::computed::calc::Child
+    CopyCalculation(const Ref<css::computed::calc::Value> &value) noexcept
   {
     return value->CopyRoot();
   }
 
-  KRYS_NODISCARD inline calc::Child CopyCalculation(const css::computed::Calc auto &value) noexcept
+  KRYS_NODISCARD inline css::computed::calc::Child
+    CopyCalculation(const css::computed::Calc auto &value) noexcept
   {
     return value.Calculation().CopyRoot();
   }
 
   template <auto R, typename V>
-  KRYS_NODISCARD calc::Child CopyCalculation(const css::computed::Number<R, V> &value) noexcept
+  KRYS_NODISCARD css::computed::calc::Child CopyCalculation(const css::computed::Number<R, V> &value) noexcept
   {
-    return calc::CreateNumber(value.Value);
+    return css::computed::calc::CreateNumber(value.Value);
   }
 
   template <auto R, typename V>
-  KRYS_NODISCARD calc::Child CopyCalculation(const css::computed::Percentage<R, V> &value) noexcept
+  KRYS_NODISCARD css::computed::calc::Child
+    CopyCalculation(const css::computed::Percentage<R, V> &value) noexcept
   {
-    return calc::CreatePercentage(value.Value);
+    return css::computed::calc::CreatePercentage(value.Value);
   }
 
   template <auto R, typename V>
-  KRYS_NODISCARD calc::Child CopyCalculation(const css::computed::Length<R, V> &value) noexcept
+  KRYS_NODISCARD css::computed::calc::Child CopyCalculation(const css::computed::Length<R, V> &value) noexcept
   {
-    return calc::CreateDimension(value.UnresolvedValue());
+    return css::computed::calc::CreateDimension(value.UnresolvedValue());
   }
 
-  KRYS_NODISCARD inline calc::Child CopyCalculation(const css::computed::Numeric auto &value) noexcept
+  KRYS_NODISCARD inline css::computed::calc::Child
+    CopyCalculation(const css::computed::Numeric auto &value) noexcept
   {
-    return calc::CreateDimension(value.Value);
+    return css::computed::calc::CreateDimension(value.Value);
   }
 
-  KRYS_NODISCARD inline calc::Child
+  KRYS_NODISCARD inline css::computed::calc::Child
     CopyCalculation(const css::computed::DimensionPercentageNumeric auto &value) noexcept
   {
     return krys::SwitchOn(value, [](const auto &alternative) { return CopyCalculation(alternative); });

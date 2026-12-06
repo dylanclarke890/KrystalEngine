@@ -28,7 +28,7 @@
 
 #include "Krystal.Core/Numeric.hpp"
 
-namespace krys::web::css::calc
+namespace krys::web::css::specified::calc
 {
   // Don't change these values; parsing uses them.
   enum class Operator : uint8

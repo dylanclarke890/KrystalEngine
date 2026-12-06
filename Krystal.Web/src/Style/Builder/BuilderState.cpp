@@ -296,7 +296,7 @@ namespace krys::web::style
   }
 
   double
-    BuilderState::LookupCSSRandomBaseValue(const css::calc::RandomCachingKey &key,
+    BuilderState::LookupCSSRandomBaseValue(const css::specified::calc::RandomCachingKey &key,
                                            Maybe<css::keywords::ElementShared> elementShared) const noexcept
   {
     if (!elementShared)

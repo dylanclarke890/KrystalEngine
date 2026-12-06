@@ -16,7 +16,8 @@ namespace krys::web::style::tests
     template <typename T>
     T CalcOf(double dimension, double percentage)
     {
-      return T {calc::Add(calc::CreateDimension(dimension), calc::CreatePercentage(percentage))};
+      return T {css::computed::calc::Add(css::computed::calc::CreateDimension(dimension),
+                                         css::computed::calc::CreatePercentage(percentage))};
     }
   }
 

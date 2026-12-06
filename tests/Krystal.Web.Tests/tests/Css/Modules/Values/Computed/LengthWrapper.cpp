@@ -31,15 +31,17 @@ namespace krys::web::style::tests
 
     TestSize::Calc CalcOf(double length, double percentage)
     {
-      return TestSize::Calc {calc::Add(calc::CreateDimension(length), calc::CreatePercentage(percentage))};
+      return TestSize::Calc {css::computed::calc::Add(css::computed::calc::CreateDimension(length),
+                                                      css::computed::calc::CreatePercentage(percentage))};
     }
   }
 
   TEST_CASE("Style calc ValueMap", "[Style][Calc][ValueMap]")
   {
-    auto &map = calc::ValueMap::CalculationValues();
-    auto value =
-      calc::Value::Create(css::Category::Length, css::All, calc::Tree {.Root = calc::CreateDimension(1)});
+    auto &map = css::computed::calc::ValueMap::CalculationValues();
+    auto value = css::computed::calc::Value::Create(
+      css::Category::Length, css::All,
+      css::computed::calc::Tree {.Root = css::computed::calc::CreateDimension(1)});
 
     auto first = map.Insert(ShareRef(*value));
     auto second = map.Insert(ShareRef(*value));
@@ -69,9 +71,11 @@ namespace krys::web::style::tests
     CHECK(css::computed::LengthWrapperData {1, 0.0f}.IsKnownZero(
       css::computed::LengthWrapperDataEvaluationKind::Percentage));
 
-    auto value = calc::Value::Create(
+    auto value = css::computed::calc::Value::Create(
       css::Category::LengthPercentage, css::All,
-      calc::Tree {.Root = calc::Add(calc::CreateDimension(10), calc::CreatePercentage(50))});
+      css::computed::calc::Tree {.Root =
+                                   css::computed::calc::Add(css::computed::calc::CreateDimension(10),
+                                                            css::computed::calc::CreatePercentage(50))});
     css::computed::LengthWrapperData calculated {3, ShareRef(*value)};
     CHECK(&calculated.CalculationValue() == value.get());
 

@@ -37,7 +37,7 @@
 #include <cmath>
 #include <utility>
 
-namespace krys::web::css::calc
+namespace krys::web::css::specified::calc
 {
   namespace
   {

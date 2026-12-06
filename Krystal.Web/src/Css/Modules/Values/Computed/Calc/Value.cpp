@@ -37,7 +37,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace krys::web::style::calc
+namespace krys::web::css::computed::calc
 {
   Ref<Value> Value::Create(css::Category category, css::Range range, calc::Tree &&tree) noexcept
   {
@@ -51,7 +51,7 @@ namespace krys::web::style::calc
 
   Value::~Value() noexcept = default;
 
-  double Value::Evaluate(double percentResolutionLength, const ZoomFactor &usedZoom) const noexcept
+  double Value::Evaluate(double percentResolutionLength, const style::ZoomFactor &usedZoom) const noexcept
   {
     auto result = calc::Evaluate(_tree, percentResolutionLength, usedZoom);
     if (std::isnan(result))
@@ -61,7 +61,7 @@ namespace krys::web::style::calc
     return std::clamp(result, _range.Min, _range.Max);
   }
 
-  double Value::Evaluate(double percentResolutionLength, const ZoomNeeded &zoomNeeded) const noexcept
+  double Value::Evaluate(double percentResolutionLength, const style::ZoomNeeded &zoomNeeded) const noexcept
   {
     auto result = calc::Evaluate(_tree, percentResolutionLength, zoomNeeded);
     if (std::isnan(result))

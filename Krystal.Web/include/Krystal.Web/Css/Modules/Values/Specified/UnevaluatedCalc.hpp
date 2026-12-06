@@ -39,7 +39,7 @@ namespace krys::web::style
   class BuilderState;
 }
 
-namespace krys::web::css::calc
+namespace krys::web::css::specified::calc
 {
   class Value;
 }

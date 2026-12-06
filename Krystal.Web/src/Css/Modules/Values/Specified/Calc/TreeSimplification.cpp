@@ -45,7 +45,7 @@
 #include <array>
 #include <utility>
 
-namespace krys::web::css::calc
+namespace krys::web::css::specified::calc
 {
   static auto CopyAndSimplify(const Random::SharingType &, const SimplificationOptions &) noexcept
     -> Random::SharingType;
@@ -537,7 +537,7 @@ namespace krys::web::css::calc
     // 1.1. If root is a percentage that will be resolved against another value, and there is enough
     // information available to resolve it, do so, and express the resulting numeric value in the appropriate
     // canonical unit. Return the value.
-    // NOTE: Handled by the style::calc::Tree / style::calc::Value types at use time.
+    // NOTE: Handled by the css::computed::calc::Tree / css::computed::calc::Value types at use time.
     return null;
   }
 

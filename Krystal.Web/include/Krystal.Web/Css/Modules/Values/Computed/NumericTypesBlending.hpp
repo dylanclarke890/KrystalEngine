@@ -130,7 +130,7 @@ namespace krys::web::style
       {
         if (context.CompositeOperation != CompositeOperation::Replace)
         {
-          return Calc {calc::Add(CopyCalculation(from), CopyCalculation(to))};
+          return Calc {css::computed::calc::Add(CopyCalculation(from), CopyCalculation(to))};
         }
 
         bool fromIsZero = from.IsKnownZero();
@@ -165,7 +165,8 @@ namespace krys::web::style
           return style::Blend(get<Percentage>(from), Percentage(0_css_percentage), context);
         }
 
-        return Calc {calc::BlendChildren(CopyCalculation(from), CopyCalculation(to), context.Progress)};
+        return Calc {
+          css::computed::calc::BlendChildren(CopyCalculation(from), CopyCalculation(to), context.Progress)};
       }
 
       if (!context.Progress && context.IsReplace())

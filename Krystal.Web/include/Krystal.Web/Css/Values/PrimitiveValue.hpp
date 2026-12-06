@@ -11,7 +11,7 @@
 #include "Krystal.Web/Css/Values/Value.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
-namespace krys::web::css::calc
+namespace krys::web::css::specified::calc
 {
   class Value;
 }
@@ -42,7 +42,7 @@ namespace krys::web::css
       css::ValueId ValueId;
       double Number;
       StringAtomStorage String;
-      const calc::Value *Calc;
+      const css::specified::calc::Value *Calc;
     } _payload;
 
   public:
@@ -56,7 +56,7 @@ namespace krys::web::css
     /// @brief An `<integer>`.
     KRYS_NODISCARD static Ref<PrimitiveValue> CreateInteger(double value) noexcept;
 
-    KRYS_NODISCARD static Ref<PrimitiveValue> Create(Ref<calc::Value> value) noexcept;
+    KRYS_NODISCARD static Ref<PrimitiveValue> Create(Ref<css::specified::calc::Value> value) noexcept;
 
     /// @brief A keyword, from the static pool.
     /// @note Defined in ValuePool.hpp.
@@ -131,7 +131,7 @@ namespace krys::web::css
     }
 
     /// @brief The `calc()`, or null if this isn't one.
-    KRYS_NODISCARD const calc::Value *CalcValue() const noexcept
+    KRYS_NODISCARD const css::specified::calc::Value *CalcValue() const noexcept
     {
       return IsCalc() ? _payload.Calc : nullptr;
     }
@@ -384,7 +384,7 @@ namespace krys::web::css
     /// @pre @p kind is `String`, `CustomIdent` or `FontFamily`.
     PrimitiveValue(CSSOMStringAtom value, PrimitiveKind kind) noexcept;
 
-    explicit PrimitiveValue(Ref<calc::Value> value) noexcept;
+    explicit PrimitiveValue(Ref<css::specified::calc::Value> value) noexcept;
 
     PrimitiveValue(StaticValueTag, css::ValueId keyword) noexcept;
 

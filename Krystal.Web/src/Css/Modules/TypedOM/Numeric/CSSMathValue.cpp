@@ -38,18 +38,19 @@ namespace krys::web
       return nullptr;
     }
 
-    auto type = css::calc::GetType(*node);
+    auto type = css::specified::calc::GetType(*node);
     auto category = type.CalculationCategory();
     if (!category)
     {
       return nullptr;
     }
 
-    return css::PrimitiveValue::Create(css::calc::Value::Create(*category, css::All,
-                                                                css::calc::Tree {
-                                                                  .Root = krys::move(*node),
-                                                                  .Type = type,
-                                                                  .Stage = css::calc::Stage::Specified,
-                                                                }));
+    return css::PrimitiveValue::Create(
+      css::specified::calc::Value::Create(*category, css::All,
+                                          css::specified::calc::Tree {
+                                            .Root = krys::move(*node),
+                                            .Type = type,
+                                            .Stage = css::specified::calc::Stage::Specified,
+                                          }));
   }
 }

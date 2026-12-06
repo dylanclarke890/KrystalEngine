@@ -117,16 +117,16 @@ namespace krys::web::style
 #pragma region Calculation
 
   template <typename Result>
-  struct Evaluation<Ref<calc::Value>, Result>
+  struct Evaluation<Ref<css::computed::calc::Value>, Result>
   {
-    KRYS_NODISCARD Result operator()(const Ref<calc::Value> &calculation, Result referenceLength,
-                                     ZoomFactor usedZoom) noexcept
+    KRYS_NODISCARD Result operator()(const Ref<css::computed::calc::Value> &calculation,
+                                     Result referenceLength, ZoomFactor usedZoom) noexcept
     {
       return Result(calculation->Evaluate(referenceLength, usedZoom));
     }
 
-    KRYS_NODISCARD Result operator()(const Ref<calc::Value> &calculation, Result referenceLength,
-                                     ZoomNeeded token) noexcept
+    KRYS_NODISCARD Result operator()(const Ref<css::computed::calc::Value> &calculation,
+                                     Result referenceLength, ZoomNeeded token) noexcept
     {
       return Result(calculation->Evaluate(referenceLength, token));
     }
@@ -413,7 +413,8 @@ namespace krys::web::style
         }
 
         // Turn this into a calc expression: `calc(100% - value)`.
-        return Calc {calc::Subtract(calc::CreatePercentage(100), CopyCalculation(dimension))};
+        return Calc {css::computed::calc::Subtract(css::computed::calc::CreatePercentage(100),
+                                                   CopyCalculation(dimension))};
       },
       [&](const Percentage &percentage) -> Result
       {
@@ -423,7 +424,8 @@ namespace krys::web::style
       [&](const Calc &calculation) -> Result
       {
         // Turn this into a calc expression: `calc(100% - value)`.
-        return Calc {calc::Subtract(calc::CreatePercentage(100), CopyCalculation(calculation))};
+        return Calc {css::computed::calc::Subtract(css::computed::calc::CreatePercentage(100),
+                                                   CopyCalculation(calculation))};
       });
   }
 
@@ -470,7 +472,8 @@ namespace krys::web::style
         [&](const auto &alternative) -> Result
         {
           // Otherwise, turn this into a calc expression: `calc(100% - b)`.
-          return CalcResult {calc::Subtract(calc::CreatePercentage(100), CopyCalculation(alternative))};
+          return CalcResult {css::computed::calc::Subtract(css::computed::calc::CreatePercentage(100),
+                                                           CopyCalculation(alternative))};
         });
     }
 
@@ -487,7 +490,8 @@ namespace krys::web::style
         [&](const auto &alternative) -> Result
         {
           // Otherwise, turn this into a calc expression: `calc(100% - a)`.
-          return CalcResult {calc::Subtract(calc::CreatePercentage(100), CopyCalculation(alternative))};
+          return CalcResult {css::computed::calc::Subtract(css::computed::calc::CreatePercentage(100),
+                                                           CopyCalculation(alternative))};
         });
     }
 
@@ -499,7 +503,8 @@ namespace krys::web::style
 
     // Otherwise, turn this into a calc expression: `calc(100% - (a + b))`.
     return CalcResult {
-      calc::Subtract(calc::CreatePercentage(100), calc::Add(CopyCalculation(a), CopyCalculation(b)))};
+      css::computed::calc::Subtract(css::computed::calc::CreatePercentage(100),
+                                    css::computed::calc::Add(CopyCalculation(a), CopyCalculation(b)))};
   }
 
 #pragma endregion

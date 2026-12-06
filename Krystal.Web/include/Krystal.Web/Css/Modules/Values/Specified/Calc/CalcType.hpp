@@ -34,7 +34,7 @@ namespace krys::web::css
   enum class UnitType : uint8;
 }
 
-namespace krys::web::css::calc
+namespace krys::web::css::specified::calc
 {
   /// @see https://drafts.css-houdini.org/css-typed-om-1/#cssnumericvalue-base-type
   enum class BaseType : uint8

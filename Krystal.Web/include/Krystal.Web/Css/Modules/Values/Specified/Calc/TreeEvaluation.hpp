@@ -36,7 +36,7 @@ namespace krys::web::css
   enum class Category : uint8;
 }
 
-namespace krys::web::css::calc
+namespace krys::web::css::specified::calc
 {
   struct Anchor;
   struct Tree;

@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Css/Modules/Values/Computed/Calc/ValueMap.hpp"
 
-namespace krys::web::style::calc
+namespace krys::web::css::computed::calc
 {
   ValueMap::ValueMap() noexcept = default;
 

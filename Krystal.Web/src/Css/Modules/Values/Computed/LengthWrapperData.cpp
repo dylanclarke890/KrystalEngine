@@ -29,28 +29,28 @@
 
 namespace krys::web::css::computed
 {
-  LengthWrapperData::LengthWrapperData(uint8 opaqueType, Ref<style::calc::Value> &&value) noexcept
+  LengthWrapperData::LengthWrapperData(uint8 opaqueType, Ref<css::computed::calc::Value> &&value) noexcept
       : _opaqueType {opaqueType}, _kind {LengthWrapperDataKind::Calculation}
   {
-    _calculationValueHandle = style::calc::ValueMap::CalculationValues().Insert(krys::move(value));
+    _calculationValueHandle = css::computed::calc::ValueMap::CalculationValues().Insert(krys::move(value));
   }
 
-  style::calc::Value &LengthWrapperData::CalculationValue() const noexcept
+  css::computed::calc::Value &LengthWrapperData::CalculationValue() const noexcept
   {
     krys_debug_assert(_kind == LengthWrapperDataKind::Calculation);
-    return style::calc::ValueMap::CalculationValues().Get(_calculationValueHandle);
+    return css::computed::calc::ValueMap::CalculationValues().Get(_calculationValueHandle);
   }
 
   void LengthWrapperData::AddRef() const noexcept
   {
     krys_debug_assert(_kind == LengthWrapperDataKind::Calculation);
-    style::calc::ValueMap::CalculationValues().AddRef(_calculationValueHandle);
+    css::computed::calc::ValueMap::CalculationValues().AddRef(_calculationValueHandle);
   }
 
   void LengthWrapperData::SubRef() const noexcept
   {
     krys_debug_assert(_kind == LengthWrapperDataKind::Calculation);
-    style::calc::ValueMap::CalculationValues().SubRef(_calculationValueHandle);
+    css::computed::calc::ValueMap::CalculationValues().SubRef(_calculationValueHandle);
   }
 
   float LengthWrapperData::NonNanCalculatedValue(float maxValue,

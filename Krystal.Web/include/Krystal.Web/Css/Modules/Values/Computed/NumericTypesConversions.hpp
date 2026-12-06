@@ -420,7 +420,7 @@ namespace krys::web::style
                  const RenderStyle &style) noexcept
     {
       return typename css::specified::AnglePercentage<R, V>::Calc {
-        css::calc::Value::Create(value.Calculation(), style)};
+        css::specified::calc::Value::Create(value.Calculation(), style)};
     }
   };
 
@@ -432,7 +432,7 @@ namespace krys::web::style
                  const RenderStyle &style) noexcept
     {
       return typename css::specified::LengthPercentage<R, V>::Calc {
-        css::calc::Value::Create(value.Calculation(), style)};
+        css::specified::calc::Value::Create(value.Calculation(), style)};
     }
   };
 
@@ -452,7 +452,7 @@ namespace krys::web::style
           -> css::specified::AnglePercentage<R, V>
         {
           return typename css::specified::AnglePercentage<R, V>::Calc {
-            css::calc::Value::Create(calculation.Calculation(), style)};
+            css::specified::calc::Value::Create(calculation.Calculation(), style)};
         });
     }
   };
@@ -486,7 +486,7 @@ namespace krys::web::style
           -> css::specified::LengthPercentage<R, V>
         {
           return typename css::specified::LengthPercentage<R, V>::Calc {
-            css::calc::Value::Create(calculation.Calculation(), style)};
+            css::specified::calc::Value::Create(calculation.Calculation(), style)};
         });
     }
   };
@@ -530,7 +530,7 @@ namespace krys::web::style
       // NOTE: Simplification is needed here for the case of the user using the Typed CSSOM
       // to explicitly specify a CSSMath* value for a specified value.
 
-      Ref<css::calc::Value> simplifiedCalc = value.Calc().CopySimplified(rest...);
+      Ref<css::specified::calc::Value> simplifiedCalc = value.Calc().CopySimplified(rest...);
 
       // FIXME: This ASSERT and the following extra cases for the dimension and Category::Percentage
       // should go away once the typed CSSOM learns to set the correct category when creating internal
@@ -548,7 +548,7 @@ namespace krys::web::style
 
       if (simplifiedCalc->GetCategory() == css::Category::Percentage)
       {
-        if (krys::HoldsAlternative<css::calc::Percentage>(simplifiedCalc->GetTree().Root))
+        if (krys::HoldsAlternative<css::specified::calc::Percentage>(simplifiedCalc->GetTree().Root))
         {
           const double resolved = simplifiedCalc->DoubleValue(rest...);
           return Canonicalize(TPercentageRaw {resolved}, std::forward<Rest>(rest)...);
@@ -563,7 +563,7 @@ namespace krys::web::style
         return Canonicalize(TDimensionRaw {To::Dimension::Unit, resolved}, std::forward<Rest>(rest)...);
       }
 
-      if (krys::HoldsAlternative<css::calc::Percentage>(simplifiedCalc->GetTree().Root))
+      if (krys::HoldsAlternative<css::specified::calc::Percentage>(simplifiedCalc->GetTree().Root))
       {
         const double resolved = simplifiedCalc->DoubleValue(rest...);
         return Canonicalize(TPercentageRaw {resolved}, std::forward<Rest>(rest)...);

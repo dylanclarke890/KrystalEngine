@@ -5282,11 +5282,11 @@ namespace krys::web
     ProcessColorScheme(colorSchemeString);
   }
 
-  double Document::LookupCSSRandomBaseValue(const css::calc::RandomCachingKey &key) const noexcept
+  double Document::LookupCSSRandomBaseValue(const css::specified::calc::RandomCachingKey &key) const noexcept
   {
     if (!_randomCachingKeyMap)
     {
-      _randomCachingKeyMap = css::calc::RandomCachingKeyMap::Create();
+      _randomCachingKeyMap = css::specified::calc::RandomCachingKeyMap::Create();
     }
     return _randomCachingKeyMap->LookupCSSRandomBaseValue(key);
   }

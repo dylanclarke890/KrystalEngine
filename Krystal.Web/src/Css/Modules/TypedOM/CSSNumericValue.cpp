@@ -78,7 +78,7 @@ namespace krys::web
   }
 
   KRYS_NODISCARD static ExceptionOr<List<Ref<CSSNumericValue>>>
-    ReifyMathExpressions(const css::calc::Children &nodes) noexcept
+    ReifyMathExpressions(const css::specified::calc::Children &nodes) noexcept
   {
     List<Ref<CSSNumericValue>> values;
     values.reserve(nodes.size());
@@ -90,77 +90,78 @@ namespace krys::web
     return values;
   }
 
-  template <css::calc::Numeric T>
+  template <css::specified::calc::Numeric T>
   KRYS_NODISCARD static ExceptionOr<Ref<CSSNumericValue>> ReifyMathExpression(const T &root) noexcept
   {
-    return ConvertToExceptionOrNumericValue(CSSUnitValue::Create(root.Value, css::calc::ToUnit(root)));
+    return ConvertToExceptionOrNumericValue(
+      CSSUnitValue::Create(root.Value, css::specified::calc::ToUnit(root)));
   }
 
   KRYS_NODISCARD static ExceptionOr<Ref<CSSNumericValue>>
-    ReifyMathExpression(const css::calc::Symbol &) noexcept
+    ReifyMathExpression(const css::specified::calc::Symbol &) noexcept
   {
     // CSS Typed OM doesn't currently support unresolved symbols.
     return Exception {ExceptionCode::UnknownError};
   }
 
   KRYS_NODISCARD static ExceptionOr<Ref<CSSNumericValue>>
-    ReifyMathExpression(const css::calc::SiblingCount &) noexcept
+    ReifyMathExpression(const css::specified::calc::SiblingCount &) noexcept
   {
     // CSS Typed OM doesn't currently support unresolved sibling-count() functions.
     return Exception {ExceptionCode::UnknownError};
   }
 
   KRYS_NODISCARD static ExceptionOr<Ref<CSSNumericValue>>
-    ReifyMathExpression(const css::calc::SiblingIndex &) noexcept
+    ReifyMathExpression(const css::specified::calc::SiblingIndex &) noexcept
   {
     // CSS Typed OM doesn't currently support unresolved sibling-index() functions.
     return Exception {ExceptionCode::UnknownError};
   }
 
   KRYS_NODISCARD static ExceptionOr<Ref<CSSNumericValue>>
-    ReifyMathExpression(const css::calc::IndirectNode<css::calc::Sum> &root) noexcept
+    ReifyMathExpression(const css::specified::calc::IndirectNode<css::specified::calc::Sum> &root) noexcept
   {
     KRYS_CSS_NUMERIC_RETURN_IF_EXCEPTION(values, ReifyMathExpressions(root->Children));
     return ConvertToExceptionOrNumericValue(CSSMathSum::Create(krys::move(values)));
   }
 
-  KRYS_NODISCARD static ExceptionOr<Ref<CSSNumericValue>>
-    ReifyMathExpression(const css::calc::IndirectNode<css::calc::Product> &root) noexcept
+  KRYS_NODISCARD static ExceptionOr<Ref<CSSNumericValue>> ReifyMathExpression(
+    const css::specified::calc::IndirectNode<css::specified::calc::Product> &root) noexcept
   {
     KRYS_CSS_NUMERIC_RETURN_IF_EXCEPTION(values, ReifyMathExpressions(root->Children));
     return ConvertToExceptionOrNumericValue(CSSMathProduct::Create(krys::move(values)));
   }
 
   KRYS_NODISCARD static ExceptionOr<Ref<CSSNumericValue>>
-    ReifyMathExpression(const css::calc::IndirectNode<css::calc::Negate> &root) noexcept
+    ReifyMathExpression(const css::specified::calc::IndirectNode<css::specified::calc::Negate> &root) noexcept
   {
     KRYS_CSS_NUMERIC_RETURN_IF_EXCEPTION(child, CSSNumericValue::ReifyMathExpression(root->A));
     return ConvertToExceptionOrNumericValue(CSSMathNegate::Create(krys::move(child)));
   }
 
   KRYS_NODISCARD static ExceptionOr<Ref<CSSNumericValue>>
-    ReifyMathExpression(const css::calc::IndirectNode<css::calc::Invert> &root) noexcept
+    ReifyMathExpression(const css::specified::calc::IndirectNode<css::specified::calc::Invert> &root) noexcept
   {
     KRYS_CSS_NUMERIC_RETURN_IF_EXCEPTION(child, CSSNumericValue::ReifyMathExpression(root->A));
     return ConvertToExceptionOrNumericValue(CSSMathInvert::Create(krys::move(child)));
   }
 
   KRYS_NODISCARD static ExceptionOr<Ref<CSSNumericValue>>
-    ReifyMathExpression(const css::calc::IndirectNode<css::calc::Min> &root) noexcept
+    ReifyMathExpression(const css::specified::calc::IndirectNode<css::specified::calc::Min> &root) noexcept
   {
     KRYS_CSS_NUMERIC_RETURN_IF_EXCEPTION(values, ReifyMathExpressions(root->Children));
     return ConvertToExceptionOrNumericValue(CSSMathMin::Create(krys::move(values)));
   }
 
   KRYS_NODISCARD static ExceptionOr<Ref<CSSNumericValue>>
-    ReifyMathExpression(const css::calc::IndirectNode<css::calc::Max> &root) noexcept
+    ReifyMathExpression(const css::specified::calc::IndirectNode<css::specified::calc::Max> &root) noexcept
   {
     KRYS_CSS_NUMERIC_RETURN_IF_EXCEPTION(values, ReifyMathExpressions(root->Children));
     return ConvertToExceptionOrNumericValue(CSSMathMax::Create(krys::move(values)));
   }
 
   KRYS_NODISCARD static ExceptionOr<Ref<CSSNumericValue>>
-    ReifyMathExpression(const css::calc::IndirectNode<css::calc::Clamp> &root) noexcept
+    ReifyMathExpression(const css::specified::calc::IndirectNode<css::specified::calc::Clamp> &root) noexcept
   {
     KRYS_CSS_NUMERIC_RETURN_IF_EXCEPTION(min, CSSNumericValue::ReifyMathExpression(root->Min));
     KRYS_CSS_NUMERIC_RETURN_IF_EXCEPTION(val, CSSNumericValue::ReifyMathExpression(root->Val));
@@ -171,26 +172,27 @@ namespace krys::web
 
   template <typename TOp>
   KRYS_NODISCARD static ExceptionOr<Ref<CSSNumericValue>>
-    ReifyMathExpression(const css::calc::IndirectNode<TOp> &) noexcept
+    ReifyMathExpression(const css::specified::calc::IndirectNode<TOp> &) noexcept
   {
     return Exception {ExceptionCode::UnknownError};
   }
 
-  ExceptionOr<Ref<CSSNumericValue>> CSSNumericValue::ReifyMathExpression(const css::calc::Tree &tree) noexcept
+  ExceptionOr<Ref<CSSNumericValue>>
+    CSSNumericValue::ReifyMathExpression(const css::specified::calc::Tree &tree) noexcept
   {
     return CSSNumericValue::ReifyMathExpression(tree.Root);
   }
 
   ExceptionOr<Ref<CSSNumericValue>>
-    CSSNumericValue::ReifyMathExpression(const css::calc::Child &root) noexcept
+    CSSNumericValue::ReifyMathExpression(const css::specified::calc::Child &root) noexcept
   {
     return root.SwitchOn([](const auto &child) { return web::ReifyMathExpression(child); });
   }
 
   ExceptionOr<Ref<CSSNumericValue>>
-    CSSNumericValue::ReifyMathExpression(const css::calc::ChildOrNone &root) noexcept
+    CSSNumericValue::ReifyMathExpression(const css::specified::calc::ChildOrNone &root) noexcept
   {
-    return root.SwitchOn([](const css::calc::Child &child) -> ExceptionOr<Ref<CSSNumericValue>>
+    return root.SwitchOn([](const css::specified::calc::Child &child) -> ExceptionOr<Ref<CSSNumericValue>>
                          { return CSSNumericValue::ReifyMathExpression(child); },
                          [](const css::keywords::None &) -> ExceptionOr<Ref<CSSNumericValue>>
                          { return Exception {ExceptionCode::UnknownError}; });
@@ -613,21 +615,21 @@ namespace krys::web
           auto parserState = css::PropertyParserState {
             .Context = parserContext,
           };
-          auto parserOptions = css::calc::ParserOptions {
+          auto parserOptions = css::specified::calc::ParserOptions {
             .Category = css::Category::LengthPercentage,
             .Range = css::All,
             .AllowedSymbols = {},
             .PropertyOptions = {},
           };
-          auto simplificationOptions = css::calc::SimplificationOptions {
+          auto simplificationOptions = css::specified::calc::SimplificationOptions {
             .Category = css::Category::LengthPercentage,
             .Range = css::All,
             .ConversionData = null,
             .SymbolTable = {},
             .AllowZeroValueLengthRemovalFromSum = false,
           };
-          auto tree = css::calc::ParseAndSimplify(componentValueRange, parserState, parserOptions,
-                                                  simplificationOptions);
+          auto tree = css::specified::calc::ParseAndSimplify(componentValueRange, parserState, parserOptions,
+                                                             simplificationOptions);
           if (!tree)
           {
             return Exception {ExceptionCode::SyntaxError, u8"Failed to parse CSS text"};

@@ -462,7 +462,8 @@ namespace krys::web::css::parse_property
       // The explicit check for calc() is unfortunate. This is ensuring that we only fail
       // parsing if there is a length, but it fails the range check.
       if (token.Type() == TokenType::Dimension || token.Type() == TokenType::Number
-          || (token.Type() == TokenType::Function && calc::IsCalcFunction(token.FunctionId())))
+          || (token.Type() == TokenType::Function
+              && css::specified::calc::IsCalcFunction(token.FunctionId())))
       {
         blur = MetaConsumer<css::specified::Length<NonNegativeUnzoomed>>::Consume(rangeCopy, state);
         if (!blur)

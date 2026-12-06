@@ -5,7 +5,7 @@
 #include "Krystal.Web/Css/Values/Units.hpp"
 #include <utility>
 
-namespace krys::web::css::calc::tests
+namespace krys::web::css::specified::calc::tests
 {
   /// @brief A numeric leaf of @p value in @p unit.
   KRYS_NODISCARD inline Child Num(double value, UnitType unit = UnitType::Number)

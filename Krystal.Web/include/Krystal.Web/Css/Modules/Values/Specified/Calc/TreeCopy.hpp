@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 
-namespace krys::web::css::calc
+namespace krys::web::css::specified::calc
 {
   struct AnchorSide;
   struct Tree;

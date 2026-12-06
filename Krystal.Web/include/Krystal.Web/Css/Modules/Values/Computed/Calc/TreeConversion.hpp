@@ -40,12 +40,12 @@ namespace krys::web::css
   enum class Category : uint8;
 }
 
-namespace krys::web::css::calc
+namespace krys::web::css::specified::calc
 {
   struct Tree;
 }
 
-namespace krys::web::style::calc
+namespace krys::web::css::computed::calc
 {
   struct Tree;
 
@@ -76,9 +76,9 @@ namespace krys::web::style::calc
     css::SymbolTable SymbolTable;
   };
 
-  /// @brief Converts from `style::calc::Tree` to `css::calc::Tree`.
-  KRYS_NODISCARD css::calc::Tree ToCSS(const Tree &, const ToCSSOptions &) noexcept;
+  /// @brief Converts from `css::computed::calc::Tree` to `css::specified::calc::Tree`.
+  KRYS_NODISCARD css::specified::calc::Tree ToCSS(const Tree &, const ToCSSOptions &) noexcept;
 
-  /// @brief Converts from `css::calc::Tree` to `style::calc::Tree`.
-  KRYS_NODISCARD Tree ToStyle(const css::calc::Tree &, const ToStyleOptions &) noexcept;
+  /// @brief Converts from `css::specified::calc::Tree` to `css::computed::calc::Tree`.
+  KRYS_NODISCARD Tree ToStyle(const css::specified::calc::Tree &, const ToStyleOptions &) noexcept;
 }

@@ -28,7 +28,7 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"
 
-namespace krys::web::css::calc
+namespace krys::web::css::specified::calc
 {
   // `NumericIdentity` is used to assign a densely packed unique identifier for each possible numeric type
   // allowed in a `calc()` expression. This allows the construction of fixed size (specifically sized to

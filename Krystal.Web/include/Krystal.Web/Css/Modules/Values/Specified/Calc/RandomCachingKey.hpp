@@ -30,7 +30,7 @@
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Tree.hpp"
 
-namespace krys::web::css::calc
+namespace krys::web::css::specified::calc
 {
   struct RandomCachingKey
   {
@@ -71,7 +71,8 @@ namespace krys::web::css::calc
 namespace krys
 {
   template <>
-  struct FastHash<krys::web::css::calc::RandomCachingKey> : public krys::web::css::calc::RandomCachingKeyHash
+  struct FastHash<krys::web::css::specified::calc::RandomCachingKey>
+      : public krys::web::css::specified::calc::RandomCachingKeyHash
   {
   };
 }

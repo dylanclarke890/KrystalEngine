@@ -28,7 +28,7 @@
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/Calc/Tree.hpp"
 
-namespace krys::web::style::calc
+namespace krys::web::css::computed::calc
 {
   // MARK: - ForAllChildren
 

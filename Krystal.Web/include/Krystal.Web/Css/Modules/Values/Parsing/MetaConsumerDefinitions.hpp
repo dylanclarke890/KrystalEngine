@@ -341,8 +341,8 @@ namespace krys::web::css
       krys_debug_assert(tokens.Peek().Type() == TokenType::Function);
 
       auto rangeCopy = tokens;
-      if (auto value = calc::Value::Parse(rangeCopy, state, Primitive::Category, Primitive::Range,
-                                          krys::move(symbolsAllowed), options))
+      if (auto value = css::specified::calc::Value::Parse(
+            rangeCopy, state, Primitive::Category, Primitive::Range, krys::move(symbolsAllowed), options))
       {
         tokens = rangeCopy;
         return typename Primitive::Calc {*value};

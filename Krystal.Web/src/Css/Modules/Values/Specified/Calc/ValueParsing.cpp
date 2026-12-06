@@ -35,7 +35,7 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/TreeSimplification.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Value.hpp"
 
-namespace krys::web::css::calc
+namespace krys::web::css::specified::calc
 {
   RefPtr<Value> Value::Parse(TokenRange &tokens, PropertyParserState &state, css::Category category,
                              css::Range range, AllowedSymbols symbolsAllowed,

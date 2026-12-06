@@ -13,11 +13,11 @@
 #include "Krystal.Web/Animation/GetAnimationsOptions.hpp"
 #include "Krystal.Web/Animation/Keyframes/KeyframeInput.hpp"
 #include "Krystal.Web/Css/Modules/Contain/ContentRelevancy.hpp"
-#include "Krystal.Web/Geometry/DOMRect.hpp"
 #include "Krystal.Web/Dom/Collections/NamedNodeMap.hpp"
 #include "Krystal.Web/Dom/Nodes/ContainerNode.hpp"
 #include "Krystal.Web/Dom/Types/NodeOrString.hpp"
 #include "Krystal.Web/Dom/Types/QualifiedName.hpp"
+#include "Krystal.Web/Geometry/DOMRect.hpp"
 #include "Krystal.Web/Html/Events/SimulatedClick.hpp"
 #include "Krystal.Web/Html/Interaction/Focus/FocusOptions.hpp"
 #include "Krystal.Web/Input/PointerLock/PointerLockOptions.hpp"
@@ -37,7 +37,7 @@ namespace krys::net
   class Url;
 }
 
-namespace krys::web::css::calc
+namespace krys::web::css::specified::calc
 {
   struct RandomCachingKey;
 }
@@ -1922,7 +1922,7 @@ namespace krys::web
     /// shared between elements.
     KRYS_NODISCARD double
       LookupCSSRandomBaseValue(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier,
-                               const css::calc::RandomCachingKey &key) const noexcept;
+                               const css::specified::calc::RandomCachingKey &key) const noexcept;
 
     /// @brief Whether the element or a pseudo-element has `random()` base values.
     KRYS_NODISCARD bool HasRandomCachingKeyMap() const noexcept;

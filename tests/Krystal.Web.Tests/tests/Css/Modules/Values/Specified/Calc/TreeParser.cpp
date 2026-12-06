@@ -17,7 +17,7 @@
 #include <cmath>
 #include <string>
 
-namespace krys::web::css::calc::tests
+namespace krys::web::css::specified::calc::tests
 {
   namespace
   {

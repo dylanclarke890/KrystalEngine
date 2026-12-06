@@ -107,9 +107,9 @@ namespace krys::web
     return currentMax;
   }
 
-  Maybe<css::calc::Child> CSSMathMax::ToCalcTreeNode() const noexcept
+  Maybe<css::specified::calc::Child> CSSMathMax::ToCalcTreeNode() const noexcept
   {
-    List<css::calc::Child> children;
+    List<css::specified::calc::Child> children;
     for (const auto &child : _values->Array())
     {
       if (auto node = child->ToCalcTreeNode())
@@ -122,13 +122,13 @@ namespace krys::web
       return null;
     }
 
-    auto operation = css::calc::Max {.Children = krys::move(children)};
-    auto type = css::calc::ToType(operation);
+    auto operation = css::specified::calc::Max {.Children = krys::move(children)};
+    auto type = css::specified::calc::ToType(operation);
     if (!type)
     {
       return null;
     }
 
-    return css::calc::CreateChild(krys::move(operation), *type);
+    return css::specified::calc::CreateChild(krys::move(operation), *type);
   }
 }

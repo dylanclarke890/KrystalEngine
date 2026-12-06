@@ -422,8 +422,8 @@ namespace krys::web::style::tests
     auto document = ResolverFixture::Parse(u8"<!DOCTYPE html><div id=a></div><div id=b></div>");
     auto a = document->GetElementById(u8"a");
     auto b = document->GetElementById(u8"b");
-    css::calc::RandomCachingKey key {
-      Variant<css::calc::Random::SharingOptions::Auto, CSSOMStringAtom> {CSSOMStringAtom(u8"x")}};
+    css::specified::calc::RandomCachingKey key {
+      Variant<css::specified::calc::Random::SharingOptions::Auto, CSSOMStringAtom> {CSSOMStringAtom(u8"x")}};
 
     CHECK_FALSE(a->HasRandomCachingKeyMap());
     auto value = a->LookupCSSRandomBaseValue({}, key);

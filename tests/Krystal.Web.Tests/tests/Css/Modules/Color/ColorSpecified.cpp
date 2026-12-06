@@ -35,13 +35,14 @@ namespace krys::web::css::tests
     }
 
     // A number calc() that needs conversion data (its leaf is an em length).
-    Ref<calc::Value> CreateEmNumberCalc()
+    Ref<css::specified::calc::Value> CreateEmNumberCalc()
     {
-      return calc::Value::Create(Category::Number, All,
-                                 calc::Tree {.Root = calc::CreateNumeric(1.0, UnitType::em),
-                                             .Type = calc::Type {},
-                                             .Stage = calc::Stage::Specified,
-                                             .RequiresConversionData = true});
+      return css::specified::calc::Value::Create(
+        Category::Number, All,
+        css::specified::calc::Tree {.Root = css::specified::calc::CreateNumeric(1.0, UnitType::em),
+                                    .Type = css::specified::calc::Type {},
+                                    .Stage = css::specified::calc::Stage::Specified,
+                                    .RequiresConversionData = true});
     }
 
     using LegacyRGBNumber = css::specified::AbsoluteColor<RGBFunctionLegacy<css::specified::Number<>>>;

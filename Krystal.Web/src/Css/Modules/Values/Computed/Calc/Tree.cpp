@@ -28,7 +28,7 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/Calc/TreeTraversal.hpp"
 #include <algorithm>
 
-namespace krys::web::style::calc
+namespace krys::web::css::computed::calc
 {
   KRYS_NODISCARD static size_t ComputeDepth(const Child &root) noexcept
   {

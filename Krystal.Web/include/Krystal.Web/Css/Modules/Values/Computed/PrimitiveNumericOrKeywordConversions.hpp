@@ -64,7 +64,7 @@ namespace krys::web::style
         [&](const typename css::computed::LengthPercentage<R, V>::Calc &calculation) -> Result
         {
           return css::specified::UnevaluatedCalc<css::LengthPercentageRaw<R, V>> {
-            css::calc::Value::Create(calculation.Calculation(), style)};
+            css::specified::calc::Value::Create(calculation.Calculation(), style)};
         },
         [&]<css::ValueId Id>(const css::KeywordValueConstant<Id> &identifier) -> Result
         { return ConvertToCSS(identifier, style); });

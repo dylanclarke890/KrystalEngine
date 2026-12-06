@@ -82,7 +82,7 @@ namespace krys::web
 
     KRYS_NODISCARD RefPtr<css::Value> ToCSSValueWithProperty(css::PropertyId propertyId) const noexcept final;
 
-    KRYS_NODISCARD Maybe<css::calc::Child> ToCalcTreeNode() const noexcept final;
+    KRYS_NODISCARD Maybe<css::specified::calc::Child> ToCalcTreeNode() const noexcept final;
 
   private:
     CSSUnitValue(double value, css::UnitType unit) noexcept;

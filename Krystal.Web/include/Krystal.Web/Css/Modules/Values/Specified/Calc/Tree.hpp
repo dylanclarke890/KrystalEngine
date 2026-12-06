@@ -47,7 +47,7 @@ namespace krys::web::css
   enum class UnitType : uint8;
 }
 
-namespace krys::web::css::calc
+namespace krys::web::css::specified::calc
 {
   // Math Operators.
   struct Invert;
@@ -1517,14 +1517,16 @@ namespace std
 {
 #define KRYS_OP_TUPLE_LIKE_CONFORMANCE(Op, numberOfArguments)                                                \
   template <>                                                                                                \
-  class tuple_size<krys::web::css::calc::Op> : public std::integral_constant<size_t, numberOfArguments>      \
+  class tuple_size<krys::web::css::specified::calc::Op>                                                      \
+      : public std::integral_constant<size_t, numberOfArguments>                                             \
   {                                                                                                          \
   };                                                                                                         \
   template <size_t I>                                                                                        \
-  class tuple_element<I, krys::web::css::calc::Op>                                                           \
+  class tuple_element<I, krys::web::css::specified::calc::Op>                                                \
   {                                                                                                          \
   public:                                                                                                    \
-    using type = decltype(krys::web::css::calc::get<I>(std::declval<krys::web::css::calc::Op>()));           \
+    using type = decltype(krys::web::css::specified::calc::get<I>(                                           \
+      std::declval<krys::web::css::specified::calc::Op>()));                                                 \
   }
 
   KRYS_OP_TUPLE_LIKE_CONFORMANCE(Sum, 1);

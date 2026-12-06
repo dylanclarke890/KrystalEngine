@@ -29,7 +29,7 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/Concepts.hpp"
 
-namespace krys::web::style::calc
+namespace krys::web::css::computed::calc
 {
   struct Child;
   class Value;
@@ -41,14 +41,14 @@ namespace krys::web::css::computed
   struct UnevaluatedCalcBase
   {
   private:
-    Ref<style::calc::Value> _calc;
+    Ref<css::computed::calc::Value> _calc;
 
   public:
-    explicit UnevaluatedCalcBase(style::calc::Value &) noexcept;
+    explicit UnevaluatedCalcBase(css::computed::calc::Value &) noexcept;
 
-    explicit UnevaluatedCalcBase(Ref<style::calc::Value> &&) noexcept;
+    explicit UnevaluatedCalcBase(Ref<css::computed::calc::Value> &&) noexcept;
 
-    explicit UnevaluatedCalcBase(style::calc::Child &&, css::Category, css::Range) noexcept;
+    explicit UnevaluatedCalcBase(css::computed::calc::Child &&, css::Category, css::Range) noexcept;
 
     UnevaluatedCalcBase(const UnevaluatedCalcBase &) noexcept;
 
@@ -61,7 +61,7 @@ namespace krys::web::css::computed
     ~UnevaluatedCalcBase() noexcept;
 
     /// @brief The calculation. It doesn't change once built, so holders share it with `ShareRef`.
-    KRYS_NODISCARD style::calc::Value &Calculation() const noexcept;
+    KRYS_NODISCARD css::computed::calc::Value &Calculation() const noexcept;
 
     KRYS_NODISCARD bool Equal(const UnevaluatedCalcBase &) const noexcept;
   };
@@ -77,12 +77,12 @@ namespace krys::web::css::computed
     constexpr static auto Range = CSS::Range;
     constexpr static auto Category = CSS::Category;
 
-    explicit UnevaluatedCalc(style::calc::Value &calculationValue) noexcept
+    explicit UnevaluatedCalc(css::computed::calc::Value &calculationValue) noexcept
         : UnevaluatedCalcBase(calculationValue)
     {
     }
 
-    explicit UnevaluatedCalc(style::calc::Child &&child) noexcept
+    explicit UnevaluatedCalc(css::computed::calc::Child &&child) noexcept
         : UnevaluatedCalcBase(krys::move(child), Category, Range)
     {
     }

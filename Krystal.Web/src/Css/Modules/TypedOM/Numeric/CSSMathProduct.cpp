@@ -138,9 +138,9 @@ namespace krys::web
     return values;
   }
 
-  Maybe<css::calc::Child> CSSMathProduct::ToCalcTreeNode() const noexcept
+  Maybe<css::specified::calc::Child> CSSMathProduct::ToCalcTreeNode() const noexcept
   {
-    List<css::calc::Child> children;
+    List<css::specified::calc::Child> children;
     for (const auto &child : _values->Array())
     {
       if (auto node = child->ToCalcTreeNode())
@@ -153,13 +153,13 @@ namespace krys::web
       return null;
     }
 
-    auto operation = css::calc::Product {.Children = krys::move(children)};
-    auto type = css::calc::ToType(operation);
+    auto operation = css::specified::calc::Product {.Children = krys::move(children)};
+    auto type = css::specified::calc::ToType(operation);
     if (!type)
     {
       return null;
     }
 
-    return css::calc::CreateChild(krys::move(operation), *type);
+    return css::specified::calc::CreateChild(krys::move(operation), *type);
   }
 }

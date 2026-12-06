@@ -70,8 +70,9 @@ namespace krys::web::style::tests
     SECTION("Elements with random() values")
     {
       (void)x.LookupCSSRandomBaseValue(
-        {}, css::calc::RandomCachingKey {
-              Variant<css::calc::Random::SharingOptions::Auto, CSSOMStringAtom> {CSSOMStringAtom(u8"k")}});
+        {}, css::specified::calc::RandomCachingKey {
+              Variant<css::specified::calc::Random::SharingOptions::Auto, CSSOMStringAtom> {
+                CSSOMStringAtom(u8"k")}});
       CHECK_FALSE(MatchedDeclarationsCache::IsCacheable(x, *style, *parentStyle));
     }
   }
