@@ -25,6 +25,7 @@
 #include "Krystal.Web/Css/Modules/SVG/Computed/SVGPaintOrder.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Specified/SVGPaintOrder.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::css::computed
@@ -59,57 +60,39 @@ namespace krys::web::style
     CSSValueConversion<css::computed::SVGPaintOrder>::operator()(BuilderState &state,
                                                                  const css::Value &value) noexcept
   {
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      switch (primitiveValue->ValueId())
-      {
-        case css::ValueId::Normal:  return css::keywords::Normal {};
-        case css::ValueId::Fill:    return css::keywords::Fill {};
-        case css::ValueId::Stroke:  return css::keywords::Stroke {};
-        case css::ValueId::Markers: return css::keywords::Markers {};
-        default:                    state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Normal {};
-      }
-    }
-
-    auto list = RequiredListDowncast<css::ValueList, css::PrimitiveValue, 1>(state, value);
-    if (!list)
+    using Computed = css::computed::SVGPaintOrder;
+    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::SVGPaintOrder>>(state, value);
+    if (!typed)
     {
       return css::keywords::Normal {};
     }
+    return krys::SwitchOn(
+      typed->Get().Value, [](css::keywords::Normal) -> Computed { return css::keywords::Normal {}; },
+      [](const css::specified::SVGPaintOrderKeywords &order) -> Computed
+      {
+        if (!order.Second)
+        {
+          return krys::SwitchOn(order.First, [](auto keyword) -> Computed { return keyword; });
+        }
+        // The second is the one that doesn't follow the first by default: markers after fill or stroke, and
+        // stroke after markers.
+        return krys::SwitchOn(
+          order.First, [](css::keywords::Markers) -> Computed
+          { return {css::keywords::Markers {}, css::keywords::Stroke {}}; },
+          [](auto keyword) -> Computed { return {keyword, css::keywords::Markers {}}; });
+      });
+  }
 
-    switch (const auto &first = (*list)[0]; first.ValueId())
-    {
-      case css::ValueId::Fill:
-        if (list->size() > 1)
-        {
-          switch (const auto &second = (*list)[1]; second.ValueId())
-          {
-            case css::ValueId::Markers: return {css::keywords::Fill {}, css::keywords::Markers {}};
-            default:                    state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Normal {};
-          }
-        }
-        return css::keywords::Fill {};
-      case css::ValueId::Stroke:
-        if (list->size() > 1)
-        {
-          switch (const auto &second = (*list)[1]; second.ValueId())
-          {
-            case css::ValueId::Markers: return {css::keywords::Stroke {}, css::keywords::Markers {}};
-            default:                    state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Normal {};
-          }
-        }
-        return css::keywords::Stroke {};
-      case css::ValueId::Markers:
-        if (list->size() > 1)
-        {
-          switch (const auto &second = (*list)[1]; second.ValueId())
-          {
-            case css::ValueId::Stroke: return {css::keywords::Markers {}, css::keywords::Stroke {}};
-            default:                   state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Normal {};
-          }
-        }
-        return css::keywords::Markers {};
-      default: state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Normal {};
-    }
+  Ref<css::Value> CSSValueCreation<css::computed::SVGPaintOrder>::operator()(
+    css::ValuePool &, const RenderStyle &, const css::computed::SVGPaintOrder &value) noexcept
+  {
+    using css::specified::SVGPaintOrder;
+    using css::specified::SVGPaintOrderKeywords;
+    auto specified = value.SwitchOn(
+      [](css::keywords::Normal) -> SVGPaintOrder { return {css::keywords::Normal {}}; },
+      []<typename K, typename L>(const css::SpaceSeparatedTuple<K, L> &) -> SVGPaintOrder
+      { return {SVGPaintOrderKeywords {.First = K {}, .Second = css::specified::PaintOrderKeyword {L {}}}}; },
+      [](auto keyword) -> SVGPaintOrder { return {SVGPaintOrderKeywords {.First = keyword}}; });
+    return css::TypedValue<SVGPaintOrder>::Create(krys::move(specified));
   }
 }

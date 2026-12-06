@@ -697,6 +697,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Grid/GridPositionsResolver.hpp
   include/Krystal.Web/Css/Modules/Grid/GridTrackSizingDirection.hpp
   include/Krystal.Web/Css/Modules/Grid/OrderedNamedLinesCollector.hpp
+  include/Krystal.Web/Css/Modules/Grid/Specified/GridAutoFlow.hpp
   include/Krystal.Web/Css/Modules/Grid/Specified/GridNamedAreaMap.hpp
   include/Krystal.Web/Css/Modules/Grid/Specified/GridTemplateAreas.hpp
   include/Krystal.Web/Css/Modules/HighlightApi/Highlight.hpp
@@ -900,6 +901,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/SVG/Computed/VectorEffect.hpp
   include/Krystal.Web/Css/Modules/SVG/Specified/SVGMarkerResource.hpp
   include/Krystal.Web/Css/Modules/SVG/Specified/SVGPaint.hpp
+  include/Krystal.Web/Css/Modules/SVG/Specified/SVGPaintOrder.hpp
   include/Krystal.Web/Css/Modules/SVG/Specified/SVGPathData.hpp
   include/Krystal.Web/Css/Modules/SVG/SVGParsing.hpp
   include/Krystal.Web/Css/Modules/Syntax/AtRuleId.hpp
@@ -1487,6 +1489,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Grid/Computed/ItemTolerance.cpp
   src/Css/Modules/Grid/GridParsing.cpp
   src/Css/Modules/Grid/GridPositionsResolver.cpp
+  src/Css/Modules/Grid/Specified/GridAutoFlow.cpp
   src/Css/Modules/Grid/Specified/GridNamedAreaMap.cpp
   src/Css/Modules/Grid/Specified/GridTemplateAreas.cpp
   src/Css/Modules/HighlightApi/Highlight.cpp
@@ -1629,6 +1632,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/FillStroke/Computed/SVGStrokeDashoffset.cpp
   src/Css/Modules/SVG/Specified/SVGMarkerResource.cpp
   src/Css/Modules/SVG/Specified/SVGPaint.cpp
+  src/Css/Modules/SVG/Specified/SVGPaintOrder.cpp
   src/Css/Modules/SVG/Specified/SVGPathData.cpp
   src/Css/Modules/SVG/SVGParsing.cpp
   src/Css/Modules/Syntax/AtRuleId.cpp

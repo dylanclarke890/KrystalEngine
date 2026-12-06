@@ -33,6 +33,7 @@
 #include "Krystal.Web/Css/Modules/CSSOM/StylePropertiesInlines.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Grid/GridParsing.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridAutoFlow.hpp"
 #include "Krystal.Web/Css/Modules/Grid/Specified/GridTemplateAreas.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.hpp"
@@ -1343,22 +1344,35 @@ namespace krys::web::css
       return value.ValueId() == id;
     }
 
+    /// @brief @p autoFlow's direction and density, or null for `normal`.
+    KRYS_NODISCARD const css::specified::GridAutoFlowKeywords *
+      GridAutoFlowKeywordsOf(const Value &autoFlow) noexcept
+    {
+      const auto *typed = DynamicDowncast<TypedValue<css::specified::GridAutoFlow>>(autoFlow);
+      return typed ? std::get_if<css::specified::GridAutoFlowKeywords>(&typed->Get().Value) : nullptr;
+    }
+
     KRYS_NODISCARD bool GridAutoFlowContains(const Value &autoFlow, ValueId id) noexcept
     {
-      if (auto *valueList = DynamicDowncast<ValueList>(autoFlow))
+      const auto *flow = GridAutoFlowKeywordsOf(autoFlow);
+      if (!flow)
       {
-        for (auto &currentValue : *valueList)
-        {
-          if (currentValue.ValueId() == id)
-          {
-            return true;
-          }
-        }
-
         return false;
       }
+      switch (id)
+      {
+        case ValueId::Dense: return flow->Dense.has_value();
+        case ValueId::Row:   return flow->Direction && krys::HoldsAlternative<keywords::Row>(*flow->Direction);
+        case ValueId::Column:
+          return flow->Direction && krys::HoldsAlternative<keywords::Column>(*flow->Direction);
+        default: return false;
+      }
+    }
 
-      return autoFlow.ValueId() == id;
+    /// @brief Whether @p autoFlow is `row` alone.
+    KRYS_NODISCARD bool IsGridAutoFlowRow(const Value &autoFlow) noexcept
+    {
+      return GridAutoFlowContains(autoFlow, ValueId::Row) && !GridAutoFlowContains(autoFlow, ValueId::Dense);
     }
 
     Maybe<CSSOMString> ShorthandSerialiser::SerialiseGrid() const noexcept
@@ -1377,8 +1391,7 @@ namespace krys::web::css
       auto &autoFlow = LonghandValue(autoFlowIndex);
 
       if (IsValueIdIncludingList(autoColumns, ValueId::Auto)
-          && IsValueIdIncludingList(autoRows, ValueId::Auto)
-          && IsValueIdIncludingList(autoFlow, ValueId::Row))
+          && IsValueIdIncludingList(autoRows, ValueId::Auto) && IsGridAutoFlowRow(autoFlow))
       {
         return SerialiseGridTemplate();
       }

@@ -29,6 +29,7 @@
 #include "Krystal.Web/Css/Modules/Shapes/ShapesParsing.hpp"
 #include "Krystal.Web/Css/Modules/SVG/Specified/SVGMarkerResource.hpp"
 #include "Krystal.Web/Css/Modules/SVG/Specified/SVGPaint.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Specified/SVGPaintOrder.hpp"
 #include "Krystal.Web/Css/Modules/SVG/Specified/SVGPathData.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
@@ -119,76 +120,53 @@ namespace krys::web::css::parse_property
   {
     // <'paint-order'> = normal | [ fill || stroke || markers ]
     // https://svgwg.org/svg2-draft/painting.html#PaintOrderProperty
-
-    if (tokens.Peek().ValueId() == ValueId::Normal)
+    using css::specified::SVGPaintOrder;
+    if (ConsumeIdentRaw<ValueId::Normal>(tokens))
     {
-      return ConsumeIdent(tokens);
+      return TypedValue<SVGPaintOrder>::Create(SVGPaintOrder {keywords::Normal {}});
     }
 
-    SmallList<ValueId, 3uz> paintTypeList;
-    RefPtr<PrimitiveValue> fill;
-    RefPtr<PrimitiveValue> stroke;
-    RefPtr<PrimitiveValue> markers;
-    do
+    // The order matters, so the keywords are kept as given.
+    SmallList<ValueId, 3uz> order;
+    while (!tokens.IsAtEnd())
     {
-      ValueId id = tokens.Peek().ValueId();
-      if (id == ValueId::Fill && !fill)
-      {
-        fill = ConsumeIdent(tokens);
-      }
-      else if (id == ValueId::Stroke && !stroke)
-      {
-        stroke = ConsumeIdent(tokens);
-      }
-      else if (id == ValueId::Markers && !markers)
-      {
-        markers = ConsumeIdent(tokens);
-      }
-      else
+      auto id = ConsumeIdentRaw<ValueId::Fill, ValueId::Stroke, ValueId::Markers>(tokens);
+      if (!id)
       {
         return nullptr;
       }
-
-      paintTypeList.push_back(id);
-    } while (!tokens.IsAtEnd());
-
-    // After parsing we serialize the paint-order list. Since it is not possible to
-    // pop a last list items from ValueList without bigger cost, we create the
-    // list after parsing.
-    ValueId firstPaintOrderType = paintTypeList[0];
-    ValueListBuilder paintOrderList;
-    switch (firstPaintOrderType)
+      for (auto seen : order)
+      {
+        if (seen == *id)
+        {
+          return nullptr;
+        }
+      }
+      order.push_back(*id);
+    }
+    if (order.empty())
     {
-      case ValueId::Fill:
-      case ValueId::Stroke:
-      {
-        paintOrderList.push_back(firstPaintOrderType == ValueId::Fill ? krys::move(fill)
-                                                                      : krys::move(stroke));
-        if (paintTypeList.size() > 1uz && paintTypeList[1] == ValueId::Markers)
-        {
-          paintOrderList.push_back(krys::move(markers));
-        }
-
-        break;
-      }
-      case ValueId::Markers:
-      {
-        paintOrderList.push_back(krys::move(markers));
-        if (paintTypeList.size() > 1uz && paintTypeList[1] == ValueId::Stroke)
-        {
-          paintOrderList.push_back(krys::move(stroke));
-        }
-
-        break;
-      }
-      default:
-      {
-        krys_debug_assert(false);
-        return nullptr;
-      }
+      return nullptr;
     }
 
-    return ValueList::CreateSpaceSeparated(krys::move(paintOrderList));
+    auto keyword = [](ValueId id) -> css::specified::PaintOrderKeyword
+    {
+      switch (id)
+      {
+        case ValueId::Fill:   return keywords::Fill {};
+        case ValueId::Stroke: return keywords::Stroke {};
+        default:              return keywords::Markers {};
+      }
+    };
+
+    // The second is kept only when it isn't the one that follows the first by default.
+    css::specified::SVGPaintOrderKeywords paintOrder {.First = keyword(order[0])};
+    if (order.size() > 1uz
+        && (order[0] == ValueId::Markers ? order[1] == ValueId::Stroke : order[1] == ValueId::Markers))
+    {
+      paintOrder.Second = keyword(order[1]);
+    }
+    return TypedValue<SVGPaintOrder>::Create(SVGPaintOrder {krys::move(paintOrder)});
   }
 
   bool ConsumeMarkerShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,

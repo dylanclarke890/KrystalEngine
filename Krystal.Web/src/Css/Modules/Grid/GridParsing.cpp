@@ -30,12 +30,17 @@
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Modules/Grid/Computed/GridPosition.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridAutoFlow.hpp"
 #include "Krystal.Web/Css/Modules/Grid/Specified/GridNamedAreaMap.hpp"
 #include "Krystal.Web/Css/Modules/Grid/Specified/GridTemplateAreas.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/IntegerDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/LengthPercentageDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
@@ -646,32 +651,41 @@ namespace krys::web::css::parse_property
       css::specified::GridTemplateAreas {krys::move(map)});
   }
 
-  RefPtr<Value> ConsumeGridAutoFlow(TokenRange &tokens, PropertyParserState &) noexcept
+  RefPtr<Value> ConsumeGridAutoFlow(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    auto rowOrColumnValue = ConsumeIdent<ValueId::Row, ValueId::Column, ValueId::Normal>(tokens);
-    auto denseAlgorithm = ConsumeIdent<ValueId::Dense>(tokens);
-
-    if (!rowOrColumnValue)
+    // <'grid-auto-flow'> = normal | [ [ row | column ] || dense ]
+    // https://drafts.csswg.org/css-grid-3/#grid-auto-flow-property
+    using css::specified::GridAutoFlow;
+    if (ConsumeIdentRaw<ValueId::Normal>(tokens))
     {
-      rowOrColumnValue = ConsumeIdent<ValueId::Row, ValueId::Column>(tokens);
-      if (!rowOrColumnValue && !denseAlgorithm)
-      {
-        return nullptr;
-      }
+      return TypedValue<GridAutoFlow>::Create(GridAutoFlow {keywords::Normal {}});
     }
 
-    ValueListBuilder parsedValues;
-    if (rowOrColumnValue)
+    css::specified::GridAutoFlowKeywords flow;
+    if (!ConsumeAnyOrder(tokens, state, flow.Direction, flow.Dense))
     {
-      parsedValues.push_back(krys::move(rowOrColumnValue));
+      return nullptr;
     }
+    return TypedValue<GridAutoFlow>::Create(GridAutoFlow {krys::move(flow)});
+  }
 
-    if (denseAlgorithm)
+  /// @brief A `grid-auto-flow` value in @p direction, dense or not, as the `grid` shorthand gives it.
+  KRYS_NODISCARD static Ref<Value> CreateGridShorthandAutoFlow(ValueId direction, bool dense) noexcept
+  {
+    css::specified::GridAutoFlowKeywords flow;
+    if (direction == ValueId::Column)
     {
-      parsedValues.push_back(krys::move(denseAlgorithm));
+      flow.Direction = keywords::Column {};
     }
-
-    return ValueList::CreateSpaceSeparated(krys::move(parsedValues));
+    else if (!dense)
+    {
+      flow.Direction = keywords::Row {};
+    }
+    if (dense)
+    {
+      flow.Dense = keywords::Dense {};
+    }
+    return TypedValue<css::specified::GridAutoFlow>::Create(css::specified::GridAutoFlow {krys::move(flow)});
   }
 
   bool ConsumeGridItemPositionShorthand(TokenRange &tokens, PropertyParserState &state,
@@ -868,18 +882,7 @@ namespace krys::web::css::parse_property
         return nullptr;
       }
 
-      if (!dense)
-      {
-        return ValueList::CreateSpaceSeparated({PrimitiveValue::Create(flowDirection)});
-      }
-
-      if (flowDirection == ValueId::Row)
-      {
-        return ValueList::CreateSpaceSeparated({PrimitiveValue::Create(ValueId::Dense)});
-      }
-
-      return ValueList::CreateSpaceSeparated(PrimitiveValue::Create(flowDirection),
-                                             PrimitiveValue::Create(ValueId::Dense));
+      return CreateGridShorthandAutoFlow(flowDirection, dense);
     };
 
     TokenRange rangeCopy = tokens;
@@ -891,7 +894,7 @@ namespace krys::web::css::parse_property
       // declaration .
       // The sub-properties not specified are set to their initial value, as normal for shorthands.
       result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoFlow,
-                                            PrimitiveValue::Create(ValueId::Row));
+                                            CreateGridShorthandAutoFlow(ValueId::Row, false));
       result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoColumns,
                                             PrimitiveValue::Create(ValueId::Auto));
       result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoRows,
