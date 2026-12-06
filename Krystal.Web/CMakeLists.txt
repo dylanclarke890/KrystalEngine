@@ -549,6 +549,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Content/Computed/Content.hpp
   include/Krystal.Web/Css/Modules/Content/Computed/Quotes.hpp
   include/Krystal.Web/Css/Modules/Content/ContentParsing.hpp
+  include/Krystal.Web/Css/Modules/Content/Specified/ContentWithAltText.hpp
   include/Krystal.Web/Css/Modules/CounterStyles/Computed/CounterStyle.hpp
   include/Krystal.Web/Css/Modules/CounterStyles/CounterStyle.hpp
   include/Krystal.Web/Css/Modules/CounterStyles/CounterStyleDescriptors.hpp
@@ -1370,6 +1371,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Content/Computed/Content.cpp
   src/Css/Modules/Content/Computed/Quotes.cpp
   src/Css/Modules/Content/ContentParsing.cpp
+  src/Css/Modules/Content/Specified/ContentWithAltText.cpp
   src/Css/Modules/CounterStyles/Computed/CounterStyle.cpp
   src/Css/Modules/CounterStyles/CounterStyle.cpp
   src/Css/Modules/CounterStyles/CounterStyleDescriptors.cpp

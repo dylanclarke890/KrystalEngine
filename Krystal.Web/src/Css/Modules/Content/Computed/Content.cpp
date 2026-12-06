@@ -28,12 +28,12 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Content/Specified/ContentWithAltText.hpp"
 #include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Values/AttrValue.hpp"
 #include "Krystal.Web/Css/Values/CounterValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
@@ -58,9 +58,9 @@ namespace krys::web::style
       return css::keywords::Normal {};
     }
 
-    const auto *contentListAltTextPair = DynamicDowncast<css::ValuePair>(value);
-    const auto *contentList = RequiredDowncast<css::ValueList>(
-      state, contentListAltTextPair ? contentListAltTextPair->First() : value);
+    const auto *withAltText = DynamicDowncast<css::TypedValue<css::specified::ContentWithAltText>>(value);
+    const auto *contentList =
+      withAltText ? withAltText->Get().Content.get() : RequiredDowncast<css::ValueList>(state, value);
     if (!contentList)
     {
       return css::keywords::Normal {};
@@ -147,16 +147,11 @@ namespace krys::web::style
 
     auto computeAltText = [&]() -> Maybe<CSSOMString>
     {
-      if (!contentListAltTextPair)
+      if (!withAltText)
       {
         return {};
       }
-
-      auto *altTextList = RequiredDowncast<css::ValueList>(state, contentListAltTextPair->Second());
-      if (!altTextList)
-      {
-        return {};
-      }
+      const auto *altTextList = withAltText->Get().AltText.get();
 
       CSSOMString altText;
       for (const auto &item : *altTextList)

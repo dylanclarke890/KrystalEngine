@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Modules/Content/ContentParsing.hpp"
+#include "Krystal.Web/Css/Modules/Content/Specified/ContentWithAltText.hpp"
 #include "Krystal.Web/Css/Modules/CounterStyles/CounterStylesParsing.hpp"
 #include "Krystal.Web/Css/Modules/Images/ImagesParsing.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
@@ -35,7 +36,6 @@
 #include "Krystal.Web/Css/Values/CounterValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -245,8 +245,10 @@ namespace krys::web::css::parse_property
         return nullptr;
       }
 
-      return ValuePair::CreateSlashSeparated(ValueList::CreateSpaceSeparated(krys::move(visibleContent)),
-                                             ValueList::CreateSpaceSeparated(krys::move(altText)));
+      return TypedValue<css::specified::ContentWithAltText>::Create(css::specified::ContentWithAltText {
+        .Content = ValueList::CreateSpaceSeparated(krys::move(visibleContent)),
+        .AltText = ValueList::CreateSpaceSeparated(krys::move(altText)),
+      });
     }
 
     return ValueList::CreateSpaceSeparated(krys::move(visibleContent));
