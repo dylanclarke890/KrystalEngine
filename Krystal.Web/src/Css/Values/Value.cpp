@@ -33,10 +33,8 @@
 #include "Krystal.Web/Css/Values/AttrValue.hpp"
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/CounterValue.hpp"
-#include "Krystal.Web/Css/Values/CrossFadeValue.hpp"
 #include "Krystal.Web/Css/Values/CursorImageValue.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
-#include "Krystal.Web/Css/Values/FilterImageValue.hpp"
 #include "Krystal.Web/Css/Values/FontFaceSrcValue.hpp"
 #include "Krystal.Web/Css/Values/FontFeatureValue.hpp"
 #include "Krystal.Web/Css/Values/FontStyleRangeValue.hpp"
@@ -47,8 +45,6 @@
 #include "Krystal.Web/Css/Values/GridIntegerRepeatValue.hpp"
 #include "Krystal.Web/Css/Values/GridLineNamesValue.hpp"
 #include "Krystal.Web/Css/Values/GridLineValue.hpp"
-#include "Krystal.Web/Css/Values/ImageSetOptionValue.hpp"
-#include "Krystal.Web/Css/Values/ImageSetValue.hpp"
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/QuadValue.hpp"
@@ -84,10 +80,6 @@ namespace krys::web::css
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<CounterValue>(*this));
       }
-      case ValueType::CrossFade:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<CrossFadeValue>(*this));
-      }
       case ValueType::CursorImage:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<CursorImageValue>(*this));
@@ -95,10 +87,6 @@ namespace krys::web::css
       case ValueType::CustomProperty:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<CustomPropertyValue>(*this));
-      }
-      case ValueType::FilterImage:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<FilterImageValue>(*this));
       }
       case ValueType::FontFaceSrcLocal:
       {
@@ -143,14 +131,6 @@ namespace krys::web::css
       case ValueType::GridLine:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<GridLineValue>(*this));
-      }
-      case ValueType::ImageSetOption:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<ImageSetOptionValue>(*this));
-      }
-      case ValueType::ImageSet:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<ImageSetValue>(*this));
       }
       case ValueType::PendingSubstitution:
       {

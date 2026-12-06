@@ -177,11 +177,18 @@ namespace krys::web::css::parse_property::tests
   {
     auto context = ContextWithBaseUrl();
 
-    CHECK(ConsumeToText(u8"cross-fade(url(a.png), url(b.png), 50%)", Image, context)
-          == "cross-fade(url(\"a.png\"), url(\"b.png\"), 0.5)");
-    CHECK(ConsumeToText(u8"cross-fade(none, url(b.png), 2)", Image, context)
-          == "cross-fade(none, url(\"b.png\"), 1)");
-    CHECK(ConsumeToText(u8"cross-fade(url(a.png), url(b.png))", Image, context) == "<null>");
+    // Images or colours, each with an optional percentage, which serialises after it.
+    CHECK(ConsumeToText(u8"cross-fade(url(a.png), url(b.png))", Image, context)
+          == "cross-fade(url(\"a.png\"), url(\"b.png\"))");
+    CHECK(ConsumeToText(u8"cross-fade(25% url(a.png), url(b.png) 75%)", Image, context)
+          == "cross-fade(url(\"a.png\") 25%, url(\"b.png\") 75%)");
+    CHECK(ConsumeToText(u8"cross-fade(url(a.png), red 50%)", Image, context)
+          == "cross-fade(url(\"a.png\"), red 50%)");
+    CHECK(ConsumeToText(u8"cross-fade(url(a.png))", Image, context) == "cross-fade(url(\"a.png\"))");
+    // Not the legacy form, nor none, nor percentages beyond 100%.
+    CHECK(ConsumeToText(u8"cross-fade(url(a.png), url(b.png), 50%)", Image, context) == "<null>");
+    CHECK(ConsumeToText(u8"cross-fade(none, url(b.png))", Image, context) == "<null>");
+    CHECK(ConsumeToText(u8"cross-fade(url(a.png) 150%)", Image, context) == "<null>");
 
     // The prefixed generators are gone.
     CHECK(ConsumeToText(u8"-webkit-canvas(foo)", Image, context) == "<null>");
@@ -189,7 +196,10 @@ namespace krys::web::css::parse_property::tests
 
     CHECK(ConsumeToText(u8"filter(url(a.png), blur(2px))", Image, context)
           == "filter(url(\"a.png\"), blur(2px))");
-    CHECK(ConsumeToText(u8"filter(none, sepia())", Image, context) == "filter(none, sepia())");
+    // A string names an image; neither part is none.
+    CHECK(ConsumeToText(u8"filter(\"a.png\", sepia())", Image, context) == "filter(url(\"a.png\"), sepia())");
+    CHECK(ConsumeToText(u8"filter(none, sepia())", Image, context) == "<null>");
+    CHECK(ConsumeToText(u8"filter(url(a.png), none)", Image, context) == "<null>");
     CHECK(ConsumeToText(u8"filter(url(a.png))", Image, context) == "<null>");
 
     // There's no CSS Painting API.

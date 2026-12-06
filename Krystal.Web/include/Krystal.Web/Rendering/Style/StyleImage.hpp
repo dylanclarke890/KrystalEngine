@@ -32,6 +32,11 @@
 #include "Krystal.Web/Css/Values/Value.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 
+namespace krys::web::css::specified
+{
+  struct Image;
+}
+
 namespace krys::web
 {
   class CachedImage;
@@ -75,7 +80,11 @@ namespace krys::web
     KRYS_NODISCARD virtual bool Equals(const StyleImage &other) const noexcept = 0;
 
     // Computed Style representation.
-    KRYS_NODISCARD virtual Ref<css::Value> ComputedStyleValue(const RenderStyle &) const noexcept = 0;
+    /// @brief The image as a specified value, for its computed value.
+    KRYS_NODISCARD virtual css::specified::Image ToSpecified(const RenderStyle &) const noexcept = 0;
+
+    /// @brief The computed value: by default the typed value of `ToSpecified`.
+    KRYS_NODISCARD virtual Ref<css::Value> ComputedStyleValue(const RenderStyle &) const noexcept;
 
     // Opaque representation.
     KRYS_NODISCARD virtual WrappedImagePtr Data() const noexcept = 0;

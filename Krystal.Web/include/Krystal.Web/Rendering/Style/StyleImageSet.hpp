@@ -55,7 +55,7 @@ namespace krys::web
   private:
     StyleImageSet(List<ImageWithScale> &&, List<size_t> &&) noexcept;
 
-    KRYS_NODISCARD Ref<css::Value> ComputedStyleValue(const RenderStyle &) const noexcept final;
+    KRYS_NODISCARD css::specified::Image ToSpecified(const RenderStyle &) const noexcept final;
 
     KRYS_NODISCARD ImageWithScale BestImageForScaleFactor() noexcept;
 

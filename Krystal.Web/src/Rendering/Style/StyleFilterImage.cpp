@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Rendering/Style/StyleFilterImage.hpp"
 #include "Krystal.Core/Memory/PointerComparison.hpp"
-#include "Krystal.Web/Css/Values/FilterImageValue.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -69,12 +69,13 @@ namespace krys::web
     return ArePointingToEqualData(_image, other._image);
   }
 
-  Ref<css::Value> StyleFilterImage::ComputedStyleValue(const RenderStyle &style) const noexcept
+  css::specified::Image StyleFilterImage::ToSpecified(const RenderStyle &style) const noexcept
   {
-    return css::FilterImageValue::Create(
-      _image ? _image->ComputedStyleValue(style)
-             : Ref<css::Value> {css::PrimitiveValue::Create(css::ValueId::None)},
-      style::ConvertToCSS(_filter, style));
+    return css::specified::Image {css::Indirect<css::specified::FilterImageFunction> {
+      css::specified::FilterImageFunction {css::specified::FilterImage {
+        .Source =
+          _image ? _image->ToSpecified(style) : css::specified::Image {css::specified::ImageUrl::Invalid()},
+        .Effects = style::ConvertToCSS(_filter, style)}}}};
   }
 
   void StyleFilterImage::Load(CachedResourceLoader &cachedResourceLoader,

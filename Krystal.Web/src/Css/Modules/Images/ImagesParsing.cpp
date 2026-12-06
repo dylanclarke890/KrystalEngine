@@ -48,10 +48,7 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
-#include "Krystal.Web/Css/Values/CrossFadeValue.hpp"
-#include "Krystal.Web/Css/Values/FilterImageValue.hpp"
-#include "Krystal.Web/Css/Values/ImageSetOptionValue.hpp"
-#include "Krystal.Web/Css/Values/ImageSetValue.hpp"
+#include "Krystal.Web/Css/Values/Indirect.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
 
@@ -60,10 +57,20 @@ namespace krys::web::css
   namespace parse_property
   {
     /// @brief @p gradient as an image value.
-    KRYS_NODISCARD static Ref<Value> CreateGradientImage(css::specified::Gradient gradient) noexcept
+    KRYS_NODISCARD static css::specified::Image
+      CreateGradientImage(css::specified::Gradient gradient) noexcept
     {
-      return TypedValue<css::specified::Image>::Create(css::specified::Image {krys::move(gradient)});
+      return css::specified::Image {krys::move(gradient)};
     }
+
+    /// @brief Every kind of image, for the images other images contain.
+    constexpr EnumSet<AllowedImageType> AllImageTypes {
+      AllowedImageType::UrlFunction, AllowedImageType::RawStringAsUrl, AllowedImageType::ImageSet,
+      AllowedImageType::GeneratedImage};
+
+    KRYS_NODISCARD static Maybe<css::specified::Image>
+      ConsumeImageRaw(TokenRange &tokens, PropertyParserState &state,
+                      EnumSet<AllowedImageType> allowedImageTypes) noexcept;
 
     // Used by radial gradient consumers internally.
     enum class ShapeKeyword : bool
@@ -316,8 +323,8 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-images-4/#linear-gradients
 
     template <ValueId Name>
-    KRYS_NODISCARD static RefPtr<Value> ConsumeLinearGradient(TokenRange &tokens,
-                                                              PropertyParserState &state) noexcept
+    KRYS_NODISCARD static Maybe<css::specified::Image>
+      ConsumeLinearGradient(TokenRange &tokens, PropertyParserState &state) noexcept
     {
       // <side-or-corner> = [left | right] || [top | bottom]
       // linear-gradient() = linear-gradient(
@@ -399,7 +406,7 @@ namespace krys::web::css
         colorInterpolationMethod = ConsumeColorInterpolationMethod(tokens, state);
         if (!colorInterpolationMethod)
         {
-          return nullptr;
+          return null;
         }
       }
 
@@ -418,7 +425,7 @@ namespace krys::web::css
         auto keywordGradientLine = consumeKeywordGradientLine(tokens);
         if (!keywordGradientLine)
         {
-          return nullptr;
+          return null;
         }
         gradientLine = krys::move(*keywordGradientLine);
       }
@@ -428,7 +435,7 @@ namespace krys::web::css
         colorInterpolationMethod = ConsumeColorInterpolationMethod(tokens, state);
         if (!colorInterpolationMethod)
         {
-          return nullptr;
+          return null;
         }
       }
 
@@ -436,14 +443,14 @@ namespace krys::web::css
       {
         if (!ConsumeComma(tokens))
         {
-          return nullptr;
+          return null;
         }
       }
 
       auto stops = ConsumeLinearColorStopList<SupportsColorHints::Yes>(tokens, state);
       if (!stops)
       {
-        return nullptr;
+        return null;
       }
 
       auto computedColorInterpolationMethod =
@@ -462,8 +469,8 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-images-4/#radial-gradients
 
     template <ValueId Name>
-    KRYS_NODISCARD static RefPtr<Value> ConsumeRadialGradient(TokenRange &tokens,
-                                                              PropertyParserState &state) noexcept
+    KRYS_NODISCARD static Maybe<css::specified::Image>
+      ConsumeRadialGradient(TokenRange &tokens, PropertyParserState &state) noexcept
     {
       // radial-gradient() = radial-gradient(
       //   [[ <ending-shape> || <size> ]? [ at <position> ]? ] || <color-interpolation-method>,
@@ -479,7 +486,7 @@ namespace krys::web::css
         colorInterpolationMethod = ConsumeColorInterpolationMethod(tokens, state);
         if (!colorInterpolationMethod)
         {
-          return nullptr;
+          return null;
         }
       }
 
@@ -505,7 +512,7 @@ namespace krys::web::css
           {
             if (shape)
             {
-              return nullptr;
+              return null;
             }
             shape = *peekedShape;
             tokens.Discard();
@@ -515,7 +522,7 @@ namespace krys::web::css
           {
             if (size)
             {
-              return nullptr;
+              return null;
             }
             size = Size {*peekedExtent};
             tokens.Discard();
@@ -539,7 +546,7 @@ namespace krys::web::css
 
           if (size)
           {
-            return nullptr;
+            return null;
           }
 
           if (auto length2 =
@@ -559,7 +566,7 @@ namespace krys::web::css
             auto length = MetaConsumer<css::specified::Length<NonNegative>>::Consume(rangeCopy, state);
             if (!length)
             {
-              return nullptr;
+              return null;
             }
             size = Size {krys::move(*length)};
             tokens = rangeCopy;
@@ -573,7 +580,7 @@ namespace krys::web::css
         position = ConsumePositionUnresolved(tokens, state);
         if (!position)
         {
-          return nullptr;
+          return null;
         }
       }
 
@@ -582,19 +589,19 @@ namespace krys::web::css
         colorInterpolationMethod = ConsumeColorInterpolationMethod(tokens, state);
         if (!colorInterpolationMethod)
         {
-          return nullptr;
+          return null;
         }
       }
 
       if ((shape || size || position || colorInterpolationMethod) && !ConsumeComma(tokens))
       {
-        return nullptr;
+        return null;
       }
 
       auto stops = ConsumeLinearColorStopList<SupportsColorHints::Yes>(tokens, state);
       if (!stops)
       {
-        return nullptr;
+        return null;
       }
 
       using GradientBox = css::specified::RadialGradient::GradientBoxType;
@@ -714,7 +721,7 @@ namespace krys::web::css
       auto gradientBox = consumeGradientBox();
       if (!gradientBox)
       {
-        return nullptr;
+        return null;
       }
 
       auto computedColorInterpolationMethod =
@@ -732,8 +739,8 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-images-4/#conic-gradient-syntax
 
     template <ValueId Name>
-    KRYS_NODISCARD static RefPtr<Value> ConsumeConicGradient(TokenRange &tokens,
-                                                             PropertyParserState &state) noexcept
+    KRYS_NODISCARD static Maybe<css::specified::Image>
+      ConsumeConicGradient(TokenRange &tokens, PropertyParserState &state) noexcept
     {
       // conic-gradient() = conic-gradient(
       //   [ [ from <angle> ]? [ at <position> ]? ] || <color-interpolation-method>,
@@ -747,7 +754,7 @@ namespace krys::web::css
         colorInterpolationMethod = ConsumeColorInterpolationMethod(tokens, state);
         if (!colorInterpolationMethod)
         {
-          return nullptr;
+          return null;
         }
       }
 
@@ -761,7 +768,7 @@ namespace krys::web::css
                                                                {.UnitlessZeroAngle = AllowUnitlessZero::Yes});
         if (!angle)
         {
-          return nullptr;
+          return null;
         }
       }
 
@@ -771,7 +778,7 @@ namespace krys::web::css
         position = ConsumePositionUnresolved(tokens, state);
         if (!position)
         {
-          return nullptr;
+          return null;
         }
       }
 
@@ -780,7 +787,7 @@ namespace krys::web::css
         colorInterpolationMethod = ConsumeColorInterpolationMethod(tokens, state);
         if (!colorInterpolationMethod)
         {
-          return nullptr;
+          return null;
         }
       }
 
@@ -788,14 +795,14 @@ namespace krys::web::css
       {
         if (!ConsumeComma(tokens))
         {
-          return nullptr;
+          return null;
         }
       }
 
       auto stops = ConsumeAngularColorStopList<SupportsColorHints::Yes>(tokens, state);
       if (!stops)
       {
-        return nullptr;
+        return null;
       }
 
       auto computedColorInterpolationMethod =
@@ -815,73 +822,69 @@ namespace krys::web::css
 
     // MARK: <cross-fade()>
 
-    KRYS_NODISCARD static RefPtr<Value> ConsumeCrossFade(TokenRange &args,
-                                                         PropertyParserState &state) noexcept
+    KRYS_NODISCARD static Maybe<css::specified::Image> ConsumeCrossFade(TokenRange &args,
+                                                                        PropertyParserState &state) noexcept
     {
-      // FIXME: The current CSS Images spec has a pretty different construction than is being parsed here:
-      //
-      //    cross-fade() = cross-fade( <cf-image># )
-      //    <cf-image> = <percentage [0,100]>? && [ <image> | <color> ]
-      //
-      //  https://drafts.csswg.org/css-images-4/#funcdef-cross-fade
+      // cross-fade() = cross-fade( <cf-image># )
+      // <cf-image> = <percentage [0,100]>? && [ <image> | <color> ]
+      // https://drafts.csswg.org/css-images-4/#funcdef-cross-fade
+      using Weight = css::specified::Percentage<ClosedPercentageRange>;
+      using Source = Variant<css::specified::Image, css::specified::Color>;
 
-      auto fromImageValueOrNone = ConsumeImageOrNone(args, state);
-      if (!fromImageValueOrNone || !ConsumeComma(args))
+      css::specified::CrossFade crossFade;
+      do
       {
-        return nullptr;
-      }
+        auto weight = MetaConsumer<Weight>::Consume(args, state);
 
-      auto toImageValueOrNone = ConsumeImageOrNone(args, state);
-      if (!toImageValueOrNone || !ConsumeComma(args))
-      {
-        return nullptr;
-      }
-
-      auto value = ConsumePercentageDividedBy100OrNumber(args, state);
-      if (!value)
-      {
-        return nullptr;
-      }
-
-      if (value->IsNumber())
-      {
-        if (auto numberValue = value->ResolveAsNumberIfNotCalc();
-            numberValue && (*numberValue < 0 || *numberValue > 1))
+        Maybe<Source> source;
+        if (auto image = ConsumeImageRaw(args, state, AllImageTypes - AllowedImageType::RawStringAsUrl))
         {
-          value = PrimitiveValue::Create(ClampTo<double>(*numberValue, 0.0, 1.0));
+          source = Source {krys::move(*image)};
         }
-      }
+        else if (auto color = ConsumeUnresolvedColor(args, state))
+        {
+          source = Source {krys::move(*color)};
+        }
+        else
+        {
+          return null;
+        }
 
-      return CrossFadeValue::Create(krys::move(fromImageValueOrNone), krys::move(toImageValueOrNone),
-                                    krys::move(value));
+        if (!weight)
+        {
+          weight = MetaConsumer<Weight>::Consume(args, state);
+        }
+
+        crossFade.Images.Value.push_back(
+          css::specified::CrossFadeImage {.Source = krys::move(*source), .Weight = krys::move(weight)});
+      } while (ConsumeComma(args));
+
+      return css::specified::Image {css::Indirect<css::specified::CrossFadeFunction> {
+        css::specified::CrossFadeFunction {krys::move(crossFade)}}};
     }
 
     // MARK: <filter()>
 
-    KRYS_NODISCARD static RefPtr<Value> ConsumeFilterImage(TokenRange &args,
-                                                           PropertyParserState &state) noexcept
+    KRYS_NODISCARD static Maybe<css::specified::Image> ConsumeFilterImage(TokenRange &args,
+                                                                          PropertyParserState &state) noexcept
     {
-      // FIXME: The current Filter Effects spec has a different construction than is being parsed here:
-      //
-      //    filter() = filter( [ <image> | <string> ], <filter-value-list> )
-      //
-      //  https://drafts.csswg.org/filter-effects-1/#funcdef-filter
-      //
-      // Importantly, `none` is not a valid value for either parameter.
-
-      auto imageValueOrNone = ConsumeImageOrNone(args, state);
-      if (!imageValueOrNone || !ConsumeComma(args))
+      // filter() = filter( [ <image> | <string> ], <filter-value-list> )
+      // https://drafts.csswg.org/filter-effects-1/#funcdef-filter
+      auto source = ConsumeImageRaw(args, state, AllImageTypes);
+      if (!source || !ConsumeComma(args))
       {
-        return nullptr;
+        return null;
       }
 
       auto filter = ConsumeUnresolvedFilter(args, state);
-      if (!filter)
+      if (!filter || filter->IsNone())
       {
-        return nullptr;
+        return null;
       }
 
-      return FilterImageValue::Create(krys::move(imageValueOrNone), krys::move(*filter));
+      return css::specified::Image {
+        css::Indirect<css::specified::FilterImageFunction> {css::specified::FilterImageFunction {
+          css::specified::FilterImage {.Source = krys::move(*source), .Effects = krys::move(*filter)}}}};
     }
 
     // MARK: <image-set()>
@@ -936,63 +939,35 @@ namespace krys::web::css
 
   namespace parse_property
   {
-    // MARK: Image Set Resolution + Type Function
-
-    KRYS_NODISCARD static RefPtr<PrimitiveValue>
-      ConsumeImageSetResolutionOrTypeFunction(TokenRange &tokens, PropertyParserState &state) noexcept
-    {
-      // [ <resolution> || type(<string>) ]
-      //
-      //   as part of
-      //
-      // <image-set()> = image-set( <image-set-option># )
-      // <image-set-option> = [ <image> | <string> ] [ <resolution> || type(<string>) ]?
-
-      return MetaConsumer<css::specified::Resolution<>, ImageSetTypeFunction>::Consume(
-               tokens, state, [&](const ImageSetTypeFunction &typeFunction) -> RefPtr<PrimitiveValue>
-               { return PrimitiveValue::Create(typeFunction.Value); },
-               [&](const css::specified::Resolution<> &resolution) -> RefPtr<PrimitiveValue>
-               { return PrimitiveValueResolverBase::Resolve(resolution); })
-        .value_or(nullptr);
-    }
-
-    // https://w3c.github.io/csswg-drafts/css-images-4/#image-set-notation
-    KRYS_NODISCARD static RefPtr<ImageSetOptionValue>
+    // https://drafts.csswg.org/css-images-4/#image-set-notation
+    KRYS_NODISCARD static Maybe<css::specified::ImageSetOption>
       ConsumeImageSetOption(TokenRange &tokens, PropertyParserState &state,
                             EnumSet<AllowedImageType> allowedImageTypes) noexcept
     {
-      auto image = ConsumeImage(tokens, state, allowedImageTypes);
-      if (!image)
+      // <image-set-option> = [ <image> | <string> ] [ <resolution> || type(<string>) ]?
+      auto source = ConsumeImageRaw(tokens, state, allowedImageTypes);
+      if (!source)
       {
-        return nullptr;
+        return null;
       }
 
-      auto result = ImageSetOptionValue::Create(krys::move(image));
-
-      RefPtr<PrimitiveValue> resolution;
-      RefPtr<PrimitiveValue> type;
-
-      // Optional resolution and type in any order.
+      Maybe<css::specified::Resolution<>> density;
+      Maybe<css::specified::ImageSetTypeFunction> type;
       for (size_t i = 0; i < 2 && !tokens.IsAtEnd(); ++i)
       {
-        if (auto optionalArgument = ConsumeImageSetResolutionOrTypeFunction(tokens, state))
+        if (!density)
         {
-          if ((resolution && optionalArgument->IsResolution()) || (type && optionalArgument->IsString()))
+          if (auto resolution = MetaConsumer<css::specified::Resolution<>>::Consume(tokens, state))
           {
-            return nullptr;
-          }
-
-          if (optionalArgument->IsResolution())
-          {
-            resolution = optionalArgument;
-            result->SetResolution(krys::move(optionalArgument));
+            density = krys::move(*resolution);
             continue;
           }
-
-          if (optionalArgument->IsString())
+        }
+        if (!type)
+        {
+          if (auto typeFunction = MetaConsumer<ImageSetTypeFunction>::Consume(tokens, state))
           {
-            type = optionalArgument;
-            result->SetType(type->StringValue());
+            type = css::specified::ImageSetTypeFunction {krys::move(typeFunction->Value)};
             continue;
           }
         }
@@ -1001,35 +976,41 @@ namespace krys::web::css
 
       if (!tokens.IsAtEnd() && tokens.Peek().Type() != TokenType::Comma)
       {
-        return nullptr;
+        return null;
       }
 
-      return result;
+      return css::specified::ImageSetOption {
+        .Source = krys::move(*source),
+        .Density = density.value_or(css::specified::Resolution<> {css::ResolutionUnit::X, 1.0}),
+        .Type = krys::move(type)};
     }
 
-    KRYS_NODISCARD static RefPtr<Value> ConsumeImageSet(TokenRange &args, PropertyParserState &state,
-                                                        EnumSet<AllowedImageType> allowedImageTypes) noexcept
+    KRYS_NODISCARD static Maybe<css::specified::Image>
+      ConsumeImageSet(TokenRange &args, PropertyParserState &state,
+                      EnumSet<AllowedImageType> allowedImageTypes) noexcept
     {
-      ValueListBuilder imageSet;
+      // <image-set()> = image-set( <image-set-option># )
+      css::specified::ImageSet imageSet;
       do
       {
         auto option = ConsumeImageSetOption(args, state, allowedImageTypes);
         if (!option)
         {
-          return nullptr;
+          return null;
         }
 
-        imageSet.push_back(krys::move(option));
+        imageSet.Options.Value.push_back(krys::move(*option));
       } while (ConsumeComma(args));
 
-      return ImageSetValue::Create(krys::move(imageSet));
+      return css::specified::Image {css::Indirect<css::specified::ImageSetFunction> {
+        css::specified::ImageSetFunction {krys::move(imageSet)}}};
     }
 
     // MARK: <image>
     // https://drafts.csswg.org/css-images-4/#image-values
 
-    RefPtr<Value> ConsumeImage(TokenRange &tokens, PropertyParserState &state,
-                               EnumSet<AllowedImageType> allowedImageTypes) noexcept
+    static Maybe<css::specified::Image> ConsumeImageRaw(TokenRange &tokens, PropertyParserState &state,
+                                                        EnumSet<AllowedImageType> allowedImageTypes) noexcept
     {
       if (tokens.Peek().Type() == TokenType::String
           && allowedImageTypes.contains(AllowedImageType::RawStringAsUrl))
@@ -1038,108 +1019,93 @@ namespace krys::web::css
           css::specified::CompleteUrl(CSSOMString(tokens.Peek().IdentCodePoints()), state.Context);
         if (!imageUrl)
         {
-          return nullptr;
+          return null;
         }
 
         tokens.Discard();
         tokens.DiscardWhitespace();
-        return TypedValue<css::specified::Image>::Create(css::specified::Image {
-          css::specified::ImageUrl {.Location = krys::move(*imageUrl), .InitiatorType = {}}});
+        return css::specified::Image {
+          css::specified::ImageUrl {.Location = krys::move(*imageUrl), .InitiatorType = {}}};
       }
 
       if (tokens.Peek().Type() == TokenType::Function)
       {
-        auto consumeGeneratedImage = [&](auto consumer) -> RefPtr<Value>
+        auto consumeFunction = [&](AllowedImageType type, auto consumer) -> Maybe<css::specified::Image>
         {
-          if (!allowedImageTypes.contains(AllowedImageType::GeneratedImage))
+          if (!allowedImageTypes.contains(type))
           {
-            return nullptr;
+            return null;
           }
 
           auto rangeCopy = tokens;
           auto args = ConsumeFunction(rangeCopy);
-          RefPtr<Value> result = consumer(args);
+          auto result = consumer(args);
           if (!result || !args.IsAtEnd())
           {
-            return nullptr;
+            return null;
           }
 
           tokens = rangeCopy;
           return result;
         };
 
-        auto consumeImageSetImage = [&](auto consumer) -> RefPtr<Value>
-        {
-          if (!allowedImageTypes.contains(AllowedImageType::ImageSet))
-          {
-            return nullptr;
-          }
-
-          auto rangeCopy = tokens;
-          auto args = ConsumeFunction(rangeCopy);
-          RefPtr<Value> result = consumer(args);
-          if (!result || !args.IsAtEnd())
-          {
-            return nullptr;
-          }
-
-          tokens = rangeCopy;
-          return result;
-        };
-
-        auto functionId = tokens.Peek().FunctionId();
-        switch (functionId)
+        constexpr auto generated = AllowedImageType::GeneratedImage;
+        switch (tokens.Peek().FunctionId())
         {
           case ValueId::RadialGradient:
           {
-            return consumeGeneratedImage(
-              [&](TokenRange &args) { return ConsumeRadialGradient<ValueId::RadialGradient>(args, state); });
+            return consumeFunction(generated, [&](TokenRange &args)
+                                   { return ConsumeRadialGradient<ValueId::RadialGradient>(args, state); });
           }
           case ValueId::RepeatingRadialGradient:
           {
-            return consumeGeneratedImage(
-              [&](TokenRange &args)
+            return consumeFunction(
+              generated, [&](TokenRange &args)
               { return ConsumeRadialGradient<ValueId::RepeatingRadialGradient>(args, state); });
           }
           case ValueId::RepeatingLinearGradient:
           {
-            return consumeGeneratedImage(
-              [&](TokenRange &args)
+            return consumeFunction(
+              generated, [&](TokenRange &args)
               { return ConsumeLinearGradient<ValueId::RepeatingLinearGradient>(args, state); });
           }
           case ValueId::LinearGradient:
           {
-            return consumeGeneratedImage(
-              [&](TokenRange &args) { return ConsumeLinearGradient<ValueId::LinearGradient>(args, state); });
+            return consumeFunction(generated, [&](TokenRange &args)
+                                   { return ConsumeLinearGradient<ValueId::LinearGradient>(args, state); });
           }
           case ValueId::ConicGradient:
           {
-            return consumeGeneratedImage(
-              [&](TokenRange &args) { return ConsumeConicGradient<ValueId::ConicGradient>(args, state); });
+            return consumeFunction(generated, [&](TokenRange &args)
+                                   { return ConsumeConicGradient<ValueId::ConicGradient>(args, state); });
           }
           case ValueId::RepeatingConicGradient:
           {
-            return consumeGeneratedImage(
-              [&](TokenRange &args)
+            return consumeFunction(
+              generated, [&](TokenRange &args)
               { return ConsumeConicGradient<ValueId::RepeatingConicGradient>(args, state); });
           }
           case ValueId::CrossFade:
           {
-            return consumeGeneratedImage([&](TokenRange &args) { return ConsumeCrossFade(args, state); });
+            return consumeFunction(generated,
+                                   [&](TokenRange &args) { return ConsumeCrossFade(args, state); });
           }
           case ValueId::Filter:
           {
-            return consumeGeneratedImage([&](TokenRange &args) { return ConsumeFilterImage(args, state); });
+            return consumeFunction(generated,
+                                   [&](TokenRange &args) { return ConsumeFilterImage(args, state); });
           }
           case ValueId::ImageSet:
           {
-            return consumeImageSetImage(
-              [&](TokenRange &args)
-              {
-                return ConsumeImageSet(args, state,
+            // An image-set() can't hold another, but can hold a string as a url().
+            return consumeFunction(AllowedImageType::ImageSet,
+                                   [&](TokenRange &args)
+                                   {
+                                     return ConsumeImageSet(
+                                       args, state,
                                        (allowedImageTypes | AllowedImageType::RawStringAsUrl)
                                          - AllowedImageType::ImageSet);
-              });
+                                   });
           }
           default:
           {
@@ -1154,11 +1120,21 @@ namespace krys::web::css
               tokens, state,
               AllowedUrlModifiers {AllowedUrlModifier::CrossOrigin, AllowedUrlModifier::ReferrerPolicy}))
         {
-          return TypedValue<css::specified::Image>::Create(css::specified::Image {
-            css::specified::ImageUrl {.Location = krys::move(*imageUrl), .InitiatorType = {}}});
+          return css::specified::Image {
+            css::specified::ImageUrl {.Location = krys::move(*imageUrl), .InitiatorType = {}}};
         }
       }
 
+      return null;
+    }
+
+    RefPtr<Value> ConsumeImage(TokenRange &tokens, PropertyParserState &state,
+                               EnumSet<AllowedImageType> allowedImageTypes) noexcept
+    {
+      if (auto image = ConsumeImageRaw(tokens, state, allowedImageTypes))
+      {
+        return TypedValue<css::specified::Image>::Create(krys::move(*image));
+      }
       return nullptr;
     }
 

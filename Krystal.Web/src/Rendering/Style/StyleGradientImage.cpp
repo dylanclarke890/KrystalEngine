@@ -51,10 +51,9 @@ namespace krys::web
     return _gradient == other._gradient;
   }
 
-  Ref<css::Value> StyleGradientImage::ComputedStyleValue(const RenderStyle &style) const noexcept
+  css::specified::Image StyleGradientImage::ToSpecified(const RenderStyle &style) const noexcept
   {
-    return css::TypedValue<css::specified::Image>::Create(
-      css::specified::Image {style::ConvertToCSS(_gradient, style)});
+    return css::specified::Image {style::ConvertToCSS(_gradient, style)};
   }
 
   bool StyleGradientImage::IsPending() const noexcept

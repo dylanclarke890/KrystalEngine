@@ -57,7 +57,7 @@ namespace krys::web
   private:
     explicit StyleGradientImage(css::computed::Gradient &&) noexcept;
 
-    KRYS_NODISCARD Ref<css::Value> ComputedStyleValue(const RenderStyle &) const noexcept final;
+    KRYS_NODISCARD css::specified::Image ToSpecified(const RenderStyle &) const noexcept final;
 
     KRYS_NODISCARD bool IsPending() const noexcept final;
 

@@ -142,25 +142,6 @@ namespace krys::web::css
       return _header.IsImplicitInitialValue;
     }
 
-    /// @brief Whether this is an `<image>`: a URL image, an `image-set()` or a generated image.
-    /// @see https://www.w3.org/TR/css-images-4/#image-values
-    KRYS_NODISCARD bool IsImage() const noexcept
-    {
-      return _header.Type == ValueType::ImageSet || IsImageGeneratorValue();
-    }
-
-    /// @brief Whether this is an image drawn from a description rather than loaded: a gradient, `paint()`,
-    /// `cross-fade()` or `filter()`.
-    KRYS_NODISCARD bool IsImageGeneratorValue() const noexcept
-    {
-      switch (_header.Type)
-      {
-        case ValueType::CrossFade:
-        case ValueType::FilterImage: return true;
-        default:                     return false;
-      }
-    }
-
     /// @brief Whether the class derives from `ValueContainingList`.
     KRYS_NODISCARD bool ContainsValueList() const noexcept
     {
@@ -169,7 +150,6 @@ namespace krys::web::css
         case ValueType::Function:
         case ValueType::GridAutoRepeat:
         case ValueType::GridIntegerRepeat:
-        case ValueType::ImageSet:
         case ValueType::Subgrid:
         case ValueType::TransformList:
         case ValueType::ValueList:         return true;

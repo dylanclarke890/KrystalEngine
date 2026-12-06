@@ -16,8 +16,7 @@ namespace krys::web::tests
     loader.Strategy.Resources[u8"file:///b.jpg"] = img::tests::images::JPEG;
 
     PageInFrameFixture fixture(
-      u8"<div id=image style='background-image: filter(url(file:///b.jpg), sepia())'></div>"
-      u8"<div id=none style='background-image: filter(none, sepia())'></div>");
+      u8"<div id=image style='background-image: filter(url(file:///b.jpg), sepia())'></div>");
     RunNetworkingTasks();
 
     auto imageSize = [&](DOMStringView id)
@@ -30,7 +29,6 @@ namespace krys::web::tests
     };
 
     CHECK(imageSize(u8"image") == SizeF(16, 8));
-    CHECK(imageSize(u8"none") == SizeF());
   }
 
   TEST_CASE("StyleFilterImage: its renderers hear when the input image loads",

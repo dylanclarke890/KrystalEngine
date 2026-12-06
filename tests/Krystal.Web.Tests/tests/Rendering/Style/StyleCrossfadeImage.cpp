@@ -18,11 +18,10 @@ namespace krys::web::tests
     loader.Strategy.Resources[u8"file:///b.jpg"] = img::tests::images::JPEG;
 
     PageInFrameFixture fixture(
-      u8"<div id=mixed style='background-image: cross-fade(url(file:///a.png), url(file:///b.jpg), "
+      u8"<div id=mixed style='background-image: cross-fade(url(file:///a.png), url(file:///b.jpg) "
       u8"25%)'></div>"
-      u8"<div id=same style='background-image: cross-fade(url(file:///a.png), url(file:///a.png), "
-      u8"25%)'></div>"
-      u8"<div id=none style='background-image: cross-fade(none, url(file:///a.png), 25%)'></div>");
+      u8"<div id=same style='background-image: cross-fade(url(file:///a.png), url(file:///a.png) "
+      u8"25%)'></div>");
     RunNetworkingTasks();
 
     auto imageSize = [&](DOMStringView id)
@@ -38,8 +37,6 @@ namespace krys::web::tests
     CHECK(imageSize(u8"mixed") == SizeF(6.25f, 3.5f));
     // Images of the same size keep it exactly.
     CHECK(imageSize(u8"same") == SizeF(3, 2));
-    // Without both images, the size is empty.
-    CHECK(imageSize(u8"none") == SizeF());
   }
 
   TEST_CASE("StyleCrossfadeImage::Blend: the percentages, once the input images have loaded",
@@ -50,9 +47,9 @@ namespace krys::web::tests
     loader.Strategy.Resources[u8"file:///b.jpg"] = img::tests::images::JPEG;
 
     PageInFrameFixture fixture(
-      u8"<div id=from style='background-image: cross-fade(url(file:///a.png), url(file:///b.jpg), "
+      u8"<div id=from style='background-image: cross-fade(url(file:///a.png), url(file:///b.jpg) "
       u8"20%)'></div>"
-      u8"<div id=to style='background-image: cross-fade(url(file:///a.png), url(file:///b.jpg), "
+      u8"<div id=to style='background-image: cross-fade(url(file:///a.png), url(file:///b.jpg) "
       u8"60%)'></div>");
     RunNetworkingTasks();
 
@@ -77,7 +74,7 @@ namespace krys::web::tests
     loader.Strategy.Defer = true;
 
     PageInFrameFixture fixture(u8"<ul><li id=item style='list-style-image: cross-fade(url(file:///b.jpg), "
-                               u8"url(file:///b.jpg), 50%)'>x</li></ul>");
+                               u8"url(file:///b.jpg) 50%)'>x</li></ul>");
     RunNetworkingTasks();
 
     auto markerWidth = [&]
@@ -104,7 +101,7 @@ namespace krys::web::tests
 
     PageInFrameFixture fixture(
       u8"<style>body{margin:0}</style><div style='width:16px;height:8px;background-repeat:no-repeat;"
-      u8"background-image: cross-fade(url(file:///a.png), url(file:///b.jpg), 25%)'></div>");
+      u8"background-image: cross-fade(url(file:///a.png), url(file:///b.jpg) 25%)'></div>");
     RunNetworkingTasks();
 
     auto painted = fixture.Painted();

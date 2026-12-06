@@ -14,7 +14,7 @@ namespace krys::web::css::specified
 
   bool IsImage(const css::Value &value) noexcept
   {
-    return Is<TypedValue<Image>>(value) || value.IsImage();
+    return Is<TypedValue<Image>>(value);
   }
 }
 

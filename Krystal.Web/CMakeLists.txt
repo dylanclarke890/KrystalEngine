@@ -1165,10 +1165,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/AttrValue.hpp
   include/Krystal.Web/Css/Values/Concepts.hpp
   include/Krystal.Web/Css/Values/CounterValue.hpp
-  include/Krystal.Web/Css/Values/CrossFadeValue.hpp
   include/Krystal.Web/Css/Values/CursorImageValue.hpp
   include/Krystal.Web/Css/Values/CustomPropertyValue.hpp
-  include/Krystal.Web/Css/Values/FilterImageValue.hpp
   include/Krystal.Web/Css/Values/FontFaceSrcValue.hpp
   include/Krystal.Web/Css/Values/FontFeatureValue.hpp
   include/Krystal.Web/Css/Values/FontStyleRangeValue.hpp
@@ -1179,8 +1177,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/GridIntegerRepeatValue.hpp
   include/Krystal.Web/Css/Values/GridLineNamesValue.hpp
   include/Krystal.Web/Css/Values/GridLineValue.hpp
-  include/Krystal.Web/Css/Values/ImageSetOptionValue.hpp
-  include/Krystal.Web/Css/Values/ImageSetValue.hpp
   include/Krystal.Web/Css/Values/NoConversionDataRequiredTag.hpp
   include/Krystal.Web/Css/Values/PendingSubstitutionValue.hpp
   include/Krystal.Web/Css/Values/PrimitiveValue.hpp
@@ -1727,15 +1723,14 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Geometry/DOMPointReadOnly.cpp
   src/Geometry/DOMQuad.cpp
   src/Geometry/DOMRectList.cpp
+  src/Rendering/Style/StyleImage.cpp
   src/ResizeObserver/ResizeObservation.cpp
   src/Css/Rules/Rule.cpp
   src/Css/Values/ToLengthConversionData.cpp
   src/Css/Values/AttrValue.cpp
   src/Css/Values/CounterValue.cpp
-  src/Css/Values/CrossFadeValue.cpp
   src/Css/Values/CursorImageValue.cpp
   src/Css/Values/CustomPropertyValue.cpp
-  src/Css/Values/FilterImageValue.cpp
   src/Css/Values/FontFaceSrcValue.cpp
   src/Css/Values/FontFeatureValue.cpp
   src/Css/Values/FontStyleRangeValue.cpp
@@ -1746,8 +1741,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/GridIntegerRepeatValue.cpp
   src/Css/Values/GridLineNamesValue.cpp
   src/Css/Values/GridLineValue.cpp
-  src/Css/Values/ImageSetOptionValue.cpp
-  src/Css/Values/ImageSetValue.cpp
   src/Css/Values/PendingSubstitutionValue.cpp
   src/Css/Values/PrimitiveValue.cpp
   src/Css/Values/QuadValue.cpp

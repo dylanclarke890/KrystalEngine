@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Css/Values/FontFaceSrcValue.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 
 namespace krys::web::css::tests
@@ -36,7 +37,7 @@ namespace krys::web::css::tests
     const Value &asValue = *value;
     CHECK(Is<FontFaceSrcLocalValue>(asValue));
     CHECK_FALSE(Is<FontFaceSrcResourceValue>(asValue));
-    CHECK_FALSE(value->IsImage());
+    CHECK_FALSE(css::specified::IsImage(*value));
     CHECK_FALSE(value->IsEmpty());
     CHECK(value->FontFaceName() == u8"Helvetica Neue");
 

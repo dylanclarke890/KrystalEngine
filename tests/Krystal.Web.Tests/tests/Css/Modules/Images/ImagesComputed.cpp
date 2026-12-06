@@ -98,13 +98,16 @@ namespace krys::web::style::tests
       CHECK(Serialised(gradient) == "linear-gradient(rgb(255, 0, 0), rgb(0, 0, 255))");
 
       auto crossfade = Convert<css::computed::ImageOrNone>(
-        PropertyId::ListStyleImage, u8"cross-fade(url(https://example.com/a.png), none, 25%)");
+        PropertyId::ListStyleImage,
+        u8"cross-fade(url(https://example.com/a.png), url(https://example.com/b.png) 25%)");
       REQUIRE(crossfade.IsImage());
       CHECK(ImageOf(crossfade)->IsCrossfadeImage());
       // The input image is pending.
       CHECK(ImageOf(crossfade)->IsPending());
       CHECK_FALSE(ImageOf(crossfade)->ImageHasRelativeWidth());
-      CHECK(Serialised(crossfade) == "cross-fade(url(\"https://example.com/a.png\"), none, 0.25)");
+      // The missing weight is what the other leaves, and both serialise.
+      CHECK(Serialised(crossfade)
+            == "cross-fade(url(\"https://example.com/a.png\") 75%, url(\"https://example.com/b.png\") 25%)");
 
       auto filter = Convert<css::computed::ImageOrNone>(
         PropertyId::ListStyleImage, u8"filter(url(https://example.com/a.png), blur(2px))");

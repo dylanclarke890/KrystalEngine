@@ -25,8 +25,7 @@
 #include "Krystal.Web/Rendering/Style/StyleImageSet.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Image/ImageDecoder.hpp"
-#include "Krystal.Web/Css/Values/ImageSetOptionValue.hpp"
-#include "Krystal.Web/Css/Values/ImageSetValue.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 
@@ -58,24 +57,24 @@ namespace krys::web
     return _images == other._images && StyleMultiImage::Equals(other);
   }
 
-  Ref<css::Value> StyleImageSet::ComputedStyleValue(const RenderStyle &style) const noexcept
+  css::specified::Image StyleImageSet::ToSpecified(const RenderStyle &style) const noexcept
   {
-    css::ValueListBuilder builder;
+    css::specified::ImageSet imageSet;
     for (const auto &image : _images)
     {
-      auto resolution = css::PrimitiveValue::Create(image.ScaleFactor, css::UnitType::dppx);
+      Maybe<css::specified::ImageSetTypeFunction> type;
       if (image.MimeType)
       {
-        builder.push_back(css::ImageSetOptionValue::Create(image.Image->ComputedStyleValue(style),
-                                                           krys::move(resolution), *image.MimeType));
+        type = css::specified::ImageSetTypeFunction {*image.MimeType};
       }
-      else
-      {
-        builder.push_back(
-          css::ImageSetOptionValue::Create(image.Image->ComputedStyleValue(style), krys::move(resolution)));
-      }
+      imageSet.Options.Value.push_back(css::specified::ImageSetOption {
+        .Source = image.Image->ToSpecified(style),
+        .Density =
+          css::specified::Resolution<> {css::ResolutionUnit::Dppx, static_cast<double>(image.ScaleFactor)},
+        .Type = krys::move(type)});
     }
-    return css::ImageSetValue::Create(krys::move(builder));
+    return css::specified::Image {css::Indirect<css::specified::ImageSetFunction> {
+      css::specified::ImageSetFunction {krys::move(imageSet)}}};
   }
 
   ImageWithScale StyleImageSet::SelectBestFitImage(const Document &document) noexcept

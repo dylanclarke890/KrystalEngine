@@ -3,7 +3,6 @@
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Values/CrossFadeValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
 
@@ -32,8 +31,7 @@ namespace krys::web::css::tests
       nullptr);
     CHECK(Is<CursorImageValue>(*value));
     // Cursor images aren't <image>s.
-    CHECK_FALSE(value->IsImage());
-    CHECK_FALSE(value->IsImageGeneratorValue());
+    CHECK_FALSE(css::specified::IsImage(*value));
 
     // The original URL is only observable through the style image; see the style Cursor test.
     CHECK(Is<CursorImageValue>(*CursorImageValue::Create(

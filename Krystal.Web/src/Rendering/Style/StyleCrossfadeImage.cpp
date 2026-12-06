@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Rendering/Style/StyleCrossfadeImage.hpp"
 #include "Krystal.Core/Memory/PointerComparison.hpp"
-#include "Krystal.Web/Css/Values/CrossFadeValue.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
@@ -87,14 +87,21 @@ namespace krys::web
     return StyleCrossfadeImage::Create(_from, _to, newPercentage);
   }
 
-  Ref<css::Value> StyleCrossfadeImage::ComputedStyleValue(const RenderStyle &style) const noexcept
+  css::specified::Image StyleCrossfadeImage::ToSpecified(const RenderStyle &style) const noexcept
   {
-    auto fromComputedValue = _from ? _from->ComputedStyleValue(style)
-                                   : Ref<css::Value> {css::PrimitiveValue::Create(css::ValueId::None)};
-    auto toComputedValue = _to ? _to->ComputedStyleValue(style)
-                               : Ref<css::Value> {css::PrimitiveValue::Create(css::ValueId::None)};
-    return css::CrossFadeValue::Create(krys::move(fromComputedValue), krys::move(toComputedValue),
-                                       css::PrimitiveValue::Create(_percentage));
+    auto source = [&](const RefPtr<StyleImage> &image)
+    {
+      return image ? image->ToSpecified(style) : css::specified::Image {css::specified::ImageUrl::Invalid()};
+    };
+    css::specified::CrossFade crossFade;
+    crossFade.Images.Value.push_back(css::specified::CrossFadeImage {
+      .Source = source(_from),
+      .Weight = css::specified::Percentage<css::ClosedPercentageRange> {(1 - _percentage) * 100}});
+    crossFade.Images.Value.push_back(css::specified::CrossFadeImage {
+      .Source = source(_to),
+      .Weight = css::specified::Percentage<css::ClosedPercentageRange> {_percentage * 100}});
+    return css::specified::Image {css::Indirect<css::specified::CrossFadeFunction> {
+      css::specified::CrossFadeFunction {krys::move(crossFade)}}};
   }
 
   void StyleCrossfadeImage::Load(CachedResourceLoader &loader, const ResourceLoaderOptions &options) noexcept

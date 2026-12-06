@@ -92,6 +92,7 @@ Non-standard features still in the code, to remove.
 - Dashed collapsed table borders share out the junctions between cells slightly differently from Chrome: an edge after a junction starts a few pixels off, so its gaps differ a little (the `tables` and `dashed-borders` goldens).
 - A mask's `color-interpolation: linearRGB` is drawn in sRGB (`LegacyRenderSVGResourceMasker`, FIXME), because image buffers have no colour space conversion.
 - A composited mask's or clip path's edge pixels (and those of a turned masked layer) can differ slightly from the whole-page repaint.
+- `cross-fade()` parses its full syntax but paints only a blend of two images (FIXMEs in `BuilderState::CreateStyleImage`): a lone image is drawn at full opacity whatever its weight, weights adding up to less than 100% are scaled up instead of leaving the rest transparent, a colour draws nothing, and three or more images draw nothing.
 
 ### Missing
 

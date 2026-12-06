@@ -67,6 +67,8 @@ namespace krys::web
 
     KRYS_NODISCARD Ref<css::Value> ComputedStyleValue(const RenderStyle &) const noexcept final;
 
+    KRYS_NODISCARD css::specified::Image ToSpecified(const RenderStyle &) const noexcept final;
+
     KRYS_NODISCARD ImageWithScale SelectBestFitImage(const Document &) noexcept final;
   };
 }

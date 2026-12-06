@@ -24,6 +24,7 @@
 
 #include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
 #include "Krystal.Core/Memory/PointerComparison.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Values/CursorImageValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
@@ -72,6 +73,11 @@ namespace krys::web
   bool StyleCursorImage::EqualInputImages(const StyleCursorImage &other) const noexcept
   {
     return ArePointingToEqualData(_image, other._image);
+  }
+
+  css::specified::Image StyleCursorImage::ToSpecified(const RenderStyle &style) const noexcept
+  {
+    return _image->ToSpecified(style);
   }
 
   Ref<css::Value> StyleCursorImage::ComputedStyleValue(const RenderStyle &style) const noexcept

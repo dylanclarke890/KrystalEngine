@@ -35,6 +35,7 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Modules/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontSizeFunctions.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/Gradient.hpp"
 #include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
@@ -42,10 +43,7 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/Url.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/RandomCachingKey.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
-#include "Krystal.Web/Css/Values/CrossFadeValue.hpp"
 #include "Krystal.Web/Css/Values/CursorImageValue.hpp"
-#include "Krystal.Web/Css/Values/FilterImageValue.hpp"
-#include "Krystal.Web/Css/Values/ImageSetValue.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
@@ -56,12 +54,18 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCachedImage.hpp"
+#include "Krystal.Web/Rendering/Style/StyleCrossfadeImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
+#include "Krystal.Web/Rendering/Style/StyleFilterImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleGradientImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
+#include "Krystal.Web/Rendering/Style/StyleImageSet.hpp"
 #include "Krystal.Web/Rendering/Style/StyleInvalidImage.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGSvgElement.hpp"
+
+#include <algorithm>
+#include <numeric>
 
 namespace krys::web::style
 {
@@ -113,21 +117,9 @@ namespace krys::web::style
     {
       return CreateStyleImage(image->Get());
     }
-    if (const auto *imageSetValue = DynamicDowncast<css::ImageSetValue>(value))
-    {
-      return imageSetValue->CreateStyleImage(*this);
-    }
     if (const auto *imageValue = DynamicDowncast<css::CursorImageValue>(value))
     {
       return imageValue->CreateStyleImage(*this);
-    }
-    if (const auto *crossfadeValue = DynamicDowncast<css::CrossFadeValue>(value))
-    {
-      return crossfadeValue->CreateStyleImage(*this);
-    }
-    if (const auto *filterImageValue = DynamicDowncast<css::FilterImageValue>(value))
-    {
-      return filterImageValue->CreateStyleImage(*this);
     }
     return nullptr;
   }
@@ -158,7 +150,86 @@ namespace krys::web::style
                                         krys::move(cachedImage));
       },
       [&](const css::specified::Gradient &gradient) -> RefPtr<StyleImage>
-      { return StyleGradientImage::Create(ConvertToStyle(gradient, *this)); });
+      { return StyleGradientImage::Create(ConvertToStyle(gradient, *this)); },
+      [&](const css::Indirect<css::specified::ImageSetFunction> &imageSet) -> RefPtr<StyleImage>
+      {
+        const auto &options = (*imageSet)->Options.Value;
+        List<ImageWithScale> images;
+        images.reserve(options.size());
+        for (const auto &option : options)
+        {
+          Maybe<CSSOMString> type;
+          if (option.Type)
+          {
+            type = option.Type->Parameters;
+          }
+          images.push_back(ImageWithScale {CreateStyleImage(option.Source),
+                                           static_cast<float>(ConvertToStyle(option.Density, *this).Value),
+                                           krys::move(type)});
+        }
+
+        // The images are kept in authored order for serialisation, with their indices sorted from the lowest
+        // resolution to the highest.
+        List<size_t> sortedIndices(images.size());
+        std::iota(sortedIndices.begin(), sortedIndices.end(), 0uz);
+        std::stable_sort(sortedIndices.begin(), sortedIndices.end(), [&images](size_t lhs, size_t rhs)
+                         { return images[lhs].ScaleFactor < images[rhs].ScaleFactor; });
+        return StyleImageSet::Create(krys::move(images), krys::move(sortedIndices));
+      },
+      [&](const css::Indirect<css::specified::CrossFadeFunction> &crossFade) -> RefPtr<StyleImage>
+      {
+        const auto &images = (*crossFade)->Images.Value;
+        auto styleImageOf = [&](const css::specified::CrossFadeImage &image) -> RefPtr<StyleImage>
+        {
+          // FIXME: Colours, as solid colour images.
+          const auto *source = std::get_if<css::specified::Image>(&image.Source);
+          return source ? CreateStyleImage(*source) : StyleInvalidImage::Create();
+        };
+        auto weightOf = [&](const css::specified::CrossFadeImage &image) -> Maybe<double>
+        {
+          if (!image.Weight)
+          {
+            return null;
+          }
+          return ConvertToStyle(*image.Weight, *this).Value / 100.0;
+        };
+
+        if (images.size() == 1uz)
+        {
+          // FIXME: A weight below 100% fades the image towards transparent.
+          return styleImageOf(images[0uz]);
+        }
+        if (images.size() != 2uz)
+        {
+          // FIXME: Blending more than two images.
+          return StyleInvalidImage::Create();
+        }
+
+        // Missing weights share what the others leave, and the weights are scaled to add up to 100%.
+        // FIXME: Weights adding up to less than 100%, which leave the rest transparent.
+        auto from = weightOf(images[0uz]);
+        auto to = weightOf(images[1uz]);
+        if (!from && !to)
+        {
+          from = to = 0.5;
+        }
+        else if (!from)
+        {
+          from = std::max(0.0, 1.0 - *to);
+        }
+        else if (!to)
+        {
+          to = std::max(0.0, 1.0 - *from);
+        }
+        auto total = *from + *to;
+        return StyleCrossfadeImage::Create(styleImageOf(images[0uz]), styleImageOf(images[1uz]),
+                                           total > 0 ? *to / total : 0.5);
+      },
+      [&](const css::Indirect<css::specified::FilterImageFunction> &filter) -> RefPtr<StyleImage>
+      {
+        return StyleFilterImage::Create(CreateStyleImage((*filter)->Source),
+                                        ConvertToStyle((*filter)->Effects, *this));
+      });
   }
 
   void BuilderState::RegisterContentAttribute(const CSSOMStringAtom &attributeLocalName) noexcept
