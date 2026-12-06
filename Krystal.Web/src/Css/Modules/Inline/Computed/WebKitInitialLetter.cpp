@@ -26,6 +26,8 @@
 #include "Krystal.Web/Css/Modules/Inline/Computed/WebKitInitialLetter.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Inline/Specified/InitialLetter.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
@@ -36,27 +38,27 @@ namespace krys::web::style
     CSSValueConversion<css::computed::WebkitInitialLetter>::operator()(BuilderState &state,
                                                                        const css::Value &value) noexcept
   {
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      if (primitiveValue->ValueId() == css::ValueId::Normal)
-      {
-        return css::keywords::Normal {};
-      }
-      return {ConvertCSSValueToStyle<css::computed::Number<css::NonNegative, float>>(state, *primitiveValue)};
-    }
-
-    auto pair = RequiredPairDowncast<css::PrimitiveValue>(state, value);
-    if (!pair)
+    const auto *letter = RequiredDowncast<css::TypedValue<css::specified::InitialLetter>>(state, value);
+    if (!letter)
     {
       return css::keywords::Normal {};
     }
+    return krys::SwitchOn(
+      letter->Get().Value, [](css::keywords::Normal) -> css::computed::WebkitInitialLetter
+      { return css::keywords::Normal {}; }, [&](const auto &sizeAndSink) -> css::computed::WebkitInitialLetter
+      { return {ConvertToStyle(sizeAndSink.first(), state), ConvertToStyle(sizeAndSink.second(), state)}; });
+  }
 
-    const auto &first = *pair->first;
-    const auto &second = *pair->second;
-
-    return {
-      ConvertCSSValueToStyle<css::computed::Number<css::NonNegative, float>>(state, first),
-      ConvertCSSValueToStyle<css::computed::Number<css::NonNegative, float>>(state, second),
-    };
+  Ref<css::Value> CSSValueCreation<css::computed::WebkitInitialLetter>::operator()(
+    css::ValuePool &, const RenderStyle &style, const css::computed::WebkitInitialLetter &value) noexcept
+  {
+    using css::specified::InitialLetter;
+    if (value.IsNormal())
+    {
+      return css::TypedValue<InitialLetter>::Create(InitialLetter {css::keywords::Normal {}});
+    }
+    using Number = css::computed::Number<css::NonNegative, float>;
+    return css::TypedValue<InitialLetter>::Create(InitialLetter {css::MinimallySerialisingSpaceSeparatedPair {
+      ConvertToCSS(Number {value.Height()}, style), ConvertToCSS(Number {value.Drop()}, style)}});
   }
 }

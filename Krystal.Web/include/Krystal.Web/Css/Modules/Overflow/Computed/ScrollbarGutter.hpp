@@ -100,6 +100,13 @@ namespace krys::web::style
   {
     KRYS_NODISCARD css::computed::ScrollbarGutter operator()(BuilderState &, const css::Value &) noexcept;
   };
+
+  template <>
+  struct CSSValueCreation<css::computed::ScrollbarGutter>
+  {
+    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
+                                              const css::computed::ScrollbarGutter &) noexcept;
+  };
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ScrollbarGutter)

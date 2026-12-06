@@ -161,6 +161,13 @@ namespace krys::web::style
                                                                   const css::Value &) noexcept;
   };
 
+  template <>
+  struct CSSValueCreation<css::computed::ContainIntrinsicSize>
+  {
+    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
+                                              const css::computed::ContainIntrinsicSize &) noexcept;
+  };
+
   // MARK: - Blending
 
   template <>

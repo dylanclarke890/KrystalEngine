@@ -25,29 +25,53 @@
 #include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollSnapAlign.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/ScrollSnap/Specified/ScrollSnapAlign.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 
 namespace krys::web::style
 {
+  namespace
+  {
+    KRYS_NODISCARD css::computed::ScrollSnapAxisAlignType
+      ScrollSnapAxisAlignOf(const css::specified::ScrollSnapAxisAlign &align) noexcept
+    {
+      using Type = css::computed::ScrollSnapAxisAlignType;
+      return krys::SwitchOn(
+        align, [](css::keywords::None) { return Type::None; },
+        [](css::keywords::Start) { return Type::Start; }, [](css::keywords::End) { return Type::End; },
+        [](css::keywords::Center) { return Type::Center; });
+    }
+
+    KRYS_NODISCARD css::specified::ScrollSnapAxisAlign
+      SpecifiedScrollSnapAxisAlign(css::computed::ScrollSnapAxisAlignType align) noexcept
+    {
+      switch (align)
+      {
+        case css::computed::ScrollSnapAxisAlignType::None:   return css::keywords::None {};
+        case css::computed::ScrollSnapAxisAlignType::Start:  return css::keywords::Start {};
+        case css::computed::ScrollSnapAxisAlignType::Center: return css::keywords::Center {};
+        case css::computed::ScrollSnapAxisAlignType::End:    return css::keywords::End {};
+      }
+      std::unreachable();
+    }
+  }
+
   css::computed::ScrollSnapAlign
     CSSValueConversion<css::computed::ScrollSnapAlign>::operator()(BuilderState &state,
                                                                    const css::Value &value) noexcept
   {
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      return {ConvertCSSValueToStyle<css::computed::ScrollSnapAxisAlignType>(state, *primitiveValue)};
-    }
-
-    auto pair = RequiredPairDowncast<css::PrimitiveValue>(state, value);
-    if (!pair)
+    const auto *align = RequiredDowncast<css::TypedValue<css::specified::ScrollSnapAlign>>(state, value);
+    if (!align)
     {
       return css::keywords::None {};
     }
+    return {ScrollSnapAxisAlignOf(align->Get().first()), ScrollSnapAxisAlignOf(align->Get().second())};
+  }
 
-    return {
-      ConvertCSSValueToStyle<css::computed::ScrollSnapAxisAlignType>(state, *pair->first),
-      ConvertCSSValueToStyle<css::computed::ScrollSnapAxisAlignType>(state, *pair->second),
-    };
+  Ref<css::Value> CSSValueCreation<css::computed::ScrollSnapAlign>::operator()(
+    css::ValuePool &, const RenderStyle &, const css::computed::ScrollSnapAlign &value) noexcept
+  {
+    return css::TypedValue<css::specified::ScrollSnapAlign>::Create(css::specified::ScrollSnapAlign {
+      SpecifiedScrollSnapAxisAlign(value.BlockAlign), SpecifiedScrollSnapAxisAlign(value.InlineAlign)});
   }
 }

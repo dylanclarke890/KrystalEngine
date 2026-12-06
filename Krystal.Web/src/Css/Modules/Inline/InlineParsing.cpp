@@ -25,8 +25,12 @@
 
 #include "Krystal.Web/Css/Modules/Inline/InlineParsing.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Modules/Inline/Specified/InitialLetter.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/Pairs.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
@@ -159,5 +163,21 @@ namespace krys::web::css::parse_property
     result.AddPropertyForCurrentShorthand(state, PropertyId::TextBoxEdge, krys::move(textBoxEdge));
 
     return true;
+  }
+
+  RefPtr<Value> ConsumeInitialLetter(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::InitialLetter;
+    if (ConsumeIdentRaw<ValueId::Normal>(tokens))
+    {
+      return TypedValue<InitialLetter>::Create(InitialLetter {keywords::Normal {}});
+    }
+    using Number = css::specified::Number<NonNegative, float>;
+    auto sizeAndSink = ConsumeOneOrTwo<MinimallySerialisingSpaceSeparatedPair<Number>, Number>(tokens, state);
+    if (!sizeAndSink)
+    {
+      return nullptr;
+    }
+    return TypedValue<InitialLetter>::Create(InitialLetter {krys::move(*sizeAndSink)});
   }
 }

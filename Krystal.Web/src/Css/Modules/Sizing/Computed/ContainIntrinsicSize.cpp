@@ -25,8 +25,9 @@
 #include "Krystal.Web/Css/Modules/Sizing/Computed/ContainIntrinsicSize.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Sizing/Specified/ContainIntrinsicSize.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
@@ -35,49 +36,50 @@ namespace krys::web::style
     CSSValueConversion<css::computed::ContainIntrinsicSize>::operator()(BuilderState &state,
                                                                         const css::Value &value) noexcept
   {
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
+    using Computed = css::computed::ContainIntrinsicSize;
+    const auto *size = RequiredDowncast<css::TypedValue<css::specified::ContainIntrinsicSize>>(state, value);
+    if (!size)
     {
-      if (primitiveValue->ValueId() == css::ValueId::None)
+      return css::keywords::None {};
+    }
+
+    const auto &specified = size->Get();
+    return krys::SwitchOn(
+      specified.Size,
+      [&](css::keywords::None) -> Computed
       {
+        if (specified.Auto)
+        {
+          return {css::keywords::Auto {}, css::keywords::None {}};
+        }
         return css::keywords::None {};
-      }
-
-      if (primitiveValue->IsLength())
+      },
+      [&](const css::specified::Length<css::NonNegative, float> &length) -> Computed
       {
-        return css::computed::ContainIntrinsicSize::Length {primitiveValue->ResolveAsLength<float>(
-          state.CssToLengthConversionData().CopyWithAdjustedZoom(1.0f))};
-      }
+        // The length isn't zoomed.
+        auto computed = Computed::Length {
+          ConvertToStyle(length, state.CssToLengthConversionData().CopyWithAdjustedZoom(1.0f))};
+        if (specified.Auto)
+        {
+          return {css::keywords::Auto {}, computed};
+        }
+        return computed;
+      });
+  }
 
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::None {};
-    }
-
-    auto pair = RequiredPairDowncast<css::PrimitiveValue>(state, value);
-    if (!pair)
+  Ref<css::Value> CSSValueCreation<css::computed::ContainIntrinsicSize>::operator()(
+    css::ValuePool &, const RenderStyle &style, const css::computed::ContainIntrinsicSize &value) noexcept
+  {
+    css::specified::ContainIntrinsicSize specified {.Size = css::keywords::None {}};
+    if (value.HasAuto())
     {
-      return css::keywords::None {};
+      specified.Auto = css::keywords::Auto {};
     }
-
-    if (pair->first->ValueId() != css::ValueId::Auto)
+    if (auto length = value.TryLength())
     {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::None {};
+      specified.Size = ConvertToCSS(*length, style);
     }
-
-    if (pair->second->ValueId() == css::ValueId::None)
-    {
-      return {css::keywords::Auto {}, css::keywords::None {}};
-    }
-
-    if (const auto &second = pair->second; second->IsLength())
-    {
-      return {css::keywords::Auto {},
-              css::computed::ContainIntrinsicSize::Length {second->ResolveAsLength<float>(
-                state.CssToLengthConversionData().CopyWithAdjustedZoom(1.0f))}};
-    }
-
-    state.SetCurrentPropertyInvalidAtComputedValueTime();
-    return css::keywords::None {};
+    return css::TypedValue<css::specified::ContainIntrinsicSize>::Create(krys::move(specified));
   }
 
   // MARK: - Blending

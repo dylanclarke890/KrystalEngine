@@ -24,8 +24,12 @@
  */
 
 #include "Krystal.Web/Css/Modules/ScrollSnap/ScrollSnapParsing.hpp"
+#include "Krystal.Web/Css/Modules/ScrollSnap/Specified/ScrollSnapAlign.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/Pairs.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
@@ -61,5 +65,18 @@ namespace krys::web::css::parse_property
 
     return ValueList::CreateSpaceSeparated(PrimitiveValue::Create(*firstValue),
                                            PrimitiveValue::Create(ValueId::Mandatory));
+  }
+
+  RefPtr<Value> ConsumeScrollSnapAlign(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::ScrollSnapAlign;
+    auto align =
+      ConsumeOneOrTwo<ScrollSnapAlign, keywords::None, keywords::Start, keywords::End, keywords::Center>(
+        tokens, state);
+    if (!align)
+    {
+      return nullptr;
+    }
+    return TypedValue<ScrollSnapAlign>::Create(krys::move(*align));
   }
 }

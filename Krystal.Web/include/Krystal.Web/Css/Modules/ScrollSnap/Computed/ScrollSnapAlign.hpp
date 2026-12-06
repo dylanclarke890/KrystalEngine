@@ -50,7 +50,8 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool IsNone() const noexcept
     {
-      return BlockAlign == css::computed::ScrollSnapAxisAlignType::None && InlineAlign == css::computed::ScrollSnapAxisAlignType::None;
+      return BlockAlign == css::computed::ScrollSnapAxisAlignType::None
+             && InlineAlign == css::computed::ScrollSnapAxisAlignType::None;
     }
 
     css::computed::ScrollSnapAxisAlignType BlockAlign {css::computed::ScrollSnapAxisAlignType::None};
@@ -81,6 +82,13 @@ namespace krys::web::style
   struct CSSValueConversion<css::computed::ScrollSnapAlign>
   {
     KRYS_NODISCARD css::computed::ScrollSnapAlign operator()(BuilderState &, const css::Value &) noexcept;
+  };
+
+  template <>
+  struct CSSValueCreation<css::computed::ScrollSnapAlign>
+  {
+    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
+                                              const css::computed::ScrollSnapAlign &) noexcept;
   };
 }
 

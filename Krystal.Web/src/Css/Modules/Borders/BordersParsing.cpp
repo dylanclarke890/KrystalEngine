@@ -43,11 +43,11 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/LengthPercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/Pairs.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Quads.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/Sizes.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/TreeParser.hpp"
@@ -210,7 +210,7 @@ namespace krys::web::css::parse_property
   RefPtr<Value> ConsumeBorderRadiusCorner(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using Corner = css::specified::BorderRadius::Corner;
-    auto corner = ConsumeSizeOfOneOrTwo<Corner::value_type>(tokens, state);
+    auto corner = ConsumeOneOrTwo<Corner, Corner::value_type>(tokens, state);
     if (!corner)
     {
       return nullptr;

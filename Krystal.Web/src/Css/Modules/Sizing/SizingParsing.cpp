@@ -1,7 +1,11 @@
 ﻿#include "Krystal.Web/Css/Modules/Sizing/SizingParsing.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Specified/AspectRatio.hpp"
+#include "Krystal.Web/Css/Modules/Sizing/Specified/ContainIntrinsicSize.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/LengthDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ratio.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 
@@ -28,5 +32,23 @@ namespace krys::web::css::parse_property
       return nullptr;
     }
     return TypedValue<css::specified::AspectRatio>::Create(krys::move(aspectRatio));
+  }
+
+  RefPtr<Value> ConsumeContainIntrinsicSize(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::ContainIntrinsicSize;
+    Maybe<keywords::Auto> autoKeyword;
+    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
+    {
+      autoKeyword = keywords::Auto {};
+    }
+    auto size =
+      MetaConsumer<keywords::None, css::specified::Length<NonNegative, float>>::Consume(tokens, state);
+    if (!size)
+    {
+      return nullptr;
+    }
+    return TypedValue<ContainIntrinsicSize>::Create(
+      ContainIntrinsicSize {.Auto = autoKeyword, .Size = krys::move(*size)});
   }
 }

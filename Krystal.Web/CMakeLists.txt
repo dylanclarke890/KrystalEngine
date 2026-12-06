@@ -712,6 +712,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Inline/Computed/VerticalAlign.hpp
   include/Krystal.Web/Css/Modules/Inline/Computed/WebKitInitialLetter.hpp
   include/Krystal.Web/Css/Modules/Inline/InlineParsing.hpp
+  include/Krystal.Web/Css/Modules/Inline/Specified/InitialLetter.hpp
   include/Krystal.Web/Css/Modules/Inline/TextEdgeCSSValueConversion.hpp
   include/Krystal.Web/Css/Modules/Lists/Computed/ListStylePosition.hpp
   include/Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp
@@ -775,6 +776,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Overflow/Computed/ScrollBehavior.hpp
   include/Krystal.Web/Css/Modules/Overflow/Computed/TextOverflow.hpp
   include/Krystal.Web/Css/Modules/Overflow/OverflowParsing.hpp
+  include/Krystal.Web/Css/Modules/Overflow/Specified/ScrollbarGutter.hpp
   include/Krystal.Web/Css/Modules/PointerEvents/Computed/TouchAction.hpp
   include/Krystal.Web/Css/Modules/Position/Computed/Inset.hpp
   include/Krystal.Web/Css/Modules/Position/Computed/PositionType.hpp
@@ -814,6 +816,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollSnapStrictness.hpp
   include/Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollSnapType.hpp
   include/Krystal.Web/Css/Modules/ScrollSnap/ScrollSnapParsing.hpp
+  include/Krystal.Web/Css/Modules/ScrollSnap/Specified/ScrollSnapAlign.hpp
   include/Krystal.Web/Css/Modules/Selectors/MutableSelector.hpp
   include/Krystal.Web/Css/Modules/Selectors/Selector.hpp
   include/Krystal.Web/Css/Modules/Selectors/SelectorChecker.hpp
@@ -857,6 +860,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp
   include/Krystal.Web/Css/Modules/Sizing/SizingParsing.hpp
   include/Krystal.Web/Css/Modules/Sizing/Specified/AspectRatio.hpp
+  include/Krystal.Web/Css/Modules/Sizing/Specified/ContainIntrinsicSize.hpp
   include/Krystal.Web/Css/Modules/Speech/Computed/SpeakAs.hpp
   include/Krystal.Web/Css/Modules/SVG/Computed/ColorInterpolation.hpp
   include/Krystal.Web/Css/Modules/SVG/Computed/ShapeRendering.hpp
@@ -1075,6 +1079,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/MetaResolver.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/Pairs.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/Percentage.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/PercentageDefinitions.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/Position.hpp
@@ -1083,7 +1088,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Values/Parsing/Quads.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/Ratio.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/ResolutionDefinitions.hpp
-  include/Krystal.Web/Css/Modules/Values/Parsing/Sizes.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/SizesCalcParser.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/String.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/SymbolDefinitions.hpp
@@ -1466,6 +1470,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Inline/Computed/VerticalAlign.cpp
   src/Css/Modules/Inline/Computed/WebKitInitialLetter.cpp
   src/Css/Modules/Inline/InlineParsing.cpp
+  src/Css/Modules/Inline/Specified/InitialLetter.cpp
   src/Css/Modules/Lists/Computed/ListStyleType.cpp
   src/Css/Modules/Lists/ListsParsing.cpp
   src/Css/Modules/Masking/Computed/Clip.cpp
@@ -1511,6 +1516,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Overflow/Computed/BlockEllipsis.cpp
   src/Css/Modules/Overflow/Computed/ScrollbarGutter.cpp
   src/Css/Modules/Overflow/OverflowParsing.cpp
+  src/Css/Modules/Overflow/Specified/ScrollbarGutter.cpp
   src/Css/Modules/PointerEvents/Computed/TouchAction.cpp
   src/Css/Modules/PropertiesValuesApi/CSSPropertyRule.cpp
   src/Css/Modules/PropertiesValuesApi/CustomPropertyRegistry.cpp
@@ -1533,6 +1539,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/ScrollSnap/Computed/ScrollSnapAlign.cpp
   src/Css/Modules/ScrollSnap/Computed/ScrollSnapType.cpp
   src/Css/Modules/ScrollSnap/ScrollSnapParsing.cpp
+  src/Css/Modules/ScrollSnap/Specified/ScrollSnapAlign.cpp
   src/Css/Modules/Selectors/MutableSelector.cpp
   src/Css/Modules/Selectors/Selector.cpp
   src/Css/Modules/Selectors/SelectorChecker.cpp
@@ -1565,6 +1572,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Sizing/Computed/PreferredSize.cpp
   src/Css/Modules/Sizing/SizingParsing.cpp
   src/Css/Modules/Sizing/Specified/AspectRatio.cpp
+  src/Css/Modules/Sizing/Specified/ContainIntrinsicSize.cpp
   src/Css/Modules/Speech/Computed/SpeakAs.cpp
   src/Css/Modules/Inline/Computed/SVGBaselineShift.cpp
   src/Css/Modules/SVG/Computed/SVGGlyphOrientationHorizontal.cpp

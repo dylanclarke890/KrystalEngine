@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Css/Modules/Overflow/OverflowParsing.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Modules/Overflow/Specified/ScrollbarGutter.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
@@ -125,5 +126,43 @@ namespace krys::web::css::parse_property
                                           PrimitiveValue::Create(ValueId::Discard));
     result.AddPropertyForCurrentShorthand(state, PropertyId::BlockEllipsis, krys::move(blockEllipsis));
     return tokens.IsAtEnd();
+  }
+
+  RefPtr<Value> ConsumeScrollbarGutter(TokenRange &tokens, PropertyParserState &) noexcept
+  {
+    using css::specified::ScrollbarGutter;
+    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
+    {
+      return TypedValue<ScrollbarGutter>::Create(ScrollbarGutter {keywords::Auto {}});
+    }
+
+    // stable && both-edges?
+    bool stable = false;
+    bool bothEdges = false;
+    while (!tokens.IsAtEnd())
+    {
+      if (!stable && ConsumeIdentRaw<ValueId::Stable>(tokens))
+      {
+        stable = true;
+      }
+      else if (!bothEdges && ConsumeIdentRaw<ValueId::BothEdges>(tokens))
+      {
+        bothEdges = true;
+      }
+      else
+      {
+        break;
+      }
+    }
+    if (!stable)
+    {
+      return nullptr;
+    }
+    if (!bothEdges)
+    {
+      return TypedValue<ScrollbarGutter>::Create(ScrollbarGutter {keywords::Stable {}});
+    }
+    return TypedValue<ScrollbarGutter>::Create(
+      ScrollbarGutter {SpaceSeparatedTuple {keywords::Stable {}, keywords::BothEdges {}}});
   }
 }

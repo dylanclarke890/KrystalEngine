@@ -50,5 +50,10 @@ namespace krys::web::css
     KRYS_NODISCARD bool ConsumeLineClampShorthand(TokenRange &tokens, PropertyParserState &state,
                                                   const PropertyShorthand &shorthand,
                                                   PropertyParserResult &result) noexcept;
+
+    // <'scrollbar-gutter'> = auto | stable && both-edges?
+    // https://drafts.csswg.org/css-overflow-3/#propdef-scrollbar-gutter
+    KRYS_NODISCARD RefPtr<Value> ConsumeScrollbarGutter(TokenRange &tokens,
+                                                        PropertyParserState &state) noexcept;
   }
 }

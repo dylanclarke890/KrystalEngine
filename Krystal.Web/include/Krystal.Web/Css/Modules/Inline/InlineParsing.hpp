@@ -50,5 +50,10 @@ namespace krys::web::css
     KRYS_NODISCARD bool ConsumeTextBoxShorthand(TokenRange &tokens, PropertyParserState &state,
                                                 const PropertyShorthand &shorthand,
                                                 PropertyParserResult &result) noexcept;
+
+    // <'initial-letter'> = normal | <number [0,∞]>{1,2}
+    // https://drafts.csswg.org/css-inline-3/#propdef-initial-letter
+    KRYS_NODISCARD RefPtr<Value> ConsumeInitialLetter(TokenRange &tokens,
+                                                      PropertyParserState &state) noexcept;
   }
 }

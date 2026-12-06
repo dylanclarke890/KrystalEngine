@@ -27,6 +27,7 @@
 #include "Krystal.Web/Css/Modules/Overflow/Computed/ScrollbarGutter.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Overflow/Specified/ScrollbarGutter.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
@@ -37,34 +38,31 @@ namespace krys::web::style
     CSSValueConversion<css::computed::ScrollbarGutter>::operator()(BuilderState &state,
                                                                    const css::Value &value) noexcept
   {
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      if (primitiveValue->IsValueId())
-      {
-        switch (primitiveValue->ValueId())
-        {
-          case css::ValueId::Auto:   return css::keywords::Auto {};
-          case css::ValueId::Stable: return css::keywords::Stable {};
-          default:                   break;
-        }
-      }
-
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::Auto {};
-    }
-
-    auto pair = RequiredPairDowncast<css::PrimitiveValue>(state, value);
-    if (!pair)
+    const auto *gutter = RequiredDowncast<css::TypedValue<css::specified::ScrollbarGutter>>(state, value);
+    if (!gutter)
     {
       return css::keywords::Auto {};
     }
+    return krys::SwitchOn(
+      gutter->Get().Value, [](css::keywords::Auto) -> css::computed::ScrollbarGutter
+      { return css::keywords::Auto {}; }, [](css::keywords::Stable) -> css::computed::ScrollbarGutter
+      { return css::keywords::Stable {}; }, [](const auto &) -> css::computed::ScrollbarGutter
+      { return {css::keywords::Stable {}, css::keywords::BothEdges {}}; });
+  }
 
-    if (pair->first->ValueId() == css::ValueId::Stable && pair->second->ValueId() == css::ValueId::BothEdges)
+  Ref<css::Value> CSSValueCreation<css::computed::ScrollbarGutter>::operator()(
+    css::ValuePool &, const RenderStyle &, const css::computed::ScrollbarGutter &value) noexcept
+  {
+    using css::specified::ScrollbarGutter;
+    if (value.IsStableBothEdges())
     {
-      return {css::keywords::Stable {}, css::keywords::BothEdges {}};
+      return css::TypedValue<ScrollbarGutter>::Create(
+        ScrollbarGutter {css::SpaceSeparatedTuple {css::keywords::Stable {}, css::keywords::BothEdges {}}});
     }
-
-    state.SetCurrentPropertyInvalidAtComputedValueTime();
-    return css::keywords::Auto {};
+    if (value.IsStable())
+    {
+      return css::TypedValue<ScrollbarGutter>::Create(ScrollbarGutter {css::keywords::Stable {}});
+    }
+    return css::TypedValue<ScrollbarGutter>::Create(ScrollbarGutter {css::keywords::Auto {}});
   }
 }

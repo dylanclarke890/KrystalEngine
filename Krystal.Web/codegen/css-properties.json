@@ -8430,7 +8430,10 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ContainIntrinsicSize",
-        "parser-grammar": "[ auto? [ none | <length [0,inf]> ] ]@(type=ValuePair)",
+        "parser-function": "ConsumeContainIntrinsicSize",
+        "parser-grammar": "[ auto? [ none | <length [0,inf]> ] ]",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value.",
         "parser-exported": true
       },
       "specification": {
@@ -8450,7 +8453,10 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ContainIntrinsicSize",
-        "parser-grammar": "[ auto? [ none | <length [0,inf]> ] ]@(type=ValuePair)",
+        "parser-function": "ConsumeContainIntrinsicSize",
+        "parser-grammar": "[ auto? [ none | <length [0,inf]> ] ]",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value.",
         "parser-exported": true
       },
       "specification": {
@@ -8468,7 +8474,10 @@
           "name": "contain-intrinsic-size",
           "resolver": "block"
         },
-        "parser-grammar": "[ auto? [ none | <length [0,inf]> ] ]@(type=ValuePair)"
+        "parser-function": "ConsumeContainIntrinsicSize",
+        "parser-grammar": "[ auto? [ none | <length [0,inf]> ] ]",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-sizing",
@@ -8485,7 +8494,10 @@
           "name": "contain-intrinsic-size",
           "resolver": "inline"
         },
-        "parser-grammar": "[ auto? [ none | <length [0,inf]> ] ]@(type=ValuePair)"
+        "parser-function": "ConsumeContainIntrinsicSize",
+        "parser-grammar": "[ auto? [ none | <length [0,inf]> ] ]",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-sizing",
@@ -9670,7 +9682,10 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::WebkitInitialLetter",
-        "parser-grammar": "normal | <number [0,inf]>{1,2}@(type=ValuePair default=previous)",
+        "parser-function": "ConsumeInitialLetter",
+        "parser-grammar": "normal | <number [0,inf]>{1,2}",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value.",
         "parser-grammar-comment": "Spec does not match our implementation. Spec is 'normal | [ <number [1,inf]> <integer [1,inf]> ] | [ <number [1,inf]> && [ drop | raise ]? ]'"
       },
       "specification": {
@@ -10862,7 +10877,10 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollSnapAlign",
-        "parser-grammar": "[ none | start | end | center ]{1,2}@(type=ValuePair default=previous)"
+        "parser-function": "ConsumeScrollSnapAlign",
+        "parser-grammar": "[ none | start | end | center ]{1,2}",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-scroll-snap",
@@ -10989,7 +11007,10 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollbarGutter",
-        "parser-grammar": "auto | [ stable && both-edges? ]@(type=ValuePair)"
+        "parser-function": "ConsumeScrollbarGutter",
+        "parser-grammar": "auto | [ stable && both-edges? ]",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-overflow",
