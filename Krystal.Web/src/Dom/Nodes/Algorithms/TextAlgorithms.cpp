@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Dom/Nodes/Algorithms/TextAlgorithms.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Internals/Invalidation/ChildChangeInvalidation.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/Dom/MutationObserver/MutationObserverAlgorithms.hpp"
 #include "Krystal.Web/Dom/MutationObserver/MutationRecord.hpp"
@@ -11,7 +12,6 @@
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Dom/Trees/ExtensibilityHooks.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
-#include "Krystal.Web/Style/Invalidation/ChildChangeInvalidation.hpp"
 
 namespace krys::web::dom
 {

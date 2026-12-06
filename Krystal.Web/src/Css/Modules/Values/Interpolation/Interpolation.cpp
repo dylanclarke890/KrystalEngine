@@ -30,6 +30,7 @@
 
 #include "Krystal.Web/Css/Modules/Values/Interpolation/Interpolation.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Modules/PropertiesValuesApi/CustomPropertyRegistry.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/Computed/TransformList.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
@@ -44,7 +45,6 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Style/Interpolation/InterpolationFunctions.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::style::interpolation

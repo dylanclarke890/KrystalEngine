@@ -7,8 +7,8 @@
 #include "Krystal.Web/Animation/Events/CSSTransitionEvent.hpp"
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
+#include "Krystal.Web/Css/Internals/Styleable.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Style/Styleable.hpp"
 
 namespace krys::web::tests
 {

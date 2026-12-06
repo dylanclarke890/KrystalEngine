@@ -4,6 +4,8 @@
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Animation/Timelines/AnimationTimelinesController.hpp"
+#include "Krystal.Web/Css/Internals/Resolver.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/AnchorPositionEvaluator.hpp"
 #include "Krystal.Web/Css/Queries/MediaQuery.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
@@ -31,8 +33,6 @@
 #include "Krystal.Web/Rendering/HitTesting/HitTestSource.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerCompositor.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Style/Resolver.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 #include "Krystal.Web/Svg/Graphics/SVGImage.hpp"
 #include "Krystal.Web/Svg/SVGDocumentExtensions.hpp"
 

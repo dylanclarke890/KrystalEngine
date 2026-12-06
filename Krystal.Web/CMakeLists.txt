@@ -329,6 +329,38 @@ set(KRYSTAL_WEB_CLIPBOARDAPI_SOURCES
 )
 
 set(KRYSTAL_WEB_CSS_HEADERS
+  include/Krystal.Web/Css/Internals/Change.hpp
+  include/Krystal.Web/Css/Internals/Difference.hpp
+  include/Krystal.Web/Css/Internals/Invalidation/AttributeChangeInvalidation.hpp
+  include/Krystal.Web/Css/Internals/Invalidation/ChildChangeInvalidation.hpp
+  include/Krystal.Web/Css/Internals/Invalidation/ClassChangeInvalidation.hpp
+  include/Krystal.Web/Css/Internals/Invalidation/HasSelectorFilter.hpp
+  include/Krystal.Web/Css/Internals/Invalidation/IdChangeInvalidation.hpp
+  include/Krystal.Web/Css/Internals/Invalidation/InvalidationFunctions.hpp
+  include/Krystal.Web/Css/Internals/Invalidation/Invalidator.hpp
+  include/Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp
+  include/Krystal.Web/Css/Internals/Invalidation/PseudoClassStateInvalidation.hpp
+  include/Krystal.Web/Css/Internals/PendingResources.hpp
+  include/Krystal.Web/Css/Internals/Relations.hpp
+  include/Krystal.Web/Css/Internals/ResolvedStyle.hpp
+  include/Krystal.Web/Css/Internals/ResolveForDocument.hpp
+  include/Krystal.Web/Css/Internals/Resolver.hpp
+  include/Krystal.Web/Css/Internals/Rules/MatchedDeclarationsCache.hpp
+  include/Krystal.Web/Css/Internals/Rules/MatchResultCache.hpp
+  include/Krystal.Web/Css/Internals/Rules/RuleData.hpp
+  include/Krystal.Web/Css/Internals/Rules/RuleFeature.hpp
+  include/Krystal.Web/Css/Internals/Rules/RuleSet.hpp
+  include/Krystal.Web/Css/Internals/Rules/RuleSetBuilder.hpp
+  include/Krystal.Web/Css/Internals/Rules/ScopeRuleSets.hpp
+  include/Krystal.Web/Css/Internals/Rules/SelectorMatchingState.hpp
+  include/Krystal.Web/Css/Internals/Rules/StyleSheetContentsCache.hpp
+  include/Krystal.Web/Css/Internals/Rules/UserAgentStyle.hpp
+  include/Krystal.Web/Css/Internals/Scope.hpp
+  include/Krystal.Web/Css/Internals/Styleable.hpp
+  include/Krystal.Web/Css/Internals/TreeResolutionState.hpp
+  include/Krystal.Web/Css/Internals/TreeResolver.hpp
+  include/Krystal.Web/Css/Internals/Update.hpp
+  include/Krystal.Web/Css/Internals/Validity.hpp
   include/Krystal.Web/Css/Modules/Align/AlignParsing.hpp
   include/Krystal.Web/Css/Modules/Align/Computed/AlignContent.hpp
   include/Krystal.Web/Css/Modules/Align/Computed/AlignItems.hpp
@@ -1176,6 +1208,33 @@ set(KRYSTAL_WEB_CSS_HEADERS
 )
 
 set(KRYSTAL_WEB_CSS_SOURCES
+  src/Css/Internals/Change.cpp
+  src/Css/Internals/Difference.cpp
+  src/Css/Internals/Invalidation/AttributeChangeInvalidation.cpp
+  src/Css/Internals/Invalidation/ChildChangeInvalidation.cpp
+  src/Css/Internals/Invalidation/ClassChangeInvalidation.cpp
+  src/Css/Internals/Invalidation/HasSelectorFilter.cpp
+  src/Css/Internals/Invalidation/IdChangeInvalidation.cpp
+  src/Css/Internals/Invalidation/Invalidator.cpp
+  src/Css/Internals/Invalidation/PseudoClassChangeInvalidation.cpp
+  src/Css/Internals/Invalidation/PseudoClassStateInvalidation.cpp
+  src/Css/Internals/PendingResources.cpp
+  src/Css/Internals/Relations.cpp
+  src/Css/Internals/ResolveForDocument.cpp
+  src/Css/Internals/Resolver.cpp
+  src/Css/Internals/Rules/MatchedDeclarationsCache.cpp
+  src/Css/Internals/Rules/MatchResultCache.cpp
+  src/Css/Internals/Rules/RuleData.cpp
+  src/Css/Internals/Rules/RuleFeature.cpp
+  src/Css/Internals/Rules/RuleSet.cpp
+  src/Css/Internals/Rules/RuleSetBuilder.cpp
+  src/Css/Internals/Rules/ScopeRuleSets.cpp
+  src/Css/Internals/Rules/StyleSheetContentsCache.cpp
+  src/Css/Internals/Rules/UserAgentStyle.cpp
+  src/Css/Internals/Scope.cpp
+  src/Css/Internals/Styleable.cpp
+  src/Css/Internals/TreeResolver.cpp
+  src/Css/Internals/Update.cpp
   src/Css/Modules/Align/AlignParsing.cpp
   src/Css/Modules/Align/Computed/AlignContent.cpp
   src/Css/Modules/Align/Computed/AlignItems.cpp
@@ -3665,43 +3724,11 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Adjuster.hpp
   include/Krystal.Web/Style/Builder/BuilderChecking.hpp
   include/Krystal.Web/Style/Builder/BuilderCustom.hpp
-  include/Krystal.Web/Style/Change.hpp
-  include/Krystal.Web/Style/Difference.hpp
   include/Krystal.Web/Style/Extractor/ExtractorCustom.hpp
   include/Krystal.Web/Style/InlineTextBoxStyle.hpp
   include/Krystal.Web/Style/Interpolation/InterpolationFunctions.hpp
-  include/Krystal.Web/Style/Invalidation/AttributeChangeInvalidation.hpp
-  include/Krystal.Web/Style/Invalidation/ChildChangeInvalidation.hpp
-  include/Krystal.Web/Style/Invalidation/ClassChangeInvalidation.hpp
-  include/Krystal.Web/Style/Invalidation/HasSelectorFilter.hpp
-  include/Krystal.Web/Style/Invalidation/IdChangeInvalidation.hpp
-  include/Krystal.Web/Style/Invalidation/InvalidationFunctions.hpp
-  include/Krystal.Web/Style/Invalidation/Invalidator.hpp
-  include/Krystal.Web/Style/Invalidation/PseudoClassChangeInvalidation.hpp
-  include/Krystal.Web/Style/Invalidation/PseudoClassStateInvalidation.hpp
-  include/Krystal.Web/Style/PendingResources.hpp
-  include/Krystal.Web/Style/Relations.hpp
-  include/Krystal.Web/Style/ResolvedStyle.hpp
-  include/Krystal.Web/Style/ResolveForDocument.hpp
-  include/Krystal.Web/Style/Resolver.hpp
-  include/Krystal.Web/Style/Rules/MatchedDeclarationsCache.hpp
-  include/Krystal.Web/Style/Rules/MatchResultCache.hpp
-  include/Krystal.Web/Style/Rules/RuleData.hpp
-  include/Krystal.Web/Style/Rules/RuleFeature.hpp
-  include/Krystal.Web/Style/Rules/RuleSet.hpp
-  include/Krystal.Web/Style/Rules/RuleSetBuilder.hpp
-  include/Krystal.Web/Style/Rules/ScopeRuleSets.hpp
-  include/Krystal.Web/Style/Rules/SelectorMatchingState.hpp
-  include/Krystal.Web/Style/Rules/StyleSheetContentsCache.hpp
-  include/Krystal.Web/Style/Rules/UserAgentStyle.hpp
   include/Krystal.Web/Style/Scope/NameScope.hpp
-  include/Krystal.Web/Style/Scope/Scope.hpp
-  include/Krystal.Web/Style/Styleable.hpp
   include/Krystal.Web/Style/TouchAction.hpp
-  include/Krystal.Web/Style/TreeResolutionState.hpp
-  include/Krystal.Web/Style/TreeResolver.hpp
-  include/Krystal.Web/Style/Update.hpp
-  include/Krystal.Web/Style/Validity.hpp
   include/Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.hpp
   include/Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRangeName.hpp
   include/Krystal.Web/Style/Values/CSSValueConversion.hpp
@@ -3716,35 +3743,8 @@ set(KRYSTAL_WEB_STYLE_HEADERS
 
 set(KRYSTAL_WEB_STYLE_SOURCES
   src/Style/Adjuster.cpp
-  src/Style/Change.cpp
-  src/Style/Difference.cpp
   src/Style/InlineTextBoxStyle.cpp
-  src/Style/Invalidation/AttributeChangeInvalidation.cpp
-  src/Style/Invalidation/ChildChangeInvalidation.cpp
-  src/Style/Invalidation/ClassChangeInvalidation.cpp
-  src/Style/Invalidation/HasSelectorFilter.cpp
-  src/Style/Invalidation/IdChangeInvalidation.cpp
-  src/Style/Invalidation/Invalidator.cpp
-  src/Style/Invalidation/PseudoClassChangeInvalidation.cpp
-  src/Style/Invalidation/PseudoClassStateInvalidation.cpp
-  src/Style/PendingResources.cpp
-  src/Style/Relations.cpp
-  src/Style/ResolveForDocument.cpp
-  src/Style/Resolver.cpp
-  src/Style/Rules/MatchedDeclarationsCache.cpp
-  src/Style/Rules/MatchResultCache.cpp
-  src/Style/Rules/RuleData.cpp
-  src/Style/Rules/RuleFeature.cpp
-  src/Style/Rules/RuleSet.cpp
-  src/Style/Rules/RuleSetBuilder.cpp
-  src/Style/Rules/ScopeRuleSets.cpp
-  src/Style/Rules/StyleSheetContentsCache.cpp
-  src/Style/Rules/UserAgentStyle.cpp
   src/Style/Scope/NameScope.cpp
-  src/Style/Scope/Scope.cpp
-  src/Style/Styleable.cpp
-  src/Style/TreeResolver.cpp
-  src/Style/Update.cpp
   src/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.cpp
   src/Css/Modules/ScrollAnimations/Computed/SingleAnimationRangeName.cpp
   src/Style/Values/NonStandard/WebKitLocale.cpp
@@ -4139,7 +4139,7 @@ target_precompile_headers(Krystal.Web
     include/Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp
     include/Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyleBase+GettersInlines.hpp
     include/Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyleProperties+GettersCustomInlines.hpp
-    include/Krystal.Web/Style/Resolver.hpp
+    include/Krystal.Web/Css/Internals/Resolver.hpp
 )
 
 target_sources(Krystal.Web

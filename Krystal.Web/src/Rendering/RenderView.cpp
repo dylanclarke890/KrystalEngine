@@ -21,6 +21,8 @@
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Maths/Geometry/Region.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
+#include "Krystal.Web/Css/Internals/Styleable.hpp"
 #include "Krystal.Web/Css/Modules/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -41,8 +43,6 @@
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderGeometryMap.hpp"
 #include "Krystal.Web/Rendering/RenderLayoutState.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
-#include "Krystal.Web/Style/Styleable.hpp"
 
 namespace krys::web
 {

@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Svg/TestSVGElement.hpp"
 #include "Krystal.Web/Css/Properties/ImmutableStyleProperties.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"

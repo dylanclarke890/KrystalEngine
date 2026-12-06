@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Layout/FormattingContexts/Inline/Invalidation/InlineInvalidation.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationLineLayout.hpp"
 

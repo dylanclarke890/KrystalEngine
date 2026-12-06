@@ -2,6 +2,7 @@
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
@@ -40,7 +41,6 @@
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Platform/LocalizedStrings.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Style/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 #include <array>
 

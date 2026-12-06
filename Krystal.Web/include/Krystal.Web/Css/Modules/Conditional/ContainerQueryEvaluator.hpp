@@ -27,10 +27,10 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/CheckedPtr.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Web/Css/Internals/Update.hpp"
 #include "Krystal.Web/Css/Modules/Scoping/ScopeOrdinal.hpp"
 #include "Krystal.Web/Css/Queries/ContainerQuery.hpp"
 #include "Krystal.Web/Css/Queries/GenericMediaQueryEvaluator.hpp"
-#include "Krystal.Web/Style/Update.hpp"
 
 namespace krys::web
 {

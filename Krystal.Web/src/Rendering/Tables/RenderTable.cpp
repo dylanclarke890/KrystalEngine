@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
+#include "Krystal.Web/Css/Internals/Difference.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableElement.hpp"
@@ -46,7 +47,6 @@
 #include "Krystal.Web/Rendering/Tables/RenderTableCol.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableSection.hpp"
-#include "Krystal.Web/Style/Difference.hpp"
 #include <algorithm>
 #include <limits>
 

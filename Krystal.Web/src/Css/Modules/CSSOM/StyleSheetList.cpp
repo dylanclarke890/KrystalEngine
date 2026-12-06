@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Css/Modules/CSSOM/StyleSheetList.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StyleSheet.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 
 namespace krys::web
 {

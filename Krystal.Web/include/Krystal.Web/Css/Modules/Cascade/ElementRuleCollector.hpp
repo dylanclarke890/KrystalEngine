@@ -28,13 +28,13 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Internals/Relations.hpp"
+#include "Krystal.Web/Css/Internals/Rules/RuleSet.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Css/Modules/Pseudo/PropertyAllowlist.hpp"
 #include "Krystal.Web/Css/Modules/Pseudo/PseudoElementRequest.hpp"
 #include "Krystal.Web/Css/Modules/Scoping/ScopeOrdinal.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorChecker.hpp"
-#include "Krystal.Web/Style/Relations.hpp"
-#include "Krystal.Web/Style/Rules/RuleSet.hpp"
 #include <limits>
 #include <utility>
 

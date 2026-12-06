@@ -1,5 +1,5 @@
 ﻿#include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/Inline/Computed/LineFitEdge.hpp"
 #include "Krystal.Web/Css/Modules/Inline/Computed/LineHeight.hpp"
 #include "Krystal.Web/Css/Modules/Inline/Computed/SVGBaselineShift.hpp"

@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Svg/Properties/SVGPropertyTraits.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/SVGMarkerTypes.hpp"
 #include "Krystal.Web/Svg/SVGUnitTypes.hpp"

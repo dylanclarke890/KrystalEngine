@@ -6,6 +6,7 @@
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Net/UrlParser.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/AnchorPositionEvaluator.hpp"
 #include "Krystal.Web/Css/Modules/HighlightApi/HighlightRegistry.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp"
@@ -53,7 +54,6 @@
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 #include "Krystal.Web/Svg/Elements/SVGSvgElement.hpp"
 #include "Krystal.Web/Svg/SVGDocument.hpp"
 

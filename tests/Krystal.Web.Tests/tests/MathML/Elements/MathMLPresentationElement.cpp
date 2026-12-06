@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/MathML/Elements/MathMLPresentationElement.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLFractionElement.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLMencloseElement.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLPaddedElement.hpp"

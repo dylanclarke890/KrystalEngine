@@ -25,8 +25,8 @@
 #include "Krystal.Web/Css/Modules/Scoping/ResolvedScopedName.hpp"
 
 #include "Krystal.Core/Assert.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Modules/Scoping/ScopedName.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 
 namespace krys::web::style
 {

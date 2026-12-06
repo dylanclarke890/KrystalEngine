@@ -32,6 +32,7 @@
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/SharedBuffer.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Dom/Nodes/Algorithms/DocumentAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/DOMImplementation.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
@@ -39,7 +40,6 @@
 #include "Krystal.Web/Html/Parser/DocumentParser.hpp"
 #include "Krystal.Web/Loader/FrameLoader.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 #include "Krystal.Web/Text/EncodingRegistry.hpp"
 #include "Krystal.Web/Xml/XMLDocumentParser.hpp"
 

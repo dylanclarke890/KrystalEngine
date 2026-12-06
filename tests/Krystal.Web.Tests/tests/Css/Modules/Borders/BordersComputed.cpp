@@ -1,6 +1,6 @@
 ﻿#include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Computed/BorderImage.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Computed/BorderRadius.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Computed/BoxShadow.hpp"

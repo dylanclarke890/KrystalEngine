@@ -31,6 +31,7 @@
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Modules/CounterStyles/CounterStyleRegistry.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontFaceSet.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp"
@@ -44,7 +45,6 @@
 #include "Krystal.Web/Graphics/Fonts/FontDescription.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontFeatureValues.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 #include <algorithm>
 
 namespace krys::web::css

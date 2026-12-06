@@ -1,5 +1,5 @@
 ﻿#include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationLine.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationThickness.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextEmphasisPosition.hpp"

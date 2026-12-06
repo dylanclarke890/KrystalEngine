@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Css/Modules/CSSOM/CSSStyleSheet.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/CSSOMTestUtils.hpp"
+#include "Krystal.Web/Css/Internals/Rules/StyleSheetContentsCache.hpp"
 #include "Krystal.Web/Css/Modules/Animations/CSSKeyframesRule.hpp"
 #include "Krystal.Web/Css/Modules/Conditional/CSSMediaRule.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSImportRule.hpp"
@@ -10,7 +11,6 @@
 #include "Krystal.Web/Css/Modules/CSSOM/MediaList.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
-#include "Krystal.Web/Style/Rules/StyleSheetContentsCache.hpp"
 
 namespace krys::web::css::tests
 {

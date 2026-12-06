@@ -29,12 +29,12 @@
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
+#include "Krystal.Web/Css/Internals/Rules/RuleSet.hpp"
 #include "Krystal.Web/Css/Modules/Pseudo/PropertyAllowlist.hpp"
 #include "Krystal.Web/Css/Modules/Scoping/ScopeOrdinal.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Properties/StyleProperties.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorChecker.hpp"
-#include "Krystal.Web/Style/Rules/RuleSet.hpp"
 #include <algorithm>
 
 namespace krys::web::style

@@ -26,6 +26,7 @@
 #include "Krystal.Web/Rendering/RenderBoxModelObject.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
+#include "Krystal.Web/Css/Internals/Styleable.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/AnchorPositionEvaluator.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/Calc/TreeEvaluation.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
@@ -51,7 +52,6 @@
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
-#include "Krystal.Web/Style/Styleable.hpp"
 
 namespace krys::web
 {

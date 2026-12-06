@@ -30,6 +30,8 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/Builder.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
+#include "Krystal.Web/Css/Internals/Rules/RuleSet.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/AnchorPositionEvaluator.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderGenerated.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderStateInlines.hpp"
@@ -54,8 +56,6 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp"
 #include "Krystal.Web/Style/Adjuster.hpp"
-#include "Krystal.Web/Style/Rules/RuleSet.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 
 namespace krys::web::style
 {

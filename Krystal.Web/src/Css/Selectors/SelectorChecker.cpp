@@ -2,6 +2,9 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web/Css/Internals/Rules/RuleFeature.hpp"
+#include "Krystal.Web/Css/Internals/Rules/SelectorMatchingState.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Rules/Rule.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorList.hpp"
@@ -22,9 +25,6 @@
 #include "Krystal.Web/Html/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSlotElement.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderMenuList.hpp"
-#include "Krystal.Web/Style/Rules/RuleFeature.hpp"
-#include "Krystal.Web/Style/Rules/SelectorMatchingState.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 #include <algorithm>
 
 namespace krys::web::css

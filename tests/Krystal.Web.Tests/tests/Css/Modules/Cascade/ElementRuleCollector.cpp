@@ -1,10 +1,14 @@
 ﻿#include "Krystal.Web/Css/Modules/Cascade/ElementRuleCollector.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "catch2/generators/catch_generators.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/StyleTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/StyleTestUtils.hpp"
+#include "Krystal.Web/Css/Internals/Resolver.hpp"
+#include "Krystal.Web/Css/Internals/Rules/ScopeRuleSets.hpp"
+#include "Krystal.Web/Css/Internals/Rules/SelectorMatchingState.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/DeclarationOrigin.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
@@ -18,10 +22,6 @@
 #include "Krystal.Web/Html/Elements/HTMLStyleElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Html/Parser/DocumentParser.hpp"
-#include "Krystal.Web/Style/Resolver.hpp"
-#include "Krystal.Web/Style/Rules/ScopeRuleSets.hpp"
-#include "Krystal.Web/Style/Rules/SelectorMatchingState.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 #include <string>
 #include <vector>
 

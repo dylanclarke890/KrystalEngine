@@ -1,6 +1,9 @@
 ﻿#include "Krystal.Web/Css/Selectors/SelectorFilter.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
+#include "Krystal.Web/Css/Internals/Invalidation/HasSelectorFilter.hpp"
+#include "Krystal.Web/Css/Internals/Rules/RuleFeature.hpp"
+#include "Krystal.Web/Css/Internals/Rules/SelectorMatchingState.hpp"
 #include "Krystal.Web/Css/Selectors/Selector.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorChecker.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParser.hpp"
@@ -8,9 +11,6 @@
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/Html/Parser/DocumentParser.hpp"
-#include "Krystal.Web/Style/Invalidation/HasSelectorFilter.hpp"
-#include "Krystal.Web/Style/Rules/RuleFeature.hpp"
-#include "Krystal.Web/Style/Rules/SelectorMatchingState.hpp"
 
 namespace krys::web::css::tests
 {

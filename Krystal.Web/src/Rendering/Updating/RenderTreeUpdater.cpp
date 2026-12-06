@@ -26,6 +26,9 @@
 #include "Krystal.Web/Rendering/Updating/RenderTreeUpdater.hpp"
 #include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Internals/Styleable.hpp"
+#include "Krystal.Web/Css/Internals/TreeResolver.hpp"
+#include "Krystal.Web/Css/Internals/Update.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/ComposedTreeAncestorIterator.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/ComposedTreeIterator.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -47,9 +50,6 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResource.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilder.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeUpdaterGeneratedContent.hpp"
-#include "Krystal.Web/Style/Styleable.hpp"
-#include "Krystal.Web/Style/TreeResolver.hpp"
-#include "Krystal.Web/Style/Update.hpp"
 
 namespace krys::web
 {

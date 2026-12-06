@@ -25,6 +25,9 @@
 
 #include "Krystal.Web/Rendering/Updating/RenderTreeUpdaterGeneratedContent.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
+#include "Krystal.Web/Css/Internals/Change.hpp"
+#include "Krystal.Web/Css/Internals/Styleable.hpp"
+#include "Krystal.Web/Css/Internals/Update.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderCounter.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderQuote.hpp"
@@ -38,9 +41,6 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilder.hpp"
-#include "Krystal.Web/Style/Change.hpp"
-#include "Krystal.Web/Style/Styleable.hpp"
-#include "Krystal.Web/Style/Update.hpp"
 
 namespace krys::web
 {

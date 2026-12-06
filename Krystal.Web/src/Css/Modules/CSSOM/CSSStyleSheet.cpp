@@ -1,6 +1,9 @@
 ﻿#include "Krystal.Web/Css/Modules/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Internals/Resolver.hpp"
+#include "Krystal.Web/Css/Internals/Rules/StyleSheetContentsCache.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Modules/Animations/CSSKeyframesRule.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSImportRule.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSRuleList.hpp"
@@ -17,9 +20,6 @@
 #include "Krystal.Web/Dom/Nodes/Node.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
-#include "Krystal.Web/Style/Resolver.hpp"
-#include "Krystal.Web/Style/Rules/StyleSheetContentsCache.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 
 namespace krys::web
 {

@@ -30,10 +30,10 @@
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Image/ImageOrientation.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/Css/Internals/Difference.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 #include "Krystal.Web/Rendering/RenderPtr.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
-#include "Krystal.Web/Style/Difference.hpp"
 
 namespace krys::web::layout
 {

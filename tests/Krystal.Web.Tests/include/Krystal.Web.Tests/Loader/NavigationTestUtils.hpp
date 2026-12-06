@@ -3,7 +3,7 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Net/ResourceRequest.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Html/Elements/HTMLFormControlElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLFormElement.hpp"

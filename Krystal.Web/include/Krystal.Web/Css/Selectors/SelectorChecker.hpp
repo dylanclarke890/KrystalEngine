@@ -6,11 +6,11 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Internals/Relations.hpp"
 #include "Krystal.Web/Css/Modules/Pseudo/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/Css/Modules/Scoping/ScopeOrdinal.hpp"
 #include "Krystal.Web/Css/Selectors/Selector.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Relations.hpp"
 
 namespace krys::web
 {

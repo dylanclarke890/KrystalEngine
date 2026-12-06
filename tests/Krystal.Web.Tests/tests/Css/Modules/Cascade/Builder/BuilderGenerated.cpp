@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderGenerated.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderStateInlines.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"

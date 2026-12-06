@@ -23,6 +23,8 @@
  */
 
 #include "Krystal.Web/Css/Modules/Conditional/ContainerQueryEvaluator.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
+#include "Krystal.Web/Css/Internals/Update.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
@@ -30,8 +32,6 @@
 #include "Krystal.Web/Html/Elements/HTMLSlotElement.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
-#include "Krystal.Web/Style/Update.hpp"
 #include <algorithm>
 #include <ranges>
 

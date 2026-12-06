@@ -1,4 +1,7 @@
 ﻿#include "Krystal.Web/Dom/Nodes/StyledElement.hpp"
+#include "Krystal.Web/Css/Internals/Invalidation/AttributeChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Internals/Resolver.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/InlineStylePropertyMap.hpp"
 #include "Krystal.Web/Css/Properties/ImmutableStyleProperties.hpp"
@@ -11,9 +14,6 @@
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/ElementRareData.hpp"
-#include "Krystal.Web/Style/Invalidation/AttributeChangeInvalidation.hpp"
-#include "Krystal.Web/Style/Resolver.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 
 namespace krys::web

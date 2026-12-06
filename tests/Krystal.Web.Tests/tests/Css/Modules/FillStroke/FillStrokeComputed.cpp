@@ -1,5 +1,5 @@
 ﻿#include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/FillStroke/Computed/StrokeMiterlimit.hpp"
 #include "Krystal.Web/Css/Modules/FillStroke/Computed/StrokeWidth.hpp"
 #include "Krystal.Web/Css/Modules/FillStroke/Computed/SVGStrokeDasharray.hpp"

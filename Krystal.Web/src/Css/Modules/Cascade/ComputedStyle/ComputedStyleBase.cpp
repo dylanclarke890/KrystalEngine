@@ -38,12 +38,12 @@
 #include "Krystal.Web/Rendering/Style/SVGRenderStyle.hpp"
 
 #include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Web/Css/Internals/Resolver.hpp"
 #include "Krystal.Web/Css/Modules/Text/Computed/TextTransform.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationLine.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
-#include "Krystal.Web/Style/Resolver.hpp"
 #include "Krystal.Web/Style/Values/NonStandard/WebKitLocale.hpp"
 #include <algorithm>
 

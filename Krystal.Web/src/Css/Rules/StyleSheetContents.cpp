@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Css/Rules/StyleSheetContents.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Web/Css/Internals/Rules/RuleData.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/Properties/StyleProperties.hpp"
 #include "Krystal.Web/Css/Rules/ImportRule.hpp"
@@ -8,7 +9,6 @@
 #include "Krystal.Web/Css/Syntax/Parser.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Loader/Cache/CachedCSSStyleSheet.hpp"
-#include "Krystal.Web/Style/Rules/RuleData.hpp"
 #include <algorithm>
 #include <utility>
 

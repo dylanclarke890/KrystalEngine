@@ -1,6 +1,8 @@
 ﻿#include "Krystal.Web/Html/Elements/InlineStyleSheetOwner.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
+#include "Krystal.Web/Css/Internals/Rules/StyleSheetContentsCache.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/Queries/MediaQueryParser.hpp"
 #include "Krystal.Web/Css/Rules/StyleSheetContents.hpp"
@@ -10,8 +12,6 @@
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Html/Elements/HTMLStyleElement.hpp"
-#include "Krystal.Web/Style/Rules/StyleSheetContentsCache.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 #include <utility>
 
 namespace krys::web::html

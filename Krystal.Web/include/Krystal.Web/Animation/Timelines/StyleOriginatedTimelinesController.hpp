@@ -30,9 +30,9 @@
 #include "Krystal.Core/Containers/ListHashSet.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
+#include "Krystal.Web/Css/Internals/Styleable.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Style/Scope/NameScope.hpp"
-#include "Krystal.Web/Style/Styleable.hpp"
 
 namespace krys::web
 {

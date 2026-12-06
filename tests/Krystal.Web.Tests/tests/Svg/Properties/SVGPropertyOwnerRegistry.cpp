@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Svg/Properties/SVGPropertyOwnerRegistry.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Svg/TestSVGElement.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
 #include "Krystal.Web/Svg/SVGTransform.hpp"

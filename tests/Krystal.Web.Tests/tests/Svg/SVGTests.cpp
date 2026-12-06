@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Svg/SVGTests.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.I18n/Locale.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Svg/TestSVGElement.hpp"
 
 namespace krys::web::svg::tests

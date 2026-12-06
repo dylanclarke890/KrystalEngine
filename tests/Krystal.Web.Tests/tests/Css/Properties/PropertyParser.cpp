@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Css/Properties/PropertyParser.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Css/Rules/RuleType.hpp"
 #include "Krystal.Web/Css/Syntax/CustomPropertySyntax.hpp"

@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Html/Elements/HTMLDialogElement.hpp"
+#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorEnums.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
@@ -37,7 +38,6 @@
 #include "Krystal.Web/Html/Events/ToggleEvent.hpp"
 #include "Krystal.Web/Html/Interaction/CloseWatcher/CloseWatcher.hpp"
 #include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
-#include "Krystal.Web/Style/Invalidation/PseudoClassChangeInvalidation.hpp"
 
 namespace krys::web
 {

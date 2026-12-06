@@ -32,6 +32,7 @@
 #include "Krystal.Web/Html/Forms/InputTypes/ColorInputType.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorParsingInlines.hpp"
 #include "Krystal.Web/Css/Modules/Color/PlatformColorResolutionState.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
@@ -49,7 +50,6 @@
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
-#include "Krystal.Web/Style/Invalidation/PseudoClassChangeInvalidation.hpp"
 
 namespace krys::web::html
 {

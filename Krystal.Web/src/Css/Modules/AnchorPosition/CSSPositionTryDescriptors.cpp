@@ -24,11 +24,11 @@
 
 #include "Krystal.Web/Css/Modules/AnchorPosition/CSSPositionTryDescriptors.hpp"
 #include "Krystal.Core/Assert.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/CSSPositionTryRule.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 
 namespace krys::web
 {

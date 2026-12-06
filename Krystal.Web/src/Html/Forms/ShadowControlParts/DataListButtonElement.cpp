@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Html/Forms/ShadowControlParts/DataListButtonElement.hpp"
+#include "Krystal.Web/Css/Internals/ResolvedStyle.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Html/Elements/HTMLDataListElement.hpp"
@@ -31,7 +32,6 @@
 #include "Krystal.Web/Input/PointerEvents/MouseEvent.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
-#include "Krystal.Web/Style/ResolvedStyle.hpp"
 
 namespace krys::web::html
 {

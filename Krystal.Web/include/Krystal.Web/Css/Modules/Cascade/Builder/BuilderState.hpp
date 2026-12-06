@@ -29,13 +29,13 @@
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/CanMakeCheckedPtr.hpp"
+#include "Krystal.Web/Css/Internals/TreeResolutionState.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionTryFallbackTactic.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyCascade.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorChecker.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
-#include "Krystal.Web/Style/TreeResolutionState.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 #include <bitset>
 

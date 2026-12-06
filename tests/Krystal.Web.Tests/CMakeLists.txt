@@ -80,7 +80,7 @@ target_precompile_headers(Krystal.Web.Tests
 	<Krystal.Web/Graphics/DisplayLists/DisplayList.hpp>
 	<Krystal.Web/Layout/Integration/Inline/InlineIteratorBox.hpp>
 
-    <Krystal.Web.Tests/Style/ResolverTestUtils.hpp>
+    <Krystal.Web.Tests/Css/ResolverTestUtils.hpp>
 )
 
 # Every header and source is listed here; a file that isn't listed isn't built. Each area's files are in
@@ -147,21 +147,38 @@ set(KRYSTAL_WEB_TESTS_CLIPBOARDAPI_SOURCES
 )
 
 set(KRYSTAL_WEB_TESTS_CSS_HEADERS
+  include/Krystal.Web.Tests/Css/BuilderTestUtils.hpp
   include/Krystal.Web.Tests/Css/CalcTestUtils.hpp
   include/Krystal.Web.Tests/Css/ColorTestUtils.hpp
   include/Krystal.Web.Tests/Css/ConsumerTestUtils.hpp
   include/Krystal.Web.Tests/Css/CSSOMTestUtils.hpp
   include/Krystal.Web.Tests/Css/MediaTestUtils.hpp
   include/Krystal.Web.Tests/Css/PositionTestUtils.hpp
+  include/Krystal.Web.Tests/Css/ResolverTestUtils.hpp
   include/Krystal.Web.Tests/Css/RuleTestUtils.hpp
   include/Krystal.Web.Tests/Css/SelectorTestUtils.hpp
   include/Krystal.Web.Tests/Css/StylePropertiesTestUtils.hpp
+  include/Krystal.Web.Tests/Css/StyleTestUtils.hpp
   include/Krystal.Web.Tests/Css/TypedOMTestUtils.hpp
   include/Krystal.Web.Tests/Css/ValueTestUtils.hpp
   include/Krystal.Web.Tests/Css/VariableTestUtils.hpp
 )
 
 set(KRYSTAL_WEB_TESTS_CSS_SOURCES
+  tests/Css/Internals/Difference.cpp
+  tests/Css/Internals/Invalidation/AttributeChangeInvalidation.cpp
+  tests/Css/Internals/Invalidation/ChildChangeInvalidation.cpp
+  tests/Css/Internals/Invalidation/Invalidator.cpp
+  tests/Css/Internals/Invalidation/PseudoClassChangeInvalidation.cpp
+  tests/Css/Internals/ResolveForDocument.cpp
+  tests/Css/Internals/Resolver.cpp
+  tests/Css/Internals/Rules/MatchedDeclarationsCache.cpp
+  tests/Css/Internals/Rules/MatchResultCache.cpp
+  tests/Css/Internals/Rules/RuleSet.cpp
+  tests/Css/Internals/Rules/StyleSheetContentsCache.cpp
+  tests/Css/Internals/Rules/UserAgentStyle.cpp
+  tests/Css/Internals/Scope.cpp
+  tests/Css/Internals/TreeResolver.cpp
   tests/Css/Modules/Align/AlignComputed.cpp
   tests/Css/Modules/Align/AlignParsing.cpp
   tests/Css/Modules/AnchorPosition/AnchorPositionComputed.cpp
@@ -894,9 +911,6 @@ set(KRYSTAL_WEB_TESTS_RENDERING_SOURCES
 )
 
 set(KRYSTAL_WEB_TESTS_STYLE_HEADERS
-  include/Krystal.Web.Tests/Style/BuilderTestUtils.hpp
-  include/Krystal.Web.Tests/Style/ResolverTestUtils.hpp
-  include/Krystal.Web.Tests/Style/StyleTestUtils.hpp
 )
 
 set(KRYSTAL_WEB_TESTS_SELECTIONAPI_SOURCES
@@ -906,24 +920,10 @@ set(KRYSTAL_WEB_TESTS_SELECTIONAPI_SOURCES
 
 set(KRYSTAL_WEB_TESTS_STYLE_SOURCES
   tests/Style/Builder/BuilderCustom.cpp
-  tests/Style/Invalidation/AttributeChangeInvalidation.cpp
-  tests/Style/Invalidation/ChildChangeInvalidation.cpp
-  tests/Style/Invalidation/Invalidator.cpp
-  tests/Style/Invalidation/PseudoClassChangeInvalidation.cpp
-  tests/Style/Rules/MatchedDeclarationsCache.cpp
-  tests/Style/Rules/MatchResultCache.cpp
-  tests/Style/Rules/RuleSet.cpp
-  tests/Style/Rules/StyleSheetContentsCache.cpp
-  tests/Style/Rules/UserAgentStyle.cpp
   tests/Style/Scope/NameScope.cpp
-  tests/Style/Scope/Scope.cpp
   tests/Style/Values/CSSValueConversion.cpp
   tests/Style/Values/Types.cpp
   tests/Style/Adjuster.cpp
-  tests/Style/Difference.cpp
-  tests/Style/ResolveForDocument.cpp
-  tests/Style/Resolver.cpp
-  tests/Style/TreeResolver.cpp
 )
 
 set(KRYSTAL_WEB_TESTS_SVG_HEADERS

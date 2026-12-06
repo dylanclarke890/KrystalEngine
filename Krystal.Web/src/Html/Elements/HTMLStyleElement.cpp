@@ -1,5 +1,7 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLStyleElement.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
+#include "Krystal.Web/Css/Internals/ResolveForDocument.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/Queries/MediaQuery.hpp"
 #include "Krystal.Web/Css/Queries/MediaQueryEvaluator.hpp"
@@ -14,8 +16,6 @@
 #include "Krystal.Web/Html/Documents/RenderBlocking.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
-#include "Krystal.Web/Style/ResolveForDocument.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 
 namespace krys::web
 {

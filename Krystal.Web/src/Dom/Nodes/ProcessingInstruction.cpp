@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/Dom/Nodes/ProcessingInstruction.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/Queries/MediaQueryParser.hpp"
 #include "Krystal.Web/Css/Rules/StyleSheetContents.hpp"
@@ -9,7 +10,6 @@
 #include "Krystal.Web/Loader/Cache/CachedCSSStyleSheet.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceRequest.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 #include "Krystal.Web/Xml/XMLDocumentParser.hpp"
 
 namespace krys::web

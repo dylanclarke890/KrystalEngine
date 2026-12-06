@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Html/Events/ToggleEvent.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/StringTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Dom/Events/EventListenerHandle.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
@@ -11,8 +11,8 @@
 
 namespace krys::web::html::tests
 {
-  using web::tests::Narrow;
   using style::tests::ResolverFixture;
+  using web::tests::Narrow;
 
   TEST_CASE_METHOD(
     css::tests::ValueFixture, "ToggleEvent and CommandEvent",
