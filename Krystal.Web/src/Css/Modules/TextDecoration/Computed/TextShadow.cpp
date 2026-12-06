@@ -30,11 +30,11 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Borders/ShadowInterpolation.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextShadowProperty.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/TextShadowPropertyValue.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include <ranges>
@@ -75,26 +75,16 @@ namespace krys::web::style
       list.Value.push_back(ConvertToCSS(shadow, style));
     }
 
-    return css::TextShadowPropertyValue::Create(css::specified::TextShadowProperty {krys::move(list)});
+    return css::TypedValue<css::specified::TextShadowProperty>::Create(
+      css::specified::TextShadowProperty {krys::move(list)});
   }
 
   css::computed::TextShadows
     CSSValueConversion<css::computed::TextShadows>::operator()(BuilderState &state,
                                                                const css::Value &value) noexcept
   {
-    if (value.ValueId() == css::ValueId::None)
-    {
-      return css::keywords::None {};
-    }
-
-    auto *shadow = RequiredDowncast<css::TextShadowPropertyValue>(state, value);
-    if (!shadow)
-    {
-      return css::keywords::None {};
-    }
-
     return krys::SwitchOn(
-      shadow->Shadow(),
+      Downcast<css::TypedValue<css::specified::TextShadowProperty>>(value).Get(),
       [&](const css::keywords::None &) -> css::computed::TextShadows { return css::keywords::None {}; },
       [&](const typename css::specified::TextShadowProperty::List &list) -> css::computed::TextShadows
       {

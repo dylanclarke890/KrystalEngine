@@ -29,8 +29,8 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Ratio.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/RatioValue.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -93,22 +93,12 @@ namespace krys::web::css::parse_property
     return css::specified::Ratio {krys::move(*numerator), krys::move(*denominator)};
   }
 
-  RefPtr<Value> ConsumeRatio(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    if (auto ratio = ConsumeUnresolvedRatio(tokens, state))
-    {
-      return RatioValue::Create(krys::move(*ratio));
-    }
-
-    return nullptr;
-  }
-
   RefPtr<Value> ConsumeRatioWithBothNumeratorAndDenominator(TokenRange &tokens,
                                                             PropertyParserState &state) noexcept
   {
     if (auto ratio = ConsumeUnresolvedRatioWithBothNumeratorAndDenominator(tokens, state))
     {
-      return RatioValue::Create(krys::move(*ratio));
+      return TypedValue<css::specified::Ratio>::Create(krys::move(*ratio));
     }
 
     return nullptr;

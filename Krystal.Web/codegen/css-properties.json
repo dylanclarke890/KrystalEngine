@@ -6280,7 +6280,10 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::OffsetPosition",
-        "parser-grammar": "normal | auto | <position>"
+        "parser-function": "ConsumeOffsetPosition",
+        "parser-grammar": "normal | auto | <position>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-motion-path",
@@ -6296,7 +6299,10 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::OffsetAnchor",
-        "parser-grammar": "auto | <position>"
+        "parser-function": "ConsumeOffsetAnchor",
+        "parser-grammar": "auto | <position>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-motion-path",
@@ -8325,7 +8331,10 @@
         "render-style-storage-path": ["_nonInheritedData", "MiscData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::AspectRatio",
-        "parser-grammar": "auto || <ratio>"
+        "parser-function": "ConsumeAspectRatio",
+        "parser-grammar": "auto || <ratio>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-sizing",

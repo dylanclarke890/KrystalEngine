@@ -41,9 +41,9 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Values/FunctionValue.hpp"
-#include "Krystal.Web/Css/Values/PositionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
@@ -596,10 +596,12 @@ namespace krys::web::css::parse_property
       }
 
       auto [positionX, positionY] = Split(krys::move(*position));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::TransformOriginX,
-                                            PositionXValue::Create(krys::move(positionX)));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::TransformOriginY,
-                                            PositionYValue::Create(krys::move(positionY)));
+      result.AddPropertyForCurrentShorthand(
+        state, PropertyId::TransformOriginX,
+        TypedValue<css::specified::PositionX>::Create(krys::move(positionX)));
+      result.AddPropertyForCurrentShorthand(
+        state, PropertyId::TransformOriginY,
+        TypedValue<css::specified::PositionY>::Create(krys::move(positionY)));
       result.AddPropertyForCurrentShorthand(state, PropertyId::TransformOriginZ, resultZ);
 
       return true;
@@ -614,10 +616,12 @@ namespace krys::web::css::parse_property
     if (auto position = ConsumePositionUnresolved(tokens, state))
     {
       auto [positionX, positionY] = Split(krys::move(*position));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::PerspectiveOriginX,
-                                            PositionXValue::Create(krys::move(positionX)));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::PerspectiveOriginY,
-                                            PositionYValue::Create(krys::move(positionY)));
+      result.AddPropertyForCurrentShorthand(
+        state, PropertyId::PerspectiveOriginX,
+        TypedValue<css::specified::PositionX>::Create(krys::move(positionX)));
+      result.AddPropertyForCurrentShorthand(
+        state, PropertyId::PerspectiveOriginY,
+        TypedValue<css::specified::PositionY>::Create(krys::move(positionY)));
       return true;
     }
 

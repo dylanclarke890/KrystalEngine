@@ -32,7 +32,6 @@
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/PositionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 
 namespace krys::web::css::parse_property
@@ -908,7 +907,7 @@ namespace krys::web::css::parse_property
   {
     if (auto position = ConsumePositionUnresolved(tokens, state))
     {
-      return PositionValue::Create(krys::move(*position));
+      return TypedValue<css::specified::Position>::Create(krys::move(*position));
     }
 
     return nullptr;
@@ -918,7 +917,7 @@ namespace krys::web::css::parse_property
   {
     if (auto positionX = ConsumePositionXUnresolved(tokens, state))
     {
-      return PositionXValue::Create(krys::move(*positionX));
+      return TypedValue<css::specified::PositionX>::Create(krys::move(*positionX));
     }
 
     return nullptr;
@@ -928,7 +927,7 @@ namespace krys::web::css::parse_property
   {
     if (auto positionY = ConsumePositionYUnresolved(tokens, state))
     {
-      return PositionYValue::Create(krys::move(*positionY));
+      return TypedValue<css::specified::PositionY>::Create(krys::move(*positionY));
     }
 
     return nullptr;

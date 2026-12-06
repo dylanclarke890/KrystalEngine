@@ -64,7 +64,6 @@ namespace krys::web::style
 {
   // MARK: Conversion
 
-  // `Ratio` is special-cased to return a `css::RatioValue`.
   template <>
   struct CSSValueCreation<css::computed::Ratio>
   {

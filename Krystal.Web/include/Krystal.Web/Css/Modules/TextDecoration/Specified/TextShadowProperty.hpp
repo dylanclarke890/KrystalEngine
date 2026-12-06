@@ -25,10 +25,17 @@
 #pragma once
 
 #include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextShadow.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 
 namespace krys::web::css::specified
 {
   // <`text-shadow`> = none | <text-shadow>#
   // https://drafts.csswg.org/css-text-decor-3/#propdef-text-shadow
   using TextShadowProperty = ListOrNone<CommaSeparatedList<TextShadow>>;
+}
+
+namespace krys::web::css
+{
+  // Instantiated in TextShadowProperty.cpp, with the serialisation and visitation of the types it holds.
+  extern template class TypedValue<specified::TextShadowProperty>;
 }

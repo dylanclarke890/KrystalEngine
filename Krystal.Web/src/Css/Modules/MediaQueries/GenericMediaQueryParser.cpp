@@ -35,10 +35,10 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ratio.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/ResolutionDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Ratio.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableParser.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/RatioValue.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 
 namespace krys::web::css::mq
@@ -370,11 +370,11 @@ namespace krys::web::css::mq
             {
               return false;
             }
-            value = RatioValue::Create(css::specified::Ratio {css::specified::Number<NonNegative> {number},
-                                                              css::specified::Number<NonNegative> {1.0}});
+            value = TypedValue<css::specified::Ratio>::Create(css::specified::Ratio {
+              css::specified::Number<NonNegative> {number}, css::specified::Number<NonNegative> {1.0}});
             return true;
           }
-          return value && Is<RatioValue>(*value);
+          return value && Is<TypedValue<css::specified::Ratio>>(*value);
 
         case FeatureSchema::ValueType::CustomProperty: return value && Is<CustomPropertyValue>(*value);
       }

@@ -30,6 +30,7 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
 #include "Krystal.Web/Css/Values/Concepts.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
 namespace krys::web::css::specified
@@ -185,6 +186,14 @@ namespace krys::web::css::specified
 
   /// @brief Splits a position into its horizontal and vertical halves.
   KRYS_NODISCARD Pair<PositionX, PositionY> Split(Position position) noexcept;
+}
+
+namespace krys::web::css
+{
+  // Instantiated in Position.cpp, with the serialisation and visitation of the types they hold.
+  extern template class TypedValue<specified::Position>;
+  extern template class TypedValue<specified::PositionX>;
+  extern template class TypedValue<specified::PositionY>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TwoComponentPositionHorizontal, 1)

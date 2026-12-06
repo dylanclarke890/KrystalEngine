@@ -6,9 +6,9 @@
 #include "Krystal.Web/Css/Modules/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/Selectors/SelectorEnums.hpp"
+#include "Krystal.Web/Css/Modules/Sizing/Specified/AspectRatio.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Ratio.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/RatioValue.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
@@ -1368,10 +1368,9 @@ namespace krys::web
   void HTMLElement::AddParsedWidthAndHeightToAspectRatioList(double width, double height,
                                                              css::MutableStyleProperties &style) noexcept
   {
-    style.SetProperty(
-      css::PropertyId::AspectRatio,
-      css::ValueList::CreateSpaceSeparated(css::PrimitiveValue::Create(css::ValueId::Auto),
-                                           css::RatioValue::Create(css::specified::Ratio {width, height})));
+    style.SetProperty(css::PropertyId::AspectRatio,
+                      css::TypedValue<css::specified::AspectRatio>::Create(css::specified::AspectRatio {
+                        .Auto = css::keywords::Auto {}, .Ratio = css::specified::Ratio {width, height}}));
   }
 
   void HTMLElement::ApplyAlignmentAttributeToStyle(DOMStringView alignment,

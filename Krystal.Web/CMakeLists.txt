@@ -749,7 +749,9 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Motion/Computed/OffsetRotate.hpp
   include/Krystal.Web/Css/Modules/Motion/Computed/RayFunction.hpp
   include/Krystal.Web/Css/Modules/Motion/MotionParsing.hpp
+  include/Krystal.Web/Css/Modules/Motion/Specified/OffsetAnchor.hpp
   include/Krystal.Web/Css/Modules/Motion/Specified/OffsetPath.hpp
+  include/Krystal.Web/Css/Modules/Motion/Specified/OffsetPosition.hpp
   include/Krystal.Web/Css/Modules/Motion/Specified/OffsetRotate.hpp
   include/Krystal.Web/Css/Modules/Motion/Specified/RayFunction.hpp
   include/Krystal.Web/Css/Modules/Multicol/Computed/ColumnCount.hpp
@@ -846,6 +848,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Sizing/Computed/MaximumSize.hpp
   include/Krystal.Web/Css/Modules/Sizing/Computed/MinimumSize.hpp
   include/Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp
+  include/Krystal.Web/Css/Modules/Sizing/SizingParsing.hpp
+  include/Krystal.Web/Css/Modules/Sizing/Specified/AspectRatio.hpp
   include/Krystal.Web/Css/Modules/Speech/Computed/SpeakAs.hpp
   include/Krystal.Web/Css/Modules/SVG/Computed/ColorInterpolation.hpp
   include/Krystal.Web/Css/Modules/SVG/Computed/ShapeRendering.hpp
@@ -1152,7 +1156,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/AttrValue.hpp
   include/Krystal.Web/Css/Values/BorderImageSliceValue.hpp
   include/Krystal.Web/Css/Values/BorderImageWidthValue.hpp
-  include/Krystal.Web/Css/Values/BoxShadowPropertyValue.hpp
   include/Krystal.Web/Css/Values/Concepts.hpp
   include/Krystal.Web/Css/Values/CounterValue.hpp
   include/Krystal.Web/Css/Values/CrossFadeValue.hpp
@@ -1176,16 +1179,13 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/NoConversionDataRequiredTag.hpp
   include/Krystal.Web/Css/Values/PaintImageValue.hpp
   include/Krystal.Web/Css/Values/PendingSubstitutionValue.hpp
-  include/Krystal.Web/Css/Values/PositionValue.hpp
   include/Krystal.Web/Css/Values/PrimitiveValue.hpp
   include/Krystal.Web/Css/Values/QuadValue.hpp
-  include/Krystal.Web/Css/Values/RatioValue.hpp
   include/Krystal.Web/Css/Values/RectValue.hpp
   include/Krystal.Web/Css/Values/ScrollValue.hpp
   include/Krystal.Web/Css/Values/SerialisationContext.hpp
   include/Krystal.Web/Css/Values/SideValues.hpp
   include/Krystal.Web/Css/Values/SubgridValue.hpp
-  include/Krystal.Web/Css/Values/TextShadowPropertyValue.hpp
   include/Krystal.Web/Css/Values/TransformListValue.hpp
   include/Krystal.Web/Css/Values/TypedValue.hpp
   include/Krystal.Web/Css/Values/Types.hpp
@@ -1279,6 +1279,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Borders/Computed/LineWidth.cpp
   src/Css/Modules/Borders/Specified/BorderImage.cpp
   src/Css/Modules/Borders/Specified/BorderRadius.cpp
+  src/Css/Modules/Borders/Specified/BoxShadowProperty.cpp
   src/Css/Modules/Box/BoxParsing.cpp
   src/Css/Modules/Box/Computed/Margin.cpp
   src/Css/Modules/Box/Computed/MarginTrim.cpp
@@ -1489,7 +1490,9 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Motion/Computed/OffsetRotate.cpp
   src/Css/Modules/Motion/Computed/RayFunction.cpp
   src/Css/Modules/Motion/MotionParsing.cpp
+  src/Css/Modules/Motion/Specified/OffsetAnchor.cpp
   src/Css/Modules/Motion/Specified/OffsetPath.cpp
+  src/Css/Modules/Motion/Specified/OffsetPosition.cpp
   src/Css/Modules/Motion/Specified/OffsetRotate.cpp
   src/Css/Modules/Motion/Specified/RayFunction.cpp
   src/Css/Modules/Multicol/Computed/ColumnCount.cpp
@@ -1551,6 +1554,8 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Sizing/Computed/AspectRatio.cpp
   src/Css/Modules/Sizing/Computed/ContainIntrinsicSize.cpp
   src/Css/Modules/Sizing/Computed/PreferredSize.cpp
+  src/Css/Modules/Sizing/SizingParsing.cpp
+  src/Css/Modules/Sizing/Specified/AspectRatio.cpp
   src/Css/Modules/Speech/Computed/SpeakAs.cpp
   src/Css/Modules/Inline/Computed/SVGBaselineShift.cpp
   src/Css/Modules/SVG/Computed/SVGGlyphOrientationHorizontal.cpp
@@ -1588,6 +1593,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/TextDecoration/Computed/TextShadow.cpp
   src/Css/Modules/TextDecoration/Computed/TextUnderlineOffset.cpp
   src/Css/Modules/TextDecoration/Computed/TextUnderlinePosition.cpp
+  src/Css/Modules/TextDecoration/Specified/TextShadowProperty.cpp
   src/Css/Modules/TextDecoration/TextDecorationParsing.cpp
   src/Css/Modules/Transforms/Computed/Perspective.cpp
   src/Css/Modules/Transforms/Computed/Rotate.cpp
@@ -1716,7 +1722,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/AttrValue.cpp
   src/Css/Values/BorderImageSliceValue.cpp
   src/Css/Values/BorderImageWidthValue.cpp
-  src/Css/Values/BoxShadowPropertyValue.cpp
   src/Css/Values/CounterValue.cpp
   src/Css/Values/CrossFadeValue.cpp
   src/Css/Values/CursorImageValue.cpp
@@ -1738,16 +1743,13 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/ImageValue.cpp
   src/Css/Values/PaintImageValue.cpp
   src/Css/Values/PendingSubstitutionValue.cpp
-  src/Css/Values/PositionValue.cpp
   src/Css/Values/PrimitiveValue.cpp
   src/Css/Values/QuadValue.cpp
-  src/Css/Values/RatioValue.cpp
   src/Css/Values/RectValue.cpp
   src/Css/Values/ScrollValue.cpp
   src/Css/Values/SerialisationContext.cpp
   src/Css/Values/SideValues.cpp
   src/Css/Values/SubgridValue.cpp
-  src/Css/Values/TextShadowPropertyValue.cpp
   src/Css/Values/TransformListValue.cpp
   src/Css/Values/Types.cpp
   src/Css/Values/TypesValueCreation.cpp

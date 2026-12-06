@@ -199,6 +199,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Borders/BorderRadiusSpecified.cpp
   tests/Css/Modules/Borders/BordersComputed.cpp
   tests/Css/Modules/Borders/BordersParsing.cpp
+  tests/Css/Modules/Borders/BoxShadowPropertyTypedValue.cpp
   tests/Css/Modules/Borders/BoxShadowSpecified.cpp
   tests/Css/Modules/Box/BoxComputed.cpp
   tests/Css/Modules/Box/BoxParsing.cpp
@@ -347,6 +348,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/TextDecoration/TextDecorationComputed.cpp
   tests/Css/Modules/TextDecoration/TextDecorationParsing.cpp
   tests/Css/Modules/TextDecoration/TextDecorationSpecified.cpp
+  tests/Css/Modules/TextDecoration/TextShadowPropertyTypedValue.cpp
   tests/Css/Modules/Transforms/TransformsComputed.cpp
   tests/Css/Modules/Transforms/TransformsParsing.cpp
   tests/Css/Modules/Transitions/CSSStartingStyleRule.cpp
@@ -397,8 +399,10 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Values/Specified/Calc/Value.cpp
   tests/Css/Modules/Values/Specified/NumericTypesSerialisation.cpp
   tests/Css/Modules/Values/Specified/Position.cpp
+  tests/Css/Modules/Values/Specified/PositionTypedValue.cpp
   tests/Css/Modules/Values/Specified/PrimitiveNumeric.cpp
   tests/Css/Modules/Values/Specified/Ratio.cpp
+  tests/Css/Modules/Values/Specified/RatioTypedValue.cpp
   tests/Css/Modules/Values/Specified/Url.cpp
   tests/Css/Modules/Values/Units.cpp
   tests/Css/Modules/Values/UnitType.cpp
@@ -419,7 +423,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/AttrValue.cpp
   tests/Css/Values/BorderImageSliceValue.cpp
   tests/Css/Values/BorderImageWidthValue.cpp
-  tests/Css/Values/BoxShadowPropertyValue.cpp
   tests/Css/Values/CounterValue.cpp
   tests/Css/Values/CrossFadeValue.cpp
   tests/Css/Values/CursorImageValue.cpp
@@ -440,16 +443,13 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/ImageSetValue.cpp
   tests/Css/Values/ImageValue.cpp
   tests/Css/Values/PaintImageValue.cpp
-  tests/Css/Values/PositionValue.cpp
   tests/Css/Values/PrimitiveValue.cpp
   tests/Css/Values/PrimitiveValueMappings.cpp
   tests/Css/Values/QuadValue.cpp
-  tests/Css/Values/RatioValue.cpp
   tests/Css/Values/RectValue.cpp
   tests/Css/Values/ScrollValue.cpp
   tests/Css/Values/SideValues.cpp
   tests/Css/Values/SubgridValue.cpp
-  tests/Css/Values/TextShadowPropertyValue.cpp
   tests/Css/Values/TransformListValue.cpp
   tests/Css/Values/TypedValue.cpp
   tests/Css/Values/Types.cpp

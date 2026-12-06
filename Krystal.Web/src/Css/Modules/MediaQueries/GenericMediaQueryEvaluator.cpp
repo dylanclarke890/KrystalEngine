@@ -25,8 +25,8 @@
 #include "Krystal.Web/Css/Modules/MediaQueries/GenericMediaQueryEvaluator.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/Ratio.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Ratio.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/RatioValue.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 
 namespace krys::web::css::mq
@@ -173,13 +173,14 @@ namespace krys::web::css::mq
       return EvaluationResult::True;
     }
 
-    auto *ratioValue = comparison->Value ? DynamicDowncast<RatioValue>(*comparison->Value) : nullptr;
+    auto *ratioValue =
+      comparison->Value ? DynamicDowncast<TypedValue<css::specified::Ratio>>(*comparison->Value) : nullptr;
     if (!ratioValue)
     {
       return EvaluationResult::Unknown;
     }
 
-    auto resolvedRatio = style::ConvertToStyle(ratioValue->GetRatio(), conversionData);
+    auto resolvedRatio = style::ConvertToStyle(ratioValue->Get(), conversionData);
 
     // Ratio with zero denominator is infinite and compares greater to any value.
 

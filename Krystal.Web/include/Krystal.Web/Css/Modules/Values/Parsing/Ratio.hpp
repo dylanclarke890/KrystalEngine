@@ -52,9 +52,6 @@ namespace krys::web::css
       ConsumeUnresolvedRatioWithBothNumeratorAndDenominator(TokenRange &tokens,
                                                             PropertyParserState &state) noexcept;
 
-    // MARK: <ratio> consuming (value)
-    KRYS_NODISCARD RefPtr<Value> ConsumeRatio(TokenRange &tokens, PropertyParserState &state) noexcept;
-
     KRYS_NODISCARD RefPtr<Value>
       ConsumeRatioWithBothNumeratorAndDenominator(TokenRange &tokens, PropertyParserState &state) noexcept;
   }

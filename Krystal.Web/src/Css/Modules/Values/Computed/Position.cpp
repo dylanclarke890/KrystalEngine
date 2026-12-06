@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
-#include "Krystal.Web/Css/Values/PositionValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Position.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
@@ -298,36 +298,21 @@ namespace krys::web::style
     CSSValueConversion<css::computed::Position>::operator()(BuilderState &state,
                                                             const css::Value &value) noexcept
   {
-    auto *positionValue = RequiredDowncast<css::PositionValue>(state, value);
-    if (!positionValue)
-    {
-      return {0_css_px, 0_css_px};
-    }
-    return ConvertToStyle(positionValue->GetPosition(), state);
+    return ConvertToStyle(Downcast<css::TypedValue<css::specified::Position>>(value).Get(), state);
   }
 
   css::computed::PositionX
     CSSValueConversion<css::computed::PositionX>::operator()(BuilderState &state,
                                                              const css::Value &value) noexcept
   {
-    auto *positionXValue = RequiredDowncast<css::PositionXValue>(state, value);
-    if (!positionXValue)
-    {
-      return 0_css_px;
-    }
-    return ConvertToStyle(positionXValue->GetPosition(), state);
+    return ConvertToStyle(Downcast<css::TypedValue<css::specified::PositionX>>(value).Get(), state);
   }
 
   css::computed::PositionY
     CSSValueConversion<css::computed::PositionY>::operator()(BuilderState &state,
                                                              const css::Value &value) noexcept
   {
-    auto *positionYValue = RequiredDowncast<css::PositionYValue>(state, value);
-    if (!positionYValue)
-    {
-      return 0_css_px;
-    }
-    return ConvertToStyle(positionYValue->GetPosition(), state);
+    return ConvertToStyle(Downcast<css::TypedValue<css::specified::PositionY>>(value).Get(), state);
   }
 
   // MARK: - Evaluation

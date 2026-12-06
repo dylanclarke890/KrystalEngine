@@ -33,7 +33,6 @@
 #include "Krystal.Web/Css/Values/AttrValue.hpp"
 #include "Krystal.Web/Css/Values/BorderImageSliceValue.hpp"
 #include "Krystal.Web/Css/Values/BorderImageWidthValue.hpp"
-#include "Krystal.Web/Css/Values/BoxShadowPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/CounterValue.hpp"
 #include "Krystal.Web/Css/Values/CrossFadeValue.hpp"
@@ -56,15 +55,12 @@
 #include "Krystal.Web/Css/Values/ImageValue.hpp"
 #include "Krystal.Web/Css/Values/PaintImageValue.hpp"
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
-#include "Krystal.Web/Css/Values/PositionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/QuadValue.hpp"
-#include "Krystal.Web/Css/Values/RatioValue.hpp"
 #include "Krystal.Web/Css/Values/RectValue.hpp"
 #include "Krystal.Web/Css/Values/ScrollValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/SubgridValue.hpp"
-#include "Krystal.Web/Css/Values/TextShadowPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/TransformListValue.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
@@ -98,10 +94,6 @@ namespace krys::web::css
       case ValueType::BorderImageWidth:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<BorderImageWidthValue>(*this));
-      }
-      case ValueType::BoxShadowProperty:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<BoxShadowPropertyValue>(*this));
       }
       case ValueType::Counter:
       {
@@ -187,18 +179,6 @@ namespace krys::web::css
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<PendingSubstitutionValue>(*this));
       }
-      case ValueType::Position:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<PositionValue>(*this));
-      }
-      case ValueType::PositionX:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<PositionXValue>(*this));
-      }
-      case ValueType::PositionY:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<PositionYValue>(*this));
-      }
       case ValueType::Primitive:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<PrimitiveValue>(*this));
@@ -206,10 +186,6 @@ namespace krys::web::css
       case ValueType::Quad:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<QuadValue>(*this));
-      }
-      case ValueType::Ratio:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<RatioValue>(*this));
       }
       case ValueType::Rect:
       {
@@ -222,10 +198,6 @@ namespace krys::web::css
       case ValueType::Subgrid:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<SubgridValue>(*this));
-      }
-      case ValueType::TextShadowProperty:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<TextShadowPropertyValue>(*this));
       }
       case ValueType::TransformList:
       {

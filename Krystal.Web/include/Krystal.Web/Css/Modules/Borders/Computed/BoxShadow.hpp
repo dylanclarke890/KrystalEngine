@@ -114,7 +114,6 @@ namespace krys::web::style
                                                        const BuilderState &) noexcept;
   };
 
-  // `BoxShadowList` is special-cased to return a `css::BoxShadowPropertyValue`.
   template <>
   struct CSSValueCreation<css::computed::BoxShadowList>
   {

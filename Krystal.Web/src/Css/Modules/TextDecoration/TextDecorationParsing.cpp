@@ -36,7 +36,6 @@
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/TextShadowPropertyValue.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -168,7 +167,7 @@ namespace krys::web::css::parse_property
 
     if (auto property = ConsumeUnresolvedTextShadow(tokens, state))
     {
-      return TextShadowPropertyValue::Create({krys::move(*property)});
+      return TypedValue<css::specified::TextShadowProperty>::Create(krys::move(*property));
     }
 
     return nullptr;

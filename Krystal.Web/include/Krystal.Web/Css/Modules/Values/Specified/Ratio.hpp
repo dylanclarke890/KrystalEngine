@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -57,12 +58,8 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
-  /// @brief `Ratio` is special-cased to return a `RatioValue`.
-  template <>
-  struct ValueCreation<css::specified::Ratio>
-  {
-    KRYS_NODISCARD Ref<Value> operator()(ValuePool &, const css::specified::Ratio &) noexcept;
-  };
+  // Instantiated in Ratio.cpp, with the serialisation and visitation of the types it holds.
+  extern template class TypedValue<specified::Ratio>;
 }
 
 KRYS_DEFINE_SLASH_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Ratio, 2)

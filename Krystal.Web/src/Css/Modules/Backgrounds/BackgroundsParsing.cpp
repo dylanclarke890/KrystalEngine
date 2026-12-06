@@ -41,8 +41,8 @@
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/TreeParser.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Values/PositionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
@@ -316,8 +316,8 @@ namespace krys::web::css::parse_property
             }
 
             auto [positionX, positionY] = Split(krys::move(*position));
-            value = PositionXValue::Create(krys::move(positionX));
-            valueY = PositionYValue::Create(krys::move(positionY));
+            value = TypedValue<css::specified::PositionX>::Create(krys::move(positionX));
+            valueY = TypedValue<css::specified::PositionY>::Create(krys::move(positionY));
           }
           else if (property == PropertyId::BackgroundSize)
           {
@@ -465,8 +465,8 @@ namespace krys::web::css::parse_property
       }
 
       auto [positionX, positionY] = Split(krys::move(*position));
-      x.push_back(PositionXValue::Create(krys::move(positionX)));
-      y.push_back(PositionYValue::Create(krys::move(positionY)));
+      x.push_back(TypedValue<css::specified::PositionX>::Create(krys::move(positionX)));
+      y.push_back(TypedValue<css::specified::PositionY>::Create(krys::move(positionY)));
     } while (ConsumeComma(tokens));
 
     if (!tokens.IsAtEnd())

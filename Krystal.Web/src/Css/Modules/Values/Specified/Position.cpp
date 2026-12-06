@@ -23,6 +23,8 @@
  */
 
 #include "Krystal.Web/Css/Modules/Values/Specified/Position.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 
 namespace krys::web::css::specified
 {
@@ -90,4 +92,11 @@ namespace krys::web::css::specified
                 css::specified::PositionY(get<1>(components))};
       });
   }
+}
+
+namespace krys::web::css
+{
+  template class TypedValue<specified::Position>;
+  template class TypedValue<specified::PositionX>;
+  template class TypedValue<specified::PositionY>;
 }

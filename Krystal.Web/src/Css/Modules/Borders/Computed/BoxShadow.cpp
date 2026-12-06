@@ -28,12 +28,12 @@
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Borders/ShadowInterpolation.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Specified/BoxShadowProperty.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/BoxShadowPropertyValue.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include <ranges>
@@ -76,26 +76,16 @@ namespace krys::web::style
       list.Value.push_back(ConvertToCSS(shadow, style));
     }
 
-    return css::BoxShadowPropertyValue::Create(css::specified::BoxShadowProperty {krys::move(list)});
+    return css::TypedValue<css::specified::BoxShadowProperty>::Create(
+      css::specified::BoxShadowProperty {krys::move(list)});
   }
 
   css::computed::BoxShadows
     CSSValueConversion<css::computed::BoxShadows>::operator()(BuilderState &state,
                                                               const css::Value &value) noexcept
   {
-    if (value.ValueId() == css::ValueId::None)
-    {
-      return css::keywords::None {};
-    }
-
-    auto *shadow = RequiredDowncast<css::BoxShadowPropertyValue>(state, value);
-    if (!shadow)
-    {
-      return css::keywords::None {};
-    }
-
     return krys::SwitchOn(
-      shadow->Shadow(),
+      Downcast<css::TypedValue<css::specified::BoxShadowProperty>>(value).Get(),
       [&](const css::keywords::None &) -> css::computed::BoxShadows { return css::keywords::None {}; },
       [&](const typename css::specified::BoxShadowProperty::List &list) -> css::computed::BoxShadows
       {

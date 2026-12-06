@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Css/Modules/Values/Parsing/Position.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
-#include "Krystal.Web/Css/Values/PositionValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Position.hpp"
 
 namespace krys::web::css::parse_property::tests
 {
@@ -16,7 +16,7 @@ namespace krys::web::css::parse_property::tests
     {
       if (auto position = ConsumeBackgroundPositionUnresolved(tokens, state))
       {
-        return PositionValue::Create(krys::move(*position));
+        return TypedValue<css::specified::Position>::Create(krys::move(*position));
       }
       return nullptr;
     };
@@ -26,7 +26,7 @@ namespace krys::web::css::parse_property::tests
     {
       if (auto position = ConsumeOneOrTwoComponentPositionUnresolved(tokens, state))
       {
-        return PositionValue::Create(krys::move(*position));
+        return TypedValue<css::specified::Position>::Create(krys::move(*position));
       }
       return nullptr;
     };

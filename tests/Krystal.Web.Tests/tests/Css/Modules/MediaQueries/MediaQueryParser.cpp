@@ -6,7 +6,7 @@
 #include "Krystal.Web/Css/Modules/MediaQueries/MediaQueryFeatures.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Values/RatioValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Ratio.hpp"
 
 namespace krys::web::css::tests
 {
@@ -259,7 +259,7 @@ namespace krys::web::css::tests
     auto feature = SingleFeature(u8"(aspect-ratio: 2)");
     REQUIRE(feature);
     CHECK(feature->Schema == &mq::features::AspectRatio());
-    CHECK(Is<RatioValue>(*feature->RightComparison->Value));
+    CHECK(Is<TypedValue<css::specified::Ratio>>(*feature->RightComparison->Value));
     CHECK(Roundtrip(u8"(aspect-ratio: 2)") == "(aspect-ratio: 2 / 1)");
 
     // WPT css/mediaqueries/aspect-ratio-serialization.html.

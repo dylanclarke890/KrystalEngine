@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/Modules/Values/Computed/Ratio.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/RatioValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Ratio.hpp"
 
 namespace krys::web::style
 {
@@ -32,6 +32,6 @@ namespace krys::web::style
     CSSValueCreation<css::computed::Ratio>::operator()(css::ValuePool &, const RenderStyle &style,
                                                        const css::computed::Ratio &ratio) noexcept
   {
-    return css::RatioValue::Create(ConvertToCSS(ratio, style));
+    return css::TypedValue<css::specified::Ratio>::Create(ConvertToCSS(ratio, style));
   }
 }

@@ -30,6 +30,7 @@
 #include "Krystal.Web/Css/Modules/TypedOM/CSSStyleValueFactory.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Specified/BoxShadowProperty.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StylePropertiesInlines.hpp"
@@ -38,6 +39,7 @@
 #include "Krystal.Web/Css/Modules/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextShadowProperty.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSImageValue.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSKeywordValue.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnitValue.hpp"
@@ -46,13 +48,11 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableData.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
-#include "Krystal.Web/Css/Values/BoxShadowPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/ImageValue.hpp"
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Css/Values/TextShadowPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/TransformListValue.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
@@ -346,13 +346,15 @@ namespace krys::web
     {
       return ReifyListOrNone(filterValue->Get(), value);
     }
-    else if (const auto *boxShadowValue = DynamicDowncast<css::BoxShadowPropertyValue>(value))
+    else if (const auto *boxShadowValue =
+               DynamicDowncast<css::TypedValue<css::specified::BoxShadowProperty>>(value))
     {
-      return ReifyListOrNone(boxShadowValue->Shadow(), value);
+      return ReifyListOrNone(boxShadowValue->Get(), value);
     }
-    else if (const auto *textShadowValue = DynamicDowncast<css::TextShadowPropertyValue>(value))
+    else if (const auto *textShadowValue =
+               DynamicDowncast<css::TypedValue<css::specified::TextShadowProperty>>(value))
     {
-      return ReifyListOrNone(textShadowValue->Shadow(), value);
+      return ReifyListOrNone(textShadowValue->Get(), value);
     }
     else if (const auto *valueList = DynamicDowncast<css::ValueList>(value))
     {

@@ -65,14 +65,6 @@ namespace krys::web::style::tests
             == "100%");
     }
 
-    SECTION("A non-position value is invalid at computed-value time")
-    {
-      CHECK(ConvertCSSValueToStyle<css::computed::Position>(*State,
-                                                            *css::PrimitiveValue::Create(css::ValueId::Auto))
-            == css::computed::Position {0_css_px, 0_css_px});
-      CHECK(IsInvalid());
-    }
-
     SECTION("Creation")
     {
       CHECK(Created(css::computed::Position {css::computed::PositionX {10_css_px},

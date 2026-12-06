@@ -26,9 +26,9 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Sizing/Specified/AspectRatio.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/RatioValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
@@ -39,36 +39,33 @@ namespace krys::web::style
     CSSValueConversion<css::computed::AspectRatio>::operator()(BuilderState &state,
                                                                const css::Value &value) noexcept
   {
-    if (value.ValueId() == css::ValueId::Auto)
+    const auto &aspectRatio = Downcast<css::TypedValue<css::specified::AspectRatio>>(value).Get();
+    if (!aspectRatio.Ratio)
     {
       return css::keywords::Auto {};
     }
-
-    if (auto *ratioValue = DynamicDowncast<css::RatioValue>(value))
+    auto ratio = ConvertToStyle(*aspectRatio.Ratio, state);
+    if (aspectRatio.Auto)
     {
-      return ConvertToStyle(ratioValue->GetRatio(), state);
+      return {css::keywords::Auto {}, ratio};
     }
+    return ratio;
+  }
 
-    auto list = RequiredListDowncast<css::ValueList, css::Value, 2>(state, value);
-    if (!list)
+  Ref<css::Value>
+    CSSValueCreation<css::computed::AspectRatio>::operator()(css::ValuePool &, const RenderStyle &style,
+                                                             const css::computed::AspectRatio &value) noexcept
+  {
+    css::specified::AspectRatio aspectRatio;
+    if (value.IsAuto() || value.IsAutoAndRatio())
     {
-      return css::keywords::Auto {};
+      aspectRatio.Auto = css::keywords::Auto {};
     }
-
-    const auto &value0 = (*list)[0];
-    if (value0.ValueId() != css::ValueId::Auto)
+    if (!value.IsAuto())
     {
-      return css::keywords::Auto {};
+      aspectRatio.Ratio = ConvertToCSS(*value.TryRatio(), style);
     }
-
-    const auto &value1 = (*list)[1];
-    auto *ratioValue = RequiredDowncast<css::RatioValue>(state, value1);
-    if (!ratioValue)
-    {
-      return css::keywords::Auto {};
-    }
-
-    return {css::keywords::Auto {}, ConvertToStyle(ratioValue->GetRatio(), state)};
+    return css::TypedValue<css::specified::AspectRatio>::Create(krys::move(aspectRatio));
   }
 
   // MARK: - Blending

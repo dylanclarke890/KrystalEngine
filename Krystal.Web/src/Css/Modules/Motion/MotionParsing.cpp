@@ -26,7 +26,9 @@
 #include "Krystal.Web/Css/Modules/Motion/MotionParsing.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/Masking/MaskingParsing.hpp"
+#include "Krystal.Web/Css/Modules/Motion/Specified/OffsetAnchor.hpp"
 #include "Krystal.Web/Css/Modules/Motion/Specified/OffsetPath.hpp"
+#include "Krystal.Web/Css/Modules/Motion/Specified/OffsetPosition.hpp"
 #include "Krystal.Web/Css/Modules/Motion/Specified/OffsetRotate.hpp"
 #include "Krystal.Web/Css/Modules/Motion/Specified/RayFunction.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/ShapesParsing.hpp"
@@ -161,6 +163,38 @@ namespace krys::web::css::parse_property
       .Parameters = css::specified::Ray {krys::move(*angle),
                                          size.value_or(css::specified::RaySize {keywords::ClosestSide {}}),
                                          krys::move(contain), krys::move(position)}};
+  }
+
+  RefPtr<Value> ConsumeOffsetAnchor(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::OffsetAnchor;
+    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
+    {
+      return TypedValue<OffsetAnchor>::Create(OffsetAnchor {keywords::Auto {}});
+    }
+    if (auto position = ConsumePositionUnresolved(tokens, state))
+    {
+      return TypedValue<OffsetAnchor>::Create(OffsetAnchor {krys::move(*position)});
+    }
+    return nullptr;
+  }
+
+  RefPtr<Value> ConsumeOffsetPosition(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::OffsetPosition;
+    if (ConsumeIdentRaw<ValueId::Normal>(tokens))
+    {
+      return TypedValue<OffsetPosition>::Create(OffsetPosition {keywords::Normal {}});
+    }
+    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
+    {
+      return TypedValue<OffsetPosition>::Create(OffsetPosition {keywords::Auto {}});
+    }
+    if (auto position = ConsumePositionUnresolved(tokens, state))
+    {
+      return TypedValue<OffsetPosition>::Create(OffsetPosition {krys::move(*position)});
+    }
+    return nullptr;
   }
 
   RefPtr<Value> ConsumeOffsetRotate(TokenRange &tokens, PropertyParserState &state) noexcept

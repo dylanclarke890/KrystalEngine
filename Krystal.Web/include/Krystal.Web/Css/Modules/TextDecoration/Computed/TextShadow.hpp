@@ -102,7 +102,6 @@ namespace krys::web::style
                                                         const BuilderState &) noexcept;
   };
 
-  // `TextShadowList` is special-cased to return a `css::TextShadowPropertyValue`.
   template <>
   struct CSSValueCreation<css::computed::TextShadowList>
   {

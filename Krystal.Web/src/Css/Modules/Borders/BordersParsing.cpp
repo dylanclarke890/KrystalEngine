@@ -50,7 +50,6 @@
 #include "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp"
 #include "Krystal.Web/Css/Values/BorderImageSliceValue.hpp"
 #include "Krystal.Web/Css/Values/BorderImageWidthValue.hpp"
-#include "Krystal.Web/Css/Values/BoxShadowPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
@@ -522,7 +521,7 @@ namespace krys::web::css::parse_property
 
     if (auto property = ConsumeUnresolvedBoxShadow(tokens, state))
     {
-      return BoxShadowPropertyValue::Create({krys::move(*property)});
+      return TypedValue<css::specified::BoxShadowProperty>::Create(krys::move(*property));
     }
 
     return nullptr;
