@@ -26,7 +26,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Editing/Commands/TypingCommand.hpp"

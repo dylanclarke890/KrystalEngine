@@ -25,8 +25,8 @@
 
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/Builder.hpp"
-#include "Krystal.Web/Css/Properties/ParsedPropertyList.hpp"
-#include "Krystal.Web/Css/Properties/PropertyParser.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/ParsedPropertyList.hpp"
+#include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Web/Css/Rules/RuleType.hpp"
 
 namespace krys::web::css

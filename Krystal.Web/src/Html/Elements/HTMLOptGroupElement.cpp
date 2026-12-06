@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLOptGroupElement.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
-#include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
+#include "Krystal.Web/Css/Modules/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/Dom/Nodes/ElementFactory.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"

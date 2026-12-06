@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLTextFormControlElement.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
-#include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
+#include "Krystal.Web/Css/Modules/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"

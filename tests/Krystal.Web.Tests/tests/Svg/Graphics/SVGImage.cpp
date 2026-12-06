@@ -4,7 +4,7 @@
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
 #include "Krystal.Web.Tests/Loader/TestLoader.hpp"
 #include "Krystal.Web.Tests/StringTestUtils.hpp"
-#include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
+#include "Krystal.Web/Css/Modules/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Elements/HTMLImageElement.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"

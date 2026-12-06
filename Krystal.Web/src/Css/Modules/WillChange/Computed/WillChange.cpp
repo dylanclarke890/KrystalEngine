@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Css/Modules/WillChange/Computed/WillChange.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include <algorithm>

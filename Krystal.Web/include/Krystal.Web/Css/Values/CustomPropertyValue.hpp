@@ -30,9 +30,9 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/GlobalKeyword.hpp"
+#include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
+#include "Krystal.Web/Css/Modules/Variables/VariableData.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
-#include "Krystal.Web/Css/Values/VariableData.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
 
 namespace krys::web::css

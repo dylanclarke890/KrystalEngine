@@ -24,10 +24,10 @@
  */
 
 #include "Krystal.Web/Css/Modules/Mixins/CSSFunctionDeclarations.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/Mixins/CSSFunctionDescriptors.hpp"
-#include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Properties/StyleProperties.hpp"
-#include "Krystal.Web/Css/Rules/FunctionRule.hpp"
+#include "Krystal.Web/Css/Modules/Mixins/FunctionRule.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web

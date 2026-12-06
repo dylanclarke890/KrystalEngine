@@ -27,10 +27,10 @@
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSRule.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSStyleSheet.hpp"
-#include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Rules/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/KeywordLookup.hpp"
-#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 

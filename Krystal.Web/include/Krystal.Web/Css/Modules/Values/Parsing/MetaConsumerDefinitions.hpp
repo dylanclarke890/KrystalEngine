@@ -28,14 +28,14 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/Token.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Values/PropertyParserOptions.hpp"
+#include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Range.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/AllowedSymbols.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumeric.hpp"
-#include "Krystal.Web/Css/Properties/PropertyParserOptions.hpp"
-#include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Syntax/Token.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include <algorithm>
 #include <cmath>
 

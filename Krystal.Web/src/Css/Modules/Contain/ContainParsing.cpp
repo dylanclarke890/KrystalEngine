@@ -29,10 +29,10 @@
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "Krystal.Web/Css/Modules/Contain/ContainParsing.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Properties/PropertyParserResult.hpp"
+#include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
 
 namespace krys::web::css::parse_property

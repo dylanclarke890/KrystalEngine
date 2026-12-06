@@ -25,8 +25,8 @@
  */
 
 #include "Krystal.Web/Rendering/Style/StylePaintImage.hpp"
+#include "Krystal.Web/Css/Modules/Variables/VariableData.hpp"
 #include "Krystal.Web/Css/Values/PaintImageValue.hpp"
-#include "Krystal.Web/Css/Values/VariableData.hpp"
 
 namespace krys::web
 {

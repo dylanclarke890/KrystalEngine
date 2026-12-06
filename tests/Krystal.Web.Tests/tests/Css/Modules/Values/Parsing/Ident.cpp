@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
-#include "Krystal.Web/Css/Syntax/InputStream.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
 
 namespace krys::web::css::parse_property::tests
 {

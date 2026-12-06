@@ -29,7 +29,7 @@
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/Css/Internals/ResolvedStyle.hpp"
 #include "Krystal.Web/Css/Internals/Resolver.hpp"
-#include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"

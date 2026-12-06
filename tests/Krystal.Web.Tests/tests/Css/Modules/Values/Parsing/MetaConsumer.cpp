@@ -1,12 +1,12 @@
 ﻿#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/SymbolDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Value.hpp"
-#include "Krystal.Web/Css/Syntax/InputStream.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Values/NoConversionDataRequiredTag.hpp"
 
 namespace krys::web::css::tests

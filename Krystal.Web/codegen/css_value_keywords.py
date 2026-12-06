@@ -186,7 +186,7 @@ class GenerationContext:
             writer.hpp_prelude(
                 generator_name=GENERATOR_NAME,
                 headers=[
-                    "Krystal.Web/Css/Syntax/ParserContext.hpp",
+                    "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp",
                     "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp",
                 ],
             )

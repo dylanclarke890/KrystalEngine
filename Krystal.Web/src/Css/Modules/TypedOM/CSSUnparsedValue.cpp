@@ -28,10 +28,10 @@
  */
 
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnparsedValue.hpp"
-#include "Krystal.Web/Css/Syntax/InputStream.hpp"
-#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSVariableReferenceValue.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
 

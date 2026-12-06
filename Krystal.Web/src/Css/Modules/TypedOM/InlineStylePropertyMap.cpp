@@ -25,8 +25,8 @@
 
 #include "Krystal.Web/Css/Modules/TypedOM/InlineStylePropertyMap.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StyleAttributeMutationScope.hpp"
-#include "Krystal.Web/Css/Properties/StyleProperties.hpp"
-#include "Krystal.Web/Css/Properties/StylePropertiesInlines.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/StylePropertiesInlines.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"

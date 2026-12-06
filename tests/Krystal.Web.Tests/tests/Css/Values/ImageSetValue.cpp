@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Css/Values/ImageSetValue.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
-#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Values/ImageSetOptionValue.hpp"
 #include "Krystal.Web/Css/Values/ImageValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"

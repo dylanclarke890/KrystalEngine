@@ -7,7 +7,7 @@
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/IterationStatus.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Values/Units.hpp"
+#include "Krystal.Web/Css/Modules/Values/UnitType.hpp"
 #include "Krystal.Web/Css/Values/ValueSeparator.hpp"
 #include "Krystal.Web/Css/Values/ValueType.hpp"
 #include <new>

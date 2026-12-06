@@ -24,9 +24,9 @@
  */
 
 #include "Krystal.Web/Css/Modules/Values/Parsing/Attr.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/AttrValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 

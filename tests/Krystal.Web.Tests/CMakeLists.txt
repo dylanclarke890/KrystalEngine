@@ -184,11 +184,13 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/AnchorPosition/AnchorPositionComputed.cpp
   tests/Css/Modules/AnchorPosition/AnchorPositionEvaluator.cpp
   tests/Css/Modules/AnchorPosition/AnchorPositionParsing.cpp
+  tests/Css/Modules/AnchorPosition/Computed/NameScope.cpp
   tests/Css/Modules/AnchorPosition/CSSPositionTryRule.cpp
   tests/Css/Modules/AnchorPosition/PositionTryParsing.cpp
   tests/Css/Modules/Animations/AnimationsComputed.cpp
   tests/Css/Modules/Animations/AnimationsParsing.cpp
   tests/Css/Modules/Animations/CSSKeyframesRule.cpp
+  tests/Css/Modules/Animations/KeyframesRule.cpp
   tests/Css/Modules/Backgrounds/BackgroundsComputed.cpp
   tests/Css/Modules/Backgrounds/BackgroundsParsing.cpp
   tests/Css/Modules/Borders/BorderRadiusSpecified.cpp
@@ -207,6 +209,8 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Cascade/CSSScopeRule.cpp
   tests/Css/Modules/Cascade/ElementRuleCollector.cpp
   tests/Css/Modules/Cascade/PropertyCascade.cpp
+  tests/Css/Modules/Cascade/PropertyInitialValues.cpp
+  tests/Css/Modules/Cascade/PropertyShorthand.cpp
   tests/Css/Modules/Color/ColorComputed.cpp
   tests/Css/Modules/Color/ColorConversion.cpp
   tests/Css/Modules/Color/ColorParsing.cpp
@@ -215,14 +219,17 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/ColorAdjust/ColorAdjustParsing.cpp
   tests/Css/Modules/ColorHDR/ColorHDRComputed.cpp
   tests/Css/Modules/Conditional/ContainerQueryEvaluator.cpp
+  tests/Css/Modules/Conditional/ContainerQueryParser.cpp
   tests/Css/Modules/Conditional/CSSContainerRule.cpp
   tests/Css/Modules/Conditional/CSSMediaRule.cpp
   tests/Css/Modules/Conditional/CSSSupportsRule.cpp
+  tests/Css/Modules/Conditional/SupportsParser.cpp
   tests/Css/Modules/Contain/ContainComputed.cpp
   tests/Css/Modules/Contain/ContentVisibilityDocumentState.cpp
   tests/Css/Modules/Content/ContentComputed.cpp
   tests/Css/Modules/Content/ContentParsing.cpp
   tests/Css/Modules/CounterStyles/CounterStyle.cpp
+  tests/Css/Modules/CounterStyles/CounterStyleRule.cpp
   tests/Css/Modules/CounterStyles/CounterStylesComputed.cpp
   tests/Css/Modules/CounterStyles/CounterStylesParsing.cpp
   tests/Css/Modules/CounterStyles/CSSCounterStyleRule.cpp
@@ -241,7 +248,11 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/CSSOM/Extractor/Extractor.cpp
   tests/Css/Modules/CSSOM/Markup.cpp
   tests/Css/Modules/CSSOM/MediaList.cpp
+  tests/Css/Modules/CSSOM/Property.cpp
   tests/Css/Modules/CSSOM/PropertySetCSSDescriptors.cpp
+  tests/Css/Modules/CSSOM/ShorthandSerialiser.cpp
+  tests/Css/Modules/CSSOM/StyleProperties.cpp
+  tests/Css/Modules/CSSOM/StyleSheetContents.cpp
   tests/Css/Modules/CSSOM/StyleSheetList.cpp
   tests/Css/Modules/CSSOMView/MediaQueryList.cpp
   tests/Css/Modules/Display/DisplayComputed.cpp
@@ -278,6 +289,8 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Masking/MaskingComputed.cpp
   tests/Css/Modules/Masking/MaskingParsing.cpp
   tests/Css/Modules/MathML/MathMLComputed.cpp
+  tests/Css/Modules/MediaQueries/MediaQueryEvaluator.cpp
+  tests/Css/Modules/MediaQueries/MediaQueryParser.cpp
   tests/Css/Modules/Mixins/CSSFunctionRule.cpp
   tests/Css/Modules/Motion/MotionComputed.cpp
   tests/Css/Modules/Motion/MotionParsing.cpp
@@ -289,6 +302,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Position/PositionComputed.cpp
   tests/Css/Modules/PropertiesValuesApi/CSSPropertyRule.cpp
   tests/Css/Modules/PropertiesValuesApi/CustomPropertyRegistry.cpp
+  tests/Css/Modules/PropertiesValuesApi/CustomPropertySyntax.cpp
   tests/Css/Modules/Rhythm/RhythmComputed.cpp
   tests/Css/Modules/Scoping/ScopedName.cpp
   tests/Css/Modules/ScrollAnimations/ScrollAnimationsComputed.cpp
@@ -297,6 +311,14 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Scrollbars/ScrollbarsParsing.cpp
   tests/Css/Modules/ScrollSnap/ScrollSnapComputed.cpp
   tests/Css/Modules/ScrollSnap/ScrollSnapParsing.cpp
+  tests/Css/Modules/Selectors/MutableSelector.cpp
+  tests/Css/Modules/Selectors/Selector.cpp
+  tests/Css/Modules/Selectors/SelectorChecker.cpp
+  tests/Css/Modules/Selectors/SelectorCheckerTestFunctions.cpp
+  tests/Css/Modules/Selectors/SelectorList.cpp
+  tests/Css/Modules/Selectors/SelectorParser.cpp
+  tests/Css/Modules/Selectors/SelectorPseudoTypeMap.cpp
+  tests/Css/Modules/Selectors/UserAgentParts.cpp
   tests/Css/Modules/Shapes/BasicShapeSpecified.cpp
   tests/Css/Modules/Shapes/PathFunctionSpecified.cpp
   tests/Css/Modules/Shapes/ShapeFunctionSpecified.cpp
@@ -306,6 +328,13 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Speech/SpeechComputed.cpp
   tests/Css/Modules/SVG/SVGComputed.cpp
   tests/Css/Modules/SVG/SVGParsing.cpp
+  tests/Css/Modules/Syntax/AtRuleId.cpp
+  tests/Css/Modules/Syntax/Parser.cpp
+  tests/Css/Modules/Syntax/ParserContext.cpp
+  tests/Css/Modules/Syntax/Parsing/Syntax.cpp
+  tests/Css/Modules/Syntax/Parsing/UnicodeRange.cpp
+  tests/Css/Modules/Syntax/Token.cpp
+  tests/Css/Modules/Syntax/Tokenizer.cpp
   tests/Css/Modules/Tables/TablesComputed.cpp
   tests/Css/Modules/Text/TextComputed.cpp
   tests/Css/Modules/TextDecoration/TextDecorationComputed.cpp
@@ -338,6 +367,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Values/Parsing/Attr.cpp
   tests/Css/Modules/Values/Parsing/Definitions.cpp
   tests/Css/Modules/Values/Parsing/Ident.cpp
+  tests/Css/Modules/Values/Parsing/List.cpp
   tests/Css/Modules/Values/Parsing/MetaConsumer.cpp
   tests/Css/Modules/Values/Parsing/Percentage.cpp
   tests/Css/Modules/Values/Parsing/Position.cpp
@@ -346,6 +376,9 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Values/Parsing/Ratio.cpp
   tests/Css/Modules/Values/Parsing/String.cpp
   tests/Css/Modules/Values/Parsing/Url.cpp
+  tests/Css/Modules/Values/PropertyParser.cpp
+  tests/Css/Modules/Values/PropertyParserCustom.cpp
+  tests/Css/Modules/Values/PropertyParserResult.cpp
   tests/Css/Modules/Values/Specified/Calc/CalcType.cpp
   tests/Css/Modules/Values/Specified/Calc/Executor.cpp
   tests/Css/Modules/Values/Specified/Calc/SymbolTable.cpp
@@ -361,54 +394,23 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Values/Specified/Ratio.cpp
   tests/Css/Modules/Values/Specified/Url.cpp
   tests/Css/Modules/Values/Units.cpp
+  tests/Css/Modules/Values/UnitType.cpp
   tests/Css/Modules/Variables/Computed/CustomProperty.cpp
+  tests/Css/Modules/Variables/VariableData.cpp
+  tests/Css/Modules/Variables/VariableParser.cpp
   tests/Css/Modules/Viewport/ViewportComputed.cpp
   tests/Css/Modules/WillChange/WillChangeComputed.cpp
   tests/Css/Modules/WillChange/WillChangeParsing.cpp
-  tests/Css/Rules/StyleSheetContents.cpp
   tests/Geometry/DOMMatrix.cpp
   tests/Geometry/DOMPoint.cpp
   tests/Geometry/DOMQuad.cpp
   tests/Geometry/DOMRectList.cpp
-  tests/Css/Properties/Consumers/List.cpp
-  tests/Css/Properties/Consumers/Syntax.cpp
-  tests/Css/Properties/Consumers/UnicodeRange.cpp
-  tests/Css/Properties/Property.cpp
-  tests/Css/Properties/PropertyInitialValues.cpp
-  tests/Css/Properties/PropertyParser.cpp
-  tests/Css/Properties/PropertyParserCustom.cpp
-  tests/Css/Properties/PropertyParserResult.cpp
   tests/Css/Properties/PropertyQueries.cpp
-  tests/Css/Properties/PropertyShorthand.cpp
-  tests/Css/Properties/ShorthandSerialiser.cpp
-  tests/Css/Properties/StyleProperties.cpp
-  tests/Css/Queries/ContainerQueryParser.cpp
-  tests/Css/Queries/MediaQueryEvaluator.cpp
-  tests/Css/Queries/MediaQueryParser.cpp
-  tests/Css/Rules/CounterStyleRule.cpp
   tests/Css/Rules/DescriptorRules.cpp
-  tests/Css/Rules/KeyframesRule.cpp
   tests/Css/Rules/Rule.cpp
-  tests/Css/Selectors/MutableSelector.cpp
-  tests/Css/Selectors/Selector.cpp
-  tests/Css/Selectors/SelectorChecker.cpp
-  tests/Css/Selectors/SelectorCheckerTestFunctions.cpp
   tests/Css/Selectors/SelectorFilter.cpp
-  tests/Css/Selectors/SelectorList.cpp
-  tests/Css/Selectors/SelectorParser.cpp
-  tests/Css/Selectors/SelectorPseudoTypeMap.cpp
-  tests/Css/Selectors/UserAgentParts.cpp
-  tests/Css/Syntax/AtRuleId.cpp
-  tests/Css/Syntax/CustomPropertySyntax.cpp
   tests/Css/Syntax/KeywordLookup.cpp
-  tests/Css/Syntax/Parser.cpp
-  tests/Css/Syntax/ParserContext.cpp
   tests/Css/Syntax/ParserFastPaths.cpp
-  tests/Css/Syntax/SizesAttributeParser.cpp
-  tests/Css/Syntax/SupportsParser.cpp
-  tests/Css/Syntax/Token.cpp
-  tests/Css/Syntax/Tokenizer.cpp
-  tests/Css/Syntax/VariableParser.cpp
   tests/Css/Values/Aggregates.cpp
   tests/Css/Values/AttrValue.cpp
   tests/Css/Values/BackgroundRepeatValue.cpp
@@ -459,11 +461,9 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/TransformListValue.cpp
   tests/Css/Values/Types.cpp
   tests/Css/Values/UnicodeRangeValue.cpp
-  tests/Css/Values/Units.cpp
   tests/Css/Values/UrlValue.cpp
   tests/Css/Values/ValueList.cpp
   tests/Css/Values/ValuePair.cpp
-  tests/Css/Values/VariableData.cpp
   tests/Css/Values/VariableReferenceValue.cpp
   tests/Css/Values/ViewValue.cpp
   tests/ResizeObserver/ResizeObserver.cpp
@@ -701,6 +701,7 @@ set(KRYSTAL_WEB_TESTS_HTML_SOURCES
   tests/Html/ImageData/ImageData.cpp
   tests/Html/Images/ImageDocument.cpp
   tests/Html/Images/LazyLoadImageObserver.cpp
+  tests/Html/Images/SizesAttributeParser.cpp
   tests/Html/Images/SrcsetParser.cpp
   tests/Html/Interaction/CloseWatcher/CloseWatcher.cpp
   tests/Html/Interaction/DragAndDrop/DataTransfer.cpp
@@ -920,7 +921,6 @@ set(KRYSTAL_WEB_TESTS_SELECTIONAPI_SOURCES
 
 set(KRYSTAL_WEB_TESTS_STYLE_SOURCES
   tests/Style/Builder/BuilderCustom.cpp
-  tests/Style/Scope/NameScope.cpp
   tests/Style/Values/CSSValueConversion.cpp
   tests/Style/Values/Types.cpp
   tests/Style/Adjuster.cpp

@@ -32,10 +32,10 @@
 #include "Krystal.Web/Css/Internals/Rules/RuleSetBuilder.hpp"
 #include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/DeclarationOrigin.hpp"
+#include "Krystal.Web/Css/Modules/Conditional/ContainerQuery.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSStyleSheet.hpp"
-#include "Krystal.Web/Css/Queries/ContainerQuery.hpp"
-#include "Krystal.Web/Css/Queries/MediaQueryEvaluator.hpp"
-#include "Krystal.Web/Css/Rules/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/Modules/MediaQueries/MediaQueryEvaluator.hpp"
 #include "Krystal.Web/Css/Syntax/KeywordLookup.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include <algorithm>

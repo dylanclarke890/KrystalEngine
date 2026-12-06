@@ -7356,7 +7356,7 @@ class GenerateInitialValues:
                 generator_name=GENERATOR_NAME,
                 headers=[
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
-                    "Krystal.Web/Css/Values/Units.hpp",
+                    "Krystal.Web/Css/Modules/Values/UnitType.hpp",
                     "Krystal.Web/Css/Values/ValueId.hpp",
                     "Krystal.Core/Types/Variant.hpp",
                 ],
@@ -7560,7 +7560,7 @@ class GeneratePropertyId:
                 generator_name=GENERATOR_NAME,
                 for_header="Krystal.Web/Css/Properties/PropertyQueries.hpp",
                 headers=[
-                    "Krystal.Web/Css/Syntax/ParserContext.hpp",
+                    "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp",
                     "Krystal.Web/Graphics/Geometry/BoxSides.hpp",
                     "Krystal.Web/Page/Settings.hpp",
                     "Krystal.Web/Text/WritingMode.hpp",
@@ -8033,7 +8033,7 @@ class GeneratePropertyId:
                 for_header="Krystal.Web/Css/Properties/PropertyId.hpp",
                 generator_name=GENERATOR_NAME,
                 headers=[
-                    "Krystal.Web/Css/Syntax/ParserContext.hpp",
+                    "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp",
                     "Krystal.Web/Css/Values/ValueId.hpp",
                     "Krystal.Web/Page/Settings.hpp",
                     "Krystal.Core/Strings/ASCII.hpp",
@@ -8751,12 +8751,12 @@ class GeneratePropertyParsing:
                 generator_name=GENERATOR_NAME,
                 for_header="Krystal.Web/Css/Properties/PropertyParsing.hpp",
                 headers=[
-                    "Krystal.Web/Css/Syntax/ParserContext.hpp",
-                    "Krystal.Web/Css/Syntax/ParserIdioms.hpp",
-                    "Krystal.Web/Css/Properties/PropertyParser.hpp",
-                    "Krystal.Web/Css/Properties/PropertyParserCustom.hpp",
-                    "Krystal.Web/Css/Properties/PropertyParserState.hpp",
-                    "Krystal.Web/Css/Properties/PropertyShorthand.hpp",
+                    "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp",
+                    "Krystal.Web/Css/Modules/CSSOM/ParserIdioms.hpp",
+                    "Krystal.Web/Css/Modules/Values/PropertyParser.hpp",
+                    "Krystal.Web/Css/Modules/Values/PropertyParserCustom.hpp",
+                    "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp",
+                    "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp",
                     "Krystal.Web/Css/Modules/Color/ColorType.hpp",
                     "Krystal.Web/Css/Values/FunctionValue.hpp",
                     "Krystal.Web/Css/Values/ValuePair.hpp",
@@ -9049,7 +9049,7 @@ class GeneratePropertyShorthandFunctions:
                 generator_name=GENERATOR_NAME,
                 for_header="Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp",
                 headers=[
-                    "Krystal.Web/Css/Properties/PropertyShorthand.hpp",
+                    "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp",
                     "Krystal.Core/Containers/Array.hpp",
                 ],
             )
@@ -9652,7 +9652,7 @@ class GenerateStyleExtractorGenerated:
                 generator_name=GENERATOR_NAME,
                 for_header="Krystal.Web/Css/Modules/CSSOM/Extractor/ExtractorGenerated.hpp",
                 headers=[
-                    "Krystal.Web/Css/Properties/Property.hpp",
+                    "Krystal.Web/Css/Modules/CSSOM/Property.hpp",
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
                     "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp",
                     "Krystal.Colour/ColourSerialisation.hpp",
@@ -9716,7 +9716,7 @@ class GenerateStyleInterpolationWrapperMap:
                 generator_name=GENERATOR_NAME,
                 for_header="Krystal.Web/Css/Modules/Values/Interpolation/InterpolationWrapperMap.hpp",
                 headers=[
-                    "Krystal.Web/Css/Properties/PropertyShorthand.hpp",
+                    "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp",
                     "Krystal.Core/Containers/List.hpp",
                 ],
             )

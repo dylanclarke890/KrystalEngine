@@ -32,7 +32,7 @@
 #include "Krystal.Web/Css/Internals/TreeResolutionState.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionTryFallbackTactic.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyCascade.hpp"
-#include "Krystal.Web/Css/Selectors/SelectorChecker.hpp"
+#include "Krystal.Web/Css/Modules/Selectors/SelectorChecker.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"

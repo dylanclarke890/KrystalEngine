@@ -9,7 +9,7 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyCascade.hpp"
-#include "Krystal.Web/Css/Properties/StyleProperties.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"

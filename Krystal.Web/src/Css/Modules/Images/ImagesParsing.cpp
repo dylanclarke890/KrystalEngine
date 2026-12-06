@@ -29,6 +29,7 @@
 #include "Krystal.Web/Css/Modules/FilterEffects/FilterEffectsParsing.hpp"
 #include "Krystal.Web/Css/Modules/FilterEffects/Specified/Filter.hpp"
 #include "Krystal.Web/Css/Modules/Images/Specified/Gradient.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/AnglePercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
@@ -44,9 +45,9 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/ResolutionDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/String.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Url.hpp"
+#include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
-#include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Variables/VariableData.hpp"
 #include "Krystal.Web/Css/Values/CrossFadeValue.hpp"
 #include "Krystal.Web/Css/Values/FilterImageValue.hpp"
 #include "Krystal.Web/Css/Values/GradientValue.hpp"
@@ -56,7 +57,6 @@
 #include "Krystal.Web/Css/Values/PaintImageValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
-#include "Krystal.Web/Css/Values/VariableData.hpp"
 
 namespace krys::web::css
 {

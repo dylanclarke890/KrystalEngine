@@ -37,9 +37,9 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/MatchResult.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/IsImportant.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Properties/StyleProperties.hpp"
-#include "Krystal.Web/Css/Properties/Types/IsImportant.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 #include <bitset>
 

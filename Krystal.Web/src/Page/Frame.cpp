@@ -7,7 +7,7 @@
 #include "Krystal.Web/Css/Internals/Resolver.hpp"
 #include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/AnchorPositionEvaluator.hpp"
-#include "Krystal.Web/Css/Queries/MediaQuery.hpp"
+#include "Krystal.Web/Css/Modules/MediaQueries/MediaQuery.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"

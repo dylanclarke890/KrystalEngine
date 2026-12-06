@@ -4,8 +4,8 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Queries/MediaQuery.hpp"
-#include "Krystal.Web/Css/Queries/MediaQueryMatcher.hpp"
+#include "Krystal.Web/Css/Modules/CSSOMView/MediaQueryMatcher.hpp"
+#include "Krystal.Web/Css/Modules/MediaQueries/MediaQuery.hpp"
 #include "Krystal.Web/Dom/Events/EventListener.hpp"
 #include "Krystal.Web/Dom/Events/EventTarget.hpp"
 

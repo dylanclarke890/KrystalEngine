@@ -25,8 +25,8 @@
 #include "Krystal.Web/Css/Modules/Color/ColorInterpolationMethodParsing.hpp"
 #include "Krystal.Colour/ColourInterpolationMethod.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
 namespace krys::web::css::parse_property

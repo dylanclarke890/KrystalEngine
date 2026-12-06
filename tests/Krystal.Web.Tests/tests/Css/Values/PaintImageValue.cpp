@@ -1,10 +1,10 @@
 ﻿#include "Krystal.Web/Css/Values/PaintImageValue.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
-#include "Krystal.Web/Css/Syntax/InputStream.hpp"
-#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Values/VariableData.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
+#include "Krystal.Web/Css/Modules/Variables/VariableData.hpp"
 
 namespace krys::web::css::tests
 {

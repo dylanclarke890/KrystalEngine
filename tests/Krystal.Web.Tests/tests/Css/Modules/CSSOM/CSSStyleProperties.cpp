@@ -2,7 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/CSSOMTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSStyleRule.hpp"
-#include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
 
 namespace krys::web::css::tests
 {

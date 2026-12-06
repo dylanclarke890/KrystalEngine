@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 
 namespace krys::web::css::parse_property
 {

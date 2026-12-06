@@ -33,9 +33,9 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSRuleList.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSStyleSheet.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Rules/Rule.hpp"
-#include "Krystal.Web/Css/Rules/StyleSheetContents.hpp"
-#include "Krystal.Web/Css/Syntax/Parser.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 
 namespace krys::web

@@ -34,7 +34,7 @@
 #include "Krystal.Web/Css/Modules/Pseudo/PropertyAllowlist.hpp"
 #include "Krystal.Web/Css/Modules/Pseudo/PseudoElementRequest.hpp"
 #include "Krystal.Web/Css/Modules/Scoping/ScopeOrdinal.hpp"
-#include "Krystal.Web/Css/Selectors/SelectorChecker.hpp"
+#include "Krystal.Web/Css/Modules/Selectors/SelectorChecker.hpp"
 #include <limits>
 #include <utility>
 

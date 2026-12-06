@@ -6,7 +6,7 @@
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Queries/MediaQuery.hpp"
+#include "Krystal.Web/Css/Modules/MediaQueries/MediaQuery.hpp"
 
 namespace krys::web
 {

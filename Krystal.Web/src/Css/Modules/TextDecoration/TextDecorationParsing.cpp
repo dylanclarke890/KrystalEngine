@@ -24,17 +24,17 @@
  */
 
 #include "Krystal.Web/Css/Modules/TextDecoration/TextDecorationParsing.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextShadowProperty.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/LengthDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/List.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/List.hpp"
-#include "Krystal.Web/Css/Properties/PropertyParserResult.hpp"
-#include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
+#include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Properties/PropertyShorthand.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/TextShadowPropertyValue.hpp"
 

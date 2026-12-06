@@ -30,7 +30,7 @@
 #include "Krystal.Web/Style/Adjuster.hpp"
 #include "Krystal.Web/Css/Internals/Update.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
-#include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
+#include "Krystal.Web/Css/Modules/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"

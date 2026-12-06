@@ -31,7 +31,7 @@
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Css/Internals/Invalidation/Invalidator.hpp"
 #include "Krystal.Web/Css/Internals/Validity.hpp"
-#include "Krystal.Web/Css/Selectors/SelectorEnums.hpp"
+#include "Krystal.Web/Css/Modules/Selectors/SelectorEnums.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include <initializer_list>
 

@@ -29,10 +29,10 @@
 #include "Krystal.Web/Css/Internals/Rules/RuleData.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Enum.hpp"
-#include "Krystal.Web/Css/Selectors/Selector.hpp"
-#include "Krystal.Web/Css/Selectors/SelectorChecker.hpp"
-#include "Krystal.Web/Css/Selectors/SelectorList.hpp"
-#include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
+#include "Krystal.Web/Css/Modules/Selectors/Selector.hpp"
+#include "Krystal.Web/Css/Modules/Selectors/SelectorChecker.hpp"
+#include "Krystal.Web/Css/Modules/Selectors/SelectorList.hpp"
+#include "Krystal.Web/Css/Modules/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
 
 namespace krys::web::style

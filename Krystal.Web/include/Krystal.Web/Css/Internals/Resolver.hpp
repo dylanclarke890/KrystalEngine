@@ -36,12 +36,12 @@
 #include "Krystal.Web/Css/Internals/Rules/MatchedDeclarationsCache.hpp"
 #include "Krystal.Web/Css/Internals/Rules/ScopeRuleSets.hpp"
 #include "Krystal.Web/Css/Internals/TreeResolutionState.hpp"
+#include "Krystal.Web/Css/Modules/Animations/KeyframesRule.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyCascade.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Modules/MediaQueries/MediaQueryEvaluator.hpp"
 #include "Krystal.Web/Css/Modules/Pseudo/PseudoElementRequest.hpp"
-#include "Krystal.Web/Css/Queries/MediaQueryEvaluator.hpp"
-#include "Krystal.Web/Css/Rules/KeyframesRule.hpp"
-#include "Krystal.Web/Css/Selectors/SelectorEnums.hpp"
+#include "Krystal.Web/Css/Modules/Selectors/SelectorEnums.hpp"
 
 namespace krys
 {

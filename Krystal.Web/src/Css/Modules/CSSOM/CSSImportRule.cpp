@@ -2,12 +2,12 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/CSSLayerBlockRule.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/ImportRule.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/MediaList.hpp"
-#include "Krystal.Web/Css/Queries/MediaQueryParser.hpp"
-#include "Krystal.Web/Css/Rules/ImportRule.hpp"
-#include "Krystal.Web/Css/Rules/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/Modules/MediaQueries/MediaQueryParser.hpp"
 
 namespace krys::web
 {

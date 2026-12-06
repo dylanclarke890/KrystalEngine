@@ -4,9 +4,9 @@
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Internals/Rules/UserAgentStyle.hpp"
 #include "Krystal.Web/Css/Modules/CounterStyles/CounterStyleRegistry.hpp"
-#include "Krystal.Web/Css/Rules/CounterStyleRule.hpp"
-#include "Krystal.Web/Css/Rules/StyleSheetContents.hpp"
-#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Modules/CounterStyles/CounterStyleRule.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 
 namespace krys::web::css::tests
 {

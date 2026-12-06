@@ -24,10 +24,10 @@
  */
 
 #include "Krystal.Web/Css/Modules/Fonts/FontFace.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontFaceSource.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/ResolveForFont.hpp"
-#include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Rules/Rule.hpp"
 #include "Krystal.Web/Css/Values/FontFaceSrcValue.hpp"
 #include "Krystal.Web/Css/Values/FontFeatureValue.hpp"

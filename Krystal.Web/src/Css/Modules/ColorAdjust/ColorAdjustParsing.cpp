@@ -25,12 +25,12 @@
 
 #include "Krystal.Web/Css/Modules/ColorAdjust/ColorAdjustParsing.hpp"
 #include "Krystal.Web/Css/Modules/ColorAdjust/Specified/ColorScheme.hpp"
-#include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Syntax/InputStream.hpp"
-#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Syntax/ParserIdioms.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/ParserIdioms.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/ColorSchemeValue.hpp"
 
 namespace krys::web::css::parse_property

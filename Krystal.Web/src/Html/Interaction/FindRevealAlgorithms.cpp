@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Html/Interaction/FindRevealAlgorithms.hpp"
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
+#include "Krystal.Web/Css/Modules/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"

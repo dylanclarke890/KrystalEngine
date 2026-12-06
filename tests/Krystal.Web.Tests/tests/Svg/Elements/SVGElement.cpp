@@ -3,7 +3,7 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Svg/TestSVGElement.hpp"
-#include "Krystal.Web/Css/Properties/ImmutableStyleProperties.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/ImmutableStyleProperties.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
 #include "Krystal.Web/Svg/Elements/SVGSvgElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGSymbolElement.hpp"

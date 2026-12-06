@@ -26,8 +26,8 @@
 
 #include "Krystal.Web/Css/Modules/Transitions/ChangedAnimatableProperties.hpp"
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/Transitions/ChangedAnimatablePropertiesGenerated.hpp"
-#include "Krystal.Web/Css/Properties/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"

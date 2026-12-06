@@ -31,8 +31,8 @@
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
 #include "Krystal.Web/Css/Modules/Easing/Computed/EasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Easing/EasingParsing.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSNumericFactory.hpp"
-#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include <cmath>
 
 namespace krys::web

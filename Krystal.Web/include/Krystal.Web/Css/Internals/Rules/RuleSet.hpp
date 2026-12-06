@@ -33,9 +33,9 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Internals/Rules/RuleData.hpp"
 #include "Krystal.Web/Css/Internals/Rules/RuleFeature.hpp"
-#include "Krystal.Web/Css/Queries/ContainerQuery.hpp"
-#include "Krystal.Web/Css/Queries/MediaQuery.hpp"
-#include "Krystal.Web/Css/Rules/PositionTryRule.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/PositionTryRule.hpp"
+#include "Krystal.Web/Css/Modules/Conditional/ContainerQuery.hpp"
+#include "Krystal.Web/Css/Modules/MediaQueries/MediaQuery.hpp"
 #include "Krystal.Web/Css/Rules/Rule.hpp"
 #include <algorithm>
 #include <limits>

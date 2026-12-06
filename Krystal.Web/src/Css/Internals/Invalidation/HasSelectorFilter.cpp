@@ -25,7 +25,7 @@
 #include "Krystal.Web/Css/Internals/Invalidation/HasSelectorFilter.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/Css/Internals/Rules/RuleFeature.hpp"
-#include "Krystal.Web/Css/Selectors/Selector.hpp"
+#include "Krystal.Web/Css/Modules/Selectors/Selector.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorFilter.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"

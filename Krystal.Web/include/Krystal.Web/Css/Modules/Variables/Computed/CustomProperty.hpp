@@ -31,13 +31,13 @@
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/ImageWrapper.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/Token.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/Computed/TransformFunction.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/PrimitiveNumeric.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/Url.hpp"
-#include "Krystal.Web/Css/Syntax/Token.hpp"
+#include "Krystal.Web/Css/Modules/Variables/VariableData.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
 #include "Krystal.Web/Css/Values/ValueSeparator.hpp"
-#include "Krystal.Web/Css/Values/VariableData.hpp"
 
 namespace krys::web
 {

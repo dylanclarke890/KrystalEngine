@@ -26,8 +26,8 @@
 #include "Krystal.Web/Css/Modules/PropertiesValuesApi/CSSPropertyRule.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Markup.hpp"
+#include "Krystal.Web/Css/Modules/Variables/VariableData.hpp"
 #include "Krystal.Web/Css/Rules/Rule.hpp"
-#include "Krystal.Web/Css/Values/VariableData.hpp"
 
 namespace krys::web
 {

@@ -3,7 +3,7 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
-#include "Krystal.Web/Css/Properties/ImmutableStyleProperties.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/ImmutableStyleProperties.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
 

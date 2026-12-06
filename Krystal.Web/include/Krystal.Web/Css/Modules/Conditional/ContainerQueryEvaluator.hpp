@@ -28,9 +28,9 @@
 #include "Krystal.Core/Memory/CheckedPtr.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Css/Internals/Update.hpp"
+#include "Krystal.Web/Css/Modules/Conditional/ContainerQuery.hpp"
+#include "Krystal.Web/Css/Modules/MediaQueries/GenericMediaQueryEvaluator.hpp"
 #include "Krystal.Web/Css/Modules/Scoping/ScopeOrdinal.hpp"
-#include "Krystal.Web/Css/Queries/ContainerQuery.hpp"
-#include "Krystal.Web/Css/Queries/GenericMediaQueryEvaluator.hpp"
 
 namespace krys::web
 {

@@ -29,6 +29,10 @@
  */
 
 #include "Krystal.Web/Css/Modules/TypedOM/CSSNumericValue.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnitValue.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/Numeric/CSSMathClamp.hpp"
@@ -39,15 +43,11 @@
 #include "Krystal.Web/Css/Modules/TypedOM/Numeric/CSSMathProduct.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/Numeric/CSSMathSum.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/Numeric/CSSNumericArray.hpp"
+#include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/TreeParser.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/TreeSimplification.hpp"
-#include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Syntax/InputStream.hpp"
-#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include <algorithm>
 #include <functional>
 

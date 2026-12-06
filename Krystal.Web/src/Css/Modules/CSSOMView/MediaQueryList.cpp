@@ -2,8 +2,8 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/CSSOMView/MediaQueryListEvent.hpp"
-#include "Krystal.Web/Css/Queries/MediaQueryEvaluator.hpp"
-#include "Krystal.Web/Css/Queries/MediaQueryParser.hpp"
+#include "Krystal.Web/Css/Modules/MediaQueries/MediaQueryEvaluator.hpp"
+#include "Krystal.Web/Css/Modules/MediaQueries/MediaQueryParser.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 

@@ -4,7 +4,7 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/Css/Modules/Conditional/CSSConditionRule.hpp"
-#include "Krystal.Web/Css/Queries/MediaQuery.hpp"
+#include "Krystal.Web/Css/Modules/MediaQueries/MediaQuery.hpp"
 
 namespace krys::web::css
 {

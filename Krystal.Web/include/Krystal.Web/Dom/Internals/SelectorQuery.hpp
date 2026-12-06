@@ -32,8 +32,8 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
-#include "Krystal.Web/Css/Selectors/SelectorList.hpp"
-#include "Krystal.Web/Css/Selectors/SelectorParserContext.hpp"
+#include "Krystal.Web/Css/Modules/Selectors/SelectorList.hpp"
+#include "Krystal.Web/Css/Modules/Selectors/SelectorParserContext.hpp"
 #include "Krystal.Web/Dom/Collections/NodeList.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 

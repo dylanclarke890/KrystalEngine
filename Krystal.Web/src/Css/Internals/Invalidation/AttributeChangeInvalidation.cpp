@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/Internals/Invalidation/AttributeChangeInvalidation.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Css/Internals/Invalidation/InvalidationFunctions.hpp"
-#include "Krystal.Web/Css/Selectors/SelectorChecker.hpp"
+#include "Krystal.Web/Css/Modules/Selectors/SelectorChecker.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"

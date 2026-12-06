@@ -4,7 +4,7 @@
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/CSSOMView/MediaQueryListEvent.hpp"
-#include "Krystal.Web/Css/Queries/MediaQueryMatcher.hpp"
+#include "Krystal.Web/Css/Modules/CSSOMView/MediaQueryMatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventListener.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Html/Parser/DocumentParser.hpp"

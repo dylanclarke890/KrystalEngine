@@ -29,6 +29,7 @@
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web/Css/Modules/Align/Computed/GapGutter.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/Computed/AnchorName.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/NameScope.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionAnchor.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionArea.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionTryFallbacks.hpp"
@@ -79,7 +80,6 @@
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/Style/CounterDirectives.hpp"
-#include "Krystal.Web/Style/Scope/NameScope.hpp"
 #include <memory>
 
 namespace krys::web

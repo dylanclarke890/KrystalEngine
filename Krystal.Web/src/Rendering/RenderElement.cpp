@@ -32,7 +32,7 @@
 #include "Krystal.Web/Css/Modules/Images/Computed/ImageOrientation.hpp"
 #include "Krystal.Web/Css/Modules/Pseudo/PseudoElementRequest.hpp"
 #include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollMargin.hpp"
-#include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
+#include "Krystal.Web/Css/Modules/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"

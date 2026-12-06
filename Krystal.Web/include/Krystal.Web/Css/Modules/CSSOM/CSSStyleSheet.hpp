@@ -14,7 +14,7 @@
 #include "Krystal.Web/Css/Modules/CSSOM/MediaList.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/MediaListOrDOMString.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StyleSheet.hpp"
-#include "Krystal.Web/Css/Queries/MediaQuery.hpp"
+#include "Krystal.Web/Css/Modules/MediaQueries/MediaQuery.hpp"
 
 namespace krys::web
 {

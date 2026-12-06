@@ -32,7 +32,7 @@ from utils import run_gperf, Writer
 GENERATOR_NAME = "codegen/css_pseudo_selectors.py"
 
 NAMESPACE = "krys::web::css"
-SELECTORS_DIR = "Krystal.Web/Css/Selectors"
+SELECTORS_DIR = "Krystal.Web/Css/Modules/Selectors"
 
 PSEUDO_CLASS_TYPE = "SelectorPseudoClass"
 PSEUDO_ELEMENT_TYPE = "SelectorPseudoElement"
@@ -51,7 +51,7 @@ def generate(args: argparse.Namespace):
     InputValidator(data)
 
     output_hpp_dir = os.path.join(args.output_headers_dir, SELECTORS_DIR)
-    output_cpp_dir = os.path.join(args.output_sources_dir, "Css/Selectors")
+    output_cpp_dir = os.path.join(args.output_sources_dir, "Css/Modules/Selectors")
     os.makedirs(output_hpp_dir, exist_ok=True)
     os.makedirs(output_cpp_dir, exist_ok=True)
 

@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Queries/MediaQueryForward.hpp"
+#include "Krystal.Web/Css/Modules/MediaQueries/MediaQueryForward.hpp"
 #include "Krystal.Web/Dom/Types/USVString.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 

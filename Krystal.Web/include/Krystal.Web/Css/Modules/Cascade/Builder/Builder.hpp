@@ -34,8 +34,8 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyCascade.hpp"
+#include "Krystal.Web/Css/Modules/Selectors/SelectorChecker.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Selectors/SelectorChecker.hpp"
 
 namespace krys::web::css
 {

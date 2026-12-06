@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Html/Forms/InputTypes/FileInputType.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Net/MimeTypeRegistry.hpp"
-#include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
+#include "Krystal.Web/Css/Modules/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
