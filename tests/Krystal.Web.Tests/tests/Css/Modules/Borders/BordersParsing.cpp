@@ -2,7 +2,6 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderImage.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
 
 namespace krys::web::css::parse_property::tests
 {
@@ -77,7 +76,7 @@ namespace krys::web::css::parse_property::tests
         return nullptr;
       }
 
-      return CreateBorderImageValue(krys::move(*result));
+      return TypedValue<specified::BorderImage>::Create(krys::move(*result));
     };
 
     CHECK(ConsumeToText(u8"url(a.png) 10 round", components) == "url(\"a.png\") 10 round");
@@ -85,6 +84,9 @@ namespace krys::web::css::parse_property::tests
           == "url(\"a.png\") 10 / 2px / 1px stretch");
     CHECK(ConsumeToText(u8"repeat space", components) == "repeat space");
     CHECK(ConsumeToText(u8"10 10", components) == "10");
+    // An outset without a width keeps the empty width between its slashes.
+    CHECK(ConsumeToText(u8"10 / / 2px", components) == "10 / / 2px");
+    CHECK(ConsumeToText(u8"none", components) == "none");
 
     CHECK(ConsumeToText(u8"url(a.png) url(b.png)", components) == "<null>");
   }

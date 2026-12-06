@@ -52,26 +52,10 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const MaskBorder &) const noexcept = default;
   };
-
-  // MARK: - Conversion
-
-  enum class MaskBorderSliceOverride : bool
-  {
-    None,
-    AlwaysFill,
-  };
 }
 
 namespace krys::web::style
 {
-  template <>
-  struct CSSValueConversion<css::computed::MaskBorder>
-  {
-    KRYS_NODISCARD css::computed::MaskBorder operator()(
-      BuilderState &, const css::Value &,
-      css::computed::MaskBorderSliceOverride = css::computed::MaskBorderSliceOverride::None) noexcept;
-  };
-
   template <>
   struct CSSValueCreation<css::computed::MaskBorder>
   {

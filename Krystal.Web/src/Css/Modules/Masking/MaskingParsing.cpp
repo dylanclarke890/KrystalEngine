@@ -253,14 +253,10 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::MaskBorderSource,
-                                          krys::move(components->Source));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::MaskBorderSlice, krys::move(components->Slice));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::MaskBorderWidth, krys::move(components->Width));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::MaskBorderOutset,
-                                          krys::move(components->Outset));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::MaskBorderRepeat,
-                                          krys::move(components->Repeat));
+    AddBorderImageLonghands(state, result, *components,
+                            {PropertyId::MaskBorderSource, PropertyId::MaskBorderSlice,
+                             PropertyId::MaskBorderWidth, PropertyId::MaskBorderOutset,
+                             PropertyId::MaskBorderRepeat});
 
     return true;
   }

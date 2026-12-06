@@ -1,39 +1,52 @@
 ﻿#include "Krystal.Web/Css/Modules/Borders/Specified/BorderImage.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 
-namespace krys::web::css::specified
+namespace krys::web::css
 {
-  Ref<ValueList> CreateBorderImageValue(BorderImageComponents components) noexcept
+  void Serialiser<specified::BorderImage>::operator()(StringBuilder &builder,
+                                                      const SerialisationContext &context,
+                                                      const specified::BorderImage &value) noexcept
   {
-    // A value list can't hold the empty width of `slice / / outset`; the computed values that call this
-    // always have every part.
-    krys_debug_assert(!components.Outset || components.Width);
-
-    ValueListBuilder parts;
-    auto append = [](ValueListBuilder &list, RefPtr<Value> &part)
+    auto separator = [&, first = true]() mutable
     {
-      if (part)
+      if (!first)
       {
-        list.push_back(Ref<Value>(krys::move(part)));
+        builder.Append(u8' ');
       }
+      first = false;
     };
 
-    append(parts, components.Source);
-    if (components.Width || components.Outset)
+    if (value.Source)
     {
-      // The slice, width and outset are one part, separated by slashes.
-      ValueListBuilder sizes;
-      append(sizes, components.Slice);
-      append(sizes, components.Width);
-      append(sizes, components.Outset);
-      parts.push_back(ValueList::CreateSlashSeparated(krys::move(sizes)));
+      separator();
+      Serialise(builder, context, *value.Source);
     }
-    else
+    if (value.Slice)
     {
-      append(parts, components.Slice);
+      separator();
+      Serialise(builder, context, *value.Slice);
+      if (value.Width || value.Outset)
+      {
+        builder.Append(u8" /");
+        if (value.Width)
+        {
+          builder.Append(u8' ');
+          Serialise(builder, context, *value.Width);
+        }
+        if (value.Outset)
+        {
+          builder.Append(u8" / ");
+          Serialise(builder, context, *value.Outset);
+        }
+      }
     }
-    append(parts, components.Repeat);
-
-    return ValueList::CreateSpaceSeparated(krys::move(parts));
+    if (value.Repeat)
+    {
+      separator();
+      Serialise(builder, context, *value.Repeat);
+    }
   }
+
+  template class TypedValue<specified::BorderImage>;
 }

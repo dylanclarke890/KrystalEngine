@@ -25,12 +25,13 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 
 namespace krys::web::css::specified
 {
-  struct BorderImageComponents;
+  struct BorderImage;
   struct BorderRadius;
 }
 
@@ -74,8 +75,14 @@ namespace krys::web::css
                                                           PropertyParserState &state) noexcept;
 
     // https://drafts.csswg.org/css-backgrounds/#border-image
-    KRYS_NODISCARD Maybe<css::specified::BorderImageComponents>
+    KRYS_NODISCARD Maybe<css::specified::BorderImage>
       ConsumeBorderImageComponents(TokenRange &tokens, PropertyParserState &state) noexcept;
+
+    /// @brief Adds the longhands of `border-image` or `mask-border` (@p longhands, in its order) for
+    /// @p components: each part as its typed value, or null (its initial value) when it's left out.
+    void AddBorderImageLonghands(PropertyParserState &state, PropertyParserResult &result,
+                                 const css::specified::BorderImage &components,
+                                 const Array<PropertyId, 5uz> &longhands) noexcept;
 
     // MARK: - Shadows
 

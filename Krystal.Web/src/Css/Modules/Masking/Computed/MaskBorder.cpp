@@ -26,15 +26,11 @@
 #include "Krystal.Web/Css/Modules/Masking/Computed/MaskBorder.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderImage.hpp"
-#include "Krystal.Web/Css/Modules/Borders/Specified/BorderImageRepeat.hpp"
-#include "Krystal.Web/Css/Modules/Borders/Specified/BorderImageSlice.hpp"
-#include "Krystal.Web/Css/Modules/Borders/Specified/BorderImageWidth.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 #include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
@@ -61,69 +57,30 @@ namespace krys::web::css::computed
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::MaskBorder CSSValueConversion<css::computed::MaskBorder>::operator()(
-    BuilderState &state, const css::Value &value,
-    css::computed::MaskBorderSliceOverride maskBorderSliceOverride) noexcept
-  {
-    css::computed::MaskBorder result {};
-
-    const auto *maskBorder = RequiredDowncast<css::ValueList>(state, value);
-    if (!maskBorder)
-    {
-      return result;
-    }
-
-    for (const auto &current : *maskBorder)
-    {
-      if (css::specified::IsImage(current))
-      {
-        result.Source = ConvertCSSValueToStyle<css::computed::MaskBorderSource>(state, current);
-      }
-      else if (Is<css::TypedValue<css::specified::BorderImageSlice>>(current))
-      {
-        result.Slice = ConvertCSSValueToStyle<css::computed::MaskBorderSlice>(state, current);
-      }
-      else if (const auto *slashList = DynamicDowncast<css::ValueList>(current))
-      {
-        // `slice / width / outset`, of which the later parts may be left out.
-        auto size = slashList->size();
-        if (size > 0u && Is<css::TypedValue<css::specified::BorderImageSlice>>((*slashList)[0u]))
-        {
-          result.Slice = ConvertCSSValueToStyle<css::computed::MaskBorderSlice>(state, (*slashList)[0u]);
-        }
-        if (size > 1u && Is<css::TypedValue<css::specified::BorderImageWidth>>((*slashList)[1u]))
-        {
-          result.Width = ConvertCSSValueToStyle<css::computed::MaskBorderWidth>(state, (*slashList)[1u]);
-        }
-        if (size > 2u)
-        {
-          result.Outset = ConvertCSSValueToStyle<css::computed::MaskBorderOutset>(state, (*slashList)[2u]);
-        }
-      }
-      else if (Is<css::TypedValue<css::specified::BorderImageRepeat>>(current))
-      {
-        result.Repeat = ConvertCSSValueToStyle<css::computed::MaskBorderRepeat>(state, current);
-      }
-    }
-
-    if (maskBorderSliceOverride == css::computed::MaskBorderSliceOverride::AlwaysFill)
-    {
-      result.Slice.Fill = css::keywords::Fill {};
-    }
-
-    return result;
-  }
-
   Ref<css::Value>
     CSSValueCreation<css::computed::MaskBorder>::operator()(css::ValuePool &pool, const RenderStyle &style,
                                                             const css::computed::MaskBorder &value) noexcept
   {
-    return css::specified::CreateBorderImageValue({
-      .Source = CreateCSSValue(pool, style, value.Source),
-      .Slice = CreateCSSValue(pool, style, value.Slice),
-      .Width = CreateCSSValue(pool, style, value.Width),
-      .Outset = CreateCSSValue(pool, style, value.Outset),
-      .Repeat = CreateCSSValue(pool, style, value.Repeat),
+    // The specified value of each part, from the value its computed value creates.
+    auto partOf = [&]<typename T>(Ref<css::Value> &&value) -> T
+    {
+      return Downcast<css::TypedValue<T>>(*value).Get();
+    };
+    auto source = CreateCSSValue(pool, style, value.Source);
+    auto imageOrNone =
+      source->ValueId() == css::ValueId::None
+        ? css::specified::ImageOrNone {css::keywords::None {}}
+        : css::specified::ImageOrNone {partOf.template operator()<css::specified::Image>(krys::move(source))};
+    return css::TypedValue<css::specified::BorderImage>::Create(css::specified::BorderImage {
+      .Source = krys::move(imageOrNone),
+      .Slice = partOf.template operator()<css::specified::BorderImageSlice>(
+        CreateCSSValue(pool, style, value.Slice)),
+      .Width = partOf.template operator()<css::specified::BorderImageWidth>(
+        CreateCSSValue(pool, style, value.Width)),
+      .Outset = partOf.template operator()<css::specified::BorderImageOutset>(
+        CreateCSSValue(pool, style, value.Outset)),
+      .Repeat = partOf.template operator()<css::specified::BorderImageRepeat>(
+        CreateCSSValue(pool, style, value.Repeat)),
     });
   }
 

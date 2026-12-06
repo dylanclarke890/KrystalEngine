@@ -36,6 +36,7 @@
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Modules/Images/ImagesParsing.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/ImageOrNone.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/LengthDefinitions.hpp"
@@ -367,8 +368,8 @@ namespace krys::web::css::parse_property
       css::specified::BorderImageRepeat {{krys::move(*horizontal), krys::move(vertical)}});
   }
 
-  Maybe<css::specified::BorderImageComponents>
-    ConsumeBorderImageComponents(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::BorderImage> ConsumeBorderImageComponents(TokenRange &tokens,
+                                                                  PropertyParserState &state) noexcept
   {
     // <'border-image'> = <'border-image-source'>
     //                 || <'border-image-slice'> [ / <'border-image-width'> | / <'border-image-width'>? /
@@ -376,13 +377,23 @@ namespace krys::web::css::parse_property
     //                 || <'border-image-repeat'>
     // https://drafts.csswg.org/css-backgrounds/#propdef-border-image
 
-    css::specified::BorderImageComponents components;
+    // The typed value the part's consumer made.
+    auto partOf = []<typename T>(RefPtr<Value> &&value) -> Maybe<T>
+    {
+      if (!value)
+      {
+        return null;
+      }
+      return Downcast<TypedValue<T>>(*value).Get();
+    };
 
+    css::specified::BorderImage components;
     do
     {
       if (!components.Source)
       {
-        components.Source = ConsumeImageOrNone(tokens, state);
+        components.Source =
+          partOf.template operator()<css::specified::ImageOrNone>(ConsumeImageOrNone(tokens, state));
         if (components.Source)
         {
           continue;
@@ -390,7 +401,8 @@ namespace krys::web::css::parse_property
       }
       if (!components.Repeat)
       {
-        components.Repeat = ConsumeBorderImageRepeat(tokens, state);
+        components.Repeat = partOf.template operator()<css::specified::BorderImageRepeat>(
+          ConsumeBorderImageRepeat(tokens, state));
         if (components.Repeat)
         {
           continue;
@@ -398,39 +410,64 @@ namespace krys::web::css::parse_property
       }
       if (!components.Slice)
       {
-        components.Slice = ConsumeBorderImageSlice(tokens, state);
+        components.Slice = partOf.template operator()<css::specified::BorderImageSlice>(
+          ConsumeBorderImageSlice(tokens, state));
         if (components.Slice)
         {
           krys_debug_assert(!components.Width && !components.Outset);
           if (ConsumeSlash(tokens))
           {
-            components.Width = ConsumeBorderImageWidth(tokens, state);
+            components.Width = partOf.template operator()<css::specified::BorderImageWidth>(
+              ConsumeBorderImageWidth(tokens, state));
             if (ConsumeSlash(tokens))
             {
-              components.Outset = ConsumeBorderImageOutset(tokens, state);
+              components.Outset = partOf.template operator()<css::specified::BorderImageOutset>(
+                ConsumeBorderImageOutset(tokens, state));
               if (!components.Outset)
               {
-                return {};
+                return null;
               }
             }
             else if (!components.Width)
             {
-              return {};
+              return null;
             }
           }
         }
         else
         {
-          return {};
+          return null;
         }
       }
       else
       {
-        return {};
+        return null;
       }
     } while (!tokens.IsAtEnd());
 
     return components;
+  }
+
+  /// @brief The longhands of `border-image` or `mask-border`, @p longhands in its order: each part as its
+  /// typed value, or null (its initial value) when it's left out.
+  void AddBorderImageLonghands(PropertyParserState &state, PropertyParserResult &result,
+                               const css::specified::BorderImage &components,
+                               const Array<PropertyId, 5uz> &longhands) noexcept
+  {
+    auto add = [&]<typename T>(PropertyId longhand, const Maybe<T> &part)
+    {
+      RefPtr<Value> value;
+      if (part)
+      {
+        value = TypedValue<T>::Create(*part);
+      }
+      result.AddPropertyForCurrentShorthand(state, longhand, krys::move(value));
+    };
+    add(longhands[0uz], components.Source);
+    add(longhands[1uz], components.Slice);
+    add(longhands[2uz], components.Width);
+    add(longhands[3uz], components.Outset);
+    add(longhands[4uz], components.Repeat);
   }
 
   // MARK: - Box Shadows
@@ -656,14 +693,10 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::BorderImageSource,
-                                          krys::move(components->Source));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::BorderImageSlice, krys::move(components->Slice));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::BorderImageWidth, krys::move(components->Width));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::BorderImageOutset,
-                                          krys::move(components->Outset));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::BorderImageRepeat,
-                                          krys::move(components->Repeat));
+    AddBorderImageLonghands(state, result, *components,
+                            {PropertyId::BorderImageSource, PropertyId::BorderImageSlice,
+                             PropertyId::BorderImageWidth, PropertyId::BorderImageOutset,
+                             PropertyId::BorderImageRepeat});
 
     return true;
   }
