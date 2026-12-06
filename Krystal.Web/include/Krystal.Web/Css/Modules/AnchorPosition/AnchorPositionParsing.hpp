@@ -27,7 +27,13 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
+
+namespace krys::web::css::specified
+{
+  struct PositionAreaKeywords;
+}
 
 namespace krys::web::css
 {
@@ -45,8 +51,8 @@ namespace krys::web::css
       Computed,
     };
 
-    // Take two keywords that make up a <position-area> and build a Value that
-    // minimizes the serialization of position-area. The minimization done depends on
+    // Take two keywords that make up a <position-area> and return the fewest keywords that
+    // serialize the position-area. The minimization done depends on
     // the context where the value is used.
     //
     // For all contexts:
@@ -58,10 +64,10 @@ namespace krys::web::css
     // * If one keyword is explicitly on the block/inline axis, and the other keyword is explicitly on the
     // opposite axis or axisless, remove the explicit-ness. (e.g "block-start inline-end" becomes "start end")
     //
-    // Returns null if the keywords aren't valid/compatible. Otherwise, return a
-    // PrimitiveValue or ValuePair depending on if the keywords can be collapsed.
-    KRYS_NODISCARD RefPtr<Value> ValueForPositionArea(ValueId dimension1, ValueId dimension2,
-                                                      ValueType context) noexcept;
+    // Returns null if the keywords aren't valid/compatible. Otherwise, one keyword or two depending on if
+    // the keywords can be collapsed.
+    KRYS_NODISCARD Maybe<css::specified::PositionAreaKeywords>
+      MinimalPositionAreaKeywords(ValueId dimension1, ValueId dimension2, ValueType context) noexcept;
 
     /// @grammar <'position-area'>
     /// @see https://drafts.csswg.org/css-anchor-position-1/#propdef-position-area

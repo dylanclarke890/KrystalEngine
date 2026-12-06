@@ -25,6 +25,7 @@
  */
 
 #include "Krystal.Web/Css/Modules/AnchorPosition/AnchorPositionParsing.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Specified/PositionArea.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
@@ -32,7 +33,6 @@
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -342,35 +342,36 @@ namespace krys::web::css::parse_property
     }
   }
 
-  RefPtr<Value> ValueForPositionArea(ValueId dimension1, ValueId dimension2, ValueType context) noexcept
+  Maybe<css::specified::PositionAreaKeywords>
+    MinimalPositionAreaKeywords(ValueId dimension1, ValueId dimension2, ValueType context) noexcept
   {
     auto maybeDim1Type = GetKeywordType(dimension1);
     if (!maybeDim1Type)
     {
-      return nullptr;
+      return null;
     }
 
     auto maybeDim2Type = GetKeywordType(dimension2);
     if (!maybeDim2Type)
     {
-      return nullptr;
+      return null;
     }
 
     auto dim1Type = *maybeDim1Type;
     auto dim2Type = *maybeDim2Type;
     if (!AreTypesCompatible(dim1Type, dim2Type))
     {
-      return nullptr;
+      return null;
     }
 
     if (dimension1 == ValueId::SpanAll && IsTypeAxisExplicit(dim2Type))
     {
-      return PrimitiveValue::Create(dimension2);
+      return css::specified::PositionAreaKeywords {.First = {dimension2}};
     }
 
     if (IsTypeAxisExplicit(dim1Type) && dimension2 == ValueId::SpanAll)
     {
-      return PrimitiveValue::Create(dimension1);
+      return css::specified::PositionAreaKeywords {.First = {dimension1}};
     }
 
     // Ensure the X/block axis keyword goes first in the pair.
@@ -398,7 +399,13 @@ namespace krys::web::css::parse_property
       }
     }
 
-    return ValuePair::Create(PrimitiveValue::Create(dimension1), PrimitiveValue::Create(dimension2));
+    // The same keyword twice is one.
+    if (dimension1 == dimension2)
+    {
+      return css::specified::PositionAreaKeywords {.First = {dimension1}};
+    }
+    return css::specified::PositionAreaKeywords {.First = {dimension1},
+                                                 .Second = css::specified::PositionAreaKeyword {dimension2}};
   }
 
   RefPtr<Value> ConsumePositionArea(TokenRange &tokens, PropertyParserState &) noexcept
@@ -412,10 +419,11 @@ namespace krys::web::css::parse_property
       return nullptr;
     }
 
+    using css::specified::PositionArea;
     auto dim1 = *maybeDim1;
     if (dim1 == ValueId::None)
     {
-      return PrimitiveValue::Create(ValueId::None);
+      return TypedValue<PositionArea>::Create(PositionArea {keywords::None {}});
     }
 
     auto maybeDim2 = ConsumeIdentRaw(tokens);
@@ -426,11 +434,16 @@ namespace krys::web::css::parse_property
         return nullptr;
       }
 
-      return PrimitiveValue::Create(dim1);
+      return TypedValue<PositionArea>::Create(
+        PositionArea {css::specified::PositionAreaKeywords {.First = {dim1}}});
     }
 
-    auto dim2 = *maybeDim2;
-    return ValueForPositionArea(dim1, dim2, ValueType::Specified);
+    auto area = MinimalPositionAreaKeywords(dim1, *maybeDim2, ValueType::Specified);
+    if (!area)
+    {
+      return nullptr;
+    }
+    return TypedValue<PositionArea>::Create(PositionArea {krys::move(*area)});
   }
 
   bool ConsumePositionTryShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,

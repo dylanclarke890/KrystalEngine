@@ -395,6 +395,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/AnchorPosition/CSSPositionTryRule.hpp
   include/Krystal.Web/Css/Modules/AnchorPosition/PositionTryParsing.hpp
   include/Krystal.Web/Css/Modules/AnchorPosition/PositionTryRule.hpp
+  include/Krystal.Web/Css/Modules/AnchorPosition/Specified/PositionArea.hpp
   include/Krystal.Web/Css/Modules/Animations/AnimationsParsing.hpp
   include/Krystal.Web/Css/Modules/Animations/Computed/Animation.hpp
   include/Krystal.Web/Css/Modules/Animations/Computed/AnimationDirection.hpp
@@ -1261,6 +1262,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/AnchorPosition/CSSPositionTryDescriptors.cpp
   src/Css/Modules/AnchorPosition/CSSPositionTryRule.cpp
   src/Css/Modules/AnchorPosition/PositionTryParsing.cpp
+  src/Css/Modules/AnchorPosition/Specified/PositionArea.cpp
   src/Css/Modules/Animations/AnimationsParsing.cpp
   src/Css/Modules/Animations/Computed/Animation.cpp
   src/Css/Modules/Animations/Computed/SingleAnimationName.cpp

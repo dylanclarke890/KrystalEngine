@@ -131,6 +131,13 @@ namespace krys::web::style
   };
 
   template <>
+  struct CSSValueCreation<css::computed::PositionArea>
+  {
+    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
+                                              const css::computed::PositionArea &) noexcept;
+  };
+
+  template <>
   struct CSSValueCreation<css::computed::PositionAreaValue>
   {
     KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,

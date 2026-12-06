@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Css/Modules/AnchorPosition/AnchorPositionParsing.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Specified/PositionArea.hpp"
 
 namespace krys::web::css::parse_property::tests
 {
@@ -27,26 +28,26 @@ namespace krys::web::css::parse_property::tests
     CHECK(ConsumeToText(u8"5", ConsumePositionArea) == "<null>");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "parse_property(ValueForPositionArea)", "[CSS][Properties][Consumers]")
+  TEST_CASE_METHOD(ValueFixture, "parse_property(MinimalPositionAreaKeywords)",
+                   "[CSS][Properties][Consumers]")
   {
-    auto specified = ValueForPositionArea(ValueId::BlockStart, ValueId::InlineEnd, ValueType::Specified);
-    REQUIRE(specified);
-    CHECK(CssText(*specified) == "block-start inline-end");
+    auto text = [](ValueId dimension1, ValueId dimension2, ValueType context) -> std::string
+    {
+      auto keywords = MinimalPositionAreaKeywords(dimension1, dimension2, context);
+      REQUIRE(keywords);
+      return CssText(*TypedValue<specified::PositionArea>::Create(specified::PositionArea {*keywords}));
+    };
+
+    CHECK(text(ValueId::BlockStart, ValueId::InlineEnd, ValueType::Specified) == "block-start inline-end");
 
     // Computed values drop the explicit axis when both keywords are logical.
-    auto computed = ValueForPositionArea(ValueId::InlineEnd, ValueId::BlockStart, ValueType::Computed);
-    REQUIRE(computed);
-    CHECK(CssText(*computed) == "start end");
-
-    auto axisless = ValueForPositionArea(ValueId::Center, ValueId::SpanSelfInlineStart, ValueType::Computed);
-    REQUIRE(axisless);
-    CHECK(CssText(*axisless) == "center span-self-start");
+    CHECK(text(ValueId::InlineEnd, ValueId::BlockStart, ValueType::Computed) == "start end");
+    CHECK(text(ValueId::Center, ValueId::SpanSelfInlineStart, ValueType::Computed)
+          == "center span-self-start");
 
     // Physical keywords keep their axis.
-    auto physical = ValueForPositionArea(ValueId::Top, ValueId::Left, ValueType::Computed);
-    REQUIRE(physical);
-    CHECK(CssText(*physical) == "left top");
+    CHECK(text(ValueId::Top, ValueId::Left, ValueType::Computed) == "left top");
 
-    CHECK_FALSE(ValueForPositionArea(ValueId::Auto, ValueId::Top, ValueType::Specified));
+    CHECK_FALSE(MinimalPositionAreaKeywords(ValueId::Auto, ValueId::Top, ValueType::Specified));
   }
 }

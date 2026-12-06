@@ -29,6 +29,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/AnchorPositionParsing.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionTryFallbackTactic.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Specified/PositionArea.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp"
@@ -347,39 +348,22 @@ namespace krys::web::style
     CSSValueConversion<css::computed::PositionArea>::operator()(BuilderState &state,
                                                                 const css::Value &value) noexcept
   {
-    std::pair<css::ValueId, css::ValueId> dimPair;
-
-    if (value.IsValueId())
+    const auto *specified = RequiredDowncast<css::TypedValue<css::specified::PositionArea>>(state, value);
+    if (!specified)
     {
-      if (value.ValueId() == css::ValueId::None)
-      {
-        return css::keywords::None {};
-      }
-
-      dimPair = PositionAreaExpandKeyword(value.ValueId());
-    }
-    else if (const auto *pair = DynamicDowncast<css::ValuePair>(value))
-    {
-      const auto &first = pair->First();
-      const auto &second = pair->Second();
-
-      if (!first.IsValueId() || !second.IsValueId())
-      {
-        state.SetCurrentPropertyInvalidAtComputedValueTime();
-        return css::keywords::None {};
-      }
-
-      // The parsing logic guarantees the keyword pair is in the correct order
-      // (horizontal/x/block axis before vertical/Y/inline axis)
-
-      dimPair = Pair<css::ValueId, css::ValueId> {first.ValueId(), second.ValueId()};
-    }
-    else
-    {
-      // value MUST be a single ValueID or a pair of ValueIDs, as returned by the parsing logic.
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
       return css::keywords::None {};
     }
+    const auto *keywords = std::get_if<css::specified::PositionAreaKeywords>(&specified->Get().Value);
+    if (!keywords)
+    {
+      return css::keywords::None {};
+    }
+
+    // The parsing logic guarantees the keyword pair is in the correct order
+    // (horizontal/x/block axis before vertical/Y/inline axis)
+    auto dimPair = keywords->Second
+                     ? Pair<css::ValueId, css::ValueId> {keywords->First.Value, keywords->Second->Value}
+                     : PositionAreaExpandKeyword(keywords->First.Value);
 
     auto dim1Axis = PositionAreaKeywordToAxis(dimPair.first);
     auto dim2Axis = PositionAreaKeywordToAxis(dimPair.second);
@@ -552,14 +536,27 @@ namespace krys::web::style
     return css::ValueId::Left;
   }
 
+  Ref<css::Value> CSSValueCreation<css::computed::PositionArea>::operator()(
+    css::ValuePool &pool, const RenderStyle &style, const css::computed::PositionArea &value) noexcept
+  {
+    if (auto area = value.TryValue())
+    {
+      return CreateCSSValue(pool, style, *area);
+    }
+    return css::TypedValue<css::specified::PositionArea>::Create(
+      css::specified::PositionArea {css::keywords::None {}});
+  }
+
   Ref<css::Value> CSSValueCreation<css::computed::PositionAreaValue>::operator()(
     css::ValuePool &, const RenderStyle &, const css::computed::PositionAreaValue &value) noexcept
   {
     auto blockOrXAxisKeyword = KeywordForPositionAreaSpan(value.BlockOrXAxis());
     auto inlineOrYAxisKeyword = KeywordForPositionAreaSpan(value.InlineOrYAxis());
 
-    return Ref<css::Value> {css::parse_property::ValueForPositionArea(
-      blockOrXAxisKeyword, inlineOrYAxisKeyword, css::parse_property::ValueType::Computed)};
+    auto keywords = css::parse_property::MinimalPositionAreaKeywords(
+      blockOrXAxisKeyword, inlineOrYAxisKeyword, css::parse_property::ValueType::Computed);
+    krys_debug_assert(keywords);
+    return css::TypedValue<css::specified::PositionArea>::Create(css::specified::PositionArea {*keywords});
   }
 
   // MARK: - Serialization
@@ -570,10 +567,10 @@ namespace krys::web::style
     auto blockOrXAxisKeyword = KeywordForPositionAreaSpan(value.BlockOrXAxis());
     auto inlineOrYAxisKeyword = KeywordForPositionAreaSpan(value.InlineOrYAxis());
 
-    // FIXME: Do this more efficiently without creating and destroying a css::Value object.
-    builder.Append(css::parse_property::ValueForPositionArea(blockOrXAxisKeyword, inlineOrYAxisKeyword,
-                                                             css::parse_property::ValueType::Computed)
-                     ->CssText(context));
+    auto keywords = css::parse_property::MinimalPositionAreaKeywords(
+      blockOrXAxisKeyword, inlineOrYAxisKeyword, css::parse_property::ValueType::Computed);
+    krys_debug_assert(keywords);
+    css::Serialise(builder, context, *keywords);
   }
 }
 
