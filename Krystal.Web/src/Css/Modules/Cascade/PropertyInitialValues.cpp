@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/PropertyInitialValues.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Modules/Backgrounds/Specified/BackgroundSize.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderImageOutset.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderImageRepeat.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderImageSlice.hpp"
@@ -32,18 +33,11 @@
 #include "Krystal.Web/Css/Modules/Motion/Specified/OffsetRotate.hpp"
 #include "Krystal.Web/Css/Properties/InitialValues.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
 
 namespace krys::web::css
 {
   namespace
   {
-    KRYS_NODISCARD bool IsValueIdPair(const Value &value, ValueId valueId) noexcept
-    {
-      return Is<ValuePair>(value) && value.First().ValueId() == valueId
-             && value.Second().ValueId() == valueId;
-    }
-
     KRYS_NODISCARD bool IsNumber(const PrimitiveValue &value, double number, UnitType type) noexcept
     {
       return value.Unit() == type && !value.IsCalc()
@@ -81,7 +75,8 @@ namespace krys::web::css
       case PropertyId::BackgroundSize:
       case PropertyId::MaskSize:
       {
-        if (IsValueIdPair(value, ValueId::Auto))
+        if (IsTypedValueEqualTo(value, css::specified::BackgroundSize {css::specified::BackgroundSizeLengths {
+                                         .Width = css::specified::BackgroundSizeLength {keywords::Auto {}}}}))
         {
           return true;
         }

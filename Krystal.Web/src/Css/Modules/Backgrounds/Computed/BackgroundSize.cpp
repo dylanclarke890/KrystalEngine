@@ -26,10 +26,12 @@
 #include "Krystal.Web/Css/Modules/Backgrounds/Computed/BackgroundSize.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Modules/Backgrounds/Specified/BackgroundSize.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
@@ -41,58 +43,72 @@
 
 namespace krys::web::style
 {
+  namespace
+  {
+    KRYS_NODISCARD css::computed::BackgroundSizeLength
+      ComputedBackgroundSizeLength(const css::specified::BackgroundSizeLength &length,
+                                   const BuilderState &state) noexcept
+    {
+      return krys::SwitchOn(
+        length,
+        [](css::keywords::Auto) -> css::computed::BackgroundSizeLength { return css::keywords::Auto {}; },
+        [&](const css::specified::LengthPercentage<css::NonNegative> &lengthPercentage)
+          -> css::computed::BackgroundSizeLength { return {ConvertToStyle(lengthPercentage, state)}; });
+    }
+
+    KRYS_NODISCARD css::specified::BackgroundSizeLength
+      SpecifiedBackgroundSizeLength(const css::computed::BackgroundSizeLength &length,
+                                    const RenderStyle &style) noexcept
+    {
+      if (auto lengthPercentage = length.TrySpecified())
+      {
+        return ConvertToCSS(*lengthPercentage, style);
+      }
+      return css::keywords::Auto {};
+    }
+  }
+
   // MARK: - Conversion
   css::computed::BackgroundSize
     CSSValueConversion<css::computed::BackgroundSize>::operator()(BuilderState &state,
                                                                   const css::Value &value) noexcept
   {
-    if (auto *pair = DynamicDowncast<css::ValuePair>(value))
-    {
-      return css::computed::BackgroundSize::LengthSize {
-        ConvertCSSValueToStyle<css::computed::BackgroundSizeLength>(state, pair->First()),
-        ConvertCSSValueToStyle<css::computed::BackgroundSizeLength>(state, pair->Second()),
-      };
-    }
-
-    auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
+    const auto *size = RequiredDowncast<css::TypedValue<css::specified::BackgroundSize>>(state, value);
+    if (!size)
     {
       return css::keywords::Auto {};
     }
-
-    if (primitiveValue->IsValueId())
-    {
-      switch (primitiveValue->ValueId())
+    return krys::SwitchOn(
+      size->Get().Value,
+      [](css::keywords::Cover) -> css::computed::BackgroundSize { return css::keywords::Cover {}; },
+      [](css::keywords::Contain) -> css::computed::BackgroundSize { return css::keywords::Contain {}; },
+      [&](const css::specified::BackgroundSizeLengths &lengths) -> css::computed::BackgroundSize
       {
-        case css::ValueId::Auto:    return css::keywords::Auto {};
-        case css::ValueId::Cover:   return css::keywords::Cover {};
-        case css::ValueId::Contain: return css::keywords::Contain {};
-        default:                    break;
-      }
-
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::Auto {};
-    }
-
-    return ConvertCSSValueToStyle<css::computed::BackgroundSizeLength>(state, *primitiveValue);
+        auto height = lengths.Height ? ComputedBackgroundSizeLength(*lengths.Height, state)
+                                     : css::computed::BackgroundSizeLength {css::keywords::Auto {}};
+        return css::computed::BackgroundSize::LengthSize {ComputedBackgroundSizeLength(lengths.Width, state),
+                                                          krys::move(height)};
+      });
   }
 
   Ref<css::Value> CSSValueCreation<css::computed::BackgroundSize>::operator()(
-    css::ValuePool &pool, const RenderStyle &style, const css::computed::BackgroundSize &value) noexcept
+    css::ValuePool &, const RenderStyle &style, const css::computed::BackgroundSize &value) noexcept
   {
+    using css::specified::BackgroundSize;
     return krys::SwitchOn(
-      value, [&](const css::keywords::Cover &keyword) -> Ref<css::Value>
-      { return CreateCSSValue(pool, style, keyword); },
-      [&](const css::keywords::Contain &keyword) -> Ref<css::Value>
-      { return CreateCSSValue(pool, style, keyword); },
+      value, [](const css::keywords::Cover &) -> Ref<css::Value>
+      { return css::TypedValue<BackgroundSize>::Create(BackgroundSize {css::keywords::Cover {}}); },
+      [](const css::keywords::Contain &) -> Ref<css::Value>
+      { return css::TypedValue<BackgroundSize>::Create(BackgroundSize {css::keywords::Contain {}}); },
       [&](const css::computed::BackgroundSize::LengthSize &lengthSize) -> Ref<css::Value>
       {
-        if (lengthSize.Width().IsAuto() && lengthSize.Height().IsAuto())
+        css::specified::BackgroundSizeLengths lengths {
+          .Width = SpecifiedBackgroundSizeLength(lengthSize.Width(), style)};
+        if (!lengthSize.Width().IsAuto() || !lengthSize.Height().IsAuto())
         {
-          return CreateCSSValue(pool, style, css::keywords::Auto {});
+          lengths.Height = SpecifiedBackgroundSizeLength(lengthSize.Height(), style);
         }
-
-        return CreateCSSValue(pool, style, lengthSize);
+        return css::TypedValue<BackgroundSize>::Create(BackgroundSize {krys::move(lengths)});
       });
   }
 

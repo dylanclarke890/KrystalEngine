@@ -419,6 +419,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Backgrounds/Computed/FillBox.hpp
   include/Krystal.Web/Css/Modules/Backgrounds/Computed/RepeatStyle.hpp
   include/Krystal.Web/Css/Modules/Backgrounds/FillLayers.hpp
+  include/Krystal.Web/Css/Modules/Backgrounds/Specified/BackgroundSize.hpp
   include/Krystal.Web/Css/Modules/Backgrounds/Specified/RepeatStyle.hpp
   include/Krystal.Web/Css/Modules/Borders/BordersParsing.hpp
   include/Krystal.Web/Css/Modules/Borders/Computed/BorderImage.hpp
@@ -1275,6 +1276,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Backgrounds/Computed/BackgroundLayer.cpp
   src/Css/Modules/Backgrounds/Computed/BackgroundSize.cpp
   src/Css/Modules/Backgrounds/Computed/RepeatStyle.cpp
+  src/Css/Modules/Backgrounds/Specified/BackgroundSize.cpp
   src/Css/Modules/Backgrounds/Specified/RepeatStyle.cpp
   src/Css/Modules/Borders/BordersParsing.cpp
   src/Css/Modules/Borders/Computed/BorderImage.cpp

@@ -24,15 +24,18 @@
  */
 
 #include "Krystal.Web/Css/Modules/Backgrounds/BackgroundsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Backgrounds/Specified/BackgroundSize.hpp"
 #include "Krystal.Web/Css/Modules/Backgrounds/Specified/RepeatStyle.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Modules/Images/ImagesParsing.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/LengthDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/LengthPercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Position.hpp"
@@ -46,7 +49,6 @@
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -59,53 +61,43 @@ namespace krys::web::css::parse_property
     // <bg-size> = [ <length-percentage [0,∞]> | auto ]{1,2} | cover | contain
     // https://drafts.csswg.org/css-backgrounds/#propdef-background-size
 
-    if (IdentMatches<ValueId::Contain, ValueId::Cover>(tokens.Peek().ValueId()))
+    using css::specified::BackgroundSize;
+    using css::specified::BackgroundSizeLength;
+    if (ConsumeIdentRaw<ValueId::Cover>(tokens))
     {
-      return ConsumeIdent(tokens);
+      return TypedValue<BackgroundSize>::Create(BackgroundSize {keywords::Cover {}});
+    }
+    if (ConsumeIdentRaw<ValueId::Contain>(tokens))
+    {
+      return TypedValue<BackgroundSize>::Create(BackgroundSize {keywords::Contain {}});
     }
 
-    bool shouldCoalesce = true;
-    RefPtr<PrimitiveValue> horizontal = ConsumeIdent<ValueId::Auto>(tokens);
-    if (!horizontal)
+    using Consumer = MetaConsumer<keywords::Auto, css::specified::LengthPercentage<NonNegative>>;
+    auto width = Consumer::Consume(tokens, state);
+    if (!width)
     {
-      horizontal = PrimitiveValueResolver<css::specified::LengthPercentage<NonNegative>>::ConsumeAndResolve(
-        tokens, state);
-
-      if (!horizontal)
-      {
-        return nullptr;
-      }
-      shouldCoalesce = false;
+      return nullptr;
     }
 
-    RefPtr<PrimitiveValue> vertical;
-    if (!tokens.IsAtEnd())
+    css::specified::BackgroundSizeLengths lengths {.Width = krys::move(*width)};
+    bool widthIsAuto = krys::HoldsAlternative<keywords::Auto>(lengths.Width);
+    if (auto height = Consumer::Consume(tokens, state))
     {
-      vertical = ConsumeIdent<ValueId::Auto>(tokens);
-      if (!vertical)
+      // `auto auto` is `auto`.
+      if (!widthIsAuto || !krys::HoldsAlternative<keywords::Auto>(*height))
       {
-        vertical = PrimitiveValueResolver<css::specified::LengthPercentage<NonNegative>>::ConsumeAndResolve(
-          tokens, state);
-      }
-    }
-    if (!vertical)
-    {
-      if constexpr (property == PropertyId::BackgroundSize)
-      {
-        vertical = PrimitiveValue::Create(ValueId::Auto);
-      }
-      else if constexpr (property == PropertyId::MaskSize)
-      {
-        return horizontal;
+        lengths.Height = krys::move(*height);
       }
     }
-
-    if (shouldCoalesce)
+    else if constexpr (property == PropertyId::BackgroundSize)
     {
-      return ValuePair::Create(krys::move(horizontal), krys::move(vertical));
+      // background-size gives the height after a lone length.
+      if (!widthIsAuto)
+      {
+        lengths.Height = BackgroundSizeLength {keywords::Auto {}};
+      }
     }
-
-    return ValuePair::CreateNonCoalescing(krys::move(horizontal), krys::move(vertical));
+    return TypedValue<BackgroundSize>::Create(BackgroundSize {krys::move(lengths)});
   }
 
   RefPtr<Value> ConsumeSingleBackgroundSize(TokenRange &tokens, PropertyParserState &state) noexcept
