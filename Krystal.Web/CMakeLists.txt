@@ -554,6 +554,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Content/Computed/Quotes.hpp
   include/Krystal.Web/Css/Modules/Content/ContentParsing.hpp
   include/Krystal.Web/Css/Modules/Content/Specified/ContentWithAltText.hpp
+  include/Krystal.Web/Css/Modules/Content/Specified/Quotes.hpp
   include/Krystal.Web/Css/Modules/CounterStyles/Computed/CounterStyle.hpp
   include/Krystal.Web/Css/Modules/CounterStyles/CounterStyle.hpp
   include/Krystal.Web/Css/Modules/CounterStyles/CounterStyleDescriptors.hpp
@@ -1179,6 +1180,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Viewport/Computed/Zoom.hpp
   include/Krystal.Web/Css/Modules/Viewport/ZoomPrimitives.hpp
   include/Krystal.Web/Css/Modules/WillChange/Computed/WillChange.hpp
+  include/Krystal.Web/Css/Modules/WillChange/Specified/WillChange.hpp
   include/Krystal.Web/Css/Modules/WillChange/WillChangeParsing.hpp
   include/Krystal.Web/Css/Values/ComputedStyleDependencies.hpp
   include/Krystal.Web/Css/Values/Indirect.hpp
@@ -1395,6 +1397,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Content/Computed/Quotes.cpp
   src/Css/Modules/Content/ContentParsing.cpp
   src/Css/Modules/Content/Specified/ContentWithAltText.cpp
+  src/Css/Modules/Content/Specified/Quotes.cpp
   src/Css/Modules/CounterStyles/Computed/CounterStyle.cpp
   src/Css/Modules/CounterStyles/CounterStyle.cpp
   src/Css/Modules/CounterStyles/CounterStyleDescriptors.cpp
@@ -1798,6 +1801,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Variables/VariableData.cpp
   src/Css/Modules/Variables/VariableParser.cpp
   src/Css/Modules/WillChange/Computed/WillChange.cpp
+  src/Css/Modules/WillChange/Specified/WillChange.cpp
   src/Css/Modules/WillChange/WillChangeParsing.cpp
   src/Css/Values/ComputedStyleDependencies.cpp
   src/Geometry/DOMMatrix.cpp

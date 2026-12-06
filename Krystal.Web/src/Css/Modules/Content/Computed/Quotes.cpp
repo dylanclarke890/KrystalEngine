@@ -23,6 +23,7 @@
 #include "Krystal.Web/Css/Modules/Content/Computed/Quotes.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Content/Specified/Quotes.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
@@ -80,33 +81,49 @@ namespace krys::web::style
     CSSValueConversion<css::computed::Quotes>::operator()(BuilderState &state,
                                                           const css::Value &value) noexcept
   {
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
+    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::Quotes>>(state, value);
+    if (!typed)
     {
-      switch (primitiveValue->ValueId())
+      return css::keywords::Auto {};
+    }
+    return krys::SwitchOn(
+      typed->Get().Value,
+      [](const css::SpaceSeparatedList<css::specified::QuotePair> &pairs) -> css::computed::Quotes
       {
-        case css::ValueId::Auto: return css::keywords::Auto {};
-        case css::ValueId::None: return css::keywords::None {};
-        default:                 break;
-      }
+        List<CSSOMString> strings;
+        for (const auto &pair : pairs)
+        {
+          strings.push_back(pair.Open);
+          strings.push_back(pair.Close);
+        }
+        return css::computed::Quotes::Data(std::from_range, strings);
+      },
+      [](auto keyword) -> css::computed::Quotes { return keyword; });
+  }
 
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::Auto {};
-    }
-
-    auto list = RequiredListDowncast<css::ValueList, css::PrimitiveValue, 2>(state, value);
-    if (!list)
-    {
-      return css::keywords::Auto {};
-    }
-
-    if (list->size() % 2 != 0)
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::Auto {};
-    }
-
-    return css::computed::Quotes::Data(
-      std::from_range,
-      *list | std::views::transform([](const css::PrimitiveValue &item) { return item.StringValue(); }));
+  Ref<css::Value>
+    CSSValueCreation<css::computed::Quotes>::operator()(css::ValuePool &, const RenderStyle &,
+                                                        const css::computed::Quotes &value) noexcept
+  {
+    using css::specified::Quotes;
+    auto specified = value.SwitchOn(
+      [](const css::computed::Quotes::Data &strings) -> Quotes
+      {
+        css::SpaceSeparatedList<css::specified::QuotePair> pairs;
+        Maybe<CSSOMString> open;
+        for (const auto &string : strings)
+        {
+          if (!open)
+          {
+            open = string;
+            continue;
+          }
+          pairs.Value.push_back({.Open = krys::move(*open), .Close = string});
+          open = null;
+        }
+        return {krys::move(pairs)};
+      },
+      [](auto keyword) -> Quotes { return {keyword}; });
+    return css::TypedValue<Quotes>::Create(krys::move(specified));
   }
 }

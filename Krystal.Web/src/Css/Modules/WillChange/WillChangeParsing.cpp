@@ -28,6 +28,7 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Modules/WillChange/Specified/WillChange.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
@@ -38,23 +39,31 @@ namespace krys::web::css::parse_property
   {
     // <'will-change'> = auto | <animateable-feature>#
     // https://drafts.csswg.org/css-will-change/#propdef-will-change
-
-    if (tokens.Peek().ValueId() == ValueId::Auto)
+    using css::specified::WillChange;
+    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
     {
-      return ConsumeIdent(tokens);
+      return TypedValue<WillChange>::Create(WillChange {keywords::Auto {}});
     }
 
     // Every comma-separated list of identifiers is a valid will-change value, unless the list includes an
     // explicitly disallowed identifier.
-    ValueListBuilder values;
+    CommaSeparatedList<css::specified::AnimateableFeature> features;
     while (!tokens.IsAtEnd())
     {
       switch (tokens.Peek().ValueId())
       {
         case ValueId::Contents:
+        {
+          tokens.Discard();
+          tokens.DiscardWhitespace();
+          features.Value.push_back(keywords::Contents {});
+          break;
+        }
         case ValueId::ScrollPosition:
         {
-          values.push_back(ConsumeIdent(tokens));
+          tokens.Discard();
+          tokens.DiscardWhitespace();
+          features.Value.push_back(keywords::ScrollPosition {});
           break;
         }
         case ValueId::None:
@@ -76,25 +85,18 @@ namespace krys::web::css::parse_property
             return nullptr;
           }
 
-          if (!IsExposed(propertyId, &state.Context.PropertySettings))
+          if (propertyId != PropertyId::Invalid && IsExposed(propertyId, &state.Context.PropertySettings))
           {
-            propertyId = PropertyId::Invalid;
-          }
-
-          if (propertyId != PropertyId::Invalid)
-          {
-            values.push_back(PrimitiveValue::Create(propertyId));
-
             tokens.Discard();
             tokens.DiscardWhitespace();
-
+            features.Value.push_back(PropertyIdentifier {propertyId});
             break;
           }
 
-          if (auto customIdent = ConsumeCustomIdent(tokens))
+          // Properties we don't recognise, but that are legal.
+          if (auto name = ConsumeCustomIdentRaw(tokens))
           {
-            // Append properties we don't recognize, but that are legal.
-            values.push_back(krys::move(customIdent));
+            features.Value.push_back(CustomIdentifier {CSSOMStringAtom {*name}});
             break;
           }
 
@@ -109,6 +111,6 @@ namespace krys::web::css::parse_property
       }
     }
 
-    return ValueList::CreateCommaSeparated(krys::move(values));
+    return TypedValue<WillChange>::Create(WillChange {krys::move(features)});
   }
 }

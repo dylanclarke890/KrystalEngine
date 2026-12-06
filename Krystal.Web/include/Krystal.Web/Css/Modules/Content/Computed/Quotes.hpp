@@ -85,6 +85,13 @@ namespace krys::web::style
   {
     KRYS_NODISCARD css::computed::Quotes operator()(BuilderState &, const css::Value &) noexcept;
   };
+
+  template <>
+  struct CSSValueCreation<css::computed::Quotes>
+  {
+    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
+                                              const css::computed::Quotes &) noexcept;
+  };
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Quotes)

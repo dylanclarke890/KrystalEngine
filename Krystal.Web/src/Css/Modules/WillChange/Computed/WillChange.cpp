@@ -26,6 +26,7 @@
 #include "Krystal.Web/Css/Modules/WillChange/Computed/WillChange.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Modules/WillChange/Specified/WillChange.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include <algorithm>
@@ -187,70 +188,56 @@ namespace krys::web::style
   {
     // FIXME: This should also be storing <custom-ident> values that aren't valid css::PropertyIds for
     // computed value serialization.
-
-    // The document's property settings stand in for its settings.
-    const auto &settings = state.GetDocument().CssParserContext().PropertySettings;
-
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
+    using Feature = css::computed::WillChangeAnimatableFeature::Feature;
+    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::WillChange>>(state, value);
+    if (!typed)
     {
-      switch (primitiveValue->ValueId())
-      {
-        case css::ValueId::Auto: return css::keywords::Auto {};
-        case css::ValueId::ScrollPosition:
-          return css::computed::WillChangeAnimatableFeatures {
-            css::computed::WillChangeAnimatableFeature::Feature::ScrollPosition};
-        case css::ValueId::Contents:
-          return css::computed::WillChangeAnimatableFeatures {
-            css::computed::WillChangeAnimatableFeature::Feature::Contents};
-        default:
-        {
-          if (primitiveValue->IsPropertyId())
-          {
-            if (auto propertyId = primitiveValue->PropertyId(); css::IsExposed(propertyId, &settings))
-            {
-              return css::computed::WillChangeAnimatableFeatures {
-                css::computed::WillChangeAnimatableFeature::Feature::Property, propertyId};
-            }
-          }
-
-          return css::keywords::Auto {};
-        }
-      }
+      return css::keywords::Auto {};
     }
-
-    auto list = RequiredListDowncast<css::ValueList, css::PrimitiveValue, 1>(state, value);
-    if (!list)
+    const auto *features =
+      std::get_if<css::CommaSeparatedList<css::specified::AnimateableFeature>>(&typed->Get().Value);
+    if (!features)
     {
       return css::keywords::Auto {};
     }
 
+    // The document's property settings stand in for its settings.
+    const auto &settings = state.GetDocument().CssParserContext().PropertySettings;
     auto result = css::computed::WillChangeAnimatableFeatures {};
-
-    for (const auto &item : *list)
+    for (const auto &feature : *features)
     {
-      switch (item.ValueId())
-      {
-        case css::ValueId::ScrollPosition:
-          result.AddFeature(css::computed::WillChangeAnimatableFeature::Feature::ScrollPosition);
-          break;
-        case css::ValueId::Contents:
-          result.AddFeature(css::computed::WillChangeAnimatableFeature::Feature::Contents);
-          break;
-        default:
+      krys::SwitchOn(
+        feature, [&](css::keywords::ScrollPosition) { result.AddFeature(Feature::ScrollPosition); },
+        [&](css::keywords::Contents) { result.AddFeature(Feature::Contents); },
+        [&](const css::PropertyIdentifier &property)
         {
-          if (item.IsPropertyId())
+          if (css::IsExposed(property.Value, &settings))
           {
-            if (auto propertyId = item.PropertyId(); css::IsExposed(propertyId, &settings))
-            {
-              result.AddFeature(css::computed::WillChangeAnimatableFeature::Feature::Property, propertyId);
-              break;
-            }
+            result.AddFeature(Feature::Property, property.Value);
           }
-          break;
-        }
-      }
+        },
+        [](const css::CustomIdentifier &) {});
     }
-
     return result;
+  }
+
+  Ref<css::Value>
+    CSSValueCreation<css::computed::WillChange>::operator()(css::ValuePool &, const RenderStyle &,
+                                                            const css::computed::WillChange &value) noexcept
+  {
+    using css::specified::WillChange;
+    auto specified = value.SwitchOn(
+      [](css::keywords::Auto) -> WillChange { return {css::keywords::Auto {}}; },
+      [](const css::computed::WillChangeAnimatableFeatures &computedFeatures) -> WillChange
+      {
+        css::CommaSeparatedList<css::specified::AnimateableFeature> features;
+        for (const auto &feature : computedFeatures)
+        {
+          features.Value.push_back(feature.SwitchOn([](auto alternative) -> css::specified::AnimateableFeature
+                                                    { return alternative; }));
+        }
+        return {krys::move(features)};
+      });
+    return css::TypedValue<WillChange>::Create(krys::move(specified));
   }
 }

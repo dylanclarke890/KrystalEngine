@@ -25,11 +25,16 @@
 
 #include "Krystal.Web/Css/Modules/Content/ContentParsing.hpp"
 #include "Krystal.Web/Css/Modules/Content/Specified/ContentWithAltText.hpp"
+#include "Krystal.Web/Css/Modules/Content/Specified/Quotes.hpp"
 #include "Krystal.Web/Css/Modules/CounterStyles/CounterStylesParsing.hpp"
 #include "Krystal.Web/Css/Modules/Images/ImagesParsing.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Attr.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/String.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
@@ -39,37 +44,44 @@
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumeQuotes(TokenRange &tokens, PropertyParserState &) noexcept
+  RefPtr<Value> ConsumeQuotes(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <'quotes'> = auto | none | match-parent | [ <string> <string> ]+
     // https://drafts.csswg.org/css-content-3/#propdef-quotes
 
     // FIXME: Support `match-parent`.
-
-    auto id = tokens.Peek().ValueId();
-    if (id == ValueId::None || id == ValueId::Auto)
+    using css::specified::Quotes;
+    if (auto keyword = MetaConsumer<keywords::Auto, keywords::None>::Consume(tokens, state))
     {
-      return ConsumeIdent(tokens);
+      return krys::SwitchOn(*keyword, [](auto keyword) -> RefPtr<Value>
+                            { return TypedValue<Quotes>::Create(Quotes {keyword}); });
     }
 
-    ValueListBuilder values;
+    auto consumeString = [&]() -> Maybe<CSSOMString>
+    {
+      if (tokens.Peek().Type() != TokenType::String)
+      {
+        return null;
+      }
+      return CSSOMString {ConsumeStringRaw(tokens)};
+    };
+
+    SpaceSeparatedList<css::specified::QuotePair> pairs;
     while (!tokens.IsAtEnd())
     {
-      auto parsedValue = ConsumeString(tokens);
-      if (!parsedValue)
+      auto open = consumeString();
+      auto close = consumeString();
+      if (!open || !close)
       {
         return nullptr;
       }
-
-      values.push_back(krys::move(parsedValue));
+      pairs.Value.push_back({.Open = krys::move(*open), .Close = krys::move(*close)});
     }
-
-    if (!values.empty() && !(values.size() % 2))
+    if (pairs.Value.empty())
     {
-      return ValueList::CreateSpaceSeparated(krys::move(values));
+      return nullptr;
     }
-
-    return nullptr;
+    return TypedValue<Quotes>::Create(Quotes {krys::move(pairs)});
   }
 
   KRYS_NODISCARD static RefPtr<Value> ConsumeCounterContent(TokenRange args,
