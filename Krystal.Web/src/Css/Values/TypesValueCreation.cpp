@@ -27,7 +27,6 @@
 #include "Krystal.Web/Css/Values/QuadValue.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 
 namespace krys::web::css
@@ -66,7 +65,12 @@ namespace krys::web::css
   Ref<Value> CreateCoalescingPairValue<SerialisationSeparatorType::Space>(Ref<Value> &&first,
                                                                           Ref<Value> &&second) noexcept
   {
-    return ValuePair::Create(krys::move(first), krys::move(second));
+    // Equal values are one.
+    if (first->Equals(*second))
+    {
+      return krys::move(first);
+    }
+    return ValueList::CreateSpaceSeparated(krys::move(first), krys::move(second));
   }
 
   template <>
