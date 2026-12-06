@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Css/Modules/Values/Computed/Url.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
-#include "Krystal.Web/Css/Values/UrlValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 
 namespace krys::web::style::tests
@@ -12,7 +12,7 @@ namespace krys::web::style::tests
     {
       Document->SetUrl(net::Url {u8"https://example.com/dir/page.html"});
       auto url = ConvertCSSValueToStyle<css::computed::Url>(
-        *State, *css::UrlValue::Create(
+        *State, *css::TypedValue<css::specified::Url>::Create(
                   css::specified::Url {.Specified = u8"image.png", .Resolved = {}, .Modifiers = {}}));
       CHECK(url.Resolved.String() == u8"https://example.com/dir/image.png");
       CHECK_FALSE(IsInvalid());
@@ -22,18 +22,9 @@ namespace krys::web::style::tests
     {
       auto resolved = net::Url {u8"https://example.org/sheet/image.png"};
       auto url = ConvertCSSValueToStyle<css::computed::Url>(
-        *State, *css::UrlValue::Create(
+        *State, *css::TypedValue<css::specified::Url>::Create(
                   css::specified::Url {.Specified = u8"image.png", .Resolved = resolved, .Modifiers = {}}));
       CHECK(url.Resolved == resolved);
-    }
-
-    SECTION("A non-URL value is invalid at computed-value time")
-    {
-      auto url =
-        ConvertCSSValueToStyle<css::computed::Url>(*State, *css::PrimitiveValue::Create(css::ValueId::None));
-      CHECK(IsInvalid());
-      CHECK_FALSE(url.Resolved.IsNull());
-      CHECK(url.Resolved.String().empty());
     }
 
     SECTION("Creation and serialisation")

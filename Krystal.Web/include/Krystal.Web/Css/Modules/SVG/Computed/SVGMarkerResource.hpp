@@ -52,4 +52,13 @@ namespace krys::web::css::computed
   };
 }
 
+namespace krys::web::style
+{
+  template <>
+  struct CSSValueConversion<css::computed::SVGMarkerResource>
+  {
+    KRYS_NODISCARD css::computed::SVGMarkerResource operator()(BuilderState &, const css::Value &) noexcept;
+  };
+}
+
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGMarkerResource)

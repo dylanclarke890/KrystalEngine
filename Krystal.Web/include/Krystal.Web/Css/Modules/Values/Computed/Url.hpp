@@ -79,7 +79,6 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::Url operator()(const css::specified::Url &, const BuilderState &) noexcept;
   };
 
-  // `Url` is special-cased to return a `css::UrlValue`.
   template <>
   struct CSSValueCreation<css::computed::Url>
   {

@@ -32,7 +32,6 @@
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/UrlValue.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -202,7 +201,7 @@ namespace krys::web::css::parse_property
   {
     if (auto rawUrl = ConsumeUrlRaw(tokens, state, allowedUrlModifiers))
     {
-      return UrlValue::Create(krys::move(*rawUrl));
+      return TypedValue<css::specified::Url>::Create(krys::move(*rawUrl));
     }
 
     return nullptr;

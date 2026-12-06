@@ -868,6 +868,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/FillStroke/Computed/SVGStrokeDashoffset.hpp
   include/Krystal.Web/Css/Modules/SVG/Computed/TextAnchor.hpp
   include/Krystal.Web/Css/Modules/SVG/Computed/VectorEffect.hpp
+  include/Krystal.Web/Css/Modules/SVG/Specified/SVGMarkerResource.hpp
+  include/Krystal.Web/Css/Modules/SVG/Specified/SVGPaint.hpp
   include/Krystal.Web/Css/Modules/SVG/Specified/SVGPathData.hpp
   include/Krystal.Web/Css/Modules/SVG/SVGParsing.hpp
   include/Krystal.Web/Css/Modules/Syntax/AtRuleId.hpp
@@ -1190,7 +1192,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/TypedValue.hpp
   include/Krystal.Web/Css/Values/Types.hpp
   include/Krystal.Web/Css/Values/UnicodeRangeValue.hpp
-  include/Krystal.Web/Css/Values/UrlValue.hpp
   include/Krystal.Web/Css/Values/Value.hpp
   include/Krystal.Web/Css/Values/ValueList.hpp
   include/Krystal.Web/Css/Values/ValueListBuilder.hpp
@@ -1560,11 +1561,14 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Inline/Computed/SVGBaselineShift.cpp
   src/Css/Modules/SVG/Computed/SVGGlyphOrientationHorizontal.cpp
   src/Css/Modules/SVG/Computed/SVGGlyphOrientationVertical.cpp
+  src/Css/Modules/SVG/Computed/SVGMarkerResource.cpp
   src/Css/Modules/SVG/Computed/SVGPaint.cpp
   src/Css/Modules/SVG/Computed/SVGPaintOrder.cpp
   src/Css/Modules/SVG/Computed/SVGPathData.cpp
   src/Css/Modules/FillStroke/Computed/SVGStrokeDasharray.cpp
   src/Css/Modules/FillStroke/Computed/SVGStrokeDashoffset.cpp
+  src/Css/Modules/SVG/Specified/SVGMarkerResource.cpp
+  src/Css/Modules/SVG/Specified/SVGPaint.cpp
   src/Css/Modules/SVG/Specified/SVGPathData.cpp
   src/Css/Modules/SVG/SVGParsing.cpp
   src/Css/Modules/Syntax/AtRuleId.cpp
@@ -1754,7 +1758,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/Types.cpp
   src/Css/Values/TypesValueCreation.cpp
   src/Css/Values/UnicodeRangeValue.cpp
-  src/Css/Values/UrlValue.cpp
   src/Css/Values/Value.cpp
   src/Css/Values/ValueList.cpp
   src/Css/Values/ValuePair.cpp

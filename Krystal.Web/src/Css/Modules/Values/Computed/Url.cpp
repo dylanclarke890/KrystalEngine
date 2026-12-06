@@ -25,7 +25,7 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/Url.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/UrlValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
@@ -85,17 +85,13 @@ namespace krys::web::style
   Ref<css::Value> CSSValueCreation<css::computed::Url>::operator()(css::ValuePool &, const RenderStyle &style,
                                                                    const css::computed::Url &value) noexcept
   {
-    return css::UrlValue::Create(ConvertToCSS(value, style));
+    return css::TypedValue<css::specified::Url>::Create(ConvertToCSS(value, style));
   }
 
   css::computed::Url CSSValueConversion<css::computed::Url>::operator()(BuilderState &state,
                                                                         const css::Value &value) noexcept
   {
-    if (auto *url = RequiredDowncast<css::UrlValue>(state, value))
-    {
-      return ConvertToStyle(url->Url(), state);
-    }
-    return {.Resolved = net::Url {u8""}, .Modifiers = {}};
+    return ConvertToStyle(Downcast<css::TypedValue<css::specified::Url>>(value).Get(), state);
   }
 
   // MARK: - Serialisation

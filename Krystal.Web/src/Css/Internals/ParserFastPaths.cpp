@@ -40,6 +40,7 @@
 #include "Krystal.Web/Css/Modules/Color/Specified/KeywordColor.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Specified/SVGPaint.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
@@ -901,7 +902,8 @@ namespace krys::web::css
       return PrimitiveValue::Create(number, unit);
     }
 
-    KRYS_NODISCARD RefPtr<Value> ParseColor(CSSOMStringView string, const ParserContext &context) noexcept
+    KRYS_NODISCARD Maybe<css::specified::Color> ParseColorRaw(CSSOMStringView string,
+                                                              const ParserContext &context) noexcept
     {
       krys_debug_assert(!string.empty());
 
@@ -910,19 +912,26 @@ namespace krys::web::css
       {
         if (!parse_property::IsColorKeywordAllowed(valueId, context))
         {
-          return nullptr;
+          return null;
         }
 
-        return TypedValue<css::specified::Color>::Create(
-          css::specified::Color {css::specified::KeywordColor {valueId}});
+        return css::specified::Color {css::specified::KeywordColor {valueId}};
       }
 
       if (auto color = ParseNumericColor(string, context))
       {
-        return TypedValue<css::specified::Color>::Create(
-          css::specified::Color {css::specified::ResolvedColor {*color}});
+        return css::specified::Color {css::specified::ResolvedColor {*color}};
       }
 
+      return null;
+    }
+
+    KRYS_NODISCARD RefPtr<Value> ParseColor(CSSOMStringView string, const ParserContext &context) noexcept
+    {
+      if (auto color = ParseColorRaw(string, context))
+      {
+        return TypedValue<css::specified::Color>::Create(krys::move(*color));
+      }
       return nullptr;
     }
 
@@ -1334,6 +1343,16 @@ namespace krys::web::css
       if (!AcceptsQuirkyColor(property))
       {
         context.Mode = ParserMode::HTMLStandard;
+      }
+
+      // `fill` and `stroke` take a <paint>, which a colour is one of.
+      if (property == PropertyId::Fill || property == PropertyId::Stroke)
+      {
+        if (auto color = ParseColorRaw(string, context))
+        {
+          return TypedValue<css::specified::SVGPaint>::Create(css::specified::SVGPaint {krys::move(*color)});
+        }
+        return nullptr;
       }
 
       return ParseColor(string, context);

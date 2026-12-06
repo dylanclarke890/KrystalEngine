@@ -25,7 +25,10 @@
 
 #include "Krystal.Web/Css/Modules/SVG/SVGParsing.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/ShapesParsing.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Specified/SVGMarkerResource.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Specified/SVGPaint.hpp"
 #include "Krystal.Web/Css/Modules/SVG/Specified/SVGPathData.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
@@ -33,6 +36,7 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
@@ -42,6 +46,62 @@
 
 namespace krys::web::css::parse_property
 {
+  /// @brief A paint's `<color>`; a hex colour is held as the colour it is, so it serialises as `rgb()`.
+  KRYS_NODISCARD static Maybe<css::specified::Color> ConsumePaintColor(TokenRange &tokens,
+                                                                       PropertyParserState &state) noexcept
+  {
+    auto color = ConsumeUnresolvedColor(tokens, state);
+    if (color)
+    {
+      if (auto hex = color->Hex())
+      {
+        return css::specified::Color {css::specified::ResolvedColor {Colour {hex->Value}}};
+      }
+    }
+    return color;
+  }
+
+  RefPtr<Value> ConsumeSVGPaint(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::SVGPaint;
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    {
+      return TypedValue<SVGPaint>::Create(SVGPaint {keywords::None {}});
+    }
+    if (auto url = ConsumeUrlRaw(tokens, state, {}))
+    {
+      SVGPaint::UrlAndFallback paint {.Location = krys::move(*url)};
+      if (ConsumeIdentRaw<ValueId::None>(tokens))
+      {
+        paint.Fallback = keywords::None {};
+      }
+      else if (auto fallback = ConsumePaintColor(tokens, state))
+      {
+        paint.Fallback = krys::move(*fallback);
+      }
+      return TypedValue<SVGPaint>::Create(SVGPaint {krys::move(paint)});
+    }
+    if (auto color = ConsumePaintColor(tokens, state))
+    {
+      return TypedValue<SVGPaint>::Create(SVGPaint {krys::move(*color)});
+    }
+    return nullptr;
+  }
+
+  RefPtr<Value> ConsumeSVGMarkerResource(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::SVGMarkerResource;
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    {
+      return TypedValue<SVGMarkerResource>::Create(SVGMarkerResource {keywords::None {}});
+    }
+    if (auto url = ConsumeUrlRaw(tokens, state, {}))
+    {
+      return TypedValue<SVGMarkerResource>::Create(SVGMarkerResource {krys::move(*url)});
+    }
+    return nullptr;
+  }
+
   RefPtr<Value> ConsumeD(TokenRange &tokens, PropertyParserState &) noexcept
   {
     if (ConsumeIdentRaw<ValueId::None>(tokens))

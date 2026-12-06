@@ -40,7 +40,6 @@ namespace krys::web::css
     TransformList,
     Typed,
     UnicodeRange,
-    Url,
     ValueList,
     ValuePair,
     VariableReference,

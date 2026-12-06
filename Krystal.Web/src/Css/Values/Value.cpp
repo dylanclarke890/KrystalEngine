@@ -66,7 +66,6 @@
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/UnicodeRangeValue.hpp"
-#include "Krystal.Web/Css/Values/UrlValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValuePair.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
@@ -206,10 +205,6 @@ namespace krys::web::css
       case ValueType::Typed:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<TypedValueBase>(*this));
-      }
-      case ValueType::Url:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<UrlValue>(*this));
       }
       case ValueType::UnicodeRange:
       {

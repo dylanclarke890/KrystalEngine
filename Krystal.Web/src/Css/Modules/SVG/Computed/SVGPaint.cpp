@@ -27,7 +27,7 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/UrlValue.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Specified/SVGPaint.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
@@ -50,54 +50,33 @@ namespace krys::web::style
     CSSValueConversion<css::computed::SVGPaint>::operator()(BuilderState &state,
                                                             const css::Value &value) noexcept
   {
-    if (const auto *list = DynamicDowncast<css::ValueList>(value))
+    auto toColor = [&](const css::specified::Color &color) -> css::computed::Color
     {
-      const auto *firstValue = &(*list)[0];
-      auto *urlValue = RequiredDowncast<css::UrlValue>(state, *firstValue);
-      if (!urlValue)
+      if (color.Keyword() == css::specified::KeywordColor {css::ValueId::Currentcolor})
       {
-        return css::keywords::None {};
-      }
-
-      auto url = ConvertToStyle(urlValue->Url(), state);
-
-      if (list->size() == 1)
-      {
-        return url;
-      }
-
-      switch ((*list)[1].ValueId())
-      {
-        case css::ValueId::None: return css::computed::SVGPaint::UrlNone {url, css::keywords::None {}};
-
-        case css::ValueId::Currentcolor:
-          state.Style().SetDisallowsFastPathInheritance();
-          return css::computed::SVGPaint::UrlColor {url, css::computed::Color::GetCurrentColor()};
-
-        default: break;
-      }
-
-      return css::computed::SVGPaint::UrlColor {
-        url, ConvertCSSValueToStyle<css::computed::Color>(state, (*list)[1])};
-    }
-
-    if (const auto *urlValue = DynamicDowncast<css::UrlValue>(value))
-    {
-      return ConvertToStyle(urlValue->Url(), state);
-    }
-
-    switch (value.ValueId())
-    {
-      case css::ValueId::None: return css::keywords::None {};
-
-      case css::ValueId::Currentcolor:
         state.Style().SetDisallowsFastPathInheritance();
-        return css::computed::Color {css::computed::Color::GetCurrentColor()};
+        return css::computed::Color::GetCurrentColor();
+      }
+      return ConvertToStyle(color, state);
+    };
 
-      default: break;
-    }
-
-    return ConvertCSSValueToStyle<css::computed::Color>(state, value);
+    return krys::SwitchOn(
+      Downcast<css::TypedValue<css::specified::SVGPaint>>(value).Get().Value,
+      [](const css::keywords::None &keyword) -> css::computed::SVGPaint { return keyword; },
+      [&](const css::specified::Color &color) -> css::computed::SVGPaint { return toColor(color); },
+      [&](const css::specified::SVGPaint::UrlAndFallback &paint) -> css::computed::SVGPaint
+      {
+        auto url = ConvertToStyle(paint.Location, state);
+        if (!paint.Fallback)
+        {
+          return url;
+        }
+        return krys::SwitchOn(
+          *paint.Fallback, [&](const css::keywords::None &keyword) -> css::computed::SVGPaint
+          { return css::computed::SVGPaint::UrlNone {url, keyword}; },
+          [&](const css::specified::Color &color) -> css::computed::SVGPaint
+          { return css::computed::SVGPaint::UrlColor {url, toColor(color)}; });
+      });
   }
 
   // MARK: - Blending

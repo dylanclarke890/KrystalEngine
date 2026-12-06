@@ -65,6 +65,7 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Modules/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableParser.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
@@ -76,7 +77,6 @@
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/TransformListValue.hpp"
-#include "Krystal.Web/Css/Values/UrlValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
 
@@ -697,7 +697,7 @@ namespace krys::web::css
           return css::computed::ImageWrapper {krys::move(image)};
         }
         case CustomPropertySyntax::Type::Url:
-          return style::ConvertToStyle(Downcast<UrlValue>(value).Url(), builderState);
+          return style::ConvertToStyle(Downcast<TypedValue<css::specified::Url>>(value).Get(), builderState);
         case CustomPropertySyntax::Type::CustomIdent:
           return CustomIdentifier {CSSOMStringAtom {Downcast<PrimitiveValue>(value).StringValue()}};
         case CustomPropertySyntax::Type::String: return Downcast<PrimitiveValue>(value).StringValue();

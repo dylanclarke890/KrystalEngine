@@ -4521,7 +4521,10 @@
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGPaint",
         "color-property": true,
+        "parser-function": "ConsumeSVGPaint",
         "parser-grammar": "none | <color> | [ <url> [ none | <color> ]? ]",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value.",
         "parser-grammar-comment": "Current spec grammar is 'none | <color> | [ <url> [ none | <color> ]? ] | context-fill | context-stroke'",
         "comment": "Also specified (with different grammar) in CSS Fill and Stroke Module Level 3"
       },
@@ -5461,7 +5464,10 @@
         "render-style-storage-path": ["_svgStyle", "InheritedResourceData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGMarkerResource",
-        "parser-grammar": "none | <marker-ref>"
+        "parser-function": "ConsumeSVGMarkerResource",
+        "parser-grammar": "none | <marker-ref>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "svg",
@@ -5477,7 +5483,10 @@
         "render-style-storage-path": ["_svgStyle", "InheritedResourceData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGMarkerResource",
-        "parser-grammar": "none | <marker-ref>"
+        "parser-function": "ConsumeSVGMarkerResource",
+        "parser-grammar": "none | <marker-ref>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "svg",
@@ -5493,7 +5502,10 @@
         "render-style-storage-path": ["_svgStyle", "InheritedResourceData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGMarkerResource",
-        "parser-grammar": "none | <marker-ref>"
+        "parser-function": "ConsumeSVGMarkerResource",
+        "parser-grammar": "none | <marker-ref>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "svg",
@@ -7298,7 +7310,10 @@
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGPaint",
         "color-property": true,
+        "parser-function": "ConsumeSVGPaint",
         "parser-grammar": "none | <color> | [ <url> [ none | <color> ]? ]",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value.",
         "parser-grammar-comment": "Current spec grammar is 'none | <color> | [ <url> [ none | <color> ]? ] | context-fill | context-stroke'",
         "comment": "Also specified (with different grammar) in CSS Fill and Stroke Module Level 3"
       },

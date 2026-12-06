@@ -45,6 +45,16 @@ namespace krys::web::css
     // https://svgwg.org/svg2-draft/paths.html#TheDProperty
     KRYS_NODISCARD RefPtr<Value> ConsumeD(TokenRange &tokens, PropertyParserState &state) noexcept;
 
+    // <'fill'>, <'stroke'> = <paint>
+    // <paint> = none | <color> | <url> [ none | <color> ]?
+    // https://svgwg.org/svg2-draft/painting.html#SpecifyingPaint
+    KRYS_NODISCARD RefPtr<Value> ConsumeSVGPaint(TokenRange &tokens, PropertyParserState &state) noexcept;
+
+    // <'marker-start'>, <'marker-mid'>, <'marker-end'> = none | <marker-ref>
+    // https://svgwg.org/svg2-draft/painting.html#MarkerProperties
+    KRYS_NODISCARD RefPtr<Value> ConsumeSVGMarkerResource(TokenRange &tokens,
+                                                          PropertyParserState &state) noexcept;
+
     /// @brief Parses the `marker` shorthand into its longhands.
     // https://www.w3.org/TR/SVG/painting.html#MarkerProperty
     KRYS_NODISCARD bool ConsumeMarkerShorthand(TokenRange &tokens, PropertyParserState &state,
