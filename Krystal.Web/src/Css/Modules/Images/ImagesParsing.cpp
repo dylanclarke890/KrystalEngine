@@ -68,10 +68,6 @@ namespace krys::web::css
       AllowedImageType::UrlFunction, AllowedImageType::RawStringAsUrl, AllowedImageType::ImageSet,
       AllowedImageType::GeneratedImage};
 
-    KRYS_NODISCARD static Maybe<css::specified::Image>
-      ConsumeImageRaw(TokenRange &tokens, PropertyParserState &state,
-                      EnumSet<AllowedImageType> allowedImageTypes) noexcept;
-
     // Used by radial gradient consumers internally.
     enum class ShapeKeyword : bool
     {
@@ -1009,8 +1005,8 @@ namespace krys::web::css
     // MARK: <image>
     // https://drafts.csswg.org/css-images-4/#image-values
 
-    static Maybe<css::specified::Image> ConsumeImageRaw(TokenRange &tokens, PropertyParserState &state,
-                                                        EnumSet<AllowedImageType> allowedImageTypes) noexcept
+    Maybe<css::specified::Image> ConsumeImageRaw(TokenRange &tokens, PropertyParserState &state,
+                                                 EnumSet<AllowedImageType> allowedImageTypes) noexcept
     {
       if (tokens.Peek().Type() == TokenType::String
           && allowedImageTypes.contains(AllowedImageType::RawStringAsUrl))

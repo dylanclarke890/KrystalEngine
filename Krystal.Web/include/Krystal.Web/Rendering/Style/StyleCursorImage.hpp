@@ -28,6 +28,11 @@
 #include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Web/Rendering/Style/StyleMultiImage.hpp"
 
+namespace krys::web::css::specified
+{
+  struct CursorImage;
+}
+
 namespace krys::web
 {
   /// @brief An image in a `cursor` value, with its hot spot.
@@ -60,12 +65,13 @@ namespace krys::web
       return _hotSpot;
     }
 
+    /// @brief The image and the hot spot it was given, as their specified value.
+    KRYS_NODISCARD css::specified::CursorImage ToSpecifiedCursorImage(const RenderStyle &) const noexcept;
+
   private:
     StyleCursorImage(const Ref<StyleImage> &, Maybe<PointI> hotSpot, const css::computed::Url &) noexcept;
 
     StyleCursorImage(Ref<StyleImage> &&, Maybe<PointI> hotSpot, css::computed::Url &&) noexcept;
-
-    KRYS_NODISCARD Ref<css::Value> ComputedStyleValue(const RenderStyle &) const noexcept final;
 
     KRYS_NODISCARD css::specified::Image ToSpecified(const RenderStyle &) const noexcept final;
 

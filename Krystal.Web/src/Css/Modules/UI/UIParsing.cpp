@@ -26,12 +26,13 @@
 #include "Krystal.Web/Css/Modules/UI/UIParsing.hpp"
 #include "Krystal.Web/Css/Modules/Images/ImagesParsing.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/UI/Specified/Cursor.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/CursorImageValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
@@ -47,23 +48,25 @@ namespace krys::web::css::parse_property
     // sw-resize | w-resize | ew-resize | ns-resize | nesw-resize | nwse-resize | col-resize | row-resize |
     // all-scroll | zoom-in | zoom-out ] https://drafts.csswg.org/css-ui/#propdef-cursor
 
-    ValueListBuilder list;
+    using css::specified::Cursor;
+    CommaSeparatedList<css::specified::CursorImage> images;
     while (auto image =
-             ConsumeImage(tokens, state, {AllowedImageType::UrlFunction, AllowedImageType::ImageSet}))
+             ConsumeImageRaw(tokens, state, {AllowedImageType::UrlFunction, AllowedImageType::ImageSet}))
     {
-      RefPtr<ValuePair> hotSpot;
-      if (auto x = PrimitiveValueResolver<css::specified::Number<>>::ConsumeAndResolve(tokens, state))
+      Maybe<SpaceSeparatedPair<css::specified::Number<>>> hotSpot;
+      if (auto x = MetaConsumer<css::specified::Number<>>::Consume(tokens, state))
       {
-        auto y = PrimitiveValueResolver<css::specified::Number<>>::ConsumeAndResolve(tokens, state);
+        auto y = MetaConsumer<css::specified::Number<>>::Consume(tokens, state);
         if (!y)
         {
           return nullptr;
         }
 
-        hotSpot = ValuePair::CreateNonCoalescing(krys::move(x), krys::move(y));
+        hotSpot = SpaceSeparatedPair<css::specified::Number<>> {krys::move(*x), krys::move(*y)};
       }
 
-      list.push_back(CursorImageValue::Create(krys::move(image), krys::move(hotSpot)));
+      images.Value.push_back(
+        css::specified::CursorImage {.Source = krys::move(*image), .HotSpot = krys::move(hotSpot)});
       if (!ConsumeComma(tokens))
       {
         return nullptr;
@@ -71,7 +74,6 @@ namespace krys::web::css::parse_property
     }
 
     ValueId id = tokens.Peek().ValueId();
-    RefPtr<Value> cursorType;
     if (id == ValueId::Hand)
     {
       if (state.Context.Mode != ParserMode::HTMLQuirks) // Non-standard behavior
@@ -79,26 +81,17 @@ namespace krys::web::css::parse_property
         return nullptr;
       }
 
-      cursorType = PrimitiveValue::Create(ValueId::Pointer);
-
-      tokens.Discard();
-      tokens.DiscardWhitespace();
+      id = ValueId::Pointer;
     }
-    else if ((id >= ValueId::Auto && id <= ValueId::ZoomOut) || id == ValueId::Copy || id == ValueId::None)
-    {
-      cursorType = ConsumeIdent(tokens);
-    }
-    else
+    else if (tokens.Peek().Type() != TokenType::Ident
+             || !((id >= ValueId::Auto && id <= ValueId::ZoomOut) || id == ValueId::Copy
+                  || id == ValueId::None))
     {
       return nullptr;
     }
 
-    if (list.empty())
-    {
-      return cursorType;
-    }
-
-    list.push_back(krys::move(cursorType));
-    return ValueList::CreateCommaSeparated(krys::move(list));
+    tokens.Discard();
+    tokens.DiscardWhitespace();
+    return TypedValue<Cursor>::Create(Cursor {.Images = krys::move(images), .Predefined = {id}});
   }
 }

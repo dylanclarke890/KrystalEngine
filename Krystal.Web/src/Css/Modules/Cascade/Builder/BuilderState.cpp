@@ -43,7 +43,6 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/Url.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/RandomCachingKey.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
-#include "Krystal.Web/Css/Values/CursorImageValue.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
@@ -116,10 +115,6 @@ namespace krys::web::style
     if (const auto *image = DynamicDowncast<css::TypedValue<css::specified::Image>>(value))
     {
       return CreateStyleImage(image->Get());
-    }
-    if (const auto *imageValue = DynamicDowncast<css::CursorImageValue>(value))
-    {
-      return imageValue->CreateStyleImage(*this);
     }
     return nullptr;
   }

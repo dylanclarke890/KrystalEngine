@@ -9,7 +9,6 @@ namespace krys::web::css
   {
     Attr,
     Counter,
-    CursorImage,
     CustomProperty,
     FontFaceSrcLocal,
     FontFaceSrcResource,

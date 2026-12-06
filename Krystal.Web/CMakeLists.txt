@@ -1015,6 +1015,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/UI/Computed/OutlineStyle.hpp
   include/Krystal.Web/Css/Modules/UI/Computed/Resize.hpp
   include/Krystal.Web/Css/Modules/UI/Computed/UserSelect.hpp
+  include/Krystal.Web/Css/Modules/UI/Specified/Cursor.hpp
   include/Krystal.Web/Css/Modules/UI/UIParsing.hpp
   include/Krystal.Web/Css/Modules/Values/Computed/Calc/Tree.hpp
   include/Krystal.Web/Css/Modules/Values/Computed/Calc/TreeConversion.hpp
@@ -1165,7 +1166,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/AttrValue.hpp
   include/Krystal.Web/Css/Values/Concepts.hpp
   include/Krystal.Web/Css/Values/CounterValue.hpp
-  include/Krystal.Web/Css/Values/CursorImageValue.hpp
   include/Krystal.Web/Css/Values/CustomPropertyValue.hpp
   include/Krystal.Web/Css/Values/FontFaceSrcValue.hpp
   include/Krystal.Web/Css/Values/FontFeatureValue.hpp
@@ -1663,6 +1663,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/UI/Computed/Appearance.cpp
   src/Css/Modules/UI/Computed/Cursor.cpp
   src/Css/Modules/UI/Computed/Resize.cpp
+  src/Css/Modules/UI/Specified/Cursor.cpp
   src/Css/Modules/UI/UIParsing.cpp
   src/Css/Modules/Values/Computed/Calc/Tree.cpp
   src/Css/Modules/Values/Computed/Calc/TreeConversion.cpp
@@ -1729,7 +1730,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/ToLengthConversionData.cpp
   src/Css/Values/AttrValue.cpp
   src/Css/Values/CounterValue.cpp
-  src/Css/Values/CursorImageValue.cpp
   src/Css/Values/CustomPropertyValue.cpp
   src/Css/Values/FontFaceSrcValue.cpp
   src/Css/Values/FontFeatureValue.cpp

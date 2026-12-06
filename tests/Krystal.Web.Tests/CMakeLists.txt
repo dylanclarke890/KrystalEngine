@@ -424,7 +424,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Aggregates.cpp
   tests/Css/Values/AttrValue.cpp
   tests/Css/Values/CounterValue.cpp
-  tests/Css/Values/CursorImageValue.cpp
   tests/Css/Values/CustomPropertyValue.cpp
   tests/Css/Values/FontFaceSrcValue.cpp
   tests/Css/Values/FontFeatureValue.cpp

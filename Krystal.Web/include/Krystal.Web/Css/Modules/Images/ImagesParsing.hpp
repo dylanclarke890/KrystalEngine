@@ -27,6 +27,7 @@
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -44,6 +45,11 @@ namespace krys::web::css::parse_property
   }
 }
 
+namespace krys::web::css::specified
+{
+  struct Image;
+}
+
 namespace krys::web::css
 {
   struct PropertyParserState;
@@ -54,6 +60,13 @@ namespace krys::web::css
   {
     // MARK: <image>
     // https://drafts.csswg.org/css-images-4/#image-values
+
+    /// @brief An image, as its specified value.
+    KRYS_NODISCARD Maybe<css::specified::Image>
+      ConsumeImageRaw(TokenRange &tokens, PropertyParserState &state,
+                      EnumSet<AllowedImageType> allowedImageTypes = EnumSet<AllowedImageType> {
+                        AllowedImageType::UrlFunction, AllowedImageType::ImageSet,
+                        AllowedImageType::GeneratedImage}) noexcept;
 
     KRYS_NODISCARD RefPtr<Value>
       ConsumeImage(TokenRange &tokens, PropertyParserState &state,

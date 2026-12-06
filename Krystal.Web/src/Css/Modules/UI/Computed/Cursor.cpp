@@ -27,7 +27,9 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/CursorImageValue.hpp"
+#include "Krystal.Web/Css/Modules/UI/Specified/Cursor.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Url.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
@@ -36,60 +38,85 @@
 
 namespace krys::web::style
 {
+  /// @brief A computed cursor image as the specified one it came from: its image, and the hot spot it was
+  /// given.
+  KRYS_NODISCARD static css::specified::CursorImage
+    SpecifiedCursorImage(const css::computed::CursorImage &image, const RenderStyle &style) noexcept
+  {
+    if (const auto *cursorImage = DynamicDowncast<StyleCursorImage>(image.Image.get()))
+    {
+      return cursorImage->ToSpecifiedCursorImage(style);
+    }
+    return css::specified::CursorImage {.Source = image.Image->ToSpecified(style), .HotSpot = {}};
+  }
+
   // MARK: - Conversion
   css::computed::Cursor
     CSSValueConversion<css::computed::Cursor>::operator()(BuilderState &state,
                                                           const css::Value &value) noexcept
   {
-    if (Is<css::PrimitiveValue>(value))
+    const auto &cursor = Downcast<css::TypedValue<css::specified::Cursor>>(value).Get();
+    auto predefined = web::FromValueId<css::computed::CursorType>(cursor.Predefined.Value);
+    if (cursor.Images.Value.empty())
     {
-      return css::computed::Cursor {FromCSSValue<css::computed::CursorType>(value)};
-    }
-
-    auto list = RequiredListDowncast<css::ValueList, css::Value, 2>(state, value);
-    if (!list)
-    {
-      return css::keywords::Auto {};
+      return css::computed::Cursor {predefined};
     }
 
     auto images = css::computed::CursorImageList(
-      std::from_range, std::views::iota(0uz, list->size() - 1)
-                         | std::views::transform(
-                           [&](auto index)
-                           {
-                             const auto &item = (*list)[static_cast<uint32>(index)];
-                             auto *image = RequiredDowncast<css::CursorImageValue>(state, item);
-                             if (!image)
-                             {
-                               return css::computed::CursorImage {StyleInvalidImage::Create()};
-                             }
+      std::from_range,
+      cursor.Images.Value
+        | std::views::transform(
+          [&](const css::specified::CursorImage &image)
+          {
+            auto styleImage = state.CreateStyleImage(image.Source);
+            if (!styleImage)
+            {
+              state.SetCurrentPropertyInvalidAtComputedValueTime();
+              return css::computed::CursorImage {StyleInvalidImage::Create()};
+            }
 
-                             auto styleImage = image->CreateStyleImage(state);
-                             if (!styleImage)
-                             {
-                               state.SetCurrentPropertyInvalidAtComputedValueTime();
-                               return css::computed::CursorImage {StyleInvalidImage::Create()};
-                             }
+            Maybe<PointI> hotSpot;
+            if (image.HotSpot)
+            {
+              // FIXME: The spec doesn't say how to make a pixel of a fractional or out-of-range coordinate;
+              // truncating may not match other engines.
+              auto resolve = [&](const css::specified::Number<> &coordinate)
+              {
+                return static_cast<int>(ConvertToStyle(coordinate, state).Value);
+              };
+              hotSpot = PointI {resolve(image.HotSpot->Value[0uz]), resolve(image.HotSpot->Value[1uz])};
+            }
 
-                             // Point outside the image is how we tell the cursor machinery there
-                             // is no hot spot, and it should generate one (done in the Cursor
-                             // class).
-                             // FIXME: Would it be better to extend the concept of "no hot spot"
-                             // deeper, into CursorImage and beyond, rather than using -1/-1 for
-                             // it?
-                             auto hotSpot = styleImage->HotSpot().value_or(PointI {-1, -1});
-                             return css::computed::CursorImage {Ref<StyleImage> {krys::move(styleImage)},
-                                                                hotSpot};
-                           }));
+            const auto *imageUrl = std::get_if<css::specified::ImageUrl>(&image.Source.Value);
+            auto cursorImage = StyleCursorImage::Create(
+              Ref<StyleImage> {krys::move(styleImage)}, hotSpot,
+              ConvertToStyle(imageUrl ? imageUrl->Location : css::specified::Url::None(), state));
 
-    return {krys::move(images), FromCSSValue<css::computed::CursorType>((*list)[list->size() - 1])};
+            // Point outside the image is how we tell the cursor machinery there is no hot spot, and it should
+            // generate one (done in the Cursor class).
+            // FIXME: Would it be better to extend the concept of "no hot spot" deeper, into CursorImage and
+            // beyond, rather than using -1/-1 for it?
+            auto computedHotSpot = cursorImage->HotSpot().value_or(PointI {-1, -1});
+            return css::computed::CursorImage {krys::move(cursorImage), computedHotSpot};
+          }));
+
+    return {krys::move(images), predefined};
   }
 
   Ref<css::Value>
-    CSSValueCreation<css::computed::CursorImage>::operator()(css::ValuePool &, const RenderStyle &style,
-                                                             const css::computed::CursorImage &value) noexcept
+    CSSValueCreation<css::computed::Cursor>::operator()(css::ValuePool &, const RenderStyle &style,
+                                                        const css::computed::Cursor &value) noexcept
   {
-    return value.Image->ComputedStyleValue(style);
+    css::CommaSeparatedList<css::specified::CursorImage> images;
+    if (value.Images)
+    {
+      for (const auto &image : *value.Images)
+      {
+        images.Value.push_back(SpecifiedCursorImage(image, style));
+      }
+    }
+    return css::TypedValue<css::specified::Cursor>::Create(
+      css::specified::Cursor {.Images = krys::move(images), .Predefined = {ToValueId(value.Predefined)}});
   }
 
   // MARK: - Serialization
@@ -98,6 +125,6 @@ namespace krys::web::style
                                                           const RenderStyle &style,
                                                           const css::computed::CursorImage &value) noexcept
   {
-    builder.Append(value.Image->ComputedStyleValue(style)->CssText(context));
+    css::Serialise(builder, context, SpecifiedCursorImage(value, style));
   }
 }

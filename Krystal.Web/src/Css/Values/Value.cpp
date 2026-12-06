@@ -33,7 +33,6 @@
 #include "Krystal.Web/Css/Values/AttrValue.hpp"
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/CounterValue.hpp"
-#include "Krystal.Web/Css/Values/CursorImageValue.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/FontFaceSrcValue.hpp"
 #include "Krystal.Web/Css/Values/FontFeatureValue.hpp"
@@ -79,10 +78,6 @@ namespace krys::web::css
       case ValueType::Counter:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<CounterValue>(*this));
-      }
-      case ValueType::CursorImage:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<CursorImageValue>(*this));
       }
       case ValueType::CustomProperty:
       {

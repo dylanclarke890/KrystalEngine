@@ -173,7 +173,7 @@ namespace krys::web
   bool StyledElement::SetInlineStyleProperty(css::PropertyId property, css::ValueId identifier,
                                              css::IsImportant important) noexcept
   {
-    EnsureMutableInlineStyle()->SetProperty(property, css::PrimitiveValue::Create(identifier), important);
+    EnsureMutableInlineStyle()->SetProperty(property, identifier, important);
     InvalidateStyleAttribute();
     return true;
   }

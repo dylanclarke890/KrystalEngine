@@ -101,10 +101,10 @@ namespace krys::web::style
   };
 
   template <>
-  struct CSSValueCreation<css::computed::CursorImage>
+  struct CSSValueCreation<css::computed::Cursor>
   {
     KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::CursorImage &) noexcept;
+                                              const css::computed::Cursor &) noexcept;
   };
 
   // MARK: - Serialization
