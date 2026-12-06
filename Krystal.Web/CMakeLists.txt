@@ -680,6 +680,9 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Fonts/ResolveForFont.hpp
   include/Krystal.Web/Css/Modules/Fonts/SegmentedFontFace.hpp
   include/Krystal.Web/Css/Modules/Fonts/Specified/FontSizeAdjust.hpp
+  include/Krystal.Web/Css/Modules/Fonts/Specified/FontVariantEastAsian.hpp
+  include/Krystal.Web/Css/Modules/Fonts/Specified/FontVariantLigatures.hpp
+  include/Krystal.Web/Css/Modules/Fonts/Specified/FontVariantNumeric.hpp
   include/Krystal.Web/Css/Modules/Fonts/Specified/OverrideColors.hpp
   include/Krystal.Web/Css/Modules/Grid/Computed/GridAutoFlow.hpp
   include/Krystal.Web/Css/Modules/Grid/Computed/GridNamedAreaMap.hpp
@@ -1193,8 +1196,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/ResizeObserver/ResizeObserverOptions.hpp
   include/Krystal.Web/Css/Values/KeywordMappings.hpp
   include/Krystal.Web/Css/Values/PrimitiveValueMappings.hpp
-  include/Krystal.Web/Css/Modules/Fonts/FontVariantLigaturesParser.hpp
-  include/Krystal.Web/Css/Modules/Fonts/FontVariantNumericParser.hpp
   include/Krystal.Web/Css/Rules/Rule.hpp
   include/Krystal.Web/Css/Rules/RuleType.hpp
   include/Krystal.Web/Css/Values/ToLengthConversionData.hpp
@@ -1478,6 +1479,9 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Fonts/ResolveForFont.cpp
   src/Css/Modules/Fonts/SegmentedFontFace.cpp
   src/Css/Modules/Fonts/Specified/FontSizeAdjust.cpp
+  src/Css/Modules/Fonts/Specified/FontVariantEastAsian.cpp
+  src/Css/Modules/Fonts/Specified/FontVariantLigatures.cpp
+  src/Css/Modules/Fonts/Specified/FontVariantNumeric.cpp
   src/Css/Modules/Fonts/Specified/OverrideColors.cpp
   src/Css/Modules/Grid/Computed/GridAutoFlow.cpp
   src/Css/Modules/Grid/Computed/GridPosition.cpp

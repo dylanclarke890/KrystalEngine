@@ -27,6 +27,7 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontVariantLigatures.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
@@ -36,45 +37,41 @@ namespace krys::web::style
     CSSValueConversion<css::computed::FontVariantLigatures>::operator()(BuilderState &state,
                                                                         const css::Value &value) noexcept
   {
-    if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      switch (primitiveValue->ValueId())
-      {
-        case css::ValueId::Normal: return css::keywords::Normal {};
-        case css::ValueId::None:   return css::keywords::None {};
-        default:                   state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Normal {};
-      }
-    }
-
-    auto list = RequiredListDowncast<css::ValueList, css::PrimitiveValue>(state, value);
-    if (!list)
+    using Computed = css::computed::FontVariantLigatures;
+    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::FontVariantLigatures>>(state, value);
+    if (!typed)
     {
       return css::keywords::Normal {};
     }
-
-    using enum web::FontVariantLigatures;
-
-    auto common = Normal;
-    auto discretionary = Normal;
-    auto historical = Normal;
-    auto contextual = Normal;
-
-    for (const auto &item : *list)
+    // Each component's first alternative is `yes`, its second `no`.
+    auto platform = [](const auto &component)
     {
-      switch (item.ValueId())
+      using enum web::FontVariantLigatures;
+      return !component ? Normal : component->index() == 0 ? Yes : No;
+    };
+    return krys::SwitchOn(
+      typed->Get().Value,
+      [&](const css::specified::FontVariantLigaturesKeywords &ligatures) -> Computed
       {
-        case css::ValueId::NoCommonLigatures:        common = No; break;
-        case css::ValueId::CommonLigatures:          common = Yes; break;
-        case css::ValueId::NoDiscretionaryLigatures: discretionary = No; break;
-        case css::ValueId::DiscretionaryLigatures:   discretionary = Yes; break;
-        case css::ValueId::NoHistoricalLigatures:    historical = No; break;
-        case css::ValueId::HistoricalLigatures:      historical = Yes; break;
-        case css::ValueId::Contextual:               contextual = Yes; break;
-        case css::ValueId::NoContextual:             contextual = No; break;
-        default:                                     state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Normal {};
-      }
-    }
+        return Computed::Platform {platform(ligatures.Common), platform(ligatures.Discretionary),
+                                   platform(ligatures.Historical), platform(ligatures.Contextual)};
+      },
+      [](auto keyword) -> Computed { return keyword; });
+  }
 
-    return css::computed::FontVariantLigatures::Platform {common, discretionary, historical, contextual};
+  Ref<css::Value> CSSValueCreation<css::computed::FontVariantLigatures>::operator()(
+    css::ValuePool &, const RenderStyle &, const css::computed::FontVariantLigatures &value) noexcept
+  {
+    using css::specified::FontVariantLigatures;
+    // The computed value's tuple holds the specified keywords' members.
+    auto specified =
+      value.SwitchOn([](css::keywords::Normal) -> FontVariantLigatures { return {css::keywords::Normal {}}; },
+                     [](css::keywords::None) -> FontVariantLigatures { return {css::keywords::None {}}; },
+                     [](const auto &tuple) -> FontVariantLigatures
+                     {
+                       return {css::specified::FontVariantLigaturesKeywords {get<0>(tuple), get<1>(tuple),
+                                                                             get<2>(tuple), get<3>(tuple)}};
+                     });
+    return css::TypedValue<FontVariantLigatures>::Create(krys::move(specified));
   }
 }

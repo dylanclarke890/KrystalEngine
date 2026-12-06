@@ -994,7 +994,10 @@
         ],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::FontVariantLigatures",
-        "parser-grammar": "normal | none | [ <common-lig-values> || <discretionary-lig-values> || <historical-lig-values> || <contextual-alt-values> ]@(no-single-item-opt)"
+        "parser-function": "ConsumeFontVariantLigatures",
+        "parser-grammar": "normal | none | [ <common-lig-values> || <discretionary-lig-values> || <historical-lig-values> || <contextual-alt-values> ]",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-fonts-4",
@@ -1089,7 +1092,10 @@
         ],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::FontVariantNumeric",
-        "parser-grammar": "normal | [ <numeric-figure-values> || <numeric-spacing-values> || <numeric-fraction-values> || ordinal || slashed-zero ]@(no-single-item-opt)"
+        "parser-function": "ConsumeFontVariantNumeric",
+        "parser-grammar": "normal | [ <numeric-figure-values> || <numeric-spacing-values> || <numeric-fraction-values> || ordinal || slashed-zero ]",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-fonts",
@@ -1149,8 +1155,10 @@
         ],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::FontVariantEastAsian",
-        "parser-grammar": "normal | [ <east-asian-variant-values> || <east-asian-width-values> || ruby ]@(no-single-item-opt)",
-        "parser-exported": true
+        "parser-function": "ConsumeFontVariantEastAsian",
+        "parser-grammar": "normal | [ <east-asian-variant-values> || <east-asian-width-values> || ruby ]",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-fonts-4",

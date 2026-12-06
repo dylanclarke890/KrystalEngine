@@ -224,5 +224,23 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-fonts-4/#descdef-font-palette-values-override-colors
     KRYS_NODISCARD RefPtr<Value> ConsumeOverrideColors(TokenRange &tokens,
                                                        PropertyParserState &state) noexcept;
+
+    // <'font-variant-ligatures'> = normal | none | [ <common-lig-values> || <discretionary-lig-values> ||
+    //                             <historical-lig-values> || <contextual-alt-values> ]
+    // https://drafts.csswg.org/css-fonts-4/#font-variant-ligatures-prop
+    KRYS_NODISCARD RefPtr<Value> ConsumeFontVariantLigatures(TokenRange &tokens,
+                                                             PropertyParserState &state) noexcept;
+
+    // <'font-variant-numeric'> = normal | [ <numeric-figure-values> || <numeric-spacing-values> ||
+    //                           <numeric-fraction-values> || ordinal || slashed-zero ]
+    // https://drafts.csswg.org/css-fonts-4/#font-variant-numeric-prop
+    KRYS_NODISCARD RefPtr<Value> ConsumeFontVariantNumeric(TokenRange &tokens,
+                                                           PropertyParserState &state) noexcept;
+
+    // <'font-variant-east-asian'> = normal | [ <east-asian-variant-values> || <east-asian-width-values> ||
+    // ruby ]
+    // https://drafts.csswg.org/css-fonts-4/#font-variant-east-asian-prop
+    KRYS_NODISCARD RefPtr<Value> ConsumeFontVariantEastAsian(TokenRange &tokens,
+                                                             PropertyParserState &state) noexcept;
   }
 }

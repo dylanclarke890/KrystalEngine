@@ -25,6 +25,30 @@ namespace krys::web::css::parse_property
     };
   }
 
+  /// @brief Consumes one component of `A || B || ...` into the first of @p components that it matches and
+  /// that isn't set yet, for a shorthand that interleaves them with other longhands' values.
+  /// @return Whether one was consumed.
+  template <typename... Ts>
+  KRYS_NODISCARD bool ConsumeAnyOrderComponent(TokenRange &tokens, PropertyParserState &state,
+                                               Maybe<Ts> &...components) noexcept
+  {
+    bool consumed = false;
+    auto tryComponent = [&]<typename T>(Maybe<T> &component)
+    {
+      if (consumed || component)
+      {
+        return;
+      }
+      if (auto value = detail::AnyOrderComponentConsumer<T>::Type::Consume(tokens, state))
+      {
+        component = krys::move(*value);
+        consumed = true;
+      }
+    };
+    (tryComponent(components), ...);
+    return consumed;
+  }
+
   /// @brief Consumes `A || B || ...` into @p components: each at most once, in any order.
   /// @return Whether any was consumed.
   template <typename... Ts>
@@ -32,24 +56,9 @@ namespace krys::web::css::parse_property
                                       Maybe<Ts> &...components) noexcept
   {
     bool consumedAny = false;
-    bool consumed = true;
-    while (consumed && !tokens.IsAtEnd())
+    while (!tokens.IsAtEnd() && ConsumeAnyOrderComponent(tokens, state, components...))
     {
-      consumed = false;
-      auto tryComponent = [&]<typename T>(Maybe<T> &component)
-      {
-        if (consumed || component)
-        {
-          return;
-        }
-        if (auto value = detail::AnyOrderComponentConsumer<T>::Type::Consume(tokens, state))
-        {
-          component = krys::move(*value);
-          consumed = true;
-        }
-      };
-      (tryComponent(components), ...);
-      consumedAny = consumedAny || consumed;
+      consumedAny = true;
     }
     return consumedAny;
   }

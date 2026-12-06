@@ -31,10 +31,11 @@
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/ParserIdioms.hpp"
-#include "Krystal.Web/Css/Modules/Fonts/FontVariantLigaturesParser.hpp"
-#include "Krystal.Web/Css/Modules/Fonts/FontVariantNumericParser.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/Specified/FontSizeAdjust.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontVariantEastAsian.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontVariantLigatures.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontVariantNumeric.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/Specified/OverrideColors.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
@@ -44,6 +45,7 @@
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRangeGuard.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/AngleDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/IntegerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp"
@@ -1071,7 +1073,8 @@ namespace krys::web::css::parse_property
   {
     if (IdentMatches<ValueId::Normal, ValueId::None>(tokens.Peek().ValueId()))
     {
-      result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantLigatures, ConsumeIdent(tokens));
+      result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantLigatures,
+                                            ConsumeFontVariantLigatures(tokens, state));
       result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantCaps, nullptr);
       result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantAlternates, nullptr);
       result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantNumeric, nullptr);
@@ -1088,8 +1091,8 @@ namespace krys::web::css::parse_property
     RefPtr<Value> eastAsianValue;
     RefPtr<Value> emojiValue;
 
-    FontVariantLigaturesParser ligaturesParser;
-    FontVariantNumericParser numericParser;
+    css::specified::FontVariantLigaturesKeywords ligatures;
+    css::specified::FontVariantNumericKeywords numeric;
 
     auto implicitLigatures = IsImplicit::Yes;
     auto implicitNumeric = IsImplicit::Yes;
@@ -1121,24 +1124,18 @@ namespace krys::web::css::parse_property
         continue;
       }
 
-      auto ligaturesParseResult = ligaturesParser.ConsumeLigature(tokens);
-      auto numericParseResult = numericParser.ConsumeNumeric(tokens);
-
-      if (ligaturesParseResult == FontVariantLigaturesParser::ParseResult::ConsumedValue)
+      // A repeated ligature or numeric keyword matches nothing, so the value is invalid.
+      if (ConsumeAnyOrderComponent(tokens, state, ligatures.Common, ligatures.Discretionary,
+                                   ligatures.Historical, ligatures.Contextual))
       {
         implicitLigatures = IsImplicit::No;
         continue;
       }
-      if (numericParseResult == FontVariantNumericParser::ParseResult::ConsumedValue)
+      if (ConsumeAnyOrderComponent(tokens, state, numeric.Figure, numeric.Spacing, numeric.Fraction,
+                                   numeric.Ordinal, numeric.SlashedZero))
       {
         implicitNumeric = IsImplicit::No;
         continue;
-      }
-
-      if (ligaturesParseResult == FontVariantLigaturesParser::ParseResult::DisallowedValue
-          || numericParseResult == FontVariantNumericParser::ParseResult::DisallowedValue)
-      {
-        return false;
       }
 
       if (!eastAsianValue
@@ -1159,13 +1156,23 @@ namespace krys::web::css::parse_property
       return false;
     } while (!tokens.IsAtEnd());
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantLigatures,
-                                          ligaturesParser.FinalizeValue(), implicitLigatures);
+    using css::specified::FontVariantLigatures;
+    using css::specified::FontVariantNumeric;
+    result.AddPropertyForCurrentShorthand(
+      state, PropertyId::FontVariantLigatures,
+      implicitLigatures == IsImplicit::Yes
+        ? TypedValue<FontVariantLigatures>::Create(FontVariantLigatures {keywords::Normal {}})
+        : TypedValue<FontVariantLigatures>::Create(FontVariantLigatures {krys::move(ligatures)}),
+      implicitLigatures);
     result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantCaps, krys::move(capsValue));
     result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantAlternates,
                                           krys::move(alternatesValue));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantNumeric,
-                                          numericParser.FinalizeValue(), implicitNumeric);
+    result.AddPropertyForCurrentShorthand(
+      state, PropertyId::FontVariantNumeric,
+      implicitNumeric == IsImplicit::Yes
+        ? TypedValue<FontVariantNumeric>::Create(FontVariantNumeric {keywords::Normal {}})
+        : TypedValue<FontVariantNumeric>::Create(FontVariantNumeric {krys::move(numeric)}),
+      implicitNumeric);
     result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantEastAsian,
                                           krys::move(eastAsianValue));
     result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantPosition, krys::move(positionValue));
@@ -1278,5 +1285,57 @@ namespace krys::web::css::parse_property
     } while (ConsumeComma(tokens));
     return TypedValue<css::specified::OverrideColors>::Create(
       css::specified::OverrideColors {krys::move(colors)});
+  }
+
+  RefPtr<Value> ConsumeFontVariantLigatures(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::FontVariantLigatures;
+    if (auto keyword = MetaConsumer<keywords::Normal, keywords::None>::Consume(tokens, state))
+    {
+      return krys::SwitchOn(
+        *keyword, [](auto keyword) -> RefPtr<Value>
+        { return TypedValue<FontVariantLigatures>::Create(FontVariantLigatures {keyword}); });
+    }
+
+    css::specified::FontVariantLigaturesKeywords ligatures;
+    if (!ConsumeAnyOrder(tokens, state, ligatures.Common, ligatures.Discretionary, ligatures.Historical,
+                         ligatures.Contextual))
+    {
+      return nullptr;
+    }
+    return TypedValue<FontVariantLigatures>::Create(FontVariantLigatures {krys::move(ligatures)});
+  }
+
+  RefPtr<Value> ConsumeFontVariantNumeric(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::FontVariantNumeric;
+    if (ConsumeIdentRaw<ValueId::Normal>(tokens))
+    {
+      return TypedValue<FontVariantNumeric>::Create(FontVariantNumeric {keywords::Normal {}});
+    }
+
+    css::specified::FontVariantNumericKeywords numeric;
+    if (!ConsumeAnyOrder(tokens, state, numeric.Figure, numeric.Spacing, numeric.Fraction, numeric.Ordinal,
+                         numeric.SlashedZero))
+    {
+      return nullptr;
+    }
+    return TypedValue<FontVariantNumeric>::Create(FontVariantNumeric {krys::move(numeric)});
+  }
+
+  RefPtr<Value> ConsumeFontVariantEastAsian(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::FontVariantEastAsian;
+    if (ConsumeIdentRaw<ValueId::Normal>(tokens))
+    {
+      return TypedValue<FontVariantEastAsian>::Create(FontVariantEastAsian {keywords::Normal {}});
+    }
+
+    css::specified::FontVariantEastAsianKeywords eastAsian;
+    if (!ConsumeAnyOrder(tokens, state, eastAsian.EastAsianVariant, eastAsian.Width, eastAsian.Ruby))
+    {
+      return nullptr;
+    }
+    return TypedValue<FontVariantEastAsian>::Create(FontVariantEastAsian {krys::move(eastAsian)});
   }
 }

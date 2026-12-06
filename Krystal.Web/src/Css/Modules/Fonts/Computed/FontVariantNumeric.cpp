@@ -27,6 +27,7 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontVariantNumeric.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
@@ -36,43 +37,53 @@ namespace krys::web::style
     CSSValueConversion<css::computed::FontVariantNumeric>::operator()(BuilderState &state,
                                                                       const css::Value &value) noexcept
   {
-    if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      switch (primitiveValue->ValueId())
-      {
-        case css::ValueId::Normal: return css::keywords::Normal {};
-        default:                   state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Normal {};
-      }
-    }
-
-    auto list = RequiredListDowncast<css::ValueList, css::PrimitiveValue>(state, value);
-    if (!list)
+    using Computed = css::computed::FontVariantNumeric;
+    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::FontVariantNumeric>>(state, value);
+    if (!typed)
     {
       return css::keywords::Normal {};
     }
-
-    auto figure = FontVariantNumericFigure::Normal;
-    auto spacing = FontVariantNumericSpacing::Normal;
-    auto fraction = FontVariantNumericFraction::Normal;
-    auto ordinal = FontVariantNumericOrdinal::Normal;
-    auto slashedZero = FontVariantNumericSlashedZero::Normal;
-
-    for (const auto &item : *list)
-    {
-      switch (item.ValueId())
+    return krys::SwitchOn(
+      typed->Get().Value, [](css::keywords::Normal) -> Computed { return css::keywords::Normal {}; },
+      [](const css::specified::FontVariantNumericKeywords &numeric) -> Computed
       {
-        case css::ValueId::LiningNums:        figure = FontVariantNumericFigure::LiningNumbers; break;
-        case css::ValueId::OldstyleNums:      figure = FontVariantNumericFigure::OldStyleNumbers; break;
-        case css::ValueId::ProportionalNums:  spacing = FontVariantNumericSpacing::ProportionalNumbers; break;
-        case css::ValueId::TabularNums:       spacing = FontVariantNumericSpacing::TabularNumbers; break;
-        case css::ValueId::DiagonalFractions: fraction = FontVariantNumericFraction::DiagonalFractions; break;
-        case css::ValueId::StackedFractions:  fraction = FontVariantNumericFraction::StackedFractions; break;
-        case css::ValueId::Ordinal:           ordinal = FontVariantNumericOrdinal::Yes; break;
-        case css::ValueId::SlashedZero:       slashedZero = FontVariantNumericSlashedZero::Yes; break;
-        default:                              state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Normal {};
-      }
-    }
+        auto figure = FontVariantNumericFigure::Normal;
+        if (numeric.Figure)
+        {
+          figure = numeric.Figure->index() == 0 ? FontVariantNumericFigure::LiningNumbers
+                                                : FontVariantNumericFigure::OldStyleNumbers;
+        }
+        auto spacing = FontVariantNumericSpacing::Normal;
+        if (numeric.Spacing)
+        {
+          spacing = numeric.Spacing->index() == 0 ? FontVariantNumericSpacing::ProportionalNumbers
+                                                  : FontVariantNumericSpacing::TabularNumbers;
+        }
+        auto fraction = FontVariantNumericFraction::Normal;
+        if (numeric.Fraction)
+        {
+          fraction = numeric.Fraction->index() == 0 ? FontVariantNumericFraction::DiagonalFractions
+                                                    : FontVariantNumericFraction::StackedFractions;
+        }
+        auto ordinal = numeric.Ordinal ? FontVariantNumericOrdinal::Yes : FontVariantNumericOrdinal::Normal;
+        auto slashedZero =
+          numeric.SlashedZero ? FontVariantNumericSlashedZero::Yes : FontVariantNumericSlashedZero::Normal;
+        return Computed::Platform {figure, spacing, fraction, ordinal, slashedZero};
+      });
+  }
 
-    return css::computed::FontVariantNumeric::Platform {figure, spacing, fraction, ordinal, slashedZero};
+  Ref<css::Value> CSSValueCreation<css::computed::FontVariantNumeric>::operator()(
+    css::ValuePool &, const RenderStyle &, const css::computed::FontVariantNumeric &value) noexcept
+  {
+    using css::specified::FontVariantNumeric;
+    // The computed value's tuple holds the specified keywords' members.
+    auto specified =
+      value.SwitchOn([](css::keywords::Normal) -> FontVariantNumeric { return {css::keywords::Normal {}}; },
+                     [](const auto &tuple) -> FontVariantNumeric
+                     {
+                       return {css::specified::FontVariantNumericKeywords {
+                         get<0>(tuple), get<1>(tuple), get<2>(tuple), get<3>(tuple), get<4>(tuple)}};
+                     });
+    return css::TypedValue<FontVariantNumeric>::Create(krys::move(specified));
   }
 }

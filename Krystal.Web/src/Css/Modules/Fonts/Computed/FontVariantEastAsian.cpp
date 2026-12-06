@@ -27,6 +27,7 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontVariantEastAsian.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
@@ -36,42 +37,50 @@ namespace krys::web::style
     CSSValueConversion<css::computed::FontVariantEastAsian>::operator()(BuilderState &state,
                                                                         const css::Value &value) noexcept
   {
-    if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      switch (primitiveValue->ValueId())
-      {
-        case css::ValueId::Normal: return css::keywords::Normal {};
-        default:                   state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Normal {};
-      }
-    }
-
-    auto list = RequiredListDowncast<css::ValueList, css::PrimitiveValue>(state, value);
-    if (!list)
+    using Computed = css::computed::FontVariantEastAsian;
+    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::FontVariantEastAsian>>(state, value);
+    if (!typed)
     {
       return css::keywords::Normal {};
     }
-
-    auto variant = FontVariantEastAsianVariant::Normal;
-    auto width = FontVariantEastAsianWidth::Normal;
-    auto ruby = FontVariantEastAsianRuby::Normal;
-
-    for (const auto &item : *list)
-    {
-      switch (item.ValueId())
+    return krys::SwitchOn(
+      typed->Get().Value, [](css::keywords::Normal) -> Computed { return css::keywords::Normal {}; },
+      [](const css::specified::FontVariantEastAsianKeywords &eastAsian) -> Computed
       {
-        case css::ValueId::Jis78:             variant = FontVariantEastAsianVariant::Jis78; break;
-        case css::ValueId::Jis83:             variant = FontVariantEastAsianVariant::Jis83; break;
-        case css::ValueId::Jis90:             variant = FontVariantEastAsianVariant::Jis90; break;
-        case css::ValueId::Jis04:             variant = FontVariantEastAsianVariant::Jis04; break;
-        case css::ValueId::Simplified:        variant = FontVariantEastAsianVariant::Simplified; break;
-        case css::ValueId::Traditional:       variant = FontVariantEastAsianVariant::Traditional; break;
-        case css::ValueId::FullWidth:         width = FontVariantEastAsianWidth::Full; break;
-        case css::ValueId::ProportionalWidth: width = FontVariantEastAsianWidth::Proportional; break;
-        case css::ValueId::Ruby:              ruby = FontVariantEastAsianRuby::Yes; break;
-        default:                              state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Normal {};
-      }
-    }
+        auto variant = FontVariantEastAsianVariant::Normal;
+        if (eastAsian.EastAsianVariant)
+        {
+          variant = krys::SwitchOn(
+            *eastAsian.EastAsianVariant,
+            [](css::keywords::Jis78) { return FontVariantEastAsianVariant::Jis78; },
+            [](css::keywords::Jis83) { return FontVariantEastAsianVariant::Jis83; },
+            [](css::keywords::Jis90) { return FontVariantEastAsianVariant::Jis90; },
+            [](css::keywords::Jis04) { return FontVariantEastAsianVariant::Jis04; },
+            [](css::keywords::Simplified) { return FontVariantEastAsianVariant::Simplified; },
+            [](css::keywords::Traditional) { return FontVariantEastAsianVariant::Traditional; });
+        }
+        auto width = FontVariantEastAsianWidth::Normal;
+        if (eastAsian.Width)
+        {
+          width = eastAsian.Width->index() == 0 ? FontVariantEastAsianWidth::Full
+                                                : FontVariantEastAsianWidth::Proportional;
+        }
+        auto ruby = eastAsian.Ruby ? FontVariantEastAsianRuby::Yes : FontVariantEastAsianRuby::Normal;
+        return Computed::Platform {variant, width, ruby};
+      });
+  }
 
-    return css::computed::FontVariantEastAsian::Platform {variant, width, ruby};
+  Ref<css::Value> CSSValueCreation<css::computed::FontVariantEastAsian>::operator()(
+    css::ValuePool &, const RenderStyle &, const css::computed::FontVariantEastAsian &value) noexcept
+  {
+    using css::specified::FontVariantEastAsian;
+    // The computed value's tuple holds the specified keywords' members.
+    auto specified = value.SwitchOn(
+      [](css::keywords::Normal) -> FontVariantEastAsian { return {css::keywords::Normal {}}; },
+      [](const auto &tuple) -> FontVariantEastAsian
+      {
+        return {css::specified::FontVariantEastAsianKeywords {get<0>(tuple), get<1>(tuple), get<2>(tuple)}};
+      });
+    return css::TypedValue<FontVariantEastAsian>::Create(krys::move(specified));
   }
 }
