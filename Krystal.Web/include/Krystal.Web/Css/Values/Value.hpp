@@ -66,15 +66,13 @@ namespace krys::web::css
     {
       // Ordered to pack into three bytes.
       ValueType Type : EnumBitWidth<ValueType>;
-      /// @brief Used by the lists and `QuadValue`.
+      /// @brief Used by the lists.
       ValueSeparator Separator : EnumBitWidth<ValueSeparator> {ValueSeparator::Space};
       /// @brief Used by `PrimitiveValue`.
       detail::PrimitiveKind PrimitiveKind
         : EnumBitWidth<detail::PrimitiveKind> {detail::PrimitiveKind::Number};
       /// @brief The `initial` a declaration block fills in for a longhand that a shorthand left out.
       bool IsImplicitInitialValue : 1 {false};
-      /// @brief Used by `QuadValue`: whether equal values serialise as one.
-      bool CoalesceIdenticalValues : 1 {true};
       /// @brief Used by `PrimitiveValue`.
       UnitType Unit : EnumBitWidth<UnitType> {UnitType::Unknown};
     };

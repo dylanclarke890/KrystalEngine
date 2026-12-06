@@ -46,7 +46,6 @@
 #include "Krystal.Web/Css/Values/GridLineValue.hpp"
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/QuadValue.hpp"
 #include "Krystal.Web/Css/Values/ScrollValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/SubgridValue.hpp"
@@ -133,10 +132,6 @@ namespace krys::web::css
       case ValueType::Primitive:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<PrimitiveValue>(*this));
-      }
-      case ValueType::Quad:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<QuadValue>(*this));
       }
       case ValueType::Scroll:
       {
@@ -239,7 +234,7 @@ namespace krys::web::css
 
   void Value::CollectComputedStyleDependencies(css::ComputedStyleDependencies &dependencies) const noexcept
   {
-    // FIXME: Unclear why it's OK that we do not cover CSSQuadValue, CSSRectValue,
+    // FIXME: Unclear why it's OK that we do not cover CSSRectValue,
     // CSSBorderImageSliceValue, CSSBorderImageWidthValue, and others here. Probably should use visitDerived
     // unless they don't allow the primitive values that can have dependencies. May want to base this on a
     // traverseValues or forEachValue function instead.

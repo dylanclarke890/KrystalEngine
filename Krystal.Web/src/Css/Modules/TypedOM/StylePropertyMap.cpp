@@ -32,7 +32,6 @@
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/QuadValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
@@ -174,12 +173,6 @@ namespace krys::web
     if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(*value);
         primitiveValue && (primitiveValue->IsNumber() || primitiveValue->IsInteger())
         && !css::AllowsNumberOrIntegerInput(propertyId))
-    {
-      return Exception {ExceptionCode::TypeError};
-    }
-
-    // A quad of equal values serialises as fewer, so its serialisation wouldn't represent it.
-    if (const auto *quad = DynamicDowncast<css::QuadValue>(*value); quad && quad->CanBeCoalesced())
     {
       return Exception {ExceptionCode::TypeError};
     }

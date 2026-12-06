@@ -1200,7 +1200,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/NoConversionDataRequiredTag.hpp
   include/Krystal.Web/Css/Values/PendingSubstitutionValue.hpp
   include/Krystal.Web/Css/Values/PrimitiveValue.hpp
-  include/Krystal.Web/Css/Values/QuadValue.hpp
   include/Krystal.Web/Css/Values/ScrollValue.hpp
   include/Krystal.Web/Css/Values/SerialisationContext.hpp
   include/Krystal.Web/Css/Values/SideValues.hpp
@@ -1782,7 +1781,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/GridLineValue.cpp
   src/Css/Values/PendingSubstitutionValue.cpp
   src/Css/Values/PrimitiveValue.cpp
-  src/Css/Values/QuadValue.cpp
   src/Css/Values/ScrollValue.cpp
   src/Css/Values/SerialisationContext.cpp
   src/Css/Values/SideValues.cpp

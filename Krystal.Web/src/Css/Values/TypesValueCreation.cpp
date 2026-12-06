@@ -24,7 +24,6 @@
 
 #include "Krystal.Web/Css/Values/FunctionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/QuadValue.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
@@ -79,7 +78,37 @@ namespace krys::web::css
                                                                           Ref<Value> &&third,
                                                                           Ref<Value> &&fourth) noexcept
   {
-    return QuadValue::Create(krys::move(first), krys::move(second), krys::move(third), krys::move(fourth));
+    // As few as give all four: the left is the right's, the bottom the top's, and the right the top's.
+    auto count = 4uz;
+    if (fourth->Equals(*second))
+    {
+      count = 3;
+      if (third->Equals(*first))
+      {
+        count = 2;
+        if (second->Equals(*first))
+        {
+          count = 1;
+        }
+      }
+    }
+    if (count == 1)
+    {
+      return krys::move(first);
+    }
+
+    ValueListBuilder sides;
+    sides.push_back(krys::move(first));
+    sides.push_back(krys::move(second));
+    if (count > 2)
+    {
+      sides.push_back(krys::move(third));
+    }
+    if (count > 3)
+    {
+      sides.push_back(krys::move(fourth));
+    }
+    return ValueList::CreateSpaceSeparated(krys::move(sides));
   }
 
   template <>

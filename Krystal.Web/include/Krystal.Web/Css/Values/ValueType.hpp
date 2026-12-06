@@ -23,7 +23,6 @@ namespace krys::web::css
     GridLineNames,
     PendingSubstitution,
     Primitive,
-    Quad,
     Scroll,
     Subgrid,
     TransformList,
