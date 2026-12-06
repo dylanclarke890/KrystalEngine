@@ -27,6 +27,7 @@
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/Masking/MaskingParsing.hpp"
 #include "Krystal.Web/Css/Modules/Motion/Specified/OffsetPath.hpp"
+#include "Krystal.Web/Css/Modules/Motion/Specified/OffsetRotate.hpp"
 #include "Krystal.Web/Css/Modules/Motion/Specified/RayFunction.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/ShapesParsing.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
@@ -160,6 +161,42 @@ namespace krys::web::css::parse_property
       .Parameters = css::specified::Ray {krys::move(*angle),
                                          size.value_or(css::specified::RaySize {keywords::ClosestSide {}}),
                                          krys::move(contain), krys::move(position)}};
+  }
+
+  RefPtr<Value> ConsumeOffsetRotate(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    css::specified::OffsetRotate rotate;
+    while (!tokens.IsAtEnd())
+    {
+      if (!rotate.Modifier)
+      {
+        if (auto keyword = ConsumeIdentRaw<ValueId::Auto, ValueId::Reverse>(tokens))
+        {
+          if (*keyword == ValueId::Auto)
+          {
+            rotate.Modifier = keywords::Auto {};
+          }
+          else
+          {
+            rotate.Modifier = keywords::Reverse {};
+          }
+          continue;
+        }
+      }
+      if (!rotate.Angle)
+      {
+        if ((rotate.Angle = MetaConsumer<css::specified::Angle<>>::Consume(tokens, state)))
+        {
+          continue;
+        }
+      }
+      break;
+    }
+    if (!rotate.Modifier && !rotate.Angle)
+    {
+      return nullptr;
+    }
+    return TypedValue<css::specified::OffsetRotate>::Create(krys::move(rotate));
   }
 
   RefPtr<Value> ConsumeOffsetPath(TokenRange &tokens, PropertyParserState &state) noexcept

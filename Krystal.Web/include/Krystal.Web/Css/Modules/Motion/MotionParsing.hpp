@@ -41,6 +41,10 @@ namespace krys::web::css
     // https://drafts.csswg.org/motion-1/#propdef-offset-path
     KRYS_NODISCARD RefPtr<Value> ConsumeOffsetPath(TokenRange &tokens, PropertyParserState &state) noexcept;
 
+    // <'offset-rotate'> = [ auto | reverse ] || <angle>
+    // https://drafts.csswg.org/motion-1/#propdef-offset-rotate
+    KRYS_NODISCARD RefPtr<Value> ConsumeOffsetRotate(TokenRange &tokens, PropertyParserState &state) noexcept;
+
     /// @brief Parses the `offset` shorthand into its longhands.
     // <'offset'> = [ <'offset-position'>? [ <'offset-path'> [ <'offset-distance'> || <'offset-rotate'> ]? ]?
     // ]!

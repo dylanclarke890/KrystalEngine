@@ -750,6 +750,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Motion/Computed/RayFunction.hpp
   include/Krystal.Web/Css/Modules/Motion/MotionParsing.hpp
   include/Krystal.Web/Css/Modules/Motion/Specified/OffsetPath.hpp
+  include/Krystal.Web/Css/Modules/Motion/Specified/OffsetRotate.hpp
   include/Krystal.Web/Css/Modules/Motion/Specified/RayFunction.hpp
   include/Krystal.Web/Css/Modules/Multicol/Computed/ColumnCount.hpp
   include/Krystal.Web/Css/Modules/Multicol/Computed/ColumnFill.hpp
@@ -1173,7 +1174,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/ImageSetValue.hpp
   include/Krystal.Web/Css/Values/ImageValue.hpp
   include/Krystal.Web/Css/Values/NoConversionDataRequiredTag.hpp
-  include/Krystal.Web/Css/Values/OffsetRotateValue.hpp
   include/Krystal.Web/Css/Values/PaintImageValue.hpp
   include/Krystal.Web/Css/Values/PendingSubstitutionValue.hpp
   include/Krystal.Web/Css/Values/PositionValue.hpp
@@ -1490,6 +1490,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Motion/Computed/RayFunction.cpp
   src/Css/Modules/Motion/MotionParsing.cpp
   src/Css/Modules/Motion/Specified/OffsetPath.cpp
+  src/Css/Modules/Motion/Specified/OffsetRotate.cpp
   src/Css/Modules/Motion/Specified/RayFunction.cpp
   src/Css/Modules/Multicol/Computed/ColumnCount.cpp
   src/Css/Modules/Multicol/Computed/ColumnWidth.cpp
@@ -1735,7 +1736,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/ImageSetOptionValue.cpp
   src/Css/Values/ImageSetValue.cpp
   src/Css/Values/ImageValue.cpp
-  src/Css/Values/OffsetRotateValue.cpp
   src/Css/Values/PaintImageValue.cpp
   src/Css/Values/PendingSubstitutionValue.cpp
   src/Css/Values/PositionValue.cpp

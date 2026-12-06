@@ -6313,7 +6313,10 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::OffsetRotate",
-        "parser-grammar": "[ [ auto | reverse ] || <angle> ]@(type=OffsetRotateValue)"
+        "parser-function": "ConsumeOffsetRotate",
+        "parser-grammar": "[ auto | reverse ] || <angle>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-motion-path",

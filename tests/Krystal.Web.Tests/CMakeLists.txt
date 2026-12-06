@@ -439,7 +439,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/ImageSetOptionValue.cpp
   tests/Css/Values/ImageSetValue.cpp
   tests/Css/Values/ImageValue.cpp
-  tests/Css/Values/OffsetRotateValue.cpp
   tests/Css/Values/PaintImageValue.cpp
   tests/Css/Values/PositionValue.cpp
   tests/Css/Values/PrimitiveValue.cpp

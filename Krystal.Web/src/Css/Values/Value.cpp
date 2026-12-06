@@ -54,7 +54,6 @@
 #include "Krystal.Web/Css/Values/ImageSetOptionValue.hpp"
 #include "Krystal.Web/Css/Values/ImageSetValue.hpp"
 #include "Krystal.Web/Css/Values/ImageValue.hpp"
-#include "Krystal.Web/Css/Values/OffsetRotateValue.hpp"
 #include "Krystal.Web/Css/Values/PaintImageValue.hpp"
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
 #include "Krystal.Web/Css/Values/PositionValue.hpp"
@@ -183,10 +182,6 @@ namespace krys::web::css
       case ValueType::ImageSet:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<ImageSetValue>(*this));
-      }
-      case ValueType::OffsetRotate:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<OffsetRotateValue>(*this));
       }
       case ValueType::PendingSubstitution:
       {

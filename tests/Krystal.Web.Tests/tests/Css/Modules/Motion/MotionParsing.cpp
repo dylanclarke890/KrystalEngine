@@ -6,6 +6,17 @@ namespace krys::web::css::parse_property::tests
 {
   using css::tests::ConsumeToText;
 
+  TEST_CASE("parse_property(ConsumeOffsetRotate)", "[CSS][Properties][Consumers]")
+  {
+    CHECK(ConsumeToText(u8"auto", ConsumeOffsetRotate) == "auto");
+    CHECK(ConsumeToText(u8"45deg", ConsumeOffsetRotate) == "45deg");
+    CHECK(ConsumeToText(u8"reverse 45deg", ConsumeOffsetRotate) == "reverse 45deg");
+    // Either order, serialised keyword first.
+    CHECK(ConsumeToText(u8"45deg auto", ConsumeOffsetRotate) == "auto 45deg");
+    CHECK(ConsumeToText(u8"auto reverse", ConsumeOffsetRotate) == "<partial>");
+    CHECK(ConsumeToText(u8"0", ConsumeOffsetRotate) == "<null>");
+  }
+
   TEST_CASE("parse_property(ConsumeOffsetPath)", "[CSS][Properties][Consumers]")
   {
     ParserContext context {ParserMode::HTMLStandard, net::Url(u8"https://example.com/dir/")};

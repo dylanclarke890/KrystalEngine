@@ -31,7 +31,6 @@ namespace krys::web::css
     Image,
     ImageSet,
     ImageSetOption,
-    OffsetRotate,
     PaintImage,
     PendingSubstitution,
     Position,

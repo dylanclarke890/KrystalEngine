@@ -25,10 +25,10 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/PropertyInitialValues.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Modules/Motion/Specified/OffsetRotate.hpp"
 #include "Krystal.Web/Css/Properties/InitialValues.hpp"
 #include "Krystal.Web/Css/Values/BorderImageSliceValue.hpp"
 #include "Krystal.Web/Css/Values/BorderImageWidthValue.hpp"
-#include "Krystal.Web/Css/Values/OffsetRotateValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/QuadValue.hpp"
 #include "Krystal.Web/Css/Values/SideValues.hpp"
@@ -138,9 +138,9 @@ namespace krys::web::css
       }
       case PropertyId::OffsetRotate:
       {
-        if (auto *rotateValue = DynamicDowncast<OffsetRotateValue>(value))
+        if (auto *rotateValue = DynamicDowncast<TypedValue<css::specified::OffsetRotate>>(value))
         {
-          if (rotateValue->IsInitialValue())
+          if (rotateValue->Get().IsInitial())
           {
             return true;
           }
