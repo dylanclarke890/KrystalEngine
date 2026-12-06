@@ -556,6 +556,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/CounterStyles/CounterStyleRule.hpp
   include/Krystal.Web/Css/Modules/CounterStyles/CounterStylesParsing.hpp
   include/Krystal.Web/Css/Modules/CounterStyles/CSSCounterStyleRule.hpp
+  include/Krystal.Web/Css/Modules/CounterStyles/Specified/CounterStyleDescriptors.hpp
   include/Krystal.Web/Css/Modules/CSS2/Computed/ZIndex.hpp
   include/Krystal.Web/Css/Modules/CSSOM/CSSComputedStyleDeclaration.hpp
   include/Krystal.Web/Css/Modules/CSSOM/CSSGroupingRule.hpp
@@ -676,6 +677,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Fonts/ResolveForFont.hpp
   include/Krystal.Web/Css/Modules/Fonts/SegmentedFontFace.hpp
   include/Krystal.Web/Css/Modules/Fonts/Specified/FontSizeAdjust.hpp
+  include/Krystal.Web/Css/Modules/Fonts/Specified/OverrideColors.hpp
   include/Krystal.Web/Css/Modules/Grid/Computed/GridAutoFlow.hpp
   include/Krystal.Web/Css/Modules/Grid/Computed/GridNamedAreaMap.hpp
   include/Krystal.Web/Css/Modules/Grid/Computed/GridNamedLinesMap.hpp
@@ -1375,6 +1377,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/CounterStyles/CounterStyleRule.cpp
   src/Css/Modules/CounterStyles/CounterStylesParsing.cpp
   src/Css/Modules/CounterStyles/CSSCounterStyleRule.cpp
+  src/Css/Modules/CounterStyles/Specified/CounterStyleDescriptors.cpp
   src/Css/Modules/CSS2/Computed/ZIndex.cpp
   src/Css/Modules/CSSOM/CSSComputedStyleDeclaration.cpp
   src/Css/Modules/CSSOM/CSSGroupingRule.cpp
@@ -1457,6 +1460,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Fonts/ResolveForFont.cpp
   src/Css/Modules/Fonts/SegmentedFontFace.cpp
   src/Css/Modules/Fonts/Specified/FontSizeAdjust.cpp
+  src/Css/Modules/Fonts/Specified/OverrideColors.cpp
   src/Css/Modules/Grid/Computed/GridAutoFlow.cpp
   src/Css/Modules/Grid/Computed/GridPosition.cpp
   src/Css/Modules/Grid/Computed/GridTemplateAreas.cpp

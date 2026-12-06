@@ -219,5 +219,10 @@ namespace krys::web::css
     KRYS_NODISCARD bool ConsumeFontSynthesisShorthand(TokenRange &tokens, PropertyParserState &state,
                                                       const PropertyShorthand &shorthand,
                                                       PropertyParserResult &result) noexcept;
+
+    // <'override-colors'> = [ <integer [0,∞]> <color> ]#, the colours absolute
+    // https://drafts.csswg.org/css-fonts-4/#descdef-font-palette-values-override-colors
+    KRYS_NODISCARD RefPtr<Value> ConsumeOverrideColors(TokenRange &tokens,
+                                                       PropertyParserState &state) noexcept;
   }
 }

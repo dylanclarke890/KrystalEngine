@@ -25,12 +25,13 @@
 
 #include "Krystal.Web/Css/Modules/CounterStyles/CounterStyleDescriptors.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Modules/CounterStyles/Specified/CounterStyleDescriptors.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
 #include <algorithm>
 #include <limits>
 #include <string>
@@ -41,6 +42,13 @@ namespace krys::web::css
 
   namespace
   {
+    /// @brief The value of a counter-style descriptor's integer, calc() resolved without an element.
+    template <auto R>
+    KRYS_NODISCARD int64 CounterStyleDescriptorInteger(const specified::Integer<R> &integer) noexcept
+    {
+      return style::ConvertToStyle(integer, ToLengthConversionData::WithoutElement()).Value;
+    }
+
     KRYS_NODISCARD CSSOMString NameText(const CounterStyleName &name) noexcept
     {
       return name == null ? CSSOMString() : name.ToString();
@@ -176,17 +184,11 @@ namespace krys::web::css
       return CounterStyleSystem::Symbolic;
     }
 
-    krys_debug_assert(system->IsValueId() || Is<ValuePair>(*system));
-    auto systemKeyword = ValueId::Invalid;
-    if (system->IsValueId())
-    {
-      systemKeyword = system->ValueId();
-    }
-    else if (Is<ValuePair>(*system))
-    {
-      // This value must be `fixed` or `extends`, both of which can or must have an additional component.
-      systemKeyword = system->First().ValueId();
-    }
+    auto systemKeyword = krys::SwitchOn(
+      Downcast<TypedValue<specified::CounterStyleSystemDescriptor>>(*system).Get().Value,
+      [](const specified::FixedCounterStyleSystem &) { return ValueId::Fixed; },
+      [](const specified::ExtendsCounterStyleSystem &) { return ValueId::Extends; },
+      [](auto keyword) { return keyword.Value; });
     switch (systemKeyword)
     {
       case ValueId::Cyclic:
@@ -255,31 +257,22 @@ namespace krys::web::css
 
   CounterStyleRanges RangeFromValue(const Ref<Value> &value) noexcept
   {
-    auto *list = DynamicDowncast<ValueList>(*value);
-    if (!list)
+    const auto *ranges = std::get_if<CommaSeparatedList<specified::CounterStyleRange>>(
+      &Downcast<TypedValue<specified::CounterStyleRangeDescriptor>>(*value).Get().Value);
+    if (!ranges)
     {
       return {};
     }
-    CounterStyleRanges result;
-    for (const auto &rangeValue : *list)
+    auto boundOf = [](const specified::CounterStyleRangeBound &bound, int32 infinite) -> int32
     {
-      if (!Is<ValuePair>(rangeValue))
-      {
-        return {};
-      }
-      auto &low = Downcast<PrimitiveValue>(rangeValue.First());
-      auto &high = Downcast<PrimitiveValue>(rangeValue.Second());
-      int32 convertedLow {std::numeric_limits<int32>::min()};
-      int32 convertedHigh {std::numeric_limits<int32>::max()};
-      if (low.IsInteger())
-      {
-        convertedLow = low.ResolveAsInteger<int32>(css::ToLengthConversionData::WithoutElement());
-      }
-      if (high.IsInteger())
-      {
-        convertedHigh = high.ResolveAsInteger<int32>(css::ToLengthConversionData::WithoutElement());
-      }
-      result.emplace_back(convertedLow, convertedHigh);
+      const auto *integer = std::get_if<specified::Integer<>>(&bound);
+      return integer ? static_cast<int32>(CounterStyleDescriptorInteger(*integer)) : infinite;
+    };
+    CounterStyleRanges result;
+    for (const auto &range : *ranges)
+    {
+      result.emplace_back(boundOf(range.Lower, std::numeric_limits<int32>::min()),
+                          boundOf(range.Upper, std::numeric_limits<int32>::max()));
     }
     return result;
   }
@@ -292,13 +285,10 @@ namespace krys::web::css
   CounterStyleAdditiveSymbols AdditiveSymbolsFromValue(const Ref<Value> &value) noexcept
   {
     CounterStyleAdditiveSymbols result;
-    for (const auto &additiveSymbol : Downcast<ValueList>(*value))
+    for (const auto &additiveSymbol : Downcast<TypedValue<specified::AdditiveSymbols>>(*value).Get().Value)
     {
-      auto &pair = Downcast<ValuePair>(additiveSymbol);
-      auto weight = Downcast<PrimitiveValue>(pair.First())
-                      .ResolveAsInteger<uint32>(css::ToLengthConversionData::WithoutElement());
-      auto symbol = SymbolFromValue(&pair.Second());
-      result.emplace_back(symbol, weight);
+      auto weight = static_cast<uint32>(CounterStyleDescriptorInteger(additiveSymbol.Weight));
+      result.emplace_back(SymbolFromValue(additiveSymbol.Symbol.get()), weight);
     }
     return result;
   }
@@ -357,24 +347,18 @@ namespace krys::web::css
     {
       return result;
     }
-    krys_debug_assert(systemValue->IsValueId() || Is<ValuePair>(*systemValue));
-    if (Is<ValuePair>(*systemValue))
+    // `fixed` and `extends` can or must have an additional component.
+    const auto &descriptor =
+      Downcast<TypedValue<specified::CounterStyleSystemDescriptor>>(*systemValue).Get();
+    if (const auto *extends = std::get_if<specified::ExtendsCounterStyleSystem>(&descriptor.Value);
+        extends && system == CounterStyleSystem::Extends)
     {
-      // This value must be `fixed` or `extends`, both of which can or must have an additional component.
-      auto &secondValue = Downcast<PrimitiveValue>(systemValue->Second());
-      if (system == CounterStyleSystem::Extends)
-      {
-        krys_debug_assert(secondValue.IsCustomIdent());
-        result.first = secondValue.IsCustomIdent() ? CounterStyleName(secondValue.StringValue())
-                                                   : CounterStyleName(u8"decimal"sv);
-      }
-      else if (system == CounterStyleSystem::Fixed)
-      {
-        krys_debug_assert(secondValue.IsInteger());
-        result.second = secondValue.IsInteger()
-                          ? secondValue.ResolveAsInteger<int32>(ToLengthConversionData::WithoutElement())
-                          : 1;
-      }
+      result.first = CounterStyleName(extends->Name.Value);
+    }
+    else if (const auto *fixed = std::get_if<specified::FixedCounterStyleSystem>(&descriptor.Value);
+             fixed && fixed->FirstSymbolValue && system == CounterStyleSystem::Fixed)
+    {
+      result.second = static_cast<int32>(CounterStyleDescriptorInteger(*fixed->FirstSymbolValue));
     }
     return result;
   }

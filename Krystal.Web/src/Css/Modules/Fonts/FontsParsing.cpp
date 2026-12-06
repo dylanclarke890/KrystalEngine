@@ -29,11 +29,13 @@
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontVariantLigaturesParser.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontVariantNumericParser.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/Specified/FontSizeAdjust.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/OverrideColors.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserMode.hpp"
@@ -1256,5 +1258,26 @@ namespace krys::web::css::parse_property
       PrimitiveValue::Create(foundSmallCaps ? ValueId::Auto : ValueId::None));
 
     return true;
+  }
+
+  RefPtr<Value> ConsumeOverrideColors(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    CommaSeparatedList<css::specified::OverrideColor> colors;
+    do
+    {
+      auto index = MetaConsumer<css::specified::Integer<NonNegative>>::Consume(tokens, state);
+      if (!index)
+      {
+        return nullptr;
+      }
+      auto color = ConsumeUnresolvedColor(tokens, state, {.AllowedColorTypes = {ColorType::Absolute}});
+      if (!color)
+      {
+        return nullptr;
+      }
+      colors.Value.push_back({.Index = krys::move(*index), .Color = krys::move(*color)});
+    } while (ConsumeComma(tokens));
+    return TypedValue<css::specified::OverrideColors>::Create(
+      css::specified::OverrideColors {krys::move(colors)});
   }
 }

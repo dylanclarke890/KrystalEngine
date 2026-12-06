@@ -11633,7 +11633,10 @@
       },
       "override-colors": {
         "codegen-properties": {
-          "parser-grammar": "[ <integer [0,inf]> <color allowed-types=absolute> ]@(type=ValuePair)#@(no-single-item-opt)"
+          "parser-function": "ConsumeOverrideColors",
+          "parser-grammar": "[ <integer [0,inf]> <color allowed-types=absolute> ]#",
+          "parser-grammar-unused": true,
+          "parser-grammar-unused-reason": "Parses into the strongly typed value."
         },
         "specification": {
           "module": "css-fonts-4",

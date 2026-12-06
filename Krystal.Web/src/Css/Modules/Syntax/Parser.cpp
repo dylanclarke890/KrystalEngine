@@ -49,6 +49,7 @@
 #include "Krystal.Web/Css/Modules/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StyleSheetContents.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/OverrideColors.hpp"
 #include "Krystal.Web/Css/Modules/MediaQueries/MediaQueryParser.hpp"
 #include "Krystal.Web/Css/Modules/Mixins/FunctionRule.hpp"
 #include "Krystal.Web/Css/Modules/PropertiesValuesApi/CustomPropertySyntax.hpp"
@@ -57,6 +58,7 @@
 #include "Krystal.Web/Css/Modules/Selectors/SelectorParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/IntegerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
@@ -70,7 +72,6 @@
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include <bitset>
@@ -1048,14 +1049,12 @@ namespace krys::web::css
     List<FontPaletteValues::OverriddenColor> overrideColors;
     if (auto overrideColorsValue = properties->GetPropertyCSSValue(PropertyId::OverrideColors))
     {
-      for (auto &item : Downcast<ValueList>(*overrideColorsValue))
+      for (const auto &item :
+           Downcast<TypedValue<css::specified::OverrideColors>>(*overrideColorsValue).Get().Value)
       {
-        const auto &pair = Downcast<ValuePair>(item);
-
-        auto key = Downcast<PrimitiveValue>(pair.First())
-                     .ResolveAsInteger<uint32>(css::ToLengthConversionData::WithoutElement());
-        auto *colorValue = DynamicDowncast<TypedValue<css::specified::Color>>(pair.Second());
-        auto color = colorValue ? colorValue->Get().GetAbsoluteColor() : Colour {};
+        auto key = static_cast<uint32>(
+          style::ConvertToStyle(item.Index, css::ToLengthConversionData::WithoutElement()).Value);
+        auto color = item.Color.GetAbsoluteColor();
         if (!color.IsValid())
         {
           continue;

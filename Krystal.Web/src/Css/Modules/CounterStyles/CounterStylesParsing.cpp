@@ -24,20 +24,31 @@
  */
 
 #include "Krystal.Web/Css/Modules/CounterStyles/CounterStylesParsing.hpp"
+#include "Krystal.Web/Css/Modules/CounterStyles/Specified/CounterStyleDescriptors.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/IntegerDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/List.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
 
 namespace krys::web::css::parse_property
 {
+  /// @brief The value of a counter-style descriptor's integer, calc() resolved without an element.
+  template <auto R>
+  KRYS_NODISCARD static int64 ParsedCounterStyleInteger(const css::specified::Integer<R> &integer) noexcept
+  {
+    return style::ConvertToStyle(integer, ToLengthConversionData::WithoutElement()).Value;
+  }
+
   KRYS_NODISCARD static bool IsPredefinedCounterStyle(ValueId valueId) noexcept
   {
     // https://drafts.csswg.org/css-counter-styles-3/#predefined-counters
@@ -124,55 +135,60 @@ namespace krys::web::css::parse_property
     // <'system'> = cyclic | numeric | alphabetic | symbolic | additive | [fixed <integer>?] | [ extends
     // <counter-style-name> ] https://drafts.csswg.org/css-counter-styles-3/#counter-style-system
 
-    if (auto ident = ConsumeIdent<ValueId::Cyclic, ValueId::Numeric, ValueId::Alphabetic, ValueId::Symbolic,
-                                  ValueId::Additive>(tokens))
+    using css::specified::CounterStyleSystemDescriptor;
+    auto create = [](auto system) -> RefPtr<Value>
     {
-      return ident;
+      return TypedValue<CounterStyleSystemDescriptor>::Create(
+        CounterStyleSystemDescriptor {krys::move(system)});
+    };
+
+    if (auto keyword = MetaConsumer<keywords::Cyclic, keywords::Numeric, keywords::Alphabetic,
+                                    keywords::Symbolic, keywords::Additive>::Consume(tokens, state))
+    {
+      return krys::SwitchOn(*keyword, create);
     }
 
     if (IsUASheetBehavior(state.Context.Mode))
     {
-      auto internalKeyword =
-        ConsumeIdent<ValueId::InternalDisclosureClosed, ValueId::InternalDisclosureOpen,
-                     ValueId::InternalSimplifiedChineseInformal, ValueId::InternalSimplifiedChineseFormal,
-                     ValueId::InternalTraditionalChineseInformal, ValueId::InternalTraditionalChineseFormal,
-                     ValueId::InternalEthiopicNumeric>(tokens);
-      if (internalKeyword)
+      if (auto keyword = MetaConsumer<
+            keywords::InternalDisclosureClosed, keywords::InternalDisclosureOpen,
+            keywords::InternalSimplifiedChineseInformal, keywords::InternalSimplifiedChineseFormal,
+            keywords::InternalTraditionalChineseInformal, keywords::InternalTraditionalChineseFormal,
+            keywords::InternalEthiopicNumeric>::Consume(tokens, state))
       {
-        return internalKeyword;
+        return krys::SwitchOn(*keyword, create);
       }
     }
 
-    if (auto ident = ConsumeIdent<ValueId::Fixed>(tokens))
+    if (ConsumeIdentRaw<ValueId::Fixed>(tokens))
     {
+      css::specified::FixedCounterStyleSystem fixed;
       if (tokens.IsAtEnd())
       {
-        return ident;
+        return create(fixed);
       }
 
       // If we have the `fixed` keyword but the range is not at the end, the next token must be a integer.
       // If it's not, this value is invalid.
-      auto firstSymbolValue =
-        PrimitiveValueResolver<css::specified::Integer<>>::ConsumeAndResolve(tokens, state);
-      if (!firstSymbolValue)
+      fixed.FirstSymbolValue = MetaConsumer<css::specified::Integer<>>::Consume(tokens, state);
+      if (!fixed.FirstSymbolValue)
       {
         return nullptr;
       }
-
-      return ValuePair::Create(krys::move(ident), krys::move(firstSymbolValue));
+      return create(krys::move(fixed));
     }
 
-    if (auto ident = ConsumeIdent<ValueId::Extends>(tokens))
+    if (ConsumeIdentRaw<ValueId::Extends>(tokens))
     {
       // There must be a `<counter-style-name>` following the `extends` keyword. If there isn't, this value is
       // invalid.
-      auto parsedCounterStyleName = ConsumeCounterStyleName(tokens, state);
-      if (!parsedCounterStyleName)
+      auto name = ConsumeCounterStyleName(tokens, state);
+      if (!name)
       {
         return nullptr;
       }
-
-      return ValuePair::Create(krys::move(ident), krys::move(parsedCounterStyleName));
+      return create(css::specified::ExtendsCounterStyleSystem {
+        .Name = CustomIdentifier {CSSOMStringAtom {Downcast<PrimitiveValue>(*name).StringValue()}}});
     }
     return nullptr;
   }
@@ -181,114 +197,92 @@ namespace krys::web::css::parse_property
   {
     // <'range'> = [ [ <integer> | infinite ]{2} ]# | auto
     // https://drafts.csswg.org/css-counter-styles-3/#counter-style-range
-
-    auto ConsumeCounterStyleRangeBound = [&](TokenRange &tokens) -> RefPtr<PrimitiveValue>
+    using css::specified::CounterStyleRangeDescriptor;
+    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
     {
-      if (auto infinite = ConsumeIdent<ValueId::Infinite>(tokens))
-      {
-        return infinite;
-      }
-
-      if (auto integer = PrimitiveValueResolver<css::specified::Integer<>>::ConsumeAndResolve(tokens, state))
-      {
-        return integer;
-      }
-
-      return nullptr;
-    };
-
-    if (auto autoValue = ConsumeIdent<ValueId::Auto>(tokens))
-    {
-      return autoValue;
+      return TypedValue<CounterStyleRangeDescriptor>::Create(CounterStyleRangeDescriptor {keywords::Auto {}});
     }
 
-    auto rangeList = ConsumeListSeparatedBy<',', OneOrMore>(
-      tokens,
-      [&](auto &tokens) -> RefPtr<Value>
+    using Bound = MetaConsumer<keywords::Infinite, css::specified::Integer<>>;
+    CommaSeparatedList<css::specified::CounterStyleRange> ranges;
+    do
+    {
+      auto lower = Bound::Consume(tokens, state);
+      if (!lower)
       {
-        auto lowerBound = ConsumeCounterStyleRangeBound(tokens);
-        if (!lowerBound)
-        {
-          return nullptr;
-        }
+        return nullptr;
+      }
+      auto upper = Bound::Consume(tokens, state);
+      if (!upper)
+      {
+        return nullptr;
+      }
 
-        auto upperBound = ConsumeCounterStyleRangeBound(tokens);
-        if (!upperBound)
-        {
-          return nullptr;
-        }
+      // If the lower bound of any range is higher than the upper bound, the entire descriptor is invalid
+      // and must be ignored.
+      const auto *lowerInteger = std::get_if<css::specified::Integer<>>(&*lower);
+      const auto *upperInteger = std::get_if<css::specified::Integer<>>(&*upper);
+      if (lowerInteger && upperInteger
+          && ParsedCounterStyleInteger(*lowerInteger) > ParsedCounterStyleInteger(*upperInteger))
+      {
+        return nullptr;
+      }
+      ranges.Value.push_back({.Lower = krys::move(*lower), .Upper = krys::move(*upper)});
+    } while (ConsumeComma(tokens));
 
-        // If the lower bound of any range is higher than the upper bound, the entire descriptor is invalid
-        // and must be ignored.
-        if (lowerBound->IsInteger() && upperBound->IsInteger()
-            && lowerBound->ResolveAsInteger(css::ToLengthConversionData::WithoutElement())
-                 > upperBound->ResolveAsInteger(css::ToLengthConversionData::WithoutElement()))
-        {
-          return nullptr;
-        }
-
-        return ValuePair::CreateNonCoalescing(krys::move(lowerBound), krys::move(upperBound));
-      });
-
-    if (!tokens.IsAtEnd() || !rangeList || !rangeList->size())
+    if (!tokens.IsAtEnd())
     {
       return nullptr;
     }
-
-    return rangeList;
+    return TypedValue<CounterStyleRangeDescriptor>::Create(CounterStyleRangeDescriptor {krys::move(ranges)});
   }
 
   RefPtr<Value> ConsumeCounterStyleAdditiveSymbols(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <'additive-symbols'> = [ <integer [0,∞]> && <symbol> ]#
     // https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-additive-symbols
+    using Weight = css::specified::Integer<NonNegative>;
 
     Maybe<int64> lastWeight;
-    auto values = ConsumeListSeparatedBy<',', OneOrMore>(
-      tokens,
-      [&lastWeight](auto &tokens, auto &state) -> RefPtr<Value>
+    CommaSeparatedList<css::specified::AdditiveSymbol> symbols;
+    do
+    {
+      auto weight = MetaConsumer<Weight>::Consume(tokens, state);
+      auto symbol = PropertyParsing::ConsumeSymbol(tokens, state);
+      if (!weight)
       {
-        auto integer =
-          PrimitiveValueResolver<css::specified::Integer<NonNegative>>::ConsumeAndResolve(tokens, state);
-        auto symbol = PropertyParsing::ConsumeSymbol(tokens, state);
-        if (!integer)
-        {
-          if (!symbol)
-          {
-            return nullptr;
-          }
-
-          integer =
-            PrimitiveValueResolver<css::specified::Integer<NonNegative>>::ConsumeAndResolve(tokens, state);
-          if (!integer)
-          {
-            return nullptr;
-          }
-        }
-
         if (!symbol)
         {
           return nullptr;
         }
-
-        // Additive tuples must be specified in order of strictly descending weight.
-        auto weight = integer->ResolveAsInteger(css::ToLengthConversionData::WithoutElement());
-        if (lastWeight && !(weight < lastWeight))
+        weight = MetaConsumer<Weight>::Consume(tokens, state);
+        if (!weight)
         {
           return nullptr;
         }
+      }
+      if (!symbol)
+      {
+        return nullptr;
+      }
 
-        lastWeight = weight;
+      // Additive tuples must be specified in order of strictly descending weight.
+      auto weightValue = ParsedCounterStyleInteger(*weight);
+      if (lastWeight && !(weightValue < lastWeight))
+      {
+        return nullptr;
+      }
+      lastWeight = weightValue;
 
-        return ValuePair::Create(krys::move(integer), krys::move(symbol));
-      },
-      state);
+      Ref<Value> symbolValue = krys::move(symbol);
+      symbols.Value.push_back({.Weight = krys::move(*weight), .Symbol = krys::move(symbolValue)});
+    } while (ConsumeComma(tokens));
 
-    if (!tokens.IsAtEnd() || !values || !values->size())
+    if (!tokens.IsAtEnd())
     {
       return nullptr;
     }
-
-    return values;
+    return TypedValue<css::specified::AdditiveSymbols>::Create(
+      css::specified::AdditiveSymbols {krys::move(symbols)});
   }
 }
