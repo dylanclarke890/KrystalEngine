@@ -24,9 +24,14 @@
 
 #include "Krystal.Web/Css/Modules/AnchorPosition/PositionTryParsing.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/AnchorPositionParsing.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Specified/PositionArea.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Specified/PositionTryFallback.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/List.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
@@ -56,7 +61,14 @@ namespace krys::web::css::parse_property
 
       if (auto positionArea = ConsumePositionArea(tokens, state))
       {
-        return positionArea;
+        const auto &area = Downcast<TypedValue<css::specified::PositionArea>>(*positionArea).Get();
+        const auto *keywords = std::get_if<css::specified::PositionAreaKeywords>(&area.Value);
+        if (!keywords)
+        {
+          return nullptr;
+        }
+        return TypedValue<css::specified::PositionTryFallback>::Create(
+          css::specified::PositionTryFallback {*keywords});
       }
 
       tokens = rangeCopy;
@@ -65,16 +77,19 @@ namespace krys::web::css::parse_property
       // <try-tactic> = flip-block || flip-inline || flip-start || flip-x || flip-y
       auto tryRuleIdent = ConsumeDashedIdentRaw(tokens);
 
-      SmallList<ValueId, 5uz> tryTactics;
-      while (auto tactic = ConsumeIdentRaw<ValueId::FlipBlock, ValueId::FlipInline, ValueId::FlipStart,
-                                           ValueId::FlipX, ValueId::FlipY>(tokens))
+      // The tactics keep their order, which they're applied in.
+      css::SpaceSeparatedList<css::specified::TryTactic> tactics;
+      while (auto tactic = MetaConsumer<keywords::FlipBlock, keywords::FlipInline, keywords::FlipStart,
+                                        keywords::FlipX, keywords::FlipY>::Consume(tokens, state))
       {
-        if (std::ranges::contains(tryTactics, *tactic))
+        for (const auto &seen : tactics)
         {
-          return nullptr;
+          if (seen.index() == tactic->index())
+          {
+            return nullptr;
+          }
         }
-
-        tryTactics.push_back(*tactic);
+        tactics.Value.push_back(krys::move(*tactic));
       }
 
       if (!tryRuleIdent)
@@ -82,23 +97,23 @@ namespace krys::web::css::parse_property
         tryRuleIdent = ConsumeDashedIdentRaw(tokens);
       }
 
-      ValueListBuilder list;
-      if (tryRuleIdent)
-      {
-        list.push_back(PrimitiveValue::CreateCustomIdent(*tryRuleIdent));
-      }
-      for (auto tactic : tryTactics)
-      {
-        list.push_back(PrimitiveValue::Create(tactic));
-      }
-
       // At least one @position-try rule ident or tactic must be present.
-      if (list.empty())
+      if (!tryRuleIdent && tactics.Value.empty())
       {
         return nullptr;
       }
 
-      return ValueList::CreateSpaceSeparated(krys::move(list));
+      css::specified::TryRuleAndTactics fallback;
+      if (tryRuleIdent)
+      {
+        fallback.Rule = CustomIdentifier {CSSOMStringAtom {*tryRuleIdent}};
+      }
+      if (!tactics.Value.empty())
+      {
+        fallback.Tactics = krys::move(tactics);
+      }
+      return TypedValue<css::specified::PositionTryFallback>::Create(
+        css::specified::PositionTryFallback {krys::move(fallback)});
     };
 
     return ConsumeListSeparatedBy<',', OneOrMore, ListOptimization::SingleValue>(tokens, ConsumeFallback);
