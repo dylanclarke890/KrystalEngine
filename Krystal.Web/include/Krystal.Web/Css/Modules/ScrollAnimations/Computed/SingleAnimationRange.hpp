@@ -220,10 +220,24 @@ namespace krys::web::style
   };
 
   template <>
+  struct CSSValueCreation<css::computed::SingleAnimationRangeStart>
+  {
+    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
+                                              const css::computed::SingleAnimationRangeStart &) noexcept;
+  };
+
+  template <>
   struct CSSValueConversion<css::computed::SingleAnimationRangeEnd>
   {
     KRYS_NODISCARD css::computed::SingleAnimationRangeEnd operator()(BuilderState &,
                                                                      const css::Value &) noexcept;
+  };
+
+  template <>
+  struct CSSValueCreation<css::computed::SingleAnimationRangeEnd>
+  {
+    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
+                                              const css::computed::SingleAnimationRangeEnd &) noexcept;
   };
 }
 

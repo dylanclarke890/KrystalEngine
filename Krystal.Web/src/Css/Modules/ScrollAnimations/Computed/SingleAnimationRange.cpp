@@ -26,10 +26,13 @@
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperDeprecatedCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueCreation.hpp"
+#include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
@@ -50,48 +53,76 @@ namespace krys::web::style
   }
 
   // MARK: - Conversion
+  /// @brief The edge @p range names, its offset through @p offsetOf.
+  template <typename Edge, typename F>
+  KRYS_NODISCARD static Maybe<Edge>
+    ComputedSingleAnimationRangeEdge(const css::specified::SingleAnimationRange &range, F &&offsetOf) noexcept
+  {
+    return krys::SwitchOn(
+      range.Value, [](css::keywords::Normal) -> Maybe<Edge> { return Edge {css::keywords::Normal {}}; },
+      [&](const css::specified::LengthPercentage<> &offset) -> Maybe<Edge>
+      {
+        auto computed = offsetOf(offset);
+        if (!computed)
+        {
+          return null;
+        }
+        return Edge {krys::move(*computed)};
+      },
+      [&](const css::specified::NamedAnimationRange &named) -> Maybe<Edge>
+      {
+        Maybe<css::computed::SingleAnimationRangeLength> offset;
+        if (named.Offset)
+        {
+          offset = offsetOf(*named.Offset);
+          if (!offset)
+          {
+            return null;
+          }
+        }
+        return krys::SwitchOn(named.Name, [&](auto keyword) -> Maybe<Edge>
+                              { return Edge {keyword, krys::move(offset)}; });
+      });
+  }
+
   template <typename Edge>
   KRYS_NODISCARD static Edge ConvertSingleAnimationRangeEdge(BuilderState &state,
                                                              const css::Value &value) noexcept
   {
-    if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      switch (primitiveValue->ValueId())
-      {
-        case css::ValueId::Normal:        return css::keywords::Normal {};
-        case css::ValueId::Cover:         return css::keywords::Cover {};
-        case css::ValueId::Contain:       return css::keywords::Contain {};
-        case css::ValueId::Entry:         return css::keywords::Entry {};
-        case css::ValueId::Exit:          return css::keywords::Exit {};
-        case css::ValueId::EntryCrossing: return css::keywords::EntryCrossing {};
-        case css::ValueId::ExitCrossing:  return css::keywords::ExitCrossing {};
-        default:                          break;
-      }
-
-      return ConvertCSSValueToStyle<css::computed::SingleAnimationRangeLength>(state, *primitiveValue);
-    }
-
-    auto pair = RequiredPairDowncast<css::PrimitiveValue>(state, value);
-    if (!pair)
+    const auto *range = RequiredDowncast<css::TypedValue<css::specified::SingleAnimationRange>>(state, value);
+    if (!range)
     {
       return css::keywords::Normal {};
     }
+    return *ComputedSingleAnimationRangeEdge<Edge>(
+      range->Get(),
+      [&](
+        const css::specified::LengthPercentage<> &offset) -> Maybe<css::computed::SingleAnimationRangeLength>
+      { return css::computed::SingleAnimationRangeLength {ConvertToStyle(offset, state)}; });
+  }
 
-    auto offset = ConvertCSSValueToStyle<css::computed::SingleAnimationRangeLength>(state, *pair->second);
-
-    switch (pair->first->ValueId())
+  template <typename Edge>
+  KRYS_NODISCARD static Ref<css::Value> CreateSingleAnimationRangeEdge(const Edge &value,
+                                                                       const RenderStyle &style) noexcept
+  {
+    using css::specified::SingleAnimationRange;
+    auto offsetOf =
+      [&](const css::computed::SingleAnimationRangeLength &offset) -> css::specified::LengthPercentage<>
     {
-      case css::ValueId::Cover:         return {css::keywords::Cover {}, krys::move(offset)};
-      case css::ValueId::Contain:       return {css::keywords::Contain {}, krys::move(offset)};
-      case css::ValueId::Entry:         return {css::keywords::Entry {}, krys::move(offset)};
-      case css::ValueId::Exit:          return {css::keywords::Exit {}, krys::move(offset)};
-      case css::ValueId::EntryCrossing: return {css::keywords::EntryCrossing {}, krys::move(offset)};
-      case css::ValueId::ExitCrossing:  return {css::keywords::ExitCrossing {}, krys::move(offset)};
-      default:                          break;
-    }
-
-    state.SetCurrentPropertyInvalidAtComputedValueTime();
-    return css::keywords::Normal {};
+      return ConvertToCSS(*offset.TrySpecified(), style);
+    };
+    auto range = value.SwitchOn(
+      [](css::keywords::Normal) -> SingleAnimationRange { return {css::keywords::Normal {}}; },
+      [&](const css::computed::SingleAnimationRangeLength &offset) -> SingleAnimationRange
+      { return {offsetOf(offset)}; },
+      [&]<typename K, typename O>(const css::SpaceSeparatedTuple<K, O> &named) -> SingleAnimationRange
+      {
+        return {
+          css::specified::NamedAnimationRange {.Name = get<0>(named), .Offset = offsetOf(get<1>(named))}};
+      },
+      [](const auto &keyword) -> SingleAnimationRange
+      { return {css::specified::NamedAnimationRange {.Name = keyword}}; });
+    return css::TypedValue<SingleAnimationRange>::Create(krys::move(range));
   }
 
   css::computed::SingleAnimationRangeStart
@@ -106,6 +137,19 @@ namespace krys::web::style
                                                                            const css::Value &value) noexcept
   {
     return ConvertSingleAnimationRangeEdge<css::computed::SingleAnimationRangeEnd>(state, value);
+  }
+
+  Ref<css::Value> CSSValueCreation<css::computed::SingleAnimationRangeStart>::operator()(
+    css::ValuePool &, const RenderStyle &style,
+    const css::computed::SingleAnimationRangeStart &value) noexcept
+  {
+    return CreateSingleAnimationRangeEdge(value, style);
+  }
+
+  Ref<css::Value> CSSValueCreation<css::computed::SingleAnimationRangeEnd>::operator()(
+    css::ValuePool &, const RenderStyle &style, const css::computed::SingleAnimationRangeEnd &value) noexcept
+  {
+    return CreateSingleAnimationRangeEdge(value, style);
   }
 
   // MARK: - Deprecated Conversions
@@ -137,37 +181,26 @@ namespace krys::web::style
       return {krys::move(*offset)};
     }
 
-    const auto *pair = DynamicDowncast<css::ValuePair>(value);
-    if (!pair)
+    const auto *range = DynamicDowncast<css::TypedValue<css::specified::SingleAnimationRange>>(value);
+    if (!range)
     {
       return {};
     }
-
-    const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(pair->Second());
-    if (!primitiveValue)
-    {
-      return {};
-    }
-
-    auto offset =
-      DeprecatedConvertCSSValueToStyle<css::computed::SingleAnimationRangeLength>(element, *primitiveValue);
-    if (!offset)
-    {
-      return {};
-    }
-
-    switch (pair->First().ValueId())
-    {
-      case css::ValueId::Cover:         return {{css::keywords::Cover {}, krys::move(offset)}};
-      case css::ValueId::Contain:       return {{css::keywords::Contain {}, krys::move(offset)}};
-      case css::ValueId::Entry:         return {{css::keywords::Entry {}, krys::move(offset)}};
-      case css::ValueId::Exit:          return {{css::keywords::Exit {}, krys::move(offset)}};
-      case css::ValueId::EntryCrossing: return {{css::keywords::EntryCrossing {}, krys::move(offset)}};
-      case css::ValueId::ExitCrossing:  return {{css::keywords::ExitCrossing {}, krys::move(offset)}};
-      default:                          break;
-    }
-
-    return {};
+    // FIXME: Convert the typed offset directly once there's an element-based conversion for it.
+    return ComputedSingleAnimationRangeEdge<Edge>(
+      range->Get(),
+      [&](
+        const css::specified::LengthPercentage<> &offset) -> Maybe<css::computed::SingleAnimationRangeLength>
+      {
+        auto primitiveValue =
+          DynamicDowncast<css::PrimitiveValue>(css::CreateValue(css::ValuePool::MainThreadPool(), offset));
+        if (!primitiveValue)
+        {
+          return null;
+        }
+        return DeprecatedConvertCSSValueToStyle<css::computed::SingleAnimationRangeLength>(element,
+                                                                                           *primitiveValue);
+      });
   }
 
   Maybe<css::computed::SingleAnimationRangeStart>

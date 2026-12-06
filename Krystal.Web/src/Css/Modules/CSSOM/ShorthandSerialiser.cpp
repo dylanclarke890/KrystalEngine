@@ -36,6 +36,7 @@
 #include "Krystal.Web/Css/Modules/Grid/Specified/GridTemplateAreas.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
@@ -1760,57 +1761,41 @@ namespace krys::web::css
     CSSOMString ShorthandSerialiser::SerialiseSingleAnimationRange(
       const Value &value, css::computed::SingleAnimationRangeType type, ValueId startValueId) const noexcept
     {
-      auto isDefault = [](const PrimitiveValue &value, css::computed::SingleAnimationRangeType type)
+      using css::specified::NamedAnimationRange;
+      using css::specified::SingleAnimationRange;
+      const auto &range = Downcast<TypedValue<SingleAnimationRange>>(value).Get();
+      bool isStartValue = type == css::computed::SingleAnimationRangeType::Start;
+      bool isSameNameAsStart = range.NameKeyword() == startValueId;
+      if (const auto *named = std::get_if<NamedAnimationRange>(&range.Value))
       {
-        if (!value.IsPercentage() || value.IsCalc())
+        if (!named->Offset)
         {
-          return false;
+          if (isStartValue || !isSameNameAsStart)
+          {
+            return NameString(range.NameKeyword());
+          }
+          return {};
         }
 
-        auto percentageValue = value.ResolveAsPercentageWithoutConversionData<double>();
-        if (type == css::computed::SingleAnimationRangeType::Start)
-        {
-          return percentageValue == 0;
-        }
-
-        return percentageValue == 100;
-      };
-
-      auto isRangeOffset = [](const PrimitiveValue &value)
-      {
-        return value.IsLength() || value.IsPercentage() || value.IsCalcPercentageWithLength();
-      };
-
-      if (auto *pair = DynamicDowncast<ValuePair>(value))
-      {
-        bool isSameNameAsStart = pair->First().ValueId() == startValueId;
-        bool isStartValue = type == css::computed::SingleAnimationRangeType::Start;
-        bool isDefaultValue =
-          isDefault(Downcast<PrimitiveValue>(pair->Second()), css::computed::SingleAnimationRangeType::Start);
+        // A 0% offset is left out, unless the end needs it to differ from the start's name.
+        bool isDefaultValue = *named->Offset == css::specified::LengthPercentage<> {0_css_percentage};
         if (isDefaultValue && (isStartValue || !isSameNameAsStart))
         {
-          return NameString(pair->First().ValueId());
+          return NameString(range.NameKeyword());
         }
-
-        return pair->CssText(_serialisationContext);
+        return value.CssText(_serialisationContext);
       }
 
-      if (auto *primitiveValue = DynamicDowncast<PrimitiveValue>(value))
+      if (std::holds_alternative<css::specified::LengthPercentage<>>(range.Value))
       {
-        if (isRangeOffset(*primitiveValue))
-        {
-          return primitiveValue->CssText(_serialisationContext);
-        }
-
-        bool isNormal = primitiveValue->ValueId() == ValueId::Normal;
-        bool isSameNameAsStart = primitiveValue->ValueId() == startValueId;
-        bool isStartValue = type == css::computed::SingleAnimationRangeType::Start;
-        if (isStartValue || (!isNormal && !isSameNameAsStart))
-        {
-          return NameString(primitiveValue->ValueId());
-        }
+        return value.CssText(_serialisationContext);
       }
 
+      // normal
+      if (isStartValue)
+      {
+        return NameString(ValueId::Normal);
+      }
       return {};
     }
 
@@ -1832,8 +1817,8 @@ namespace krys::web::css
         for (auto i = 0u; i < startList->size(); i++)
         {
           auto *start = &(*startList)[i];
-          auto *startPair = DynamicDowncast<ValuePair>(*start);
-          auto startId = startPair ? startPair->First().ValueId() : start->ValueId();
+          auto startId =
+            Downcast<TypedValue<css::specified::SingleAnimationRange>>(*start).Get().NameKeyword();
 
           auto serialisedStart =
             SerialiseSingleAnimationRange(*start, css::computed::SingleAnimationRangeType::Start);
@@ -1855,8 +1840,8 @@ namespace krys::web::css
         return krys::move(result).ToString();
       }
 
-      auto *startPair = DynamicDowncast<ValuePair>(startValue);
-      auto startId = startPair ? startPair->First().ValueId() : startValue.ValueId();
+      auto startId =
+        Downcast<TypedValue<css::specified::SingleAnimationRange>>(startValue).Get().NameKeyword();
 
       auto serialisedStart =
         SerialiseSingleAnimationRange(startValue, css::computed::SingleAnimationRangeType::Start);

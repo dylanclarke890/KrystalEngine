@@ -27,7 +27,6 @@
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 
@@ -56,11 +55,9 @@ namespace krys::web
         {
           if (RefPtr offset = rangeOffset.Offset)
           {
-            if (auto offsetValue = offset->ToCSSValue())
-            {
-              return css::ValuePair::CreateNonCoalescing(krys::move(consumedRangeName),
-                                                         krys::move(offsetValue));
-            }
+            // The name and the offset parse as one range.
+            return css::parse_property::ParseSingleAnimationRange(
+              rangeOffset.RangeName + u8' ' + offset->ToString(), document->CssParserContext(), type);
           }
           return consumedRangeName;
         }

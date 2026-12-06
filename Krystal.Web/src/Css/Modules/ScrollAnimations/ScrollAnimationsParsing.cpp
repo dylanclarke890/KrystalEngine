@@ -26,6 +26,7 @@
 #include "Krystal.Web/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
@@ -41,7 +42,6 @@
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ScrollValue.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
 #include "Krystal.Web/Css/Values/ViewValue.hpp"
 
 namespace krys::web::css::parse_property
@@ -180,49 +180,36 @@ namespace krys::web::css::parse_property
     // <'animation-range-{start|end}'> = normal | <length-percentage> | <timeline-range-name>
     // <length-percentage>? https://drafts.csswg.org/scroll-animations-1/#propdef-animation-range-start
 
-    auto IsDefault = [&](auto &value)
+    using css::specified::SingleAnimationRange;
+    using LengthPercentage = css::specified::LengthPercentage<>;
+    if (ConsumeIdentRaw<ValueId::Normal>(tokens))
     {
-      if (!value.IsPercentage() || value.IsCalc())
-      {
-        return false;
-      }
-
-      auto percentageValue = value.ResolveAsPercentageWithoutConversionData();
-      if (type == css::computed::SingleAnimationRangeType::Start)
-      {
-        return percentageValue == 0;
-      }
-
-      return percentageValue == 100;
-    };
-
-    if (auto name = ConsumeIdent(tokens))
-    {
-      if (name->ValueId() == ValueId::Normal)
-      {
-        return name;
-      }
-
-      if (!IsAnimationRangeKeyword(name->ValueId()))
-      {
-        return nullptr;
-      }
-
-      if (auto offset =
-            PrimitiveValueResolver<css::specified::LengthPercentage<>>::ConsumeAndResolve(tokens, state))
-      {
-        if (IsDefault(*offset))
-        {
-          return name;
-        }
-
-        return ValuePair::CreateNonCoalescing(krys::move(name), krys::move(offset));
-      }
-
-      return name;
+      return TypedValue<SingleAnimationRange>::Create(SingleAnimationRange {keywords::Normal {}});
     }
 
-    return PrimitiveValueResolver<css::specified::LengthPercentage<>>::ConsumeAndResolve(tokens, state);
+    if (auto name = MetaConsumer<keywords::Cover, keywords::Contain, keywords::Entry, keywords::Exit,
+                                 keywords::EntryCrossing, keywords::ExitCrossing>::Consume(tokens, state))
+    {
+      css::specified::NamedAnimationRange named {.Name = krys::move(*name)};
+      if (auto offset = MetaConsumer<LengthPercentage>::Consume(tokens, state))
+      {
+        // The edge's default offset is left out.
+        auto defaultOffset = type == css::computed::SingleAnimationRangeType::Start
+                               ? LengthPercentage {0_css_percentage}
+                               : LengthPercentage {100_css_percentage};
+        if (*offset != defaultOffset)
+        {
+          named.Offset = krys::move(*offset);
+        }
+      }
+      return TypedValue<SingleAnimationRange>::Create(SingleAnimationRange {krys::move(named)});
+    }
+
+    if (auto offset = MetaConsumer<LengthPercentage>::Consume(tokens, state))
+    {
+      return TypedValue<SingleAnimationRange>::Create(SingleAnimationRange {krys::move(*offset)});
+    }
+    return nullptr;
   }
 
   RefPtr<Value> ConsumeSingleAnimationRangeStart(TokenRange &tokens, PropertyParserState &state) noexcept
@@ -417,30 +404,16 @@ namespace krys::web::css::parse_property
         // From the spec: If <'animation-range-end'> is omitted and <'animation-range-start'> includes a
         // component, then animation-range-end is set to that same and 100%. Otherwise, any omitted longhand
         // is set to its initial value.
-        auto RangeEndValueForStartValue = [](const Value &value)
+        using css::specified::SingleAnimationRange;
+        const auto &startRange = Downcast<TypedValue<SingleAnimationRange>>(*start).Get();
+        if (const auto *named = std::get_if<css::specified::NamedAnimationRange>(&startRange.Value))
         {
-          auto IsRangeOffset = [](auto &value)
-          {
-            return value.IsLength() || value.IsPercentage() || value.IsCalcPercentageWithLength();
-          };
-
-          if (auto *primitiveValue = DynamicDowncast<PrimitiveValue>(value);
-              primitiveValue && IsRangeOffset(*primitiveValue))
-          {
-            return PrimitiveValue::Create(ValueId::Normal);
-          }
-
-          return PrimitiveValue::Create(value.ValueId());
-        };
-
-        if (auto *startPrimitiveValue = DynamicDowncast<PrimitiveValue>(start.get()))
-        {
-          end = RangeEndValueForStartValue(*startPrimitiveValue);
+          end = TypedValue<SingleAnimationRange>::Create(
+            SingleAnimationRange {css::specified::NamedAnimationRange {.Name = named->Name}});
         }
         else
         {
-          auto *startPair = Downcast<ValuePair>(start.get());
-          end = RangeEndValueForStartValue(startPair->First());
+          end = TypedValue<SingleAnimationRange>::Create(SingleAnimationRange {keywords::Normal {}});
         }
       }
       else
