@@ -28,11 +28,8 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/BasicShapeValue.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/RayValue.hpp"
-#include "Krystal.Web/Css/Values/UrlValue.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Url.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
@@ -44,124 +41,50 @@
 namespace krys::web::style
 {
   // MARK: - Conversion
-  RefPtr<PathOperation> CSSValueConversion<RefPtr<PathOperation>>::operator()(
-    BuilderState &state, const css::Value &value,
-    css::computed::SupportRayPathOperation supportRayPathOperation) noexcept
+
+  CSSBoxType ToCSSBoxType(const css::specified::GeometryBox &box) noexcept
   {
-    if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      krys_debug_assert(primitiveValue->ValueId() == css::ValueId::None);
-      (void)primitiveValue;
-      return nullptr;
-    }
-
-    if (const auto *url = DynamicDowncast<css::UrlValue>(value))
-    {
-      auto styleUrl = ToStyleWithScriptExecutionContext(url->Url(), state.GetDocument());
-
-      // FIXME: ReferencePathOperation are not hooked up to support remote URLs yet, so only works with
-      // document local references.
-
-      auto fragment = SVGURIReference::FragmentIdentifierFromIRIString(styleUrl, state.GetDocument());
-
-      const auto &treeScope = [&]() -> const DocumentOrShadowRoot &
-      {
-        if (const auto *element = state.GetElement())
-        {
-          return element->TreeScopeForSVGReferences();
-        }
-        return state.GetDocument();
-      }();
-      auto target = SVGURIReference::TargetElementFromIRIString(styleUrl, treeScope);
-
-      return ReferencePathOperation::Create(styleUrl, fragment,
-                                            DynamicDowncast<SVGElement>(target.Element.get()));
-    }
-
-    if (const auto *ray = DynamicDowncast<css::RayValue>(value))
-    {
-      if (supportRayPathOperation == css::computed::SupportRayPathOperation::No)
-      {
-        state.SetCurrentPropertyInvalidAtComputedValueTime();
-        return nullptr;
-      }
-      // Only a value made from a computed style holds the box; a parsed one has it as a separate item.
-      return RayPathOperation::Create(ConvertToStyle(ray->GetRay(), state), ray->CoordinateBox());
-    }
-
-    RefPtr<PathOperation> operation;
-    auto referenceBox = CSSBoxType::BoxMissing;
-    auto processSingleValue = [&](const css::Value &singleValue) -> bool
-    {
-      krys_debug_assert(!Is<css::ValueList>(singleValue));
-      if (const auto *ray = DynamicDowncast<css::RayValue>(singleValue))
-      {
-        if (supportRayPathOperation == css::computed::SupportRayPathOperation::No)
-        {
-          state.SetCurrentPropertyInvalidAtComputedValueTime();
-          return false;
-        }
-        operation = RayPathOperation::Create(ConvertToStyle(ray->GetRay(), state));
-      }
-      else if (const auto *shape = DynamicDowncast<css::BasicShapeValue>(singleValue))
-      {
-        operation = ShapePathOperation::Create(ConvertToStyle(shape->GetShape(), state, std::nullopt));
-      }
-      else
-      {
-        referenceBox = FromCSSValue<CSSBoxType>(singleValue);
-      }
-      return true;
-    };
-
-    if (const auto *list = DynamicDowncast<css::ValueList>(value))
-    {
-      for (const auto &currentValue : *list)
-      {
-        if (!processSingleValue(currentValue))
-        {
-          return nullptr;
-        }
-      }
-    }
-    else
-    {
-      if (!processSingleValue(value))
-      {
-        return nullptr;
-      }
-    }
-
-    if (operation)
-    {
-      operation->SetReferenceBox(referenceBox);
-    }
-    else
-    {
-      krys_debug_assert(referenceBox != CSSBoxType::BoxMissing);
-      operation = BoxPathOperation::Create(referenceBox);
-    }
-
-    return operation;
+    return krys::SwitchOn(
+      box, [](css::keywords::ContentBox) { return CSSBoxType::ContentBox; }, [](css::keywords::PaddingBox)
+      { return CSSBoxType::PaddingBox; }, [](css::keywords::BorderBox) { return CSSBoxType::BorderBox; },
+      [](css::keywords::MarginBox) { return CSSBoxType::MarginBox; }, [](css::keywords::FillBox)
+      { return CSSBoxType::FillBox; }, [](css::keywords::StrokeBox) { return CSSBoxType::StrokeBox; },
+      [](css::keywords::ViewBox) { return CSSBoxType::ViewBox; });
   }
 
-  Ref<css::Value>
-    CSSValueCreation<css::computed::RayPath>::operator()(css::ValuePool &, const RenderStyle &style,
-                                                         const css::computed::RayPath &path) noexcept
+  Maybe<css::specified::GeometryBox> ToGeometryBox(CSSBoxType box) noexcept
   {
-    return css::RayValue::Create(ConvertToCSS(path.Ray(), style), path.ReferenceBox());
+    switch (box)
+    {
+      case CSSBoxType::BoxMissing: return null;
+      case CSSBoxType::ContentBox: return css::specified::GeometryBox {css::keywords::ContentBox {}};
+      case CSSBoxType::PaddingBox: return css::specified::GeometryBox {css::keywords::PaddingBox {}};
+      case CSSBoxType::BorderBox:  return css::specified::GeometryBox {css::keywords::BorderBox {}};
+      case CSSBoxType::MarginBox:  return css::specified::GeometryBox {css::keywords::MarginBox {}};
+      case CSSBoxType::FillBox:    return css::specified::GeometryBox {css::keywords::FillBox {}};
+      case CSSBoxType::StrokeBox:  return css::specified::GeometryBox {css::keywords::StrokeBox {}};
+      case CSSBoxType::ViewBox:    return css::specified::GeometryBox {css::keywords::ViewBox {}};
+    }
+    krys_unreachable();
   }
 
-  Ref<css::Value> CSSValueCreation<css::computed::BasicShapePath>::operator()(
-    css::ValuePool &pool, const RenderStyle &style, const css::computed::BasicShapePath &path,
-    css::computed::PathConversion conversion) noexcept
+  Ref<PathOperation> ReferencePathOperationFor(BuilderState &state, const css::specified::Url &url) noexcept
   {
-    if (path.ReferenceBox() == CSSBoxType::BoxMissing)
+    auto styleUrl = ToStyleWithScriptExecutionContext(url, state.GetDocument());
+    auto fragment = SVGURIReference::FragmentIdentifierFromIRIString(styleUrl, state.GetDocument());
+
+    const auto &treeScope = [&]() -> const DocumentOrShadowRoot &
     {
-      return css::ValueList::CreateSpaceSeparated({CreateCSSValue(pool, style, path.GetShape(), conversion)});
-    }
-    return css::ValueList::CreateSpaceSeparated(CreateCSSValue(pool, style, path.GetShape(), conversion),
-                                                CreateCSSValue(pool, style, path.ReferenceBox()));
+      if (const auto *element = state.GetElement())
+      {
+        return element->TreeScopeForSVGReferences();
+      }
+      return state.GetDocument();
+    }();
+    auto target = SVGURIReference::TargetElementFromIRIString(styleUrl, treeScope);
+
+    return ReferencePathOperation::Create(styleUrl, fragment,
+                                          DynamicDowncast<SVGElement>(target.Element.get()));
   }
 
   // MARK: - Serialization

@@ -414,7 +414,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Aggregates.cpp
   tests/Css/Values/AttrValue.cpp
   tests/Css/Values/BackgroundRepeatValue.cpp
-  tests/Css/Values/BasicShapeValue.cpp
   tests/Css/Values/BorderImageSliceValue.cpp
   tests/Css/Values/BorderImageWidthValue.cpp
   tests/Css/Values/BoxShadowPropertyValue.cpp
@@ -451,7 +450,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/PrimitiveValueMappings.cpp
   tests/Css/Values/QuadValue.cpp
   tests/Css/Values/RatioValue.cpp
-  tests/Css/Values/RayValue.cpp
   tests/Css/Values/RectValue.cpp
   tests/Css/Values/ReflectValue.cpp
   tests/Css/Values/ScrollValue.cpp

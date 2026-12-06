@@ -25,6 +25,8 @@
 
 #include "Krystal.Web/Css/Modules/Motion/MotionParsing.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Modules/Masking/MaskingParsing.hpp"
+#include "Krystal.Web/Css/Modules/Motion/Specified/OffsetPath.hpp"
 #include "Krystal.Web/Css/Modules/Motion/Specified/RayFunction.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/ShapesParsing.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
@@ -39,7 +41,7 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/RayValue.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 
 namespace krys::web::css::parse_property
@@ -75,8 +77,8 @@ namespace krys::web::css::parse_property
     }
   }
 
-  KRYS_NODISCARD static RefPtr<Value> ConsumeRayFunction(TokenRange &tokens,
-                                                         PropertyParserState &state) noexcept
+  KRYS_NODISCARD static Maybe<css::specified::RayFunction>
+    ConsumeRayFunction(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // ray( <angle> && <ray-size>? && contain? && [at <position>]? )
     // <ray-size> = closest-side | closest-corner | farthest-side | farthest-corner | sides
@@ -154,112 +156,69 @@ namespace krys::web::css::parse_property
       return {};
     }
 
-    return RayValue::Create(css::specified::RayFunction {
+    return css::specified::RayFunction {
       .Parameters = css::specified::Ray {krys::move(*angle),
                                          size.value_or(css::specified::RaySize {keywords::ClosestSide {}}),
-                                         krys::move(contain), krys::move(position)}});
+                                         krys::move(contain), krys::move(position)}};
   }
 
   RefPtr<Value> ConsumeOffsetPath(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <'offset-path'> = none | <offset-path> || <coord-box>
-    //
-    // NOTE: The sub-production, <offset-path> (without the quotation marks) is distinct and defined as:
-    //    <offset-path> = <ray()> | <url> | <basic-shape>
-    //
-    // So, this expands out to a grammar of:
-    //
-    // <'offset-path'> = none | [ <ray()> | <url> | <basic-shape> || <coord-box> ]
-    //
-    // which is almost the same as <'clip-path'> above, with the following differences:
-    //
-    // 1. <'clip-path'> does not support `ray()`.
-    // 2. <'clip-path'> does not allow a `box` to be provided with `<url>`.
-    // 3. <'clip-path'> specifies `<geometry-box>` rather than `<coord-box>`.
-    //
+    // <offset-path> = <ray()> | <url> | <basic-shape>
     // https://drafts.csswg.org/motion-1/#propdef-offset-path
+    using OffsetPathValue = TypedValue<css::specified::OffsetPath>;
+    using PathAndBox = css::specified::OffsetPath::PathAndBox;
 
-    if (tokens.Peek().ValueId() == ValueId::None)
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return ConsumeIdent(tokens);
+      return OffsetPathValue::Create({keywords::None {}});
     }
 
     // FIXME: It should be possible to consume both a <url> and <coord-box>.
-    if (auto url = ConsumeUrl(tokens, state, {}))
+    if (auto url = ConsumeUrlRaw(tokens, state, {}))
     {
-      return url;
+      return OffsetPathValue::Create({PathAndBox {.Path = PathAndBox::Kind {krys::move(*url)}}});
     }
 
-    RefPtr<Value> shapeOrRay;
-    RefPtr<Value> box;
-
-    auto ConsumeRay = [&]() -> bool
+    Maybe<PathAndBox::Kind> path;
+    Maybe<css::specified::GeometryBox> box;
+    while (!tokens.IsAtEnd())
     {
-      if (shapeOrRay)
+      if (!path)
       {
-        return false;
+        if (auto ray = ConsumeRayFunction(tokens, state))
+        {
+          path = PathAndBox::Kind {krys::move(*ray)};
+          continue;
+        }
+        if (auto shape = ConsumeBasicShape(tokens, state, PathParsingOption::RejectPathFillRule))
+        {
+          path = PathAndBox::Kind {krys::move(*shape)};
+          continue;
+        }
       }
-
-      shapeOrRay = ConsumeRayFunction(tokens, state);
-      return !!shapeOrRay;
-    };
-
-    auto ConsumeShape = [&]() -> bool
-    {
-      if (shapeOrRay)
-      {
-        return false;
-      }
-
-      shapeOrRay = ConsumeBasicShape(tokens, state, PathParsingOption::RejectPathFillRule);
-      return !!shapeOrRay;
-    };
-
-    auto ConsumeBox = [&]() -> bool
-    {
-      if (box)
-      {
-        return false;
-      }
-
       // FIXME: The Motion Path spec calls for this to be a <coord-box>, not a <geometry-box>, the difference
       // being that the former does not contain "margin-box" as a valid term. However, the spec also has a few
       // examples using "margin-box", so there seems to be some abiguity to be resolved. See:
       // https://github.com/w3c/fxtf-drafts/issues/481.
-      box = PropertyParsing::ConsumeGeometryBox(tokens);
-      return !!box;
-    };
-
-    while (!tokens.IsAtEnd())
-    {
-      if (ConsumeRay() || ConsumeShape() || ConsumeBox())
+      if (!box && (box = ConsumeGeometryBox(tokens)))
       {
         continue;
       }
-
       break;
     }
-
-    bool hasShapeOrRay = !!shapeOrRay;
-
-    ValueListBuilder list;
-    if (shapeOrRay)
-    {
-      list.push_back(krys::move(shapeOrRay));
-    }
-
-    // Default value is border-box.
-    if (box && (box->ValueId() != ValueId::BorderBox || !hasShapeOrRay))
-    {
-      list.push_back(krys::move(box));
-    }
-
-    if (list.empty())
+    if (!path && !box)
     {
       return nullptr;
     }
 
-    return ValueList::CreateSpaceSeparated(krys::move(list));
+    // border-box is the default beside a path.
+    if (path && box && HoldsAlternative<keywords::BorderBox>(*box))
+    {
+      box = null;
+    }
+    return OffsetPathValue::Create({PathAndBox {.Path = krys::move(path), .Box = krys::move(box)}});
   }
 
   bool ConsumeOffsetShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,

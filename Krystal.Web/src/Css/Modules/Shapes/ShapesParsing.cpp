@@ -39,7 +39,6 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/Quads.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Values/BasicShapeValue.hpp"
 #include "Krystal.Web/Css/Values/PathValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
@@ -1233,80 +1232,64 @@ namespace krys::web::css::parse_property
 
   // MARK: - <basic-shape>
 
-  namespace
+  Maybe<css::specified::BasicShape> ConsumeBasicShape(TokenRange &tokens, PropertyParserState &state,
+                                                      EnumSet<PathParsingOption> options) noexcept
   {
-    /// @brief Consumes a `<basic-shape>` as its specified type.
-    KRYS_NODISCARD Maybe<css::specified::BasicShape>
-      ConsumeBasicShapeRaw(TokenRange &tokens, PropertyParserState &state,
-                           EnumSet<PathParsingOption> options) noexcept
+    // <basic-shape> = <circle()> | <ellipse() | <inset()> | <path()> | <polygon()> | <rect()> | <shape()> |
+    // <xywh()>
+    // https://drafts.csswg.org/css-shapes/#typedef-basic-shape
+
+    auto tokensCopy = tokens;
+
+    if (tokensCopy.Peek().Type() != TokenType::Function)
     {
-      // <basic-shape> = <circle()> | <ellipse() | <inset()> | <path()> | <polygon()> | <rect()> | <shape()> |
-      // <xywh()>
-      // https://drafts.csswg.org/css-shapes/#typedef-basic-shape
-
-      auto tokensCopy = tokens;
-
-      if (tokensCopy.Peek().Type() != TokenType::Function)
-      {
-        return {};
-      }
-
-      auto id = tokensCopy.Peek().FunctionId();
-      auto args = ConsumeFunction(tokensCopy);
-
-      Maybe<css::specified::BasicShape> result;
-      if (id == ValueId::Circle)
-      {
-        result = ToBasicShape<ValueId::Circle>(ConsumeBasicShapeCircleFunctionParameters(args, state));
-      }
-      else if (id == ValueId::Ellipse)
-      {
-        result = ToBasicShape<ValueId::Ellipse>(ConsumeBasicShapeEllipseFunctionParameters(args, state));
-      }
-      else if (id == ValueId::Polygon)
-      {
-        result = ToBasicShape<ValueId::Polygon>(ConsumeBasicShapePolygonFunctionParameters(args, state));
-      }
-      else if (id == ValueId::Inset)
-      {
-        result = ToBasicShape<ValueId::Inset>(ConsumeBasicShapeInsetFunctionParameters(args, state));
-      }
-      else if (id == ValueId::Rect)
-      {
-        result = ToBasicShape<ValueId::Rect>(ConsumeBasicShapeRectFunctionParameters(args, state));
-      }
-      else if (id == ValueId::Xywh)
-      {
-        result = ToBasicShape<ValueId::Xywh>(ConsumeBasicShapeXywhFunctionParameters(args, state));
-      }
-      else if (id == ValueId::Path)
-      {
-        result = ToBasicShape<ValueId::Path>(ConsumeBasicShapePathFunctionParameters(args, options));
-      }
-      else if (id == ValueId::Shape)
-      {
-        result = ToBasicShape<ValueId::Shape>(ConsumeBasicShapeShapeFunctionParameters(args, state));
-      }
-
-      if (!result || !args.IsAtEnd())
-      {
-        return {};
-      }
-
-      tokens = tokensCopy;
-      return result;
+      return {};
     }
-  }
 
-  RefPtr<Value> ConsumeBasicShape(TokenRange &tokens, PropertyParserState &state,
-                                  EnumSet<PathParsingOption> options) noexcept
-  {
-    auto shape = ConsumeBasicShapeRaw(tokens, state, options);
-    if (!shape)
+    auto id = tokensCopy.Peek().FunctionId();
+    auto args = ConsumeFunction(tokensCopy);
+
+    Maybe<css::specified::BasicShape> result;
+    if (id == ValueId::Circle)
     {
-      return nullptr;
+      result = ToBasicShape<ValueId::Circle>(ConsumeBasicShapeCircleFunctionParameters(args, state));
     }
-    return BasicShapeValue::Create(krys::move(*shape));
+    else if (id == ValueId::Ellipse)
+    {
+      result = ToBasicShape<ValueId::Ellipse>(ConsumeBasicShapeEllipseFunctionParameters(args, state));
+    }
+    else if (id == ValueId::Polygon)
+    {
+      result = ToBasicShape<ValueId::Polygon>(ConsumeBasicShapePolygonFunctionParameters(args, state));
+    }
+    else if (id == ValueId::Inset)
+    {
+      result = ToBasicShape<ValueId::Inset>(ConsumeBasicShapeInsetFunctionParameters(args, state));
+    }
+    else if (id == ValueId::Rect)
+    {
+      result = ToBasicShape<ValueId::Rect>(ConsumeBasicShapeRectFunctionParameters(args, state));
+    }
+    else if (id == ValueId::Xywh)
+    {
+      result = ToBasicShape<ValueId::Xywh>(ConsumeBasicShapeXywhFunctionParameters(args, state));
+    }
+    else if (id == ValueId::Path)
+    {
+      result = ToBasicShape<ValueId::Path>(ConsumeBasicShapePathFunctionParameters(args, options));
+    }
+    else if (id == ValueId::Shape)
+    {
+      result = ToBasicShape<ValueId::Shape>(ConsumeBasicShapeShapeFunctionParameters(args, state));
+    }
+
+    if (!result || !args.IsAtEnd())
+    {
+      return {};
+    }
+
+    tokens = tokensCopy;
+    return result;
   }
 
   RefPtr<Value> ConsumePath(TokenRange &tokens, PropertyParserState &) noexcept
@@ -1375,7 +1358,7 @@ namespace krys::web::css::parse_property
 
     auto box = ConsumeShapeBoxRaw(tokens);
     // FIXME: The spec says we should allows `path()` functions.
-    auto shape = ConsumeBasicShapeRaw(tokens, state, PathParsingOption::RejectPath);
+    auto shape = ConsumeBasicShape(tokens, state, PathParsingOption::RejectPath);
     if (!box)
     {
       box = ConsumeShapeBoxRaw(tokens);

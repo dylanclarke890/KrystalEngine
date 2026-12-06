@@ -28,7 +28,6 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/BasicShapeValue.hpp"
 
 namespace krys::web::style
 {
@@ -52,20 +51,6 @@ namespace krys::web::style
       [&](const auto &shape) { return css::computed::BasicShape {ConvertToStyle(shape, builderState)}; },
       [&](const css::specified::PathFunction &path)
       { return css::computed::BasicShape {ConvertToStyle(path, builderState, zoom)}; });
-  }
-
-  Ref<css::Value>
-    CSSValueCreation<css::computed::BasicShape>::operator()(css::ValuePool &, const RenderStyle &style,
-                                                            const css::computed::BasicShape &value,
-                                                            css::computed::PathConversion conversion) noexcept
-  {
-    return css::BasicShapeValue::Create(ConvertToCSS(value, style, conversion));
-  }
-
-  css::computed::BasicShape CSSValueConversion<css::computed::BasicShape>::operator()(
-    BuilderState &builderState, const css::Value &value, Maybe<float> zoom) noexcept
-  {
-    return ConvertToStyle(Downcast<css::BasicShapeValue>(value).GetShape(), builderState, zoom);
   }
 
   // MARK: - Serialization

@@ -25,7 +25,10 @@
 #include "Krystal.Web/Css/Modules/Masking/Computed/ClipPath.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Masking/Specified/ClipPath.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Url.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 
 namespace krys::web::style
 {
@@ -34,8 +37,45 @@ namespace krys::web::style
     CSSValueConversion<css::computed::ClipPath>::operator()(BuilderState &state,
                                                             const css::Value &value) noexcept
   {
-    return css::computed::ClipPath {ConvertCSSValueToStyle<RefPtr<PathOperation>>(
-      state, value, css::computed::SupportRayPathOperation::No)};
+    auto clipPathOf = [](RefPtr<PathOperation> operation)
+    {
+      return css::computed::ClipPath {krys::move(operation)};
+    };
+
+    const auto &clipPath = Downcast<css::TypedValue<css::specified::ClipPath>>(value).Get();
+    return krys::SwitchOn(
+      clipPath.Value, [](css::keywords::None) -> css::computed::ClipPath { return css::keywords::None {}; },
+      [&](const css::specified::Url &url) -> css::computed::ClipPath
+      { return clipPathOf(ReferencePathOperationFor(state, url)); },
+      [&](const css::specified::ClipPath::ShapeAndBox &shapeAndBox) -> css::computed::ClipPath
+      {
+        auto box = shapeAndBox.Box ? ToCSSBoxType(*shapeAndBox.Box) : CSSBoxType::BoxMissing;
+        if (shapeAndBox.Shape)
+        {
+          return clipPathOf(
+            ShapePathOperation::Create(ConvertToStyle(*shapeAndBox.Shape, state, std::nullopt), box));
+        }
+        return clipPathOf(BoxPathOperation::Create(box));
+      });
+  }
+
+  Ref<css::Value>
+    CSSValueCreation<css::computed::ClipPath>::operator()(css::ValuePool &, const RenderStyle &style,
+                                                          const css::computed::ClipPath &value) noexcept
+  {
+    using ShapeAndBox = css::specified::ClipPath::ShapeAndBox;
+    auto specified =
+      value.SwitchOn([](css::keywords::None) -> css::specified::ClipPath { return {css::keywords::None {}}; },
+                     [&](const css::computed::ReferencePath &path) -> css::specified::ClipPath
+                     { return {ConvertToCSS(path.Url(), style)}; },
+                     [&](const css::computed::BasicShapePath &path) -> css::specified::ClipPath
+                     {
+                       return {ShapeAndBox {.Shape = ConvertToCSS(path.GetShape(), style),
+                                            .Box = ToGeometryBox(path.ReferenceBox())}};
+                     },
+                     [&](const css::computed::BoxPath &path) -> css::specified::ClipPath
+                     { return {ShapeAndBox {.Box = ToGeometryBox(path.ReferenceBox())}}; });
+    return css::TypedValue<css::specified::ClipPath>::Create(krys::move(specified));
   }
 
   // MARK: - Blending

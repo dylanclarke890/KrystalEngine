@@ -226,6 +226,14 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::ClipPath operator()(BuilderState &, const css::Value &) noexcept;
   };
 
+  /// @brief The specified value a computed `clip-path` serialises as, held as a typed value.
+  template <>
+  struct CSSValueCreation<css::computed::ClipPath>
+  {
+    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
+                                              const css::computed::ClipPath &) noexcept;
+  };
+
   // MARK: - Blending
 
   template <>

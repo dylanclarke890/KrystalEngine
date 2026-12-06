@@ -32,7 +32,6 @@
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Values/AttrValue.hpp"
 #include "Krystal.Web/Css/Values/BackgroundRepeatValue.hpp"
-#include "Krystal.Web/Css/Values/BasicShapeValue.hpp"
 #include "Krystal.Web/Css/Values/BorderImageSliceValue.hpp"
 #include "Krystal.Web/Css/Values/BorderImageWidthValue.hpp"
 #include "Krystal.Web/Css/Values/BoxShadowPropertyValue.hpp"
@@ -70,7 +69,6 @@
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/QuadValue.hpp"
 #include "Krystal.Web/Css/Values/RatioValue.hpp"
-#include "Krystal.Web/Css/Values/RayValue.hpp"
 #include "Krystal.Web/Css/Values/RectValue.hpp"
 #include "Krystal.Web/Css/Values/ReflectValue.hpp"
 #include "Krystal.Web/Css/Values/ScrollValue.hpp"
@@ -106,10 +104,6 @@ namespace krys::web::css
       case ValueType::BackgroundRepeat:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<BackgroundRepeatValue>(*this));
-      }
-      case ValueType::BasicShape:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<BasicShapeValue>(*this));
       }
       case ValueType::BorderImageSlice:
       {
@@ -262,10 +256,6 @@ namespace krys::web::css
       case ValueType::Ratio:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<RatioValue>(*this));
-      }
-      case ValueType::Ray:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<RayValue>(*this));
       }
       case ValueType::Rect:
       {

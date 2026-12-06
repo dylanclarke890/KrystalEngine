@@ -22,7 +22,14 @@ namespace krys::web::css::parse_property::tests
     CHECK(ConsumeToText(u8"ray(45deg farthest-corner)", ConsumeOffsetPath) == "ray(45deg farthest-corner)");
     CHECK(ConsumeToText(u8"ray(contain 10deg)", ConsumeOffsetPath) == "ray(10deg contain)");
 
+    // A box beside a ray or shape follows it; `border-box`, the default, is omitted.
+    CHECK(ConsumeToText(u8"padding-box ray(45deg)", ConsumeOffsetPath) == "ray(45deg) padding-box");
+    CHECK(ConsumeToText(u8"ray(45deg) view-box", ConsumeOffsetPath) == "ray(45deg) view-box");
+    CHECK(ConsumeToText(u8"ray(45deg) border-box", ConsumeOffsetPath) == "ray(45deg)");
+
     CHECK(ConsumeToText(u8"ray(45deg closest-side closest-side)", ConsumeOffsetPath) == "<null>");
+    CHECK(ConsumeToText(u8"ray(45deg) circle()", ConsumeOffsetPath) == "<partial>");
+    CHECK(ConsumeToText(u8"border-box content-box", ConsumeOffsetPath) == "<partial>");
     CHECK(ConsumeToText(u8"ray()", ConsumeOffsetPath) == "<null>");
   }
 }

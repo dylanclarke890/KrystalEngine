@@ -9,7 +9,6 @@ namespace krys::web::css
   {
     Attr,
     BackgroundRepeat,
-    BasicShape,
     BorderImageSlice,
     BorderImageWidth,
     BoxShadowProperty,
@@ -49,7 +48,6 @@ namespace krys::web::css
     Primitive,
     Quad,
     Ratio,
-    Ray,
     Rect,
     Reflect,
     Scroll,

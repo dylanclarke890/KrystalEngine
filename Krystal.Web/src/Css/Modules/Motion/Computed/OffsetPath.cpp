@@ -26,9 +26,12 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Motion/Specified/OffsetPath.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/Url.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
@@ -40,18 +43,57 @@ namespace krys::web::style
     CSSValueConversion<css::computed::OffsetPath>::operator()(BuilderState &state,
                                                               const css::Value &value) noexcept
   {
-    return css::computed::OffsetPath {ConvertCSSValueToStyle<RefPtr<PathOperation>>(
-      state, value, css::computed::SupportRayPathOperation::Yes)};
+    auto offsetPathOf = [](RefPtr<PathOperation> operation)
+    {
+      return css::computed::OffsetPath {krys::move(operation)};
+    };
+
+    const auto &offsetPath = Downcast<css::TypedValue<css::specified::OffsetPath>>(value).Get();
+    return krys::SwitchOn(
+      offsetPath.Value,
+      [](css::keywords::None) -> css::computed::OffsetPath { return css::keywords::None {}; },
+      [&](const css::specified::OffsetPath::PathAndBox &pathAndBox) -> css::computed::OffsetPath
+      {
+        auto box = pathAndBox.Box ? ToCSSBoxType(*pathAndBox.Box) : CSSBoxType::BoxMissing;
+        if (!pathAndBox.Path)
+        {
+          return offsetPathOf(BoxPathOperation::Create(box));
+        }
+        return krys::SwitchOn(
+          *pathAndBox.Path, [&](const css::specified::RayFunction &ray) -> css::computed::OffsetPath
+          { return offsetPathOf(RayPathOperation::Create(ConvertToStyle(ray, state), box)); },
+          [&](const css::specified::Url &url) -> css::computed::OffsetPath
+          { return offsetPathOf(ReferencePathOperationFor(state, url)); },
+          [&](const css::specified::BasicShape &shape) -> css::computed::OffsetPath
+          {
+            return offsetPathOf(ShapePathOperation::Create(ConvertToStyle(shape, state, std::nullopt), box));
+          });
+      });
   }
 
   Ref<css::Value>
-    CSSValueCreation<css::computed::OffsetPath>::operator()(css::ValuePool &pool, const RenderStyle &style,
+    CSSValueCreation<css::computed::OffsetPath>::operator()(css::ValuePool &, const RenderStyle &style,
                                                             const css::computed::OffsetPath &value) noexcept
   {
-    return krys::SwitchOn(
-      value, [&](const css::computed::BasicShapePath &path)
-      { return CreateCSSValue(pool, style, path, css::computed::PathConversion::ForceAbsolute); },
-      [&](const auto &path) { return CreateCSSValue(pool, style, path); });
+    using PathAndBox = css::specified::OffsetPath::PathAndBox;
+    auto specified = value.SwitchOn(
+      [](css::keywords::None) -> css::specified::OffsetPath { return {css::keywords::None {}}; },
+      [&](const css::computed::RayPath &path) -> css::specified::OffsetPath
+      {
+        return {PathAndBox {.Path = PathAndBox::Kind {ConvertToCSS(path.Ray(), style)},
+                            .Box = ToGeometryBox(path.ReferenceBox())}};
+      },
+      [&](const css::computed::ReferencePath &path) -> css::specified::OffsetPath
+      { return {PathAndBox {.Path = PathAndBox::Kind {ConvertToCSS(path.Url(), style)}}}; },
+      [&](const css::computed::BasicShapePath &path) -> css::specified::OffsetPath
+      {
+        return {PathAndBox {.Path = PathAndBox::Kind {ConvertToCSS(
+                              path.GetShape(), style, css::computed::PathConversion::ForceAbsolute)},
+                            .Box = ToGeometryBox(path.ReferenceBox())}};
+      },
+      [&](const css::computed::BoxPath &path) -> css::specified::OffsetPath
+      { return {PathAndBox {.Box = ToGeometryBox(path.ReferenceBox())}}; });
+    return css::TypedValue<css::specified::OffsetPath>::Create(krys::move(specified));
   }
 
   // MARK: - Serialization

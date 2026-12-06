@@ -26,6 +26,8 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Modules/Masking/Specified/GeometryBox.hpp"
 
 namespace krys::web::css
 {
@@ -41,6 +43,10 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-masking-1/#funcdef-clip-rect
     KRYS_NODISCARD RefPtr<Value> ConsumeClipRectFunction(TokenRange &tokens,
                                                          PropertyParserState &state) noexcept;
+
+    // <geometry-box> = <shape-box> | fill-box | stroke-box | view-box
+    // https://drafts.csswg.org/css-masking-1/#typedef-geometry-box
+    KRYS_NODISCARD Maybe<css::specified::GeometryBox> ConsumeGeometryBox(TokenRange &tokens) noexcept;
 
     // <'clip-path'> = none | <clip-source> | [ <basic-shape> || <geometry-box> ]
     // https://drafts.csswg.org/css-masking-1/#propdef-clip-path

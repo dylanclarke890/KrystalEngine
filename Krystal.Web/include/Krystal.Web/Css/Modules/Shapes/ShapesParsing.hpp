@@ -28,6 +28,8 @@
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Modules/Shapes/Specified/BasicShape.hpp"
 
 namespace krys::web::css
 {
@@ -50,8 +52,9 @@ namespace krys::web::css
 
     // <basic-shape> = <circle()> | <ellipse() | <inset()> | <path()> | <polygon()> | <rect()> | <shape()> |
     // <xywh()> https://drafts.csswg.org/css-shapes/#typedef-basic-shape
-    KRYS_NODISCARD RefPtr<Value> ConsumeBasicShape(TokenRange &tokens, PropertyParserState &state,
-                                                   EnumSet<PathParsingOption> pathParsingOptions) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::BasicShape>
+      ConsumeBasicShape(TokenRange &tokens, PropertyParserState &state,
+                        EnumSet<PathParsingOption> pathParsingOptions) noexcept;
 
     // <path()> = path( <'fill-rule'>? , <string> )
     // https://drafts.csswg.org/css-shapes/#funcdef-basic-shape-path

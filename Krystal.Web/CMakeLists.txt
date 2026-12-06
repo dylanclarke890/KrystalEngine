@@ -723,6 +723,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Masking/Computed/MaskType.hpp
   include/Krystal.Web/Css/Modules/Masking/Computed/PathOperationWrappers.hpp
   include/Krystal.Web/Css/Modules/Masking/MaskingParsing.hpp
+  include/Krystal.Web/Css/Modules/Masking/Specified/ClipPath.hpp
+  include/Krystal.Web/Css/Modules/Masking/Specified/GeometryBox.hpp
   include/Krystal.Web/Css/Modules/MathML/Computed/MathDepth.hpp
   include/Krystal.Web/Css/Modules/MathML/Computed/MathShift.hpp
   include/Krystal.Web/Css/Modules/MathML/Computed/MathStyle.hpp
@@ -746,6 +748,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Motion/Computed/OffsetRotate.hpp
   include/Krystal.Web/Css/Modules/Motion/Computed/RayFunction.hpp
   include/Krystal.Web/Css/Modules/Motion/MotionParsing.hpp
+  include/Krystal.Web/Css/Modules/Motion/Specified/OffsetPath.hpp
   include/Krystal.Web/Css/Modules/Motion/Specified/RayFunction.hpp
   include/Krystal.Web/Css/Modules/Multicol/Computed/ColumnCount.hpp
   include/Krystal.Web/Css/Modules/Multicol/Computed/ColumnFill.hpp
@@ -1145,7 +1148,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Aggregates.hpp
   include/Krystal.Web/Css/Values/AttrValue.hpp
   include/Krystal.Web/Css/Values/BackgroundRepeatValue.hpp
-  include/Krystal.Web/Css/Values/BasicShapeValue.hpp
   include/Krystal.Web/Css/Values/BorderImageSliceValue.hpp
   include/Krystal.Web/Css/Values/BorderImageWidthValue.hpp
   include/Krystal.Web/Css/Values/BoxShadowPropertyValue.hpp
@@ -1184,7 +1186,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/PrimitiveValue.hpp
   include/Krystal.Web/Css/Values/QuadValue.hpp
   include/Krystal.Web/Css/Values/RatioValue.hpp
-  include/Krystal.Web/Css/Values/RayValue.hpp
   include/Krystal.Web/Css/Values/RectValue.hpp
   include/Krystal.Web/Css/Values/ReflectValue.hpp
   include/Krystal.Web/Css/Values/ScrollValue.hpp
@@ -1473,6 +1474,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Masking/Computed/MaskMode.cpp
   src/Css/Modules/Masking/Computed/PathOperationWrappers.cpp
   src/Css/Modules/Masking/MaskingParsing.cpp
+  src/Css/Modules/Masking/Specified/ClipPath.cpp
   src/Css/Modules/MathML/Computed/MathDepth.cpp
   src/Css/Modules/MediaQueries/GenericMediaQueryEvaluator.cpp
   src/Css/Modules/MediaQueries/GenericMediaQueryParser.cpp
@@ -1490,6 +1492,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Motion/Computed/OffsetRotate.cpp
   src/Css/Modules/Motion/Computed/RayFunction.cpp
   src/Css/Modules/Motion/MotionParsing.cpp
+  src/Css/Modules/Motion/Specified/OffsetPath.cpp
   src/Css/Modules/Motion/Specified/RayFunction.cpp
   src/Css/Modules/Multicol/Computed/ColumnCount.cpp
   src/Css/Modules/Multicol/Computed/ColumnWidth.cpp
@@ -1713,7 +1716,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/ToLengthConversionData.cpp
   src/Css/Values/AttrValue.cpp
   src/Css/Values/BackgroundRepeatValue.cpp
-  src/Css/Values/BasicShapeValue.cpp
   src/Css/Values/BorderImageSliceValue.cpp
   src/Css/Values/BorderImageWidthValue.cpp
   src/Css/Values/BoxShadowPropertyValue.cpp
@@ -1750,7 +1752,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/PrimitiveValue.cpp
   src/Css/Values/QuadValue.cpp
   src/Css/Values/RatioValue.cpp
-  src/Css/Values/RayValue.cpp
   src/Css/Values/RectValue.cpp
   src/Css/Values/ReflectValue.cpp
   src/Css/Values/ScrollValue.cpp

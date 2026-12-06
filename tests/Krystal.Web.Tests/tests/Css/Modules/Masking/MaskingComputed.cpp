@@ -4,8 +4,10 @@
 #include "Krystal.Web/Css/Modules/Masking/Computed/ClipPath.hpp"
 #include "Krystal.Web/Css/Modules/Masking/Computed/MaskBorder.hpp"
 #include "Krystal.Web/Css/Modules/Masking/Computed/MaskLayers.hpp"
+#include "Krystal.Web/Css/Modules/Masking/Specified/ClipPath.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
@@ -52,6 +54,20 @@ namespace krys::web::style::tests
   TEST_CASE_METHOD(BuilderFixture, "Style clip-path", "[Style][Values][Masking]")
   {
     CHECK(Convert<css::computed::ClipPath>(PropertyId::ClipPath, u8"none").IsNone());
+
+    SECTION("The value getComputedStyle creates is typed, and converts back to the same value")
+    {
+      for (utf8_stringview text : {u8"none", u8"url(#a)", u8"padding-box", u8"circle(10px)",
+                                   u8"circle(10px) content-box", u8"inset(1px) view-box"})
+      {
+        auto computed = Convert<css::computed::ClipPath>(PropertyId::ClipPath, text);
+        auto created = CreateCSSValue(css::ValuePool::MainThreadPool(), Style, computed);
+        REQUIRE(Is<css::TypedValue<css::specified::ClipPath>>(*created));
+        CHECK(css::tests::CssText(*created) == Serialised(computed));
+        CHECK(Serialised(ConvertCSSValueToStyle<css::computed::ClipPath>(*State, *created))
+              == Serialised(computed));
+      }
+    }
 
     auto box = Convert<css::computed::ClipPath>(PropertyId::ClipPath, u8"padding-box");
     CHECK(box.IsBox());

@@ -8,9 +8,11 @@
 #include "Krystal.Web/Css/Modules/Motion/Computed/OffsetPath.hpp"
 #include "Krystal.Web/Css/Modules/Motion/Computed/OffsetPosition.hpp"
 #include "Krystal.Web/Css/Modules/Motion/Computed/OffsetRotate.hpp"
+#include "Krystal.Web/Css/Modules/Motion/Specified/OffsetPath.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Rendering/MotionPath.hpp"
@@ -45,6 +47,20 @@ namespace krys::web::style::tests
     CHECK(none.IsNone());
     CHECK_FALSE(none.AffectedByTransformOrigin());
     CHECK_FALSE(TryPath(none, MotionData()));
+
+    SECTION("The value getComputedStyle creates is typed, and converts back to the same value")
+    {
+      for (utf8_stringview text : {u8"none", u8"url(#p)", u8"padding-box", u8"ray(90deg)",
+                                   u8"ray(90deg) padding-box", u8"circle(10px) content-box"})
+      {
+        auto computed = Convert<css::computed::OffsetPath>(PropertyId::OffsetPath, text);
+        auto created = CreateCSSValue(css::ValuePool::MainThreadPool(), Style, computed);
+        REQUIRE(Is<css::TypedValue<css::specified::OffsetPath>>(*created));
+        CHECK(css::tests::CssText(*created) == Serialised(computed));
+        CHECK(Serialised(ConvertCSSValueToStyle<css::computed::OffsetPath>(*State, *created))
+              == Serialised(computed));
+      }
+    }
 
     SECTION("ray()")
     {

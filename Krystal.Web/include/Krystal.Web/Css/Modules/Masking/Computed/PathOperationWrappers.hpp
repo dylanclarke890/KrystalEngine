@@ -28,6 +28,8 @@
 
 #include "Krystal.Core/Memory/PointerComparison.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Modules/Masking/Specified/GeometryBox.hpp"
 #include "Krystal.Web/Rendering/PathOperation.hpp"
 
 namespace krys::web::css::computed
@@ -35,15 +37,14 @@ namespace krys::web::css::computed
   struct OffsetPath;
 }
 
+namespace krys::web::css::specified
+{
+  struct Url;
+}
+
 namespace krys::web::css::computed
 {
   struct ClipPath;
-
-  enum class SupportRayPathOperation : bool
-  {
-    No,
-    Yes,
-  };
 
   // <ray-path> = <ray()> || <coord-box>
   struct RayPath
@@ -258,30 +259,16 @@ namespace krys::web::style
 {
   // MARK: - Conversion
 
-  // Shared Converter for both ClipPath and OffsetPath
-  template <>
-  struct CSSValueConversion<RefPtr<PathOperation>>
-  {
-    KRYS_NODISCARD RefPtr<PathOperation> operator()(BuilderState &, const css::Value &,
-                                                    css::computed::SupportRayPathOperation) noexcept;
-  };
+  /// @brief The reference box a `<geometry-box>` names.
+  KRYS_NODISCARD CSSBoxType ToCSSBoxType(const css::specified::GeometryBox &box) noexcept;
 
-  // `RayPath` is special-cased to return a `css::RayValue`.
-  template <>
-  struct CSSValueCreation<css::computed::RayPath>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::RayPath &) noexcept;
-  };
+  /// @brief The `<geometry-box>` naming @p box, or none for `CSSBoxType::BoxMissing`.
+  KRYS_NODISCARD Maybe<css::specified::GeometryBox> ToGeometryBox(CSSBoxType box) noexcept;
 
-  // `BasicShapePath` is special-cased to handle non-standard `PathConversion` argument.
-  template <>
-  struct CSSValueCreation<css::computed::BasicShapePath>
-  {
-    KRYS_NODISCARD Ref<css::Value>
-      operator()(css::ValuePool &, const RenderStyle &, const css::computed::BasicShapePath &,
-                 css::computed::PathConversion = css::computed::PathConversion::None) noexcept;
-  };
+  /// @brief The path of a `<url>` referencing an SVG element in the tree scope of @p state's element.
+  // FIXME: References aren't hooked up to support remote URLs yet, so only document-local ones work.
+  KRYS_NODISCARD Ref<PathOperation> ReferencePathOperationFor(BuilderState &state,
+                                                              const css::specified::Url &url) noexcept;
 
   // MARK: - Serialization
 

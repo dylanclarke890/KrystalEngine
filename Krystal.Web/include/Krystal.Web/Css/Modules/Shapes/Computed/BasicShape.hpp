@@ -85,21 +85,6 @@ namespace krys::web::style
       operator()(const css::specified::BasicShape &, const BuilderState &, Maybe<float> zoom = 1.0f) noexcept;
   };
 
-  template <>
-  struct CSSValueCreation<css::computed::BasicShape>
-  {
-    KRYS_NODISCARD Ref<css::Value>
-      operator()(css::ValuePool &, const RenderStyle &, const css::computed::BasicShape &,
-                 css::computed::PathConversion = css::computed::PathConversion::None) noexcept;
-  };
-
-  template <>
-  struct CSSValueConversion<css::computed::BasicShape>
-  {
-    KRYS_NODISCARD css::computed::BasicShape operator()(BuilderState &, const css::Value &,
-                                                        Maybe<float> zoom = 1.0f) noexcept;
-  };
-
   // MARK: - Serialization
 
   template <>

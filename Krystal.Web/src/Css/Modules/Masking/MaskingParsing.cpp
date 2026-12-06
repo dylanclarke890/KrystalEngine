@@ -28,6 +28,7 @@
 #include "Krystal.Web/Css/Modules/Borders/BordersParsing.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderImage.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Modules/Masking/Specified/ClipPath.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/ShapesParsing.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
@@ -42,6 +43,7 @@
 #include "Krystal.Web/Css/Values/PositionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/RectValue.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
 
@@ -105,76 +107,70 @@ namespace krys::web::css::parse_property
       SideValues {krys::move(top), krys::move(right), krys::move(bottom), krys::move(left)});
   }
 
+  Maybe<css::specified::GeometryBox> ConsumeGeometryBox(TokenRange &tokens) noexcept
+  {
+    auto keyword =
+      ConsumeIdentRaw<ValueId::ContentBox, ValueId::PaddingBox, ValueId::BorderBox, ValueId::MarginBox,
+                      ValueId::FillBox, ValueId::StrokeBox, ValueId::ViewBox>(tokens);
+    if (!keyword)
+    {
+      return null;
+    }
+    switch (*keyword)
+    {
+      case ValueId::ContentBox: return css::specified::GeometryBox {keywords::ContentBox {}};
+      case ValueId::PaddingBox: return css::specified::GeometryBox {keywords::PaddingBox {}};
+      case ValueId::BorderBox:  return css::specified::GeometryBox {keywords::BorderBox {}};
+      case ValueId::MarginBox:  return css::specified::GeometryBox {keywords::MarginBox {}};
+      case ValueId::FillBox:    return css::specified::GeometryBox {keywords::FillBox {}};
+      case ValueId::StrokeBox:  return css::specified::GeometryBox {keywords::StrokeBox {}};
+      default:                  return css::specified::GeometryBox {keywords::ViewBox {}};
+    }
+  }
+
   RefPtr<Value> ConsumeClipPath(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <'clip-path'> = none | <clip-source> | [ <basic-shape> || <geometry-box> ]
     // <clip-source> = <url>
     // https://drafts.csswg.org/css-masking-1/#propdef-clip-path
+    using ClipPathValue = TypedValue<css::specified::ClipPath>;
 
-    if (tokens.Peek().ValueId() == ValueId::None)
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return ConsumeIdent(tokens);
+      return ClipPathValue::Create({keywords::None {}});
     }
 
-    if (auto url = ConsumeUrl(tokens, state, {}))
+    if (auto url = ConsumeUrlRaw(tokens, state, {}))
     {
-      return url;
+      return ClipPathValue::Create({krys::move(*url)});
     }
 
-    RefPtr<Value> shape;
-    RefPtr<Value> box;
-
-    auto ConsumeShape = [&]() -> bool
-    {
-      if (shape)
-      {
-        return false;
-      }
-
-      shape = ConsumeBasicShape(tokens, state, {});
-      return !!shape;
-    };
-
-    auto ConsumeBox = [&]() -> bool
-    {
-      if (box)
-      {
-        return false;
-      }
-
-      box = PropertyParsing::ConsumeGeometryBox(tokens);
-      return !!box;
-    };
-
+    Maybe<css::specified::BasicShape> shape;
+    Maybe<css::specified::GeometryBox> box;
     while (!tokens.IsAtEnd())
     {
-      if (ConsumeShape() || ConsumeBox())
+      if (!shape && (shape = ConsumeBasicShape(tokens, state, {})))
       {
         continue;
       }
-
+      if (!box && (box = ConsumeGeometryBox(tokens)))
+      {
+        continue;
+      }
       break;
     }
-
-    bool hasShape = !!shape;
-
-    ValueListBuilder list;
-    if (shape)
-    {
-      list.push_back(krys::move(shape));
-    }
-    // Default value is border-box.
-    if (box && (box->ValueId() != ValueId::BorderBox || !hasShape))
-    {
-      list.push_back(krys::move(box));
-    }
-
-    if (list.empty())
+    if (!shape && !box)
     {
       return nullptr;
     }
 
-    return ValueList::CreateSpaceSeparated(krys::move(list));
+    // border-box is the default beside a shape.
+    if (shape && box && HoldsAlternative<keywords::BorderBox>(*box))
+    {
+      box = null;
+    }
+    return ClipPathValue::Create(
+      {css::specified::ClipPath::ShapeAndBox {.Shape = krys::move(shape), .Box = krys::move(box)}});
   }
 
   bool ConsumeMaskShorthand(TokenRange &tokens, PropertyParserState &state,
