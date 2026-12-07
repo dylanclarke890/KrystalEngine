@@ -742,7 +742,8 @@ namespace krys::web::css::parse_property
   }
 
   bool ConsumeGridShorthand(TokenRange &tokens, PropertyParserState &state,
-                            const PropertyShorthand &shorthand, PropertyParserResult &result) noexcept
+                            KRYS_MAYBE_UNUSED const PropertyShorthand &shorthand,
+                            PropertyParserResult &result) noexcept
   {
     krys_debug_assert(shorthand.Size() == 6);
 
