@@ -24,4 +24,5 @@ namespace krys::web::css
   extern template class TypedValue<specified::PrimitiveLengthPercentage<NonNegative>>;
   extern template class TypedValue<specified::PrimitiveLengthPercentage<NonNegativeUnzoomed>>;
   extern template class TypedValue<specified::PrimitiveLengthPercentageOrAuto<AllUnzoomed>>;
+  extern template class TypedValue<specified::PrimitiveLengthPercentageOrAuto<NonNegative>>;
 }

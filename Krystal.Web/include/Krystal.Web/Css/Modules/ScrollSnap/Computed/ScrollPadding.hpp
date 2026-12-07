@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveLengthPercentage.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 
@@ -38,6 +39,9 @@ namespace krys::web::css::computed
   {
     using Base::Base;
   };
+
+  template <>
+  constexpr bool LengthWrapperParsesTyped<ScrollPaddingEdge> = true;
 
   // <'scroll-padding'> = [ auto | <length-percentage [0,∞]> ]{1,4}
   // https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-padding

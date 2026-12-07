@@ -7393,7 +7393,10 @@
         "render-style-storage-path": ["_svgStyle", "LayoutData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGRadiusComponent",
-        "parser-grammar": "auto | <length-percentage [0,inf]>"
+        "parser-function": "ConsumePrimitiveLengthPercentageOrAuto<NonNegative>",
+        "parser-grammar": "auto | <length-percentage [0,inf]>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "svg",
@@ -7408,7 +7411,10 @@
         "render-style-storage-path": ["_svgStyle", "LayoutData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGRadiusComponent",
-        "parser-grammar": "auto | <length-percentage [0,inf]>"
+        "parser-function": "ConsumePrimitiveLengthPercentageOrAuto<NonNegative>",
+        "parser-grammar": "auto | <length-percentage [0,inf]>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "svg",
@@ -10206,7 +10212,10 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::TextUnderlineOffset",
-        "parser-grammar": "auto | <length-percentage>"
+        "parser-function": "ConsumePrimitiveLengthPercentageOrAuto<AllUnzoomed>",
+        "parser-grammar": "auto | <length-percentage>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-text-decor",
@@ -10850,7 +10859,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollPaddingEdge",
-        "parser-grammar": "auto | <length-percentage [0,inf]>"
+        "parser-function": "ConsumePrimitiveLengthPercentageOrAuto<NonNegative>",
+        "parser-grammar": "auto | <length-percentage [0,inf]>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-scroll-snap",
@@ -10875,7 +10887,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollPaddingEdge",
-        "parser-grammar": "auto | <length-percentage [0,inf]>"
+        "parser-function": "ConsumePrimitiveLengthPercentageOrAuto<NonNegative>",
+        "parser-grammar": "auto | <length-percentage [0,inf]>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-scroll-snap",
@@ -10900,7 +10915,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollPaddingEdge",
-        "parser-grammar": "auto | <length-percentage [0,inf]>"
+        "parser-function": "ConsumePrimitiveLengthPercentageOrAuto<NonNegative>",
+        "parser-grammar": "auto | <length-percentage [0,inf]>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-scroll-snap",
@@ -10925,7 +10943,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollPaddingEdge",
-        "parser-grammar": "auto | <length-percentage [0,inf]>"
+        "parser-function": "ConsumePrimitiveLengthPercentageOrAuto<NonNegative>",
+        "parser-grammar": "auto | <length-percentage [0,inf]>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-scroll-snap",
@@ -10943,7 +10964,10 @@
           "name": "scroll-padding",
           "resolver": "inline-start"
         },
-        "parser-grammar": "auto | <length-percentage [0,inf]>"
+        "parser-function": "ConsumePrimitiveLengthPercentageOrAuto<NonNegative>",
+        "parser-grammar": "auto | <length-percentage [0,inf]>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-scroll-snap",
@@ -10961,7 +10985,10 @@
           "name": "scroll-padding",
           "resolver": "block-start"
         },
-        "parser-grammar": "auto | <length-percentage [0,inf]>"
+        "parser-function": "ConsumePrimitiveLengthPercentageOrAuto<NonNegative>",
+        "parser-grammar": "auto | <length-percentage [0,inf]>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-scroll-snap",
@@ -10979,7 +11006,10 @@
           "name": "scroll-padding",
           "resolver": "inline-end"
         },
-        "parser-grammar": "auto | <length-percentage [0,inf]>"
+        "parser-function": "ConsumePrimitiveLengthPercentageOrAuto<NonNegative>",
+        "parser-grammar": "auto | <length-percentage [0,inf]>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-scroll-snap",
@@ -10997,7 +11027,10 @@
           "name": "scroll-padding",
           "resolver": "block-end"
         },
-        "parser-grammar": "auto | <length-percentage [0,inf]>"
+        "parser-function": "ConsumePrimitiveLengthPercentageOrAuto<NonNegative>",
+        "parser-grammar": "auto | <length-percentage [0,inf]>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-scroll-snap",

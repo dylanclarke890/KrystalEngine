@@ -9,4 +9,5 @@ namespace krys::web::css
   template class TypedValue<specified::PrimitiveLengthPercentage<NonNegative>>;
   template class TypedValue<specified::PrimitiveLengthPercentage<NonNegativeUnzoomed>>;
   template class TypedValue<specified::PrimitiveLengthPercentageOrAuto<AllUnzoomed>>;
+  template class TypedValue<specified::PrimitiveLengthPercentageOrAuto<NonNegative>>;
 }

@@ -17,4 +17,10 @@ namespace krys::web::css::parse_property
   template <auto R = All>
   KRYS_NODISCARD RefPtr<Value> ConsumePrimitiveLengthPercentage(TokenRange &tokens,
                                                                 PropertyParserState &state) noexcept;
+
+  /// @brief A property's `auto | <length-percentage>` in range @p R, as its typed specified value.
+  /// @note Instantiated for `AllUnzoomed` and `NonNegative`.
+  template <auto R = All>
+  KRYS_NODISCARD RefPtr<Value> ConsumePrimitiveLengthPercentageOrAuto(TokenRange &tokens,
+                                                                      PropertyParserState &state) noexcept;
 }

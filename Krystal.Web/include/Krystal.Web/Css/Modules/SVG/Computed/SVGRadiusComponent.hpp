@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveLengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {
@@ -42,6 +43,9 @@ namespace krys::web::css::computed
       return HoldsAlternative<css::keywords::Auto>();
     }
   };
+
+  template <>
+  constexpr bool LengthWrapperParsesTyped<SVGRadiusComponent> = true;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGRadiusComponent)

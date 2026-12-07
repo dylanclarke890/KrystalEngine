@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveLengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {
@@ -43,6 +44,9 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD float Resolve(const RenderStyle &, float autoValue = 0.0f) const noexcept;
   };
+
+  template <>
+  constexpr bool LengthWrapperParsesTyped<TextUnderlineOffset> = true;
 }
 
 namespace krys::web::style

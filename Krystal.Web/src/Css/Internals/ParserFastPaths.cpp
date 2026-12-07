@@ -929,6 +929,11 @@ namespace krys::web::css
         {
           return create(std::type_identity<css::specified::PreferredSize> {});
         }
+        case PropertyId::Rx:
+        case PropertyId::Ry:
+        {
+          return create(std::type_identity<css::specified::PrimitiveLengthPercentageOrAuto<NonNegative>> {});
+        }
         case PropertyId::R:
         case PropertyId::ShapeMargin:
         {

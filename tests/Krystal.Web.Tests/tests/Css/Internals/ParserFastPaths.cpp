@@ -197,7 +197,7 @@ namespace krys::web::css::tests
            {PropertyId::Top, PropertyId::InsetInlineStart, PropertyId::MarginTop, PropertyId::MarginInlineEnd,
             PropertyId::PaddingLeft, PropertyId::PaddingBlockEnd, PropertyId::R, PropertyId::ShapeMargin,
             PropertyId::Cx, PropertyId::Y, PropertyId::Width, PropertyId::MinHeight, PropertyId::InlineSize,
-            PropertyId::FontSize})
+            PropertyId::Rx, PropertyId::FontSize})
       {
         for (utf8_stringview text : {u8"10px", u8"50%", u8"0"})
         {
