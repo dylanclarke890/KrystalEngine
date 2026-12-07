@@ -26,8 +26,8 @@
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/SpecifiedKeyword.hpp"
 #include "Krystal.Web/Css/Properties/KeywordValues.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedKeyword.hpp"
 
 namespace krys::web::style
 {

@@ -26,8 +26,8 @@
 
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Css/Modules/MediaQueries/GenericMediaQueryTypes.hpp"
-#include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
-#include "Krystal.Web/Css/Values/ValueId.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ToLengthConversionData.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 
 namespace krys::web::css::mq

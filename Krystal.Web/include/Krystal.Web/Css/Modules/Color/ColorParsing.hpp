@@ -32,7 +32,7 @@
 #include "Krystal.Web/Css/Modules/Color/Specified/ColorOrAuto.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/OpacityValue.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Values/ValueId.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ValueId.hpp"
 
 namespace krys
 {

@@ -28,9 +28,9 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/NoConversionDataRequiredTag.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/SymbolTable.hpp"
-#include "Krystal.Web/Css/Values/NoConversionDataRequiredTag.hpp"
-#include "Krystal.Web/Css/Values/Types.hpp"
 #include <tuple>
 #include <utility>
 

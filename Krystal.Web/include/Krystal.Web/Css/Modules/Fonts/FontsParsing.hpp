@@ -43,8 +43,8 @@
 #include "Krystal.Web/Css/Modules/Fonts/Specified/FontVariantAlternates.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/Specified/FontVariationSettings.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/Specified/UnicodeRanges.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/ValueId.hpp"
 #include "Krystal.Web/Graphics/Fonts/SystemFonts.hpp"
 
 namespace krys::web::css::specified

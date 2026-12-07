@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Css/Modules/Fonts/FontSizeFunctions.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Css/Values/ValueId.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSizeAdjust.hpp"

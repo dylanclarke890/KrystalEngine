@@ -31,8 +31,8 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSGroupingRule.hpp"
-#include "Krystal.Web/Css/Rules/Rule.hpp"
 
 namespace krys::web
 {

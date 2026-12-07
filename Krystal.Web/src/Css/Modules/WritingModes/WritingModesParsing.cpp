@@ -1,12 +1,12 @@
 ﻿#include "Krystal.Web/Css/Modules/WritingModes/WritingModesParsing.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumbers.hpp"
 #include "Krystal.Web/Css/Modules/Values/UnitType.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Values/ValueId.hpp"
 
 namespace krys::web::css::parse_property
 {

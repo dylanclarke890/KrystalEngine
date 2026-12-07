@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Masking/Specified/MaskLayerKeywords.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedKeyword.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/SpecifiedKeyword.hpp"
 
 namespace krys::web::style
 {

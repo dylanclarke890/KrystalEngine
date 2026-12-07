@@ -31,8 +31,8 @@
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSStyleValueFactory.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web
 {

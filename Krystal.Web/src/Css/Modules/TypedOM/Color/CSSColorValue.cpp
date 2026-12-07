@@ -41,10 +41,10 @@
 #include "Krystal.Web/Css/Modules/TypedOM/Color/CSSOKLCH.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/Color/CSSRGB.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnitValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/UnitType.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 
 namespace krys::web

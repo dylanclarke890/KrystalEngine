@@ -35,11 +35,11 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ToLengthConversionData.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Ratio.hpp"
 #include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
-#include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
-#include "Krystal.Web/Css/Values/ValueId.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 
 namespace krys::web

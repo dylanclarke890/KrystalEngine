@@ -33,6 +33,7 @@
 #include "Krystal.Web/Css/Modules/Transforms/Specified/Scale.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/Specified/Translate.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/LengthDefinitions.hpp"
@@ -47,7 +48,6 @@
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 namespace krys::web::css::parse_property

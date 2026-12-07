@@ -32,7 +32,7 @@
 #include "Krystal.Web/Css/Modules/Grid/Specified/GridLine.hpp"
 #include "Krystal.Web/Css/Modules/Grid/Specified/GridTemplateList.hpp"
 #include "Krystal.Web/Css/Modules/Grid/Specified/GridTrackSizes.hpp"
-#include "Krystal.Web/Css/Values/ValueId.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ValueId.hpp"
 
 namespace krys::web::css::specified
 {

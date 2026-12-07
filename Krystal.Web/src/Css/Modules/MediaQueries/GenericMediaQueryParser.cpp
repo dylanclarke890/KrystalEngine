@@ -28,6 +28,7 @@
 #include "Krystal.Web/Css/Modules/CSSOM/IsImportant.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/IntegerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/LengthDefinitions.hpp"
@@ -40,7 +41,6 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/Ratio.hpp"
 #include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableParser.hpp"
-#include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 
 namespace krys::web::css::mq
 {

@@ -29,7 +29,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextDecorationLine.hpp"
-#include "Krystal.Web/Css/Values/ValueIdMappings.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ValueIdMappings.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 

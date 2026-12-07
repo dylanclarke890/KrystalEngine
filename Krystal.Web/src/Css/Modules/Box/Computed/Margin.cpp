@@ -31,7 +31,7 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/SpecifiedType.hpp"
 
 namespace krys::web::style
 {

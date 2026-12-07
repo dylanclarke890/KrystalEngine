@@ -29,8 +29,8 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/CSSLayerStatementRule.hpp"
 #include "Krystal.Core/Assert.hpp"
+#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/CSSLayerBlockRule.hpp"
-#include "Krystal.Web/Css/Rules/Rule.hpp"
 
 namespace krys::web
 {

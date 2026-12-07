@@ -2,6 +2,7 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
 #include "Krystal.Web/Css/Internals/Rules/RuleData.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSRuleList.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSStyleProperties.hpp"
@@ -13,8 +14,7 @@
 #include "Krystal.Web/Css/Modules/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/DeclaredStylePropertyMap.hpp"
-#include "Krystal.Web/Css/Rules/Rule.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 
 namespace krys::web

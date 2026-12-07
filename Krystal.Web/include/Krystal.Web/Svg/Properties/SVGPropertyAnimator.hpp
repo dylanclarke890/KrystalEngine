@@ -28,7 +28,7 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Extractor/Extractor.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Properties/SVGAttributeAnimator.hpp"
 #include <utility>

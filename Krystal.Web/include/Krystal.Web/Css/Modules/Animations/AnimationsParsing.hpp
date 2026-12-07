@@ -30,7 +30,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Values/ValueId.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ValueId.hpp"
 
 namespace krys::web::css::specified
 {

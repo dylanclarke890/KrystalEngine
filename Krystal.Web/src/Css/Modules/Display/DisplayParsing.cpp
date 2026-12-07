@@ -26,9 +26,9 @@
 #include "Krystal.Web/Css/Modules/Display/DisplayParsing.hpp"
 #include "Krystal.Web/Css/Modules/Display/Specified/Display.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/KeywordVariant.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/KeywordVariant.hpp"
 
 namespace krys::web::css::parse_property
 {

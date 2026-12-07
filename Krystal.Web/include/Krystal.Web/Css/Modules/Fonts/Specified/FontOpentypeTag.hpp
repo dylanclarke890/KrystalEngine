@@ -2,7 +2,7 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Text/FontTag.hpp"
-#include "Krystal.Web/Css/Values/Types.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/Types.hpp"
 
 namespace krys::web::css::specified
 {

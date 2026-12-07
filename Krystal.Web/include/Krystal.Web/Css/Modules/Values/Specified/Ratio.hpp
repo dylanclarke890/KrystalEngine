@@ -24,10 +24,10 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Values/Internals/Aggregates.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Types.hpp"
 
 namespace krys::web::css::specified
 {

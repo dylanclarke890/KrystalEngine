@@ -31,9 +31,9 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontTechnology.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/Aggregates.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
-#include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceHandle.hpp"
 
 namespace krys::web

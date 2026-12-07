@@ -5,12 +5,12 @@
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Modules/UI/InternalAutoBase.hpp"
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Modules/Variables/PendingSubstitution.hpp"
 #include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableReference.hpp"
-#include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Css/Values/ValueId.hpp"
 
 namespace krys::web::css
 {

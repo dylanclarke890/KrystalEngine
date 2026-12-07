@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Web/Css/Modules/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/IntegerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp"
@@ -20,7 +21,6 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericVariant.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumericOrKeyword.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 
 namespace krys::web::css::parse_property
 {

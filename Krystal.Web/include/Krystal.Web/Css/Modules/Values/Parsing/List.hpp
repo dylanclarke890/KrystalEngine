@@ -29,9 +29,9 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/Aggregates.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include <limits>
 
 namespace krys::web::css

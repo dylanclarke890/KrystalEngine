@@ -34,6 +34,7 @@
 #include "Krystal.Web/Css/Modules/Motion/Specified/RayFunction.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/ShapesParsing.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
@@ -44,7 +45,6 @@
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 
 namespace krys::web::css::parse_property
 {

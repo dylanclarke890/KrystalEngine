@@ -173,8 +173,12 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Internals/ParserFastPaths.cpp
   tests/Css/Internals/ResolveForDocument.cpp
   tests/Css/Internals/Resolver.cpp
+  tests/Css/Internals/Rules/CounterStyleRule.cpp
+  tests/Css/Internals/Rules/DescriptorRules.cpp
+  tests/Css/Internals/Rules/KeyframesRule.cpp
   tests/Css/Internals/Rules/MatchedDeclarationsCache.cpp
   tests/Css/Internals/Rules/MatchResultCache.cpp
+  tests/Css/Internals/Rules/Rule.cpp
   tests/Css/Internals/Rules/RuleSet.cpp
   tests/Css/Internals/Rules/StyleSheetContentsCache.cpp
   tests/Css/Internals/Rules/UserAgentStyle.cpp
@@ -192,7 +196,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Animations/AnimationsComputed.cpp
   tests/Css/Modules/Animations/AnimationsParsing.cpp
   tests/Css/Modules/Animations/CSSKeyframesRule.cpp
-  tests/Css/Modules/Animations/KeyframesRule.cpp
   tests/Css/Modules/Backgrounds/BackgroundsComputed.cpp
   tests/Css/Modules/Backgrounds/BackgroundsParsing.cpp
   tests/Css/Modules/Borders/BorderRadiusSpecified.cpp
@@ -231,7 +234,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Content/ContentComputed.cpp
   tests/Css/Modules/Content/ContentParsing.cpp
   tests/Css/Modules/CounterStyles/CounterStyle.cpp
-  tests/Css/Modules/CounterStyles/CounterStyleRule.cpp
   tests/Css/Modules/CounterStyles/CounterStylesComputed.cpp
   tests/Css/Modules/CounterStyles/CounterStylesParsing.cpp
   tests/Css/Modules/CounterStyles/CSSCounterStyleRule.cpp
@@ -366,6 +368,12 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Values/Computed/Position.cpp
   tests/Css/Modules/Values/Computed/PrimitiveNumeric.cpp
   tests/Css/Modules/Values/Computed/Url.cpp
+  tests/Css/Modules/Values/Internals/Aggregates.cpp
+  tests/Css/Modules/Values/Internals/Indirect.cpp
+  tests/Css/Modules/Values/Internals/SideValues.cpp
+  tests/Css/Modules/Values/Internals/SpecifiedType.cpp
+  tests/Css/Modules/Values/Internals/Types.cpp
+  tests/Css/Modules/Values/Internals/ValueIdMappings.cpp
   tests/Css/Modules/Values/Interpolation/Interpolation.cpp
   tests/Css/Modules/Values/NumericRaw.cpp
   tests/Css/Modules/Values/Parsing/Attr.cpp
@@ -412,14 +420,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Geometry/DOMQuad.cpp
   tests/Geometry/DOMRectList.cpp
   tests/Css/Properties/PropertyQueries.cpp
-  tests/Css/Rules/DescriptorRules.cpp
-  tests/Css/Rules/Rule.cpp
-  tests/Css/Values/Aggregates.cpp
-  tests/Css/Values/Indirect.cpp
-  tests/Css/Values/ValueIdMappings.cpp
-  tests/Css/Values/SideValues.cpp
-  tests/Css/Values/SpecifiedType.cpp
-  tests/Css/Values/Types.cpp
   tests/ResizeObserver/ResizeObserver.cpp
 )
 

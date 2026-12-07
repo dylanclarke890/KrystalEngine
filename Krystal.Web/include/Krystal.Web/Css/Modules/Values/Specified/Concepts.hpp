@@ -27,8 +27,8 @@
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/Concepts.hpp"
 #include "Krystal.Web/Css/Modules/Values/Range.hpp"
-#include "Krystal.Web/Css/Values/Concepts.hpp"
 #include <tuple>
 
 namespace krys::web::css

@@ -2,11 +2,11 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
+#include "Krystal.Web/Css/Internals/Rules/RuleType.hpp"
 #include "Krystal.Web/Css/Modules/PropertiesValuesApi/CustomPropertySyntax.hpp"
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Variables/Computed/CustomProperty.hpp"
-#include "Krystal.Web/Css/Rules/RuleType.hpp"
-#include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
 #include <string>
 
 namespace krys::web::css::tests

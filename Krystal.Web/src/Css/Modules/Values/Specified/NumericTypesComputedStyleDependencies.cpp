@@ -23,8 +23,8 @@
  */
 
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
 #include <algorithm>
 
 namespace krys::web::css

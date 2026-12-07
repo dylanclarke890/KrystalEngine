@@ -2,9 +2,9 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
+#include "Krystal.Web/Css/Internals/Rules/CounterStyleRule.hpp"
 #include "Krystal.Web/Css/Internals/Rules/UserAgentStyle.hpp"
 #include "Krystal.Web/Css/Modules/CounterStyles/CounterStyleRegistry.hpp"
-#include "Krystal.Web/Css/Modules/CounterStyles/CounterStyleRule.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StyleSheetContents.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 

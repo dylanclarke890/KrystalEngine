@@ -24,9 +24,9 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Concepts.hpp"
 #include "Krystal.Web/Css/Modules/Values/Units.hpp"
-#include "Krystal.Web/Css/Values/Types.hpp"
 
 // What properties does this value rely on (eg, font-size for em units)?
 namespace krys::web::css

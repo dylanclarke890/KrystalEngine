@@ -5,7 +5,7 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/Calc/Value.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/PrimitiveNumericOrKeyword.hpp"
-#include "Krystal.Web/Css/Values/ValueId.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ValueId.hpp"
 
 namespace krys::web::style::tests
 {

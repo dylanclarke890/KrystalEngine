@@ -3,13 +3,13 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/CalcTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/Calc/Value.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/NoConversionDataRequiredTag.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Modules/Values/NumericCategory.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Modules/Values/UnitType.hpp"
 #include "Krystal.Web/Css/Modules/Viewport/ZoomPrimitives.hpp"
-#include "Krystal.Web/Css/Values/NoConversionDataRequiredTag.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 
 namespace krys::web::css::specified::calc::tests
 {

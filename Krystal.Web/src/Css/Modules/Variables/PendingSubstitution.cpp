@@ -24,10 +24,10 @@
  */
 
 #include "Krystal.Web/Css/Modules/Variables/PendingSubstitution.hpp"
+#include "Krystal.Web/Css/Internals/Rules/RuleType.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/Builder.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/ParsedPropertyList.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
-#include "Krystal.Web/Css/Rules/RuleType.hpp"
 #include <algorithm>
 
 namespace krys::web::css

@@ -31,9 +31,9 @@
 #include "Krystal.Web/Css/Modules/Color/ColorDescriptors.hpp"
 #include "Krystal.Web/Css/Modules/Color/PlatformColorResolutionState.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/AbsoluteColorResolver.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Types.hpp"
 
 namespace krys::web::css::specified
 {

@@ -36,7 +36,7 @@
 #include "Krystal.Web/Css/Modules/Color/Specified/HexColor.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/KeywordColor.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/ResolvedColor.hpp"
-#include "Krystal.Web/Css/Values/Types.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/Types.hpp"
 
 namespace krys::web::css::specified
 {

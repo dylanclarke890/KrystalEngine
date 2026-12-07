@@ -1,8 +1,8 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Types.hpp"
-#include "Krystal.Web/Css/Values/ValueId.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/Types.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ValueId.hpp"
 
 namespace krys::web::css::specified
 {
@@ -10,6 +10,6 @@ namespace krys::web::css::specified
   // <shape-box> = <visual-box> | margin-box
   // <visual-box> = content-box | padding-box | border-box
   // https://drafts.csswg.org/css-masking-1/#typedef-geometry-box
-  using GeometryBox = Variant<keywords::ContentBox, keywords::PaddingBox, keywords::BorderBox, keywords::MarginBox,
-                              keywords::FillBox, keywords::StrokeBox, keywords::ViewBox>;
+  using GeometryBox = Variant<keywords::ContentBox, keywords::PaddingBox, keywords::BorderBox,
+                              keywords::MarginBox, keywords::FillBox, keywords::StrokeBox, keywords::ViewBox>;
 }

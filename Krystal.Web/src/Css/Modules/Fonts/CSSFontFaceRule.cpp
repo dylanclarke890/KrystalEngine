@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Css/Modules/Fonts/CSSFontFaceRule.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/CSSFontFaceDescriptors.hpp"
-#include "Krystal.Web/Css/Rules/Rule.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 
 namespace krys::web
 {

@@ -2,9 +2,9 @@
 
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Types.hpp"
-#include "Krystal.Web/Css/Values/ValueId.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/Types.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ValueId.hpp"
 
 namespace krys::web::css::specified
 {

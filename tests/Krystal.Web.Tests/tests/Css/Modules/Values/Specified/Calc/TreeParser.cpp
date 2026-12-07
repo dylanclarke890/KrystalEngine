@@ -5,6 +5,8 @@
 #include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/NoConversionDataRequiredTag.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/NumericCategory.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserOptions.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
@@ -12,8 +14,6 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Value.hpp"
-#include "Krystal.Web/Css/Values/NoConversionDataRequiredTag.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include <cmath>
 #include <string>
 

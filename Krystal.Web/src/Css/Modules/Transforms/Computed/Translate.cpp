@@ -31,7 +31,7 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
-#include "Krystal.Web/Css/Values/ValueIdMappings.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ValueIdMappings.hpp"
 
 namespace krys::web::css::computed
 {

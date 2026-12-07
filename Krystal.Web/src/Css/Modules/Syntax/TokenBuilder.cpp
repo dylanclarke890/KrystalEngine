@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Css/Modules/Syntax/TokenBuilder.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
+#include "Krystal.Text/Encodings/Decode.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/NumericValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/UnitType.hpp"
 #include <cmath>

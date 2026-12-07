@@ -5501,7 +5501,7 @@ class GenerateInitialValues:
                 headers=[
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
                     "Krystal.Web/Css/Modules/Values/UnitType.hpp",
-                    "Krystal.Web/Css/Values/ValueId.hpp",
+                    "Krystal.Web/Css/Modules/Values/Internals/ValueId.hpp",
                     "Krystal.Core/Types/Variant.hpp",
                 ],
             )
@@ -5599,8 +5599,8 @@ class GeneratePropertyId:
                 generator_name=GENERATOR_NAME,
                 headers=[
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
-                    "Krystal.Web/Css/Values/ValueId.hpp",
-                    "Krystal.Web/Css/Values/ValueSeparator.hpp",
+                    "Krystal.Web/Css/Modules/Values/Internals/ValueId.hpp",
+                    "Krystal.Web/Css/Modules/Values/Internals/ValueSeparator.hpp",
                     "Krystal.Core/Containers/Span.hpp",
                     "Krystal.Core/Types/Maybe.hpp",
                 ],
@@ -6151,7 +6151,7 @@ class GeneratePropertyId:
                 generator_name=GENERATOR_NAME,
                 headers=[
                     "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp",
-                    "Krystal.Web/Css/Values/ValueId.hpp",
+                    "Krystal.Web/Css/Modules/Values/Internals/ValueId.hpp",
                     "Krystal.Web/Page/Settings.hpp",
                     "Krystal.Core/Strings/ASCII.hpp",
                     "Krystal.Core/Containers/SmallList.hpp",
@@ -6702,9 +6702,9 @@ class GeneratePropertyParsing:
                 generator_name=GENERATOR_NAME,
                 headers=[
                     "Krystal.Core/Types/Variant.hpp",
-                    "Krystal.Web/Css/Values/SpecifiedType.hpp",
-                    "Krystal.Web/Css/Values/Types.hpp",
-                    "Krystal.Web/Css/Values/ValueId.hpp",
+                    "Krystal.Web/Css/Modules/Values/Internals/SpecifiedType.hpp",
+                    "Krystal.Web/Css/Modules/Values/Internals/Types.hpp",
+                    "Krystal.Web/Css/Modules/Values/Internals/ValueId.hpp",
                 ],
             )
 
@@ -6871,7 +6871,7 @@ class GeneratePropertyParsing:
                 headers=[
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
                     "Krystal.Web/Css/Modules/CSSOM/Property.hpp",
-                    "Krystal.Web/Css/Values/ValueId.hpp",
+                    "Krystal.Web/Css/Modules/Values/Internals/ValueId.hpp",
                     "Krystal.Core/Types/Maybe.hpp",
                 ],
             )
@@ -7235,7 +7235,7 @@ class GenerateDescriptors:
                     "Krystal.Core/Types/Maybe.hpp",
                     "Krystal.Web/Css/Modules/Values/PropertyParserCustom.hpp",
                     "Krystal.Web/Css/Properties/DescriptorId.hpp",
-                    "Krystal.Web/Css/Rules/RuleType.hpp",
+                    "Krystal.Web/Css/Internals/Rules/RuleType.hpp",
                 ],
             )
             with writer.namespace(namespace="krys::web::css::specified"):

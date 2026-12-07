@@ -29,10 +29,10 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web/Css/Internals/Rules/RuleType.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSStyleDeclaration.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/IsImportant.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Rules/RuleType.hpp"
 
 namespace krys::web::css
 {

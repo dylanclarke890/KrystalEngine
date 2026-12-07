@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/CSSScopeRule.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Rules/Rule.hpp"
+#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
 
 namespace krys::web
 {

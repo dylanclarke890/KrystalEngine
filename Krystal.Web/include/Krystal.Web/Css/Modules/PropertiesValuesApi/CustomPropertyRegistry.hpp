@@ -30,8 +30,8 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Expected.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
 #include "Krystal.Web/Css/Modules/PropertiesValuesApi/RegisteredCustomProperty.hpp"
-#include "Krystal.Web/Css/Rules/Rule.hpp"
 
 namespace krys::web
 {

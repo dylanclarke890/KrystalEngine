@@ -25,8 +25,8 @@
 #include "Krystal.Web/Css/Modules/UI/Computed/Resize.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/SpecifiedKeyword.hpp"
 #include "Krystal.Web/Css/Properties/KeywordValues.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedKeyword.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"

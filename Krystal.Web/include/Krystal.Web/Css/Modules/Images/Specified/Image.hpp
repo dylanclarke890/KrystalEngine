@@ -5,12 +5,12 @@
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Modules/FilterEffects/Specified/Filter.hpp"
 #include "Krystal.Web/Css/Modules/Images/Specified/Gradient.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/Aggregates.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/Indirect.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
-#include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/Indirect.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Types.hpp"
 
 namespace krys::web::css::specified
 {

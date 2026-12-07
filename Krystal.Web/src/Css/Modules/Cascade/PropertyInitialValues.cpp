@@ -33,8 +33,8 @@
 #include "Krystal.Web/Css/Modules/Grid/Specified/GridTrackSizes.hpp"
 #include "Krystal.Web/Css/Modules/Motion/Specified/OffsetRotate.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Properties/InitialValues.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web::css
 {

@@ -2,11 +2,11 @@
 
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/Specified/FontOpentypeTag.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/Aggregates.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/Types.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Types.hpp"
-#include "Krystal.Web/Css/Values/ValueId.hpp"
 
 namespace krys::web::css::specified
 {

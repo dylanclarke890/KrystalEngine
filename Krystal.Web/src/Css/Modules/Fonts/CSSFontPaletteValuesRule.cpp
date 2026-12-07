@@ -27,8 +27,8 @@
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Markup.hpp"
-#include "Krystal.Web/Css/Rules/Rule.hpp"
 #include <charconv>
 
 namespace krys::web

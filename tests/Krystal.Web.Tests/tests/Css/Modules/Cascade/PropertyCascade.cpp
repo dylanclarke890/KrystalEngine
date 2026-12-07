@@ -21,7 +21,7 @@ namespace krys::web::style::tests
 
   namespace
   {
-    struct BlockOptions
+    struct CascadeBlockOptions
     {
       ScopeOrdinal StyleScopeOrdinal {ScopeOrdinal::Element};
       style::CascadeLayerPriority CascadeLayerPriority {RuleSet::CascadeLayerPriorityForUnlayered};
@@ -31,7 +31,8 @@ namespace krys::web::style::tests
       style::IsCacheable IsCacheable {style::IsCacheable::Yes};
     };
 
-    KRYS_NODISCARD MatchedProperties Block(utf8_stringview css, const BlockOptions &options = {})
+    KRYS_NODISCARD MatchedProperties CascadeBlock(utf8_stringview css,
+                                                  const CascadeBlockOptions &options = {})
     {
       return MatchedProperties {.Properties = ImmutableDeclarations(css),
                                 .AllowlistType = options.AllowlistType,
@@ -88,10 +89,12 @@ namespace krys::web::style::tests
   TEST_CASE("PropertyCascade: origins and importance", "[Style][PropertyCascade]")
   {
     auto result = MatchResult::Create();
-    result->UserAgentDeclarations.push_back(Block(u8"color: red; width: 1px; height: 1px !important"));
-    result->UserDeclarations.push_back(Block(u8"color: green; width: 2px !important; margin-top: 3px"));
-    result->AuthorDeclarations.push_back(Block(u8"color: blue; width: 3px; height: 3px; opacity: 0.5"));
-    result->AuthorDeclarations.push_back(Block(u8"opacity: 0.25; margin-top: 4px !important"));
+    result->UserAgentDeclarations.push_back(CascadeBlock(u8"color: red; width: 1px; height: 1px !important"));
+    result->UserDeclarations.push_back(
+      CascadeBlock(u8"color: green; width: 2px !important; margin-top: 3px"));
+    result->AuthorDeclarations.push_back(
+      CascadeBlock(u8"color: blue; width: 3px; height: 3px; opacity: 0.5"));
+    result->AuthorDeclarations.push_back(CascadeBlock(u8"opacity: 0.25; margin-top: 4px !important"));
 
     PropertyCascade cascade(*result, PropertyCascade::NormalProperties());
     CHECK_FALSE(cascade.IsEmpty());
@@ -131,10 +134,10 @@ namespace krys::web::style::tests
     SECTION("Layers: normal by position, important by reversed layer order")
     {
       result->AuthorDeclarations.push_back(
-        Block(u8"color: red !important; width: 1px", {.CascadeLayerPriority = 1}));
+        CascadeBlock(u8"color: red !important; width: 1px", {.CascadeLayerPriority = 1}));
       result->AuthorDeclarations.push_back(
-        Block(u8"color: green !important; width: 2px", {.CascadeLayerPriority = 2}));
-      result->AuthorDeclarations.push_back(Block(u8"color: blue !important; width: 3px"));
+        CascadeBlock(u8"color: green !important; width: 2px", {.CascadeLayerPriority = 2}));
+      result->AuthorDeclarations.push_back(CascadeBlock(u8"color: blue !important; width: 3px"));
 
       PropertyCascade cascade(*result, PropertyCascade::NormalProperties());
       CHECK(Winner(cascade, PropertyId::Width) == "3px");
@@ -144,11 +147,13 @@ namespace krys::web::style::tests
 
     SECTION("The style attribute's important declarations win over layers")
     {
-      result->AuthorDeclarations.push_back(Block(u8"color: red !important", {.CascadeLayerPriority = 1}));
       result->AuthorDeclarations.push_back(
-        Block(u8"color: green !important", {.CascadeLayerPriority = RuleSet::CascadeLayerPriorityForUnlayered,
-                                            .FromStyleAttribute = FromStyleAttribute::Yes}));
-      result->AuthorDeclarations.push_back(Block(u8"color: blue !important", {.CascadeLayerPriority = 0}));
+        CascadeBlock(u8"color: red !important", {.CascadeLayerPriority = 1}));
+      result->AuthorDeclarations.push_back(CascadeBlock(
+        u8"color: green !important", {.CascadeLayerPriority = RuleSet::CascadeLayerPriorityForUnlayered,
+                                      .FromStyleAttribute = FromStyleAttribute::Yes}));
+      result->AuthorDeclarations.push_back(
+        CascadeBlock(u8"color: blue !important", {.CascadeLayerPriority = 0}));
 
       PropertyCascade cascade(*result, PropertyCascade::NormalProperties());
       CHECK(Winner(cascade, PropertyId::Color) == "green");
@@ -159,10 +164,10 @@ namespace krys::web::style::tests
     {
       // Match results list declarations in reverse tree context order: the slot's shadow tree first.
       result->AuthorDeclarations.push_back(
-        Block(u8"color: red !important; width: 1px", {.StyleScopeOrdinal = ScopeOrdinal::FirstSlot}));
-      result->AuthorDeclarations.push_back(Block(u8"color: green !important; width: 2px"));
+        CascadeBlock(u8"color: red !important; width: 1px", {.StyleScopeOrdinal = ScopeOrdinal::FirstSlot}));
+      result->AuthorDeclarations.push_back(CascadeBlock(u8"color: green !important; width: 2px"));
       result->AuthorDeclarations.push_back(
-        Block(u8"color: blue !important", {.StyleScopeOrdinal = ScopeOrdinal::ContainingHost}));
+        CascadeBlock(u8"color: blue !important", {.StyleScopeOrdinal = ScopeOrdinal::ContainingHost}));
 
       PropertyCascade cascade(*result, PropertyCascade::NormalProperties());
       CHECK(Winner(cascade, PropertyId::Width) == "2px");
@@ -177,9 +182,9 @@ namespace krys::web::style::tests
     const WritingMode rtl(StyleWritingMode::HorizontalTb, text::TextDirection::RTL, TextOrientation::Mixed);
 
     auto result = MatchResult::Create();
-    result->AuthorDeclarations.push_back(Block(u8"margin-left: 1px; margin-inline-start: 2px"));
-    result->AuthorDeclarations.push_back(Block(u8"margin-right: 3px"));
-    result->AuthorDeclarations.push_back(Block(u8"margin-left: 4px; color: red"));
+    result->AuthorDeclarations.push_back(CascadeBlock(u8"margin-left: 1px; margin-inline-start: 2px"));
+    result->AuthorDeclarations.push_back(CascadeBlock(u8"margin-right: 3px"));
+    result->AuthorDeclarations.push_back(CascadeBlock(u8"margin-left: 4px; color: red"));
 
     PropertyCascade cascade(*result, PropertyCascade::NormalProperties());
     CHECK(LogicalWinner(cascade, PropertyId::MarginLeft) == "4px");
@@ -213,8 +218,8 @@ namespace krys::web::style::tests
   TEST_CASE("PropertyCascade: custom properties", "[Style][PropertyCascade]")
   {
     auto result = MatchResult::Create();
-    result->UserAgentDeclarations.push_back(Block(u8"--a: 1; --b: ua !important"));
-    result->AuthorDeclarations.push_back(Block(u8"--a: 2; --b: author; --c: var(--a)"));
+    result->UserAgentDeclarations.push_back(CascadeBlock(u8"--a: 1; --b: ua !important"));
+    result->AuthorDeclarations.push_back(CascadeBlock(u8"--a: 2; --b: author; --c: var(--a)"));
 
     PropertyCascade cascade(*result, PropertyCascade::NormalProperties());
     CHECK(Has(cascade, PropertyId::Custom));
@@ -233,7 +238,7 @@ namespace krys::web::style::tests
 
     SECTION("Inherited, non-inherited and explicitly inherited properties")
     {
-      result->AuthorDeclarations.push_back(Block(u8"color: red; width: 1px; height: inherit; --a: 1"));
+      result->AuthorDeclarations.push_back(CascadeBlock(u8"color: red; width: 1px; height: inherit; --a: 1"));
 
       PropertyCascade inherited(*result, {{PropertyType::Inherited}});
       CHECK(Winner(inherited, PropertyId::Color) == "red");
@@ -256,7 +261,7 @@ namespace krys::web::style::tests
 
     SECTION("Ids")
     {
-      result->AuthorDeclarations.push_back(Block(u8"color: red; width: 1px; opacity: 0.5"));
+      result->AuthorDeclarations.push_back(CascadeBlock(u8"color: red; width: 1px; opacity: 0.5"));
 
       PropertyCascade::IncludedProperties included;
       included.Ids.push_back(PropertyId::Opacity);
@@ -269,9 +274,10 @@ namespace krys::web::style::tests
 
     SECTION("Non-cacheable declarations, and the declarations that may override them")
     {
-      result->AuthorDeclarations.push_back(Block(u8"opacity: 0.5", {.IsCacheable = IsCacheable::Partially}));
-      result->AuthorDeclarations.push_back(Block(u8"opacity: 0.25; z-index: 3"));
-      result->AuthorDeclarations.push_back(Block(u8"color: red; margin-left: 1px"));
+      result->AuthorDeclarations.push_back(
+        CascadeBlock(u8"opacity: 0.5", {.IsCacheable = IsCacheable::Partially}));
+      result->AuthorDeclarations.push_back(CascadeBlock(u8"opacity: 0.25; z-index: 3"));
+      result->AuthorDeclarations.push_back(CascadeBlock(u8"color: red; margin-left: 1px"));
 
       PropertyCascade cascade(*result, {{PropertyType::NonCacheable}});
       CHECK(Winner(cascade, PropertyId::Opacity) == "0.25");
@@ -283,8 +289,8 @@ namespace krys::web::style::tests
     SECTION("Once a logical group property is set, every later one is")
     {
       result->AuthorDeclarations.push_back(
-        Block(u8"margin-inline-start: 1px", {.IsCacheable = IsCacheable::Partially}));
-      result->AuthorDeclarations.push_back(Block(u8"padding-left: 2px; width: 3px; opacity: 0.5"));
+        CascadeBlock(u8"margin-inline-start: 1px", {.IsCacheable = IsCacheable::Partially}));
+      result->AuthorDeclarations.push_back(CascadeBlock(u8"padding-left: 2px; width: 3px; opacity: 0.5"));
 
       PropertyCascade cascade(*result, {{PropertyType::NonCacheable}});
       CHECK(LogicalWinner(cascade, PropertyId::MarginInlineStart) == "1px");
@@ -295,9 +301,9 @@ namespace krys::web::style::tests
 
     SECTION("Starting style")
     {
-      result->AuthorDeclarations.push_back(Block(u8"width: 1px"));
+      result->AuthorDeclarations.push_back(CascadeBlock(u8"width: 1px"));
       result->AuthorDeclarations.push_back(
-        Block(u8"width: 2px; height: 2px", {.UsedRuleTypes = UsedRuleType::StartingStyle}));
+        CascadeBlock(u8"width: 2px; height: 2px", {.UsedRuleTypes = UsedRuleType::StartingStyle}));
 
       PropertyCascade normal(*result, PropertyCascade::NormalProperties());
       CHECK(Winner(normal, PropertyId::Width) == "1px");
@@ -311,7 +317,7 @@ namespace krys::web::style::tests
     SECTION("Allowlists")
     {
       result->AuthorDeclarations.push_back(
-        Block(u8"color: red; width: 1px; --a: 1", {.AllowlistType = PropertyAllowlist::Marker}));
+        CascadeBlock(u8"color: red; width: 1px; --a: 1", {.AllowlistType = PropertyAllowlist::Marker}));
 
       PropertyCascade cascade(*result, PropertyCascade::NormalProperties());
       CHECK(Winner(cascade, PropertyId::Color) == "red");
@@ -323,15 +329,16 @@ namespace krys::web::style::tests
   TEST_CASE("PropertyCascade: rollback cascades", "[Style][PropertyCascade]")
   {
     auto result = MatchResult::Create();
-    result->UserAgentDeclarations.push_back(Block(u8"color: black; width: 1px"));
-    result->UserDeclarations.push_back(Block(u8"color: green"));
+    result->UserAgentDeclarations.push_back(CascadeBlock(u8"color: black; width: 1px"));
+    result->UserDeclarations.push_back(CascadeBlock(u8"color: green"));
     result->AuthorDeclarations.push_back(
-      Block(u8"color: red; width: 2px; height: 1px", {.CascadeLayerPriority = 0}));
-    result->AuthorDeclarations.push_back(Block(u8"color: blue; width: 3px", {.CascadeLayerPriority = 1}));
-    result->AuthorDeclarations.push_back(Block(u8"color: purple; width: 4px !important"));
+      CascadeBlock(u8"color: red; width: 2px; height: 1px", {.CascadeLayerPriority = 0}));
     result->AuthorDeclarations.push_back(
-      Block(u8"color: orange", {.CascadeLayerPriority = RuleSet::CascadeLayerPriorityForUnlayered,
-                                .FromStyleAttribute = FromStyleAttribute::Yes}));
+      CascadeBlock(u8"color: blue; width: 3px", {.CascadeLayerPriority = 1}));
+    result->AuthorDeclarations.push_back(CascadeBlock(u8"color: purple; width: 4px !important"));
+    result->AuthorDeclarations.push_back(
+      CascadeBlock(u8"color: orange", {.CascadeLayerPriority = RuleSet::CascadeLayerPriorityForUnlayered,
+                                       .FromStyleAttribute = FromStyleAttribute::Yes}));
 
     PropertyCascade cascade(*result, PropertyCascade::NormalProperties());
     CHECK(Winner(cascade, PropertyId::Color) == "orange");
@@ -370,9 +377,9 @@ namespace krys::web::style::tests
     SECTION("revert-layer keeps the declarations of later scopes")
     {
       auto scoped = MatchResult::Create();
-      scoped->AuthorDeclarations.push_back(
-        Block(u8"color: red", {.StyleScopeOrdinal = ScopeOrdinal::FirstSlot, .CascadeLayerPriority = 1}));
-      scoped->AuthorDeclarations.push_back(Block(u8"color: blue", {.CascadeLayerPriority = 1}));
+      scoped->AuthorDeclarations.push_back(CascadeBlock(
+        u8"color: red", {.StyleScopeOrdinal = ScopeOrdinal::FirstSlot, .CascadeLayerPriority = 1}));
+      scoped->AuthorDeclarations.push_back(CascadeBlock(u8"color: blue", {.CascadeLayerPriority = 1}));
       PropertyCascade scopedCascade(*scoped, PropertyCascade::NormalProperties());
 
       PropertyCascade rollback(scopedCascade, Origin::Author, ScopeOrdinal::Element, 0);
@@ -393,7 +400,7 @@ namespace krys::web::style::tests
   TEST_CASE("PropertyCascade: position fallback origin", "[Style][PropertyCascade]")
   {
     auto result = MatchResult::Create();
-    result->AuthorDeclarations.push_back(Block(u8"top: 1px; left: 2px !important; width: 3px"));
+    result->AuthorDeclarations.push_back(CascadeBlock(u8"top: 1px; left: 2px !important; width: 3px"));
     auto fallback = ImmutableDeclarations(u8"top: 4px; left: 5px");
 
     PropertyCascade cascade(*result, PropertyCascade::NormalProperties(), nullptr, fallback.get());
@@ -413,8 +420,9 @@ namespace krys::web::style::tests
 
     SECTION("Important declarations of animated properties win over animations")
     {
-      result->AuthorDeclarations.push_back(Block(u8"opacity: 0.5 !important; --a: 1 !important; width: 1px"));
-      result->AuthorDeclarations.push_back(Block(u8"height: 2em; margin-top: 1px; --b: 2"));
+      result->AuthorDeclarations.push_back(
+        CascadeBlock(u8"opacity: 0.5 !important; --a: 1 !important; width: 1px"));
+      result->AuthorDeclarations.push_back(CascadeBlock(u8"height: 2em; margin-top: 1px; --b: 2"));
       HashSet<AnimatableCSSProperty> animated {PropertyId::Opacity, PropertyId::Width, u8"--a"};
 
       PropertyCascade afterAnimation(*result, {{PropertyType::AfterAnimation}}, &animated);
@@ -447,7 +455,7 @@ namespace krys::web::style::tests
     SECTION("Declarations that depend on an animated font size or line height")
     {
       result->AuthorDeclarations.push_back(
-        Block(u8"letter-spacing: 2em; z-index: 1; outline-offset: 2lh; opacity: 0.5"));
+        CascadeBlock(u8"letter-spacing: 2em; z-index: 1; outline-offset: 2lh; opacity: 0.5"));
 
       HashSet<AnimatableCSSProperty> fontSize {PropertyId::FontSize};
       PropertyCascade cascade(*result, {{PropertyType::AfterAnimation}}, &fontSize);
@@ -467,7 +475,7 @@ namespace krys::web::style::tests
     SECTION("Declarations with variable references when custom properties are animated")
     {
       result->AuthorDeclarations.push_back(
-        Block(u8"padding-top: var(--b); --c: var(--d); --e: 1; z-index: 1"));
+        CascadeBlock(u8"padding-top: var(--b); --c: var(--d); --e: 1; z-index: 1"));
 
       HashSet<AnimatableCSSProperty> animated {CSSOMStringAtom(u8"--x")};
       PropertyCascade cascade(*result, {{PropertyType::AfterAnimation}}, &animated);
@@ -479,7 +487,7 @@ namespace krys::web::style::tests
 
     SECTION("Without animated properties nothing is overridden")
     {
-      result->AuthorDeclarations.push_back(Block(u8"opacity: 0.5"));
+      result->AuthorDeclarations.push_back(CascadeBlock(u8"opacity: 0.5"));
       PropertyCascade cascade(*result, PropertyCascade::NormalProperties());
       CHECK(cascade.OverriddenAnimatedProperties().empty());
     }

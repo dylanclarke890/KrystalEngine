@@ -37,7 +37,7 @@
 #include "Krystal.Web/Css/Modules/Grid/GridPositionSide.hpp"
 #include "Krystal.Web/Css/Modules/Grid/Specified/GridLine.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/PrimitiveNumeric.hpp"
-#include "Krystal.Web/Css/Values/ValueId.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed

@@ -29,9 +29,9 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableData.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableReference.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 
 namespace krys::web::css::specified
 {

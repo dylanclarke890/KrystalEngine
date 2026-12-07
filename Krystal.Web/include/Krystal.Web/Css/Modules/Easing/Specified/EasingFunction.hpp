@@ -28,7 +28,7 @@
 #include "Krystal.Web/Css/Modules/Easing/Specified/CubicBezierEasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Easing/Specified/LinearEasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Easing/Specified/StepsEasingFunction.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/SpecifiedType.hpp"
 
 namespace krys::web::css::specified
 {

@@ -1,0 +1,26 @@
+﻿#include "Krystal.Web/Css/Modules/Values/Internals/Indirect.hpp"
+#include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/Types.hpp"
+
+namespace krys::web::css::tests
+{
+  TEST_CASE("Indirect: copies, compares and serialises as what it holds", "[CSS][Values][Indirect]")
+  {
+    using Pair = SpaceSeparatedPair<CustomIdentifier>;
+    Indirect<Pair> a {Pair {CustomIdentifier {u8"a"}, CustomIdentifier {u8"b"}}};
+
+    auto copy = a;
+    CHECK(copy == a);
+    CHECK(&*copy != &*a);
+    CHECK(ToNarrow(Serialise(DefaultSerialisationContext(), copy)) == "a b");
+
+    Indirect<Pair> other {Pair {CustomIdentifier {u8"a"}, CustomIdentifier {u8"c"}}};
+    CHECK_FALSE(other == a);
+    other = a;
+    CHECK(other == a);
+
+    auto moved = krys::move(copy);
+    CHECK(moved == a);
+  }
+}

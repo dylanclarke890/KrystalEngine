@@ -33,13 +33,13 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/Calc/TreeConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/Calc/Value.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/NoConversionDataRequiredTag.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Modules/Values/NumericCategory.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/TreeEvaluation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/TreeSimplification.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Value.hpp"
-#include "Krystal.Web/Css/Values/NoConversionDataRequiredTag.hpp"
-#include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 
 namespace krys::web::css::specified::calc
 {

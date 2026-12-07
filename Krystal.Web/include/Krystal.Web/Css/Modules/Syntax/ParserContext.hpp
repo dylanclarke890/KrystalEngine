@@ -31,9 +31,9 @@
 #include "Krystal.Core/Utils/Tags.hpp"
 #include "Krystal.Net/Url.hpp"
 #include "Krystal.Net/UrlHash.hpp"
+#include "Krystal.Web/Css/Internals/Rules/RuleType.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserMode.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Rules/RuleType.hpp"
 #include <memory>
 
 namespace krys::web

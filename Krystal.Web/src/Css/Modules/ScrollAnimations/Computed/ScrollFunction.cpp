@@ -26,8 +26,8 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/KeywordVariant.hpp"
-#include "Krystal.Web/Css/Values/ValueIdMappings.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/KeywordVariant.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ValueIdMappings.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style

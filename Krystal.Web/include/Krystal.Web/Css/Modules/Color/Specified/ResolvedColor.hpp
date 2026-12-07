@@ -27,7 +27,7 @@
 
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Types.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/Types.hpp"
 
 namespace krys::web::css
 {

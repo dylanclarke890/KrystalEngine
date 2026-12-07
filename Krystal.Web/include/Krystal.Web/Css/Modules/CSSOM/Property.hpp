@@ -13,9 +13,9 @@
 #include "Krystal.Web/Css/Modules/CSSOM/IsImplicit.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/IsImportant.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/PropertyFlag.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/SpecifiedStorage.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ValueNumber.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedStorage.hpp"
-#include "Krystal.Web/Css/Values/ValueNumber.hpp"
 #include <cstring>
 #include <memory>
 

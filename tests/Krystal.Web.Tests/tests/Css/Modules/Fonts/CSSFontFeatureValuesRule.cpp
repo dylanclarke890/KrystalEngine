@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Css/Modules/Fonts/CSSFontFeatureValuesRule.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/CSSOMTestUtils.hpp"
-#include "Krystal.Web/Css/Rules/Rule.hpp"
+#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
 
 namespace krys::web::css::tests
 {

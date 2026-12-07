@@ -30,8 +30,8 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Operator.hpp"
-#include "Krystal.Web/Css/Values/ValueId.hpp"
 #include <tuple>
 
 namespace krys::web::css::computed::calc

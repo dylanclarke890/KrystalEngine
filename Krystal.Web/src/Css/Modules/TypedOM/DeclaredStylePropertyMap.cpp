@@ -24,15 +24,15 @@
  */
 
 #include "Krystal.Web/Css/Modules/TypedOM/DeclaredStylePropertyMap.hpp"
+#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSStyleRule.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StylePropertiesInlines.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableReference.hpp"
-#include "Krystal.Web/Css/Rules/Rule.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web
 {

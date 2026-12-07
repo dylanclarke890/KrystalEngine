@@ -35,9 +35,9 @@
 #include "Krystal.Web/Css/Modules/Transforms/Computed/TransformFunction.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/PrimitiveNumeric.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/Url.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/Aggregates.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ValueSeparator.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableData.hpp"
-#include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/ValueSeparator.hpp"
 
 namespace krys::web
 {

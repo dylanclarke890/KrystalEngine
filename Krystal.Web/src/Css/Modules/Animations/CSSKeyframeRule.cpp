@@ -25,8 +25,8 @@
 
 #include "Krystal.Web/Css/Modules/Animations/CSSKeyframeRule.hpp"
 #include "Krystal.Core/Assert.hpp"
+#include "Krystal.Web/Css/Internals/Rules/KeyframeRule.hpp"
 #include "Krystal.Web/Css/Modules/Animations/CSSKeyframesRule.hpp"
-#include "Krystal.Web/Css/Modules/Animations/KeyframeRule.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"

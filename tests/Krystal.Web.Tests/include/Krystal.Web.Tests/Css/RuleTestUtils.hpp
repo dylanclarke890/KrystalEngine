@@ -2,12 +2,12 @@
 
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/StylePropertiesTestUtils.hpp"
+#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/ImmutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/Selectors/SelectorParser.hpp"
 #include "Krystal.Web/Css/Modules/Selectors/SelectorParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/DescriptorParsing.hpp"
 #include "Krystal.Web/Css/Properties/Descriptors.hpp"
-#include "Krystal.Web/Css/Rules/Rule.hpp"
 
 namespace krys::web::css::tests
 {

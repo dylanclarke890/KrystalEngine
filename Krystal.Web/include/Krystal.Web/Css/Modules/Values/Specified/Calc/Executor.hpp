@@ -31,8 +31,8 @@
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Operator.hpp"
-#include "Krystal.Web/Css/Values/ValueId.hpp"
 #include <cmath>
 #include <numbers>
 #include <numeric>

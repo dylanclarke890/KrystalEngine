@@ -26,8 +26,8 @@
 #include "Krystal.Web/Css/Modules/Fonts/CSSFontFeatureValuesRule.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Markup.hpp"
-#include "Krystal.Web/Css/Rules/Rule.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontFeatureValues.hpp"
 #include <charconv>
 

@@ -31,10 +31,10 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Modules/Selectors/SelectorEnums.hpp"
 #include "Krystal.Web/Css/Modules/Selectors/SelectorList.hpp"
-#include "Krystal.Web/Css/Rules/Rule.hpp"
 #include <tuple>
 
 namespace krys::web::css

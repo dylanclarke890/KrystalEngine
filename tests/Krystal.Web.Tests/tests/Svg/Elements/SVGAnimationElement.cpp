@@ -3,7 +3,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Svg/AnimationTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Extractor/Extractor.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Svg/Elements/SVGPathElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGRectElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGSetElement.hpp"

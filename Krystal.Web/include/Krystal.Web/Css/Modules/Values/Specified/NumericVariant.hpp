@@ -7,10 +7,10 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Concepts.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveData.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/UnevaluatedCalc.hpp"
-#include "Krystal.Web/Css/Values/Types.hpp"
 #include <utility>
 
 namespace krys::web::css::specified

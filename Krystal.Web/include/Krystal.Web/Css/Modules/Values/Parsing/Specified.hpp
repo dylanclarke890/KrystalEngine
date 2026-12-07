@@ -3,7 +3,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Values/Aggregates.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/Aggregates.hpp"
 
 namespace krys::web::css
 {

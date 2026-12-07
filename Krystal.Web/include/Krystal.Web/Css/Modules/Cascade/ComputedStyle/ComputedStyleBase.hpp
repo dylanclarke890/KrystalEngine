@@ -104,7 +104,7 @@
 #include "Krystal.Web/Css/Modules/UI/Computed/OutlineStyle.hpp"
 #include "Krystal.Web/Css/Modules/UI/Computed/UserSelect.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/PrimitiveNumericForward.hpp"
-#include "Krystal.Web/Css/Values/Aggregates.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/Aggregates.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"

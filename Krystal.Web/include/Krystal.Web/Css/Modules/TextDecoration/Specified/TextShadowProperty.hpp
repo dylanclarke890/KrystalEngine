@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextShadow.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/SpecifiedType.hpp"
 
 namespace krys::web::css::specified
 {

@@ -24,9 +24,9 @@
  */
 
 #include "Krystal.Web/Css/Modules/Mixins/CSSFunctionDeclarations.hpp"
+#include "Krystal.Web/Css/Internals/Rules/FunctionRule.hpp"
 #include "Krystal.Web/Css/Modules/Mixins/CSSFunctionDescriptors.hpp"
-#include "Krystal.Web/Css/Modules/Mixins/FunctionRule.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 
 namespace krys::web
 {

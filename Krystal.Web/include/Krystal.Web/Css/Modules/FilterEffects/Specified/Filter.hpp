@@ -35,9 +35,9 @@
 #include "Krystal.Web/Css/Modules/FilterEffects/Specified/OpacityFunction.hpp"
 #include "Krystal.Web/Css/Modules/FilterEffects/Specified/SaturateFunction.hpp"
 #include "Krystal.Web/Css/Modules/FilterEffects/Specified/SepiaFunction.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Types.hpp"
 
 namespace krys::web::css::specified
 {

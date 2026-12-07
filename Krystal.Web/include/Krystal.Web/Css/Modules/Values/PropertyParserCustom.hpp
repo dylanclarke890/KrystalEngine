@@ -214,6 +214,7 @@
 #include "Krystal.Web/Css/Modules/Transitions/TransitionsParsing.hpp"
 #include "Krystal.Web/Css/Modules/UI/Specified/Cursor.hpp"
 #include "Krystal.Web/Css/Modules/UI/UIParsing.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/AnglePercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Attr.hpp"
@@ -256,7 +257,6 @@
 #include "Krystal.Web/Css/Modules/WritingModes/WritingModesParsing.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp"
-#include "Krystal.Web/Css/Values/Types.hpp"
 #include <ranges>
 
 namespace krys::web::css

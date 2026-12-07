@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Css/Modules/CounterStyles/CSSCounterStyleRule.hpp"
+#include "Krystal.Web/Css/Internals/Rules/CounterStyleRule.hpp"
 #include "Krystal.Web/Css/Modules/CounterStyles/CounterStyleDescriptors.hpp"
-#include "Krystal.Web/Css/Modules/CounterStyles/CounterStyleRule.hpp"
 #include "Krystal.Web/Css/Modules/CounterStyles/CounterStylesParsing.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/DescriptorParsing.hpp"

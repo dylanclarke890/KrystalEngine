@@ -27,7 +27,7 @@
 
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Aggregates.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/Aggregates.hpp"
 
 namespace krys::web::css::specified
 {

@@ -40,8 +40,8 @@
 #include "Krystal.Web/Css/Modules/Syntax/NumericValue.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenSerialisationMode.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenType.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Values/ValueId.hpp"
 
 namespace krys::web::css
 {

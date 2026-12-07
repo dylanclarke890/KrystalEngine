@@ -30,8 +30,8 @@
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/Modules/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Concepts.hpp"
-#include "Krystal.Web/Css/Values/Types.hpp"
 
 namespace krys::web::style
 {
