@@ -50,9 +50,6 @@ namespace krys::web::css::computed
       return HoldsAlternative<css::keywords::Infinite>();
     }
   };
-
-  template <>
-  constexpr bool LengthWrapperParsesTyped<ItemTolerance> = true;
 }
 
 namespace krys::web::style

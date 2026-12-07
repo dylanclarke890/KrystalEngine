@@ -95,9 +95,6 @@ namespace krys::web::css::computed
     }
   };
 
-  template <>
-  constexpr bool LengthWrapperParsesTyped<MaximumSize> = true;
-
   using MaximumSizePair = SpaceSeparatedSize<MaximumSize>;
 }
 

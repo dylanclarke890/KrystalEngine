@@ -875,8 +875,8 @@ namespace krys::web::css
   namespace
   {
     /// @brief A length in pixels or a percentage, as the value @p property's parser makes.
-    KRYS_NODISCARD Ref<Value> CreateSimpleLengthValue(PropertyId property, double number,
-                                                      UnitType unit) noexcept
+    KRYS_NODISCARD RefPtr<Value> CreateSimpleLengthValue(PropertyId property, double number,
+                                                         UnitType unit) noexcept
     {
       auto create = [&]<typename T>(std::type_identity<T>) -> Ref<Value>
       {
@@ -959,7 +959,7 @@ namespace krys::web::css
         default:
         {
           krys_debug_assert(false);
-          return PrimitiveValue::Create(number, unit);
+          return nullptr;
         }
       }
     }
@@ -1075,12 +1075,8 @@ namespace krys::web::css
 
       if (PropertyParsing::IsKeywordValidForStyleProperty(property, valueId, state))
       {
-        // Properties whose keywords mix with other values still parse their keywords as primitives.
-        if (auto value = PropertyParsing::CreateKeywordValue(property, valueId))
-        {
-          return value;
-        }
-        return PrimitiveValue::Create(valueId);
+        // Null for a property whose keywords mix with other values, which is left to its parser.
+        return PropertyParsing::CreateKeywordValue(property, valueId);
       }
 
       return nullptr;

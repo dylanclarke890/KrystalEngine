@@ -31,6 +31,8 @@
 #include "Krystal.Web/Css/Modules/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserMode.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/Token.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
@@ -38,6 +40,7 @@
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Dom/Nodes/StyledElement.hpp"
 #include <algorithm>
+#include <cmath>
 #include <iterator>
 
 namespace krys::web::css
@@ -315,14 +318,43 @@ namespace krys::web::css
   bool MutableStyleProperties::SetProperty(PropertyId property, ValueId identifier,
                                            IsImportant important) noexcept
   {
-    krys_debug_assert(IsLonghand(property));
-    // Parsed, so a property whose values are typed gets its typed value; a keyword authors can't write
-    // stays a keyword.
-    RefPtr<Value> parsed = PropertyParser::ParseStylePropertyLonghand(
-      property, CSSOMString(ToString(identifier)), StrictParserContext());
-    Ref<Value> value =
-      parsed ? Ref<Value> {krys::move(parsed)} : Ref<Value> {PrimitiveValue::Create(identifier)};
-    return SetProperty(Property(property, krys::move(value), important));
+    if (IsShorthand(property))
+    {
+      auto result =
+        Parser::ParseValue(*this, property, ToString(identifier), important, UASheetParserContext());
+      krys_debug_assert(result != Parser::ParseResult::Error);
+      return result == Parser::ParseResult::Changed;
+    }
+
+    auto value = PropertyParser::ParseStylePropertyLonghand(property, CSSOMString(ToString(identifier)),
+                                                            UASheetParserContext());
+    krys_debug_assert(value);
+    return value && SetProperty(Property(property, Ref<Value> {krys::move(value)}, important));
+  }
+
+  bool MutableStyleProperties::SetProperty(PropertyId property, double value, UnitType unit,
+                                           IsImportant important) noexcept
+  {
+    // Parsed from a token rather than text, which would round the number.
+    auto type = unit == UnitType::Number       ? TokenType::Number
+                : unit == UnitType::Percentage ? TokenType::Percentage
+                                               : TokenType::Dimension;
+    Token token(type);
+    token.NumericValue(NumericValue {
+      .Value = value,
+      .Type = std::trunc(value) == value ? NumericValueType::Integer : NumericValueType::Number,
+    });
+    if (type == TokenType::Dimension)
+    {
+      auto name = UnitTypeString(unit);
+      token.Unit(utf32_string(name.begin(), name.end()));
+    }
+
+    ParsedPropertyList properties;
+    bool parsed = PropertyParser::ParseValue(property, important, TokenRange(Span<const Token>(&token, 1uz)),
+                                             UASheetParserContext(), properties, RuleType::Style);
+    krys_debug_assert(parsed);
+    return parsed && AddParsedProperties(properties);
   }
 
   bool MutableStyleProperties::ParseDeclaration(const CSSOMString &styleDeclaration,

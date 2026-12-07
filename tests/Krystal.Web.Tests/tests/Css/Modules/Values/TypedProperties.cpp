@@ -292,31 +292,16 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "SpecifiedFrom reads typed and primitive values",
-                   "[CSS][Values][TypedValue]")
+  TEST_CASE_METHOD(ValueFixture, "SpecifiedFrom reads typed values", "[CSS][Values][TypedValue]")
   {
     using css::specified::LineHeight;
     using css::specified::LineWidth;
 
-    auto width = SpecifiedFrom<LineWidth>(*ParseTypedProperty(PropertyId::BorderTopWidth, u8"2em"));
-    REQUIRE(width);
-    CHECK(SpecifiedFrom<LineWidth>(*PrimitiveValue::Create(2, UnitType::em)) == width);
-    CHECK(SpecifiedFrom<LineWidth>(*PrimitiveValue::Create(ValueId::Thin)) == LineWidth {keywords::Thin {}});
-    CHECK_FALSE(SpecifiedFrom<LineWidth>(*PrimitiveValue::Create(ValueId::Auto)));
-    CHECK_FALSE(SpecifiedFrom<LineWidth>(*PrimitiveValue::Create(2, UnitType::Percentage)));
-
-    // The alternative of a variant the number's unit belongs to.
-    for (utf8_stringview text :
-         {u8"normal", u8"1.5", u8"20px", u8"150%", u8"calc(1px + 20%)", u8"calc(1 + 1)"})
-    {
-      INFO(ToNarrow(text));
-      auto typed = ParseTypedProperty(PropertyId::LineHeight, text);
-      REQUIRE(typed);
-      auto primitive = typed->IsValueId() ? RefPtr<PrimitiveValue> {PrimitiveValue::Create(typed->ValueId())}
-                                          : typed->AsPrimitive();
-      REQUIRE(primitive);
-      CHECK(SpecifiedFrom<LineHeight>(*primitive) == SpecifiedFrom<LineHeight>(*typed));
-    }
+    auto value = ParseTypedProperty(PropertyId::BorderTopWidth, u8"thin");
+    REQUIRE(value);
+    CHECK(SpecifiedFrom<LineWidth>(*value) == LineWidth {keywords::Thin {}});
+    CHECK_FALSE(SpecifiedFrom<LineHeight>(*value));
+    CHECK_FALSE(SpecifiedFrom<LineWidth>(*PrimitiveValue::Create(ValueId::Thin)));
   }
 
   TEST_CASE_METHOD(ValueFixture, "A typed value's keyword", "[CSS][Values][TypedValue]")

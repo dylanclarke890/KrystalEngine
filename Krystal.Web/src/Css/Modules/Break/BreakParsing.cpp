@@ -29,6 +29,7 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumbers.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
@@ -78,7 +79,8 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::BreakAfter, PrimitiveValue::Create(value));
+    result.AddPropertyForCurrentShorthand(state, PropertyId::BreakAfter,
+                                          PropertyParsing::CreateKeywordValue(PropertyId::BreakAfter, value));
 
     return true;
   }
@@ -98,7 +100,8 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::BreakBefore, PrimitiveValue::Create(value));
+    result.AddPropertyForCurrentShorthand(
+      state, PropertyId::BreakBefore, PropertyParsing::CreateKeywordValue(PropertyId::BreakBefore, value));
 
     return true;
   }
@@ -118,7 +121,8 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::BreakInside, PrimitiveValue::Create(value));
+    result.AddPropertyForCurrentShorthand(
+      state, PropertyId::BreakInside, PropertyParsing::CreateKeywordValue(PropertyId::BreakInside, value));
 
     return true;
   }

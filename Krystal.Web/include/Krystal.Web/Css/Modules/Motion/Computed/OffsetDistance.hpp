@@ -35,9 +35,6 @@ namespace krys::web::css::computed
   {
     using Base::Base;
   };
-
-  template <>
-  constexpr bool LengthWrapperParsesTyped<OffsetDistance> = true;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::OffsetDistance)

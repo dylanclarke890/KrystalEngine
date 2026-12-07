@@ -54,8 +54,6 @@ namespace krys::web::style
   struct CSSValueConversion<css::computed::MarginEdge>
   {
     KRYS_NODISCARD css::computed::MarginEdge operator()(BuilderState &, const css::Value &) noexcept;
-
-    KRYS_NODISCARD css::computed::MarginEdge operator()(BuilderState &, const css::PrimitiveValue &) noexcept;
   };
 }
 

@@ -91,9 +91,6 @@ namespace krys::web::css::computed
              || HoldsAlternative<css::keywords::Auto>();
     }
   };
-
-  template <>
-  constexpr bool LengthWrapperParsesTyped<FlexBasis> = true;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::FlexBasis)

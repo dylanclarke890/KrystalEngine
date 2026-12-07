@@ -89,4 +89,7 @@ namespace krys::web::css
 
   /// @brief A standards-mode context with every setting at its default.
   KRYS_NODISCARD const ParserContext &StrictParserContext() noexcept;
+
+  /// @brief A context for a UA sheet with every setting at its default.
+  KRYS_NODISCARD const ParserContext &UASheetParserContext() noexcept;
 }

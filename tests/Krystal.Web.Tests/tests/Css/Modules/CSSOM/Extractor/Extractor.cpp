@@ -2,7 +2,10 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
@@ -229,6 +232,37 @@ namespace krys::web::style::tests
     auto value = ea.PropertyValue(css::PropertyId::Color);
     CHECK(ea.PropertyMatches(css::PropertyId::Color, value.get()));
     CHECK_FALSE(eb.PropertyMatches(css::PropertyId::Display, value.get()));
+
+    // Whether a declaration is redundant: its value is compared with the computed one, and a font size
+    // keyword with the keyword the size came from.
+    ResolverFixture sizes {u8R"(<!DOCTYPE html>
+      <div id=a style="font-size: large; width: 20px; font-weight: bold; display: flex"></div>)"};
+    Extractor es {&sizes.ById(u8"a")};
+    auto matches = [&](css::PropertyId property, utf8_stringview text)
+    {
+      auto parsed = css::PropertyParser::ParseStylePropertyLonghand(property, CSSOMString {text},
+                                                                    css::StrictParserContext());
+      REQUIRE(parsed);
+      return es.PropertyMatches(property, parsed.get());
+    };
+    CHECK(matches(css::PropertyId::FontSize, u8"large"));
+    CHECK(matches(css::PropertyId::FontSize, u8"18px"));
+    CHECK_FALSE(matches(css::PropertyId::FontSize, u8"small"));
+    CHECK(matches(css::PropertyId::Width, u8"20px"));
+    CHECK_FALSE(matches(css::PropertyId::Width, u8"21px"));
+    CHECK(matches(css::PropertyId::FontWeight, u8"700"));
+    CHECK(matches(css::PropertyId::Display, u8"flex"));
+
+    // A copy of the computed style holds what its declarations parse into.
+    auto declarations = es.CopyProperties();
+    for (auto property : {css::PropertyId::FontSize, css::PropertyId::Width, css::PropertyId::FontWeight,
+                          css::PropertyId::Display, css::PropertyId::Opacity, css::PropertyId::MarginTop})
+    {
+      INFO(css::tests::ToNarrow(css::ToString(property)));
+      auto declared = declarations->GetPropertyCSSValue(property);
+      REQUIRE(declared);
+      CHECK(Is<css::TypedValueBase>(*declared));
+    }
 
     // An extractor for a text node uses its parent element.
     auto text = fixture.Document->CreateTextNode(u8"t");

@@ -113,9 +113,6 @@ namespace krys::web::css::computed
     friend struct MinimumSize;
   };
 
-  template <>
-  constexpr bool LengthWrapperParsesTyped<PreferredSize> = true;
-
   using PreferredSizePair = SpaceSeparatedSize<PreferredSize>;
 }
 

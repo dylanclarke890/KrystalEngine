@@ -47,6 +47,12 @@ namespace krys::web::css
     return strictContext;
   }
 
+  const ParserContext &UASheetParserContext() noexcept
+  {
+    static MainThreadNeverDestroyed<ParserContext> uaSheetContext(ParserMode::UASheet);
+    return uaSheetContext;
+  }
+
   ParserContext::ParserContext(ParserMode mode, net::Url baseUrl) noexcept
       : BaseUrl(krys::move(baseUrl)), Mode(mode)
   {

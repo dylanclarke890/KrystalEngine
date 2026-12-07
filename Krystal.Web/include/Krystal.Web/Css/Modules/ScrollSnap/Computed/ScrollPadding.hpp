@@ -40,9 +40,6 @@ namespace krys::web::css::computed
     using Base::Base;
   };
 
-  template <>
-  constexpr bool LengthWrapperParsesTyped<ScrollPaddingEdge> = true;
-
   // <'scroll-padding'> = [ auto | <length-percentage [0,∞]> ]{1,4}
   // https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-padding
   using ScrollPaddingBox = css::MinimallySerialisingSpaceSeparatedRectEdges<ScrollPaddingEdge>;

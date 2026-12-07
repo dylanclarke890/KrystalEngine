@@ -80,6 +80,9 @@ namespace krys::web::style
       css::PropertyId, UpdateLayout = UpdateLayout::Yes,
       ExtractorState::PropertyValueType = ExtractorState::PropertyValueType::Resolved) const noexcept;
 
+    /// @brief The resolved value of the property as the value a declaration of it holds.
+    KRYS_NODISCARD RefPtr<css::Value> DeclarableValue(css::PropertyId) const noexcept;
+
     /// @brief Extract a serialised value for the specified property.
     KRYS_NODISCARD CSSOMString PropertyValueSerialisation(
       css::PropertyId, const css::SerialisationContext &, UpdateLayout = UpdateLayout::Yes,

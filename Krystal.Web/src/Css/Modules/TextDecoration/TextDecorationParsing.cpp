@@ -190,15 +190,17 @@ namespace krys::web::css::parse_property
       {
         case ValueId::None:
         {
-          result.AddPropertyForCurrentShorthand(state, PropertyId::TextDecorationSkipInk,
-                                                PrimitiveValue::Create(ValueId::None));
+          result.AddPropertyForCurrentShorthand(
+            state, PropertyId::TextDecorationSkipInk,
+            PropertyParsing::CreateKeywordValue(PropertyId::TextDecorationSkipInk, ValueId::None));
           return tokens.IsAtEnd();
         }
         case ValueId::Auto:
         case ValueId::Ink:
         {
-          result.AddPropertyForCurrentShorthand(state, PropertyId::TextDecorationSkipInk,
-                                                PrimitiveValue::Create(ValueId::Auto));
+          result.AddPropertyForCurrentShorthand(
+            state, PropertyId::TextDecorationSkipInk,
+            PropertyParsing::CreateKeywordValue(PropertyId::TextDecorationSkipInk, ValueId::Auto));
           return tokens.IsAtEnd();
         }
         default:

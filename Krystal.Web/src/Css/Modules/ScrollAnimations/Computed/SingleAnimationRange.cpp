@@ -158,29 +158,6 @@ namespace krys::web::style
     DeprecatedConvertSingleAnimationRangeEdge(const RefPtr<Element> &element,
                                               const css::Value &value) noexcept
   {
-    if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      switch (primitiveValue->ValueId())
-      {
-        case css::ValueId::Cover:         return {css::keywords::Cover {}};
-        case css::ValueId::Contain:       return {css::keywords::Contain {}};
-        case css::ValueId::Entry:         return {css::keywords::Entry {}};
-        case css::ValueId::Exit:          return {css::keywords::Exit {}};
-        case css::ValueId::EntryCrossing: return {css::keywords::EntryCrossing {}};
-        case css::ValueId::ExitCrossing:  return {css::keywords::ExitCrossing {}};
-        default:                          break;
-      }
-
-      auto offset =
-        DeprecatedConvertCSSValueToStyle<css::computed::SingleAnimationRangeLength>(element, *primitiveValue);
-      if (!offset)
-      {
-        return {};
-      }
-
-      return {krys::move(*offset)};
-    }
-
     const auto *range = DynamicDowncast<css::TypedValue<css::specified::SingleAnimationRange>>(value);
     if (!range)
     {

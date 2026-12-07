@@ -218,15 +218,6 @@ namespace krys::web::css::tests
           CHECK(CssText(*fast) == CssText(*full));
         }
       }
-
-      // A typed number equals the primitive one, as computed values create it.
-      auto typed = PropertyParser::ParseStylePropertyLonghand(PropertyId::Top, u8"10px", context);
-      REQUIRE(typed);
-      CHECK(typed->Type() == ValueType::Typed);
-      CHECK(typed->Equals(*Px(10)));
-      CHECK(static_cast<const Value &>(*Px(10)).Equals(*typed));
-      CHECK_FALSE(typed->Equals(*Px(11)));
-      CHECK_FALSE(typed->Equals(*IdentValue(ValueId::Auto)));
     }
 
     SECTION("Simple lengths")

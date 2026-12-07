@@ -41,9 +41,11 @@
 #include "Krystal.Web/Css/Modules/Fonts/Specified/FontSize.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/Specified/FontStyle.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/Specified/FontWeight.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextDecorationLine.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
+#include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
@@ -176,7 +178,7 @@ namespace krys::web
     KRYS_NODISCARD RefPtr<css::Value> ExtractPropertyValue(style::Extractor &computedStyle,
                                                            PropertyId propertyID) noexcept
     {
-      return computedStyle.PropertyValue(propertyID);
+      return computedStyle.DeclarableValue(propertyID);
     }
 
     /// @brief The angle @p value, a `font-style`, gives `oblique`, or null if it doesn't give one (0 if it
@@ -289,14 +291,14 @@ namespace krys::web
   {
   protected:
     const PropertyId _propertyID;
-    const RefPtr<css::PrimitiveValue> _primitiveValue;
+    const ValueId _keyword {ValueId::Invalid};
     const Maybe<TagName> _tagName;
 
   public:
-    HTMLElementEquivalent(PropertyId id, ValueId primitiveValue, TagName tagName) noexcept
-        : _propertyID(id), _primitiveValue(css::PrimitiveValue::Create(primitiveValue)), _tagName(tagName)
+    HTMLElementEquivalent(PropertyId id, ValueId keyword, TagName tagName) noexcept
+        : _propertyID(id), _keyword(keyword), _tagName(tagName)
     {
-      krys_debug_assert(primitiveValue != ValueId::Invalid);
+      krys_debug_assert(keyword != ValueId::Invalid);
     }
 
     virtual ~HTMLElementEquivalent() noexcept = default;
@@ -319,13 +321,12 @@ namespace krys::web
     KRYS_NODISCARD virtual bool ValueIsPresentInStyle(Element &element,
                                                       const EditingStyle &style) const noexcept
     {
-      return Matches(element)
-             && style._mutableStyle->PropertyAsValueId(_propertyID) == _primitiveValue->ValueId();
+      return Matches(element) && style._mutableStyle->PropertyAsValueId(_propertyID) == _keyword;
     }
 
     virtual void AddToStyle(Element *, EditingStyle *style) const noexcept
     {
-      style->SetProperty(_propertyID, _primitiveValue->CssText(css::DefaultSerialisationContext()));
+      style->SetProperty(_propertyID, DOMString(css::ToString(_keyword)));
     }
 
   protected:
@@ -509,7 +510,8 @@ namespace krys::web
       {
         return nullptr;
       }
-      return css::PrimitiveValue::Create(*size);
+      return css::PropertyParser::ParseStylePropertyLonghand(
+        PropertyId::FontSize, CSSOMString(css::ToString(*size)), css::StrictParserContext());
     }
   };
 
@@ -1792,7 +1794,7 @@ namespace krys::web
         }
         if (primitiveValue->IsPercentage())
         {
-          if (auto computedPropertyValue = computedStyle.PropertyValue(property.Id()))
+          if (auto computedPropertyValue = computedStyle.DeclarableValue(property.Id()))
           {
             (void)fromComputedStyle->AddParsedProperty(
               css::Property(property.Id(), ShareRef(*computedPropertyValue)));
@@ -1855,7 +1857,8 @@ namespace krys::web
       auto textWrapMode = mutableStyle.GetPropertyCSSValue(PropertyId::TextWrapMode);
       auto contextTextWrapMode = computedStyleMutableStyle->GetPropertyCSSValue(PropertyId::TextWrapMode);
 
-      if (whiteSpaceCollapse != contextWhiteSpaceCollapse || textWrapMode != contextTextWrapMode)
+      if (!CompareCSSValuePtr(whiteSpaceCollapse, contextWhiteSpaceCollapse)
+          || !CompareCSSValuePtr(textWrapMode, contextTextWrapMode))
       {
         (void)computedStyleMutableStyle->RemoveProperty(PropertyId::WhiteSpaceCollapse);
         (void)computedStyleMutableStyle->RemoveProperty(PropertyId::TextWrapMode);
@@ -2045,33 +2048,28 @@ namespace krys::web
     }
 
     auto &mutableStyle = *_mutableStyle;
-    auto sticky = css::PrimitiveValue::Create(ValueId::Sticky);
-    if (mutableStyle.PropertyMatches(PropertyId::Position, sticky.get()))
+    auto important = css::IsImportant(mutableStyle.PropertyIsImportant(PropertyId::Position));
+    switch (mutableStyle.PropertyAsValueId(PropertyId::Position).value_or(ValueId::Invalid))
     {
-      mutableStyle.SetProperty(PropertyId::Position, css::PrimitiveValue::Create(ValueId::Static),
-                               css::IsImportant(mutableStyle.PropertyIsImportant(PropertyId::Position)));
-      return false;
+      case ValueId::Sticky:
+      {
+        (void)mutableStyle.SetProperty(PropertyId::Position, ValueId::Static, important);
+        return false;
+      }
+      case ValueId::Fixed:
+      {
+        (void)mutableStyle.SetProperty(PropertyId::Position, ValueId::Absolute, important);
+        return true;
+      }
+      case ValueId::Absolute: return true;
+      default:                return false;
     }
-    auto fixed = css::PrimitiveValue::Create(ValueId::Fixed);
-    if (mutableStyle.PropertyMatches(PropertyId::Position, fixed.get()))
-    {
-      mutableStyle.SetProperty(PropertyId::Position, css::PrimitiveValue::Create(ValueId::Absolute),
-                               css::IsImportant(mutableStyle.PropertyIsImportant(PropertyId::Position)));
-      return true;
-    }
-    auto absolute = css::PrimitiveValue::Create(ValueId::Absolute);
-    if (mutableStyle.PropertyMatches(PropertyId::Position, absolute.get()))
-    {
-      return true;
-    }
-    return false;
   }
 
   bool EditingStyle::IsFloating() noexcept
   {
     RefPtr<css::Value> v = _mutableStyle->GetPropertyCSSValue(PropertyId::Float);
-    auto noneValue = css::PrimitiveValue::Create(ValueId::None);
-    return v && !v->Equals(*noneValue);
+    return v && v->ValueId() != ValueId::None;
   }
 
   int32 EditingStyle::LegacyFontSize(Document &document) const noexcept

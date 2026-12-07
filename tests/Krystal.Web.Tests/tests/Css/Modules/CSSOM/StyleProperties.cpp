@@ -3,6 +3,7 @@
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Web.Tests/Css/StylePropertiesTestUtils.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
 namespace krys::web::css::tests
@@ -175,8 +176,8 @@ namespace krys::web::css::tests
       CHECK(properties->PropertyAsColor(PropertyId::BackgroundColor) == Colour(Colour::blue));
       CHECK_FALSE(properties->PropertyAsColor(PropertyId::Width));
 
-      auto block = PrimitiveValue::Create(ValueId::Block);
-      auto inlineValue = PrimitiveValue::Create(ValueId::Inline);
+      auto block = ParseDeclarations(u8"display: block")->GetPropertyCSSValue(PropertyId::Display);
+      auto inlineValue = ParseDeclarations(u8"display: inline")->GetPropertyCSSValue(PropertyId::Display);
       CHECK(properties->PropertyMatches(PropertyId::Display, block.get()));
       CHECK_FALSE(properties->PropertyMatches(PropertyId::Display, inlineValue.get()));
       CHECK_FALSE(properties->PropertyMatches(PropertyId::Width, block.get()));
@@ -245,11 +246,39 @@ namespace krys::web::css::tests
       CHECK(AsText(properties) == "display: flex !important;");
     }
 
-    SECTION("A shorthand value sets every longhand")
+    SECTION("A number or keyword set from code is the value its text parses into")
+    {
+      auto properties = MutableStyleProperties::Create();
+      auto isTyped = [&](PropertyId property)
+      {
+        auto value = properties->GetPropertyCSSValue(property);
+        return value && Is<TypedValueBase>(*value);
+      };
+
+      CHECK(properties->SetProperty(PropertyId::Width, 12.5, UnitType::px));
+      CHECK_FALSE(properties->SetProperty(PropertyId::Width, 12.5, UnitType::px));
+      CHECK(properties->SetProperty(PropertyId::Height, 50, UnitType::Percentage, IsImportant::Yes));
+      CHECK(properties->SetProperty(PropertyId::Opacity, 0.5, UnitType::Number));
+      CHECK(AsText(properties) == "width: 12.5px; height: 50% !important; opacity: 0.5;");
+      CHECK(isTyped(PropertyId::Width));
+      CHECK(isTyped(PropertyId::Height));
+      CHECK(isTyped(PropertyId::Opacity));
+
+      // A keyword only a user agent sheet can write.
+      CHECK(properties->SetProperty(PropertyId::TextAlign, ValueId::InternalCenter));
+      CHECK(isTyped(PropertyId::TextAlign));
+    }
+
+    SECTION("A shorthand's number or keyword sets every longhand")
     {
       auto properties = ParseDeclarations(u8"margin-top: 3px; color: red");
-      properties->SetProperty(PropertyId::Margin, PrimitiveValue::Create(1.0, UnitType::px));
-      CHECK(AsText(properties) == "color: red; margin: 1px;");
+      CHECK(properties->SetProperty(PropertyId::Margin, 1, UnitType::px));
+      CHECK(properties->SetProperty(PropertyId::BorderStyle, ValueId::Solid));
+      CHECK(properties->SetProperty(PropertyId::BorderColor, ValueId::Inherit));
+      CHECK(properties->GetPropertyValue(PropertyId::Margin) == u8"1px");
+      CHECK(properties->GetPropertyValue(PropertyId::MarginTop) == u8"1px");
+      CHECK(properties->GetPropertyValue(PropertyId::BorderStyle) == u8"solid");
+      CHECK(properties->GetPropertyValue(PropertyId::BorderLeftColor) == u8"inherit");
     }
 
     SECTION("Replacing a value keeps its position")
@@ -262,10 +291,10 @@ namespace krys::web::css::tests
     SECTION("Replacing a value in a logical property group moves it after a later mapping")
     {
       auto properties = ParseDeclarations(u8"margin-left: 1px; margin-inline-start: 2px");
-      properties->SetProperty(Property(PropertyId::MarginLeft, PrimitiveValue::Create(3.0, UnitType::px)));
+      CHECK(properties->SetProperty(PropertyId::MarginLeft, 3, UnitType::px));
       CHECK(AsText(properties) == "margin-inline-start: 2px; margin-left: 3px;");
 
-      properties->SetProperty(Property(PropertyId::MarginLeft, PrimitiveValue::Create(4.0, UnitType::px)));
+      CHECK(properties->SetProperty(PropertyId::MarginLeft, 4, UnitType::px));
       CHECK(AsText(properties) == "margin-inline-start: 2px; margin-left: 4px;");
     }
 

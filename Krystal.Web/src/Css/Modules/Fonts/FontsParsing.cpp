@@ -1342,11 +1342,15 @@ namespace krys::web::css::parse_property
     // none | [ weight || style || small-caps ]
     if (tokens.Peek().ValueId() == ValueId::None)
     {
-      result.AddPropertyForCurrentShorthand(state, PropertyId::FontSynthesisSmallCaps, ConsumeIdent(tokens));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::FontSynthesisStyle,
-                                            PrimitiveValue::Create(ValueId::None));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::FontSynthesisWeight,
-                                            PrimitiveValue::Create(ValueId::None));
+      result.AddPropertyForCurrentShorthand(
+        state, PropertyId::FontSynthesisSmallCaps,
+        PropertyParsing::CreateKeywordValue(PropertyId::FontSynthesisSmallCaps, ConsumeIdentRaw(tokens)));
+      result.AddPropertyForCurrentShorthand(
+        state, PropertyId::FontSynthesisStyle,
+        PropertyParsing::CreateKeywordValue(PropertyId::FontSynthesisStyle, ValueId::None));
+      result.AddPropertyForCurrentShorthand(
+        state, PropertyId::FontSynthesisWeight,
+        PropertyParsing::CreateKeywordValue(PropertyId::FontSynthesisWeight, ValueId::None));
       return tokens.IsAtEnd();
     }
 
@@ -1411,12 +1415,16 @@ namespace krys::web::css::parse_property
 
     result.AddPropertyForCurrentShorthand(
       state, PropertyId::FontSynthesisWeight,
-      PrimitiveValue::Create(foundWeight ? ValueId::Auto : ValueId::None));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::FontSynthesisStyle,
-                                          PrimitiveValue::Create(foundStyle ? ValueId::Auto : ValueId::None));
+      PropertyParsing::CreateKeywordValue(PropertyId::FontSynthesisWeight,
+                                          foundWeight ? ValueId::Auto : ValueId::None));
+    result.AddPropertyForCurrentShorthand(
+      state, PropertyId::FontSynthesisStyle,
+      PropertyParsing::CreateKeywordValue(PropertyId::FontSynthesisStyle,
+                                          foundStyle ? ValueId::Auto : ValueId::None));
     result.AddPropertyForCurrentShorthand(
       state, PropertyId::FontSynthesisSmallCaps,
-      PrimitiveValue::Create(foundSmallCaps ? ValueId::Auto : ValueId::None));
+      PropertyParsing::CreateKeywordValue(PropertyId::FontSynthesisSmallCaps,
+                                          foundSmallCaps ? ValueId::Auto : ValueId::None));
 
     return true;
   }

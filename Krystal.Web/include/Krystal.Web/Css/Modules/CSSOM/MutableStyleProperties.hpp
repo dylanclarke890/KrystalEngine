@@ -29,6 +29,7 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/ParsedPropertyList.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
+#include "Krystal.Web/Css/Modules/Values/UnitType.hpp"
 
 namespace krys::web
 {
@@ -125,10 +126,15 @@ namespace krys::web::css
     void SetProperty(PropertyId property, Ref<css::Value> &&value,
                      IsImportant important = IsImportant::No) noexcept;
 
-    // These do not. FIXME: This is too messy, we can do better.
+    /// @brief Sets @p property to @p identifier as a UA sheet would, so it may be one authors can't write.
     bool SetProperty(PropertyId property, ValueId identifier,
                      IsImportant important = IsImportant::No) noexcept;
 
+    /// @brief Sets @p property to the number @p value with @p unit, as a UA sheet would.
+    bool SetProperty(PropertyId property, double value, UnitType unit,
+                     IsImportant important = IsImportant::No) noexcept;
+
+    // This does not expand shorthands. FIXME: This is too messy, we can do better.
     bool SetProperty(const Property &property, Property *slot = nullptr) noexcept;
 
     bool RemoveProperty(PropertyId property, CSSOMString *returnText = nullptr) noexcept;

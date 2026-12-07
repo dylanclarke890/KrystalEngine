@@ -41,35 +41,29 @@ namespace krys::web
     }
 
     Ref document = ShareRef(element->NodeDocument());
+    auto parse = [&](const DOMString &text)
+    {
+      return css::parse_property::ParseSingleAnimationRange(text, document->CssParserContext(), type);
+    };
+    auto parseStyleValue = [&](const auto &value) -> RefPtr<css::Value>
+    {
+      return value ? parse(value->ToString()) : nullptr;
+    };
     return krys::SwitchOn(
-      value,
-      [&](DOMString &rangeString) -> RefPtr<css::Value>
-      {
-        return css::parse_property::ParseSingleAnimationRange(rangeString, document->CssParserContext(),
-                                                              type);
-      },
+      value, [&](DOMString &rangeString) -> RefPtr<css::Value> { return parse(rangeString); },
       [&](TimelineRangeOffset &rangeOffset) -> RefPtr<css::Value>
       {
-        if (auto consumedRangeName = css::parse_property::ParseSingleAnimationRange(
-              rangeOffset.RangeName, document->CssParserContext(), type))
+        auto range = parse(rangeOffset.RangeName);
+        if (!range)
         {
-          if (RefPtr offset = rangeOffset.Offset)
-          {
-            // The name and the offset parse as one range.
-            return css::parse_property::ParseSingleAnimationRange(
-              rangeOffset.RangeName + u8' ' + offset->ToString(), document->CssParserContext(), type);
-          }
-          return consumedRangeName;
+          return parseStyleValue(rangeOffset.Offset);
         }
-        if (RefPtr offset = rangeOffset.Offset)
-        {
-          return offset->ToCSSValue();
-        }
-        return nullptr;
+        // The name and the offset parse as one range.
+        return rangeOffset.Offset ? parse(rangeOffset.RangeName + u8' ' + rangeOffset.Offset->ToString())
+                                  : range;
       },
       [&](RefPtr<CSSKeywordValue> &rangeKeyword) -> RefPtr<css::Value>
-      { return rangeKeyword ? rangeKeyword->ToCSSValue() : nullptr; },
-      [&](RefPtr<CSSNumericValue> &rangeValue) -> RefPtr<css::Value>
-      { return rangeValue ? rangeValue->ToCSSValue() : nullptr; });
+      { return parseStyleValue(rangeKeyword); },
+      [&](RefPtr<CSSNumericValue> &rangeValue) -> RefPtr<css::Value> { return parseStyleValue(rangeValue); });
   }
 }

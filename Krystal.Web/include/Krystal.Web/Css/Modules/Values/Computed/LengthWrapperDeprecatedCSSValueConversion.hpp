@@ -117,7 +117,7 @@ namespace krys::web::style
           [&](const auto &...keyword)
           {
             Maybe<T> result;
-            (CSSValueConversion<T>::ProcessKeyword(keyword, valueId, result) || ...);
+            (void)((valueId == keyword.Value && (result.emplace(T {keyword}), true)) || ...);
             return result;
           },
           keywordsTuple);

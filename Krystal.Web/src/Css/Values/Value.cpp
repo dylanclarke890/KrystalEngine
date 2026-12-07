@@ -214,22 +214,6 @@ namespace krys::web::css
         });
     }
 
-    // A typed keyword is the keyword primitive (as computed values create it) for the same keyword.
-    if ((_header.Type == ValueType::Typed || other._header.Type == ValueType::Typed) && IsValueId()
-        && other.IsValueId())
-    {
-      return ValueId() == other.ValueId();
-    }
-
-    // Likewise for a typed number.
-    if ((_header.Type == ValueType::Typed && other._header.Type == ValueType::Primitive)
-        || (_header.Type == ValueType::Primitive && other._header.Type == ValueType::Typed))
-    {
-      auto number = AsPrimitive();
-      auto otherNumber = other.AsPrimitive();
-      return number && otherNumber && number->Equals(*otherNumber);
-    }
-
     if (auto *thisList = DynamicDowncast<ValueList>(*this))
     {
       return thisList->ContainsSingleEqualItem(other);

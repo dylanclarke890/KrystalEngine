@@ -42,9 +42,6 @@ namespace krys::web::css::computed
     }
   };
 
-  template <>
-  constexpr bool LengthWrapperParsesTyped<InsetEdge> = true;
-
   // <'inset'> = <'top'>{1,4}
   // https://drafts.csswg.org/css-position/#propdef-inset
   using InsetBox = css::MinimallySerialisingSpaceSeparatedRectEdges<InsetEdge>;

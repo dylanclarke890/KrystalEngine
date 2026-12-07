@@ -119,8 +119,9 @@ namespace krys::web::css::parse_property
     if (tokens.Peek().ValueId() == ValueId::Normal)
     {
       // if the single keyword normal is specified, it sets text-box-trim to none and text-box-edge to auto.
-      result.AddPropertyForCurrentShorthand(state, PropertyId::TextBoxTrim,
-                                            PrimitiveValue::Create(ValueId::None));
+      result.AddPropertyForCurrentShorthand(
+        state, PropertyId::TextBoxTrim,
+        PropertyParsing::CreateKeywordValue(PropertyId::TextBoxTrim, ValueId::None));
       result.AddPropertyForCurrentShorthand(
         state, PropertyId::TextBoxEdge,
         TypedValue<css::specified::TextBoxEdge>::Create(css::specified::TextBoxEdge {keywords::Auto {}}));
@@ -163,7 +164,7 @@ namespace krys::web::css::parse_property
     // Omitting the text-box-trim value sets it to both (not the initial value)
     if (!textBoxTrim)
     {
-      textBoxTrim = PrimitiveValue::Create(ValueId::TrimBoth);
+      textBoxTrim = PropertyParsing::CreateKeywordValue(PropertyId::TextBoxTrim, ValueId::TrimBoth);
     }
 
     result.AddPropertyForCurrentShorthand(state, PropertyId::TextBoxTrim, krys::move(textBoxTrim));

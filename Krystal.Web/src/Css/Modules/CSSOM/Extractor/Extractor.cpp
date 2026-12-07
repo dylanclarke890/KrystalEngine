@@ -34,7 +34,10 @@
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/ShorthandSerialiser.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Interpolation/Interpolation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Web/Css/Modules/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
@@ -610,32 +613,34 @@ namespace krys::web::style
     return krys::move(builder).ToString();
   }
 
+  RefPtr<css::Value> Extractor::DeclarableValue(css::PropertyId property) const noexcept
+  {
+    auto value = PropertyValue(property);
+    if (!value || Is<css::TypedValueBase>(*value))
+    {
+      return value;
+    }
+    return css::PropertyParser::ParseStylePropertyLonghand(
+      property, value->CssText(css::DefaultSerialisationContext()), css::UASheetParserContext());
+  }
+
   bool Extractor::PropertyMatches(css::PropertyId propertyID, const css::Value *value) const noexcept
   {
-    if (!_element)
+    if (!_element || !value)
     {
       return false;
     }
-    if (propertyID == css::PropertyId::FontSize)
+    if (propertyID == css::PropertyId::FontSize && value->IsValueId())
     {
-      if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
+      _element->NodeDocument().UpdateLayoutIgnorePendingStylesheets();
+      const auto *style = _element->ComputedStyle(_pseudoElementIdentifier);
+      if (style && style->GetFontDescription().KeywordSizeAsIdentifier() == value->ValueId())
       {
-        _element->NodeDocument().UpdateLayoutIgnorePendingStylesheets();
-        if (const auto *style = _element->ComputedStyle(_pseudoElementIdentifier))
-        {
-          if (css::ValueId sizeIdentifier = style->GetFontDescription().KeywordSizeAsIdentifier();
-              sizeIdentifier != css::ValueId::Invalid)
-          {
-            if (primitiveValue->IsValueId() && primitiveValue->ValueId() == sizeIdentifier)
-            {
-              return true;
-            }
-          }
-        }
+        return true;
       }
     }
-    RefPtr<css::Value> computedValue = PropertyValue(propertyID);
-    return computedValue && value && computedValue->Equals(*value);
+    auto computedValue = DeclarableValue(propertyID);
+    return computedValue && computedValue->Equals(*value);
   }
 
   Ref<css::MutableStyleProperties>
@@ -644,7 +649,7 @@ namespace krys::web::style
     List<css::Property> list;
     for (auto property : properties)
     {
-      if (auto value = PropertyValue(property))
+      if (auto value = DeclarableValue(property))
       {
         list.emplace_back(property, krys::move(value));
       }
@@ -657,7 +662,7 @@ namespace krys::web::style
     List<css::Property> list;
     for (auto property : css::AllLonghandProperties())
     {
-      if (auto value = PropertyValue(property))
+      if (auto value = DeclarableValue(property))
       {
         list.emplace_back(property, krys::move(value));
       }

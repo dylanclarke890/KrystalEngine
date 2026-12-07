@@ -36,9 +36,6 @@ namespace krys::web::css::computed
   {
     using Base::Base;
   };
-
-  template <>
-  constexpr bool LengthWrapperParsesTyped<SVGCenterCoordinateComponent> = true;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGCenterCoordinateComponent)

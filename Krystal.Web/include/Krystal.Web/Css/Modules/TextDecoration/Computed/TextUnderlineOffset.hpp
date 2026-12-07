@@ -44,9 +44,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD float Resolve(const RenderStyle &, float autoValue = 0.0f) const noexcept;
   };
-
-  template <>
-  constexpr bool LengthWrapperParsesTyped<TextUnderlineOffset> = true;
 }
 
 namespace krys::web::style

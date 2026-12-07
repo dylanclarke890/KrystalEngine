@@ -181,7 +181,7 @@ namespace krys::web
   bool StyledElement::SetInlineStyleProperty(css::PropertyId property, double value, css::UnitType unit,
                                              css::IsImportant important) noexcept
   {
-    EnsureMutableInlineStyle()->SetProperty(property, css::PrimitiveValue::Create(value, unit), important);
+    EnsureMutableInlineStyle()->SetProperty(property, value, unit, important);
     InvalidateStyleAttribute();
     return true;
   }
@@ -316,24 +316,14 @@ namespace krys::web
                                                            css::PropertyId property,
                                                            css::ValueId identifier) noexcept
   {
-    if (css::IsLonghand(property))
-    {
-      (void)style.SetProperty(property, identifier);
-      return;
-    }
-    // A shorthand is parsed, so its longhands get the values they parse to; a keyword authors can't write
-    // stays a keyword.
-    if (!style.SetProperty(property, css::ToString(identifier), css::StrictParserContext()))
-    {
-      style.SetProperty(property, css::PrimitiveValue::Create(identifier));
-    }
+    (void)style.SetProperty(property, identifier);
   }
 
   void StyledElement::AddPropertyToPresentationalHintStyle(css::MutableStyleProperties &style,
                                                            css::PropertyId property, double value,
                                                            css::UnitType unit) noexcept
   {
-    style.SetProperty(property, css::PrimitiveValue::Create(value, unit));
+    (void)style.SetProperty(property, value, unit);
   }
 
   void StyledElement::AddPropertyToPresentationalHintStyle(css::MutableStyleProperties &style,

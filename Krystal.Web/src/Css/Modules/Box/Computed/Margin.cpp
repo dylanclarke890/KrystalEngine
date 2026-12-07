@@ -65,76 +65,34 @@ namespace krys::web::style
     using css::computed::MarginEdge;
     using Specified = css::specified::MarginEdge;
     using SpecifiedNumeric = MarginEdge::Specified::CSS;
-    if (const auto *typed = DynamicDowncast<css::TypedValue<Specified>>(value))
-    {
-      return krys::SwitchOn(
-        typed->Get(),
-        [&](const Specified::Raw &raw) -> MarginEdge
-        {
-          auto conversionData =
-            MarginConversionData(state, css::IsFontIndependentLength(css::ToUnitType(raw.Unit)));
-          auto computed = ConvertToStyle(SpecifiedNumeric {raw}, conversionData);
-          if (raw.Unit == css::LengthUnit::QuirkyEm)
-          {
-            return krys::SwitchOn(
-              computed, [](const MarginEdge::Fixed &fixed) { return MarginEdge {fixed, true}; },
-              [](const auto &other) { return MarginEdge {other}; });
-          }
-          return MarginEdge {computed};
-        },
-        [&](const Specified::Calc &calc) -> MarginEdge
-        {
-          auto primitiveValue = value.AsPrimitive();
-          return MarginEdge {ConvertToStyle(
-            SpecifiedNumeric {calc}, MarginConversionData(state, primitiveValue->IsFontIndependentLength()))};
-        },
-        [](css::keywords::Auto keyword) -> MarginEdge { return keyword; });
-    }
-
-    auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
+    const auto *typed = RequiredDowncast<css::TypedValue<Specified>>(state, value);
+    if (!typed)
     {
       return css::keywords::Auto {};
     }
-
-    return operator()(state, *primitiveValue);
-  }
-
-  css::computed::MarginEdge CSSValueConversion<css::computed::MarginEdge>::operator()(
-    BuilderState &state, const css::PrimitiveValue &primitiveValue) noexcept
-  {
-    if (primitiveValue.ValueId() == css::ValueId::Auto)
-    {
-      return css::keywords::Auto {};
-    }
-
-    auto conversionData = MarginConversionData(state, primitiveValue.IsFontIndependentLength());
-
-    if (primitiveValue.IsLength())
-    {
-      return css::computed::MarginEdge {typename css::computed::MarginEdge::Fixed {
-                                          css::ClampToRange<css::computed::MarginEdge::Fixed::Range, float>(
-                                            primitiveValue.ResolveAsLength(conversionData),
-                                            style::MinValueForCssLength, style::MaxValueForCssLength),
-                                        },
-                                        primitiveValue.Unit() == css::UnitType::QuirkyEm};
-    }
-
-    if (primitiveValue.IsPercentage())
-    {
-      return css::computed::MarginEdge {typename css::computed::MarginEdge::Percentage {
-        css::ClampToRange<css::computed::MarginEdge::Percentage::Range, float>(
-          primitiveValue.ResolveAsPercentage(conversionData)),
-      }};
-    }
-
-    if (primitiveValue.IsCalcPercentageWithLength())
-    {
-      return css::computed::MarginEdge {typename css::computed::MarginEdge::Calc {
-        primitiveValue.CalcValue()->CreateCalculationValue(conversionData, css::SymbolTable {})}};
-    }
-
-    state.SetCurrentPropertyInvalidAtComputedValueTime();
-    return css::keywords::Auto {};
+    return krys::SwitchOn(
+      typed->Get(),
+      [&](const Specified::Raw &raw) -> MarginEdge
+      {
+        auto conversionData =
+          MarginConversionData(state, css::IsFontIndependentLength(css::ToUnitType(raw.Unit)));
+        auto computed = ConvertToStyle(SpecifiedNumeric {raw}, conversionData);
+        if (raw.Unit == css::LengthUnit::QuirkyEm)
+        {
+          return krys::SwitchOn(
+            computed, [](const MarginEdge::Fixed &fixed) { return MarginEdge {fixed, true}; },
+            [](const auto &other) { return MarginEdge {other}; });
+        }
+        return MarginEdge {computed};
+      },
+      [&](const Specified::Calc &calc) -> MarginEdge
+      {
+        // FIXME: Read from the calc() itself once there's no primitive value.
+        bool isFontIndependent =
+          css::PrimitiveValue::Create(ShareRef(calc.Calc()))->IsFontIndependentLength();
+        return MarginEdge {
+          ConvertToStyle(SpecifiedNumeric {calc}, MarginConversionData(state, isFontIndependent))};
+      },
+      [](css::keywords::Auto keyword) -> MarginEdge { return keyword; });
   }
 }

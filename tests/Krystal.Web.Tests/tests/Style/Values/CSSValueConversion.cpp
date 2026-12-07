@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperDeprecatedCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
@@ -254,7 +255,9 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "CSSValueConversion: length wrappers", "[Style][CSSValueConversion]")
   {
-    // `width` parses into typed values, and these are the conversions from primitive ones.
+    using css::computed::PreferredSize;
+
+    // For the deprecated conversion, which is from primitive values.
     auto parsePrimitive = [](utf8_stringview text) -> Ref<css::PrimitiveValue>
     {
       auto value = Parse(PropertyId::Width, text);
@@ -268,7 +271,7 @@ namespace krys::web::style::tests
     auto convert = [&](utf8_stringview text)
     {
       ResetState();
-      return ConvertCSSValueToStyle<ConversionTestSize>(*State, *parsePrimitive(text));
+      return Convert<PreferredSize>(PropertyId::Width, text);
     };
 
     SECTION("Keywords")
@@ -278,9 +281,10 @@ namespace krys::web::style::tests
       CHECK_FALSE(IsInvalid());
     }
 
-    SECTION("Unsupported keywords are invalid at computed-value time")
+    SECTION("Another type of value is invalid at computed-value time")
     {
-      CHECK(convert(u8"max-content") == ConversionTestSize {0_css_px});
+      CHECK(ConvertCSSValueToStyle<PreferredSize>(*State, *css::PrimitiveValue::Create(10, UnitType::px))
+            == PreferredSize {0_css_px});
       CHECK(IsInvalid());
     }
 

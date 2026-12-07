@@ -204,18 +204,18 @@ namespace krys::web
 
   Maybe<css::specified::TransformFunction> CSSScale::ToSpecified() const noexcept
   {
-    auto x = SpecifiedArgument<css::specified::ScaleFactor>(*_x);
-    auto y = SpecifiedArgument<css::specified::ScaleFactor>(*_y);
+    auto x = SpecifiedArgument<css::specified::Number<>>(*_x);
+    auto y = SpecifiedArgument<css::specified::Number<>>(*_y);
     if (!x || !y)
     {
       return null;
     }
     if (Is2D())
     {
-      return css::specified::ScaleFunction {{krys::move(*x), krys::move(y)}};
+      return css::specified::ScaleFunction {{krys::move(*x), css::specified::ScaleFactor {krys::move(*y)}}};
     }
 
-    auto z = SpecifiedArgument<css::specified::ScaleFactor>(*_z);
+    auto z = SpecifiedArgument<css::specified::Number<>>(*_z);
     if (!z)
     {
       return null;

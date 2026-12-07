@@ -43,9 +43,6 @@ namespace krys::web::css::computed
       return HoldsAlternative<css::keywords::Auto>();
     }
   };
-
-  template <>
-  constexpr bool LengthWrapperParsesTyped<SVGRadiusComponent> = true;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGRadiusComponent)

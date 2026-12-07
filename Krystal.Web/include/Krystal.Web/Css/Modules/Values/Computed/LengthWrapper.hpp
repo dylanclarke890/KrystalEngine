@@ -369,12 +369,6 @@ namespace krys::web::css::computed
     std::false_type IsLengthWrapperBase(const void *);
   }
 
-  /// @brief Whether `T`'s property parses into the typed specified value `LengthWrapperSpecified<T>`, which
-  /// its conversion then reads, rather than a primitive value.
-  // FIXME: Remove once every length wrapper's property parses into a typed value.
-  template <typename T>
-  constexpr bool LengthWrapperParsesTyped = false;
-
   template <typename T>
   concept LengthWrapperBaseDerived =
     decltype(detail_length_wrapper::IsLengthWrapperBase(std::declval<const T *>()))::value

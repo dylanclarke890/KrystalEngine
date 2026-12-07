@@ -37,9 +37,6 @@ namespace krys::web::css::computed
     using Base::Base;
   };
 
-  template <>
-  constexpr bool LengthWrapperParsesTyped<PaddingEdge> = true;
-
   // <'padding'> = <'padding-top'>{1,4}
   // https://drafts.csswg.org/css-box/#propdef-padding
   using PaddingBox = MinimallySerialisingSpaceSeparatedRectEdges<PaddingEdge>;

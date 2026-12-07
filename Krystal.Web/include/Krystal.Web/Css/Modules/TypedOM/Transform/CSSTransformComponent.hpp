@@ -28,7 +28,7 @@
 #include "Krystal.Web/Css/Modules/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSNumericValue.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSStyleValue.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
+#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 
 namespace krys::web
@@ -100,7 +100,31 @@ namespace krys::web
     KRYS_NODISCARD static Maybe<T> SpecifiedArgument(const CSSNumericValue &value) noexcept
     {
       auto cssValue = value.ToCSSValue();
-      return cssValue ? css::SpecifiedFrom<T>(*cssValue) : null;
+      const auto *number = cssValue ? DynamicDowncast<css::PrimitiveValue>(*cssValue) : nullptr;
+      if (!number)
+      {
+        return null;
+      }
+
+      using Unit = typename T::UnitType;
+      auto unit = css::ToUnit<Unit>(number->Unit());
+      if constexpr (SameType<Unit, css::NumberUnit>)
+      {
+        if (number->IsNumberOrInteger())
+        {
+          unit = css::NumberUnit::Number;
+        }
+      }
+      if (const auto *calc = number->CalcValue())
+      {
+        bool isMix = SameType<Unit, css::LengthPercentageUnit> && number->IsCalcPercentageWithLength();
+        // Calc values don't change once built.
+        return unit || isMix
+                 ? Maybe<T> {T {typename T::Calc {const_cast<css::specified::calc::Value &>(*calc)}}}
+                 : null;
+      }
+      return unit ? Maybe<T> {T {typename T::Raw {*unit, number->ResolveWithoutConversionData<double>()}}}
+                  : null;
     }
   };
 }
