@@ -2,6 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Range.hpp"
 #include "Krystal.Web/Css/Rules/RuleType.hpp"
@@ -188,6 +189,42 @@ namespace krys::web::css::tests
       CHECK(parse(PropertyId::Color, u8"ff0000") == "rgb(255, 0, 0)");
       CHECK(parse(PropertyId::BorderLeftColor, u8"ff0000") == "rgb(255, 0, 0)");
       CHECK(parse(PropertyId::OutlineColor, u8"ff0000") == "<null>");
+    }
+
+    SECTION("Simple lengths are the values the full parser makes")
+    {
+      for (auto property : {PropertyId::Top, PropertyId::InsetInlineStart, PropertyId::PaddingLeft,
+                            PropertyId::PaddingBlockEnd, PropertyId::R, PropertyId::ShapeMargin,
+                            PropertyId::Cx, PropertyId::Y, PropertyId::Width})
+      {
+        for (utf8_stringview text : {u8"10px", u8"50%", u8"0"})
+        {
+          auto parseIn = [&](RuleType rule)
+          {
+            PropertyParserState state {.Context = context, .CurrentRule = rule, .CurrentProperty = property};
+            return ParserFastPaths::MaybeParseValue(property, text, state);
+          };
+          auto fast = parseIn(RuleType::Style);
+          REQUIRE(fast);
+
+          // A comment keeps the text off the fast path.
+          auto full =
+            PropertyParser::ParseStylePropertyLonghand(property, CSSOMString(text) + u8"/**/", context);
+          REQUIRE(full);
+          CHECK(fast->Type() == full->Type());
+          CHECK(fast->Equals(*full));
+          CHECK(CssText(*fast) == CssText(*full));
+        }
+      }
+
+      // A typed number equals the primitive one, as computed values create it.
+      auto typed = PropertyParser::ParseStylePropertyLonghand(PropertyId::Top, u8"10px", context);
+      REQUIRE(typed);
+      CHECK(typed->Type() == ValueType::Typed);
+      CHECK(typed->Equals(*Px(10)));
+      CHECK(static_cast<const Value &>(*Px(10)).Equals(*typed));
+      CHECK_FALSE(typed->Equals(*Px(11)));
+      CHECK_FALSE(typed->Equals(*IdentValue(ValueId::Auto)));
     }
 
     SECTION("Simple lengths")

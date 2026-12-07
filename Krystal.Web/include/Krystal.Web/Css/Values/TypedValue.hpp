@@ -5,6 +5,7 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/IterationStatus.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Concepts.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
@@ -17,8 +18,15 @@ namespace krys::web
   class CachedResource;
 }
 
+namespace krys::web::css::specified::calc
+{
+  class Value;
+}
+
 namespace krys::web::css
 {
+  class PrimitiveValue;
+
   namespace detail
   {
     template <ValueId C>
@@ -59,6 +67,36 @@ namespace krys::web::css
     }
   }
 
+  namespace detail
+  {
+    KRYS_NODISCARD RefPtr<PrimitiveValue> CreateTypedNumber(double value, UnitType unit) noexcept;
+
+    KRYS_NODISCARD RefPtr<PrimitiveValue> CreateTypedNumber(specified::calc::Value &calc) noexcept;
+
+    /// @brief The number or calc() @p value is (through variants), as a primitive value; otherwise null.
+    template <typename T>
+    KRYS_NODISCARD RefPtr<PrimitiveValue> TypedNumber(const T &value) noexcept
+    {
+      if constexpr (NumericRaw<T>)
+      {
+        return CreateTypedNumber(static_cast<double>(value.Value), ToUnitType(value.Unit));
+      }
+      else if constexpr (specified::Calc<T>)
+      {
+        return CreateTypedNumber(value.Calc());
+      }
+      else if constexpr (VariantLike<T>)
+      {
+        return krys::SwitchOn(value, [](const auto &alternative) -> RefPtr<PrimitiveValue>
+                              { return TypedNumber(alternative); });
+      }
+      else
+      {
+        return nullptr;
+      }
+    }
+  }
+
   /// @brief A `Value` holding a property's strongly typed specified value, so the property can parse into its
   /// own type while declaration blocks still hold `Value`s.
   /// @details Every typed value shares `ValueType::Typed`; the held type's operations (serialisation,
@@ -75,6 +113,7 @@ namespace krys::web::css
       IterationStatus (*VisitChildren)(const TypedValueBase &,
                                        KRYS_NOESCAPE const Func<IterationStatus(Value &)> &) noexcept;
       css::ValueId (*Keyword)(const TypedValueBase &) noexcept;
+      RefPtr<PrimitiveValue> (*Number)(const TypedValueBase &) noexcept;
       bool (*MayDependOnBaseUrl)(const TypedValueBase &) noexcept;
       void (*CollectComputedStyleDependencies)(const TypedValueBase &,
                                                css::ComputedStyleDependencies &) noexcept;
@@ -157,6 +196,12 @@ namespace krys::web::css
       return _operations->Keyword(*this);
     }
 
+    /// @brief The number or calc() the held value is, as a primitive value; otherwise null.
+    KRYS_NODISCARD RefPtr<PrimitiveValue> Number() const noexcept
+    {
+      return _operations->Number(*this);
+    }
+
     /// @brief Adds the computed style the held value depends on (its units' fonts, viewport and so on).
     void CollectComputedStyleDependencies(css::ComputedStyleDependencies &dependencies) const noexcept
     {
@@ -225,6 +270,11 @@ namespace krys::web::css
       return detail::TypedKeyword(Of(value)._value);
     }
 
+    KRYS_NODISCARD static RefPtr<PrimitiveValue> NumberOf(const TypedValueBase &value) noexcept
+    {
+      return detail::TypedNumber(Of(value)._value);
+    }
+
     KRYS_NODISCARD static bool MayDependOnBaseUrlOf(const TypedValueBase &value) noexcept
     {
       return MayDependOnBaseUrlIn(Of(value)._value);
@@ -250,6 +300,7 @@ namespace krys::web::css
     .Equals = &TypedValue::EqualsOf,
     .VisitChildren = &TypedValue::VisitChildrenOf,
     .Keyword = &TypedValue::KeywordOf,
+    .Number = &TypedValue::NumberOf,
     .MayDependOnBaseUrl = &TypedValue::MayDependOnBaseUrlOf,
     .CollectComputedStyleDependencies = &TypedValue::CollectComputedStyleDependenciesOf,
     .Destroy = &TypedValue::DestroyOf,

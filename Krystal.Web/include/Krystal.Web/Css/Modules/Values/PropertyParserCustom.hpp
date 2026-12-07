@@ -101,6 +101,7 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/Percentage.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Position.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveLengthPercentage.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ratio.hpp"

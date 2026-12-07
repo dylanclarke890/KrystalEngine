@@ -58,7 +58,7 @@ namespace krys::web
   Maybe<CompositeOperation> KeyframeRuleCompositeOperation(const css::KeyframeRule &keyframe) noexcept
   {
     auto value = keyframe.Properties().GetPropertyCSSValue(css::PropertyId::AnimationComposition);
-    if (!value || !Is<css::PrimitiveValue>(*value))
+    if (!value)
     {
       return null;
     }
@@ -414,10 +414,21 @@ namespace krys::web
         _containsCSSVariableReferences = true;
       }
 
-      if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(*cssValue))
+      if (const auto *customPropertyValue = DynamicDowncast<css::CustomPropertyValue>(*cssValue))
+      {
+        if (customPropertyValue->TryGlobalKeyword() == css::GlobalKeyword::Inherit)
+        {
+          _propertiesSetToInherit.insert(customPropertyValue->Name());
+        }
+        else if (customPropertyValue->IsCurrentColor())
+        {
+          _propertiesSetToCurrentColor.insert(customPropertyValue->Name());
+        }
+      }
+      else
       {
         auto propertyId = propertyReference.Id();
-        auto valueId = primitiveValue->ValueId();
+        auto valueId = cssValue->ValueId();
         if (valueId == css::ValueId::Inherit)
         {
           _propertiesSetToInherit.insert(propertyId);
@@ -437,17 +448,6 @@ namespace krys::web
             && cssValue->ComputedStyleDependencies().Anchors)
         {
           _usesAnchorFunctions = true;
-        }
-      }
-      else if (const auto *customPropertyValue = DynamicDowncast<css::CustomPropertyValue>(*cssValue))
-      {
-        if (customPropertyValue->TryGlobalKeyword() == css::GlobalKeyword::Inherit)
-        {
-          _propertiesSetToInherit.insert(customPropertyValue->Name());
-        }
-        else if (customPropertyValue->IsCurrentColor())
-        {
-          _propertiesSetToCurrentColor.insert(customPropertyValue->Name());
         }
       }
     }

@@ -1127,6 +1127,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Values/Parsing/Percentage.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/PercentageDefinitions.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/Position.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/PrimitiveLengthPercentage.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/Quads.hpp
@@ -1173,6 +1174,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Values/Specified/Position.hpp
   include/Krystal.Web/Css/Modules/Values/Specified/PrimitiveData.hpp
   include/Krystal.Web/Css/Modules/Values/Specified/PrimitiveKeywordList.hpp
+  include/Krystal.Web/Css/Modules/Values/Specified/PrimitiveLengthPercentage.hpp
   include/Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumeric.hpp
   include/Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumericOrKeyword.hpp
   include/Krystal.Web/Css/Modules/Values/Specified/Ratio.hpp
@@ -1784,6 +1786,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Values/Parsing/Ident.cpp
   src/Css/Modules/Values/Parsing/Percentage.cpp
   src/Css/Modules/Values/Parsing/Position.cpp
+  src/Css/Modules/Values/Parsing/PrimitiveLengthPercentage.cpp
   src/Css/Modules/Values/Parsing/Primitives.cpp
   src/Css/Modules/Values/Parsing/Ratio.cpp
   src/Css/Modules/Values/Parsing/SizesCalcParser.cpp
@@ -1807,6 +1810,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Values/Specified/NumericTypesSerialisation.cpp
   src/Css/Modules/Values/Specified/NumericTypesSymbolReplacement.cpp
   src/Css/Modules/Values/Specified/Position.cpp
+  src/Css/Modules/Values/Specified/PrimitiveLengthPercentage.cpp
   src/Css/Modules/Values/Specified/Ratio.cpp
   src/Css/Modules/Values/Specified/Symbol.cpp
   src/Css/Modules/Values/Specified/UnevaluatedCalc.cpp

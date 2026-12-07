@@ -30,6 +30,7 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/Css/Values/AttrValue.hpp"
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/CounterValue.hpp"
@@ -285,6 +286,15 @@ namespace krys::web::css
       return ValueId() == other.ValueId();
     }
 
+    // Likewise for a typed number.
+    if ((_header.Type == ValueType::Typed && other._header.Type == ValueType::Primitive)
+        || (_header.Type == ValueType::Primitive && other._header.Type == ValueType::Typed))
+    {
+      auto number = AsPrimitive();
+      auto otherNumber = other.AsPrimitive();
+      return number && otherNumber && number->Equals(*otherNumber);
+    }
+
     if (auto *thisList = DynamicDowncast<ValueList>(*this))
     {
       return thisList->ContainsSingleEqualItem(other);
@@ -318,6 +328,29 @@ namespace krys::web::css
           return false;
         }
       });
+  }
+
+  namespace detail
+  {
+    RefPtr<PrimitiveValue> CreateTypedNumber(double value, UnitType unit) noexcept
+    {
+      return PrimitiveValue::Create(value, unit);
+    }
+
+    RefPtr<PrimitiveValue> CreateTypedNumber(specified::calc::Value &calc) noexcept
+    {
+      return PrimitiveValue::Create(ShareRef(calc));
+    }
+  }
+
+  RefPtr<PrimitiveValue> Value::AsPrimitive() const noexcept
+  {
+    if (auto *primitiveValue = DynamicDowncast<PrimitiveValue>(*this))
+    {
+      return ShareRefPtr(const_cast<PrimitiveValue *>(primitiveValue));
+    }
+    auto *typedValue = DynamicDowncast<TypedValueBase>(*this);
+    return typedValue ? typedValue->Number() : nullptr;
   }
 
   css::ValueId Value::TypedValueKeyword() const noexcept

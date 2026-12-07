@@ -117,6 +117,22 @@ namespace krys::web::tests
     CHECK_FALSE(fixed.HasHeightDependentTransform());
   }
 
+  TEST_CASE("BlendingKeyframes: typed values are analysed", "[Animation][BlendingKeyframes]")
+  {
+    ResolverFixture fixture(u8R"(<!DOCTYPE html><style>
+      @keyframes anchored { to { top: anchor(bottom, 5px) } }
+      @keyframes plain { to { top: 5px; color: red } }
+      @keyframes current { to { background-color: currentcolor } }
+    </style><div id=a style="position: absolute"></div>)");
+
+    CHECK(Keyframes(fixture, u8"anchored").UsesAnchorFunctions());
+    CHECK(Keyframes(fixture, u8"current").HasPropertySetToCurrentColor());
+
+    auto plain = Keyframes(fixture, u8"plain");
+    CHECK_FALSE(plain.UsesAnchorFunctions());
+    CHECK_FALSE(plain.HasPropertySetToCurrentColor());
+  }
+
   TEST_CASE("BlendingKeyframes: clearing forgets the old keyframes' analysis",
             "[Animation][BlendingKeyframes]")
   {

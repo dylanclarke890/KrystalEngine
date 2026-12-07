@@ -51,7 +51,7 @@ namespace krys::web::css
 
     KRYS_NODISCARD bool IsNumber(const Value &value, double number, UnitType type) noexcept
     {
-      return IsNumber(DynamicDowncast<PrimitiveValue>(value), number, type);
+      return IsNumber(value.AsPrimitive().get(), number, type);
     }
 
     /// @brief Whether @p value is a typed value holding @p expected.

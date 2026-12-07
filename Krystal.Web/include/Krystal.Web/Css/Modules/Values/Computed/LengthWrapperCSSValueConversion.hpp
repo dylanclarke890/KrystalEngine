@@ -38,9 +38,13 @@ namespace krys::web::css::computed
 {
   namespace detail_length_wrapper
   {
-    template <typename N, css::specified::PrimitiveKeyword... Ks>
-    css::specified::PrimitiveNumericOrKeyword<typename N::CSS, Ks...>
-      SpecifiedOf(const LengthWrapperBase<N, Ks...> *);
+    // Without keywords, the specified numeric itself.
+    template <typename N>
+    typename N::CSS SpecifiedOf(const LengthWrapperBase<N> *);
+
+    template <typename N, css::specified::PrimitiveKeyword K, css::specified::PrimitiveKeyword... Ks>
+    css::specified::PrimitiveNumericOrKeyword<typename N::CSS, K, Ks...>
+      SpecifiedOf(const LengthWrapperBase<N, K, Ks...> *);
   }
 
   /// @brief The typed specified value a length wrapper's property parses into, where it does
@@ -170,13 +174,12 @@ namespace krys::web::style
         using SpecifiedNumeric = typename T::Specified::CSS;
         if (const auto *typed = DynamicDowncast<css::TypedValue<Specified>>(value))
         {
-          return typed->Get().SwitchOn(
-            [&](const typename Specified::Raw &raw) -> T
+          return krys::SwitchOn(
+            typed->Get(), [&](const typename Specified::Raw &raw) -> T
             { return T {ConvertToStyle(SpecifiedNumeric {raw}, state)}; },
             [&](const typename Specified::Calc &calc) -> T
             { return T {ConvertToStyle(SpecifiedNumeric {calc}, state)}; },
-            [](css::specified::ValidKeywordForList<typename Specified::Keywords> auto keyword) -> T
-            { return T {keyword}; });
+            [](css::specified::PrimitiveKeyword auto keyword) -> T { return T {keyword}; });
         }
       }
 

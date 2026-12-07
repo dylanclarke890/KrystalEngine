@@ -4441,7 +4441,10 @@
         "render-style-storage-path": ["_svgStyle", "LayoutData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGCenterCoordinateComponent",
-        "parser-grammar": "<length-percentage>"
+        "parser-function": "ConsumePrimitiveLengthPercentage<All>",
+        "parser-grammar": "<length-percentage>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "svg",
@@ -4455,7 +4458,10 @@
         "render-style-storage-path": ["_svgStyle", "LayoutData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGCenterCoordinateComponent",
-        "parser-grammar": "<length-percentage>"
+        "parser-function": "ConsumePrimitiveLengthPercentage<All>",
+        "parser-grammar": "<length-percentage>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "svg",
@@ -6359,7 +6365,10 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::OffsetDistance",
-        "parser-grammar": "<length-percentage>"
+        "parser-function": "ConsumePrimitiveLengthPercentage<All>",
+        "parser-grammar": "<length-percentage>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-motion-path",
@@ -6866,7 +6875,10 @@
           "name": "padding",
           "resolver": "block-end"
         },
-        "parser-grammar": "<length-percentage [0,inf]>"
+        "parser-function": "ConsumePrimitiveLengthPercentage<NonNegativeUnzoomed>",
+        "parser-grammar": "<length-percentage [0,inf]>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-logical-props",
@@ -6882,7 +6894,10 @@
           "name": "padding",
           "resolver": "block-start"
         },
-        "parser-grammar": "<length-percentage [0,inf]>"
+        "parser-function": "ConsumePrimitiveLengthPercentage<NonNegativeUnzoomed>",
+        "parser-grammar": "<length-percentage [0,inf]>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-logical-props",
@@ -6912,7 +6927,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::PaddingEdge",
-        "parser-grammar": "<length-percentage [0,inf]>"
+        "parser-function": "ConsumePrimitiveLengthPercentage<NonNegativeUnzoomed>",
+        "parser-grammar": "<length-percentage [0,inf]>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-box-4",
@@ -6941,7 +6959,10 @@
           "name": "padding",
           "resolver": "inline-end"
         },
-        "parser-grammar": "<length-percentage [0,inf]>"
+        "parser-function": "ConsumePrimitiveLengthPercentage<NonNegativeUnzoomed>",
+        "parser-grammar": "<length-percentage [0,inf]>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-logical-props",
@@ -6957,7 +6978,10 @@
           "name": "padding",
           "resolver": "inline-start"
         },
-        "parser-grammar": "<length-percentage [0,inf]>"
+        "parser-function": "ConsumePrimitiveLengthPercentage<NonNegativeUnzoomed>",
+        "parser-grammar": "<length-percentage [0,inf]>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-logical-props",
@@ -6987,7 +7011,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::PaddingEdge",
-        "parser-grammar": "<length-percentage [0,inf]>"
+        "parser-function": "ConsumePrimitiveLengthPercentage<NonNegativeUnzoomed>",
+        "parser-grammar": "<length-percentage [0,inf]>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-box-4",
@@ -7017,7 +7044,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::PaddingEdge",
-        "parser-grammar": "<length-percentage [0,inf]>"
+        "parser-function": "ConsumePrimitiveLengthPercentage<NonNegativeUnzoomed>",
+        "parser-grammar": "<length-percentage [0,inf]>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-box-4",
@@ -7047,7 +7077,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::PaddingEdge",
-        "parser-grammar": "<length-percentage [0,inf]>"
+        "parser-function": "ConsumePrimitiveLengthPercentage<NonNegativeUnzoomed>",
+        "parser-grammar": "<length-percentage [0,inf]>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-box-4",
@@ -7194,7 +7227,10 @@
         "render-style-storage-path": ["_svgStyle", "LayoutData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGRadius",
-        "parser-grammar": "<length-percentage [0,inf]>"
+        "parser-function": "ConsumePrimitiveLengthPercentage<NonNegative>",
+        "parser-grammar": "<length-percentage [0,inf]>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "svg",
@@ -8336,7 +8372,10 @@
         "render-style-storage-path": ["_svgStyle", "LayoutData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGCoordinateComponent",
-        "parser-grammar": "<length-percentage>"
+        "parser-function": "ConsumePrimitiveLengthPercentage<All>",
+        "parser-grammar": "<length-percentage>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "svg",
@@ -8350,7 +8389,10 @@
         "render-style-storage-path": ["_svgStyle", "LayoutData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGCoordinateComponent",
-        "parser-grammar": "<length-percentage>"
+        "parser-function": "ConsumePrimitiveLengthPercentage<All>",
+        "parser-grammar": "<length-percentage>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "svg",
@@ -11123,7 +11165,10 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ShapeMargin",
-        "parser-grammar": "<length-percentage [0,inf]>"
+        "parser-function": "ConsumePrimitiveLengthPercentage<NonNegative>",
+        "parser-grammar": "<length-percentage [0,inf]>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-shapes",

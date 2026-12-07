@@ -281,7 +281,7 @@ namespace krys::web
       return Ref<CSSStyleValue>(
         CSSKeywordValue::RectifyKeywordish(value.CssText(css::DefaultSerialisationContext())));
     }
-    if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
+    if (auto primitiveValue = value.AsPrimitive())
     {
       // https://drafts.css-houdini.org/css-typed-om/#reify-a-math-expression
       if (const auto *calcValue = primitiveValue->CalcValue())

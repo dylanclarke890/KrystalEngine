@@ -1838,7 +1838,7 @@ namespace krys::web
           }
           continue;
         }
-        auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value);
+        auto primitiveValue = value.AsPrimitive();
         if (!primitiveValue)
         {
           continue;

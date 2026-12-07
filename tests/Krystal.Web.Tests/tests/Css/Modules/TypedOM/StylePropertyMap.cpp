@@ -70,6 +70,27 @@ namespace krys::web::css::tests
       CHECK(ToNarrow(entries[1].Property) == "--x");
     }
 
+    SECTION("typed lengths are unit and math values")
+    {
+      for (utf8_stringview property : {u8"top", u8"padding-left", u8"shape-margin"})
+      {
+        for (utf8_stringview text : {u8"10px", u8"2em", u8"50%"})
+        {
+          REQUIRE_FALSE(map.Set(property, Strings({text})).HasException());
+          auto value = map.Get(property);
+          REQUIRE(value.HasValue());
+          REQUIRE(value.Value());
+          CHECK(Is<CSSUnitValue>(*value.Value()));
+          CHECK(ToNarrow(value.Value()->ToString()) == ToNarrow(text));
+        }
+        REQUIRE_FALSE(map.Set(property, Strings({u8"calc(1px + 2em)"})).HasException());
+        auto value = map.Get(property);
+        REQUIRE(value.HasValue());
+        REQUIRE(value.Value());
+        CHECK(Is<CSSNumericValue>(*value.Value()));
+      }
+    }
+
     SECTION("setting")
     {
       REQUIRE_FALSE(map.Set(u8"height", Strings({u8"20px"})).HasException());

@@ -26,6 +26,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveLengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {
@@ -35,6 +36,9 @@ namespace krys::web::css::computed
   {
     using Base::Base;
   };
+
+  template <>
+  constexpr bool LengthWrapperParsesTyped<PaddingEdge> = true;
 
   // <'padding'> = <'padding-top'>{1,4}
   // https://drafts.csswg.org/css-box/#propdef-padding

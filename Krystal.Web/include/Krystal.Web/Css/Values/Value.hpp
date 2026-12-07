@@ -22,6 +22,7 @@ namespace krys::web::css
   class StaticValuePool;
   class ToLengthConversionData;
 
+  class PrimitiveValue;
   struct ComputedStyleDependencies;
   struct SerialisationContext;
 
@@ -209,6 +210,11 @@ namespace krys::web::css
 
     /// @brief The keyword of a `PrimitiveValue` holding one, otherwise `ValueId::Invalid`.
     KRYS_NODISCARD inline css::ValueId ValueId() const noexcept;
+
+    /// @brief This if it's a primitive value, or the number or calc() a typed value holds as one; otherwise
+    /// null.
+    // FIXME: Remove once numbers are no longer primitive values.
+    KRYS_NODISCARD RefPtr<PrimitiveValue> AsPrimitive() const noexcept;
 
     /// @brief Whether this is a `PrimitiveValue` holding a custom identifier.
     KRYS_NODISCARD inline bool IsCustomIdent() const noexcept;

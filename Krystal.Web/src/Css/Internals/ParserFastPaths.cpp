@@ -40,11 +40,13 @@
 #include "Krystal.Web/Css/Modules/Color/Specified/KeywordColor.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Modules/Position/Specified/InsetEdge.hpp"
 #include "Krystal.Web/Css/Modules/SVG/Specified/SVGPaint.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Range.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveLengthPercentage.hpp"
 #include "Krystal.Web/Css/Modules/Values/Units.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
@@ -867,8 +869,63 @@ namespace krys::web::css
 
   namespace
   {
-    KRYS_NODISCARD RefPtr<Value> ParseSimpleLengthValue(CSSOMStringView string, ParserMode parserMode,
-                                                        Range valueRange) noexcept
+    /// @brief A length in pixels or a percentage, as the value @p property's parser makes.
+    KRYS_NODISCARD Ref<Value> CreateSimpleLengthValue(PropertyId property, double number,
+                                                      UnitType unit) noexcept
+    {
+      auto create = [&]<typename T>(std::type_identity<T>) -> Ref<Value>
+      {
+        auto typedUnit =
+          unit == UnitType::Percentage ? LengthPercentageUnit::Percentage : LengthPercentageUnit::Px;
+        return TypedValue<T>::Create(T {typedUnit, number});
+      };
+
+      switch (property)
+      {
+        case PropertyId::Bottom:
+        case PropertyId::InsetBlockEnd:
+        case PropertyId::InsetBlockStart:
+        case PropertyId::InsetInlineEnd:
+        case PropertyId::InsetInlineStart:
+        case PropertyId::Left:
+        case PropertyId::Right:
+        case PropertyId::Top:
+        {
+          return create(std::type_identity<css::specified::InsetEdge> {});
+        }
+        case PropertyId::PaddingBlockEnd:
+        case PropertyId::PaddingBlockStart:
+        case PropertyId::PaddingBottom:
+        case PropertyId::PaddingInlineEnd:
+        case PropertyId::PaddingInlineStart:
+        case PropertyId::PaddingLeft:
+        case PropertyId::PaddingRight:
+        case PropertyId::PaddingTop:
+        {
+          return create(
+            std::type_identity<css::specified::PrimitiveLengthPercentage<NonNegativeUnzoomed>> {});
+        }
+        case PropertyId::R:
+        case PropertyId::ShapeMargin:
+        {
+          return create(std::type_identity<css::specified::PrimitiveLengthPercentage<NonNegative>> {});
+        }
+        case PropertyId::Cx:
+        case PropertyId::Cy:
+        case PropertyId::X:
+        case PropertyId::Y:
+        {
+          return create(std::type_identity<css::specified::PrimitiveLengthPercentage<All>> {});
+        }
+        default:
+        {
+          return PrimitiveValue::Create(number, unit);
+        }
+      }
+    }
+
+    KRYS_NODISCARD RefPtr<Value> ParseSimpleLengthValue(PropertyId property, CSSOMStringView string,
+                                                        ParserMode parserMode, Range valueRange) noexcept
     {
       krys_debug_assert(!string.empty());
 
@@ -899,7 +956,7 @@ namespace krys::web::css
         return nullptr;
       }
 
-      return PrimitiveValue::Create(number, unit);
+      return CreateSimpleLengthValue(property, number, unit);
     }
 
     KRYS_NODISCARD Maybe<css::specified::Color> ParseColorRaw(CSSOMStringView string,
@@ -1365,7 +1422,7 @@ namespace krys::web::css
 
     if (auto valueRange = LengthValueRangeForPropertiesSupportingSimpleLengths(property))
     {
-      if (auto result = ParseSimpleLengthValue(string, state.Context.Mode, *valueRange))
+      if (auto result = ParseSimpleLengthValue(property, string, state.Context.Mode, *valueRange))
       {
         return result;
       }

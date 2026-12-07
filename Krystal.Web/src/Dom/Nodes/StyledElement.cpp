@@ -300,7 +300,7 @@ namespace krys::web
       for (auto property : {css::PropertyId::X, css::PropertyId::Y, css::PropertyId::Cx, css::PropertyId::Cy})
       {
         auto value = style->GetPropertyCSSValue(property);
-        auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value.get());
+        auto primitiveValue = value ? value->AsPrimitive() : nullptr;
         if (primitiveValue && !primitiveValue->IsZero().value_or(false))
         {
           return false;
