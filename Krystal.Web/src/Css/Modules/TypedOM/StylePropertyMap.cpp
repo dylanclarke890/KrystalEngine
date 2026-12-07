@@ -26,32 +26,86 @@
 #include "Krystal.Web/Css/Modules/TypedOM/StylePropertyMap.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Modules/Content/Specified/Content.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridTrackSizes.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnparsedValue.hpp"
-#include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableReference.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
-#include "Krystal.Web/Css/Values/ValueSeparator.hpp"
 
 namespace krys::web
 {
   namespace
   {
-    /// @brief The text of a list of @p items, a value of @p property, which must be list-valued.
-    KRYS_NODISCARD CSSOMString ListText(css::PropertyId property, const List<CSSOMString> &items) noexcept
+    /// @brief Appends the values of @p added to @p declaration's, both of the same list-valued property.
+    /// @return Whether they make a list.
+    KRYS_NODISCARD bool AppendValues(css::Property &declaration, const css::Property &added) noexcept
     {
-      auto separator = css::ToCssText(*css::ListValuedPropertySeparator(property));
-      CSSOMString text;
-      for (const auto &item : items)
+      if (declaration.IsList() && added.IsList())
       {
-        if (!text.empty())
-        {
-          text += separator;
-        }
-        text += item;
+        declaration.AppendItems(added);
+        return true;
       }
-      return text;
+
+      if (const auto *tracks = declaration.TryGet<css::specified::GridTrackSizes>())
+      {
+        const auto *addedTracks = added.TryGet<css::specified::GridTrackSizes>();
+        if (!addedTracks)
+        {
+          return false;
+        }
+        auto joined = *tracks;
+        joined.Value.insert(joined.Value.end(), addedTracks->Value.begin(), addedTracks->Value.end());
+        declaration = css::Property(declaration.Id(), krys::move(joined));
+        return true;
+      }
+
+      if (const auto *content = declaration.TryGet<css::specified::Content>())
+      {
+        const auto *addedContent = added.TryGet<css::specified::Content>();
+        const auto *list = std::get_if<css::specified::ContentList>(&content->Value);
+        const auto *addedList =
+          addedContent ? std::get_if<css::specified::ContentList>(&addedContent->Value) : nullptr;
+        // Alternative text ends the value.
+        if (!list || !addedList || list->AltText)
+        {
+          return false;
+        }
+        auto joined = *list;
+        joined.Items.Value.insert(joined.Items.Value.end(), addedList->Items.Value.begin(),
+                                  addedList->Items.Value.end());
+        joined.AltText = addedList->AltText;
+        declaration = css::Property(declaration.Id(), css::specified::Content {krys::move(joined)});
+        return true;
+      }
+
+      return false;
+    }
+
+    /// @brief The declaration of longhand @p property with @p values after @p current's, if there is one;
+    /// null if it can't have them.
+    KRYS_NODISCARD Maybe<css::Property> DeclarationOf(css::PropertyId property,
+                                                      const List<Ref<CSSStyleValue>> &values,
+                                                      Maybe<css::Property> current = null) noexcept
+    {
+      for (const auto &value : values)
+      {
+        auto declaration = value->ToDeclaration(property);
+        if (!declaration)
+        {
+          return null;
+        }
+        if (!current)
+        {
+          current = krys::move(declaration);
+        }
+        else if (!AppendValues(*current, *declaration))
+        {
+          return null;
+        }
+      }
+      return current;
     }
 
     /// @brief The property @p property names, if it's one that's exposed in @p document.
@@ -143,32 +197,8 @@ namespace krys::web
       }
     }
 
-    List<CSSOMString> items;
-    for (const auto &styleValue : list)
-    {
-      if (auto text = styleValue->PropertyText(propertyId))
-      {
-        items.push_back(krys::move(*text));
-      }
-    }
-    if (items.empty())
-    {
-      return Exception {ExceptionCode::TypeError};
-    }
-
-    // The parser may convert numbers to lengths, which the Typed OM doesn't allow.
-    if (const auto *numeric = DynamicDowncast<CSSNumericValue>(*list[0]);
-        list.size() == 1 && numeric && numeric->Type().MatchesNumber()
-        && !css::AllowsNumberOrIntegerInput(propertyId))
-    {
-      return Exception {ExceptionCode::TypeError};
-    }
-
-    // Parsed again from its serialisation, so a property whose values are typed gets its typed value.
-    // FIXME: Convert Typed OM values to typed values directly, not via text.
-    auto parsed = css::PropertyParser::ParseStylePropertyLonghand(
-      propertyId, items.size() == 1 ? items[0] : ListText(propertyId, items), css::StrictParserContext());
-    if (!parsed || !SetProperty(*parsed))
+    auto declaration = DeclarationOf(propertyId, list);
+    if (!declaration || !SetProperty(*declaration))
     {
       return Exception {ExceptionCode::TypeError};
     }
@@ -200,13 +230,6 @@ namespace krys::web
       return Exception {ExceptionCode::TypeError};
     }
 
-    auto currentValue = GetProperty(propertyId);
-    List<CSSOMString> items;
-    if (currentValue)
-    {
-      items.push_back(currentValue->CssText(css::DefaultSerialisationContext()));
-    }
-
     auto styleValues =
       CSSStyleValueFactory::ListFromStyleValuesOrStrings(*document, property, krys::move(values));
     if (styleValues.HasException())
@@ -219,17 +242,10 @@ namespace krys::web
       {
         return Exception {ExceptionCode::TypeError};
       }
-      if (auto text = styleValue->PropertyText(propertyId))
-      {
-        items.push_back(krys::move(*text));
-      }
     }
 
-    // Parsed again from its serialisation, so a property whose values are typed gets its typed values.
-    // FIXME: Convert Typed OM values to typed values directly, not via text.
-    auto parsed = css::PropertyParser::ParseStylePropertyLonghand(propertyId, ListText(propertyId, items),
-                                                                  css::StrictParserContext());
-    if (!parsed || !SetProperty(*parsed))
+    auto declaration = DeclarationOf(propertyId, styleValues.Value(), GetProperty(propertyId));
+    if (!declaration || !SetProperty(*declaration))
     {
       return Exception {ExceptionCode::TypeError};
     }

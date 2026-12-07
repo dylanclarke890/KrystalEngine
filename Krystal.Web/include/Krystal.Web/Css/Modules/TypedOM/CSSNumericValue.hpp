@@ -39,6 +39,11 @@ namespace krys::web::css::specified::calc
   struct Tree;
 }
 
+namespace krys::web::css
+{
+  class TokenBuilder;
+}
+
 namespace krys::web
 {
   class CSSMathSum;
@@ -118,6 +123,12 @@ namespace krys::web
     KRYS_NODISCARD virtual bool Equals(const CSSNumericValue &other) const noexcept = 0;
 
     KRYS_NODISCARD virtual Maybe<css::specified::calc::Child> ToCalcTreeNode() const noexcept = 0;
+
+    /// @brief Appends the tokens of the number, or of the math function of the expression.
+    void AppendTokens(css::TokenBuilder &tokens) const noexcept;
+
+    /// @brief A number that's out of the property's range is put in a `calc()`.
+    KRYS_NODISCARD Maybe<css::Property> ToDeclaration(css::PropertyId property) const noexcept final;
 
     /// @see https://drafts.css-houdini.org/css-typed-om/#reify-a-math-expression
     KRYS_NODISCARD static ExceptionOr<Ref<CSSNumericValue>>

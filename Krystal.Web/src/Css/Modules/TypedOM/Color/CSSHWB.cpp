@@ -146,10 +146,10 @@ namespace krys::web
     return {};
   }
 
-  CSSOMString CSSHWB::ColorFunctionText() const noexcept
+  css::TokenBuilder CSSHWB::ColorFunctionTokens() const noexcept
   {
     const CSSColorPercent components[] {CSSColorPercent {RefPtr<CSSNumericValue>(_hue)},
                                         ToCSSColorPercent(W()), ToCSSColorPercent(B())};
-    return FunctionText(u8"hwb", components, ToCSSColorPercent(Alpha()));
+    return FunctionTokens(u8"hwb", components, ToCSSColorPercent(Alpha()));
   }
 }

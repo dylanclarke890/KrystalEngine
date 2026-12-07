@@ -28,11 +28,14 @@
  */
 
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnparsedValue.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSVariableReferenceValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
+#include "Krystal.Web/Css/Modules/Variables/VariableParser.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableReference.hpp"
 
 namespace krys::web
@@ -193,6 +196,19 @@ namespace krys::web
       _segments[index] = krys::move(segment);
     }
     return CSSUnparsedSegment {_segments[index]};
+  }
+
+  Maybe<css::Property> CSSUnparsedValue::ToDeclaration(css::PropertyId property) const noexcept
+  {
+    css::InputStream input {ToString()};
+    css::Tokenizer tokenizer(input);
+    std::ignore = tokenizer.PumpTokenizer();
+    const auto &context = css::StrictParserContext();
+    if (css::VariableParser::ContainsValidVariableReferences(tokenizer.Tokens(), context))
+    {
+      return css::Property(property, css::VariableReference::Create(tokenizer.Tokens(), context));
+    }
+    return css::PropertyParser::ParseStylePropertyLonghand(property, tokenizer.Tokens(), context);
   }
 
   Ref<css::VariableReference> CSSUnparsedValue::ToVariableReference() const noexcept

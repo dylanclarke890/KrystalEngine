@@ -71,7 +71,7 @@ namespace krys::web
     /// @return A `SyntaxError` if @p alpha isn't a percentage.
     ExceptionOr<void> SetAlpha(const CSSNumberish &alpha) noexcept;
 
-    KRYS_NODISCARD CSSOMString ColorFunctionText() const noexcept final;
+    KRYS_NODISCARD css::TokenBuilder ColorFunctionTokens() const noexcept final;
 
     KRYS_NODISCARD CSSStyleValueType StyleValueType() const noexcept final
     {

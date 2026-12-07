@@ -64,7 +64,7 @@ namespace krys::web
     /// @see https://drafts.css-houdini.org/css-typed-om/#rectify-a-keywordish-value
     KRYS_NODISCARD static Ref<CSSKeywordValue> RectifyKeywordish(CSSKeywordish keywordish) noexcept;
 
-    KRYS_NODISCARD Maybe<CSSOMString> PropertyText(css::PropertyId property) const noexcept final;
+    KRYS_NODISCARD Maybe<css::Property> ToDeclaration(css::PropertyId property) const noexcept final;
 
   private:
     void Serialise(StringBuilder &builder, EnumSet<SerialisationArguments> arguments) const noexcept final;

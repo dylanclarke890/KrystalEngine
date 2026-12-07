@@ -143,9 +143,9 @@ namespace krys::web
     return RectifyCSSColorPercent(krys::move(component));
   }
 
-  CSSOMString CSSRGB::ColorFunctionText() const noexcept
+  css::TokenBuilder CSSRGB::ColorFunctionTokens() const noexcept
   {
     const CSSColorPercent components[] {R(), G(), B()};
-    return FunctionText(u8"rgb", components, Alpha());
+    return FunctionTokens(u8"rgb", components, Alpha());
   }
 }

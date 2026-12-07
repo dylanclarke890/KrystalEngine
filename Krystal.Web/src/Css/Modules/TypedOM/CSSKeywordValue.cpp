@@ -30,6 +30,10 @@
 #include "Krystal.Web/Css/Modules/TypedOM/CSSKeywordValue.hpp"
 #include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Markup.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/TokenBuilder.hpp"
+#include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 
 namespace krys::web
 {
@@ -72,8 +76,11 @@ namespace krys::web
     css::SerialiseIdentifier(_value, builder);
   }
 
-  Maybe<CSSOMString> CSSKeywordValue::PropertyText(css::PropertyId) const noexcept
+  Maybe<css::Property> CSSKeywordValue::ToDeclaration(css::PropertyId property) const noexcept
   {
-    return ToString();
+    css::TokenBuilder tokens;
+    tokens.AppendIdent(_value);
+    return css::PropertyParser::ParseStylePropertyLonghand(property, tokens.Range(),
+                                                           css::StrictParserContext());
   }
 }

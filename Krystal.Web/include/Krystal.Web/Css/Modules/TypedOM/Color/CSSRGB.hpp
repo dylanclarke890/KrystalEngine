@@ -75,7 +75,7 @@ namespace krys::web
     KRYS_NODISCARD static ExceptionOr<RectifiedCSSColorComponent>
       RectifyCSSColorRGBComp(CSSColorRGBComp component) noexcept;
 
-    KRYS_NODISCARD CSSOMString ColorFunctionText() const noexcept final;
+    KRYS_NODISCARD css::TokenBuilder ColorFunctionTokens() const noexcept final;
 
     KRYS_NODISCARD CSSStyleValueType StyleValueType() const noexcept final
     {

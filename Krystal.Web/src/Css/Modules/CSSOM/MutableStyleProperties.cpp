@@ -32,6 +32,7 @@
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserMode.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Token.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/TokenBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
@@ -317,20 +318,7 @@ namespace krys::web::css
                                            IsImportant important) noexcept
   {
     // Parsed from a token rather than text, which would round the number.
-    auto type = unit == UnitType::Number       ? TokenType::Number
-                : unit == UnitType::Percentage ? TokenType::Percentage
-                                               : TokenType::Dimension;
-    Token token(type);
-    token.NumericValue(NumericValue {
-      .Value = value,
-      .Type = std::trunc(value) == value ? NumericValueType::Integer : NumericValueType::Number,
-    });
-    if (type == TokenType::Dimension)
-    {
-      auto name = UnitTypeString(unit);
-      token.Unit(utf32_string(name.begin(), name.end()));
-    }
-
+    auto token = TokenBuilder::CreateNumeric(value, unit);
     ParsedPropertyList properties;
     bool parsed = PropertyParser::ParseValue(property, important, TokenRange(Span<const Token>(&token, 1uz)),
                                              UASheetParserContext(), properties, RuleType::Style);

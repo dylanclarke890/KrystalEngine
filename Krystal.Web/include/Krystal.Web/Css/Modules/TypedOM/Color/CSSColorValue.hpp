@@ -27,6 +27,7 @@
 
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/TokenBuilder.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSKeywordValue.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSNumericValue.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSStyleValue.hpp"
@@ -63,8 +64,8 @@ namespace krys::web
     KRYS_NODISCARD static ExceptionOr<Ref<CSSStyleValue>> Parse(Document &document,
                                                                 CSSOMStringView cssText) noexcept;
 
-    /// @brief The colour as the CSS function its components make (`rgb(50% 255 none / 100%)`).
-    KRYS_NODISCARD virtual CSSOMString ColorFunctionText() const noexcept = 0;
+    /// @brief The tokens of the CSS function its components make (`rgb(50% 255 none / 100%)`).
+    KRYS_NODISCARD virtual css::TokenBuilder ColorFunctionTokens() const noexcept = 0;
 
     /// @return A `SyntaxError` if @p percent is neither a percentage nor `none`.
     /// @see https://drafts.css-houdini.org/css-typed-om/#rectify-a-csscolorpercent
@@ -91,13 +92,15 @@ namespace krys::web
     void Serialise(StringBuilder &builder,
                    EnumSet<SerialisationArguments> arguments = {}) const noexcept final;
 
+    KRYS_NODISCARD Maybe<css::Property> ToDeclaration(css::PropertyId property) const noexcept final;
+
   protected:
     CSSColorValue() noexcept = default;
 
     /// @brief The function @p name of @p components, then @p alpha after a slash.
-    KRYS_NODISCARD static CSSOMString FunctionText(utf8_stringview name,
-                                                   Span<const CSSColorPercent> components,
-                                                   const CSSColorPercent &alpha) noexcept;
+    KRYS_NODISCARD static css::TokenBuilder FunctionTokens(utf8_stringview name,
+                                                           Span<const CSSColorPercent> components,
+                                                           const CSSColorPercent &alpha) noexcept;
   };
 }
 

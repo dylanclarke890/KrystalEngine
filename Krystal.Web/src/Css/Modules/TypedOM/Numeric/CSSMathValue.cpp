@@ -26,7 +26,6 @@
 #include "Krystal.Web/Css/Modules/TypedOM/Numeric/CSSMathValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Value.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web
 {
@@ -51,11 +50,5 @@ namespace krys::web
                                                  .Type = type,
                                                  .Stage = css::specified::calc::Stage::Specified,
                                                });
-  }
-
-  Maybe<CSSOMString> CSSMathValue::PropertyText(css::PropertyId) const noexcept
-  {
-    auto calc = ToCalcValue();
-    return calc ? Maybe<CSSOMString> {calc->CssText(css::DefaultSerialisationContext())} : null;
   }
 }

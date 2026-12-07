@@ -52,8 +52,6 @@ namespace krys::web
 
     /// @brief The expression as a `calc()`, or null if its type isn't one a property can take.
     KRYS_NODISCARD RefPtr<css::specified::calc::Value> ToCalcValue() const noexcept;
-
-    KRYS_NODISCARD Maybe<CSSOMString> PropertyText(css::PropertyId property) const noexcept final;
   };
 
   template <typename T>

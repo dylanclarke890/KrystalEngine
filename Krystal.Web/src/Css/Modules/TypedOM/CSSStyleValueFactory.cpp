@@ -341,7 +341,8 @@ namespace krys::web
       return Ref<CSSStyleValue>(CSSKeywordValue::RectifyKeywordish(krys::move(text)));
     }
 
-    return CSSStyleValue::Create(krys::move(text));
+    return property.HasSpecified() ? CSSStyleValue::Create(property)
+                                   : CSSStyleValue::Create(krys::move(text));
   }
 
   RefPtr<CSSStyleValue> CSSStyleValueFactory::ReifyCustomProperty(Document &document,

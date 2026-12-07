@@ -29,7 +29,9 @@
 
 #include "Krystal.Web/Css/Modules/TypedOM/CSSStyleValue.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSStyleValueFactory.hpp"
+#include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web
@@ -59,9 +61,19 @@ namespace krys::web
     return CSSStyleValueFactory::ParseStyleValue(document, property, cssText, true);
   }
 
+  Ref<CSSStyleValue> CSSStyleValue::Create(const css::Property &declaration) noexcept
+  {
+    return AdoptRef(*new CSSStyleValue(declaration));
+  }
+
   Ref<CSSStyleValue> CSSStyleValue::Create(CSSOMString cssText) noexcept
   {
     return AdoptRef(*new CSSStyleValue(krys::move(cssText)));
+  }
+
+  CSSStyleValue::CSSStyleValue(const css::Property &declaration) noexcept
+      : _declaration(CreateUnique<css::Property>(declaration.WithId(declaration.Id())))
+  {
   }
 
   CSSStyleValue::CSSStyleValue(CSSOMString cssText) noexcept : _cssText(krys::move(cssText))
@@ -81,12 +93,20 @@ namespace krys::web
 
   void CSSStyleValue::Serialise(StringBuilder &builder, EnumSet<SerialisationArguments>) const noexcept
   {
+    if (_declaration)
+    {
+      builder.Append(_declaration->CssText(css::DefaultSerialisationContext()));
+      return;
+    }
     builder.Append(_cssText);
   }
 
-  Maybe<CSSOMString> CSSStyleValue::PropertyText(css::PropertyId) const noexcept
+  Maybe<css::Property> CSSStyleValue::ToDeclaration(css::PropertyId property) const noexcept
   {
-    auto text = ToString();
-    return text.empty() ? null : Maybe<CSSOMString> {krys::move(text)};
+    if (_declaration)
+    {
+      return _declaration->Id() == property ? Maybe<css::Property> {*_declaration} : null;
+    }
+    return css::PropertyParser::ParseStylePropertyLonghand(property, _cssText, css::StrictParserContext());
   }
 }

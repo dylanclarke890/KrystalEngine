@@ -2,6 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/TypedOMTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/Color/CSSColor.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/Color/CSSHSL.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/Color/CSSHWB.hpp"
@@ -42,7 +43,8 @@ namespace krys::web::css::tests
 
     KRYS_NODISCARD std::string Function(const CSSColorValue &color)
     {
-      return ToNarrow(color.ColorFunctionText());
+      auto tokens = color.ColorFunctionTokens();
+      return ToNarrow(tokens.Range().Serialise(TokenSerialisationMode::Normal));
     }
 
     KRYS_NODISCARD CSSColorPercent AsColorPercent(Ref<CSSUnitValue> value)
@@ -120,7 +122,7 @@ namespace krys::web::css::tests
     CHECK(ToNarrow(lab->ToString()) == "lab(50 20 none)");
     // Components that don't make a colour have no text.
     auto color = RequireValue(CSSColor::Create(CSSOMString(u8"not-a-space"), {0.1, 0.2, 0.3}));
-    CHECK_FALSE(color->PropertyText(css::PropertyId::Color));
+    CHECK_FALSE(color->ToDeclaration(css::PropertyId::Color));
     CHECK(color->ToString().empty());
   }
 
@@ -144,7 +146,7 @@ namespace krys::web::css::tests
     SECTION("Hex and named colours, and rgb(), are CSSRGBs")
     {
       CHECK(Is<CSSRGB>(*parse(u8"#ff0000")));
-      CHECK(function(u8"#ff000080") == "rgb(255 0 0 / 50.196078%)");
+      CHECK(function(u8"#ff000080") == "rgb(255 0 0 / 50.19607843137255%)");
       CHECK(function(u8"red") == "rgb(255 0 0 / 100%)");
       CHECK(function(u8"transparent") == "rgb(0 0 0 / 0%)");
       CHECK(function(u8"rgb(255 50% none / 0.25)") == "rgb(255 50% none / 25%)");

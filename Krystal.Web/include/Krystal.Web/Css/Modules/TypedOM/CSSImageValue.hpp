@@ -50,6 +50,8 @@ namespace krys::web
 
     void Serialise(StringBuilder &builder, EnumSet<SerialisationArguments> arguments) const noexcept final;
 
+    KRYS_NODISCARD Maybe<css::Property> ToDeclaration(css::PropertyId property) const noexcept final;
+
     /// @brief The image a `url()` names, once the document has requested it.
     KRYS_NODISCARD CachedImage *Image() const noexcept;
 

@@ -41,7 +41,9 @@
 #include "Krystal.Web/Css/Modules/TypedOM/Color/CSSOKLCH.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/Color/CSSRGB.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnitValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Modules/Values/UnitType.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 
@@ -452,34 +454,34 @@ namespace krys::web
     return CSSStyleValue::Create(css::Serialise(css::DefaultSerialisationContext(), *result));
   }
 
-  CSSOMString CSSColorValue::FunctionText(utf8_stringview name, Span<const CSSColorPercent> components,
-                                          const CSSColorPercent &alpha) noexcept
+  css::TokenBuilder CSSColorValue::FunctionTokens(utf8_stringview name,
+                                                  Span<const CSSColorPercent> components,
+                                                  const CSSColorPercent &alpha) noexcept
   {
-    StringBuilder builder;
+    css::TokenBuilder tokens;
     auto append = [&](const CSSColorPercent &component)
     {
       krys::SwitchOn(
-        component,
-        [&](double value) { builder.Append(CSSUnitValue::Create(value, css::UnitType::Number)->ToString()); },
-        [&](const RefPtr<CSSNumericValue> &value) { builder.Append(value->ToString()); },
-        [&](const CSSOMString &value) { builder.Append(value); },
-        [&](const RefPtr<CSSKeywordValue> &value) { builder.Append(value->Value()); });
+        component, [&](double value) { tokens.AppendNumeric(value, css::UnitType::Number); },
+        [&](const RefPtr<CSSNumericValue> &value) { value->AppendTokens(tokens); },
+        [&](const CSSOMString &value) { tokens.AppendIdent(value); },
+        [&](const RefPtr<CSSKeywordValue> &value) { tokens.AppendIdent(value->Value()); });
     };
-    builder.Append(name, u8"(");
+    tokens.OpenFunction(name);
     bool first = true;
     for (const auto &component : components)
     {
       if (!first)
       {
-        builder.Append(u8" ");
+        tokens.AppendSpace();
       }
       first = false;
       append(component);
     }
-    builder.Append(u8" / ");
+    tokens.AppendOperator(U'/');
     append(alpha);
-    builder.Append(u8")");
-    return krys::move(builder).ToString();
+    tokens.CloseFunction();
+    return tokens;
   }
 
   ExceptionOr<RectifiedCSSColorComponent>
@@ -525,10 +527,8 @@ namespace krys::web
   void CSSColorValue::Serialise(StringBuilder &builder, EnumSet<SerialisationArguments>) const noexcept
   {
     // The colour function its components make, parsed as a `<color>`; empty if they don't make one.
-    css::InputStream inputStream {ColorFunctionText()};
-    css::Tokenizer tokenizer(inputStream);
-    std::ignore = tokenizer.PumpTokenizer();
-    auto tokens = tokenizer.Tokens();
+    auto function = ColorFunctionTokens();
+    auto tokens = function.Range();
     auto parserContext = css::ParserContext {css::ParserMode::HTMLStandard};
     auto parserState = css::PropertyParserState {.Context = parserContext};
     auto color = css::parse_property::ConsumeColor(tokens, parserState);
@@ -537,5 +537,12 @@ namespace krys::web
     {
       css::Serialise(builder, css::DefaultSerialisationContext(), *color);
     }
+  }
+
+  Maybe<css::Property> CSSColorValue::ToDeclaration(css::PropertyId property) const noexcept
+  {
+    auto function = ColorFunctionTokens();
+    return css::PropertyParser::ParseStylePropertyLonghand(property, function.Range(),
+                                                           css::StrictParserContext());
   }
 }

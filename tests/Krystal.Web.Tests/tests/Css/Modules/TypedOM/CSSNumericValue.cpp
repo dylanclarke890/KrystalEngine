@@ -89,11 +89,20 @@ namespace krys::web::css::tests
     // As a property's value, where one out of the property's range is put in a calc().
     auto textFor = [](const CSSStyleValue &value, css::PropertyId property)
     {
-      return ToNarrow(value.PropertyText(property).value_or(u8"<null>"));
+      auto declaration = value.ToDeclaration(property);
+      return declaration ? CssText(*declaration) : "<null>";
     };
     CHECK(textFor(*Factory::Px(1), css::PropertyId::Width) == "1px");
     CHECK(textFor(*Factory::Px(-1), css::PropertyId::Width) == "calc(-1px)");
     CHECK(textFor(*Factory::Px(-1), css::PropertyId::MarginTop) == "-1px");
+    CHECK(textFor(*Factory::Number(1'001), css::PropertyId::FontWeight) == "calc(1001)");
+    CHECK(textFor(*Factory::Deg(1), css::PropertyId::Width) == "<null>");
+    // A number isn't a length, even 0.
+    CHECK(textFor(*Factory::Number(0), css::PropertyId::Width) == "<null>");
+    // It isn't rounded, as its text is.
+    auto precise = Factory::Px(1.23456789)->ToDeclaration(css::PropertyId::Width);
+    REQUIRE(precise);
+    CHECK(precise->Number()->Value == 1.23456789);
   }
 
   TEST_CASE("CSSNumericValue: arithmetic", "[CSS][TypedOM]")
@@ -191,7 +200,20 @@ namespace krys::web::css::tests
 
     // As CSS values: calc() expressions, serialised as calc() is (its terms sorted).
     auto sum = RequireValue(Factory::Px(1)->Add({N(Factory::Em(2))}));
-    CHECK(ToNarrow(*sum->PropertyText(css::PropertyId::Width)) == "calc(2em + 1px)");
+    auto textFor = [](const CSSNumericValue &value)
+    {
+      auto declaration = value.ToDeclaration(css::PropertyId::Width);
+      return declaration ? CssText(*declaration) : "<null>";
+    };
+    CHECK(textFor(*sum) == "calc(2em + 1px)");
+    CHECK(textFor(*RequireValue(Factory::Px(1)->Sub({N(Factory::Em(2))}))) == "calc(-2em + 1px)");
+    CHECK(textFor(*RequireValue(sum->Div({2.0}))) == "calc(1em + 0.5px)");
+    CHECK(textFor(*RequireValue(Factory::Px(1)->Min({N(Factory::Em(2))}))) == "min(1px, 2em)");
+    CHECK(textFor(*RequireValue(Factory::Px(1)->Max({N(Factory::Em(2))}))) == "max(1px, 2em)");
+    CHECK(textFor(
+            *RequireValue(CSSMathClamp::Create(N(Factory::Px(1)), N(Factory::Em(2)), N(Factory::Percent(3)))))
+          == "clamp(1px, 2em, 3%)");
+    CHECK(textFor(*RequireValue(Factory::Px(1)->Mul({N(Factory::Px(2))}))) == "<null>");
   }
 
   TEST_CASE("CSSNumericValue: to() and toSum()", "[CSS][TypedOM]")
@@ -241,14 +263,15 @@ namespace krys::web::css::tests
     auto keyword = RequireValue(CSSKeywordValue::Create(u8"auto"));
     CHECK(ToNarrow(keyword->Value()) == "auto");
     CHECK(StyleValueText(*keyword) == "auto");
-    CHECK(ToNarrow(*keyword->PropertyText(css::PropertyId::Width)) == "auto");
+    CHECK(CssText(*keyword->ToDeclaration(css::PropertyId::Width)) == "auto");
     CHECK(NumericError(CSSKeywordValue::Create(u8"")) == ExceptionCode::TypeError);
     CHECK(keyword->SetValue(u8"").HasException());
     CHECK(ToNarrow(keyword->Value()) == "auto");
 
     // An identifier that isn't a keyword is a custom identifier.
     auto custom = CSSKeywordValue::RectifyKeywordish(CSSOMString(u8"my-name"));
-    CHECK(ToNarrow(*custom->PropertyText(css::PropertyId::Width)) == "my-name");
+    CHECK_FALSE(custom->ToDeclaration(css::PropertyId::Width));
+    CHECK(CssText(*custom->ToDeclaration(css::PropertyId::AnimationName)) == "my-name");
     CHECK(CSSKeywordValue::RectifyKeywordish(keyword).get() == keyword.get());
   }
 }

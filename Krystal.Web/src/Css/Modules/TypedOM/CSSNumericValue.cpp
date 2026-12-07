@@ -29,8 +29,10 @@
  */
 
 #include "Krystal.Web/Css/Modules/TypedOM/CSSNumericValue.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/TokenBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSNumericFactory.hpp"
@@ -43,11 +45,14 @@
 #include "Krystal.Web/Css/Modules/TypedOM/Numeric/CSSMathProduct.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/Numeric/CSSMathSum.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/Numeric/CSSNumericArray.hpp"
+#include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/TreeParser.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/TreeSimplification.hpp"
+#include "Krystal.Web/Css/Modules/Values/UnitType.hpp"
+#include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include <algorithm>
 #include <functional>
 
@@ -645,6 +650,139 @@ namespace krys::web
       }
     }
     return Exception {ExceptionCode::SyntaxError, u8"Failed to parse CSS text"};
+  }
+
+  void CSSNumericValue::AppendTokens(css::TokenBuilder &tokens) const noexcept
+  {
+    auto appendList = [&](utf8_stringview function, const CSSNumericArray &values)
+    {
+      tokens.OpenFunction(function);
+      bool first = true;
+      for (const auto &value : values.Array())
+      {
+        if (!first)
+        {
+          tokens.AppendComma();
+        }
+        first = false;
+        value->AppendTokens(tokens);
+      }
+      tokens.CloseFunction();
+    };
+
+    switch (StyleValueType())
+    {
+      case CSSStyleValueType::CSSUnitValue:
+      {
+        const auto &unitValue = Downcast<CSSUnitValue>(*this);
+        tokens.AppendNumeric(unitValue.Value(), unitValue.UnitEnum());
+        return;
+      }
+      case CSSStyleValueType::CSSMathSum:
+      {
+        tokens.OpenFunction(u8"calc");
+        bool first = true;
+        for (const auto &value : Downcast<CSSMathSum>(*this).Values().Array())
+        {
+          const auto *negate = first ? nullptr : DynamicDowncast<CSSMathNegate>(*value);
+          if (!first)
+          {
+            tokens.AppendOperator(negate ? U'-' : U'+');
+          }
+          first = false;
+          (negate ? negate->Value() : *value).AppendTokens(tokens);
+        }
+        tokens.CloseFunction();
+        return;
+      }
+      case CSSStyleValueType::CSSMathProduct:
+      {
+        tokens.OpenFunction(u8"calc");
+        bool first = true;
+        for (const auto &value : Downcast<CSSMathProduct>(*this).Values().Array())
+        {
+          const auto *invert = first ? nullptr : DynamicDowncast<CSSMathInvert>(*value);
+          if (!first)
+          {
+            tokens.AppendOperator(invert ? U'/' : U'*');
+          }
+          first = false;
+          (invert ? invert->Value() : *value).AppendTokens(tokens);
+        }
+        tokens.CloseFunction();
+        return;
+      }
+      case CSSStyleValueType::CSSMathNegate:
+      {
+        tokens.OpenFunction(u8"calc");
+        tokens.AppendNumeric(-1.0, css::UnitType::Number);
+        tokens.AppendOperator(U'*');
+        Downcast<CSSMathNegate>(*this).Value().AppendTokens(tokens);
+        tokens.CloseFunction();
+        return;
+      }
+      case CSSStyleValueType::CSSMathInvert:
+      {
+        tokens.OpenFunction(u8"calc");
+        tokens.AppendNumeric(1.0, css::UnitType::Number);
+        tokens.AppendOperator(U'/');
+        Downcast<CSSMathInvert>(*this).Value().AppendTokens(tokens);
+        tokens.CloseFunction();
+        return;
+      }
+      case CSSStyleValueType::CSSMathMin:
+      {
+        appendList(u8"min", Downcast<CSSMathMin>(*this).Values());
+        return;
+      }
+      case CSSStyleValueType::CSSMathMax:
+      {
+        appendList(u8"max", Downcast<CSSMathMax>(*this).Values());
+        return;
+      }
+      case CSSStyleValueType::CSSMathClamp:
+      {
+        const auto &clamp = Downcast<CSSMathClamp>(*this);
+        tokens.OpenFunction(u8"clamp");
+        clamp.Lower().AppendTokens(tokens);
+        tokens.AppendComma();
+        clamp.Value().AppendTokens(tokens);
+        tokens.AppendComma();
+        clamp.Upper().AppendTokens(tokens);
+        tokens.CloseFunction();
+        return;
+      }
+      default: krys_unreachable();
+    }
+  }
+
+  Maybe<css::Property> CSSNumericValue::ToDeclaration(css::PropertyId property) const noexcept
+  {
+    // The parser takes some numbers as lengths, which the Typed OM doesn't.
+    if (_type.MatchesNumber() && !css::AllowsNumberOrIntegerInput(property))
+    {
+      return null;
+    }
+
+    auto parse = [&](const css::TokenBuilder &tokens)
+    {
+      return css::PropertyParser::ParseStylePropertyLonghand(property, tokens.Range(),
+                                                             css::StrictParserContext());
+    };
+    css::TokenBuilder tokens;
+    AppendTokens(tokens);
+    auto declaration = parse(tokens);
+    if (declaration || !Is<CSSUnitValue>(*this))
+    {
+      return declaration;
+    }
+
+    // Only its range can keep out a number that the property takes in a calc().
+    css::TokenBuilder calcTokens;
+    calcTokens.OpenFunction(u8"calc");
+    AppendTokens(calcTokens);
+    calcTokens.CloseFunction();
+    return parse(calcTokens);
   }
 }
 

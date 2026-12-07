@@ -151,6 +151,62 @@ namespace krys::web::css::tests
       CHECK(Get(map, u8"--x") == "bar");
     }
 
+    SECTION("values the Typed OM has no class for are their property's")
+    {
+      auto parse = [&](utf8_stringview property, utf8_stringview text)
+      {
+        auto value = CSSStyleValue::Parse(*fixture.Document, property, text);
+        REQUIRE(value.HasValue());
+        return value.ReleaseValue();
+      };
+      auto color = parse(u8"color", u8"color-mix(in srgb, currentcolor, blue)");
+      REQUIRE(color->StyleValueType() == CSSStyleValueType::CSSStyleValue);
+      REQUIRE_FALSE(map.Set(u8"color", Values(color)).HasException());
+      CHECK(Get(map, u8"color") == ToNarrow(color->ToString()));
+      CHECK(map.Set(u8"background-color", Values(color)).GetException().Code() == ExceptionCode::TypeError);
+      // It was parsed as important, which the declaration isn't.
+      CHECK_FALSE(ToNarrow(element.GetAttribute(u8"style").value_or(DOMString())).contains("important"));
+    }
+
+    SECTION("variable references")
+    {
+      REQUIRE_FALSE(map.Set(u8"width", Strings({u8"var(--a, 1px)"})).HasException());
+      CHECK(Is<CSSUnparsedValue>(*map.Get(u8"width").Value()));
+      CHECK(Get(map, u8"width") == "var(--a, 1px)");
+      REQUIRE_FALSE(map.Set(u8"transition-duration", Strings({u8"var(--a)"})).HasException());
+      CHECK(map.Append(u8"transition-duration", Strings({u8"1s"})).HasException());
+      CHECK(map.Set(u8"transition-duration", Strings({u8"1s", u8"var(--a)"})).HasException());
+    }
+
+    SECTION("images")
+    {
+      for (utf8_stringview property :
+           {u8"background-image", u8"list-style-image", u8"shape-outside", u8"content"})
+      {
+        auto image = CSSStyleValue::Parse(*fixture.Document, u8"background-image", u8"url(a.png)");
+        REQUIRE(image.HasValue());
+        REQUIRE_FALSE(map.Set(property, Values(image.ReleaseValue())).HasException());
+        CHECK(Get(map, property) == "url(\"a.png\")");
+      }
+      auto image = CSSStyleValue::Parse(*fixture.Document, u8"background-image", u8"url(a.png)");
+      CHECK(map.Set(u8"width", Values(image.ReleaseValue())).HasException());
+    }
+
+    SECTION("lists of every kind are appended to")
+    {
+      for (auto [property, first, second, joined] :
+           {std::tuple {u8"background-image", u8"url(a.png)", u8"none", "url(\"a.png\"), none"},
+            std::tuple {u8"grid-auto-rows", u8"1px", u8"2fr", "1px 2fr"},
+            std::tuple {u8"content", u8"'a'", u8"open-quote", "\"a\" open-quote"}})
+      {
+        REQUIRE_FALSE(map.Set(property, Strings({first})).HasException());
+        REQUIRE_FALSE(map.Append(property, Strings({second})).HasException());
+        CHECK(ToNarrow(element.GetAttribute(u8"style").value_or(DOMString())).contains(joined));
+      }
+      // `none` isn't an item of a content list.
+      CHECK(map.Append(u8"content", Strings({u8"none"})).HasException());
+    }
+
     SECTION("list-valued properties")
     {
       REQUIRE_FALSE(map.Set(u8"transition-duration", Strings({u8"1s", u8"2s"})).HasException());

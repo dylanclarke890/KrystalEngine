@@ -174,9 +174,10 @@ namespace krys::web::css::tests
           == ExceptionCode::RangeError);
 
     // It converts back to a transform list.
-    auto text = value->PropertyText(css::PropertyId::Transform);
-    REQUIRE(text);
-    CHECK(ToNarrow(*text) == "translate(10px, 20px) scale(2, 2) rotate3d(1, 0, 0, 10deg)");
+    auto declaration = value->ToDeclaration(css::PropertyId::Transform);
+    REQUIRE(declaration);
+    CHECK_FALSE(value->ToDeclaration(css::PropertyId::Width));
+    CHECK(CssText(*declaration) == "translate(10px, 20px) scale(2, 2) rotate3d(1, 0, 0, 10deg)");
 
     SECTION("reified")
     {

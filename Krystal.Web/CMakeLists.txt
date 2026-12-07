@@ -987,6 +987,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Syntax/Parsing/Syntax.hpp
   include/Krystal.Web/Css/Modules/Syntax/Parsing/UnicodeRange.hpp
   include/Krystal.Web/Css/Modules/Syntax/Token.hpp
+  include/Krystal.Web/Css/Modules/Syntax/TokenBuilder.hpp
   include/Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp
   include/Krystal.Web/Css/Modules/Syntax/TokenRange.hpp
   include/Krystal.Web/Css/Modules/Syntax/TokenRangeGuard.hpp
@@ -1772,6 +1773,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Syntax/Parsing/Syntax.cpp
   src/Css/Modules/Syntax/Parsing/UnicodeRange.cpp
   src/Css/Modules/Syntax/Token.cpp
+  src/Css/Modules/Syntax/TokenBuilder.cpp
   src/Css/Modules/Syntax/Tokenizer.cpp
   src/Css/Modules/Tables/Computed/BorderSpacing.cpp
   src/Css/Modules/Tables/Specified/BorderSpacing.cpp

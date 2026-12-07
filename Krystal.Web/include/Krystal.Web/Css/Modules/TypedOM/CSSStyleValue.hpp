@@ -31,6 +31,7 @@
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
@@ -200,13 +201,22 @@ namespace krys::web
     KRYS_NON_COPY_MOVABLE(CSSStyleValue);
 
   private:
-    /// @brief The value's text, if it's one that the Typed OM has no class for.
+    // A value that the Typed OM has no class for has one of these.
+
+    /// @brief The declaration of a longhand that the value is of.
+    /// @see https://drafts.css-houdini.org/css-typed-om/#dom-cssstylevalue-associatedproperty-slot
+    UniquePtr<const css::Property> _declaration;
+    /// @brief The text of a value that isn't a longhand's, such as a shorthand's.
     CSSOMString _cssText;
 
   public:
     virtual ~CSSStyleValue() noexcept;
 
-    /// @brief A value that the Typed OM has no class for, from its serialisation.
+    /// @brief @p declaration's value, which the Typed OM has no class for. Only its property can be set to
+    /// it.
+    KRYS_NODISCARD static Ref<CSSStyleValue> Create(const css::Property &declaration) noexcept;
+
+    /// @brief A value that the Typed OM has no class for and that isn't a longhand's, from its serialisation.
     KRYS_NODISCARD static Ref<CSSStyleValue> Create(CSSOMString cssText) noexcept;
 
     /// @brief Parses @p cssText as a value of @p property, reified.
@@ -231,10 +241,13 @@ namespace krys::web
       return CSSStyleValueType::CSSStyleValue;
     }
 
-    /// @brief The text to parse this as a value of @p property from, or null if it can't be one.
-    KRYS_NODISCARD virtual Maybe<CSSOMString> PropertyText(css::PropertyId property) const noexcept;
+    /// @brief The declaration of longhand @p property with this value, or null if it can't have it.
+    /// @see https://drafts.css-houdini.org/css-typed-om/#create-an-internal-representation
+    KRYS_NODISCARD virtual Maybe<css::Property> ToDeclaration(css::PropertyId property) const noexcept;
 
   protected:
+    explicit CSSStyleValue(const css::Property &declaration) noexcept;
+
     explicit CSSStyleValue(CSSOMString cssText) noexcept;
 
     CSSStyleValue() noexcept;

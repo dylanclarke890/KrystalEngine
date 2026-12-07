@@ -45,6 +45,7 @@
 #include "Krystal.Web/Css/Modules/TypedOM/Transform/CSSTranslate.hpp"
 #include "Krystal.Web/Geometry/DOMMatrix.hpp"
 
+#include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -236,16 +237,22 @@ namespace krys::web
     }
   }
 
-  Maybe<CSSOMString> CSSTransformValue::PropertyText(css::PropertyId) const noexcept
+  Maybe<css::Property> CSSTransformValue::ToDeclaration(css::PropertyId property) const noexcept
   {
+    if (property != css::PropertyId::Transform)
+    {
+      return null;
+    }
     css::specified::TransformList list;
     for (const auto &component : _components)
     {
-      if (auto function = component->ToSpecified())
+      auto function = component->ToSpecified();
+      if (!function)
       {
-        list.Value.push_back(krys::move(*function));
+        return null;
       }
+      list.Value.push_back(krys::move(*function));
     }
-    return css::Serialise(css::DefaultSerialisationContext(), list);
+    return css::Property(property, css::specified::Transform {krys::move(list)});
   }
 }

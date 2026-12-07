@@ -92,6 +92,8 @@ namespace krys::web
       return CSSStyleValueType::CSSUnparsedValue;
     }
 
+    KRYS_NODISCARD Maybe<css::Property> ToDeclaration(css::PropertyId property) const noexcept final;
+
     /// @brief The value as a custom property is declared with it.
     KRYS_NODISCARD Ref<css::VariableReference> ToVariableReference() const noexcept;
 
