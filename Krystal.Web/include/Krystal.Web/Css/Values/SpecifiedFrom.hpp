@@ -115,8 +115,22 @@ namespace krys::web::css
           }
           return false;
         };
+
         (void)(tryAs(std::type_identity<Ts> {}) || ...);
         return result;
+      }
+    };
+
+    template <Range NumberRange, Range PercentageRange, typename V>
+    struct SpecifiedFromPrimitive<
+      specified::NumberOrPercentageResolvedToNumber<NumberRange, PercentageRange, V>>
+    {
+      using T = specified::NumberOrPercentageResolvedToNumber<NumberRange, PercentageRange, V>;
+
+      KRYS_NODISCARD Maybe<T> operator()(const PrimitiveValue &value) const noexcept
+      {
+        auto number = SpecifiedFromPrimitive<Variant<typename T::Number, typename T::Percentage>> {}(value);
+        return number ? Maybe<T> {T {krys::move(*number)}} : null;
       }
     };
   }

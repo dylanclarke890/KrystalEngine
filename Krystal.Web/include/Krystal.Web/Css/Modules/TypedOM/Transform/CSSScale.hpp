@@ -47,7 +47,7 @@ namespace krys::web
                                                             Maybe<CSSNumberish> z = {}) noexcept;
 
     /// @brief Reifies a scale function.
-    KRYS_NODISCARD static ExceptionOr<Ref<CSSScale>> Create(const css::FunctionValue &function,
+    KRYS_NODISCARD static ExceptionOr<Ref<CSSScale>> Create(const css::specified::TransformFunction &function,
                                                             Document &document) noexcept;
 
     KRYS_NODISCARD const CSSNumericValue &X() const noexcept
@@ -83,7 +83,7 @@ namespace krys::web
       return CSSTransformType::Scale;
     }
 
-    KRYS_NODISCARD RefPtr<css::Value> ToCSSValue() const noexcept final;
+    KRYS_NODISCARD Maybe<css::specified::TransformFunction> ToSpecified() const noexcept final;
 
   private:
     CSSScale(bool is2D, Ref<CSSNumericValue> x, Ref<CSSNumericValue> y, Ref<CSSNumericValue> z) noexcept;

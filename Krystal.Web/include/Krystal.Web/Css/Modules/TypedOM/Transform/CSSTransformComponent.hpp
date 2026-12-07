@@ -25,14 +25,11 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSNumericValue.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSStyleValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
-
-namespace krys::web::css
-{
-  class FunctionValue;
-}
 
 namespace krys::web
 {
@@ -87,7 +84,7 @@ namespace krys::web
     KRYS_NODISCARD virtual CSSTransformType TransformType() const noexcept = 0;
 
     /// @brief The transform function as a CSS value, or null if a numeric value in it has no CSS value.
-    KRYS_NODISCARD virtual RefPtr<css::Value> ToCSSValue() const noexcept = 0;
+    KRYS_NODISCARD virtual Maybe<css::specified::TransformFunction> ToSpecified() const noexcept = 0;
 
   protected:
     explicit CSSTransformComponent(bool is2D) noexcept : _is2D(is2D)
@@ -96,6 +93,14 @@ namespace krys::web
 
     /// @brief Reifies the arguments of @p function, each of which must be a numeric value.
     KRYS_NODISCARD static ExceptionOr<List<Ref<CSSNumericValue>>>
-      ReifyArguments(const css::FunctionValue &function, Document &document) noexcept;
+      ReifyArguments(const css::specified::TransformFunction &function, Document &document) noexcept;
+
+    /// @brief @p value as a @p T argument, or null if it can't be one.
+    template <typename T>
+    KRYS_NODISCARD static Maybe<T> SpecifiedArgument(const CSSNumericValue &value) noexcept
+    {
+      auto cssValue = value.ToCSSValue();
+      return cssValue ? css::SpecifiedFrom<T>(*cssValue) : null;
+    }
   };
 }

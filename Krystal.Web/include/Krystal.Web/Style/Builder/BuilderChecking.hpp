@@ -32,7 +32,6 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/FunctionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include <iterator>
@@ -136,10 +135,6 @@ namespace krys::web::style
   KRYS_NODISCARD Maybe<TypedRequiredList<ListType, ValueType>>
     RequiredListDowncast(BuilderState &, const css::Value &) noexcept;
 
-  template <css::ValueId, typename ValueType, uint32 MinimumLength = 1>
-  KRYS_NODISCARD Maybe<TypedRequiredList<css::FunctionValue, ValueType>>
-    RequiredFunctionDowncast(BuilderState &, const css::Value &) noexcept;
-
   template <typename ValueType>
   inline const ValueType *RequiredDowncast(BuilderState &builderState, const css::Value &value) noexcept
   {
@@ -181,22 +176,5 @@ namespace krys::web::style
       }
     }
     return TypedRequiredList<ListType, ValueType> {*listValue};
-  }
-
-  template <css::ValueId FunctionName, typename ValueType, uint32 MinimumSize>
-  inline Maybe<TypedRequiredList<css::FunctionValue, ValueType>>
-    RequiredFunctionDowncast(BuilderState &builderState, const css::Value &value) noexcept
-  {
-    auto function = RequiredListDowncast<css::FunctionValue, ValueType, MinimumSize>(builderState, value);
-    if (!function) KRYS_UNLIKELY
-    {
-      return null;
-    }
-    if (function->List->Name() != FunctionName)
-    {
-      builderState.SetCurrentPropertyInvalidAtComputedValueTime();
-      return null;
-    }
-    return function;
   }
 }

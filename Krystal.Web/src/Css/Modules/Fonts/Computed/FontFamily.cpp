@@ -28,7 +28,9 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontFamilies.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
@@ -41,76 +43,64 @@ namespace krys::web::style
     CSSValueConversion<css::computed::FontFamilies>::operator()(BuilderState &state,
                                                                 const css::Value &value) noexcept
   {
-    if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
+    auto valueId = value.ValueId();
+    if (css::parse_property::IsSystemFontShorthand(valueId))
     {
-      if (primitiveValue->IsFontFamily())
+      // The host's family for the keyword, or else the standard family.
+      const auto &font = state.GetDocument()
+                           .GetSettings()
+                           .Values.SystemFonts[css::parse_property::LowerFontShorthand(valueId)];
+      if (font.Family == null || font.Family.View().empty())
       {
-        return {CSSOMStringAtom {primitiveValue->StringValue()}, css::computed::FontFamilyKind::Specified};
+        return {css::generic_font_family_names::StandardFamily(), css::computed::FontFamilyKind::Generic};
       }
-
-      auto valueID = primitiveValue->ValueId();
-      if (auto family = css::parse_property::GenericFontFamily(valueID); family != null)
-      {
-        return {family, css::computed::FontFamilyKind::Generic};
-      }
-
-      if (css::parse_property::IsSystemFontShorthand(valueID))
-      {
-        // The host's family for the keyword, or else the standard family.
-        const auto &font = state.GetDocument()
-                             .GetSettings()
-                             .Values.SystemFonts[css::parse_property::LowerFontShorthand(valueID)];
-        if (font.Family == null || font.Family.View().empty())
-        {
-          return {css::generic_font_family_names::StandardFamily(), css::computed::FontFamilyKind::Generic};
-        }
-        return {font.Family, css::computed::FontFamilyKind::Specified};
-      }
-
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return {null, css::computed::FontFamilyKind::Generic};
+      return {font.Family, css::computed::FontFamilyKind::Specified};
     }
 
-    auto valueList = RequiredListDowncast<css::ValueList, css::PrimitiveValue>(state, value);
-    if (!valueList)
+    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::FontFamilies>>(state, value);
+    if (!typed)
     {
       return {null, css::computed::FontFamilyKind::Generic};
     }
 
-    Maybe<css::computed::FontFamilyKind> firstFontKind;
+    using Kind = css::computed::FontFamilyKind;
+    Maybe<Kind> firstFontKind;
     List<CSSOMStringAtom> families;
-    for (const auto &contentValue : *valueList)
+    for (const auto &item : typed->Get())
     {
-      auto [family, kind] = [&]() -> Pair<CSSOMStringAtom, css::computed::FontFamilyKind>
-      {
-        if (contentValue.IsFontFamily())
+      auto kind = krys::SwitchOn(
+        item,
+        [&](const css::specified::FontFamilyName &name)
         {
-          return {CSSOMStringAtom {contentValue.StringValue()}, css::computed::FontFamilyKind::Specified};
-        }
-
-        auto valueID = contentValue.ValueId();
-        return {css::parse_property::GenericFontFamily(valueID), css::computed::FontFamilyKind::Generic};
-      }();
-
-      if (family == null)
-      {
-        continue;
-      }
-
+          families.push_back(name.Value);
+          return Kind::Specified;
+        },
+        [&]<css::ValueId Id>(css::KeywordValueConstant<Id>)
+        {
+          families.push_back(css::parse_property::GenericFontFamily(Id));
+          // FIXME: Treat system-ui like the other generic families.
+          return Id == css::ValueId::SystemUi ? Kind::Specified : Kind::Generic;
+        });
       if (!firstFontKind)
       {
         firstFontKind = kind;
       }
-
-      families.push_back(family);
     }
-
-    if (families.empty())
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return {null, css::computed::FontFamilyKind::Generic};
-    }
-
     return {krys::move(families), *firstFontKind};
+  }
+
+  Ref<css::Value> CSSValueCreation<css::computed::FontFamilies>::operator()(
+    css::ValuePool &, const RenderStyle &, const css::computed::FontFamilies &value) noexcept
+  {
+    css::specified::FontFamilies families;
+    for (const auto &family : value)
+    {
+      krys::SwitchOn(
+        family, [&](const css::computed::FontFamilyName &name)
+        { families.Value.push_back(css::specified::FontFamilyName {name.Value}); },
+        [&](css::specified::PrimitiveKeyword auto keyword)
+        { families.Value.push_back(css::specified::FontFamily {keyword}); });
+    }
+    return css::TypedValue<css::specified::FontFamilies>::Create(krys::move(families));
   }
 }

@@ -31,10 +31,14 @@
 #include "Krystal.Web/Css/Modules/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Modules/Grid/Computed/GridPosition.hpp"
 #include "Krystal.Web/Css/Modules/Grid/Specified/GridAutoFlow.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridLine.hpp"
 #include "Krystal.Web/Css/Modules/Grid/Specified/GridNamedAreaMap.hpp"
 #include "Krystal.Web/Css/Modules/Grid/Specified/GridTemplateAreas.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridTemplateList.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridTrackSizes.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/AnyOrder.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/FlexDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/IntegerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp"
@@ -43,32 +47,22 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Values/FunctionValue.hpp"
-#include "Krystal.Web/Css/Values/GridAutoRepeatValue.hpp"
-#include "Krystal.Web/Css/Values/GridIntegerRepeatValue.hpp"
-#include "Krystal.Web/Css/Values/GridLineNamesValue.hpp"
-#include "Krystal.Web/Css/Values/GridLineValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/SubgridValue.hpp"
 
 namespace krys::web::css::parse_property
 {
-  KRYS_NODISCARD bool IsGridBreadthIdent(ValueId id) noexcept
-  {
-    return IdentMatches<ValueId::MinContent, ValueId::MaxContent, ValueId::Auto>(id);
-  }
-
-  KRYS_NODISCARD static RefPtr<PrimitiveValue> ConsumeCustomIdentForGridLine(TokenRange &tokens) noexcept
+  KRYS_NODISCARD static Maybe<CustomIdentifier> ConsumeGridLineName(TokenRange &tokens) noexcept
   {
     if (tokens.Peek().ValueId() == ValueId::Auto || tokens.Peek().ValueId() == ValueId::Span)
     {
-      return nullptr;
+      return null;
     }
-
-    return ConsumeCustomIdent(tokens);
+    auto name = ConsumeCustomIdentRaw(tokens);
+    return name ? Maybe<CustomIdentifier> {CustomIdentifier {CSSOMStringAtom {*name}}} : null;
   }
 
   Maybe<css::specified::GridNamedAreaMapRow>
@@ -159,456 +153,317 @@ namespace krys::web::css::parse_property
     //
     // https://drafts.csswg.org/css-grid/#typedef-grid-row-start-grid-line
 
-    if (tokens.Peek().ValueId() == ValueId::Auto)
+    using css::specified::GridLine;
+    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
     {
-      return ConsumeIdent(tokens);
+      return TypedValue<GridLine>::Create(GridLine {keywords::Auto {}});
     }
 
-    RefPtr<PrimitiveValue> spanValue;
-    RefPtr<PrimitiveValue> gridLineName;
-    RefPtr<PrimitiveValue> numericValue =
-      PrimitiveValueResolver<css::specified::Integer<>>::ConsumeAndResolve(tokens, state);
-
-    if (numericValue)
+    using IntegerConsumer = MetaConsumer<css::specified::Integer<>>;
+    bool hasSpan = ConsumeIdentRaw<ValueId::Span>(tokens).has_value();
+    auto number = IntegerConsumer::Consume(tokens, state);
+    auto name = ConsumeGridLineName(tokens);
+    if (!number && name)
     {
-      gridLineName = ConsumeCustomIdentForGridLine(tokens);
-      spanValue = ConsumeIdent<ValueId::Span>(tokens);
+      number = IntegerConsumer::Consume(tokens, state);
     }
-    else
+    if (!number && !name)
     {
-      spanValue = ConsumeIdent<ValueId::Span>(tokens);
-      if (spanValue)
-      {
-        numericValue = PrimitiveValueResolver<css::specified::Integer<>>::ConsumeAndResolve(tokens, state);
-        gridLineName = ConsumeCustomIdentForGridLine(tokens);
-        if (!numericValue)
-        {
-          numericValue = PrimitiveValueResolver<css::specified::Integer<>>::ConsumeAndResolve(tokens, state);
-        }
-      }
-      else
-      {
-        gridLineName = ConsumeCustomIdentForGridLine(tokens);
-        if (gridLineName)
-        {
-          numericValue = PrimitiveValueResolver<css::specified::Integer<>>::ConsumeAndResolve(tokens, state);
-          spanValue = ConsumeIdent<ValueId::Span>(tokens);
-          if (!spanValue && !numericValue)
-          {
-            return gridLineName;
-          }
-        }
-        else
-        {
-          return nullptr;
-        }
-      }
+      return nullptr; // "span" alone is invalid too.
+    }
+    if (!hasSpan)
+    {
+      hasSpan = ConsumeIdentRaw<ValueId::Span>(tokens).has_value();
     }
 
-    if (spanValue && !numericValue && !gridLineName)
-    {
-      return nullptr; // "span" keyword alone is invalid.
-    }
-    if (spanValue && numericValue && numericValue->IsNegative().value_or(false))
-    {
-      return nullptr; // Negative numbers are not allowed for span.
-    }
-    if (numericValue && numericValue->IsZero().value_or(false))
-    {
-      return nullptr; // An <integer> value of zero makes the declaration invalid.
-    }
-
-    return GridLineValue::Create(krys::move(spanValue), krys::move(numericValue), krys::move(gridLineName));
-  }
-
-  KRYS_NODISCARD static bool IsGridTrackFixedSized(const PrimitiveValue &primitiveValue) noexcept
-  {
-    switch (primitiveValue.ValueId())
-    {
-      case ValueId::MinContent:
-      case ValueId::MaxContent:
-      case ValueId::Auto:
-      {
-        return false;
-      }
-      default:
-      {
-        return !primitiveValue.IsFlex();
-      }
-    }
-  }
-
-  KRYS_NODISCARD static bool IsGridTrackFixedSized(const Value &value) noexcept
-  {
-    if (auto *primitiveValue = DynamicDowncast<PrimitiveValue>(value))
-    {
-      return IsGridTrackFixedSized(*primitiveValue);
-    }
-
-    auto &function = Downcast<FunctionValue>(value);
-    if (function.Name() == ValueId::FitContent || function.size() < 2)
-    {
-      return false;
-    }
-
-    return IsGridTrackFixedSized(Downcast<PrimitiveValue>(function[0u]))
-           || IsGridTrackFixedSized(Downcast<PrimitiveValue>(function[1u]));
-  }
-
-  KRYS_NODISCARD static RefPtr<PrimitiveValue> ConsumeGridBreadth(TokenRange &tokens,
-                                                                  PropertyParserState &state) noexcept
-  {
-    // <track-breadth>       = <length-percentage [0,∞]> | <flex [0,∞]> | min-content | max-content | auto
-    // https://drafts.csswg.org/css-grid/#typedef-track-breadth
-
-    const Token &token = tokens.Peek();
-    if (IsGridBreadthIdent(token.ValueId()))
-    {
-      return ConsumeIdent(tokens);
-    }
-
-    if (token.Type() == TokenType::Dimension && ParseUnitType(token.Unit()) == UnitType::fr)
-    {
-      auto numericValue = tokens.Peek().NumericValue();
-      if (numericValue < 0)
-      {
-        return nullptr;
-      }
-
-      tokens.Discard();
-      tokens.DiscardWhitespace();
-
-      return PrimitiveValue::Create(numericValue, UnitType::fr);
-    }
-
-    return PrimitiveValueResolver<css::specified::LengthPercentage<NonNegative>>::ConsumeAndResolve(tokens,
-                                                                                                    state);
-  }
-
-  KRYS_NODISCARD static RefPtr<Value> ConsumeFitContent(TokenRange &tokens,
-                                                        PropertyParserState &state) noexcept
-  {
-    TokenRange rangeCopy = tokens;
-    TokenRange args = ConsumeFunction(rangeCopy);
-
-    auto length =
-      PrimitiveValueResolver<css::specified::LengthPercentage<NonNegative>>::ConsumeAndResolve(args, state);
-    if (!length || !args.IsAtEnd())
+    auto raw = number ? number->GetRaw() : null;
+    if (raw && (raw->Value == 0 || (hasSpan && raw->Value < 0)))
     {
       return nullptr;
     }
 
-    tokens = rangeCopy;
-    return FunctionValue::Create(ValueId::FitContent, krys::move(length));
+    if (hasSpan)
+    {
+      // A span of 1 line of a name is the name's default.
+      if (name && raw && raw->Value == 1)
+      {
+        number = null;
+      }
+      return TypedValue<GridLine>::Create(GridLine {
+        css::specified::GridLineSpan {.Span = {}, .Number = krys::move(number), .Name = krys::move(name)}});
+    }
+    if (number)
+    {
+      return TypedValue<GridLine>::Create(
+        GridLine {css::specified::GridLineNumber {.Number = krys::move(*number), .Name = krys::move(name)}});
+    }
+    return TypedValue<GridLine>::Create(GridLine {krys::move(*name)});
   }
 
-  RefPtr<Value> ConsumeGridTrackSize(TokenRange &tokens, PropertyParserState &state) noexcept
+  /// @brief Whether @p size is a `<fixed-size>`, which `auto-fill` and `auto-fit` need every track to be.
+  KRYS_NODISCARD static bool IsGridTrackFixedSized(const css::specified::GridTrackSize &size) noexcept
+  {
+    auto isFixed = []<typename... Ts>(const Variant<Ts...> &breadth)
+    {
+      return krys::HoldsAlternative<css::specified::LengthPercentage<NonNegative>>(breadth);
+    };
+    return krys::SwitchOn(
+      size, [&](const css::specified::GridTrackBreadth &breadth) { return isFixed(breadth); },
+      [&](const css::specified::GridTrackMinMax &minMax)
+      { return isFixed(get<0>(minMax.Parameters)) || isFixed(get<1>(minMax.Parameters)); },
+      [](const css::specified::GridTrackFitContent &) { return false; });
+  }
+
+  Maybe<css::specified::GridTrackSize> ConsumeGridTrackSize(TokenRange &tokens,
+                                                            PropertyParserState &state) noexcept
   {
     // <track-size>          = <track-breadth> | minmax( <inflexible-breadth> , <track-breadth> ) |
-    // fit-content( <length-percentage [0,∞]> ) <track-breadth>       = <length-percentage [0,∞]> | <flex
-    // [0,∞]> | min-content | max-content | auto <inflexible-breadth>  = <length-percentage [0,∞]> |
-    // min-content | max-content | auto
+    //                         fit-content( <length-percentage [0,∞]> )
+    // <track-breadth>       = <length-percentage [0,∞]> | <flex [0,∞]> | min-content | max-content | auto
+    // <inflexible-breadth>  = <length-percentage [0,∞]> | min-content | max-content | auto
     //
     // https://drafts.csswg.org/css-grid/#typedef-track-size
 
-    const Token &token = tokens.Peek();
-    if (IdentMatches<ValueId::Auto>(token.ValueId()))
+    using LengthPercentage = css::specified::LengthPercentage<NonNegative>;
+    using css::specified::GridTrackSize;
+    auto consumeBreadth = [&](TokenRange &range)
     {
-      return ConsumeIdent(tokens);
-    }
+      return MetaConsumer<LengthPercentage, css::specified::Flex<NonNegative>, keywords::MinContent,
+                          keywords::MaxContent, keywords::Auto>::Consume(range, state);
+    };
 
-    if (token.FunctionId() == ValueId::Minmax)
+    if (tokens.Peek().FunctionId() == ValueId::Minmax)
     {
       TokenRange rangeCopy = tokens;
       TokenRange args = ConsumeFunction(rangeCopy);
-
-      auto minTrackBreadth = ConsumeGridBreadth(args, state);
-      if (!minTrackBreadth || minTrackBreadth->IsFlex() || !ConsumeComma(args))
+      auto min =
+        MetaConsumer<LengthPercentage, keywords::MinContent, keywords::MaxContent, keywords::Auto>::Consume(
+          args, state);
+      if (!min || !ConsumeComma(args))
       {
-        return nullptr;
+        return null;
       }
-
-      auto maxTrackBreadth = ConsumeGridBreadth(args, state);
-      if (!maxTrackBreadth || !args.IsAtEnd())
+      auto max = consumeBreadth(args);
+      if (!max || !args.IsAtEnd())
       {
-        return nullptr;
+        return null;
       }
-
       tokens = rangeCopy;
-
-      return FunctionValue::Create(ValueId::Minmax, krys::move(minTrackBreadth), krys::move(maxTrackBreadth));
+      return GridTrackSize {
+        css::specified::GridTrackMinMax {.Parameters = {krys::move(*min), krys::move(*max)}}};
     }
 
-    if (token.FunctionId() == ValueId::FitContent)
+    if (tokens.Peek().FunctionId() == ValueId::FitContent)
     {
-      return ConsumeFitContent(tokens, state);
+      TokenRange rangeCopy = tokens;
+      TokenRange args = ConsumeFunction(rangeCopy);
+      auto length = MetaConsumer<LengthPercentage>::Consume(args, state);
+      if (!length || !args.IsAtEnd())
+      {
+        return null;
+      }
+      tokens = rangeCopy;
+      return GridTrackSize {css::specified::GridTrackFitContent {.Parameters = krys::move(*length)}};
     }
 
-    return ConsumeGridBreadth(tokens, state);
+    if (auto breadth = consumeBreadth(tokens))
+    {
+      return GridTrackSize {krys::move(*breadth)};
+    }
+    return null;
   }
 
-  RefPtr<GridLineNamesValue> ConsumeGridLineNames(TokenRange &tokens, PropertyParserState &,
-                                                  AllowEmpty allowEmpty) noexcept
+  Maybe<css::specified::GridLineNames> ConsumeGridLineNames(TokenRange &tokens, PropertyParserState &,
+                                                            AllowEmpty allowEmpty) noexcept
   {
     TokenRange rangeCopy = tokens;
     if (rangeCopy.ConsumeIncludingWhitespace().Type() != TokenType::OpenSquare)
     {
-      return nullptr;
+      return null;
     }
 
-    SmallList<CSSOMString, 4> lineNames;
-    while (auto lineName = ConsumeCustomIdentForGridLine(rangeCopy))
+    css::specified::GridLineNames lineNames;
+    while (auto name = ConsumeGridLineName(rangeCopy))
     {
-      lineNames.push_back(lineName->StringValue());
+      lineNames.Names.Value.push_back(krys::move(*name));
     }
-
     if (rangeCopy.ConsumeIncludingWhitespace().Type() != TokenType::CloseSquare)
     {
-      return nullptr;
+      return null;
     }
 
     tokens = rangeCopy;
-    if (allowEmpty == AllowEmpty::No && lineNames.empty())
+    if (allowEmpty == AllowEmpty::No && lineNames.Names.empty())
     {
-      return nullptr;
+      return null;
     }
-
-    return GridLineNamesValue::Create(lineNames);
+    return lineNames;
   }
 
-  KRYS_NODISCARD static bool ConsumeGridTrackRepeatFunction(TokenRange &tokens, PropertyParserState &state,
-                                                            ValueListBuilder &list, bool &isAutoRepeat,
-                                                            bool &allTracksAreFixedSized) noexcept
+  namespace
+  {
+    /// @brief What a track list has had so far, which decides what else it may have.
+    struct GridTrackListState
+    {
+      bool HasAutoRepeat = false;
+      bool AllTracksAreFixedSized = true;
+    };
+
+    using GridRepeatInteger = css::specified::Integer<Range {1, Range::Inf}, uint32>;
+  }
+
+  /// @brief Consumes `repeat()`: of tracks and their lines' names, or in a subgrid only of lines' names.
+  KRYS_NODISCARD static Maybe<css::specified::GridRepeatFunction>
+    ConsumeGridRepeatFunction(TokenRange &tokens, PropertyParserState &state, bool isSubgrid,
+                              GridTrackListState &list) noexcept
   {
     TokenRange args = ConsumeFunction(tokens);
-    ValueListBuilder repeatedValues;
-
-    RefPtr<PrimitiveValue> repetitions;
-    auto autoRepeatType = ConsumeIdentRaw<ValueId::AutoFill, ValueId::AutoFit>(args);
-    isAutoRepeat = autoRepeatType.has_value();
-    if (!isAutoRepeat)
+    auto count = MetaConsumer<GridRepeatInteger, keywords::AutoFill, keywords::AutoFit>::Consume(args, state);
+    if (!count || !ConsumeComma(args) || (isSubgrid && krys::HoldsAlternative<keywords::AutoFit>(*count)))
     {
-      repetitions =
-        PrimitiveValueResolver<css::specified::Integer<Range {1, Range::Inf}, uint32>>::ConsumeAndResolve(
-          args, state);
-      if (!repetitions)
-      {
-        return false;
-      }
+      return null;
+    }
+    if (!krys::HoldsAlternative<GridRepeatInteger>(*count) && std::exchange(list.HasAutoRepeat, true))
+    {
+      return null;
     }
 
-    if (!ConsumeComma(args))
+    SpaceSeparatedList<css::specified::GridRepeatItem> items;
+    size_t lineCount = 1uz;
+    if (isSubgrid)
     {
-      return false;
-    }
-
-    if (auto lineNames = ConsumeGridLineNames(args, state))
-    {
-      repeatedValues.push_back(lineNames);
-    }
-
-    size_t numberOfTracks = 0;
-    while (!args.IsAtEnd())
-    {
-      auto trackSize = ConsumeGridTrackSize(args, state);
-      if (!trackSize)
+      do
       {
-        return false;
-      }
-
-      if (allTracksAreFixedSized)
-      {
-        allTracksAreFixedSized = IsGridTrackFixedSized(*trackSize);
-      }
-
-      repeatedValues.push_back(krys::move(trackSize));
-      ++numberOfTracks;
+        auto lineNames = ConsumeGridLineNames(args, state, AllowEmpty::Yes);
+        if (!lineNames)
+        {
+          return null;
+        }
+        items.Value.push_back(krys::move(*lineNames));
+      } while (!args.IsAtEnd());
+    }
+    else
+    {
       if (auto lineNames = ConsumeGridLineNames(args, state))
       {
-        repeatedValues.push_back(krys::move(lineNames));
+        items.Value.push_back(krys::move(*lineNames));
       }
-    }
-    // We should have found at least one <track-size> or else it is not a valid <track-list>.
-    if (!numberOfTracks)
-    {
-      return false;
-    }
-
-    if (isAutoRepeat)
-    {
-      list.push_back(GridAutoRepeatValue::Create(*autoRepeatType, krys::move(repeatedValues)));
-    }
-    else
-    {
-      auto maxRepetitions = static_cast<int64>(css::computed::GridPosition::Max() / numberOfTracks);
-      if (auto repetitionsInteger = repetitions->ResolveAsIntegerIfNotCalc();
-          repetitionsInteger && repetitionsInteger > maxRepetitions)
+      size_t trackCount = 0uz;
+      while (!args.IsAtEnd())
       {
-        repetitions = PrimitiveValue::CreateInteger(static_cast<double>(maxRepetitions));
+        auto trackSize = ConsumeGridTrackSize(args, state);
+        if (!trackSize)
+        {
+          return null;
+        }
+        list.AllTracksAreFixedSized = list.AllTracksAreFixedSized && IsGridTrackFixedSized(*trackSize);
+        items.Value.push_back(krys::move(*trackSize));
+        ++trackCount;
+        if (auto lineNames = ConsumeGridLineNames(args, state))
+        {
+          items.Value.push_back(krys::move(*lineNames));
+        }
       }
-
-      list.push_back(GridIntegerRepeatValue::Create(krys::move(repetitions), krys::move(repeatedValues)));
+      // We should have found at least one <track-size> or else it is not a valid <track-list>.
+      if (!trackCount)
+      {
+        return null;
+      }
+      lineCount = trackCount;
     }
 
-    return true;
+    // The repeated tracks are kept within the grid's limit.
+    if (auto *integer = std::get_if<GridRepeatInteger>(&*count))
+    {
+      auto maxRepetitions = static_cast<uint32>(css::computed::GridPosition::Max() / lineCount);
+      if (auto raw = integer->GetRaw(); raw && raw->Value > maxRepetitions)
+      {
+        *count = GridRepeatInteger {GridRepeatInteger::Raw {maxRepetitions}};
+      }
+    }
+    return css::specified::GridRepeatFunction {.Parameters = {krys::move(*count), krys::move(items)}};
   }
 
-  KRYS_NODISCARD static bool ConsumeSubgridNameRepeatFunction(TokenRange &tokens, PropertyParserState &state,
-                                                              ValueListBuilder &list,
-                                                              bool &isAutoRepeat) noexcept
+  /// @brief Consumes a `<track-list>` or `<auto-track-list>`, or without @p allowRepeat an
+  /// `<explicit-track-list>`.
+  KRYS_NODISCARD static Maybe<css::specified::GridTrackList>
+    ConsumeGridTrackList(TokenRange &tokens, PropertyParserState &state, bool allowRepeat) noexcept
   {
-    TokenRange args = ConsumeFunction(tokens);
-    RefPtr<PrimitiveValue> repetitions;
-
-    isAutoRepeat = ConsumeIdentRaw<ValueId::AutoFill>(args).has_value();
-    if (!isAutoRepeat)
-    {
-      repetitions =
-        PrimitiveValueResolver<css::specified::Integer<Range {1, Range::Inf}, uint32>>::ConsumeAndResolve(
-          args, state);
-      if (!repetitions)
-      {
-        return false;
-      }
-      if (auto repetitionsInteger = repetitions->ResolveAsIntegerIfNotCalc();
-          repetitionsInteger && repetitionsInteger > css::computed::GridPosition::Max())
-      {
-        repetitions = PrimitiveValue::CreateInteger(css::computed::GridPosition::Max());
-      }
-    }
-
-    if (!ConsumeComma(args))
-    {
-      return false;
-    }
-
-    ValueListBuilder repeatedValues;
-    do
-    {
-      auto lineNames = ConsumeGridLineNames(args, state, AllowEmpty::Yes);
-      if (!lineNames)
-      {
-        return false;
-      }
-
-      repeatedValues.push_back(krys::move(lineNames));
-    } while (!args.IsAtEnd());
-
-    if (isAutoRepeat)
-    {
-      list.push_back(GridAutoRepeatValue::Create(ValueId::AutoFill, krys::move(repeatedValues)));
-    }
-    else
-    {
-      list.push_back(GridIntegerRepeatValue::Create(krys::move(repetitions), krys::move(repeatedValues)));
-    }
-
-    return true;
-  }
-
-  RefPtr<Value> ConsumeGridTrackList(TokenRange &tokens, PropertyParserState &state,
-                                     TrackListType trackListType) noexcept
-  {
-    bool seenAutoRepeat = false;
-    if (trackListType == GridTemplate && tokens.Peek().ValueId() == ValueId::Subgrid)
-    {
-      DiscardIdent(tokens);
-      ValueListBuilder values;
-      while (!tokens.IsAtEnd() && tokens.Peek().Type() != TokenType::Delim)
-      {
-        if (tokens.Peek().FunctionId() == ValueId::Repeat)
-        {
-          bool isAutoRepeat;
-          if (!ConsumeSubgridNameRepeatFunction(tokens, state, values, isAutoRepeat))
-          {
-            return nullptr;
-          }
-
-          if (isAutoRepeat && seenAutoRepeat)
-          {
-            return nullptr;
-          }
-          seenAutoRepeat = seenAutoRepeat || isAutoRepeat;
-        }
-        else if (auto value = ConsumeGridLineNames(tokens, state, AllowEmpty::Yes))
-        {
-          values.push_back(krys::move(value));
-        }
-        else
-        {
-          return nullptr;
-        }
-      }
-
-      return SubgridValue::Create(krys::move(values));
-    }
-
-    bool allowGridLineNames = trackListType != GridAuto;
-    if (!allowGridLineNames && tokens.Peek().Type() == TokenType::OpenSquare)
-    {
-      return nullptr;
-    }
-
-    ValueListBuilder values;
-    bool allowRepeat = trackListType == GridTemplate;
-    bool allTracksAreFixedSized = true;
+    css::specified::GridTrackList tracks;
+    GridTrackListState list;
     if (auto lineNames = ConsumeGridLineNames(tokens, state))
     {
-      values.push_back(krys::move(lineNames));
+      tracks.Value.push_back(krys::move(*lineNames));
     }
     do
     {
-      bool isAutoRepeat;
       if (tokens.Peek().FunctionId() == ValueId::Repeat)
       {
-        if (!allowRepeat)
+        auto repeat = allowRepeat ? ConsumeGridRepeatFunction(tokens, state, false, list) : null;
+        if (!repeat)
         {
-          return nullptr;
+          return null;
         }
-
-        if (!ConsumeGridTrackRepeatFunction(tokens, state, values, isAutoRepeat, allTracksAreFixedSized))
-        {
-          return nullptr;
-        }
-
-        if (isAutoRepeat && seenAutoRepeat)
-        {
-          return nullptr;
-        }
-
-        seenAutoRepeat = seenAutoRepeat || isAutoRepeat;
+        tracks.Value.push_back(krys::move(*repeat));
       }
-      else if (RefPtr<Value> value = ConsumeGridTrackSize(tokens, state))
+      else if (auto size = ConsumeGridTrackSize(tokens, state))
       {
-        if (allTracksAreFixedSized)
-        {
-          allTracksAreFixedSized = IsGridTrackFixedSized(*value);
-        }
-
-        values.push_back(krys::move(value));
+        list.AllTracksAreFixedSized = list.AllTracksAreFixedSized && IsGridTrackFixedSized(*size);
+        tracks.Value.push_back(krys::move(*size));
       }
       else
       {
-        return nullptr;
+        return null;
       }
-
-      if (seenAutoRepeat && !allTracksAreFixedSized)
+      if (list.HasAutoRepeat && !list.AllTracksAreFixedSized)
       {
-        return nullptr;
+        return null;
       }
-
-      if (!allowGridLineNames && tokens.Peek().Type() == TokenType::OpenSquare)
-      {
-        return nullptr;
-      }
-
       if (auto lineNames = ConsumeGridLineNames(tokens, state))
       {
-        values.push_back(krys::move(lineNames));
+        tracks.Value.push_back(krys::move(*lineNames));
       }
     } while (!tokens.IsAtEnd() && tokens.Peek().Type() != TokenType::Delim);
+    return tracks;
+  }
 
-    return ValueList::CreateSpaceSeparated(krys::move(values));
+  KRYS_NODISCARD static Ref<Value> CreateGridTemplateValue(css::specified::GridTemplateList value) noexcept
+  {
+    return TypedValue<css::specified::GridTemplateList>::Create(krys::move(value));
+  }
+
+  /// @brief A `grid-auto-columns` or `grid-auto-rows` value of `auto`.
+  KRYS_NODISCARD static Ref<Value> CreateGridAutoTracksAuto() noexcept
+  {
+    return TypedValue<css::specified::GridTrackSizes>::Create(
+      {css::specified::GridTrackSize {css::specified::GridTrackBreadth {keywords::Auto {}}}});
+  }
+
+  KRYS_NODISCARD static Ref<Value> CreateGridLineAuto() noexcept
+  {
+    return TypedValue<css::specified::GridLine>::Create(css::specified::GridLine {keywords::Auto {}});
+  }
+
+  /// @brief Whether @p line is only a name, which a shorthand's omitted lines copy.
+  KRYS_NODISCARD static bool IsGridLineOnlyName(const Value &line) noexcept
+  {
+    const auto *typed = DynamicDowncast<TypedValue<css::specified::GridLine>>(line);
+    return typed && krys::HoldsAlternative<CustomIdentifier>(typed->Get());
+  }
+
+  RefPtr<Value> ConsumeGridAutoTracks(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    // <track-size>+
+    // https://drafts.csswg.org/css-grid-2/#propdef-grid-auto-columns
+
+    css::specified::GridTrackSizes sizes;
+    while (auto size = ConsumeGridTrackSize(tokens, state))
+    {
+      sizes.Value.push_back(krys::move(*size));
+    }
+    return sizes.empty()
+             ? nullptr
+             : RefPtr<Value> {TypedValue<css::specified::GridTrackSizes>::Create(krys::move(sizes))};
   }
 
   RefPtr<Value> ConsumeGridTemplatesRowsOrColumns(TokenRange &tokens, PropertyParserState &state) noexcept
@@ -616,12 +471,44 @@ namespace krys::web::css::parse_property
     // none | <track-list> | <auto-track-list> | subgrid <line-name-list>?
     // https://drafts.csswg.org/css-grid/#track-sizing
 
-    if (tokens.Peek().ValueId() == ValueId::None)
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return ConsumeIdent(tokens);
+      return CreateGridTemplateValue(keywords::None {});
     }
 
-    return ConsumeGridTrackList(tokens, state, GridTemplate);
+    if (ConsumeIdentRaw<ValueId::Subgrid>(tokens))
+    {
+      css::specified::GridTrackList lines;
+      GridTrackListState list;
+      while (!tokens.IsAtEnd() && tokens.Peek().Type() != TokenType::Delim)
+      {
+        if (tokens.Peek().FunctionId() == ValueId::Repeat)
+        {
+          auto repeat = ConsumeGridRepeatFunction(tokens, state, true, list);
+          if (!repeat)
+          {
+            return nullptr;
+          }
+          lines.Value.push_back(krys::move(*repeat));
+        }
+        else if (auto lineNames = ConsumeGridLineNames(tokens, state, AllowEmpty::Yes))
+        {
+          lines.Value.push_back(krys::move(*lineNames));
+        }
+        else
+        {
+          return nullptr;
+        }
+      }
+      if (lines.empty())
+      {
+        return CreateGridTemplateValue(keywords::Subgrid {});
+      }
+      return CreateGridTemplateValue(css::specified::GridSubgrid {keywords::Subgrid {}, krys::move(lines)});
+    }
+
+    auto tracks = ConsumeGridTrackList(tokens, state, true);
+    return tracks ? RefPtr<Value> {CreateGridTemplateValue(krys::move(*tracks))} : nullptr;
   }
 
   RefPtr<Value> ConsumeGridTemplateAreas(TokenRange &tokens, PropertyParserState &state) noexcept
@@ -712,13 +599,13 @@ namespace krys::web::css::parse_property
     }
     else
     {
-      if (startValue->IsCustomIdent())
+      if (IsGridLineOnlyName(*startValue))
       {
         endValue = startValue;
       }
       else
       {
-        endValue = PrimitiveValue::Create(ValueId::Auto);
+        endValue = CreateGridLineAuto();
       }
     }
 
@@ -738,15 +625,16 @@ namespace krys::web::css::parse_property
                                     PropertyParserResult &result) noexcept
   {
     TokenRange rangeCopy = tokens;
-    RefPtr<Value> rowsValue = ConsumeIdent<ValueId::None>(tokens);
+    bool rowsAreNone = tokens.Peek().ValueId() == ValueId::None;
+    RefPtr<Value> rowsValue = ConsumeGridTemplatesRowsOrColumns(tokens, state);
 
     // 1- 'none' case.
-    if (rowsValue && tokens.IsAtEnd())
+    if (rowsAreNone && tokens.IsAtEnd())
     {
       result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateRows,
-                                            PrimitiveValue::Create(ValueId::None));
+                                            CreateGridTemplateValue(keywords::None {}));
       result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateColumns,
-                                            PrimitiveValue::Create(ValueId::None));
+                                            CreateGridTemplateValue(keywords::None {}));
       result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateAreas,
                                             TypedValue<css::specified::GridTemplateAreas>::Create(
                                               css::specified::GridTemplateAreas {keywords::None {}}));
@@ -755,11 +643,6 @@ namespace krys::web::css::parse_property
     }
 
     // 2- <grid-template-rows> / <grid-template-columns>
-    if (!rowsValue)
-    {
-      rowsValue = ConsumeGridTrackList(tokens, state, GridTemplate);
-    }
-
     if (rowsValue)
     {
       if (!ConsumeSlash(tokens))
@@ -787,28 +670,26 @@ namespace krys::web::css::parse_property
     tokens = rangeCopy;
 
     css::specified::GridNamedAreaMap gridAreaMap;
-    ValueListBuilder templateRows;
+    css::specified::GridTrackList templateRows;
 
     // Persists between loop iterations so we can use the same value for
     // consecutive <line-names> values
-    RefPtr<GridLineNamesValue> lineNames;
+    Maybe<css::specified::GridLineNames> lineNames;
 
     do
     {
       // Handle leading <custom-ident>*.
-      auto previousLineNames = std::exchange(lineNames, ConsumeGridLineNames(tokens, state));
-      if (lineNames)
+      if (auto leadingLineNames = ConsumeGridLineNames(tokens, state))
       {
-        if (!previousLineNames)
+        if (lineNames)
         {
-          templateRows.push_back(krys::move(lineNames));
+          // The previous row's trailing names are for the same line.
+          auto &names = std::get<css::specified::GridLineNames>(templateRows.Value.back()).Names.Value;
+          names.append_range(leadingLineNames->Names);
         }
         else
         {
-          SmallList<CSSOMString> combinedLineNames;
-          combinedLineNames.append_range(previousLineNames->Names());
-          combinedLineNames.append_range(lineNames->Names());
-          templateRows.back() = GridLineNamesValue::Create(combinedLineNames);
+          templateRows.Value.push_back(krys::move(*leadingLineNames));
         }
       }
 
@@ -820,20 +701,16 @@ namespace krys::web::css::parse_property
       }
 
       // Handle template-rows's track-size.
-      if (RefPtr value = ConsumeGridTrackSize(tokens, state))
-      {
-        templateRows.push_back(krys::move(value));
-      }
-      else
-      {
-        templateRows.push_back(PrimitiveValue::Create(ValueId::Auto));
-      }
+      auto trackSize = ConsumeGridTrackSize(tokens, state);
+      templateRows.Value.push_back(
+        trackSize ? krys::move(*trackSize)
+                  : css::specified::GridTrackSize {css::specified::GridTrackBreadth {keywords::Auto {}}});
 
       // This will handle the trailing/leading <custom-ident>* in the grammar.
       lineNames = ConsumeGridLineNames(tokens, state);
       if (lineNames)
       {
-        templateRows.push_back(lineNames);
+        templateRows.Value.push_back(*lineNames);
       }
     } while (!tokens.IsAtEnd()
              && !(tokens.Peek().Type() == TokenType::Delim && tokens.Peek().Delimiter() == U'/'));
@@ -846,19 +723,20 @@ namespace krys::web::css::parse_property
         return false;
       }
 
-      columnsValue = ConsumeGridTrackList(tokens, state, GridTemplateNoRepeat);
-      if (!columnsValue || !tokens.IsAtEnd())
+      auto columns = ConsumeGridTrackList(tokens, state, false);
+      if (!columns || !tokens.IsAtEnd())
       {
         return false;
       }
+      columnsValue = CreateGridTemplateValue(krys::move(*columns));
     }
     else
     {
-      columnsValue = PrimitiveValue::Create(ValueId::None);
+      columnsValue = CreateGridTemplateValue(keywords::None {});
     }
 
     result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateRows,
-                                          ValueList::CreateSpaceSeparated(krys::move(templateRows)));
+                                          CreateGridTemplateValue(krys::move(templateRows)));
     result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateColumns, krys::move(columnsValue));
     result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateAreas,
                                           TypedValue<css::specified::GridTemplateAreas>::Create(
@@ -895,10 +773,8 @@ namespace krys::web::css::parse_property
       // The sub-properties not specified are set to their initial value, as normal for shorthands.
       result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoFlow,
                                             CreateGridShorthandAutoFlow(ValueId::Row, false));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoColumns,
-                                            PrimitiveValue::Create(ValueId::Auto));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoRows,
-                                            PrimitiveValue::Create(ValueId::Auto));
+      result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoColumns, CreateGridAutoTracksAuto());
+      result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoRows, CreateGridAutoTracksAuto());
 
       return true;
     }
@@ -922,11 +798,11 @@ namespace krys::web::css::parse_property
 
       if (ConsumeSlash(tokens))
       {
-        autoRowsValue = PrimitiveValue::Create(ValueId::Auto);
+        autoRowsValue = CreateGridAutoTracksAuto();
       }
       else
       {
-        autoRowsValue = ConsumeGridTrackList(tokens, state, GridAuto);
+        autoRowsValue = ConsumeGridAutoTracks(tokens, state);
         if (!autoRowsValue)
         {
           return false;
@@ -949,8 +825,8 @@ namespace krys::web::css::parse_property
         return false;
       }
 
-      templateRows = PrimitiveValue::Create(ValueId::None);
-      autoColumnsValue = PrimitiveValue::Create(ValueId::Auto);
+      templateRows = CreateGridTemplateValue(keywords::None {});
+      autoColumnsValue = CreateGridAutoTracksAuto();
     }
     else
     {
@@ -974,19 +850,19 @@ namespace krys::web::css::parse_property
 
       if (tokens.IsAtEnd())
       {
-        autoColumnsValue = PrimitiveValue::Create(ValueId::Auto);
+        autoColumnsValue = CreateGridAutoTracksAuto();
       }
       else
       {
-        autoColumnsValue = ConsumeGridTrackList(tokens, state, GridAuto);
+        autoColumnsValue = ConsumeGridAutoTracks(tokens, state);
         if (!autoColumnsValue)
         {
           return false;
         }
       }
 
-      templateColumns = PrimitiveValue::Create(ValueId::None);
-      autoRowsValue = PrimitiveValue::Create(ValueId::Auto);
+      templateColumns = CreateGridTemplateValue(keywords::None {});
+      autoRowsValue = CreateGridAutoTracksAuto();
     }
 
     if (!tokens.IsAtEnd())
@@ -1054,7 +930,7 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    bool rowStartIsCustomIdent = rowStartValue->IsCustomIdent();
+    bool rowStartIsCustomIdent = IsGridLineOnlyName(*rowStartValue);
     if (!columnStartValue)
     {
       if (rowStartIsCustomIdent)
@@ -1063,7 +939,7 @@ namespace krys::web::css::parse_property
       }
       else
       {
-        columnStartValue = PrimitiveValue::Create(ValueId::Auto);
+        columnStartValue = CreateGridLineAuto();
       }
     }
 
@@ -1075,19 +951,19 @@ namespace krys::web::css::parse_property
       }
       else
       {
-        rowEndValue = PrimitiveValue::Create(ValueId::Auto);
+        rowEndValue = CreateGridLineAuto();
       }
     }
 
     if (!columnEndValue)
     {
-      if (columnStartValue->IsCustomIdent())
+      if (IsGridLineOnlyName(*columnStartValue))
       {
         columnEndValue = columnStartValue;
       }
       else
       {
-        columnEndValue = PrimitiveValue::Create(ValueId::Auto);
+        columnEndValue = CreateGridLineAuto();
       }
     }
 

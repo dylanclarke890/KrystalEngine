@@ -27,7 +27,9 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontPalette.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 
@@ -38,27 +40,19 @@ namespace krys::web::style
     CSSValueConversion<css::computed::FontPalette>::operator()(BuilderState &state,
                                                                const css::Value &value) noexcept
   {
-    const auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
+    // The `font` shorthand's system fonts are the keyword until now.
+    if (css::parse_property::IsSystemFontShorthand(value.ValueId()))
     {
       return css::keywords::Normal {};
     }
-
-    switch (auto valueID = primitiveValue->ValueId(); valueID)
+    auto palette = css::SpecifiedFrom<css::specified::FontPalette>(value);
+    if (!palette)
     {
-      case css::ValueId::Normal: return css::keywords::Normal {};
-      case css::ValueId::Light:  return css::keywords::Light {};
-      case css::ValueId::Dark:   return css::keywords::Dark {};
-      case css::ValueId::Invalid:
-        return ConvertCSSValueToStyle<css::CustomIdentifier>(state, *primitiveValue);
-      default:
-        if (css::parse_property::IsSystemFontShorthand(valueID))
-        {
-          return css::keywords::Normal {};
-        }
-
-        state.SetCurrentPropertyInvalidAtComputedValueTime();
-        return css::keywords::Normal {};
+      state.SetCurrentPropertyInvalidAtComputedValueTime();
+      return css::keywords::Normal {};
     }
+
+    return krys::SwitchOn(*palette,
+                          [](auto alternative) -> css::computed::FontPalette { return alternative; });
   }
 }

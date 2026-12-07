@@ -73,7 +73,7 @@ namespace krys::web::css
     KRYS_NON_COPYABLE(ValuePool);
 
   private:
-    HashMap<CSSOMStringAtom, RefPtr<ValueList>> _fontFaceValueCache;
+    HashMap<CSSOMStringAtom, RefPtr<Value>> _fontFaceValueCache;
     HashMap<CSSOMStringAtom, Ref<PrimitiveValue>> _fontFamilyValueCache;
 
   public:
@@ -89,7 +89,8 @@ namespace krys::web::css
 
     void Drain() noexcept;
 
-    KRYS_NODISCARD RefPtr<ValueList> CreateFontFaceValue(const CSSOMStringAtom &string) noexcept;
+    /// @brief @p string as a `font-family` value, or null if it isn't one.
+    KRYS_NODISCARD RefPtr<Value> CreateFontFaceValue(const CSSOMStringAtom &string) noexcept;
 
     KRYS_NODISCARD Ref<PrimitiveValue> CreateFontFamilyValue(const CSSOMStringAtom &familyName) noexcept;
   };

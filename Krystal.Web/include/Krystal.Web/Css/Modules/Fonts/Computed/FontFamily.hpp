@@ -215,6 +215,13 @@ namespace krys::web::style
   {
     KRYS_NODISCARD css::computed::FontFamilies operator()(BuilderState &, const css::Value &) noexcept;
   };
+
+  template <>
+  struct CSSValueCreation<css::computed::FontFamilies>
+  {
+    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
+                                              const css::computed::FontFamilies &) noexcept;
+  };
 }
 
 KRYS_DEFINE_COMMA_SEPARATED_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::FontFamilies)

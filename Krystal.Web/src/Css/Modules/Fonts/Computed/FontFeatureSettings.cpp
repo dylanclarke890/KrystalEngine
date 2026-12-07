@@ -28,10 +28,11 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/Computed/FontOpentypeTag.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontFeatureSettings.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/FontFeatureValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
@@ -44,36 +45,30 @@ namespace krys::web::style
     CSSValueConversion<css::computed::FontFeatureSettings>::operator()(BuilderState &state,
                                                                        const css::Value &value) noexcept
   {
-    if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      switch (auto valueID = primitiveValue->ValueId(); valueID)
-      {
-        case css::ValueId::Normal: return css::keywords::Normal {};
-        default:
-          if (css::parse_property::IsSystemFontShorthand(valueID))
-          {
-            return css::keywords::Normal {};
-          }
-          state.SetCurrentPropertyInvalidAtComputedValueTime();
-          return css::keywords::Normal {};
-      }
-    }
-
-    auto list = RequiredListDowncast<css::ValueList, css::FontFeatureValue>(state, value);
-    if (!list)
+    // The `font` shorthand's system fonts are the keyword until now.
+    if (css::parse_property::IsSystemFontShorthand(value.ValueId()))
     {
       return css::keywords::Normal {};
     }
-
-    web::FontFeatureSettings platformSettings;
-    for (const auto &setting : *list)
+    auto settings = css::SpecifiedFrom<css::specified::FontFeatureSettings>(value);
+    if (!settings)
     {
-      platformSettings.insert(
-        {setting.Tag(),
-         ConvertCSSValueToStyle<css::computed::FontFeatureSettings::Value>(state, setting.GetValue()).Value});
+      state.SetCurrentPropertyInvalidAtComputedValueTime();
+      return css::keywords::Normal {};
     }
 
-    return {krys::move(platformSettings)};
+    return krys::SwitchOn(
+      *settings, [](css::keywords::Normal keyword) -> css::computed::FontFeatureSettings { return keyword; },
+      [&](const auto &features) -> css::computed::FontFeatureSettings
+      {
+        web::FontFeatureSettings platformSettings;
+        for (const auto &feature : features)
+        {
+          platformSettings.insert(
+            {feature.Tag.Value, feature.Value ? ConvertToStyle(*feature.Value, state).Value : 1});
+        }
+        return {krys::move(platformSettings)};
+      });
   }
 
   Ref<css::Value> CSSValueCreation<css::computed::FontFeatureSettings>::operator()(
@@ -84,14 +79,18 @@ namespace krys::web::style
       return CreateCSSValue(pool, style, css::keywords::Normal {});
     }
 
-    css::ValueListBuilder list;
+    css::CommaSeparatedList<css::specified::FontFeatureTagValue> features;
     for (const auto &setting : value.Platform())
     {
-      list.push_back(css::FontFeatureValue::Create(
-        setting.Tag(),
-        CreateCSSValue(pool, style, css::computed::FontFeatureSettings::Value {setting.Value()})));
+      css::specified::FontFeatureTagValue feature {.Tag = {setting.Tag()}};
+      if (setting.Value() != 1)
+      {
+        feature.Value = ConvertToCSS(css::computed::FontFeatureSettings::Value {setting.Value()}, style);
+      }
+      features.Value.push_back(krys::move(feature));
     }
-    return css::ValueList::CreateCommaSeparated(krys::move(list));
+    return css::TypedValue<css::specified::FontFeatureSettings>::Create(
+      css::specified::FontFeatureSettings {krys::move(features)});
   }
 
   // MARK: - Serialization

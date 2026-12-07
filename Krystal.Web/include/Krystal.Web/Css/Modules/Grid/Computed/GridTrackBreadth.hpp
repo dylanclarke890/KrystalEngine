@@ -191,15 +191,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
-  template <>
-  struct CSSValueConversion<css::computed::GridTrackBreadth>
-  {
-    KRYS_NODISCARD css::computed::GridTrackBreadth operator()(BuilderState &,
-                                                              const css::PrimitiveValue &) noexcept;
-  };
-
   // MARK: - Blending
 
   template <>

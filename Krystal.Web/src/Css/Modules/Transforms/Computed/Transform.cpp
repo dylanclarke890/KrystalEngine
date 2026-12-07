@@ -25,9 +25,10 @@
 #include "Krystal.Web/Css/Modules/Transforms/Computed/Transform.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Values/TransformListValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
@@ -39,41 +40,38 @@ namespace krys::web::style
     CSSValueConversion<css::computed::Transform>::operator()(BuilderState &state,
                                                              const css::Value &value) noexcept
   {
-    if (value.ValueId() == css::ValueId::None)
+    auto transform = css::SpecifiedFrom<css::specified::Transform>(value);
+    if (!transform)
     {
+      state.SetCurrentPropertyInvalidAtComputedValueTime();
       return css::keywords::None {};
     }
 
-    auto *transformList = RequiredDowncast<css::TransformListValue>(state, value);
-    if (!transformList)
-    {
-      return css::keywords::None {};
-    }
-
-    return css::computed::TransformList {css::computed::TransformList::Container(
-      std::from_range,
-      *transformList
-        | std::views::transform(
-          [&](auto &transform)
-          { return ConvertCSSValueToStyle<css::computed::TransformFunction>(state, transform); }))};
+    return krys::SwitchOn(
+      *transform, [](css::keywords::None keyword) -> css::computed::Transform { return keyword; },
+      [&](const css::specified::TransformList &list) -> css::computed::Transform
+      {
+        return css::computed::TransformList {css::computed::TransformList::Container(
+          std::from_range, list
+                             | std::views::transform([&](const css::specified::TransformFunction &function)
+                                                     { return ConvertToStyle(function, state); }))};
+      });
   }
 
   Ref<css::Value>
-    CSSValueCreation<css::computed::Transform>::operator()(css::ValuePool &pool, const RenderStyle &style,
+    CSSValueCreation<css::computed::Transform>::operator()(css::ValuePool &, const RenderStyle &style,
                                                            const css::computed::Transform &value) noexcept
   {
-    css::ValueListBuilder list;
-    for (auto &transformFunction : value)
+    if (value.IsNone())
     {
-      list.push_back(CreateCSSValue(pool, style, transformFunction));
+      return css::TypedValue<css::specified::Transform>::Create(css::keywords::None {});
     }
-
-    if (list.empty())
+    css::specified::TransformList list;
+    for (const auto &function : value)
     {
-      return CreateCSSValue(pool, style, css::keywords::None {});
+      list.Value.push_back(ConvertToCSS(function, style));
     }
-
-    return css::TransformListValue::Create(krys::move(list));
+    return css::TypedValue<css::specified::Transform>::Create(krys::move(list));
   }
 
   // MARK: - Blending

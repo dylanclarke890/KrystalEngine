@@ -44,10 +44,12 @@
 #include "Krystal.Web/Css/Modules/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/Display/DisplayParsing.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontSize.hpp"
 #include "Krystal.Web/Css/Modules/Position/Specified/InsetEdge.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Specified/PreferredSize.hpp"
 #include "Krystal.Web/Css/Modules/SVG/Specified/SVGPaint.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Range.hpp"
@@ -56,9 +58,7 @@
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Rules/RuleType.hpp"
-#include "Krystal.Web/Css/Values/FunctionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/TransformListValue.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include <array>
@@ -949,8 +949,16 @@ namespace krys::web::css
         {
           return create(std::type_identity<css::specified::PrimitiveLengthPercentage<All>> {});
         }
+        case PropertyId::FontSize:
+        {
+          auto typedUnit =
+            unit == UnitType::Percentage ? LengthPercentageUnit::Percentage : LengthPercentageUnit::Px;
+          return TypedValue<css::specified::FontSize>::Create(
+            css::specified::FontSize {css::specified::LengthPercentage<NonNegative> {typedUnit, number}});
+        }
         default:
         {
+          krys_debug_assert(false);
           return PrimitiveValue::Create(number, unit);
         }
       }
@@ -1078,89 +1086,80 @@ namespace krys::web::css
       return nullptr;
     }
 
-    KRYS_NODISCARD bool ParseTransformTranslateArguments(CSSOMStringView &buffer, size_t expectedCount,
-                                                         ValueId transformType,
-                                                         ValueListBuilder &arguments) noexcept
+    /// @brief Takes the text of an argument from the start of @p buffer, up to the delimiter that @p isLast
+    /// makes a `)`.
+    KRYS_NODISCARD Maybe<CSSOMStringView> TakeTransformArgument(CSSOMStringView &buffer, bool isLast) noexcept
     {
-      while (expectedCount)
-      {
-        auto delimiter = buffer.find(expectedCount == 1uz ? u8')' : u8',');
-        if (delimiter == CSSOMStringView::npos)
-        {
-          return false;
-        }
-
-        auto unit = UnitType::Number;
-        double number;
-        if (!ParseSimpleLength(buffer.substr(0, delimiter), unit, number))
-        {
-          return false;
-        }
-
-        if (!number && unit == UnitType::Number)
-        {
-          unit = UnitType::px;
-        }
-
-        if (unit == UnitType::Number
-            || (unit == UnitType::Percentage
-                && (transformType == ValueId::TranslateZ
-                    || (transformType == ValueId::Translate3d && expectedCount == 1uz))))
-        {
-          return false;
-        }
-
-        arguments.push_back(PrimitiveValue::Create(number, unit));
-        buffer.remove_prefix(delimiter + 1);
-        --expectedCount;
-      }
-
-      return true;
-    }
-
-    KRYS_NODISCARD RefPtr<Value> ParseTransformAngleArgument(CSSOMStringView &buffer) noexcept
-    {
-      auto delimiter = buffer.find(u8')');
+      auto delimiter = buffer.find(isLast ? u8')' : u8',');
       if (delimiter == CSSOMStringView::npos)
       {
-        return nullptr;
+        return null;
       }
-
-      auto angleUnit = AngleUnit::Deg;
-      double number;
-      if (!ParseSimpleAngle(buffer.substr(0, delimiter), RequireUnits::Yes, angleUnit, number))
-      {
-        return nullptr;
-      }
-
+      auto argument = buffer.substr(0, delimiter);
       buffer.remove_prefix(delimiter + 1);
-
-      return PrimitiveValue::Create(number, ToUnitType(angleUnit));
+      return argument;
     }
 
-    KRYS_NODISCARD bool ParseTransformNumberArguments(CSSOMStringView &buffer, size_t expectedCount,
-                                                      ValueListBuilder &arguments) noexcept
+    /// @brief A length in pixels or a percentage.
+    KRYS_NODISCARD Maybe<css::specified::LengthPercentage<>>
+      ParseTransformLengthPercentageArgument(CSSOMStringView &buffer, bool isLast) noexcept
     {
-      while (expectedCount)
+      auto argument = TakeTransformArgument(buffer, isLast);
+      auto unit = UnitType::Number;
+      double number;
+      if (!argument || !ParseSimpleLength(*argument, unit, number) || (unit == UnitType::Number && number))
       {
-        auto delimiter = buffer.find(expectedCount == 1uz ? u8')' : u8',');
-        if (delimiter == CSSOMStringView::npos)
-        {
-          return false;
-        }
+        return null;
+      }
+      return css::specified::LengthPercentage<> {
+        unit == UnitType::Percentage ? LengthPercentageUnit::Percentage : LengthPercentageUnit::Px, number};
+    }
 
-        auto number = ParseCSSNumber(buffer.substr(0, delimiter));
+    /// @brief A length in pixels.
+    KRYS_NODISCARD Maybe<css::specified::Length<>>
+      ParseTransformLengthArgument(CSSOMStringView &buffer) noexcept
+    {
+      auto length = ParseTransformLengthPercentageArgument(buffer, true);
+      auto raw = length ? length->GetRaw() : null;
+      if (!raw || raw->Unit == LengthPercentageUnit::Percentage)
+      {
+        return null;
+      }
+      return css::specified::Length<> {LengthUnit::Px, raw->Value};
+    }
+
+    KRYS_NODISCARD Maybe<css::specified::Angle<>>
+      ParseTransformAngleArgument(CSSOMStringView &buffer) noexcept
+    {
+      auto argument = TakeTransformArgument(buffer, true);
+      auto angleUnit = AngleUnit::Deg;
+      double number;
+      if (!argument || !ParseSimpleAngle(*argument, RequireUnits::Yes, angleUnit, number))
+      {
+        return null;
+      }
+      return css::specified::Angle<> {angleUnit, number};
+    }
+
+    template <typename T, size_t N>
+    KRYS_NODISCARD Maybe<CommaSeparatedArray<T, N>>
+      ParseTransformNumberArguments(CSSOMStringView &buffer) noexcept
+    {
+      std::array<double, N> numbers;
+      for (size_t i = 0uz; i < N; ++i)
+      {
+        auto argument = TakeTransformArgument(buffer, i == N - 1uz);
+        auto number = argument ? ParseCSSNumber(*argument) : null;
         if (!number)
         {
-          return false;
+          return null;
         }
-
-        arguments.push_back(PrimitiveValue::Create(*number, UnitType::Number));
-        buffer.remove_prefix(delimiter + 1);
-        --expectedCount;
+        numbers[i] = *number;
       }
-
-      return true;
+      return [&]<size_t... Is>(std::index_sequence<Is...>)
+      {
+        return CommaSeparatedArray<T, N> {T {css::specified::Number<>::Raw {numbers[Is]}}...};
+      }(std::make_index_sequence<N> {});
     }
 
     /// @brief Whether `buffer` starts with `prefix`, ignoring ASCII case. `prefix` must be lowercase.
@@ -1171,13 +1170,14 @@ namespace krys::web::css
              && text::IsASCIICaselessEqual(buffer.substr(0, prefix.size()), prefix);
     }
 
-    KRYS_NODISCARD RefPtr<FunctionValue> ParseSimpleTransformValue(CSSOMStringView &buffer) noexcept
+    KRYS_NODISCARD Maybe<css::specified::TransformFunction>
+      ParseSimpleTransformFunction(CSSOMStringView &buffer) noexcept
     {
       // Also guarantees indexes up to buffer[8] are safe to access below.
       constexpr auto shortestValidTransformStringLength = 9uz; // "rotate(0)"
       if (buffer.size() < shortestValidTransformStringLength)
       {
-        return nullptr;
+        return null;
       }
 
       if (StartsWithLettersIgnoringASCIICase(buffer, u8"translate"))
@@ -1186,113 +1186,120 @@ namespace krys::web::css
         constexpr auto shortestValidTranslateStringLength = 12uz; // "translate(0)"
         if (buffer.size() < shortestValidTranslateStringLength)
         {
-          return nullptr;
+          return null;
         }
 
-        ValueId transformType;
-        size_t expectedArgumentCount = 1uz;
-        size_t argumentStart = 11uz;
         auto c9 = text::ToASCIILower(buffer[9]);
-        if (c9 == u8'x' && buffer[10] == u8'(')
+        if (c9 == u8'(')
         {
-          transformType = ValueId::TranslateX;
+          buffer.remove_prefix(10uz);
+          auto x = ParseTransformLengthPercentageArgument(buffer, false);
+          auto y = x ? ParseTransformLengthPercentageArgument(buffer, true) : null;
+          if (!y)
+          {
+            return null;
+          }
+          // As the full parser leaves it out.
+          if (y->IsKnownZero())
+          {
+            return css::specified::TranslateFunction {{krys::move(*x), null}};
+          }
+          return css::specified::TranslateFunction {{krys::move(*x), krys::move(y)}};
         }
-        else if (c9 == u8'y' && buffer[10] == u8'(')
+        if (c9 == u8'3' && text::ToASCIILower(buffer[10]) == u8'd' && buffer[11] == u8'(')
         {
-          transformType = ValueId::TranslateY;
+          buffer.remove_prefix(12uz);
+          auto x = ParseTransformLengthPercentageArgument(buffer, false);
+          auto y = x ? ParseTransformLengthPercentageArgument(buffer, false) : null;
+          auto z = y ? ParseTransformLengthArgument(buffer) : null;
+          if (!z)
+          {
+            return null;
+          }
+          return css::specified::Translate3DFunction {{krys::move(*x), krys::move(*y), krys::move(*z)}};
         }
-        else if (c9 == u8'z' && buffer[10] == u8'(')
+        if (buffer[10] != u8'(')
         {
-          transformType = ValueId::TranslateZ;
+          return null;
         }
-        else if (c9 == u8'(')
+        buffer.remove_prefix(11uz);
+        if (c9 == u8'z')
         {
-          transformType = ValueId::Translate;
-          expectedArgumentCount = 2uz;
-          argumentStart = 10uz;
+          auto z = ParseTransformLengthArgument(buffer);
+          return z ? Maybe<css::specified::TransformFunction> {css::specified::TranslateZFunction {
+                       krys::move(*z)}}
+                   : null;
         }
-        else if (c9 == u8'3' && text::ToASCIILower(buffer[10]) == u8'd' && buffer[11] == u8'(')
+        if (c9 != u8'x' && c9 != u8'y')
         {
-          transformType = ValueId::Translate3d;
-          expectedArgumentCount = 3uz;
-          argumentStart = 12uz;
+          return null;
         }
-        else
+        auto length = ParseTransformLengthPercentageArgument(buffer, true);
+        if (!length)
         {
-          return nullptr;
+          return null;
         }
-
-        ValueListBuilder arguments;
-        buffer.remove_prefix(argumentStart);
-        if (!ParseTransformTranslateArguments(buffer, expectedArgumentCount, transformType, arguments))
+        if (c9 == u8'x')
         {
-          return nullptr;
+          return css::specified::TranslateXFunction {krys::move(*length)};
         }
-
-        return FunctionValue::Create(transformType, krys::move(arguments));
+        return css::specified::TranslateYFunction {krys::move(*length)};
       }
 
       if (StartsWithLettersIgnoringASCIICase(buffer, u8"matrix3d("))
       {
         buffer.remove_prefix(9);
-        ValueListBuilder arguments;
-        if (!ParseTransformNumberArguments(buffer, 16uz, arguments))
+        auto numbers = ParseTransformNumberArguments<css::specified::Number<>, 16uz>(buffer);
+        if (!numbers)
         {
-          return nullptr;
+          return null;
         }
 
-        return FunctionValue::Create(ValueId::Matrix3d, krys::move(arguments));
+        return css::specified::Matrix3DFunction {krys::move(*numbers)};
       }
 
       if (StartsWithLettersIgnoringASCIICase(buffer, u8"scale3d("))
       {
         buffer.remove_prefix(8);
-        ValueListBuilder arguments;
-        if (!ParseTransformNumberArguments(buffer, 3uz, arguments))
+        auto factors = ParseTransformNumberArguments<css::specified::ScaleFactor, 3uz>(buffer);
+        if (!factors)
         {
-          return nullptr;
+          return null;
         }
 
-        return FunctionValue::Create(ValueId::Scale3d, krys::move(arguments));
+        return css::specified::Scale3DFunction {krys::move(*factors)};
       }
 
       if (StartsWithLettersIgnoringASCIICase(buffer, u8"rotate"))
       {
-        ValueId transformType;
-        size_t argumentStart = 7uz;
-        auto c6 = text::ToASCIILower(buffer[6]);
-        if (c6 == u8'(')
+        bool isRotateZ = text::ToASCIILower(buffer[6]) == u8'z' && buffer[7] == u8'(';
+        if (!isRotateZ && buffer[6] != u8'(')
         {
-          transformType = ValueId::Rotate;
-        }
-        else if (c6 == u8'z' && buffer[7] == u8'(')
-        {
-          transformType = ValueId::RotateZ;
-          argumentStart = 8uz;
-        }
-        else
-        {
-          return nullptr;
+          return null;
         }
 
-        buffer.remove_prefix(argumentStart);
+        buffer.remove_prefix(isRotateZ ? 8uz : 7uz);
         auto angle = ParseTransformAngleArgument(buffer);
         if (!angle)
         {
-          return nullptr;
+          return null;
         }
 
-        return FunctionValue::Create(transformType, krys::move(angle));
+        if (isRotateZ)
+        {
+          return css::specified::RotateZFunction {krys::move(*angle)};
+        }
+        return css::specified::RotateFunction {krys::move(*angle)};
       }
 
-      return nullptr;
+      return null;
     }
 
     KRYS_NODISCARD RefPtr<Value> ParseSimpleTransform(CSSOMStringView buffer) noexcept
     {
       krys_debug_assert(!buffer.empty());
 
-      ValueListBuilder builder;
+      css::specified::TransformList list;
       while (!buffer.empty())
       {
         SkipWhile(buffer, [](char8_t c) { return IsCSSSpace(c); });
@@ -1301,21 +1308,21 @@ namespace krys::web::css
           break;
         }
 
-        auto transformValue = ParseSimpleTransformValue(buffer);
-        if (!transformValue)
+        auto function = ParseSimpleTransformFunction(buffer);
+        if (!function)
         {
           return nullptr;
         }
 
-        builder.push_back(krys::move(transformValue));
+        list.Value.push_back(krys::move(*function));
       }
 
-      if (builder.empty())
+      if (list.empty())
       {
         return nullptr;
       }
 
-      return TransformListValue::Create(krys::move(builder));
+      return TypedValue<css::specified::Transform>::Create(krys::move(list));
     }
 
     KRYS_NODISCARD RefPtr<Value> ParseDisplay(CSSOMStringView string) noexcept

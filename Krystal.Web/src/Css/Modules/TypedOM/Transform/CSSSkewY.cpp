@@ -28,10 +28,12 @@
  */
 
 #include "Krystal.Web/Css/Modules/TypedOM/Transform/CSSSkewY.hpp"
-#include "Krystal.Web/Geometry/DOMMatrix.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnitValue.hpp"
-#include "Krystal.Web/Css/Values/FunctionValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
+#include "Krystal.Web/Geometry/DOMMatrix.hpp"
 
 namespace krys::web
 {
@@ -48,7 +50,8 @@ namespace krys::web
     return AdoptRef(*new CSSSkewY(krys::move(ay)));
   }
 
-  ExceptionOr<Ref<CSSSkewY>> CSSSkewY::Create(const css::FunctionValue &function, Document &document) noexcept
+  ExceptionOr<Ref<CSSSkewY>> CSSSkewY::Create(const css::specified::TransformFunction &function,
+                                              Document &document) noexcept
   {
     auto reified = ReifyArguments(function, document);
     if (reified.HasException())
@@ -56,7 +59,7 @@ namespace krys::web
       return reified.ReleaseException();
     }
     auto arguments = reified.ReleaseValue();
-    if (function.Name() != css::ValueId::SkewY || arguments.size() != 1)
+    if (css::specified::TransformFunctionName(function) != css::ValueId::SkewY || arguments.size() != 1)
     {
       return Exception {ExceptionCode::TypeError};
     }
@@ -104,13 +107,13 @@ namespace krys::web
     return DOMMatrix::Create(matrix, DOMMatrixReadOnly::Is2D::Yes);
   }
 
-  RefPtr<css::Value> CSSSkewY::ToCSSValue() const noexcept
+  Maybe<css::specified::TransformFunction> CSSSkewY::ToSpecified() const noexcept
   {
-    auto angle = _ay->ToCSSValue();
+    auto angle = SpecifiedArgument<css::specified::Angle<>>(*_ay);
     if (!angle)
     {
-      return nullptr;
+      return null;
     }
-    return css::FunctionValue::Create(css::ValueId::SkewY, Ref<css::Value>(krys::move(angle)));
+    return css::specified::SkewYFunction {krys::move(*angle)};
   }
 }

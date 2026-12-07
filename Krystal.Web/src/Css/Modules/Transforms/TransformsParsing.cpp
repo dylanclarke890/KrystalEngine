@@ -29,6 +29,10 @@
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/Computed/Transform.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Specified/Rotate.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Specified/Scale.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Specified/Transform.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Specified/Translate.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/LengthDefinitions.hpp"
@@ -40,223 +44,225 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveLength.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Values/FunctionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
-#include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumeRotate3dFunction(TokenRange &tokens, PropertyParserState &state) noexcept
+  namespace
   {
-    // https://drafts.csswg.org/css-transforms-2/#funcdef-rotate3d
-    // rotate3d() = rotate3d( <number> , <number> , <number> , [ <angle> | <zero> ] )
+    using css::specified::ScaleFactor;
 
-    auto consumeParameters = [](auto &args, auto &state) -> Maybe<ValueListBuilder>
+    /// @brief Consumes a @p T, with percentages of scale factors resolved to numbers.
+    template <typename T>
+    KRYS_NODISCARD Maybe<T> ConsumeTransformArgument(TokenRange &args, PropertyParserState &state) noexcept
     {
-      auto firstValue = PrimitiveValueResolver<css::specified::Number<>>::ConsumeAndResolve(args, state);
-      if (!firstValue)
+      if constexpr (SameType<T, ScaleFactor>)
       {
-        return {};
+        auto factor =
+          MetaConsumer<css::specified::Number<>, css::specified::Percentage<>>::Consume(args, state);
+        if (!factor)
+        {
+          return null;
+        }
+        if (const auto *percentage = std::get_if<css::specified::Percentage<>>(&*factor))
+        {
+          if (auto raw = percentage->GetRaw())
+          {
+            return ScaleFactor {css::specified::Number<>::Raw {raw->Value / 100.0}};
+          }
+        }
+        return ScaleFactor {krys::move(*factor)};
       }
-
-      if (!ConsumeComma(args))
+      else
       {
-        return {};
+        return MetaConsumer<T>::Consume(args, state, AllowedSymbols {},
+                                        PropertyParserOptions {.UnitlessZeroAngle = AllowUnitlessZero::Yes});
       }
+    }
 
-      auto secondValue = PrimitiveValueResolver<css::specified::Number<>>::ConsumeAndResolve(args, state);
-      if (!secondValue)
+    /// @brief Consumes a transform function's arguments: one, or several separated by commas.
+    template <typename T>
+    struct TransformArguments
+    {
+      KRYS_NODISCARD static Maybe<T> Consume(TokenRange &args, PropertyParserState &state) noexcept
       {
-        return {};
+        return ConsumeTransformArgument<T>(args, state);
       }
-
-      if (!ConsumeComma(args))
-      {
-        return {};
-      }
-
-      auto thirdValue = PrimitiveValueResolver<css::specified::Number<>>::ConsumeAndResolve(args, state);
-      if (!thirdValue)
-      {
-        return {};
-      }
-
-      if (!ConsumeComma(args))
-      {
-        return {};
-      }
-
-      auto angle = PrimitiveValueResolver<css::specified::Angle<>>::ConsumeAndResolve(
-        args, state, {.UnitlessZeroAngle = AllowUnitlessZero::Yes});
-      if (!angle)
-      {
-        return {};
-      }
-
-      ValueListBuilder parameters;
-      parameters.push_back(krys::move(firstValue));
-      parameters.push_back(krys::move(secondValue));
-      parameters.push_back(krys::move(thirdValue));
-      parameters.push_back(krys::move(angle));
-
-      return {krys::move(parameters)};
     };
 
-    auto functionId = tokens.Peek().FunctionId();
-    if (functionId != ValueId::Rotate3d)
+    template <typename... Ts>
+    struct TransformArguments<Variant<Ts...>>
     {
-      return {};
+      KRYS_NODISCARD static Maybe<Variant<Ts...>> Consume(TokenRange &args,
+                                                          PropertyParserState &state) noexcept
+      {
+        return MetaConsumer<Ts...>::Consume(args, state);
+      }
+    };
+
+    template <typename T, size_t N>
+    struct TransformArguments<CommaSeparatedArray<T, N>>
+    {
+      KRYS_NODISCARD static Maybe<CommaSeparatedArray<T, N>> Consume(TokenRange &args,
+                                                                     PropertyParserState &state) noexcept
+      {
+        SmallList<T, N> arguments;
+        for (size_t i = 0uz; i < N; ++i)
+        {
+          if (i && !ConsumeComma(args))
+          {
+            return null;
+          }
+          auto argument = ConsumeTransformArgument<T>(args, state);
+          if (!argument)
+          {
+            return null;
+          }
+          arguments.push_back(krys::move(*argument));
+        }
+        return [&]<size_t... Is>(std::index_sequence<Is...>)
+        {
+          return CommaSeparatedArray<T, N> {krys::move(arguments[Is])...};
+        }(std::make_index_sequence<N> {});
+      }
+    };
+
+    /// @brief Arguments of different types, of which the last may be a `Maybe`.
+    template <typename... Ts>
+    struct TransformArguments<CommaSeparatedTuple<Ts...>>
+    {
+      KRYS_NODISCARD static Maybe<CommaSeparatedTuple<Ts...>> Consume(TokenRange &args,
+                                                                      PropertyParserState &state) noexcept
+      {
+        std::tuple<Maybe<Ts>...> arguments;
+        bool isFirst = true;
+        auto consume = [&]<typename T>(Maybe<T> &argument)
+        {
+          bool hasNext = std::exchange(isFirst, false) || ConsumeComma(args);
+          if constexpr (OptionalLike<T>)
+          {
+            if (!hasNext)
+            {
+              argument.emplace();
+              return true;
+            }
+            if (auto value = ConsumeTransformArgument<typename T::value_type>(args, state))
+            {
+              argument.emplace(krys::move(*value));
+            }
+          }
+          else if (hasNext)
+          {
+            argument = ConsumeTransformArgument<T>(args, state);
+          }
+          return argument.has_value();
+        };
+        bool consumedAll =
+          std::apply([&](auto &...argument) { return (consume(argument) && ...); }, arguments);
+        if (!consumedAll)
+        {
+          return null;
+        }
+        return std::apply([](auto &...argument) -> CommaSeparatedTuple<Ts...>
+                          { return std::tuple<Ts...> {krys::move(*argument)...}; }, arguments);
+      }
+    };
+
+    template <typename... TFunctions>
+    KRYS_NODISCARD Maybe<css::specified::TransformFunction>
+      ConsumeTransformFunctionNamed(ValueId name, TokenRange &args, PropertyParserState &state,
+                                    std::type_identity<Variant<TFunctions...>>) noexcept
+    {
+      Maybe<css::specified::TransformFunction> result;
+      auto tryFunction = [&]<typename TFunction>(std::type_identity<TFunction>)
+      {
+        if (name != TFunction::Name)
+        {
+          return false;
+        }
+        using Parameters = decltype(TFunction::Parameters);
+        if (auto parameters = TransformArguments<Parameters>::Consume(args, state))
+        {
+          result = TFunction {.Parameters = krys::move(*parameters)};
+        }
+        return true;
+      };
+      (void)(tryFunction(std::type_identity<TFunctions> {}) || ...);
+      return result;
     }
 
-    auto rangeCopy = tokens;
-    auto args = ConsumeFunction(rangeCopy);
-    if (args.IsAtEnd())
+    KRYS_NODISCARD Maybe<css::specified::TransformFunction>
+      ConsumeTransformFunctionRaw(TokenRange &tokens, PropertyParserState &state) noexcept
     {
-      return {};
+      if (tokens.Peek().Type() != TokenType::Function)
+      {
+        return null;
+      }
+      auto name = tokens.Peek().FunctionId();
+      auto rangeCopy = tokens;
+      auto args = ConsumeFunction(rangeCopy);
+      auto function = ConsumeTransformFunctionNamed(name, args, state,
+                                                    std::type_identity<css::specified::TransformFunction> {});
+      if (!function || !args.IsAtEnd())
+      {
+        return null;
+      }
+      // A second argument of 0 is the same as none.
+      if (auto *translate = std::get_if<css::specified::TranslateFunction>(&*function))
+      {
+        auto &y = std::get<1>(translate->Parameters.Value);
+        if (y && y->IsKnownZero())
+        {
+          y = null;
+        }
+      }
+      tokens = rangeCopy;
+      return function;
     }
 
-    auto parameters = consumeParameters(args, state);
-    if (!parameters || !args.IsAtEnd())
+    KRYS_NODISCARD Maybe<css::specified::TransformList>
+      ConsumeTransformListRaw(TokenRange &tokens, PropertyParserState &state) noexcept
     {
-      return {};
+      css::specified::TransformList list;
+      while (auto function = ConsumeTransformFunctionRaw(tokens, state))
+      {
+        list.Value.push_back(krys::move(*function));
+      }
+      return list.empty() ? null : Maybe<css::specified::TransformList> {krys::move(list)};
     }
-
-    tokens = rangeCopy;
-    return FunctionValue::Create(functionId, krys::move(*parameters));
   }
 
-  RefPtr<Value> ConsumeTranslateFunction(TokenRange &tokens, PropertyParserState &state) noexcept
+  RefPtr<Value> ConsumeTransformFunction(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    // https://drafts.csswg.org/css-transforms-1/#funcdef-transform-translate
-    // translate() = translate( <length-percentage> , <length-percentage>? )
-
-    auto consumeParameters = [](auto &args, auto &state) -> std::optional<ValueListBuilder>
-    {
-      ValueListBuilder arguments;
-
-      auto firstValue =
-        PrimitiveValueResolver<css::specified::LengthPercentage<>>::ConsumeAndResolve(args, state);
-      if (!firstValue)
-      {
-        return {};
-      }
-      arguments.push_back(krys::move(firstValue));
-
-      if (ConsumeComma(args))
-      {
-        auto secondValue =
-          PrimitiveValueResolver<css::specified::LengthPercentage<>>::ConsumeAndResolve(args, state);
-        if (!secondValue)
-        {
-          return {};
-        }
-
-        // A second value of `0` is the same as no second argument, so there is no need to store one if we
-        // know it is `0`.
-        if (secondValue->IsZero() != true)
-        {
-          arguments.push_back(krys::move(secondValue));
-        }
-      }
-
-      return {krys::move(arguments)};
-    };
-
-    auto functionId = tokens.Peek().FunctionId();
-    if (functionId != ValueId::Translate)
-    {
-      return {};
-    }
-
-    auto rangeCopy = tokens;
-    auto args = ConsumeFunction(rangeCopy);
-    if (args.IsAtEnd())
-    {
-      return {};
-    }
-
-    auto parameters = consumeParameters(args, state);
-    if (!parameters || !args.IsAtEnd())
-    {
-      return {};
-    }
-
-    tokens = rangeCopy;
-    return FunctionValue::Create(functionId, krys::move(*parameters));
+    auto function = ConsumeTransformFunctionRaw(tokens, state);
+    return function ? TypedValue<css::specified::TransformFunction>::Create(krys::move(*function))
+                    : RefPtr<Value> {};
   }
 
-  RefPtr<Value> ConsumeTranslate3dFunction(TokenRange &tokens, PropertyParserState &state) noexcept
+  RefPtr<Value> ConsumeTransformList(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    // https://drafts.csswg.org/css-transforms-2/#funcdef-translate3d
-    // translate3d() = translate3d( <length-percentage> , <length-percentage> , <length> )
+    auto list = ConsumeTransformListRaw(tokens, state);
+    return list ? TypedValue<css::specified::TransformList>::Create(krys::move(*list)) : RefPtr<Value> {};
+  }
 
-    auto consumeParameters = [](auto &args, auto &state) -> std::optional<ValueListBuilder>
+  RefPtr<Value> ConsumeTransform(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    // none | <transform-list>
+    // https://drafts.csswg.org/css-transforms-1/#propdef-transform
+
+    using css::specified::Transform;
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      auto firstValue =
-        PrimitiveValueResolver<css::specified::LengthPercentage<>>::ConsumeAndResolve(args, state);
-      if (!firstValue)
-      {
-        return {};
-      }
-
-      if (!ConsumeComma(args))
-      {
-        return {};
-      }
-
-      auto secondValue =
-        PrimitiveValueResolver<css::specified::LengthPercentage<>>::ConsumeAndResolve(args, state);
-      if (!secondValue)
-      {
-        return {};
-      }
-
-      if (!ConsumeComma(args))
-      {
-        return {};
-      }
-
-      auto thirdValue = PrimitiveValueResolver<css::specified::Length<>>::ConsumeAndResolve(args, state);
-      if (!thirdValue)
-      {
-        return {};
-      }
-
-      ValueListBuilder parameters;
-      parameters.push_back(krys::move(firstValue));
-      parameters.push_back(krys::move(secondValue));
-      parameters.push_back(krys::move(thirdValue));
-
-      return {krys::move(parameters)};
-    };
-
-    auto functionId = tokens.Peek().FunctionId();
-    if (functionId != ValueId::Translate3d)
-    {
-      return {};
+      return TypedValue<Transform>::Create(Transform {keywords::None {}});
     }
-
-    auto rangeCopy = tokens;
-    auto args = ConsumeFunction(rangeCopy);
-    if (args.IsAtEnd())
-    {
-      return {};
-    }
-
-    auto parameters = consumeParameters(args, state);
-    if (!parameters || !args.IsAtEnd())
-    {
-      return {};
-    }
-
-    tokens = rangeCopy;
-    return FunctionValue::Create(functionId, krys::move(*parameters));
+    auto list = ConsumeTransformListRaw(tokens, state);
+    return list ? TypedValue<Transform>::Create(Transform {krys::move(*list)}) : RefPtr<Value> {};
   }
 
   RefPtr<Value> ConsumeTranslate(TokenRange &tokens, PropertyParserState &state) noexcept
@@ -264,74 +270,58 @@ namespace krys::web::css::parse_property
     // https://drafts.csswg.org/css-transforms-2/#propdef-translate
     // none | <length-percentage> [ <length-percentage> <length>? ]?
 
-    if (tokens.Peek().ValueId() == ValueId::None)
+    using css::specified::Translate;
+    auto create = [](Translate value) -> RefPtr<Value>
     {
-      return ConsumeIdent(tokens);
+      return TypedValue<Translate>::Create(krys::move(value));
+    };
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    {
+      return create(keywords::None {});
     }
 
-    // https://drafts.csswg.org/css-transforms-2/#propdef-translate
-    //
     // The translate property accepts 1-3 values, each specifying a translation against one axis, in the order
     // X, Y, then Z. If only one or two values are given, this specifies a 2d translation, equivalent to the
     // translate() function. If the second value is missing, it defaults to 0px. If three values are given,
     // this specifies a 3d translation, equivalent to the translate3d() function.
 
-    auto x = PrimitiveValueResolver<css::specified::LengthPercentage<>>::ConsumeAndResolve(tokens, state);
+    using LengthPercentage = css::specified::LengthPercentage<>;
+    auto x = MetaConsumer<LengthPercentage>::Consume(tokens, state);
     if (!x)
     {
       return nullptr;
     }
-
-    tokens.DiscardWhitespace();
-
     if (tokens.IsAtEnd())
     {
-      return ValueList::CreateSpaceSeparated({krys::move(x)});
+      return create(krys::move(*x));
     }
 
-    auto y = PrimitiveValueResolver<css::specified::LengthPercentage<>>::ConsumeAndResolve(tokens, state);
+    auto y = MetaConsumer<LengthPercentage>::Consume(tokens, state);
     if (!y)
     {
       return nullptr;
     }
-
-    tokens.DiscardWhitespace();
-
-    // If we have a calc() or non-zero y value, we can directly add it to the list. We only
-    // want to add a zero y value if a non-zero z value is specified.
-    // Always include 0% in serialization per-spec.
-    bool haveNonZeroY = y->IsCalc() || y->IsPercentage() || !*y->IsZero();
-
-    if (tokens.IsAtEnd())
+    // A zero z is left out, then a zero y, except for 0%, which the specification keeps.
+    auto yRaw = y->GetRaw();
+    bool yIsZero = yRaw && yRaw->Value == 0 && yRaw->Unit != LengthPercentageUnit::Percentage;
+    if (!tokens.IsAtEnd())
     {
-      if (!haveNonZeroY)
+      auto z = MetaConsumer<css::specified::Length<>>::Consume(tokens, state);
+      if (!z)
       {
-        return ValueList::CreateSpaceSeparated({krys::move(x)});
+        return nullptr;
       }
-
-      return ValueList::CreateSpaceSeparated(krys::move(x), krys::move(y));
+      if (!z->IsKnownZero())
+      {
+        return create(SpaceSeparatedTuple<LengthPercentage, LengthPercentage, css::specified::Length<>> {
+          krys::move(*x), krys::move(*y), krys::move(*z)});
+      }
     }
-
-    auto z = PrimitiveValueResolver<css::specified::Length<>>::ConsumeAndResolve(tokens, state);
-    if (!z)
+    if (yIsZero)
     {
-      return nullptr;
+      return create(krys::move(*x));
     }
-
-    // If the z value is a zero value and not a percent value, we have nothing left to add to the list.
-    bool haveNonZeroZ = z && (z->IsCalc() || z->IsPercentage() || !*z->IsZero());
-
-    if (!haveNonZeroY && !haveNonZeroZ)
-    {
-      return ValueList::CreateSpaceSeparated({krys::move(x)});
-    }
-
-    if (!haveNonZeroZ)
-    {
-      return ValueList::CreateSpaceSeparated(krys::move(x), krys::move(y));
-    }
-
-    return ValueList::CreateSpaceSeparated(krys::move(x), krys::move(y), krys::move(z));
+    return create(SpaceSeparatedTuple<LengthPercentage, LengthPercentage> {krys::move(*x), krys::move(*y)});
   }
 
   RefPtr<Value> ConsumeRotate(TokenRange &tokens, PropertyParserState &state) noexcept
@@ -339,13 +329,16 @@ namespace krys::web::css::parse_property
     // https://drafts.csswg.org/css-transforms-2/#propdef-rotate
     // none | <angle> | [ x | y | z | <number>{3} ] && <angle>
 
-    if (tokens.Peek().ValueId() == ValueId::None)
+    using css::specified::Rotate;
+    auto create = [](Rotate value) -> RefPtr<Value>
     {
-      return ConsumeIdent(tokens);
+      return TypedValue<Rotate>::Create(krys::move(value));
+    };
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    {
+      return create(keywords::None {});
     }
 
-    // https://www.w3.org/TR/css-transforms-2/#propdef-rotate
-    //
     // The rotate property accepts an angle to rotate an element, and optionally an axis to rotate it around.
     //
     // If the axis is omitted, this specifies a 2d rotation, equivalent to the rotate() function.
@@ -355,120 +348,81 @@ namespace krys::web::css::parse_property
     // explicitly by giving three numbers representing the x, y, and z components of an origin-centered
     // vector, equivalent to the rotate3d() function.
 
-    ValueListBuilder list;
-    RefPtr<PrimitiveValue> angle;
-    RefPtr<PrimitiveValue> axisIdentifier;
-
-    while (!tokens.IsAtEnd())
+    using Number = css::specified::Number<>;
+    using Angle = css::specified::Angle<>;
+    Maybe<ValueId> axis;
+    SmallList<Number, 3> vector;
+    auto consumeAxis = [&]
     {
-      // First, attempt to parse a number, which might be in a series of 3 specifying the rotation axis.
-      auto parsedValue = PrimitiveValueResolver<css::specified::Number<>>::ConsumeAndResolve(tokens, state);
-      if (parsedValue)
+      axis = ConsumeIdentRaw<ValueId::X, ValueId::Y, ValueId::Z>(tokens);
+      if (axis)
       {
-        // If we've encountered an axis identifier, then this value is invalid.
-        if (axisIdentifier)
+        return true;
+      }
+      while (vector.size() < 3uz)
+      {
+        auto number = MetaConsumer<Number>::Consume(tokens, state);
+        if (!number)
         {
-          return nullptr;
+          // None, or too few.
+          return vector.empty();
         }
-
-        list.push_back(krys::move(parsedValue));
-        tokens.DiscardWhitespace();
-
-        continue;
+        vector.push_back(krys::move(*number));
       }
+      return true;
+    };
 
-      // Then, attempt to parse an angle. We try this as a fallback rather than the first option because
-      // a unitless 0 angle would be consumed as an angle.
-      parsedValue = PrimitiveValueResolver<css::specified::Angle<>>::ConsumeAndResolve(tokens, state);
-      if (parsedValue)
-      {
-        // If we had already parsed an angle or numbers but not 3 in a row, this value is invalid.
-        if (angle || (!list.empty() && list.size() != 3))
-        {
-          return nullptr;
-        }
-
-        angle = krys::move(parsedValue);
-        tokens.DiscardWhitespace();
-
-        continue;
-      }
-
-      // Finally, attempt to parse one of the axis identifiers.
-      parsedValue = ConsumeIdent<ValueId::X, ValueId::Y, ValueId::Z>(tokens);
-      // If we failed to find one of those identifiers or one was already specified, or we'd previously
-      // encountered numbers to specify a rotation axis, then this value is invalid.
-      if (!parsedValue || axisIdentifier || !list.empty())
-      {
-        return nullptr;
-      }
-
-      axisIdentifier = krys::move(parsedValue);
-      tokens.DiscardWhitespace();
+    if (!consumeAxis())
+    {
+      return nullptr;
     }
-
-    // We must have an angle to have a valid value.
+    auto angle = MetaConsumer<Angle>::Consume(tokens, state);
     if (!angle)
     {
       return nullptr;
     }
-
-    auto KnownToBeZero = [](std::optional<bool> value) -> bool
+    if (!axis && vector.empty() && !tokens.IsAtEnd() && !consumeAxis())
     {
-      return !value ? false : *value == true;
-    };
-
-    auto KnownToBeNotZero = [](std::optional<bool> value) -> bool
-    {
-      return !value ? false : *value == false;
-    };
-
-    if (list.size() == 3)
-    {
-      // The first valid case is if we have 3 items in the list, meaning we parsed three consecutive number
-      // values to specify the rotation axis. In that case, we must not also have encountered an axis
-      // identifier.
-      krys_debug_assert(!axisIdentifier);
-
-      // Now we must check the values since if we have a vector in the x, y or z axis alone we must serialize
-      // to the matching identifier.
-      auto xIsZero = Downcast<PrimitiveValue>(list[0].get())->IsZero();
-      auto yIsZero = Downcast<PrimitiveValue>(list[1].get())->IsZero();
-      auto zIsZero = Downcast<PrimitiveValue>(list[2].get())->IsZero();
-
-      if (KnownToBeNotZero(xIsZero) && KnownToBeZero(yIsZero) && KnownToBeZero(zIsZero))
-      {
-        return ValueList::CreateSpaceSeparated(PrimitiveValue::Create(ValueId::X), angle);
-      }
-
-      if (KnownToBeZero(xIsZero) && KnownToBeNotZero(yIsZero) && KnownToBeZero(zIsZero))
-      {
-        return ValueList::CreateSpaceSeparated(PrimitiveValue::Create(ValueId::Y), angle);
-      }
-
-      if (KnownToBeZero(xIsZero) && KnownToBeZero(yIsZero) && KnownToBeNotZero(zIsZero))
-      {
-        return ValueList::CreateSpaceSeparated({angle});
-      }
-
-      list.push_back(krys::move(angle));
-      return ValueList::CreateSpaceSeparated(krys::move(list));
+      return nullptr;
     }
 
-    if (list.empty())
+    // An axis vector along one axis is the same as its keyword, and one along z is the same as no axis.
+    if (!vector.empty())
     {
-      // The second valid case is if we have no item in the list, meaning we have either an optional rotation
-      // axis using an identifier. In that case, we must add the axis identifier is specified and then add the
-      // angle.
-      if (axisIdentifier && axisIdentifier->ValueId() != ValueId::Z)
+      auto isAlong = [&](size_t index)
       {
-        return ValueList::CreateSpaceSeparated(krys::move(axisIdentifier), krys::move(angle));
+        for (size_t i = 0uz; i < 3uz; ++i)
+        {
+          if (i == index ? !vector[i].IsKnownNotZero() : !vector[i].IsKnownZero())
+          {
+            return false;
+          }
+        }
+        return true;
+      };
+      if (isAlong(0uz))
+      {
+        axis = ValueId::X;
       }
-
-      return ValueList::CreateSpaceSeparated({krys::move(angle)});
+      else if (isAlong(1uz))
+      {
+        axis = ValueId::Y;
+      }
+      else if (!isAlong(2uz))
+      {
+        return create(SpaceSeparatedTuple<Number, Number, Number, Angle> {
+          krys::move(vector[0]), krys::move(vector[1]), krys::move(vector[2]), krys::move(*angle)});
+      }
     }
-
-    return nullptr;
+    if (axis == ValueId::X)
+    {
+      return create(SpaceSeparatedTuple<keywords::X, Angle> {keywords::X {}, krys::move(*angle)});
+    }
+    if (axis == ValueId::Y)
+    {
+      return create(SpaceSeparatedTuple<keywords::Y, Angle> {keywords::Y {}, krys::move(*angle)});
+    }
+    return create(krys::move(*angle));
   }
 
   RefPtr<Value> ConsumeScale(TokenRange &tokens, PropertyParserState &state) noexcept
@@ -476,13 +430,16 @@ namespace krys::web::css::parse_property
     // https://drafts.csswg.org/css-transforms-2/#propdef-scale
     // none | [ <number> | <percentage> ]{1,3}
 
-    if (tokens.Peek().ValueId() == ValueId::None)
+    using css::specified::Scale;
+    auto create = [](Scale value) -> RefPtr<Value>
     {
-      return ConsumeIdent(tokens);
+      return TypedValue<Scale>::Create(krys::move(value));
+    };
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    {
+      return create(keywords::None {});
     }
 
-    // https://www.w3.org/TR/css-transforms-2/#propdef-scale
-    //
     // The scale property accepts 1-3 values, each specifying a scale along one axis, in order X, Y, then Z.
     //
     // If only the X value is given, the Y value defaults to the same value.
@@ -490,59 +447,50 @@ namespace krys::web::css::parse_property
     // If one or two values are given, this specifies a 2d scaling, equivalent to the scale() function.
     // If three values are given, this specifies a 3d scaling, equivalent to the scale3d() function.
 
-    auto x = ConsumePercentageDividedBy100OrNumber(tokens, state);
+    auto x = ConsumeTransformArgument<ScaleFactor>(tokens, state);
     if (!x)
     {
       return nullptr;
     }
-
-    tokens.DiscardWhitespace();
-
     if (tokens.IsAtEnd())
     {
-      return ValueList::CreateSpaceSeparated({krys::move(x)});
+      return create(krys::move(*x));
     }
 
-    auto y = ConsumePercentageDividedBy100OrNumber(tokens, state);
+    auto y = ConsumeTransformArgument<ScaleFactor>(tokens, state);
     if (!y)
     {
       return nullptr;
     }
-
-    tokens.DiscardWhitespace();
-
-    auto xValue = x->ResolveAsNumberIfNotCalc();
-    auto yValue = y->ResolveAsNumberIfNotCalc();
-
-    if (tokens.IsAtEnd())
+    auto knownNumber = [](const ScaleFactor &factor)
     {
-      if (!xValue || !yValue || *xValue != *yValue)
+      return krys::SwitchOn(
+        factor,
+        [](const css::specified::Number<> &number) -> Maybe<double>
+        {
+          auto raw = number.GetRaw();
+          return raw ? Maybe<double> {raw->Value} : null;
+        },
+        [](const css::specified::Percentage<> &) -> Maybe<double> { return null; });
+    };
+    if (!tokens.IsAtEnd())
+    {
+      auto z = ConsumeTransformArgument<ScaleFactor>(tokens, state);
+      if (!z)
       {
-        return ValueList::CreateSpaceSeparated(krys::move(x), krys::move(y));
+        return nullptr;
       }
-
-      return ValueList::CreateSpaceSeparated({krys::move(x)});
+      if (knownNumber(*z) != 1.0)
+      {
+        return create(SpaceSeparatedTuple<ScaleFactor, ScaleFactor, ScaleFactor> {
+          krys::move(*x), krys::move(*y), krys::move(*z)});
+      }
     }
-
-    auto z = ConsumePercentageDividedBy100OrNumber(tokens, state);
-    if (!z)
+    if (auto known = knownNumber(*x); known && known == knownNumber(*y))
     {
-      return nullptr;
+      return create(krys::move(*x));
     }
-
-    auto zValue = z->ResolveAsNumberIfNotCalc();
-
-    if (zValue != 1.0)
-    {
-      return ValueList::CreateSpaceSeparated(krys::move(x), krys::move(y), krys::move(z));
-    }
-
-    if (!xValue || !yValue || *xValue != *yValue)
-    {
-      return ValueList::CreateSpaceSeparated(krys::move(x), krys::move(y));
-    }
-
-    return ValueList::CreateSpaceSeparated({krys::move(x)});
+    return create(SpaceSeparatedTuple<ScaleFactor, ScaleFactor> {krys::move(*x), krys::move(*y)});
   }
 
   Maybe<css::computed::Transform> ParseTransformRaw(const CSSOMString &string,
@@ -557,7 +505,7 @@ namespace krys::web::css::parse_property
     range.DiscardWhitespace();
 
     auto state = PropertyParserState {.Context = context};
-    auto parsedValue = PropertyParsing::ConsumeTransform(range, state);
+    auto parsedValue = ConsumeTransform(range, state);
     if (!parsedValue)
     {
       return null;

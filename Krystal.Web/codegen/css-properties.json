@@ -592,7 +592,7 @@
         "parser-function": "ConsumeFontFamily",
         "parser-grammar": "[ <family-name> | <generic-family> ]#",
         "parser-grammar-unused": true,
-        "parser-grammar-unused-reason": "Needs support for primitive <family-name>."
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-fonts",
@@ -636,8 +636,10 @@
           "FontCascade"
         ],
         "render-style-type": "float",
+        "parser-function": "ConsumeTypedValue<css::specified::FontSize>",
         "parser-grammar": "<absolute-size> | <relative-size> | <length-percentage [0,inf]> | math | -internal-ruby-text",
-        "parser-exported": true
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-fonts",
@@ -700,7 +702,7 @@
         "parser-function": "ConsumeFontStyle",
         "parser-grammar": "normal | italic | [ oblique <angle>? ]",
         "parser-grammar-unused": true,
-        "parser-grammar-unused-reason": "Needs support for ordered groups with a keyword/literal first term differentiator."
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-fonts",
@@ -724,8 +726,10 @@
         ],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::FontWeight",
-        "parser-grammar": "<font-weight-absolute> | bolder | lighter",
-        "parser-exported": true
+        "parser-function": "ConsumeTypedValue<css::specified::FontWeight>",
+        "parser-grammar": "normal | bold | bolder | lighter | <number [1,1000]>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-fonts-4",
@@ -761,7 +765,10 @@
           ],
           "render-style-storage-kind": "value",
           "render-style-type": "css::computed::FontWidth",
-          "parser-grammar": "<font-width-absolute> | <percentage [0,inf]>"
+          "parser-function": "ConsumeTypedValue<css::specified::FontWidth>",
+          "parser-grammar": "<font-width-absolute> | <percentage [0,inf]>",
+          "parser-grammar-unused": true,
+          "parser-grammar-unused-reason": "Parses into the strongly typed value."
         },
         {
           "enable-if": "!ENABLE_VARIATION_FONTS",
@@ -776,7 +783,10 @@
           ],
           "render-style-storage-kind": "value",
           "render-style-type": "css::computed::FontWidth",
-          "parser-grammar": "<font-width-absolute>"
+          "parser-function": "ConsumeTypedValue<css::specified::FontWidth>",
+          "parser-grammar": "<font-width-absolute>",
+          "parser-grammar-unused": true,
+          "parser-grammar-unused-reason": "Parses into the strongly typed value."
         }
       ],
       "specification": {
@@ -891,8 +901,10 @@
         ],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::FontFeatureSettings",
-        "parser-grammar": "normal | <feature-tag-value>#@(no-single-item-opt)",
-        "parser-exported": true
+        "parser-function": "ConsumeFontFeatureSettings",
+        "parser-grammar": "normal | <feature-tag-value>#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-fonts-4",
@@ -917,7 +929,10 @@
         ],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::FontVariationSettings",
-        "parser-grammar": "normal | <variation-tag-value>#@(no-single-item-opt)"
+        "parser-function": "ConsumeFontVariationSettings",
+        "parser-grammar": "normal | [ <opentype-tag> <number> ]#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-fonts-4",
@@ -966,7 +981,10 @@
         "render-style-storage-kind": "value",
         "render-style-setter-takes-const-reference": true,
         "render-style-type": "css::computed::FontPalette",
-        "parser-grammar": "normal | light | dark | <palette-identifier>"
+        "parser-function": "ConsumeFontPalette",
+        "parser-grammar": "normal | light | dark | <palette-identifier>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-fonts",
@@ -1126,8 +1144,10 @@
         ],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::FontVariantAlternates",
-        "parser-grammar": "normal | [ stylistic(<feature-value-name>) || historical-forms || styleset(<feature-value-name>#) || character-variant(<feature-value-name>#) || swash(<feature-value-name>) || ornaments(<feature-value-name>) || annotation(<feature-value-name>) ]@(no-single-item-opt)",
-        "parser-exported": true
+        "parser-function": "ConsumeFontVariantAlternates",
+        "parser-grammar": "normal | [ stylistic(<feature-value-name>) || historical-forms || styleset(<feature-value-name>#) || character-variant(<feature-value-name>#) || swash(<feature-value-name>) || ornaments(<feature-value-name>) || annotation(<feature-value-name>) ]",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-fonts-4",
@@ -9717,10 +9737,10 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData", "Grid"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::GridTrackSizes",
-        "parser-function": "ConsumeGridTrackList",
+        "parser-function": "ConsumeGridAutoTracks",
         "parser-grammar": "<track-size>+",
         "parser-grammar-unused": true,
-        "parser-grammar-unused-reason": "Needs investigation."
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-grid",
@@ -9736,10 +9756,10 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData", "Grid"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::GridTrackSizes",
-        "parser-function": "ConsumeGridTrackList",
+        "parser-function": "ConsumeGridAutoTracks",
         "parser-grammar": "<track-size>+",
         "parser-grammar-unused": true,
-        "parser-grammar-unused-reason": "Needs investigation."
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-grid",
@@ -9761,7 +9781,7 @@
         "parser-function": "ConsumeGridLine",
         "parser-grammar": "<grid-line>",
         "parser-grammar-unused": true,
-        "parser-grammar-unused-reason": "Needs support for ordered groups with a keyword/literal first term differentiator."
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-grid",
@@ -9783,7 +9803,7 @@
         "parser-function": "ConsumeGridLine",
         "parser-grammar": "<grid-line>",
         "parser-grammar-unused": true,
-        "parser-grammar-unused-reason": "Needs support for ordered groups with a keyword/literal first term differentiator."
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-grid",
@@ -9819,7 +9839,7 @@
         "parser-function": "ConsumeGridTemplatesRowsOrColumns",
         "parser-grammar": "none | <track-list> | <auto-track-list>",
         "parser-grammar-unused": true,
-        "parser-grammar-unused-reason": "Needs investigation."
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-grid",
@@ -9837,7 +9857,7 @@
         "parser-function": "ConsumeGridTemplatesRowsOrColumns",
         "parser-grammar": "none | <track-list> | <auto-track-list>",
         "parser-grammar-unused": true,
-        "parser-grammar-unused-reason": "Needs investigation."
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-grid",
@@ -9859,7 +9879,7 @@
         "parser-function": "ConsumeGridLine",
         "parser-grammar": "<grid-line>",
         "parser-grammar-unused": true,
-        "parser-grammar-unused-reason": "Needs support for ordered groups with a keyword/literal first term differentiator."
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-grid",
@@ -9881,7 +9901,7 @@
         "parser-function": "ConsumeGridLine",
         "parser-grammar": "<grid-line>",
         "parser-grammar-unused": true,
-        "parser-grammar-unused-reason": "Needs support for ordered groups with a keyword/literal first term differentiator."
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-grid",
@@ -10556,8 +10576,10 @@
         ],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Transform",
+        "parser-function": "ConsumeTransform",
         "parser-grammar": "none | <transform-list>",
-        "parser-exported": true
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-transforms",
@@ -10713,7 +10735,7 @@
         "parser-function": "ConsumeTranslate",
         "parser-grammar": "none | [ <length-percentage> [ <length-percentage> <length>? ]? ]",
         "parser-grammar-unused": true,
-        "parser-grammar-unused-reason": "Needs support for transforming parsed input to minimal form."
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-transforms",
@@ -10731,9 +10753,9 @@
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Scale",
         "parser-function": "ConsumeScale",
-        "parser-grammar": "none | [ <number-or-percentage-resolved-to-number> ]{1,3}",
+        "parser-grammar": "none | [ <number> | <percentage> ]{1,3}",
         "parser-grammar-unused": true,
-        "parser-grammar-unused-reason": "Needs support for transforming parsed input to minimal form."
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-transforms",
@@ -10753,7 +10775,7 @@
         "parser-function": "ConsumeRotate",
         "parser-grammar": "none | <angle> | [ [ x | y | z | <number>{3} ] && <angle> ]",
         "parser-grammar-unused": true,
-        "parser-grammar-unused-reason": "Needs support for transforming parsed input to minimal form."
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-transforms",
@@ -11737,7 +11759,7 @@
         "parser-function": "ConsumePositionTryFallbacks",
         "parser-grammar": "none | [ [<dashed-ident> || <try-tactic>] | <position-area> ]#",
         "parser-grammar-unused": true,
-        "parser-grammar-unused-reason": "Needs support for transforming parsed input to minimal form."
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-anchor-position",
@@ -11945,8 +11967,10 @@
       "font-feature-settings": {
         "values": ["normal"],
         "codegen-properties": {
-          "parser-grammar": "normal | <feature-tag-value>#@(no-single-item-opt)",
-          "parser-exported": true
+          "parser-function": "ConsumeFontFeatureSettings",
+          "parser-grammar": "normal | <feature-tag-value>#",
+          "parser-grammar-unused": true,
+          "parser-grammar-unused-reason": "Parses into the strongly typed value."
         },
         "specification": {
           "module": "css-fonts-4",
@@ -12441,20 +12465,6 @@
         "url": "https://www.w3.org/TR/SVG/painting.html#DataTypeMarkerRef"
       }
     },
-    "<absolute-size>": {
-      "grammar": "xx-small | x-small | small | medium | large | x-large | xx-large | xxx-large",
-      "specification": {
-        "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#valdef-font-size-absolute-size"
-      }
-    },
-    "<relative-size>": {
-      "grammar": "larger | smaller",
-      "specification": {
-        "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#valdef-font-size-relative-size"
-      }
-    },
     "<font-weight-absolute>": {
       "grammar": "normal | bold | <number [1,1000]>",
       "specification": {
@@ -12464,7 +12474,6 @@
     },
     "<font-width-absolute>": {
       "grammar": "normal | ultra-condensed | extra-condensed | condensed | semi-condensed | semi-expanded | expanded | extra-expanded | ultra-expanded",
-      "exported": true,
       "specification": {
         "module": "css-fonts-4",
         "url": "https://drafts.csswg.org/css-fonts-4/#stretchmappings"
@@ -12864,48 +12873,6 @@
         "url": "https://www.w3.org/TR/css-align-3/#typedef-content-distribution"
       }
     },
-    "<track-list>": {
-      "grammar": "[ <line-names>? [ <track-size> | <track-repeat> ] ]+ <line-names>?",
-      "specification": {
-        "module": "css-grid",
-        "url": "https://www.w3.org/TR/css-grid-1/#typedef-track-list"
-      }
-    },
-    "<auto-track-list>": {
-      "grammar": "[ <line-names>? [ <fixed-size> | <fixed-repeat> ] ]* <line-names>? <auto-repeat> [ <line-names>? [ <fixed-size> | <fixed-repeat> ] ]* <line-names>?",
-      "specification": {
-        "module": "css-grid",
-        "url": "https://www.w3.org/TR/css-grid-1/#typedef-auto-track-list"
-      }
-    },
-    "<explicit-track-list>": {
-      "grammar": "[ <line-names>? <track-size> ]+ <line-names>?",
-      "specification": {
-        "module": "css-grid",
-        "url": "https://www.w3.org/TR/css-grid-1/#typedef-explicit-track-list"
-      }
-    },
-    "<track-size>": {
-      "grammar": "<track-breadth> | minmax( <inflexible-breadth> , <track-breadth> ) | fit-content( <length-percentage> )",
-      "specification": {
-        "module": "css-grid",
-        "url": "https://www.w3.org/TR/css-grid-1/#typedef-track-size"
-      }
-    },
-    "<fixed-size>": {
-      "grammar": "<fixed-breadth> | minmax( <fixed-breadth> , <track-breadth> ) | minmax( <inflexible-breadth> , <fixed-breadth> )",
-      "specification": {
-        "module": "css-grid",
-        "url": "https://www.w3.org/TR/css-grid-1/#typedef-fixed-size"
-      }
-    },
-    "<track-breadth>": {
-      "grammar": "<length-percentage> | <flex> | min-content | max-content | auto",
-      "specification": {
-        "module": "css-grid",
-        "url": "https://www.w3.org/TR/css-grid-1/#typedef-track-breadth"
-      }
-    },
     "<inflexible-breadth>": {
       "grammar": "<length-percentage> | min-content | max-content | auto",
       "specification": {
@@ -12918,193 +12885,6 @@
       "specification": {
         "module": "css-grid",
         "url": "https://www.w3.org/TR/css-grid-1/#typedef-fixed-breadth"
-      }
-    },
-    "<line-names>": {
-      "grammar": "'[' <custom-ident>* ']'",
-      "specification": {
-        "module": "css-grid",
-        "url": "https://www.w3.org/TR/css-grid-1/#typedef-line-names"
-      }
-    },
-    "<grid-line>": {
-      "grammar": "auto | <custom-ident> | [ <integer> && <custom-ident>? ] | [ span && [ <integer> || <custom-ident> ] ]",
-      "specification": {
-        "module": "css-grid",
-        "url": "https://www.w3.org/TR/css-grid-1/#typedef-grid-row-start-grid-line"
-      }
-    },
-    "<transform-list>": {
-      "grammar": "<transform-function>+@(type=TransformListValue no-single-item-opt)",
-      "exported": true,
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-1/#typedef-transform-list"
-      }
-    },
-    "<transform-function>": {
-      "grammar": "<matrix()> | <translate()> | <translateX()> | <translateY()> | <scale()> | <scaleX()> | <scaleY()> | <rotate()> | <skew()> | <skewX()> | <skewY()> | <matrix3d()> | <translate3d()> | <translateZ()> | <scale3d()> | <scaleZ()> | <rotate3d()> | <rotateX()> | <rotateY()> | <rotateZ()> | <perspective()>",
-      "exported": true,
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-1/#typedef-transform-function"
-      }
-    },
-    "<matrix()>": {
-      "grammar": "matrix( <number>#{6} )",
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-1/#funcdef-transform-matrix"
-      }
-    },
-    "<translate()>": {
-      "grammar": "translate( <length-percentage>#{1,2} )",
-      "grammar-unused": true,
-      "grammar-unused-reason": "Needs support for transforming parsed input to minimal form",
-      "grammar-function": "ConsumeTranslateFunction",
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-1/#funcdef-transform-translate"
-      }
-    },
-    "<translateX()>": {
-      "grammar": "translateX( <length-percentage> )",
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-1/#funcdef-transform-translatex"
-      }
-    },
-    "<translateY()>": {
-      "grammar": "translateY( <length-percentage> )",
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-1/#funcdef-transform-translatey"
-      }
-    },
-    "<scale()>": {
-      "grammar": "scale( [ <number-or-percentage-resolved-to-number> ]#{1,2} )",
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-2/#funcdef-scale"
-      }
-    },
-    "<scaleX()>": {
-      "grammar": "scaleX( [ <number-or-percentage-resolved-to-number> ] )",
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-2/#funcdef-scalex"
-      }
-    },
-    "<scaleY()>": {
-      "grammar": "scaleY( [ <number-or-percentage-resolved-to-number> ] )",
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-2/#funcdef-scaley"
-      }
-    },
-    "<rotate()>": {
-      "grammar": "rotate( [ <angle unitless-zero=allowed> ] )",
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-1/#funcdef-transform-rotate"
-      }
-    },
-    "<skew()>": {
-      "grammar": "skew( [ <angle unitless-zero=allowed> ]#{1,2} )",
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-1/#funcdef-transform-skew"
-      }
-    },
-    "<skewX()>": {
-      "grammar": "skewX( [ <angle unitless-zero=allowed> ] )",
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-1/#funcdef-transform-skewx"
-      }
-    },
-    "<skewY()>": {
-      "grammar": "skewY( [ <angle unitless-zero=allowed> ] )",
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-1/#funcdef-transform-skewy"
-      }
-    },
-    "<matrix3d()>": {
-      "grammar": "matrix3d( <number>#{16} )",
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-2/#funcdef-matrix3d"
-      }
-    },
-    "<translate3d()>": {
-      "grammar": "translate3d( <length-percentage> , <length-percentage> , <length> )",
-      "grammar-unused": true,
-      "grammar-unused-reason": "Needs support for ordered groups with a keyword/literal first term differentiator.",
-      "grammar-function": "ConsumeTranslate3dFunction",
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-2/#funcdef-translate3d"
-      }
-    },
-    "<translateZ()>": {
-      "grammar": "translateZ( <length> )",
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-2/#funcdef-translatez"
-      }
-    },
-    "<scale3d()>": {
-      "grammar": "scale3d( [ <number-or-percentage-resolved-to-number> ]#{3} )",
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-2/#funcdef-scale3d"
-      }
-    },
-    "<scaleZ()>": {
-      "grammar": "scaleZ( [ <number-or-percentage-resolved-to-number> ] )",
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-2/#funcdef-scalez"
-      }
-    },
-    "<rotate3d()>": {
-      "grammar": "rotate3d( <number> , <number> , <number> , [ <angle unitless-zero=allowed> ] )",
-      "grammar-unused": true,
-      "grammar-unused-reason": "Needs support for ordered groups with a keyword/literal first term differentiator.",
-      "grammar-function": "ConsumeRotate3dFunction",
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-2/#funcdef-rotate3d"
-      }
-    },
-    "<rotateX()>": {
-      "grammar": "rotateX( [ <angle unitless-zero=allowed> ] )",
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-2/#funcdef-rotatex"
-      }
-    },
-    "<rotateY()>": {
-      "grammar": "rotateY( [ <angle unitless-zero=allowed> ] )",
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-2/#funcdef-rotatey"
-      }
-    },
-    "<rotateZ()>": {
-      "grammar": "rotateZ( [ <angle unitless-zero=allowed> ] )",
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-2/#funcdef-rotatez"
-      }
-    },
-    "<perspective()>": {
-      "grammar": "perspective( <length [0,inf]> | <number [0,inf]> | none )",
-      "grammar-comment": "Current spec grammar is 'perspective( <length [0,inf]> | none )'",
-      "specification": {
-        "module": "css-transforms",
-        "url": "https://www.w3.org/TR/css-transforms-2/#funcdef-perspective"
       }
     },
     "<symbol>": {

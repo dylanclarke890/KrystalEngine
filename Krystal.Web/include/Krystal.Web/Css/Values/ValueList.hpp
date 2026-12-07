@@ -15,8 +15,8 @@ namespace krys
 
 namespace krys::web::css
 {
-  /// @brief The base of the values made of a sequence of values with a separator between them: `ValueList`,
-  /// `FunctionValue`'s arguments, `TransformListValue` and the grid and image-set lists.
+  /// @brief The base of the values made of a sequence of values with a separator between them: `ValueList`
+  /// and `FunctionValue`'s arguments.
   /// @details It's a read-only range of `const Value &`.
   class ValueContainingList : public Value
   {

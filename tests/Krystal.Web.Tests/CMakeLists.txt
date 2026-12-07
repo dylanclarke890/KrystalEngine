@@ -425,21 +425,12 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Aggregates.cpp
   tests/Css/Values/CustomPropertyValue.cpp
   tests/Css/Values/FontFaceSrcValue.cpp
-  tests/Css/Values/FontFeatureValue.cpp
   tests/Css/Values/FontStyleRangeValue.cpp
-  tests/Css/Values/FontStyleWithAngleValue.cpp
-  tests/Css/Values/FontVariationValue.cpp
   tests/Css/Values/FunctionValue.cpp
-  tests/Css/Values/GridAutoRepeatValue.cpp
-  tests/Css/Values/GridIntegerRepeatValue.cpp
-  tests/Css/Values/GridLineNamesValue.cpp
-  tests/Css/Values/GridLineValue.cpp
   tests/Css/Values/Indirect.cpp
   tests/Css/Values/PrimitiveValue.cpp
   tests/Css/Values/PrimitiveValueMappings.cpp
   tests/Css/Values/SideValues.cpp
-  tests/Css/Values/SubgridValue.cpp
-  tests/Css/Values/TransformListValue.cpp
   tests/Css/Values/TypedValue.cpp
   tests/Css/Values/Types.cpp
   tests/Css/Values/UnicodeRangeValue.cpp

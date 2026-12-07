@@ -43,9 +43,6 @@
 #include "Krystal.Web/Css/Modules/TypedOM/Transform/CSSSkewX.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/Transform/CSSSkewY.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/Transform/CSSTranslate.hpp"
-#include "Krystal.Web/Css/Values/FunctionValue.hpp"
-#include "Krystal.Web/Css/Values/TransformListValue.hpp"
-#include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
 #include "Krystal.Web/Geometry/DOMMatrix.hpp"
 
 #include <algorithm>
@@ -68,9 +65,9 @@ namespace krys::web
     /// @brief Reifies a transform function as the transform component of its kind.
     /// @see https://drafts.css-houdini.org/css-typed-om/#reify-a-transform-list
     KRYS_NODISCARD ExceptionOr<Ref<CSSTransformComponent>>
-      CreateTransformComponent(const css::FunctionValue &function, Document &document) noexcept
+      CreateTransformComponent(const css::specified::TransformFunction &function, Document &document) noexcept
     {
-      switch (function.Name())
+      switch (css::specified::TransformFunctionName(function))
       {
         case css::ValueId::TranslateX:
         case css::ValueId::TranslateY:
@@ -125,19 +122,14 @@ namespace krys::web
     }
   }
 
-  ExceptionOr<Ref<CSSTransformValue>> CSSTransformValue::Create(const css::TransformListValue &list,
+  ExceptionOr<Ref<CSSTransformValue>> CSSTransformValue::Create(const css::specified::TransformList &list,
                                                                 Document &document) noexcept
   {
     // https://drafts.css-houdini.org/css-typed-om/#reify-a-transform-list
     List<Ref<CSSTransformComponent>> components;
-    for (const auto &value : list)
+    for (const auto &function : list)
     {
-      const auto *function = DynamicDowncast<css::FunctionValue>(value);
-      if (!function)
-      {
-        return Exception {ExceptionCode::TypeError};
-      }
-      auto component = CreateTransformComponent(*function, document);
+      auto component = CreateTransformComponent(function, document);
       if (component.HasException())
       {
         return component.ReleaseException();
@@ -246,14 +238,14 @@ namespace krys::web
 
   RefPtr<css::Value> CSSTransformValue::ToCSSValue() const noexcept
   {
-    css::ValueListBuilder builder;
+    css::specified::TransformList list;
     for (const auto &component : _components)
     {
-      if (auto value = component->ToCSSValue())
+      if (auto function = component->ToSpecified())
       {
-        builder.push_back(Ref<css::Value>(krys::move(value)));
+        list.Value.push_back(krys::move(*function));
       }
     }
-    return css::TransformListValue::Create(krys::move(builder));
+    return css::TypedValue<css::specified::Transform>::Create(krys::move(list));
   }
 }

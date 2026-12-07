@@ -28,10 +28,12 @@
  */
 
 #include "Krystal.Web/Css/Modules/TypedOM/Transform/CSSScale.hpp"
-#include "Krystal.Web/Geometry/DOMMatrix.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnitValue.hpp"
-#include "Krystal.Web/Css/Values/FunctionValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
+#include "Krystal.Web/Geometry/DOMMatrix.hpp"
 
 namespace krys::web
 {
@@ -59,7 +61,8 @@ namespace krys::web
       *new CSSScale(is2D, krys::move(rectifiedX), krys::move(rectifiedY), krys::move(rectifiedZ)));
   }
 
-  ExceptionOr<Ref<CSSScale>> CSSScale::Create(const css::FunctionValue &function, Document &document) noexcept
+  ExceptionOr<Ref<CSSScale>> CSSScale::Create(const css::specified::TransformFunction &function,
+                                              Document &document) noexcept
   {
     auto reified = ReifyArguments(function, document);
     if (reified.HasException())
@@ -72,7 +75,7 @@ namespace krys::web
     {
       return CSSNumberish {RefPtr<CSSNumericValue>(arguments[index])};
     };
-    switch (function.Name())
+    switch (css::specified::TransformFunctionName(function))
     {
       case css::ValueId::ScaleX:
       {
@@ -199,25 +202,24 @@ namespace krys::web
     return DOMMatrix::Create(matrix, Is2D() ? DOMMatrixReadOnly::Is2D::Yes : DOMMatrixReadOnly::Is2D::No);
   }
 
-  RefPtr<css::Value> CSSScale::ToCSSValue() const noexcept
+  Maybe<css::specified::TransformFunction> CSSScale::ToSpecified() const noexcept
   {
-    auto x = _x->ToCSSValue();
-    auto y = _y->ToCSSValue();
+    auto x = SpecifiedArgument<css::specified::ScaleFactor>(*_x);
+    auto y = SpecifiedArgument<css::specified::ScaleFactor>(*_y);
     if (!x || !y)
     {
-      return nullptr;
+      return null;
     }
     if (Is2D())
     {
-      return css::FunctionValue::Create(css::ValueId::Scale, Ref<css::Value>(krys::move(x)),
-                                        Ref<css::Value>(krys::move(y)));
+      return css::specified::ScaleFunction {{krys::move(*x), krys::move(y)}};
     }
-    auto z = _z->ToCSSValue();
+
+    auto z = SpecifiedArgument<css::specified::ScaleFactor>(*_z);
     if (!z)
     {
-      return nullptr;
+      return null;
     }
-    return css::FunctionValue::Create(css::ValueId::Scale3d, Ref<css::Value>(krys::move(x)),
-                                      Ref<css::Value>(krys::move(y)), Ref<css::Value>(krys::move(z)));
+    return css::specified::Scale3DFunction {{krys::move(*x), krys::move(*y), krys::move(*z)}};
   }
 }

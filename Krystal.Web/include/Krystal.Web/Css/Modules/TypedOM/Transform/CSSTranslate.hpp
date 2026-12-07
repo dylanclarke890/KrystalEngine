@@ -46,8 +46,8 @@ namespace krys::web
       Create(Ref<CSSNumericValue> x, Ref<CSSNumericValue> y, RefPtr<CSSNumericValue> z = {}) noexcept;
 
     /// @brief Reifies a translation function.
-    KRYS_NODISCARD static ExceptionOr<Ref<CSSTranslate>> Create(const css::FunctionValue &function,
-                                                                Document &document) noexcept;
+    KRYS_NODISCARD static ExceptionOr<Ref<CSSTranslate>>
+      Create(const css::specified::TransformFunction &function, Document &document) noexcept;
 
     KRYS_NODISCARD const CSSNumericValue &X() const noexcept
     {
@@ -82,7 +82,7 @@ namespace krys::web
       return CSSTransformType::Translate;
     }
 
-    KRYS_NODISCARD RefPtr<css::Value> ToCSSValue() const noexcept final;
+    KRYS_NODISCARD Maybe<css::specified::TransformFunction> ToSpecified() const noexcept final;
 
   private:
     CSSTranslate(bool is2D, Ref<CSSNumericValue> x, Ref<CSSNumericValue> y, Ref<CSSNumericValue> z) noexcept;

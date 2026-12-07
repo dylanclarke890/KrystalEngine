@@ -30,11 +30,6 @@
 #include "Krystal.Web/Css/Modules/TypedOM/Transform/CSSTransformComponent.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 
-namespace krys::web::css
-{
-  class TransformListValue;
-}
-
 namespace krys::web
 {
   class DOMMatrix;
@@ -50,8 +45,8 @@ namespace krys::web
   public:
     /// @brief Reifies a transform list.
     /// @see https://drafts.css-houdini.org/css-typed-om/#reify-a-transform-list
-    KRYS_NODISCARD static ExceptionOr<Ref<CSSTransformValue>> Create(const css::TransformListValue &list,
-                                                                     Document &document) noexcept;
+    KRYS_NODISCARD static ExceptionOr<Ref<CSSTransformValue>>
+      Create(const css::specified::TransformList &list, Document &document) noexcept;
 
     /// @return A `TypeError` if @p transforms is empty.
     /// @see https://drafts.css-houdini.org/css-typed-om/#dom-csstransformvalue-csstransformvalue

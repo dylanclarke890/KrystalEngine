@@ -29,8 +29,10 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontWeight.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeDescription.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
@@ -43,36 +45,36 @@ namespace krys::web::style
     CSSValueConversion<css::computed::FontWeight>::operator()(BuilderState &state,
                                                               const css::Value &value) noexcept
   {
-    const auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
+    auto valueId = value.ValueId();
+    if (css::parse_property::IsSystemFontShorthand(valueId))
     {
+      return state.GetDocument()
+        .GetSettings()
+        .Values.SystemFonts[css::parse_property::LowerFontShorthand(valueId)]
+        .Weight;
+    }
+    auto weight = css::SpecifiedFrom<css::specified::FontWeight>(value);
+    if (!weight)
+    {
+      state.SetCurrentPropertyInvalidAtComputedValueTime();
       return css::keywords::Normal {};
     }
 
-    switch (auto valueID = primitiveValue->ValueId(); valueID)
-    {
-      case css::ValueId::Invalid:
-        return ConvertCSSValueToStyle<css::computed::FontWeight::Number>(state, *primitiveValue);
-      case css::ValueId::Normal: return css::keywords::Normal {};
-      case css::ValueId::Bold:   return css::keywords::Bold {};
-      case css::ValueId::Bolder:
+    return krys::SwitchOn(
+      *weight, [](css::keywords::Normal keyword) -> css::computed::FontWeight { return keyword; },
+      [](css::keywords::Bold keyword) -> css::computed::FontWeight { return keyword; },
+      [&](css::keywords::Bolder) -> css::computed::FontWeight
+      {
         return FontCascadeDescription::BolderWeight(
           state.ParentStyle().GetFontDescription().Selection.Weight);
-      case css::ValueId::Lighter:
+      },
+      [&](css::keywords::Lighter) -> css::computed::FontWeight
+      {
         return FontCascadeDescription::LighterWeight(
           state.ParentStyle().GetFontDescription().Selection.Weight);
-      default:
-        if (css::parse_property::IsSystemFontShorthand(valueID))
-        {
-          return state.GetDocument()
-            .GetSettings()
-            .Values.SystemFonts[css::parse_property::LowerFontShorthand(valueID)]
-            .Weight;
-        }
-
-        state.SetCurrentPropertyInvalidAtComputedValueTime();
-        return css::keywords::Normal {};
-    }
+      },
+      [&](const css::specified::FontWeightNumber &number) -> css::computed::FontWeight
+      { return ConvertToStyle(number, state); });
   }
 
   // MARK: Blending

@@ -29,6 +29,7 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridTemplateList.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
 namespace krys::web::css
@@ -39,7 +40,6 @@ namespace krys::web::css
   class TokenRange;
   class Value;
   using GridNamedAreaMapRow = SmallList<CSSOMString, 8uz>;
-  class GridLineNamesValue;
 
   namespace parse_property
   {
@@ -51,30 +51,22 @@ namespace krys::web::css
       Yes,
     };
 
-    enum TrackListType : uint8
-    {
-      GridTemplate,
-      GridTemplateNoRepeat,
-      GridAuto,
-    };
-
-    KRYS_NODISCARD bool IsGridBreadthIdent(ValueId) noexcept;
-
     // Parses a single <string> token from a <'grid-template-areas'> production.
     KRYS_NODISCARD Maybe<css::specified::GridNamedAreaMapRow>
       ConsumeUnresolvedGridTemplateAreasRow(TokenRange &tokens, PropertyParserState &state) noexcept;
 
-    KRYS_NODISCARD RefPtr<GridLineNamesValue>
+    KRYS_NODISCARD Maybe<css::specified::GridLineNames>
       ConsumeGridLineNames(TokenRange &tokens, PropertyParserState &state,
                            AllowEmpty allowEmpty = AllowEmpty::No) noexcept;
 
     KRYS_NODISCARD RefPtr<Value> ConsumeGridLine(TokenRange &tokens, PropertyParserState &state) noexcept;
 
-    KRYS_NODISCARD RefPtr<Value> ConsumeGridTrackSize(TokenRange &tokens,
-                                                      PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::GridTrackSize>
+      ConsumeGridTrackSize(TokenRange &tokens, PropertyParserState &state) noexcept;
 
-    KRYS_NODISCARD RefPtr<Value> ConsumeGridTrackList(TokenRange &tokens, PropertyParserState &state,
-                                                      TrackListType = TrackListType::GridAuto) noexcept;
+    /// @brief Parses a `grid-auto-columns` or `grid-auto-rows` value.
+    KRYS_NODISCARD RefPtr<Value> ConsumeGridAutoTracks(TokenRange &tokens,
+                                                       PropertyParserState &state) noexcept;
 
     KRYS_NODISCARD RefPtr<Value> ConsumeGridTemplatesRowsOrColumns(TokenRange &tokens,
                                                                    PropertyParserState &state) noexcept;

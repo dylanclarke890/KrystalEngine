@@ -1,7 +1,6 @@
 ﻿#include "Krystal.Web/Css/Modules/Grid/GridParsing.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
-#include "Krystal.Web/Css/Values/GridLineNamesValue.hpp"
 
 namespace krys::web::css::parse_property::tests
 {
@@ -10,16 +9,21 @@ namespace krys::web::css::parse_property::tests
 
   namespace
   {
-    template <TrackListType Type>
-    constexpr auto ConsumeTrackList = [](TokenRange &tokens, PropertyParserState &state)
+    /// @brief Wraps a consumer of part of a value as one of a whole one.
+    constexpr auto ConsumeOneTrackSize = [](TokenRange &tokens, PropertyParserState &state) -> RefPtr<Value>
     {
-      return ConsumeGridTrackList(tokens, state, Type);
+      auto size = ConsumeGridTrackSize(tokens, state);
+      return size ? TypedValue<css::specified::GridTrackSizes>::Create({krys::move(*size)})
+                  : RefPtr<Value> {};
     };
 
     template <AllowEmpty Allow>
     constexpr auto ConsumeLineNames = [](TokenRange &tokens, PropertyParserState &state) -> RefPtr<Value>
     {
-      return ConsumeGridLineNames(tokens, state, Allow);
+      auto names = ConsumeGridLineNames(tokens, state, Allow);
+      return names ? TypedValue<css::specified::GridTemplateList>::Create(
+                       css::specified::GridTrackList {krys::move(*names)})
+                   : RefPtr<Value> {};
     };
 
     Maybe<css::specified::GridNamedAreaMapRow> ConsumeRow(utf8_stringview css)
@@ -32,13 +36,6 @@ namespace krys::web::css::parse_property::tests
     }
   }
 
-  TEST_CASE("parse_property(IsGridBreadthIdent)", "[CSS][Properties][Consumers]")
-  {
-    CHECK(IsGridBreadthIdent(ValueId::MinContent));
-    CHECK(IsGridBreadthIdent(ValueId::Auto));
-    CHECK_FALSE(IsGridBreadthIdent(ValueId::FitContent));
-  }
-
   TEST_CASE("parse_property(ConsumeGridLine)", "[CSS][Properties][Consumers]")
   {
     CHECK(ConsumeToText(u8"auto", ConsumeGridLine) == "auto");
@@ -49,6 +46,11 @@ namespace krys::web::css::parse_property::tests
     CHECK(ConsumeToText(u8"span 2", ConsumeGridLine) == "span 2");
     CHECK(ConsumeToText(u8"span foo", ConsumeGridLine) == "span foo");
     CHECK(ConsumeToText(u8"2 span", ConsumeGridLine) == "span 2");
+    CHECK(ConsumeToText(u8"foo span", ConsumeGridLine) == "span foo");
+    // A span of 1 is the default, but only with a name.
+    CHECK(ConsumeToText(u8"span 1 foo", ConsumeGridLine) == "span foo");
+    CHECK(ConsumeToText(u8"span 1", ConsumeGridLine) == "span 1");
+    CHECK(ConsumeToText(u8"1 foo", ConsumeGridLine) == "1 foo");
     CHECK(ConsumeToText(u8"span foo 2", ConsumeGridLine) == "span 2 foo");
 
     CHECK(ConsumeToText(u8"0", ConsumeGridLine) == "<null>");
@@ -61,22 +63,22 @@ namespace krys::web::css::parse_property::tests
 
   TEST_CASE("parse_property(ConsumeGridTrackSize)", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"auto", ConsumeGridTrackSize) == "auto");
-    CHECK(ConsumeToText(u8"min-content", ConsumeGridTrackSize) == "min-content");
-    CHECK(ConsumeToText(u8"10px", ConsumeGridTrackSize) == "10px");
-    CHECK(ConsumeToText(u8"25%", ConsumeGridTrackSize) == "25%");
-    CHECK(ConsumeToText(u8"1fr", ConsumeGridTrackSize) == "1fr");
-    CHECK(ConsumeToText(u8"2FR", ConsumeGridTrackSize) == "2fr");
-    CHECK(ConsumeToText(u8"minmax(10px, 1fr)", ConsumeGridTrackSize) == "minmax(10px, 1fr)");
-    CHECK(ConsumeToText(u8"minmax(auto, max-content)", ConsumeGridTrackSize) == "minmax(auto, max-content)");
-    CHECK(ConsumeToText(u8"fit-content(100px)", ConsumeGridTrackSize) == "fit-content(100px)");
+    CHECK(ConsumeToText(u8"auto", ConsumeOneTrackSize) == "auto");
+    CHECK(ConsumeToText(u8"min-content", ConsumeOneTrackSize) == "min-content");
+    CHECK(ConsumeToText(u8"10px", ConsumeOneTrackSize) == "10px");
+    CHECK(ConsumeToText(u8"25%", ConsumeOneTrackSize) == "25%");
+    CHECK(ConsumeToText(u8"1fr", ConsumeOneTrackSize) == "1fr");
+    CHECK(ConsumeToText(u8"2FR", ConsumeOneTrackSize) == "2fr");
+    CHECK(ConsumeToText(u8"minmax(10px, 1fr)", ConsumeOneTrackSize) == "minmax(10px, 1fr)");
+    CHECK(ConsumeToText(u8"minmax(auto, max-content)", ConsumeOneTrackSize) == "minmax(auto, max-content)");
+    CHECK(ConsumeToText(u8"fit-content(100px)", ConsumeOneTrackSize) == "fit-content(100px)");
 
-    CHECK(ConsumeToText(u8"-1fr", ConsumeGridTrackSize) == "<null>");
-    CHECK(ConsumeToText(u8"-1px", ConsumeGridTrackSize) == "<null>");
-    CHECK(ConsumeToText(u8"minmax(1fr, 10px)", ConsumeGridTrackSize) == "<null>");
-    CHECK(ConsumeToText(u8"minmax(10px)", ConsumeGridTrackSize) == "<null>");
-    CHECK(ConsumeToText(u8"fit-content(auto)", ConsumeGridTrackSize) == "<null>");
-    CHECK(ConsumeToText(u8"none", ConsumeGridTrackSize) == "<null>");
+    CHECK(ConsumeToText(u8"-1fr", ConsumeOneTrackSize) == "<null>");
+    CHECK(ConsumeToText(u8"-1px", ConsumeOneTrackSize) == "<null>");
+    CHECK(ConsumeToText(u8"minmax(1fr, 10px)", ConsumeOneTrackSize) == "<null>");
+    CHECK(ConsumeToText(u8"minmax(10px)", ConsumeOneTrackSize) == "<null>");
+    CHECK(ConsumeToText(u8"fit-content(auto)", ConsumeOneTrackSize) == "<null>");
+    CHECK(ConsumeToText(u8"none", ConsumeOneTrackSize) == "<null>");
   }
 
   TEST_CASE("parse_property(ConsumeGridLineNames)", "[CSS][Properties][Consumers]")
@@ -89,9 +91,9 @@ namespace krys::web::css::parse_property::tests
     CHECK(ConsumeToText(u8"a", ConsumeLineNames<AllowEmpty::No>) == "<null>");
   }
 
-  TEST_CASE("parse_property(ConsumeGridTrackList)", "[CSS][Properties][Consumers]")
+  TEST_CASE("parse_property(ConsumeGridTemplatesRowsOrColumns track lists)", "[CSS][Properties][Consumers]")
   {
-    auto consume = ConsumeTrackList<TrackListType::GridTemplate>;
+    auto consume = ConsumeGridTemplatesRowsOrColumns;
     CHECK(ConsumeToText(u8"10px 1fr", consume) == "10px 1fr");
     CHECK(ConsumeToText(u8"[a] 10px [b c] 1fr [d]", consume) == "[a] 10px [b c] 1fr [d]");
     CHECK(ConsumeToText(u8"repeat(2, 10px [a])", consume) == "repeat(2, 10px [a])");
@@ -111,25 +113,23 @@ namespace krys::web::css::parse_property::tests
     CHECK(ConsumeToText(u8"[a]", consume) == "<null>");
 
     // Other track list types.
-    CHECK(ConsumeToText(u8"10px auto", ConsumeTrackList<TrackListType::GridAuto>) == "10px auto");
-    CHECK(ConsumeToText(u8"[a] 10px", ConsumeTrackList<TrackListType::GridAuto>) == "<null>");
-    CHECK(ConsumeToText(u8"10px [a]", ConsumeTrackList<TrackListType::GridAuto>) == "<null>");
-    CHECK(ConsumeToText(u8"[a] 10px", ConsumeTrackList<TrackListType::GridTemplateNoRepeat>) == "[a] 10px");
-    CHECK(ConsumeToText(u8"repeat(2, 10px)", ConsumeTrackList<TrackListType::GridTemplateNoRepeat>)
-          == "<null>");
-    CHECK(ConsumeToText(u8"subgrid", ConsumeTrackList<TrackListType::GridAuto>) == "<null>");
+    CHECK(ConsumeToText(u8"10px auto", ConsumeGridAutoTracks) == "10px auto");
+    CHECK(ConsumeToText(u8"[a] 10px", ConsumeGridAutoTracks) == "<null>");
+    CHECK(ConsumeToText(u8"10px [a]", ConsumeGridAutoTracks) == "<partial>");
+    CHECK(ConsumeToText(u8"subgrid", ConsumeGridAutoTracks) == "<null>");
   }
 
-  TEST_CASE("parse_property(ConsumeGridTrackList repeat clamping)", "[CSS][Properties][Consumers]")
+  TEST_CASE("parse_property(ConsumeGridTemplatesRowsOrColumns repeat clamping)",
+            "[CSS][Properties][Consumers]")
   {
     // Integer repetitions are clamped so the total number of tracks stays within the grid's limit.
-    CHECK(ConsumeToText(u8"repeat(99999999, 10px 20px)", ConsumeTrackList<TrackListType::GridTemplate>)
+    CHECK(ConsumeToText(u8"repeat(99999999, 10px 20px)", ConsumeGridTemplatesRowsOrColumns)
           == "repeat(500000, 10px 20px)");
   }
 
-  TEST_CASE("parse_property(ConsumeGridTrackList subgrid)", "[CSS][Properties][Consumers]")
+  TEST_CASE("parse_property(ConsumeGridTemplatesRowsOrColumns subgrid)", "[CSS][Properties][Consumers]")
   {
-    auto consume = ConsumeTrackList<TrackListType::GridTemplate>;
+    auto consume = ConsumeGridTemplatesRowsOrColumns;
     CHECK(ConsumeToText(u8"subgrid", consume) == "subgrid");
     CHECK(ConsumeToText(u8"subgrid [a] [] [b c]", consume) == "subgrid [a] [] [b c]");
     CHECK(ConsumeToText(u8"subgrid repeat(2, [a] [b])", consume) == "subgrid repeat(2, [a] [b])");

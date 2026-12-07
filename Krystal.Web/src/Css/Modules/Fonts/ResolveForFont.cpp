@@ -38,7 +38,6 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesEvaluateCalc.hpp"
-#include "Krystal.Web/Css/Values/FontStyleWithAngleValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
@@ -101,34 +100,6 @@ namespace krys::web::style
   {
     return NormalizedFontItalicValue(Downcast<css::PrimitiveValue>(value).ResolveAsAngle<float>(
       css::ToLengthConversionData::WithoutElement()));
-  }
-
-  Maybe<FontSelectionValue>
-    FontStyleAngleFromCSSFontStyleWithAngleValueDeprecated(const css::FontStyleWithAngleValue &value) noexcept
-  {
-    if (css::RequiresConversionData(value.GetObliqueAngle()))
-    {
-      return null;
-    }
-    return FontSelectionValue {
-      static_cast<float>(ConvertToStyleNoConversionDataRequired(value.GetObliqueAngle()).Value)};
-  }
-
-  Maybe<FontSelectionValue> FontStyleFromCSSValueDeprecated(const css::Value &value) noexcept
-  {
-    if (const auto *fontStyleValue = DynamicDowncast<css::FontStyleWithAngleValue>(value))
-    {
-      return FontStyleAngleFromCSSFontStyleWithAngleValueDeprecated(*fontStyleValue);
-    }
-
-    auto valueID = value.ValueId();
-    if (valueID == css::ValueId::Normal)
-    {
-      return null;
-    }
-
-    krys_debug_assert(valueID == css::ValueId::Italic || valueID == css::ValueId::Oblique);
-    return ItalicValue();
   }
 
   static FontSelectionValue

@@ -25,9 +25,12 @@
 #include "Krystal.Web/Css/Modules/Transforms/Computed/Rotate.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Specified/Rotate.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::css::computed
@@ -50,67 +53,50 @@ namespace krys::web::style
     CSSValueConversion<css::computed::Rotate>::operator()(BuilderState &state,
                                                           const css::Value &value) noexcept
   {
-    // https://drafts.csswg.org/css-transforms-2/#propdef-rotate
-    // none | <angle> | [ x | y | z | <number>{3} ] && <angle>
-
-    if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
+    auto rotate = css::SpecifiedFrom<css::specified::Rotate>(value);
+    if (!rotate)
     {
-      krys_debug_assert(primitiveValue->ValueId() == css::ValueId::None);
+      state.SetCurrentPropertyInvalidAtComputedValueTime();
       return css::keywords::None {};
     }
 
-    auto list = RequiredListDowncast<css::ValueList, css::PrimitiveValue>(state, value);
-    if (!list)
-    {
-      return css::keywords::None {};
-    }
-
-    // Only an angle was specified.
-    if (list->size() == 1)
+    using css::computed::Rotate;
+    using Type = css::computed::TransformFunctionType;
+    auto rotation = [&](css::computed::Number<> x, css::computed::Number<> y, css::computed::Number<> z,
+                        const css::specified::Angle<> &angle, Type type) -> Rotate
     {
       return css::computed::TransformFunction(
-        css::computed::RotateFunction {0, 0, 1,
-                                       ConvertCSSValueToStyle<css::computed::Angle<>>(state, (*list)[0])},
-        css::computed::TransformFunctionType::Rotate);
-    }
-
-    // An axis identifier and angle were specified.
-    if (list->size() == 2)
-    {
-      auto axis = (*list)[0].ValueId();
-      auto angle = ConvertCSSValueToStyle<css::computed::Angle<>>(state, (*list)[1]);
-
-      switch (axis)
+        css::computed::RotateFunction {x, y, z, ConvertToStyle(angle, state)}, type);
+    };
+    return krys::SwitchOn(
+      *rotate, [](css::keywords::None keyword) -> Rotate { return keyword; },
+      [&](const css::specified::Angle<> &angle) -> Rotate
+      { return rotation(0_css_number, 0_css_number, 1_css_number, angle, Type::Rotate); },
+      [&](const css::SpaceSeparatedTuple<css::keywords::X, css::specified::Angle<>> &x) -> Rotate
+      { return rotation(1_css_number, 0_css_number, 0_css_number, get<1>(x), Type::RotateX); },
+      [&](const css::SpaceSeparatedTuple<css::keywords::Y, css::specified::Angle<>> &y) -> Rotate
+      { return rotation(0_css_number, 1_css_number, 0_css_number, get<1>(y), Type::RotateY); },
+      [&](const auto &vector) -> Rotate
       {
-        case css::ValueId::X:
-          return css::computed::TransformFunction(
-            css::computed::RotateFunction {1_css_number, 0_css_number, 0_css_number, angle},
-            css::computed::TransformFunctionType::RotateX);
-        case css::ValueId::Y:
-          return css::computed::TransformFunction(
-            css::computed::RotateFunction {0_css_number, 1_css_number, 0_css_number, angle},
-            css::computed::TransformFunctionType::RotateY);
-        case css::ValueId::Z:
-          return css::computed::TransformFunction(
-            css::computed::RotateFunction {0_css_number, 0_css_number, 1_css_number, angle},
-            css::computed::TransformFunctionType::RotateZ);
-        default: break;
-      }
-      krys_debug_assert_msg(false, "Unreachable");
-      return css::computed::TransformFunction(css::computed::RotateFunction {0, 0, 1, angle},
-                                              css::computed::TransformFunctionType::Rotate);
-    }
+        return rotation(ConvertToStyle(get<0>(vector), state), ConvertToStyle(get<1>(vector), state),
+                        ConvertToStyle(get<2>(vector), state), get<3>(vector), Type::Rotate3D);
+      });
+  }
 
-    krys_debug_assert(list->size() == 4);
-
-    // An axis vector and angle were specified.
-    auto x = ConvertCSSValueToStyle<css::computed::Number<>>(state, (*list)[0]);
-    auto y = ConvertCSSValueToStyle<css::computed::Number<>>(state, (*list)[1]);
-    auto z = ConvertCSSValueToStyle<css::computed::Number<>>(state, (*list)[2]);
-    auto angle = ConvertCSSValueToStyle<css::computed::Angle<>>(state, (*list)[3]);
-
-    return css::computed::TransformFunction(css::computed::RotateFunction {x, y, z, angle},
-                                            css::computed::TransformFunctionType::Rotate3D);
+  Ref<css::Value>
+    CSSValueCreation<css::computed::Rotate>::operator()(css::ValuePool &, const RenderStyle &style,
+                                                        const css::computed::Rotate &value) noexcept
+  {
+    using css::specified::Rotate;
+    return krys::SwitchOn(
+      value, [](css::keywords::None keyword) -> Ref<css::Value>
+      { return css::TypedValue<Rotate>::Create(Rotate {keyword}); },
+      [&](const css::computed::Rotate::Function &function) -> Ref<css::Value>
+      {
+        return krys::SwitchOn(
+          function, [&](const auto &alternative) -> Ref<css::Value>
+          { return css::TypedValue<Rotate>::Create(Rotate {ConvertToCSS(alternative, style)}); });
+      });
   }
 
   // MARK: - Blending

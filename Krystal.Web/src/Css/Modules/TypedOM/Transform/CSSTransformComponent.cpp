@@ -29,7 +29,6 @@
 
 #include "Krystal.Web/Css/Modules/TypedOM/Transform/CSSTransformComponent.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSStyleValueFactory.hpp"
-#include "Krystal.Web/Css/Values/FunctionValue.hpp"
 
 namespace krys::web
 {
@@ -43,23 +42,51 @@ namespace krys::web
   }
 
   ExceptionOr<List<Ref<CSSNumericValue>>>
-    CSSTransformComponent::ReifyArguments(const css::FunctionValue &function, Document &document) noexcept
+    CSSTransformComponent::ReifyArguments(const css::specified::TransformFunction &function,
+                                          Document &document) noexcept
   {
     List<Ref<CSSNumericValue>> arguments;
-    for (const auto &argument : function)
+    bool areNumeric = true;
+    auto reify = [&](const auto &argument)
     {
-      auto value = CSSStyleValueFactory::ReifyValue(document, argument, {});
-      if (value.HasException())
-      {
-        return value.ReleaseException();
-      }
-      auto styleValue = value.ReleaseValue();
-      auto *numericValue = DynamicDowncast<CSSNumericValue>(*styleValue);
+      auto number = css::detail::TypedNumber(argument);
+      auto value = number ? CSSStyleValueFactory::ReifyValue(document, *number, {})
+                          : ExceptionOr<Ref<CSSStyleValue>> {Exception {ExceptionCode::TypeError}};
+      auto styleValue = value.HasException() ? nullptr : RefPtr<CSSStyleValue> {value.ReleaseValue()};
+      auto *numericValue = DynamicDowncast<CSSNumericValue>(styleValue.get());
       if (!numericValue)
       {
-        return Exception {ExceptionCode::TypeError};
+        areNumeric = false;
+        return;
       }
       arguments.push_back(ShareRef(*numericValue));
+    };
+    auto reifyOptional = krys::CreateVisitor(
+      [&]<typename T>(const Maybe<T> &argument)
+      {
+        if (argument)
+        {
+          reify(*argument);
+        }
+      },
+      [&](const auto &argument) { reify(argument); });
+    krys::SwitchOn(function,
+                   [&](const auto &alternative)
+                   {
+                     const auto &parameters = alternative.Parameters;
+                     if constexpr (css::TupleLike<remove_cvref_t<decltype(parameters)>>)
+                     {
+                       krys::apply([&](const auto &...argument) { (reifyOptional(argument), ...); },
+                                   parameters);
+                     }
+                     else
+                     {
+                       reify(parameters);
+                     }
+                   });
+    if (!areNumeric)
+    {
+      return Exception {ExceptionCode::TypeError};
     }
     return arguments;
   }

@@ -45,17 +45,16 @@ namespace krys::web::css
 
   namespace parse_property
   {
-    // MARK: <rotate3d()> consuming (Value)
-    KRYS_NODISCARD RefPtr<Value> ConsumeRotate3dFunction(TokenRange &tokens,
-                                                         PropertyParserState &state) noexcept;
-
-    // MARK: <translate()> consuming (Value)
-    KRYS_NODISCARD RefPtr<Value> ConsumeTranslateFunction(TokenRange &tokens,
+    // MARK: <transform-function> consuming (Value)
+    KRYS_NODISCARD RefPtr<Value> ConsumeTransformFunction(TokenRange &tokens,
                                                           PropertyParserState &state) noexcept;
 
-    // MARK: <translate3d()> consuming (Value)
-    KRYS_NODISCARD RefPtr<Value> ConsumeTranslate3dFunction(TokenRange &tokens,
-                                                            PropertyParserState &state) noexcept;
+    // MARK: <transform-list> consuming (Value)
+    KRYS_NODISCARD RefPtr<Value> ConsumeTransformList(TokenRange &tokens,
+                                                      PropertyParserState &state) noexcept;
+
+    // MARK: <'transform'> consuming (Value)
+    KRYS_NODISCARD RefPtr<Value> ConsumeTransform(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // MARK: <'translate'> consuming (Value)
     KRYS_NODISCARD RefPtr<Value> ConsumeTranslate(TokenRange &tokens, PropertyParserState &state) noexcept;

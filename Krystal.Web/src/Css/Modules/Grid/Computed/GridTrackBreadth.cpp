@@ -35,17 +35,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-  css::computed::GridTrackBreadth CSSValueConversion<css::computed::GridTrackBreadth>::operator()(
-    BuilderState &state, const css::PrimitiveValue &primitiveValue) noexcept
-  {
-    if (primitiveValue.IsFlex())
-    {
-      return ConvertCSSValueToStyle<css::computed::Flex<css::NonNegative>>(state, primitiveValue);
-    }
-    return ConvertCSSValueToStyle<css::computed::GridTrackBreadthLength>(state, primitiveValue);
-  }
-
   // MARK: - Blending
   css::computed::GridTrackBreadth
     Blending<css::computed::GridTrackBreadth>::Blend(const css::computed::GridTrackBreadth &from,

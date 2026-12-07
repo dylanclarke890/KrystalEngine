@@ -32,6 +32,7 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/Computed/TransformFunctions.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -40,9 +41,25 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::TransformFunction>
+  struct ToStyle<css::specified::TransformFunction>
   {
-    KRYS_NODISCARD css::computed::TransformFunction operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::TransformFunction operator()(const css::specified::TransformFunction &,
+                                                               const BuilderState &) noexcept;
+  };
+
+  template <>
+  struct ToCSS<css::computed::TransformFunction>
+  {
+    KRYS_NODISCARD css::specified::TransformFunction operator()(const css::computed::TransformFunction &,
+                                                                const RenderStyle &) noexcept;
+  };
+
+  /// @brief A `matrix()`, or a `matrix3d()` if it isn't affine.
+  template <>
+  struct ToCSS<TransformationMatrix>
+  {
+    KRYS_NODISCARD css::specified::TransformFunction operator()(const TransformationMatrix &,
+                                                                const RenderStyle &) noexcept;
   };
 
   template <>
@@ -50,13 +67,6 @@ namespace krys::web::style
   {
     KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
                                               const css::computed::TransformFunction &) noexcept;
-  };
-
-  template <>
-  struct CSSValueCreation<TransformationMatrix>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const TransformationMatrix &) noexcept;
   };
 
   // MARK: - Serialization

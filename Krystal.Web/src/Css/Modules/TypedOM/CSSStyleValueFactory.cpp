@@ -42,6 +42,7 @@
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextShadowProperty.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSImageValue.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSKeywordValue.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnitValue.hpp"
@@ -54,7 +55,6 @@
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Css/Values/TransformListValue.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
@@ -66,18 +66,6 @@ namespace krys::web
     KRYS_NODISCARD Ref<CSSStyleValue> ReifyKeyword(css::ValueId keyword) noexcept
     {
       return CSSKeywordValue::RectifyKeywordish(CSSOMString(ToString(keyword)));
-    }
-
-    /// @brief Whether a list value of @p property may be reified as its only item. The parser represents
-    /// some values that aren't lists as lists, which the Typed OM doesn't treat as lists.
-    KRYS_NODISCARD bool MayConvertValueListToSingleValue(Maybe<css::PropertyId> property) noexcept
-    {
-      if (!property)
-      {
-        return true;
-      }
-      return *property != css::PropertyId::GridRowStart && *property != css::PropertyId::GridRowEnd
-             && *property != css::PropertyId::GridColumnStart && *property != css::PropertyId::GridColumnEnd;
     }
 
     /// @brief Reifies @p value as a `CSSUnitValue`, if it's a number, percentage or dimension.
@@ -342,9 +330,11 @@ namespace krys::web
         [&](css::GlobalKeyword keyword) -> ExceptionOr<Ref<CSSStyleValue>>
         { return ReifyKeyword(css::ToValueId(keyword)); });
     }
-    else if (const auto *transformList = DynamicDowncast<css::TransformListValue>(value))
+    else if (const auto *transform = DynamicDowncast<css::TypedValue<css::specified::Transform>>(value))
     {
-      auto transformValue = CSSTransformValue::Create(*transformList, document);
+      // `none` was reified as a keyword.
+      auto transformValue =
+        CSSTransformValue::Create(std::get<css::specified::TransformList>(transform->Get()), document);
       if (transformValue.HasException())
       {
         return transformValue.ReleaseException();
@@ -372,8 +362,7 @@ namespace krys::web
       {
         return Exception {ExceptionCode::TypeError};
       }
-      if ((valueList->size() == 1 && MayConvertValueListToSingleValue(property))
-          || (property && css::IsListValuedProperty(*property)))
+      if (valueList->size() == 1 || (property && css::IsListValuedProperty(*property)))
       {
         return ReifyValue(document, (*valueList)[0], property);
       }

@@ -320,7 +320,7 @@ namespace krys::web::css
     void operator()(StringBuilder &builder, const SerialisationContext &context,
                     const FunctionNotation<Name, CSSType> &value, Rest &&...rest) noexcept
     {
-      builder.Append(ToLower(value.Name));
+      builder.Append(ToString(value.Name));
       builder.Append(u8'(');
       Serialise(builder, context, value.Parameters, std::forward<Rest>(rest)...);
       builder.Append(u8')');

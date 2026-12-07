@@ -56,8 +56,8 @@ namespace krys::web
                                                          CSSMatrixComponentOptions options = {}) noexcept;
 
     /// @brief Reifies a `matrix()` or `matrix3d()` function.
-    KRYS_NODISCARD static ExceptionOr<Ref<CSSMatrixComponent>> Create(const css::FunctionValue &function,
-                                                                      Document &document) noexcept;
+    KRYS_NODISCARD static ExceptionOr<Ref<CSSMatrixComponent>>
+      Create(const css::specified::TransformFunction &function, Document &document) noexcept;
 
     ~CSSMatrixComponent() noexcept override;
 
@@ -78,7 +78,7 @@ namespace krys::web
       return CSSTransformType::MatrixComponent;
     }
 
-    KRYS_NODISCARD RefPtr<css::Value> ToCSSValue() const noexcept final;
+    KRYS_NODISCARD Maybe<css::specified::TransformFunction> ToSpecified() const noexcept final;
 
   private:
     CSSMatrixComponent(const DOMMatrixReadOnly &matrix, bool is2D) noexcept;

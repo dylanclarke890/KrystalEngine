@@ -93,7 +93,7 @@ namespace krys::web::style
       return {};
     }
     return krys::SwitchOn(
-      typed->Get().Value,
+      typed->Get().Value, [](css::keywords::None) { return css::computed::PositionTryFallback {}; },
       [&](const css::specified::TryRuleAndTactics &fallback)
       {
         css::computed::PositionTryFallback result;

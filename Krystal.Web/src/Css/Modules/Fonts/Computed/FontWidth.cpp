@@ -27,8 +27,10 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontWidth.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
@@ -38,34 +40,22 @@ namespace krys::web::style
     CSSValueConversion<css::computed::FontWidth>::operator()(BuilderState &state,
                                                              const css::Value &value) noexcept
   {
-    const auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
+    // The `font` shorthand's system fonts are the keyword until now.
+    if (css::parse_property::IsSystemFontShorthand(value.ValueId()))
     {
       return css::keywords::Normal {};
     }
-
-    switch (auto valueID = primitiveValue->ValueId(); valueID)
+    auto width = css::SpecifiedFrom<css::specified::FontWidth>(value);
+    if (!width)
     {
-      case css::ValueId::Invalid:
-        return ConvertCSSValueToStyle<css::computed::FontWidth::Percentage>(state, *primitiveValue);
-      case css::ValueId::UltraCondensed: return css::keywords::UltraCondensed {};
-      case css::ValueId::ExtraCondensed: return css::keywords::ExtraCondensed {};
-      case css::ValueId::Condensed:      return css::keywords::Condensed {};
-      case css::ValueId::SemiCondensed:  return css::keywords::SemiCondensed {};
-      case css::ValueId::Normal:         return css::keywords::Normal {};
-      case css::ValueId::SemiExpanded:   return css::keywords::SemiExpanded {};
-      case css::ValueId::Expanded:       return css::keywords::Expanded {};
-      case css::ValueId::ExtraExpanded:  return css::keywords::ExtraExpanded {};
-      case css::ValueId::UltraExpanded:  return css::keywords::UltraExpanded {};
-      default:
-        if (css::parse_property::IsSystemFontShorthand(valueID))
-        {
-          return css::keywords::Normal {};
-        }
-
-        state.SetCurrentPropertyInvalidAtComputedValueTime();
-        return css::keywords::Normal {};
+      state.SetCurrentPropertyInvalidAtComputedValueTime();
+      return css::keywords::Normal {};
     }
+
+    return krys::SwitchOn(
+      *width, [&](const css::specified::Percentage<css::NonNegative> &percentage) -> css::computed::FontWidth
+      { return ConvertToStyle(percentage, state); },
+      [](css::specified::PrimitiveKeyword auto keyword) -> css::computed::FontWidth { return keyword; });
   }
 
   // MARK: Blending

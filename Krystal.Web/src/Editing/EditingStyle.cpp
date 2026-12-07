@@ -37,11 +37,16 @@
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/ResolveForFont.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontFamilies.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontSize.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontStyle.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontWeight.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextDecorationLine.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
-#include "Krystal.Web/Css/Values/FontStyleWithAngleValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
@@ -174,36 +179,63 @@ namespace krys::web
       return computedStyle.PropertyValue(propertyID);
     }
 
+    /// @brief The angle @p value, a `font-style`, gives `oblique`, or null if it doesn't give one (0 if it
+    /// depends on the element).
+    KRYS_NODISCARD Maybe<FontSelectionValue> FontObliqueAngleOf(const css::Value &value) noexcept
+    {
+      auto fontStyle = css::SpecifiedFrom<css::specified::FontStyle>(value);
+      const auto *oblique =
+        fontStyle ? std::get_if<css::specified::FontObliqueWithAngle>(&*fontStyle) : nullptr;
+      if (!oblique)
+      {
+        return null;
+      }
+      const auto &angle = get<1>(*oblique);
+      if (css::RequiresConversionData(angle))
+      {
+        return NormalItalicValue();
+      }
+      return FontSelectionValue {
+        static_cast<float>(style::ConvertToStyleNoConversionDataRequired(angle).Value)};
+    }
+
+    /// @brief The number @p value, a `font-weight`, is, or null if it isn't one.
+    KRYS_NODISCARD Maybe<FontSelectionValue> FontWeightNumberOf(const css::Value &value) noexcept
+    {
+      auto fontWeight = css::SpecifiedFrom<css::specified::FontWeight>(value);
+      const auto *number = fontWeight ? std::get_if<css::specified::FontWeightNumber>(&*fontWeight) : nullptr;
+      if (!number || css::RequiresConversionData(*number))
+      {
+        return null;
+      }
+      return FontSelectionValue {
+        static_cast<float>(style::ConvertToStyleNoConversionDataRequired(*number).Value)};
+    }
+
     // This synthesizes ValueId::Bold and ValueId::Italic when appropriate, and never returns
     // ValueId::Oblique.
     template <typename T>
     KRYS_NODISCARD ValueId IdentifierForStyleProperty(T &style, PropertyId propertyID) noexcept
     {
       RefPtr<css::Value> value = ExtractPropertyValue(style, propertyID);
-      if (auto *fontStyleValue = DynamicDowncast<css::FontStyleWithAngleValue>(value.get()))
-      {
-        krys_debug_assert(propertyID == PropertyId::FontStyle);
-        auto resolvedAngle = style::FontStyleAngleFromCSSFontStyleWithAngleValueDeprecated(*fontStyleValue);
-        if (!resolvedAngle)
-        {
-          return ValueId::Normal;
-        }
-        return *resolvedAngle >= ItalicThreshold() ? ValueId::Italic : ValueId::Normal;
-      }
-      if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value.get()))
-      {
-        if (propertyID == PropertyId::FontWeight && primitiveValue->IsNumber()
-            && primitiveValue->template ResolveAsNumber<float>(css::ToLengthConversionData::WithoutElement())
-                 >= static_cast<float>(BoldThreshold()))
-        {
-          return ValueId::Bold;
-        }
-      }
       if (!value)
       {
         return ValueId::Invalid;
       }
-      // Keyword-only properties' keywords are typed values.
+      if (propertyID == PropertyId::FontStyle)
+      {
+        if (auto angle = FontObliqueAngleOf(*value))
+        {
+          return *angle >= ItalicThreshold() ? ValueId::Italic : ValueId::Normal;
+        }
+      }
+      if (propertyID == PropertyId::FontWeight)
+      {
+        if (auto weight = FontWeightNumberOf(*value); weight && *weight >= BoldThreshold())
+        {
+          return ValueId::Bold;
+        }
+      }
       auto identifier = value->ValueId();
       if (identifier == ValueId::Oblique)
       {
@@ -219,7 +251,7 @@ namespace krys::web
       UseLegacyFontSizeOnlyIfPixelValuesMatch,
     };
 
-    KRYS_NODISCARD int32 LegacyFontSizeFromCSSValue(Document &document, css::PrimitiveValue *value,
+    KRYS_NODISCARD int32 LegacyFontSizeFromCSSValue(Document &document, const css::Value &value,
                                                     bool shouldUseFixedFontDefaultSize,
                                                     LegacyFontSizeMode mode) noexcept;
 
@@ -369,35 +401,11 @@ namespace krys::web
   {
     KRYS_NODISCARD bool FontWeightValueIsBold(const css::Value &fontWeight) noexcept
     {
-      auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(fontWeight);
-      if (!primitiveValue)
+      if (auto number = FontWeightNumberOf(fontWeight))
       {
-        return false;
+        return *number >= BoldThreshold();
       }
-
-      auto valueID = primitiveValue->ValueId();
-
-      if (css::IsGlobalKeyword(valueID))
-      {
-        return false;
-      }
-
-      switch (valueID)
-      {
-        case ValueId::Normal: return false;
-        case ValueId::Bold:   return true;
-        case ValueId::Bolder: return false;
-        default:              break;
-      }
-
-      if (css::parse_property::IsSystemFontShorthand(valueID))
-      {
-        return false;
-      }
-
-      krys_debug_assert(primitiveValue->IsNumber());
-      return primitiveValue->ResolveAsNumber<float>(css::ToLengthConversionData::WithoutElement())
-             >= static_cast<float>(BoldThreshold());
+      return fontWeight.ValueId() == ValueId::Bold;
     }
   }
 
@@ -1738,17 +1746,15 @@ namespace krys::web
   {
     KRYS_NODISCARD DOMString LoneFontFamilyName(const css::Value &value) noexcept
     {
-      if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-      {
-        return primitiveValue->StringValue();
-      }
-      auto *list = DynamicDowncast<css::ValueList>(value);
-      if (!list || list->size() != 1)
+      const auto *families = DynamicDowncast<css::TypedValue<css::specified::FontFamilies>>(value);
+      if (!families || families->Get().size() != 1)
       {
         return {};
       }
-      auto *item = DynamicDowncast<css::PrimitiveValue>(&(*list)[0]);
-      return item ? item->StringValue() : DOMString();
+      return krys::SwitchOn(
+        *families->Get().begin(), [](const css::specified::FontFamilyName &name)
+        { return name.Value.ToString(); }, [](css::specified::PrimitiveKeyword auto keyword)
+        { return DOMString(css::ToString(keyword.Value)); });
     }
   }
 
@@ -2071,12 +2077,11 @@ namespace krys::web
   int32 EditingStyle::LegacyFontSize(Document &document) const noexcept
   {
     auto cssValue = _mutableStyle->GetPropertyCSSValue(PropertyId::FontSize);
-    auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(cssValue.get());
-    if (!primitiveValue)
+    if (!cssValue)
     {
       return 0;
     }
-    return LegacyFontSizeFromCSSValue(document, primitiveValue, _shouldUseFixedDefaultFontSize,
+    return LegacyFontSizeFromCSSValue(document, *cssValue, _shouldUseFixedDefaultFontSize,
                                       LegacyFontSizeMode::AlwaysUseLegacyFontSize);
   }
 
@@ -2117,9 +2122,9 @@ namespace krys::web
       return false;
     }
 
-    auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(*fontStyle);
-    auto keyword = primitiveValue ? primitiveValue->ValueId() : ValueId::Oblique;
-    return keyword == ValueId::Oblique || keyword == ValueId::Italic;
+    auto keyword = fontStyle->ValueId();
+    return keyword == ValueId::Oblique || keyword == ValueId::Italic
+           || FontObliqueAngleOf(*fontStyle).has_value();
   }
 
   bool EditingStyle::WebkitTextDecorationsInEffectIsUnderline() noexcept
@@ -2516,14 +2521,9 @@ namespace krys::web
 
     if (RefPtr<css::Value> fontSize = style.GetPropertyCSSValue(PropertyId::FontSize))
     {
-      auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(*fontSize);
-      if (!primitiveValue)
-      {
-        (void)style.RemoveProperty(PropertyId::FontSize); // Can't make sense of the number. Put no font size.
-      }
-      else if (int32 legacyFontSize =
-                 LegacyFontSizeFromCSSValue(document, primitiveValue, shouldUseFixedFontDefaultSize,
-                                            LegacyFontSizeMode::UseLegacyFontSizeOnlyIfPixelValuesMatch))
+      if (int32 legacyFontSize =
+            LegacyFontSizeFromCSSValue(document, *fontSize, shouldUseFixedFontDefaultSize,
+                                       LegacyFontSizeMode::UseLegacyFontSizeOnlyIfPixelValuesMatch))
       {
         _applyFontSize = DOMString(reinterpret_cast<const char8_t *>(std::to_string(legacyFontSize).c_str()));
         (void)style.RemoveProperty(PropertyId::FontSize);
@@ -2613,17 +2613,30 @@ namespace krys::web
       return ExtractPropertiesNotIn(styleWithRedundantProperties, baseStyle);
     }
 
-    KRYS_NODISCARD bool IsCSSValueLength(css::PrimitiveValue *value) noexcept
-    {
-      return value->IsFontIndependentLength();
-    }
-
-    int32 LegacyFontSizeFromCSSValue(Document &document, css::PrimitiveValue *value,
+    int32 LegacyFontSizeFromCSSValue(Document &document, const css::Value &value,
                                      bool shouldUseFixedFontDefaultSize, LegacyFontSizeMode mode) noexcept
     {
-      if (IsCSSValueLength(value))
+      auto fontSize = css::SpecifiedFrom<css::specified::FontSize>(value);
+      const auto *length =
+        fontSize ? std::get_if<css::specified::LengthPercentage<css::NonNegative>>(&*fontSize) : nullptr;
+      if (length)
       {
-        int32 pixelFontSize = value->ResolveAsLength<int32>(css::ToLengthConversionData::WithoutElement());
+        // Only a length that doesn't depend on fonts has a size here.
+        auto dependencies = css::CollectComputedStyleDependencies(*length);
+        if (!dependencies.Properties.empty() || !dependencies.RootProperties.empty())
+        {
+          return 0;
+        }
+        auto pixels = krys::SwitchOn(
+          style::ConvertToStyle(*length, css::ToLengthConversionData::WithoutElement()),
+          [](const css::computed::LengthPercentage<css::NonNegative>::Dimension &dimension) -> Maybe<int32>
+          { return style::RoundForImpreciseConversion<int32>(dimension.UnresolvedValue()); },
+          [](const auto &) -> Maybe<int32> { return null; });
+        if (!pixels)
+        {
+          return 0;
+        }
+        int32 pixelFontSize = *pixels;
         int32 legacyFontSize =
           style::LegacyFontSizeForPixelSize(pixelFontSize, shouldUseFixedFontDefaultSize, document);
         // Use legacy font size only if pixel value matches exactly to that of legacy font size.
@@ -2640,9 +2653,10 @@ namespace krys::web
         return 0;
       }
 
-      if (ValueId::XSmall <= value->ValueId() && value->ValueId() <= ValueId::XxxLarge)
+      auto keyword = value.ValueId();
+      if (ValueId::XSmall <= keyword && keyword <= ValueId::XxxLarge)
       {
-        return static_cast<int32>(value->ValueId()) - static_cast<int32>(ValueId::XSmall) + 1;
+        return static_cast<int32>(keyword) - static_cast<int32>(ValueId::XSmall) + 1;
       }
 
       return 0;

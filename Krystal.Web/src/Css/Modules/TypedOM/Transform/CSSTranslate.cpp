@@ -28,10 +28,12 @@
  */
 
 #include "Krystal.Web/Css/Modules/TypedOM/Transform/CSSTranslate.hpp"
-#include "Krystal.Web/Geometry/DOMMatrix.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnitValue.hpp"
-#include "Krystal.Web/Css/Values/FunctionValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
+#include "Krystal.Web/Geometry/DOMMatrix.hpp"
 
 namespace krys::web
 {
@@ -65,7 +67,7 @@ namespace krys::web
     return AdoptRef(*new CSSTranslate(is2D, krys::move(x), krys::move(y), krys::move(nonNullZ)));
   }
 
-  ExceptionOr<Ref<CSSTranslate>> CSSTranslate::Create(const css::FunctionValue &function,
+  ExceptionOr<Ref<CSSTranslate>> CSSTranslate::Create(const css::specified::TransformFunction &function,
                                                       Document &document) noexcept
   {
     auto reified = ReifyArguments(function, document);
@@ -75,7 +77,7 @@ namespace krys::web
     }
     auto arguments = reified.ReleaseValue();
     auto count = arguments.size();
-    switch (function.Name())
+    switch (css::specified::TransformFunctionName(function))
     {
       case css::ValueId::TranslateX:
       {
@@ -212,25 +214,24 @@ namespace krys::web
     return DOMMatrix::Create(matrix, Is2D() ? DOMMatrixReadOnly::Is2D::Yes : DOMMatrixReadOnly::Is2D::No);
   }
 
-  RefPtr<css::Value> CSSTranslate::ToCSSValue() const noexcept
+  Maybe<css::specified::TransformFunction> CSSTranslate::ToSpecified() const noexcept
   {
-    auto x = _x->ToCSSValue();
-    auto y = _y->ToCSSValue();
+    auto x = SpecifiedArgument<css::specified::LengthPercentage<>>(*_x);
+    auto y = SpecifiedArgument<css::specified::LengthPercentage<>>(*_y);
     if (!x || !y)
     {
-      return nullptr;
+      return null;
     }
     if (Is2D())
     {
-      return css::FunctionValue::Create(css::ValueId::Translate, Ref<css::Value>(krys::move(x)),
-                                        Ref<css::Value>(krys::move(y)));
+      return css::specified::TranslateFunction {{krys::move(*x), krys::move(y)}};
     }
-    auto z = _z->ToCSSValue();
+
+    auto z = SpecifiedArgument<css::specified::Length<>>(*_z);
     if (!z)
     {
-      return nullptr;
+      return null;
     }
-    return css::FunctionValue::Create(css::ValueId::Translate3d, Ref<css::Value>(krys::move(x)),
-                                      Ref<css::Value>(krys::move(y)), Ref<css::Value>(krys::move(z)));
+    return css::specified::Translate3DFunction {{krys::move(*x), krys::move(*y), krys::move(*z)}};
   }
 }

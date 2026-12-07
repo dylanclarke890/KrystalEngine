@@ -2,7 +2,6 @@
 
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
-#include "Krystal.Web/Css/Values/GridLineNamesValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
@@ -70,11 +69,5 @@ namespace krys::web::css::tests
   KRYS_NODISCARD inline Ref<PrimitiveValue> IdentValue(ValueId id) noexcept
   {
     return PrimitiveValue::Create(id);
-  }
-
-  /// @brief A list of grid line names.
-  KRYS_NODISCARD inline Ref<GridLineNamesValue> LineNames(List<CSSOMString> names)
-  {
-    return GridLineNamesValue::Create(names);
   }
 }

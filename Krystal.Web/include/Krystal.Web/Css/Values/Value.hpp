@@ -147,12 +147,8 @@ namespace krys::web::css
       switch (_header.Type)
       {
         case ValueType::Function:
-        case ValueType::GridAutoRepeat:
-        case ValueType::GridIntegerRepeat:
-        case ValueType::Subgrid:
-        case ValueType::TransformList:
-        case ValueType::ValueList:         return true;
-        default:                           return false;
+        case ValueType::ValueList: return true;
+        default:                   return false;
       }
     }
 

@@ -33,20 +33,25 @@
 #include "Krystal.Web/Css/Modules/CSSOM/Extractor/Extractor.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StylePropertiesInlines.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontWidth.hpp"
 #include "Krystal.Web/Css/Modules/Grid/GridParsing.hpp"
 #include "Krystal.Web/Css/Modules/Grid/Specified/GridAutoFlow.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridLine.hpp"
 #include "Krystal.Web/Css/Modules/Grid/Specified/GridTemplateAreas.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridTemplateList.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridTrackSizes.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Values/GridLineNamesValue.hpp"
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/SideValues.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
@@ -1228,13 +1233,16 @@ namespace krys::web::css
       auto widthKeyword = LonghandValueId(widthIndex);
       if (widthKeyword == ValueId::Invalid)
       {
-        auto &widthValue = Downcast<PrimitiveValue>(LonghandValue(widthIndex));
-        if (widthValue.IsCalc() || !widthValue.IsPercentage())
+        auto width = SpecifiedFrom<css::specified::FontWidth>(LonghandValue(widthIndex));
+        const auto *percentage =
+          width ? std::get_if<css::specified::Percentage<NonNegative>>(&*width) : nullptr;
+        auto raw = percentage ? percentage->GetRaw() : null;
+        if (!raw)
         {
           return null;
         }
 
-        auto keyword = FontWidthKeyword(widthValue.ResolveAsPercentageWithoutConversionData<double>());
+        auto keyword = FontWidthKeyword(raw->Value);
         if (!keyword)
         {
           return null;
@@ -1338,19 +1346,15 @@ namespace krys::web::css
       return SerialiseLonghandsOmittingInitialValues();
     }
 
-    KRYS_NODISCARD bool IsValueIdIncludingList(const Value &value, ValueId id) noexcept
+    /// @brief Whether @p value, a `grid-auto-columns` or `grid-auto-rows`, is `auto`.
+    KRYS_NODISCARD bool IsGridAutoTracksAuto(const Value &value) noexcept
     {
-      if (auto *valueList = DynamicDowncast<ValueList>(value))
+      const auto *sizes = DynamicDowncast<TypedValue<css::specified::GridTrackSizes>>(value);
+      if (!sizes)
       {
-        if (valueList->size() != 1)
-        {
-          return false;
-        }
-
-        return (*valueList)[0u].ValueId() == id;
+        return value.ValueId() == ValueId::Auto;
       }
-
-      return value.ValueId() == id;
+      return sizes->Get().size() == 1uz && css::detail::TypedKeyword(*sizes->Get().begin()) == ValueId::Auto;
     }
 
     /// @brief @p autoFlow's direction and density, or null for `normal`.
@@ -1399,8 +1403,7 @@ namespace krys::web::css
       auto &autoRows = LonghandValue(autoRowsIndex);
       auto &autoFlow = LonghandValue(autoFlowIndex);
 
-      if (IsValueIdIncludingList(autoColumns, ValueId::Auto)
-          && IsValueIdIncludingList(autoRows, ValueId::Auto) && IsGridAutoFlowRow(autoFlow))
+      if (IsGridAutoTracksAuto(autoColumns) && IsGridAutoTracksAuto(autoRows) && IsGridAutoFlowRow(autoFlow))
       {
         return SerialiseGridTemplate();
       }
@@ -1418,15 +1421,14 @@ namespace krys::web::css
 
       if (GridAutoFlowContains(autoFlow, ValueId::Column))
       {
-        if (!IsValueIdIncludingList(autoRows, ValueId::Auto)
-            || !IsValueIdIncludingList(columns, ValueId::None))
+        if (!IsGridAutoTracksAuto(autoRows) || columns.ValueId() != ValueId::None)
         {
           return null;
         }
 
         auto result = SerialiseLonghandValue(rowsIndex) + u8" / auto-flow";
         result.append(dense);
-        if (!IsValueIdIncludingList(autoColumns, ValueId::Auto))
+        if (!IsGridAutoTracksAuto(autoColumns))
         {
           result.push_back(u8' ');
           result.append(SerialiseLonghandValue(autoColumnsIndex));
@@ -1440,7 +1442,7 @@ namespace krys::web::css
         return null;
       }
 
-      if (!IsValueIdIncludingList(autoColumns, ValueId::Auto) || !IsValueIdIncludingList(rows, ValueId::None))
+      if (!IsGridAutoTracksAuto(autoColumns) || rows.ValueId() != ValueId::None)
       {
         return null;
       }
@@ -1448,7 +1450,7 @@ namespace krys::web::css
       StringBuilder result;
       result.Append(u8"auto-flow");
       result.Append(dense);
-      if (!IsValueIdIncludingList(autoRows, ValueId::Auto))
+      if (!IsGridAutoTracksAuto(autoRows))
       {
         result.Append(u8' ');
         result.Append(SerialiseLonghandValue(autoRowsIndex));
@@ -1462,9 +1464,10 @@ namespace krys::web::css
     KRYS_NODISCARD bool CanOmitTrailingGridAreaValue(const Value &value, const Value &trailing,
                                                      const SerialisationContext &context) noexcept
     {
-      if (value.IsCustomIdent())
+      const auto *line = DynamicDowncast<TypedValue<css::specified::GridLine>>(value);
+      if (line && krys::HoldsAlternative<CustomIdentifier>(line->Get()))
       {
-        return trailing.IsCustomIdent() && value.CssText(context) == trailing.CssText(context);
+        return value.CssText(context) == trailing.CssText(context);
       }
 
       return trailing.ValueId() == ValueId::Auto;
@@ -1519,90 +1522,51 @@ namespace krys::web::css
       }
 
       // Depending on the values of grid-template-rows and grid-template-columns, we may not
-      // be able to completely represent them in this version of the grid-template shorthand.
-      // We need to make sure that those values map to a value the syntax supports
-      auto isValidTrackSize = [&](const Value &value)
+      // be able to completely represent them in this version of the grid-template shorthand: it takes track
+      // sizes and lines' names, not repeat() or subgrid.
+      auto explicitTracksOf = [&](size_t index) -> const css::specified::GridTrackList *
       {
-        auto valueId = value.ValueId();
-        if (parse_property::IdentMatches<ValueId::FitContent, ValueId::Minmax>(valueId)
-            || parse_property::IsGridBreadthIdent(valueId))
-        {
-          return true;
-        }
-
-        if (const auto *primitiveValue = DynamicDowncast<PrimitiveValue>(value))
-        {
-          return primitiveValue->IsLength() || primitiveValue->IsPercentage() || primitiveValue->IsCalc()
-                 || primitiveValue->IsFlex();
-        }
-
-        return false;
+        const auto *typed =
+          DynamicDowncast<TypedValue<css::specified::GridTemplateList>>(LonghandValue(index));
+        const auto *tracks = typed ? std::get_if<css::specified::GridTrackList>(&typed->Get()) : nullptr;
+        bool isExplicit = tracks
+                          && std::ranges::none_of(
+                            *tracks, [](const css::specified::GridTrackListItem &item)
+                            { return krys::HoldsAlternative<css::specified::GridRepeatFunction>(item); });
+        return isExplicit ? tracks : nullptr;
       };
 
-      auto isValidExplicitTrackList = [&](const Value &value)
-      {
-        const auto *values = DynamicDowncast<ValueList>(value);
-        if (!values)
-        {
-          return isValidTrackSize(value);
-        }
-
-        auto hasAtLeastOneTrackSize = false;
-        for (const auto &item : *values)
-        {
-          if (isValidTrackSize(item))
-          {
-            hasAtLeastOneTrackSize = true;
-          }
-          else if (!Is<GridLineNamesValue>(item))
-          {
-            return false;
-          }
-        }
-
-        return hasAtLeastOneTrackSize;
-      };
-
-      Ref<Value> rowTrackSizes = ShareRef(LonghandValue(rowsIndex));
-
-      // Make sure the longhands can be expressed in this version of the shorthand.
-      if (!Is<ValueList>(*rowTrackSizes)
-          || (!IsLonghandValueNone(columnsIndex) && !isValidExplicitTrackList(LonghandValue(columnsIndex))))
+      const auto *rows = explicitTracksOf(rowsIndex);
+      if (!rows || (!IsLonghandValueNone(columnsIndex) && !explicitTracksOf(columnsIndex)))
       {
         return null;
       }
 
       StringBuilder result;
       auto row = 0uz;
-      for (auto &currentValue : Downcast<ValueList>(*rowTrackSizes))
+      for (const auto &item : *rows)
       {
         if (!result.IsEmpty())
         {
           result.Append(u8' ');
         }
 
-        if (auto *lineNames = DynamicDowncast<GridLineNamesValue>(currentValue))
+        if (krys::HoldsAlternative<css::specified::GridLineNames>(item))
         {
-          result.Append(lineNames->CustomCSSText(_serialisationContext));
+          css::Serialise(result, _serialisationContext, item);
+          continue;
         }
-        else
+
+        result.Append(u8'"');
+        result.Append(areasValue->Get().StringForRow(row));
+        result.Append(u8'"');
+        if (css::detail::TypedKeyword(item) != ValueId::Auto)
         {
-          result.Append(u8'"');
-          result.Append(areasValue->Get().StringForRow(row));
-          result.Append(u8'"');
-          if (!isValidTrackSize(currentValue))
-          {
-            return null;
-          }
-
-          if (currentValue.ValueId() != ValueId::Auto)
-          {
-            result.Append(u8' ');
-            result.Append(currentValue.CssText(_serialisationContext));
-          }
-
-          row++;
+          result.Append(u8' ');
+          css::Serialise(result, _serialisationContext, item);
         }
+
+        row++;
       }
 
       if (!IsLonghandValueNone(columnsIndex))

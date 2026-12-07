@@ -30,6 +30,7 @@
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderImageRepeat.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderImageSlice.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderImageWidth.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridTrackSizes.hpp"
 #include "Krystal.Web/Css/Modules/Motion/Specified/OffsetRotate.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
 #include "Krystal.Web/Css/Properties/InitialValues.hpp"
@@ -76,6 +77,16 @@ namespace krys::web::css
       case PropertyId::ViewTimelineInset:
       {
         if (IsTypedValueEqualTo(value, css::specified::ViewTimelineInsetItem {.Start = keywords::Auto {}}))
+        {
+          return true;
+        }
+        break;
+      }
+      case PropertyId::GridAutoColumns:
+      case PropertyId::GridAutoRows:
+      {
+        if (IsTypedValueEqualTo(value, css::specified::GridTrackSizes {css::specified::GridTrackSize {
+                                         css::specified::GridTrackBreadth {keywords::Auto {}}}}))
         {
           return true;
         }

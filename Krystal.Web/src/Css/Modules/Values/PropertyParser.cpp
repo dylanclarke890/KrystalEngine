@@ -46,6 +46,8 @@
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/Computed/TransformFunction.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Specified/Transform.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/TransformsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/Url.hpp"
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
@@ -76,7 +78,6 @@
 #include "Krystal.Web/Css/Values/FunctionValue.hpp"
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/TransformListValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
 
@@ -578,11 +579,11 @@ namespace krys::web::css
         }
         case CustomPropertySyntax::Type::TransformFunction:
         {
-          return PropertyParsing::ConsumeTransformFunction(range, state);
+          return parse_property::ConsumeTransformFunction(range, state);
         }
         case CustomPropertySyntax::Type::TransformList:
         {
-          return PropertyParsing::ConsumeTransformList(range, state);
+          return parse_property::ConsumeTransformList(range, state);
         }
         case CustomPropertySyntax::Type::Unknown:
         {
@@ -702,17 +703,28 @@ namespace krys::web::css
           return CustomIdentifier {CSSOMStringAtom {Downcast<PrimitiveValue>(value).StringValue()}};
         case CustomPropertySyntax::Type::String: return Downcast<PrimitiveValue>(value).StringValue();
         case CustomPropertySyntax::Type::TransformFunction:
+          return style::ConvertToStyle(Downcast<TypedValue<css::specified::TransformFunction>>(value).Get(),
+                                       builderState);
         case CustomPropertySyntax::Type::TransformList:
-          return style::ConvertCSSValueToStyle<css::computed::TransformFunction>(builderState, value);
-        case CustomPropertySyntax::Type::Unknown: return std::nullopt;
+        case CustomPropertySyntax::Type::Unknown:       return std::nullopt;
       }
       krys_debug_assert(false);
       return std::nullopt;
     };
 
-    if (Is<ValueList>(*value) || Is<TransformListValue>(*value))
+    if (const auto *transformList = DynamicDowncast<TypedValue<css::specified::TransformList>>(*value))
     {
-      const auto &valueList = Downcast<ValueContainingList>(*value);
+      auto syntaxValueList = style::CustomProperty::ValueList {{}, ValueSeparator::Space};
+      for (const auto &function : transformList->Get())
+      {
+        syntaxValueList.Values.push_back(style::ConvertToStyle(function, builderState));
+      }
+      return style::CustomProperty::CreateForValueList(name, krys::move(syntaxValueList));
+    }
+
+    if (Is<ValueList>(*value))
+    {
+      const auto &valueList = Downcast<ValueList>(*value);
       auto syntaxValueList = style::CustomProperty::ValueList {{}, valueList.Separator()};
       for (const auto &listValue : valueList)
       {

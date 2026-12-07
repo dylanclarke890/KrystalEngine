@@ -37,12 +37,12 @@ namespace krys::web::css::specified
     }
   }
 
-  /// @brief An item of `position-try-fallbacks`, whose `none` is a keyword.
+  /// @brief An item of `position-try-fallbacks`, or its `none`.
   // <position-try-fallback> = [ <dashed-ident> || <try-tactic> ] | <'position-area'>
   // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try-fallbacks
   struct PositionTryFallback
   {
-    Variant<TryRuleAndTactics, PositionAreaKeywords> Value;
+    Variant<keywords::None, TryRuleAndTactics, PositionAreaKeywords> Value;
 
     KRYS_NODISCARD bool operator==(const PositionTryFallback &) const noexcept = default;
   };

@@ -34,21 +34,12 @@
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/FontFaceSrcValue.hpp"
-#include "Krystal.Web/Css/Values/FontFeatureValue.hpp"
 #include "Krystal.Web/Css/Values/FontStyleRangeValue.hpp"
-#include "Krystal.Web/Css/Values/FontStyleWithAngleValue.hpp"
-#include "Krystal.Web/Css/Values/FontVariationValue.hpp"
 #include "Krystal.Web/Css/Values/FunctionValue.hpp"
-#include "Krystal.Web/Css/Values/GridAutoRepeatValue.hpp"
-#include "Krystal.Web/Css/Values/GridIntegerRepeatValue.hpp"
-#include "Krystal.Web/Css/Values/GridLineNamesValue.hpp"
-#include "Krystal.Web/Css/Values/GridLineValue.hpp"
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Css/Values/SubgridValue.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
-#include "Krystal.Web/Css/Values/TransformListValue.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/UnicodeRangeValue.hpp"
@@ -78,41 +69,13 @@ namespace krys::web::css
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<FontFaceSrcResourceValue>(*this));
       }
-      case ValueType::FontFeature:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<FontFeatureValue>(*this));
-      }
-      case ValueType::FontStyleWithAngle:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<FontStyleWithAngleValue>(*this));
-      }
       case ValueType::FontStyleRange:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<FontStyleRangeValue>(*this));
       }
-      case ValueType::FontVariation:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<FontVariationValue>(*this));
-      }
       case ValueType::Function:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<FunctionValue>(*this));
-      }
-      case ValueType::GridAutoRepeat:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<GridAutoRepeatValue>(*this));
-      }
-      case ValueType::GridIntegerRepeat:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<GridIntegerRepeatValue>(*this));
-      }
-      case ValueType::GridLineNames:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<GridLineNamesValue>(*this));
-      }
-      case ValueType::GridLine:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<GridLineValue>(*this));
       }
       case ValueType::PendingSubstitution:
       {
@@ -121,14 +84,6 @@ namespace krys::web::css
       case ValueType::Primitive:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<PrimitiveValue>(*this));
-      }
-      case ValueType::Subgrid:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<SubgridValue>(*this));
-      }
-      case ValueType::TransformList:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<TransformListValue>(*this));
       }
       case ValueType::Typed:
       {

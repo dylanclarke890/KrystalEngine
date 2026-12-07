@@ -28,7 +28,8 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
-#include "Krystal.Web/Css/Values/FunctionValue.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontVariantAlternates.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
@@ -39,257 +40,109 @@ namespace krys::web::style
     CSSValueConversion<css::computed::FontVariantAlternates>::operator()(BuilderState &state,
                                                                          const css::Value &value) noexcept
   {
-    auto processSingleItemFunction = [&](const css::FunctionValue &function,
-                                         Maybe<CSSOMString> &parameterToSet) -> bool
+    // The `font` shorthand's system fonts are the keyword until now.
+    if (css::parse_property::IsSystemFontShorthand(value.ValueId()))
     {
-      if (function.size() != 1)
-      {
-        state.SetCurrentPropertyInvalidAtComputedValueTime();
-        return false;
-      }
-      const auto *primitiveArgument = DynamicDowncast<css::PrimitiveValue>(function[0]);
-      if (!primitiveArgument || !primitiveArgument->IsCustomIdent())
-      {
-        state.SetCurrentPropertyInvalidAtComputedValueTime();
-        return false;
-      }
-      parameterToSet = primitiveArgument->StringValue();
-      return true;
-    };
-
-    auto processListFunction = [&](const css::FunctionValue &function,
-                                   List<CSSOMString> &parameterToSet) -> bool
+      return css::keywords::Normal {};
+    }
+    auto alternates = css::SpecifiedFrom<css::specified::FontVariantAlternates>(value);
+    if (!alternates)
     {
-      if (!function.size())
-      {
-        state.SetCurrentPropertyInvalidAtComputedValueTime();
-        return false;
-      }
-      for (const auto &argument : function)
-      {
-        const auto *primitiveArgument = DynamicDowncast<css::PrimitiveValue>(argument);
-        if (!primitiveArgument || !primitiveArgument->IsCustomIdent())
-        {
-          state.SetCurrentPropertyInvalidAtComputedValueTime();
-          return false;
-        }
-        parameterToSet.push_back(primitiveArgument->StringValue());
-      }
-      return true;
-    };
-
-    if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      switch (primitiveValue->ValueId())
-      {
-        case css::ValueId::Normal:          return css::keywords::Normal {};
-        case css::ValueId::HistoricalForms: return css::keywords::HistoricalForms {};
-        default:                            state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Normal {};
-      }
+      state.SetCurrentPropertyInvalidAtComputedValueTime();
+      return css::keywords::Normal {};
     }
 
-    const auto *list = RequiredDowncast<css::ValueList>(state, value);
-    if (!list)
+    const auto *features = std::get_if<css::specified::FontVariantAlternatesFeatures>(&*alternates);
+    if (!features)
     {
       return css::keywords::Normal {};
     }
 
     auto result = css::computed::FontVariantAlternates::Platform::Normal();
-
-    for (const auto &item : *list)
+    auto &values = result.ValuesRef();
+    auto setName = [](Maybe<CSSOMString> &name, const auto &function)
     {
-      if (const auto *primitive = DynamicDowncast<css::PrimitiveValue>(item))
+      if (function)
       {
-        switch (primitive->ValueId())
+        name = function->Parameters.Value.ToString();
+      }
+    };
+    auto setNames = [](List<CSSOMString> &names, const auto &function)
+    {
+      if (function)
+      {
+        for (const auto &name : function->Parameters)
         {
-          case css::ValueId::HistoricalForms: result.ValuesRef().HistoricalForms = true; break;
-          default:                            state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Normal {};
+          names.push_back(name.Value.ToString());
         }
       }
-      else if (const auto *function = DynamicDowncast<css::FunctionValue>(item))
-      {
-        switch (function->Name())
-        {
-          case css::ValueId::Swash:
-            if (!processSingleItemFunction(*function, result.ValuesRef().Swash))
-            {
-              return css::keywords::Normal {};
-            }
-            break;
-          case css::ValueId::Stylistic:
-            if (!processSingleItemFunction(*function, result.ValuesRef().Stylistic))
-            {
-              return css::keywords::Normal {};
-            }
-            break;
-          case css::ValueId::Styleset:
-            if (!processListFunction(*function, result.ValuesRef().Styleset))
-            {
-              return css::keywords::Normal {};
-            }
-            break;
-          case css::ValueId::CharacterVariant:
-            if (!processListFunction(*function, result.ValuesRef().CharacterVariant))
-            {
-              return css::keywords::Normal {};
-            }
-            break;
-          case css::ValueId::Ornaments:
-            if (!processSingleItemFunction(*function, result.ValuesRef().Ornaments))
-            {
-              return css::keywords::Normal {};
-            }
-            break;
-          case css::ValueId::Annotation:
-            if (!processSingleItemFunction(*function, result.ValuesRef().Annotation))
-            {
-              return css::keywords::Normal {};
-            }
-            break;
-          default: state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Normal {};
-        }
-      }
-      else
-      {
-        state.SetCurrentPropertyInvalidAtComputedValueTime();
-        return css::keywords::Normal {};
-      }
-    }
-
+    };
+    setName(values.Stylistic, features->Stylistic);
+    values.HistoricalForms = features->HistoricalForms.has_value();
+    setNames(values.Styleset, features->Styleset);
+    setNames(values.CharacterVariant, features->CharacterVariant);
+    setName(values.Swash, features->Swash);
+    setName(values.Ornaments, features->Ornaments);
+    setName(values.Annotation, features->Annotation);
     return result;
   }
 
-  Ref<css::Value> CSSValueCreation<css::computed::FontVariantAlternates>::operator()(
-    css::ValuePool &pool, const RenderStyle &style,
-    const css::computed::FontVariantAlternates &alternates) noexcept
+  namespace
   {
-    if (alternates.IsNormal())
+    KRYS_NODISCARD css::specified::FontVariantAlternates
+      SpecifiedFontVariantAlternates(const css::computed::FontVariantAlternates &alternates) noexcept
     {
-      return CreateCSSValue(pool, style, css::keywords::Normal {});
-    }
-
-    css::ValueListBuilder valueList;
-
-    auto appendKeyword = [&](auto name, const auto &value)
-    {
-      if (value)
+      if (alternates.IsNormal())
       {
-        valueList.push_back(CreateCSSValue(pool, style, name));
+        return css::keywords::Normal {};
       }
-    };
-    auto appendSingleItemFunction = [&](auto name, const auto &value)
-    {
-      if (value)
+
+      const auto &values = alternates.GetPlatform().GetValues();
+      css::specified::FontVariantAlternatesFeatures features;
+      auto setName = []<typename TFunction>(Maybe<TFunction> &function, const Maybe<CSSOMString> &name)
       {
-        valueList.push_back(css::FunctionValue::Create(
-          name.Value, CreateCSSValue(pool, style, css::CustomIdentifier {CSSOMStringAtom {*value}})));
-      }
-    };
-    auto appendListFunction = [&](auto name, const auto &value)
-    {
-      if (!value.empty())
-      {
-        css::ValueListBuilder functionArguments;
-        for (auto &argument : value)
+        if (name)
         {
-          functionArguments.push_back(
-            CreateCSSValue(pool, style, css::CustomIdentifier {CSSOMStringAtom {argument}}));
+          function = TFunction {.Parameters = css::CustomIdentifier {CSSOMStringAtom {*name}}};
         }
-        valueList.push_back(css::FunctionValue::Create(name.Value, krys::move(functionArguments)));
+      };
+      auto setNames = []<typename TFunction>(Maybe<TFunction> &function, const List<CSSOMString> &names)
+      {
+        if (!names.empty())
+        {
+          function =
+            TFunction {.Parameters = css::CommaSeparatedList<css::CustomIdentifier>(
+                         std::from_range, names
+                                            | std::views::transform(
+                                              [](const CSSOMString &name)
+                                              { return css::CustomIdentifier {CSSOMStringAtom {name}}; }))};
+        }
+      };
+      setName(features.Stylistic, values.Stylistic);
+      if (values.HistoricalForms)
+      {
+        features.HistoricalForms.emplace();
       }
-    };
-
-    appendSingleItemFunction(css::keywords::Stylistic {}, alternates.GetPlatform().GetValues().Stylistic);
-    appendKeyword(css::keywords::HistoricalForms {}, alternates.GetPlatform().GetValues().HistoricalForms);
-    appendListFunction(css::keywords::Styleset {}, alternates.GetPlatform().GetValues().Styleset);
-    appendListFunction(css::keywords::CharacterVariant {},
-                       alternates.GetPlatform().GetValues().CharacterVariant);
-    appendSingleItemFunction(css::keywords::Swash {}, alternates.GetPlatform().GetValues().Swash);
-    appendSingleItemFunction(css::keywords::Ornaments {}, alternates.GetPlatform().GetValues().Ornaments);
-    appendSingleItemFunction(css::keywords::Annotation {}, alternates.GetPlatform().GetValues().Annotation);
-
-    if (valueList.size() == 1)
-    {
-      return valueList[0];
+      setNames(features.Styleset, values.Styleset);
+      setNames(features.CharacterVariant, values.CharacterVariant);
+      setName(features.Swash, values.Swash);
+      setName(features.Ornaments, values.Ornaments);
+      setName(features.Annotation, values.Annotation);
+      return features;
     }
-    return css::ValueList::CreateSpaceSeparated(krys::move(valueList));
+  }
+
+  Ref<css::Value> CSSValueCreation<css::computed::FontVariantAlternates>::operator()(
+    css::ValuePool &, const RenderStyle &, const css::computed::FontVariantAlternates &alternates) noexcept
+  {
+    return css::TypedValue<css::specified::FontVariantAlternates>::Create(
+      SpecifiedFontVariantAlternates(alternates));
   }
 
   void Serialiser<css::computed::FontVariantAlternates>::operator()(
-    StringBuilder &builder, const css::SerialisationContext &context, const RenderStyle &style,
+    StringBuilder &builder, const css::SerialisationContext &context, const RenderStyle &,
     const css::computed::FontVariantAlternates &alternates) noexcept
   {
-    if (alternates.IsNormal())
-    {
-      Serialise(builder, context, style, css::keywords::Normal {});
-      return;
-    }
-
-    bool needsSpace = false;
-
-    auto appendKeyword = [&](auto name, const auto &value)
-    {
-      if (value)
-      {
-        if (needsSpace)
-        {
-          builder.Append(u8' ');
-        }
-        Serialise(builder, context, style, name);
-        needsSpace = true;
-      }
-    };
-    auto appendSingleItemFunction = [&](auto name, const auto &value)
-    {
-      if (value)
-      {
-        if (needsSpace)
-        {
-          builder.Append(u8' ');
-        }
-
-        Serialise(builder, context, style, name);
-        builder.Append(u8'(');
-        Serialise(builder, context, style, css::CustomIdentifier {CSSOMStringAtom {*value}});
-        builder.Append(u8')');
-
-        needsSpace = true;
-      }
-    };
-    auto appendListFunction = [&](auto name, const auto &value)
-    {
-      if (!value.empty())
-      {
-        if (needsSpace)
-        {
-          builder.Append(u8' ');
-        }
-
-        Serialise(builder, context, style, name);
-        builder.Append(u8'(');
-        bool first = true;
-        for (const auto &argument : value)
-        {
-          if (!first)
-          {
-            builder.Append(u8", ");
-          }
-          first = false;
-          Serialise(builder, context, style, css::CustomIdentifier {CSSOMStringAtom {argument}});
-        }
-        builder.Append(u8')');
-
-        needsSpace = true;
-      }
-    };
-
-    appendSingleItemFunction(css::keywords::Stylistic {}, alternates.GetPlatform().GetValues().Stylistic);
-    appendKeyword(css::keywords::HistoricalForms {}, alternates.GetPlatform().GetValues().HistoricalForms);
-    appendListFunction(css::keywords::Styleset {}, alternates.GetPlatform().GetValues().Styleset);
-    appendListFunction(css::keywords::CharacterVariant {},
-                       alternates.GetPlatform().GetValues().CharacterVariant);
-    appendSingleItemFunction(css::keywords::Swash {}, alternates.GetPlatform().GetValues().Swash);
-    appendSingleItemFunction(css::keywords::Ornaments {}, alternates.GetPlatform().GetValues().Ornaments);
-    appendSingleItemFunction(css::keywords::Annotation {}, alternates.GetPlatform().GetValues().Annotation);
+    css::Serialise(builder, context, SpecifiedFontVariantAlternates(alternates));
   }
 }

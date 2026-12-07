@@ -253,6 +253,8 @@ namespace krys::web::css::tests
     CHECK(pool.CreateFontFaceValue(u8"Arial, serif") == value);
 
     CHECK_FALSE(pool.CreateFontFaceValue(u8"10px"));
+    // A CSS-wide keyword isn't a family.
+    CHECK_FALSE(pool.CreateFontFaceValue(u8"inherit"));
   }
 
   TEST_CASE_METHOD(style::tests::BuilderFixture, "PropertyParser: typed custom properties",

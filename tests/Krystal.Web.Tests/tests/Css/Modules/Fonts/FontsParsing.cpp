@@ -64,6 +64,8 @@ namespace krys::web::css::parse_property::tests
     CHECK(ConsumeToText(u8"oblique", ConsumeFontStyle) == "oblique");
     CHECK(ConsumeToText(u8"oblique 10deg", ConsumeFontStyle) == "oblique 10deg");
     CHECK(ConsumeToText(u8"oblique -90deg", ConsumeFontStyle) == "oblique -90deg");
+    // Without a slope, it is normal.
+    CHECK(ConsumeToText(u8"oblique 0deg", ConsumeFontStyle) == "normal");
 
     // The angle is limited to [-90deg, 90deg], and only follows `oblique`.
     CHECK(ConsumeToText(u8"oblique 91deg", ConsumeFontStyle) == "<partial>");
@@ -266,30 +268,33 @@ namespace krys::web::css::parse_property::tests
     CHECK(ConsumeToText(u8"auto", ConsumeFontFaceFontStyle) == "<null>");
   }
 
-  TEST_CASE("parse_property(ConsumeFeatureTagValue)", "[CSS][Properties][Consumers]")
+  TEST_CASE("parse_property(ConsumeFontFeatureSettings)", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"\"liga\"", ConsumeFeatureTagValue) == "\"liga\"");
-    CHECK(ConsumeToText(u8"\"liga\" on", ConsumeFeatureTagValue) == "\"liga\"");
-    CHECK(ConsumeToText(u8"\"liga\" off", ConsumeFeatureTagValue) == "\"liga\" 0");
-    CHECK(ConsumeToText(u8"\"liga\" 0", ConsumeFeatureTagValue) == "\"liga\" 0");
-    CHECK(ConsumeToText(u8"\"swsh\" 2", ConsumeFeatureTagValue) == "\"swsh\" 2");
-    CHECK(ConsumeToText(u8"\"a b \"", ConsumeFeatureTagValue) == "\"a b \"");
+    CHECK(ConsumeToText(u8"normal", ConsumeFontFeatureSettings) == "normal");
+    CHECK(ConsumeToText(u8"\"liga\"", ConsumeFontFeatureSettings) == "\"liga\"");
+    CHECK(ConsumeToText(u8"\"liga\" 1, \"kern\" off", ConsumeFontFeatureSettings) == "\"liga\", \"kern\" 0");
+    CHECK(ConsumeToText(u8"\"liga\",", ConsumeFontFeatureSettings) == "<null>");
+    CHECK(ConsumeToText(u8"\"liga\" on", ConsumeFontFeatureSettings) == "\"liga\"");
+    CHECK(ConsumeToText(u8"\"liga\" off", ConsumeFontFeatureSettings) == "\"liga\" 0");
+    CHECK(ConsumeToText(u8"\"liga\" 0", ConsumeFontFeatureSettings) == "\"liga\" 0");
+    CHECK(ConsumeToText(u8"\"swsh\" 2", ConsumeFontFeatureSettings) == "\"swsh\" 2");
+    CHECK(ConsumeToText(u8"\"a b \"", ConsumeFontFeatureSettings) == "\"a b \"");
 
-    CHECK(ConsumeToText(u8"\"lig\"", ConsumeFeatureTagValue) == "<null>");
-    CHECK(ConsumeToText(u8"\"ligat\"", ConsumeFeatureTagValue) == "<null>");
-    CHECK(ConsumeToText(u8"\"ligé\"", ConsumeFeatureTagValue) == "<null>");
-    CHECK(ConsumeToText(u8"liga", ConsumeFeatureTagValue) == "<null>");
-    CHECK(ConsumeToText(u8"\"liga\" -1", ConsumeFeatureTagValue) == "<null>");
-    CHECK(ConsumeToText(u8"\"liga\" 1.5", ConsumeFeatureTagValue) == "<null>");
+    CHECK(ConsumeToText(u8"\"lig\"", ConsumeFontFeatureSettings) == "<null>");
+    CHECK(ConsumeToText(u8"\"ligat\"", ConsumeFontFeatureSettings) == "<null>");
+    CHECK(ConsumeToText(u8"\"ligé\"", ConsumeFontFeatureSettings) == "<null>");
+    CHECK(ConsumeToText(u8"liga", ConsumeFontFeatureSettings) == "<null>");
+    CHECK(ConsumeToText(u8"\"liga\" -1", ConsumeFontFeatureSettings) == "<null>");
+    CHECK(ConsumeToText(u8"\"liga\" 1.5", ConsumeFontFeatureSettings) == "<null>");
   }
 
-  TEST_CASE("parse_property(ConsumeVariationTagValue)", "[CSS][Properties][Consumers]")
+  TEST_CASE("parse_property(ConsumeFontVariationSettings)", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"\"wght\" 400", ConsumeVariationTagValue) == "\"wght\" 400");
-    CHECK(ConsumeToText(u8"\"wdth\" -1.5", ConsumeVariationTagValue) == "\"wdth\" -1.5");
+    CHECK(ConsumeToText(u8"\"wght\" 400", ConsumeFontVariationSettings) == "\"wght\" 400");
+    CHECK(ConsumeToText(u8"\"wdth\" -1.5", ConsumeFontVariationSettings) == "\"wdth\" -1.5");
 
-    CHECK(ConsumeToText(u8"\"wght\"", ConsumeVariationTagValue) == "<null>");
-    CHECK(ConsumeToText(u8"\"wght\" on", ConsumeVariationTagValue) == "<null>");
+    CHECK(ConsumeToText(u8"\"wght\"", ConsumeFontVariationSettings) == "<null>");
+    CHECK(ConsumeToText(u8"\"wght\" on", ConsumeFontVariationSettings) == "<null>");
   }
 
   TEST_CASE("parse_property(ConsumeFontFeatureValuesPreludeFamilyNameList)", "[CSS][Properties][Consumers]")
@@ -307,5 +312,21 @@ namespace krys::web::css::parse_property::tests
     CHECK(IsSystemFontShorthand(ValueId::Caption));
     CHECK(IsSystemFontShorthand(ValueId::StatusBar));
     CHECK_FALSE(IsSystemFontShorthand(ValueId::Serif));
+  }
+
+  TEST_CASE("parse_property(ConsumeFontVariantAlternates)", "[CSS][Properties][Consumers]")
+  {
+    CHECK(ConsumeToText(u8"normal", ConsumeFontVariantAlternates) == "normal");
+    CHECK(ConsumeToText(u8"historical-forms", ConsumeFontVariantAlternates) == "historical-forms");
+    CHECK(ConsumeToText(u8"annotation(a) ornaments(b) swash(c) character-variant(d, e) styleset(f) "
+                        u8"historical-forms stylistic(g)",
+                        ConsumeFontVariantAlternates)
+          == "stylistic(g) historical-forms styleset(f) character-variant(d, e) swash(c) ornaments(b) "
+             "annotation(a)");
+
+    CHECK(ConsumeToText(u8"swash()", ConsumeFontVariantAlternates) == "<null>");
+    CHECK(ConsumeToText(u8"swash(a, b)", ConsumeFontVariantAlternates) == "<null>");
+    CHECK(ConsumeToText(u8"styleset(a,)", ConsumeFontVariantAlternates) == "<null>");
+    CHECK(ConsumeToText(u8"swash(a) swash(b)", ConsumeFontVariantAlternates) == "<partial>");
   }
 }

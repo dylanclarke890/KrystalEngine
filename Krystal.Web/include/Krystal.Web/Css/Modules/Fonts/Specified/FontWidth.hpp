@@ -1,0 +1,25 @@
+﻿#pragma once
+
+#include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Aggregates.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/ValueId.hpp"
+
+namespace krys::web::css::specified
+{
+  // <'font-width'> = normal | <percentage [0,∞]> | ultra-condensed | extra-condensed | condensed |
+  //                  semi-condensed | semi-expanded | expanded | extra-expanded | ultra-expanded
+  // https://drafts.csswg.org/css-fonts-4/#propdef-font-width
+  using FontWidth =
+    Variant<keywords::Normal, keywords::UltraCondensed, keywords::ExtraCondensed, keywords::Condensed,
+            keywords::SemiCondensed, keywords::SemiExpanded, keywords::Expanded, keywords::ExtraExpanded,
+            keywords::UltraExpanded, Percentage<NonNegative>>;
+}
+
+namespace krys::web::css
+{
+  // Instantiated in FontWidth.cpp.
+  extern template class TypedValue<specified::FontWidth>;
+}

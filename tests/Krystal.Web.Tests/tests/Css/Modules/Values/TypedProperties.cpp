@@ -149,6 +149,43 @@ namespace krys::web::css::tests
            {PropertyId::CaretColor, u8"#f00", "rgb(255, 0, 0)"},
            {PropertyId::Content, u8"normal", "normal"},
            {PropertyId::Content, u8"\"a\" counter(b)", "\"a\" counter(b)"},
+           {PropertyId::FontFamily, u8"serif", "serif"},
+           {PropertyId::FontFamily, u8"system-ui, \"Times New Roman\", A B",
+            "system-ui, \"Times New Roman\", \"A B\""},
+           {PropertyId::FontFeatureSettings, u8"\"liga\" off, \"kern\"", "\"liga\" 0, \"kern\""},
+           {PropertyId::FontPalette, u8"dark", "dark"},
+           {PropertyId::FontPalette, u8"--mine", "--mine"},
+           {PropertyId::FontSize, u8"medium", "medium"},
+           {PropertyId::FontSize, u8"larger", "larger"},
+           {PropertyId::FontSize, u8"120%", "120%"},
+           {PropertyId::FontSize, u8"calc(1em + 2px)", "calc(1em + 2px)"},
+           {PropertyId::FontStyle, u8"oblique 10deg", "oblique 10deg"},
+           {PropertyId::FontVariantAlternates, u8"swash(b) stylistic(a)", "stylistic(a) swash(b)"},
+           {PropertyId::FontVariationSettings, u8"\"wght\" 700, \"slnt\" 1", "\"wght\" 700, \"slnt\" 1"},
+           {PropertyId::FontWeight, u8"bolder", "bolder"},
+           {PropertyId::FontWeight, u8"450", "450"},
+           {PropertyId::FontWidth, u8"semi-condensed", "semi-condensed"},
+           {PropertyId::FontWidth, u8"62.5%", "62.5%"},
+           {PropertyId::GridAutoColumns, u8"auto", "auto"},
+           {PropertyId::GridAutoRows, u8"10px minmax(min-content, 1fr) fit-content(20%)",
+            "10px minmax(min-content, 1fr) fit-content(20%)"},
+           {PropertyId::GridColumnStart, u8"auto", "auto"},
+           {PropertyId::GridColumnEnd, u8"a", "a"},
+           {PropertyId::GridRowStart, u8"span 2 a", "span 2 a"},
+           {PropertyId::GridRowEnd, u8"a -1", "-1 a"},
+           {PropertyId::GridTemplateColumns, u8"none", "none"},
+           {PropertyId::GridTemplateColumns, u8"[a b] 1fr repeat(2, [c] 10px) [d]",
+            "[a b] 1fr repeat(2, [c] 10px) [d]"},
+           {PropertyId::GridTemplateRows, u8"subgrid [a] repeat(auto-fill, [b] [])",
+            "subgrid [a] repeat(auto-fill, [b] [])"},
+           {PropertyId::GridTemplateRows, u8"subgrid", "subgrid"},
+           {PropertyId::Rotate, u8"y 10deg", "y 10deg"},
+           {PropertyId::Scale, u8"2 3", "2 3"},
+           {PropertyId::Translate, u8"1px 2%", "1px 2%"},
+           {PropertyId::Transform, u8"translateX(1px) rotate(2deg)", "translateX(1px) rotate(2deg)"},
+           {PropertyId::Transform, u8"none", "none"},
+           {PropertyId::PositionTryFallbacks, u8"none", "none"},
+           {PropertyId::PositionTryFallbacks, u8"flip-block, --a", "flip-block, --a"},
          })
     {
       INFO(ToNarrow(css::ToString(property)) << ": " << ToNarrow(text));
@@ -157,8 +194,7 @@ namespace krys::web::css::tests
       if (const auto *list = DynamicDowncast<ValueList>(*value))
       {
         // The coordinated lists hold typed items.
-        REQUIRE(list->size() == 1);
-        CHECK(Is<TypedValueBase>((*list)[0]));
+        CHECK(std::ranges::all_of(*list, [](const Value &item) { return Is<TypedValueBase>(item); }));
       }
       else
       {
@@ -226,6 +262,29 @@ namespace krys::web::css::tests
            {PropertyId::TextEmphasisStyle, u8"none dot"},
            {PropertyId::AccentColor, u8"none"},
            {PropertyId::CaretColor, u8"auto red"},
+           {PropertyId::FontFamily, u8"a,"},
+           {PropertyId::FontFeatureSettings, u8"\"lig\""},
+           {PropertyId::FontPalette, u8"mine"},
+           {PropertyId::FontSize, u8"-1px"},
+           {PropertyId::FontSize, u8"10"},
+           {PropertyId::FontStyle, u8"oblique 100deg"},
+           {PropertyId::FontVariantAlternates, u8"swash(a, b)"},
+           {PropertyId::FontVariationSettings, u8"\"wght\""},
+           {PropertyId::FontWeight, u8"1001"},
+           {PropertyId::FontWidth, u8"-1%"},
+           {PropertyId::GridAutoColumns, u8"[a] 10px"},
+           {PropertyId::GridAutoRows, u8"repeat(2, 10px)"},
+           {PropertyId::GridColumnStart, u8"span"},
+           {PropertyId::GridRowEnd, u8"0"},
+           {PropertyId::GridTemplateColumns, u8"repeat(auto-fill, 1fr)"},
+           {PropertyId::GridTemplateRows, u8"subgrid 10px"},
+           {PropertyId::Rotate, u8"x"},
+           {PropertyId::Rotate, u8"1deg 2deg"},
+           {PropertyId::Scale, u8"1 2 3 4"},
+           {PropertyId::Translate, u8"1px 2px 3%"},
+           {PropertyId::Transform, u8"perspective(100)"},
+           {PropertyId::Transform, u8"none scale(2)"},
+           {PropertyId::PositionTryFallbacks, u8"none, --a"},
          })
     {
       INFO(ToNarrow(css::ToString(property)) << ": " << ToNarrow(text));
@@ -272,8 +331,7 @@ namespace krys::web::css::tests
     CHECK_FALSE(superellipse->IsValueId());
   }
 
-  TEST_CASE_METHOD(ValueFixture, "The display and colour fast paths make the parser's values",
-                   "[CSS][Parser][TypedValue]")
+  TEST_CASE_METHOD(ValueFixture, "The fast paths make the parser's values", "[CSS][Parser][TypedValue]")
   {
     for (const auto &[property, text] : std::initializer_list<std::pair<PropertyId, utf8_stringview>> {
            {PropertyId::Display, u8"inline-block"},
@@ -281,6 +339,15 @@ namespace krys::web::css::tests
            {PropertyId::AccentColor, u8"auto"},
            {PropertyId::CaretColor, u8"red"},
            {PropertyId::CaretColor, u8"#f00"},
+           {PropertyId::FontSize, u8"12px"},
+           {PropertyId::FontSize, u8"50%"},
+           {PropertyId::Transform, u8"translate(1px, 2%)"},
+           {PropertyId::Transform, u8"translate(1px, 0)"},
+           {PropertyId::Transform, u8"translateX(1%) translateY(2px) translateZ(0)"},
+           {PropertyId::Transform, u8"translate3d(1px, 0, 3px)"},
+           {PropertyId::Transform, u8"scale3d(1, 2, 3)"},
+           {PropertyId::Transform, u8"rotate(45deg) rotateZ(1turn)"},
+           {PropertyId::Transform, u8"matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)"},
          })
     {
       INFO(ToNarrow(text));

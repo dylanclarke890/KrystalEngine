@@ -33,11 +33,13 @@
 #include "Krystal.Web/Css/Modules/Color/Specified/ColorOrAuto.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontSizeFunctions.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontSize.hpp"
 #include "Krystal.Web/Css/Modules/Lists/Specified/CounterDirectives.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/CoordinatedValueListValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Css/Modules/Viewport/Specified/Zoom.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
@@ -1632,6 +1634,24 @@ namespace krys::web::style
     return invertScaleFactor ? 1.f / scale : scale;
   }
 
+  /// @brief Whether @p size, a `font-size`, depends on the parent's font: a percentage, or in its units.
+  KRYS_NODISCARD inline bool
+    IsRelativeToParentFontSize(const css::specified::LengthPercentage<css::NonNegative> &size) noexcept
+  {
+    if (auto raw = size.GetRaw())
+    {
+      return css::SwitchOnUnitType(
+        raw->Unit, [](css::PercentageUnit) { return true; },
+        [](css::LengthUnit unit)
+        {
+          return css::IsFontRelativeLength(css::ToUnitType(unit))
+                 && !css::IsRootFontRelativeLength(css::ToUnitType(unit));
+        });
+    }
+    return size.GetCalc()->Calc().GetCategory() != css::Category::Length
+           || !css::CollectComputedStyleDependencies(size).Properties.empty();
+  }
+
   inline void BuilderCustom::ApplyValueFontSize(BuilderState &builderState, css::Value &value) noexcept
   {
     auto &fontDescription = builderState.GetFontDescription();
@@ -1640,14 +1660,8 @@ namespace krys::web::style
     float parentSize = builderState.ParentStyle().GetFontDescription().SpecifiedSize;
     bool parentIsAbsoluteSize = builderState.ParentStyle().GetFontDescription().IsAbsoluteSize;
 
-    auto primitiveValue = RequiredDowncast<css::PrimitiveValue>(builderState, value);
-    if (!primitiveValue)
-    {
-      return;
-    }
-
     float size = 0;
-    if (css::ValueId ident = primitiveValue->ValueId(); ident != css::ValueId::Invalid)
+    if (css::ValueId ident = value.ValueId(); ident != css::ValueId::Invalid)
     {
       builderState.SetFontDescriptionIsAbsoluteSize(
         (parentIsAbsoluteSize
@@ -1688,27 +1702,19 @@ namespace krys::web::style
     }
     else
     {
-      builderState.SetFontDescriptionIsAbsoluteSize(parentIsAbsoluteSize
-                                                    || !primitiveValue->IsParentFontRelativeLength());
-      auto conversionData = builderState.CssToLengthConversionData().CopyForFontSize();
-      if (primitiveValue->IsLength())
+      auto fontSize = css::SpecifiedFrom<css::specified::FontSize>(value);
+      const auto *length =
+        fontSize ? std::get_if<css::specified::LengthPercentage<css::NonNegative>>(&*fontSize) : nullptr;
+      if (!length)
       {
-        size = primitiveValue->ResolveAsLength<float>(conversionData);
-      }
-      else if (primitiveValue->IsPercentage())
-      {
-        size = (primitiveValue->ResolveAsPercentage<float>(conversionData) * parentSize) / 100.0f;
-      }
-      else if (primitiveValue->IsCalcPercentageWithLength())
-      {
-        size = static_cast<float>(primitiveValue->CalcValue()
-                                    ->CreateCalculationValue(conversionData, css::SymbolTable {})
-                                    ->Evaluate(parentSize, style::ZoomNeeded {}));
-      }
-      else
-      {
+        builderState.SetCurrentPropertyInvalidAtComputedValueTime();
         return;
       }
+      builderState.SetFontDescriptionIsAbsoluteSize(parentIsAbsoluteSize
+                                                    || !IsRelativeToParentFontSize(*length));
+      size =
+        Evaluate<float>(ConvertToStyle(*length, builderState.CssToLengthConversionData().CopyForFontSize()),
+                        parentSize, style::ZoomNeeded {});
     }
 
     if (size < 0)

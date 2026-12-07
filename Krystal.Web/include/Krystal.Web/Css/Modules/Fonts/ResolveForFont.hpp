@@ -42,7 +42,6 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  class FontStyleWithAngleValue;
   class Value;
 
   namespace parse_property
@@ -61,12 +60,6 @@ namespace krys::web::style
 
   /// @brief The slope of an oblique angle.
   KRYS_NODISCARD FontSelectionValue FontStyleAngleFromCSSValueDeprecated(const css::Value &value) noexcept;
-
-  KRYS_NODISCARD Maybe<FontSelectionValue> FontStyleAngleFromCSSFontStyleWithAngleValueDeprecated(
-    const css::FontStyleWithAngleValue &value) noexcept;
-
-  /// @brief The slope of a `font-style`: null for `normal`.
-  KRYS_NODISCARD Maybe<FontSelectionValue> FontStyleFromCSSValueDeprecated(const css::Value &value) noexcept;
 
   /// @brief @p unresolvedFont's longhands applied over @p fontDescription (the font they're relative to), and
   /// the fonts of @p document's font selector; empty if it names no families.

@@ -27,9 +27,10 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontStyle.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/FontStyleWithAngleValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
@@ -41,53 +42,34 @@ namespace krys::web::style
     CSSValueConversion<css::computed::FontStyle>::operator()(BuilderState &state,
                                                              const css::Value &value) noexcept
   {
-    if (const auto *fontStyleValue = DynamicDowncast<css::FontStyleWithAngleValue>(value))
-    {
-      return ConvertToStyle(fontStyleValue->GetObliqueAngle(), state);
-    }
-
-    const auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
+    // The `font` shorthand's system fonts are the keyword until now.
+    if (css::parse_property::IsSystemFontShorthand(value.ValueId()))
     {
       return css::keywords::Normal {};
     }
-
-    switch (auto valueID = primitiveValue->ValueId(); valueID)
+    auto fontStyle = css::SpecifiedFrom<css::specified::FontStyle>(value);
+    if (!fontStyle)
     {
-      case css::ValueId::Normal:  return css::keywords::Normal {};
-      case css::ValueId::Italic:  return css::keywords::Italic {};
-      case css::ValueId::Oblique: return css::keywords::Oblique {};
-      default:
-        if (css::parse_property::IsSystemFontShorthand(valueID))
-        {
-          return css::keywords::Normal {};
-        }
-
-        state.SetCurrentPropertyInvalidAtComputedValueTime();
-        return css::keywords::Normal {};
+      state.SetCurrentPropertyInvalidAtComputedValueTime();
+      return css::keywords::Normal {};
     }
+
+    return krys::SwitchOn(
+      *fontStyle, [&](const css::specified::FontObliqueWithAngle &oblique) -> css::computed::FontStyle
+      { return ConvertToStyle(get<1>(oblique), state); },
+      [](css::specified::PrimitiveKeyword auto keyword) -> css::computed::FontStyle { return keyword; });
   }
 
   Ref<css::Value>
-    CSSValueCreation<css::computed::FontStyle>::operator()(css::ValuePool &pool, const RenderStyle &style,
+    CSSValueCreation<css::computed::FontStyle>::operator()(css::ValuePool &, const RenderStyle &style,
                                                            const css::computed::FontStyle &value) noexcept
   {
-    if (!value.PlatformSlope() || !*value.PlatformSlope())
-    {
-      return CreateCSSValue(pool, style, css::keywords::Normal {});
-    }
-
-    if (*value.PlatformSlope() == ItalicValue())
-    {
-      if (value.PlatformAxis() == FontStyleAxis::ital)
-      {
-        return CreateCSSValue(pool, style, css::keywords::Italic {});
-      }
-      return CreateCSSValue(pool, style, css::keywords::Oblique {});
-    }
-
-    return css::FontStyleWithAngleValue::Create(
-      ConvertToCSS(css::computed::FontStyle::Angle {static_cast<float>(*value.PlatformSlope())}, style));
+    return krys::SwitchOn(value,
+                          [&](const auto &alternative) -> Ref<css::Value>
+                          {
+                            return css::TypedValue<css::specified::FontStyle>::Create(
+                              css::specified::FontStyle {ConvertToCSS(alternative, style)});
+                          });
   }
 
   // MARK: - Blending

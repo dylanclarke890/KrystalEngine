@@ -157,6 +157,13 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::Scale operator()(BuilderState &, const css::Value &) noexcept;
   };
 
+  template <>
+  struct CSSValueCreation<css::computed::Scale>
+  {
+    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
+                                              const css::computed::Scale &) noexcept;
+  };
+
   // MARK: - Blending
 
   template <>

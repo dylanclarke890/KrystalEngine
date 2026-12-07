@@ -25,9 +25,12 @@
 #include "Krystal.Web/Css/Modules/Transforms/Computed/Scale.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Specified/Scale.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::css::computed
@@ -49,33 +52,46 @@ namespace krys::web::style
   css::computed::Scale CSSValueConversion<css::computed::Scale>::operator()(BuilderState &state,
                                                                             const css::Value &value) noexcept
   {
-    // https://drafts.csswg.org/css-transforms-2/#propdef-scale
-    // none | [ <number> | <percentage> ]{1,3}
-
-    if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
+    auto scale = css::SpecifiedFrom<css::specified::Scale>(value);
+    if (!scale)
     {
-      krys_debug_assert(primitiveValue->ValueId() == css::ValueId::None);
+      state.SetCurrentPropertyInvalidAtComputedValueTime();
       return css::keywords::None {};
     }
 
-    auto list = RequiredListDowncast<css::ValueList, css::PrimitiveValue>(state, value);
-    if (!list)
+    using css::computed::Scale;
+    using css::specified::ScaleFactor;
+    auto scaling = [&](const ScaleFactor &x, const ScaleFactor &y, const ScaleFactor *z) -> Scale
     {
-      return css::keywords::None {};
-    }
+      using Factor = css::computed::NumberOrPercentageResolvedToNumber<>;
+      return css::computed::TransformFunction(
+        css::computed::ScaleFunction {ConvertToStyle(x, state), ConvertToStyle(y, state),
+                                      z ? ConvertToStyle(*z, state) : Factor {1_css_number}},
+        css::computed::TransformFunctionType::Scale);
+    };
+    return krys::SwitchOn(
+      *scale, [](css::keywords::None keyword) -> Scale { return keyword; },
+      [&](const ScaleFactor &factor) { return scaling(factor, factor, nullptr); },
+      [&](const css::SpaceSeparatedTuple<ScaleFactor, ScaleFactor> &factors)
+      { return scaling(get<0>(factors), get<1>(factors), nullptr); },
+      [&](const css::SpaceSeparatedTuple<ScaleFactor, ScaleFactor, ScaleFactor> &factors)
+      { return scaling(get<0>(factors), get<1>(factors), &get<2>(factors)); });
+  }
 
-    auto sx = ConvertCSSValueToStyle<css::computed::NumberOrPercentageResolvedToNumber<>>(state, (*list)[0]);
-    auto sy =
-      list->size() > 1
-        ? ConvertCSSValueToStyle<css::computed::NumberOrPercentageResolvedToNumber<>>(state, (*list)[1])
-        : sx;
-    auto sz =
-      list->size() > 2
-        ? ConvertCSSValueToStyle<css::computed::NumberOrPercentageResolvedToNumber<>>(state, (*list)[2])
-        : css::computed::NumberOrPercentageResolvedToNumber<> {1_css_number};
-
-    return css::computed::TransformFunction(css::computed::ScaleFunction {sx, sy, sz},
-                                            css::computed::TransformFunctionType::Scale);
+  Ref<css::Value>
+    CSSValueCreation<css::computed::Scale>::operator()(css::ValuePool &, const RenderStyle &style,
+                                                       const css::computed::Scale &value) noexcept
+  {
+    using css::specified::Scale;
+    return krys::SwitchOn(
+      value, [](css::keywords::None keyword) -> Ref<css::Value>
+      { return css::TypedValue<Scale>::Create(Scale {keyword}); },
+      [&](const css::computed::Scale::Function &function) -> Ref<css::Value>
+      {
+        return krys::SwitchOn(
+          function, [&](const auto &alternative) -> Ref<css::Value>
+          { return css::TypedValue<Scale>::Create(Scale {ConvertToCSS(alternative, style)}); });
+      });
   }
 
   // MARK: - Blending

@@ -138,7 +138,6 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::FontStyle operator()(BuilderState &, const css::Value &) noexcept;
   };
 
-  // `FontStyle` is special-cased to return a `css::FontStyleWithAngleValue`.
   template <>
   struct CSSValueCreation<css::computed::FontStyle>
   {

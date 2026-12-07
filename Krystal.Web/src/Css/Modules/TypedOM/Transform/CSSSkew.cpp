@@ -28,10 +28,12 @@
  */
 
 #include "Krystal.Web/Css/Modules/TypedOM/Transform/CSSSkew.hpp"
-#include "Krystal.Web/Geometry/DOMMatrix.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnitValue.hpp"
-#include "Krystal.Web/Css/Values/FunctionValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
+#include "Krystal.Web/Geometry/DOMMatrix.hpp"
 
 namespace krys::web
 {
@@ -58,7 +60,8 @@ namespace krys::web
     return AdoptRef(*new CSSSkew(krys::move(ax), krys::move(ay)));
   }
 
-  ExceptionOr<Ref<CSSSkew>> CSSSkew::Create(const css::FunctionValue &function, Document &document) noexcept
+  ExceptionOr<Ref<CSSSkew>> CSSSkew::Create(const css::specified::TransformFunction &function,
+                                            Document &document) noexcept
   {
     auto reified = ReifyArguments(function, document);
     if (reified.HasException())
@@ -66,7 +69,8 @@ namespace krys::web
       return reified.ReleaseException();
     }
     auto arguments = reified.ReleaseValue();
-    if (function.Name() != css::ValueId::Skew || arguments.empty() || arguments.size() > 2)
+    if (css::specified::TransformFunctionName(function) != css::ValueId::Skew || arguments.empty()
+        || arguments.size() > 2)
     {
       return Exception {ExceptionCode::TypeError};
     }
@@ -136,19 +140,18 @@ namespace krys::web
     return DOMMatrix::Create(matrix, DOMMatrixReadOnly::Is2D::Yes);
   }
 
-  RefPtr<css::Value> CSSSkew::ToCSSValue() const noexcept
+  Maybe<css::specified::TransformFunction> CSSSkew::ToSpecified() const noexcept
   {
-    auto ax = _ax->ToCSSValue();
-    auto ay = _ay->ToCSSValue();
+    auto ax = SpecifiedArgument<css::specified::Angle<>>(*_ax);
+    auto ay = SpecifiedArgument<css::specified::Angle<>>(*_ay);
     if (!ax || !ay)
     {
-      return nullptr;
+      return null;
     }
     if (IsZeroSkewAngle(*_ay))
     {
-      return css::FunctionValue::Create(css::ValueId::Skew, Ref<css::Value>(krys::move(ax)));
+      ay = null;
     }
-    return css::FunctionValue::Create(css::ValueId::Skew, Ref<css::Value>(krys::move(ax)),
-                                      Ref<css::Value>(krys::move(ay)));
+    return css::specified::SkewFunction {{krys::move(*ax), krys::move(ay)}};
   }
 }

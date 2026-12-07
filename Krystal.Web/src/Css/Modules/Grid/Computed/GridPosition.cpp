@@ -33,8 +33,10 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/GridLineValue.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridLine.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
@@ -55,47 +57,30 @@ namespace krys::web::style
     CSSValueConversion<css::computed::GridPosition>::operator()(BuilderState &state,
                                                                 const css::Value &value) noexcept
   {
-    if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
+    using css::computed::GridPosition;
+    auto line = css::SpecifiedFrom<css::specified::GridLine>(value);
+    if (!line)
     {
-      if (primitiveValue->ValueId() == css::ValueId::Auto)
-      {
-        return css::keywords::Auto {};
-      }
-
-      if (primitiveValue->IsCustomIdent())
-      {
-        return css::CustomIdentifier {CSSOMStringAtom {primitiveValue->StringValue()}};
-      }
-
       state.SetCurrentPropertyInvalidAtComputedValueTime();
       return css::keywords::Auto {};
     }
 
-    const auto *gridLineValue = RequiredDowncast<css::GridLineValue>(state, value);
-    if (!gridLineValue)
+    auto nameOrNull = [](const Maybe<css::CustomIdentifier> &name)
     {
-      return css::keywords::Auto {};
-    }
-
-    const auto *uncheckedSpanValue = gridLineValue->SpanValue();
-    const auto *uncheckedNumericValue = gridLineValue->NumericValue();
-    const auto *uncheckedGridLineName = gridLineValue->GridLineName();
-
-    auto gridLineNumber = uncheckedNumericValue && uncheckedNumericValue->IsInteger()
-                            ? uncheckedNumericValue->ResolveAsInteger<int>(state.CssToLengthConversionData())
-                            : 0;
-    auto gridLineName = uncheckedGridLineName && uncheckedGridLineName->IsCustomIdent()
-                          ? CSSOMStringAtom {uncheckedGridLineName->StringValue()}
-                          : null;
-
-    if (uncheckedSpanValue && uncheckedSpanValue->ValueId() == css::ValueId::Span)
-    {
-      return css::computed::GridPosition::Span {{gridLineNumber > 0 ? gridLineNumber : 1},
-                                                css::CustomIdentifier {krys::move(gridLineName)}};
-    }
-
-    return css::computed::GridPosition::Explicit {{gridLineNumber},
-                                                  css::CustomIdentifier {krys::move(gridLineName)}};
+      return name ? *name : css::CustomIdentifier {null};
+    };
+    return krys::SwitchOn(
+      *line, [](css::keywords::Auto keyword) -> GridPosition { return keyword; },
+      [](const css::CustomIdentifier &name) -> GridPosition { return name; },
+      [&](const css::specified::GridLineNumber &number) -> GridPosition
+      {
+        return GridPosition::Explicit {{ConvertToStyle(number.Number, state).Value}, nameOrNull(number.Name)};
+      },
+      [&](const css::specified::GridLineSpan &span) -> GridPosition
+      {
+        auto number = span.Number ? ConvertToStyle(*span.Number, state).Value : 1;
+        return GridPosition::Span {{number > 0 ? number : 1}, nameOrNull(span.Name)};
+      });
   }
 }
 

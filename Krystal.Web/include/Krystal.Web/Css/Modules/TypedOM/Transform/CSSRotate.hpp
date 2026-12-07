@@ -52,8 +52,8 @@ namespace krys::web
     KRYS_NODISCARD static ExceptionOr<Ref<CSSRotate>> Create(Ref<CSSNumericValue> angle) noexcept;
 
     /// @brief Reifies a rotation function.
-    KRYS_NODISCARD static ExceptionOr<Ref<CSSRotate>> Create(const css::FunctionValue &function,
-                                                             Document &document) noexcept;
+    KRYS_NODISCARD static ExceptionOr<Ref<CSSRotate>>
+      Create(const css::specified::TransformFunction &function, Document &document) noexcept;
 
     KRYS_NODISCARD const CSSNumericValue &X() const noexcept
     {
@@ -96,7 +96,7 @@ namespace krys::web
       return CSSTransformType::Rotate;
     }
 
-    KRYS_NODISCARD RefPtr<css::Value> ToCSSValue() const noexcept final;
+    KRYS_NODISCARD Maybe<css::specified::TransformFunction> ToSpecified() const noexcept final;
 
   private:
     CSSRotate(bool is2D, Ref<CSSNumericValue> x, Ref<CSSNumericValue> y, Ref<CSSNumericValue> z,

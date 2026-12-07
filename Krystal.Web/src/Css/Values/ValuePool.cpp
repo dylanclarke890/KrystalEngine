@@ -85,7 +85,7 @@ namespace krys::web::css
 
   ValuePool::~ValuePool() noexcept = default;
 
-  RefPtr<ValueList> ValuePool::CreateFontFaceValue(const CSSOMStringAtom &string) noexcept
+  RefPtr<Value> ValuePool::CreateFontFaceValue(const CSSOMStringAtom &string) noexcept
   {
     constexpr size_t maximumFontFaceCacheSize = 128uz;
     RemoveRandomEntryIfFull(_fontFaceValueCache, maximumFontFaceCacheSize);
@@ -97,8 +97,12 @@ namespace krys::web::css
 
     auto value = PropertyParser::ParseStylePropertyLonghand(PropertyId::FontFamily, string.ToString(),
                                                             StrictParserContext());
-    auto *list = DynamicDowncast<ValueList>(value.get());
-    return _fontFaceValueCache.emplace(string, ShareRefPtr(list)).first->second;
+    // A CSS-wide keyword isn't a font family here.
+    if (value && value->IsValueId())
+    {
+      value = nullptr;
+    }
+    return _fontFaceValueCache.emplace(string, krys::move(value)).first->second;
   }
 
   Ref<PrimitiveValue> ValuePool::CreateFontFamilyValue(const CSSOMStringAtom &familyName) noexcept

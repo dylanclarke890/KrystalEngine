@@ -28,9 +28,10 @@
 #include "Krystal.Web/Css/Modules/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontFaceSource.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/ResolveForFont.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontFeatureSettings.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Rules/Rule.hpp"
 #include "Krystal.Web/Css/Values/FontFaceSrcValue.hpp"
-#include "Krystal.Web/Css/Values/FontFeatureValue.hpp"
 #include "Krystal.Web/Css/Values/FontStyleRangeValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
@@ -192,8 +193,9 @@ namespace krys::web::css
       const auto *rangeValue = DynamicDowncast<FontStyleRangeValue>(value);
       if (!rangeValue)
       {
+        auto keyword = value.ValueId();
         return FontSelectionRange {
-          style::FontStyleFromCSSValueDeprecated(value).value_or(NormalItalicValue())};
+          keyword == ValueId::Italic || keyword == ValueId::Oblique ? ItalicValue() : NormalItalicValue()};
       }
 
       auto keyword = rangeValue->FontStyleValue->ValueId();
@@ -290,23 +292,22 @@ namespace krys::web::css
 
   void CSSFontFace::SetFeatureSettings(Value &featureSettings) noexcept
   {
-    // Can only call this with a primitive value of normal, or a value list containing font feature values.
-    krys_debug_assert(Is<PrimitiveValue>(featureSettings) || Is<ValueList>(featureSettings));
-
     MutableProperties().SetProperty(PropertyId::FontFeatureSettings, ShareRef(featureSettings));
 
     FontFeatureSettings settings;
 
-    if (const auto *list = DynamicDowncast<ValueList>(featureSettings))
+    const auto *typed = DynamicDowncast<TypedValue<css::specified::FontFeatureSettings>>(featureSettings);
+    const auto *features =
+      typed ? std::get_if<CommaSeparatedList<css::specified::FontFeatureTagValue>>(&typed->Get()) : nullptr;
+    if (features)
     {
-      for (auto &rangeValue : *list)
+      for (const auto &feature : *features)
       {
-        const auto &feature = Downcast<FontFeatureValue>(rangeValue);
-        if (const auto *primitiveValue = DynamicDowncast<PrimitiveValue>(feature.GetValue()))
-        {
-          settings.insert({feature.Tag(), primitiveValue->ResolveAsInteger<int>(
-                                            css::ToLengthConversionData::WithoutElement())});
-        }
+        settings.insert(
+          {feature.Tag.Value,
+           feature.Value
+             ? style::ConvertToStyle(*feature.Value, css::ToLengthConversionData::WithoutElement()).Value
+             : 1});
       }
     }
 

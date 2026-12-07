@@ -33,6 +33,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Modules/Grid/Computed/GridTrackBreadth.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridTrackSizes.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
@@ -349,9 +350,17 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::GridTrackSize>
+  struct ToStyle<css::specified::GridTrackSize>
   {
-    KRYS_NODISCARD css::computed::GridTrackSize operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::GridTrackSize operator()(const css::specified::GridTrackSize &,
+                                                           const BuilderState &) noexcept;
+  };
+
+  template <>
+  struct ToCSS<css::computed::GridTrackSize>
+  {
+    KRYS_NODISCARD css::specified::GridTrackSize operator()(const css::computed::GridTrackSize &,
+                                                            const RenderStyle &) noexcept;
   };
 
   // MARK: - Blending

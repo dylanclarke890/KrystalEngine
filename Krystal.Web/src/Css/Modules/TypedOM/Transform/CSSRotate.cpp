@@ -28,10 +28,12 @@
  */
 
 #include "Krystal.Web/Css/Modules/TypedOM/Transform/CSSRotate.hpp"
-#include "Krystal.Web/Geometry/DOMMatrix.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnitValue.hpp"
-#include "Krystal.Web/Css/Values/FunctionValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
+#include "Krystal.Web/Geometry/DOMMatrix.hpp"
 
 namespace krys::web
 {
@@ -79,7 +81,7 @@ namespace krys::web
                                    CSSNumericFactory::Number(1), krys::move(angle)));
   }
 
-  ExceptionOr<Ref<CSSRotate>> CSSRotate::Create(const css::FunctionValue &function,
+  ExceptionOr<Ref<CSSRotate>> CSSRotate::Create(const css::specified::TransformFunction &function,
                                                 Document &document) noexcept
   {
     auto reified = ReifyArguments(function, document);
@@ -89,7 +91,7 @@ namespace krys::web
     }
     auto arguments = reified.ReleaseValue();
     auto count = arguments.size();
-    switch (function.Name())
+    switch (css::specified::TransformFunctionName(function))
     {
       case css::ValueId::RotateX:
       {
@@ -237,29 +239,26 @@ namespace krys::web
     return DOMMatrix::Create(matrix, Is2D() ? DOMMatrixReadOnly::Is2D::Yes : DOMMatrixReadOnly::Is2D::No);
   }
 
-  RefPtr<css::Value> CSSRotate::ToCSSValue() const noexcept
+  Maybe<css::specified::TransformFunction> CSSRotate::ToSpecified() const noexcept
   {
-    auto angle = _angle->ToCSSValue();
+    auto angle = SpecifiedArgument<css::specified::Angle<>>(*_angle);
     if (!angle)
     {
-      return nullptr;
+      return null;
     }
     if (Is2D())
     {
-      return css::FunctionValue::Create(css::ValueId::Rotate, Ref<css::Value>(krys::move(angle)));
+      return css::specified::RotateFunction {krys::move(*angle)};
     }
-    auto x = _x->ToCSSValue();
-    auto y = _y->ToCSSValue();
-    auto z = _z->ToCSSValue();
+
+    auto x = SpecifiedArgument<css::specified::Number<>>(*_x);
+    auto y = SpecifiedArgument<css::specified::Number<>>(*_y);
+    auto z = SpecifiedArgument<css::specified::Number<>>(*_z);
     if (!x || !y || !z)
     {
-      return nullptr;
+      return null;
     }
-    css::ValueListBuilder arguments;
-    arguments.push_back(Ref<css::Value>(krys::move(x)));
-    arguments.push_back(Ref<css::Value>(krys::move(y)));
-    arguments.push_back(Ref<css::Value>(krys::move(z)));
-    arguments.push_back(Ref<css::Value>(krys::move(angle)));
-    return css::FunctionValue::Create(css::ValueId::Rotate3d, krys::move(arguments));
+    return css::specified::Rotate3DFunction {
+      {krys::move(*x), krys::move(*y), krys::move(*z), krys::move(*angle)}};
   }
 }

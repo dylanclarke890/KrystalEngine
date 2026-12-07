@@ -41,7 +41,9 @@
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontSelectionValueInlines.hpp"
 #include "Krystal.Web/Css/Modules/Grid/OrderedNamedLinesCollector.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridTemplateList.hpp"
 #include "Krystal.Web/Css/Modules/Lists/Specified/CounterDirectives.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/TransformResolver.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/CoordinatedValueListValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
@@ -50,13 +52,9 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/GridAutoRepeatValue.hpp"
-#include "Krystal.Web/Css/Values/GridIntegerRepeatValue.hpp"
-#include "Krystal.Web/Css/Values/GridLineNamesValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Css/Values/TransformListValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -789,12 +787,7 @@ namespace krys::web::style
     template <typename F>
     decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
     {
-      auto fontFamily = state.Style.FontFamily();
-      if (fontFamily.size() == 1)
-      {
-        return functor(fontFamily.First());
-      }
-      return functor(fontFamily);
+      return functor(state.Style.FontFamily());
     }
   };
 
@@ -1450,7 +1443,23 @@ namespace krys::web::style
   template <GridTrackSizingDirection direction>
   KRYS_NODISCARD Ref<css::Value> ExtractGridTemplateValue(ExtractorState &state) noexcept
   {
-    auto addValuesForNamedGridLinesAtIndex = [](auto &list, auto &collector, auto i, auto renderEmpty)
+    using css::specified::GridTemplateList;
+    auto create = [](GridTemplateList value) -> Ref<css::Value>
+    {
+      return css::TypedValue<GridTemplateList>::Create(krys::move(value));
+    };
+
+    auto toLineNames = [](const List<CSSOMString> &names)
+    {
+      css::specified::GridLineNames lineNames;
+      for (const auto &name : names)
+      {
+        lineNames.Names.Value.push_back(css::CustomIdentifier {CSSOMStringAtom {name}});
+      }
+      return lineNames;
+    };
+
+    auto addValuesForNamedGridLinesAtIndex = [&](auto &list, auto &collector, auto i, auto renderEmpty)
     {
       if (collector.IsEmpty() && !renderEmpty)
       {
@@ -1461,7 +1470,7 @@ namespace krys::web::style
       collector.CollectLineNamesForIndex(lineNames, static_cast<uint32>(i));
       if (!lineNames.empty() || renderEmpty)
       {
-        list.push_back(css::GridLineNamesValue::Create(lineNames));
+        list.Value.push_back(toLineNames(lineNames));
       }
     };
 
@@ -1486,10 +1495,17 @@ namespace krys::web::style
 
     if (trackListIsEmpty && !isSubgrid)
     {
-      return CreateCSSValue(state.Pool, state.Style, css::keywords::None {});
+      return create(css::keywords::None {});
     }
 
-    css::ValueListBuilder list;
+    auto createSubgrid = [&](css::specified::GridTrackList lines)
+    {
+      return lines.empty()
+               ? create(css::keywords::Subgrid {})
+               : create(css::specified::GridSubgrid {css::keywords::Subgrid {}, krys::move(lines)});
+    };
+
+    css::specified::GridTrackList list;
 
     // If the element is a grid container, the resolved value is the used value,
     // specifying track sizes in pixels and expanding the repeat() notation.
@@ -1499,14 +1515,12 @@ namespace krys::web::style
     {
       if (isSubgrid)
       {
-        list.push_back(CreateCSSValue(state.Pool, state.Style, css::keywords::Subgrid {}));
-
         OrderedNamedLinesCollectorInSubgridLayout collector(state, tracks, renderGrid->NumTracks(direction));
         for (int32 i = 0; i < collector.NamedGridLineCount(); i++)
         {
           addValuesForNamedGridLinesAtIndex(list, collector, i, true);
         }
-        return css::ValueList::CreateSpaceSeparated(krys::move(list));
+        return createSubgrid(krys::move(list));
       }
 
       OrderedNamedLinesCollectorInGridLayout collector(state, tracks,
@@ -1526,78 +1540,75 @@ namespace krys::web::style
         {
           addValuesForNamedGridLinesAtIndex(list, collector, i + offset, false);
         }
-        list.push_back(
-          CreateCSSValue(state.Pool, state.Style, css::computed::Length<> {computedTrackSizes[i]}));
+        list.Value.push_back(css::specified::GridTrackSize {css::specified::GridTrackBreadth {ConvertToCSS(
+          css::computed::LengthPercentage<css::NonNegative> {
+            css::computed::Length<css::NonNegative> {computedTrackSizes[i]}},
+          state.Style)}});
       }
       if (end + offset >= 0)
       {
         addValuesForNamedGridLinesAtIndex(list, collector, end + offset, false);
       }
-      return css::ValueList::CreateSpaceSeparated(krys::move(list));
+      return create(krys::move(list));
     }
 
     // Otherwise, the resolved value is the computed value, preserving repeat().
     auto &computedTracks = tracks.Tracks;
 
-    auto repeatVisitor = [&](css::ValueListBuilder &list, const css::computed::RepeatEntry &entry)
+    // Subgrids don't have track sizes specified, so empty line names sets need to be serialised, as they are
+    // meaningful placeholders.
+    auto includeNames = [&](const List<CSSOMString> &names)
     {
-      if (std::holds_alternative<List<CSSOMString>>(entry))
+      return isSubgrid || !names.empty();
+    };
+
+    auto toRepeat = [&](css::specified::GridRepeatCount count, const css::computed::RepeatTrackList &tracks)
+    {
+      css::SpaceSeparatedList<css::specified::GridRepeatItem> items;
+      for (const auto &entry : tracks)
       {
-        const auto &names = std::get<List<CSSOMString>>(entry);
-        if (names.empty() && !isSubgrid)
-        {
-          return;
-        }
-        list.push_back(css::GridLineNamesValue::Create(names));
+        krys::SwitchOn(
+          entry, [&](const css::computed::GridTrackSize &size)
+          { items.Value.push_back(ConvertToCSS(size, state.Style)); },
+          [&](const List<CSSOMString> &names)
+          {
+            if (includeNames(names))
+            {
+              items.Value.push_back(toLineNames(names));
+            }
+          });
       }
-      else
-      {
-        list.push_back(
-          CreateCSSValue(state.Pool, state.Style, std::get<css::computed::GridTrackSize>(entry)));
-      }
+      return css::specified::GridRepeatFunction {.Parameters = {krys::move(count), krys::move(items)}};
     };
 
     for (auto &entry : computedTracks)
     {
       krys::SwitchOn(
         entry, [&](const css::computed::GridTrackSize &size)
-        { list.push_back(CreateCSSValue(state.Pool, state.Style, size)); },
+        { list.Value.push_back(ConvertToCSS(size, state.Style)); },
         [&](const List<CSSOMString> &names)
         {
-          // Subgrids don't have track sizes specified, so empty line names sets
-          // need to be serialised, as they are meaningful placeholders.
-          if (names.empty() && !isSubgrid)
+          if (includeNames(names))
           {
-            return;
+            list.Value.push_back(toLineNames(names));
           }
-          list.push_back(css::GridLineNamesValue::Create(names));
         },
         [&](const css::computed::GridTrackEntryRepeat &repeat)
         {
-          css::ValueListBuilder repeatedValues;
-          for (auto &entry : repeat.Tracks)
-          {
-            repeatVisitor(repeatedValues, entry);
-          }
-          list.push_back(css::GridIntegerRepeatValue::Create(
-            css::PrimitiveValue::CreateInteger(repeat.Repeats), krys::move(repeatedValues)));
+          using Count = css::specified::Integer<css::Range {1, css::Range::Inf}, uint32>;
+          list.Value.push_back(toRepeat(Count {Count::Raw {repeat.Repeats}}, repeat.Tracks));
         },
         [&](const css::computed::GridTrackEntryAutoRepeat &repeat)
         {
-          css::ValueListBuilder repeatedValues;
-          for (auto &entry : repeat.Tracks)
-          {
-            repeatVisitor(repeatedValues, entry);
-          }
-          list.push_back(css::GridAutoRepeatValue::Create(
-            repeat.Type == AutoRepeatType::Fill ? css::ValueId::AutoFill : css::ValueId::AutoFit,
-            krys::move(repeatedValues)));
+          auto count = repeat.Type == AutoRepeatType::Fill
+                         ? css::specified::GridRepeatCount {css::keywords::AutoFill {}}
+                         : css::specified::GridRepeatCount {css::keywords::AutoFit {}};
+          list.Value.push_back(toRepeat(krys::move(count), repeat.Tracks));
         },
-        [&](const css::computed::GridTrackEntrySubgrid &)
-        { list.push_back(CreateCSSValue(state.Pool, state.Style, css::keywords::Subgrid {})); });
+        [](const css::computed::GridTrackEntrySubgrid &) {});
     }
 
-    return css::ValueList::CreateSpaceSeparated(krys::move(list));
+    return isSubgrid ? createSubgrid(krys::move(list)) : create(krys::move(list));
   }
 
   template <GridTrackSizingDirection direction>
@@ -2119,12 +2130,11 @@ namespace krys::web::style
 
     if (state.Renderer)
     {
-      return css::TransformListValue::Create(CreateCSSValue(
-        state.Pool, state.Style,
+      return css::TypedValue<css::specified::Transform>::Create(css::specified::TransformList {ConvertToCSS(
         TransformResolver::ComputeTransform(
           state.Style,
-          TransformOperationData(state.Renderer->TransformReferenceBoxRect(state.Style), state.Renderer),
-          {})));
+          TransformOperationData(state.Renderer->TransformReferenceBoxRect(state.Style), state.Renderer), {}),
+        state.Style)});
     }
 
     // https://w3c.github.io/csswg-drafts/css-transforms-1/#serialization-of-the-computed-value

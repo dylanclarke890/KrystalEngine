@@ -25,12 +25,15 @@
 #include "Krystal.Web/Css/Modules/Transforms/Computed/Translate.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Specified/Translate.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::css::computed
@@ -63,32 +66,70 @@ namespace krys::web::style
     CSSValueConversion<css::computed::Translate>::operator()(BuilderState &state,
                                                              const css::Value &value) noexcept
   {
-    // https://drafts.csswg.org/css-transforms-2/#propdef-translate
-    // none | <length-percentage> [ <length-percentage> <length>? ]?
-
-    if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
+    auto translate = css::SpecifiedFrom<css::specified::Translate>(value);
+    if (!translate)
     {
-      krys_debug_assert(primitiveValue->ValueId() == css::ValueId::None);
+      state.SetCurrentPropertyInvalidAtComputedValueTime();
       return css::keywords::None {};
     }
 
-    auto list = RequiredListDowncast<css::ValueList, css::PrimitiveValue>(state, value);
-    if (!list)
+    using css::computed::Translate;
+    using css::computed::TranslateLengthPercentage;
+    using LengthPercentage = css::specified::LengthPercentage<>;
+    using Type = css::computed::TransformFunctionType;
+    auto translation = [](TranslateLengthPercentage x, TranslateLengthPercentage y, css::computed::Length<> z,
+                          Type type) -> Translate
     {
-      return css::keywords::None {};
-    }
+      return css::computed::TransformFunction(
+        css::computed::TranslateFunction {krys::move(x), krys::move(y), krys::move(z)}, type);
+    };
+    auto toStyle = [&](const LengthPercentage &length)
+    {
+      return TranslateLengthPercentage {ConvertToStyle(length, state)};
+    };
+    return krys::SwitchOn(
+      *translate, [](css::keywords::None keyword) -> Translate { return keyword; },
+      [&](const LengthPercentage &x) { return translation(toStyle(x), 0_css_px, 0_css_px, Type::Translate); },
+      [&](const css::SpaceSeparatedTuple<LengthPercentage, LengthPercentage> &lengths)
+      { return translation(toStyle(get<0>(lengths)), toStyle(get<1>(lengths)), 0_css_px, Type::Translate); },
+      [&](
+        const css::SpaceSeparatedTuple<LengthPercentage, LengthPercentage, css::specified::Length<>> &lengths)
+      {
+        return translation(toStyle(get<0>(lengths)), toStyle(get<1>(lengths)),
+                           ConvertToStyle(get<2>(lengths), state), Type::Translate3D);
+      });
+  }
 
-    auto type = list->size() > 2 ? css::computed::TransformFunctionType::Translate3D
-                                 : css::computed::TransformFunctionType::Translate;
-    auto tx = ConvertCSSValueToStyle<css::computed::TranslateLengthPercentage>(state, (*list)[0]);
-    auto ty = list->size() > 1
-                ? ConvertCSSValueToStyle<css::computed::TranslateLengthPercentage>(state, (*list)[1])
-                : css::computed::TranslateLengthPercentage {0_css_px};
-    auto tz = list->size() > 2 ? ConvertCSSValueToStyle<css::computed::Length<>>(state, (*list)[2])
-                               : css::computed::Length<> {0_css_px};
-
-    return css::computed::TransformFunction(
-      css::computed::TranslateFunction {krys::move(tx), krys::move(ty), krys::move(tz)}, type);
+  Ref<css::Value>
+    CSSValueCreation<css::computed::Translate>::operator()(css::ValuePool &, const RenderStyle &style,
+                                                           const css::computed::Translate &value) noexcept
+  {
+    using css::specified::Translate;
+    return krys::SwitchOn(
+      value, [](css::keywords::None keyword) -> Ref<css::Value>
+      { return css::TypedValue<Translate>::Create(Translate {keyword}); },
+      [&](const css::computed::Translate::Function &function) -> Ref<css::Value>
+      {
+        const auto &translate = function.Value.Get<css::computed::TranslateFunction>();
+        auto toCSS = [&](const css::computed::TranslateLengthPercentage &length)
+        {
+          return ConvertToCSS(*length.TrySpecified(), style);
+        };
+        using LengthPercentage = css::specified::LengthPercentage<>;
+        if (!translate.Z.IsZero())
+        {
+          return css::TypedValue<Translate>::Create(
+            css::SpaceSeparatedTuple<LengthPercentage, LengthPercentage, css::specified::Length<>> {
+              toCSS(translate.X), toCSS(translate.Y), ConvertToCSS(translate.Z, style)});
+        }
+        if (!translate.Y.IsKnownZero() || translate.Y.IsPercent())
+        {
+          return css::TypedValue<Translate>::Create(
+            css::SpaceSeparatedTuple<LengthPercentage, LengthPercentage> {toCSS(translate.X),
+                                                                          toCSS(translate.Y)});
+        }
+        return css::TypedValue<Translate>::Create(toCSS(translate.X));
+      });
   }
 
   // MARK: - Blending

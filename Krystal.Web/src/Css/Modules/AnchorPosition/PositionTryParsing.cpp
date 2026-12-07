@@ -44,9 +44,10 @@ namespace krys::web::css::parse_property
     // <'position-try-fallbacks'> = none | [ [<dashed-ident> || <try-tactic>] | <'position-area'> ]#
     // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try-fallbacks
 
-    if (auto result = ConsumeIdent<ValueId::None>(tokens))
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return result;
+      return TypedValue<css::specified::PositionTryFallback>::Create(
+        css::specified::PositionTryFallback {keywords::None {}});
     }
 
     auto ConsumeFallback = [&](TokenRange &tokens) -> RefPtr<Value>

@@ -165,18 +165,25 @@ namespace krys::web::css
     KRYS_NODISCARD RefPtr<Value> ConsumeFontFaceFontStyle(TokenRange &tokens,
                                                           PropertyParserState &state) noexcept;
 
-    // MARK: @font-face 'font-feature-settings'
+    // MARK: 'font-feature-settings', and @font-face's
+    // https://drafts.csswg.org/css-fonts-4/#font-feature-settings-prop
     // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-feature-settings
-    // Sub-production of 'font-feature-settings': <feature-tag-value>
-    // https://drafts.csswg.org/css-fonts-4/#feature-tag-value
-    KRYS_NODISCARD RefPtr<Value> ConsumeFeatureTagValue(TokenRange &tokens,
-                                                        PropertyParserState &state) noexcept;
+    KRYS_NODISCARD RefPtr<Value> ConsumeFontFeatureSettings(TokenRange &tokens,
+                                                            PropertyParserState &state) noexcept;
 
-    // MARK: @font-face 'font-variation-settings'
-    // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-variation-settings
-    // Sub-production of 'font-variation-settings': <variation-tag-value>
-    KRYS_NODISCARD RefPtr<Value> ConsumeVariationTagValue(TokenRange &tokens,
-                                                          PropertyParserState &state) noexcept;
+    // MARK: 'font-variation-settings'
+    // https://drafts.csswg.org/css-fonts-4/#font-variation-settings-def
+    KRYS_NODISCARD RefPtr<Value> ConsumeFontVariationSettings(TokenRange &tokens,
+                                                              PropertyParserState &state) noexcept;
+
+    // MARK: 'font-palette'
+    // https://drafts.csswg.org/css-fonts-4/#font-palette-prop
+    KRYS_NODISCARD RefPtr<Value> ConsumeFontPalette(TokenRange &tokens, PropertyParserState &state) noexcept;
+
+    // MARK: 'font-variant-alternates'
+    // https://drafts.csswg.org/css-fonts-4/#font-variant-alternates-prop
+    KRYS_NODISCARD RefPtr<Value> ConsumeFontVariantAlternates(TokenRange &tokens,
+                                                              PropertyParserState &state) noexcept;
 
     // MARK: - @font-feature-values descriptor consumers
 

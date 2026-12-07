@@ -72,7 +72,9 @@ namespace krys::web::css::tests
       auto value =
         PropertyParser::ParseStylePropertyLonghand(PropertyId::FontSize, CSSOMString(css), context);
       REQUIRE(value);
-      return ShareRef(Downcast<PrimitiveValue>(*value));
+      auto number = value->AsPrimitive();
+      REQUIRE(number);
+      return ShareRef(*number);
     };
 
     SECTION("Written units")
