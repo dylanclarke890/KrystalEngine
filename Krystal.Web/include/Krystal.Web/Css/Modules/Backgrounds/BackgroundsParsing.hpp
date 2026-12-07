@@ -71,3 +71,19 @@ namespace krys::web::css
                                                            PropertyParserResult &result) noexcept;
   }
 }
+
+namespace krys::web::css::parse_property
+{
+  // <single-background-origin>, <single-mask-origin> = <visual-box>
+  // https://drafts.csswg.org/css-backgrounds-3/#background-origin
+  KRYS_NODISCARD RefPtr<Value> ConsumeFillBoxOrigin(TokenRange &tokens, PropertyParserState &state) noexcept;
+
+  // <single-background-clip> = <visual-box> | border-area | text
+  // https://drafts.csswg.org/css-backgrounds-4/#background-clip
+  KRYS_NODISCARD RefPtr<Value> ConsumeSingleBackgroundClip(TokenRange &tokens,
+                                                           PropertyParserState &state) noexcept;
+
+  // <single-mask-clip> = <visual-box> | no-clip
+  // https://drafts.csswg.org/css-masking-1/#propdef-mask-clip
+  KRYS_NODISCARD RefPtr<Value> ConsumeSingleMaskClip(TokenRange &tokens, PropertyParserState &state) noexcept;
+}

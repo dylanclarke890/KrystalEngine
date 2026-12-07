@@ -30,6 +30,7 @@
 
 #include "Krystal.Web/Css/Modules/Contain/ContainParsing.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Specified/Contain.hpp"
+#include "Krystal.Web/Css/Modules/Contain/Specified/ContainerNames.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
@@ -98,5 +99,38 @@ namespace krys::web::css::parse_property
       return nullptr;
     }
     return TypedValue<Contain>::Create(Contain {krys::move(combination)});
+  }
+}
+
+namespace krys::web::css::parse_property
+{
+  Maybe<CustomIdentifier> ConsumeSingleContainerName(TokenRange &tokens) noexcept
+  {
+    if (IdentMatches<ValueId::None, ValueId::And, ValueId::Or, ValueId::Not>(tokens.Peek().ValueId()))
+    {
+      return null;
+    }
+    auto name = ConsumeCustomIdentRaw(tokens);
+    return name ? Maybe<CustomIdentifier> {CustomIdentifier {CSSOMStringAtom {*name}}} : null;
+  }
+
+  RefPtr<Value> ConsumeContainerName(TokenRange &tokens, PropertyParserState &) noexcept
+  {
+    using css::specified::ContainerNames;
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    {
+      return TypedValue<ContainerNames>::Create(ContainerNames {keywords::None {}});
+    }
+
+    SpaceSeparatedList<CustomIdentifier> names;
+    while (auto name = ConsumeSingleContainerName(tokens))
+    {
+      names.Value.push_back(krys::move(*name));
+    }
+    if (names.Value.empty())
+    {
+      return nullptr;
+    }
+    return TypedValue<ContainerNames>::Create(ContainerNames {krys::move(names)});
   }
 }

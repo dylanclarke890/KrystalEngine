@@ -423,8 +423,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Rules/DescriptorRules.cpp
   tests/Css/Rules/Rule.cpp
   tests/Css/Values/Aggregates.cpp
-  tests/Css/Values/AttrValue.cpp
-  tests/Css/Values/CounterValue.cpp
   tests/Css/Values/CustomPropertyValue.cpp
   tests/Css/Values/FontFaceSrcValue.cpp
   tests/Css/Values/FontFeatureValue.cpp
@@ -439,7 +437,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Indirect.cpp
   tests/Css/Values/PrimitiveValue.cpp
   tests/Css/Values/PrimitiveValueMappings.cpp
-  tests/Css/Values/ScrollValue.cpp
   tests/Css/Values/SideValues.cpp
   tests/Css/Values/SubgridValue.cpp
   tests/Css/Values/TransformListValue.cpp
@@ -448,7 +445,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/UnicodeRangeValue.cpp
   tests/Css/Values/ValueList.cpp
   tests/Css/Values/VariableReferenceValue.cpp
-  tests/Css/Values/ViewValue.cpp
   tests/ResizeObserver/ResizeObserver.cpp
 )
 

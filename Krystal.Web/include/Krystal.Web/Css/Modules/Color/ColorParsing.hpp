@@ -115,3 +115,10 @@ namespace krys::web::css::parse_property
   // https://drafts.csswg.org/css-color-4/#typedef-opacity-opacity-value
   KRYS_NODISCARD RefPtr<Value> ConsumeOpacity(TokenRange &tokens, PropertyParserState &state) noexcept;
 }
+
+namespace krys::web::css::parse_property
+{
+  // <'accent-color'>, <'caret-color'> = auto | <color>
+  // https://drafts.csswg.org/css-ui-4/#widget-accent
+  KRYS_NODISCARD RefPtr<Value> ConsumeColorOrAuto(TokenRange &tokens, PropertyParserState &state) noexcept;
+}

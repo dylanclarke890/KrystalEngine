@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -108,6 +109,13 @@ namespace krys::web::css::computed
 namespace krys::web::style
 {
   // MARK: - Conversion
+
+  KRYS_NODISCARD css::computed::ViewTimelineInsetItem
+    ToComputedInsetItem(const css::specified::ViewTimelineInsetItem &item,
+                        const BuilderState &state) noexcept;
+
+  KRYS_NODISCARD css::specified::ViewTimelineInsetItem
+    ToSpecifiedInsetItem(const css::computed::ViewTimelineInsetItem &item, const RenderStyle &style) noexcept;
 
   template <>
   struct CSSValueConversion<css::computed::ViewTimelineInsetItem>

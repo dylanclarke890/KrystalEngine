@@ -109,6 +109,18 @@ namespace krys::web::css
     }
   };
 
+  template <typename Consumer>
+  struct MetaConsumerDispatcher<TokenType::String, Consumer, typename void_t<typename Consumer::StringToken>>
+  {
+    constexpr static bool Supported = true;
+
+    template <typename... Args>
+    KRYS_NODISCARD static decltype(auto) Consume(Args &&...args) noexcept
+    {
+      return Consumer::StringToken::Consume(std::forward<Args>(args)...);
+    }
+  };
+
 #pragma endregion
 
 #pragma region Meta Consumer Unroller
@@ -261,6 +273,11 @@ namespace krys::web::css
         {
           return Unroller::template Consume<TokenType::Ident, ResultType>(tokens, state, symbolsAllowed,
                                                                           options, visitor);
+        }
+        case TokenType::String:
+        {
+          return Unroller::template Consume<TokenType::String, ResultType>(tokens, state, symbolsAllowed,
+                                                                           options, visitor);
         }
         default:
         {

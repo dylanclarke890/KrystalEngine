@@ -26,16 +26,9 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
+#include "Krystal.Web/Css/Modules/Animations/Specified/SingleAnimationTimeline.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
-
-namespace krys::web
-{
-  namespace css
-  {
-    class ScrollValue;
-  }
-}
 
 namespace krys::web::css::computed
 {
@@ -56,14 +49,8 @@ namespace krys::web::style
 {
   // MARK: - Conversion
 
-  template <>
-  struct CSSValueConversion<css::computed::ScrollFunction>
-  {
-    KRYS_NODISCARD css::computed::ScrollFunction operator()(BuilderState &, const css::Value &) noexcept;
-
-    KRYS_NODISCARD css::computed::ScrollFunction operator()(BuilderState &,
-                                                            const css::ScrollValue &) noexcept;
-  };
+  KRYS_NODISCARD css::computed::ScrollFunction
+    ToComputedScrollFunction(const css::specified::ScrollFunction &value) noexcept;
 
   template <>
   struct CSSValueCreation<css::computed::ScrollFunction>

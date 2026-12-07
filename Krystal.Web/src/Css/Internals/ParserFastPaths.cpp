@@ -38,10 +38,12 @@
 #include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Modules/Color/Convert/ToColor.hpp"
 #include "Krystal.Web/Css/Modules/Color/Convert/ToTypedColor.hpp"
+#include "Krystal.Web/Css/Modules/Color/Specified/ColorOrAuto.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/KeywordColor.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/OpacityValue.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Modules/Display/DisplayParsing.hpp"
 #include "Krystal.Web/Css/Modules/Position/Specified/InsetEdge.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Specified/PreferredSize.hpp"
 #include "Krystal.Web/Css/Modules/SVG/Specified/SVGPaint.hpp"
@@ -1349,7 +1351,7 @@ namespace krys::web::css
         // No layout support for the full <display-listitem> syntax, so treat it as <display-legacy>
         case ValueId::ListItem:
         {
-          return PrimitiveValue::Create(valueId);
+          return parse_property::CreateDisplayValue(valueId);
         }
         default:
         {
@@ -1382,10 +1384,14 @@ namespace krys::web::css
 
       if (ValueIdFromName(string) == ValueId::Auto)
       {
-        return PrimitiveValue::Create(ValueId::Auto);
+        return TypedValue<css::specified::ColorOrAuto>::Create(keywords::Auto {});
       }
 
-      return ParseColor(string, context);
+      if (auto color = ParseColorRaw(string, context))
+      {
+        return TypedValue<css::specified::ColorOrAuto>::Create(krys::move(*color));
+      }
+      return nullptr;
     }
   }
 

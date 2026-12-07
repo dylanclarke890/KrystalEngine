@@ -75,6 +75,7 @@ namespace krys::web::style::tests
       CHECK(view.TryViewFunction()->Parameters.Axis == ScrollAxis::X);
       CHECK(view.TryViewFunction()->Parameters.Insets.End().IsAuto());
       CHECK(Serialised(view) == "view(x 10px auto)");
+      CHECK(Created(view) == "view(x 10px auto)");
       CHECK(Serialised(
               Convert<css::computed::SingleAnimationTimeline>(PropertyId::AnimationTimeline, u8"view(20%)"))
             == "view(20%)");

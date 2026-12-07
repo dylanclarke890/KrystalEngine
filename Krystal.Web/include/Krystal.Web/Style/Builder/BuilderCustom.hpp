@@ -30,6 +30,7 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderStateInlines.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/Modules/Color/Specified/ColorOrAuto.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontSizeFunctions.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Lists/Specified/CounterDirectives.hpp"
@@ -1148,6 +1149,11 @@ namespace krys::web::style
     if (value.ValueId() == css::ValueId::Auto)
     {
       builderState.Style().SetHasAutoCaretColor();
+    }
+    else if (const auto *typed = DynamicDowncast<css::TypedValue<css::specified::ColorOrAuto>>(value))
+    {
+      builderState.Style().SetCaretColor(
+        ConvertToStyle(std::get<css::specified::Color>(typed->Get()), builderState));
     }
     else
     {

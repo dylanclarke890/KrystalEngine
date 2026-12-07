@@ -24,13 +24,16 @@
  */
 
 #include "Krystal.Web/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Animations/Specified/SingleAnimationTimeline.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/ScrollTimelineAxis.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/SingleScrollTimelineName.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/LengthPercentageDefinitions.hpp"
@@ -38,12 +41,9 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ScrollValue.hpp"
-#include "Krystal.Web/Css/Values/ViewValue.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -53,81 +53,118 @@ namespace krys::web::css::parse_property
                         ValueId::EntryCrossing, ValueId::ExitCrossing>(id);
   }
 
-  RefPtr<Value> ConsumeAnimationTimelineScroll(TokenRange &tokens, PropertyParserState &) noexcept
+  namespace
   {
-    // <scroll()> = scroll( [ <scroller> || <axis> ]? )
-    // <scroller> = root | nearest | self
-    // <axis> = block | inline | x | y
-    // https://drafts.csswg.org/scroll-animations-1/#scroll-notation
-
-    if (tokens.Peek().Type() != TokenType::Function || tokens.Peek().FunctionId() != ValueId::Scroll)
+    KRYS_NODISCARD Maybe<css::specified::ScrollFunction>
+      ConsumeScrollFunction(TokenRange &tokens, PropertyParserState &state) noexcept
     {
-      return nullptr;
+      // <scroll()> = scroll( [ <scroller> || <axis> ]? )
+      // <scroller> = root | nearest | self
+      // https://drafts.csswg.org/scroll-animations-1/#scroll-notation
+      auto args = ConsumeFunction(tokens);
+
+      Maybe<css::specified::Scroller> scroller;
+      Maybe<css::specified::ScrollTimelineAxis> axis;
+      (void)ConsumeAnyOrder(args, state, scroller, axis);
+      if (!args.IsAtEnd())
+      {
+        return null;
+      }
+
+      if (scroller && HoldsAlternative<keywords::Nearest>(*scroller))
+      {
+        scroller = null;
+      }
+      if (axis && HoldsAlternative<keywords::Block>(*axis))
+      {
+        axis = null;
+      }
+      return css::specified::ScrollFunction {.Parameters = {scroller, axis}};
     }
 
-    auto args = ConsumeFunction(tokens);
-
-    if (args.IsAtEnd())
+    KRYS_NODISCARD Maybe<css::specified::ViewTimelineInsetItem>
+      ConsumeInsetItem(TokenRange &tokens, PropertyParserState &state) noexcept
     {
-      return ScrollValue::Create(nullptr, nullptr);
+      using Consumer = MetaConsumer<keywords::Auto, css::specified::LengthPercentage<>>;
+      auto start = Consumer::Consume(tokens, state);
+      if (!start)
+      {
+        return null;
+      }
+
+      css::specified::ViewTimelineInsetItem item {.Start = krys::move(*start)};
+      if (auto end = Consumer::Consume(tokens, state); end && *end != item.Start)
+      {
+        item.End = krys::move(*end);
+      }
+      return item;
     }
 
-    auto scroller = PropertyParsing::ConsumeScroller(args);
-    auto axis = PropertyParsing::ConsumeAxis(args);
-
-    // Try <scroller> again since the order of <scroller> and <axis> is not guaranteed.
-    if (!scroller)
+    KRYS_NODISCARD Maybe<css::specified::ViewFunction>
+      ConsumeViewFunction(TokenRange &tokens, PropertyParserState &state) noexcept
     {
-      scroller = PropertyParsing::ConsumeScroller(args);
+      // <view()> = view( [ <axis> || <'view-timeline-inset'> ]? )
+      // https://drafts.csswg.org/scroll-animations-1/#view-notation
+      auto args = ConsumeFunction(tokens);
+
+      Maybe<css::specified::ScrollTimelineAxis> axis;
+      (void)ConsumeAnyOrder(args, state, axis);
+      auto insets = ConsumeInsetItem(args, state);
+      // The axis may come after the insets.
+      (void)ConsumeAnyOrder(args, state, axis);
+      if (!args.IsAtEnd())
+      {
+        return null;
+      }
+
+      if (axis && HoldsAlternative<keywords::Block>(*axis))
+      {
+        axis = null;
+      }
+      if (insets && !insets->End && HoldsAlternative<keywords::Auto>(insets->Start))
+      {
+        insets = null;
+      }
+      return css::specified::ViewFunction {.Parameters = {axis, krys::move(insets)}};
     }
 
-    // If there are values left to consume, these are not valid <scroller> or <axis> and the function is
-    // invalid.
-    if (!args.IsAtEnd())
+    KRYS_NODISCARD Ref<Value> DefaultTimelineAxis() noexcept
     {
-      return nullptr;
+      return TypedValue<css::specified::ScrollTimelineAxis>::Create(keywords::Block {});
     }
-
-    return ScrollValue::Create(krys::move(scroller), krys::move(axis));
   }
 
-  RefPtr<Value> ConsumeAnimationTimelineView(TokenRange &tokens, PropertyParserState &state) noexcept
+  RefPtr<Value> ConsumeSingleAnimationTimeline(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    // <view()> = view( [ <axis> || <'view-timeline-inset'> ]? )
-    // <axis> = block | inline | x | y
-    // <'view-timeline-inset'> = [ [ auto | <length-percentage> ]{1,2} ]#
-    // https://drafts.csswg.org/scroll-animations-1/#view-notation
-
-    if (tokens.Peek().Type() != TokenType::Function || tokens.Peek().FunctionId() != ValueId::View)
+    using css::specified::SingleAnimationTimeline;
+    auto timelineOf = [](auto timeline) -> RefPtr<Value>
     {
-      return nullptr;
-    }
+      return TypedValue<SingleAnimationTimeline>::Create(SingleAnimationTimeline {krys::move(timeline)});
+    };
 
-    auto args = ConsumeFunction(tokens);
-
-    if (args.IsAtEnd())
+    if (tokens.Peek().FunctionId() == ValueId::Scroll)
     {
-      return ViewValue::Create();
+      auto scroll = ConsumeScrollFunction(tokens, state);
+      return scroll ? timelineOf(krys::move(*scroll)) : nullptr;
     }
-
-    auto axis = PropertyParsing::ConsumeAxis(args);
-    auto startInset = PropertyParsing::ConsumeSingleViewTimelineInset(args, state);
-    auto endInset = PropertyParsing::ConsumeSingleViewTimelineInset(args, state);
-
-    // Try <axis> again since the order of <axis> and <'view-timeline-inset'> is not guaranteed.
-    if (!axis)
+    if (tokens.Peek().FunctionId() == ValueId::View)
     {
-      axis = PropertyParsing::ConsumeAxis(args);
+      auto view = ConsumeViewFunction(tokens, state);
+      return view ? timelineOf(krys::move(*view)) : nullptr;
     }
-
-    // If there are values left to consume, these are not valid <axis> or <'view-timeline-inset'> and the
-    // function is invalid.
-    if (!args.IsAtEnd())
+    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
     {
-      return nullptr;
+      return timelineOf(keywords::Auto {});
     }
-
-    return ViewValue::Create(krys::move(axis), krys::move(startInset), krys::move(endInset));
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    {
+      return timelineOf(keywords::None {});
+    }
+    if (auto name = ConsumeDashedIdentRaw(tokens))
+    {
+      return timelineOf(CustomIdentifier {CSSOMStringAtom {*name}});
+    }
+    return nullptr;
   }
 
   RefPtr<Value> ConsumeSingleViewTimelineInsetItem(TokenRange &tokens, PropertyParserState &state) noexcept
@@ -135,19 +172,9 @@ namespace krys::web::css::parse_property
     // <single-view-timeline-inset-item-item> = <single-view-timeline-inset>{1,2}
     // https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-inset
 
-    using Consumer = MetaConsumer<keywords::Auto, css::specified::LengthPercentage<>>;
-    auto start = Consumer::Consume(tokens, state);
-    if (!start)
-    {
-      return nullptr;
-    }
-
-    css::specified::ViewTimelineInsetItem item {.Start = krys::move(*start)};
-    if (auto end = Consumer::Consume(tokens, state); end && *end != item.Start)
-    {
-      item.End = krys::move(*end);
-    }
-    return TypedValue<css::specified::ViewTimelineInsetItem>::Create(krys::move(item));
+    auto item = ConsumeInsetItem(tokens, state);
+    return item ? RefPtr<Value> {TypedValue<css::specified::ViewTimelineInsetItem>::Create(krys::move(*item))}
+                : nullptr;
   }
 
   RefPtr<Value> ParseSingleViewTimelineInsetItem(const CSSOMString &input,
@@ -269,9 +296,9 @@ namespace krys::web::css::parse_property
       // A scroll-timeline-axis is optional.
       if (tokens.Peek().Type() == TokenType::Comma || tokens.IsAtEnd())
       {
-        axesList.push_back(PrimitiveValue::Create(ValueId::Block));
+        axesList.push_back(DefaultTimelineAxis());
       }
-      else if (auto axis = PropertyParsing::ConsumeAxis(tokens))
+      else if (auto axis = ConsumeTypedValue<css::specified::ScrollTimelineAxis>(tokens, state))
       {
         axesList.push_back(krys::move(axis));
       }
@@ -304,14 +331,9 @@ namespace krys::web::css::parse_property
     ValueListBuilder axesList;
     ValueListBuilder insetsList;
 
-    auto DefaultAxis = [] -> Ref<Value>
-    {
-      return PrimitiveValue::Create(ValueId::Block);
-    };
-
     auto DefaultInsets = [] -> Ref<Value>
     {
-      return PrimitiveValue::Create(ValueId::Auto);
+      return TypedValue<css::specified::ViewTimelineInsetItem>::Create({.Start = keywords::Auto {}});
     };
 
     do
@@ -329,14 +351,14 @@ namespace krys::web::css::parse_property
       // Both a view-timeline-axis and a view-timeline-inset are optional.
       if (tokens.Peek().Type() != TokenType::Comma && !tokens.IsAtEnd())
       {
-        RefPtr axis = PropertyParsing::ConsumeAxis(tokens);
+        RefPtr axis = ConsumeTypedValue<css::specified::ScrollTimelineAxis>(tokens, state);
         RefPtr insets = ConsumeSingleViewTimelineInsetItem(tokens, state);
 
         // Since the order of view-timeline-axis and view-timeline-inset is not guaranteed, let's try
         // view-timeline-axis again.
         if (!axis)
         {
-          axis = PropertyParsing::ConsumeAxis(tokens);
+          axis = ConsumeTypedValue<css::specified::ScrollTimelineAxis>(tokens, state);
         }
 
         if (!axis && !insets)
@@ -350,7 +372,7 @@ namespace krys::web::css::parse_property
         }
         else
         {
-          axesList.push_back(DefaultAxis());
+          axesList.push_back(DefaultTimelineAxis());
         }
 
         if (insets)
@@ -364,7 +386,7 @@ namespace krys::web::css::parse_property
       }
       else
       {
-        axesList.push_back(DefaultAxis());
+        axesList.push_back(DefaultTimelineAxis());
         insetsList.push_back(DefaultInsets());
       }
     } while (ConsumeComma(tokens));

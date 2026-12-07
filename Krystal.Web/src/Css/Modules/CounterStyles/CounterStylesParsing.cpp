@@ -56,7 +56,7 @@ namespace krys::web::css::parse_property
     return valueId >= ValueId::Disc && valueId <= ValueId::EthiopicNumeric;
   }
 
-  RefPtr<Value> ConsumeCounterStyle(TokenRange &tokens, PropertyParserState &) noexcept
+  Maybe<CustomIdentifier> ConsumeCounterStyle(TokenRange &tokens) noexcept
   {
     // <counter-style> = <counter-style-name excluding=none> | <symbols()>
     // https://drafts.csswg.org/css-counter-styles-3/#typedef-counter-style
@@ -65,15 +65,17 @@ namespace krys::web::css::parse_property
 
     if (tokens.Peek().ValueId() == ValueId::None)
     {
-      return nullptr;
+      return null;
     }
 
-    if (auto predefinedValues = ConsumeIdent(tokens, IsPredefinedCounterStyle))
+    // A predefined style's name is lowercase.
+    if (auto predefined = ConsumeIdentRaw(tokens, IsPredefinedCounterStyle))
     {
-      return predefinedValues;
+      return CustomIdentifier {CSSOMStringAtom {ToString(*predefined)}};
     }
 
-    return ConsumeCustomIdent(tokens);
+    auto name = ConsumeCustomIdentRaw(tokens);
+    return name ? Maybe<CustomIdentifier> {CustomIdentifier {CSSOMStringAtom {*name}}} : null;
   }
 
   CSSOMStringAtom ConsumeCounterStyleNameInPrelude(TokenRange &prelude, ParserMode mode) noexcept

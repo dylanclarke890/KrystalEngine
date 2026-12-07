@@ -26,13 +26,12 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/Attr.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/String.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/AttrValue.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumeAttr(TokenRange tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::AttrFunction> ConsumeAttr(TokenRange tokens, PropertyParserState &state) noexcept
   {
     // Standard says this should be:
     //
@@ -46,7 +45,7 @@ namespace krys::web::css::parse_property
 
     if (tokens.Peek().Type() != TokenType::Ident)
     {
-      return nullptr;
+      return null;
     }
 
     auto &token = tokens.Consume();
@@ -64,21 +63,25 @@ namespace krys::web::css::parse_property
 
     if (!tokens.IsAtEnd() && !ConsumeComma(tokens))
     {
-      return nullptr;
+      return null;
     }
 
-    RefPtr<Value> fallback;
+    Maybe<CSSOMString> fallback;
     if (tokens.Peek().Type() == TokenType::String)
     {
-      fallback = PrimitiveValue::Create(CSSOMString(tokens.Consume().IdentCodePoints()));
-      tokens.DiscardWhitespace();
+      // A missing fallback is the empty string.
+      if (auto string = ConsumeStringRaw(tokens); !string.empty())
+      {
+        fallback = CSSOMString {string};
+      }
     }
 
     if (!tokens.IsAtEnd())
     {
-      return nullptr;
+      return null;
     }
 
-    return AttrValue::Create(krys::move(attrName), krys::move(fallback));
+    return css::specified::AttrFunction {
+      .Parameters = {CustomIdentifier {CSSOMStringAtom {attrName}}, krys::move(fallback)}};
   }
 }

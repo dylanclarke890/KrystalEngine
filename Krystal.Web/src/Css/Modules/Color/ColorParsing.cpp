@@ -37,6 +37,7 @@
 #include "Krystal.Web/Css/Modules/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/ColorLayers.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/ColorMix.hpp"
+#include "Krystal.Web/Css/Modules/Color/Specified/ColorOrAuto.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/ContrastColor.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/HexColor.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/KeywordColor.hpp"
@@ -1172,21 +1173,42 @@ namespace krys::web::css::parse_property
 
   // MARK: - Value consuming entry points
 
-  RefPtr<Value> ConsumeColor(TokenRange &tokens, PropertyParserState &state,
-                             const ColorParsingOptions &options) noexcept
+  namespace
   {
-    if (auto color = ConsumeUnresolvedColor(tokens, state, options))
+    KRYS_NODISCARD Maybe<css::specified::Color>
+      ConsumePropertyColor(TokenRange &tokens, PropertyParserState &state,
+                           const ColorParsingOptions &options) noexcept
     {
+      auto color = ConsumeUnresolvedColor(tokens, state, options);
+      if (!color)
+      {
+        return null;
+      }
       // A hex colour serialises as the colour it is, `rgb()`.
       if (auto hex = color->Hex())
       {
-        return TypedValue<css::specified::Color>::Create(
-          css::specified::Color {css::specified::ResolvedColor {Colour {hex->Value}}});
+        return css::specified::Color {css::specified::ResolvedColor {Colour {hex->Value}}};
       }
-      return TypedValue<css::specified::Color>::Create(krys::move(*color));
+      return color;
     }
+  }
 
-    return nullptr;
+  RefPtr<Value> ConsumeColor(TokenRange &tokens, PropertyParserState &state,
+                             const ColorParsingOptions &options) noexcept
+  {
+    auto color = ConsumePropertyColor(tokens, state, options);
+    return color ? RefPtr<Value> {TypedValue<css::specified::Color>::Create(krys::move(*color))} : nullptr;
+  }
+
+  RefPtr<Value> ConsumeColorOrAuto(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::ColorOrAuto;
+    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
+    {
+      return TypedValue<ColorOrAuto>::Create(keywords::Auto {});
+    }
+    auto color = ConsumePropertyColor(tokens, state, {});
+    return color ? RefPtr<Value> {TypedValue<ColorOrAuto>::Create(krys::move(*color))} : nullptr;
   }
 
   // MARK: - Raw consuming entry points

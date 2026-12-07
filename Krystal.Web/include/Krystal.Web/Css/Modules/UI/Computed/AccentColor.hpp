@@ -26,6 +26,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
+#include "Krystal.Web/Css/Modules/Color/Specified/ColorOrAuto.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
@@ -35,6 +36,9 @@ namespace krys::web::css::computed
   struct AccentColor : css::ValueOrKeyword<css::computed::Color, css::keywords::Auto>
   {
     using Base::Base;
+
+    /// @brief The typed specified value it converts from.
+    using Specified = css::specified::ColorOrAuto;
 
     KRYS_NODISCARD bool IsAuto() const noexcept
     {

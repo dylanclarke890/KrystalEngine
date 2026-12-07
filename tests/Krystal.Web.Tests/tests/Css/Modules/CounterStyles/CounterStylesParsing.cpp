@@ -9,15 +9,23 @@ namespace krys::web::css::parse_property::tests
 
   TEST_CASE("parse_property(ConsumeCounterStyle)", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"decimal", ConsumeCounterStyle) == "decimal");
-    CHECK(ConsumeToText(u8"my-style", ConsumeCounterStyle) == "my-style");
+    auto name = [](utf8_stringview css) -> CSSOMStringAtom
+    {
+      Tokens tokens {css};
+      auto range = tokens.Tokenizer.Tokens();
+      auto style = ConsumeCounterStyle(range);
+      return style ? style->Value : CSSOMStringAtom {null};
+    };
+
+    CHECK(name(u8"decimal") == u8"decimal");
+    CHECK(name(u8"my-style") == u8"my-style");
 
     // Predefined counter style names are case-insensitive.
-    CHECK(ConsumeToText(u8"DECIMAL", ConsumeCounterStyle) == "decimal");
+    CHECK(name(u8"DECIMAL") == u8"decimal");
 
-    CHECK(ConsumeToText(u8"none", ConsumeCounterStyle) == "<null>");
-    CHECK(ConsumeToText(u8"inherit", ConsumeCounterStyle) == "<null>");
-    CHECK(ConsumeToText(u8"\"x\"", ConsumeCounterStyle) == "<null>");
+    CHECK(name(u8"none") == null);
+    CHECK(name(u8"inherit") == null);
+    CHECK(name(u8"\"x\"") == null);
   }
 
   TEST_CASE("parse_property(ConsumeCounterStyleName)", "[CSS][Properties][Consumers]")

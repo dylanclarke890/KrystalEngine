@@ -33,19 +33,11 @@ namespace krys::web::style
     CSSValueConversion<css::computed::MaskMode>::operator()(BuilderState &state,
                                                             const css::Value &value) noexcept
   {
-    auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
+    switch (value.ValueId())
     {
-      return css::computed::MaskMode::MatchSource;
-    }
-
-    switch (primitiveValue->ValueId())
-    {
-      case css::ValueId::Alpha:     return css::computed::MaskMode::Alpha;
-      case css::ValueId::Luminance: return css::computed::MaskMode::Luminance;
-      case css::ValueId::MatchSource:
-      case css::ValueId::Auto: // -webkit-mask-source-type
-        return css::computed::MaskMode::MatchSource;
+      case css::ValueId::Alpha:       return css::computed::MaskMode::Alpha;
+      case css::ValueId::Luminance:   return css::computed::MaskMode::Luminance;
+      case css::ValueId::MatchSource: return css::computed::MaskMode::MatchSource;
       default:
         state.SetCurrentPropertyInvalidAtComputedValueTime();
         return css::computed::MaskMode::MatchSource;

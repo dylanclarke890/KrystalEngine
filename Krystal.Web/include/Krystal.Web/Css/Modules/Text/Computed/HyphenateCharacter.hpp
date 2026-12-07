@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Values/Specified/StringOrAuto.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
@@ -34,6 +35,9 @@ namespace krys::web::css::computed
   struct HyphenateCharacter : css::ValueOrKeyword<CSSOMStringAtom, css::keywords::Auto>
   {
     using Base::Base;
+
+    /// @brief The typed specified value it converts from.
+    using Specified = css::specified::StringOrAuto;
 
     KRYS_NODISCARD bool IsAuto() const noexcept
     {

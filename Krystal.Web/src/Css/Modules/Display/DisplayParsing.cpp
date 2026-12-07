@@ -24,13 +24,21 @@
  */
 
 #include "Krystal.Web/Css/Modules/Display/DisplayParsing.hpp"
+#include "Krystal.Web/Css/Modules/Display/Specified/Display.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Values/KeywordVariant.hpp"
 
 namespace krys::web::css::parse_property
 {
+  RefPtr<Value> CreateDisplayValue(ValueId keyword) noexcept
+  {
+    using css::specified::Display;
+    auto display = KeywordVariantFromId<Display>(keyword);
+    return display ? RefPtr<Value> {TypedValue<Display>::Create(*display)} : nullptr;
+  }
+
   // Keep in sync with the single keyword value fast path of CSSParserFastPaths's parseDisplay.
   RefPtr<Value> ConsumeDisplay(TokenRange &tokens, PropertyParserState &state) noexcept
   {
@@ -49,25 +57,18 @@ namespace krys::web::css::parse_property
     // FIXME: The grid-lanes keyword is a temporary placeholder for now, so that we can run WPT tests.
 
     // Parse single keyword values
-    auto singleKeyword = [&]()
-    {
-      if (tokens.Peek().ValueId() == ValueId::InlineGridLanes)
-      {
-        return ConsumeIdent(tokens);
-      }
-
-      return ConsumeIdent<
-        // <display-box>
-        ValueId::Contents, ValueId::None,
-        // <display-internal>
-        ValueId::TableCaption, ValueId::TableCell, ValueId::TableColumnGroup, ValueId::TableColumn,
-        ValueId::TableHeaderGroup, ValueId::TableFooterGroup, ValueId::TableRow, ValueId::TableRowGroup,
-        ValueId::RubyBase, ValueId::RubyText,
-        // <display-legacy>
-        ValueId::InlineBlock, ValueId::InlineFlex, ValueId::InlineGrid, ValueId::InlineTable,
-        // No layout support for the full <display-listitem> syntax, so treat it as <display-legacy>
-        ValueId::ListItem>(tokens);
-    }();
+    auto singleKeyword = ConsumeIdentRaw<
+      // <display-box>
+      ValueId::Contents, ValueId::None,
+      // <display-internal>
+      ValueId::TableCaption, ValueId::TableCell, ValueId::TableColumnGroup, ValueId::TableColumn,
+      ValueId::TableHeaderGroup, ValueId::TableFooterGroup, ValueId::TableRow, ValueId::TableRowGroup,
+      ValueId::RubyBase, ValueId::RubyText,
+      // <display-legacy>
+      ValueId::InlineBlock, ValueId::InlineFlex, ValueId::InlineGrid, ValueId::InlineGridLanes,
+      ValueId::InlineTable,
+      // No layout support for the full <display-listitem> syntax, so treat it as <display-legacy>
+      ValueId::ListItem>(tokens);
 
     auto AllowsValue = [&](ValueId value)
     {
@@ -78,12 +79,7 @@ namespace krys::web::css::parse_property
 
     if (singleKeyword)
     {
-      if (!AllowsValue(singleKeyword->ValueId()))
-      {
-        return nullptr;
-      }
-
-      return singleKeyword;
+      return AllowsValue(*singleKeyword) ? CreateDisplayValue(*singleKeyword) : nullptr;
     }
 
     // Empty value, stop parsing
@@ -213,6 +209,6 @@ namespace krys::web::css::parse_property
       return nullptr;
     }
 
-    return PrimitiveValue::Create(shortValue);
+    return CreateDisplayValue(shortValue);
   }
 }

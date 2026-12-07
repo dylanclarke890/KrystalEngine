@@ -31,6 +31,7 @@
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderImageSlice.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderImageWidth.hpp"
 #include "Krystal.Web/Css/Modules/Motion/Specified/OffsetRotate.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
 #include "Krystal.Web/Css/Properties/InitialValues.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 
@@ -72,6 +73,14 @@ namespace krys::web::css
 
     switch (longhand)
     {
+      case PropertyId::ViewTimelineInset:
+      {
+        if (IsTypedValueEqualTo(value, css::specified::ViewTimelineInsetItem {.Start = keywords::Auto {}}))
+        {
+          return true;
+        }
+        break;
+      }
       case PropertyId::BackgroundSize:
       case PropertyId::MaskSize:
       {

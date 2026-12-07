@@ -31,11 +31,6 @@
 #include "Krystal.Web/Css/Modules/Scoping/ScopeOrdinal.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::css
-{
-  class PrimitiveValue;
-}
-
 namespace krys::web::style
 {
   /// @brief A name defined or referenced in a tree scope, e.g. a `@keyframes` or container name.
@@ -57,16 +52,6 @@ namespace krys::web::style
     }
 
     KRYS_NODISCARD bool operator==(const ScopedName &) const noexcept = default;
-  };
-
-  // MARK: - Conversion
-
-  template <>
-  struct CSSValueConversion<ScopedName>
-  {
-    KRYS_NODISCARD ScopedName operator()(BuilderState &, const css::PrimitiveValue &) noexcept;
-
-    KRYS_NODISCARD ScopedName operator()(BuilderState &, const css::Value &) noexcept;
   };
 }
 

@@ -36,6 +36,15 @@ namespace krys::web::css
       }
     };
 
+    template <>
+    struct SpecifiedFromPrimitive<CSSOMStringAtom>
+    {
+      KRYS_NODISCARD Maybe<CSSOMStringAtom> operator()(const PrimitiveValue &value) const noexcept
+      {
+        return value.IsString() ? Maybe<CSSOMStringAtom> {CSSOMStringAtom {value.StringValue()}} : null;
+      }
+    };
+
     template <specified::Numeric T>
     struct SpecifiedFromPrimitive<T>
     {

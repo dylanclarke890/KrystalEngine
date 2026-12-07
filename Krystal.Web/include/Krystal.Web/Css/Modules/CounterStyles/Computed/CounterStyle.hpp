@@ -55,15 +55,4 @@ namespace krys::web::css::computed
   KRYS_DEFINE_TYPE_WRAPPER_GET(CounterStyle, Identifier)
 }
 
-namespace krys::web::style
-{
-  // MARK: - Conversion
-
-  template <>
-  struct CSSValueConversion<css::computed::CounterStyle>
-  {
-    KRYS_NODISCARD css::computed::CounterStyle operator()(BuilderState &, const css::Value &) noexcept;
-  };
-}
-
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::CounterStyle)

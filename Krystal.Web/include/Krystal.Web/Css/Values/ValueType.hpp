@@ -7,8 +7,6 @@ namespace krys::web::css
   /// @brief The class of a `Value`, which its operations switch on to reach the class's own version.
   enum class ValueType : uint8
   {
-    Attr,
-    Counter,
     CustomProperty,
     FontFaceSrcLocal,
     FontFaceSrcResource,
@@ -23,18 +21,16 @@ namespace krys::web::css
     GridLineNames,
     PendingSubstitution,
     Primitive,
-    Scroll,
     Subgrid,
     TransformList,
     Typed,
     UnicodeRange,
     ValueList,
     VariableReference,
-    View,
   };
 
   consteval ValueType MaxEnumValue(ValueType) noexcept
   {
-    return ValueType::View;
+    return ValueType::VariableReference;
   }
 }

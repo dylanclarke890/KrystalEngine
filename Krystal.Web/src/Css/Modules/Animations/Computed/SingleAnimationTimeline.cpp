@@ -25,10 +25,9 @@
 
 #include "Krystal.Web/Css/Modules/Animations/Computed/SingleAnimationTimeline.hpp"
 
+#include "Krystal.Web/Css/Modules/Animations/Specified/SingleAnimationTimeline.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
-#include "Krystal.Web/Css/Values/ScrollValue.hpp"
-#include "Krystal.Web/Css/Values/ViewValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 
@@ -39,29 +38,19 @@ namespace krys::web::style
     CSSValueConversion<css::computed::SingleAnimationTimeline>::operator()(BuilderState &state,
                                                                            const css::Value &value) noexcept
   {
-    if (const auto *scrollValue = DynamicDowncast<css::ScrollValue>(value))
-    {
-      return ConvertCSSValueToStyle<css::computed::ScrollFunction>(state, *scrollValue);
-    }
-
-    if (const auto *viewValue = DynamicDowncast<css::ViewValue>(value))
-    {
-      return ConvertCSSValueToStyle<css::computed::ViewFunction>(state, *viewValue);
-    }
-
-    const auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
+    using Computed = css::computed::SingleAnimationTimeline;
+    const auto *typed =
+      RequiredDowncast<css::TypedValue<css::specified::SingleAnimationTimeline>>(state, value);
+    if (!typed)
     {
       return css::keywords::Auto {};
     }
-
-    switch (primitiveValue->ValueId())
-    {
-      case css::ValueId::Auto: return css::keywords::Auto {};
-      case css::ValueId::None: return css::keywords::None {};
-      default:                 break;
-    }
-
-    return ConvertCSSValueToStyle<css::CustomIdentifier>(state, *primitiveValue);
+    return krys::SwitchOn(
+      typed->Get().Value, [](css::keywords::Auto keyword) -> Computed { return keyword; },
+      [](css::keywords::None keyword) -> Computed { return keyword; },
+      [](const css::CustomIdentifier &name) -> Computed { return css::CustomIdentifier {name}; },
+      [](const css::specified::ScrollFunction &scroll) -> Computed
+      { return ToComputedScrollFunction(scroll); }, [&](const css::specified::ViewFunction &view) -> Computed
+      { return ToComputedViewFunction(view, state); });
   }
 }

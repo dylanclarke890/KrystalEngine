@@ -26,7 +26,6 @@
 
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
-#include "Krystal.Web/Css/Values/ViewValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 
@@ -36,69 +35,38 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/KeywordVariant.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::ViewFunction
-    CSSValueConversion<css::computed::ViewFunction>::operator()(BuilderState &state,
-                                                                const css::Value &value) noexcept
+  css::computed::ViewFunction ToComputedViewFunction(const css::specified::ViewFunction &value,
+                                                     const BuilderState &state) noexcept
   {
-    const auto *viewValue = RequiredDowncast<css::ViewValue>(state, value);
-    if (!viewValue)
-    {
-      return css::computed::ViewFunction {css::computed::ViewFunctionParameters {
-        .Axis = ScrollAxis::Block,
-        .Insets = {css::keywords::Auto {}},
-      }};
-    }
-
-    return this->operator()(state, *viewValue);
-  }
-
-  css::computed::ViewFunction
-    CSSValueConversion<css::computed::ViewFunction>::operator()(BuilderState &state,
-                                                                const css::ViewValue &value) noexcept
-  {
-    auto axis = [&]
-    {
-      if (const auto &axisValue = value.Axis())
-      {
-        return FromValueId<ScrollAxis>(axisValue->ValueId());
-      }
-      return ScrollAxis::Block;
-    }();
-
-    auto startInset = [&]
-    {
-      if (const auto &startInsetValue = value.StartInset())
-      {
-        return ConvertCSSValueToStyle<css::computed::ViewTimelineInsetItem::Length>(state, *startInsetValue);
-      }
-      return css::computed::ViewTimelineInsetItem::Length {css::keywords::Auto {}};
-    }();
-
-    auto endInset = [&]
-    {
-      if (const auto &endInsetValue = value.EndInset())
-      {
-        return ConvertCSSValueToStyle<css::computed::ViewTimelineInsetItem::Length>(state, *endInsetValue);
-      }
-      return startInset;
-    }();
-
+    const auto &axis = get<0>(value.Parameters);
+    const auto &insets = get<1>(value.Parameters);
     return css::computed::ViewFunction {css::computed::ViewFunctionParameters {
-      .Axis = axis,
-      .Insets = {krys::move(startInset), krys::move(endInset)},
+      .Axis = axis ? FromValueId<ScrollAxis>(css::detail::TypedKeyword(*axis)) : ScrollAxis::Block,
+      .Insets = insets ? ToComputedInsetItem(*insets, state)
+                       : css::computed::ViewTimelineInsetItem {css::keywords::Auto {}},
     }};
   }
 
   Ref<css::Value> CSSValueCreation<css::computed::ViewFunction>::operator()(
-    css::ValuePool &pool, const RenderStyle &style, const css::computed::ViewFunction &value) noexcept
+    css::ValuePool &, const RenderStyle &style, const css::computed::ViewFunction &value) noexcept
   {
-    return css::ViewValue::Create(CreateCSSValue(pool, style, value->Axis),
-                                  CreateCSSValue(pool, style, value->Insets.Start()),
-                                  CreateCSSValue(pool, style, value->Insets.End()));
+    Maybe<css::specified::ScrollTimelineAxis> axis;
+    if (value->Axis != ScrollAxis::Block)
+    {
+      axis = css::KeywordVariantFromId<css::specified::ScrollTimelineAxis>(ToValueId(value->Axis));
+    }
+    Maybe<css::specified::ViewTimelineInsetItem> insets;
+    if (!value->Insets.Start().IsAuto() || !value->Insets.End().IsAuto())
+    {
+      insets = ToSpecifiedInsetItem(value->Insets, style);
+    }
+    return css::TypedValue<css::specified::SingleAnimationTimeline>::Create(
+      {css::specified::ViewFunction {.Parameters = {axis, krys::move(insets)}}});
   }
 
   // MARK: - Serialization

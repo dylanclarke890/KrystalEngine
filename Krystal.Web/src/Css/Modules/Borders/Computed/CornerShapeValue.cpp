@@ -24,11 +24,12 @@
 
 #include "Krystal.Web/Css/Modules/Borders/Computed/CornerShapeValue.hpp"
 
+#include "Krystal.Web/Css/Modules/Borders/Specified/CornerShapeValue.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
-#include "Krystal.Web/Css/Values/FunctionValue.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
@@ -39,45 +40,30 @@ namespace krys::web::style
     CSSValueConversion<css::computed::CornerShapeValue>::operator()(BuilderState &state,
                                                                     const css::Value &value) noexcept
   {
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
+    using Computed = css::computed::CornerShapeValue;
+    auto shape = css::SpecifiedFrom<css::specified::CornerShapeValue>(value);
+    if (!shape)
     {
-      switch (primitiveValue->ValueId())
-      {
-        case css::ValueId::Round:    return css::keywords::Round {};
-        case css::ValueId::Scoop:    return css::keywords::Scoop {};
-        case css::ValueId::Bevel:    return css::keywords::Bevel {};
-        case css::ValueId::Notch:    return css::keywords::Notch {};
-        case css::ValueId::Straight: return css::keywords::Straight {};
-        case css::ValueId::Squircle: return css::keywords::Squircle {};
-        default:                     break;
-      }
-
       state.SetCurrentPropertyInvalidAtComputedValueTime();
       return css::keywords::Round {};
     }
 
-    auto superellipseFunction =
-      RequiredFunctionDowncast<css::ValueId::Superellipse, css::PrimitiveValue>(state, value);
-    if (!superellipseFunction)
-    {
-      return css::keywords::Round {};
-    }
-
-    const auto &superellipseDescriptor = (*superellipseFunction)[0];
-    if (superellipseDescriptor.ValueId() == css::ValueId::Infinity)
-    {
-      return {css::computed::SuperellipseFunction {
-        css::computed::Number<css::NonNegative>(std::numeric_limits<double>::infinity())}};
-    }
-
-    if (superellipseDescriptor.IsNumber())
-    {
-      return {css::computed::SuperellipseFunction {css::computed::Number<css::NonNegative>(
-        std::max(0.0, superellipseDescriptor.ResolveAsNumber<double>(state.CssToLengthConversionData())))}};
-    }
-
-    state.SetCurrentPropertyInvalidAtComputedValueTime();
-    return css::keywords::Round {};
+    return krys::SwitchOn(
+      *shape,
+      [&](const css::specified::SuperellipseFunction &superellipse) -> Computed
+      {
+        using Number = css::computed::Number<css::NonNegative>;
+        return css::computed::SuperellipseFunction {krys::SwitchOn(
+          superellipse.Parameters, [](css::keywords::Infinity)
+          { return Number {std::numeric_limits<double>::infinity()}; }, [&](const auto &number) -> Number
+          { return ConvertToStyle(css::specified::Number<css::NonNegative> {number}, state); })};
+      },
+      [](css::keywords::Round keyword) -> Computed { return keyword; },
+      [](css::keywords::Scoop keyword) -> Computed { return keyword; },
+      [](css::keywords::Bevel keyword) -> Computed { return keyword; },
+      [](css::keywords::Notch keyword) -> Computed { return keyword; },
+      [](css::keywords::Straight keyword) -> Computed { return keyword; },
+      [](css::keywords::Squircle keyword) -> Computed { return keyword; });
   }
 
   // MARK: - Blending

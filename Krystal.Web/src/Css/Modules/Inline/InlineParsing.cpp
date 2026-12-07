@@ -26,10 +26,12 @@
 #include "Krystal.Web/Css/Modules/Inline/InlineParsing.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/Inline/Specified/InitialLetter.hpp"
+#include "Krystal.Web/Css/Modules/Inline/Specified/LineBoxContain.hpp"
 #include "Krystal.Web/Css/Modules/Inline/Specified/TextEdge.hpp"
 #include "Krystal.Web/Css/Modules/Inline/Specified/VerticalAlign.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserMode.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
@@ -196,5 +198,26 @@ namespace krys::web::css::parse_property
       return nullptr;
     }
     return ConsumeTypedValue<css::specified::VerticalAlign>(tokens, state);
+  }
+}
+
+namespace krys::web::css::parse_property
+{
+  RefPtr<Value> ConsumeLineBoxContain(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::LineBoxContain;
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    {
+      return TypedValue<LineBoxContain>::Create(LineBoxContain {keywords::None {}});
+    }
+
+    css::specified::LineBoxContainKeywords combination;
+    if (!ConsumeAnyOrder(tokens, state, combination.Block, combination.Inline, combination.Font,
+                         combination.Glyphs, combination.Replaced, combination.InlineBox,
+                         combination.InitialLetter))
+    {
+      return nullptr;
+    }
+    return TypedValue<LineBoxContain>::Create(LineBoxContain {krys::move(combination)});
   }
 }

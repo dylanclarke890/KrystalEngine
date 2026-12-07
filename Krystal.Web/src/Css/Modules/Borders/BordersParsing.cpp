@@ -33,12 +33,14 @@
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderRadius.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Specified/BoxShadow.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Specified/BoxShadowProperty.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Specified/CornerShapeValue.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Modules/Images/ImagesParsing.hpp"
 #include "Krystal.Web/Css/Modules/Images/Specified/ImageOrNone.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/LengthDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/LengthPercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
@@ -753,5 +755,33 @@ namespace krys::web::css::parse_property
       TypedValue<css::specified::BorderRadius::Corner>::Create(borderRadius->BottomLeft()));
 
     return true;
+  }
+}
+
+namespace krys::web::css::parse_property
+{
+  RefPtr<Value> ConsumeCornerShapeValue(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::CornerShapeValue;
+    using css::specified::SuperellipseFunction;
+    if (tokens.Peek().FunctionId() == ValueId::Superellipse)
+    {
+      auto args = ConsumeFunction(tokens);
+      auto parameter =
+        MetaConsumer<keywords::Infinity, css::specified::Number<NonNegative>>::Consume(args, state);
+      if (!parameter || !args.IsAtEnd())
+      {
+        return nullptr;
+      }
+      return krys::SwitchOn(
+        *parameter, [](const auto &value) -> RefPtr<Value>
+        { return TypedValue<CornerShapeValue>::Create(SuperellipseFunction {.Parameters = {value}}); });
+    }
+
+    auto shape = MetaConsumer<keywords::Round, keywords::Scoop, keywords::Bevel, keywords::Notch,
+                              keywords::Straight, keywords::Squircle>::Consume(tokens, state);
+    return shape ? krys::SwitchOn(*shape, [](auto keyword) -> RefPtr<Value>
+                                  { return TypedValue<CornerShapeValue>::Create(keyword); })
+                 : nullptr;
   }
 }

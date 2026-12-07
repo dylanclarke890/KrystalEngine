@@ -64,3 +64,12 @@ namespace krys::web::css
                                                               PropertyParserState &state) noexcept;
   }
 }
+
+namespace krys::web::css::parse_property
+{
+  // <'text-emphasis-style'> = none | [ [ filled | open ] || [ dot | circle | double-circle | triangle |
+  //                           sesame ] ] | <string>
+  // https://drafts.csswg.org/css-text-decor-4/#propdef-text-emphasis-style
+  KRYS_NODISCARD RefPtr<Value> ConsumeTextEmphasisStyle(TokenRange &tokens,
+                                                        PropertyParserState &state) noexcept;
+}

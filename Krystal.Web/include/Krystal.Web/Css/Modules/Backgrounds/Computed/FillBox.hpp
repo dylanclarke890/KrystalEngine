@@ -88,11 +88,8 @@ namespace krys::web
   {
     switch (valueID)
     {
-      case css::ValueId::Border:
       case css::ValueId::BorderBox:  return css::computed::FillBox::BorderBox;
-      case css::ValueId::Padding:
       case css::ValueId::PaddingBox: return css::computed::FillBox::PaddingBox;
-      case css::ValueId::Content:
       case css::ValueId::ContentBox: return css::computed::FillBox::ContentBox;
       case css::ValueId::BorderArea: return css::computed::FillBox::BorderArea;
       case css::ValueId::Text:       return css::computed::FillBox::Text;

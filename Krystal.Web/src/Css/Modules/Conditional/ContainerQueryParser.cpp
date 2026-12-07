@@ -24,10 +24,9 @@
 
 #include "Krystal.Web/Css/Modules/Conditional/ContainerQueryParser.hpp"
 #include "Krystal.Web/Css/Modules/Conditional/ContainerQueryFeatures.hpp"
+#include "Krystal.Web/Css/Modules/Contain/ContainParsing.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableParser.hpp"
-#include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 
 namespace krys::web::css::cq
 {
@@ -45,12 +44,8 @@ namespace krys::web::css::cq
       {
         return null;
       }
-      auto nameValue = PropertyParsing::ConsumeSingleContainerName(tokens);
-      if (auto *namePrimitive = nameValue ? DynamicDowncast<PrimitiveValue>(*nameValue) : nullptr)
-      {
-        return CSSOMStringAtom(namePrimitive->StringValue());
-      }
-      return null;
+      auto name = parse_property::ConsumeSingleContainerName(tokens);
+      return name ? name->Value : CSSOMStringAtom {null};
     };
 
     auto name = consumeName();

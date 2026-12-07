@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/AnchorPosition/Specified/PositionVisibility.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
@@ -44,6 +45,9 @@ namespace krys::web::css::computed
       : css::EnumSetOrKeywordBase<PositionVisibility, PositionVisibilityValueEnumSet, css::keywords::Always>
   {
     using Base::Base;
+
+    /// @brief The typed specified value it converts from.
+    using Specified = css::specified::PositionVisibility;
 
     KRYS_NODISCARD constexpr bool IsAlways() const noexcept
     {

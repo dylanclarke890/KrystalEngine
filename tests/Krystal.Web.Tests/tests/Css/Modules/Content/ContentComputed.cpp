@@ -34,6 +34,10 @@ namespace krys::web::style::tests
              "url(\"https://example.com/a.png\") / "
              "\"alt\"");
 
+    auto counters = Convert<css::computed::Content>(
+      PropertyId::Content, u8"counter(item) counter(item, upper-roman) counters(item, \".\", upper-roman)");
+    CHECK(Created(counters) == "counter(item) counter(item, upper-roman) counters(item, \".\", upper-roman)");
+
     SECTION("attr()")
     {
       auto element = Document->CreateElement(u8"div").ReleaseValue();
@@ -49,6 +53,10 @@ namespace krys::web::style::tests
       // A missing attribute is empty.
       auto missing = Convert<css::computed::Content>(PropertyId::Content, u8"attr(lang)");
       CHECK(std::get<css::computed::Content::Text>(missing.TryData()->List[0]).Value.empty());
+
+      // Unless it has a fallback.
+      auto fallback = Convert<css::computed::Content>(PropertyId::Content, u8"attr(lang, \"en\")");
+      CHECK(std::get<css::computed::Content::Text>(fallback.TryData()->List[0]).Value == u8"en");
     }
   }
 

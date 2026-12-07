@@ -93,3 +93,11 @@ namespace krys::web::css
                                                        PropertyParserState &state) noexcept;
   }
 }
+
+namespace krys::web::css::parse_property
+{
+  // <'position-visibility'> = always | [ anchors-valid || anchors-visible || no-overflow ]
+  // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-visibility
+  KRYS_NODISCARD RefPtr<Value> ConsumePositionVisibility(TokenRange &tokens,
+                                                         PropertyParserState &state) noexcept;
+}

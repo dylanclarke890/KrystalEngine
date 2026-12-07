@@ -129,3 +129,11 @@ namespace krys::web::css
                                                      PropertyParserResult &result) noexcept;
   }
 }
+
+namespace krys::web::css::parse_property
+{
+  // <corner-shape-value> = round | scoop | bevel | notch | straight | squircle | <superellipse()>
+  // https://drafts.csswg.org/css-borders-4/#typedef-corner-shape-value
+  KRYS_NODISCARD RefPtr<Value> ConsumeCornerShapeValue(TokenRange &tokens,
+                                                       PropertyParserState &state) noexcept;
+}

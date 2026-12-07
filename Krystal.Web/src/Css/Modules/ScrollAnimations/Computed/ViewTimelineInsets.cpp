@@ -70,6 +70,29 @@ namespace krys::web::style
   }
 
   // MARK: - Conversion
+  css::computed::ViewTimelineInsetItem ToComputedInsetItem(const css::specified::ViewTimelineInsetItem &item,
+                                                           const BuilderState &state) noexcept
+  {
+    auto start = ComputedViewTimelineInset(item.Start, state);
+    if (!item.End)
+    {
+      return start;
+    }
+    return {krys::move(start), ComputedViewTimelineInset(*item.End, state)};
+  }
+
+  css::specified::ViewTimelineInsetItem ToSpecifiedInsetItem(const css::computed::ViewTimelineInsetItem &item,
+                                                             const RenderStyle &style) noexcept
+  {
+    css::specified::ViewTimelineInsetItem specified {.Start =
+                                                       SpecifiedViewTimelineInset(item.Start(), style)};
+    if (item.End() != item.Start())
+    {
+      specified.End = SpecifiedViewTimelineInset(item.End(), style);
+    }
+    return specified;
+  }
+
   css::computed::ViewTimelineInsetItem
     CSSValueConversion<css::computed::ViewTimelineInsetItem>::operator()(BuilderState &state,
                                                                          const css::Value &value) noexcept
@@ -79,23 +102,13 @@ namespace krys::web::style
     {
       return css::keywords::Auto {};
     }
-    auto start = ComputedViewTimelineInset(item->Get().Start, state);
-    if (!item->Get().End)
-    {
-      return start;
-    }
-    return {krys::move(start), ComputedViewTimelineInset(*item->Get().End, state)};
+    return ToComputedInsetItem(item->Get(), state);
   }
 
   Ref<css::Value> CSSValueCreation<css::computed::ViewTimelineInsetItem>::operator()(
     css::ValuePool &, const RenderStyle &style, const css::computed::ViewTimelineInsetItem &value) noexcept
   {
-    css::specified::ViewTimelineInsetItem item {.Start = SpecifiedViewTimelineInset(value.Start(), style)};
-    if (value.End() != value.Start())
-    {
-      item.End = SpecifiedViewTimelineInset(value.End(), style);
-    }
-    return css::TypedValue<css::specified::ViewTimelineInsetItem>::Create(krys::move(item));
+    return css::TypedValue<css::specified::ViewTimelineInsetItem>::Create(ToSpecifiedInsetItem(value, style));
   }
 
   css::computed::ViewTimelineInsets

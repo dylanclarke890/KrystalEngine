@@ -27,8 +27,8 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextEmphasisStyle.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
@@ -117,65 +117,31 @@ namespace krys::web::style
     CSSValueConversion<css::computed::TextEmphasisStyle>::operator()(BuilderState &state,
                                                                      const css::Value &value) noexcept
   {
-    if (auto *list = DynamicDowncast<css::ValueList>(value))
-    {
-      if (list->size() != 2) KRYS_UNLIKELY
-      {
-        state.SetCurrentPropertyInvalidAtComputedValueTime();
-        return css::keywords::None {};
-      }
-
-      Maybe<TextEmphasisFill> fill;
-      Maybe<TextEmphasisMark> mark;
-      for (const auto &item : *list)
-      {
-        auto valueID = item.ValueId();
-        if (valueID == css::ValueId::Filled || valueID == css::ValueId::Open)
-        {
-          fill = FromValueId<TextEmphasisFill>(valueID);
-        }
-        else
-        {
-          mark = FromValueId<TextEmphasisMark>(valueID);
-        }
-      }
-      if (!fill || !mark) KRYS_UNLIKELY
-      {
-        state.SetCurrentPropertyInvalidAtComputedValueTime();
-        return css::keywords::None {};
-      }
-      return css::computed::TextEmphasisStyle::Shape {.Fill = *fill, .Mark = *mark};
-    }
-
-    auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
+    using Computed = css::computed::TextEmphasisStyle;
+    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::TextEmphasisStyle>>(state, value);
+    if (!typed)
     {
       return css::keywords::None {};
     }
 
-    switch (primitiveValue->ValueId())
+    auto computedFill = [](const css::specified::TextEmphasisFill &fill)
     {
-      case css::ValueId::Invalid: break;
-
-      case css::ValueId::None:    return css::keywords::None {};
-
-      case css::ValueId::Filled:
-      case css::ValueId::Open:
-        return DefaultTextEmphasisShape(state.Style().GetWritingMode(),
-                                        FromCSSValue<TextEmphasisFill>(*primitiveValue));
-
-      default:
-        return css::computed::TextEmphasisStyle::Shape {.Mark =
-                                                          FromCSSValue<TextEmphasisMark>(*primitiveValue)};
-    }
-
-    if (primitiveValue->IsString())
+      return FromValueId<TextEmphasisFill>(css::detail::TypedKeyword(fill));
+    };
+    auto computedMark = [](const css::specified::TextEmphasisMark &mark)
     {
-      return CSSOMStringAtom {primitiveValue->StringValue()};
-    }
-
-    state.SetCurrentPropertyInvalidAtComputedValueTime();
-    return css::keywords::None {};
+      return FromValueId<TextEmphasisMark>(css::detail::TypedKeyword(mark));
+    };
+    return krys::SwitchOn(
+      typed->Get(), [](css::keywords::None) -> Computed { return css::keywords::None {}; },
+      [&](const css::specified::TextEmphasisFill &fill) -> Computed
+      { return DefaultTextEmphasisShape(state.Style().GetWritingMode(), computedFill(fill)); },
+      [&](const css::specified::TextEmphasisMark &mark) -> Computed
+      { return Computed::Shape {.Mark = computedMark(mark)}; },
+      [&](const css::SpaceSeparatedTuple<css::specified::TextEmphasisFill, css::specified::TextEmphasisMark>
+            &shape) -> Computed
+      { return Computed::Shape {.Fill = computedFill(get<0>(shape)), .Mark = computedMark(get<1>(shape))}; },
+      [](const CSSOMStringAtom &string) -> Computed { return CSSOMStringAtom {string}; });
   }
 }
 

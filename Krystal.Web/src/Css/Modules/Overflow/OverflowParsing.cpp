@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Css/Modules/Overflow/OverflowParsing.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Modules/Overflow/Specified/BlockEllipsis.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Specified/MaximumLines.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Specified/ScrollbarGutter.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
@@ -90,8 +91,9 @@ namespace krys::web::css::parse_property
       result.AddPropertyForCurrentShorthand(
         state, PropertyId::Continue,
         PropertyParsing::CreateKeywordValue(PropertyId::Continue, ValueId::Auto));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::BlockEllipsis,
-                                            PrimitiveValue::Create(ValueId::None));
+      result.AddPropertyForCurrentShorthand(
+        state, PropertyId::BlockEllipsis,
+        TypedValue<css::specified::BlockEllipsis>::Create(keywords::None {}));
 
       DiscardIdent(tokens);
 
@@ -108,7 +110,7 @@ namespace krys::web::css::parse_property
         continue;
       }
 
-      if (!blockEllipsis && (blockEllipsis = PropertyParsing::ConsumeBlockEllipsis(tokens)))
+      if (!blockEllipsis && (blockEllipsis = ConsumeTypedValue<css::specified::BlockEllipsis>(tokens, state)))
       {
         continue;
       }
@@ -119,7 +121,7 @@ namespace krys::web::css::parse_property
 
     if (!blockEllipsis)
     {
-      blockEllipsis = PrimitiveValue::Create(ValueId::Auto);
+      blockEllipsis = TypedValue<css::specified::BlockEllipsis>::Create(keywords::Auto {});
     }
 
     if (!maxLines)

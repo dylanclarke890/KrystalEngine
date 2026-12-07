@@ -26,7 +26,8 @@
 #include "Krystal.Web/Css/Modules/Overflow/Computed/BlockEllipsis.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Modules/Overflow/Specified/BlockEllipsis.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
@@ -37,19 +38,16 @@ namespace krys::web::style
     CSSValueConversion<css::computed::BlockEllipsis>::operator()(BuilderState &state,
                                                                  const css::Value &value) noexcept
   {
-    auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
+    using Computed = css::computed::BlockEllipsis;
+    auto ellipsis = css::SpecifiedFrom<css::specified::BlockEllipsis>(value);
+    if (!ellipsis)
     {
+      state.SetCurrentPropertyInvalidAtComputedValueTime();
       return css::keywords::None {};
     }
-
-    switch (primitiveValue->ValueId())
-    {
-      case css::ValueId::None: return css::keywords::None {};
-      case css::ValueId::Auto: return css::keywords::Auto {};
-      default:                 break;
-    }
-
-    return CSSOMStringAtom {primitiveValue->StringValue()};
+    return krys::SwitchOn(
+      *ellipsis, [](css::keywords::None keyword) -> Computed { return keyword; },
+      [](css::keywords::Auto keyword) -> Computed { return keyword; },
+      [](const CSSOMStringAtom &string) -> Computed { return CSSOMStringAtom {string}; });
   }
 }

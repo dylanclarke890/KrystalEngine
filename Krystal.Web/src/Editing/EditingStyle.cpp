@@ -29,6 +29,7 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Web/Css/Internals/Resolver.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Modules/Color/Specified/ColorOrAuto.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Extractor/Extractor.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StylePropertiesInlines.hpp"
@@ -36,6 +37,7 @@
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/ResolveForFont.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextDecorationLine.hpp"
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Values/FontStyleWithAngleValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
@@ -225,33 +227,19 @@ namespace krys::web
 
     KRYS_NODISCARD RefPtr<css::Value> BackgroundColorInEffect(Node *node) noexcept;
 
-    KRYS_NODISCARD bool IsValueID(const css::Value &value, ValueId valueID) noexcept
+    using DecorationLines = css::specified::TextDecorationLineKeywords;
+
+    /// @brief The lines @p value, a `text-decoration-line`, draws, or null if it isn't a combination of them.
+    KRYS_NODISCARD Maybe<DecorationLines> DecorationLinesOf(const css::Value *value) noexcept
     {
-      return value.ValueId() == valueID;
+      const auto *typed = DynamicDowncast<css::TypedValue<css::specified::TextDecorationLine>>(value);
+      const auto *lines = typed ? std::get_if<DecorationLines>(&typed->Get().Value) : nullptr;
+      return lines ? Maybe<DecorationLines> {*lines} : null;
     }
 
-    bool RemoveAll(css::ValueListBuilder &list, ValueId valueID) noexcept
+    KRYS_NODISCARD Ref<css::Value> CreateDecorationLineValue(const DecorationLines &lines) noexcept
     {
-      auto removed =
-        std::ranges::remove_if(list, [&](const Ref<css::Value> &item) { return IsValueID(*item, valueID); });
-      bool didRemove = !removed.empty();
-      list.erase(removed.begin(), removed.end());
-      return didRemove;
-    }
-
-    bool RemoveAll(css::ValueListBuilder &list, const css::Value &value) noexcept
-    {
-      auto removed =
-        std::ranges::remove_if(list, [&](const Ref<css::Value> &item) { return value.Equals(*item); });
-      bool didRemove = !removed.empty();
-      list.erase(removed.begin(), removed.end());
-      return didRemove;
-    }
-
-    KRYS_NODISCARD bool Contains(const css::ValueListBuilder &list, ValueId valueID) noexcept
-    {
-      return std::ranges::any_of(list,
-                                 [&](const Ref<css::Value> &item) { return IsValueID(*item, valueID); });
+      return css::TypedValue<css::specified::TextDecorationLine>::Create({lines});
     }
 
     KRYS_NODISCARD bool CompareCSSValuePtr(const RefPtr<css::Value> &first,
@@ -366,12 +354,8 @@ namespace krys::web
       {
         styleValue = mutableStyle->GetPropertyCSSValue(PropertyId::TextDecorationLine);
       }
-      if (!_primitiveValue)
-      {
-        return false;
-      }
-      auto *valueList = DynamicDowncast<css::ValueList>(styleValue.get());
-      return valueList && valueList->HasValue(*_primitiveValue);
+      auto lines = DecorationLinesOf(styleValue.get());
+      return lines && (_isUnderline ? lines->Underline.has_value() : lines->LineThrough.has_value());
     }
 
   private:
@@ -607,8 +591,17 @@ namespace krys::web
         return Colour::transparentBlack;
       }
 
-      auto *colorValue = DynamicDowncast<css::TypedValue<css::specified::Color>>(*value);
-      auto color = colorValue ? colorValue->Get().GetAbsoluteColor() : Colour {};
+      const css::specified::Color *specified = nullptr;
+      if (const auto *colorValue = DynamicDowncast<css::TypedValue<css::specified::Color>>(*value))
+      {
+        specified = &colorValue->Get();
+      }
+      else if (const auto *colorOrAuto =
+                 DynamicDowncast<css::TypedValue<css::specified::ColorOrAuto>>(*value))
+      {
+        specified = std::get_if<css::specified::Color>(&colorOrAuto->Get());
+      }
+      auto color = specified ? specified->GetAbsoluteColor() : Colour {};
       if (!color.IsValid())
       {
         return Colour::transparentBlack;
@@ -755,23 +748,22 @@ namespace krys::web
     Ref<css::MutableStyleProperties> style =
       _mutableStyle ? _mutableStyle->MutableCopy() : css::MutableStyleProperties::Create();
 
-    css::ValueListBuilder valueList;
+    DecorationLines lines;
     if (UnderlineChange() == TextDecorationChange::Add)
     {
-      valueList.push_back(css::PrimitiveValue::Create(ValueId::Underline));
+      lines.Underline.emplace();
     }
     if (StrikeThroughChange() == TextDecorationChange::Add)
     {
-      valueList.push_back(css::PrimitiveValue::Create(ValueId::LineThrough));
+      lines.LineThrough.emplace();
     }
-    if (valueList.empty())
+    if (lines == DecorationLines {})
     {
       (void)style->RemoveProperty(PropertyId::TextDecorationLine);
     }
     else
     {
-      style->SetProperty(PropertyId::TextDecorationLine,
-                         css::ValueList::CreateSpaceSeparated(krys::move(valueList)));
+      style->SetProperty(PropertyId::TextDecorationLine, CreateDecorationLineValue(lines));
     }
 
     (void)style->SetProperty(PropertyId::TextDecorationThickness, ValueId::Auto);
@@ -825,14 +817,14 @@ namespace krys::web
 
   namespace
   {
-    void ApplyTextDecorationChangeToValueList(css::ValueListBuilder &valueList, TextDecorationChange change,
-                                              Ref<css::PrimitiveValue> &&value) noexcept
+    template <typename Keyword>
+    void ApplyTextDecorationChange(Maybe<Keyword> &line, TextDecorationChange change) noexcept
     {
       switch (change)
       {
         case TextDecorationChange::None:   break;
-        case TextDecorationChange::Add:    valueList.push_back(krys::move(value)); break;
-        case TextDecorationChange::Remove: (void)RemoveAll(valueList, *value); break;
+        case TextDecorationChange::Add:    line.emplace(); break;
+        case TextDecorationChange::Remove: line.reset(); break;
       }
     }
   }
@@ -855,30 +847,12 @@ namespace krys::web
       _mutableStyle = css::MutableStyleProperties::Create();
     }
 
-    auto underline = css::PrimitiveValue::Create(ValueId::Underline);
-    auto lineThrough = css::PrimitiveValue::Create(ValueId::LineThrough);
     RefPtr<css::Value> value =
       _mutableStyle->GetPropertyCSSValue(PropertyId::InternalTextDecorationsInEffect);
-    css::ValueListBuilder valueList;
-    if (auto *list = DynamicDowncast<css::ValueList>(value.get()))
-    {
-      valueList = list->CopyValues();
-      ApplyTextDecorationChangeToValueList(valueList, underlineChange, krys::move(underline));
-      ApplyTextDecorationChangeToValueList(valueList, strikeThroughChange, krys::move(lineThrough));
-    }
-    else
-    {
-      if (underlineChange == TextDecorationChange::Add)
-      {
-        valueList.push_back(krys::move(underline));
-      }
-      if (strikeThroughChange == TextDecorationChange::Add)
-      {
-        valueList.push_back(krys::move(lineThrough));
-      }
-    }
-    _mutableStyle->SetProperty(PropertyId::InternalTextDecorationsInEffect,
-                               css::ValueList::CreateSpaceSeparated(krys::move(valueList)));
+    auto lines = DecorationLinesOf(value.get()).value_or(DecorationLines {});
+    ApplyTextDecorationChange(lines.Underline, underlineChange);
+    ApplyTextDecorationChange(lines.LineThrough, strikeThroughChange);
+    _mutableStyle->SetProperty(PropertyId::InternalTextDecorationsInEffect, CreateDecorationLineValue(lines));
   }
 
   void EditingStyle::Clear() noexcept
@@ -1002,7 +976,7 @@ namespace krys::web
       return;
     }
 
-    if (Is<css::ValueList>(*textDecorationsInEffect))
+    if (DecorationLinesOf(textDecorationsInEffect.get()))
     {
       auto isImportant = css::IsImportant(mutableStyle.PropertyIsImportant(PropertyId::TextDecorationLine));
       (void)mutableStyle.SetProperty(PropertyId::TextDecoration,
@@ -1112,16 +1086,6 @@ namespace krys::web
     return state;
   }
 
-  namespace
-  {
-    KRYS_NODISCARD RefPtr<css::ValueList>
-      TextDecorationValueList(const css::StyleProperties &properties) noexcept
-    {
-      return ShareRefPtr(DynamicDowncast<css::ValueList>(
-        properties.GetPropertyCSSValue(PropertyId::TextDecorationLine).get()));
-    }
-  }
-
   bool EditingStyle::ConflictsWithInlineStyleOfElement(StyledElement &element,
                                                        RefPtr<css::MutableStyleProperties> *newInlineStylePtr,
                                                        EditingStyle *extractedStyle) const noexcept
@@ -1143,35 +1107,36 @@ namespace krys::web
     bool shouldRemoveStrikeThrough = StrikeThroughChange() == TextDecorationChange::Remove;
     if (shouldRemoveUnderline || shouldRemoveStrikeThrough)
     {
-      if (auto valueList = TextDecorationValueList(*inlineStyle))
+      if (auto lines =
+            DecorationLinesOf(inlineStyle->GetPropertyCSSValue(PropertyId::TextDecorationLine).get()))
       {
-        auto newValueList = valueList->CopyValues();
-        css::ValueListBuilder extractedValueList;
+        auto newLines = *lines;
+        DecorationLines extractedLines;
 
-        if (shouldRemoveUnderline && valueList->HasValue(ValueId::Underline))
+        if (shouldRemoveUnderline && lines->Underline)
         {
           if (!newInlineStyle)
           {
             return true;
           }
-          (void)RemoveAll(newValueList, ValueId::Underline);
-          extractedValueList.push_back(css::PrimitiveValue::Create(ValueId::Underline));
+          newLines.Underline.reset();
+          extractedLines.Underline.emplace();
         }
 
-        if (shouldRemoveStrikeThrough && valueList->HasValue(ValueId::LineThrough))
+        if (shouldRemoveStrikeThrough && lines->LineThrough)
         {
           if (!newInlineStyle)
           {
             return true;
           }
-          (void)RemoveAll(newValueList, ValueId::LineThrough);
-          extractedValueList.push_back(css::PrimitiveValue::Create(ValueId::LineThrough));
+          newLines.LineThrough.reset();
+          extractedLines.LineThrough.emplace();
         }
 
-        if (!extractedValueList.empty())
+        if (extractedLines != DecorationLines {})
         {
           conflicts = true;
-          if (newValueList.empty())
+          if (newLines == DecorationLines {})
           {
             (void)newInlineStyle->RemoveProperty(PropertyId::TextDecoration);
           }
@@ -1180,18 +1145,16 @@ namespace krys::web
             (void)newInlineStyle->SetProperty(PropertyId::TextDecorationThickness, ValueId::Auto);
             (void)newInlineStyle->SetProperty(PropertyId::TextDecorationStyle, ValueId::Solid);
             (void)newInlineStyle->SetProperty(PropertyId::TextDecorationColor, ValueId::Currentcolor);
-            (void)newInlineStyle->SetProperty(PropertyId::TextDecorationLine,
-                                              css::ValueList::CreateSpaceSeparated(krys::move(newValueList))
-                                                ->CssText(css::DefaultSerialisationContext()));
+            newInlineStyle->SetProperty(PropertyId::TextDecorationLine, CreateDecorationLineValue(newLines));
           }
           if (extractedStyle)
           {
             auto isImportant =
               css::IsImportant(inlineStyle->PropertyIsImportant(PropertyId::TextDecorationLine));
-            extractedStyle->SetProperty(PropertyId::TextDecoration,
-                                        css::ValueList::CreateSpaceSeparated(extractedValueList)
-                                          ->CssText(css::DefaultSerialisationContext()),
-                                        isImportant);
+            extractedStyle->SetProperty(
+              PropertyId::TextDecoration,
+              CreateDecorationLineValue(extractedLines)->CssText(css::DefaultSerialisationContext()),
+              isImportant);
           }
         }
       }
@@ -1403,17 +1366,9 @@ namespace krys::web
     bool shouldAddLineThrough = StrikeThroughChange() == TextDecorationChange::Add;
     if (shouldAddUnderline || shouldAddLineThrough)
     {
-      bool hasUnderline = false;
-      bool hasLineThrough = false;
-      if (RefPtr<css::Value> value = computedStyle.PropertyValue(PropertyId::TextDecorationLine))
-      {
-        if (auto *valueList = DynamicDowncast<css::ValueList>(*value))
-        {
-          hasUnderline = valueList->HasValue(ValueId::Underline);
-          hasLineThrough = valueList->HasValue(ValueId::LineThrough);
-        }
-      }
-      if ((shouldAddUnderline && !hasUnderline) || (shouldAddLineThrough && !hasLineThrough))
+      RefPtr<css::Value> value = computedStyle.PropertyValue(PropertyId::TextDecorationLine);
+      auto lines = DecorationLinesOf(value.get()).value_or(DecorationLines {});
+      if ((shouldAddUnderline && !lines.Underline) || (shouldAddLineThrough && !lines.LineThrough))
       {
         return false;
       }
@@ -1692,23 +1647,6 @@ namespace krys::web
     return wrappingStyle;
   }
 
-  namespace
-  {
-    void MergeTextDecorationValues(css::ValueListBuilder &mergedValue,
-                                   const css::ValueList &valueToMerge) noexcept
-    {
-      if (valueToMerge.HasValue(ValueId::Underline) && !Contains(mergedValue, ValueId::Underline))
-      {
-        mergedValue.push_back(css::PrimitiveValue::Create(ValueId::Underline));
-      }
-
-      if (valueToMerge.HasValue(ValueId::LineThrough) && !Contains(mergedValue, ValueId::LineThrough))
-      {
-        mergedValue.push_back(css::PrimitiveValue::Create(ValueId::LineThrough));
-      }
-    }
-  }
-
   void EditingStyle::MergeStyle(const css::StyleProperties *style, CSSPropertyOverrideMode mode) noexcept
   {
     if (!style)
@@ -1732,17 +1670,20 @@ namespace krys::web
            || property.Id() == PropertyId::InternalTextDecorationsInEffect)
           && value)
       {
-        if (auto *propertyValueList = DynamicDowncast<css::ValueList>(*property.Value()))
+        if (auto propertyLines = DecorationLinesOf(property.Value()))
         {
-          if (auto *valueList = DynamicDowncast<css::ValueList>(*value))
+          if (auto lines = DecorationLinesOf(value.get()))
           {
-            auto newValue = valueList->CopyValues();
-            MergeTextDecorationValues(newValue, *propertyValueList);
-            auto isImportant = css::IsImportant(property.IsImportant());
-            (void)mutableStyle.SetProperty(property.Id(),
-                                           css::ValueList::CreateSpaceSeparated(krys::move(newValue))
-                                             ->CssText(css::DefaultSerialisationContext()),
-                                           isImportant);
+            if (propertyLines->Underline)
+            {
+              lines->Underline.emplace();
+            }
+            if (propertyLines->LineThrough)
+            {
+              lines->LineThrough.emplace();
+            }
+            mutableStyle.SetProperty(property.Id(), CreateDecorationLineValue(*lines),
+                                     css::IsImportant(property.IsImportant()));
             continue;
           }
           value = nullptr; // text-decoration: none is equivalent to not having the property.
@@ -2188,12 +2129,8 @@ namespace krys::web
       return false;
     }
     auto value = ExtractPropertyValue(*_mutableStyle, PropertyId::InternalTextDecorationsInEffect);
-    auto *textDecorations = DynamicDowncast<css::ValueList>(value.get());
-    if (!textDecorations)
-    {
-      return false;
-    }
-    return textDecorations->HasValue(ValueId::Underline);
+    auto lines = DecorationLinesOf(value.get());
+    return lines && lines->Underline;
   }
 
   RefPtr<EditingStyle> EditingStyle::StyleAtSelectionStart(const VisibleSelection &selection,
@@ -2380,7 +2317,7 @@ namespace krys::web
 
       // If text-decoration is set to "none", remove the property because we don't want to add redundant
       // "text-decoration: none".
-      if (textDecoration && !Is<css::ValueList>(*textDecoration))
+      if (textDecoration && !DecorationLinesOf(textDecoration.get()))
       {
         (void)style.RemoveProperty(PropertyId::TextDecoration);
       }
@@ -2421,33 +2358,29 @@ namespace krys::web
     if (shouldAddUnderline || shouldAddStrikeThrough)
     {
       RefPtr<css::Value> value = computedStyle.PropertyValue(PropertyId::InternalTextDecorationsInEffect);
-      if (!value || !Is<css::ValueList>(*value))
+      auto inEffect = DecorationLinesOf(value.get());
+      if (!inEffect)
       {
         value = computedStyle.PropertyValue(PropertyId::TextDecorationLine);
+        inEffect = DecorationLinesOf(value.get());
       }
 
-      css::ValueListBuilder valueList;
-      if (auto *list = DynamicDowncast<css::ValueList>(value.get()))
-      {
-        valueList = list->CopyValues();
-      }
-
-      bool hasUnderline = Contains(valueList, ValueId::Underline);
-      bool hasLineThrough = Contains(valueList, ValueId::LineThrough);
+      auto lines = inEffect.value_or(DecorationLines {});
+      bool hasUnderline = lines.Underline.has_value();
+      bool hasLineThrough = lines.LineThrough.has_value();
 
       if (shouldStyleWithCSS)
       {
         if (shouldAddUnderline && !hasUnderline)
         {
-          valueList.push_back(css::PrimitiveValue::Create(ValueId::Underline));
+          lines.Underline.emplace();
         }
         if (shouldAddStrikeThrough && !hasLineThrough)
         {
-          valueList.push_back(css::PrimitiveValue::Create(ValueId::LineThrough));
+          lines.LineThrough.emplace();
         }
-        (void)mutableStyle->SetProperty(PropertyId::TextDecoration,
-                                        css::ValueList::CreateSpaceSeparated(krys::move(valueList))
-                                          ->CssText(css::DefaultSerialisationContext()));
+        (void)mutableStyle->SetProperty(PropertyId::TextDecoration, CreateDecorationLineValue(lines)->CssText(
+                                                                      css::DefaultSerialisationContext()));
       }
       else
       {
@@ -2502,14 +2435,15 @@ namespace krys::web
 
   namespace
   {
-    void SetTextDecorationProperty(css::MutableStyleProperties &style,
-                                   const css::ValueList &newTextDecoration, PropertyId propertyID) noexcept
+    void SetTextDecorationProperty(css::MutableStyleProperties &style, const DecorationLines &lines,
+                                   PropertyId propertyID) noexcept
     {
-      if (newTextDecoration.size())
+      if (lines != DecorationLines {})
       {
         auto isImportant = css::IsImportant(style.PropertyIsImportant(
           propertyID == PropertyId::TextDecoration ? PropertyId::TextDecorationLine : propertyID));
-        (void)style.SetProperty(propertyID, newTextDecoration.CssText(css::DefaultSerialisationContext()),
+        (void)style.SetProperty(propertyID,
+                                CreateDecorationLineValue(lines)->CssText(css::DefaultSerialisationContext()),
                                 isImportant);
       }
       else
@@ -2538,23 +2472,17 @@ namespace krys::web
 
     // Assuming ReconcileTextDecorationProperties has been called, there should not be
     // -webkit-text-decorations-in-effect Furthermore, text-decoration: none has been trimmed so that
-    // text-decoration property is always a ValueList.
+    // text-decoration property is always a combination of lines.
     auto textDecorationValue = style.GetPropertyCSSValue(PropertyId::TextDecorationLine);
-    if (auto *textDecoration = DynamicDowncast<css::ValueList>(textDecorationValue.get()))
+    if (auto lines = DecorationLinesOf(textDecorationValue.get()))
     {
-      auto newTextDecoration = textDecoration->CopyValues();
-      if (RemoveAll(newTextDecoration, ValueId::Underline))
-      {
-        _applyUnderline = true;
-      }
-      if (RemoveAll(newTextDecoration, ValueId::LineThrough))
-      {
-        _applyLineThrough = true;
-      }
+      _applyUnderline = _applyUnderline || lines->Underline;
+      _applyLineThrough = _applyLineThrough || lines->LineThrough;
 
-      // If trimTextDecorations, delete underline and line-through
-      SetTextDecorationProperty(style, *css::ValueList::CreateSpaceSeparated(krys::move(newTextDecoration)),
-                                PropertyId::TextDecoration);
+      // Elements draw these two, so the style needn't.
+      lines->Underline.reset();
+      lines->LineThrough.reset();
+      SetTextDecorationProperty(style, *lines, PropertyId::TextDecoration);
     }
 
     auto verticalAlign = IdentifierForStyleProperty(style, PropertyId::VerticalAlign);
@@ -2609,19 +2537,24 @@ namespace krys::web
                              const css::Value *refTextDecoration) noexcept
     {
       auto textDecorationValue = style.GetPropertyCSSValue(propertyID);
-      auto *textDecoration = DynamicDowncast<css::ValueList>(textDecorationValue.get());
-      auto *refTextDecorationList = DynamicDowncast<css::ValueList>(refTextDecoration);
-      if (!textDecoration || !refTextDecorationList)
+      auto lines = DecorationLinesOf(textDecorationValue.get());
+      auto refLines = DecorationLinesOf(refTextDecoration);
+      if (!lines || !refLines)
       {
         return;
       }
-      auto newTextDecoration = textDecoration->CopyValues();
-      for (uint32 i = 0; i < refTextDecorationList->size(); ++i)
+      auto removeShared = [](auto &line, const auto &refLine)
       {
-        (void)RemoveAll(newTextDecoration, (*refTextDecorationList)[i]);
-      }
-      SetTextDecorationProperty(style, *css::ValueList::CreateSpaceSeparated(krys::move(newTextDecoration)),
-                                propertyID);
+        if (refLine)
+        {
+          line.reset();
+        }
+      };
+      removeShared(lines->Underline, refLines->Underline);
+      removeShared(lines->Overline, refLines->Overline);
+      removeShared(lines->LineThrough, refLines->LineThrough);
+      removeShared(lines->Blink, refLines->Blink);
+      SetTextDecorationProperty(style, *lines, propertyID);
     }
 
     template <typename T>
@@ -2721,7 +2654,7 @@ namespace krys::web
       {
         return true;
       }
-      if (IsValueID(*value, ValueId::Transparent))
+      if (value->ValueId() == ValueId::Transparent)
       {
         return true;
       }

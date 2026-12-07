@@ -26,6 +26,8 @@
 #include "Krystal.Web/Style/Values/NonStandard/WebKitLocale.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/StringOrAuto.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
@@ -35,17 +37,14 @@ namespace krys::web::style
   WebkitLocale CSSValueConversion<WebkitLocale>::operator()(BuilderState &state,
                                                             const css::Value &value) noexcept
   {
-    auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
+    auto locale = css::SpecifiedFrom<css::specified::StringOrAuto>(value);
+    if (!locale)
     {
+      state.SetCurrentPropertyInvalidAtComputedValueTime();
       return css::keywords::Auto {};
     }
-
-    switch (primitiveValue->ValueId())
-    {
-      case css::ValueId::Invalid: return CSSOMStringAtom {primitiveValue->StringValue()};
-      case css::ValueId::Auto:    return css::keywords::Auto {};
-      default:                    state.SetCurrentPropertyInvalidAtComputedValueTime(); return css::keywords::Auto {};
-    }
+    return krys::SwitchOn(
+      *locale, [](css::keywords::Auto keyword) -> WebkitLocale { return keyword; },
+      [](const CSSOMStringAtom &string) -> WebkitLocale { return string; });
   }
 }

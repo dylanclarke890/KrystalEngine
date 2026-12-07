@@ -199,14 +199,6 @@ namespace krys::web::style
   {
     KRYS_NODISCARD css::computed::Content operator()(BuilderState &, const css::Value &) noexcept;
   };
-
-  // `Content::Counter` is special-cased to return a `css::CounterValue`.
-  template <>
-  struct CSSValueCreation<css::computed::Content::Counter>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::Content::Counter &) noexcept;
-  };
 }
 
 KRYS_DEFINE_SLASH_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Content::Data, 2)

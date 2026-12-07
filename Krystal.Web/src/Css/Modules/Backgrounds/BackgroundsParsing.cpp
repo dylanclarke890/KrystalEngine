@@ -24,11 +24,15 @@
  */
 
 #include "Krystal.Web/Css/Modules/Backgrounds/BackgroundsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Backgrounds/Specified/BackgroundAttachment.hpp"
 #include "Krystal.Web/Css/Modules/Backgrounds/Specified/BackgroundSize.hpp"
+#include "Krystal.Web/Css/Modules/Backgrounds/Specified/FillBox.hpp"
 #include "Krystal.Web/Css/Modules/Backgrounds/Specified/RepeatStyle.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
+#include "Krystal.Web/Css/Modules/Compositing/Specified/BackgroundBlendMode.hpp"
 #include "Krystal.Web/Css/Modules/Images/ImagesParsing.hpp"
+#include "Krystal.Web/Css/Modules/Masking/Specified/MaskLayerKeywords.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp"
@@ -41,6 +45,7 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/Position.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/TreeParser.hpp"
@@ -166,6 +171,37 @@ namespace krys::web::css::parse_property
     return TypedValue<RepeatStyle>::Create(RepeatStyle {.Values {*x, y ? *y : *x}});
   }
 
+  namespace
+  {
+    /// @brief One of the boxes @p Keywords, as a fill box.
+    template <typename... Keywords>
+    KRYS_NODISCARD RefPtr<Value> ConsumeFillBox(TokenRange &tokens, PropertyParserState &state) noexcept
+    {
+      using css::specified::FillBox;
+      auto box = MetaConsumer<Keywords...>::Consume(tokens, state);
+      return box ? krys::SwitchOn(*box, [](auto keyword) -> RefPtr<Value>
+                                  { return TypedValue<FillBox>::Create(FillBox {keyword}); })
+                 : nullptr;
+    }
+  }
+
+  RefPtr<Value> ConsumeFillBoxOrigin(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    return ConsumeFillBox<keywords::BorderBox, keywords::PaddingBox, keywords::ContentBox>(tokens, state);
+  }
+
+  RefPtr<Value> ConsumeSingleBackgroundClip(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    return ConsumeFillBox<keywords::BorderBox, keywords::PaddingBox, keywords::ContentBox,
+                          keywords::BorderArea, keywords::Text>(tokens, state);
+  }
+
+  RefPtr<Value> ConsumeSingleMaskClip(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    return ConsumeFillBox<keywords::BorderBox, keywords::PaddingBox, keywords::ContentBox, keywords::NoClip>(
+      tokens, state);
+  }
+
   bool ConsumeBackgroundShorthand(TokenRange &tokens, PropertyParserState &state,
                                   const PropertyShorthand &shorthand, PropertyParserResult &result) noexcept
   {
@@ -178,19 +214,19 @@ namespace krys::web::css::parse_property
         // background-*
         case PropertyId::BackgroundClip:
         {
-          return PropertyParsing::ConsumeSingleBackgroundClip(tokens);
+          return ConsumeSingleBackgroundClip(tokens, state);
         }
         case PropertyId::BackgroundBlendMode:
         {
-          return PropertyParsing::ConsumeSingleBackgroundBlendMode(tokens);
+          return ConsumeTypedValue<css::specified::BackgroundBlendMode>(tokens, state);
         }
         case PropertyId::BackgroundAttachment:
         {
-          return PropertyParsing::ConsumeSingleBackgroundAttachment(tokens);
+          return ConsumeTypedValue<css::specified::BackgroundAttachment>(tokens, state);
         }
         case PropertyId::BackgroundOrigin:
         {
-          return PropertyParsing::ConsumeSingleBackgroundOrigin(tokens);
+          return ConsumeFillBoxOrigin(tokens, state);
         }
         case PropertyId::BackgroundImage:
         {
@@ -220,15 +256,15 @@ namespace krys::web::css::parse_property
         // mask-*
         case PropertyId::MaskComposite:
         {
-          return PropertyParsing::ConsumeSingleMaskComposite(tokens);
+          return ConsumeTypedValue<css::specified::MaskComposite>(tokens, state);
         }
         case PropertyId::MaskOrigin:
         {
-          return PropertyParsing::ConsumeSingleMaskOrigin(tokens);
+          return ConsumeFillBoxOrigin(tokens, state);
         }
         case PropertyId::MaskClip:
         {
-          return PropertyParsing::ConsumeSingleMaskClip(tokens);
+          return ConsumeSingleMaskClip(tokens, state);
         }
         case PropertyId::MaskImage:
         {
@@ -236,7 +272,7 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::MaskMode:
         {
-          return PropertyParsing::ConsumeSingleMaskMode(tokens);
+          return ConsumeTypedValue<css::specified::MaskMode>(tokens, state);
         }
         case PropertyId::MaskRepeat:
         {
@@ -407,7 +443,7 @@ namespace krys::web::css::parse_property
 
         if (clipIsBorderArea && (property == PropertyId::BackgroundOrigin) && !parsedLonghand[i])
         {
-          longhands[i].push_back(PrimitiveValue::Create(ValueId::BorderBox));
+          longhands[i].push_back(TypedValue<css::specified::FillBox>::Create(keywords::BorderBox {}));
           continue;
         }
 

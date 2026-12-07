@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Css/Modules/Animations/AnimationsParsing.hpp"
 #include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Modules/Animations/Specified/SingleAnimationKeywords.hpp"
 #include "Krystal.Web/Css/Modules/Animations/Specified/SingleAnimationName.hpp"
 #include "Krystal.Web/Css/Modules/Animations/Specified/SingleAnimationTiming.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
@@ -33,6 +34,7 @@
 #include "Krystal.Web/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Transitions/Specified/TransitionBehavior.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
@@ -224,7 +226,7 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::AnimationDirection:
         {
-          return PropertyParsing::ConsumeSingleAnimationDirection(tokens);
+          return ConsumeTypedValue<css::specified::SingleAnimationDirection>(tokens, state);
         }
         case PropertyId::AnimationDuration:
         {
@@ -232,7 +234,7 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::AnimationFillMode:
         {
-          return PropertyParsing::ConsumeSingleAnimationFillMode(tokens);
+          return ConsumeTypedValue<css::specified::SingleAnimationFillMode>(tokens, state);
         }
         case PropertyId::AnimationIterationCount:
         {
@@ -244,11 +246,11 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::AnimationPlayState:
         {
-          return PropertyParsing::ConsumeSingleAnimationPlayState(tokens);
+          return ConsumeTypedValue<css::specified::SingleAnimationPlayState>(tokens, state);
         }
         case PropertyId::AnimationComposition:
         {
-          return PropertyParsing::ConsumeSingleAnimationComposition(tokens);
+          return ConsumeTypedValue<css::specified::SingleAnimationComposition>(tokens, state);
         }
         case PropertyId::AnimationTimeline:
         case PropertyId::AnimationRangeStart:
@@ -262,7 +264,7 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::TransitionBehavior:
         {
-          return PropertyParsing::ConsumeTransitionBehaviorValue(tokens);
+          return ConsumeTypedValue<css::specified::TransitionBehavior>(tokens, state);
         }
         default:
         {

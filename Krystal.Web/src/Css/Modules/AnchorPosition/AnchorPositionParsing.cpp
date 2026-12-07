@@ -29,6 +29,7 @@
 #include "Krystal.Web/Css/Modules/AnchorPosition/Specified/NameScope.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/Specified/PositionAnchor.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/Specified/PositionArea.hpp"
+#include "Krystal.Web/Css/Modules/AnchorPosition/Specified/PositionVisibility.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/AnyOrder.hpp"
@@ -525,5 +526,25 @@ namespace krys::web::css::parse_property
       return TypedValue<PositionAnchor>::Create(PositionAnchor {CustomIdentifier {CSSOMStringAtom {*name}}});
     }
     return nullptr;
+  }
+}
+
+namespace krys::web::css::parse_property
+{
+  RefPtr<Value> ConsumePositionVisibility(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::PositionVisibility;
+    if (ConsumeIdentRaw<ValueId::Always>(tokens))
+    {
+      return TypedValue<PositionVisibility>::Create(PositionVisibility {keywords::Always {}});
+    }
+
+    css::specified::PositionVisibilityKeywords combination;
+    if (!ConsumeAnyOrder(tokens, state, combination.AnchorsValid, combination.AnchorsVisible,
+                         combination.NoOverflow))
+    {
+      return nullptr;
+    }
+    return TypedValue<PositionVisibility>::Create(PositionVisibility {krys::move(combination)});
   }
 }

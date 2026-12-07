@@ -166,7 +166,7 @@ namespace krys::web::css::parse_property
     return tokens.IsAtEnd();
   }
 
-  RefPtr<Value> ConsumeListStyleType(TokenRange &tokens, PropertyParserState &state) noexcept
+  RefPtr<Value> ConsumeListStyleType(TokenRange &tokens, PropertyParserState &) noexcept
   {
     using css::specified::ListStyleType;
     if (ConsumeIdentRaw<ValueId::None>(tokens))
@@ -177,10 +177,9 @@ namespace krys::web::css::parse_property
     {
       return TypedValue<ListStyleType>::Create(ListStyleType {CSSOMStringAtom {ConsumeStringRaw(tokens)}});
     }
-    if (auto style = ConsumeCounterStyle(tokens, state))
+    if (auto style = ConsumeCounterStyle(tokens))
     {
-      return TypedValue<ListStyleType>::Create(
-        ListStyleType {CustomIdentifier {CSSOMStringAtom {Downcast<PrimitiveValue>(*style).StringValue()}}});
+      return TypedValue<ListStyleType>::Create(ListStyleType {krys::move(*style)});
     }
     return nullptr;
   }

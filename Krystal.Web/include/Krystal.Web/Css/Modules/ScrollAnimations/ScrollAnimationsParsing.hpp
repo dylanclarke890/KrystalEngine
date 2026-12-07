@@ -50,15 +50,10 @@ namespace krys::web::css
 
     // MARK: - Consumer functions
 
-    // <scroll()> = scroll( [ <scroller> || <axis> ]? )
-    // https://drafts.csswg.org/scroll-animations-1/#scroll-notation
-    KRYS_NODISCARD RefPtr<Value> ConsumeAnimationTimelineScroll(TokenRange &tokens,
+    // <single-animation-timeline> = auto | none | <dashed-ident> | <scroll()> | <view()>
+    // https://drafts.csswg.org/css-animations-2/#typedef-single-animation-timeline
+    KRYS_NODISCARD RefPtr<Value> ConsumeSingleAnimationTimeline(TokenRange &tokens,
                                                                 PropertyParserState &state) noexcept;
-
-    // <view()> = view( [ <axis> || <'view-timeline-inset'> ]? )
-    // https://drafts.csswg.org/scroll-animations-1/#view-notation
-    KRYS_NODISCARD RefPtr<Value> ConsumeAnimationTimelineView(TokenRange &tokens,
-                                                              PropertyParserState &state) noexcept;
 
     // <single-view-timeline-inset-item> = <single-view-timeline-inset>{1,2}
     // https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-inset

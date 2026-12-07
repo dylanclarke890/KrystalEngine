@@ -27,13 +27,20 @@ namespace krys::web::css::parse_property::tests
     CHECK(ConsumeToText(u8"counter(x)", ConsumeContent) == "counter(x)");
     CHECK(ConsumeToText(u8"counters(x, \".\", upper-roman)", ConsumeContent)
           == "counters(x, \".\", upper-roman)");
+    CHECK(ConsumeToText(u8"counters(x, \"\\\"\")", ConsumeContent) == "counters(x, \"\\\"\")");
     CHECK(ConsumeToText(u8"attr(title)", ConsumeContent) == "attr(title)");
+
+    // The default counter style is omitted.
+    CHECK(ConsumeToText(u8"counter(x, Decimal)", ConsumeContent) == "counter(x)");
+    CHECK(ConsumeToText(u8"counters(x, \".\", decimal)", ConsumeContent) == "counters(x, \".\")");
     CHECK(ConsumeToText(u8"open-quote \"a\"", ConsumeContent) == "open-quote \"a\"");
     CHECK(ConsumeToText(u8"url(a.png)", ConsumeContent, context) == "url(\"a.png\")");
 
     // Alternative text after `/`.
     CHECK(ConsumeToText(u8"\"a\" / \"alt\"", ConsumeContent) == "\"a\" / \"alt\"");
+    CHECK(ConsumeToText(u8"\"a\" / \"b\" attr(title)", ConsumeContent) == "\"a\" / \"b\" attr(title)");
     CHECK(ConsumeToText(u8"\"a\" / ", ConsumeContent) == "<null>");
+    CHECK(ConsumeToText(u8"\"a\" / open-quote", ConsumeContent) == "<null>");
 
     CHECK(ConsumeToText(u8"none \"a\"", ConsumeContent) == "<partial>");
     CHECK(ConsumeToText(u8"counter(x, none)", ConsumeContent) == "<null>");

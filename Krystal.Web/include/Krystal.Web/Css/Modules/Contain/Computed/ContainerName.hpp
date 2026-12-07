@@ -44,4 +44,13 @@ namespace krys::web::css::computed
   };
 }
 
+namespace krys::web::style
+{
+  template <>
+  struct CSSValueConversion<css::computed::ContainerNames>
+  {
+    KRYS_NODISCARD css::computed::ContainerNames operator()(BuilderState &, const css::Value &) noexcept;
+  };
+}
+
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ContainerNames)

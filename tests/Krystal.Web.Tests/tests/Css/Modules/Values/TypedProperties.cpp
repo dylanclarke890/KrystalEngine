@@ -19,7 +19,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "Numeric properties parse into typed values", "[CSS][Parser][TypedValue]")
+  TEST_CASE_METHOD(ValueFixture, "Properties parse into typed values", "[CSS][Parser][TypedValue]")
   {
     struct Case
     {
@@ -98,6 +98,57 @@ namespace krys::web::css::tests
            {PropertyId::Zoom, u8"normal", "normal"},
            {PropertyId::Zoom, u8"150%", "150%"},
            {PropertyId::Zoom, u8"2", "2"},
+           {PropertyId::AnimationComposition, u8"accumulate", "accumulate"},
+           {PropertyId::AnimationDirection, u8"alternate-reverse", "alternate-reverse"},
+           {PropertyId::AnimationFillMode, u8"both", "both"},
+           {PropertyId::AnimationPlayState, u8"paused", "paused"},
+           {PropertyId::AnimationTimeline, u8"auto", "auto"},
+           {PropertyId::AnimationTimeline, u8"none", "none"},
+           {PropertyId::AnimationTimeline, u8"--t", "--t"},
+           {PropertyId::AnimationTimeline, u8"scroll(x root)", "scroll(root x)"},
+           {PropertyId::AnimationTimeline, u8"scroll(nearest block)", "scroll()"},
+           {PropertyId::AnimationTimeline, u8"view(auto inline)", "view(inline)"},
+           {PropertyId::AnimationTimeline, u8"view(1px 1px)", "view(1px)"},
+           {PropertyId::BackgroundAttachment, u8"local", "local"},
+           {PropertyId::BackgroundBlendMode, u8"color-dodge", "color-dodge"},
+           {PropertyId::BackgroundClip, u8"border-area", "border-area"},
+           {PropertyId::BackgroundClip, u8"text", "text"},
+           {PropertyId::BackgroundOrigin, u8"content-box", "content-box"},
+           {PropertyId::MaskClip, u8"no-clip", "no-clip"},
+           {PropertyId::MaskComposite, u8"exclude", "exclude"},
+           {PropertyId::MaskMode, u8"match-source", "match-source"},
+           {PropertyId::MaskOrigin, u8"padding-box", "padding-box"},
+           {PropertyId::ScrollTimelineAxis, u8"x", "x"},
+           {PropertyId::ViewTimelineAxis, u8"inline", "inline"},
+           {PropertyId::TransitionBehavior, u8"allow-discrete", "allow-discrete"},
+           {PropertyId::ContainerName, u8"none", "none"},
+           {PropertyId::ContainerName, u8"a b", "a b"},
+           {PropertyId::PositionVisibility, u8"always", "always"},
+           {PropertyId::PositionVisibility, u8"no-overflow anchors-valid", "anchors-valid no-overflow"},
+           {PropertyId::CornerTopLeftShape, u8"squircle", "squircle"},
+           {PropertyId::CornerTopLeftShape, u8"superellipse(1.5)", "superellipse(1.5)"},
+           {PropertyId::CornerTopLeftShape, u8"superellipse(infinity)", "superellipse(infinity)"},
+           {PropertyId::CornerBottomRightShape, u8"superellipse(calc(1 + 1))", "superellipse(calc(2))"},
+           {PropertyId::Display, u8"none", "none"},
+           {PropertyId::Display, u8"flow", "block"},
+           {PropertyId::Display, u8"inline flow-root", "inline-block"},
+           {PropertyId::Display, u8"grid block", "grid"},
+           {PropertyId::Display, u8"inline-grid-lanes", "inline-grid-lanes"},
+           {PropertyId::BlockEllipsis, u8"auto", "auto"},
+           {PropertyId::BlockEllipsis, u8"\"x\"", "\"x\""},
+           {PropertyId::HyphenateCharacter, u8"auto", "auto"},
+           {PropertyId::HyphenateCharacter, u8"\"-\"", "\"-\""},
+           {PropertyId::TextEmphasisStyle, u8"none", "none"},
+           {PropertyId::TextEmphasisStyle, u8"open", "open"},
+           {PropertyId::TextEmphasisStyle, u8"sesame", "sesame"},
+           {PropertyId::TextEmphasisStyle, u8"dot open", "open dot"},
+           {PropertyId::TextEmphasisStyle, u8"\"x\"", "\"x\""},
+           {PropertyId::AccentColor, u8"auto", "auto"},
+           {PropertyId::AccentColor, u8"red", "red"},
+           {PropertyId::CaretColor, u8"auto", "auto"},
+           {PropertyId::CaretColor, u8"#f00", "rgb(255, 0, 0)"},
+           {PropertyId::Content, u8"normal", "normal"},
+           {PropertyId::Content, u8"\"a\" counter(b)", "\"a\" counter(b)"},
          })
     {
       INFO(ToNarrow(css::ToString(property)) << ": " << ToNarrow(text));
@@ -117,7 +168,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "Numeric properties reject what their grammars don't take",
+  TEST_CASE_METHOD(ValueFixture, "Properties reject what their grammars don't take",
                    "[CSS][Parser][TypedValue]")
   {
     struct Case
@@ -151,6 +202,30 @@ namespace krys::web::css::tests
            {PropertyId::Order, u8"1.5"},
            {PropertyId::ZIndex, u8"1.5"},
            {PropertyId::Zoom, u8"-1"},
+           {PropertyId::AnimationDirection, u8"both"},
+           {PropertyId::AnimationTimeline, u8"t"},
+           {PropertyId::AnimationTimeline, u8"scroll(root self)"},
+           {PropertyId::AnimationTimeline, u8"view(1px 2px 3px)"},
+           {PropertyId::BackgroundOrigin, u8"text"},
+           {PropertyId::BackgroundClip, u8"no-clip"},
+           {PropertyId::MaskClip, u8"border-area"},
+           {PropertyId::MaskOrigin, u8"border"},
+           {PropertyId::MaskOrigin, u8"no-clip"},
+           {PropertyId::MaskMode, u8"auto"},
+           {PropertyId::ContainerName, u8"none a"},
+           {PropertyId::ContainerName, u8"a and"},
+           {PropertyId::PositionVisibility, u8"always no-overflow"},
+           {PropertyId::PositionVisibility, u8"no-overflow no-overflow"},
+           {PropertyId::CornerTopLeftShape, u8"superellipse()"},
+           {PropertyId::CornerTopLeftShape, u8"superellipse(-1)"},
+           {PropertyId::Display, u8"inline block"},
+           {PropertyId::Display, u8"ruby"},
+           {PropertyId::BlockEllipsis, u8"x"},
+           {PropertyId::HyphenateCharacter, u8"none"},
+           {PropertyId::TextEmphasisStyle, u8"open filled"},
+           {PropertyId::TextEmphasisStyle, u8"none dot"},
+           {PropertyId::AccentColor, u8"none"},
+           {PropertyId::CaretColor, u8"auto red"},
          })
     {
       INFO(ToNarrow(css::ToString(property)) << ": " << ToNarrow(text));
@@ -182,6 +257,39 @@ namespace krys::web::css::tests
                                           : typed->AsPrimitive();
       REQUIRE(primitive);
       CHECK(SpecifiedFrom<LineHeight>(*primitive) == SpecifiedFrom<LineHeight>(*typed));
+    }
+  }
+
+  TEST_CASE_METHOD(ValueFixture, "A typed value's keyword", "[CSS][Values][TypedValue]")
+  {
+    CHECK(ParseTypedProperty(PropertyId::TextEmphasisStyle, u8"dot")->ValueId() == ValueId::Dot);
+    CHECK(ParseTypedProperty(PropertyId::Display, u8"inline flow")->ValueId() == ValueId::Inline);
+    CHECK(ParseTypedProperty(PropertyId::CaretColor, u8"auto")->ValueId() == ValueId::Auto);
+
+    // A function isn't the keyword it's given.
+    auto superellipse = ParseTypedProperty(PropertyId::CornerTopLeftShape, u8"superellipse(infinity)");
+    REQUIRE(superellipse);
+    CHECK_FALSE(superellipse->IsValueId());
+  }
+
+  TEST_CASE_METHOD(ValueFixture, "The display and colour fast paths make the parser's values",
+                   "[CSS][Parser][TypedValue]")
+  {
+    for (const auto &[property, text] : std::initializer_list<std::pair<PropertyId, utf8_stringview>> {
+           {PropertyId::Display, u8"inline-block"},
+           {PropertyId::Display, u8"list-item"},
+           {PropertyId::AccentColor, u8"auto"},
+           {PropertyId::CaretColor, u8"red"},
+           {PropertyId::CaretColor, u8"#f00"},
+         })
+    {
+      INFO(ToNarrow(text));
+      // A comment keeps the value off the fast path.
+      auto slow = ParseTypedProperty(property, utf8_string {text} + u8"/**/");
+      auto fast = ParseTypedProperty(property, text);
+      REQUIRE(slow);
+      REQUIRE(fast);
+      CHECK(*fast == *slow);
     }
   }
 }

@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Inline/Specified/LineBoxContain.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::style
@@ -48,6 +49,9 @@ namespace krys::web::style
       : css::EnumSetOrKeywordBase<WebkitLineBoxContain, WebkitLineBoxContainValueEnumSet, css::keywords::None>
   {
     using Base::Base;
+
+    /// @brief The typed specified value it converts from.
+    using Specified = css::specified::LineBoxContain;
 
     KRYS_NODISCARD constexpr bool IsNone() const noexcept
     {

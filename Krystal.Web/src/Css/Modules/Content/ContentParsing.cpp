@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Modules/Content/ContentParsing.hpp"
-#include "Krystal.Web/Css/Modules/Content/Specified/ContentWithAltText.hpp"
+#include "Krystal.Web/Css/Modules/Content/Specified/Content.hpp"
 #include "Krystal.Web/Css/Modules/Content/Specified/Quotes.hpp"
 #include "Krystal.Web/Css/Modules/CounterStyles/CounterStylesParsing.hpp"
 #include "Krystal.Web/Css/Modules/Images/ImagesParsing.hpp"
@@ -38,9 +38,6 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/String.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/CounterValue.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -84,185 +81,144 @@ namespace krys::web::css::parse_property
     return TypedValue<Quotes>::Create(Quotes {krys::move(pairs)});
   }
 
-  KRYS_NODISCARD static RefPtr<Value> ConsumeCounterContent(TokenRange args,
-                                                            PropertyParserState &state) noexcept
+  namespace
   {
-    // counter()  =  counter( <counter-name>, <counter-style>? )
-    // https://www.w3.org/TR/css-lists-3/#funcdef-counter
-
-    auto maybeIdent = ConsumeCustomIdentRaw(args);
-    if (maybeIdent == null)
+    /// @brief Consumes the style after a `counter()` or `counters()`'s other arguments, if any.
+    /// @return Whether @p args is valid.
+    KRYS_NODISCARD bool ConsumeOptionalCounterStyle(TokenRange &args, Maybe<CustomIdentifier> &style) noexcept
     {
-      return nullptr;
-    }
-
-    CSSOMStringAtom identifier {*maybeIdent};
-
-    RefPtr<Value> counterStyle;
-    if (ConsumeComma(args))
-    {
-      counterStyle = ConsumeCounterStyle(args, state);
-      if (!counterStyle)
+      if (ConsumeComma(args))
       {
-        return nullptr;
+        style = ConsumeCounterStyle(args);
+        if (!style)
+        {
+          return false;
+        }
+        if (style->Value == ToString(ValueId::Decimal))
+        {
+          style = null;
+        }
       }
+      return args.IsAtEnd();
     }
 
-    if (!counterStyle)
+    KRYS_NODISCARD Maybe<css::specified::CounterFunction> ConsumeCounterFunction(TokenRange args) noexcept
     {
-      counterStyle = PrimitiveValue::Create(ValueId::Decimal);
-    }
-
-    if (!args.IsAtEnd())
-    {
-      return nullptr;
-    }
-
-    return CounterValue::Create(krys::move(identifier), null, krys::move(counterStyle));
-  }
-
-  KRYS_NODISCARD static RefPtr<Value> ConsumeCountersContent(TokenRange args,
-                                                             PropertyParserState &state) noexcept
-  {
-    // counters() = counters( <counter-name>, <string>, <counter-style>? )
-    // https://www.w3.org/TR/css-lists-3/#funcdef-counters
-
-    auto maybeIdent = ConsumeCustomIdentRaw(args);
-    if (maybeIdent == null)
-    {
-      return nullptr;
-    }
-
-    CSSOMStringAtom identifier {*maybeIdent};
-    if (!ConsumeComma(args) || args.Peek().Type() != TokenType::String)
-    {
-      return nullptr;
-    }
-    CSSOMStringAtom separator {args.Consume().IdentCodePoints()};
-    args.DiscardWhitespace();
-
-    RefPtr<Value> counterStyle;
-    if (ConsumeComma(args))
-    {
-      counterStyle = ConsumeCounterStyle(args, state);
-      if (!counterStyle)
+      // counter() = counter( <counter-name>, <counter-style>? )
+      // https://drafts.csswg.org/css-lists-3/#funcdef-counter
+      auto name = ConsumeCustomIdentRaw(args);
+      Maybe<CustomIdentifier> style;
+      if (!name || !ConsumeOptionalCounterStyle(args, style))
       {
-        return nullptr;
+        return null;
       }
+      return css::specified::CounterFunction {
+        .Parameters = {CustomIdentifier {CSSOMStringAtom {*name}}, krys::move(style)}};
     }
 
-    if (!counterStyle)
+    KRYS_NODISCARD Maybe<css::specified::CountersFunction> ConsumeCountersFunction(TokenRange args) noexcept
     {
-      counterStyle = PrimitiveValue::Create(ValueId::Decimal);
+      // counters() = counters( <counter-name>, <string>, <counter-style>? )
+      // https://drafts.csswg.org/css-lists-3/#funcdef-counters
+      auto name = ConsumeCustomIdentRaw(args);
+      if (!name || !ConsumeComma(args) || args.Peek().Type() != TokenType::String)
+      {
+        return null;
+      }
+      CSSOMStringAtom separator {ConsumeStringRaw(args)};
+      Maybe<CustomIdentifier> style;
+      if (!ConsumeOptionalCounterStyle(args, style))
+      {
+        return null;
+      }
+      return css::specified::CountersFunction {
+        .Parameters = {CustomIdentifier {CSSOMStringAtom {*name}}, krys::move(separator), krys::move(style)}};
     }
 
-    if (!args.IsAtEnd())
+    /// @brief A string or `attr()`, which both the content and its alternative text may have.
+    template <typename Item>
+    KRYS_NODISCARD Maybe<Item> ConsumeTextItem(TokenRange &tokens, PropertyParserState &state) noexcept
     {
-      return nullptr;
+      if (tokens.Peek().Type() == TokenType::String)
+      {
+        return Item {CSSOMString {ConsumeStringRaw(tokens)}};
+      }
+      if (tokens.Peek().FunctionId() == ValueId::Attr)
+      {
+        if (auto attr = ConsumeAttr(ConsumeFunction(tokens), state))
+        {
+          return Item {krys::move(*attr)};
+        }
+      }
+      return null;
     }
 
-    return CounterValue::Create(krys::move(identifier), krys::move(separator), krys::move(counterStyle));
+    KRYS_NODISCARD Maybe<css::specified::ContentItem> ConsumeContentItem(TokenRange &tokens,
+                                                                         PropertyParserState &state) noexcept
+    {
+      using css::specified::ContentItem;
+      if (tokens.Peek().Type() == TokenType::String || tokens.Peek().FunctionId() == ValueId::Attr)
+      {
+        return ConsumeTextItem<ContentItem>(tokens, state);
+      }
+      if (auto quote = MetaConsumer<keywords::OpenQuote, keywords::CloseQuote, keywords::NoOpenQuote,
+                                    keywords::NoCloseQuote>::Consume(tokens, state))
+      {
+        return krys::SwitchOn(*quote, [](auto keyword) { return ContentItem {keyword}; });
+      }
+      if (tokens.Peek().FunctionId() == ValueId::Counter)
+      {
+        auto counter = ConsumeCounterFunction(ConsumeFunction(tokens));
+        return counter ? Maybe<ContentItem> {krys::move(*counter)} : null;
+      }
+      if (tokens.Peek().FunctionId() == ValueId::Counters)
+      {
+        auto counters = ConsumeCountersFunction(ConsumeFunction(tokens));
+        return counters ? Maybe<ContentItem> {krys::move(*counters)} : null;
+      }
+      auto image = ConsumeImageRaw(tokens, state);
+      return image ? Maybe<ContentItem> {krys::move(*image)} : null;
+    }
   }
 
   RefPtr<Value> ConsumeContent(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    // Standard says this should be:
-    //
-    // <'content'> = normal | none | [ <content-replacement> | <content-list> ] [/ [ <string> | <counter> |
-    // <attr()> ]+ ]? https://drafts.csswg.org/css-content-3/#propdef-content
-
-    if (IdentMatches<ValueId::None, ValueId::Normal>(tokens.Peek().ValueId()))
+    using css::specified::Content;
+    if (ConsumeIdentRaw<ValueId::Normal>(tokens))
     {
-      return ConsumeIdent(tokens);
+      return TypedValue<Content>::Create({keywords::Normal {}});
+    }
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    {
+      return TypedValue<Content>::Create({keywords::None {}});
     }
 
-    enum class ContentListType : bool
+    css::specified::ContentList content;
+    do
     {
-      VisibleContent,
-      AltText,
-    };
-
-    auto ConsumeContentList = [&](ValueListBuilder &values, ContentListType type) -> bool
-    {
-      bool shouldEnd = false;
-      do
-      {
-        RefPtr<Value> parsedValue = ConsumeString(tokens);
-        if (type == ContentListType::VisibleContent)
-        {
-          if (!parsedValue)
-          {
-            parsedValue = ConsumeImage(tokens, state);
-          }
-
-          if (!parsedValue)
-          {
-            parsedValue = ConsumeIdent<ValueId::OpenQuote, ValueId::CloseQuote, ValueId::NoOpenQuote,
-                                       ValueId::NoCloseQuote>(tokens);
-          }
-        }
-        if (!parsedValue)
-        {
-          if (tokens.Peek().FunctionId() == ValueId::Attr)
-          {
-            parsedValue = ConsumeAttr(ConsumeFunction(tokens), state);
-          }
-          // FIXME: Alt-text should support counters.
-          else if (type == ContentListType::VisibleContent)
-          {
-            if (tokens.Peek().FunctionId() == ValueId::Counter)
-            {
-              parsedValue = ConsumeCounterContent(ConsumeFunction(tokens), state);
-            }
-            else if (tokens.Peek().FunctionId() == ValueId::Counters)
-            {
-              parsedValue = ConsumeCountersContent(ConsumeFunction(tokens), state);
-            }
-          }
-
-          if (!parsedValue)
-          {
-            return false;
-          }
-        }
-        values.push_back(krys::move(parsedValue));
-
-        // Visible content parsing ends at '/' or end of tokens.
-        if (type == ContentListType::VisibleContent && !tokens.IsAtEnd())
-        {
-          auto &value = tokens.Peek();
-          if (value.Type() == TokenType::Delim && value.Delimiter() == U'/')
-          {
-            shouldEnd = true;
-          }
-        }
-
-        shouldEnd = shouldEnd || tokens.IsAtEnd();
-      } while (!shouldEnd);
-      return true;
-    };
-
-    ValueListBuilder visibleContent;
-    if (!ConsumeContentList(visibleContent, ContentListType::VisibleContent))
-    {
-      return nullptr;
-    }
-
-    // Consume alt-text content if there is any.
-    if (ConsumeSlash(tokens))
-    {
-      ValueListBuilder altText;
-      if (!ConsumeContentList(altText, ContentListType::AltText))
+      auto item = ConsumeContentItem(tokens, state);
+      if (!item)
       {
         return nullptr;
       }
+      content.Items.Value.push_back(krys::move(*item));
+    } while (!tokens.IsAtEnd()
+             && !(tokens.Peek().Type() == TokenType::Delim && tokens.Peek().Delimiter() == U'/'));
 
-      return TypedValue<css::specified::ContentWithAltText>::Create(css::specified::ContentWithAltText {
-        .Content = ValueList::CreateSpaceSeparated(krys::move(visibleContent)),
-        .AltText = ValueList::CreateSpaceSeparated(krys::move(altText)),
-      });
+    if (ConsumeSlash(tokens))
+    {
+      auto &altText = content.AltText.emplace();
+      do
+      {
+        auto item = ConsumeTextItem<css::specified::ContentAltTextItem>(tokens, state);
+        if (!item)
+        {
+          return nullptr;
+        }
+        altText.Value.push_back(krys::move(*item));
+      } while (!tokens.IsAtEnd());
     }
 
-    return ValueList::CreateSpaceSeparated(krys::move(visibleContent));
+    return TypedValue<Content>::Create({krys::move(content)});
   }
 }

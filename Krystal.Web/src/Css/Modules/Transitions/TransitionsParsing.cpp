@@ -28,6 +28,7 @@
 #include "Krystal.Web/Css/Modules/Easing/EasingParsing.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Transitions/Specified/SingleTransitionProperty.hpp"
+#include "Krystal.Web/Css/Modules/Transitions/Specified/TransitionBehavior.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/List.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
@@ -177,7 +178,7 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::TransitionBehavior:
         {
-          return PropertyParsing::ConsumeTransitionBehaviorValue(tokens);
+          return ConsumeTypedValue<css::specified::TransitionBehavior>(tokens, state);
         }
         default:
         {

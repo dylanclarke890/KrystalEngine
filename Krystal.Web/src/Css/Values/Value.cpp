@@ -31,9 +31,7 @@
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Value.hpp"
-#include "Krystal.Web/Css/Values/AttrValue.hpp"
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/CounterValue.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/FontFaceSrcValue.hpp"
 #include "Krystal.Web/Css/Values/FontFeatureValue.hpp"
@@ -47,7 +45,6 @@
 #include "Krystal.Web/Css/Values/GridLineValue.hpp"
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ScrollValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/SubgridValue.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
@@ -57,7 +54,6 @@
 #include "Krystal.Web/Css/Values/UnicodeRangeValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
-#include "Krystal.Web/Css/Values/ViewValue.hpp"
 #include "Krystal.Web/Dom/Events/EventTarget.hpp"
 
 namespace krys::web::css
@@ -70,14 +66,6 @@ namespace krys::web::css
   {
     switch (_header.Type)
     {
-      case ValueType::Attr:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<AttrValue>(*this));
-      }
-      case ValueType::Counter:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<CounterValue>(*this));
-      }
       case ValueType::CustomProperty:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<CustomPropertyValue>(*this));
@@ -134,10 +122,6 @@ namespace krys::web::css
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<PrimitiveValue>(*this));
       }
-      case ValueType::Scroll:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<ScrollValue>(*this));
-      }
       case ValueType::Subgrid:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<SubgridValue>(*this));
@@ -161,10 +145,6 @@ namespace krys::web::css
       case ValueType::VariableReference:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<VariableReferenceValue>(*this));
-      }
-      case ValueType::View:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<ViewValue>(*this));
       }
     }
 

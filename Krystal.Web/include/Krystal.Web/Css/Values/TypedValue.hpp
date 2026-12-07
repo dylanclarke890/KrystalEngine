@@ -6,6 +6,7 @@
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/IterationStatus.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Concepts.hpp"
+#include "Krystal.Web/Css/Values/Aggregates.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
@@ -33,6 +34,13 @@ namespace krys::web::css
     KRYS_NODISCARD constexpr ValueId TypedKeyword(const KeywordValueConstant<C> &) noexcept
     {
       return C;
+    }
+
+    /// @brief A function isn't a keyword, even when its only argument is.
+    template <ValueId C, typename T>
+    KRYS_NODISCARD constexpr ValueId TypedKeyword(const FunctionNotation<C, T> &) noexcept
+    {
+      return ValueId::Invalid;
     }
 
     /// @brief The keyword @p value is, if it's only a keyword (through variants and single-value wrappers);

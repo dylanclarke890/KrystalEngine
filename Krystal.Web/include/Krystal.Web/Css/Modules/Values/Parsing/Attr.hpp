@@ -26,6 +26,8 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Attr.hpp"
 
 namespace krys::web::css
 {
@@ -37,6 +39,8 @@ namespace krys::web::css
   {
     /// @grammar <attr()> consuming
     /// @see https://drafts.csswg.org/css-values-5/#funcdef-attr
-    KRYS_NODISCARD RefPtr<Value> ConsumeAttr(TokenRange tokens, PropertyParserState &state) noexcept;
+    /// @brief The `attr()` with the arguments @p tokens.
+    KRYS_NODISCARD Maybe<css::specified::AttrFunction> ConsumeAttr(TokenRange tokens,
+                                                                   PropertyParserState &state) noexcept;
   }
 }

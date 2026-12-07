@@ -26,8 +26,10 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserMode.hpp"
+#include "Krystal.Web/Css/Values/Types.hpp"
 
 namespace krys::web::css
 {
@@ -40,7 +42,7 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-counter-styles-3/
 
     // MARK: <counter-style> consumer
-    KRYS_NODISCARD RefPtr<Value> ConsumeCounterStyle(TokenRange &tokens, PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<CustomIdentifier> ConsumeCounterStyle(TokenRange &tokens) noexcept;
 
     // MARK: @counter-style consumer
     KRYS_NODISCARD CSSOMStringAtom ConsumeCounterStyleNameInPrelude(

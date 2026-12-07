@@ -28,12 +28,8 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Modules/Content/Specified/ContentWithAltText.hpp"
+#include "Krystal.Web/Css/Modules/Content/Specified/Content.hpp"
 #include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
-#include "Krystal.Web/Css/Values/AttrValue.hpp"
-#include "Krystal.Web/Css/Values/CounterValue.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
@@ -45,29 +41,15 @@ namespace krys::web::style
     CSSValueConversion<css::computed::Content>::operator()(BuilderState &state,
                                                            const css::Value &value) noexcept
   {
-    if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      switch (primitiveValue->ValueId())
-      {
-        case css::ValueId::Normal: return css::keywords::Normal {};
-        case css::ValueId::None:   return css::keywords::None {};
-        default:                   break;
-      }
-
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::Normal {};
-    }
-
-    const auto *withAltText = DynamicDowncast<css::TypedValue<css::specified::ContentWithAltText>>(value);
-    const auto *contentList =
-      withAltText ? withAltText->Get().Content.get() : RequiredDowncast<css::ValueList>(state, value);
-    if (!contentList)
+    using Computed = css::computed::Content;
+    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::Content>>(state, value);
+    if (!typed)
     {
       return css::keywords::Normal {};
     }
 
     // FIXME: Replace with support for CSS Values 5 attr() substitution function.
-    auto processAttrContent = [&](const css::AttrValue &attrValue) -> CSSOMString
+    auto attributeText = [&](const css::specified::AttrFunction &attr) -> CSSOMString
     {
       if (!state.Style().GetPseudoElementType())
       {
@@ -78,104 +60,78 @@ namespace krys::web::style
         const_cast<RenderStyle &>(state.ParentStyle()).SetHasAttrContent();
       }
 
-      CSSOMStringAtom attributeLocalName {attrValue.AttributeName()};
+      const auto &name = get<0>(attr.Parameters).Value;
       const auto *element = state.GetElement();
-      auto attributeValue = element ? element->GetAttributeNS(null, attributeLocalName) : std::nullopt;
+      auto attributeValue = element ? element->GetAttributeNS(null, name) : std::nullopt;
 
       // Register the fact that the attribute value affects the style.
-      state.RegisterContentAttribute(attributeLocalName);
+      state.RegisterContentAttribute(name);
 
       if (!attributeValue)
       {
-        const auto *fallback = DynamicDowncast<css::PrimitiveValue>(attrValue.Fallback());
-        return fallback && fallback->IsString() ? fallback->StringValue() : CSSOMString {};
+        return get<1>(attr.Parameters).value_or(CSSOMString {});
       }
       return *attributeValue;
     };
 
-    auto computeContentList = [&]() -> css::computed::Content::ListType
+    auto computedStyle = [](const Maybe<css::CustomIdentifier> &style)
     {
-      return css::computed::Content::ListType(
-        std::from_range,
-        *contentList
-          | std::views::transform(
-            [&](const css::Value &item) -> css::computed::Content::ListItem
-            {
-              if (css::specified::IsImage(item))
-              {
-                if (auto image = state.CreateStyleImage(item))
-                {
-                  return css::computed::Content::Image {
-                    css::computed::ImageWrapper {Ref<StyleImage> {krys::move(image)}}};
-                }
-                state.SetCurrentPropertyInvalidAtComputedValueTime();
-                return css::computed::Content::Text {CSSOMString {}};
-              }
-              if (const auto *attr = DynamicDowncast<css::AttrValue>(item))
-              {
-                return css::computed::Content::Text {processAttrContent(*attr)};
-              }
-              if (const auto *primitive = DynamicDowncast<css::PrimitiveValue>(item))
-              {
-                switch (primitive->ValueId())
-                {
-                  case css::ValueId::OpenQuote:  return css::computed::Content::Quote {QuoteType::OpenQuote};
-                  case css::ValueId::CloseQuote: return css::computed::Content::Quote {QuoteType::CloseQuote};
-                  case css::ValueId::NoOpenQuote:
-                    return css::computed::Content::Quote {QuoteType::NoOpenQuote};
-                  case css::ValueId::NoCloseQuote:
-                    return css::computed::Content::Quote {QuoteType::NoCloseQuote};
-                  default: break;
-                }
-                if (primitive->IsString())
-                {
-                  return css::computed::Content::Text {primitive->StringValue()};
-                }
-                state.SetCurrentPropertyInvalidAtComputedValueTime();
-                return css::computed::Content::Text {CSSOMString {}};
-              }
-              if (const auto *counter = DynamicDowncast<css::CounterValue>(item))
-              {
-                return css::computed::Content::Counter {
-                  counter->Identifier(), counter->Separator(),
-                  ConvertCSSValueToStyle<css::computed::CounterStyle>(state, *counter->CounterStyle())};
-              }
-              state.SetCurrentPropertyInvalidAtComputedValueTime();
-              return css::computed::Content::Text {CSSOMString {}};
-            }));
+      return css::computed::CounterStyle {
+        style ? *style : css::CustomIdentifier {CSSOMStringAtom {css::ToString(css::ValueId::Decimal)}}};
     };
 
-    auto computeAltText = [&]() -> Maybe<CSSOMString>
+    auto computedItem = [&](const css::specified::ContentItem &item) -> Computed::ListItem
     {
-      if (!withAltText)
-      {
-        return {};
-      }
-      const auto *altTextList = withAltText->Get().AltText.get();
-
-      CSSOMString altText;
-      for (const auto &item : *altTextList)
-      {
-        if (const auto *attr = DynamicDowncast<css::AttrValue>(item))
+      return krys::SwitchOn(
+        item, [](const CSSOMString &string) -> Computed::ListItem { return Computed::Text {string}; },
+        [&](const css::specified::AttrFunction &attr) -> Computed::ListItem
+        { return Computed::Text {attributeText(attr)}; },
+        [&](const css::specified::Image &specifiedImage) -> Computed::ListItem
         {
-          altText += processAttrContent(*attr);
-        }
-        else if (const auto *string = DynamicDowncast<css::PrimitiveValue>(item);
-                 string && string->IsString())
+          if (auto image = state.CreateStyleImage(specifiedImage))
+          {
+            return Computed::Image {css::computed::ImageWrapper {Ref<StyleImage> {krys::move(image)}}};
+          }
+          state.SetCurrentPropertyInvalidAtComputedValueTime();
+          return Computed::Text {CSSOMString {}};
+        },
+        [&](const css::specified::CounterFunction &counter) -> Computed::ListItem
         {
-          altText += string->StringValue();
-        }
-      }
-      return altText;
+          return Computed::Counter {get<0>(counter.Parameters).Value, null,
+                                    computedStyle(get<1>(counter.Parameters))};
+        },
+        [&](const css::specified::CountersFunction &counters) -> Computed::ListItem
+        {
+          return Computed::Counter {get<0>(counters.Parameters).Value, get<1>(counters.Parameters),
+                                    computedStyle(get<2>(counters.Parameters))};
+        },
+        [](css::keywords::OpenQuote) -> Computed::ListItem { return Computed::Quote {QuoteType::OpenQuote}; },
+        [](css::keywords::CloseQuote) -> Computed::ListItem
+        { return Computed::Quote {QuoteType::CloseQuote}; },
+        [](css::keywords::NoOpenQuote) -> Computed::ListItem
+        { return Computed::Quote {QuoteType::NoOpenQuote}; },
+        [](css::keywords::NoCloseQuote) -> Computed::ListItem
+        { return Computed::Quote {QuoteType::NoCloseQuote}; });
     };
 
-    return css::computed::Content::Data {computeContentList(), computeAltText()};
-  }
-
-  Ref<css::Value> CSSValueCreation<css::computed::Content::Counter>::operator()(
-    css::ValuePool &pool, const RenderStyle &style, const css::computed::Content::Counter &value) noexcept
-  {
-    return css::CounterValue::Create(value.Identifier, value.Separator,
-                                     CreateCSSValue(pool, style, value.Style));
+    return krys::SwitchOn(
+      typed->Get().Value, [](css::keywords::Normal keyword) -> Computed { return keyword; },
+      [](css::keywords::None keyword) -> Computed { return keyword; },
+      [&](const css::specified::ContentList &content) -> Computed
+      {
+        Computed::ListType items(std::from_range, content.Items | std::views::transform(computedItem));
+        Maybe<CSSOMString> altText;
+        if (content.AltText)
+        {
+          altText.emplace();
+          for (const auto &item : *content.AltText)
+          {
+            krys::SwitchOn(
+              item, [&](const CSSOMString &string) { *altText += string; },
+              [&](const css::specified::AttrFunction &attr) { *altText += attributeText(attr); });
+          }
+        }
+        return Computed::Data {krys::move(items), krys::move(altText)};
+      });
   }
 }

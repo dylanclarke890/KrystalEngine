@@ -26,6 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Web/Css/Values/ValueId.hpp"
 
 namespace krys::web::css
 {
@@ -39,4 +40,10 @@ namespace krys::web::css
     /// @see https://drafts.csswg.org/css-display/#propdef-display
     KRYS_NODISCARD RefPtr<Value> ConsumeDisplay(TokenRange &tokens, PropertyParserState &state) noexcept;
   }
+}
+
+namespace krys::web::css::parse_property
+{
+  /// @brief `display`'s value for the single keyword @p keyword, or null if it has none.
+  KRYS_NODISCARD RefPtr<Value> CreateDisplayValue(ValueId keyword) noexcept;
 }

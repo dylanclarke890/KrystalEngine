@@ -239,7 +239,10 @@
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::AccentColor",
         "color-property": true,
-        "parser-grammar": "auto | <color>"
+        "parser-function": "ConsumeColorOrAuto",
+        "parser-grammar": "auto | <color>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-ui",
@@ -349,7 +352,10 @@
         "skip-render-style-initial": true,
         "render-style-changed-for-animation-custom": true,
         "render-style-storage-path": ["_rareInheritedData"],
-        "parser-grammar": "auto | <color>"
+        "parser-function": "ConsumeColorOrAuto",
+        "parser-grammar": "auto | <color>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-ui",
@@ -1387,7 +1393,10 @@
         ],
         "render-style-storage-kind": "value",
         "render-style-type": "style::WebkitLocale",
-        "parser-grammar": "auto | <string>"
+        "parser-function": "ConsumeTypedValue<css::specified::StringOrAuto>",
+        "parser-grammar": "auto | <string>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "status": "non-standard"
     },
@@ -1722,7 +1731,10 @@
           "MiscData",
           "Animations"
         ],
-        "parser-grammar": "<single-animation-composition>#"
+        "parser-function": "ConsumeTypedValueList<css::specified::SingleAnimationComposition>",
+        "parser-grammar": "[ replace | add | accumulate ]#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-animations",
@@ -1768,7 +1780,10 @@
           "Animations"
         ],
         "separator": ",",
-        "parser-grammar": "<single-animation-direction>#"
+        "parser-function": "ConsumeTypedValueList<css::specified::SingleAnimationDirection>",
+        "parser-grammar": "[ normal | reverse | alternate | alternate-reverse ]#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-animations",
@@ -1816,7 +1831,10 @@
           "Animations"
         ],
         "separator": ",",
-        "parser-grammar": "<single-animation-fill-mode>#"
+        "parser-function": "ConsumeTypedValueList<css::specified::SingleAnimationFillMode>",
+        "parser-grammar": "[ none | forwards | backwards | both ]#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-animations",
@@ -1884,7 +1902,10 @@
           "Animations"
         ],
         "separator": ",",
-        "parser-grammar": "<single-animation-play-state>#"
+        "parser-function": "ConsumeTypedValueList<css::specified::SingleAnimationPlayState>",
+        "parser-grammar": "[ running | paused ]#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-animations",
@@ -2056,7 +2077,10 @@
         ],
         "disables-native-appearance": true,
         "separator": ",",
-        "parser-grammar": "<single-background-attachment>#"
+        "parser-function": "ConsumeTypedValueList<css::specified::BackgroundAttachment>",
+        "parser-grammar": "[ scroll | fixed | local ]#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-backgrounds",
@@ -2103,7 +2127,10 @@
           "Background"
         ],
         "separator": ",",
-        "parser-grammar": "<single-background-blend-mode>#"
+        "parser-function": "ConsumeTypedValueList<css::specified::BackgroundBlendMode>",
+        "parser-grammar": "[ normal | multiply | screen | overlay | darken | lighten | color-dodge | color-burn | hard-light | soft-light | difference | exclusion | hue | saturation | color | luminosity ]#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-compositing",
@@ -2354,8 +2381,10 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::BlockEllipsis",
+        "parser-function": "ConsumeTypedValue<css::specified::BlockEllipsis>",
         "parser-grammar": "none | auto | <string>",
-        "parser-exported": true
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-overflow",
@@ -4177,7 +4206,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::CornerShapeValue",
-        "parser-grammar": "<corner-shape-value>"
+        "parser-function": "ConsumeCornerShapeValue",
+        "parser-grammar": "round | scoop | bevel | notch | straight | squircle | superellipse(<number [0,inf]> | infinity)",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-borders",
@@ -4202,7 +4234,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::CornerShapeValue",
-        "parser-grammar": "<corner-shape-value>"
+        "parser-function": "ConsumeCornerShapeValue",
+        "parser-grammar": "round | scoop | bevel | notch | straight | squircle | superellipse(<number [0,inf]> | infinity)",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-borders",
@@ -4227,7 +4262,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::CornerShapeValue",
-        "parser-grammar": "<corner-shape-value>"
+        "parser-function": "ConsumeCornerShapeValue",
+        "parser-grammar": "round | scoop | bevel | notch | straight | squircle | superellipse(<number [0,inf]> | infinity)",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-borders",
@@ -4252,7 +4290,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::CornerShapeValue",
-        "parser-grammar": "<corner-shape-value>"
+        "parser-function": "ConsumeCornerShapeValue",
+        "parser-grammar": "round | scoop | bevel | notch | straight | squircle | superellipse(<number [0,inf]> | infinity)",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-borders",
@@ -4269,7 +4310,10 @@
         },
         "skip-style-builder": true,
         "disables-native-appearance": true,
-        "parser-grammar": "<corner-shape-value>"
+        "parser-function": "ConsumeCornerShapeValue",
+        "parser-grammar": "round | scoop | bevel | notch | straight | squircle | superellipse(<number [0,inf]> | infinity)",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-borders",
@@ -4286,8 +4330,10 @@
         },
         "skip-style-builder": true,
         "disables-native-appearance": true,
-        "parser-grammar": "<corner-shape-value>",
-        "parser-exported": true
+        "parser-function": "ConsumeCornerShapeValue",
+        "parser-grammar": "round | scoop | bevel | notch | straight | squircle | superellipse(<number [0,inf]> | infinity)",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-borders",
@@ -4304,7 +4350,10 @@
         },
         "skip-style-builder": true,
         "disables-native-appearance": true,
-        "parser-grammar": "<corner-shape-value>"
+        "parser-function": "ConsumeCornerShapeValue",
+        "parser-grammar": "round | scoop | bevel | notch | straight | squircle | superellipse(<number [0,inf]> | infinity)",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-borders",
@@ -4321,7 +4370,10 @@
         },
         "skip-style-builder": true,
         "disables-native-appearance": true,
-        "parser-grammar": "<corner-shape-value>"
+        "parser-function": "ConsumeCornerShapeValue",
+        "parser-grammar": "round | scoop | bevel | notch | straight | squircle | superellipse(<number [0,inf]> | infinity)",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-borders",
@@ -5902,7 +5954,10 @@
         "coordinated-value-list-property-item-type": "CompositeOperator",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
-        "parser-grammar": "<single-mask-composite>#"
+        "parser-function": "ConsumeTypedValueList<css::specified::MaskComposite>",
+        "parser-grammar": "[ add | subtract | intersect | exclude ]#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-masking",
@@ -5937,7 +5992,10 @@
         "coordinated-value-list-property-item-type": "css::computed::MaskMode",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
-        "parser-grammar": "<single-mask-mode>#"
+        "parser-function": "ConsumeTypedValueList<css::specified::MaskMode>",
+        "parser-grammar": "[ alpha | luminance | match-source ]#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-masking",
@@ -5962,18 +6020,6 @@
         {
           "value": "view-box",
           "status": "unimplemented"
-        },
-        {
-          "value": "border",
-          "status": "non-standard"
-        },
-        {
-          "value": "content",
-          "status": "non-standard"
-        },
-        {
-          "value": "padding",
-          "status": "non-standard"
         }
       ],
       "codegen-properties": {
@@ -8157,7 +8203,10 @@
           "Transitions"
         ],
         "separator": ",",
-        "parser-grammar": "<transition-behavior-value>#"
+        "parser-function": "ConsumeTypedValueList<css::specified::TransitionBehavior>",
+        "parser-grammar": "[ normal | allow-discrete ]#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-transitions",
@@ -8816,7 +8865,10 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ContainerNames",
-        "parser-grammar": "none | <single-container-name>+@(no-single-item-opt)"
+        "parser-function": "ConsumeContainerName",
+        "parser-grammar": "none | <custom-ident excluding=none,and,or,not>+",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-contain",
@@ -9910,7 +9962,10 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::HyphenateCharacter",
-        "parser-grammar": "auto | <string>"
+        "parser-function": "ConsumeTypedValue<css::specified::StringOrAuto>",
+        "parser-grammar": "auto | <string>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-text",
@@ -10015,7 +10070,10 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "raw",
         "render-style-type": "style::WebkitLineBoxContain",
-        "parser-grammar": "none | [ block || inline || font || glyphs || replaced || inline-box || initial-letter ]"
+        "parser-function": "ConsumeLineBoxContain",
+        "parser-grammar": "none | [ block || inline || font || glyphs || replaced || inline-box || initial-letter ]",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "status": {
         "status": "obsolete",
@@ -10397,7 +10455,10 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "raw",
         "render-style-type": "css::computed::TextDecorationLine",
-        "parser-grammar": "none | [ underline || overline || line-through || blink ]@(no-single-item-opt) | spelling-error"
+        "parser-function": "ConsumeTextDecorationLine",
+        "parser-grammar": "none | [ underline || overline || line-through || blink ] | spelling-error | grammar-error",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "status": "non-standard"
     },
@@ -10458,7 +10519,10 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::TextEmphasisStyle",
-        "parser-grammar": "none | [ [ filled | open ] || [ dot | circle | double-circle | triangle | sesame ] ] | <string>"
+        "parser-function": "ConsumeTextEmphasisStyle",
+        "parser-grammar": "none | [ [ filled | open ] || [ dot | circle | double-circle | triangle | sesame ] ] | <string>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-text-decor",
@@ -11326,8 +11390,10 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ProgressTimelineAxes",
-        "parser-exported": true,
-        "parser-grammar": "<axis>#"
+        "parser-function": "ConsumeTypedValueList<css::specified::ScrollTimelineAxis>",
+        "parser-grammar": "[ block | inline | x | y ]#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "scroll-animations",
@@ -11509,8 +11575,10 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ProgressTimelineAxes",
-        "parser-exported": true,
-        "parser-grammar": "<axis>#"
+        "parser-function": "ConsumeTypedValueList<css::specified::ScrollTimelineAxis>",
+        "parser-grammar": "[ block | inline | x | y ]#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "scroll-animations",
@@ -11685,7 +11753,10 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "raw",
         "render-style-type": "css::computed::PositionVisibility",
-        "parser-grammar": "always | [ anchors-valid || anchors-visible || no-overflow ]@(no-single-item-opt)"
+        "parser-function": "ConsumePositionVisibility",
+        "parser-grammar": "always | [ anchors-valid || anchors-visible || no-overflow ]",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-anchor-position",
@@ -12501,21 +12572,6 @@
         "url": "https://www.w3.org/TR/css-shapes-1/#typedef-shape-radius"
       }
     },
-    "<attachment>": {
-      "grammar": "scroll | fixed | local",
-      "specification": {
-        "module": "css-backgrounds",
-        "url": "https://www.w3.org/TR/css-backgrounds-3/#background-attachment"
-      }
-    },
-    "<blend-mode>": {
-      "grammar": "normal | multiply | screen | overlay | darken | lighten | color-dodge | color-burn | hard-light | soft-light | difference | exclusion | hue | saturation | color | luminosity",
-      "exported": true,
-      "specification": {
-        "module": "css-compositing",
-        "url": "https://www.w3.org/TR/compositing-1/#ltblendmodegt"
-      }
-    },
     "<box>": {
       "grammar": "border-box | padding-box | content-box",
       "specification": {
@@ -12544,20 +12600,6 @@
       "specification": {
         "module": "css-masking",
         "url": "https://drafts.fxtf.org/css-masking/#typedef-clip-source"
-      }
-    },
-    "<compositing-operator>": {
-      "grammar": "add | subtract | intersect | exclude",
-      "specification": {
-        "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking-1/#typedef-compositing-operator"
-      }
-    },
-    "<masking-mode>": {
-      "grammar": "alpha | luminance | match-source",
-      "specification": {
-        "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking-1/#typedef-masking-mode"
       }
     },
     "<bg-image>": {
@@ -12596,25 +12638,11 @@
         "url": "https://drafts.fxtf.org/css-masking-1/#funcdef-clip-rect"
       }
     },
-    "<single-background-blend-mode>": {
-      "grammar": "<blend-mode>",
-      "exported": true,
-      "specification": {
-        "module": "css-compositing",
-        "url": "https://www.w3.org/TR/compositing-1/#propdef-background-blend-mode"
-      }
-    },
-    "<single-background-attachment>": {
-      "grammar": "<attachment>",
-      "exported": true,
-      "specification": {
-        "module": "css-backgrounds",
-        "url": "https://www.w3.org/TR/css-backgrounds-3/#background-attachment"
-      }
-    },
     "<single-background-clip>": {
-      "grammar": "<box> | border-area | text",
-      "exported": true,
+      "grammar": "border-box | padding-box | content-box | border-area | text",
+      "grammar-unused": true,
+      "grammar-unused-reason": "Parses into the strongly typed value.",
+      "grammar-function": "ConsumeSingleBackgroundClip",
       "specification": {
         "module": "css-backgrounds",
         "url": "https://www.w3.org/TR/css-backgrounds-3/#background-clip"
@@ -12622,8 +12650,10 @@
       "comment": "Out of spec. 'background-clip' is currently defined to '<box>#'."
     },
     "<single-background-origin>": {
-      "grammar": "<box>",
-      "exported": true,
+      "grammar": "border-box | padding-box | content-box",
+      "grammar-unused": true,
+      "grammar-unused-reason": "Parses into the strongly typed value.",
+      "grammar-function": "ConsumeFillBoxOrigin",
       "specification": {
         "module": "css-backgrounds",
         "url": "https://www.w3.org/TR/css-backgrounds-3/#background-origin"
@@ -12658,8 +12688,10 @@
       "comment": "Internally used to represent vertical part of standard <bg-position>"
     },
     "<single-mask-clip>": {
-      "grammar": "<box> | no-clip",
-      "exported": true,
+      "grammar": "border-box | padding-box | content-box | no-clip",
+      "grammar-unused": true,
+      "grammar-unused-reason": "Parses into the strongly typed value.",
+      "grammar-function": "ConsumeSingleMaskClip",
       "specification": {
         "module": "css-masking",
         "url": "https://drafts.fxtf.org/css-masking-1/#propdef-mask-clip"
@@ -12667,8 +12699,10 @@
       "comment": "Out of spec. 'mask-clip' is currently defined to '[ <coord-box> | no-clip ]#'."
     },
     "<single-mask-origin>": {
-      "grammar": "<box> | border | content | padding",
-      "exported": true,
+      "grammar": "border-box | padding-box | content-box",
+      "grammar-unused": true,
+      "grammar-unused-reason": "Parses into the strongly typed value.",
+      "grammar-function": "ConsumeFillBoxOrigin",
       "specification": {
         "module": "css-masking",
         "url": "https://drafts.fxtf.org/css-masking-1/#propdef-mask-origin"
@@ -12691,22 +12725,6 @@
         "url": "https://drafts.fxtf.org/css-masking-1/#propdef-mask-image"
       }
     },
-    "<single-mask-composite>": {
-      "grammar": "<compositing-operator>",
-      "exported": true,
-      "specification": {
-        "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking-1/#propdef-mask-composite"
-      }
-    },
-    "<single-mask-mode>": {
-      "grammar": "<masking-mode>",
-      "exported": true,
-      "specification": {
-        "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking-1/#propdef-mask-mode"
-      }
-    },
     "<single-webkit-mask-position-x>": {
       "grammar": "<position-x>",
       "exported": true,
@@ -12717,30 +12735,6 @@
       "exported": true,
       "status": "non-standard"
     },
-    "<single-animation-composition>": {
-      "grammar": "replace | add | accumulate",
-      "exported": true,
-      "specification": {
-        "module": "css-animations",
-        "url": "https://drafts.csswg.org/css-animations-2/#animation-composition"
-      }
-    },
-    "<single-animation-direction>": {
-      "grammar": "normal | reverse | alternate | alternate-reverse",
-      "exported": true,
-      "specification": {
-        "module": "css-animations",
-        "url": "https://www.w3.org/TR/css-animations-1/#typedef-single-animation-direction"
-      }
-    },
-    "<single-animation-fill-mode>": {
-      "grammar": "none | forwards | backwards | both",
-      "exported": true,
-      "specification": {
-        "module": "css-animations",
-        "url": "https://www.w3.org/TR/css-animations-1/#typedef-single-animation-fill-mode"
-      }
-    },
     "<single-animation-name>": {
       "grammar": "none | <keyframes-name>",
       "grammar-unused": true,
@@ -12749,29 +12743,6 @@
       "specification": {
         "module": "css-animations",
         "url": "https://www.w3.org/TR/css-animations-1/#animation-name"
-      }
-    },
-    "<single-animation-play-state>": {
-      "grammar": "running | paused",
-      "exported": true,
-      "specification": {
-        "module": "css-animations",
-        "url": "https://www.w3.org/TR/css-animations-1/#typedef-single-animation-play-state"
-      }
-    },
-    "<corner-shape-value>": {
-      "grammar": "round | scoop | bevel | notch | straight | squircle | superellipse(<number [0,inf]> | infinity)",
-      "specification": {
-        "module": "css-borders",
-        "url": "https://drafts.csswg.org/css-borders-4/#corner-shaping"
-      }
-    },
-    "<transition-behavior-value>": {
-      "grammar": "normal | allow-discrete",
-      "exported": true,
-      "specification": {
-        "module": "css-transitions",
-        "url": "https://drafts.csswg.org/css-transitions-2/#typedef-transition-behavior-value"
       }
     },
     "<filter-value-list>": {
@@ -13155,17 +13126,6 @@
         "url": "https://drafts.csswg.org/css-counter-styles/#typedef-counter-style-name"
       }
     },
-    "<counter-style>": {
-      "grammar": "<counter-style-name> | <symbols()>",
-      "grammar-unused": true,
-      "grammar-unused-reason": "Needs support for excluding a class of names from a <custom-ident>.",
-      "grammar-comment": "Current implementation does not support '<symbols()>'.",
-      "grammar-function": "ConsumeCounterStyle",
-      "specification": {
-        "module": "css-counter-styles",
-        "url": "https://drafts.csswg.org/css-counter-styles/#typedef-counter-style"
-      }
-    },
     "<symbols()>": {
       "grammar": "symbols( <symbols-type>? [ <string> | <image> ]+ )",
       "specification": {
@@ -13232,59 +13192,14 @@
         "url": "https://drafts.csswg.org/scroll-animations-1/#scroll-timeline-name"
       }
     },
-    "<single-view-timeline-inset>": {
-      "grammar": "auto | <length-percentage>",
-      "exported": true,
-      "specification": {
-        "module": "scroll-animations",
-        "url": "https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-inset"
-      }
-    },
     "<single-view-timeline-inset-item>": {
       "grammar-function": "ConsumeSingleViewTimelineInsetItem",
-      "grammar": "<single-view-timeline-inset>{1,2}",
+      "grammar": "[ auto | <length-percentage> ]{1,2}",
       "grammar-unused": true,
       "grammar-unused-reason": "Parses into the strongly typed value.",
       "specification": {
         "module": "scroll-animations",
         "url": "https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-inset"
-      }
-    },
-    "<axis>": {
-      "grammar": "block | inline | x | y",
-      "exported": true,
-      "specification": {
-        "module": "scroll-animations",
-        "url": "https://drafts.csswg.org/scroll-animations-1/#typedef-axis"
-      }
-    },
-    "<scroller>": {
-      "grammar": "root | nearest | self",
-      "exported": true,
-      "specification": {
-        "module": "scroll-animations",
-        "url": "https://drafts.csswg.org/scroll-animations-1/#typedef-scroller"
-      }
-    },
-    "<scroll()>": {
-      "grammar-function": "ConsumeAnimationTimelineScroll",
-      "grammar": "scroll( [ <scroller> || <axis> ]? )",
-      "grammar-unused": true,
-      "grammar-unused-reason": "Needs support for custom types for functional notation.",
-      "specification": {
-        "module": "scroll-animations",
-        "url": "https://drafts.csswg.org/scroll-animations-1/#funcdef-scroll"
-      }
-    },
-    "<view()>": {
-      "grammar-function": "ConsumeAnimationTimelineView",
-      "grammar": "view( [ <axis> || <single-view-timeline-inset-item> ]? )",
-      "grammar-unused": true,
-      "grammar-unused-reason": "Needs support for custom types for functional notation.",
-      "grammar-comment": "Current spec grammar is 'view( [ <axis> || <'view-timeline-inset'> ]? )'",
-      "specification": {
-        "module": "scroll-animations",
-        "url": "https://drafts.csswg.org/scroll-animations-1/#funcdef-view"
       }
     },
     "<timeline-range-name>": {
@@ -13316,18 +13231,13 @@
       }
     },
     "<single-animation-timeline>": {
-      "grammar": "auto | none | <dashed-ident> | <scroll()> | <view()>",
+      "grammar": "auto | none | <dashed-ident> | scroll( [ [ root | nearest | self ] || [ block | inline | x | y ] ]? ) | view( [ [ block | inline | x | y ] || [ auto | <length-percentage> ]{1,2} ]? )",
+      "grammar-unused": true,
+      "grammar-unused-reason": "Parses into the strongly typed value.",
+      "grammar-function": "ConsumeSingleAnimationTimeline",
       "specification": {
         "module": "css-animations",
         "url": "https://drafts.csswg.org/css-animations-2/#typedef-single-animation-timeline"
-      }
-    },
-    "<single-container-name>": {
-      "grammar": "<custom-ident excluding=none,and,or,not>",
-      "exported": true,
-      "specification": {
-        "module": "css-contain",
-        "url": "https://drafts.csswg.org/css-contain-3/#container-name"
       }
     },
     "<counter-name>": {

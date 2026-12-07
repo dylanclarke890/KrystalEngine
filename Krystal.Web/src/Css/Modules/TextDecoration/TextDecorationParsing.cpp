@@ -29,6 +29,7 @@
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextDecorationLine.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextEmphasisPosition.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextEmphasisStyle.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextShadowProperty.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextUnderlinePosition.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/AnyOrder.hpp"
@@ -38,6 +39,7 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/List.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/String.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
@@ -255,5 +257,34 @@ namespace krys::web::css::parse_property
       return nullptr;
     }
     return TypedValue<TextUnderlinePosition>::Create(TextUnderlinePosition {krys::move(combination)});
+  }
+}
+
+namespace krys::web::css::parse_property
+{
+  RefPtr<Value> ConsumeTextEmphasisStyle(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::TextEmphasisStyle;
+    if (tokens.Peek().Type() == TokenType::String)
+    {
+      return TypedValue<TextEmphasisStyle>::Create(CSSOMStringAtom {ConsumeStringRaw(tokens)});
+    }
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    {
+      return TypedValue<TextEmphasisStyle>::Create(keywords::None {});
+    }
+
+    Maybe<css::specified::TextEmphasisFill> fill;
+    Maybe<css::specified::TextEmphasisMark> mark;
+    if (!ConsumeAnyOrder(tokens, state, fill, mark))
+    {
+      return nullptr;
+    }
+    if (fill && mark)
+    {
+      return TypedValue<TextEmphasisStyle>::Create(SpaceSeparatedTuple {*fill, *mark});
+    }
+    return TypedValue<TextEmphasisStyle>::Create(fill ? TextEmphasisStyle {*fill}
+                                                      : TextEmphasisStyle {*mark});
   }
 }

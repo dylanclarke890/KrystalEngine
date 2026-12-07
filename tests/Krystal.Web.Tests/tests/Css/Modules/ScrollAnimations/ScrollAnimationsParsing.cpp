@@ -8,29 +8,34 @@ namespace krys::web::css::parse_property::tests
   using css::tests::ConsumeToText;
   using css::tests::CssText;
 
-  TEST_CASE("parse_property(ConsumeAnimationTimelineScroll)", "[CSS][Properties][Consumers]")
+  TEST_CASE("parse_property(ConsumeSingleAnimationTimeline) scroll()", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"scroll()", ConsumeAnimationTimelineScroll) == "scroll()");
-    CHECK(ConsumeToText(u8"scroll(root)", ConsumeAnimationTimelineScroll) == "scroll(root)");
-    CHECK(ConsumeToText(u8"scroll(self x)", ConsumeAnimationTimelineScroll) == "scroll(self x)");
+    CHECK(ConsumeToText(u8"scroll()", ConsumeSingleAnimationTimeline) == "scroll()");
+    CHECK(ConsumeToText(u8"scroll(root)", ConsumeSingleAnimationTimeline) == "scroll(root)");
+    CHECK(ConsumeToText(u8"scroll(self x)", ConsumeSingleAnimationTimeline) == "scroll(self x)");
 
     // The default scroller and axis are omitted.
-    CHECK(ConsumeToText(u8"scroll(inline nearest)", ConsumeAnimationTimelineScroll) == "scroll(inline)");
+    CHECK(ConsumeToText(u8"scroll(inline nearest)", ConsumeSingleAnimationTimeline) == "scroll(inline)");
 
-    CHECK(ConsumeToText(u8"scroll(root root)", ConsumeAnimationTimelineScroll) == "<null>");
-    CHECK(ConsumeToText(u8"scroll(1px)", ConsumeAnimationTimelineScroll) == "<null>");
+    CHECK(ConsumeToText(u8"scroll(root root)", ConsumeSingleAnimationTimeline) == "<null>");
+    CHECK(ConsumeToText(u8"scroll(1px)", ConsumeSingleAnimationTimeline) == "<null>");
   }
 
-  TEST_CASE("parse_property(ConsumeAnimationTimelineView)", "[CSS][Properties][Consumers]")
+  TEST_CASE("parse_property(ConsumeSingleAnimationTimeline) view()", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"view()", ConsumeAnimationTimelineView) == "view()");
-    CHECK(ConsumeToText(u8"view(x)", ConsumeAnimationTimelineView) == "view(x)");
-    CHECK(ConsumeToText(u8"view(10px)", ConsumeAnimationTimelineView) == "view(10px)");
-    CHECK(ConsumeToText(u8"view(block 10px 20%)", ConsumeAnimationTimelineView) == "view(10px 20%)");
-    CHECK(ConsumeToText(u8"view(auto 5px x)", ConsumeAnimationTimelineView) == "view(x auto 5px)");
+    CHECK(ConsumeToText(u8"view()", ConsumeSingleAnimationTimeline) == "view()");
+    CHECK(ConsumeToText(u8"view(x)", ConsumeSingleAnimationTimeline) == "view(x)");
+    CHECK(ConsumeToText(u8"view(10px)", ConsumeSingleAnimationTimeline) == "view(10px)");
+    CHECK(ConsumeToText(u8"view(block 10px 20%)", ConsumeSingleAnimationTimeline) == "view(10px 20%)");
+    CHECK(ConsumeToText(u8"view(auto 5px x)", ConsumeSingleAnimationTimeline) == "view(x auto 5px)");
 
-    CHECK(ConsumeToText(u8"view(x x)", ConsumeAnimationTimelineView) == "<null>");
-    CHECK(ConsumeToText(u8"view(red)", ConsumeAnimationTimelineView) == "<null>");
+    // The default axis and insets, and an end inset the same as the start's, are omitted.
+    CHECK(ConsumeToText(u8"view(block auto auto)", ConsumeSingleAnimationTimeline) == "view()");
+    CHECK(ConsumeToText(u8"view(5px 5px)", ConsumeSingleAnimationTimeline) == "view(5px)");
+    CHECK(ConsumeToText(u8"view(y auto 5px)", ConsumeSingleAnimationTimeline) == "view(y auto 5px)");
+
+    CHECK(ConsumeToText(u8"view(x x)", ConsumeSingleAnimationTimeline) == "<null>");
+    CHECK(ConsumeToText(u8"view(red)", ConsumeSingleAnimationTimeline) == "<null>");
   }
 
   TEST_CASE("parse_property(ConsumeSingleViewTimelineInsetItem)", "[CSS][Properties][Consumers]")

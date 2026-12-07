@@ -26,8 +26,8 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Values/KeywordVariant.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
-#include "Krystal.Web/Css/Values/ScrollValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
@@ -35,33 +35,30 @@
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::ScrollFunction
-    CSSValueConversion<css::computed::ScrollFunction>::operator()(BuilderState &state,
-                                                                  const css::Value &value) noexcept
+  css::computed::ScrollFunction ToComputedScrollFunction(const css::specified::ScrollFunction &value) noexcept
   {
-    const auto *scrollValue = RequiredDowncast<css::ScrollValue>(state, value);
-    if (!scrollValue)
-    {
-      return css::computed::ScrollFunction {
-        css::computed::ScrollFunctionParameters {Scroller::Nearest, ScrollAxis::Block}};
-    }
-    return this->operator()(state, *scrollValue);
-  }
-
-  css::computed::ScrollFunction
-    CSSValueConversion<css::computed::ScrollFunction>::operator()(BuilderState &,
-                                                                  const css::ScrollValue &value) noexcept
-  {
+    const auto &scroller = get<0>(value.Parameters);
+    const auto &axis = get<1>(value.Parameters);
     return css::computed::ScrollFunction {css::computed::ScrollFunctionParameters {
-      value.Scroller() ? FromValueId<Scroller>(value.Scroller()->ValueId()) : Scroller::Nearest,
-      value.Axis() ? FromValueId<ScrollAxis>(value.Axis()->ValueId()) : ScrollAxis::Block}};
+      scroller ? FromValueId<Scroller>(css::detail::TypedKeyword(*scroller)) : Scroller::Nearest,
+      axis ? FromValueId<ScrollAxis>(css::detail::TypedKeyword(*axis)) : ScrollAxis::Block}};
   }
 
   Ref<css::Value> CSSValueCreation<css::computed::ScrollFunction>::operator()(
-    css::ValuePool &pool, const RenderStyle &style, const css::computed::ScrollFunction &value) noexcept
+    css::ValuePool &, const RenderStyle &, const css::computed::ScrollFunction &value) noexcept
   {
-    return css::ScrollValue::Create(CreateCSSValue(pool, style, value->Scroller),
-                                    CreateCSSValue(pool, style, value->Axis));
+    Maybe<css::specified::Scroller> scroller;
+    if (value->Scroller != Scroller::Nearest)
+    {
+      scroller = css::KeywordVariantFromId<css::specified::Scroller>(ToValueId(value->Scroller));
+    }
+    Maybe<css::specified::ScrollTimelineAxis> axis;
+    if (value->Axis != ScrollAxis::Block)
+    {
+      axis = css::KeywordVariantFromId<css::specified::ScrollTimelineAxis>(ToValueId(value->Axis));
+    }
+    return css::TypedValue<css::specified::SingleAnimationTimeline>::Create(
+      {css::specified::ScrollFunction {.Parameters = {scroller, axis}}});
   }
 
   // MARK: - Serialization

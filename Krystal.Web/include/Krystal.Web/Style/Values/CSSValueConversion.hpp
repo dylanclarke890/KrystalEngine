@@ -287,7 +287,21 @@ namespace krys::web::style
         {
           return krys::SwitchOn(
             typed->Get(), [](typename T::Keyword keyword) -> T { return keyword; },
-            [&](const auto &number) -> T { return ConvertToStyle(typename T::Value::CSS {number}, state); });
+            [&](const auto &other) -> T
+            {
+              if constexpr (requires { typename T::Value::CSS; })
+              {
+                return ConvertToStyle(typename T::Value::CSS {other}, state);
+              }
+              else if constexpr (SameType<remove_cvref_t<decltype(other)>, typename T::Value>)
+              {
+                return typename T::Value {other};
+              }
+              else
+              {
+                return ConvertToStyle(other, state);
+              }
+            });
         }
       }
 
@@ -354,6 +368,29 @@ namespace krys::web::style
   {
     KRYS_NODISCARD T operator()(BuilderState &state, const css::Value &value) noexcept
     {
+      // The typed specified value its property parses into, where it names one.
+      if constexpr (requires { typename T::Specified; })
+      {
+        if (const auto *typed = DynamicDowncast<css::TypedValue<typename T::Specified>>(value))
+        {
+          return krys::SwitchOn(
+            typed->Get().Value, [](typename T::Keyword keyword) -> T { return keyword; },
+            [](const auto &combination) -> T
+            {
+              typename T::EnumSet result;
+              auto add = [&]<css::ValueId C>(const Maybe<css::KeywordValueConstant<C>> &keyword)
+              {
+                if (keyword)
+                {
+                  result.Value.Add(FromValueId<typename T::value_type>(C));
+                }
+              };
+              krys::apply([&](const auto &...keywords) { (add(keywords), ...); }, combination);
+              return result;
+            });
+        }
+      }
+
       if (value.ValueId() == T::Keyword::Value)
       {
         return typename T::Keyword {};

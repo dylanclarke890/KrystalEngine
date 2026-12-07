@@ -1,39 +1,39 @@
 ﻿#include "Krystal.Web/Css/Modules/Values/Parsing/Attr.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
+#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web::css::parse_property::tests
 {
-  using css::tests::ConsumeToText;
-
   namespace
   {
-    // `ConsumeAttr` takes the function's arguments by value and consumes all of them.
-    constexpr auto AttrConsumer = [](TokenRange &tokens, PropertyParserState &state)
+    KRYS_NODISCARD std::string AttrText(utf8_stringview arguments, bool isHTMLDocument = false) noexcept
     {
-      auto value = ConsumeAttr(tokens, state);
-      std::ignore = tokens.ConsumeAll();
-      return value;
-    };
+      css::tests::Tokens tokens {arguments};
+      ParserContext context {ParserMode::HTMLStandard};
+      context.IsHTMLDocument = isHTMLDocument;
+      PropertyParserState state {.Context = context};
+      auto attr = ConsumeAttr(tokens.Tokenizer.Tokens(), state);
+      return attr ? css::tests::ToNarrow(Serialise(DefaultSerialisationContext(), *attr)) : "<null>";
+    }
   }
 
   TEST_CASE("parse_property(ConsumeAttr)", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"data-x", AttrConsumer) == "attr(data-x)");
-    CHECK(ConsumeToText(u8"Data-X", AttrConsumer) == "attr(Data-X)");
-    CHECK(ConsumeToText(u8"title, \"none\"", AttrConsumer) == "attr(title, \"none\")");
-    CHECK(ConsumeToText(u8"title,", AttrConsumer) == "attr(title)");
+    CHECK(AttrText(u8"data-x") == "attr(data-x)");
+    CHECK(AttrText(u8"Data-X") == "attr(Data-X)");
+    CHECK(AttrText(u8"title, \"none\"") == "attr(title, \"none\")");
+    CHECK(AttrText(u8"title,") == "attr(title)");
 
-    CHECK(ConsumeToText(u8"5", AttrConsumer) == "<null>");
-    CHECK(ConsumeToText(u8"a b", AttrConsumer) == "<null>");
-    CHECK(ConsumeToText(u8"a, b", AttrConsumer) == "<null>");
-    CHECK(ConsumeToText(u8"a, \"b\" c", AttrConsumer) == "<null>");
-  }
+    // An empty fallback is the same as none.
+    CHECK(AttrText(u8"title, \"\"") == "attr(title)");
 
-  TEST_CASE("parse_property(ConsumeAttr HTML document)", "[CSS][Properties][Consumers]")
-  {
-    ParserContext context {ParserMode::HTMLStandard};
-    context.IsHTMLDocument = true;
-    CHECK(ConsumeToText(u8"Data-X", AttrConsumer, context) == "attr(data-x)");
+    CHECK(AttrText(u8"5") == "<null>");
+    CHECK(AttrText(u8"a b") == "<null>");
+    CHECK(AttrText(u8"a, b") == "<null>");
+    CHECK(AttrText(u8"a, \"b\" c") == "<null>");
+
+    // HTML documents' attribute names are lowercase.
+    CHECK(AttrText(u8"Data-X", true) == "attr(data-x)");
   }
 }
