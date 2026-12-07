@@ -29,7 +29,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<BoxShadowProperty>::Create", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<BoxShadowProperty>::Create", "[CSS][Values][TypedValue]")
   {
     css::specified::BoxShadowProperty shadow {
       css::specified::BoxShadowProperty::List {TypedBoxShadowFullBoxShadow()}};
@@ -38,7 +38,7 @@ namespace krys::web::css::tests
     CHECK(value->Get() == shadow);
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<BoxShadowProperty> serialisation", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<BoxShadowProperty> serialisation", "[CSS][Values][TypedValue]")
   {
     CHECK(CssText(*TypedBoxShadowProperty::Create(css::specified::BoxShadowProperty {keywords::None {}}))
           == "none");
@@ -49,7 +49,7 @@ namespace krys::web::css::tests
           == "1px 2px, red 1px 2px 3px 4px inset");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<BoxShadowProperty> equality", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<BoxShadowProperty> equality", "[CSS][Values][TypedValue]")
   {
     auto a = TypedBoxShadowProperty::Create(css::specified::BoxShadowProperty {
       css::specified::BoxShadowProperty::List {TypedBoxShadowFullBoxShadow()}});
@@ -63,7 +63,7 @@ namespace krys::web::css::tests
     CHECK_FALSE(*a == *TypedBoxShadowProperty::Create(css::specified::BoxShadowProperty {keywords::None {}}));
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<BoxShadowProperty> has no children", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<BoxShadowProperty> has no children", "[CSS][Values][TypedValue]")
   {
     CHECK(Children(*TypedBoxShadowProperty::Create(css::specified::BoxShadowProperty {
                      css::specified::BoxShadowProperty::List {TypedBoxShadowFullBoxShadow()}}))

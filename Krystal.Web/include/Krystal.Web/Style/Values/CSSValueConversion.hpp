@@ -24,115 +24,12 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::style
 {
-  // Specialization for `CSSOMString`.
-  template <>
-  struct CSSValueConversion<CSSOMString>
-  {
-    KRYS_NODISCARD CSSOMString operator()(BuilderState &state, const css::PrimitiveValue &value) noexcept
-    {
-      if (!value.IsString()) KRYS_UNLIKELY
-      {
-        state.SetCurrentPropertyInvalidAtComputedValueTime();
-        return {};
-      }
-      return value.StringValue();
-    }
-
-    KRYS_NODISCARD CSSOMString operator()(BuilderState &state, const css::Value &value) noexcept
-    {
-      auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-      if (!primitiveValue) KRYS_UNLIKELY
-      {
-        return {};
-      }
-      return (*this)(state, *primitiveValue);
-    }
-  };
-
-  // Specialization for `CSSOMStringAtom`.
-  template <>
-  struct CSSValueConversion<CSSOMStringAtom>
-  {
-    KRYS_NODISCARD CSSOMStringAtom operator()(BuilderState &state, const css::PrimitiveValue &value) noexcept
-    {
-      if (!value.IsString()) KRYS_UNLIKELY
-      {
-        state.SetCurrentPropertyInvalidAtComputedValueTime();
-        return CSSOMStringAtom::Empty();
-      }
-      return CSSOMStringAtom {value.StringValue()};
-    }
-
-    KRYS_NODISCARD CSSOMStringAtom operator()(BuilderState &state, const css::Value &value) noexcept
-    {
-      auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-      if (!primitiveValue) KRYS_UNLIKELY
-      {
-        return CSSOMStringAtom::Empty();
-      }
-      return (*this)(state, *primitiveValue);
-    }
-  };
-
-  // Specialization for `css::CustomIdentifier`.
-  template <>
-  struct CSSValueConversion<css::CustomIdentifier>
-  {
-    KRYS_NODISCARD css::CustomIdentifier operator()(BuilderState &state,
-                                                    const css::PrimitiveValue &value) noexcept
-    {
-      if (!value.IsCustomIdent()) KRYS_UNLIKELY
-      {
-        state.SetCurrentPropertyInvalidAtComputedValueTime();
-        return {.Value = CSSOMStringAtom::Empty()};
-      }
-      return {.Value = CSSOMStringAtom {value.StringValue()}};
-    }
-
-    KRYS_NODISCARD css::CustomIdentifier operator()(BuilderState &state, const css::Value &value) noexcept
-    {
-      auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-      if (!primitiveValue) KRYS_UNLIKELY
-      {
-        return {.Value = CSSOMStringAtom::Empty()};
-      }
-      return (*this)(state, *primitiveValue);
-    }
-  };
-
-  // Specialization for `css::PropertyIdentifier`.
-  template <>
-  struct CSSValueConversion<css::PropertyIdentifier>
-  {
-    KRYS_NODISCARD css::PropertyIdentifier operator()(BuilderState &state,
-                                                      const css::PrimitiveValue &value) noexcept
-    {
-      if (!value.IsPropertyId()) KRYS_UNLIKELY
-      {
-        state.SetCurrentPropertyInvalidAtComputedValueTime();
-        return {.Value = css::PropertyId::Invalid};
-      }
-      return {.Value = value.PropertyId()};
-    }
-
-    KRYS_NODISCARD css::PropertyIdentifier operator()(BuilderState &state, const css::Value &value) noexcept
-    {
-      auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-      if (!primitiveValue) KRYS_UNLIKELY
-      {
-        return {.Value = css::PropertyId::Invalid};
-      }
-      return (*this)(state, *primitiveValue);
-    }
-  };
-
   // Specialization for `TupleLike` (wrapper).
   template <css::TupleLike StyleType>
   requires(std::tuple_size_v<StyleType> == 1)
@@ -183,33 +80,37 @@ namespace krys::web::style
       // The typed specified value its property parses into, where it names one.
       if constexpr (requires { typename T::Specified; })
       {
-        if (const auto *typed = DynamicDowncast<css::TypedValue<typename T::Specified>>(value))
+        const auto *typed = RequiredDowncast<css::TypedValue<typename T::Specified>>(state, value);
+        if (!typed) KRYS_UNLIKELY
         {
-          return krys::SwitchOn(
-            typed->Get(), [](typename T::Keyword keyword) -> T { return keyword; },
-            [&](const auto &other) -> T
-            {
-              if constexpr (requires { typename T::Value::CSS; })
-              {
-                return ConvertToStyle(typename T::Value::CSS {other}, state);
-              }
-              else if constexpr (SameType<remove_cvref_t<decltype(other)>, typename T::Value>)
-              {
-                return typename T::Value {other};
-              }
-              else
-              {
-                return ConvertToStyle(other, state);
-              }
-            });
+          return typename T::Keyword {};
         }
+        return krys::SwitchOn(
+          typed->Get(), [](typename T::Keyword keyword) -> T { return keyword; },
+          [&](const auto &other) -> T
+          {
+            if constexpr (requires { typename T::Value::CSS; })
+            {
+              return ConvertToStyle(typename T::Value::CSS {other}, state);
+            }
+            else if constexpr (SameType<remove_cvref_t<decltype(other)>, typename T::Value>)
+            {
+              return typename T::Value {other};
+            }
+            else
+            {
+              return ConvertToStyle(other, state);
+            }
+          });
       }
-
-      if (value.ValueId() == T::Keyword::Value)
+      else
       {
-        return typename T::Keyword {};
+        if (value.ValueId() == T::Keyword::Value)
+        {
+          return typename T::Keyword {};
+        }
+        return ConvertCSSValueToStyle<typename T::Value>(state, value);
       }
-      return ConvertCSSValueToStyle<typename T::Value>(state, value);
     }
   };
 

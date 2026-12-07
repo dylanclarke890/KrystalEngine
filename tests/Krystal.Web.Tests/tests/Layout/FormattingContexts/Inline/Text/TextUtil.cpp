@@ -50,7 +50,7 @@ namespace krys::web::tests
     };
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "TextUtil: widths", "[Layout][Inline][TextUtil]")
+  TEST_CASE("TextUtil: widths", "[Layout][Inline][TextUtil]")
   {
     RegisterAhem();
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
@@ -154,8 +154,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderStyle: hyphenate-character's hyphen",
-                   "[Layout][Inline][TextUtil]")
+  TEST_CASE("RenderStyle: hyphenate-character's hyphen", "[Layout][Inline][TextUtil]")
   {
     RegisterAhem();
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
@@ -172,7 +171,7 @@ namespace krys::web::tests
     CHECK(TextBoxOf(fixture, u8"custom").Style().HyphenString().View() == utf8_stringview(u8"="));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "TextUtil: breaking", "[Layout][Inline][TextUtil]")
+  TEST_CASE("TextUtil: breaking", "[Layout][Inline][TextUtil]")
   {
     RegisterAhem();
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
@@ -234,8 +233,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "TextUtil: white space and text properties",
-                   "[Layout][Inline][TextUtil]")
+  TEST_CASE("TextUtil: white space and text properties", "[Layout][Inline][TextUtil]")
   {
     RegisterAhem();
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
@@ -333,7 +331,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "InlineTextItem", "[Layout][Inline][InlineTextItem]")
+  TEST_CASE("InlineTextItem", "[Layout][Inline][InlineTextItem]")
   {
     RegisterAhem();
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>

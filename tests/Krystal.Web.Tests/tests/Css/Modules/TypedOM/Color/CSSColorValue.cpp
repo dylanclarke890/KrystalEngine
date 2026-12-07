@@ -51,8 +51,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSColorValue: rectifying components",
-                   "[CSS][TypedOM][css-typed-om:rectify-a-csscolorpercent]")
+  TEST_CASE("CSSColorValue: rectifying components", "[CSS][TypedOM][css-typed-om:rectify-a-csscolorpercent]")
   {
     // A number is a fraction of a percentage, an angle in degrees, or a number.
     CHECK(ComponentText(
@@ -73,8 +72,7 @@ namespace krys::web::css::tests
           == ExceptionCode::SyntaxError);
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSColorValue: colour functions",
-                   "[CSS][TypedOM][css-typed-om:csscolorvalue]")
+  TEST_CASE("CSSColorValue: colour functions", "[CSS][TypedOM][css-typed-om:csscolorvalue]")
   {
     auto rgb = RequireValue(CSSRGB::Create(0.5, AsColorPercent(Factory::Number(255)), CSSOMString(u8"none")));
     CHECK(Function(*rgb) == "rgb(50% 255 none / 100%)");
@@ -112,9 +110,8 @@ namespace krys::web::css::tests
     CHECK(CSSColor::Create(CSSOMString(u8"srgb"), {CSSOMString(u8"auto")}).HasException());
   }
 
-  TEST_CASE_METHOD(ValueFixture,
-                   "CSSColorValue: colour values serialise, and become CSS values, as their functions",
-                   "[CSS][TypedOM][css-typed-om:csscolorvalue]")
+  TEST_CASE("CSSColorValue: colour values serialise, and become CSS values, as their functions",
+            "[CSS][TypedOM][css-typed-om:csscolorvalue]")
   {
     auto rgb = RequireValue(
       CSSRGB::Create(1.0, AsColorPercent(Factory::Number(0)), AsColorPercent(Factory::Number(0)), 0.5));
@@ -128,8 +125,8 @@ namespace krys::web::css::tests
     CHECK(color->ToString().empty());
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSColorValue: parsing reifies colours",
-                   "[CSS][TypedOM][css-typed-om:dom-csscolorvalue-parse][css-typed-om:reify-a-color-value]")
+  TEST_CASE("CSSColorValue: parsing reifies colours",
+            "[CSS][TypedOM][css-typed-om:dom-csscolorvalue-parse][css-typed-om:reify-a-color-value]")
   {
     auto document = CreateRef<Document>();
     auto parse = [&](utf8_stringview text) -> Ref<CSSStyleValue>

@@ -57,7 +57,7 @@ namespace krys::web
 
     /// @brief Reifies a `matrix()` or `matrix3d()` function.
     KRYS_NODISCARD static ExceptionOr<Ref<CSSMatrixComponent>>
-      Create(const css::specified::TransformFunction &function, Document &document) noexcept;
+      Create(const css::specified::TransformFunction &function) noexcept;
 
     ~CSSMatrixComponent() noexcept override;
 

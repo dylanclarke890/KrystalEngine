@@ -87,8 +87,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RuleSet: rules are bucketed by their subject",
-                   "[Style][RuleSet]")
+  TEST_CASE("RuleSet: rules are bucketed by their subject", "[Style][RuleSet]")
   {
     auto sheet =
       ParseSheet(u8"#x {} .a.b {} .b {} [title] {} div {} * {} :link {} :focus {} :focus-visible {}"
@@ -146,7 +145,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RuleSet: rule data", "[Style][RuleSet]")
+  TEST_CASE("RuleSet: rule data", "[Style][RuleSet]")
   {
     auto sheet = ParseSheet(u8"* {} div {} #x {} .a {} :link {} div span {} span::marker {} ::cue {}"
                             u8"::cue(b) {} .a > .b span {} :visited {} p::before {}");
@@ -191,7 +190,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RuleSet: cascade layers", "[Style][RuleSet]")
+  TEST_CASE("RuleSet: cascade layers", "[Style][RuleSet]")
   {
     auto sheet = ParseSheet(u8"@layer a, b; @layer b { .x {} } @layer a { .y {} @layer c { .z {} } }"
                             u8"@layer { .anon {} } @layer a.c { .w {} } .u {}");
@@ -225,7 +224,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RuleSet: conditional rules", "[Style][RuleSet]")
+  TEST_CASE("RuleSet: conditional rules", "[Style][RuleSet]")
   {
     SECTION("Media queries are evaluated")
     {
@@ -274,7 +273,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RuleSet: nesting and scopes", "[Style][RuleSet]")
+  TEST_CASE("RuleSet: nesting and scopes", "[Style][RuleSet]")
   {
     SECTION("Nested style rules are resolved against their parents")
     {
@@ -301,7 +300,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RuleSet: features", "[Style][RuleSet][RuleFeature]")
+  TEST_CASE("RuleSet: features", "[Style][RuleSet][RuleFeature]")
   {
     auto sheet = ParseSheet(u8"#i .a [data-x] :hover {} .b:has(> .c) {} :has(.d) .e {} #j > p {}"
                             u8".f::first-line {} :not(.g) {} .h::first-letter {} :host(.k) p {}"
@@ -355,7 +354,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RuleSet: resolver mutating rules", "[Style][RuleSet]")
+  TEST_CASE("RuleSet: resolver mutating rules", "[Style][RuleSet]")
   {
     // Without a resolver, at-rules that change the resolver are skipped.
     auto sheet = ParseSheet(u8"@keyframes k { from {} } @position-try --p { top: 0; } .a {}");

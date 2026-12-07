@@ -29,7 +29,7 @@ namespace krys::web::style::tests
 
   /// @brief Fixture for tests that resolve the styles of a parsed document's elements. The document is shown
   /// in an 800x600 view unless the test asks for none.
-  struct ResolverFixture : css::tests::ValueFixture
+  struct ResolverFixture
   {
     Ref<HTMLDocument> Document;
     RefPtr<web::Frame> Frame;

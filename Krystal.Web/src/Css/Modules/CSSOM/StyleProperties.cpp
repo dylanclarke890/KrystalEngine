@@ -10,7 +10,6 @@
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"

@@ -39,10 +39,9 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture, "ClipboardItem: constructing one",
-    "[ClipboardApi][clipboard-apis:dom-clipboarditem-clipboarditem]"
-    "[clipboard-apis:dom-clipboarditem-presentationstyle][clipboard-apis:dom-clipboarditem-types]")
+  TEST_CASE("ClipboardItem: constructing one",
+            "[ClipboardApi][clipboard-apis:dom-clipboarditem-clipboarditem]"
+            "[clipboard-apis:dom-clipboarditem-presentationstyle][clipboard-apis:dom-clipboarditem-types]")
   {
     EditorFixture fixture(u8"<p>x</p>");
     auto &document = *fixture.Document;
@@ -79,8 +78,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ClipboardItem::GetType",
-                   "[ClipboardApi][clipboard-apis:dom-clipboarditem-gettype]")
+  TEST_CASE("ClipboardItem::GetType", "[ClipboardApi][clipboard-apis:dom-clipboarditem-gettype]")
   {
     EditorFixture fixture(u8"<p>x</p>");
     auto &document = *fixture.Document;

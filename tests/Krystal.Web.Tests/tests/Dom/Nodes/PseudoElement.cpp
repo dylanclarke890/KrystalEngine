@@ -14,7 +14,7 @@ namespace krys::web::dom::tests
     const Colour Red {Colour::red};
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "PseudoElement: ::before and ::after", "[DOM][PseudoElement]")
+  TEST_CASE("PseudoElement: ::before and ::after", "[DOM][PseudoElement]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       #a::before { content: "x"; color: blue }
@@ -128,8 +128,7 @@ namespace krys::web::dom::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "PseudoElement: rules nested under a pseudo-element match nothing", "[DOM][PseudoElement]")
+  TEST_CASE("PseudoElement: rules nested under a pseudo-element match nothing", "[DOM][PseudoElement]")
   {
     // `&` can't represent a pseudo-element, so `& {}` under `#a::before` (an `:is(#a::before)`) matches
     // neither the element nor its ::before.

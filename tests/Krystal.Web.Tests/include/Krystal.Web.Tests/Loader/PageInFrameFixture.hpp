@@ -16,7 +16,7 @@
 namespace krys::web::tests
 {
   /// @brief A document parsed in a frame, as a navigation's is, so its images load as they're inserted.
-  struct PageInFrameFixture : css::tests::ValueFixture
+  struct PageInFrameFixture
   {
     SizeI ViewSize;
     RefPtr<web::Frame> Frame;

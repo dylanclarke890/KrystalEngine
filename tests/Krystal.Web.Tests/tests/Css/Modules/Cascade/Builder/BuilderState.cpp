@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
+#include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderStateInlines.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Html/Parser/DocumentParser.hpp"
@@ -10,6 +11,7 @@
 namespace krys::web::style::tests
 {
   using css::PropertyId;
+  using web::tests::ById;
 
   namespace
   {
@@ -20,13 +22,6 @@ namespace krys::web::style::tests
       parser->InputStream().Append(krys::move(input), IsEOF::Yes);
       parser->PumpTokenizer();
       return document;
-    }
-
-    KRYS_NODISCARD web::Element &ById(web::Document &document, DOMStringView id)
-    {
-      auto element = document.GetElementById(id);
-      REQUIRE(element);
-      return *element;
     }
   }
 

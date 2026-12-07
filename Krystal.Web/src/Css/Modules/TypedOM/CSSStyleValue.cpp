@@ -97,4 +97,10 @@ namespace krys::web
   {
     return _propertyValue;
   }
+
+  Maybe<CSSOMString> CSSStyleValue::PropertyText(css::PropertyId) const noexcept
+  {
+    auto value = ToCSSValue();
+    return value ? Maybe<CSSOMString> {value->CssText(css::DefaultSerialisationContext())} : null;
+  }
 }

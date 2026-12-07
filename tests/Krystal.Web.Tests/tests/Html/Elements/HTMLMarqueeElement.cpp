@@ -66,8 +66,8 @@ namespace krys::web::tests
     };
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLMarqueeElement: its reflected attributes",
-                   "[HTML][HTMLMarqueeElement][html:the-marquee-element]")
+  TEST_CASE("HTMLMarqueeElement: its reflected attributes",
+            "[HTML][HTMLMarqueeElement][html:the-marquee-element]")
   {
     AnimationPageFixture fixture(u8"<!DOCTYPE html><marquee id=m></marquee>");
     auto &marquee = Downcast<HTMLMarqueeElement>(fixture.ById(u8"m"));
@@ -93,8 +93,8 @@ namespace krys::web::tests
     CHECK(marquee.HasAttribute(u8"truespeed"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLMarqueeElement: loop takes a positive count or -1",
-                   "[HTML][HTMLMarqueeElement][html:dom-marquee-loop][html:marquee-loop-count]")
+  TEST_CASE("HTMLMarqueeElement: loop takes a positive count or -1",
+            "[HTML][HTMLMarqueeElement][html:dom-marquee-loop][html:marquee-loop-count]")
   {
     AnimationPageFixture fixture(u8"<!DOCTYPE html><marquee id=m></marquee>");
     auto &marquee = Downcast<HTMLMarqueeElement>(fixture.ById(u8"m"));
@@ -110,8 +110,8 @@ namespace krys::web::tests
     CHECK(marquee.GetAttribute(u8"loop") == u8"-1");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLMarqueeElement: the scroll interval",
-                   "[HTML][HTMLMarqueeElement][html:marquee-scroll-interval]")
+  TEST_CASE("HTMLMarqueeElement: the scroll interval",
+            "[HTML][HTMLMarqueeElement][html:marquee-scroll-interval]")
   {
     AnimationPageFixture fixture(u8"<!DOCTYPE html><marquee id=m></marquee>");
     auto &marquee = Downcast<HTMLMarqueeElement>(fixture.ById(u8"m"));
@@ -122,9 +122,8 @@ namespace krys::web::tests
     CHECK(marquee.ScrollInterval() == 10);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "HTMLMarqueeElement: each behavior and direction moves the mover",
-                   "[HTML][HTMLMarqueeElement][html:the-marquee-element-2][html:marquee-scroll-distance]")
+  TEST_CASE("HTMLMarqueeElement: each behavior and direction moves the mover",
+            "[HTML][HTMLMarqueeElement][html:the-marquee-element-2][html:marquee-scroll-distance]")
   {
     // As Chrome moves its contents: the distance at the scroll distance each scroll interval.
     struct Case
@@ -153,8 +152,8 @@ namespace krys::web::tests
     CHECK(fixture.Loop() == test.Loop);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLMarqueeElement: loops, alternating, until the loop count",
-                   "[HTML][HTMLMarqueeElement][html:increment-the-marquee-current-loop-index]")
+  TEST_CASE("HTMLMarqueeElement: loops, alternating, until the loop count",
+            "[HTML][HTMLMarqueeElement][html:increment-the-marquee-current-loop-index]")
   {
     SECTION("an alternation goes back on odd loops")
     {
@@ -206,8 +205,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLMarqueeElement: its contents move with the mover",
-                   "[HTML][HTMLMarqueeElement][html:the-marquee-element-2]")
+  TEST_CASE("HTMLMarqueeElement: its contents move with the mover",
+            "[HTML][HTMLMarqueeElement][html:the-marquee-element-2]")
   {
     MarqueeFixture fixture(u8"scrollamount=50 scrolldelay=100");
     // 500px in a second: in from the right edge, and across at 0.5px a millisecond.
@@ -217,8 +216,8 @@ namespace krys::web::tests
     CHECK(box.GetBoundingClientRect()->X() == Catch::Approx(150).margin(10));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLMarqueeElement: stop() holds it, and start() plays it on",
-                   "[HTML][HTMLMarqueeElement][html:dom-marquee-start][html:dom-marquee-stop]")
+  TEST_CASE("HTMLMarqueeElement: stop() holds it, and start() plays it on",
+            "[HTML][HTMLMarqueeElement][html:dom-marquee-start][html:dom-marquee-stop]")
   {
     MarqueeFixture fixture(u8"");
     auto animations = fixture.Animations();

@@ -28,7 +28,7 @@ namespace krys::web::html::tests
     const HitTestRequest Release {{Type::Release}};
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "UserActionElementSet: flags", "[DOM][UserActionElementSet]")
+  TEST_CASE("UserActionElementSet: flags", "[DOM][UserActionElementSet]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><p id=p></p>)"};
     auto &p = fixture.ById(u8"p");
@@ -53,8 +53,7 @@ namespace krys::web::html::tests
     CHECK_FALSE(p.IsUserActionElement());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "UserActionElementSet: hover and active",
-                   "[DOM][UserActionElementSet]")
+  TEST_CASE("UserActionElementSet: hover and active", "[DOM][UserActionElementSet]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       :hover > b { color: rgb(0, 0, 255) }
@@ -143,8 +142,7 @@ namespace krys::web::html::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "UserActionElementSet: :has(:hover)",
-                   "[DOM][UserActionElementSet]")
+  TEST_CASE("UserActionElementSet: :has(:hover)", "[DOM][UserActionElementSet]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       section:has(.x:hover) { color: rgb(0, 0, 255) }
@@ -163,8 +161,7 @@ namespace krys::web::html::tests
     CHECK_FALSE(IsBlue(s));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "UserActionElementSet: hover quirk",
-                   "[DOM][UserActionElementSet]")
+  TEST_CASE("UserActionElementSet: hover quirk", "[DOM][UserActionElementSet]")
   {
     ResolverFixture fixture {u8R"(<style>
       :hover { color: rgb(0, 0, 255) }
@@ -187,8 +184,7 @@ namespace krys::web::html::tests
     CHECK(IsBlue(a));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "UserActionElementSet: focus state",
-                   "[DOM][UserActionElementSet]")
+  TEST_CASE("UserActionElementSet: focus state", "[DOM][UserActionElementSet]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       :focus { color: rgb(0, 0, 255) }

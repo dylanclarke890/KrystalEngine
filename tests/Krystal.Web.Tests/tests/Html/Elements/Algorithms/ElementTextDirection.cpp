@@ -333,8 +333,7 @@ namespace krys::web::html::tests
     CHECK(Dir(*slot) == "rtl");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ElementTextDirection: the direction of dir=auto",
-                   "[DOM][ElementTextDirection]")
+  TEST_CASE("ElementTextDirection: the direction of dir=auto", "[DOM][ElementTextDirection]")
   {
     style::tests::ResolverFixture fixture {
       Markup({u8"<p id=p dir=auto>", Shalom, u8"</p><bdi id=b>abc</bdi>"})};

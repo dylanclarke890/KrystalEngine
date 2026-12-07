@@ -42,8 +42,8 @@ namespace krys::web::mathml::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "MathMLPresentationElement: lengths and booleans of elements",
-                   "[MathML][MathMLPresentationElement]")
+  TEST_CASE("MathMLPresentationElement: lengths and booleans of elements",
+            "[MathML][MathMLPresentationElement]")
   {
     auto document = ResolverFixture::Parse(
       u8"<math><mfrac id=f linethickness=2px></mfrac><mspace id=s width=1em height=2ex depth=bad></mspace>"
@@ -90,8 +90,7 @@ namespace krys::web::mathml::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "MathMLMencloseElement: notations",
-                   "[MathML][MathMLMencloseElement]")
+  TEST_CASE("MathMLMencloseElement: notations", "[MathML][MathMLMencloseElement]")
   {
     using enum MathMLMencloseElement::MencloseNotationFlag;
 

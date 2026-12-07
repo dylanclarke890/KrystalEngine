@@ -39,19 +39,15 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/LengthPercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/Percentage.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Position.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/ResolutionDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/String.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Values/Indirect.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
 
 namespace krys::web::css
 {
@@ -276,7 +272,7 @@ namespace krys::web::css
       //  - An actual Color value is considered legacy if it is stored as 8-bit sRGB.
       //
       // While this is accurate now, we should consider a more robust mechanism to detect this at parse
-      // time, perhaps keeping this information in the PrimitiveValue itself.
+      // time, perhaps keeping this information in the Color itself.
 
       auto defaultColorInterpolationMethod = css::specified::GradientColorInterpolationMethod::Default::SRGB;
       for (auto &stop : stops)

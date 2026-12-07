@@ -99,8 +99,7 @@ namespace krys::web::mathml::tests
     CHECK(Element::ParseOperatorChar(utf8_string(1, char8 {0xFF})).Character == 0);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "MathMLOperatorElement: form and properties",
-                   "[MathML][MathMLOperatorElement]")
+  TEST_CASE("MathMLOperatorElement: form and properties", "[MathML][MathMLOperatorElement]")
   {
     auto document = ResolverFixture::Parse(
       u8"<math><mrow><mo id=open>(</mo><mi>x</mi><mo id=plus>+</mo>"

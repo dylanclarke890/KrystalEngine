@@ -39,7 +39,6 @@ namespace krys::web
 
   namespace css
   {
-    class PrimitiveValue;
   }
 
   namespace css::computed

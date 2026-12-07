@@ -9,19 +9,20 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 
 namespace krys::web::css::parse_property::tests
 {
   using css::tests::CssText;
   using css::tests::Tokens;
-  using css::tests::ValueFixture;
 
   namespace
   {
-    constexpr auto ConsumeIdentValue = [](TokenRange &tokens)
+    constexpr auto ConsumeIdentValue = [](TokenRange &tokens) -> RefPtr<Value>
     {
-      return ConsumeIdent(tokens);
+      auto identifier = ConsumeCustomIdentRaw(tokens);
+      return identifier ? RefPtr<Value> {TypedValue<CustomIdentifier>::Create(
+                            {.Value = CSSOMStringAtom {*identifier}})}
+                        : nullptr;
     };
 
     template <char Separator, ListBounds Bounds>
@@ -45,8 +46,7 @@ namespace krys::web::css::parse_property::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "parse_property(ConsumeListSeparatedByIntoBuilder)",
-                   "[CSS][Properties][Consumers]")
+  TEST_CASE("parse_property(ConsumeListSeparatedByIntoBuilder)", "[CSS][Properties][Consumers]")
   {
     CHECK(ConsumeList<',', OneOrMore>(u8"a, b ,c") == "a, b, c");
     CHECK(ConsumeList<'/', OneOrMore>(u8"a / b") == "a, b");
@@ -60,8 +60,7 @@ namespace krys::web::css::parse_property::tests
     CHECK(ConsumeList<' ', ZeroOrMore>(u8"5", false).empty());
   }
 
-  TEST_CASE_METHOD(ValueFixture, "parse_property(ConsumeListSeparatedByIntoBuilder bounds)",
-                   "[CSS][Properties][Consumers]")
+  TEST_CASE("parse_property(ConsumeListSeparatedByIntoBuilder bounds)", "[CSS][Properties][Consumers]")
   {
     CHECK(ConsumeList<',', ListBounds::Exactly(2)>(u8"a, b") == "a, b");
     CHECK(ConsumeList<',', ListBounds::Exactly(2)>(u8"a") == "<null>");
@@ -70,7 +69,7 @@ namespace krys::web::css::parse_property::tests
     CHECK(ConsumeList<' ', ListBounds {1, 2}>(u8"a b c") == "<null>");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "Lists of items", "[CSS][Properties][TypedValue]")
+  TEST_CASE("Lists of items", "[CSS][Properties][TypedValue]")
   {
     using css::specified::FillBox;
     auto parse = [](utf8_stringview text)

@@ -7,8 +7,7 @@ namespace krys::web::layout::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "InlineContentAligner: text-align: justify",
-                   "[Layout][InlineContentAligner]")
+  TEST_CASE("InlineContentAligner: text-align: justify", "[Layout][InlineContentAligner]")
   {
     ResolverFixture fixture {AhemDocument(
       u8"div { width: 100px; text-align: justify } #l { text-align-last: justify }",
@@ -40,8 +39,7 @@ layer at (0,0) size 800x70
 )");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "InlineContentAligner: ruby-align",
-                   "[Layout][InlineContentAligner]")
+  TEST_CASE("InlineContentAligner: ruby-align", "[Layout][InlineContentAligner]")
   {
     ResolverFixture fixture {AhemDocument(
       u8"rt { font-size: 5px } #s { ruby-align: start } #b { ruby-align: space-between } #a { ruby-align: "

@@ -28,7 +28,6 @@
 #include "Krystal.Web/Css/Modules/Cascade/PropertyInitialValues.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/ImmutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 
 namespace krys::web::css
 {

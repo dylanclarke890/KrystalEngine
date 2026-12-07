@@ -68,7 +68,7 @@ namespace krys::web::html::tests
 
   /// @brief A document in a frame, which gives it a global registry, parsed after the test defines its
   /// elements.
-  struct CustomElementFixture : css::tests::ValueFixture
+  struct CustomElementFixture
   {
     RefPtr<web::Frame> Frame;
     Ref<HTMLDocument> Document;

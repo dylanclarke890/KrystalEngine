@@ -18,7 +18,7 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
+#include "Krystal.Web/Css/Values/KeywordValue.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
@@ -34,7 +34,7 @@ namespace krys::web::style::tests
     template <typename T>
     KRYS_NODISCARD T ConvertSystemFont(BuilderState &state) noexcept
     {
-      auto caption = css::PrimitiveValue::Create(css::ValueId::Caption);
+      auto caption = css::KeywordValue::Create(css::ValueId::Caption);
       return ConvertCSSValueToStyle<T>(state, *caption);
     }
   }

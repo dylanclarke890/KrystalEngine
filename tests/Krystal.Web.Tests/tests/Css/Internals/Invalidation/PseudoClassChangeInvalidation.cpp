@@ -22,8 +22,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "PseudoClassChangeInvalidation: invalidation keys",
-                   "[Style][Invalidation]")
+  TEST_CASE("PseudoClassChangeInvalidation: invalidation keys", "[Style][Invalidation]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><p id=Id class="a b" title=t lang=en></p>)"};
     auto keys = MakePseudoClassInvalidationKeys(css::SelectorPseudoClass::Hover, fixture.ById(u8"Id"));
@@ -45,8 +44,7 @@ namespace krys::web::style::tests
     CHECK(keys[6] == key(InvalidationKeyType::Universal));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "PseudoClassChangeInvalidation: element states",
-                   "[Style][Invalidation]")
+  TEST_CASE("PseudoClassChangeInvalidation: element states", "[Style][Invalidation]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       #c:checked + span, #c:indeterminate + span, :link, :default + span { color: rgb(0, 0, 255) }
@@ -147,8 +145,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "PseudoClassChangeInvalidation: inherited and tree states",
-                   "[Style][Invalidation]")
+  TEST_CASE("PseudoClassChangeInvalidation: inherited and tree states", "[Style][Invalidation]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       p:lang(fr), p:dir(rtl), :disabled, p:read-write { color: rgb(0, 0, 255) }
@@ -265,8 +262,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "PseudoClassChangeInvalidation: :has() of form control states",
-                   "[Style][Invalidation]")
+  TEST_CASE("PseudoClassChangeInvalidation: :has() of form control states", "[Style][Invalidation]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       div:has(input:in-range), div:has(option:disabled) { color: rgb(0, 0, 255) }

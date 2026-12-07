@@ -45,8 +45,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "StylePropertyMap: inline style (attributeStyleMap)",
-                   "[CSS][TypedOM][css-typed-om:inline-stylepropertymap-objects]")
+  TEST_CASE("StylePropertyMap: inline style (attributeStyleMap)",
+            "[CSS][TypedOM][css-typed-om:inline-stylepropertymap-objects]")
   {
     style::tests::ResolverFixture fixture {utf8_string(StyleMapMarkup)};
     auto &element = Downcast<StyledElement>(fixture.ById(u8"a"));
@@ -178,8 +178,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "StylePropertyMap: computed style (computedStyleMap)",
-                   "[CSS][TypedOM][css-typed-om:computed-stylepropertymapreadonly-objects]")
+  TEST_CASE("StylePropertyMap: computed style (computedStyleMap)",
+            "[CSS][TypedOM][css-typed-om:computed-stylepropertymapreadonly-objects]")
   {
     style::tests::ResolverFixture fixture {utf8_string(StyleMapMarkup)};
     auto &element = fixture.ById(u8"a");
@@ -204,8 +204,8 @@ namespace krys::web::css::tests
     CHECK(Get(map, u8"width") == "20px");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "StylePropertyMap: style rule (styleMap)",
-                   "[CSS][TypedOM][css-typed-om:declared-stylepropertymap-objects]")
+  TEST_CASE("StylePropertyMap: style rule (styleMap)",
+            "[CSS][TypedOM][css-typed-om:declared-stylepropertymap-objects]")
   {
     style::tests::ResolverFixture fixture {utf8_string(StyleMapMarkup)};
     auto &sheet = Downcast<CSSStyleSheet>(*fixture.Document->StyleSheets().Item(0));

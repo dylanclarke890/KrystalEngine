@@ -6,7 +6,7 @@
 
 namespace krys::web::style::tests
 {
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Difference: what a style change needs", "[Style][Difference]")
+  TEST_CASE("Difference: what a style change needs", "[Style][Difference]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       div { width: 10px; height: 10px }

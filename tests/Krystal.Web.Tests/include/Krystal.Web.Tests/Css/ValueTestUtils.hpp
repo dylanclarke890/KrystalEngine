@@ -2,24 +2,14 @@
 
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveLength.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include <string>
 
 namespace krys::web::css::tests
 {
-  /// @brief Fixture for tests that create values: initialises the static value pool, which pooled values
-  /// (`PrimitiveValue::Create(ValueId)`, small integers, ...) live in.
-  struct ValueFixture
-  {
-    ValueFixture() noexcept
-    {
-      StaticValuePool::Init();
-    }
-  };
-
   /// @brief Converts a CSSOM string to a narrow string, so Catch2 can print it.
   KRYS_NODISCARD inline std::string ToNarrow(CSSOMStringView str) noexcept
   {
@@ -60,14 +50,8 @@ namespace krys::web::css::tests
   }
 
   /// @brief A length of @p value pixels.
-  KRYS_NODISCARD inline Ref<PrimitiveValue> Px(double value) noexcept
+  KRYS_NODISCARD inline Ref<TypedValue<specified::Length<>>> Px(double value) noexcept
   {
-    return PrimitiveValue::Create(value, UnitType::px);
-  }
-
-  /// @brief The keyword @p id as a value.
-  KRYS_NODISCARD inline Ref<PrimitiveValue> IdentValue(ValueId id) noexcept
-  {
-    return PrimitiveValue::Create(id);
+    return TypedValue<specified::Length<>>::Create({LengthUnit::Px, value});
   }
 }

@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Modules/Animations/Specified/SingleAnimationTimeline.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.hpp"
@@ -40,7 +41,6 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/TypedValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
@@ -278,8 +278,8 @@ namespace krys::web::css::parse_property
   bool ConsumeScrollTimelineShorthand(TokenRange &tokens, PropertyParserState &state,
                                       const PropertyShorthand &, PropertyParserResult &result) noexcept
   {
-    ValueListBuilder namesList;
-    ValueListBuilder axesList;
+    SmallList<Ref<Value>> namesList;
+    SmallList<Ref<Value>> axesList;
 
     do
     {
@@ -327,9 +327,9 @@ namespace krys::web::css::parse_property
   bool ConsumeViewTimelineShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                                     PropertyParserResult &result) noexcept
   {
-    ValueListBuilder namesList;
-    ValueListBuilder axesList;
-    ValueListBuilder insetsList;
+    SmallList<Ref<Value>> namesList;
+    SmallList<Ref<Value>> axesList;
+    SmallList<Ref<Value>> insetsList;
 
     auto DefaultInsets = [] -> Ref<Value>
     {
@@ -409,8 +409,8 @@ namespace krys::web::css::parse_property
   bool ConsumeAnimationRangeShorthand(TokenRange &tokens, PropertyParserState &state,
                                       const PropertyShorthand &, PropertyParserResult &result) noexcept
   {
-    ValueListBuilder startList;
-    ValueListBuilder endList;
+    SmallList<Ref<Value>> startList;
+    SmallList<Ref<Value>> endList;
 
     do
     {

@@ -31,7 +31,7 @@ namespace krys::web::svg::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGSVGElement: attributes", "[SVG][SVGSVGElement]")
+  TEST_CASE("SVGSVGElement: attributes", "[SVG][SVGSVGElement]")
   {
     auto document = ResolverFixture::Parse(u8"<svg id=s></svg>");
     auto &svg = SvgById(*document, u8"s");
@@ -124,7 +124,7 @@ namespace krys::web::svg::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGSVGElement: viewports", "[SVG][SVGSVGElement]")
+  TEST_CASE("SVGSVGElement: viewports", "[SVG][SVGSVGElement]")
   {
     auto document = ResolverFixture::Parse(
       u8"<svg id=a width=200 height=100 viewBox='0 0 400 200'>"
@@ -187,8 +187,7 @@ namespace krys::web::svg::tests
     CHECK(inD->X->CurrentValue().Value(SVGLengthContext(inD.get())) == 10);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGSVGElement: transforms with a renderer",
-                   "[SVG][SVGSVGElement]")
+  TEST_CASE("SVGSVGElement: transforms with a renderer", "[SVG][SVGSVGElement]")
   {
     ResolverFixture fixture {
       u8"<!DOCTYPE html><body><svg id=s transform='translate(5 6)'></svg>"
@@ -210,7 +209,7 @@ namespace krys::web::svg::tests
     CHECK(s.AnimatedLocalTransform() == AffineTransform(3, 0, 0, 3, 15, 18));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGSVGElement: DOM", "[SVG][SVGSVGElement]")
+  TEST_CASE("SVGSVGElement: DOM", "[SVG][SVGSVGElement]")
   {
     auto document = ResolverFixture::Parse(u8"<p id=out></p><svg id=s><svg id=in></svg></svg>");
     auto &svg = SvgById(*document, u8"s");
@@ -240,8 +239,7 @@ namespace krys::web::svg::tests
     CHECK(svg.CurrentScale() == 1);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGSVGElement: the current scale of the document element",
-                   "[SVG][SVGSVGElement]")
+  TEST_CASE("SVGSVGElement: the current scale of the document element", "[SVG][SVGSVGElement]")
   {
     ResolverFixture fixture {u8"<svg id=s></svg>"};
     auto svg = ShareRef(SvgById(*fixture.Document, u8"s"));
@@ -256,8 +254,7 @@ namespace krys::web::svg::tests
     CHECK(svg->CurrentScale() == 2);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGLengthContext: font-relative lengths exclude the zoom",
-                   "[SVG][SVGLengthContext]")
+  TEST_CASE("SVGLengthContext: font-relative lengths exclude the zoom", "[SVG][SVGLengthContext]")
   {
     // An SVG element's own font size is never zoomed, but one inherited from HTML is.
     ResolverFixture fixture {u8"<!DOCTYPE html><body><div style='zoom: 2; font-size: 10px'><svg id=s>"
@@ -272,7 +269,7 @@ namespace krys::web::svg::tests
     CHECK(SVGLengthValue(SVGLengthMode::Other, u8"1rem").Value(context) == 16);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGSVGElement: renderer queries", "[SVG][SVGSVGElement]")
+  TEST_CASE("SVGSVGElement: renderer queries", "[SVG][SVGSVGElement]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body style="margin: 0"><div style="height: 20px"></div>)html"

@@ -40,8 +40,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSStyleSheetObservableArray: adding sheets",
-                   "[CSS][CSSOM][CSSStyleSheetObservableArray]")
+  TEST_CASE("CSSStyleSheetObservableArray: adding sheets", "[CSS][CSSOM][CSSStyleSheetObservableArray]")
   {
     RunTasks();
     auto document = ParseDocument(u8"<!DOCTYPE html><body>");
@@ -128,8 +127,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSStyleSheetObservableArray: adopted sheets are active",
-                   "[CSS][CSSOM][CSSStyleSheetObservableArray][Style][Scope]")
+  TEST_CASE("CSSStyleSheetObservableArray: adopted sheets are active",
+            "[CSS][CSSOM][CSSStyleSheetObservableArray][Style][Scope]")
   {
     RunTasks();
     auto document = ParseDocument(u8"<!DOCTYPE html><style>a {}</style>");

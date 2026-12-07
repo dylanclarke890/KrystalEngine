@@ -21,7 +21,7 @@ namespace krys::web::tests
   {
     /// @brief A document parsed in a page's main frame, whose rendering updates observe the elements with
     /// `content-visibility: auto`.
-    struct ContentVisibilityFixture : css::tests::ValueFixture
+    struct ContentVisibilityFixture
     {
       constexpr static SizeI ViewSize {200, 100};
       Ref<web::Frame> Frame;

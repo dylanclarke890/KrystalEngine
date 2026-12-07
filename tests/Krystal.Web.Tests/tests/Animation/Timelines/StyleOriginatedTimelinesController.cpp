@@ -38,8 +38,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "StyleOriginatedTimelinesController: scroll()",
-                   "[Animation][StyleOriginatedTimelinesController]")
+  TEST_CASE("StyleOriginatedTimelinesController: scroll()", "[Animation][StyleOriginatedTimelinesController]")
   {
     AnimationPageFixture fixture {
       ScrollerPage(u8"#box{animation:fade linear;animation-timeline:scroll()}", u8"<div id=box></div>")};
@@ -65,8 +64,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "StyleOriginatedTimelinesController: view()",
-                   "[Animation][StyleOriginatedTimelinesController]")
+  TEST_CASE("StyleOriginatedTimelinesController: view()", "[Animation][StyleOriginatedTimelinesController]")
   {
     // The subject's cover range is from 50px to 200px of scroll.
     AnimationPageFixture fixture {
@@ -83,8 +81,8 @@ namespace krys::web::tests
     CHECK(fixture.Opacity(u8"subject") == Catch::Approx(0.5f));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "StyleOriginatedTimelinesController: named timelines",
-                   "[Animation][StyleOriginatedTimelinesController]")
+  TEST_CASE("StyleOriginatedTimelinesController: named timelines",
+            "[Animation][StyleOriginatedTimelinesController]")
   {
     AnimationPageFixture fixture {
       ScrollerPage(u8"#scroller{scroll-timeline:--page}#box{animation:fade linear;animation-timeline:--page}",
@@ -121,8 +119,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "StyleOriginatedTimelinesController: timeline-scope",
-                   "[Animation][StyleOriginatedTimelinesController]")
+  TEST_CASE("StyleOriginatedTimelinesController: timeline-scope",
+            "[Animation][StyleOriginatedTimelinesController]")
   {
     // `#box` is outside the scroller, so it only sees the scroller's timeline through the scope on `#root`.
     AnimationPageFixture fixture {

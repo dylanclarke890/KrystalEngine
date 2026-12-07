@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Web/Svg/Properties/SVGPropertyAccessor.hpp"
 #include "Krystal.Web/Svg/SVGStringList.hpp"
 #include "Krystal.Web/Svg/SVGTests.hpp"

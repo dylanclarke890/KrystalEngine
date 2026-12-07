@@ -39,8 +39,7 @@ namespace krys::web::tests
     CHECK(theme.ScrollbarThickness(ScrollbarWidth::None) == 0);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderLayerScrollableArea: scrollbars",
-                   "[Rendering][RenderLayerScrollableArea]")
+  TEST_CASE("RenderLayerScrollableArea: scrollbars", "[Rendering][RenderLayerScrollableArea]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       #scroll { overflow: scroll }
@@ -155,9 +154,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "RenderLayerScrollableArea: changing scrollbar-width resizes the scrollbars",
-                   "[Rendering][RenderLayerScrollableArea][css-scrollbars:scrollbar-width]")
+  TEST_CASE("RenderLayerScrollableArea: changing scrollbar-width resizes the scrollbars",
+            "[Rendering][RenderLayerScrollableArea][css-scrollbars:scrollbar-width]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><div id=box style="overflow: scroll; width: 100px; height: 100px"></div>)html"};
@@ -188,9 +186,8 @@ namespace krys::web::tests
     CHECK(ScrollableAreaOf(fixture, u8"box")->VerticalScrollbar()->Width() == 21);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "RenderLayerScrollableArea: scrollbar-color colours the thumb and track",
-                   "[Rendering][RenderLayerScrollableArea][css-scrollbars:scrollbar-color]")
+  TEST_CASE("RenderLayerScrollableArea: scrollbar-color colours the thumb and track",
+            "[Rendering][RenderLayerScrollableArea][css-scrollbars:scrollbar-color]")
   {
     constexpr utf8_stringview Thumb = u8"(color #FF0000)";
     constexpr utf8_stringview Track = u8"(color #0000FF)";
@@ -243,9 +240,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "RenderLayerScrollableArea: scrollbars follow color-scheme's dark appearance",
-                   "[Rendering][RenderLayerScrollableArea][css-color-adjust:color-scheme-prop]")
+  TEST_CASE("RenderLayerScrollableArea: scrollbars follow color-scheme's dark appearance",
+            "[Rendering][RenderLayerScrollableArea][css-color-adjust:color-scheme-prop]")
   {
     SECTION("a scroller's own color-scheme")
     {
@@ -281,9 +277,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "RenderLayerScrollableArea: overlay scrollbars take no space and fade",
-                   "[Rendering][RenderLayerScrollableArea][ScrollbarsController]")
+  TEST_CASE("RenderLayerScrollableArea: overlay scrollbars take no space and fade",
+            "[Rendering][RenderLayerScrollableArea][ScrollbarsController]")
   {
     using namespace std::chrono_literals;
     ScrollbarThemeAdwaita::SetUsesOverlayScrollbars(true);
@@ -335,10 +330,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture,
-    "RenderLayerScrollableArea: overlay scrollbars paint over the content, and show for the mouse",
-    "[Rendering][RenderLayerScrollableArea][ScrollbarsController]")
+  TEST_CASE("RenderLayerScrollableArea: overlay scrollbars paint over the content, and show for the mouse",
+            "[Rendering][RenderLayerScrollableArea][ScrollbarsController]")
   {
     using namespace std::chrono_literals;
     ScrollbarThemeAdwaita::SetUsesOverlayScrollbars(true);
@@ -372,10 +365,8 @@ namespace krys::web::tests
     CHECK(fixture.Painted().contains(Thumb));
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture,
-    "RenderLayerScrollableArea: the mouse in a nested scroller is in the scrollers around it too",
-    "[Rendering][RenderLayerScrollableArea][ScrollbarsController]")
+  TEST_CASE("RenderLayerScrollableArea: the mouse in a nested scroller is in the scrollers around it too",
+            "[Rendering][RenderLayerScrollableArea][ScrollbarsController]")
   {
     using namespace std::chrono_literals;
     ScrollbarThemeAdwaita::SetUsesOverlayScrollbars(true);
@@ -418,10 +409,8 @@ namespace krys::web::tests
     CHECK(outer.Opacity() == 1);
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture,
-    "RenderLayerScrollableArea: switching to and from overlay scrollbars changes the pages showing",
-    "[Rendering][RenderLayerScrollableArea][ScrollbarsController]")
+  TEST_CASE("RenderLayerScrollableArea: switching to and from overlay scrollbars changes the pages showing",
+            "[Rendering][RenderLayerScrollableArea][ScrollbarsController]")
   {
     using namespace std::chrono_literals;
     auto classic = MakeScopeExit([] { ScrollbarThemeAdwaita::SetUsesOverlayScrollbars(false); });

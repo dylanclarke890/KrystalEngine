@@ -4,7 +4,7 @@
 #include "Krystal.Web/Css/Modules/Inline/Specified/LineHeight.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Values/KeywordValue.hpp"
 #include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
 
@@ -18,7 +18,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "Properties parse into typed values", "[CSS][Parser][TypedValue]")
+  TEST_CASE("Properties parse into typed values", "[CSS][Parser][TypedValue]")
   {
     struct Case
     {
@@ -195,8 +195,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "Properties reject what their grammars don't take",
-                   "[CSS][Parser][TypedValue]")
+  TEST_CASE("Properties reject what their grammars don't take", "[CSS][Parser][TypedValue]")
   {
     struct Case
     {
@@ -283,7 +282,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "SpecifiedFrom reads typed values", "[CSS][Values][TypedValue]")
+  TEST_CASE("SpecifiedFrom reads typed values", "[CSS][Values][TypedValue]")
   {
     using css::specified::LineHeight;
     using css::specified::LineWidth;
@@ -292,10 +291,10 @@ namespace krys::web::css::tests
     REQUIRE(value);
     CHECK(SpecifiedFrom<LineWidth>(*value) == LineWidth {keywords::Thin {}});
     CHECK_FALSE(SpecifiedFrom<LineHeight>(*value));
-    CHECK_FALSE(SpecifiedFrom<LineWidth>(*PrimitiveValue::Create(ValueId::Thin)));
+    CHECK_FALSE(SpecifiedFrom<LineWidth>(*KeywordValue::Create(ValueId::Initial)));
   }
 
-  TEST_CASE_METHOD(ValueFixture, "A typed value's keyword", "[CSS][Values][TypedValue]")
+  TEST_CASE("A typed value's keyword", "[CSS][Values][TypedValue]")
   {
     CHECK(ParseTypedProperty(PropertyId::TextEmphasisStyle, u8"dot")->ValueId() == ValueId::Dot);
     CHECK(ParseTypedProperty(PropertyId::Display, u8"inline flow")->ValueId() == ValueId::Inline);
@@ -307,7 +306,7 @@ namespace krys::web::css::tests
     CHECK_FALSE(superellipse->IsValueId());
   }
 
-  TEST_CASE_METHOD(ValueFixture, "The fast paths make the parser's values", "[CSS][Parser][TypedValue]")
+  TEST_CASE("The fast paths make the parser's values", "[CSS][Parser][TypedValue]")
   {
     for (const auto &[property, text] : std::initializer_list<std::pair<PropertyId, utf8_stringview>> {
            {PropertyId::Display, u8"inline-block"},

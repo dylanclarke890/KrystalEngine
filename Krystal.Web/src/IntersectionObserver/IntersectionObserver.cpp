@@ -36,10 +36,10 @@
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/LengthPercentageDefinitions.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Quads.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
@@ -88,30 +88,25 @@ namespace krys::web
 
       auto consumeEdge = [&] -> ExceptionOr<IntersectionObserverMarginEdge>
       {
-        auto parsedValue = css::PrimitiveValueResolver<css::specified::LengthPercentage<>>::ConsumeAndResolve(
-          tokenRange, parserState);
-
-        if (!parsedValue || parsedValue->IsCalc())
+        using LengthPercentage = css::specified::LengthPercentage<>;
+        auto parsedValue = css::MetaConsumer<LengthPercentage>::Consume(tokenRange, parserState);
+        if (auto raw = parsedValue ? parsedValue->GetRaw() : null)
         {
-          return Exception(ExceptionCode::SyntaxError, u8"Failed to construct 'IntersectionObserver': "
-                                                         + marginName
-                                                         + u8" must be specified in pixels or percent.");
-        }
+          if (raw->Unit == css::LengthPercentageUnit::Percentage)
+          {
+            return IntersectionObserverMarginEdge {
+              IntersectionObserverMarginEdge::Percentage {static_cast<float>(raw->Value)}};
+          }
 
-        if (parsedValue->IsPercentage())
-        {
-          return IntersectionObserverMarginEdge {IntersectionObserverMarginEdge::Percentage {
-            parsedValue->ResolveAsPercentageWithoutConversionData<float>()}};
-        }
-
-        // FIXME: This should support all absolute length units, not just px.
-        // Spec states: "Similar to the CSS margin property, this is a string of 1-4 components, each either
-        // an *absolute length* or a percentage."
-        // https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverinit-rootmargin
-        if (parsedValue->IsPx())
-        {
-          return IntersectionObserverMarginEdge {IntersectionObserverMarginEdge::Fixed {
-            parsedValue->ResolveAsLengthWithoutConversionData<float>()}};
+          // FIXME: This should support all absolute length units, not just px.
+          // Spec states: "Similar to the CSS margin property, this is a string of 1-4 components, each either
+          // an *absolute length* or a percentage."
+          // https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverinit-rootmargin
+          if (raw->Unit == css::LengthPercentageUnit::Px)
+          {
+            return IntersectionObserverMarginEdge {
+              IntersectionObserverMarginEdge::Fixed {static_cast<float>(raw->Value)}};
+          }
         }
 
         return Exception(ExceptionCode::SyntaxError, u8"Failed to construct 'IntersectionObserver': "

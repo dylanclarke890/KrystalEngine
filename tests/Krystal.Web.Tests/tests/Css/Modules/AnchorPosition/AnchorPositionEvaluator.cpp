@@ -32,8 +32,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "AnchorPositionEvaluator: anchor() and anchor-size()",
-                   "[Style][AnchorPositionEvaluator]")
+  TEST_CASE("AnchorPositionEvaluator: anchor() and anchor-size()", "[Style][AnchorPositionEvaluator]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       body { margin: 0 }
@@ -99,8 +98,8 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "AnchorPositionEvaluator: acceptable anchors and anchor-scope",
-                   "[Style][AnchorPositionEvaluator]")
+  TEST_CASE("AnchorPositionEvaluator: acceptable anchors and anchor-scope",
+            "[Style][AnchorPositionEvaluator]")
   {
     SECTION("The last acceptable anchor with the name wins; one laid out after the target isn't acceptable")
     {
@@ -167,9 +166,8 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "AnchorPositionEvaluator: position-area, anchor-center and implicit anchors",
-                   "[Style][AnchorPositionEvaluator]")
+  TEST_CASE("AnchorPositionEvaluator: position-area, anchor-center and implicit anchors",
+            "[Style][AnchorPositionEvaluator]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       body { margin: 0 }
@@ -217,8 +215,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "AnchorPositionEvaluator: position options",
-                   "[Style][AnchorPositionEvaluator]")
+  TEST_CASE("AnchorPositionEvaluator: position options", "[Style][AnchorPositionEvaluator]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       body { margin: 0 }
@@ -308,8 +305,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "AnchorPositionEvaluator: position-visibility",
-                   "[Style][AnchorPositionEvaluator]")
+  TEST_CASE("AnchorPositionEvaluator: position-visibility", "[Style][AnchorPositionEvaluator]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       body { margin: 0 }
@@ -344,8 +340,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "AnchorPositionEvaluator: scroll adjustment",
-                   "[Style][AnchorPositionEvaluator]")
+  TEST_CASE("AnchorPositionEvaluator: scroll adjustment", "[Style][AnchorPositionEvaluator]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       body { margin: 0; height: 2000px }
@@ -425,9 +420,8 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "AnchorPositionEvaluator: scroll adjustment of anchor-center in a vertical writing mode",
-                   "[Style][AnchorPositionEvaluator]")
+  TEST_CASE("AnchorPositionEvaluator: scroll adjustment of anchor-center in a vertical writing mode",
+            "[Style][AnchorPositionEvaluator]")
   {
     // The y axis is the inline axis, so justify-self's anchor-center compensates it.
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
@@ -450,8 +444,7 @@ namespace krys::web::style::tests
     CHECK(*box->Layer()->AnchorScrollAdjustment() == LayoutSize(0, -30));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "AnchorPositionEvaluator: scroll adjustment of fixed boxes",
-                   "[Style][AnchorPositionEvaluator]")
+  TEST_CASE("AnchorPositionEvaluator: scroll adjustment of fixed boxes", "[Style][AnchorPositionEvaluator]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       body { margin: 0; height: 2000px }

@@ -28,6 +28,7 @@
  */
 
 #include "Krystal.Web/Css/Modules/TypedOM/CSSStyleValueFactory.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Specified/BoxShadowProperty.hpp"
@@ -54,7 +55,6 @@
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
@@ -75,37 +75,6 @@ namespace krys::web
       std::ignore = tokenizer.PumpTokenizer();
       auto tokens = tokenizer.Tokens();
       return tokens.Consume().Type() == css::TokenType::Ident && tokens.IsAtEnd();
-    }
-
-    /// @brief Reifies @p value as a `CSSUnitValue`, if it's a number, percentage or dimension.
-    /// @see https://drafts.css-houdini.org/css-typed-om/#reify-a-numeric-value
-    KRYS_NODISCARD RefPtr<CSSStyleValue> ReifyNumericValue(const css::PrimitiveValue &value) noexcept
-    {
-      auto type = value.Unit();
-      switch (type)
-      {
-        case css::UnitType::Number:
-        case css::UnitType::Integer:
-        {
-          return CSSUnitValue::Create(value.ResolveWithoutConversionData<double>(), css::UnitType::Number);
-        }
-        case css::UnitType::Percentage:
-        {
-          return CSSUnitValue::Create(value.ResolveWithoutConversionData<double>(),
-                                      css::UnitType::Percentage);
-        }
-        default:
-        {
-          break;
-        }
-      }
-      // A dimension: a unit the Typed OM can name.
-      auto unit = css::UnitTypeString(type);
-      if (unit.empty() || css::ParseUnitType(unit) != type)
-      {
-        return nullptr;
-      }
-      return CSSUnitValue::Create(value.ResolveWithoutConversionData<double>(), type);
     }
 
     /// @brief @p value, the value of a list or none property, as `none` if it's that, or a generic style
@@ -227,7 +196,7 @@ namespace krys::web
 
     // 4. Subdivide into iterations whatToReturn, and set whatToReturn to the result.
     // https://drafts.css-houdini.org/css-typed-om/#subdivide-into-iterations
-    css::ValueListBuilder values;
+    SmallList<Ref<css::Value>> values;
     if (auto value = result.ReleaseValue())
     {
       if (css::IsListValuedProperty(propertyId))
@@ -261,6 +230,47 @@ namespace krys::web
     return results;
   }
 
+  ExceptionOr<RefPtr<CSSNumericValue>>
+    CSSStyleValueFactory::ReifyNumber(const css::ValueNumber &number) noexcept
+  {
+    // https://drafts.css-houdini.org/css-typed-om/#reify-a-math-expression
+    if (number.Calc)
+    {
+      auto result = CSSNumericValue::ReifyMathExpression(number.Calc->GetTree());
+      if (result.HasException())
+      {
+        return result.ReleaseException();
+      }
+      return RefPtr<CSSNumericValue>(result.ReleaseValue());
+    }
+
+    // https://drafts.css-houdini.org/css-typed-om/#reify-a-numeric-value
+    auto type = number.Unit;
+    switch (type)
+    {
+      case css::UnitType::Number:
+      case css::UnitType::Integer:
+      {
+        return RefPtr<CSSNumericValue>(CSSUnitValue::Create(number.Value, css::UnitType::Number));
+      }
+      case css::UnitType::Percentage:
+      {
+        return RefPtr<CSSNumericValue>(CSSUnitValue::Create(number.Value, css::UnitType::Percentage));
+      }
+      default:
+      {
+        break;
+      }
+    }
+    // A dimension: a unit the Typed OM can name.
+    auto unit = css::UnitTypeString(type);
+    if (unit.empty() || css::ParseUnitType(unit) != type)
+    {
+      return RefPtr<CSSNumericValue> {};
+    }
+    return RefPtr<CSSNumericValue>(CSSUnitValue::Create(number.Value, type));
+  }
+
   ExceptionOr<Ref<CSSStyleValue>> CSSStyleValueFactory::ReifyValue(Document &document,
                                                                    const css::Value &value,
                                                                    Maybe<css::PropertyId> property) noexcept
@@ -274,34 +284,21 @@ namespace krys::web
     {
       return ReifyValue(document, *typedValue->Item(0), property);
     }
-    if (typedValue && value.IsValueId())
+    if (value.IsValueId())
     {
       return Ref<CSSStyleValue>(
         CSSKeywordValue::RectifyKeywordish(value.CssText(css::DefaultSerialisationContext())));
     }
-    if (auto primitiveValue = value.AsPrimitive())
+    if (auto number = value.Number())
     {
-      // https://drafts.css-houdini.org/css-typed-om/#reify-a-math-expression
-      if (const auto *calcValue = primitiveValue->CalcValue())
+      auto numeric = ReifyNumber(*number);
+      if (numeric.HasException())
       {
-        auto result = CSSNumericValue::ReifyMathExpression(calcValue->GetTree());
-        if (result.HasException())
-        {
-          return result.ReleaseException();
-        }
-        return Ref<CSSStyleValue>(result.ReleaseValue());
+        return numeric.ReleaseException();
       }
-      // https://drafts.css-houdini.org/css-typed-om/#reify-ident
-      // The keyword is the identifier's serialisation, so keywords are lowercase.
-      if (primitiveValue->IsValueId() || primitiveValue->IsCustomIdent())
+      if (auto numericValue = numeric.ReleaseValue())
       {
-        return Ref<CSSStyleValue>(
-          CSSKeywordValue::RectifyKeywordish(primitiveValue->CssText(css::DefaultSerialisationContext())));
-      }
-      if (auto numeric = ReifyNumericValue(*primitiveValue))
-      {
-        Ref<CSSStyleValue> nonNullNumeric = krys::move(numeric);
-        return nonNullNumeric;
+        return Ref<CSSStyleValue>(ShareRef(*numericValue));
       }
     }
     else if (const auto *imageValue = DynamicDowncast<css::TypedValue<css::specified::Image>>(value))
@@ -344,7 +341,7 @@ namespace krys::web
     {
       // `none` was reified as a keyword.
       auto transformValue =
-        CSSTransformValue::Create(std::get<css::specified::TransformList>(transform->Get()), document);
+        CSSTransformValue::Create(std::get<css::specified::TransformList>(transform->Get()));
       if (transformValue.HasException())
       {
         return transformValue.ReleaseException();

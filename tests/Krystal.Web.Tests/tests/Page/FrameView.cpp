@@ -81,7 +81,7 @@ namespace krys::web::tests
     };
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Frame: documents and views", "[Page][Frame]")
+  TEST_CASE("Frame: documents and views", "[Page][Frame]")
   {
     auto document = ResolverFixture::Parse(u8"<!DOCTYPE html><p id=p>x</p>");
     CHECK_FALSE(document->Frame());
@@ -143,7 +143,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameView: sizes", "[Page][FrameView]")
+  TEST_CASE("FrameView: sizes", "[Page][FrameView]")
   {
     FrameViewFixture fixture {u8"<!DOCTYPE html>"};
     auto &view = fixture.View();
@@ -194,8 +194,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameView: viewport units and the root's scrollbars",
-                   "[Page][FrameView][css-values-4:viewport-relative-lengths]")
+  TEST_CASE("FrameView: viewport units and the root's scrollbars",
+            "[Page][FrameView][css-values-4:viewport-relative-lengths]")
   {
     // The units leave out the scrollbar the root's overflow always shows (scroll), but not one that comes and
     // goes with the content (auto), as in Chrome.
@@ -218,7 +218,7 @@ namespace krys::web::tests
     CHECK(autoWidth == "800px");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameView: viewport units", "[Page][FrameView]")
+  TEST_CASE("FrameView: viewport units", "[Page][FrameView]")
   {
     SECTION("Viewport units are zero without a view")
     {
@@ -319,8 +319,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameView: registered properties with viewport units",
-                   "[Page][FrameView]")
+  TEST_CASE("FrameView: registered properties with viewport units", "[Page][FrameView]")
   {
     FrameViewFixture fixture {u8R"(<!DOCTYPE html><style>
       @property --size { syntax: '<length>'; inherits: false; initial-value: 10vw }
@@ -336,8 +335,7 @@ namespace krys::web::tests
     CHECK(fixture.Width(u8"d") == "100px");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameView: layout re-evaluates media queries",
-                   "[Page][FrameView]")
+  TEST_CASE("FrameView: layout re-evaluates media queries", "[Page][FrameView]")
   {
     // The root hides the view's scrollbars, so a resize doesn't lay the document out at once to fit them.
     FrameViewFixture fixture {u8R"(<!DOCTYPE html><style>
@@ -392,7 +390,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameView: media type", "[Page][FrameView]")
+  TEST_CASE("FrameView: media type", "[Page][FrameView]")
   {
     FrameViewFixture fixture {u8R"(<!DOCTYPE html><style>
       @media print { p { color: rgb(0, 0, 255) } }
@@ -417,7 +415,7 @@ namespace krys::web::tests
     CHECK(EqualIgnoringSemanticColour(fixture.Rendered(u8"p").Color(), Black));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Page: dark appearance and device scale factor", "[Page][Frame]")
+  TEST_CASE("Page: dark appearance and device scale factor", "[Page][Frame]")
   {
     FrameViewFixture fixture {u8R"(<!DOCTYPE html><style>
       @media (prefers-color-scheme: dark) { p { color: rgb(0, 0, 255) } }
@@ -452,8 +450,7 @@ namespace krys::web::tests
     CHECK(hiDPI->Matches());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameView: the style recalc and layout timers",
-                   "[Page][FrameView][Timer]")
+  TEST_CASE("FrameView: the style recalc and layout timers", "[Page][FrameView][Timer]")
   {
     FrameViewFixture fixture {u8"<!DOCTYPE html><div id=box style=width:10px;height:10px></div>"};
     auto &loop = html::EventLoop::Current();
@@ -481,7 +478,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameView: no layout while painting", "[Page][FrameView]")
+  TEST_CASE("FrameView: no layout while painting", "[Page][FrameView]")
   {
     FrameViewFixture fixture {
       u8"<!DOCTYPE html><div id=box style='width:10px;height:10px'></div><canvas id=canvas></canvas>"};

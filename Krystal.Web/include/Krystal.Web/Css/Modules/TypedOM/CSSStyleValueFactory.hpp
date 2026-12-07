@@ -28,17 +28,19 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSStyleValue.hpp"
+#include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 
 namespace krys::web::css
 {
   class Value;
+  struct ValueNumber;
 }
 
 namespace krys::web
 {
+  class CSSNumericValue;
   class Document;
 
   /// @brief A style value, or a string to parse as one or more.
@@ -47,6 +49,10 @@ namespace krys::web
   /// @brief Parses CSS text into Typed OM values, and reifies CSS values as them.
   struct CSSStyleValueFactory
   {
+    /// @brief Reifies @p number, giving null if its unit isn't one the Typed OM can name.
+    KRYS_NODISCARD static ExceptionOr<RefPtr<CSSNumericValue>>
+      ReifyNumber(const css::ValueNumber &number) noexcept;
+
     /// @brief Reifies @p value, a value of @p property (or of no particular property).
     /// @see https://drafts.css-houdini.org/css-typed-om/#reify-as-a-cssstylevalue
     KRYS_NODISCARD static ExceptionOr<Ref<CSSStyleValue>>

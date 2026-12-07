@@ -19,8 +19,7 @@ namespace krys::web::tests
     const Colour LetterBlue {Colour::blue};
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderTreeBuilder::FirstLetter: first-letter renderers",
-                   "[Rendering][RenderTreeBuilder]")
+  TEST_CASE("RenderTreeBuilder::FirstLetter: first-letter renderers", "[Rendering][RenderTreeBuilder]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       p::first-letter { color: red }

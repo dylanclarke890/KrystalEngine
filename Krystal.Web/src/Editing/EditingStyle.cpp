@@ -46,12 +46,10 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/StyledElement.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
@@ -717,10 +715,9 @@ namespace krys::web
 
       if (shouldSetFontSize)
       {
-        if (auto cssValue = computedStyleAtPosition.GetFontSizeCSSValuePreferringKeyword())
+        if (auto fontSize = computedStyleAtPosition.FontSizeTextPreferringKeyword(); !fontSize.empty())
         {
-          (void)mutableStyle.SetProperty(PropertyId::FontSize,
-                                         cssValue->CssText(css::DefaultSerialisationContext()));
+          (void)mutableStyle.SetProperty(PropertyId::FontSize, fontSize);
         }
       }
     }
@@ -1786,12 +1783,7 @@ namespace krys::web
           }
           continue;
         }
-        auto primitiveValue = value.AsPrimitive();
-        if (!primitiveValue)
-        {
-          continue;
-        }
-        if (primitiveValue->IsPercentage())
+        if (auto number = value.Number(); number && number->Unit == css::UnitType::Percentage)
         {
           if (auto computedPropertyValue = computedStyle.PropertyValue(property.Id()))
           {

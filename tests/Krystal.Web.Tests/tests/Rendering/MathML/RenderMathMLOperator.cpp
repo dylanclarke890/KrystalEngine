@@ -79,8 +79,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMathMLOperator: spacing",
-                   "[Rendering][MathML][RenderMathMLOperator]")
+  TEST_CASE("RenderMathMLOperator: spacing", "[Rendering][MathML][RenderMathMLOperator]")
   {
     SECTION("lspace and rspace surround the text")
     {
@@ -119,8 +118,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMathMLOperator: the minus sign",
-                   "[Rendering][MathML][RenderMathMLOperator]")
+  TEST_CASE("RenderMathMLOperator: the minus sign", "[Rendering][MathML][RenderMathMLOperator]")
   {
     // A hyphen is drawn as the font's minus sign, from the glyph alone.
     ResolverFixture fixture {layout::tests::AhemDocument(u8"math { font: 20px math }",
@@ -140,8 +138,7 @@ namespace krys::web::tests
     CHECK_FALSE(runs.contains(' '));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMathMLOperator: vertical stretching",
-                   "[Rendering][MathML][RenderMathMLOperator]")
+  TEST_CASE("RenderMathMLOperator: vertical stretching", "[Rendering][MathML][RenderMathMLOperator]")
   {
     SECTION("A size variant tall enough for the row")
     {
@@ -235,8 +232,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMathMLOperator: horizontal stretching",
-                   "[Rendering][MathML][RenderMathMLOperator]")
+  TEST_CASE("RenderMathMLOperator: horizontal stretching", "[Rendering][MathML][RenderMathMLOperator]")
   {
     auto fixture = StretchyDocument(u8"<math><mo id=o lspace=1px rspace=2px>&#x295A;</mo></math>");
     auto &op = OperatorById(fixture, u8"o");
@@ -257,8 +253,7 @@ namespace krys::web::tests
     CHECK(op.IsStretchWidthLocked());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMathMLOperator: large operators",
-                   "[Rendering][MathML][RenderMathMLOperator]")
+  TEST_CASE("RenderMathMLOperator: large operators", "[Rendering][MathML][RenderMathMLOperator]")
   {
     // The display variant of U+2AFF is at least DisplayOperatorMinHeight (20px) tall, with an italic
     // correction of 30px.

@@ -17,7 +17,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "SupportsParser: declarations", "[CSS][SupportsParser]")
+  TEST_CASE("SupportsParser: declarations", "[CSS][SupportsParser]")
   {
     CHECK(Supports(u8"(display: grid)") == SupportsParser::Supported);
     CHECK(Supports(u8"  ( display : grid ) ") == SupportsParser::Supported);
@@ -29,7 +29,7 @@ namespace krys::web::css::tests
     CHECK(Supports(u8"display: grid") == SupportsParser::Invalid);
   }
 
-  TEST_CASE_METHOD(ValueFixture, "SupportsParser: operators", "[CSS][SupportsParser]")
+  TEST_CASE("SupportsParser: operators", "[CSS][SupportsParser]")
   {
     CHECK(Supports(u8"not (display: foo)") == SupportsParser::Supported);
     CHECK(Supports(u8"NOT (display: grid)") == SupportsParser::Unsupported);
@@ -47,7 +47,7 @@ namespace krys::web::css::tests
     CHECK(Supports(u8"(display: grid) xor (color: red)") == SupportsParser::Invalid);
   }
 
-  TEST_CASE_METHOD(ValueFixture, "SupportsParser: general enclosed", "[CSS][SupportsParser]")
+  TEST_CASE("SupportsParser: general enclosed", "[CSS][SupportsParser]")
   {
     CHECK(Supports(u8"(foo)") == SupportsParser::Unsupported);
     CHECK(Supports(u8"(foo bar baz)") == SupportsParser::Unsupported);
@@ -57,7 +57,7 @@ namespace krys::web::css::tests
     CHECK(Supports(u8"not(display: grid)") == SupportsParser::Unsupported);
   }
 
-  TEST_CASE_METHOD(ValueFixture, "SupportsParser: functions", "[CSS][SupportsParser]")
+  TEST_CASE("SupportsParser: functions", "[CSS][SupportsParser]")
   {
     CHECK(Supports(u8"selector(a > b)") == SupportsParser::Supported);
     CHECK(Supports(u8"selector(:hover)") == SupportsParser::Supported);
@@ -75,7 +75,7 @@ namespace krys::web::css::tests
     CHECK(Supports(u8"font-tech(palettes, variations)") == SupportsParser::Unsupported);
   }
 
-  TEST_CASE_METHOD(ValueFixture, "SupportsParser: CSS.supports mode", "[CSS][SupportsParser]")
+  TEST_CASE("SupportsParser: CSS.supports mode", "[CSS][SupportsParser]")
   {
     constexpr auto mode = SupportsParser::ParsingMode::AllowBareDeclarationAndGeneralEnclosed;
     CHECK(Supports(u8"display: grid", mode) == SupportsParser::Supported);
@@ -85,7 +85,7 @@ namespace krys::web::css::tests
     CHECK(Supports(u8"selector(a)", mode) == SupportsParser::Supported);
   }
 
-  TEST_CASE_METHOD(ValueFixture, "SupportsParser: @import supports() mode", "[CSS][SupportsParser]")
+  TEST_CASE("SupportsParser: @import supports() mode", "[CSS][SupportsParser]")
   {
     constexpr auto mode = SupportsParser::ParsingMode::AllowBareDeclaration;
     CHECK(Supports(u8"display: grid", mode) == SupportsParser::Supported);

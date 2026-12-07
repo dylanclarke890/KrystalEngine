@@ -63,8 +63,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FloatingContext: placing floats and float avoiders",
-                   "[Layout][Floats][FloatingContext]")
+  TEST_CASE("FloatingContext: placing floats and float avoiders", "[Layout][Floats][FloatingContext]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       .l { float: left }
@@ -207,8 +206,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FloatingContext: right-to-left",
-                   "[Layout][Floats][FloatingContext]")
+  TEST_CASE("FloatingContext: right-to-left", "[Layout][Floats][FloatingContext]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body><div id=root dir=rtl><div id=r style="float: right"></div><div id=s style="float: inline-start"></div><div id=l style="float: left"></div></div></body>)html"};

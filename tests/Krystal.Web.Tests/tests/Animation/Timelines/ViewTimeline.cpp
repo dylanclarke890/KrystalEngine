@@ -38,8 +38,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ViewTimeline: progress through the cover range",
-                   "[Animation][ViewTimeline]")
+  TEST_CASE("ViewTimeline: progress through the cover range", "[Animation][ViewTimeline]")
   {
     AnimationPageFixture fixture {SubjectMarkup};
     auto timeline = CreateTimeline(fixture);
@@ -59,8 +58,7 @@ namespace krys::web::tests
     timeline->DetachFromDocument();
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ViewTimeline: named timeline ranges",
-                   "[Animation][ViewTimeline]")
+  TEST_CASE("ViewTimeline: named timeline ranges", "[Animation][ViewTimeline]")
   {
     AnimationPageFixture fixture {SubjectMarkup};
     auto timeline = CreateTimeline(fixture);
@@ -87,7 +85,7 @@ namespace krys::web::tests
     timeline->DetachFromDocument();
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ViewTimeline: insets", "[Animation][ViewTimeline]")
+  TEST_CASE("ViewTimeline: insets", "[Animation][ViewTimeline]")
   {
     AnimationPageFixture fixture {SubjectMarkup};
 
@@ -126,8 +124,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ViewTimeline: keyframes in named timeline ranges",
-                   "[Animation][ViewTimeline]")
+  TEST_CASE("ViewTimeline: keyframes in named timeline ranges", "[Animation][ViewTimeline]")
   {
     AnimationPageFixture fixture {SubjectMarkup};
     auto timeline = CreateTimeline(fixture);

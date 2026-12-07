@@ -15,7 +15,7 @@ namespace krys::web::svg::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGGradientElement: attributes", "[SVG][SVGGradientElement]")
+  TEST_CASE("SVGGradientElement: attributes", "[SVG][SVGGradientElement]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><svg>)html"
@@ -53,7 +53,7 @@ namespace krys::web::svg::tests
     CHECK(r.Fr().ValueAsString() == u8"0%");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGGradientElement: stops", "[SVG][SVGGradientElement]")
+  TEST_CASE("SVGGradientElement: stops", "[SVG][SVGGradientElement]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><svg><linearGradient id=g>)html"
@@ -85,8 +85,7 @@ namespace krys::web::svg::tests
     CHECK(stops[3].Offset == 1);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGGradientElement: collected attributes",
-                   "[SVG][SVGGradientElement]")
+  TEST_CASE("SVGGradientElement: collected attributes", "[SVG][SVGGradientElement]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><svg><defs>)html"
@@ -115,7 +114,7 @@ namespace krys::web::svg::tests
     CHECK(linear.Stops().size() == 1);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGPatternElement: attributes", "[SVG][SVGPatternElement]")
+  TEST_CASE("SVGPatternElement: attributes", "[SVG][SVGPatternElement]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><svg>)html"

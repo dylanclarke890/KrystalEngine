@@ -7,8 +7,7 @@ namespace krys::web::layout::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "InlineContentConstrainer: text-wrap: balance",
-                   "[Layout][InlineContentConstrainer]")
+  TEST_CASE("InlineContentConstrainer: text-wrap: balance", "[Layout][InlineContentConstrainer]")
   {
     ResolverFixture fixture {AhemDocument(
       u8"div { width: 100px } .b { text-wrap: balance } #f { float: left; width: 10px; height: 10px }",
@@ -52,8 +51,7 @@ layer at (0,0) size 800x110
 )");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "InlineContentConstrainer: text-wrap: pretty",
-                   "[Layout][InlineContentConstrainer]")
+  TEST_CASE("InlineContentConstrainer: text-wrap: pretty", "[Layout][InlineContentConstrainer]")
   {
     ResolverFixture fixture {
       AhemDocument(u8"div { width: 100px } #p { text-wrap: pretty }",

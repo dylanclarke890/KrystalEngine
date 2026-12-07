@@ -49,7 +49,7 @@ namespace krys::web
 
     /// @brief Reifies a `perspective()` function.
     KRYS_NODISCARD static ExceptionOr<Ref<CSSPerspective>>
-      Create(const css::specified::TransformFunction &function, Document &document) noexcept;
+      Create(const css::specified::TransformFunction &function) noexcept;
 
     ~CSSPerspective() noexcept override;
 

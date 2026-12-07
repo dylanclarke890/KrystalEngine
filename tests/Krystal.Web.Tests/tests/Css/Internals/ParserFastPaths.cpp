@@ -126,7 +126,7 @@ namespace krys::web::css::tests
     CHECK_FALSE(ParserFastPaths::LengthValueRangeForPropertiesSupportingSimpleLengths(PropertyId::Color));
   }
 
-  TEST_CASE_METHOD(ValueFixture, "ParserFastPaths::MaybeParseValue", "[CSS][Parser][FastPaths]")
+  TEST_CASE("ParserFastPaths::MaybeParseValue", "[CSS][Parser][FastPaths]")
   {
     ParserContext context {ParserMode::HTMLStandard};
     auto parse = [&](PropertyId property, utf8_stringview css, RuleType rule = RuleType::Style)

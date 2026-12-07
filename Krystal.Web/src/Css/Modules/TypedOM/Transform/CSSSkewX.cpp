@@ -50,10 +50,9 @@ namespace krys::web
     return AdoptRef(*new CSSSkewX(krys::move(ax)));
   }
 
-  ExceptionOr<Ref<CSSSkewX>> CSSSkewX::Create(const css::specified::TransformFunction &function,
-                                              Document &document) noexcept
+  ExceptionOr<Ref<CSSSkewX>> CSSSkewX::Create(const css::specified::TransformFunction &function) noexcept
   {
-    auto reified = ReifyArguments(function, document);
+    auto reified = ReifyArguments(function);
     if (reified.HasException())
     {
       return reified.ReleaseException();

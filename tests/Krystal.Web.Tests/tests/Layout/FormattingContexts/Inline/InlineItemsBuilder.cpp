@@ -75,8 +75,7 @@ namespace krys::web::tests
     constexpr text::BidiLevel Opaque = layout::InlineItem::OpaqueBidiLevel;
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "InlineItemsBuilder: items",
-                   "[Layout][Inline][InlineItemsBuilder]")
+  TEST_CASE("InlineItemsBuilder: items", "[Layout][Inline][InlineItemsBuilder]")
   {
     RegisterAhem();
     layout::TextBreakingPositionCache::Singleton().Clear();
@@ -219,8 +218,7 @@ b	c  d</div>
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "InlineItemsBuilder: bidi",
-                   "[Layout][Inline][InlineItemsBuilder]")
+  TEST_CASE("InlineItemsBuilder: bidi", "[Layout][Inline][InlineItemsBuilder]")
   {
     RegisterAhem();
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
@@ -315,8 +313,7 @@ b	c  d</div>
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "InlineItemsBuilder: text spacing",
-                   "[Layout][Inline][InlineItemsBuilder]")
+  TEST_CASE("InlineItemsBuilder: text spacing", "[Layout][Inline][InlineItemsBuilder]")
   {
     RegisterAhem();
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
@@ -366,8 +363,7 @@ b	c  d</div>
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "InlineItemsBuilder: breaking position cache",
-                   "[Layout][Inline][InlineItemsBuilder]")
+  TEST_CASE("InlineItemsBuilder: breaking position cache", "[Layout][Inline][InlineItemsBuilder]")
   {
     RegisterAhem();
     auto &breakingPositionCache = layout::TextBreakingPositionCache::Singleton();

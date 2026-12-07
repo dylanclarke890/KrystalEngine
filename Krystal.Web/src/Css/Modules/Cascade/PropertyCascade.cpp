@@ -30,7 +30,6 @@
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include <algorithm>
 
 namespace krys::web::style

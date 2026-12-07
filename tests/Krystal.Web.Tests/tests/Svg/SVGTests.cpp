@@ -8,7 +8,7 @@ namespace krys::web::svg::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGTests: conditional processing", "[SVG][SVGTests]")
+  TEST_CASE("SVGTests: conditional processing", "[SVG][SVGTests]")
   {
     auto document = ResolverFixture::Parse(u8"<svg id=root></svg>");
     auto element = CreateTestSVGElement(*document);

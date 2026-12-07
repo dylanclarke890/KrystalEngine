@@ -10,8 +10,7 @@
 
 namespace krys::web::style::tests
 {
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ClassChangeInvalidation: class changes",
-                   "[Style][Invalidation]")
+  TEST_CASE("ClassChangeInvalidation: class changes", "[Style][Invalidation]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       .x .c { color: rgb(0, 0, 255) }
@@ -66,7 +65,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "IdChangeInvalidation: ID changes", "[Style][Invalidation]")
+  TEST_CASE("IdChangeInvalidation: ID changes", "[Style][Invalidation]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       #a { color: rgb(0, 0, 255) }
@@ -100,8 +99,7 @@ namespace krys::web::style::tests
     CHECK(d.StyleValidity() == Validity::Valid);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "AttributeChangeInvalidation: attribute changes",
-                   "[Style][Invalidation]")
+  TEST_CASE("AttributeChangeInvalidation: attribute changes", "[Style][Invalidation]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       [data-v="1"] ~ p { color: rgb(0, 0, 255) }

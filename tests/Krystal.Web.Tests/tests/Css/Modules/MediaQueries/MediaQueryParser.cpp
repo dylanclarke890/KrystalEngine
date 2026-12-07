@@ -49,7 +49,7 @@ namespace krys::web::css::tests
   }
 
   // Cases from WPT css/mediaqueries/match-media-parsing.html.
-  TEST_CASE_METHOD(ValueFixture, "MediaQueryParser: list parsing", "[CSS][Queries][MediaQueryParser]")
+  TEST_CASE("MediaQueryParser: list parsing", "[CSS][Queries][MediaQueryParser]")
   {
     CHECK(Roundtrip(u8"").empty());
     CHECK(Roundtrip(u8" ").empty());
@@ -78,7 +78,7 @@ namespace krys::web::css::tests
   }
 
   // Cases from WPT css/mediaqueries/match-media-parsing.html.
-  TEST_CASE_METHOD(ValueFixture, "MediaQueryParser: resolution", "[CSS][Queries][MediaQueryParser]")
+  TEST_CASE("MediaQueryParser: resolution", "[CSS][Queries][MediaQueryParser]")
   {
     CHECK(Roundtrip(u8"(min-resolution: 1x)") == "(min-resolution: 1x)");
     CHECK(Roundtrip(u8"(min-resolution: calc(1x))") == "(min-resolution: calc(1dppx))");
@@ -95,8 +95,7 @@ namespace krys::web::css::tests
     CHECK(Roundtrip(u8"(resolution: calc(6x / 2))") == "(resolution: calc(3dppx))");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "MediaQueryParser: media types and prefixes",
-                   "[CSS][Queries][MediaQueryParser]")
+  TEST_CASE("MediaQueryParser: media types and prefixes", "[CSS][Queries][MediaQueryParser]")
   {
     CHECK(Roundtrip(u8"screen") == "screen");
     CHECK(Roundtrip(u8"SCREEN") == "screen");
@@ -134,7 +133,7 @@ namespace krys::web::css::tests
     CHECK(Roundtrip(u8"screen, 1px, print") == "screen, not all, print");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "MediaQueryParser: conditions", "[CSS][Queries][MediaQueryParser]")
+  TEST_CASE("MediaQueryParser: conditions", "[CSS][Queries][MediaQueryParser]")
   {
     CHECK(Roundtrip(u8"(color) and (hover)") == "(color) and (hover)");
     CHECK(Roundtrip(u8"(color) or (hover)") == "(color) or (hover)");
@@ -152,8 +151,7 @@ namespace krys::web::css::tests
     CHECK(Roundtrip(u8"(color) xor (hover)") == "not all");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "MediaQueryParser: plain and boolean features",
-                   "[CSS][Queries][MediaQueryParser]")
+  TEST_CASE("MediaQueryParser: plain and boolean features", "[CSS][Queries][MediaQueryParser]")
   {
     CHECK(Roundtrip(u8"(min-width: 100px)") == "(min-width: 100px)");
     CHECK(Roundtrip(u8"(MIN-WIDTH:100PX)") == "(min-width: 100px)");
@@ -186,7 +184,7 @@ namespace krys::web::css::tests
     CHECK_FALSE(feature->RightComparison);
   }
 
-  TEST_CASE_METHOD(ValueFixture, "MediaQueryParser: range features", "[CSS][Queries][MediaQueryParser]")
+  TEST_CASE("MediaQueryParser: range features", "[CSS][Queries][MediaQueryParser]")
   {
     CHECK(Roundtrip(u8"(width >= 100px)") == "(width >= 100px)");
     CHECK(Roundtrip(u8"(width>100px)") == "(width > 100px)");
@@ -218,7 +216,7 @@ namespace krys::web::css::tests
     CHECK(Roundtrip(u8"(100px < width > 200px)") == "(100px < width > 200px)");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "MediaQueryParser: schema validation", "[CSS][Queries][MediaQueryParser]")
+  TEST_CASE("MediaQueryParser: schema validation", "[CSS][Queries][MediaQueryParser]")
   {
     CHECK(IsKnownFeature(u8"(width: 100px)"));
     CHECK(IsKnownFeature(u8"(width: 0)"));
@@ -266,7 +264,7 @@ namespace krys::web::css::tests
     CHECK(Roundtrip(u8"(aspect-ratio: 1/3)") == "(aspect-ratio: 1 / 3)");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "MediaQueryParser: general enclosed", "[CSS][Queries][MediaQueryParser]")
+  TEST_CASE("MediaQueryParser: general enclosed", "[CSS][Queries][MediaQueryParser]")
   {
     CHECK(Roundtrip(u8"(asdf)") == "(asdf)");
     CHECK(Roundtrip(u8"(asdf: 1px)") == "(asdf: 1px)");
@@ -284,7 +282,7 @@ namespace krys::web::css::tests
     CHECK(ToNarrow(enclosed->Text) == "bar baz");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "MediaQueryParser: ParseCondition", "[CSS][Queries][MediaQueryParser]")
+  TEST_CASE("MediaQueryParser: ParseCondition", "[CSS][Queries][MediaQueryParser]")
   {
     auto parseCondition = [](utf8_stringview text) -> Maybe<std::string>
     {
@@ -348,7 +346,7 @@ namespace krys::web::css::tests
     CHECK_FALSE(std::ranges::contains(colorScheme.ValueIdentifiers, ValueId::None));
   }
 
-  TEST_CASE_METHOD(ValueFixture, "MediaQuery: TraverseFeatures", "[CSS][Queries][MediaQuery]")
+  TEST_CASE("MediaQuery: TraverseFeatures", "[CSS][Queries][MediaQuery]")
   {
     auto list = ParseMediaQueries(u8"screen and ((width > 1px) or (asdf)), (hover)");
     List<std::string> names;

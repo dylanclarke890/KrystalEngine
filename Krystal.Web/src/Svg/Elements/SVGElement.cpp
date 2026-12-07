@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
+#include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/Css/Internals/ResolvedStyle.hpp"
 #include "Krystal.Web/Css/Internals/Resolver.hpp"

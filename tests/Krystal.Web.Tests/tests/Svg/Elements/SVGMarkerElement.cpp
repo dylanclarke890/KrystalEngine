@@ -11,7 +11,7 @@ namespace krys::web::svg::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGMarkerElement: attributes", "[SVG][SVGMarkerElement]")
+  TEST_CASE("SVGMarkerElement: attributes", "[SVG][SVGMarkerElement]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><svg><marker id=defaults /><marker id=k refX=1 refY=2 markerWidth=5 markerHeight=6 markerUnits=userSpaceOnUse orient=45deg />)html"
@@ -42,7 +42,7 @@ namespace krys::web::svg::tests
     CHECK(invalid.OrientAngle().Value() == 0);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGMarkerElement: orient", "[SVG][SVGMarkerElement]")
+  TEST_CASE("SVGMarkerElement: orient", "[SVG][SVGMarkerElement]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><svg><marker id=k /></svg>)html"};
     auto &k = ById<SVGMarkerElement>(*fixture.Document, u8"k");
@@ -64,8 +64,7 @@ namespace krys::web::svg::tests
     CHECK(k.OrientAngle().Value() == 30);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGMarkerElement: the view box transform",
-                   "[SVG][SVGMarkerElement]")
+  TEST_CASE("SVGMarkerElement: the view box transform", "[SVG][SVGMarkerElement]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><svg><marker id=k viewBox="0 0 2 4" /></svg>)html"};
     auto &k = ById<SVGMarkerElement>(*fixture.Document, u8"k");
@@ -74,8 +73,7 @@ namespace krys::web::svg::tests
     CHECK(k.ViewBoxToViewTransform(4, 4) == AffineTransform(1, 0, 0, 1, 1, 0));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGClipPathElement and SVGMaskElement: attributes",
-                   "[SVG][SVGClipPathElement][SVGMaskElement]")
+  TEST_CASE("SVGClipPathElement and SVGMaskElement: attributes", "[SVG][SVGClipPathElement][SVGMaskElement]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><svg><clipPath id=c /><clipPath id=bbox clipPathUnits=objectBoundingBox />)html"

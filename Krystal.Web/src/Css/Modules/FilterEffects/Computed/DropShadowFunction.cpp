@@ -32,7 +32,6 @@
 #include "Krystal.Web/Css/Modules/FilterEffects/Specified/DropShadowFunction.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 
 namespace krys::web::style

@@ -16,7 +16,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CustomPropertyValue::Create", "[CSS][Values][CustomPropertyValue]")
+  TEST_CASE("CustomPropertyValue::Create", "[CSS][Values][CustomPropertyValue]")
   {
     SECTION("CreateEmpty")
     {
@@ -65,7 +65,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CustomPropertyValue serialisation", "[CSS][Values][CustomPropertyValue]")
+  TEST_CASE("CustomPropertyValue serialisation", "[CSS][Values][CustomPropertyValue]")
   {
     // Only the value is serialised, not the name.
     CHECK(CssText(*CustomPropertyValue::CreateEmpty(Name())).empty());
@@ -84,7 +84,7 @@ namespace krys::web::css::tests
           == "revert-layer");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CustomPropertyValue::IsCurrentColor", "[CSS][Values][CustomPropertyValue]")
+  TEST_CASE("CustomPropertyValue::IsCurrentColor", "[CSS][Values][CustomPropertyValue]")
   {
     CHECK(CustomPropertyValue::CreateSyntaxAll(Name(), MakeVariableData(u8"currentcolor"))->IsCurrentColor());
     CHECK(
@@ -99,8 +99,7 @@ namespace krys::web::css::tests
       CustomPropertyValue::CreateUnresolved(Name(), MakeVariableReference(u8"var(--y)"))->IsCurrentColor());
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CustomPropertyValue equality and hashing",
-                   "[CSS][Values][CustomPropertyValue]")
+  TEST_CASE("CustomPropertyValue equality and hashing", "[CSS][Values][CustomPropertyValue]")
   {
     SECTION("Data")
     {
@@ -140,7 +139,7 @@ namespace krys::web::css::tests
     CHECK_FALSE(CustomPropertyValue::CreateEmpty(Name())->AddHash(seed));
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CustomPropertyValue visitation", "[CSS][Values][CustomPropertyValue]")
+  TEST_CASE("CustomPropertyValue visitation", "[CSS][Values][CustomPropertyValue]")
   {
     // Only a variable reference is a child value.
     auto reference = MakeVariableReference(u8"var(--y)");

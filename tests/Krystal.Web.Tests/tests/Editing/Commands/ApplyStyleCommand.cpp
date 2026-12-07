@@ -5,8 +5,7 @@
 
 namespace krys::web::tests
 {
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ApplyStyleCommand: styling the selection",
-                   "[Editing][ApplyStyleCommand]")
+  TEST_CASE("ApplyStyleCommand: styling the selection", "[Editing][ApplyStyleCommand]")
   {
     EditorFixture fixture(u8"<div id=e contenteditable>abc</div>");
     auto &root = fixture.ById(u8"e");
@@ -67,8 +66,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ApplyStyleCommand: text decorations in inline styles",
-                   "[Editing][ApplyStyleCommand]")
+  TEST_CASE("ApplyStyleCommand: text decorations in inline styles", "[Editing][ApplyStyleCommand]")
   {
     EditorFixture fixture(u8"<div id=e contenteditable><span id=s style=\"text-decoration: underline "
                           u8"line-through\">abc</span></div>");

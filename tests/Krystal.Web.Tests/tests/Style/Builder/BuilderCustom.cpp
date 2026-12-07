@@ -7,7 +7,7 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderGenerated.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Values/KeywordValue.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style::tests
@@ -32,13 +32,13 @@ namespace krys::web::style::tests
 
       void ApplyInitial(PropertyId property) noexcept
       {
-        auto value = css::PrimitiveValue::Create(css::ValueId::Initial);
+        auto value = css::KeywordValue::Create(css::ValueId::Initial);
         Apply(property, *value, ApplyValueType::Initial);
       }
 
       void ApplyInherit(PropertyId property) noexcept
       {
-        auto value = css::PrimitiveValue::Create(css::ValueId::Inherit);
+        auto value = css::KeywordValue::Create(css::ValueId::Inherit);
         Apply(property, *value, ApplyValueType::Inherit);
       }
 

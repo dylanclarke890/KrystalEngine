@@ -44,8 +44,7 @@ namespace krys::web::tests
     CHECK(MathVariantMapCodePoint(U'a', MathVariant::Looped) == U'a');
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderText: text-transform: math-auto",
-                   "[Rendering][RenderText][MathML]")
+  TEST_CASE("RenderText: text-transform: math-auto", "[Rendering][RenderText][MathML]")
   {
     PaintFixture fixture {u8"<!DOCTYPE html><math><mi id=x>x</mi><mi id=sin>sin</mi><mi id=normal "
                           u8"mathvariant=normal>x</mi><mn id=n>x</mn></math>"

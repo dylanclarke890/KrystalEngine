@@ -8,7 +8,7 @@
 
 namespace krys::web::css::tests
 {
-  TEST_CASE_METHOD(ValueFixture, "PositionTryRule", "[CSS][Rules][PositionTryRule]")
+  TEST_CASE("PositionTryRule", "[CSS][Rules][PositionTryRule]")
   {
     auto rule = PositionTryRule::Create(u8"--flip", ImmutableDeclarations(u8"top: 1px"));
     CHECK(rule->Type() == RuleType::PositionTry);
@@ -26,7 +26,7 @@ namespace krys::web::css::tests
     CHECK(rule->Properties().IsMutable());
   }
 
-  TEST_CASE_METHOD(ValueFixture, "FunctionRule", "[CSS][Rules][FunctionRule]")
+  TEST_CASE("FunctionRule", "[CSS][Rules][FunctionRule]")
   {
     auto body = FunctionDeclarationsRule::Create(ParseDeclarations(u8"--x: 1px")->ImmutableCopyIfNeeded());
     CHECK(body->Type() == RuleType::FunctionDeclarations);
@@ -52,7 +52,7 @@ namespace krys::web::css::tests
     CHECK(copy->Parameters().size() == 1);
   }
 
-  TEST_CASE_METHOD(ValueFixture, "ImportRule", "[CSS][Rules][ImportRule]")
+  TEST_CASE("ImportRule", "[CSS][Rules][ImportRule]")
   {
     auto rule =
       ImportRule::Create(u8"a.css", mq::MediaQueryParser::Parse(u8"print", StrictParserContext()),

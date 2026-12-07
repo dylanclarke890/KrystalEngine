@@ -38,7 +38,6 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"

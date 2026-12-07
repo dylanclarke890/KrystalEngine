@@ -30,7 +30,6 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Ratio.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 
 namespace krys::web::css::parse_property
 {

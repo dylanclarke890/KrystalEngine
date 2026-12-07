@@ -11,7 +11,7 @@ namespace krys::web::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderObject: geometry mapping", "[Rendering][RenderObject]")
+  TEST_CASE("RenderObject: geometry mapping", "[Rendering][RenderObject]")
   {
     ResolverFixture fixture {layout::tests::AhemDocument(
       u8R"(

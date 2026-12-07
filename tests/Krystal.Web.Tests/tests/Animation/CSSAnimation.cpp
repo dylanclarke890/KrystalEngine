@@ -51,8 +51,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "CSSAnimation: an animation from @keyframes",
-                   "[Animation][CSSAnimation]")
+  TEST_CASE("CSSAnimation: an animation from @keyframes", "[Animation][CSSAnimation]")
   {
     CSSAnimationFixture fixture {FadingBox(u8"fade 1s linear")};
     auto &animation = fixture.OnlyAnimation(u8"box");
@@ -80,9 +79,8 @@ namespace krys::web::tests
     CHECK(fixture.Opacity(u8"box") == 1.0f);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "CSSAnimation: keyframes in a named timeline range are ignored without a view timeline",
-                   "[Animation][CSSAnimation][scroll-animations:named-range-keyframes]")
+  TEST_CASE("CSSAnimation: keyframes in a named timeline range are ignored without a view timeline",
+            "[Animation][CSSAnimation][scroll-animations:named-range-keyframes]")
   {
     // As Chrome: the range keyframes have no computed offset, and the others animate as if they were alone.
     CSSAnimationFixture fixture {
@@ -110,7 +108,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "CSSAnimation: animation events", "[Animation][CSSAnimation]")
+  TEST_CASE("CSSAnimation: animation events", "[Animation][CSSAnimation]")
   {
     // The animation starts in the rendering update after its style is resolved, so the listener is added
     // first.
@@ -133,8 +131,7 @@ namespace krys::web::tests
           == List<std::string> {"animationstart fade", "animationiteration fade", "animationend fade"});
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture,
+  TEST_CASE(
     "CSSAnimation: an animation that changes no style wakes for its iterations if they're listened for",
     "[Animation][CSSAnimation]")
   {
@@ -164,7 +161,7 @@ namespace krys::web::tests
     CHECK(animation.TimeToNextTick().count() == Catch::Approx(0.75));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "CSSAnimation: timing properties", "[Animation][CSSAnimation]")
+  TEST_CASE("CSSAnimation: timing properties", "[Animation][CSSAnimation]")
   {
     SECTION("iteration count and direction")
     {
@@ -234,7 +231,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "CSSAnimation: the play state", "[Animation][CSSAnimation]")
+  TEST_CASE("CSSAnimation: the play state", "[Animation][CSSAnimation]")
   {
     CSSAnimationFixture fixture {FadingBox(u8"fade 1s linear paused")};
     auto &animation = fixture.OnlyAnimation(u8"box");
@@ -251,8 +248,7 @@ namespace krys::web::tests
     CHECK(fixture.Opacity(u8"box") == Catch::Approx(0.25f));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "CSSAnimation: changing animation-name",
-                   "[Animation][CSSAnimation]")
+  TEST_CASE("CSSAnimation: changing animation-name", "[Animation][CSSAnimation]")
   {
     CSSAnimationFixture fixture {u8"<!DOCTYPE html><style>@keyframes fade{from{opacity:0}to{opacity:1}}"
                                  u8"@keyframes dim{from{opacity:1}to{opacity:0}}#box{animation:fade 1s "
@@ -310,8 +306,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "CSSAnimation: @keyframes rules changing",
-                   "[Animation][CSSAnimation]")
+  TEST_CASE("CSSAnimation: @keyframes rules changing", "[Animation][CSSAnimation]")
   {
     CSSAnimationFixture fixture {u8"<!DOCTYPE html><style id=sheet></style><style>#box{animation:fade 1s "
                                  u8"linear}</style><div id=box></div>"};
@@ -341,8 +336,7 @@ namespace krys::web::tests
     CHECK(fixture.Opacity(u8"box") == Catch::Approx(0.25f));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "CSSAnimation: transitions and animations together",
-                   "[Animation][CSSAnimation]")
+  TEST_CASE("CSSAnimation: transitions and animations together", "[Animation][CSSAnimation]")
   {
     CSSAnimationFixture fixture {
       u8"<!DOCTYPE html><style>@keyframes grow{from{width:10px}to{width:20px}}"
@@ -360,9 +354,7 @@ namespace krys::web::tests
     CHECK(stack->SortedEffects()[1]->Animation()->IsCSSAnimation());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "CSSAnimation: properties C++ overrides stop following the style",
-                   "[Animation][CSSAnimation]")
+  TEST_CASE("CSSAnimation: properties C++ overrides stop following the style", "[Animation][CSSAnimation]")
   {
     CSSAnimationFixture fixture {FadingBox(u8"fade 1s linear")};
     auto &animation = fixture.OnlyAnimation(u8"box");
@@ -409,8 +401,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "CSSAnimation: a select's ::picker-icon and ::checkmark",
-                   "[Animation][CSSAnimation]")
+  TEST_CASE("CSSAnimation: a select's ::picker-icon and ::checkmark", "[Animation][CSSAnimation]")
   {
     constexpr auto styles = u8"<!DOCTYPE html><style>@keyframes "
                             u8"hold{from,to{opacity:.25}}select,::picker(select){appearance:base-select}";

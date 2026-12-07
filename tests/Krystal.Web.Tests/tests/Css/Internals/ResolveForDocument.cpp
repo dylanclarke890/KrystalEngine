@@ -6,7 +6,7 @@
 
 namespace krys::web::style::tests
 {
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ResolveForDocument", "[Style][ResolveForDocument]")
+  TEST_CASE("ResolveForDocument", "[Style][ResolveForDocument]")
   {
     auto document = CreateRef<HTMLDocument>();
     auto style = ResolveForDocument(*document);

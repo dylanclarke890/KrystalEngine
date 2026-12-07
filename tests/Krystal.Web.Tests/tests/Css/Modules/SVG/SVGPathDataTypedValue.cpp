@@ -21,14 +21,14 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<SVGPathData>::Create", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<SVGPathData>::Create", "[CSS][Values][TypedValue]")
   {
     auto value = TypedSVGPathDataOf(TypedPathFunction(u8"M 0 0 L 10 10"));
     CHECK(Is<TypedSVGPathData>(*value));
     CHECK(value->Get() == css::specified::SVGPathData {TypedPathFunction(u8"M 0 0 L 10 10")});
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<SVGPathData> serialisation", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<SVGPathData> serialisation", "[CSS][Values][TypedValue]")
   {
     CHECK(CssText(*TypedSVGPathDataOf(TypedPathFunction(u8"M 0 0 L 10 10"))) == "path(\"M 0 0 L 10 10\")");
     CHECK(CssText(*TypedSVGPathDataOf(TypedPathFunction(u8"M0,0l10-10z"))) == "path(\"M 0 0 l 10 -10 Z\")");
@@ -37,7 +37,7 @@ namespace krys::web::css::tests
           == "path(evenodd, \"M 0 0\")");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<SVGPathData> equality and hashing", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<SVGPathData> equality and hashing", "[CSS][Values][TypedValue]")
   {
     auto a = TypedSVGPathDataOf(TypedPathFunction(u8"M 0 0 L 10 10"));
     auto b = TypedSVGPathDataOf(TypedPathFunction(u8"M0,0L10,10"));
@@ -57,7 +57,7 @@ namespace krys::web::css::tests
     CHECK(seed == otherSeed);
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<SVGPathData> visitation", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<SVGPathData> visitation", "[CSS][Values][TypedValue]")
   {
     auto value = TypedSVGPathDataOf(TypedPathFunction(u8"M 0 0 L 1 1"));
     CHECK(Children(*value).empty());

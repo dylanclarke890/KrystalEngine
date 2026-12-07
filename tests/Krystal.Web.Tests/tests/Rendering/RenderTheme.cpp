@@ -242,8 +242,7 @@ namespace krys::web::tests
     CHECK(painted.find(u8"(type button)") == painted.rfind(u8"(type button)"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderTheme::PlatformColorsDidChange: every page restyles",
-                   "[Rendering][RenderTheme]")
+  TEST_CASE("RenderTheme::PlatformColorsDidChange: every page restyles", "[Rendering][RenderTheme]")
   {
     PaintFixture first(u8"<!DOCTYPE html><p>One");
     PaintFixture second(u8"<!DOCTYPE html><p>Two");

@@ -30,7 +30,6 @@
 #include "Krystal.Web/Css/Modules/ColorHDR/Specified/DynamicRangeLimit.hpp"
 #include "Krystal.Web/Css/Modules/ColorHDR/Specified/DynamicRangeLimitMix.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/PlatformDynamicRangeLimit.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"

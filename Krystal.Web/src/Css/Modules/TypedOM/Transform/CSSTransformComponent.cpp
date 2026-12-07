@@ -42,18 +42,16 @@ namespace krys::web
   }
 
   ExceptionOr<List<Ref<CSSNumericValue>>>
-    CSSTransformComponent::ReifyArguments(const css::specified::TransformFunction &function,
-                                          Document &document) noexcept
+    CSSTransformComponent::ReifyArguments(const css::specified::TransformFunction &function) noexcept
   {
     List<Ref<CSSNumericValue>> arguments;
     bool areNumeric = true;
     auto reify = [&](const auto &argument)
     {
       auto number = css::detail::TypedNumber(argument);
-      auto value = number ? CSSStyleValueFactory::ReifyValue(document, *number, {})
-                          : ExceptionOr<Ref<CSSStyleValue>> {Exception {ExceptionCode::TypeError}};
-      auto styleValue = value.HasException() ? nullptr : RefPtr<CSSStyleValue> {value.ReleaseValue()};
-      auto *numericValue = DynamicDowncast<CSSNumericValue>(styleValue.get());
+      auto value = number ? CSSStyleValueFactory::ReifyNumber(*number)
+                          : ExceptionOr<RefPtr<CSSNumericValue>> {RefPtr<CSSNumericValue> {}};
+      auto numericValue = value.HasException() ? nullptr : value.ReleaseValue();
       if (!numericValue)
       {
         areNumeric = false;

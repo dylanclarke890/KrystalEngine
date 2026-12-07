@@ -30,7 +30,6 @@
 
 namespace krys::web::css
 {
-  class PrimitiveValue;
   class TokenRange;
 
   // MARK: <string>
@@ -39,7 +38,5 @@ namespace krys::web::css
   namespace parse_property
   {
     KRYS_NODISCARD CSSOMStringView ConsumeStringRaw(TokenRange &tokens) noexcept;
-
-    KRYS_NODISCARD RefPtr<PrimitiveValue> ConsumeString(TokenRange &tokens) noexcept;
   }
 }

@@ -29,8 +29,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGRoot: the render tree",
-                   "[Rendering][SVG][LegacyRenderSVGRoot]")
+  TEST_CASE("LegacyRenderSVGRoot: the render tree", "[Rendering][SVG][LegacyRenderSVGRoot]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body style="margin: 0"><svg width=200 height=100 viewBox="0 0 100 50">)html"
@@ -72,8 +71,7 @@ layer at (0,0) size 800x104
     CHECK(first->Renderer() != nullptr);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGRoot: size and view box",
-                   "[Rendering][SVG][LegacyRenderSVGRoot]")
+  TEST_CASE("LegacyRenderSVGRoot: size and view box", "[Rendering][SVG][LegacyRenderSVGRoot]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body style="margin: 0">)html"
@@ -115,8 +113,7 @@ layer at (0,0) size 800x104
     CHECK(b.LocalToBorderBoxTransform() == AffineTransform(1, 0, 0, 1, 7, 8));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGRoot: hit testing",
-                   "[Rendering][SVG][LegacyRenderSVGRoot]")
+  TEST_CASE("LegacyRenderSVGRoot: hit testing", "[Rendering][SVG][LegacyRenderSVGRoot]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body style="margin: 0"><svg id=s width=200 height=100><g/></svg>)html"
@@ -131,8 +128,7 @@ layer at (0,0) size 800x104
     CHECK(fixture.Document->ElementFromPoint(250, 50).get() != &SvgById(*fixture.Document, u8"n"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGRoot: the document element",
-                   "[Rendering][SVG][LegacyRenderSVGRoot]")
+  TEST_CASE("LegacyRenderSVGRoot: the document element", "[Rendering][SVG][LegacyRenderSVGRoot]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html>)html"};
     auto svg = fixture.Document->CreateElementNS(infra::namespaces::SVG, u8"svg").ReleaseValue();
@@ -149,8 +145,7 @@ layer at (0,0) size 800x104
     CHECK(root.Size() == LayoutSize(400, 300));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGRoot: a clipped document element",
-                   "[Rendering][SVG][LegacyRenderSVGRoot]")
+  TEST_CASE("LegacyRenderSVGRoot: a clipped document element", "[Rendering][SVG][LegacyRenderSVGRoot]")
   {
     PaintFixture fixture {u8R"html(<!DOCTYPE html>)html"};
     auto svg = fixture.Document->CreateElementNS(infra::namespaces::SVG, u8"svg").ReleaseValue();

@@ -21,7 +21,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<TextShadowProperty>::Create", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<TextShadowProperty>::Create", "[CSS][Values][TypedValue]")
   {
     css::specified::TextShadowProperty shadow {
       css::specified::TextShadowProperty::List {TypedTextShadowFullTextShadow()}};
@@ -30,7 +30,7 @@ namespace krys::web::css::tests
     CHECK(value->Get() == shadow);
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<TextShadowProperty> serialisation", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<TextShadowProperty> serialisation", "[CSS][Values][TypedValue]")
   {
     CHECK(CssText(*TypedTextShadowProperty::Create(css::specified::TextShadowProperty {keywords::None {}}))
           == "none");
@@ -42,7 +42,7 @@ namespace krys::web::css::tests
           == "blue 1px -2px 3px, 0px 0px");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<TextShadowProperty> equality", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<TextShadowProperty> equality", "[CSS][Values][TypedValue]")
   {
     auto a = TypedTextShadowProperty::Create(css::specified::TextShadowProperty {
       css::specified::TextShadowProperty::List {TypedTextShadowFullTextShadow()}});
@@ -59,8 +59,7 @@ namespace krys::web::css::tests
                 == *TypedTextShadowProperty::Create(css::specified::TextShadowProperty {keywords::None {}}));
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<TextShadowProperty> has no children",
-                   "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<TextShadowProperty> has no children", "[CSS][Values][TypedValue]")
   {
     CHECK(Children(*TypedTextShadowProperty::Create(css::specified::TextShadowProperty {
                      css::specified::TextShadowProperty::List {TypedTextShadowFullTextShadow()}}))

@@ -20,11 +20,10 @@ namespace krys::web::style::tests
 
   namespace
   {
-    const Colour Blue {Colour::blue};
     const Colour Red {Colour::red};
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "TreeResolver: resolves a document", "[Style][TreeResolver]")
+  TEST_CASE("TreeResolver: resolves a document", "[Style][TreeResolver]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       p { color: rgb(0, 0, 255) }
@@ -79,7 +78,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "TreeResolver: restyles after changes", "[Style][TreeResolver]")
+  TEST_CASE("TreeResolver: restyles after changes", "[Style][TreeResolver]")
   {
     ResolverFixture fixture {
       u8R"(<!DOCTYPE html><style>.x { color: rgb(0, 0, 255) }</style><div id=d class=x></div>)"};
@@ -144,9 +143,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "TreeResolver: font-size-adjust: from-font is inherited as a number",
-                   "[Style][TreeResolver]")
+  TEST_CASE("TreeResolver: font-size-adjust: from-font is inherited as a number", "[Style][TreeResolver]")
   {
     (void)FontDatabase::Singleton().AddFontFile(std::filesystem::path {KRYS_WEB_TESTS_DATA_DIR} / "fonts"
                                                 / "Ahem.ttf");
@@ -167,8 +164,7 @@ namespace krys::web::style::tests
     CHECK(b.GetFontCascade().PrimaryFont()->Instance().Size == Catch::Approx(20.f * *aspect / 0.8f));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "TreeResolver: the document element and body",
-                   "[Style][TreeResolver]")
+  TEST_CASE("TreeResolver: the document element and body", "[Style][TreeResolver]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><html style="font-size: 20px">
       <body text=red style="writing-mode: vertical-rl"><p id=p style="width: 2rem"></p></body></html>)"};
@@ -195,8 +191,7 @@ namespace krys::web::style::tests
           == "20px");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "TreeResolver: style relations and pseudo-elements",
-                   "[Style][TreeResolver]")
+  TEST_CASE("TreeResolver: style relations and pseudo-elements", "[Style][TreeResolver]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       li:first-child { color: rgb(0, 0, 255) }
@@ -235,7 +230,7 @@ namespace krys::web::style::tests
           == Red);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "TreeResolver: shadow trees", "[Style][TreeResolver]")
+  TEST_CASE("TreeResolver: shadow trees", "[Style][TreeResolver]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><div id=host style="color: rgb(255, 0, 0)"><span id=light></span></div>)html"};
@@ -266,7 +261,7 @@ namespace krys::web::style::tests
           == "auto");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "TreeResolver: container queries", "[Style][TreeResolver]")
+  TEST_CASE("TreeResolver: container queries", "[Style][TreeResolver]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       #c { container-type: inline-size; --x: 1 }
@@ -341,7 +336,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Update", "[Style][TreeResolver]")
+  TEST_CASE("Update", "[Style][TreeResolver]")
   {
     ResolverFixture fixture {u8"<!DOCTYPE html><div id=d><span id=s></span></div><p id=p></p>"};
     auto &document = *fixture.Document;
@@ -365,8 +360,7 @@ namespace krys::web::style::tests
     CHECK(update->ElementStyle(fixture.ById(u8"p")) == fixture.ById(u8"p").GetRenderStyle());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "TreeResolver: trigonometric functions of sibling-index() angles", "[Style][TreeResolver]")
+  TEST_CASE("TreeResolver: trigonometric functions of sibling-index() angles", "[Style][TreeResolver]")
   {
     // The angle is only known per element, so the calculation is evaluated unsimplified, in canonical
     // degrees.

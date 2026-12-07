@@ -24,6 +24,7 @@
 
 #include "Krystal.Web/Css/Modules/CSSOM/ShorthandSerialiser.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Modules/Animations/Specified/SingleAnimationName.hpp"
@@ -48,7 +49,6 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/SideValues.hpp"
 #include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
@@ -660,11 +660,6 @@ namespace krys::web::css
 
       KRYS_NODISCARD ValueId ValueIdIncludingCustomIdent(size_t index) const noexcept
       {
-        auto *value = DynamicDowncast<PrimitiveValue>(_values[index].get());
-        if (value && value->IsCustomIdent())
-        {
-          return ValueIdFromName(value->StringValue());
-        }
         if (const auto *name =
               DynamicDowncast<TypedValue<css::specified::SingleAnimationName>>(_values[index].get()))
         {
@@ -732,7 +727,7 @@ namespace krys::web::css
 
       // https://drafts.csswg.org/css-values-4/#linked-properties
 
-      SmallList<ValueListBuilder, 4> longhandItems;
+      SmallList<SmallList<Ref<Value>>, 4> longhandItems;
       for (auto longhandIndex = 0uz; longhandIndex < Length(); ++longhandIndex)
       {
         longhandItems.push_back(ListItems(LonghandValue(longhandIndex)));
@@ -761,7 +756,7 @@ namespace krys::web::css
     Maybe<CSSOMString> ShorthandSerialiser::SerialiseLayered() const noexcept
     {
       auto numLayers = 1uz;
-      SmallList<ValueListBuilder, MaxShorthandLength> longhandItems;
+      SmallList<SmallList<Ref<Value>>, MaxShorthandLength> longhandItems;
       for (auto &value : LonghandValues())
       {
         longhandItems.push_back(ListItems(value));

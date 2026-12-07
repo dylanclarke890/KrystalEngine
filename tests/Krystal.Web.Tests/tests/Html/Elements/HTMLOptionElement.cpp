@@ -6,8 +6,8 @@
 
 namespace krys::web::tests
 {
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture, "HTMLOptionElement: text, value and label",
+  TEST_CASE(
+    "HTMLOptionElement: text, value and label",
     "[HTML][HTMLOptionElement][html:get-html-aware-text-content][html:dom-option-text]"
     "[html:dom-option-value][html:attr-option-value][html:dom-option-label][html:concept-option-label]")
   {
@@ -34,9 +34,8 @@ namespace krys::web::tests
     CHECK(select.Value() == u8"Bee");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "HTMLOptionElement: Option() sets the selectedness without making the option dirty",
-                   "[HTML][HTMLOptionElement][html:dom-option]")
+  TEST_CASE("HTMLOptionElement: Option() sets the selectedness without making the option dirty",
+            "[HTML][HTMLOptionElement][html:dom-option]")
   {
     EditorFixture fixture(u8"<p></p>");
     auto created = HTMLOptionElement::CreateForLegacyFactoryFunction(*fixture.Document, u8"New",
@@ -55,9 +54,8 @@ namespace krys::web::tests
     CHECK(option->Selected());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "HTMLOptionElement: changing disabled resets its select's selectedness",
-                   "[HTML][HTMLOptionElement][html:concept-option-disabled][html:attr-option-disabled]")
+  TEST_CASE("HTMLOptionElement: changing disabled resets its select's selectedness",
+            "[HTML][HTMLOptionElement][html:concept-option-disabled][html:attr-option-disabled]")
   {
     EditorFixture fixture(u8"<select id=s><option id=a disabled>A</option></select>"
                           u8"<select><optgroup disabled><datalist><option id=d>D</option></datalist>"
@@ -72,8 +70,8 @@ namespace krys::web::tests
     CHECK(OptionById(fixture, u8"v").IsDisabledFormControl());
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture, "HTMLOptionElement: index, form and the nearest ancestor select",
+  TEST_CASE(
+    "HTMLOptionElement: index, form and the nearest ancestor select",
     "[HTML][HTMLOptionElement][html:concept-option-index][html:dom-option-index][html:dom-option-form]"
     "[html:option-element-nearest-ancestor-select][html:update-an-option's-nearest-ancestor-select]")
   {
@@ -94,9 +92,8 @@ namespace krys::web::tests
     CHECK(b.Index() == 0);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "HTMLOptionElement: options and optgroups in a disabled select are actually disabled",
-                   "[HTML][HTMLOptionElement][html:concept-element-disabled]")
+  TEST_CASE("HTMLOptionElement: options and optgroups in a disabled select are actually disabled",
+            "[HTML][HTMLOptionElement][html:concept-element-disabled]")
   {
     EditorFixture fixture(u8"<select id=s disabled><optgroup id=g><option id=o>A</option></optgroup>"
                           u8"<option id=p>B</option></select>"

@@ -10,8 +10,8 @@ namespace krys::web::tests
 
   // Ported from web-platform-tests' mathml/presentation-markup/scripts/underover-parameters-1.html and
   // underover-parameters-3.html: each font sets one MATH constant, which the gaps measure.
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMathMLUnderOver: the MATH table's parameters",
-                   "[Rendering][MathML][RenderMathMLUnderOver]")
+  TEST_CASE("RenderMathMLUnderOver: the MATH table's parameters",
+            "[Rendering][MathML][RenderMathMLUnderOver]")
   {
     SECTION("LowerLimitGapMin, under a large operator")
     {
@@ -65,8 +65,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMathMLUnderOver: limits and stretching",
-                   "[Rendering][MathML][RenderMathMLUnderOver]")
+  TEST_CASE("RenderMathMLUnderOver: limits and stretching", "[Rendering][MathML][RenderMathMLUnderOver]")
   {
     SECTION("Movable limits move to the side of the operator inline")
     {

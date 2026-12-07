@@ -156,7 +156,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Scope: active style sheets", "[Style][Scope]")
+  TEST_CASE("Scope: active style sheets", "[Style][Scope]")
   {
     RunTasks();
 
@@ -321,7 +321,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Scope: updates without a render tree", "[Style][Scope]")
+  TEST_CASE("Scope: updates without a render tree", "[Style][Scope]")
   {
     RunTasks();
 

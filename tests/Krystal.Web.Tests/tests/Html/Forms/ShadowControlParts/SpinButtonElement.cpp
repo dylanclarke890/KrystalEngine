@@ -12,8 +12,7 @@
 
 namespace krys::web::tests
 {
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SpinButtonElement: number fields step with their spin button",
-                   "[HTML][SpinButtonElement]")
+  TEST_CASE("SpinButtonElement: number fields step with their spin button", "[HTML][SpinButtonElement]")
   {
     EditorFixture fixture(u8"<style>body{margin:0}</style><input type=number id=number value=5>"
                           u8"<input id=text><input type=range id=range>");
@@ -57,9 +56,8 @@ namespace krys::web::tests
     CHECK(number.Value() == u8"4");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "SpinButtonElement: a press releases the mouse when the field's renderer goes",
-                   "[HTML][SpinButtonElement]")
+  TEST_CASE("SpinButtonElement: a press releases the mouse when the field's renderer goes",
+            "[HTML][SpinButtonElement]")
   {
     EditorFixture fixture(u8"<style>body{margin:0}input{margin:0}div{height:50px}</style>"
                           u8"<input type=number id=number value=5><div id=other></div>");
@@ -84,9 +82,7 @@ namespace krys::web::tests
     CHECK(moves->Count == 1);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "SpinButtonElement: a press releases the mouse when a popup opens",
-                   "[HTML][SpinButtonElement]")
+  TEST_CASE("SpinButtonElement: a press releases the mouse when a popup opens", "[HTML][SpinButtonElement]")
   {
     EditorFixture fixture(u8"<style>body{margin:0}input{margin:0}div{height:50px}</style>"
                           u8"<input type=number id=number value=5><div id=other></div><select id=select>"

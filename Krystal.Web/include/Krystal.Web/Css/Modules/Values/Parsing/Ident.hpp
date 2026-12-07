@@ -31,7 +31,6 @@
 #include "Krystal.Web/Css/Modules/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Token.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include <ranges>
 
 namespace krys::web::css::parse_property
@@ -50,8 +49,6 @@ namespace krys::web::css::parse_property
 
     return token.ValueId();
   }
-
-  KRYS_NODISCARD RefPtr<PrimitiveValue> ConsumeIdent(TokenRange &tokens) noexcept;
 
   inline void DiscardIdent(TokenRange &tokens) noexcept
   {
@@ -72,9 +69,6 @@ namespace krys::web::css::parse_property
 
     return ConsumeIdentRaw(tokens);
   }
-
-  KRYS_NODISCARD RefPtr<PrimitiveValue> ConsumeIdentRange(TokenRange &tokens, ValueId lower,
-                                                          ValueId upper) noexcept;
 
   template <typename... EmptyBaseCase>
   KRYS_NODISCARD bool IdentMatches(ValueId valueId) noexcept
@@ -103,20 +97,6 @@ namespace krys::web::css::parse_property
     return token.ValueId();
   }
 
-  template <ValueId... Names>
-  KRYS_NODISCARD RefPtr<PrimitiveValue> ConsumeIdent(TokenRange &tokens) noexcept
-  {
-    if (tokens.Peek().Type() != TokenType::Ident || !IdentMatches<Names...>(tokens.Peek().ValueId()))
-    {
-      return nullptr;
-    }
-
-    const auto &token = tokens.Consume();
-    tokens.DiscardWhitespace();
-
-    return PrimitiveValue::Create(token.ValueId());
-  }
-
   template <typename Predicate, typename... Args>
   KRYS_NODISCARD Maybe<ValueId> ConsumeIdentRaw(TokenRange &tokens, Predicate predicate,
                                                 Args &&...args) noexcept
@@ -130,21 +110,6 @@ namespace krys::web::css::parse_property
     }
 
     return null;
-  }
-
-  template <typename Predicate, typename... Args>
-  KRYS_NODISCARD RefPtr<PrimitiveValue> ConsumeIdent(TokenRange &tokens, Predicate predicate,
-                                                     Args &&...args) noexcept
-  {
-    if (auto keyword = tokens.Peek().ValueId(); predicate(keyword, std::forward<Args>(args)...))
-    {
-      tokens.Discard();
-      tokens.DiscardWhitespace();
-
-      return PrimitiveValue::Create(keyword);
-    }
-
-    return nullptr;
   }
 
   /// @brief Maps the next token's identifier with `mapping`, without consuming it.
@@ -189,21 +154,6 @@ namespace krys::web::css::parse_property
     return shouldLowercase ? krys::text::ToASCIILower(identifier) : CSSOMString(identifier);
   }
 
-  KRYS_NODISCARD RefPtr<PrimitiveValue> ConsumeCustomIdent(TokenRange &tokens,
-                                                           bool shouldLowercase = false) noexcept;
-
-  KRYS_NODISCARD inline RefPtr<PrimitiveValue>
-    ConsumeCustomIdentExcluding(TokenRange &tokens, std::initializer_list<const ValueId> excluding,
-                                bool shouldLowercase = false) noexcept
-  {
-    if (std::ranges::find(excluding, tokens.Peek().ValueId()) != excluding.end())
-    {
-      return nullptr;
-    }
-
-    return ConsumeCustomIdent(tokens, shouldLowercase);
-  }
-
 #pragma endregion
 
 #pragma region <dashed-ident> - https://drafts.csswg.org/css-values/#dashed-idents
@@ -222,9 +172,6 @@ namespace krys::web::css::parse_property
 
     return identifier;
   }
-
-  KRYS_NODISCARD RefPtr<PrimitiveValue> ConsumeDashedIdent(TokenRange &tokens,
-                                                           bool shouldLowercase = false) noexcept;
 
 #pragma endregion
 }

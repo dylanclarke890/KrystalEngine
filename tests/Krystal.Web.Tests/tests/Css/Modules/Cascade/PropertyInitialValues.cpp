@@ -37,7 +37,7 @@ namespace krys::web::css::tests
     CHECK(InitialValueIdForLonghand(PropertyId::Opacity) == ValueId::Invalid);
   }
 
-  TEST_CASE_METHOD(ValueFixture, "IsInitialValueForLonghand", "[CSS][Properties][PropertyInitialValues]")
+  TEST_CASE("IsInitialValueForLonghand", "[CSS][Properties][PropertyInitialValues]")
   {
     SECTION("Keywords and numbers")
     {

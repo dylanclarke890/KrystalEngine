@@ -118,7 +118,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Style offset-path: references", "[Style][Values][Motion]")
+  TEST_CASE("Style offset-path: references", "[Style][Values][Motion]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><svg><path id=p d="M10 10 L60 10" /><line id=l x1=5 x2=5 y2=20 /><g id=g /></svg>)html"

@@ -1,4 +1,4 @@
-add_executable(Krystal.Web.Tests)
+﻿add_executable(Krystal.Web.Tests)
 
 target_link_libraries(Krystal.Web.Tests
   PRIVATE
@@ -76,7 +76,6 @@ target_precompile_headers(Krystal.Web.Tests
     <Krystal.Web/Html/Parser/DocumentParser.hpp>
     <Krystal.Web/Html/Parser/CharacterReference.hpp>
     <Krystal.Web/Html/Parser/Tokenizer.hpp>
-    <Krystal.Web/Css/Values/ValuePool.hpp>
 	<Krystal.Web/Graphics/DisplayLists/DisplayList.hpp>
 	<Krystal.Web/Layout/Integration/Inline/InlineIteratorBox.hpp>
 
@@ -380,10 +379,8 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Values/Parsing/Ident.cpp
   tests/Css/Modules/Values/Parsing/List.cpp
   tests/Css/Modules/Values/Parsing/MetaConsumer.cpp
-  tests/Css/Modules/Values/Parsing/Percentage.cpp
   tests/Css/Modules/Values/Parsing/Position.cpp
   tests/Css/Modules/Values/Parsing/Primitives.cpp
-  tests/Css/Modules/Values/Parsing/PrimitiveValue.cpp
   tests/Css/Modules/Values/Parsing/Ratio.cpp
   tests/Css/Modules/Values/Parsing/String.cpp
   tests/Css/Modules/Values/Parsing/Url.cpp
@@ -426,8 +423,8 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Aggregates.cpp
   tests/Css/Values/CustomPropertyValue.cpp
   tests/Css/Values/Indirect.cpp
-  tests/Css/Values/PrimitiveValue.cpp
-  tests/Css/Values/PrimitiveValueMappings.cpp
+  tests/Css/Values/KeywordValue.cpp
+  tests/Css/Values/ValueIdMappings.cpp
   tests/Css/Values/SideValues.cpp
   tests/Css/Values/TypedValue.cpp
   tests/Css/Values/Types.cpp

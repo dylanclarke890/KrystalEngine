@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Values/KeywordValue.hpp"
 
 namespace krys::web::css
 {
@@ -64,8 +64,8 @@ namespace krys::web::css
     else
     {
       krys_debug_assert(setFromShorthand == IsSetFromShorthand::Yes);
-      AddProperty(Property(property, ShareRef(PrimitiveValue::ImplicitInitialValue()), important,
-                           IsImplicit::Yes, setFromShorthand, shorthandIndex));
+      AddProperty(Property(property, KeywordValue::ImplicitInitialValue(), important, IsImplicit::Yes,
+                           setFromShorthand, shorthandIndex));
     }
   }
 

@@ -30,8 +30,6 @@
 #include "Krystal.Web/Css/Modules/TypedOM/CSSKeywordValue.hpp"
 #include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Markup.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
 
 namespace krys::web
 {
@@ -74,13 +72,8 @@ namespace krys::web
     css::SerialiseIdentifier(_value, builder);
   }
 
-  RefPtr<css::Value> CSSKeywordValue::ToCSSValue() const noexcept
+  Maybe<CSSOMString> CSSKeywordValue::PropertyText(css::PropertyId) const noexcept
   {
-    auto keyword = css::ValueIdFromName(_value);
-    if (keyword == css::ValueId::Invalid)
-    {
-      return css::PrimitiveValue::CreateCustomIdent(_value);
-    }
-    return css::PrimitiveValue::Create(keyword);
+    return ToString();
   }
 }

@@ -26,11 +26,11 @@
 #include "Krystal.Web/Css/Modules/TypedOM/Numeric/CSSMathValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Value.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web
 {
-  RefPtr<css::Value> CSSMathValue::ToCSSValue() const noexcept
+  RefPtr<css::specified::calc::Value> CSSMathValue::ToCalcValue() const noexcept
   {
     auto node = ToCalcTreeNode();
     if (!node)
@@ -45,12 +45,17 @@ namespace krys::web
       return nullptr;
     }
 
-    return css::PrimitiveValue::Create(
-      css::specified::calc::Value::Create(*category, css::All,
-                                          css::specified::calc::Tree {
-                                            .Root = krys::move(*node),
-                                            .Type = type,
-                                            .Stage = css::specified::calc::Stage::Specified,
-                                          }));
+    return css::specified::calc::Value::Create(*category, css::All,
+                                               css::specified::calc::Tree {
+                                                 .Root = krys::move(*node),
+                                                 .Type = type,
+                                                 .Stage = css::specified::calc::Stage::Specified,
+                                               });
+  }
+
+  Maybe<CSSOMString> CSSMathValue::PropertyText(css::PropertyId) const noexcept
+  {
+    auto calc = ToCalcValue();
+    return calc ? Maybe<CSSOMString> {calc->CssText(css::DefaultSerialisationContext())} : null;
   }
 }

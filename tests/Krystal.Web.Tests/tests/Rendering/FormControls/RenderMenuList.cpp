@@ -80,8 +80,7 @@ namespace krys::web::layout::tests
     };
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMenuList: the selected option's text",
-                   "[Rendering][RenderMenuList]")
+  TEST_CASE("RenderMenuList: the selected option's text", "[Rendering][RenderMenuList]")
   {
     auto webClient = CreateUnique<PopupWebClient>();
     EditorFixture fixture(u8"<style>select{margin:0}</style>"
@@ -115,7 +114,7 @@ layer at (0,0) size 400x23
     CHECK(menuList.Text() == u8"\n");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMenuList: the popup", "[Rendering][RenderMenuList]")
+  TEST_CASE("RenderMenuList: the popup", "[Rendering][RenderMenuList]")
   {
     auto webClient = CreateUnique<PopupWebClient>();
     auto &client = *webClient;

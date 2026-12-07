@@ -20,7 +20,7 @@ namespace krys::web::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderBox: the renderer classes", "[Rendering][RenderBox]")
+  TEST_CASE("RenderBox: the renderer classes", "[Rendering][RenderBox]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       #flex { display: flex }
@@ -118,7 +118,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderBox: state from the style", "[Rendering][RenderBox]")
+  TEST_CASE("RenderBox: state from the style", "[Rendering][RenderBox]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       #float { float: left }
@@ -215,8 +215,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderBox: size containment of a menu list",
-                   "[Rendering][RenderBox]")
+  TEST_CASE("RenderBox: size containment of a menu list", "[Rendering][RenderBox]")
   {
     // A size-contained menu list keeps the height its theme gives it, as if it had no options; a block is as
     // tall as its border and padding.
@@ -232,7 +231,7 @@ namespace krys::web::tests
     CHECK(block.Height() == 4_lu);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderBox: containing blocks", "[Rendering][RenderBox]")
+  TEST_CASE("RenderBox: containing blocks", "[Rendering][RenderBox]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       .abs { position: absolute }
@@ -301,9 +300,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "RenderBox: transforms add to the container's scrollable overflow",
-                   "[Rendering][RenderBox][!shouldfail]")
+  TEST_CASE("RenderBox: transforms add to the container's scrollable overflow",
+            "[Rendering][RenderBox][!shouldfail]")
   {
     // FIXME: Transforms aren't in the overflow they propagate yet (see KNOWN-ISSUES.md: they'd stretch
     // balanced columns).

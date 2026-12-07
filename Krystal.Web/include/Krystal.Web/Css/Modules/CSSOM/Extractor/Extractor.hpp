@@ -45,7 +45,6 @@ namespace krys::web
 namespace krys::web::css
 {
   class MutableStyleProperties;
-  class PrimitiveValue;
   struct SerialisationContext;
   class Value;
 }
@@ -109,7 +108,7 @@ namespace krys::web::style
 
     KRYS_NODISCARD Ref<css::MutableStyleProperties> CopyProperties() const noexcept;
 
-    KRYS_NODISCARD RefPtr<css::PrimitiveValue> GetFontSizeCSSValuePreferringKeyword() const noexcept;
+    KRYS_NODISCARD CSSOMString FontSizeTextPreferringKeyword() const noexcept;
 
     KRYS_NODISCARD bool UseFixedFontDefaultSize() const noexcept;
 

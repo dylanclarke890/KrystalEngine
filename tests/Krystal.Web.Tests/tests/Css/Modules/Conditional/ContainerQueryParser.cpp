@@ -87,8 +87,7 @@ namespace krys::web::css::tests
   }
 
   // Cases from WPT css/css-conditional/container-queries/at-container-parsing.html.
-  TEST_CASE_METHOD(ValueFixture, "ContainerQueryParser: size feature conditions",
-                   "[CSS][Queries][ContainerQueryParser]")
+  TEST_CASE("ContainerQueryParser: size feature conditions", "[CSS][Queries][ContainerQueryParser]")
   {
     for (auto condition : {
            u8"(width)",
@@ -192,7 +191,7 @@ namespace krys::web::css::tests
   }
 
   // Cases from WPT css/css-conditional/container-queries/at-container-parsing.html.
-  TEST_CASE_METHOD(ValueFixture, "ContainerQueryParser: names", "[CSS][Queries][ContainerQueryParser]")
+  TEST_CASE("ContainerQueryParser: names", "[CSS][Queries][ContainerQueryParser]")
   {
     CHECK(ParseContainerQuery(u8"name not (width <= 500px)"));
     CHECK(ParseContainerQuery(u8"not (width <= 500px)"));
@@ -232,8 +231,7 @@ namespace krys::web::css::tests
     CHECK(ConditionText(u8"--foo (width > 1px)") == "--foo (width > 1px)");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "ContainerQueryParser: required axes",
-                   "[CSS][Queries][ContainerQueryParser]")
+  TEST_CASE("ContainerQueryParser: required axes", "[CSS][Queries][ContainerQueryParser]")
   {
     auto axes = [](utf8_stringview prelude)
     {
@@ -255,7 +253,7 @@ namespace krys::web::css::tests
   }
 
   // Cases from WPT css/css-conditional/container-queries/at-container-style-parsing.html.
-  TEST_CASE_METHOD(ValueFixture, "ContainerQueryParser: style()", "[CSS][Queries][ContainerQueryParser]")
+  TEST_CASE("ContainerQueryParser: style()", "[CSS][Queries][ContainerQueryParser]")
   {
     for (auto condition : {
            u8"style(--my-prop: foo)",
@@ -299,8 +297,7 @@ namespace krys::web::css::tests
   }
 
   // Cases from WPT at-container-style-parsing.html.
-  TEST_CASE_METHOD(ValueFixture, "ContainerQueryParser: style() ranges",
-                   "[CSS][Queries][ContainerQueryParser]")
+  TEST_CASE("ContainerQueryParser: style() ranges", "[CSS][Queries][ContainerQueryParser]")
   {
     for (auto condition : {
            u8"style(--foo >= --bar)",
@@ -346,7 +343,7 @@ namespace krys::web::css::tests
   }
 
   // Cases from WPT at-container-parsing.html.
-  TEST_CASE_METHOD(ValueFixture, "ContainerQueryParser: query lists", "[CSS][Queries][ContainerQueryParser]")
+  TEST_CASE("ContainerQueryParser: query lists", "[CSS][Queries][ContainerQueryParser]")
   {
     auto queries = ParseContainerQueryList(u8"(width: 100px), (height: 100px)");
     REQUIRE(queries);
@@ -369,8 +366,7 @@ namespace krys::web::css::tests
 
   // Cases from WPT css/css-conditional/container-queries/at-container-serialization.html and
   // at-container-style-serialization.html.
-  TEST_CASE_METHOD(ValueFixture, "ContainerQueryParser: serialisation",
-                   "[CSS][Queries][ContainerQueryParser]")
+  TEST_CASE("ContainerQueryParser: serialisation", "[CSS][Queries][ContainerQueryParser]")
   {
     CHECK(ConditionText(u8"(width = 100px)") == "(width = 100px)");
     CHECK(ConditionText(u8"\\!-name (inline-size > 200px)") == "\\!-name (inline-size > 200px)");
@@ -400,8 +396,8 @@ namespace krys::web::css::tests
     CHECK(ConditionText(u8"foo(bar)") == "foo(bar)");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "ContainerQueryParser: style() serialisation of original text",
-                   "[CSS][Queries][ContainerQueryParser]")
+  TEST_CASE("ContainerQueryParser: style() serialisation of original text",
+            "[CSS][Queries][ContainerQueryParser]")
   {
     // Custom property values keep their original text.
     CHECK(ConditionText(u8"style(--foo: bar   baz)") == "style(--foo: bar   baz)");
@@ -409,8 +405,8 @@ namespace krys::web::css::tests
   }
 
   // WebKit collapses the whitespace, serialising the condition from its tokens in normal mode.
-  TEST_CASE_METHOD(ValueFixture, "ContainerQueryParser: style() serialisation of unknown conditions",
-                   "[CSS][Queries][ContainerQueryParser]")
+  TEST_CASE("ContainerQueryParser: style() serialisation of unknown conditions",
+            "[CSS][Queries][ContainerQueryParser]")
   {
     CHECK(ConditionText(u8" style(  ( --FOO: BAR) OR ( prop: val  ) )")
           == "style((--FOO: BAR) or ( prop: val  ))");

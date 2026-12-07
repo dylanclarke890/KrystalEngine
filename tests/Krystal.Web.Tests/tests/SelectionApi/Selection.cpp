@@ -62,14 +62,13 @@ namespace krys::web::tests
     };
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture, "Selection: attributes",
-    "[SelectionApi][Selection][selection-api:definition][selection-api:dom-selection-anchornode]"
-    "[selection-api:dom-selection-anchoroffset][selection-api:dom-selection-focusnode]"
-    "[selection-api:dom-selection-focusoffset][selection-api:dom-selection-iscollapsed]"
-    "[selection-api:dom-selection-rangecount][selection-api:dom-selection-type]"
-    "[selection-api:dom-selection-direction][selection-api:dom-selection-containsnode]"
-    "[selection-api:dom-selection-stringifier][selection-api:dom-document-getselection]")
+  TEST_CASE("Selection: attributes",
+            "[SelectionApi][Selection][selection-api:definition][selection-api:dom-selection-anchornode]"
+            "[selection-api:dom-selection-anchoroffset][selection-api:dom-selection-focusnode]"
+            "[selection-api:dom-selection-focusoffset][selection-api:dom-selection-iscollapsed]"
+            "[selection-api:dom-selection-rangecount][selection-api:dom-selection-type]"
+            "[selection-api:dom-selection-direction][selection-api:dom-selection-containsnode]"
+            "[selection-api:dom-selection-stringifier][selection-api:dom-document-getselection]")
   {
     DOMSelectionFixture fixture(u8"<p id=a>The quick brown fox</p><p id=b>jumps</p>");
     auto &selection = fixture.Selection();
@@ -112,13 +111,13 @@ namespace krys::web::tests
     CHECK(selection.ToString() == u8"fox\n\nju");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: collapsing and extending",
-                   "[SelectionApi][Selection][selection-api:dom-selection-collapse]"
-                   "[selection-api:dom-selection-setposition][selection-api:dom-selection-extend]"
-                   "[selection-api:dom-selection-collapsetostart][selection-api:dom-selection-collapsetoend]"
-                   "[selection-api:dom-selection-empty][selection-api:dom-selection-selectallchildren]"
-                   "[selection-api:dom-selection-modify][selection-api:dom-selection-getrangeat]"
-                   "[selection-api:dom-selection-removerange]")
+  TEST_CASE("Selection: collapsing and extending",
+            "[SelectionApi][Selection][selection-api:dom-selection-collapse]"
+            "[selection-api:dom-selection-setposition][selection-api:dom-selection-extend]"
+            "[selection-api:dom-selection-collapsetostart][selection-api:dom-selection-collapsetoend]"
+            "[selection-api:dom-selection-empty][selection-api:dom-selection-selectallchildren]"
+            "[selection-api:dom-selection-modify][selection-api:dom-selection-getrangeat]"
+            "[selection-api:dom-selection-removerange]")
   {
     DOMSelectionFixture fixture(u8"<p id=a>The quick brown fox</p>");
     auto &selection = fixture.Selection();
@@ -185,12 +184,11 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture, "Selection: the live range",
-    "[SelectionApi][Selection][selection-api:definition][selection-api:dom-selection-getrangeat]"
-    "[selection-api:dom-selection-addrange][selection-api:dom-selection-removerange]"
-    "[selection-api:dom-selection-deletefromdocument]"
-    "[selection-api:dom-selection-getcomposedranges]")
+  TEST_CASE("Selection: the live range",
+            "[SelectionApi][Selection][selection-api:definition][selection-api:dom-selection-getrangeat]"
+            "[selection-api:dom-selection-addrange][selection-api:dom-selection-removerange]"
+            "[selection-api:dom-selection-deletefromdocument]"
+            "[selection-api:dom-selection-getcomposedranges]")
   {
     DOMSelectionFixture fixture(u8"<p id=a>The quick brown fox</p>");
     auto &selection = fixture.Selection();
@@ -254,9 +252,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "Selection: a range script moves out of the document stays its range",
-                   "[SelectionApi][Selection][selection-api:definition]")
+  TEST_CASE("Selection: a range script moves out of the document stays its range",
+            "[SelectionApi][Selection][selection-api:definition]")
   {
     DOMSelectionFixture fixture(u8"<p id=a>The quick brown fox</p>");
     auto &selection = fixture.Selection();
@@ -311,10 +308,9 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: selectionchange",
-                   "[SelectionApi][Selection][selection-api:selectionchange-event]"
-                   "[selection-api:dfn-schedule-a-selectionchange-event]"
-                   "[selection-api:dfn-fire-a-selectionchange-event]")
+  TEST_CASE("Selection: selectionchange", "[SelectionApi][Selection][selection-api:selectionchange-event]"
+                                          "[selection-api:dfn-schedule-a-selectionchange-event]"
+                                          "[selection-api:dfn-fire-a-selectionchange-event]")
   {
     DOMSelectionFixture fixture(u8"<p id=a>The quick brown fox</p>");
     auto &selection = fixture.Selection();
@@ -349,9 +345,9 @@ namespace krys::web::tests
     CHECK(counter->Count == 3);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: selectionchange follows the selection's range",
-                   "[SelectionApi][Selection][selection-api:selectionchange-event]"
-                   "[selection-api:dom-selection-removeallranges]")
+  TEST_CASE("Selection: selectionchange follows the selection's range",
+            "[SelectionApi][Selection][selection-api:selectionchange-event]"
+            "[selection-api:dom-selection-removeallranges]")
   {
     DOMSelectionFixture fixture(u8"<p id=a>The quick brown fox</p>");
     auto &selection = fixture.Selection();
@@ -451,9 +447,8 @@ namespace krys::web::tests
     };
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "Selection: getComposedRanges keeps a shadow tree around a listed root",
-                   "[SelectionApi][Selection][selection-api:dom-selection-getcomposedranges]")
+  TEST_CASE("Selection: getComposedRanges keeps a shadow tree around a listed root",
+            "[SelectionApi][Selection][selection-api:dom-selection-getcomposedranges]")
   {
     SelectionShadowFixture fixture;
     auto &selection = fixture.Selection();
@@ -477,8 +472,8 @@ namespace krys::web::tests
     CHECK(ranges[0]->EndOffset() == 5);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: extend does nothing for a node outside the document",
-                   "[SelectionApi][Selection][selection-api:dom-selection-extend]")
+  TEST_CASE("Selection: extend does nothing for a node outside the document",
+            "[SelectionApi][Selection][selection-api:dom-selection-extend]")
   {
     DOMSelectionFixture fixture(u8"<p id=a>The quick brown fox</p>");
     auto &selection = fixture.Selection();
@@ -490,8 +485,8 @@ namespace krys::web::tests
     CHECK(selection.Extend(fixture.TextIn(u8"a"), 0) == ExceptionCode::InvalidStateError);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: selectAllChildren needs a node in the document tree",
-                   "[SelectionApi][Selection][selection-api:dom-selection-selectallchildren]")
+  TEST_CASE("Selection: selectAllChildren needs a node in the document tree",
+            "[SelectionApi][Selection][selection-api:dom-selection-selectallchildren]")
   {
     SelectionShadowFixture fixture;
     auto &selection = fixture.Selection();
@@ -504,9 +499,8 @@ namespace krys::web::tests
     CHECK(selection.SelectAllChildren(*doctype) == ExceptionCode::InvalidNodeTypeError);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "Selection: deleteFromDocument needs the selection in the document tree",
-                   "[SelectionApi][Selection][selection-api:dom-selection-deletefromdocument]")
+  TEST_CASE("Selection: deleteFromDocument needs the selection in the document tree",
+            "[SelectionApi][Selection][selection-api:dom-selection-deletefromdocument]")
   {
     SelectionShadowFixture fixture;
     auto &selection = fixture.Selection();
@@ -517,8 +511,8 @@ namespace krys::web::tests
     CHECK(fixture.OuterText->Data() == u8"outer text");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: addRange needs a range in the document",
-                   "[SelectionApi][Selection][selection-api:dom-selection-addrange]")
+  TEST_CASE("Selection: addRange needs a range in the document",
+            "[SelectionApi][Selection][selection-api:dom-selection-addrange]")
   {
     SelectionShadowFixture fixture;
     auto &selection = fixture.Selection();
@@ -544,11 +538,10 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "Selection: a selection in a shadow tree isn't in the document tree",
-                   "[SelectionApi][Selection][selection-api:dom-selection-anchornode]"
-                   "[selection-api:dom-selection-rangecount][selection-api:dom-selection-type]"
-                   "[selection-api:dom-selection-iscollapsed][selection-api:dom-selection-getrangeat]")
+  TEST_CASE("Selection: a selection in a shadow tree isn't in the document tree",
+            "[SelectionApi][Selection][selection-api:dom-selection-anchornode]"
+            "[selection-api:dom-selection-rangecount][selection-api:dom-selection-type]"
+            "[selection-api:dom-selection-iscollapsed][selection-api:dom-selection-getrangeat]")
   {
     SelectionShadowFixture fixture;
     auto &selection = fixture.Selection();
@@ -576,11 +569,10 @@ namespace krys::web::tests
     CHECK(ranges[0]->EndOffset() == 10);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "Selection: a selection in a focused text field isn't in the document tree",
-                   "[SelectionApi][Selection][selection-api:dom-selection-anchornode]"
-                   "[selection-api:dom-selection-rangecount][selection-api:dom-selection-type]"
-                   "[selection-api:dom-selection-stringifier]")
+  TEST_CASE("Selection: a selection in a focused text field isn't in the document tree",
+            "[SelectionApi][Selection][selection-api:dom-selection-anchornode]"
+            "[selection-api:dom-selection-rangecount][selection-api:dom-selection-type]"
+            "[selection-api:dom-selection-stringifier]")
   {
     DOMSelectionFixture fixture(u8"<p id=a>Name: <input id=field value=hello></p>");
     auto &selection = fixture.Selection();
@@ -631,10 +623,10 @@ namespace krys::web::tests
     };
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: script gets exactly the range it set",
-                   "[SelectionApi][Selection][selection-api:dom-selection-setbaseandextent]"
-                   "[selection-api:dom-selection-collapse][selection-api:dom-selection-extend]"
-                   "[selection-api:dom-selection-selectallchildren]")
+  TEST_CASE("Selection: script gets exactly the range it set",
+            "[SelectionApi][Selection][selection-api:dom-selection-setbaseandextent]"
+            "[selection-api:dom-selection-collapse][selection-api:dom-selection-extend]"
+            "[selection-api:dom-selection-selectallchildren]")
   {
     DOMSelectionFixture fixture(u8"<p id=a>a   b<span id=hidden style=display:none>hidden</span>"
                                 u8"<span id=unselectable style=user-select:none>unselectable</span></p>");
@@ -699,8 +691,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: addRange keeps the range it's given as it is",
-                   "[SelectionApi][Selection][selection-api:dom-selection-addrange]")
+  TEST_CASE("Selection: addRange keeps the range it's given as it is",
+            "[SelectionApi][Selection][selection-api:dom-selection-addrange]")
   {
     DOMSelectionFixture fixture(u8"<p id=a>a   b<span id=hidden style=display:none>hidden</span></p>");
     auto &selection = fixture.Selection();
@@ -718,8 +710,8 @@ namespace krys::web::tests
     CHECK(selection.FocusOffset() == 4);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: asking for the range keeps the caret where it is",
-                   "[SelectionApi][Selection][selection-api:dom-selection-getrangeat]")
+  TEST_CASE("Selection: asking for the range keeps the caret where it is",
+            "[SelectionApi][Selection][selection-api:dom-selection-getrangeat]")
   {
     // The caret at the end of a line broken inside a word is upstream: drawn at the end of the first line,
     // not the start of the next, although both are the same offset.
@@ -738,8 +730,7 @@ namespace krys::web::tests
     CHECK(frameSelection.AbsoluteCaretBounds() == caretBefore);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: typing replaces the range script set",
-                   "[SelectionApi][Selection]")
+  TEST_CASE("Selection: typing replaces the range script set", "[SelectionApi][Selection]")
   {
     DOMSelectionFixture fixture(u8"<div id=e contenteditable>The quick brown fox</div>");
     auto &selection = fixture.Selection();
@@ -754,10 +745,9 @@ namespace krys::web::tests
     CHECK(selection.FocusOffset() == 8);
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture, "Selection: the selectstart and selectionchange event handlers",
-    "[SelectionApi][Selection][selection-api:dom-globaleventhandlers-onselectstart]"
-    "[selection-api:dom-globaleventhandlers-onselectionchange][selection-api:selectstart-event]")
+  TEST_CASE("Selection: the selectstart and selectionchange event handlers",
+            "[SelectionApi][Selection][selection-api:dom-globaleventhandlers-onselectstart]"
+            "[selection-api:dom-globaleventhandlers-onselectionchange][selection-api:selectstart-event]")
   {
     DOMSelectionFixture fixture(u8"<p id=a style=margin:0>The quick brown fox</p>");
     auto &selection = fixture.Selection();
@@ -808,8 +798,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: a user's selection is a new range",
-                   "[SelectionApi][Selection]")
+  TEST_CASE("Selection: a user's selection is a new range", "[SelectionApi][Selection]")
   {
     DOMSelectionFixture fixture(u8"<p id=a style=margin:0>The quick brown fox</p>");
     auto &selection = fixture.Selection();
@@ -838,9 +827,8 @@ namespace krys::web::tests
     CHECK(range.Value()->EndOffset() == 19);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "Selection: typing in a focused text field changes the field's selection",
-                   "[SelectionApi][Selection][selection-api:selectionchange-event]")
+  TEST_CASE("Selection: typing in a focused text field changes the field's selection",
+            "[SelectionApi][Selection][selection-api:selectionchange-event]")
   {
     DOMSelectionFixture fixture(u8"<p id=a>Name: <input id=field value=hello></p>");
     auto &selection = fixture.Selection();
@@ -864,8 +852,8 @@ namespace krys::web::tests
     CHECK(selection.Type() == u8"None");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: a document without a frame has none",
-                   "[SelectionApi][Selection][selection-api:dom-document-getselection]")
+  TEST_CASE("Selection: a document without a frame has none",
+            "[SelectionApi][Selection][selection-api:dom-document-getselection]")
   {
     auto document = CreateRef<Document>();
     CHECK(document->GetSelection() == nullptr);

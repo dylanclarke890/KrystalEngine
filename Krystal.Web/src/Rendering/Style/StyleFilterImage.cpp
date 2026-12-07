@@ -27,8 +27,6 @@
 #include "Krystal.Web/Rendering/Style/StyleFilterImage.hpp"
 #include "Krystal.Core/Memory/PointerComparison.hpp"
 #include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/NullGraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Filters/ResolvedFilter.hpp"

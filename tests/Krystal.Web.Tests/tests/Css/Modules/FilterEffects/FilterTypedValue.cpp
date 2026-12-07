@@ -27,14 +27,14 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<Filter>::Create", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<Filter>::Create", "[CSS][Values][TypedValue]")
   {
     auto value = TypedFilter::Create(TypedFilterList({TypedFilterBlur(2_css_px)}));
     CHECK(Is<TypedFilter>(*value));
     CHECK(value->Get() == TypedFilterList({TypedFilterBlur(2_css_px)}));
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<Filter> serialisation", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<Filter> serialisation", "[CSS][Values][TypedValue]")
   {
     CHECK(CssText(*TypedFilter::Create(css::specified::Filter {keywords::None {}})) == "none");
     CHECK(CssText(*TypedFilter::Create(TypedFilterList({TypedFilterBlur(2_css_px)}))) == "blur(2px)");
@@ -43,7 +43,7 @@ namespace krys::web::css::tests
           == "url(\"#a\") sepia() blur(1px)");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<Filter> equality and hashing", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<Filter> equality and hashing", "[CSS][Values][TypedValue]")
   {
     auto a =
       TypedFilter::Create(TypedFilterList({css::specified::SepiaFunction {}, TypedFilterBlur(1_css_px)}));
@@ -66,7 +66,7 @@ namespace krys::web::css::tests
     CHECK(seed == otherSeed);
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<Filter> visitation", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<Filter> visitation", "[CSS][Values][TypedValue]")
   {
     auto value =
       TypedFilter::Create(TypedFilterList({TypedFilterReference(u8"#a"), TypedFilterBlur(1_css_px)}));

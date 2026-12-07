@@ -18,8 +18,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGRenderingContext: filter functions on SVG shapes",
-                   "[Rendering][SVG][SVGRenderingContext]")
+  TEST_CASE("SVGRenderingContext: filter functions on SVG shapes", "[Rendering][SVG][SVGRenderingContext]")
   {
     // Filter functions draw the shape into their source image, whose region is the shape's stroke box
     // grown by the functions' outsets.

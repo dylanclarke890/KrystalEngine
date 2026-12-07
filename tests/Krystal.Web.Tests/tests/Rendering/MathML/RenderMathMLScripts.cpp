@@ -8,8 +8,7 @@ namespace krys::web::tests
 {
   // Ported from web-platform-tests' mathml/presentation-markup/scripts/subsup-parameters-1.html: each font
   // sets one MATH constant, which the gaps and shifts measure.
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMathMLScripts: the MATH table's parameters",
-                   "[Rendering][MathML][RenderMathMLScripts]")
+  TEST_CASE("RenderMathMLScripts: the MATH table's parameters", "[Rendering][MathML][RenderMathMLScripts]")
   {
     SECTION("SpaceAfterScript")
     {
@@ -91,8 +90,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMathMLScripts: layout",
-                   "[Rendering][MathML][RenderMathMLScripts]")
+  TEST_CASE("RenderMathMLScripts: layout", "[Rendering][MathML][RenderMathMLScripts]")
   {
     SECTION("Prescripts go before the base, postscripts after it")
     {

@@ -15,8 +15,7 @@ namespace krys::web::tests
 
   // The layout state caches the paint offset of the boxes being laid out, so mapping them to absolute
   // coordinates during layout agrees with mapping them through their containers.
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderLayoutState: the paint offset cache",
-                   "[Rendering][RenderLayoutState]")
+  TEST_CASE("RenderLayoutState: the paint offset cache", "[Rendering][RenderLayoutState]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       body { margin: 0; height: 2000px }

@@ -48,7 +48,6 @@ namespace krys::web::css
   class PropertyShorthand;
   struct PropertyParserResult;
   enum class ParserMode : uint8;
-  class PrimitiveValue;
   class TokenRange;
   class Value;
 

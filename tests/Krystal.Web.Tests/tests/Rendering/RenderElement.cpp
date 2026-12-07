@@ -14,8 +14,7 @@ namespace krys::web::tests
     const Colour RedColor {Colour::red};
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderElement: elements get renderers",
-                   "[Rendering][RenderElement]")
+  TEST_CASE("RenderElement: elements get renderers", "[Rendering][RenderElement]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       #flex { display: flex }
@@ -117,8 +116,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderElement: elements choose their renderers",
-                   "[Rendering][RenderElement]")
+  TEST_CASE("RenderElement: elements choose their renderers", "[Rendering][RenderElement]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       .inline { display: inline }

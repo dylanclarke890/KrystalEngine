@@ -6,7 +6,7 @@
 
 namespace krys::web::tests
 {
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Markup: serialising fragments", "[Editing][Markup]")
+  TEST_CASE("Markup: serialising fragments", "[Editing][Markup]")
   {
     EditorFixture fixture(
       u8"<div id=a title='x\"y'>a &amp; b &lt;c&gt;<b>bold</b><br><!--note--><img src=i.png>"
@@ -31,7 +31,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Markup: fragments from markup and text", "[Editing][Markup]")
+  TEST_CASE("Markup: fragments from markup and text", "[Editing][Markup]")
   {
     EditorFixture fixture(u8"<div id=e contenteditable>abc</div><pre id=pre contenteditable>xyz</pre>");
 
@@ -64,7 +64,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Markup: serialising a selection", "[Editing][Markup]")
+  TEST_CASE("Markup: serialising a selection", "[Editing][Markup]")
   {
     EditorFixture fixture(u8"<p id=a>The <b id=b>quick</b> fox</p>");
     auto &bold = Downcast<Text>(*fixture.ById(u8"b").FirstChild());

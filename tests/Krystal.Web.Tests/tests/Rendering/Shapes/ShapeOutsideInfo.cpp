@@ -24,8 +24,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ShapeOutsideInfo: the shapes floats exclude",
-                   "[Rendering][ShapeOutsideInfo]")
+  TEST_CASE("ShapeOutsideInfo: the shapes floats exclude", "[Rendering][ShapeOutsideInfo]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       div { float: left; width: 100px; height: 100px }
@@ -80,8 +79,7 @@ namespace krys::web::tests
     CHECK(IsSegment(content.GetExcludedInterval(50_lu, 10_lu), 10, 110));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ShapeOutsideInfo: lines wrap around the shape",
-                   "[Rendering][ShapeOutsideInfo]")
+  TEST_CASE("ShapeOutsideInfo: lines wrap around the shape", "[Rendering][ShapeOutsideInfo]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       body { margin: 0 }

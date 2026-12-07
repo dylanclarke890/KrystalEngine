@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Modules/Values/Computed/Calc/ValueMap.hpp"
+#include "Krystal.Core/Memory/NeverDestroyed.hpp"
 
 namespace krys::web::css::computed::calc
 {

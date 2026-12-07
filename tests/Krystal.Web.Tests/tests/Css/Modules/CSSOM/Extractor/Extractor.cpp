@@ -7,7 +7,6 @@
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 
 namespace krys::web::style::tests
@@ -28,7 +27,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Extractor: longhands", "[Style][Extractor]")
+  TEST_CASE("Extractor: longhands", "[Style][Extractor]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       #a { color: rgb(0, 0, 255); margin-top: 3px; font-size: 20px; line-height: 1.5; letter-spacing: 0;
@@ -89,7 +88,7 @@ namespace krys::web::style::tests
     CHECK(Computed(ea, css::PropertyId::WhiteSpace) == "pre");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Extractor: shorthands", "[Style][Extractor]")
+  TEST_CASE("Extractor: shorthands", "[Style][Extractor]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       #a { margin: 1px 2px; padding: 3px; border-radius: 1px 2px; gap: 4px 5px; flex-flow: column wrap;
@@ -121,7 +120,7 @@ namespace krys::web::style::tests
     CHECK(Computed(eb, css::PropertyId::Border).empty());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Extractor: pair shorthands", "[Style][Extractor]")
+  TEST_CASE("Extractor: pair shorthands", "[Style][Extractor]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       #a { contain-intrinsic-size: auto 10px; overscroll-behavior: contain }
@@ -136,7 +135,7 @@ namespace krys::web::style::tests
     CHECK(Computed(eb, css::PropertyId::OverscrollBehavior) == "auto");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Extractor: border-spacing", "[Style][Extractor]")
+  TEST_CASE("Extractor: border-spacing", "[Style][Extractor]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       #a { border-spacing: 1px 2px }
@@ -149,8 +148,7 @@ namespace krys::web::style::tests
     CHECK(Computed(eb, css::PropertyId::BorderSpacing) == "3px");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Extractor: overscroll-behavior with different longhands",
-                   "[Style][Extractor]")
+  TEST_CASE("Extractor: overscroll-behavior with different longhands", "[Style][Extractor]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       #a { overscroll-behavior: contain none }
@@ -163,8 +161,7 @@ namespace krys::web::style::tests
     CHECK(Computed(eb, css::PropertyId::OverscrollBehavior) == "auto contain");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Extractor: page-break-* with legacy keywords",
-                   "[Style][Extractor]")
+  TEST_CASE("Extractor: page-break-* with legacy keywords", "[Style][Extractor]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       #a { break-after: page; break-before: avoid; break-inside: auto }
@@ -182,8 +179,7 @@ namespace krys::web::style::tests
     CHECK(Computed(eb, css::PropertyId::PageBreakInside) == "avoid");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Extractor: page-break-* with break-* values",
-                   "[Style][Extractor]")
+  TEST_CASE("Extractor: page-break-* with break-* values", "[Style][Extractor]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       #a { break-after: left; break-before: right; break-inside: avoid-page }
@@ -204,7 +200,7 @@ namespace krys::web::style::tests
     CHECK(Computed(ec, css::PropertyId::PageBreakBefore).empty());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Extractor: custom properties and copies", "[Style][Extractor]")
+  TEST_CASE("Extractor: custom properties and copies", "[Style][Extractor]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       #a { --x: 1px  2px; color: rgb(1, 2, 3) }
@@ -269,8 +265,7 @@ namespace krys::web::style::tests
     CHECK(Computed(none, css::PropertyId::Color).empty());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Extractor: the text of computed values parses back into them",
-                   "[Style][Extractor]")
+  TEST_CASE("Extractor: the text of computed values parses back into them", "[Style][Extractor]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       #a { animation: 2s ease-in 1s infinite reverse both paused spin; transition: opacity 1s;

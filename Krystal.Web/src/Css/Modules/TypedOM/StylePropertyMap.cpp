@@ -31,8 +31,6 @@
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnparsedValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
 #include "Krystal.Web/Css/Values/ValueSeparator.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
 
@@ -151,13 +149,11 @@ namespace krys::web
     }
 
     List<CSSOMString> items;
-    RefPtr<css::Value> value;
     for (const auto &styleValue : list)
     {
-      value = styleValue->ToCSSValueWithProperty(propertyId);
-      if (value)
+      if (auto text = styleValue->PropertyText(propertyId))
       {
-        items.push_back(value->CssText(css::DefaultSerialisationContext()));
+        items.push_back(krys::move(*text));
       }
     }
     if (items.empty())
@@ -166,8 +162,8 @@ namespace krys::web
     }
 
     // The parser may convert numbers to lengths, which the Typed OM doesn't allow.
-    if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value.get());
-        list.size() == 1 && primitiveValue && (primitiveValue->IsNumber() || primitiveValue->IsInteger())
+    if (const auto *numeric = DynamicDowncast<CSSNumericValue>(*list[0]);
+        list.size() == 1 && numeric && numeric->Type().MatchesNumber()
         && !css::AllowsNumberOrIntegerInput(propertyId))
     {
       return Exception {ExceptionCode::TypeError};
@@ -228,16 +224,14 @@ namespace krys::web
       {
         return Exception {ExceptionCode::TypeError};
       }
-      auto cssValue = styleValue->ToCSSValueWithProperty(propertyId);
-      if (!cssValue)
-      {
-        continue;
-      }
-      if (Is<css::VariableReferenceValue>(*cssValue))
+      if (auto cssValue = styleValue->ToCSSValue(); cssValue && Is<css::VariableReferenceValue>(*cssValue))
       {
         return Exception {ExceptionCode::TypeError};
       }
-      items.push_back(cssValue->CssText(css::DefaultSerialisationContext()));
+      if (auto text = styleValue->PropertyText(propertyId))
+      {
+        items.push_back(krys::move(*text));
+      }
     }
 
     // Parsed again from its serialisation, so a property whose values are typed gets its typed values.

@@ -16,7 +16,7 @@ namespace krys::web::tests
   {
     /// @brief A document parsed in a page's main frame (the implicit root of intersection observers), so its
     /// images load as they're inserted.
-    struct LazyImageFixture : css::tests::ValueFixture
+    struct LazyImageFixture
     {
       constexpr static SizeI ViewSize {200, 100};
       Ref<web::Frame> TestFrame;

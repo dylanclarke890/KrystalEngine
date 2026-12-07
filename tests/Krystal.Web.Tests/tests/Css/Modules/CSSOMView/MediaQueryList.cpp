@@ -54,7 +54,7 @@ namespace krys::web::css::tests
     }
 
     /// @brief A parsed document, evaluated against an 800x600 screen view in a page on a 1920x1080 screen.
-    struct MatchMediaFixture : ValueFixture
+    struct MatchMediaFixture
     {
       Ref<HTMLDocument> Document {ParseDocument(u8"<!DOCTYPE html><p>")};
       MediaFrame Media {*Document};

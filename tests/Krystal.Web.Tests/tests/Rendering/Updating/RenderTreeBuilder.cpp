@@ -66,8 +66,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderTreeBuilder: the render tree",
-                   "[Rendering][RenderTreeBuilder]")
+  TEST_CASE("RenderTreeBuilder: the render tree", "[Rendering][RenderTreeBuilder]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       #host::before { content: "b" }
@@ -196,8 +195,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderTreeBuilder: anonymous boxes",
-                   "[Rendering][RenderTreeBuilder]")
+  TEST_CASE("RenderTreeBuilder: anonymous boxes", "[Rendering][RenderTreeBuilder]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       .cell { display: table-cell }
@@ -335,9 +333,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "RenderTreeBuilder: destroyed renderers are kept until the rendering update is over",
-                   "[Rendering][RenderTreeBuilder]")
+  TEST_CASE("RenderTreeBuilder: destroyed renderers are kept until the rendering update is over",
+            "[Rendering][RenderTreeBuilder]")
   {
     PaintFixture fixture(u8"<!DOCTYPE html><div id=a>x</div>");
     fixture.Frame->UpdateRendering();

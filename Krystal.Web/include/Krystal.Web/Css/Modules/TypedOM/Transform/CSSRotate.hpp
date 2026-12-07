@@ -53,7 +53,7 @@ namespace krys::web
 
     /// @brief Reifies a rotation function.
     KRYS_NODISCARD static ExceptionOr<Ref<CSSRotate>>
-      Create(const css::specified::TransformFunction &function, Document &document) noexcept;
+      Create(const css::specified::TransformFunction &function) noexcept;
 
     KRYS_NODISCARD const CSSNumericValue &X() const noexcept
     {

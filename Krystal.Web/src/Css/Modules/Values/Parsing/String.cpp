@@ -24,7 +24,6 @@
 
 #include "Krystal.Web/Css/Modules/Values/Parsing/String.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -39,18 +38,5 @@ namespace krys::web::css::parse_property
     tokens.DiscardWhitespace();
 
     return token.IdentCodePoints();
-  }
-
-  RefPtr<PrimitiveValue> ConsumeString(TokenRange &tokens) noexcept
-  {
-    if (tokens.Peek().Type() != TokenType::String)
-    {
-      return nullptr;
-    }
-
-    auto &token = tokens.Consume();
-    tokens.DiscardWhitespace();
-
-    return PrimitiveValue::Create(CSSOMString(token.IdentCodePoints()));
   }
 }

@@ -67,10 +67,10 @@ namespace krys::web
     return AdoptRef(*new CSSTranslate(is2D, krys::move(x), krys::move(y), krys::move(nonNullZ)));
   }
 
-  ExceptionOr<Ref<CSSTranslate>> CSSTranslate::Create(const css::specified::TransformFunction &function,
-                                                      Document &document) noexcept
+  ExceptionOr<Ref<CSSTranslate>>
+    CSSTranslate::Create(const css::specified::TransformFunction &function) noexcept
   {
-    auto reified = ReifyArguments(function, document);
+    auto reified = ReifyArguments(function);
     if (reified.HasException())
     {
       return reified.ReleaseException();

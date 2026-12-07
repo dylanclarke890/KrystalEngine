@@ -10,9 +10,8 @@
 
 namespace krys::web::tests
 {
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "SliderThumbElement: a drag releases the mouse when the slider's renderer goes",
-                   "[HTML][SliderThumbElement]")
+  TEST_CASE("SliderThumbElement: a drag releases the mouse when the slider's renderer goes",
+            "[HTML][SliderThumbElement]")
   {
     EditorFixture fixture(u8"<style>body{margin:0}input{margin:0}div{height:50px}</style>"
                           u8"<input type=range id=range value=50><div id=other></div>");

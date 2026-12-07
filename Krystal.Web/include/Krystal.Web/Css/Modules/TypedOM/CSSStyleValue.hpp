@@ -33,6 +33,7 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
@@ -232,12 +233,11 @@ namespace krys::web
       return CSSStyleValueType::CSSStyleValue;
     }
 
+    /// @brief The CSS value this is, or null; always null for keywords and numbers, which only have text.
     KRYS_NODISCARD virtual RefPtr<css::Value> ToCSSValue() const noexcept;
 
-    KRYS_NODISCARD virtual RefPtr<css::Value> ToCSSValueWithProperty(css::PropertyId) const noexcept
-    {
-      return ToCSSValue();
-    }
+    /// @brief The text to parse this as a value of @p property from, or null if it can't be one.
+    KRYS_NODISCARD virtual Maybe<CSSOMString> PropertyText(css::PropertyId property) const noexcept;
 
   protected:
     explicit CSSStyleValue(RefPtr<css::Value> &&cssValue, CSSOMString &&property = {}) noexcept;

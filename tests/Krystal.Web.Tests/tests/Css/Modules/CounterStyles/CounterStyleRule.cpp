@@ -12,7 +12,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CounterStyleDescriptors::Create", "[CSS][Rules][CounterStyleRule]")
+  TEST_CASE("CounterStyleDescriptors::Create", "[CSS][Rules][CounterStyleRule]")
   {
     SECTION("Defaults")
     {
@@ -97,7 +97,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CounterStyleDescriptors setters", "[CSS][Rules][CounterStyleRule]")
+  TEST_CASE("CounterStyleDescriptors setters", "[CSS][Rules][CounterStyleRule]")
   {
     auto descriptors = Descriptors(u8"system: alphabetic; symbols: a b");
 
@@ -156,7 +156,7 @@ namespace krys::web::css::tests
       CounterStyleDescriptors::AreSymbolsValidForSystem(CounterStyleSystem::Extends, {{true, u8"a"}}, {}));
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CounterStyleRule", "[CSS][Rules][CounterStyleRule]")
+  TEST_CASE("CounterStyleRule", "[CSS][Rules][CounterStyleRule]")
   {
     auto rule = CounterStyleRule::Create(
       u8"foo", Descriptors(u8"system: cyclic; symbols: \"*\"; suffix: \" \"; speak-as: bullets"));

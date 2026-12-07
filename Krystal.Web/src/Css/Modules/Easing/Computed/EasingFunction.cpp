@@ -34,7 +34,6 @@
 #include "Krystal.Web/Css/Modules/Easing/Computed/StepsEasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Easing/Specified/EasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 
 namespace krys::web::css::computed
 {

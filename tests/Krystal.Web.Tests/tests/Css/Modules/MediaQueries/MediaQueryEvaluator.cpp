@@ -41,7 +41,7 @@ namespace krys::web::css::tests
 
     /// @brief Evaluates queries against a document with a root element and an 800x600 screen view, in a page
     /// on a 1920x1080 screen whose Krystal.Web client's answers the test sets (`Client`).
-    struct EvaluationFixture : ValueFixture
+    struct EvaluationFixture
     {
       Ref<web::Document> Document {CreateRef<web::Document>()};
       MediaFrame Media {*Document};
@@ -71,7 +71,6 @@ namespace krys::web::css::tests
   TEST_CASE("MediaQueryEvaluator: an empty or all-whitespace media attribute matches the environment",
             "[CSS][Queries][MediaQueryEvaluator][html:matches-the-environment]")
   {
-    ValueFixture fixture;
     mq::MediaQueryEvaluator screen {Screen()};
     mq::MediaQueryEvaluator print {Print()};
 
@@ -85,7 +84,6 @@ namespace krys::web::css::tests
 
   TEST_CASE("MediaQueryEvaluator: media types without a document", "[CSS][Queries][MediaQueryEvaluator]")
   {
-    ValueFixture fixture;
     mq::MediaQueryEvaluator screen {Screen()};
 
     CHECK(screen.Evaluate(ParseMediaQueries(u8"")));
@@ -114,8 +112,6 @@ namespace krys::web::css::tests
   TEST_CASE("MediaQueryEvaluator: conditions without a document use the static result",
             "[CSS][Queries][MediaQueryEvaluator]")
   {
-    ValueFixture fixture;
-
     SECTION("False (the default)")
     {
       mq::MediaQueryEvaluator evaluator {Screen()};
@@ -142,7 +138,6 @@ namespace krys::web::css::tests
 
   TEST_CASE("MediaQueryEvaluator: dynamic dependencies", "[CSS][Queries][MediaQueryEvaluator]")
   {
-    ValueFixture fixture;
     mq::MediaQueryEvaluator evaluator {Screen()};
 
     CHECK(evaluator.CollectDynamicDependencies(ParseMediaQueries(u8"screen"))

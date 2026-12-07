@@ -6,8 +6,7 @@ namespace krys::web::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderView: a new view's preferred widths need computing",
-                   "[Rendering][RenderView]")
+  TEST_CASE("RenderView: a new view's preferred widths need computing", "[Rendering][RenderView]")
   {
     // With nothing rendered under it, nothing else marks the view.
     ResolverFixture fixture {u8"<html style=display:none>"};

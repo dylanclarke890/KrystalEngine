@@ -40,8 +40,7 @@ namespace krys::web::tests
       u8"<!DOCTYPE html><style>#box{opacity:0;transition:opacity 1s linear}</style><div id=box></div>";
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "CSSTransition: a style change starts a transition",
-                   "[Animation][CSSTransition]")
+  TEST_CASE("CSSTransition: a style change starts a transition", "[Animation][CSSTransition]")
   {
     TransitionFixture fixture {utf8_string(TransitioningBox)};
     CHECK(fixture.Opacity(u8"box") == 0.0f);
@@ -83,8 +82,7 @@ namespace krys::web::tests
     CHECK_FALSE(fixture.RunningTransition(u8"box", css::PropertyId::Opacity));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "CSSTransition: border-spacing transitions as one property",
-                   "[Animation][CSSTransition]")
+  TEST_CASE("CSSTransition: border-spacing transitions as one property", "[Animation][CSSTransition]")
   {
     TransitionFixture fixture {u8"<!DOCTYPE html><style>#box{border-spacing:0px;"
                                u8"transition:border-spacing 1s linear}</style><div id=box></div>"};
@@ -105,9 +103,8 @@ namespace krys::web::tests
     CHECK(css::tests::ToNarrow(keyframes[1].StyleStrings.at(css::PropertyId::BorderSpacing)) == "10px 20px");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "CSSTransition: important declarations with animations and transitions on one element",
-                   "[Animation][CSSTransition][css-cascade:cascade-origin]")
+  TEST_CASE("CSSTransition: important declarations with animations and transitions on one element",
+            "[Animation][CSSTransition][css-cascade:cascade-origin]")
   {
     auto width = [](TransitionFixture &fixture)
     {
@@ -145,8 +142,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "CSSTransition: a property that is also animated",
-                   "[Animation][CSSTransition][css-transitions:application]")
+  TEST_CASE("CSSTransition: a property that is also animated",
+            "[Animation][CSSTransition][css-transitions:application]")
   {
     constexpr auto styles = u8"<!DOCTYPE html><style>@keyframes "
                             u8"fade{from,to{opacity:.1}}#box{opacity:0;transition:opacity 1s linear}"
@@ -236,7 +233,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "CSSTransition: transition events", "[Animation][CSSTransition]")
+  TEST_CASE("CSSTransition: transition events", "[Animation][CSSTransition]")
   {
     TransitionFixture fixture {utf8_string(TransitioningBox)};
     auto recorder = CreateRef<AnimationEventRecorder>();
@@ -253,8 +250,7 @@ namespace krys::web::tests
           == List<std::string> {"transitionrun opacity", "transitionstart opacity", "transitionend opacity"});
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "CSSTransition: a delayed transition",
-                   "[Animation][CSSTransition]")
+  TEST_CASE("CSSTransition: a delayed transition", "[Animation][CSSTransition]")
   {
     TransitionFixture fixture {
       u8"<!DOCTYPE html><style>#box{opacity:0;transition:opacity 1s linear 500ms}</style><div id=box></div>"};
@@ -275,8 +271,7 @@ namespace krys::web::tests
     CHECK(recorder->Records == List<std::string> {"transitionrun opacity", "transitionstart opacity"});
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "CSSTransition: changing the end value of a running transition",
-                   "[Animation][CSSTransition]")
+  TEST_CASE("CSSTransition: changing the end value of a running transition", "[Animation][CSSTransition]")
   {
     TransitionFixture fixture {utf8_string(TransitioningBox)};
     fixture.SetStyle(u8"box", u8"opacity:1");
@@ -324,8 +319,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "CSSTransition: canceling transitions",
-                   "[Animation][CSSTransition]")
+  TEST_CASE("CSSTransition: canceling transitions", "[Animation][CSSTransition]")
   {
     TransitionFixture fixture {utf8_string(TransitioningBox)};
     auto recorder = CreateRef<AnimationEventRecorder>();
@@ -357,8 +351,7 @@ namespace krys::web::tests
       == List<std::string> {"transitionrun opacity", "transitionstart opacity", "transitioncancel opacity"});
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "CSSTransition: which changes start transitions",
-                   "[Animation][CSSTransition]")
+  TEST_CASE("CSSTransition: which changes start transitions", "[Animation][CSSTransition]")
   {
     TransitionFixture fixture {
       u8"<!DOCTYPE html><style>#box{opacity:0;width:10px;transition:width 1s}</style>"
@@ -411,7 +404,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "CSSTransition: @starting-style", "[Animation][CSSTransition]")
+  TEST_CASE("CSSTransition: @starting-style", "[Animation][CSSTransition]")
   {
     TransitionFixture fixture {u8"<!DOCTYPE html><style>#box{opacity:1;transition:opacity 1s linear}"
                                u8"@starting-style{#box{opacity:0}}</style><div id=container></div>"};
@@ -429,8 +422,7 @@ namespace krys::web::tests
     CHECK(fixture.Opacity(u8"box") == Catch::Approx(0.5f));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "CSSTransition: removing the element cancels its transitions",
-                   "[Animation][CSSTransition]")
+  TEST_CASE("CSSTransition: removing the element cancels its transitions", "[Animation][CSSTransition]")
   {
     TransitionFixture fixture {utf8_string(TransitioningBox)};
     fixture.SetStyle(u8"box", u8"opacity:1");

@@ -1,7 +1,6 @@
 ﻿#include "Krystal.Web/Css/Values/SideValues.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web::css::tests
@@ -33,7 +32,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "SideValues: values", "[CSS][Values][SideValues]")
+  TEST_CASE("SideValues: values", "[CSS][Values][SideValues]")
   {
     SideValues sides {Px(1.0), Px(2.0), Px(1.0), Px(2.0)};
     auto &context = DefaultSerialisationContext();

@@ -2,13 +2,12 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Web.Tests/Css/StylePropertiesTestUtils.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
 namespace krys::web::css::tests
 {
-  TEST_CASE_METHOD(ValueFixture, "StyleProperties::AsText", "[CSS][Properties][StyleProperties]")
+  TEST_CASE("StyleProperties::AsText", "[CSS][Properties][StyleProperties]")
   {
     SECTION("Longhands keep their order")
     {
@@ -101,7 +100,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "StyleProperties::GetPropertyValue", "[CSS][Properties][StyleProperties]")
+  TEST_CASE("StyleProperties::GetPropertyValue", "[CSS][Properties][StyleProperties]")
   {
     auto properties = ParseDeclarations(u8"margin: 1px 2px; color: red; --foo: bar");
 
@@ -137,7 +136,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "StyleProperties queries", "[CSS][Properties][StyleProperties]")
+  TEST_CASE("StyleProperties queries", "[CSS][Properties][StyleProperties]")
   {
     auto properties =
       ParseDeclarations(u8"margin: 1px !important; color: red; display: block; --foo: bar !important;"
@@ -210,8 +209,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "StyleProperties: a pair shorthand's omitted second value is implicit",
-                   "[CSS][Properties][StyleProperties]")
+  TEST_CASE("StyleProperties: a pair shorthand's omitted second value is implicit",
+            "[CSS][Properties][StyleProperties]")
   {
     auto properties = ParseDeclarations(u8"margin-block: 1px; padding-inline: 2px; "
                                         u8"overscroll-behavior: contain; contain-intrinsic-size: 10px");
@@ -227,7 +226,7 @@ namespace krys::web::css::tests
     CHECK(isImplicit(PropertyId::ContainIntrinsicHeight));
   }
 
-  TEST_CASE_METHOD(ValueFixture, "StyleProperties::MayDependOnBaseURL", "[CSS][Properties][StyleProperties]")
+  TEST_CASE("StyleProperties::MayDependOnBaseURL", "[CSS][Properties][StyleProperties]")
   {
     CHECK(ParseDeclarations(u8"background-image: url(a.png)")->MayDependOnBaseUrl());
     CHECK(ParseDeclarations(u8"color: red; background: blue url(a.png)")->MayDependOnBaseUrl());
@@ -235,7 +234,7 @@ namespace krys::web::css::tests
     CHECK_FALSE(ParseDeclarations(u8"color: red; width: 1px")->MayDependOnBaseUrl());
   }
 
-  TEST_CASE_METHOD(ValueFixture, "MutableStyleProperties::SetProperty", "[CSS][Properties][StyleProperties]")
+  TEST_CASE("MutableStyleProperties::SetProperty", "[CSS][Properties][StyleProperties]")
   {
     SECTION("A keyword")
     {
@@ -308,8 +307,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "MutableStyleProperties::RemoveProperty",
-                   "[CSS][Properties][StyleProperties]")
+  TEST_CASE("MutableStyleProperties::RemoveProperty", "[CSS][Properties][StyleProperties]")
   {
     auto properties = ParseDeclarations(u8"margin: 1px; color: red; --foo: bar; width: 2px");
 
@@ -341,7 +339,7 @@ namespace krys::web::css::tests
     CHECK(cleared->empty());
   }
 
-  TEST_CASE_METHOD(ValueFixture, "StyleProperties copies", "[CSS][Properties][StyleProperties]")
+  TEST_CASE("StyleProperties copies", "[CSS][Properties][StyleProperties]")
   {
     auto properties = ParseDeclarations(u8"margin: 1px; color: red !important; --foo: bar");
 

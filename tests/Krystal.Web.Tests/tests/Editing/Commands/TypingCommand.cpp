@@ -30,7 +30,7 @@ namespace krys::web::tests
     };
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "TypingCommand: typing text", "[Editing][TypingCommand]")
+  TEST_CASE("TypingCommand: typing text", "[Editing][TypingCommand]")
   {
     EditorFixture fixture(u8"<div id=e contenteditable>abc</div><p id=p>xyz</p>");
     auto &editor = fixture.GetEditor();
@@ -110,7 +110,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "TypingCommand: deleting", "[Editing][TypingCommand]")
+  TEST_CASE("TypingCommand: deleting", "[Editing][TypingCommand]")
   {
     EditorFixture fixture(u8"<div id=e contenteditable>one two</div>");
     auto &root = fixture.ById(u8"e");
@@ -169,8 +169,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "TypingCommand: line and paragraph breaks",
-                   "[Editing][TypingCommand]")
+  TEST_CASE("TypingCommand: line and paragraph breaks", "[Editing][TypingCommand]")
   {
     EditorFixture fixture(u8"<div id=e contenteditable><div id=a>abc</div></div>");
     auto &root = fixture.ById(u8"e");
@@ -236,8 +235,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "TypingCommand: paragraphs in the editable root",
-                   "[Editing][TypingCommand]")
+  TEST_CASE("TypingCommand: paragraphs in the editable root", "[Editing][TypingCommand]")
   {
     EditorFixture fixture(u8"<div id=e contenteditable>abc</div>");
     auto &root = fixture.ById(u8"e");
@@ -257,7 +255,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "TypingCommand: input events", "[Editing][TypingCommand]")
+  TEST_CASE("TypingCommand: input events", "[Editing][TypingCommand]")
   {
     EditorFixture fixture(u8"<div id=e contenteditable>abc</div>");
     auto &editor = fixture.GetEditor();

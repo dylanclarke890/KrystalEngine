@@ -87,8 +87,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "UserAgentStyle: the default style sheets",
-                   "[Style][UserAgentStyle]")
+  TEST_CASE("UserAgentStyle: the default style sheets", "[Style][UserAgentStyle]")
   {
     UserAgentStyle::InitDefaultStyleSheet();
 
@@ -136,8 +135,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "UserAgentStyle: sheets added for elements",
-                   "[Style][UserAgentStyle]")
+  TEST_CASE("UserAgentStyle: sheets added for elements", "[Style][UserAgentStyle]")
   {
     UserAgentStyle::InitDefaultStyleSheet();
     auto document = CreateRef<HTMLDocument>();

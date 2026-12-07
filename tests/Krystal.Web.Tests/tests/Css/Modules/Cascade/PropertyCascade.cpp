@@ -85,8 +85,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "PropertyCascade: origins and importance",
-                   "[Style][PropertyCascade]")
+  TEST_CASE("PropertyCascade: origins and importance", "[Style][PropertyCascade]")
   {
     auto result = MatchResult::Create();
     result->UserAgentDeclarations.push_back(Block(u8"color: red; width: 1px; height: 1px !important"));
@@ -125,9 +124,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "PropertyCascade: important declarations across layers and scopes",
-                   "[Style][PropertyCascade]")
+  TEST_CASE("PropertyCascade: important declarations across layers and scopes", "[Style][PropertyCascade]")
   {
     auto result = MatchResult::Create();
 
@@ -174,8 +171,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "PropertyCascade: logical property groups",
-                   "[Style][PropertyCascade]")
+  TEST_CASE("PropertyCascade: logical property groups", "[Style][PropertyCascade]")
   {
     const WritingMode ltr;
     const WritingMode rtl(StyleWritingMode::HorizontalTb, text::TextDirection::RTL, TextOrientation::Mixed);
@@ -214,7 +210,7 @@ namespace krys::web::style::tests
     CHECK(cascade.LastPropertyResolvingLogicalPropertyPair(PropertyId::PaddingLeft, ltr) == nullptr);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "PropertyCascade: custom properties", "[Style][PropertyCascade]")
+  TEST_CASE("PropertyCascade: custom properties", "[Style][PropertyCascade]")
   {
     auto result = MatchResult::Create();
     result->UserAgentDeclarations.push_back(Block(u8"--a: 1; --b: ua !important"));
@@ -231,8 +227,7 @@ namespace krys::web::style::tests
     CHECK_FALSE(cascade.HasCustomProperty(u8"--d"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "PropertyCascade: included properties",
-                   "[Style][PropertyCascade]")
+  TEST_CASE("PropertyCascade: included properties", "[Style][PropertyCascade]")
   {
     auto result = MatchResult::Create();
 
@@ -325,7 +320,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "PropertyCascade: rollback cascades", "[Style][PropertyCascade]")
+  TEST_CASE("PropertyCascade: rollback cascades", "[Style][PropertyCascade]")
   {
     auto result = MatchResult::Create();
     result->UserAgentDeclarations.push_back(Block(u8"color: black; width: 1px"));
@@ -395,8 +390,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "PropertyCascade: position fallback origin",
-                   "[Style][PropertyCascade]")
+  TEST_CASE("PropertyCascade: position fallback origin", "[Style][PropertyCascade]")
   {
     auto result = MatchResult::Create();
     result->AuthorDeclarations.push_back(Block(u8"top: 1px; left: 2px !important; width: 3px"));
@@ -413,8 +407,7 @@ namespace krys::web::style::tests
     CHECK(Winner(rollback, PropertyId::Top) == "1px");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "PropertyCascade: properties applied after animations",
-                   "[Style][PropertyCascade]")
+  TEST_CASE("PropertyCascade: properties applied after animations", "[Style][PropertyCascade]")
   {
     auto result = MatchResult::Create();
 
@@ -492,8 +485,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "PropertyCascade: from matched rules",
-                   "[Style][PropertyCascade]")
+  TEST_CASE("PropertyCascade: from matched rules", "[Style][PropertyCascade]")
   {
     html::EventLoop::Current().RunUntilIdle();
     auto document = ParseWithStyleSheets(u8R"(<!DOCTYPE html><style>

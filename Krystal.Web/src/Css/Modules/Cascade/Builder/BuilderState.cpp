@@ -93,8 +93,8 @@ namespace krys::web::style
   }
 
   // SVG handles zooming in a different way compared to CSS. The whole document is scaled instead
-  // of each individual length value in the render style / tree. CSSPrimitiveValue::resolveAsLength*()
-  // multiplies each resolved length with the zoom multiplier - so for SVG we need to disable that.
+  // of each individual length value in the render style / tree. Converting a length
+  // multiplies it with the zoom multiplier - so for SVG we need to disable that.
   // Though all CSS values that can be applied to outermost <svg> elements (width/height/border/padding...)
   // need to respect the scaling. RenderBox (the parent class of LegacyRenderSVGRoot) grabs values like
   // width/height/border/padding/... from the RenderStyle -> for SVG these values would never scale,

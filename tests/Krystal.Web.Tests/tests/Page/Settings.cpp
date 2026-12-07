@@ -13,7 +13,7 @@ namespace krys::web::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Settings: defaults and documents", "[Page][Settings]")
+  TEST_CASE("Settings: defaults and documents", "[Page][Settings]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><p id=p>x</p>)"};
     auto &document = *fixture.Document;
@@ -82,7 +82,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Settings: standard features are always on", "[Page][Settings]")
+  TEST_CASE("Settings: standard features are always on", "[Page][Settings]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       @position-try --a { top: 0 }

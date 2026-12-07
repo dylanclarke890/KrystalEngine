@@ -165,8 +165,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "BaseDateAndTimeInputType: field layouts",
-                   "[HTML][BaseDateAndTimeInputType]")
+  TEST_CASE("BaseDateAndTimeInputType: field layouts", "[HTML][BaseDateAndTimeInputType]")
   {
     DateFixture fixture;
 
@@ -211,8 +210,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "BaseDateAndTimeInputType: values",
-                   "[HTML][BaseDateAndTimeInputType]")
+  TEST_CASE("BaseDateAndTimeInputType: values", "[HTML][BaseDateAndTimeInputType]")
   {
     DateFixture fixture;
 
@@ -254,8 +252,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "BaseDateAndTimeInputType: editing with the keyboard",
-                   "[HTML][BaseDateAndTimeInputType]")
+  TEST_CASE("BaseDateAndTimeInputType: editing with the keyboard", "[HTML][BaseDateAndTimeInputType]")
   {
     DateFixture fixture;
     auto &input = fixture.Input(u8"date");
@@ -334,8 +331,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "BaseDateAndTimeInputType: names and periods",
-                   "[HTML][BaseDateAndTimeInputType]")
+  TEST_CASE("BaseDateAndTimeInputType: names and periods", "[HTML][BaseDateAndTimeInputType]")
   {
     DateFixture fixture;
 
@@ -396,8 +392,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "BaseDateAndTimeInputType: focusing the fields",
-                   "[HTML][BaseDateAndTimeInputType]")
+  TEST_CASE("BaseDateAndTimeInputType: focusing the fields", "[HTML][BaseDateAndTimeInputType]")
   {
     DateFixture fixture;
     auto &input = fixture.Input(u8"date");
@@ -428,8 +423,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "BaseDateAndTimeInputType: the date chooser",
-                   "[HTML][BaseDateAndTimeInputType]")
+  TEST_CASE("BaseDateAndTimeInputType: the date chooser", "[HTML][BaseDateAndTimeInputType]")
   {
     auto webClient = CreateUnique<DateWebClient>();
     auto *client = webClient.get();

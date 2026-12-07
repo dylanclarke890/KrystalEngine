@@ -37,7 +37,7 @@ namespace krys::web::tests
     };
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "UIEvent: view", "[DOM][Events][uievents:dom-uievent-view]")
+  TEST_CASE("UIEvent: view", "[DOM][Events][uievents:dom-uievent-view]")
   {
     EditorFixture fixture(u8"<style>body{height:3000px}</style><input id=field><button id=button>b</button>"
                           u8"<div id=editable contenteditable>text</div>");

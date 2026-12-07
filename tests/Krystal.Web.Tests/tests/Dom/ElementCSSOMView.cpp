@@ -35,7 +35,7 @@ namespace krys::web::dom::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Element: CSSOM View geometry", "[DOM][Element][CSSOMView]")
+  TEST_CASE("Element: CSSOM View geometry", "[DOM][Element][CSSOMView]")
   {
     ResolverFixture fixture {layout::tests::AhemDocument(Style, Body)};
     auto &box = fixture.ById(u8"box");
@@ -143,8 +143,7 @@ namespace krys::web::dom::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Element: CSSOM View geometry under zoom and table captions",
-                   "[DOM][Element][CSSOMView]")
+  TEST_CASE("Element: CSSOM View geometry under zoom and table captions", "[DOM][Element][CSSOMView]")
   {
     ResolverFixture fixture {layout::tests::AhemDocument(
       u8R"(
@@ -189,8 +188,8 @@ namespace krys::web::dom::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Element: CSSOM View scrolling",
-                   "[DOM][Element][CSSOMView][html:dom-focus][html:dom-focusoptions-preventscroll]")
+  TEST_CASE("Element: CSSOM View scrolling",
+            "[DOM][Element][CSSOMView][html:dom-focus][html:dom-focusoptions-preventscroll]")
   {
     ResolverFixture fixture {layout::tests::AhemDocument(Style, Body)};
     auto &s = fixture.ById(u8"s");
@@ -302,8 +301,7 @@ namespace krys::web::dom::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Element: CSSOM View scrolling right to left",
-                   "[DOM][Element][CSSOMView]")
+  TEST_CASE("Element: CSSOM View scrolling right to left", "[DOM][Element][CSSOMView]")
   {
     // The values are Chrome's for the same page.
     ResolverFixture fixture {

@@ -72,8 +72,7 @@ namespace krys::web::html::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLDetailsElement: the shadow tree",
-                   "[HTML][HTMLDetailsElement][html:the-details-element]")
+  TEST_CASE("HTMLDetailsElement: the shadow tree", "[HTML][HTMLDetailsElement][html:the-details-element]")
   {
     NavigationFixture fixture(
       u8"<style>body { margin: 0 } details::details-content { margin-left: 30px }</style>"
@@ -158,9 +157,9 @@ namespace krys::web::html::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLDetailsElement: toggling",
-                   "[HTML][HTMLDetailsElement][html:details-toggle-task-tracker]"
-                   "[html:queue-a-details-toggle-event-task][html:summary-for-its-parent-details]")
+  TEST_CASE("HTMLDetailsElement: toggling",
+            "[HTML][HTMLDetailsElement][html:details-toggle-task-tracker]"
+            "[html:queue-a-details-toggle-event-task][html:summary-for-its-parent-details]")
   {
     NavigationFixture fixture(u8"<details id=d><summary id=s>Caption <span id=span>text</span> "
                               u8"<a id=link href=#x>link</a> <input id=field></summary>"
@@ -206,10 +205,10 @@ namespace krys::web::html::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLDetailsElement: exclusive accordions",
-                   "[HTML][HTMLDetailsElement][html:details-name-group][html:the-details-element]"
-                   "[html:ensure-details-exclusivity-by-closing-other-elements-if-needed]"
-                   "[html:ensure-details-exclusivity-by-closing-the-given-element-if-needed]")
+  TEST_CASE("HTMLDetailsElement: exclusive accordions",
+            "[HTML][HTMLDetailsElement][html:details-name-group][html:the-details-element]"
+            "[html:ensure-details-exclusivity-by-closing-other-elements-if-needed]"
+            "[html:ensure-details-exclusivity-by-closing-the-given-element-if-needed]")
   {
     NavigationFixture fixture(u8"<details id=a name=faq open>A</details><details id=b name=faq>B</details>"
                               u8"<details id=c name=FAQ open>C</details><details id=d open>D</details>"
@@ -272,8 +271,7 @@ namespace krys::web::html::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLDetailsElement: revealing",
-                   "[HTML][HTMLDetailsElement][html:ancestor-revealing-algorithm]")
+  TEST_CASE("HTMLDetailsElement: revealing", "[HTML][HTMLDetailsElement][html:ancestor-revealing-algorithm]")
   {
     NavigationFixture fixture(
       u8"<details id=d><summary>Q</summary><p id=answer>The answer is here</p></details>"

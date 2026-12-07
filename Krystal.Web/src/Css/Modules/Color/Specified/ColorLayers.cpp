@@ -30,7 +30,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Color/PlatformColorResolutionState.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/ColorLayersResolver.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
+#include "Krystal.Web/Css/Values/ValueIdMappings.hpp"
 
 namespace krys::web::css::specified
 {

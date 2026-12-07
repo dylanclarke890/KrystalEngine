@@ -29,7 +29,6 @@
 
 #include "Krystal.Web/Css/Modules/TypedOM/Transform/CSSMatrixComponent.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnitValue.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Geometry/DOMMatrix.hpp"
 
 namespace krys::web
@@ -47,9 +46,9 @@ namespace krys::web
   }
 
   ExceptionOr<Ref<CSSMatrixComponent>>
-    CSSMatrixComponent::Create(const css::specified::TransformFunction &function, Document &document) noexcept
+    CSSMatrixComponent::Create(const css::specified::TransformFunction &function) noexcept
   {
-    auto reified = ReifyArguments(function, document);
+    auto reified = ReifyArguments(function);
     if (reified.HasException())
     {
       return reified.ReleaseException();

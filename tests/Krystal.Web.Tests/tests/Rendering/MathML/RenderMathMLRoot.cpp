@@ -22,8 +22,7 @@ namespace krys::web::tests
 
   // Ported from web-platform-tests' mathml/presentation-markup/radicals/root-parameters-1.html: each font
   // sets one MATH constant, which the gaps and kerns measure.
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMathMLRoot: the MATH table's parameters",
-                   "[Rendering][MathML][RenderMathMLRoot]")
+  TEST_CASE("RenderMathMLRoot: the MATH table's parameters", "[Rendering][MathML][RenderMathMLRoot]")
   {
     SECTION("RadicalVerticalGap")
     {
@@ -63,8 +62,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMathMLRoot: layout and painting",
-                   "[Rendering][MathML][RenderMathMLRoot]")
+  TEST_CASE("RenderMathMLRoot: layout and painting", "[Rendering][MathML][RenderMathMLRoot]")
   {
     SECTION("The radical is drawn before the base, with the rule over it")
     {

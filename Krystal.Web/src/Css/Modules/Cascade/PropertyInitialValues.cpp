@@ -34,27 +34,16 @@
 #include "Krystal.Web/Css/Modules/Motion/Specified/OffsetRotate.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
 #include "Krystal.Web/Css/Properties/InitialValues.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web::css
 {
   namespace
   {
-    KRYS_NODISCARD bool IsNumber(const PrimitiveValue &value, double number, UnitType type) noexcept
+    KRYS_NODISCARD bool IsNumber(const Value &value, double expected, UnitType unit) noexcept
     {
-      return value.Unit() == type && !value.IsCalc()
-             && value.ResolveWithoutConversionData<double>() == number;
-    }
-
-    KRYS_NODISCARD bool IsNumber(const PrimitiveValue *value, double number, UnitType type) noexcept
-    {
-      return value && IsNumber(*value, number, type);
-    }
-
-    KRYS_NODISCARD bool IsNumber(const Value &value, double number, UnitType type) noexcept
-    {
-      return IsNumber(value.AsPrimitive().get(), number, type);
+      auto number = value.Number();
+      return number && !number->Calc && number->Unit == unit && number->Value == expected;
     }
 
     /// @brief Whether @p value is a typed value holding @p expected.

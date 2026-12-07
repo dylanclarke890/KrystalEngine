@@ -10,9 +10,7 @@
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/InlineStylePropertyMap.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/ElementRareData.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
@@ -300,8 +298,8 @@ namespace krys::web
       for (auto property : {css::PropertyId::X, css::PropertyId::Y, css::PropertyId::Cx, css::PropertyId::Cy})
       {
         auto value = style->GetPropertyCSSValue(property);
-        auto primitiveValue = value ? value->AsPrimitive() : nullptr;
-        if (primitiveValue && !primitiveValue->IsZero().value_or(false))
+        auto number = value ? value->Number() : null;
+        if (number && (number->Calc || number->Value != 0.0))
         {
           return false;
         }

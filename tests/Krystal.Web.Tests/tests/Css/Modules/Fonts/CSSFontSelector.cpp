@@ -30,7 +30,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSFontSelector: generic families", "[CSS][CSSFontSelector]")
+  TEST_CASE("CSSFontSelector: generic families", "[CSS][CSSFontSelector]")
   {
     RegisterAhem();
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
@@ -86,8 +86,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSFontSelector: system font keywords are the host's",
-                   "[CSS][CSSFontSelector][css-fonts:font-prop]")
+  TEST_CASE("CSSFontSelector: system font keywords are the host's",
+            "[CSS][CSSFontSelector][css-fonts:font-prop]")
   {
     RegisterAhem();
     ResolverFixture fixture {u8R"(<!DOCTYPE html><p id=caption style="font: caption">x</p>
@@ -123,7 +123,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSFontSelector: the document's selector", "[CSS][CSSFontSelector]")
+  TEST_CASE("CSSFontSelector: the document's selector", "[CSS][CSSFontSelector]")
   {
     RegisterAhem();
     ResolverFixture fixture {u8R"(<!DOCTYPE html><p id=p style="font-family: Ahem">x</p>)"};

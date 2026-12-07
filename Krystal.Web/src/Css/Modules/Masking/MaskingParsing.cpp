@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Modules/Masking/MaskingParsing.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Modules/Backgrounds/BackgroundsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Borders/BordersParsing.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderImage.hpp"
@@ -37,15 +38,12 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Position.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
-#include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -203,8 +201,8 @@ namespace krys::web::css::parse_property
   bool ConsumeMaskPositionShorthand(TokenRange &tokens, PropertyParserState &state,
                                     const PropertyShorthand &shorthand, PropertyParserResult &result) noexcept
   {
-    ValueListBuilder x;
-    ValueListBuilder y;
+    SmallList<Ref<Value>> x;
+    SmallList<Ref<Value>> y;
     do
     {
       auto position = ConsumePositionUnresolved(tokens, state);

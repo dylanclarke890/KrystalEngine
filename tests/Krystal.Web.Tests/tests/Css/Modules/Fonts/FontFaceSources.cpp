@@ -41,7 +41,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "FontFaceSources serialisation", "[CSS][Fonts][FontFaceSources]")
+  TEST_CASE("FontFaceSources serialisation", "[CSS][Fonts][FontFaceSources]")
   {
     // The name is serialised as a string.
     CHECK(CssText(*Sources(FontFaceSrcLocal {u8"Helvetica Neue"})) == "local(\"Helvetica Neue\")");
@@ -59,7 +59,7 @@ namespace krys::web::css::tests
           == "local(\"Arial\"), url(\"a.ttf\") format(\"opentype\") tech(color-colrv1, palettes)");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "FontFaceSources equality", "[CSS][Fonts][FontFaceSources]")
+  TEST_CASE("FontFaceSources equality", "[CSS][Fonts][FontFaceSources]")
   {
     CHECK(FontFaceSrcLocal {u8"Arial"} == FontFaceSrcLocal {u8"Arial"});
     CHECK_FALSE(FontFaceSrcLocal {u8"Arial"} == FontFaceSrcLocal {u8"Times"});
@@ -82,7 +82,7 @@ namespace krys::web::css::tests
     CHECK(FontFaceSrcUrl {krys::move(unresolved), {}, {}} == make(u8"https://example.com/a.woff", {}, {}));
   }
 
-  TEST_CASE_METHOD(ValueFixture, "FontFaceSources base URL and subresources", "[CSS][Fonts][FontFaceSources]")
+  TEST_CASE("FontFaceSources base URL and subresources", "[CSS][Fonts][FontFaceSources]")
   {
     auto dependsOnBase = [](utf8_stringview url)
     {

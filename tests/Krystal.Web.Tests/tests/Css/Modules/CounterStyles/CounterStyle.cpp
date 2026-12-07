@@ -13,7 +13,7 @@ namespace krys::web::css::tests
   namespace
   {
     /// @brief A registry with the author counter styles of @p text, over the user agent ones.
-    struct CounterStyleFixture : ValueFixture
+    struct CounterStyleFixture
     {
       CounterStyleRegistry Registry;
 

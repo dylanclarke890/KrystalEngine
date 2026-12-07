@@ -30,8 +30,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderListItem: values and markers",
-                   "[Rendering][RenderListItem]")
+  TEST_CASE("RenderListItem: values and markers", "[Rendering][RenderListItem]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       #roman { list-style-type: lower-roman }
@@ -139,9 +138,9 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderListItem: list owners and ordinal values",
-                   "[Rendering][RenderListItem][html:list-owner][html:ordinal-value][html:concept-ol-start]"
-                   "[html:attr-ol-start][html:attr-ol-reversed][html:attr-li-value]")
+  TEST_CASE("RenderListItem: list owners and ordinal values",
+            "[Rendering][RenderListItem][html:list-owner][html:ordinal-value][html:concept-ol-start]"
+            "[html:attr-ol-start][html:attr-ol-reversed][html:attr-li-value]")
   {
     ResolverFixture fixture {
       u8R"(<!DOCTYPE html><menu><li id=m1>a<div><li id=m2>b</div></menu><div id=owner><span style="display: contents"><li id=c1>a</span><li id=c2>b</div><ol start=x><li id=x1>a</ol><ol reversed start=x><li id=y1>a<li id=y2>b</ol><ol reversed start=-4><li id=z1>a<li id=z2>b</ol><ol><li id=v1 value=7>a<li id=v2>b<li id=v3 value=x>c</ol>)"};

@@ -32,7 +32,6 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include <iterator>
 
 namespace krys::web::style

@@ -1,7 +1,6 @@
 ﻿#include "Krystal.Web/Css/Modules/AnchorPosition/Computed/NameScope.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 
 namespace krys::web::style::tests
 {
@@ -46,8 +45,6 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "NameScope: conversion", "[Style][NameScope]")
   {
-    using css::PrimitiveValue;
-    using css::ValueId;
     auto convert = [&](const css::Value &value)
     {
       return CSSValueConversion<NameScope> {}(*State, value);
@@ -65,7 +62,7 @@ namespace krys::web::style::tests
     CHECK(Style.TimelineScope() == NameScope {Names({u8"--a", u8"--b"}), ScopeOrdinal::Element});
 
     // A value that isn't a parsed scope is invalid at computed-value time.
-    CHECK(convert(*PrimitiveValue::Create(ValueId::Auto)).Type == NameScope::Type::None);
+    CHECK(convert(*css::tests::Px(1)).Type == NameScope::Type::None);
     CHECK(IsInvalid());
   }
 }

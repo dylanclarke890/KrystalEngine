@@ -8,8 +8,8 @@ namespace krys::web::css
   enum class ValueType : uint8
   {
     CustomProperty,
+    Keyword,
     PendingSubstitution,
-    Primitive,
     Typed,
     VariableReference,
   };

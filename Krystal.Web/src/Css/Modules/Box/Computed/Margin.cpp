@@ -87,9 +87,11 @@ namespace krys::web::style
       },
       [&](const Specified::Calc &calc) -> MarginEdge
       {
-        // FIXME: Read from the calc() itself once there's no primitive value.
-        bool isFontIndependent =
-          css::PrimitiveValue::Create(ShareRef(calc.Calc()))->IsFontIndependentLength();
+        css::ComputedStyleDependencies dependencies;
+        calc.Calc().CollectComputedStyleDependencies(dependencies);
+        bool isFontIndependent = css::IsLength(calc.Calc().PrimitiveType()) && dependencies.Properties.empty()
+                                 && dependencies.RootProperties.empty() && !dependencies.ViewportDimensions
+                                 && !dependencies.ContainerDimensions && !dependencies.Anchors;
         return MarginEdge {
           ConvertToStyle(SpecifiedNumeric {calc}, MarginConversionData(state, isFontIndependent))};
       },

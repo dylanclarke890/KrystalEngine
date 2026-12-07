@@ -38,10 +38,9 @@
 #include "Krystal.Web/Css/Modules/Values/Interpolation/Interpolation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/TypedValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Modules/Variables/Computed/CustomProperty.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/ComposedTreeAncestorIterator.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
@@ -293,12 +292,12 @@ namespace krys::web::style
   {
   }
 
-  RefPtr<css::PrimitiveValue> Extractor::GetFontSizeCSSValuePreferringKeyword() const noexcept
+  CSSOMString Extractor::FontSizeTextPreferringKeyword() const noexcept
   {
     RefPtr element = _element;
     if (!element)
     {
-      return nullptr;
+      return {};
     }
 
     element->NodeDocument().UpdateLayoutIgnorePendingStylesheets();
@@ -306,17 +305,18 @@ namespace krys::web::style
     const auto *style = element->ComputedStyle(_pseudoElementIdentifier);
     if (!style)
     {
-      return nullptr;
+      return {};
     }
 
     if (auto sizeIdentifier = style->GetFontDescription().KeywordSizeAsIdentifier();
         sizeIdentifier != css::ValueId::Invalid)
     {
-      return css::PrimitiveValue::Create(sizeIdentifier);
+      return CSSOMString(ToString(sizeIdentifier));
     }
 
-    return css::PrimitiveValue::Create(
-      AdjustFloatForAbsoluteZoom(style->GetFontDescription().ComputedSize, *style), css::UnitType::px);
+    return css::FormatCSSNumberValue(css::SerialisableNumber {
+      .Value = AdjustFloatForAbsoluteZoom(style->GetFontDescription().ComputedSize, *style),
+      .Suffix = u8"px"});
   }
 
   bool Extractor::UseFixedFontDefaultSize() const noexcept

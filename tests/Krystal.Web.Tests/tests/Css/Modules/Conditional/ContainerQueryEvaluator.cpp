@@ -25,8 +25,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ContainerQueryEvaluator: size queries",
-                   "[Style][ContainerQueryEvaluator]")
+  TEST_CASE("ContainerQueryEvaluator: size queries", "[Style][ContainerQueryEvaluator]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       body { margin: 0 }

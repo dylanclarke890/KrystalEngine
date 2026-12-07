@@ -7,8 +7,7 @@ namespace krys::web::layout::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RubyFormattingContext: annotations over and under the base",
-                   "[Layout][Ruby]")
+  TEST_CASE("RubyFormattingContext: annotations over and under the base", "[Layout][Ruby]")
   {
     ResolverFixture fixture {AhemDocument(
       u8"rt { font-size: 5px } #u { ruby-position: under } #w { width: 40px }",
@@ -68,8 +67,7 @@ layer at (0,0) size 800x80
 )");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RubyFormattingContext: wide annotations and overhang",
-                   "[Layout][Ruby]")
+  TEST_CASE("RubyFormattingContext: wide annotations and overhang", "[Layout][Ruby]")
   {
     ResolverFixture fixture {
       AhemDocument(u8"rt { font-size: 5px } #n ruby { ruby-overhang: none }",

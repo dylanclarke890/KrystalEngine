@@ -98,7 +98,7 @@ namespace krys::web::dom::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "StyledElement: the style attribute", "[DOM][StyledElement]")
+  TEST_CASE("StyledElement: the style attribute", "[DOM][StyledElement]")
   {
     auto document = CreateRef<HTMLDocument>();
     auto element = CreateDiv(*document);
@@ -167,8 +167,7 @@ namespace krys::web::dom::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "StyledElement: CSSOM changes update the attribute",
-                   "[DOM][StyledElement]")
+  TEST_CASE("StyledElement: CSSOM changes update the attribute", "[DOM][StyledElement]")
   {
     auto document = CreateRef<HTMLDocument>();
     auto element = CreateDiv(*document);
@@ -247,7 +246,7 @@ namespace krys::web::dom::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "StyledElement: mutation records", "[DOM][StyledElement]")
+  TEST_CASE("StyledElement: mutation records", "[DOM][StyledElement]")
   {
     auto document = CreateRef<HTMLDocument>();
     auto element = CreateDiv(*document);
@@ -322,7 +321,7 @@ namespace krys::web::dom::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "StyledElement: inline style setters", "[DOM][StyledElement]")
+  TEST_CASE("StyledElement: inline style setters", "[DOM][StyledElement]")
   {
     auto document = CreateRef<HTMLDocument>();
     auto element = CreateDiv(*document);
@@ -349,7 +348,7 @@ namespace krys::web::dom::tests
     REQUIRE(StyleAttribute(*element).empty());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "StyledElement: parser mode", "[DOM][StyledElement]")
+  TEST_CASE("StyledElement: parser mode", "[DOM][StyledElement]")
   {
     SECTION("Quirks mode accepts unitless lengths on HTML elements")
     {
@@ -380,7 +379,7 @@ namespace krys::web::dom::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "StyledElement: cloning", "[DOM][StyledElement]")
+  TEST_CASE("StyledElement: cloning", "[DOM][StyledElement]")
   {
     auto document = CreateRef<HTMLDocument>();
     auto element = CreateDiv(*document);

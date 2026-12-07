@@ -38,7 +38,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Resolver: the document's resolver", "[Style][Resolver]")
+  TEST_CASE("Resolver: the document's resolver", "[Style][Resolver]")
   {
     RunTasks();
     auto document =
@@ -119,8 +119,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Resolver: at-rules that change the resolver",
-                   "[Style][Resolver]")
+  TEST_CASE("Resolver: at-rules that change the resolver", "[Style][Resolver]")
   {
     RunTasks();
     auto document = ParseDocument(u8"<!DOCTYPE html><style>"
@@ -164,7 +163,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Resolver: shadow trees share resolvers", "[Style][Resolver]")
+  TEST_CASE("Resolver: shadow trees share resolvers", "[Style][Resolver]")
   {
     RunTasks();
     auto document =
@@ -210,7 +209,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Resolver: dynamic media queries", "[Style][Resolver]")
+  TEST_CASE("Resolver: dynamic media queries", "[Style][Resolver]")
   {
     RunTasks();
 
@@ -430,8 +429,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Resolver: rem on the root element",
-                   "[Style][Resolver][!shouldfail]")
+  TEST_CASE("Resolver: rem on the root element", "[Style][Resolver][!shouldfail]")
   {
     // FIXME: Only its font-size uses the initial font size; its other properties use its own.
     ResolverFixture fixture {u8"<!DOCTYPE html><html style='font-size: 20px; padding-left: 2rem'></html>"};
@@ -439,7 +437,7 @@ namespace krys::web::style::tests
     CHECK(ResolverFixture::Serialised(*style, style->PaddingLeft()) == "40px");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Resolver: random() base values", "[Style][Resolver]")
+  TEST_CASE("Resolver: random() base values", "[Style][Resolver]")
   {
     auto document = ResolverFixture::Parse(u8"<!DOCTYPE html><div id=a></div><div id=b></div>");
     auto a = document->GetElementById(u8"a");

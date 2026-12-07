@@ -23,7 +23,7 @@ namespace krys::web::style::tests
 
   namespace
   {
-    struct AdjusterFixture : css::tests::ValueFixture
+    struct AdjusterFixture
     {
       Ref<HTMLDocument> Document {ParseDocument(u8R"(<!DOCTYPE html><body><div id=parent>
         <div id=div></div><span id=span></span><img id=img><table id=table></table><ruby id=ruby></ruby>

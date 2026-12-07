@@ -77,8 +77,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture, "Clipboard::WriteText",
+  TEST_CASE(
+    "Clipboard::WriteText",
     "[ClipboardApi][clipboard-apis:dom-clipboard-writetext][clipboard-apis:check-clipboard-write-permission]")
   {
     EditorFixture fixture(u8"<p>x</p>");
@@ -112,10 +112,9 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Clipboard::Write",
-                   "[ClipboardApi][clipboard-apis:dom-clipboard-write]"
-                   "[clipboard-apis:write-blobs-and-option-to-the-clipboard]"
-                   "[clipboard-apis:write-web-custom-formats]")
+  TEST_CASE("Clipboard::Write", "[ClipboardApi][clipboard-apis:dom-clipboard-write]"
+                                "[clipboard-apis:write-blobs-and-option-to-the-clipboard]"
+                                "[clipboard-apis:write-web-custom-formats]")
   {
     EditorFixture fixture(u8"<p>x</p>");
     auto &document = *fixture.Document;
@@ -185,8 +184,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture, "Clipboard::ReadText",
+  TEST_CASE(
+    "Clipboard::ReadText",
     "[ClipboardApi][clipboard-apis:dom-clipboard-readtext][clipboard-apis:check-clipboard-read-permission]")
   {
     EditorFixture fixture(u8"<p>x</p>");
@@ -217,10 +216,10 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Clipboard::Read",
-                   "[ClipboardApi][clipboard-apis:dom-clipboard-read]"
-                   "[clipboard-apis:create-a-clipboarditem-object][clipboard-apis:read-web-custom-format]"
-                   "[clipboard-apis:dom-clipboarditem-gettype]")
+  TEST_CASE("Clipboard::Read",
+            "[ClipboardApi][clipboard-apis:dom-clipboard-read]"
+            "[clipboard-apis:create-a-clipboarditem-object][clipboard-apis:read-web-custom-format]"
+            "[clipboard-apis:dom-clipboarditem-gettype]")
   {
     EditorFixture fixture(u8"<p>x</p>");
     auto &document = *fixture.Document;
@@ -305,8 +304,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Window::GetClipboard",
-                   "[ClipboardApi][clipboard-apis:h-navigator-clipboard]")
+  TEST_CASE("Window::GetClipboard", "[ClipboardApi][clipboard-apis:h-navigator-clipboard]")
   {
     EditorFixture fixture(u8"<p>x</p>");
     auto *window = fixture.Document->Window();

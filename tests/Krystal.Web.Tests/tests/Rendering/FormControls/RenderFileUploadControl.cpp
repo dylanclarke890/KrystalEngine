@@ -56,8 +56,7 @@ namespace krys::web::layout::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderFileUploadControl: the button and the file name",
-                   "[Rendering][RenderFileUploadControl]")
+  TEST_CASE("RenderFileUploadControl: the button and the file name", "[Rendering][RenderFileUploadControl]")
   {
     ResolverFixture fixture {AhemDocument(u8"input{margin:0}", u8"<input type=file id=one><br>"
                                                                u8"<input type=file id=many multiple>")};
@@ -138,8 +137,7 @@ layer at (0,0) size 800x38
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderFileUploadControl: widths",
-                   "[Rendering][RenderFileUploadControl]")
+  TEST_CASE("RenderFileUploadControl: widths", "[Rendering][RenderFileUploadControl]")
   {
     // A fixed width is kept; a narrow one leaves no room for the name, which isn't drawn.
     ResolverFixture fixture {AhemDocument(u8"input{margin:0}",

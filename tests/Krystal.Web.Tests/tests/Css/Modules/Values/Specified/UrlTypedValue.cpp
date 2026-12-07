@@ -16,7 +16,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<Url>::Create", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<Url>::Create", "[CSS][Values][TypedValue]")
   {
     auto url = TypedUrlUrlFor(u8"images/a.png");
     auto value = TypedUrl::Create(url);
@@ -26,7 +26,7 @@ namespace krys::web::css::tests
     CHECK(ToNarrow(value->Get().Resolved.String()) == "https://example.com/images/a.png");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<Url> serialisation", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<Url> serialisation", "[CSS][Values][TypedValue]")
   {
     // The specified URL is written, not the resolved one.
     CHECK(CssText(*TypedUrl::Create(TypedUrlUrlFor(u8"images/a.png"))) == "url(\"images/a.png\")");
@@ -37,7 +37,7 @@ namespace krys::web::css::tests
     CHECK(CssText(*TypedUrl::Create(url)) == "url(\"a.png\" referrer-policy(no-referrer))");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<Url> equality", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<Url> equality", "[CSS][Values][TypedValue]")
   {
     auto a = TypedUrl::Create(TypedUrlUrlFor(u8"a.png"));
     CHECK(*a == *TypedUrl::Create(TypedUrlUrlFor(u8"a.png")));
@@ -49,7 +49,7 @@ namespace krys::web::css::tests
     CHECK_FALSE(*a == *TypedUrl::Create(withModifier));
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<Url> has no children", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<Url> has no children", "[CSS][Values][TypedValue]")
   {
     CHECK(Children(*TypedUrl::Create(TypedUrlUrlFor(u8"a.png"))).empty());
   }

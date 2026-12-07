@@ -50,7 +50,7 @@ namespace krys::web::css::tests
     CHECK(static_cast<int>(RuleType::FunctionDeclarations) == 27);
   }
 
-  TEST_CASE_METHOD(ValueFixture, "StyleRule", "[CSS][Rules][Rule]")
+  TEST_CASE("StyleRule", "[CSS][Rules][Rule]")
   {
     auto rule = CreateStyleRule(u8".a, .b > .c", u8"color: red");
 
@@ -114,8 +114,7 @@ namespace krys::web::css::tests
     CHECK(StyleRule::AverageSizeInBytes() > sizeof(StyleRule));
   }
 
-  TEST_CASE_METHOD(ValueFixture, "StyleRule::SplitIntoMultipleRulesWithMaximumSelectorComponentCount",
-                   "[CSS][Rules][Rule]")
+  TEST_CASE("StyleRule::SplitIntoMultipleRulesWithMaximumSelectorComponentCount", "[CSS][Rules][Rule]")
   {
     // 1 + 3 + 1 + 2 components.
     auto rule = CreateStyleRule(u8".a, .b .c .d, .e, .f > .g", u8"color: red");
@@ -140,7 +139,7 @@ namespace krys::web::css::tests
     CHECK(SelectorsText(single[1]->GetSelectorList()) == ".b .c .d");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "StyleRuleWithNesting", "[CSS][Rules][Rule]")
+  TEST_CASE("StyleRuleWithNesting", "[CSS][Rules][Rule]")
   {
     auto child =
       StyleRuleWithNesting::Create(ImmutableDeclarations(u8"width: 1px"), ParseSelectors(u8".c"), {});
@@ -198,7 +197,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "Group rules", "[CSS][Rules][Rule]")
+  TEST_CASE("Group rules", "[CSS][Rules][Rule]")
   {
     SECTION("MediaRule")
     {
@@ -324,7 +323,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "Declaration rules", "[CSS][Rules][Rule]")
+  TEST_CASE("Declaration rules", "[CSS][Rules][Rule]")
   {
     SECTION("FontFaceRule")
     {

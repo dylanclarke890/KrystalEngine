@@ -42,7 +42,7 @@ namespace krys::web::layout_integration::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LineLayout: wrapping and line breaks", "[Layout][LineLayout]")
+  TEST_CASE("LineLayout: wrapping and line breaks", "[Layout][LineLayout]")
   {
     ResolverFixture fixture {
       Document(u8"#w { width: 50px }", u8"<div id=w>aa bb cc dd</div><div id=br>a<br>bb</div>")};
@@ -68,8 +68,7 @@ layer at (0,0) size 800x40
     CHECK(BlockFlowOf(fixture, u8"br").LineCount() == 2);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LineLayout: inline boxes and inline blocks",
-                   "[Layout][LineLayout]")
+  TEST_CASE("LineLayout: inline boxes and inline blocks", "[Layout][LineLayout]")
   {
     ResolverFixture fixture {Document(
       u8"#s { padding: 0 5px; border: 1px solid } #ib { display: inline-block; width: 30px; height: 30px }",
@@ -98,8 +97,7 @@ layer at (0,0) size 800x30
 )");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LineLayout: floats and right-to-left text",
-                   "[Layout][LineLayout]")
+  TEST_CASE("LineLayout: floats and right-to-left text", "[Layout][LineLayout]")
   {
     ResolverFixture fixture {Document(
       u8"#f { float: left; width: 20px; height: 25px } #d { width: 60px } #r { direction: rtl; width: 60px }",
@@ -122,7 +120,7 @@ layer at (0,0) size 800x40
 )");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LineLayout: preferred widths", "[Layout][LineLayout]")
+  TEST_CASE("LineLayout: preferred widths", "[Layout][LineLayout]")
   {
     ResolverFixture fixture {
       Document(u8"#f { float: left } #min { width: min-content } #max { width: max-content } #ib { display: "
@@ -163,8 +161,7 @@ layer at (0,0) size 800x60
     CHECK(text.MaxLogicalWidth() == 60.0f);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LineLayout: iterators and bounding boxes",
-                   "[Layout][LineLayout]")
+  TEST_CASE("LineLayout: iterators and bounding boxes", "[Layout][LineLayout]")
   {
     ResolverFixture fixture {Document(u8"#d { width: 50px; padding: 5px }",
                                       u8"<div id=d>aa <span id=s>bb cc</span><br id=br>dd</div>")};
@@ -204,9 +201,7 @@ layer at (0,0) size 800x60
     CHECK(lineBreak.LinesBoundingBox() == RectI(25, 15, 0, 10));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "LineLayout: lays out SVG text with the inline formatting context",
-                   "[Layout][LineLayout][SVG]")
+  TEST_CASE("LineLayout: lays out SVG text with the inline formatting context", "[Layout][LineLayout][SVG]")
   {
     // The text queries' answers, which matched the legacy line layout's before it was removed.
     struct Page

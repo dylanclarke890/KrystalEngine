@@ -28,13 +28,14 @@
 
 #include "Krystal.Web/Css/Values/Value.hpp"
 #include "Krystal.Core/Assert.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
+#include "Krystal.Web/Css/Values/KeywordValue.hpp"
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
@@ -56,13 +57,13 @@ namespace krys::web::css
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<CustomPropertyValue>(*this));
       }
+      case ValueType::Keyword:
+      {
+        return std::invoke(std::forward<Visitor>(visitor), Downcast<KeywordValue>(*this));
+      }
       case ValueType::PendingSubstitution:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<PendingSubstitutionValue>(*this));
-      }
-      case ValueType::Primitive:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<PrimitiveValue>(*this));
       }
       case ValueType::Typed:
       {
@@ -141,12 +142,6 @@ namespace krys::web::css
 
   void Value::CollectComputedStyleDependencies(css::ComputedStyleDependencies &dependencies) const noexcept
   {
-    if (auto *asPrimitiveValue = DynamicDowncast<PrimitiveValue>(*this))
-    {
-      asPrimitiveValue->CollectComputedStyleDependencies(dependencies);
-      return;
-    }
-
     if (auto *asTypedValue = DynamicDowncast<TypedValueBase>(*this))
     {
       asTypedValue->CollectComputedStyleDependencies(dependencies);
@@ -194,25 +189,16 @@ namespace krys::web::css
 
   namespace detail
   {
-    RefPtr<PrimitiveValue> CreateTypedNumber(double value, UnitType unit) noexcept
+    ValueNumber CalcNumber(const specified::calc::Value &calc) noexcept
     {
-      return PrimitiveValue::Create(value, unit);
-    }
-
-    RefPtr<PrimitiveValue> CreateTypedNumber(specified::calc::Value &calc) noexcept
-    {
-      return PrimitiveValue::Create(ShareRef(calc));
+      return {.Unit = calc.PrimitiveType(), .Calc = &calc};
     }
   }
 
-  RefPtr<PrimitiveValue> Value::AsPrimitive() const noexcept
+  Maybe<ValueNumber> Value::Number() const noexcept
   {
-    if (auto *primitiveValue = DynamicDowncast<PrimitiveValue>(*this))
-    {
-      return ShareRefPtr(const_cast<PrimitiveValue *>(primitiveValue));
-    }
-    auto *typedValue = DynamicDowncast<TypedValueBase>(*this);
-    return typedValue ? typedValue->Number() : nullptr;
+    const auto *typedValue = DynamicDowncast<TypedValueBase>(*this);
+    return typedValue ? typedValue->HeldNumber() : null;
   }
 
   Ref<Value> TypedValueBase::CreateList(Span<const Ref<Value>> items) noexcept
@@ -221,9 +207,9 @@ namespace krys::web::css
     return Downcast<TypedValueBase>(*items[0])._operations->CreateList(items);
   }
 
-  ValueListBuilder ListItems(const Value &value) noexcept
+  SmallList<Ref<Value>> ListItems(const Value &value) noexcept
   {
-    ValueListBuilder items;
+    SmallList<Ref<Value>> items;
     const auto *typed = DynamicDowncast<TypedValueBase>(value);
     if (typed && typed->IsList())
     {

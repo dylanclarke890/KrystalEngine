@@ -10,10 +10,9 @@ namespace krys::web::layout::tests
   using style::tests::ResolverFixture;
   using GaugeRegion = HTMLMeterElement::GaugeRegion;
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture, "HTMLMeterElement: values and gauge regions",
-    "[HTML][HTMLMeterElement][html:the-meter-element][html:dom-meter-value][html:dom-meter-min]"
-    "[html:dom-meter-max][html:dom-meter-low][html:dom-meter-high][html:dom-meter-optimum]")
+  TEST_CASE("HTMLMeterElement: values and gauge regions",
+            "[HTML][HTMLMeterElement][html:the-meter-element][html:dom-meter-value][html:dom-meter-min]"
+            "[html:dom-meter-max][html:dom-meter-low][html:dom-meter-high][html:dom-meter-optimum]")
   {
     ResolverFixture fixture {
       AhemDocument(u8"meter{vertical-align:top}",

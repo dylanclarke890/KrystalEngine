@@ -55,14 +55,14 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "PropertyParsing longhands", "[CSS][Properties][PropertyParsing]")
+  TEST_CASE("PropertyParsing longhands", "[CSS][Properties][PropertyParsing]")
   {
     CHECK(ConsumeLonghandToText(u8"10px", PropertyId::Width) == "10px");
     CHECK(ConsumeLonghandToText(u8"red", PropertyId::Color) == "red");
     CHECK(ConsumeLonghandToText(u8"10px", PropertyId::Color) == "<null>");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "PropertyParsing border-spacing", "[CSS][Properties][PropertyParsing]")
+  TEST_CASE("PropertyParsing border-spacing", "[CSS][Properties][PropertyParsing]")
   {
     REQUIRE_FALSE(IsShorthand(PropertyId::BorderSpacing));
 
@@ -86,7 +86,7 @@ namespace krys::web::css::tests
     CHECK(ConsumeToText(u8"1 2", parse, quirks, PropertyId::BorderSpacing) == "1px 2px");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "PropertyParsing stroke-linejoin", "[CSS][Properties][PropertyParsing]")
+  TEST_CASE("PropertyParsing stroke-linejoin", "[CSS][Properties][PropertyParsing]")
   {
     // SVG 2's values.
     CHECK(ConsumeLonghandToText(u8"miter", PropertyId::StrokeLinejoin) == "miter");
@@ -101,7 +101,7 @@ namespace krys::web::css::tests
     CHECK(ConsumeLonghandToText(u8"miter bevel", PropertyId::StrokeLinejoin) == "<partial>");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "PropertyParserCustom", "[CSS][Properties][PropertyParserCustom]")
+  TEST_CASE("PropertyParserCustom", "[CSS][Properties][PropertyParserCustom]")
   {
     SECTION("border-radius")
     {

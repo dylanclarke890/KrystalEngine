@@ -48,8 +48,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "BoxTreeUpdater: inline content",
-                   "[Layout][Integration][BoxTreeUpdater]")
+  TEST_CASE("BoxTreeUpdater: inline content", "[Layout][Integration][BoxTreeUpdater]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       #ib { display: inline-block }
@@ -264,8 +263,7 @@ namespace krys::web::tests
     CHECK_FALSE(initialContainingBlock.FirstChild());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "BoxTreeUpdater: form controls drawn as flex boxes",
-                   "[Layout][Integration][BoxTreeUpdater]")
+  TEST_CASE("BoxTreeUpdater: form controls drawn as flex boxes", "[Layout][Integration][BoxTreeUpdater]")
   {
     // Buttons, menu lists and sliders are flex boxes, whatever their display; so are their inner text
     // containers and slider containers (which aren't in inline content).
@@ -282,8 +280,7 @@ namespace krys::web::tests
     CHECK_FALSE(BoxTreeBoxOf(fixture, u8"span").IsFlexBox());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "BoxTreeUpdater: anonymous blocks and list markers",
-                   "[Layout][Integration][BoxTreeUpdater]")
+  TEST_CASE("BoxTreeUpdater: anonymous blocks and list markers", "[Layout][Integration][BoxTreeUpdater]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body><div id=c style="overflow: hidden">text<div>block</div></div>

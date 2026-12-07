@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
@@ -11,7 +12,6 @@
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
-#include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
 #include <memory>
 #include <tuple>
 
@@ -20,15 +20,8 @@ namespace krys::web
   class CachedResource;
 }
 
-namespace krys::web::css::specified::calc
-{
-  class Value;
-}
-
 namespace krys::web::css
 {
-  class PrimitiveValue;
-
   /// @brief Whether properties take comma-separated lists of @p T that are read an item at a time, such as
   /// the layers of `background-image`. Their values are `TypedValue<CommaSeparatedList<T>>`s.
   template <typename T>
@@ -93,34 +86,32 @@ namespace krys::web::css
 
   namespace detail
   {
-    KRYS_NODISCARD RefPtr<PrimitiveValue> CreateTypedNumber(double value, UnitType unit) noexcept;
+    KRYS_NODISCARD ValueNumber CalcNumber(const specified::calc::Value &calc) noexcept;
 
-    KRYS_NODISCARD RefPtr<PrimitiveValue> CreateTypedNumber(specified::calc::Value &calc) noexcept;
-
-    /// @brief The number or calc() @p value is (through variants), as a primitive value; otherwise null.
+    /// @brief The number or calc() @p value is (through variants); otherwise null.
     template <typename T>
-    KRYS_NODISCARD RefPtr<PrimitiveValue> TypedNumber(const T &value) noexcept
+    KRYS_NODISCARD Maybe<ValueNumber> TypedNumber(const T &value) noexcept
     {
       if constexpr (NumericRaw<T>)
       {
-        return CreateTypedNumber(static_cast<double>(value.Value), ToUnitType(value.Unit));
+        return ValueNumber {.Value = static_cast<double>(value.Value), .Unit = ToUnitType(value.Unit)};
       }
       else if constexpr (specified::Calc<T>)
       {
-        return CreateTypedNumber(value.Calc());
+        return CalcNumber(value.Calc());
       }
       else if constexpr (VariantLike<T>)
       {
-        return krys::SwitchOn(value, [](const auto &alternative) -> RefPtr<PrimitiveValue>
+        return krys::SwitchOn(value, [](const auto &alternative) -> Maybe<ValueNumber>
                               { return TypedNumber(alternative); });
       }
       else if constexpr (IsItemList<T>)
       {
-        return value.size() == 1uz ? TypedNumber(value[0]) : nullptr;
+        return value.size() == 1uz ? TypedNumber(value[0]) : null;
       }
       else
       {
-        return nullptr;
+        return null;
       }
     }
   }
@@ -141,7 +132,7 @@ namespace krys::web::css
       IterationStatus (*VisitChildren)(const TypedValueBase &,
                                        KRYS_NOESCAPE const Func<IterationStatus(Value &)> &) noexcept;
       css::ValueId (*Keyword)(const TypedValueBase &) noexcept;
-      RefPtr<PrimitiveValue> (*Number)(const TypedValueBase &) noexcept;
+      Maybe<ValueNumber> (*Number)(const TypedValueBase &) noexcept;
       bool (*MayDependOnBaseUrl)(const TypedValueBase &) noexcept;
       bool (*TraverseSubresources)(const TypedValueBase &,
                                    const Func<bool(const CachedResource &)> &) noexcept;
@@ -236,8 +227,8 @@ namespace krys::web::css
       return _operations->Keyword(*this);
     }
 
-    /// @brief The number or calc() the held value is, as a primitive value; otherwise null.
-    KRYS_NODISCARD RefPtr<PrimitiveValue> Number() const noexcept
+    /// @brief The number or calc() the held value is; otherwise null.
+    KRYS_NODISCARD Maybe<ValueNumber> HeldNumber() const noexcept
     {
       return _operations->Number(*this);
     }
@@ -332,7 +323,7 @@ namespace krys::web::css
       return detail::TypedKeyword(Of(value)._value);
     }
 
-    KRYS_NODISCARD static RefPtr<PrimitiveValue> NumberOf(const TypedValueBase &value) noexcept
+    KRYS_NODISCARD static Maybe<ValueNumber> NumberOf(const TypedValueBase &value) noexcept
     {
       return detail::TypedNumber(Of(value)._value);
     }
@@ -437,7 +428,7 @@ namespace krys::web::css
   }
 
   /// @brief The items of @p value if it's a list of them, otherwise @p value itself.
-  KRYS_NODISCARD ValueListBuilder ListItems(const Value &value) noexcept;
+  KRYS_NODISCARD SmallList<Ref<Value>> ListItems(const Value &value) noexcept;
 }
 
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::css::TypedValueBase)

@@ -82,7 +82,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "Parser::ParseStyleSheet: style rules", "[CSS][Parser]")
+  TEST_CASE("Parser::ParseStyleSheet: style rules", "[CSS][Parser]")
   {
     auto sheet = ParseSheet(u8"a, b > c { color: red; margin: 0 }\n.x{color:blue!important;color:green}");
 
@@ -102,7 +102,7 @@ namespace krys::web::css::tests
     CHECK(AsText(second.Properties()) == "color: blue !important;");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "Parser::ParseStyleSheet: error recovery", "[CSS][Parser]")
+  TEST_CASE("Parser::ParseStyleSheet: error recovery", "[CSS][Parser]")
   {
     SECTION("Invalid declarations are dropped")
     {
@@ -154,7 +154,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "Parser::ParseStyleSheet: rule order", "[CSS][Parser]")
+  TEST_CASE("Parser::ParseStyleSheet: rule order", "[CSS][Parser]")
   {
     SECTION("@charset is accepted first and dropped")
     {
@@ -194,7 +194,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "Parser::ParseStyleSheet: @import", "[CSS][Parser]")
+  TEST_CASE("Parser::ParseStyleSheet: @import", "[CSS][Parser]")
   {
     SECTION("String, layer, supports and media")
     {
@@ -248,7 +248,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "Parser::ParseStyleSheet: @namespace", "[CSS][Parser]")
+  TEST_CASE("Parser::ParseStyleSheet: @namespace", "[CSS][Parser]")
   {
     auto sheet =
       ParseSheet(u8"@namespace \"http://default\"; @namespace svg url(http://www.w3.org/2000/svg); "
@@ -265,7 +265,7 @@ namespace krys::web::css::tests
     CHECK(ParseSheet(u8"@namespace \"a\" \"b\";")->IsEmpty());
   }
 
-  TEST_CASE_METHOD(ValueFixture, "Parser::ParseStyleSheet: conditional group rules", "[CSS][Parser]")
+  TEST_CASE("Parser::ParseStyleSheet: conditional group rules", "[CSS][Parser]")
   {
     SECTION("@media")
     {
@@ -333,7 +333,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "Parser::ParseStyleSheet: descriptor rules", "[CSS][Parser]")
+  TEST_CASE("Parser::ParseStyleSheet: descriptor rules", "[CSS][Parser]")
   {
     SECTION("@font-face")
     {
@@ -456,7 +456,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "Parser::ParseStyleSheet: nesting", "[CSS][Parser]")
+  TEST_CASE("Parser::ParseStyleSheet: nesting", "[CSS][Parser]")
   {
     SECTION("Nested style rules and trailing declarations")
     {
@@ -525,14 +525,14 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "StyleSheetContents::ParseString", "[CSS][Parser]")
+  TEST_CASE("StyleSheetContents::ParseString", "[CSS][Parser]")
   {
     auto sheet = StyleSheetContents::Create(SheetContext());
     CHECK(sheet->ParseString(u8"@import \"a.css\"; a { color: red }"));
     CHECK(RuleTypes(*sheet) == List<RuleType> {RuleType::Import, RuleType::Style});
   }
 
-  TEST_CASE_METHOD(ValueFixture, "Parser::ParseRule", "[CSS][Parser]")
+  TEST_CASE("Parser::ParseRule", "[CSS][Parser]")
   {
     auto context = SheetContext();
     auto sheet = StyleSheetContents::Create(context);
@@ -557,7 +557,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "Parser::ParseKeyframeRule", "[CSS][Parser]")
+  TEST_CASE("Parser::ParseKeyframeRule", "[CSS][Parser]")
   {
     auto context = SheetContext();
     auto keyframe = Parser::ParseKeyframeRule(u8"from, 50% { opacity: 0 }", context);
@@ -570,7 +570,7 @@ namespace krys::web::css::tests
     CHECK(important->Properties().size() == 0);
   }
 
-  TEST_CASE_METHOD(ValueFixture, "Parser::ParseNestedDeclarations", "[CSS][Parser]")
+  TEST_CASE("Parser::ParseNestedDeclarations", "[CSS][Parser]")
   {
     auto context = SheetContext();
     auto rule = Parser::ParseNestedDeclarations(context, u8"color: red; margin: 0");
@@ -596,8 +596,7 @@ namespace krys::web::css::tests
     CHECK(consume(u8"red important") == Pair<bool, std::string> {false, "red important"});
   }
 
-  TEST_CASE_METHOD(ValueFixture, "MutableStyleProperties::SetCustomProperty keeps whitespace",
-                   "[CSS][Parser]")
+  TEST_CASE("MutableStyleProperties::SetCustomProperty keeps whitespace", "[CSS][Parser]")
   {
     auto context = SheetContext();
     auto properties = MutableStyleProperties::Create(ParserMode::HTMLStandard);
@@ -605,7 +604,7 @@ namespace krys::web::css::tests
     CHECK(ToNarrow(properties->GetCustomPropertyValue(u8"--x")) == "1px  2px");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "MutableStyleProperties: string setters", "[CSS][Parser]")
+  TEST_CASE("MutableStyleProperties: string setters", "[CSS][Parser]")
   {
     auto context = SheetContext();
     auto properties = MutableStyleProperties::Create(ParserMode::HTMLStandard);

@@ -108,8 +108,7 @@ namespace krys::web::dom::tests
     CHECK(TreeTraversal::DeepLastChild(static_cast<Node &>(*text)) == text.get());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "TreeTraversal: traversal including pseudo-elements",
-                   "[DOM][TreeTraversal]")
+  TEST_CASE("TreeTraversal: traversal including pseudo-elements", "[DOM][TreeTraversal]")
   {
     style::tests::ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       #p::before, #p::after, #empty::before { content: "x" }

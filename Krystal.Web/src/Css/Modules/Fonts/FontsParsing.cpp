@@ -68,15 +68,14 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/TypedValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
+#include "Krystal.Web/Css/Values/KeywordValue.hpp"
+#include "Krystal.Web/Css/Values/ValueIdMappings.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontTaggedSettings.hpp"
 
@@ -1184,7 +1183,7 @@ namespace krys::web::css::parse_property
       // Parsing (correctly) doesn't re-run in response to updateStyleAfterChangeInEnvironment().
       // Instead, we store sentinel values, later replaced by environment-sensitive values
       // inside Style::BuilderCustom and Style::BuilderConverter.
-      result.AddPropertyForAllLonghandsOfCurrentShorthand(state, PrimitiveValue::Create(systemFont),
+      result.AddPropertyForAllLonghandsOfCurrentShorthand(state, KeywordValue::Create(systemFont),
                                                           IsImplicit::Yes);
 
       return true;
@@ -1204,7 +1203,7 @@ namespace krys::web::css::parse_property
     // Optional font-style, font-variant, font-width and font-weight, in any order.
     for (size_t i = 0uz; i < 4 && !tokens.IsAtEnd(); ++i)
     {
-      if (ConsumeIdent<ValueId::Normal>(tokens))
+      if (ConsumeIdentRaw<ValueId::Normal>(tokens))
       {
         continue;
       }
@@ -1215,7 +1214,9 @@ namespace krys::web::css::parse_property
         continue;
       }
 
-      if (!fontVariantCaps && (fontVariantCaps = ConsumeIdent<ValueId::SmallCaps>(tokens)))
+      if (!fontVariantCaps
+          && (fontVariantCaps = PropertyParsing::CreateKeywordValue(
+                PropertyId::FontVariantCaps, ConsumeIdentRaw<ValueId::SmallCaps>(tokens))))
       {
         continue;
       }
@@ -1248,7 +1249,7 @@ namespace krys::web::css::parse_property
 
     if (ConsumeSlash(tokens))
     {
-      if (!ConsumeIdent<ValueId::Normal>(tokens))
+      if (!ConsumeIdentRaw<ValueId::Normal>(tokens))
       {
         lineHeight = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::LineHeight, state);
         if (!lineHeight)
@@ -1432,13 +1433,13 @@ namespace krys::web::css::parse_property
 
     while (!tokens.IsAtEnd())
     {
-      RefPtr ident = ConsumeIdent<ValueId::Weight, ValueId::Style, ValueId::SmallCaps>(tokens);
+      auto ident = ConsumeIdentRaw<ValueId::Weight, ValueId::Style, ValueId::SmallCaps>(tokens);
       if (!ident)
       {
         return false;
       }
 
-      switch (ident->ValueId())
+      switch (*ident)
       {
         case ValueId::Weight:
         {

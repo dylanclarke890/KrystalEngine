@@ -23,8 +23,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FloatingObjects: floats among block children",
-                   "[Rendering][FloatingObjects]")
+  TEST_CASE("FloatingObjects: floats among block children", "[Rendering][FloatingObjects]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       body { margin: 0 }
@@ -83,8 +82,7 @@ layer at (101,1) size 140x10
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FloatingObjects: overhanging and intruding floats",
-                   "[Rendering][FloatingObjects]")
+  TEST_CASE("FloatingObjects: overhanging and intruding floats", "[Rendering][FloatingObjects]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       body { margin: 0 }
@@ -134,8 +132,7 @@ layer at (0,0) size 800x154
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FloatingObjects: floats in inline content",
-                   "[Rendering][FloatingObjects]")
+  TEST_CASE("FloatingObjects: floats in inline content", "[Rendering][FloatingObjects]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       body { margin: 0; font: 10px/10px monospace }

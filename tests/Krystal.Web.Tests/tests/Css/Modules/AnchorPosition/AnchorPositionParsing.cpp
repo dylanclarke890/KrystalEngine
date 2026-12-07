@@ -7,7 +7,6 @@ namespace krys::web::css::parse_property::tests
 {
   using css::tests::ConsumeToText;
   using css::tests::CssText;
-  using css::tests::ValueFixture;
 
   TEST_CASE("parse_property(ConsumePositionArea)", "[CSS][Properties][Consumers]")
   {
@@ -28,8 +27,7 @@ namespace krys::web::css::parse_property::tests
     CHECK(ConsumeToText(u8"5", ConsumePositionArea) == "<null>");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "parse_property(MinimalPositionAreaKeywords)",
-                   "[CSS][Properties][Consumers]")
+  TEST_CASE("parse_property(MinimalPositionAreaKeywords)", "[CSS][Properties][Consumers]")
   {
     auto text = [](ValueId dimension1, ValueId dimension2, ValueType context) -> std::string
     {

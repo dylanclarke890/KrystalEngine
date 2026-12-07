@@ -18,7 +18,7 @@ namespace krys::web::style::tests
     const Colour Red {Colour::red};
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Invalidator: style sheet changes", "[Style][Invalidator]")
+  TEST_CASE("Invalidator: style sheet changes", "[Style][Invalidator]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>p { color: rgb(255, 0, 0) }</style>
       <body><p id=a class=x></p><p id=b></p></body>)"};
@@ -81,8 +81,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Invalidator: rule information and direct invalidation",
-                   "[Style][Invalidator]")
+  TEST_CASE("Invalidator: rule information and direct invalidation", "[Style][Invalidator]")
   {
     ResolverFixture fixture {
       u8R"(<!DOCTYPE html><body><div id=d class=x><p id=p class=y></p><p id=q></p></div>
@@ -123,7 +122,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Invalidator: shadow trees", "[Style][Invalidator]")
+  TEST_CASE("Invalidator: shadow trees", "[Style][Invalidator]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body><div id=host><span id=light class=s></span></div></body>)html"};

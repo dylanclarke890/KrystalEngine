@@ -6,7 +6,7 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderStateInlines.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Values/KeywordValue.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
@@ -33,13 +33,13 @@ namespace krys::web::style::tests
 
       void ApplyInitial(PropertyId property) noexcept
       {
-        auto value = css::PrimitiveValue::Create(css::ValueId::Initial);
+        auto value = css::KeywordValue::Create(css::ValueId::Initial);
         Apply(property, *value, ApplyValueType::Initial);
       }
 
       void ApplyInherit(PropertyId property) noexcept
       {
-        auto value = css::PrimitiveValue::Create(css::ValueId::Inherit);
+        auto value = css::KeywordValue::Create(css::ValueId::Inherit);
         Apply(property, *value, ApplyValueType::Inherit);
       }
     };
@@ -86,7 +86,7 @@ namespace krys::web::style::tests
 
     SECTION("The invalid id is ignored")
     {
-      auto value = css::PrimitiveValue::Create(css::ValueId::Initial);
+      auto value = css::KeywordValue::Create(css::ValueId::Initial);
       Apply(PropertyId::Invalid, *value, ApplyValueType::Value);
       CHECK(Style.Opacity() == ComputedStyle::InitialOpacity());
     }
@@ -112,7 +112,7 @@ namespace krys::web::style::tests
     SECTION("A system font keyword applies the initial value")
     {
       Apply(PropertyId::FontWeight, u8"bold");
-      auto caption = css::PrimitiveValue::Create(css::ValueId::Caption);
+      auto caption = css::KeywordValue::Create(css::ValueId::Caption);
       Apply(PropertyId::FontWeight, *caption, ApplyValueType::Value);
       CHECK(Style.FontWeight() == ComputedStyle::InitialFontWeight());
     }

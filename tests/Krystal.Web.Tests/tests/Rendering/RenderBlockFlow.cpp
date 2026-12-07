@@ -21,8 +21,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderBlockFlow: margin collapsing and sizing",
-                   "[Rendering][RenderBlockFlow]")
+  TEST_CASE("RenderBlockFlow: margin collapsing and sizing", "[Rendering][RenderBlockFlow]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       body { margin: 8px }
@@ -80,9 +79,8 @@ layer at (8,291) size 784x10
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "RenderBlockFlow: alignment, trimming, writing modes and scrolling",
-                   "[Rendering][RenderBlockFlow]")
+  TEST_CASE("RenderBlockFlow: alignment, trimming, writing modes and scrolling",
+            "[Rendering][RenderBlockFlow]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       body { margin: 0 }
@@ -122,8 +120,7 @@ layer at (0,186) size 800x40 clip at (0,186) size 779x19 scrollHeight 100
 )");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderBlockFlow: quirky margins",
-                   "[Rendering][RenderBlockFlow]")
+  TEST_CASE("RenderBlockFlow: quirky margins", "[Rendering][RenderBlockFlow]")
   {
     // In quirks mode, the body fills the viewport, and the paragraphs' quirky margins collapse away at the
     // body's edges.
@@ -145,8 +142,7 @@ layer at (0,0) size 800x600
 )");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderBlockFlow: anonymous blocks follow their parent's style",
-                   "[Rendering][RenderBlockFlow]")
+  TEST_CASE("RenderBlockFlow: anonymous blocks follow their parent's style", "[Rendering][RenderBlockFlow]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><div id=parent>text<div>block</div></div>)html"};
     auto &parent = Downcast<RenderBlock>(*fixture.ById(u8"parent").Renderer());
@@ -196,8 +192,7 @@ layer at (0,0) size 800x600
   (blend-mode normal)))");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderBlockFlow: an empty editable block has a line",
-                   "[Rendering][RenderBlockFlow][Editing]")
+  TEST_CASE("RenderBlockFlow: an empty editable block has a line", "[Rendering][RenderBlockFlow][Editing]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       body { margin: 0; font: 10px/20px sans-serif }

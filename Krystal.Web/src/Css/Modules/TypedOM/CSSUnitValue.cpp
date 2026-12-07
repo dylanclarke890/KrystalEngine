@@ -33,7 +33,6 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/Css/Modules/Values/UnitType.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include <cmath>
 
 namespace krys::web
@@ -144,11 +143,6 @@ namespace krys::web
       return false;
     }
     return _value == otherUnitValue->_value && _unit == otherUnitValue->_unit;
-  }
-
-  RefPtr<css::Value> CSSUnitValue::ToCSSValue() const noexcept
-  {
-    return css::PrimitiveValue::Create(_value, _unit);
   }
 
   // FIXME: This function could be mostly generated from the property definitions.
@@ -445,7 +439,7 @@ namespace krys::web
     return css::Category::Number;
   }
 
-  RefPtr<css::Value> CSSUnitValue::ToCSSValueWithProperty(css::PropertyId propertyId) const noexcept
+  Maybe<CSSOMString> CSSUnitValue::PropertyText(css::PropertyId propertyId) const noexcept
   {
     if (IsValueOutOfRangeForProperty(propertyId, _value, _unit))
     {
@@ -460,7 +454,7 @@ namespace krys::web
 
       if (!type.Matches(category))
       {
-        return nullptr;
+        return null;
       }
 
       List<css::specified::calc::Child> sumChildren;
@@ -468,15 +462,15 @@ namespace krys::web
       auto sum = css::specified::calc::CreateChild(
         css::specified::calc::Sum {.Children = krys::move(sumChildren)}, type);
 
-      return css::PrimitiveValue::Create(
-        css::specified::calc::Value::Create(category, range,
-                                            css::specified::calc::Tree {
-                                              .Root = krys::move(sum),
-                                              .Type = type,
-                                              .Stage = css::specified::calc::Stage::Specified,
-                                            }));
+      return css::specified::calc::Value::Create(category, range,
+                                                 css::specified::calc::Tree {
+                                                   .Root = krys::move(sum),
+                                                   .Type = type,
+                                                   .Stage = css::specified::calc::Stage::Specified,
+                                                 })
+        ->CssText(css::DefaultSerialisationContext());
     }
-    return ToCSSValue();
+    return ToString();
   }
 
   Maybe<css::specified::calc::Child> CSSUnitValue::ToCalcTreeNode() const noexcept

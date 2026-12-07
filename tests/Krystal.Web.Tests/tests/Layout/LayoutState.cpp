@@ -15,8 +15,7 @@ namespace krys::web::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LayoutState: the render view's layout state",
-                   "[Layout][LayoutState]")
+  TEST_CASE("LayoutState: the render view's layout state", "[Layout][LayoutState]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><body><div id=root>text</div></body>)html"};
     (void)fixture.Document->UpdateLayout();

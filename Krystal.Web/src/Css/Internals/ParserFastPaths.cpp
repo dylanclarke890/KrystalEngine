@@ -58,9 +58,8 @@
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Rules/RuleType.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Values/KeywordValue.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include <array>
 #include <charconv>
 #include <cmath>
@@ -1070,7 +1069,7 @@ namespace krys::web::css
 
       if (IsGlobalKeyword(valueId))
       {
-        return PrimitiveValue::Create(valueId);
+        return KeywordValue::Create(valueId);
       }
 
       if (PropertyParsing::IsKeywordValidForStyleProperty(property, valueId, state))
@@ -1360,7 +1359,7 @@ namespace krys::web::css
         {
           if (IsGlobalKeyword(valueId))
           {
-            return PrimitiveValue::Create(valueId);
+            return KeywordValue::Create(valueId);
           }
 
           return nullptr;

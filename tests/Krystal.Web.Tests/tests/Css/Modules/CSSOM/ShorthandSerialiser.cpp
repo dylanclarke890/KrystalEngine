@@ -30,8 +30,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "SerialiseShorthandValue: common checks",
-                   "[CSS][Properties][ShorthandSerialiser]")
+  TEST_CASE("SerialiseShorthandValue: common checks", "[CSS][Properties][ShorthandSerialiser]")
   {
     CheckShorthands({
       {u8"margin: inherit", PropertyId::Margin, "inherit"},
@@ -52,8 +51,7 @@ namespace krys::web::css::tests
     CHECK(CanSerialise(u8"margin: 1px", PropertyId::Margin));
   }
 
-  TEST_CASE_METHOD(ValueFixture, "SerialiseShorthandValue: pairs and quads",
-                   "[CSS][Properties][ShorthandSerialiser]")
+  TEST_CASE("SerialiseShorthandValue: pairs and quads", "[CSS][Properties][ShorthandSerialiser]")
   {
     CheckShorthands({
       {u8"margin: 1px", PropertyId::Margin, "1px"},
@@ -78,8 +76,7 @@ namespace krys::web::css::tests
     });
   }
 
-  TEST_CASE_METHOD(ValueFixture, "SerialiseShorthandValue: longhand lists",
-                   "[CSS][Properties][ShorthandSerialiser]")
+  TEST_CASE("SerialiseShorthandValue: longhand lists", "[CSS][Properties][ShorthandSerialiser]")
   {
     CheckShorthands({
       {u8"flex: 1", PropertyId::Flex, "1 1 0%"},
@@ -116,7 +113,7 @@ namespace krys::web::css::tests
     });
   }
 
-  TEST_CASE_METHOD(ValueFixture, "SerialiseShorthandValue: borders", "[CSS][Properties][ShorthandSerialiser]")
+  TEST_CASE("SerialiseShorthandValue: borders", "[CSS][Properties][ShorthandSerialiser]")
   {
     CheckShorthands({
       {u8"border: 1px solid red", PropertyId::Border, "1px solid red"},
@@ -143,7 +140,7 @@ namespace krys::web::css::tests
     });
   }
 
-  TEST_CASE_METHOD(ValueFixture, "SerialiseShorthandValue: layered", "[CSS][Properties][ShorthandSerialiser]")
+  TEST_CASE("SerialiseShorthandValue: layered", "[CSS][Properties][ShorthandSerialiser]")
   {
     CheckShorthands({
       {u8"background: red", PropertyId::Background, "red"},
@@ -168,7 +165,7 @@ namespace krys::web::css::tests
     });
   }
 
-  TEST_CASE_METHOD(ValueFixture, "SerialiseShorthandValue: fonts", "[CSS][Properties][ShorthandSerialiser]")
+  TEST_CASE("SerialiseShorthandValue: fonts", "[CSS][Properties][ShorthandSerialiser]")
   {
     CheckShorthands({
       {u8"font: 12px serif", PropertyId::Font, "12px serif"},
@@ -195,7 +192,7 @@ namespace krys::web::css::tests
     });
   }
 
-  TEST_CASE_METHOD(ValueFixture, "SerialiseShorthandValue: grid", "[CSS][Properties][ShorthandSerialiser]")
+  TEST_CASE("SerialiseShorthandValue: grid", "[CSS][Properties][ShorthandSerialiser]")
   {
     CheckShorthands({
       {u8"grid-area: a", PropertyId::GridArea, "a"},
@@ -219,8 +216,7 @@ namespace krys::web::css::tests
     });
   }
 
-  TEST_CASE_METHOD(ValueFixture, "SerialiseShorthandValue: keywords",
-                   "[CSS][Properties][ShorthandSerialiser]")
+  TEST_CASE("SerialiseShorthandValue: keywords", "[CSS][Properties][ShorthandSerialiser]")
   {
     CheckShorthands({
       {u8"page-break-after: always", PropertyId::PageBreakAfter, "always"},
@@ -257,8 +253,7 @@ namespace krys::web::css::tests
     });
   }
 
-  TEST_CASE_METHOD(ValueFixture, "SerialiseShorthandValue: offset and timelines",
-                   "[CSS][Properties][ShorthandSerialiser]")
+  TEST_CASE("SerialiseShorthandValue: offset and timelines", "[CSS][Properties][ShorthandSerialiser]")
   {
     CheckShorthands({
       {u8"offset: none", PropertyId::Offset, "normal"},
@@ -279,8 +274,8 @@ namespace krys::web::css::tests
     });
   }
 
-  TEST_CASE_METHOD(ValueFixture, "SerialiseShorthandValue: animation-range with mismatched lists",
-                   "[CSS][Properties][ShorthandSerialiser]")
+  TEST_CASE("SerialiseShorthandValue: animation-range with mismatched lists",
+            "[CSS][Properties][ShorthandSerialiser]")
   {
     // The longhands can't be represented by the shorthand, so the declaration block keeps them.
     auto properties =

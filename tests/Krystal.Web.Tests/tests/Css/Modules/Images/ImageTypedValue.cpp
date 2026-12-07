@@ -46,7 +46,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<Image>: url() images", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<Image>: url() images", "[CSS][Values][TypedValue]")
   {
     auto value = ImageTypedValueAt(u8"images/a.png");
     CHECK(css::specified::IsImage(*value));
@@ -65,7 +65,7 @@ namespace krys::web::css::tests
     CHECK(Children(*value).empty());
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<Image>: base URL dependency", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<Image>: base URL dependency", "[CSS][Values][TypedValue]")
   {
     CHECK(ImageTypedValueAt(u8"a.png")->MayDependOnBaseUrl());
     CHECK_FALSE(ImageTypedValueAt(u8"#image")->MayDependOnBaseUrl());
@@ -75,7 +75,7 @@ namespace krys::web::css::tests
     CHECK_FALSE(ImageTypedValueGradient(ValueId::Bottom)->MayDependOnBaseUrl());
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<Image>: gradients", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<Image>: gradients", "[CSS][Values][TypedValue]")
   {
     // The gradient serialises itself; the default direction is omitted.
     CHECK(CssText(*ImageTypedValueGradient(ValueId::Bottom)) == "linear-gradient(red, blue)");

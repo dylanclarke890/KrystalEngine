@@ -12497,22 +12497,6 @@
         "url": "https://www.w3.org/TR/css-backgrounds-3/#typedef-box"
       }
     },
-    "<shape-box>": {
-      "grammar": "<box> | margin-box",
-      "exported": true,
-      "specification": {
-        "module": "css-shapes",
-        "url": "https://www.w3.org/TR/css-shapes-1/#typedef-shape-box"
-      }
-    },
-    "<geometry-box>": {
-      "grammar": "<shape-box> | fill-box | stroke-box | view-box",
-      "exported": true,
-      "specification": {
-        "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking-1/#typedef-geometry-box"
-      }
-    },
     "<bg-image>": {
       "grammar": "<image> | none",
       "grammar-unused": true,
@@ -12658,14 +12642,6 @@
       "specification": {
         "module": "scroll-animations",
         "url": "https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-inset"
-      }
-    },
-    "<timeline-range-name>": {
-      "grammar": "cover | contain | entry | exit | entry-crossing | exit-crossing",
-      "exported": true,
-      "specification": {
-        "module": "scroll-animations",
-        "url": "https://drafts.csswg.org/scroll-animations-1/#typedef-timeline-range-name"
       }
     },
     "<single-animation-range-start>": {

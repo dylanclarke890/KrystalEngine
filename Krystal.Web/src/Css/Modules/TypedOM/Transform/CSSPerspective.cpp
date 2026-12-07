@@ -93,8 +93,8 @@ namespace krys::web
     return AdoptRef(*new CSSPerspective(checkedLength.ReleaseValue()));
   }
 
-  ExceptionOr<Ref<CSSPerspective>> CSSPerspective::Create(const css::specified::TransformFunction &function,
-                                                          Document &document) noexcept
+  ExceptionOr<Ref<CSSPerspective>>
+    CSSPerspective::Create(const css::specified::TransformFunction &function) noexcept
   {
     const auto *perspective = std::get_if<css::specified::PerspectiveFunction>(&function);
     if (!perspective)
@@ -105,7 +105,7 @@ namespace krys::web
     {
       return Create(CSSOMString(u8"none"));
     }
-    auto arguments = ReifyArguments(function, document);
+    auto arguments = ReifyArguments(function);
     if (arguments.HasException())
     {
       return arguments.ReleaseException();

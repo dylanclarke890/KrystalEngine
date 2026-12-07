@@ -4,9 +4,9 @@
 #include "Krystal.Web.Tests/Input/InputTestUtils.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
-#include "Krystal.Web/Geometry/DOMRectList.hpp"
 #include "Krystal.Web/Dom/Collections/HTMLCollection.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
+#include "Krystal.Web/Geometry/DOMRectList.hpp"
 #include "Krystal.Web/Html/Elements/HTMLOptionElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
@@ -41,8 +41,7 @@ namespace krys::web::layout::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderListBox: items and scrolling",
-                   "[Rendering][RenderListBox]")
+  TEST_CASE("RenderListBox: items and scrolling", "[Rendering][RenderListBox]")
   {
     EditorFixture fixture(
       u8"<style>body{margin:0}select{margin:0}</style>"
@@ -166,8 +165,7 @@ layer at (0,0) size 400x37
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderListBox: multiple selection",
-                   "[Rendering][RenderListBox]")
+  TEST_CASE("RenderListBox: multiple selection", "[Rendering][RenderListBox]")
   {
     EditorFixture fixture(u8"<style>body{margin:0}select{margin:0}</style>"
                           u8"<select id=s multiple><option>A</option><option>B</option><option>C</option>"
@@ -197,9 +195,7 @@ layer at (0,0) size 400x37
     CHECK(select.SelectedOptions()->Length() == 3uz);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "RenderListBox: items of both directions are drawn in visual order",
-                   "[Rendering][RenderListBox]")
+  TEST_CASE("RenderListBox: items of both directions are drawn in visual order", "[Rendering][RenderListBox]")
   {
     // "ab", then Hebrew shin and lamed: the Hebrew is drawn right to left, lamed first.
     web::tests::PaintFixture fixture(u8"<!DOCTYPE html><select size=2><option>abשל</option></select>");

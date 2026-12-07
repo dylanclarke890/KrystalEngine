@@ -20,25 +20,6 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
-  /// @brief Whether a property's value can be a lone @p T, so its conversion reads a `TypedValue<T>`.
-  template <typename T>
-  constexpr bool IsLonePropertyValue = false;
-
-  template <>
-  constexpr bool IsLonePropertyValue<specified::Number<>> = true;
-
-  template <>
-  constexpr bool IsLonePropertyValue<specified::Number<NonNegative, float>> = true;
-
-  template <>
-  constexpr bool IsLonePropertyValue<specified::Integer<>> = true;
-
-  template <>
-  constexpr bool IsLonePropertyValue<specified::Time<>> = true;
-
-  template <>
-  constexpr bool IsLonePropertyValue<specified::Time<NonNegative>> = true;
-
   template <>
   constexpr inline bool IsListItem<specified::Time<>> = true;
 

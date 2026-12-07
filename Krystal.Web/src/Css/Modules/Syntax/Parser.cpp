@@ -556,7 +556,7 @@ namespace krys::web::css
     if (tokens.Peek().Type() == TokenType::OpenCurly)
     {
       auto rangeCopyForDashedIdent = initialRange;
-      auto customProperty = parse_property::ConsumeDashedIdent(rangeCopyForDashedIdent);
+      auto customProperty = parse_property::ConsumeDashedIdentRaw(rangeCopyForDashedIdent);
       // This rule is ambigous with a custom property because it looks like "--ident: ...."
       if (customProperty && rangeCopyForDashedIdent.Peek().Type() == TokenType::Colon)
       {

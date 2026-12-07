@@ -26,7 +26,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<GridTemplateAreas>::Create", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<GridTemplateAreas>::Create", "[CSS][Values][TypedValue]")
   {
     auto map = TypedAreasMapFromRows({{u8"head", u8"head"}, {u8"nav", u8"main"}});
     auto value = TypedGridTemplateAreas::Create(css::specified::GridTemplateAreas {map});
@@ -36,13 +36,13 @@ namespace krys::web::css::tests
     CHECK(value->Get().Map.ColumnCount == 2);
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<GridTemplateAreas> serialisation", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<GridTemplateAreas> serialisation", "[CSS][Values][TypedValue]")
   {
     CHECK(CssText(*TypedAreas({{u8"head", u8"head"}, {u8"nav", u8"."}})) == "\"head head\" \"nav .\"");
     CHECK(CssText(*TypedAreas({{u8"a"}})) == "\"a\"");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<GridTemplateAreas>::StringForRow", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<GridTemplateAreas>::StringForRow", "[CSS][Values][TypedValue]")
   {
     auto value = TypedAreas({{u8"a", u8"a", u8"b"}, {u8"a", u8"a", u8"."}, {u8"c", u8"c", u8"c"}});
     CHECK(ToNarrow(value->Get().StringForRow(0uz)) == "a a b");
@@ -51,7 +51,7 @@ namespace krys::web::css::tests
     CHECK(ToNarrow(value->Get().StringForRow(2uz)) == "c c c");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<GridTemplateAreas> equality", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<GridTemplateAreas> equality", "[CSS][Values][TypedValue]")
   {
     auto a = TypedAreas({{u8"a", u8"b"}});
     CHECK(*a == *TypedAreas({{u8"a", u8"b"}}));
@@ -59,7 +59,7 @@ namespace krys::web::css::tests
     CHECK_FALSE(*a == *TypedAreas({{u8"a", u8"b"}, {u8"a", u8"b"}}));
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<GridTemplateAreas> has no children", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<GridTemplateAreas> has no children", "[CSS][Values][TypedValue]")
   {
     CHECK(Children(*TypedAreas({{u8"a", u8"b"}})).empty());
   }

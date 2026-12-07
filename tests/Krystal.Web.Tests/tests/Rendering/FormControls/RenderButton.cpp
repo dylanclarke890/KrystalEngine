@@ -9,8 +9,7 @@ namespace krys::web::layout::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderButton: buttons and button inputs",
-                   "[Rendering][RenderButton]")
+  TEST_CASE("RenderButton: buttons and button inputs", "[Rendering][RenderButton]")
   {
     // A button's children and a button input's value go in an anonymous block, centred in the button. A
     // button's baseline is its text's, or without any, its content box's bottom.

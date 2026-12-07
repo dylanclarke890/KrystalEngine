@@ -16,7 +16,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<Position>", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<Position>", "[CSS][Values][TypedValue]")
   {
     auto position =
       TypedPositionTwoComponent({keywords::Left {}}, {css::specified::LengthPercentage<> {10_css_px}});
@@ -36,7 +36,7 @@ namespace krys::web::css::tests
     CHECK(Children(*value).empty());
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<PositionX>", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<PositionX>", "[CSS][Values][TypedValue]")
   {
     css::specified::PositionX position {css::specified::FourComponentPositionHorizontal {
       {keywords::Right {}, css::specified::LengthPercentage<> {5_css_px}}}};
@@ -58,7 +58,7 @@ namespace krys::web::css::tests
     CHECK(Children(*value).empty());
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<PositionY>", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<PositionY>", "[CSS][Values][TypedValue]")
   {
     css::specified::PositionY position {css::specified::FourComponentPositionVertical {
       {keywords::Top {}, css::specified::LengthPercentage<> {1_css_em}}}};
@@ -80,8 +80,7 @@ namespace krys::web::css::tests
     CHECK(Children(*value).empty());
   }
 
-  TEST_CASE_METHOD(ValueFixture, "Typed position values don't compare equal to each other",
-                   "[CSS][Values][TypedValue]")
+  TEST_CASE("Typed position values don't compare equal to each other", "[CSS][Values][TypedValue]")
   {
     auto x = TypedValue<css::specified::PositionX>::Create(
       css::specified::PositionX {css::specified::TwoComponentPositionHorizontal {keywords::Center {}}});

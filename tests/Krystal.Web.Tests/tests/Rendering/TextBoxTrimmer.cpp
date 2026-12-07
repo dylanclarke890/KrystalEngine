@@ -7,8 +7,7 @@ namespace krys::web::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "TextBoxTrimmer: trimming the first and last formatted lines",
-                   "[Rendering][TextBoxTrimmer]")
+  TEST_CASE("TextBoxTrimmer: trimming the first and last formatted lines", "[Rendering][TextBoxTrimmer]")
   {
     // A 20px line height gives each line 5px of half-leading over and under Ahem's 8px ascent and 2px
     // descent.
@@ -51,8 +50,7 @@ layer at (0,0) size 800x128
 )");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "TextBoxTrimmer: nested block containers",
-                   "[Rendering][TextBoxTrimmer]")
+  TEST_CASE("TextBoxTrimmer: nested block containers", "[Rendering][TextBoxTrimmer]")
   {
     ResolverFixture fixture {layout::tests::AhemDocument(
       u8"div { line-height: 20px } .t { text-box-trim: trim-both } #p { padding-top: 1px } #i { display: "

@@ -14,8 +14,8 @@ namespace krys::web::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGResourcePattern: the render tree",
-                   "[Rendering][SVG][LegacyRenderSVGResourcePattern]")
+  TEST_CASE("LegacyRenderSVGResourcePattern: the render tree",
+            "[Rendering][SVG][LegacyRenderSVGResourcePattern]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body style="margin: 0"><svg width=200 height=100>)html"
@@ -43,8 +43,7 @@ namespace krys::web::tests
     CHECK(attributes.Width().ValueAsString() == u8"10");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGResourcePattern: painting",
-                   "[Rendering][SVG][LegacyRenderSVGResourcePattern]")
+  TEST_CASE("LegacyRenderSVGResourcePattern: painting", "[Rendering][SVG][LegacyRenderSVGResourcePattern]")
   {
     // The tile is drawn into an image buffer at the scale it's painted at, and fills the shape as a pattern
     // brush: the tile placed at the pattern's origin, scaled from the buffer back to the tile's size.
@@ -67,8 +66,7 @@ namespace krys::web::tests
     CHECK_FALSE(Contains(empty, u8"pattern"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGResourcePattern: cycles",
-                   "[Rendering][SVG][LegacyRenderSVGResourcePattern]")
+  TEST_CASE("LegacyRenderSVGResourcePattern: cycles", "[Rendering][SVG][LegacyRenderSVGResourcePattern]")
   {
     // A pattern whose content fills with the pattern itself is a cycle: that fill is dropped.
     ResolverFixture fixture {

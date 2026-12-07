@@ -47,9 +47,8 @@
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
+#include "Krystal.Web/Css/Values/KeywordValue.hpp"
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -617,7 +616,7 @@ namespace krys::web::style
     // ...as if the property’s value had been specified as the unset keyword.
     if (!variableValue || _state->_invalidAtComputedValueTimeProperties.test(ToUnderlying(propertyId)))
     {
-      return css::PrimitiveValue::Create(css::ValueId::Unset);
+      return css::KeywordValue::Create(css::ValueId::Unset);
     }
 
     return krys::move(variableValue);

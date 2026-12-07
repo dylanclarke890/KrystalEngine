@@ -48,7 +48,6 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  class PrimitiveValue;
   class ToLengthConversionData;
 }
 
@@ -734,13 +733,6 @@ namespace krys::web::style
     }
 
     template <typename... Rest>
-    KRYS_NODISCARD StyleType operator()(BuilderState &builderState, const css::PrimitiveValue &value,
-                                        Rest &&...rest) const noexcept
-    {
-      return CSSValueConversion<StyleType> {}(builderState, value, std::forward<Rest>(rest)...);
-    }
-
-    template <typename... Rest>
     KRYS_NODISCARD StyleType operator()(BuilderState &builderState, const DerivedFrom<css::Value> auto &value,
                                         Rest &&...rest) const noexcept
     {
@@ -750,13 +742,6 @@ namespace krys::web::style
     template <typename... Rest>
     KRYS_NODISCARD StyleType operator()(const css::ToLengthConversionData &conversionData,
                                         const css::Value &value, Rest &&...rest) const noexcept
-    {
-      return CSSValueConversion<StyleType> {}(conversionData, value, std::forward<Rest>(rest)...);
-    }
-
-    template <typename... Rest>
-    KRYS_NODISCARD StyleType operator()(const css::ToLengthConversionData &conversionData,
-                                        const css::PrimitiveValue &value, Rest &&...rest) const noexcept
     {
       return CSSValueConversion<StyleType> {}(conversionData, value, std::forward<Rest>(rest)...);
     }

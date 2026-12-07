@@ -68,7 +68,7 @@ namespace krys::web::tests
     };
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Animatable: animate()", "[Animation][Animatable]")
+  TEST_CASE("Animatable: animate()", "[Animation][Animatable]")
   {
     AnimationPageFixture fixture {u8"<!DOCTYPE html><div id=box></div>"};
     auto &box = fixture.ById(u8"box");
@@ -108,7 +108,7 @@ namespace krys::web::tests
     animation->Cancel(WebAnimation::Silently::Yes);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Animatable: getAnimations()", "[Animation][Animatable]")
+  TEST_CASE("Animatable: getAnimations()", "[Animation][Animatable]")
   {
     AnimationPageFixture fixture {
       u8"<!DOCTYPE html><style>@keyframes spin{to{opacity:0}}#inner{animation:spin 1s}"
@@ -155,8 +155,7 @@ namespace krys::web::tests
     second->Cancel(WebAnimation::Silently::Yes);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Animatable: waiting for the animation to be ready and finished",
-                   "[Animation][Animatable]")
+  TEST_CASE("Animatable: waiting for the animation to be ready and finished", "[Animation][Animatable]")
   {
     AnimationPageFixture fixture {u8"<!DOCTYPE html><div id=box></div>"};
     KeyframeAnimationOptions options;
@@ -192,8 +191,7 @@ namespace krys::web::tests
     CHECK(recorder.Records == List<std::string> {"ready AbortError", "finished AbortError"});
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Animatable: times from C++ are validated",
-                   "[Animation][Animatable]")
+  TEST_CASE("Animatable: times from C++ are validated", "[Animation][Animatable]")
   {
     AnimationPageFixture fixture {u8"<!DOCTYPE html><div id=box></div>"};
     auto animation = Animate(fixture.ById(u8"box"), FadeKeyframes());
@@ -211,7 +209,7 @@ namespace krys::web::tests
     animation->Cancel(WebAnimation::Silently::Yes);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Animatable: commitStyles()", "[Animation][Animatable]")
+  TEST_CASE("Animatable: commitStyles()", "[Animation][Animatable]")
   {
     AnimationPageFixture fixture {u8"<!DOCTYPE html><div id=box style='color: red'></div>"};
     auto &box = fixture.ById(u8"box");
@@ -243,8 +241,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Animatable: a document timeline with an origin time",
-                   "[Animation][Animatable]")
+  TEST_CASE("Animatable: a document timeline with an origin time", "[Animation][Animatable]")
   {
     AnimationPageFixture fixture {u8"<!DOCTYPE html><div id=box></div>"};
     auto timeline =

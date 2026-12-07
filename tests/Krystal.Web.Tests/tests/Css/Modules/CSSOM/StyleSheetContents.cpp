@@ -46,7 +46,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "StyleSheetContents::Create", "[CSS][StyleSheetContents]")
+  TEST_CASE("StyleSheetContents::Create", "[CSS][StyleSheetContents]")
   {
     auto sheet = StyleSheetContents::Create();
     CHECK(sheet->IsEmpty());
@@ -79,7 +79,7 @@ namespace krys::web::css::tests
     CHECK(imported->ParentStyleSheet() == nullptr);
   }
 
-  TEST_CASE_METHOD(ValueFixture, "StyleSheetContents::ParserAppendRule", "[CSS][StyleSheetContents]")
+  TEST_CASE("StyleSheetContents::ParserAppendRule", "[CSS][StyleSheetContents]")
   {
     auto sheet = StyleSheetContents::Create();
 
@@ -153,7 +153,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "StyleSheetContents::WrapperInsertRule", "[CSS][StyleSheetContents]")
+  TEST_CASE("StyleSheetContents::WrapperInsertRule", "[CSS][StyleSheetContents]")
   {
     auto sheet = StyleSheetContents::Create();
     sheet->SetMutable();
@@ -247,7 +247,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "StyleSheetContents::WrapperDeleteRule", "[CSS][StyleSheetContents]")
+  TEST_CASE("StyleSheetContents::WrapperDeleteRule", "[CSS][StyleSheetContents]")
   {
     auto sheet = StyleSheetContents::Create();
     sheet->SetMutable();
@@ -267,7 +267,7 @@ namespace krys::web::css::tests
     CHECK(sheet->IsEmpty());
   }
 
-  TEST_CASE_METHOD(ValueFixture, "StyleSheetContents traversal", "[CSS][StyleSheetContents]")
+  TEST_CASE("StyleSheetContents traversal", "[CSS][StyleSheetContents]")
   {
     auto sheet = StyleSheetContents::Create();
     auto nested =
@@ -348,8 +348,7 @@ namespace krys::web::css::tests
     CHECK(sheet->EstimatedSizeInBytes() >= sizeof(StyleSheetContents) + 3 * StyleRule::AverageSizeInBytes());
   }
 
-  TEST_CASE_METHOD(ValueFixture, "StyleSheetContents::EstimatedSizeInBytes counts nested rules",
-                   "[CSS][StyleSheetContents]")
+  TEST_CASE("StyleSheetContents::EstimatedSizeInBytes counts nested rules", "[CSS][StyleSheetContents]")
   {
     auto empty = StyleSheetContents::Create();
     empty->ParseString(u8"@media screen { }");
@@ -360,7 +359,7 @@ namespace krys::web::css::tests
           == empty->EstimatedSizeInBytes() + 4 * StyleRule::AverageSizeInBytes());
   }
 
-  TEST_CASE_METHOD(ValueFixture, "StyleSheetContents::Copy", "[CSS][StyleSheetContents]")
+  TEST_CASE("StyleSheetContents::Copy", "[CSS][StyleSheetContents]")
   {
     auto sheet = StyleSheetContents::Create();
     sheet->ParserAppendRule(LayerStatement(u8"a"));
@@ -379,7 +378,7 @@ namespace krys::web::css::tests
     CHECK(sheet->RuleCount() == 2);
   }
 
-  TEST_CASE_METHOD(ValueFixture, "StyleSheetContents clients", "[CSS][StyleSheetContents]")
+  TEST_CASE("StyleSheetContents clients", "[CSS][StyleSheetContents]")
   {
     auto sheet = StyleSheetContents::Create();
     auto *client = reinterpret_cast<CSSStyleSheet *>(sheet.get());

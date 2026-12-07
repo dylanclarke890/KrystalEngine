@@ -36,12 +36,9 @@
 #include "Krystal.Web/Css/Values/Concepts.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
-#include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
 
 namespace krys::web::css
 {
-  class ValuePool;
-
 #pragma region Serialisation
 
   struct SerialisationContext;

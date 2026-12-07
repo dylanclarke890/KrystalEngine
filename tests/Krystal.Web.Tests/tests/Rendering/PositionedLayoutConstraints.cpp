@@ -33,8 +33,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "PositionedLayoutConstraints: out-of-flow layout",
-                   "[Rendering][PositionedLayoutConstraints]")
+  TEST_CASE("PositionedLayoutConstraints: out-of-flow layout", "[Rendering][PositionedLayoutConstraints]")
   {
     ResolverFixture fixture {PositionedMarkup};
 
@@ -118,9 +117,8 @@ layer at (790,590) size 10x10
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "PositionedLayoutConstraints: inline containing blocks and content",
-                   "[Rendering][PositionedLayoutConstraints]")
+  TEST_CASE("PositionedLayoutConstraints: inline containing blocks and content",
+            "[Rendering][PositionedLayoutConstraints]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       body { margin: 0 }
@@ -137,9 +135,8 @@ layer at (790,590) size 10x10
   }
 
   // CSS 2 10.1: an RTL inline's containing block starts at the left of the last box the inline generates.
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "PositionedLayoutConstraints: an RTL inline split across lines contains from its last box",
-                   "[Rendering][PositionedLayoutConstraints]")
+  TEST_CASE("PositionedLayoutConstraints: an RTL inline split across lines contains from its last box",
+            "[Rendering][PositionedLayoutConstraints]")
   {
     ResolverFixture fixture {
       layout::tests::AhemDocument(u8"#line { width: 60px; direction: rtl } #s { position: relative }"

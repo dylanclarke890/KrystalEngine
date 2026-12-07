@@ -107,8 +107,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SpatialNavigation: the focus moves by direction",
-                   "[Page][SpatialNavigation]")
+  TEST_CASE("SpatialNavigation: the focus moves by direction", "[Page][SpatialNavigation]")
   {
     SECTION("about a grid, from the edge of the view")
     {
@@ -220,8 +219,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SpatialNavigation: the arrow keys under the setting",
-                   "[Page][SpatialNavigation]")
+  TEST_CASE("SpatialNavigation: the arrow keys under the setting", "[Page][SpatialNavigation]")
   {
     SECTION("they scroll without it, and move the focus with it")
     {

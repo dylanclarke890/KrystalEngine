@@ -10,8 +10,7 @@ namespace krys::web::layout::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMultiColumnFlow: laying out content in columns",
-                   "[Rendering][RenderMultiColumnFlow]")
+  TEST_CASE("RenderMultiColumnFlow: laying out content in columns", "[Rendering][RenderMultiColumnFlow]")
   {
     SECTION("balancing")
     {
@@ -211,8 +210,7 @@ layer at (0,0) size 95x20
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMultiColumnFlow: geometry in columns",
-                   "[Rendering][RenderMultiColumnFlow]")
+  TEST_CASE("RenderMultiColumnFlow: geometry in columns", "[Rendering][RenderMultiColumnFlow]")
   {
     // The flow's content is mapped into the columns showing it: b is at the top of the second column, and t
     // is split across both.
@@ -239,8 +237,7 @@ layer at (0,0) size 95x20
     CHECK(rectIs(*s.GetBoundingClientRect(), 0, 10, 200, 20));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMultiColumnFlow: hit testing in columns",
-                   "[Rendering][RenderMultiColumnFlow]")
+  TEST_CASE("RenderMultiColumnFlow: hit testing in columns", "[Rendering][RenderMultiColumnFlow]")
   {
     // Points in a column hit the content shown there, whether it's in the flow, in a layer of its own or in a
     // transformed layer.
@@ -257,8 +254,7 @@ layer at (0,0) size 95x20
     CHECK(document.ElementFromPoint(100, 5).get() == &fixture.ById(u8"m"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMultiColumnFlow: anchors split across columns",
-                   "[Rendering][RenderMultiColumnFlow]")
+  TEST_CASE("RenderMultiColumnFlow: anchors split across columns", "[Rendering][RenderMultiColumnFlow]")
   {
     // An anchor split across the columns is the bounding box of its fragments.
     ResolverFixture fixture {

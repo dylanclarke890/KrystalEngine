@@ -7,7 +7,7 @@
 #include "Krystal.Web/Css/Modules/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Css/Rules/RuleType.hpp"
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
+#include "Krystal.Web/Css/Values/KeywordValue.hpp"
 #include <string>
 
 namespace krys::web::css::tests
@@ -69,7 +69,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "PropertyParser::ParseValue", "[CSS][Properties][PropertyParser]")
+  TEST_CASE("PropertyParser::ParseValue", "[CSS][Properties][PropertyParser]")
   {
     SECTION("Longhands")
     {
@@ -108,7 +108,7 @@ namespace krys::web::css::tests
     {
       Tokens tokens {u8"1px 2px nonsense"};
       ParsedPropertyList properties;
-      properties.push_back(Property(PropertyId::Color, PrimitiveValue::Create(ValueId::Red)));
+      properties.push_back(Property(PropertyId::Color, KeywordValue::Create(ValueId::Inherit)));
 
       ParserContext context {ParserMode::HTMLStandard};
       CHECK_FALSE(PropertyParser::ParseValue(PropertyId::Margin, IsImportant::No, tokens.Tokenizer.Tokens(),
@@ -129,8 +129,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "PropertyParser::ParseValue in at-rules",
-                   "[CSS][Properties][PropertyParser]")
+  TEST_CASE("PropertyParser::ParseValue in at-rules", "[CSS][Properties][PropertyParser]")
   {
     SECTION("@keyframes")
     {
@@ -162,8 +161,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "PropertyParser::ParseStylePropertyLonghand",
-                   "[CSS][Properties][PropertyParser]")
+  TEST_CASE("PropertyParser::ParseStylePropertyLonghand", "[CSS][Properties][PropertyParser]")
   {
     // Through the fast path.
     CHECK(LonghandToText(u8"block", PropertyId::Display) == "block");
@@ -188,7 +186,7 @@ namespace krys::web::css::tests
     CHECK_FALSE(PropertyParser::ParseCounterStyleDescriptor(PropertyId::System, u8"cyclic 3", context));
   }
 
-  TEST_CASE_METHOD(ValueFixture, "PropertyParser custom property syntax", "[CSS][Properties][PropertyParser]")
+  TEST_CASE("PropertyParser custom property syntax", "[CSS][Properties][PropertyParser]")
   {
     ParserContext context {ParserMode::HTMLStandard};
     auto isValid = [&](utf8_stringview syntax, utf8_stringview css)
@@ -226,7 +224,7 @@ namespace krys::web::css::tests
     CHECK(dependencies(u8"1vw").ViewportDimensions);
   }
 
-  TEST_CASE_METHOD(ValueFixture, "PropertyParser::ParseGlobalKeyword", "[CSS][Properties][PropertyParser]")
+  TEST_CASE("PropertyParser::ParseGlobalKeyword", "[CSS][Properties][PropertyParser]")
   {
     auto parse = [](utf8_stringview css)
     {
@@ -238,22 +236,6 @@ namespace krys::web::css::tests
     CHECK(parse(u8"REVERT-LAYER") == GlobalKeyword::RevertLayer);
     CHECK_FALSE(parse(u8"red"));
     CHECK_FALSE(parse(u8"inherit inherit"));
-  }
-
-  TEST_CASE_METHOD(ValueFixture, "ValuePool::CreateFontFaceValue", "[CSS][Properties][PropertyParser]")
-  {
-    auto &pool = ValuePool::MainThreadPool();
-
-    auto value = pool.CreateFontFaceValue(u8"Arial, serif");
-    REQUIRE(value);
-    CHECK(CssText(*value) == "Arial, serif");
-
-    // Cached.
-    CHECK(pool.CreateFontFaceValue(u8"Arial, serif") == value);
-
-    CHECK_FALSE(pool.CreateFontFaceValue(u8"10px"));
-    // A CSS-wide keyword isn't a family.
-    CHECK_FALSE(pool.CreateFontFaceValue(u8"inherit"));
   }
 
   TEST_CASE_METHOD(style::tests::BuilderFixture, "PropertyParser: typed custom properties",

@@ -65,7 +65,7 @@ namespace krys::web
     /// @brief Reifies a transform function as the transform component of its kind.
     /// @see https://drafts.css-houdini.org/css-typed-om/#reify-a-transform-list
     KRYS_NODISCARD ExceptionOr<Ref<CSSTransformComponent>>
-      CreateTransformComponent(const css::specified::TransformFunction &function, Document &document) noexcept
+      CreateTransformComponent(const css::specified::TransformFunction &function) noexcept
     {
       switch (css::specified::TransformFunctionName(function))
       {
@@ -75,7 +75,7 @@ namespace krys::web
         case css::ValueId::Translate:
         case css::ValueId::Translate3d:
         {
-          return UpcastComponent(CSSTranslate::Create(function, document));
+          return UpcastComponent(CSSTranslate::Create(function));
         }
         case css::ValueId::ScaleX:
         case css::ValueId::ScaleY:
@@ -83,7 +83,7 @@ namespace krys::web
         case css::ValueId::Scale:
         case css::ValueId::Scale3d:
         {
-          return UpcastComponent(CSSScale::Create(function, document));
+          return UpcastComponent(CSSScale::Create(function));
         }
         case css::ValueId::RotateX:
         case css::ValueId::RotateY:
@@ -91,28 +91,28 @@ namespace krys::web
         case css::ValueId::Rotate:
         case css::ValueId::Rotate3d:
         {
-          return UpcastComponent(CSSRotate::Create(function, document));
+          return UpcastComponent(CSSRotate::Create(function));
         }
         case css::ValueId::SkewX:
         {
-          return UpcastComponent(CSSSkewX::Create(function, document));
+          return UpcastComponent(CSSSkewX::Create(function));
         }
         case css::ValueId::SkewY:
         {
-          return UpcastComponent(CSSSkewY::Create(function, document));
+          return UpcastComponent(CSSSkewY::Create(function));
         }
         case css::ValueId::Skew:
         {
-          return UpcastComponent(CSSSkew::Create(function, document));
+          return UpcastComponent(CSSSkew::Create(function));
         }
         case css::ValueId::Perspective:
         {
-          return UpcastComponent(CSSPerspective::Create(function, document));
+          return UpcastComponent(CSSPerspective::Create(function));
         }
         case css::ValueId::Matrix:
         case css::ValueId::Matrix3d:
         {
-          return UpcastComponent(CSSMatrixComponent::Create(function, document));
+          return UpcastComponent(CSSMatrixComponent::Create(function));
         }
         default:
         {
@@ -122,14 +122,14 @@ namespace krys::web
     }
   }
 
-  ExceptionOr<Ref<CSSTransformValue>> CSSTransformValue::Create(const css::specified::TransformList &list,
-                                                                Document &document) noexcept
+  ExceptionOr<Ref<CSSTransformValue>>
+    CSSTransformValue::Create(const css::specified::TransformList &list) noexcept
   {
     // https://drafts.css-houdini.org/css-typed-om/#reify-a-transform-list
     List<Ref<CSSTransformComponent>> components;
     for (const auto &function : list)
     {
-      auto component = CreateTransformComponent(function, document);
+      auto component = CreateTransformComponent(function);
       if (component.HasException())
       {
         return component.ReleaseException();

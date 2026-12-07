@@ -90,8 +90,7 @@ namespace krys::web::tests
     };
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "WebAnimation: an animation on the document timeline",
-                   "[Animation][WebAnimation]")
+  TEST_CASE("WebAnimation: an animation on the document timeline", "[Animation][WebAnimation]")
   {
     AnimationFixture fixture;
     auto &animation = *fixture.Animation;
@@ -112,9 +111,7 @@ namespace krys::web::tests
     CHECK(timelineTime->Time()->count() == Catch::Approx(Seconds(window->NowTimestamp()).count()));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "WebAnimation: the document timeline counts from the time origin",
-                   "[Animation][WebAnimation]")
+  TEST_CASE("WebAnimation: the document timeline counts from the time origin", "[Animation][WebAnimation]")
   {
     AnimationFixture fixture;
     auto &animation = *fixture.Animation;
@@ -160,7 +157,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "WebAnimation: playing", "[Animation][WebAnimation]")
+  TEST_CASE("WebAnimation: playing", "[Animation][WebAnimation]")
   {
     AnimationFixture fixture;
     auto &animation = *fixture.Animation;
@@ -229,8 +226,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "WebAnimation: finishing and canceling",
-                   "[Animation][WebAnimation]")
+  TEST_CASE("WebAnimation: finishing and canceling", "[Animation][WebAnimation]")
   {
     AnimationFixture fixture;
     auto &animation = *fixture.Animation;
@@ -280,7 +276,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "WebAnimation: effect stacks", "[Animation][WebAnimation]")
+  TEST_CASE("WebAnimation: effect stacks", "[Animation][WebAnimation]")
   {
     AnimationFixture fixture;
     auto &animation = *fixture.Animation;
@@ -309,8 +305,7 @@ namespace krys::web::tests
     CHECK_FALSE(target.HasKeyframeEffects(null));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "WebAnimation: suspended and stopped with its document",
-                   "[Animation][WebAnimation]")
+  TEST_CASE("WebAnimation: suspended and stopped with its document", "[Animation][WebAnimation]")
   {
     AnimationFixture fixture;
     auto &animation = *fixture.Animation;

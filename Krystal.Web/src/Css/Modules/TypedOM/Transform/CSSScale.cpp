@@ -61,10 +61,9 @@ namespace krys::web
       *new CSSScale(is2D, krys::move(rectifiedX), krys::move(rectifiedY), krys::move(rectifiedZ)));
   }
 
-  ExceptionOr<Ref<CSSScale>> CSSScale::Create(const css::specified::TransformFunction &function,
-                                              Document &document) noexcept
+  ExceptionOr<Ref<CSSScale>> CSSScale::Create(const css::specified::TransformFunction &function) noexcept
   {
-    auto reified = ReifyArguments(function, document);
+    auto reified = ReifyArguments(function);
     if (reified.HasException())
     {
       return reified.ReleaseException();

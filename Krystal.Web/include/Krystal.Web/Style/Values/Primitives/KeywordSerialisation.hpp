@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
+#include "Krystal.Web/Css/Values/ValueIdMappings.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordValueRepresentationNeeded.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 

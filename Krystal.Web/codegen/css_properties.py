@@ -3552,8 +3552,6 @@ class TermGenerator(object):
             return TermGeneratorReferenceTerm(term)
         elif isinstance(term, LiteralTerm):
             return TermGeneratorLiteralTerm(term)
-        elif isinstance(term, KeywordTerm):
-            return TermGeneratorNonFastPathKeywordTerm([term])
         else:
             raise Exception(f"'{term}' parses into a typed value, so its property needs a parser-function")
 
@@ -3687,8 +3685,6 @@ class TermGeneratorMatchOneTerm(TermGenerator):
     @staticmethod
     def _build_term_generators(term, keyword_fast_path_generator):
         # Partition the sub-terms by type:
-        fast_path_keyword_terms = []
-        non_fast_path_keyword_terms = []
         reference_terms = []
         function_terms = []
         repetition_terms = []
@@ -3700,10 +3696,7 @@ class TermGeneratorMatchOneTerm(TermGenerator):
 
         for sub_term in term.subterms:
             if isinstance(sub_term, KeywordTerm):
-                if keyword_fast_path_generator and sub_term.is_eligible_for_fast_path:
-                    fast_path_keyword_terms.append(sub_term)
-                else:
-                    non_fast_path_keyword_terms.append(sub_term)
+                raise Exception(f"'{term}' parses into a typed value, so its property needs a parser-function")
             elif isinstance(sub_term, ReferenceTerm):
                 reference_terms.append(sub_term)
             elif isinstance(sub_term, FunctionTerm):
@@ -3723,13 +3716,9 @@ class TermGeneratorMatchOneTerm(TermGenerator):
             else:
                 raise Exception(f"Unsupported term '{sub_term}' used inside MatchOneTerm '{term}'")
 
-        # Build a list of generators for the terms, starting with all (if any) the keywords at once.
+        # Build a list of generators for the terms.
         term_generators = []
 
-        if fast_path_keyword_terms:
-            term_generators += [TermGeneratorFastPathKeywordTerms(keyword_fast_path_generator)]
-        if non_fast_path_keyword_terms:
-            term_generators += [TermGeneratorNonFastPathKeywordTerm(non_fast_path_keyword_terms)]
         if reference_terms:
             term_generators += [TermGenerator.make(sub_term) for sub_term in reference_terms]
         if function_terms:
@@ -3815,23 +3804,7 @@ class TermGeneratorReferenceTerm(TermGenerator):
             return f"{self.term.override_function}({range_string}, {state_string})"
         elif self.term.is_builtin:
             builtin = self.term.builtin
-            if isinstance(builtin, BuiltinAngleConsumer):  # type: ignore
-                return f"PrimitiveValueResolver<css::specified::Angle<{builtin.value_range}>>::ConsumeAndResolve({range_string}, {state_string}, {{.UnitlessZeroAngle = {builtin.unitless_zero}}})"
-            elif isinstance(builtin, BuiltinTimeConsumer):  # type: ignore
-                return f"PrimitiveValueResolver<css::specified::Time<{builtin.value_range}>>::ConsumeAndResolve({range_string}, {state_string})"
-            elif isinstance(builtin, BuiltinLengthConsumer):  # type: ignore
-                return f"PrimitiveValueResolver<css::specified::Length<{builtin.value_range}>>::ConsumeAndResolve({range_string}, {state_string}, {{.UnitlessZeroLength = {builtin.unitless_zero}}})"
-            elif isinstance(builtin, BuiltinLengthPercentageConsumer):  # type: ignore
-                return f"PrimitiveValueResolver<css::specified::LengthPercentage<{builtin.value_range}>>::ConsumeAndResolve({range_string}, {state_string}, {{.AnchorPolicy = {builtin.anchor}, .AnchorSizePolicy = {builtin.anchor_size}, .UnitlessZeroLength = {builtin.unitless_zero}}})"
-            elif isinstance(builtin, BuiltinIntegerConsumer):  # type: ignore
-                return f"PrimitiveValueResolver<css::specified::Integer<{builtin.value_range}>>::ConsumeAndResolve({range_string}, {state_string})"
-            elif isinstance(builtin, BuiltinNumberConsumer):  # type: ignore
-                return f"PrimitiveValueResolver<css::specified::Number<{builtin.value_range}>>::ConsumeAndResolve({range_string}, {state_string})"
-            elif isinstance(builtin, BuiltinPercentageConsumer):  # type: ignore
-                return f"PrimitiveValueResolver<css::specified::Percentage<{builtin.value_range}>>::ConsumeAndResolve({range_string}, {state_string})"
-            elif isinstance(builtin, BuiltinNumberOrPercentageResolvedToNumberConsumer):  # type: ignore
-                return f"ConsumePercentageDividedBy100OrNumber({range_string}, {state_string})"
-            elif isinstance(builtin, BuiltinPositionConsumer):  # type: ignore
+            if isinstance(builtin, BuiltinPositionConsumer):  # type: ignore
                 return f"ConsumePosition({range_string}, {state_string})"
             elif isinstance(builtin, BuiltinColorConsumer):  # type: ignore
                 if builtin.allowed_types:
@@ -3841,18 +3814,12 @@ class TermGeneratorReferenceTerm(TermGenerator):
                 if builtin.allowed_types:
                     return f"ConsumeImage({range_string}, {state_string}, {{{builtin.allowed_types}}})"
                 return f"ConsumeImage({range_string}, {state_string}, {{}})"
-            elif isinstance(builtin, BuiltinCustomIdentConsumer):  # type: ignore
-                if builtin.excluding:
-                    return f"ConsumeCustomIdentExcluding({range_string}, {{{ ', '.join(ValueKeywordName(id).id for id in builtin.excluding)}}})"
-                return f"ConsumeCustomIdent({range_string})"
             elif isinstance(builtin, BuiltinUrlConsumer):  # type: ignore
                 if builtin.allowed_modifiers:
                     return f"ConsumeUrl({range_string}, {state_string}, {{{builtin.allowed_modifiers}}})"
                 return f"ConsumeUrl({range_string}, {state_string}, {{}})"
-            elif self.requires_state:
-                return f"Consume{self.term.name.id_without_prefix}({range_string}, {state_string})"
             else:
-                return f"Consume{self.term.name.id_without_prefix}({range_string})"
+                raise Exception(f"'{self.term}' parses into a typed value, so its property needs a parser-function")
         else:
             return f"Consume{self.term.name.id_without_prefix}({range_string}, {state_string})"
 
@@ -3873,170 +3840,9 @@ class TermGeneratorReferenceTerm(TermGenerator):
         if self.term.override_function:
             return True
         elif self.term.is_builtin:
-            builtin = self.term.builtin
-            if isinstance(builtin, BuiltinAngleConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinTimeConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinLengthConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinLengthPercentageConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinIntegerConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinNumberConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinPercentageConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinNumberOrPercentageResolvedToNumberConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinPositionConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinColorConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinImageConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinResolutionConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinStringConsumer):  # type: ignore
-                return False
-            elif isinstance(builtin, BuiltinCustomIdentConsumer):  # type: ignore
-                return False
-            elif isinstance(builtin, BuiltinDashedIdentConsumer):  # type: ignore
-                return False
-            elif isinstance(builtin, BuiltinUrlConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinFeatureTagValueConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinVariationTagValueConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinUnicodeRangeTokenConsumer):  # type: ignore
-                return False
-            else:
-                raise Exception(f"Unknown builtin type used: {builtin.name.name}")
+            return True
         else:
             return True
-
-
-# Generation support for any keyword terms that are not fast-path eligible.
-class TermGeneratorNonFastPathKeywordTerm(TermGenerator):
-    def __init__(self, keyword_terms: list[KeywordTerm]):
-        self.keyword_terms = keyword_terms
-        self.requires_state = any(keyword_term.requires_state for keyword_term in self.keyword_terms)
-
-    def __str__(self):
-        return " | ".join(stringify_iterable(self.keyword_terms))
-
-    def __repr__(self):
-        return self.__str__()
-
-    def generate_conditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate(
-            to=to,
-            range_string=range_string,
-            state_string=state_string,
-            default_string="break",
-        )
-
-    def generate_unconditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate(
-            to=to,
-            range_string=range_string,
-            state_string=state_string,
-            default_string="return nullptr",
-        )
-
-    def _generate(self, *, to: Writer, range_string, state_string, default_string):
-        # Build up a list of pairs of (value, return-expression-to-use-for-value), taking
-        # into account settings flags and mode checks for internal values. Leave the return
-        # expression as an empty array for the default return expression "return true;".
-
-        ReturnExpression = collections.namedtuple("ReturnExpression", ["conditions", "return_value"])
-        KeywordTermAndReturnExpression = collections.namedtuple(
-            "KeywordTermAndReturnExpression", ["keyword_term", "return_expression"]
-        )
-        keyword_term_and_return_expressions = []
-
-        for keyword_term in self.keyword_terms:
-            conditions = []
-            if keyword_term.settings_flag:
-                if keyword_term.settings_flag.startswith("DeprecatedGlobalSettings::"):
-                    conditions.append(f"!{keyword_term.settings_flag}")
-                else:
-                    conditions.append(f"!{state_string}.Context.{keyword_term.settings_flag}")
-            if keyword_term.status == "internal":
-                conditions.append(f"!IsUASheetBehavior({state_string}.Context.Mode)")
-
-            if keyword_term.aliased_to:
-                return_value = keyword_term.aliased_to.id
-            else:
-                return_value = "keyword"
-
-            keyword_term_and_return_expressions.append(
-                KeywordTermAndReturnExpression(keyword_term, ReturnExpression(conditions, return_value))
-            )
-
-        # Take the list of pairs of (value, return-expression-to-use-for-value), and
-        # group them by their 'return-expression' to avoid unnecessary duplication of
-        # return statements.
-        with to.switch_block(expr=f"auto keyword = {range_string}.Peek().ValueId(); keyword"):
-            for return_expression, group in itertools.groupby(
-                sorted(
-                    keyword_term_and_return_expressions,
-                    key=lambda x: x.return_expression,
-                ),
-                lambda x: x.return_expression,
-            ):
-                with to.multi_case_block(cases=[keyword_term.value.id for keyword_term, _ in group]):
-                    if return_expression.conditions:
-                        with to.block(prologue=f"if ({' || '.join(return_expression.conditions)})"):
-                            to.write(f"{default_string};")
-                        to.newline()
-
-                    to.write(f"{range_string}.Discard();")
-                    to.write(f"{range_string}.DiscardWhitespace();")
-
-                    to.newline()
-                    to.write(f"return PrimitiveValue::Create({return_expression.return_value});")
-
-            with to.default_case_block():
-                to.write(f"{default_string};")
-
-
-# Generation support for a properties fast path eligible keyword terms.
-class TermGeneratorFastPathKeywordTerms(TermGenerator):
-    def __init__(self, keyword_fast_path_generator):
-        self.keyword_fast_path_generator = keyword_fast_path_generator
-        self.requires_state = keyword_fast_path_generator.requires_state
-
-    def __str__(self):
-        return " | ".join(stringify_iterable(self.keyword_fast_path_generator.keyword_terms))
-
-    def __repr__(self):
-        return self.__str__()
-
-    def generate_conditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        with to.block(
-            prologue=f"if (auto result = {self.generate_call_string(range_string=range_string, state_string=state_string)})"
-        ):
-            to.write(f"return result;")
-
-    def generate_unconditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        to.write(f"return {self.generate_call_string(range_string=range_string, state_string=state_string)};")
-
-    def generate_call_string(self, *, range_string, state_string):
-        # For root keyword terms we can utilize the `keyword-only fast path` function.
-        parameters = [
-            range_string,
-            self.keyword_fast_path_generator.generate_reference_string(),
-        ]
-        if self.requires_state:
-            parameters.append(state_string)
-        return f"ConsumeIdent({', '.join(parameters)})"
 
 
 # endregion
@@ -4571,7 +4377,6 @@ class FastPathKeywordOnlyPropertyConsumer(PropertyConsumer):
             f"IsKeywordValidFor{property.name_for_parsing_methods}",
             property.codegen_properties.parser_grammar.fast_path_keyword_terms_sorted_by_name,
         )
-        self.term_generator = TermGeneratorFastPathKeywordTerms(self.keyword_fast_path_generator)
         self.signature = FastPathKeywordOnlyPropertyConsumer._build_signature(
             property, self.keyword_fast_path_generator
         )
@@ -4613,7 +4418,7 @@ class FastPathKeywordOnlyPropertyConsumer(PropertyConsumer):
             if self.keyword_fast_path_generator.requires_state:
                 parameters.append(state_string)
             return f"PropertyParsing::CreateKeywordValue({self.property.id}, ConsumeIdentRaw({', '.join(parameters)}))"
-        return self.term_generator.generate_call_string(range_string=range_string, state_string=state_string)
+        raise Exception(f"'{self.property}' parses into a typed value, so it needs a parser-function")
 
     # For "direct" and "fast-path keyword only" consumers, we only generate the property specific
     # definition if the property has been marked as exported.

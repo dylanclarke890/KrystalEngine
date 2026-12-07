@@ -44,8 +44,8 @@ namespace krys::web
                                                            Ref<CSSNumericValue> ay) noexcept;
 
     /// @brief Reifies a `skew()` function.
-    KRYS_NODISCARD static ExceptionOr<Ref<CSSSkew>> Create(const css::specified::TransformFunction &function,
-                                                           Document &document) noexcept;
+    KRYS_NODISCARD static ExceptionOr<Ref<CSSSkew>>
+      Create(const css::specified::TransformFunction &function) noexcept;
 
     KRYS_NODISCARD const CSSNumericValue &Ax() const noexcept
     {

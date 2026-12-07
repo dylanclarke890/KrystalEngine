@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Modules/Transitions/TransitionsParsing.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/Easing/EasingParsing.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
@@ -33,14 +34,12 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/List.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/TimeDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/TypedValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumbers.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -135,7 +134,7 @@ namespace krys::web::css::parse_property
   bool ConsumeTransitionShorthand(TokenRange &tokens, PropertyParserState &state,
                                   const PropertyShorthand &shorthand, PropertyParserResult &result) noexcept
   {
-    auto IsValidTransitionPropertyList = [](PropertyId property, const ValueListBuilder &valueList)
+    auto IsValidTransitionPropertyList = [](PropertyId property, const SmallList<Ref<Value>> &valueList)
     {
       // If there is more than one <single-transition> in the shorthand, and any of the transitions
       // has none as the <single-transition-property>, then the declaration is invalid.
@@ -191,7 +190,7 @@ namespace krys::web::css::parse_property
     const size_t maxLonghandCount = 11uz;
     krys_debug_assert(longhandCount <= maxLonghandCount);
 
-    Array<ValueListBuilder, maxLonghandCount> longhands;
+    Array<SmallList<Ref<Value>>, maxLonghandCount> longhands;
     auto shorthandProperties = shorthand.Properties();
 
     do

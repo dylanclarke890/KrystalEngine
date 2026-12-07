@@ -8,7 +8,6 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/Ratio.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
@@ -35,62 +34,6 @@ namespace krys::web::style::tests
   using css::ValueId;
   using namespace css::literals;
 
-  TEST_CASE_METHOD(BuilderFixture, "CSSValueConversion: strings and identifiers",
-                   "[Style][CSSValueConversion]")
-  {
-    SECTION("Strings")
-    {
-      CHECK(ConvertCSSValueToStyle<CSSOMString>(*State, *css::PrimitiveValue::Create(CSSOMString {u8"abc"}))
-            == u8"abc");
-      CHECK(
-        ConvertCSSValueToStyle<CSSOMStringAtom>(*State, *css::PrimitiveValue::Create(CSSOMString {u8"abc"}))
-        == u8"abc");
-      CHECK_FALSE(IsInvalid());
-    }
-
-    SECTION("A string from a non-string is invalid at computed-value time")
-    {
-      CHECK(ConvertCSSValueToStyle<CSSOMString>(*State, *css::PrimitiveValue::Create(ValueId::Auto)).empty());
-      CHECK(IsInvalid());
-    }
-
-    SECTION("A string from a non-primitive value is invalid at computed-value time")
-    {
-      CHECK(ConvertCSSValueToStyle<CSSOMString>(*State, *css::TypedValue<css::specified::Url>::Create({}))
-              .empty());
-      CHECK(IsInvalid());
-    }
-
-    SECTION("Custom identifiers")
-    {
-      CHECK(ConvertCSSValueToStyle<css::CustomIdentifier>(
-              *State, *css::PrimitiveValue::CreateCustomIdent(CSSOMString {u8"foo"}))
-              .Value
-            == u8"foo");
-      CHECK_FALSE(IsInvalid());
-
-      CHECK(ConvertCSSValueToStyle<css::CustomIdentifier>(*State, *css::PrimitiveValue::Create(ValueId::Auto))
-              .Value
-            == CSSOMStringAtom::Empty());
-      CHECK(IsInvalid());
-    }
-
-    SECTION("Property identifiers")
-    {
-      CHECK(ConvertCSSValueToStyle<css::PropertyIdentifier>(*State,
-                                                            *css::PrimitiveValue::Create(PropertyId::Color))
-              .Value
-            == PropertyId::Color);
-      CHECK_FALSE(IsInvalid());
-
-      CHECK(
-        ConvertCSSValueToStyle<css::PropertyIdentifier>(*State, *css::PrimitiveValue::Create(ValueId::Auto))
-          .Value
-        == PropertyId::Invalid);
-      CHECK(IsInvalid());
-    }
-  }
-
   TEST_CASE_METHOD(BuilderFixture, "CSSValueConversion: keywords", "[Style][CSSValueConversion]")
   {
     SECTION("Enums convert from their keyword")
@@ -113,7 +56,7 @@ namespace krys::web::style::tests
     SECTION("A value that isn't a list is a list of one")
     {
       auto single = ConvertCSSValueToStyle<css::CommaSeparatedFixedList<css::computed::Visibility>>(
-        *State, *css::PrimitiveValue::Create(ValueId::Collapse));
+        *State, *Parse(PropertyId::Visibility, u8"collapse"));
       REQUIRE(single.size() == 1);
       CHECK(single[0] == css::computed::Visibility::Collapse);
     }
@@ -131,26 +74,10 @@ namespace krys::web::style::tests
     SECTION("Numbers, clamped to their range")
     {
       CHECK(Convert<css::computed::Number<>>(PropertyId::ShapeImageThreshold, u8"1.5").Value == 1.5);
-      CHECK(ConvertCSSValueToStyle<css::computed::Number<css::NonNegative>>(*State,
-                                                                            *css::PrimitiveValue::Create(-3))
+      CHECK(Convert<css::computed::Number<css::ClosedUnitRangeClampBoth>>(PropertyId::ShapeImageThreshold,
+                                                                          u8"1.5")
               .Value
-            == 0);
-    }
-
-    SECTION("Percentages")
-    {
-      CHECK(ConvertCSSValueToStyle<css::computed::Percentage<>>(
-              *State, *css::PrimitiveValue::Create(25, UnitType::Percentage))
-              .Value
-            == 25);
-    }
-
-    SECTION("Angles")
-    {
-      CHECK(ConvertCSSValueToStyle<css::computed::Angle<>>(*State,
-                                                           *css::PrimitiveValue::Create(0.25, UnitType::turn))
-              .Value
-            == 90);
+            == 1);
     }
 
     SECTION("Lengths resolve against the style's font")
@@ -166,58 +93,15 @@ namespace krys::web::style::tests
       CHECK(Style.UsesViewportUnits());
     }
 
-    SECTION("Times, resolutions and flex")
+    SECTION("Times")
     {
-      CHECK(
-        ConvertCSSValueToStyle<css::computed::Time<>>(*State, *css::PrimitiveValue::Create(500, UnitType::ms))
-          .Value
-        == 0.5);
-      CHECK(ConvertCSSValueToStyle<css::computed::Resolution<>>(*State,
-                                                                *css::PrimitiveValue::Create(2, UnitType::x))
+      CHECK(ConvertCSSValueToStyle<css::computed::Time<>>(
+              *State, *css::TypedValue<css::specified::Time<>>::Create({css::TimeUnit::Ms, 500.0}))
               .Value
-            == 2);
-      CHECK(
-        ConvertCSSValueToStyle<css::computed::Flex<>>(*State, *css::PrimitiveValue::Create(3, UnitType::fr))
-          .Value
-        == 3);
+            == 0.5);
     }
 
-    SECTION("Length-percentages")
-    {
-      // `text-indent` parses into typed values, and this is the conversion from primitive ones.
-      auto convert = [&](utf8_stringview text)
-      {
-        Ref<css::PrimitiveValue> primitive = Parse(PropertyId::TextIndent, text)->AsPrimitive();
-        return ConvertCSSValueToStyle<css::computed::LengthPercentage<>>(*State, *primitive);
-      };
-
-      auto length = convert(u8"3px");
-      REQUIRE(length.HoldsAlternative<css::computed::LengthPercentage<>::Dimension>());
-      CHECK(Serialised(length) == "3px");
-
-      auto percentage = convert(u8"25%");
-      REQUIRE(percentage.HoldsAlternative<css::computed::LengthPercentage<>::Percentage>());
-      CHECK(Serialised(percentage) == "25%");
-
-      auto calc = convert(u8"calc(10px + 5%)");
-      REQUIRE(calc.HoldsAlternative<css::computed::LengthPercentage<>::Calc>());
-      CHECK(Serialised(calc) == "calc(5% + 10px)");
-    }
-
-    SECTION("Number-or-percentages")
-    {
-      auto number = ConvertCSSValueToStyle<css::computed::NumberOrPercentage<>>(
-        *State, *css::PrimitiveValue::Create(0.5));
-      CHECK(Serialised(number) == "0.5");
-      auto percentage = ConvertCSSValueToStyle<css::computed::NumberOrPercentage<>>(
-        *State, *css::PrimitiveValue::Create(50, UnitType::Percentage));
-      CHECK(Serialised(percentage) == "50%");
-      auto resolved = ConvertCSSValueToStyle<css::computed::NumberOrPercentageResolvedToNumber<>>(
-        *State, *css::PrimitiveValue::Create(50, UnitType::Percentage));
-      CHECK(Serialised(resolved) == "0.5");
-    }
-
-    SECTION("A non-primitive value is invalid at computed-value time")
+    SECTION("Another type of value is invalid at computed-value time")
     {
       CHECK(ConvertCSSValueToStyle<css::computed::Length<>>(*State,
                                                             *css::TypedValue<css::specified::Url>::Create({}))
@@ -239,17 +123,6 @@ namespace krys::web::style::tests
   {
     using css::computed::PreferredSize;
 
-    // For the deprecated conversion, which is from primitive values.
-    auto parsePrimitive = [](utf8_stringview text) -> Ref<css::PrimitiveValue>
-    {
-      auto value = Parse(PropertyId::Width, text);
-      if (value->IsValueId())
-      {
-        return css::PrimitiveValue::Create(value->ValueId());
-      }
-      Ref<css::PrimitiveValue> number = value->AsPrimitive();
-      return number;
-    };
     auto convert = [&](utf8_stringview text)
     {
       ResetState();
@@ -265,8 +138,7 @@ namespace krys::web::style::tests
 
     SECTION("Another type of value is invalid at computed-value time")
     {
-      CHECK(ConvertCSSValueToStyle<PreferredSize>(*State, *css::PrimitiveValue::Create(10, UnitType::px))
-            == PreferredSize {0_css_px});
+      CHECK(ConvertCSSValueToStyle<PreferredSize>(*State, *css::tests::Px(10)) == PreferredSize {0_css_px});
       CHECK(IsInvalid());
     }
 

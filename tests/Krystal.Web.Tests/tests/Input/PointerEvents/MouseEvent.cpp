@@ -114,7 +114,7 @@ namespace krys::web::pointer_events::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "MouseEvent: from the platform", "[DOM][MouseEvent]")
+  TEST_CASE("MouseEvent: from the platform", "[DOM][MouseEvent]")
   {
     web::tests::PaintFixture fixture {
       u8"<!DOCTYPE html><style>body{margin:0}</style>"
@@ -174,8 +174,8 @@ namespace krys::web::pointer_events::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "MouseEvent: offsets follow the target's transforms",
-                   "[DOM][MouseEvent][cssom-view:dom-mouseevent-offsetx]")
+  TEST_CASE("MouseEvent: offsets follow the target's transforms",
+            "[DOM][MouseEvent][cssom-view:dom-mouseevent-offsetx]")
   {
     web::tests::PaintFixture fixture {
       u8"<!DOCTYPE html><style>body{margin:0}"

@@ -46,7 +46,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSUnitValue: units, serialisation and conversion", "[CSS][TypedOM]")
+  TEST_CASE("CSSUnitValue: units, serialisation and conversion", "[CSS][TypedOM]")
   {
     auto px = RequireValue(CSSUnitValue::Create(1.5, u8"px"));
     CHECK(px->Value() == 1.5);
@@ -86,11 +86,17 @@ namespace krys::web::css::tests
     CHECK_FALSE(Numeric(Factory::Px(1))->Equals(*Factory::Px(2)));
     CHECK_FALSE(Numeric(Factory::Px(96))->Equals(*Factory::In(1)));
 
-    // As a CSS value.
-    CHECK(CssText(*Factory::Px(1)->ToCSSValue()) == "1px");
+    // As a property's value, where one out of the property's range is put in a calc().
+    auto textFor = [](const CSSStyleValue &value, css::PropertyId property)
+    {
+      return ToNarrow(value.PropertyText(property).value_or(u8"<null>"));
+    };
+    CHECK(textFor(*Factory::Px(1), css::PropertyId::Width) == "1px");
+    CHECK(textFor(*Factory::Px(-1), css::PropertyId::Width) == "calc(-1px)");
+    CHECK(textFor(*Factory::Px(-1), css::PropertyId::MarginTop) == "-1px");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSNumericValue: arithmetic", "[CSS][TypedOM]")
+  TEST_CASE("CSSNumericValue: arithmetic", "[CSS][TypedOM]")
   {
     SECTION("values of the same unit combine")
     {
@@ -160,7 +166,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSMathValue: negation, inversion and clamping", "[CSS][TypedOM]")
+  TEST_CASE("CSSMathValue: negation, inversion and clamping", "[CSS][TypedOM]")
   {
     auto negate = CSSMathNegate::Create(N(Factory::Px(1)));
     CHECK(StyleValueText(*negate) == "calc(-1px)");
@@ -185,10 +191,10 @@ namespace krys::web::css::tests
 
     // As CSS values: calc() expressions, serialised as calc() is (its terms sorted).
     auto sum = RequireValue(Factory::Px(1)->Add({N(Factory::Em(2))}));
-    CHECK(CssText(*sum->ToCSSValue()) == "calc(2em + 1px)");
+    CHECK(ToNarrow(*sum->PropertyText(css::PropertyId::Width)) == "calc(2em + 1px)");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSNumericValue: to() and toSum()", "[CSS][TypedOM]")
+  TEST_CASE("CSSNumericValue: to() and toSum()", "[CSS][TypedOM]")
   {
     auto sum = RequireValue(Factory::Px(1)->Add({N(Factory::In(1)), N(Factory::Em(2))}));
 
@@ -208,7 +214,7 @@ namespace krys::web::css::tests
     CHECK(NumericError(sum->ToSum({u8"lemon"})) == ExceptionCode::SyntaxError);
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSNumericValue: parsing", "[CSS][TypedOM]")
+  TEST_CASE("CSSNumericValue: parsing", "[CSS][TypedOM]")
   {
     auto document = CreateRef<Document>();
 
@@ -230,19 +236,19 @@ namespace krys::web::css::tests
     CHECK(NumericError(CSSNumericValue::Parse(*document, u8"calc(1px + )")) == ExceptionCode::SyntaxError);
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSKeywordValue", "[CSS][TypedOM]")
+  TEST_CASE("CSSKeywordValue", "[CSS][TypedOM]")
   {
     auto keyword = RequireValue(CSSKeywordValue::Create(u8"auto"));
     CHECK(ToNarrow(keyword->Value()) == "auto");
     CHECK(StyleValueText(*keyword) == "auto");
-    CHECK(CssText(*keyword->ToCSSValue()) == "auto");
+    CHECK(ToNarrow(*keyword->PropertyText(css::PropertyId::Width)) == "auto");
     CHECK(NumericError(CSSKeywordValue::Create(u8"")) == ExceptionCode::TypeError);
     CHECK(keyword->SetValue(u8"").HasException());
     CHECK(ToNarrow(keyword->Value()) == "auto");
 
     // An identifier that isn't a keyword is a custom identifier.
     auto custom = CSSKeywordValue::RectifyKeywordish(CSSOMString(u8"my-name"));
-    CHECK(CssText(*custom->ToCSSValue()) == "my-name");
+    CHECK(ToNarrow(*custom->PropertyText(css::PropertyId::Width)) == "my-name");
     CHECK(CSSKeywordValue::RectifyKeywordish(keyword).get() == keyword.get());
   }
 }

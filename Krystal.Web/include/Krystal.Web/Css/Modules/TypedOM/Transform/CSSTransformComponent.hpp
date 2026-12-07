@@ -28,13 +28,14 @@
 #include "Krystal.Web/Css/Modules/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSNumericValue.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSStyleValue.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Modules/TypedOM/CSSUnitValue.hpp"
+#include "Krystal.Web/Css/Modules/TypedOM/Numeric/CSSMathValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 
 namespace krys::web
 {
   class DOMMatrix;
-  class Document;
 
   /// @brief The kinds of transform components.
   enum class CSSTransformType : uint8
@@ -93,38 +94,29 @@ namespace krys::web
 
     /// @brief Reifies the arguments of @p function, each of which must be a numeric value.
     KRYS_NODISCARD static ExceptionOr<List<Ref<CSSNumericValue>>>
-      ReifyArguments(const css::specified::TransformFunction &function, Document &document) noexcept;
+      ReifyArguments(const css::specified::TransformFunction &function) noexcept;
 
     /// @brief @p value as a @p T argument, or null if it can't be one.
     template <typename T>
     KRYS_NODISCARD static Maybe<T> SpecifiedArgument(const CSSNumericValue &value) noexcept
     {
-      auto cssValue = value.ToCSSValue();
-      const auto *number = cssValue ? DynamicDowncast<css::PrimitiveValue>(*cssValue) : nullptr;
-      if (!number)
+      using Unit = typename T::UnitType;
+      if (const auto *unitValue = DynamicDowncast<CSSUnitValue>(value))
+      {
+        auto unit = css::ToUnit<Unit>(unitValue->UnitEnum());
+        return unit ? Maybe<T> {T {typename T::Raw {*unit, unitValue->Value()}}} : null;
+      }
+
+      const auto *mathValue = DynamicDowncast<CSSMathValue>(value);
+      auto calc = mathValue ? mathValue->ToCalcValue() : nullptr;
+      if (!calc)
       {
         return null;
       }
 
-      using Unit = typename T::UnitType;
-      auto unit = css::ToUnit<Unit>(number->Unit());
-      if constexpr (SameType<Unit, css::NumberUnit>)
-      {
-        if (number->IsNumberOrInteger())
-        {
-          unit = css::NumberUnit::Number;
-        }
-      }
-      if (const auto *calc = number->CalcValue())
-      {
-        bool isMix = SameType<Unit, css::LengthPercentageUnit> && number->IsCalcPercentageWithLength();
-        // Calc values don't change once built.
-        return unit || isMix
-                 ? Maybe<T> {T {typename T::Calc {const_cast<css::specified::calc::Value &>(*calc)}}}
-                 : null;
-      }
-      return unit ? Maybe<T> {T {typename T::Raw {*unit, number->ResolveWithoutConversionData<double>()}}}
-                  : null;
+      bool isMix = SameType<Unit, css::LengthPercentageUnit> && calc->IsPercentageWithLength();
+      return css::ToUnit<Unit>(calc->PrimitiveType()) || isMix ? Maybe<T> {T {typename T::Calc {*calc}}}
+                                                               : null;
     }
   };
 }

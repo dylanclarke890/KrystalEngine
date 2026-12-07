@@ -17,7 +17,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<EasingFunction>::Create", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<EasingFunction>::Create", "[CSS][Values][TypedValue]")
   {
     css::specified::EasingFunction easing {keywords::EaseIn {}};
     auto value = TypedEasingFunction::Create(easing);
@@ -25,7 +25,7 @@ namespace krys::web::css::tests
     CHECK(value->Get() == easing);
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<EasingFunction> serialisation", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<EasingFunction> serialisation", "[CSS][Values][TypedValue]")
   {
     using P = css::specified::StepsEasingParameters;
     CHECK(CssText(*TypedEasingFunction::Create(css::specified::EasingFunction {keywords::EaseIn {}}))
@@ -36,7 +36,7 @@ namespace krys::web::css::tests
           == "steps(4)");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<EasingFunction> equality", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<EasingFunction> equality", "[CSS][Values][TypedValue]")
   {
     using P = css::specified::StepsEasingParameters;
     auto a = TypedEasingFunction::Create(TypedEasingSteps({P::JumpStart {4_css_integer}}));
@@ -46,7 +46,7 @@ namespace krys::web::css::tests
     CHECK_FALSE(*a == *TypedEasingFunction::Create(css::specified::EasingFunction {keywords::EaseIn {}}));
   }
 
-  TEST_CASE_METHOD(ValueFixture, "TypedValue<EasingFunction> has no children", "[CSS][Values][TypedValue]")
+  TEST_CASE("TypedValue<EasingFunction> has no children", "[CSS][Values][TypedValue]")
   {
     using P = css::specified::StepsEasingParameters;
     CHECK(Children(*TypedEasingFunction::Create(TypedEasingSteps({P::JumpStart {4_css_integer}}))).empty());

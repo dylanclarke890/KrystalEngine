@@ -8,7 +8,7 @@
 // Only the Builder-free half: resolution needs `style::Builder`.
 namespace krys::web::css::tests
 {
-  TEST_CASE_METHOD(ValueFixture, "VariableReferenceValue::Create", "[CSS][Values][VariableReferenceValue]")
+  TEST_CASE("VariableReferenceValue::Create", "[CSS][Values][VariableReferenceValue]")
   {
     SECTION("From data")
     {
@@ -35,8 +35,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "VariableReferenceValue serialisation",
-                   "[CSS][Values][VariableReferenceValue]")
+  TEST_CASE("VariableReferenceValue serialisation", "[CSS][Values][VariableReferenceValue]")
   {
     for (auto css :
          {u8"var(--x)", u8"var(--x, 1px) solid", u8"env(safe-area-inset-top)", u8"calc(var(--a) * 2)"})
@@ -50,8 +49,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "VariableReferenceValue equality and hashing",
-                   "[CSS][Values][VariableReferenceValue]")
+  TEST_CASE("VariableReferenceValue equality and hashing", "[CSS][Values][VariableReferenceValue]")
   {
     auto a = MakeVariableReference(u8"var(--x)");
     auto b = MakeVariableReference(u8"var(--x)");
@@ -71,7 +69,7 @@ namespace krys::web::css::tests
     CHECK_FALSE(a->AddHash(seed));
   }
 
-  TEST_CASE_METHOD(ValueFixture, "VariableReferenceValue visitation", "[CSS][Values][VariableReferenceValue]")
+  TEST_CASE("VariableReferenceValue visitation", "[CSS][Values][VariableReferenceValue]")
   {
     CHECK(Children(*MakeVariableReference(u8"var(--x, 1px)")).empty());
   }

@@ -89,8 +89,7 @@ namespace krys::web::style::tests
     using Strings = std::vector<std::string>;
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ElementRuleCollector: declarations in cascade order",
-                   "[Style][ElementRuleCollector]")
+  TEST_CASE("ElementRuleCollector: declarations in cascade order", "[Style][ElementRuleCollector]")
   {
     RunTasks();
     auto document = ParseWithStyleSheets(u8R"(<!DOCTYPE html><style>
@@ -175,8 +174,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ElementRuleCollector: cascade layers and inline style",
-                   "[Style][ElementRuleCollector]")
+  TEST_CASE("ElementRuleCollector: cascade layers and inline style", "[Style][ElementRuleCollector]")
   {
     RunTasks();
     auto document = ParseWithStyleSheets(u8R"(<!DOCTYPE html><style>
@@ -214,8 +212,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ElementRuleCollector: user agent rules",
-                   "[Style][ElementRuleCollector]")
+  TEST_CASE("ElementRuleCollector: user agent rules", "[Style][ElementRuleCollector]")
   {
     RunTasks();
 
@@ -262,8 +259,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ElementRuleCollector: shadow trees",
-                   "[Style][ElementRuleCollector]")
+  TEST_CASE("ElementRuleCollector: shadow trees", "[Style][ElementRuleCollector]")
   {
     RunTasks();
     auto document = ParseWithStyleSheets(u8R"(<!DOCTYPE html><style>
@@ -313,8 +309,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ElementRuleCollector: parts exported with exportparts",
-                   "[Style][ElementRuleCollector]")
+  TEST_CASE("ElementRuleCollector: parts exported with exportparts", "[Style][ElementRuleCollector]")
   {
     RunTasks();
     auto document = ParseWithStyleSheets(u8R"(<!DOCTYPE html><style>
@@ -358,7 +353,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ElementRuleCollector: @scope", "[Style][ElementRuleCollector]")
+  TEST_CASE("ElementRuleCollector: @scope", "[Style][ElementRuleCollector]")
   {
     RunTasks();
     auto document = ParseWithStyleSheets(u8R"(<!DOCTYPE html><style>
@@ -410,8 +405,7 @@ namespace krys::web::style::tests
     REQUIRE(MatchedNames(MatchAll(fixture.ById(u8"o"))->AuthorDeclarations) == Strings {"plain"});
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ElementRuleCollector: pseudo-elements",
-                   "[Style][ElementRuleCollector]")
+  TEST_CASE("ElementRuleCollector: pseudo-elements", "[Style][ElementRuleCollector]")
   {
     RunTasks();
     auto document = ParseWithStyleSheets(u8R"(<!DOCTYPE html><style>
@@ -462,8 +456,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ElementRuleCollector: matching state and relations",
-                   "[Style][ElementRuleCollector]")
+  TEST_CASE("ElementRuleCollector: matching state and relations", "[Style][ElementRuleCollector]")
   {
     RunTasks();
     auto document = ParseWithStyleSheets(u8R"(<!DOCTYPE html><style>

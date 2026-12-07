@@ -6,6 +6,7 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/IterationStatus.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Modules/Values/UnitType.hpp"
 #include "Krystal.Web/Css/Values/ValueType.hpp"
@@ -16,36 +17,31 @@ namespace krys::web
   class CachedResource;
 }
 
+namespace krys::web::css::specified::calc
+{
+  class Value;
+}
+
 namespace krys::web::css
 {
-  class StaticValuePool;
   class ToLengthConversionData;
 
-  class PrimitiveValue;
   struct ComputedStyleDependencies;
   struct SerialisationContext;
 
   enum class ValueId : uint16;
 
-  namespace detail
+  /// @brief The number a value is: one with a unit as written, or a `calc()`.
+  struct ValueNumber
   {
-    /// @brief What a `PrimitiveValue` holds. A number's unit is kept beside it; the other kinds have none.
-    enum class PrimitiveKind : uint8
-    {
-      Number,
-      String,
-      CustomIdent,
-      FontFamily,
-      PropertyId,
-      ValueId,
-      Calc,
-    };
-
-    consteval PrimitiveKind MaxEnumValue(PrimitiveKind) noexcept
-    {
-      return PrimitiveKind::Calc;
-    }
-  }
+    /// @brief The number written; 0 for a `calc()`.
+    double Value {0.0};
+    /// @brief The unit written, or the canonical unit of what the `calc()` resolves to (`px` for a length);
+    /// `UnitType::Unknown` for a `calc()` mixing a percentage with another quantity.
+    UnitType Unit {UnitType::Unknown};
+    /// @brief The `calc()`, which the value it's from owns, or null.
+    const specified::calc::Value *Calc {nullptr};
+  };
 
   /// @brief A CSS value: specified, computed or declared, as parsed from a style sheet or built by code.
   /// @details Values are reference counted and immutable once built. There are no virtual functions: each
@@ -55,8 +51,6 @@ namespace krys::web::css
   /// @see https://www.w3.org/TR/css-values-4/
   class Value
   {
-    friend class StaticValuePool;
-
     KRYS_NON_COPYABLE(Value);
 
   protected:
@@ -64,15 +58,14 @@ namespace krys::web::css
     /// state so that it costs them no space.
     struct Header
     {
-      // Ordered to pack into three bytes.
+      /// @brief The keyword of a `KeywordValue`.
+      css::ValueId Keyword {};
       ValueType Type : EnumBitWidth<ValueType>;
-      /// @brief Used by `PrimitiveValue`.
-      detail::PrimitiveKind PrimitiveKind
-        : EnumBitWidth<detail::PrimitiveKind> {detail::PrimitiveKind::Number};
       /// @brief The `initial` a declaration block fills in for a longhand that a shorthand left out.
       bool IsImplicitInitialValue : 1 {false};
-      /// @brief Used by `PrimitiveValue`.
-      UnitType Unit : EnumBitWidth<UnitType> {UnitType::Unknown};
+      /// @brief Whether the value is never destroyed and never counted, so threads can share it without
+      /// writing to it.
+      bool IsStatic : 1 {false};
     };
 
   private:
@@ -81,17 +74,12 @@ namespace krys::web::css
   protected:
     Header _header;
 
-  private:
-    // A value of the static pool: never destroyed and never counted, so threads can share it without writing
-    // to it.
-    bool _isStatic {false};
-
   public:
     // Reference counting, for Ref and RefPtr.
 
     void AddRef() const noexcept
     {
-      if (!_isStatic)
+      if (!_header.IsStatic)
       {
         ++_refCount;
       }
@@ -99,7 +87,7 @@ namespace krys::web::css
 
     void SubRef() const noexcept
     {
-      if (_isStatic)
+      if (_header.IsStatic)
       {
         return;
       }
@@ -123,7 +111,7 @@ namespace krys::web::css
 
     KRYS_NODISCARD bool IsStatic() const noexcept
     {
-      return _isStatic;
+      return _header.IsStatic;
     }
 
     // The class and its flags.
@@ -185,38 +173,32 @@ namespace krys::web::css
     KRYS_NODISCARD bool
       TraverseSubresources(const Func<bool(const CachedResource &)> &handler) const noexcept;
 
-    // Shortcuts into PrimitiveValue, defined with it.
+    // What the value is, if it has only one part.
 
-    /// @brief Whether this is a `PrimitiveValue` holding a keyword.
-    KRYS_NODISCARD inline bool IsValueId() const noexcept;
+    /// @brief Whether this is only a keyword.
+    KRYS_NODISCARD bool IsValueId() const noexcept
+    {
+      return ValueId() != css::ValueId {};
+    }
 
-    /// @brief The keyword of a `PrimitiveValue` holding one, otherwise `ValueId::Invalid`.
-    KRYS_NODISCARD inline css::ValueId ValueId() const noexcept;
+    /// @brief The keyword this is, if it's only a keyword; otherwise `ValueId::Invalid`.
+    KRYS_NODISCARD css::ValueId ValueId() const noexcept
+    {
+      return _header.Type == ValueType::Typed ? TypedValueKeyword() : _header.Keyword;
+    }
 
-    /// @brief This if it's a primitive value, or the number or calc() a typed value holds as one; otherwise
-    /// null.
-    // FIXME: Remove once numbers are no longer primitive values.
-    KRYS_NODISCARD RefPtr<PrimitiveValue> AsPrimitive() const noexcept;
-
-    /// @brief Whether this is a `PrimitiveValue` holding a custom identifier.
-    KRYS_NODISCARD inline bool IsCustomIdent() const noexcept;
+    /// @brief The number or `calc()` this is, if it's only that; otherwise null.
+    KRYS_NODISCARD Maybe<ValueNumber> Number() const noexcept;
 
   protected:
     explicit Value(ValueType type) noexcept : _header {.Type = type}
     {
     }
 
-    /// @brief Selects the constructors of the static pool's values.
-    struct StaticValueTag
-    {
-    };
-
-    constexpr static StaticValueTag StaticValue {};
-
-    /// @brief Marks a value of the static pool, so that it is never destroyed.
+    /// @brief Marks a value that is shared and never destroyed.
     void MakeStatic() noexcept
     {
-      _isStatic = true;
+      _header.IsStatic = true;
     }
 
     /// @brief Destroys the value as its own class, found from its `ValueType`.

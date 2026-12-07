@@ -29,7 +29,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorResolutionState.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/ColorLayersResolver.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
+#include "Krystal.Web/Css/Values/ValueIdMappings.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include <algorithm>
 

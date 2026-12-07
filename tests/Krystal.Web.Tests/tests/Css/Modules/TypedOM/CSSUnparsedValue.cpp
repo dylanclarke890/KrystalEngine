@@ -23,8 +23,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSUnparsedValue: segments",
-                   "[CSS][TypedOM][css-typed-om:cssunparsedvalue]")
+  TEST_CASE("CSSUnparsedValue: segments", "[CSS][TypedOM][css-typed-om:cssunparsedvalue]")
   {
     auto value = CSSUnparsedValue::Create({CSSOMString(u8"1px "), Segment(VariableReference(u8"--a"))});
     CHECK(value->Length() == 2);
@@ -50,8 +49,8 @@ namespace krys::web::css::tests
     CHECK(Is<VariableReferenceValue>(*cssValue));
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSUnparsedValue: reifying tokens",
-                   "[CSS][TypedOM][css-typed-om:reify-a-list-of-component-values]")
+  TEST_CASE("CSSUnparsedValue: reifying tokens",
+            "[CSS][TypedOM][css-typed-om:reify-a-list-of-component-values]")
   {
     auto document = CreateRef<Document>();
     auto parsed =
@@ -78,8 +77,7 @@ namespace krys::web::css::tests
     CHECK(ToNarrow(unclosed.Value()->ToString()) == "var(--a, 1)");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSVariableReferenceValue: variable",
-                   "[CSS][TypedOM][css-typed-om:cssvariablereferencevalue]")
+  TEST_CASE("CSSVariableReferenceValue: variable", "[CSS][TypedOM][css-typed-om:cssvariablereferencevalue]")
   {
     CHECK(CSSVariableReferenceValue::Create(u8"a").GetException().Code() == ExceptionCode::TypeError);
 

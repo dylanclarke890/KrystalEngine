@@ -21,8 +21,7 @@ namespace krys::web::tests
 
   // Ported from web-platform-tests' mathml/presentation-markup/fractions/frac-parameters-1.html and
   // frac-parameters-2.html: each font sets one MATH constant, which the gaps and shifts measure.
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMathMLFraction: the MATH table's parameters",
-                   "[Rendering][MathML][RenderMathMLFraction]")
+  TEST_CASE("RenderMathMLFraction: the MATH table's parameters", "[Rendering][MathML][RenderMathMLFraction]")
   {
     SECTION("AxisHeight")
     {
@@ -90,8 +89,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMathMLFraction: layout",
-                   "[Rendering][MathML][RenderMathMLFraction]")
+  TEST_CASE("RenderMathMLFraction: layout", "[Rendering][MathML][RenderMathMLFraction]")
   {
     SECTION("The numerator and denominator are centred, and the fraction is as wide as the wider")
     {
@@ -148,8 +146,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMathMLFraction: the bar",
-                   "[Rendering][MathML][RenderMathMLFraction]")
+  TEST_CASE("RenderMathMLFraction: the bar", "[Rendering][MathML][RenderMathMLFraction]")
   {
     auto fixture = MathFontDocument("fraction-axisheight7000-rulethickness1000",
                                     u8"<math><mfrac id=f><mspace id=num width=3em height=1em></mspace>"

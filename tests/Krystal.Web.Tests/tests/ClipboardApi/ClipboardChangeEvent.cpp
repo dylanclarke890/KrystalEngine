@@ -51,9 +51,9 @@ namespace krys::web::tests
     CHECK(CreateRef<ClipboardChangeEvent>(DOMStringAtom(event_names::ClipboardChange))->Types().empty());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ClipboardAlgorithms::FireClipboardChangeEvent",
-                   "[ClipboardApi][clipboard-apis:fire-a-clipboardchange-event]"
-                   "[clipboard-apis:h-document-focus-steps][clipboard-apis:generate-a-changeid]")
+  TEST_CASE("ClipboardAlgorithms::FireClipboardChangeEvent",
+            "[ClipboardApi][clipboard-apis:fire-a-clipboardchange-event]"
+            "[clipboard-apis:h-document-focus-steps][clipboard-apis:generate-a-changeid]")
   {
     EditorFixture fixture(u8"<p>x</p>");
     auto &document = *fixture.Document;

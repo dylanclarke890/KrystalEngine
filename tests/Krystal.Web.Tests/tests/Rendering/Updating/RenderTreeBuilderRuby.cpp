@@ -10,8 +10,7 @@ namespace krys::web::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderTreeBuilder::Ruby: anonymous ruby boxes",
-                   "[Rendering][RenderTreeBuilder][Ruby]")
+  TEST_CASE("RenderTreeBuilder::Ruby: anonymous ruby boxes", "[Rendering][RenderTreeBuilder][Ruby]")
   {
     ResolverFixture fixture {layout::tests::AhemDocument(
       u8"rt { font-size: 5px } #k { float: left }",

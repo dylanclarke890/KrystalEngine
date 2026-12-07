@@ -32,8 +32,7 @@ namespace krys::web::css::tests
     CHECK(escape(u8"é") == u8"é");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSS.supports(property, value)",
-                   "[CSS][CSSOM][css-conditional:dom-css-supports]")
+  TEST_CASE("CSS.supports(property, value)", "[CSS][CSSOM][css-conditional:dom-css-supports]")
   {
     auto document = CreateRef<HTMLDocument>();
     auto supports = [&](const char8_t *property, const char8_t *value)
@@ -58,8 +57,7 @@ namespace krys::web::css::tests
     CHECK_FALSE(supports(u8"--anything", u8"a ) b"));
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSS.supports(conditionText)",
-                   "[CSS][CSSOM][css-conditional:dom-css-supports-conditiontext]")
+  TEST_CASE("CSS.supports(conditionText)", "[CSS][CSSOM][css-conditional:dom-css-supports-conditiontext]")
   {
     auto document = CreateRef<HTMLDocument>();
     auto supports = [&](const char8_t *condition)
@@ -78,8 +76,7 @@ namespace krys::web::css::tests
     CHECK_FALSE(supports(u8""));
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSS.registerProperty()",
-                   "[CSS][CSSOM][css-properties-values-api:dom-css-registerproperty]")
+  TEST_CASE("CSS.registerProperty()", "[CSS][CSSOM][css-properties-values-api:dom-css-registerproperty]")
   {
     auto document = CreateRef<HTMLDocument>();
     auto &registry = document->StyleScope().GetCustomPropertyRegistry();

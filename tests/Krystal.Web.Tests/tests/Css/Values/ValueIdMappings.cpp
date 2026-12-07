@@ -1,7 +1,9 @@
-﻿#include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
+﻿#include "Krystal.Web/Css/Values/ValueIdMappings.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
+#include "Krystal.Web/Css/Properties/PropertyId.hpp"
 
 namespace krys::web::css::tests
 {
@@ -27,7 +29,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "PrimitiveValueMappings", "[CSS][PrimitiveValueMappings]")
+  TEST_CASE("ValueIdMappings", "[CSS][ValueIdMappings]")
   {
     SECTION("Generated mappings")
     {
@@ -99,7 +101,8 @@ namespace krys::web::css::tests
 
     SECTION("FromCSSValue")
     {
-      CHECK(FromCSSValue<css::computed::Visibility>(*PrimitiveValue::Create(ValueId::Hidden))
+      CHECK(FromCSSValue<css::computed::Visibility>(*PropertyParser::ParseStylePropertyLonghand(
+              PropertyId::Visibility, u8"hidden", StrictParserContext()))
             == css::computed::Visibility::Hidden);
     }
   }

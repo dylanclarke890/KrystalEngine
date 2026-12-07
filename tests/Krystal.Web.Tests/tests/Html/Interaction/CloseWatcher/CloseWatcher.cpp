@@ -21,7 +21,7 @@ namespace krys::web::html::tests
   namespace
   {
     /// @brief Records the `cancel` and `close` events of watchers, as `"<name>:<type>"`.
-    struct EventLog
+    struct CloseEventLog
     {
       List<std::string> Events;
       List<EventListenerHandle> Handles;
@@ -45,16 +45,15 @@ namespace krys::web::html::tests
     };
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture, "CloseWatcher: closing and destroying",
-    "[HTML][CloseWatcher][dom:abortcontroller-api-integration][html:the-closewatcher-interface]"
-    "[html:dom-closewatcher][html:dom-closewatcher-requestclose][html:dom-closewatcher-close]"
-    "[html:dom-closewatcher-destroy][html:close-watcher-request-close][html:close-watcher-close]"
-    "[html:close-watcher-destroy][html:close-watcher-active]")
+  TEST_CASE("CloseWatcher: closing and destroying",
+            "[HTML][CloseWatcher][dom:abortcontroller-api-integration][html:the-closewatcher-interface]"
+            "[html:dom-closewatcher][html:dom-closewatcher-requestclose][html:dom-closewatcher-close]"
+            "[html:dom-closewatcher-destroy][html:close-watcher-request-close][html:close-watcher-close]"
+            "[html:close-watcher-destroy][html:close-watcher-active]")
   {
     NavigationFixture fixture(u8"<p>");
     auto &document = *fixture.Document;
-    EventLog log;
+    CloseEventLog log;
     auto watcher = CloseWatcher::Create(document).ReleaseValue();
     log.Watch(*watcher, "a");
     CHECK(watcher->IsActive());
@@ -122,17 +121,16 @@ namespace krys::web::html::tests
     }
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture, "CloseWatcher: user activation and groups",
-    "[HTML][CloseWatcher][html:close-watcher-infrastructure][html:establish-a-close-watcher]"
-    "[html:notify-the-close-watcher-manager-about-user-activation][html:process-close-watchers]"
-    "[html:close-request-steps]")
+  TEST_CASE("CloseWatcher: user activation and groups",
+            "[HTML][CloseWatcher][html:close-watcher-infrastructure][html:establish-a-close-watcher]"
+            "[html:notify-the-close-watcher-manager-about-user-activation][html:process-close-watchers]"
+            "[html:close-request-steps]")
   {
     NavigationFixture fixture(u8"<p>");
     auto &document = *fixture.Document;
     auto &window = *document.Window();
     auto &frame = *fixture.Frame;
-    EventLog log;
+    CloseEventLog log;
 
     SECTION("Without a user activation, watchers share a group, which Escape closes newest first")
     {

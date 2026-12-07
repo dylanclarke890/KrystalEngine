@@ -128,7 +128,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "VariableParser::ParseDeclarationValue", "[CSS][Parser][VariableParser]")
+  TEST_CASE("VariableParser::ParseDeclarationValue", "[CSS][Parser][VariableParser]")
   {
     SECTION("Global keyword")
     {

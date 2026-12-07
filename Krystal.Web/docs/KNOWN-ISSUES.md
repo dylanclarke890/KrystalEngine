@@ -12,8 +12,8 @@ Non-standard features still in the code, to remove.
 - `zoom: normal` (resolved to `1`): `zoom`'s grammar in `codegen/css-properties.json` and `Css/Modules/Viewport/Computed/Zoom.hpp`.
 - `appearance` values `-apple-pay-button`, `default-button`, `attachment` and `borderless-attachment`, and `push-button`, `square-button`, `slider-horizontal` and `slider-vertical`, which css-ui-4's `<compat-auto>` doesn't list: `appearance`'s values in `codegen/css-properties.json` and `Css/Modules/UI/Computed/Appearance.hpp`.
 - `cursor: hand` as `pointer` in quirks mode: `ConsumeCursor` in `Css/Modules/UI/UIParsing.cpp`.
-- `-webkit-mask-composite`'s keyword mapping (unused): `ToValueIdForWebkitMaskComposite` in `Css/Values/PrimitiveValueMappings.hpp`.
-- `-webkit-line-box-contain`'s value, still used internally by inline layout though the property is gone: `Style/Values/NonStandard/WebKitLineBoxContain.hpp`, with its mapping in `Css/Values/PrimitiveValueMappings.hpp`.
+- `-webkit-mask-composite`'s keyword mapping (unused): `ToValueIdForWebkitMaskComposite` in `Css/Values/ValueIdMappings.hpp`.
+- `-webkit-line-box-contain`'s value, still used internally by inline layout though the property is gone: `Style/Values/NonStandard/WebKitLineBoxContain.hpp`, with its mapping in `Css/Values/ValueIdMappings.hpp`.
 - `-webkit-locale`'s value: `Style/Values/NonStandard/WebKitLocale.hpp`.
 - `line-break: after-white-space`: `LineBreak::AfterWhiteSpace` in `Css/Modules/Text/Computed/LineBreak.hpp`, used by inline layout.
 - SVG 1.1's baseline keywords: `before-edge`, `text-before-edge`, `after-edge` and `text-after-edge` in `AlignmentBaseline`, and `use-script`, `no-change`, `reset-size`, `text-before-edge` and `text-after-edge` in `DominantBaseline` (`Css/Modules/Inline/Computed/`); css-inline-3 has `text-top` and `text-bottom` instead.

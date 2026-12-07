@@ -32,7 +32,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderLayer: the layer tree", "[Rendering][RenderLayer]")
+  TEST_CASE("RenderLayer: the layer tree", "[Rendering][RenderLayer]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       .rel { position: relative }
@@ -173,8 +173,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderLayer: clip rects through a transformed layer",
-                   "[Rendering][RenderLayer]")
+  TEST_CASE("RenderLayer: clip rects through a transformed layer", "[Rendering][RenderLayer]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       body { margin: 0 }
@@ -525,9 +524,8 @@ namespace krys::web::tests
 (restore))");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "RenderLayer: an autoscroll scrolls boxes with scrollable overflow, and editable ones",
-                   "[Rendering][RenderLayer]")
+  TEST_CASE("RenderLayer: an autoscroll scrolls boxes with scrollable overflow, and editable ones",
+            "[Rendering][RenderLayer]")
   {
     EditorFixture fixture(
       u8"<style>body{margin:0}div{width:100px;height:50px}p{height:200px;margin:0}</style>"

@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Modules/Animations/AnimationsParsing.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Modules/Animations/Specified/SingleAnimationKeywords.hpp"
 #include "Krystal.Web/Css/Modules/Animations/Specified/SingleAnimationName.hpp"
@@ -35,20 +36,20 @@
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Transitions/Specified/TransitionBehavior.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/List.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/TimeDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/TypedValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumbers.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 
 namespace krys::web::css::parse_property
@@ -71,11 +72,10 @@ namespace krys::web::css::parse_property
       // FIXME: The percentage resolves without an element, so a calc() with font-relative or viewport units
       // resolves against initial values. Keep the CSS value on the BlendingKeyframe and resolve it once the
       // keyframes have a target element.
-      if (auto percentageValue =
-            PrimitiveValueResolver<css::specified::Percentage<>>::ConsumeAndResolve(tokens, state))
+      if (auto percentage = MetaConsumer<css::specified::Percentage<>>::Consume(tokens, state))
       {
         auto resolvedPercentage =
-          percentageValue->ResolveAsPercentage(css::ToLengthConversionData::WithoutElement());
+          style::ConvertToStyle(*percentage, css::ToLengthConversionData::WithoutElement()).Value;
         if (restricted == RestrictedToZeroToHundredRange::No)
         {
           return resolvedPercentage / 100;
@@ -115,9 +115,9 @@ namespace krys::web::css::parse_property
     {
       tokens.DiscardWhitespace();
 
-      if (auto tokenValue = ConsumeIdent(tokens))
+      if (auto identifier = ConsumeIdentRaw(tokens))
       {
-        auto valueId = tokenValue->ValueId();
+        auto valueId = *identifier;
         if (valueId == ValueId::From)
         {
           result.push_back({ValueId::Normal, 0});
@@ -280,7 +280,7 @@ namespace krys::web::css::parse_property
     krys_debug_assert(longhandCount <= maxLonghandCount);
 
     auto shorthandProperties = shorthand.Properties();
-    Array<ValueListBuilder, maxLonghandCount> longhands;
+    Array<SmallList<Ref<Value>>, maxLonghandCount> longhands;
 
     auto IsResetOnlyLonghand = [](PropertyId longhand)
     {

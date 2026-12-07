@@ -9,7 +9,7 @@ namespace krys::web::dom::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ComposedTreeIterator", "[DOM][ComposedTree]")
+  TEST_CASE("ComposedTreeIterator", "[DOM][ComposedTree]")
   {
     auto document = ResolverFixture::Parse(
       u8R"(<!DOCTYPE html><body><div id=host><span id=a></span><b id=unassigned slot=x></b>text</div><p id=after></p>)");

@@ -19,7 +19,7 @@ namespace krys::web::html::tests
   namespace
   {
     /// @brief The presentational hints of the element with @p id in @p markup, serialised.
-    struct HintFixture : css::tests::ValueFixture
+    struct HintFixture
     {
       RefPtr<HTMLDocument> Document;
 
@@ -174,6 +174,11 @@ namespace krys::web::html::tests
     "[HTML][PresentationalHints][html:phrasing-content-3][html:rules-for-parsing-a-legacy-font-size]")
   {
     CHECK(Hints(u8"<font id=e color=red face=serif></font>") == "color: rgb(255, 0, 0); font-family: serif;");
+    CHECK(Hints(u8"<font id=e face='Arial, serif'></font>") == "font-family: Arial, serif;");
+    CHECK(Hints(u8"<font id=e face=10px></font>").empty());
+    CHECK(Hints(u8"<font id=e face=''></font>").empty());
+    // A CSS-wide keyword isn't a family.
+    CHECK(Hints(u8"<font id=e face=inherit></font>").empty());
 
     // Absolute sizes, and sizes relative to 3, clamped to 1 to 7.
     CHECK(Hints(u8"<font id=e size=1></font>") == "font-size: x-small;");

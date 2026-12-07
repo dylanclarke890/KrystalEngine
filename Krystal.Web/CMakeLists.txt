@@ -1185,13 +1185,11 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Values/Parsing/MetaResolver.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/Pairs.hpp
-  include/Krystal.Web/Css/Modules/Values/Parsing/Percentage.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/PercentageDefinitions.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/Position.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/PrimitiveLength.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/PrimitiveLengthPercentage.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp
-  include/Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/Quads.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/Ratio.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/ResolutionDefinitions.hpp
@@ -1282,7 +1280,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/ResizeObserver/ResizeObserverEntry.hpp
   include/Krystal.Web/ResizeObserver/ResizeObserverOptions.hpp
   include/Krystal.Web/Css/Values/KeywordMappings.hpp
-  include/Krystal.Web/Css/Values/PrimitiveValueMappings.hpp
+  include/Krystal.Web/Css/Values/ValueIdMappings.hpp
   include/Krystal.Web/Css/Rules/Rule.hpp
   include/Krystal.Web/Css/Rules/RuleType.hpp
   include/Krystal.Web/Css/Values/ToLengthConversionData.hpp
@@ -1291,14 +1289,12 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/CustomPropertyValue.hpp
   include/Krystal.Web/Css/Values/NoConversionDataRequiredTag.hpp
   include/Krystal.Web/Css/Values/PendingSubstitutionValue.hpp
-  include/Krystal.Web/Css/Values/PrimitiveValue.hpp
+  include/Krystal.Web/Css/Values/KeywordValue.hpp
   include/Krystal.Web/Css/Values/SerialisationContext.hpp
   include/Krystal.Web/Css/Values/SideValues.hpp
   include/Krystal.Web/Css/Values/TypedValue.hpp
   include/Krystal.Web/Css/Values/Types.hpp
   include/Krystal.Web/Css/Values/Value.hpp
-  include/Krystal.Web/Css/Values/ValueListBuilder.hpp
-  include/Krystal.Web/Css/Values/ValuePool.hpp
   include/Krystal.Web/Css/Values/ValueSeparator.hpp
   include/Krystal.Web/Css/Values/ValueType.hpp
   include/Krystal.Web/Css/Values/VariableReferenceValue.hpp
@@ -1893,9 +1889,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Values/Computed/Url.cpp
   src/Css/Modules/Values/Interpolation/Interpolation.cpp
   src/Css/Modules/Values/Parsing/Attr.cpp
-  src/Css/Modules/Values/Parsing/Ident.cpp
   src/Css/Modules/Values/Parsing/List.cpp
-  src/Css/Modules/Values/Parsing/Percentage.cpp
   src/Css/Modules/Values/Parsing/Position.cpp
   src/Css/Modules/Values/Parsing/PrimitiveLength.cpp
   src/Css/Modules/Values/Parsing/PrimitiveLengthPercentage.cpp
@@ -1951,12 +1945,11 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/ToLengthConversionData.cpp
   src/Css/Values/CustomPropertyValue.cpp
   src/Css/Values/PendingSubstitutionValue.cpp
-  src/Css/Values/PrimitiveValue.cpp
+  src/Css/Values/KeywordValue.cpp
   src/Css/Values/SerialisationContext.cpp
   src/Css/Values/SideValues.cpp
   src/Css/Values/Types.cpp
   src/Css/Values/Value.cpp
-  src/Css/Values/ValuePool.cpp
   src/Css/Values/VariableReferenceValue.cpp
   src/ResizeObserver/ResizeObserver.cpp
 )
@@ -4307,7 +4300,6 @@ target_precompile_headers(Krystal.Web
     include/Krystal.Web/Css/Modules/Syntax/TokenRange.hpp
     include/Krystal.Web/Css/Modules/Color/Specified/Color.hpp
     include/Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumeric.hpp
-    include/Krystal.Web/Css/Values/PrimitiveValue.hpp
     include/Krystal.Web/Css/Values/Value.hpp
 
     include/Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp

@@ -10,7 +10,7 @@ namespace krys::web::layout::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderProgress: progress bars", "[Rendering][RenderProgress]")
+  TEST_CASE("RenderProgress: progress bars", "[Rendering][RenderProgress]")
   {
     // With its native appearance, a progress element is a bar the theme draws, Adwaita's 6 pixels tall;
     // without it, its shadow tree's bar and value show, the value as wide as the position.

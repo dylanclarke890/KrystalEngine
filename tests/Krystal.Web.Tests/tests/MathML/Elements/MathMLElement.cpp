@@ -23,8 +23,7 @@ namespace krys::web::mathml::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "MathMLElement: presentational hints",
-                   "[MathML][PresentationalHints]")
+  TEST_CASE("MathMLElement: presentational hints", "[MathML][PresentationalHints]")
   {
     CHECK(Hints(u8"<math><mi id=e mathcolor=red mathbackground=blue dir=rtl></mi></math>")
           == "color: red; background-color: blue; direction: rtl;");
@@ -65,7 +64,7 @@ namespace krys::web::mathml::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "MathMLElement: an <mtd>'s spans", "[MathML][MathMLElement]")
+  TEST_CASE("MathMLElement: an <mtd>'s spans", "[MathML][MathMLElement]")
   {
     auto document = ResolverFixture::Parse(u8"<math><mtable><mtr><mtd id=a columnspan=3 rowspan=2></mtd>"
                                            u8"<mtd id=b columnspan=0 rowspan=x></mtd>"
@@ -86,8 +85,7 @@ namespace krys::web::mathml::tests
     CHECK(span(u8"d") == std::pair {1u, 1u});
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "MathMLElement: an <mtd>'s renderer spans its columns",
-                   "[MathML][MathMLElement]")
+  TEST_CASE("MathMLElement: an <mtd>'s renderer spans its columns", "[MathML][MathMLElement]")
   {
     web::tests::PaintFixture fixture {
       u8"<!DOCTYPE html><math><mtable><mtr><mtd id=a columnspan=2></mtd><mtd></mtd></mtr>"
@@ -105,8 +103,7 @@ namespace krys::web::mathml::tests
     CHECK(Downcast<RenderTableCell>(*cellElement.Renderer()).ColSpan() == 3u);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "MathMLElement: which children get renderers",
-                   "[MathML][MathMLElement]")
+  TEST_CASE("MathMLElement: which children get renderers", "[MathML][MathMLElement]")
   {
     web::tests::PaintFixture fixture {
       u8"<!DOCTYPE html><math><mrow id=row>text</mrow><mi id=mi>x</mi></math>"};
@@ -132,8 +129,7 @@ namespace krys::web::mathml::tests
     CHECK(miSpan->Renderer() != nullptr);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "MathMLElement: the MathML Core style sheets",
-                   "[MathML][UserAgentStyle]")
+  TEST_CASE("MathMLElement: the MathML Core style sheets", "[MathML][UserAgentStyle]")
   {
     ResolverFixture fixture {
       u8"<!DOCTYPE html><style>math { font-size: 20px }</style><math>"

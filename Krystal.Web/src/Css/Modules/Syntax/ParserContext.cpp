@@ -26,7 +26,6 @@
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 
@@ -60,8 +59,6 @@ namespace krys::web::css
     {
       ApplyUASheetBehaviorsToContext(*this);
     }
-
-    StaticValuePool::Init();
   }
 
   ParserContext::ParserContext(const Document &document) noexcept : ParserContext(document.CssParserContext())

@@ -428,8 +428,7 @@ namespace krys::web::tests
     };
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameSelection: the caret in editable content",
-                   "[Editing][FrameSelection][Caret]")
+  TEST_CASE("FrameSelection: the caret in editable content", "[Editing][FrameSelection][Caret]")
   {
     CaretFixture fixture(u8"<div id=e contenteditable style=caret-color:#FF0000>The quick brown fox</div>"
                          u8"<p id=p>Not editable</p>");
@@ -548,8 +547,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameSelection: focusing an editing host",
-                   "[Editing][FrameSelection][Caret]")
+  TEST_CASE("FrameSelection: focusing an editing host", "[Editing][FrameSelection][Caret]")
   {
     CaretFixture fixture(u8"<div id=e contenteditable>Editable</div><button id=b>Button</button>");
     auto &selection = fixture.Selection();
@@ -585,8 +583,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameSelection: the caret moves with a scrolled container",
-                   "[Editing][FrameSelection][Caret]")
+  TEST_CASE("FrameSelection: the caret moves with a scrolled container", "[Editing][FrameSelection][Caret]")
   {
     CaretFixture fixture(u8"<div id=scroller style=height:40px;overflow:scroll><div style=height:20px></div>"
                          u8"<div id=e contenteditable>Text</div><div style=height:200px></div></div>");
@@ -601,8 +598,7 @@ namespace krys::web::tests
     CHECK(selection.AbsoluteCaretBounds().Y() == before.Y() - 10);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderBlockFlow: room for the caret at the end of lines",
-                   "[Editing][Caret]")
+  TEST_CASE("RenderBlockFlow: room for the caret at the end of lines", "[Editing][Caret]")
   {
     CaretFixture fixture(
       u8"<div id=clipped contenteditable style=overflow:hidden>Text</div>"

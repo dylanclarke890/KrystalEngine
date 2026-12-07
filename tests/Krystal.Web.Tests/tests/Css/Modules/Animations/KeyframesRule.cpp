@@ -14,7 +14,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "KeyframeRule", "[CSS][Rules][KeyframesRule]")
+  TEST_CASE("KeyframeRule", "[CSS][Rules][KeyframesRule]")
   {
     SECTION("Type")
     {
@@ -75,7 +75,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "KeyframesRule", "[CSS][Rules][KeyframesRule]")
+  TEST_CASE("KeyframesRule", "[CSS][Rules][KeyframesRule]")
   {
     auto rule = KeyframesRule::Create(u8"spin");
     CHECK(rule->Type() == RuleType::Keyframes);

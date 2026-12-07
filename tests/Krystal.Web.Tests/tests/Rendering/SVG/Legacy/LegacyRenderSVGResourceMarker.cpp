@@ -27,8 +27,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGResourceMarker: the render tree",
-                   "[Rendering][SVG][LegacyRenderSVGResourceMarker]")
+  TEST_CASE("LegacyRenderSVGResourceMarker: the render tree",
+            "[Rendering][SVG][LegacyRenderSVGResourceMarker]")
   {
     ResolverFixture fixture {MarkedPath(u8"orient=auto")};
 
@@ -56,8 +56,7 @@ layer at (0,0) size 800x104
     CHECK_FALSE(resources->MarkerReverseStart());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGResourceMarker: painting",
-                   "[Rendering][SVG][LegacyRenderSVGResourceMarker]")
+  TEST_CASE("LegacyRenderSVGResourceMarker: painting", "[Rendering][SVG][LegacyRenderSVGResourceMarker]")
   {
     // Markers are drawn after the stroke at each vertex, with their reference point on it, clipped to their
     // viewport and turned along the path: the middle one bisects the angle between its segments.
@@ -76,8 +75,8 @@ layer at (0,0) size 800x104
     CHECK(Contains(painted, u8"(transform {m=((0.00,1.00)(-1.00,0.00)) t=(12.00,8.00)})"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGResourceMarker: auto-start-reverse",
-                   "[Rendering][SVG][LegacyRenderSVGResourceMarker]")
+  TEST_CASE("LegacyRenderSVGResourceMarker: auto-start-reverse",
+            "[Rendering][SVG][LegacyRenderSVGResourceMarker]")
   {
     // The start marker points the other way.
     PaintFixture fixture {MarkedPath(u8"orient=auto-start-reverse")};
@@ -92,8 +91,7 @@ layer at (0,0) size 800x104
     CHECK(resources->MarkerReverseStart());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGResourceMarker: units",
-                   "[Rendering][SVG][LegacyRenderSVGResourceMarker]")
+  TEST_CASE("LegacyRenderSVGResourceMarker: units", "[Rendering][SVG][LegacyRenderSVGResourceMarker]")
   {
     // Markers in stroke width units are scaled by the stroke's width; ones in user space aren't.
     auto painted = PaintFixture(MarkedPath(u8"", u8"stroke-width=2")).Painted();

@@ -20,8 +20,7 @@ namespace krys::web::layout::tests
   using style::tests::ResolverFixture;
   using web::tests::MouseEventAt;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderTextControl: fields and text areas",
-                   "[Rendering][RenderTextControl]")
+  TEST_CASE("RenderTextControl: fields and text areas", "[Rendering][RenderTextControl]")
   {
     // A field is as wide as its size in average characters (and a pixel for the caret), and its baseline is
     // its text's; a text area is its cols wide (and a scrollbar) and its rows tall, and its baseline is its
@@ -55,8 +54,7 @@ layer at (447,18) size 51x10
 )");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderTextControl: clicking in a field puts the caret there",
-                   "[Rendering][RenderTextControl]")
+  TEST_CASE("RenderTextControl: clicking in a field puts the caret there", "[Rendering][RenderTextControl]")
   {
     RegisterAhem();
     web::tests::EditorFixture fixture(u8"<style>input{font:10px Ahem}</style><input id=field value=abcdef>");
@@ -75,8 +73,7 @@ layer at (447,18) size 51x10
     CHECK(field.SelectionStart() == 0);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderTextControl: dragging a resizer resizes the box",
-                   "[Rendering][RenderTextControl]")
+  TEST_CASE("RenderTextControl: dragging a resizer resizes the box", "[Rendering][RenderTextControl]")
   {
     web::tests::EditorFixture fixture(
       u8"<div id=box style=overflow:auto;resize:both;width:100px;height:50px;min-height:40px></div>");
@@ -120,8 +117,7 @@ layer at (447,18) size 51x10
     CHECK(Downcast<RenderBox>(box.Renderer())->Width() == 130);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderTextControl: text areas resize when the settings say so",
-                   "[Rendering][RenderTextControl]")
+  TEST_CASE("RenderTextControl: text areas resize when the settings say so", "[Rendering][RenderTextControl]")
   {
     web::tests::EditorFixture fixture(u8"<textarea id=area></textarea>");
     auto &area = fixture.ById(u8"area");

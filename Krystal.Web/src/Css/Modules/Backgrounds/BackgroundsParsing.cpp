@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Modules/Backgrounds/BackgroundsParsing.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Modules/Backgrounds/Specified/BackgroundAttachment.hpp"
 #include "Krystal.Web/Css/Modules/Backgrounds/Specified/BackgroundSize.hpp"
 #include "Krystal.Web/Css/Modules/Backgrounds/Specified/FillBox.hpp"
@@ -44,15 +45,12 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/PercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Position.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/TypedValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/TreeParser.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -308,7 +306,7 @@ namespace krys::web::css::parse_property
       longhandCount -= MaskBorderShorthand().Size();
     }
 
-    Array<ValueListBuilder, 10uz> longhands;
+    Array<SmallList<Ref<Value>>, 10uz> longhands;
     krys_debug_assert(longhandCount <= 10uz);
 
     do
@@ -480,8 +478,8 @@ namespace krys::web::css::parse_property
   {
     krys_debug_assert(shorthand.Id() == state.CurrentProperty);
 
-    ValueListBuilder x;
-    ValueListBuilder y;
+    SmallList<Ref<Value>> x;
+    SmallList<Ref<Value>> y;
     do
     {
       auto position = ConsumeBackgroundPositionUnresolved(tokens, state);

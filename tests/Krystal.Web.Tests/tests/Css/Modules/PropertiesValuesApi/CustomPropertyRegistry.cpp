@@ -62,8 +62,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "CustomPropertyRegistry: registration",
-                   "[Style][CustomPropertyRegistry]")
+  TEST_CASE("CustomPropertyRegistry: registration", "[Style][CustomPropertyRegistry]")
   {
     RunTasks();
     auto document = ParseDocument(u8"<!DOCTYPE html>");
@@ -130,8 +129,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "CustomPropertyRegistry: initial values",
-                   "[Style][CustomPropertyRegistry]")
+  TEST_CASE("CustomPropertyRegistry: initial values", "[Style][CustomPropertyRegistry]")
   {
     RunTasks();
     auto document = ParseDocument(u8"<!DOCTYPE html>");
@@ -187,8 +185,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "CustomPropertyRegistry: @property rules",
-                   "[Style][CustomPropertyRegistry]")
+  TEST_CASE("CustomPropertyRegistry: @property rules", "[Style][CustomPropertyRegistry]")
   {
     RunTasks();
     auto document =

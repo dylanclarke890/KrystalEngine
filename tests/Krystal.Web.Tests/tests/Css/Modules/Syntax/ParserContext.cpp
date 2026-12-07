@@ -1,9 +1,7 @@
 ﻿#include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include <string>
 
 namespace krys::web::css::tests
@@ -36,17 +34,6 @@ namespace krys::web::css::tests
       CHECK(context.thumbAndTrackPseudoElementsEnabled);
       CHECK(context.cssInternalAutoBaseParsingEnabled);
       CHECK_FALSE(context.springTimingFunctionEnabled);
-    }
-
-    SECTION("Initialises the static value pool")
-    {
-      ParserContext context {ParserMode::HTMLStandard};
-      CHECK(ToNarrow(PrimitiveValue::Create(ValueId::Auto)->CssText(DefaultSerialisationContext()))
-            == "auto");
-      CHECK(ToNarrow(PrimitiveValue::Create(12.0, UnitType::px)->CssText(DefaultSerialisationContext()))
-            == "12px");
-      CHECK(ToNarrow(PrimitiveValue::Create(12.5, UnitType::em)->CssText(DefaultSerialisationContext()))
-            == "12.5em");
     }
   }
 

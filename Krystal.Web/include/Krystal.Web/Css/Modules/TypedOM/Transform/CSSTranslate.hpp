@@ -47,7 +47,7 @@ namespace krys::web
 
     /// @brief Reifies a translation function.
     KRYS_NODISCARD static ExceptionOr<Ref<CSSTranslate>>
-      Create(const css::specified::TransformFunction &function, Document &document) noexcept;
+      Create(const css::specified::TransformFunction &function) noexcept;
 
     KRYS_NODISCARD const CSSNumericValue &X() const noexcept
     {

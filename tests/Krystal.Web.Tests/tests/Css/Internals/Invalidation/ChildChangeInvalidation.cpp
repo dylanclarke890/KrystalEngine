@@ -10,8 +10,7 @@ namespace krys::web::style::tests
 {
   using web::tests::CreateElement;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ChildChangeInvalidation: structural pseudo-classes",
-                   "[Style][Invalidation]")
+  TEST_CASE("ChildChangeInvalidation: structural pseudo-classes", "[Style][Invalidation]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       div:empty { color: rgb(0, 0, 255) }
@@ -113,7 +112,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ChildChangeInvalidation: :has()", "[Style][Invalidation]")
+  TEST_CASE("ChildChangeInvalidation: :has()", "[Style][Invalidation]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       div:has(> .x) { color: rgb(0, 0, 255) }

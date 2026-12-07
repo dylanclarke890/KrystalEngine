@@ -59,7 +59,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameSnapshotting", "[Page][FrameSnapshotting]")
+  TEST_CASE("FrameSnapshotting", "[Page][FrameSnapshotting]")
   {
     SnapshotFixture fixture(
       u8"<div id=box style=\"width:100px;height:40px;background:red\">"
@@ -107,7 +107,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "DragImage: resizing and fading", "[Platform][DragImage]")
+  TEST_CASE("DragImage: resizing and fading", "[Platform][DragImage]")
   {
     SECTION("Scaling redraws the image at the new size")
     {
@@ -164,8 +164,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "DragImage: nodes, selections and links",
-                   "[Platform][DragImage]")
+  TEST_CASE("DragImage: nodes, selections and links", "[Platform][DragImage]")
   {
     SnapshotFixture fixture(u8"<div id=box style=\"width:100px;height:40px;background:red\"></div>"
                             u8"<p id=p>some text</p><a id=link href=\"https://example.com/\">a link</a>");

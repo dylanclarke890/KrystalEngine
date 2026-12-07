@@ -11,7 +11,6 @@
 #include "Krystal.Web/Css/Modules/Cascade/PropertyCascade.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
@@ -24,7 +23,7 @@ namespace krys::web::style::tests
   /// parent style, and a builder state over them.
   /// @note The state has no current property (only `Builder` applies properties), so conversions that read
   /// the property's id, origin or style scope are tested with `Build`.
-  struct BuilderFixture : css::tests::ValueFixture
+  struct BuilderFixture
   {
     Ref<HTMLDocument> Document {CreateRef<HTMLDocument>()};
     // Both start with the document's default font (16px), as resolved styles do.

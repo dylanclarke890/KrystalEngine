@@ -33,7 +33,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "TopLayer: the document's top layer", "[DOM][TopLayer]")
+  TEST_CASE("TopLayer: the document's top layer", "[DOM][TopLayer]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><div id=a></div><div id=b><div id=c></div></div>)html"};
     auto &document = *fixture.Document;
@@ -68,7 +68,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "TopLayer: rendering and ::backdrop", "[DOM][TopLayer]")
+  TEST_CASE("TopLayer: rendering and ::backdrop", "[DOM][TopLayer]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       body { margin: 0 }
@@ -126,7 +126,7 @@ namespace krys::web::tests
     CHECK(document.ElementFromPoint(210, 10).get() != &top);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "TopLayer: overlay and pending removals", "[DOM][TopLayer]")
+  TEST_CASE("TopLayer: overlay and pending removals", "[DOM][TopLayer]")
   {
     using namespace std::chrono_literals;
 

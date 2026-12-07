@@ -25,8 +25,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderIterator: traversing the render tree",
-                   "[Rendering][RenderIterator]")
+  TEST_CASE("RenderIterator: traversing the render tree", "[Rendering][RenderIterator]")
   {
     // r
     // ├ a

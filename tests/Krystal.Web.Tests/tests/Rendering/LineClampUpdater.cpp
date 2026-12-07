@@ -7,7 +7,7 @@ namespace krys::web::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LineClampUpdater: line-clamp", "[Rendering][LineClampUpdater]")
+  TEST_CASE("LineClampUpdater: line-clamp", "[Rendering][LineClampUpdater]")
   {
     ResolverFixture fixture {layout::tests::AhemDocument(
       u8"div { width: 30px } #c { line-clamp: 2 } #n { line-clamp: 3 } #n div { width: auto } #i { "

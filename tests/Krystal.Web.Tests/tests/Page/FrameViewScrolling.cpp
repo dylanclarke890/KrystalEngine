@@ -3,7 +3,6 @@
 #include "Krystal.Web.Tests/Input/InputTestUtils.hpp"
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
-#include "Krystal.Web/Geometry/DOMRect.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Events/EventListener.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -12,6 +11,7 @@
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/TemporarySelectionChange.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleSelection.hpp"
+#include "Krystal.Web/Geometry/DOMRect.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
@@ -178,8 +178,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameView: the scroll position and its range",
-                   "[Page][FrameView][Scrolling]")
+  TEST_CASE("FrameView: the scroll position and its range", "[Page][FrameView][Scrolling]")
   {
     ScrollFixture fixture {TallScrollingPage};
     auto &view = fixture.View();
@@ -235,8 +234,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameView: hit testing and coordinates follow the scroll",
-                   "[Page][FrameView][Scrolling]")
+  TEST_CASE("FrameView: hit testing and coordinates follow the scroll", "[Page][FrameView][Scrolling]")
   {
     ScrollFixture fixture {TallScrollingPage};
     auto &target = fixture.ById(u8"target");
@@ -254,8 +252,7 @@ namespace krys::web::tests
     CHECK(fixture.Frame->GetEventHandler().ElementUnderMouse() == &target);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameView: fixed boxes stay in view",
-                   "[Page][FrameView][Scrolling]")
+  TEST_CASE("FrameView: fixed boxes stay in view", "[Page][FrameView][Scrolling]")
   {
     ScrollFixture fixture {
       utf8_string(TallScrollingPage)
@@ -269,8 +266,7 @@ namespace krys::web::tests
     CHECK(fixture.PaintedScrolled().contains(u8"(rect at (0,210) size 30x30)"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameView: sticky boxes stick to the view",
-                   "[Page][FrameView][Scrolling][Sticky]")
+  TEST_CASE("FrameView: sticky boxes stick to the view", "[Page][FrameView][Scrolling][Sticky]")
   {
     // A sticky box 50 pixels into a 200 pixel section, which holds it in, above 400 more pixels.
     ScrollFixture fixture {
@@ -294,8 +290,7 @@ namespace krys::web::tests
     CHECK(sticky.GetBoundingClientRect()->Y() == -120);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameView: sticky boxes stick inside their scroller",
-                   "[Page][FrameView][Scrolling][Sticky]")
+  TEST_CASE("FrameView: sticky boxes stick inside their scroller", "[Page][FrameView][Scrolling][Sticky]")
   {
     ScrollFixture fixture {
       u8"<!DOCTYPE html><style>body{margin:0} .s{width:150px;height:60px;overflow:auto;"
@@ -339,8 +334,7 @@ namespace krys::web::tests
     CHECK(inl.GetBoundingClientRect()->X() == 10 + 5);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameView: painting is scrolled",
-                   "[Page][FrameView][Scrolling]")
+  TEST_CASE("FrameView: painting is scrolled", "[Page][FrameView][Scrolling]")
   {
     ScrollFixture fixture {TallScrollingPage};
     fixture.View().SetScrollPosition({30, 40});
@@ -356,8 +350,7 @@ namespace krys::web::tests
     CHECK(painted.ends_with(u8"(restore)"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameView: the root background shows under the scrollbars",
-                   "[Page][FrameView][Scrolling]")
+  TEST_CASE("FrameView: the root background shows under the scrollbars", "[Page][FrameView][Scrolling]")
   {
     ScrollFixture fixture {u8"<!DOCTYPE html><style>html{background:linear-gradient(red,blue)}body{margin:0}"
                            u8"div{width:400px;height:600px}</style><div></div>"};
@@ -374,9 +367,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "FrameView: while scrolling is prohibited, a contents size change doesn't scroll",
-                   "[Page][FrameView][Scrolling]")
+  TEST_CASE("FrameView: while scrolling is prohibited, a contents size change doesn't scroll",
+            "[Page][FrameView][Scrolling]")
   {
     ScrollFixture fixture {
       u8"<!DOCTYPE html><style>body{margin:0}</style><div id=page style=height:600px></div>"};
@@ -429,7 +421,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameView: scrolling into view", "[Page][FrameView][Scrolling]")
+  TEST_CASE("FrameView: scrolling into view", "[Page][FrameView][Scrolling]")
   {
     ScrollFixture fixture {utf8_string(TallScrollingPage)
                            + u8"<a id=link href=x style=display:block;height:20px>link</a>"};
@@ -455,8 +447,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameView: revealing a selection only forward",
-                   "[Page][FrameView][Scrolling]")
+  TEST_CASE("FrameView: revealing a selection only forward", "[Page][FrameView][Scrolling]")
   {
     ScrollFixture fixture {u8"<!DOCTYPE html><style>body{margin:0}#page{width:400px;height:600px}</style>"
                            u8"<div id=page><div id=top style=height:20px>top</div>"
@@ -491,7 +482,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameView: scroll events", "[Page][FrameView][Scrolling]")
+  TEST_CASE("FrameView: scroll events", "[Page][FrameView][Scrolling]")
   {
     ScrollFixture fixture {
       utf8_string(TallScrollingPage)
@@ -525,8 +516,7 @@ namespace krys::web::tests
     CHECK(records == Strings {"scroll:box", "scrollend:box"});
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameView: the view's scrollbars follow the mouse",
-                   "[Page][FrameView][Scrolling]")
+  TEST_CASE("FrameView: the view's scrollbars follow the mouse", "[Page][FrameView][Scrolling]")
   {
     ScrollFixture fixture {utf8_string(TallScrollingPage) + u8"<input id=field>"};
     auto &view = fixture.View();
@@ -606,8 +596,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameView: the view keeps the boxes that scroll",
-                   "[Page][FrameView][Scrolling]")
+  TEST_CASE("FrameView: the view keeps the boxes that scroll", "[Page][FrameView][Scrolling]")
   {
     ScrollFixture fixture {u8"<!DOCTYPE html><style>body{margin:0}div{width:50px;height:50px}</style>"
                            u8"<div id=scrolls style=overflow:auto><div style=height:500px></div></div>"
@@ -648,8 +637,7 @@ namespace krys::web::tests
     CHECK(visited == 2);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameView: a page's step leaves out the scroll padding",
-                   "[Page][FrameView][Scrolling]")
+  TEST_CASE("FrameView: a page's step leaves out the scroll padding", "[Page][FrameView][Scrolling]")
   {
     ScrollFixture fixture {utf8_string(TallScrollingPage)};
     auto &view = fixture.View();
@@ -665,8 +653,7 @@ namespace krys::web::tests
     CHECK(view.VerticalScrollbar()->PageStep() == Scrollbar::PageStep(59));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameView: a box keeps its scroll position as its zoom changes",
-                   "[Page][FrameView][Scrolling]")
+  TEST_CASE("FrameView: a box keeps its scroll position as its zoom changes", "[Page][FrameView][Scrolling]")
   {
     ScrollFixture fixture {
       u8"<!DOCTYPE html><style>body{margin:0}</style>"
@@ -682,8 +669,7 @@ namespace krys::web::tests
     CHECK(scroller.ScrollTop() == 100);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameView: overlay scrollbars turn light over a dark page",
-                   "[Page][FrameView][Scrolling]")
+  TEST_CASE("FrameView: overlay scrollbars turn light over a dark page", "[Page][FrameView][Scrolling]")
   {
     auto page = [](utf8_stringview background)
     {
@@ -738,9 +724,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "FrameView: the root's scrollbar-gutter keeps the scrollbar's space",
-                   "[Page][FrameView][Scrolling]")
+  TEST_CASE("FrameView: the root's scrollbar-gutter keeps the scrollbar's space",
+            "[Page][FrameView][Scrolling]")
   {
     // A short page has no scrollbar, but a stable gutter keeps its 21 pixels.
     auto page = [](utf8_stringview gutter)
@@ -775,8 +760,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameView: a press in the scrollbars' corner doesn't select",
-                   "[Page][FrameView][Scrolling]")
+  TEST_CASE("FrameView: a press in the scrollbars' corner doesn't select", "[Page][FrameView][Scrolling]")
   {
     ScrollFixture fixture {
       u8"<!DOCTYPE html><style>body{margin:0}</style><div style=width:400px;height:600px>"
@@ -801,8 +785,7 @@ namespace krys::web::tests
     CHECK(selection.Selection().IsRange());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameView: a box's scrollbars follow the mouse",
-                   "[Page][FrameView][Scrolling]")
+  TEST_CASE("FrameView: a box's scrollbars follow the mouse", "[Page][FrameView][Scrolling]")
   {
     ScrollFixture fixture {
       u8"<!DOCTYPE html><style>body{margin:0}</style>"
@@ -835,7 +818,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameView: the wheel scrolls", "[Page][FrameView][Scrolling]")
+  TEST_CASE("FrameView: the wheel scrolls", "[Page][FrameView][Scrolling]")
   {
     // The box is fixed at the top of the view: 50 pixels tall, with 150 more to scroll.
     ScrollFixture fixture {utf8_string(TallScrollingPage)
@@ -922,8 +905,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameView: a touch's pan scrolls",
-                   "[Page][FrameView][Scrolling]")
+  TEST_CASE("FrameView: a touch's pan scrolls", "[Page][FrameView][Scrolling]")
   {
     // The box is fixed at the top of the view: 50 pixels tall, with 150 more to scroll.
     ScrollFixture fixture {utf8_string(TallScrollingPage)
@@ -980,8 +962,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameView: the keyboard scrolls",
-                   "[Page][FrameView][Scrolling]")
+  TEST_CASE("FrameView: the keyboard scrolls", "[Page][FrameView][Scrolling]")
   {
     ScrollFixture fixture {
       utf8_string(TallScrollingPage)

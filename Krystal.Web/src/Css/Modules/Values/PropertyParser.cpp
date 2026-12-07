@@ -29,6 +29,7 @@
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Css/Internals/ParserFastPaths.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
@@ -49,7 +50,7 @@
 #include "Krystal.Web/Css/Modules/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/TransformsParsing.hpp"
 #include "Krystal.Web/Css/Modules/UI/Specified/InternalAutoBase.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/Url.hpp"
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/AngleDefinitions.hpp"
@@ -61,10 +62,10 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/ResolutionDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/String.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/TimeDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
@@ -76,8 +77,8 @@
 #include "Krystal.Web/Css/Rules/RuleType.hpp"
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
+#include "Krystal.Web/Css/Values/KeywordValue.hpp"
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
 
 namespace krys::web::css
@@ -89,7 +90,7 @@ namespace krys::web::css
     /// @brief The values of a registered custom property: one, or a list of them.
     struct CustomPropertyComponents
     {
-      ValueListBuilder Values;
+      SmallList<Ref<Value>> Values;
       CustomPropertySyntax::Type Type {CustomPropertySyntax::Type::Unknown};
       CustomPropertySyntax::Multiplier Multiplier {CustomPropertySyntax::Multiplier::Single};
     };
@@ -144,7 +145,7 @@ namespace krys::web::css
 
 #pragma region GlobalKeyword Consumer
 
-  KRYS_NODISCARD static RefPtr<PrimitiveValue> ConsumeGlobalKeywordValue(TokenRange &range) noexcept
+  KRYS_NODISCARD static RefPtr<KeywordValue> ConsumeGlobalKeywordValue(TokenRange &range) noexcept
   {
     auto rangeCopy = range;
     auto valueId = rangeCopy.ConsumeIncludingWhitespace().ValueId();
@@ -160,7 +161,7 @@ namespace krys::web::css
     }
 
     range = rangeCopy;
-    return PrimitiveValue::Create(valueId);
+    return KeywordValue::Create(valueId);
   }
 
   KRYS_NODISCARD static Maybe<GlobalKeyword> ConsumeGlobalKeyword(TokenRange &range) noexcept
@@ -531,19 +532,19 @@ namespace krys::web::css
       {
         case CustomPropertySyntax::Type::Length:
         {
-          return PrimitiveValueResolver<css::specified::Length<>>::ConsumeAndResolve(range, state);
+          return parse_property::ConsumeTypedValue<css::specified::Length<>>(range, state);
         }
         case CustomPropertySyntax::Type::LengthPercentage:
         {
-          return PrimitiveValueResolver<css::specified::LengthPercentage<>>::ConsumeAndResolve(range, state);
+          return parse_property::ConsumeTypedValue<css::specified::LengthPercentage<>>(range, state);
         }
         case CustomPropertySyntax::Type::CustomIdent:
         {
-          if (RefPtr value = parse_property::ConsumeCustomIdent(range))
+          if (auto identifier = parse_property::ConsumeCustomIdentRaw(range))
           {
-            if (component.Ident == null || value->StringValue() == component.Ident.View())
+            if (component.Ident == null || *identifier == component.Ident.View())
             {
-              return value;
+              return TypedValue<CustomIdentifier>::Create({.Value = CSSOMStringAtom {*identifier}});
             }
           }
 
@@ -551,27 +552,27 @@ namespace krys::web::css
         }
         case CustomPropertySyntax::Type::Percentage:
         {
-          return PrimitiveValueResolver<css::specified::Percentage<>>::ConsumeAndResolve(range, state);
+          return parse_property::ConsumeTypedValue<css::specified::Percentage<>>(range, state);
         }
         case CustomPropertySyntax::Type::Integer:
         {
-          return PrimitiveValueResolver<css::specified::Integer<>>::ConsumeAndResolve(range, state);
+          return parse_property::ConsumeTypedValue<css::specified::Integer<>>(range, state);
         }
         case CustomPropertySyntax::Type::Number:
         {
-          return PrimitiveValueResolver<css::specified::Number<>>::ConsumeAndResolve(range, state);
+          return parse_property::ConsumeTypedValue<css::specified::Number<>>(range, state);
         }
         case CustomPropertySyntax::Type::Angle:
         {
-          return PrimitiveValueResolver<css::specified::Angle<>>::ConsumeAndResolve(range, state);
+          return parse_property::ConsumeTypedValue<css::specified::Angle<>>(range, state);
         }
         case CustomPropertySyntax::Type::Time:
         {
-          return PrimitiveValueResolver<css::specified::Time<>>::ConsumeAndResolve(range, state);
+          return parse_property::ConsumeTypedValue<css::specified::Time<>>(range, state);
         }
         case CustomPropertySyntax::Type::Resolution:
         {
-          return PrimitiveValueResolver<css::specified::Resolution<>>::ConsumeAndResolve(range, state);
+          return parse_property::ConsumeTypedValue<css::specified::Resolution<>>(range, state);
         }
         case CustomPropertySyntax::Type::Color:
         {
@@ -590,7 +591,11 @@ namespace krys::web::css
         }
         case CustomPropertySyntax::Type::String:
         {
-          return parse_property::ConsumeString(range);
+          if (range.Peek().Type() != TokenType::String)
+          {
+            return nullptr;
+          }
+          return TypedValue<CSSOMString>::Create(CSSOMString(parse_property::ConsumeStringRaw(range)));
         }
         case CustomPropertySyntax::Type::TransformFunction:
         {
@@ -610,7 +615,7 @@ namespace krys::web::css
       return nullptr;
     };
 
-    auto ConsumeComponent = [&](auto &range, const auto &component) -> Maybe<ValueListBuilder>
+    auto ConsumeComponent = [&](auto &range, const auto &component) -> Maybe<SmallList<Ref<Value>>>
     {
       auto ConsumeItem = [&](auto &range)
       {
@@ -621,7 +626,8 @@ namespace krys::web::css
         case CustomPropertySyntax::Multiplier::Single:
         {
           auto value = ConsumeItem(range);
-          return value ? Maybe<ValueListBuilder> {ValueListBuilder {Ref<Value> {krys::move(value)}}} : null;
+          return value ? Maybe<SmallList<Ref<Value>>> {SmallList<Ref<Value>> {Ref<Value> {krys::move(value)}}}
+                       : null;
         }
         case CustomPropertySyntax::Multiplier::CommaList:
         {
@@ -678,32 +684,32 @@ namespace krys::web::css
       return std::nullopt;
     }
 
+    auto convert = [&]<typename T>(const Value &value)
+    {
+      return style::ConvertToStyle(Downcast<TypedValue<T>>(value).Get(), builderState);
+    };
+
     auto resolveSyntaxValue = [&](const Value &value) -> Maybe<style::CustomProperty::Value>
     {
       switch (components->Type)
       {
         case CustomPropertySyntax::Type::LengthPercentage:
-          return style::ConvertCSSValueToStyle<css::computed::LengthPercentage<>>(
-            builderState, Downcast<PrimitiveValue>(value));
+          return convert.template operator()<css::specified::LengthPercentage<>>(value);
         case CustomPropertySyntax::Type::Length:
-          return style::ConvertCSSValueToStyle<css::computed::Length<>>(builderState,
-                                                                        Downcast<PrimitiveValue>(value));
-        case CustomPropertySyntax::Type::Integer:
-        case CustomPropertySyntax::Type::Number:
-          return style::ConvertCSSValueToStyle<css::computed::Number<>>(builderState,
-                                                                        Downcast<PrimitiveValue>(value));
+          return convert.template operator()<css::specified::Length<>>(value);
         case CustomPropertySyntax::Type::Percentage:
-          return style::ConvertCSSValueToStyle<css::computed::Percentage<>>(builderState,
-                                                                            Downcast<PrimitiveValue>(value));
+          return convert.template operator()<css::specified::Percentage<>>(value);
         case CustomPropertySyntax::Type::Angle:
-          return style::ConvertCSSValueToStyle<css::computed::Angle<>>(builderState,
-                                                                       Downcast<PrimitiveValue>(value));
+          return convert.template operator()<css::specified::Angle<>>(value);
         case CustomPropertySyntax::Type::Time:
-          return style::ConvertCSSValueToStyle<css::computed::Time<>>(builderState,
-                                                                      Downcast<PrimitiveValue>(value));
+          return convert.template operator()<css::specified::Time<>>(value);
         case CustomPropertySyntax::Type::Resolution:
-          return style::ConvertCSSValueToStyle<css::computed::Resolution<>>(builderState,
-                                                                            Downcast<PrimitiveValue>(value));
+          return convert.template operator()<css::specified::Resolution<>>(value);
+        case CustomPropertySyntax::Type::Number:
+          return convert.template operator()<css::specified::Number<>>(value);
+        case CustomPropertySyntax::Type::Integer:
+          return css::computed::Number<> {
+            static_cast<double>(convert.template operator()<css::specified::Integer<>>(value).Value)};
         case CustomPropertySyntax::Type::Color:
           return style::ConvertCSSValueToStyle<css::computed::Color>(builderState, value);
         case CustomPropertySyntax::Type::Image:
@@ -716,14 +722,12 @@ namespace krys::web::css
           Ref<StyleImage> image = krys::move(styleImage);
           return css::computed::ImageWrapper {krys::move(image)};
         }
-        case CustomPropertySyntax::Type::Url:
-          return style::ConvertToStyle(Downcast<TypedValue<css::specified::Url>>(value).Get(), builderState);
+        case CustomPropertySyntax::Type::Url: return convert.template operator()<css::specified::Url>(value);
         case CustomPropertySyntax::Type::CustomIdent:
-          return CustomIdentifier {CSSOMStringAtom {Downcast<PrimitiveValue>(value).StringValue()}};
-        case CustomPropertySyntax::Type::String: return Downcast<PrimitiveValue>(value).StringValue();
+          return Downcast<TypedValue<CustomIdentifier>>(value).Get();
+        case CustomPropertySyntax::Type::String: return Downcast<TypedValue<CSSOMString>>(value).Get();
         case CustomPropertySyntax::Type::TransformFunction:
-          return style::ConvertToStyle(Downcast<TypedValue<css::specified::TransformFunction>>(value).Get(),
-                                       builderState);
+          return convert.template operator()<css::specified::TransformFunction>(value);
         case CustomPropertySyntax::Type::TransformList:
         case CustomPropertySyntax::Type::Unknown:       return std::nullopt;
       }

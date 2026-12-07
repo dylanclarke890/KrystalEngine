@@ -19,8 +19,7 @@ namespace krys::web::tests
     // The renderers' overrides are private; tests call them through RenderObject.
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGContainer: transforms",
-                   "[Rendering][SVG][LegacyRenderSVGContainer]")
+  TEST_CASE("LegacyRenderSVGContainer: transforms", "[Rendering][SVG][LegacyRenderSVGContainer]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body style="margin: 0"><svg width=200 height=100>)html"
@@ -57,8 +56,7 @@ namespace krys::web::tests
     CHECK(AsObject(v).LocalToParentTransform() == AffineTransform(4, 0, 0, 4, 20, 6));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGContainer: bounding boxes",
-                   "[Rendering][SVG][LegacyRenderSVGContainer]")
+  TEST_CASE("LegacyRenderSVGContainer: bounding boxes", "[Rendering][SVG][LegacyRenderSVGContainer]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body><svg width=200 height=100><g id=g><g id=empty /></g>)html"
@@ -80,8 +78,7 @@ namespace krys::web::tests
     CHECK(defs.AbsoluteClippedOverflowRectForRenderTreeAsText() == LayoutRect());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGRenderSupport: the tree root and overflow",
-                   "[Rendering][SVG][SVGRenderSupport]")
+  TEST_CASE("SVGRenderSupport: the tree root and overflow", "[Rendering][SVG][SVGRenderSupport]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body><svg id=s width=200 height=100><g id=g><svg id=v><g id=inner /></svg></g>)html"

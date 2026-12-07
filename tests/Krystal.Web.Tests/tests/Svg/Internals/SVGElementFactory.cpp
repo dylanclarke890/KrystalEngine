@@ -87,7 +87,7 @@ namespace krys::web::svg::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGElementFactory: the elements", "[SVG][SVGElementFactory]")
+  TEST_CASE("SVGElementFactory: the elements", "[SVG][SVGElementFactory]")
   {
     auto document = ResolverFixture::Parse(u8"<!DOCTYPE html>");
 
@@ -175,7 +175,7 @@ namespace krys::web::svg::tests
     CHECK(SVGElementFactory::TryCreate(*document, TagName::Unknown) == nullptr);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGElementFactory: parsed elements", "[SVG][SVGElementFactory]")
+  TEST_CASE("SVGElementFactory: parsed elements", "[SVG][SVGElementFactory]")
   {
     // The parser adjusts the case of SVG's tag names.
     auto document = ResolverFixture::Parse(

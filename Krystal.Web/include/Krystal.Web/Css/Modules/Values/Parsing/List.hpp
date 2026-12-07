@@ -25,11 +25,11 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
-#include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
 #include <limits>
 
 namespace krys::web::css
@@ -63,7 +63,7 @@ namespace krys::web::css
     KRYS_NODISCARD auto ConsumeListSeparatedByIntoBuilder(
       TokenRange &tokens, SubConsumer subConsumer,
       // NOLINTNEXTLINE(cppcoreguidelines-missing-std-forward): context, passed to each item.
-      Args &&...args) noexcept -> Maybe<ValueListBuilder>
+      Args &&...args) noexcept -> Maybe<SmallList<Ref<Value>>>
     {
       auto consumeSeparator = [](auto &tokens)
       {
@@ -81,7 +81,7 @@ namespace krys::web::css
         }
       };
 
-      ValueListBuilder list;
+      SmallList<Ref<Value>> list;
       do
       {
         auto value = std::invoke(subConsumer, tokens, args...);

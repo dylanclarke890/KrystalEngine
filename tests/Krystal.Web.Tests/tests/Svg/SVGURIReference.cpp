@@ -8,7 +8,7 @@ namespace krys::web::svg::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGURIReference: references", "[SVG][SVGURIReference]")
+  TEST_CASE("SVGURIReference: references", "[SVG][SVGURIReference]")
   {
     auto document = ResolverFixture::Parse(u8"<svg><g id=target /></svg>");
     auto documentUrl = DOMString {document->GetUrl().String()};

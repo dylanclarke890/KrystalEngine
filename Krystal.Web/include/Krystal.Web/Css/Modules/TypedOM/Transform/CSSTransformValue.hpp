@@ -33,7 +33,6 @@
 namespace krys::web
 {
   class DOMMatrix;
-  class Document;
 
   /// @brief A `<transform-list>`, as a list of transform components.
   /// @see https://drafts.css-houdini.org/css-typed-om/#csstransformvalue
@@ -46,7 +45,7 @@ namespace krys::web
     /// @brief Reifies a transform list.
     /// @see https://drafts.css-houdini.org/css-typed-om/#reify-a-transform-list
     KRYS_NODISCARD static ExceptionOr<Ref<CSSTransformValue>>
-      Create(const css::specified::TransformList &list, Document &document) noexcept;
+      Create(const css::specified::TransformList &list) noexcept;
 
     /// @return A `TypeError` if @p transforms is empty.
     /// @see https://drafts.css-houdini.org/css-typed-om/#dom-csstransformvalue-csstransformvalue

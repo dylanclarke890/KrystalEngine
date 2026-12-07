@@ -25,6 +25,7 @@
 #include "Krystal.Web/Css/Modules/Shapes/Computed/CircleFunction.hpp"
 
 #include "Krystal.Core/Containers/TinyLRUCache.hpp"
+#include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperBlending.hpp"

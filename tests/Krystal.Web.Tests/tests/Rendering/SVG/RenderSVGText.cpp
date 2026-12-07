@@ -26,8 +26,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderSVGText: the render tree",
-                   "[Rendering][SVG][RenderSVGText]")
+  TEST_CASE("RenderSVGText: the render tree", "[Rendering][SVG][RenderSVGText]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><body style="margin: 0"><svg width=200 height=100>)html"
                              u8R"html(<text x=10 y=20>Hello <tspan fill=red>world</tspan></text>)html"
@@ -57,7 +56,7 @@ namespace krys::web::tests
     CHECK(Is<RenderSVGTSpan>(text->LastChildSlow()));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderSVGText: positioning", "[Rendering][SVG][RenderSVGText]")
+  TEST_CASE("RenderSVGText: positioning", "[Rendering][SVG][RenderSVGText]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body style="margin: 0"><svg width=200 height=100>)html"
@@ -97,7 +96,7 @@ namespace krys::web::tests
 )");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderSVGText: changes", "[Rendering][SVG][RenderSVGText]")
+  TEST_CASE("RenderSVGText: changes", "[Rendering][SVG][RenderSVGText]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body style="margin: 0"><svg width=200 height=100>)html"
@@ -150,7 +149,7 @@ namespace krys::web::tests
 )");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderSVGText: hit testing", "[Rendering][SVG][RenderSVGText]")
+  TEST_CASE("RenderSVGText: hit testing", "[Rendering][SVG][RenderSVGText]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><body style="margin: 0"><svg width=200 height=100>)html"
                              u8R"html(<text id=t x=10 y=20>ab<tspan id=s>cd</tspan></text>)html"
