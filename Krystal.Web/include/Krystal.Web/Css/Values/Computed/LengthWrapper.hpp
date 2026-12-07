@@ -77,26 +77,15 @@ namespace krys::web::css::computed
 
     constexpr static bool HasKeywords = Keywords::Count > 0;
 
-    constexpr static uint8 IndexForFirstKeyword = 0;
     constexpr static uint8 IndexForLastKeyword = HasKeywords ? Keywords::Count - 1 : 0;
     constexpr static uint8 IndexForFixed = HasKeywords ? IndexForLastKeyword + 1 : 0;
     constexpr static uint8 IndexForPercentage = IndexForFixed + 1;
     constexpr static uint8 IndexForCalc = IndexForFixed + 2;
-    constexpr static uint8 MaxIndex = IndexForCalc;
 
     using Specified = Numeric;
     using Fixed = typename Specified::Dimension;
     using Percentage = typename Specified::Percentage;
     using Calc = typename Specified::Calc;
-
-    constexpr static bool SupportsAuto = Keywords::IsValidKeyword(css::keywords::Auto {});
-    constexpr static bool SupportsNormal = Keywords::IsValidKeyword(css::keywords::Normal {});
-    constexpr static bool SupportsMinContent = Keywords::IsValidKeyword(css::keywords::MinContent {});
-    constexpr static bool SupportsMaxContent = Keywords::IsValidKeyword(css::keywords::MaxContent {});
-    constexpr static bool SupportsStretch = Keywords::IsValidKeyword(css::keywords::Stretch {});
-    constexpr static bool SupportsFitContent = Keywords::IsValidKeyword(css::keywords::FitContent {});
-    constexpr static bool SupportsContent = Keywords::IsValidKeyword(css::keywords::Content {});
-    constexpr static bool SupportsNone = Keywords::IsValidKeyword(css::keywords::None {});
 
   private:
     LengthWrapperData _value;
@@ -218,11 +207,6 @@ namespace krys::web::css::computed
     KRYS_NODISCARD Maybe<Percentage> TryPercentage() const noexcept
     {
       return IsPercent() ? Maybe<Percentage>(Percentage {_value.Value()}) : null;
-    }
-
-    KRYS_NODISCARD Maybe<Calc> TryCalc() const noexcept
-    {
-      return IsCalculated() ? Maybe<Calc>(Calc {_value.CalculationValue()}) : null;
     }
 
     KRYS_NODISCARD Maybe<Specified> TrySpecified() const noexcept

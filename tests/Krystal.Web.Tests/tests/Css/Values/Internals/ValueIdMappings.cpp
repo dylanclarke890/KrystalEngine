@@ -21,12 +21,6 @@ namespace krys::web::css::tests
       }
       return true;
     }
-
-    template <typename T>
-    KRYS_NODISCARD ValueId Represented(T value)
-    {
-      return style::valueRepresentation(value, []<ValueId Id>(KeywordValueConstant<Id>) { return Id; });
-    }
   }
 
   TEST_CASE("ValueIdMappings", "[CSS][ValueIdMappings]")
@@ -34,6 +28,7 @@ namespace krys::web::css::tests
     SECTION("Generated mappings")
     {
       CHECK(web::ToValueId(css::computed::ColumnFill::Balance) == ValueId::Balance);
+      CHECK(web::ToValueId(css::computed::OverflowWrap::Anywhere) == ValueId::Anywhere);
       CHECK(FromValueId<css::computed::ColumnFill>(ValueId::Auto) == css::computed::ColumnFill::Auto);
       CHECK(RoundTrips({css::computed::ColumnSpan::All, css::computed::ColumnSpan::None}));
       CHECK(RoundTrips({css::computed::Visibility::Visible, css::computed::Visibility::Hidden,
@@ -48,13 +43,6 @@ namespace krys::web::css::tests
       CHECK(RoundTrips({FontVariantEmoji::Normal, FontVariantEmoji::Text, FontVariantEmoji::Emoji,
                         FontVariantEmoji::Unicode}));
       CHECK(RoundTrips({BlendMode::Normal, BlendMode::Multiply, BlendMode::PlusLighter}));
-    }
-
-    SECTION("Value representations")
-    {
-      CHECK(Represented(css::computed::ColumnFill::Balance) == ValueId::Balance);
-      CHECK(Represented(css::computed::Visibility::Collapse) == ValueId::Collapse);
-      CHECK(Represented(css::computed::OverflowWrap::Anywhere) == ValueId::Anywhere);
     }
 
     SECTION("Hand-written mappings")

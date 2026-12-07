@@ -4,7 +4,6 @@
 #include "Krystal.Web/Css/Values/Computed/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/Value.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Computed/PrimitiveNumericOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
 
 namespace krys::web::style::tests
@@ -36,7 +35,6 @@ namespace krys::web::style::tests
     STATIC_CHECK(css::computed::Number<> {1}.IsPositive());
     STATIC_CHECK(css::computed::Number<> {-1}.IsNegative());
     STATIC_CHECK(css::computed::Number<> {0}.IsPositiveOrZero());
-    STATIC_CHECK(css::computed::Number<> {0}.IsNegativeOrZero());
     STATIC_CHECK(css::computed::Number<> {1} < css::computed::Number<> {2});
     STATIC_CHECK(css::HasIsZero<css::computed::Number<>>);
     STATIC_CHECK_FALSE(css::HasIsZero<css::computed::Number<css::Range {1, 2}>>);
@@ -44,8 +42,6 @@ namespace krys::web::style::tests
     STATIC_CHECK(css::computed::Numeric<css::computed::Number<>>);
     STATIC_CHECK(css::computed::NonCompositeNumeric<css::computed::Angle<>>);
     STATIC_CHECK(css::computed::DimensionPercentageNumeric<css::computed::LengthPercentage<>>);
-    STATIC_CHECK(css::computed::IsPercentage<css::computed::Percentage<>>);
-    STATIC_CHECK_FALSE(css::computed::IsPercentage<css::computed::Number<>>);
   }
 
   TEST_CASE("Style PrimitiveNumeric: lengths and zoom", "[Style][PrimitiveNumeric]")
@@ -140,32 +136,5 @@ namespace krys::web::style::tests
     STATIC_CHECK(css::computed::NumberOrPercentageResolvedToNumber<> {25_css_percentage} == 0.25);
     STATIC_CHECK(css::computed::NumberOrPercentageResolvedToNumber<> {2_css_number} == 2.0);
     STATIC_CHECK(css::computed::NumberOrPercentageResolvedToNumber<> {0.0}.IsZero());
-  }
-
-  TEST_CASE("Style PrimitiveNumericOrKeyword", "[Style][PrimitiveNumeric]")
-  {
-    using LengthPercentageOrAuto =
-      css::computed::PrimitiveNumericOrKeyword<css::computed::LengthPercentage<>, css::keywords::Auto>;
-    // A numeric with dimension and percentage alternatives shares one index with the keywords.
-    STATIC_CHECK((SameType<LengthPercentageOrAuto::Representation,
-                           CompactVariant<css::computed::Length<>, css::computed::Percentage<css::All, float>,
-                                          css::computed::UnevaluatedCalc<css::specified::LengthPercentage<>>,
-                                          css::keywords::Auto>>));
-
-    LengthPercentageOrAuto length {css::computed::LengthPercentage<> {css::computed::Length<> {0.0f}}};
-    CHECK(length.HoldsAlternative<css::computed::Length<>>());
-    CHECK(length.IsZero());
-
-    LengthPercentageOrAuto percentage {
-      css::computed::LengthPercentage<> {css::computed::Percentage<css::All, float> {50.0f}}};
-    CHECK(percentage.HoldsAlternative<css::computed::Percentage<css::All, float>>());
-    CHECK_FALSE(percentage.IsZero());
-
-    LengthPercentageOrAuto keyword {css::keywords::Auto {}};
-    CHECK(keyword.HoldsAlternative<css::keywords::Auto>());
-    CHECK_FALSE(keyword.IsZero());
-    CHECK_FALSE(keyword == length);
-    CHECK(length
-          == LengthPercentageOrAuto {css::computed::LengthPercentage<> {css::computed::Length<> {0.0f}}});
   }
 }

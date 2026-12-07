@@ -32,15 +32,7 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
-#include <utility>
-
-namespace krys::web::style
-{
-  template <typename>
-  struct ValueRepresentation;
-}
 
 /// @file
 /// @brief Maps a keyword enum to and from its CSS keywords. A computed type's header defines its own mapping:
@@ -58,8 +50,6 @@ namespace krys::web
   case KRYS_MAPPING_TYPE::VALUE: return css::ValueId::VALUE;
 #define KRYS_EMIT_FROM_VALUE_ID_SWITCH_CASE(VALUE)                                                           \
   case css::ValueId::VALUE: return KRYS_MAPPING_TYPE::VALUE;
-#define KRYS_EMIT_VALUE_REPRESENTATION_SWITCH_CASE(VALUE)                                                    \
-  case KRYS_MAPPING_TYPE::VALUE: return visitor(css::keywords::VALUE {});
 
 #define KRYS_DEFINE_TO_VALUE_ID_FUNCTION                                                                     \
   KRYS_NODISCARD constexpr css::ValueId ToValueId(KRYS_MAPPING_TYPE value) noexcept                          \
@@ -85,23 +75,6 @@ namespace krys::web
     return {};                                                                                               \
   }
 
-#define KRYS_DEFINE_VALUE_REPRESENTATION_FUNCTION                                                            \
-  template <>                                                                                                \
-  struct style::ValueRepresentation<KRYS_MAPPING_TYPE>                                                       \
-  {                                                                                                          \
-    template <typename... F>                                                                                 \
-    constexpr decltype(auto) operator()(KRYS_MAPPING_TYPE value, F &&...f) noexcept                          \
-    {                                                                                                        \
-      auto visitor = krys::CreateVisitor(std::forward<F>(f)...);                                             \
-      switch (value)                                                                                         \
-      {                                                                                                      \
-        KRYS_MAPPING_FOR_EACH(KRYS_EMIT_VALUE_REPRESENTATION_SWITCH_CASE)                                    \
-      }                                                                                                      \
-      krys_unreachable();                                                                                    \
-    }                                                                                                        \
-  };
-
 #define KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS                                                               \
   KRYS_DEFINE_TO_VALUE_ID_FUNCTION                                                                           \
-  KRYS_DEFINE_FROM_VALUE_ID_FUNCTION                                                                         \
-  KRYS_DEFINE_VALUE_REPRESENTATION_FUNCTION
+  KRYS_DEFINE_FROM_VALUE_ID_FUNCTION

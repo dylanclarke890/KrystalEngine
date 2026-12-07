@@ -101,9 +101,6 @@ namespace krys::web::css::tests
     STATIC_CHECK(IsFontRelativeLength(ToUnitType(LengthUnit::Rem)));
     STATIC_CHECK(IsRootFontRelativeLength(ToUnitType(LengthUnit::Rem)));
     STATIC_CHECK_FALSE(IsRootFontRelativeLength(ToUnitType(LengthUnit::Em)));
-    STATIC_CHECK(IsViewportPercentageLength(ToUnitType(LengthUnit::Dvmax)));
-    STATIC_CHECK(IsContainerPercentageLength(ToUnitType(LengthUnit::Cqi)));
-    STATIC_CHECK_FALSE(IsContainerPercentageLength(ToUnitType(LengthUnit::Vi)));
 
     STATIC_CHECK_FALSE(ConversionToCanonicalUnitRequiresConversionData(LengthUnit::Px));
     // Absolute lengths have a fixed ratio to px.
@@ -120,24 +117,13 @@ namespace krys::web::css::tests
     STATIC_CHECK(UnitUpcast<AnglePercentageUnit>(AngleUnit::Grad) == AnglePercentageUnit::Grad);
     STATIC_CHECK(UnitUpcast<AnglePercentageUnit>(PercentageUnit::Percentage)
                  == AnglePercentageUnit::Percentage);
-    STATIC_CHECK(UnitDowncast<AngleUnit>(AnglePercentageUnit::Turn) == AngleUnit::Turn);
-    STATIC_CHECK(UnitCast<AngleUnit>(AngleUnit::Rad) == AngleUnit::Rad);
 
-    STATIC_CHECK(IsUnit<LengthUnit>(LengthPercentageUnit::Em));
-    STATIC_CHECK_FALSE(IsUnit<LengthUnit>(LengthPercentageUnit::Percentage));
-    STATIC_CHECK(IsUnit<PercentageUnit>(LengthPercentageUnit::Percentage));
-
-    STATIC_CHECK(DynamicUnitDowncast<LengthUnit>(LengthPercentageUnit::Vw) == LengthUnit::Vw);
-    STATIC_CHECK(DynamicUnitDowncast<LengthUnit>(LengthPercentageUnit::Percentage) == null);
-    STATIC_CHECK(DynamicUnitCast<LengthPercentageUnit>(LengthUnit::Cm) == LengthPercentageUnit::Cm);
-
-    // Composite units mirror their nested units' values, so every length round trips with the same UnitType.
+    // Composite units mirror their nested units' values, so every length keeps its UnitType.
     for (size_t i = 0uz; i < UnitTraits<LengthUnit>::Count; ++i)
     {
       INFO(i);
       auto unit = static_cast<LengthUnit>(i);
       auto upcast = UnitUpcast<LengthPercentageUnit>(unit);
-      CHECK(UnitDowncast<LengthUnit>(upcast) == unit);
       CHECK(ToUnitType(upcast) == ToUnitType(unit));
     }
 

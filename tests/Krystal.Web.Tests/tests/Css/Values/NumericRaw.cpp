@@ -14,7 +14,7 @@ namespace krys::web::css::tests
     STATIC_CHECK(NonNegative == Range {0, Range::Inf});
     STATIC_CHECK(Positive.Min == 1);
     STATIC_CHECK(ClosedUnitRangeClampUpper.ClampOptions == RangeClampOptions::ClampUpper);
-    STATIC_CHECK(ClosedPercentageRangeUnzoomed.ZoomOptions == RangeZoomOptions::Unzoomed);
+    STATIC_CHECK(NonNegativeUnzoomed.ZoomOptions == RangeZoomOptions::Unzoomed);
     STATIC_CHECK(ClosedUnitRange != ClosedUnitRangeClampBoth);
   }
 
@@ -32,21 +32,6 @@ namespace krys::web::css::tests
     STATIC_CHECK(ClampToRange<ClosedPercentageRange, int32>(150) == 100);
     STATIC_CHECK(ClampToRange<NonNegative, uint32>(-5.0) == 0u);
     STATIC_CHECK(ClampToRange<ClosedPercentageRange, uint32>(500.0) == 100u);
-  }
-
-  TEST_CASE("Range(IsWithinRange)", "[CSS][Primitives][Range]")
-  {
-    CHECK(IsWithinRange<NonNegative>(0.0));
-    CHECK_FALSE(IsWithinRange<NonNegative>(-0.1));
-    CHECK_FALSE(IsWithinRange<All>(std::numeric_limits<double>::quiet_NaN()));
-    CHECK(IsWithinRange<ClosedUnitRange>(1.0f));
-    CHECK_FALSE(IsWithinRange<ClosedUnitRange>(1.5f));
-
-    STATIC_CHECK(IsWithinRange<Positive>(int32 {1}));
-    STATIC_CHECK_FALSE(IsWithinRange<Positive>(int32 {0}));
-    STATIC_CHECK(IsWithinRange<All>(int32 {-5}));
-    STATIC_CHECK(IsWithinRange<ClosedPercentageRange>(uint32 {100}));
-    STATIC_CHECK_FALSE(IsWithinRange<ClosedPercentageRange>(uint32 {101}));
   }
 
   TEST_CASE("NumericRaw(dimensions)", "[CSS][Primitives][NumericRaw]")

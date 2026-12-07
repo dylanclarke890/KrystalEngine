@@ -52,25 +52,17 @@ namespace krys::web::css::tests
   }
 
   KRYS_DEFINE_TYPE_WRAPPER(MacroWrapper, CommaSeparatedPair<int>);
-  KRYS_DEFINE_TYPE_EXTENDER(MacroExtender, CommaSeparatedPair<int>);
 
   struct MacroRange : SpaceSeparatedList<int>
   {
     using SpaceSeparatedList<int>::SpaceSeparatedList;
   };
-
-  struct MacroEmpty
-  {
-    bool operator==(const MacroEmpty &) const noexcept = default;
-  };
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::tests::MacroTupleParameters, 1)
-KRYS_DEFINE_COALESCING_SLASH_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::tests::MacroSpacePair, 2)
+KRYS_DEFINE_COALESCING_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::tests::MacroSpacePair, 2)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::tests::MacroWrapper)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_EXTENDER(krys::web::css::tests::MacroExtender)
 KRYS_DEFINE_SPACE_SEPARATED_RANGE_LIKE_CONFORMANCE(krys::web::css::tests::MacroRange)
-KRYS_DEFINE_EMPTY_LIKE_CONFORMANCE(krys::web::css::tests::MacroEmpty)
 
 namespace krys::web::css::tests
 {
@@ -131,7 +123,6 @@ namespace krys::web::css::tests
     STATIC_CHECK(SerialisationSeparator<CommaSeparatedList<int>> == SerialisationSeparatorType::Comma);
     STATIC_CHECK(SerialisationSeparator<SpaceSeparatedFixedList<int>> == SerialisationSeparatorType::Space);
     STATIC_CHECK(SerialisationSeparator<CommaSeparatedFixedList<int>> == SerialisationSeparatorType::Comma);
-    STATIC_CHECK(SerialisationSeparator<SpaceSeparatedListHashSet<int>> == SerialisationSeparatorType::Space);
     STATIC_CHECK(SerialisationSeparator<CommaSeparatedListHashSet<int>> == SerialisationSeparatorType::Comma);
     STATIC_CHECK(SerialisationSeparator<SpaceSeparatedTuple<int, float>>
                  == SerialisationSeparatorType::Space);
@@ -141,8 +132,6 @@ namespace krys::web::css::tests
     STATIC_CHECK(SerialisationSeparator<CommaSeparatedRectEdges<int>> == SerialisationSeparatorType::Comma);
     STATIC_CHECK(SerialisationSeparator<SpaceSeparatedEnumSet<TestFlag>>
                  == SerialisationSeparatorType::Space);
-    STATIC_CHECK(SerialisationSeparator<CommaSeparatedEnumSet<TestFlag>>
-                 == SerialisationSeparatorType::Comma);
     STATIC_CHECK(SerialisationSeparator<ListOrDefault<CommaSeparatedList<int>, SevenDefaulter>>
                  == SerialisationSeparatorType::Comma);
     STATIC_CHECK(SerialisationSeparator<int> == SerialisationSeparatorType::None);
@@ -167,7 +156,7 @@ namespace krys::web::css::tests
     STATIC_CHECK(TreatAsTupleLike<MinimallySerialisingSpaceSeparatedRectCorners<int>>);
     STATIC_CHECK(TreatAsTupleLike<FunctionNotation<ValueId::Calc, int>>);
     STATIC_CHECK(TreatAsRangeLike<SpaceSeparatedList<int>>);
-    STATIC_CHECK(TreatAsRangeLike<CommaSeparatedEnumSet<TestFlag>>);
+    STATIC_CHECK(TreatAsRangeLike<SpaceSeparatedEnumSet<TestFlag>>);
     STATIC_CHECK(TreatAsVariantLike<ListOrNone<SpaceSeparatedList<int>>>);
     STATIC_CHECK(TreatAsOptionalLike<ListOrNull<SpaceSeparatedList<int>>>);
     STATIC_CHECK(TreatAsOptionalLike<Maybe<int>>);
@@ -329,7 +318,7 @@ namespace krys::web::css::tests
 
   TEST_CASE("Aggregates(list hash sets)", "[CSS][Aggregates]")
   {
-    SpaceSeparatedListHashSet<int> set {3, 1, 3, 2};
+    CommaSeparatedListHashSet<int> set {3, 1, 3, 2};
     CHECK(set.size() == 3);
     CHECK(set.contains(1));
     CHECK_FALSE(set.contains(4));
@@ -393,13 +382,11 @@ namespace krys::web::css::tests
     CHECK(empty.IsNull());
     CHECK_FALSE(empty.IsList());
     CHECK_FALSE(static_cast<bool>(empty));
-    CHECK(empty.TryList() == nullptr);
     CHECK(empty.GetList().empty());
 
     ListOrNull<SpaceSeparatedFixedList<int>> list {SpaceSeparatedFixedList<int> {1, 2, 3}};
     CHECK(list.IsList());
     CHECK(static_cast<bool>(list));
-    REQUIRE(list.TryList() != nullptr);
     CHECK(list.size() == 3);
     CHECK(list.front() == 1);
     CHECK(list.back() == 3);
@@ -469,17 +456,10 @@ namespace krys::web::css::tests
     CHECK((set - other) == SpaceSeparatedEnumSet<TestFlag> {TestFlag::A});
     CHECK((set ^ other) == SpaceSeparatedEnumSet<TestFlag> {TestFlag::A, TestFlag::B});
 
-    auto mapped = CommaSeparatedEnumSet<TestFlag>(
+    auto mapped = SpaceSeparatedEnumSet<TestFlag>(
       std::from_range,
       List<int> {1, 2} | std::views::transform([](int x) { return static_cast<TestFlag>(x); }));
-    CHECK(mapped == CommaSeparatedEnumSet<TestFlag> {TestFlag::B, TestFlag::C});
-  }
-
-  TEST_CASE("Aggregates(NonEmptyRangeLikeMarkableTraits)", "[CSS][Aggregates]")
-  {
-    using Traits = NonEmptyRangeLikeMarkableTraits<SpaceSeparatedList<int>>;
-    CHECK(Traits::IsEmptyValue(Traits::EmptyValue()));
-    CHECK_FALSE(Traits::IsEmptyValue(SpaceSeparatedList<int> {1}));
+    CHECK(mapped == SpaceSeparatedEnumSet<TestFlag> {TestFlag::B, TestFlag::C});
   }
 
   TEST_CASE("Aggregates(conformance macros)", "[CSS][Aggregates]")
@@ -490,7 +470,7 @@ namespace krys::web::css::tests
 
     STATIC_CHECK(TreatAsTupleLike<MacroSpacePair>);
     STATIC_CHECK(std::tuple_size_v<MacroSpacePair> == 2);
-    STATIC_CHECK(SerialisationSeparator<MacroSpacePair> == SerialisationSeparatorType::Slash);
+    STATIC_CHECK(SerialisationSeparator<MacroSpacePair> == SerialisationSeparatorType::Space);
     STATIC_CHECK(SerialisationCoalescing<MacroSpacePair> == SerialisationCoalescingType::Minimal);
 
     MacroWrapper wrapper {1, 2};
@@ -500,16 +480,7 @@ namespace krys::web::css::tests
     CHECK(get<0>(wrapper) == CommaSeparatedPair<int> {1, 2});
     CHECK(wrapper == MacroWrapper {1, 2});
 
-    MacroExtender extender {3, 4};
-    STATIC_CHECK(TreatAsTupleLike<MacroExtender>);
-    STATIC_CHECK(std::tuple_size_v<MacroExtender> == 2);
-    STATIC_CHECK(SerialisationSeparator<MacroExtender> == SerialisationSeparatorType::Comma);
-    CHECK(get<0>(extender) == 3);
-    CHECK(get<1>(extender) == 4);
-
     STATIC_CHECK(TreatAsRangeLike<MacroRange>);
     STATIC_CHECK(SerialisationSeparator<MacroRange> == SerialisationSeparatorType::Space);
-
-    STATIC_CHECK(TreatAsEmptyLike<MacroEmpty>);
   }
 }

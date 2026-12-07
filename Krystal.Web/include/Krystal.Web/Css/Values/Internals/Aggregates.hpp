@@ -132,22 +132,6 @@ namespace krys::web::css
     return wrapper.name;                                                                                     \
   }
 
-/// @brief Defines a type by extending another type via inheritance.
-#define KRYS_DEFINE_TYPE_EXTENDER(wrapper, wrapped)                                                          \
-  struct wrapper : wrapped                                                                                   \
-  {                                                                                                          \
-    using Wrapped = wrapped;                                                                                 \
-    using Wrapped::Wrapped;                                                                                  \
-                                                                                                             \
-    template <size_t I>                                                                                      \
-    KRYS_NODISCARD friend const auto &get(const wrapper &self) noexcept                                      \
-    {                                                                                                        \
-      return get<I>(static_cast<const wrapped &>(self));                                                     \
-    }                                                                                                        \
-                                                                                                             \
-    bool operator==(const wrapper &) const = default;                                                        \
-  };
-
 /// @brief Defines a type via direct wrapping of another type.
 #define KRYS_DEFINE_TYPE_WRAPPER(wrapper, wrapped)                                                           \
   struct wrapper                                                                                             \
@@ -231,29 +215,10 @@ namespace krys::web::css
   KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(T, numberOfArguments)                                                   \
   KRYS_DEFINE_SERIALISATION_SEPARATOR_FOR_TYPE(T, krys::web::css::SerialisationSeparatorType::Comma)
 
-/// @brief Defines tuple-like conformance and that the type should be serialized as coalescing and comma
-/// separated.
-#define KRYS_DEFINE_COALESCING_COMMA_SEPARATED_TUPLE_LIKE_CONFORMANCE(T, numberOfArguments)                  \
-  static_assert(numberOfArguments == 2 || numberOfArguments == 4);                                           \
-  KRYS_DEFINE_COMMA_SEPARATED_TUPLE_LIKE_CONFORMANCE(T, numberOfArguments)                                   \
-  KRYS_DEFINE_SERIALISATION_COALESCING_FOR_TYPE(T, krys::web::css::SerialisationCoalescingType::Minimal)
-
 /// @brief Defines tuple-like conformance and that the type should be serialized as slash separated.
 #define KRYS_DEFINE_SLASH_SEPARATED_TUPLE_LIKE_CONFORMANCE(T, numberOfArguments)                             \
   KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(T, numberOfArguments)                                                   \
   KRYS_DEFINE_SERIALISATION_SEPARATOR_FOR_TYPE(T, krys::web::css::SerialisationSeparatorType::Slash)
-
-/// @brief Defines tuple-like conformance and that the type should be serialized as coalescing and slash
-/// separated.
-#define KRYS_DEFINE_COALESCING_SLASH_SEPARATED_TUPLE_LIKE_CONFORMANCE(T, numberOfArguments)                  \
-  static_assert(numberOfArguments == 2 || numberOfArguments == 4);                                           \
-  KRYS_DEFINE_SLASH_SEPARATED_TUPLE_LIKE_CONFORMANCE(T, numberOfArguments)                                   \
-  KRYS_DEFINE_SERIALISATION_COALESCING_FOR_TYPE(T, krys::web::css::SerialisationCoalescingType::Minimal)
-
-/// @brief Defines tuple-like conformance based on the type being extended.
-#define KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_EXTENDER(T)                                              \
-  KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(T, std::tuple_size_v<T::Wrapped>)                                       \
-  KRYS_DEFINE_SERIALISATION_SEPARATOR_FOR_TYPE(T, krys::web::css::SerialisationSeparator<T::Wrapped>)
 
 /// @brief Defines tuple-like conformance for a wrapper type.
 #define KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(T) KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(T, 1)
@@ -277,16 +242,6 @@ namespace krys::web::css
 #define KRYS_DEFINE_COMMA_SEPARATED_RANGE_LIKE_CONFORMANCE(T)                                                \
   KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(T)                                                                      \
   KRYS_DEFINE_SERIALISATION_SEPARATOR_FOR_TYPE(T, krys::web::css::SerialisationSeparatorType::Comma)
-
-/// @brief Defines a tokens-like conformance and that the type should be serialized as slash separated.
-#define KRYS_DEFINE_SLASH_SEPARATED_RANGE_LIKE_CONFORMANCE(T)                                                \
-  KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(T)                                                                      \
-  KRYS_DEFINE_SERIALISATION_SEPARATOR_FOR_TYPE(T, krys::web::css::SerialisationSeparatorType::Slash)
-
-/// @brief Defines an empty-like conformance for a type.
-#define KRYS_DEFINE_EMPTY_LIKE_CONFORMANCE(T)                                                                \
-  template <>                                                                                                \
-  constexpr bool ::krys::web::css::TreatAsEmptyLike<T> = true;
 
   template <typename T>
   constexpr bool TreatAsOptionalLike<Maybe<T>> = true;
@@ -690,71 +645,6 @@ namespace krys::web::css
 
   template <typename T, size_t N>
   constexpr inline auto SerialisationSeparator<CommaSeparatedList<T, N>> = SerialisationSeparatorType::Comma;
-
-#pragma endregion
-
-#pragma region SpaceSeparatedListHashSet
-
-  /// @brief Wraps an insertion-ordered set, semantically marking it as serializing as "space separated".
-  template <typename T>
-  struct SpaceSeparatedListHashSet
-  {
-    using Container = krys::ListHashSet<T>;
-    using const_iterator = typename Container::const_iterator;
-    using value_type = typename Container::value_type;
-
-    Container Value;
-
-    SpaceSeparatedListHashSet() = default;
-
-    SpaceSeparatedListHashSet(std::initializer_list<T> initializerList) : Value {initializerList}
-    {
-    }
-
-    SpaceSeparatedListHashSet(Container &&container) : Value {krys::move(container)}
-    {
-    }
-
-    template <std::ranges::input_range TRange>
-    SpaceSeparatedListHashSet(std::from_range_t, TRange &&range) noexcept
-        : Value(std::from_range, std::forward<TRange>(range))
-    {
-    }
-
-    const_iterator begin() const noexcept
-    {
-      return Value.begin();
-    }
-
-    const_iterator end() const noexcept
-    {
-      return Value.end();
-    }
-
-    bool empty() const noexcept
-    {
-      return Value.empty();
-    }
-
-    size_t size() const noexcept
-    {
-      return Value.size();
-    }
-
-    bool contains(const T &item) const
-    {
-      return Value.contains(item);
-    }
-
-    bool operator==(const SpaceSeparatedListHashSet &) const = default;
-  };
-
-  template <typename T>
-  constexpr inline auto TreatAsRangeLike<SpaceSeparatedListHashSet<T>> = true;
-
-  template <typename T>
-  constexpr inline auto SerialisationSeparator<SpaceSeparatedListHashSet<T>> =
-    SerialisationSeparatorType::Space;
 
 #pragma endregion
 
@@ -2018,11 +1908,6 @@ namespace krys::web::css
       return !_value.empty();
     }
 
-    KRYS_NODISCARD const List *TryList() const noexcept
-    {
-      return IsList() ? &_value : nullptr;
-    }
-
     // Returns the underlying list regardless of whether or not it is empty.
     KRYS_NODISCARD const List &GetList() const noexcept
     {
@@ -2375,129 +2260,6 @@ namespace krys::web::css
   constexpr inline auto SerialisationSeparator<SpaceSeparatedEnumSet<T>> = SerialisationSeparatorType::Space;
 
 #pragma endregion
-
-#pragma region CommaSeparatedEnumSet
-
-  // Wraps an enum set, semantically marking it as serializing as "comma separated".
-  template <IsEnum T>
-  struct CommaSeparatedEnumSet
-  {
-    using Container = EnumSet<T>;
-    using StorageType = typename Container::StorageType;
-    using const_iterator = typename Container::iterator;
-    using value_type = T;
-
-    Container Value;
-
-    constexpr CommaSeparatedEnumSet() noexcept = default;
-
-    constexpr CommaSeparatedEnumSet(std::initializer_list<T> initializerList) noexcept
-        : Value {initializerList}
-    {
-    }
-
-    constexpr CommaSeparatedEnumSet(Container &&container) noexcept : Value {krys::move(container)}
-    {
-    }
-
-    template <std::ranges::input_range TRange>
-    constexpr CommaSeparatedEnumSet(std::from_range_t, TRange &&range) noexcept
-        : Value(std::from_range, std::forward<TRange>(range))
-    {
-    }
-
-    KRYS_NODISCARD constexpr static CommaSeparatedEnumSet FromRaw(StorageType rawValue) noexcept
-    {
-      return Container::FromRaw(rawValue);
-    }
-
-    KRYS_NODISCARD constexpr StorageType ToRaw() const noexcept
-    {
-      return Value.ToRaw();
-    }
-
-    KRYS_NODISCARD constexpr const_iterator begin() const noexcept
-    {
-      return Value.begin();
-    }
-
-    KRYS_NODISCARD constexpr const_iterator end() const noexcept
-    {
-      return Value.end();
-    }
-
-    KRYS_NODISCARD constexpr bool empty() const noexcept
-    {
-      return Value.empty();
-    }
-
-    KRYS_NODISCARD constexpr size_t size() const noexcept
-    {
-      return Value.size();
-    }
-
-    KRYS_NODISCARD constexpr bool contains(T e) const noexcept
-    {
-      return Value.contains(e);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsAny(Container other) const noexcept
-    {
-      return Value.ContainsAny(other);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsAll(Container other) const noexcept
-    {
-      return Value.ContainsAll(other);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsOnly(Container other) const noexcept
-    {
-      return Value.ContainsOnly(other);
-    }
-
-    friend constexpr CommaSeparatedEnumSet operator&(CommaSeparatedEnumSet lhs,
-                                                     CommaSeparatedEnumSet rhs) noexcept
-    {
-      return lhs.Value & rhs.Value;
-    }
-
-    friend constexpr CommaSeparatedEnumSet operator-(CommaSeparatedEnumSet lhs,
-                                                     CommaSeparatedEnumSet rhs) noexcept
-    {
-      return lhs.Value - rhs.Value;
-    }
-
-    friend constexpr CommaSeparatedEnumSet operator^(CommaSeparatedEnumSet lhs,
-                                                     CommaSeparatedEnumSet rhs) noexcept
-    {
-      return lhs.Value ^ rhs.Value;
-    }
-
-    bool operator==(const CommaSeparatedEnumSet &) const noexcept = default;
-  };
-
-  template <typename T>
-  constexpr inline auto TreatAsRangeLike<CommaSeparatedEnumSet<T>> = true;
-
-  template <typename T>
-  constexpr inline auto SerialisationSeparator<CommaSeparatedEnumSet<T>> = SerialisationSeparatorType::Comma;
-
-#pragma endregion
-
-  template <typename RangeLike>
-  struct NonEmptyRangeLikeMarkableTraits
-  {
-    static bool IsEmptyValue(const RangeLike &range)
-    {
-      return std::ranges::empty(range);
-    }
-
-    static RangeLike EmptyValue()
-    {
-      return {};
-    }
-  };
 }
 
 namespace krys

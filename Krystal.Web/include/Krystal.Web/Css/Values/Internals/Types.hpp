@@ -172,16 +172,6 @@ namespace krys::web::css
                    { Serialise(builder, alternative, std::forward<Rest>(rest)...); });
   }
 
-  // Constrained for `TreatAsEmptyLike`.
-  template <EmptyLike CSSType>
-  struct Serialiser<CSSType>
-  {
-    template <typename... Rest>
-    void operator()(StringBuilder &, const CSSType &, Rest &&...) noexcept
-    {
-    }
-  };
-
   // Constrained for `TreatAsOptionalLike`.
   template <OptionalLike CSSType>
   struct Serialiser<CSSType>
@@ -368,15 +358,6 @@ namespace krys::web::css
     krys::SwitchOn(value, [&](const auto &alternative)
                    { CollectComputedStyleDependencies(dependencies, alternative); });
   }
-
-  // Constrained for `TreatAsEmptyLike`.
-  template <EmptyLike CSSType>
-  struct ComputedStyleDependenciesCollector<CSSType>
-  {
-    void operator()(ComputedStyleDependencies &, const CSSType &) noexcept
-    {
-    }
-  };
 
   // Constrained for `TreatAsOptionalLike`.
   template <OptionalLike CSSType>

@@ -131,12 +131,6 @@ namespace krys::web::css::computed
       return IsNegative();
     }
 
-    KRYS_NODISCARD constexpr bool IsNegativeOrZero() const noexcept
-    requires(Range.Min <= 0)
-    {
-      return Value <= 0;
-    }
-
     KRYS_NODISCARD constexpr bool operator==(const PrimitiveNumeric &) const noexcept = default;
 
     KRYS_NODISCARD constexpr bool operator==(ResolvedValueType other) const noexcept
@@ -272,12 +266,6 @@ namespace krys::web::css::computed
     requires(Range.Min < 0)
     {
       return IsNegative();
-    }
-
-    KRYS_NODISCARD constexpr bool IsNegativeOrZero() const noexcept
-    requires(Range.Min <= 0)
-    {
-      return _value <= 0;
     }
 
     KRYS_NODISCARD constexpr bool operator==(const PrimitiveNumeric &) const noexcept = default;
@@ -621,22 +609,6 @@ namespace krys::web::style
   {
     using type = typename T::CSS;
   };
-
-#pragma endregion
-}
-
-namespace krys::web::css::computed
-{
-#pragma region Utility Concepts
-
-  template <typename T>
-  concept IsPercentage = SameType<T, Percentage<T::Range, typename T::ResolvedValueType>>;
-
-  template <typename T>
-  concept IsCalc = SameType<T, UnevaluatedCalc<typename T::CSS>>;
-
-  template <typename T>
-  concept IsPercentageOrCalc = IsPercentage<T> || IsCalc<T>;
 
 #pragma endregion
 }

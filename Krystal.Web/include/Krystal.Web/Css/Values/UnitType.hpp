@@ -330,18 +330,6 @@ namespace krys::web::css
     return IsLength(unit) && UnitInfoFor(unit).Basis == LengthBasis::Absolute;
   }
 
-  /// @see https://drafts.csswg.org/css-values-4/#viewport-relative-lengths
-  KRYS_NODISCARD constexpr bool IsViewportPercentageLength(UnitType unit) noexcept
-  {
-    return IsLength(unit) && UnitInfoFor(unit).Basis == LengthBasis::Viewport;
-  }
-
-  /// @see https://drafts.csswg.org/css-conditional-5/#container-lengths
-  KRYS_NODISCARD constexpr bool IsContainerPercentageLength(UnitType unit) noexcept
-  {
-    return IsLength(unit) && UnitInfoFor(unit).Basis == LengthBasis::Container;
-  }
-
   /// @brief The quantity @p unit measures; null for `UnitType::Unknown`.
   KRYS_NODISCARD constexpr Maybe<Category> CategoryForUnitType(UnitType unit) noexcept
   {
@@ -414,38 +402,6 @@ namespace krys::web::css
       return null;
     }
     return value * (*fromInfo.ScaleToCanonical / *toInfo.ScaleToCanonical);
-  }
-
-  /// @brief Like `ConvertUnit`, but a bare number stands for the canonical unit of the other side: converting
-  /// to a number gives the value in its canonical unit, and a number converts as if it were in the target's.
-  /// @note Numbers and percentages don't convert to each other.
-  KRYS_NODISCARD constexpr Maybe<double> ConvertUnitOrNumber(double value, UnitType from,
-                                                             UnitType to) noexcept
-  {
-    auto fromCategory = CategoryForUnitType(from);
-    auto toCategory = CategoryForUnitType(to);
-    if (!fromCategory || !toCategory)
-    {
-      return null;
-    }
-    auto isNumber = [](Category category)
-    {
-      return category == Category::Number || category == Category::Integer;
-    };
-    if ((isNumber(*fromCategory) && to == UnitType::Percentage)
-        || (isNumber(*toCategory) && from == UnitType::Percentage))
-    {
-      return null;
-    }
-    if (isNumber(*toCategory))
-    {
-      to = CanonicalUnitTypeForCategory(*fromCategory);
-    }
-    if (isNumber(*fromCategory))
-    {
-      from = CanonicalUnitTypeForCategory(*toCategory);
-    }
-    return ConvertUnit(value, from, to);
   }
 
 #pragma endregion

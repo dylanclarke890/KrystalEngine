@@ -30,7 +30,6 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Values/Computed/PrimitiveNumeric.hpp"
-#include "Krystal.Web/Css/Values/Computed/PrimitiveNumericOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
 
 namespace krys::web::css::computed
@@ -153,43 +152,6 @@ namespace krys::web::css::computed
       return Value.Value == other;
     }
   };
-
-  // Standard Numbers
-  using NumberAll = Number<css::All>;
-  using NumberNonNegative = Number<css::NonNegative>;
-
-  // Standard Angles
-  using AngleAllFloat = Angle<css::All, float>;
-
-  // Standard Lengths
-  using LengthAll = Length<css::All>;
-  using LengthNonNegative = Length<css::NonNegative>;
-
-  // Standard LengthPercentages
-  using LengthPercentageAll = LengthPercentage<css::All>;
-  using LengthPercentageNonNegative = LengthPercentage<css::NonNegative>;
-
-  // Standard Percentages
-  using PercentageAll = Percentage<css::All>;
-  using PercentageNonNegative = Percentage<css::NonNegative>;
-  using PercentageAllFloat = Percentage<css::All, float>;
-  using PercentageNonNegativeFloat = Percentage<css::NonNegative, float>;
-  using Percentage0To100 = LengthPercentage<css::Range {0, 100}>;
-
-  // Standard Points
-  using LengthPercentageSpaceSeparatedPointAll = css::SpaceSeparatedPoint<LengthPercentageAll>;
-  using LengthPercentageSpaceSeparatedPointNonNegative =
-    css::SpaceSeparatedPoint<LengthPercentageNonNegative>;
-
-  // Standard Sizes
-  using LengthPercentageSpaceSeparatedSizeAll = css::SpaceSeparatedSize<LengthPercentageAll>;
-  using LengthPercentageSpaceSeparatedSizeNonNegative = css::SpaceSeparatedSize<LengthPercentageNonNegative>;
-  using LengthPercentageMinimallySerialisingSpaceSeparatedSizeAll =
-    css::MinimallySerialisingSpaceSeparatedSize<LengthPercentageAll>;
-  using LengthPercentageMinimallySerialisingSpaceSeparatedSizeNonNegative =
-    css::MinimallySerialisingSpaceSeparatedSize<LengthPercentageNonNegative>;
-
-  // MARK: CSS -> Style
 }
 
 namespace krys::web::style

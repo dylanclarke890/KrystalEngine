@@ -161,14 +161,6 @@ namespace krys::web::style
     using type = css::specified::LengthPercentage<R, V>;
   };
 
-  // MARK: CSS -> Raw
-
-  template <css::specified::Numeric T>
-  struct CSSToRawMapping
-  {
-    using type = typename T::Raw;
-  };
-
 #pragma endregion
 
 #pragma region Raw canonicalization

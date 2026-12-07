@@ -1157,8 +1157,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Computed/Position.hpp
   include/Krystal.Web/Css/Values/Computed/PrimitiveNumeric.hpp
   include/Krystal.Web/Css/Values/Computed/PrimitiveNumericForward.hpp
-  include/Krystal.Web/Css/Values/Computed/PrimitiveNumericOrKeyword.hpp
-  include/Krystal.Web/Css/Values/Computed/PrimitiveNumericOrKeywordConversions.hpp
   include/Krystal.Web/Css/Values/Computed/Ratio.hpp
   include/Krystal.Web/Css/Values/Computed/UnevaluatedCalc.hpp
   include/Krystal.Web/Css/Values/Computed/Url.hpp
@@ -3906,7 +3904,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/SpecifiedConversion.hpp
   include/Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp
   include/Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp
-  include/Krystal.Web/Style/Values/Primitives/KeywordValueRepresentationNeeded.hpp
   include/Krystal.Web/Style/Values/Types.hpp
 )
 

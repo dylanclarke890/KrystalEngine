@@ -29,7 +29,7 @@ namespace krys::web::css::parse_property::tests
     };
     CHECK(ConsumeIdentRaw(range, isTop) == ValueId::Top);
     CHECK(ConsumeIdentRaw(range, isTop) == null);
-    CHECK(ConsumeIdentRangeRaw(range, ValueId::Left, ValueId::Left) == ValueId::Left);
+    CHECK(ConsumeIdentRaw(range) == ValueId::Left);
     CHECK(range.IsAtEnd());
   }
 

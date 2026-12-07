@@ -115,9 +115,6 @@ namespace krys::web::style::tests
     STATIC_CHECK(TestSize::IndexForFixed == 2);
     STATIC_CHECK(TestSize::IndexForPercentage == 3);
     STATIC_CHECK(TestSize::IndexForCalc == 4);
-    STATIC_CHECK(TestSize::SupportsAuto);
-    STATIC_CHECK(TestSize::SupportsMinContent);
-    STATIC_CHECK_FALSE(TestSize::SupportsNone);
     STATIC_CHECK(css::computed::LengthWrapperBaseDerived<TestSize>);
     STATIC_CHECK_FALSE(css::computed::LengthWrapperBaseDerived<css::computed::LengthPercentage<>>);
 
@@ -151,7 +148,6 @@ namespace krys::web::style::tests
 
     TestSize calculated {CalcOf(10, 50)};
     CHECK(calculated.IsCalculated());
-    CHECK(calculated.TryCalc());
     CHECK_FALSE(calculated.IsKnownZero());
     CHECK(calculated.IsPossiblyZero());
     CHECK(calculated == TestSize {CalcOf(10, 50)});

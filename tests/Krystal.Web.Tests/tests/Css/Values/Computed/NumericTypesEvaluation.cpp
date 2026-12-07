@@ -1,7 +1,6 @@
 ﻿#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/PrimitiveNumericOrKeywordConversions.hpp"
 #include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
@@ -55,19 +54,19 @@ namespace krys::web::style::tests
 
   TEST_CASE("Style evaluation: points and sizes", "[Style][NumericTypesEvaluation]")
   {
-    const css::computed::LengthPercentageSpaceSeparatedPointAll point {
+    const css::SpaceSeparatedPoint<css::computed::LengthPercentage<>> point {
       css::computed::LengthPercentage<> {css::computed::Length<> {5.0f}},
       css::computed::LengthPercentage<> {PercentageFloat {50.0f}}};
     CHECK(Evaluate<PointF>(point, SizeF {100.0f, 40.0f}, ZoomNeeded {}) == PointF {5.0f, 20.0f});
     CHECK(Evaluate<LayoutPoint>(point, LayoutSize {100, 40}, ZoomNeeded {}) == LayoutPoint {5, 20});
 
-    const css::computed::LengthPercentageSpaceSeparatedSizeAll size {
+    const css::SpaceSeparatedSize<css::computed::LengthPercentage<>> size {
       css::computed::LengthPercentage<> {PercentageFloat {25.0f}},
       css::computed::LengthPercentage<> {css::computed::Length<> {3.0f}}};
     CHECK(Evaluate<SizeF>(size, SizeF {100.0f, 40.0f}, ZoomNeeded {}) == SizeF {25.0f, 3.0f});
     CHECK(Evaluate<LayoutSize>(size, LayoutSize {100, 40}, ZoomNeeded {}) == LayoutSize {25, 3});
 
-    const css::computed::LengthPercentageMinimallySerialisingSpaceSeparatedSizeAll minimal {
+    const css::MinimallySerialisingSpaceSeparatedSize<css::computed::LengthPercentage<>> minimal {
       css::computed::LengthPercentage<> {PercentageFloat {25.0f}},
       css::computed::LengthPercentage<> {PercentageFloat {25.0f}}};
     CHECK(Evaluate<SizeF>(minimal, SizeF {100.0f, 40.0f}, ZoomNeeded {}) == SizeF {25.0f, 10.0f});
@@ -167,20 +166,5 @@ namespace krys::web::style::tests
     auto added = Blend(length10, percentage40, BlendingContext(0.5, false, CompositeOperation::Add));
     REQUIRE(added.HoldsAlternative<css::computed::LengthPercentage<>::Calc>());
     CHECK(Evaluate<float>(added, 100.0f, ZoomNeeded {}) == 50.0f);
-  }
-
-  TEST_CASE("Style PrimitiveNumericOrKeyword conversions", "[Style][PrimitiveNumericOrKeyword]")
-  {
-    using CSSOrAuto =
-      css::specified::PrimitiveNumericOrKeyword<css::specified::LengthPercentage<>, css::keywords::Auto>;
-    using StyleOrAuto =
-      css::computed::PrimitiveNumericOrKeyword<css::computed::LengthPercentage<>, css::keywords::Auto>;
-    STATIC_CHECK((SameType<StyleType<CSSOrAuto>, StyleOrAuto>));
-    STATIC_CHECK((SameType<CSSType<StyleOrAuto>, CSSOrAuto>));
-
-    auto length = ConvertToStyle(CSSOrAuto {4_css_px}, css::NoConversionDataRequiredTag {});
-    CHECK(length.HoldsAlternative<css::computed::Length<>>());
-    auto keyword = ConvertToStyle(CSSOrAuto {css::keywords::Auto {}}, css::ToLengthConversionData {});
-    CHECK(keyword.HoldsAlternative<css::keywords::Auto>());
   }
 }

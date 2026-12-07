@@ -100,33 +100,21 @@ namespace krys::web::css
 
   /// @brief Constant value for `[1,∞]`.
   constexpr auto Positive = Range {1, Range::Inf};
-  constexpr auto PositiveUnzoomed =
-    Range {1, Range::Inf, RangeClampOptions::Default, RangeZoomOptions::Unzoomed};
 
   /// @brief Constant value for `[0,1]`.
   constexpr auto ClosedUnitRange = Range {0, 1};
-  constexpr auto ClosedUnitRangeUnzoomed =
-    Range {0, 1, RangeClampOptions::Default, RangeZoomOptions::Unzoomed};
 
   /// @brief Constant value for `[0,1(clamp upper)]`.
   constexpr auto ClosedUnitRangeClampUpper = Range {0, 1, RangeClampOptions::ClampUpper};
-  constexpr auto ClosedUnitRangeClampUpperUnzoomed =
-    Range {0, 1, RangeClampOptions::ClampUpper, RangeZoomOptions::Unzoomed};
 
   /// @brief Constant value for `[0,1(clamp both)]`.
   constexpr auto ClosedUnitRangeClampBoth = Range {0, 1, RangeClampOptions::ClampBoth};
-  constexpr auto ClosedUnitRangeClampBothUnzoomed =
-    Range {0, 1, RangeClampOptions::ClampBoth, RangeZoomOptions::Unzoomed};
 
   /// @brief Constant value for `[0,100]`.
   constexpr auto ClosedPercentageRange = Range {0, 100};
-  constexpr auto ClosedPercentageRangeUnzoomed =
-    Range {0, 100, RangeClampOptions::Default, RangeZoomOptions::Unzoomed};
 
   /// @brief Constant value for `[0,100(clamp upper)]`.
   constexpr auto ClosedPercentageRangeClampUpper = Range {0, 100, RangeClampOptions::ClampUpper};
-  constexpr auto ClosedPercentageRangeClampUpperUnzoomed =
-    Range {0, 100, RangeClampOptions::ClampUpper, RangeZoomOptions::Unzoomed};
 
   /// @brief Clamps a floating point value to within `range`.
   template <Range range, FloatingPoint T, typename U>
@@ -185,58 +173,6 @@ namespace krys::web::css
     {
       return ClampTo<T>(value, std::max<T>(static_cast<T>(range.Min), std::numeric_limits<T>::min()),
                         std::min<T>(static_cast<T>(range.Max), std::numeric_limits<T>::max()));
-    }
-  }
-
-  /// @brief Checks if a floating point value is within `range`.
-  template <Range range, FloatingPoint T>
-  KRYS_NODISCARD constexpr bool IsWithinRange(T value) noexcept
-  {
-    return !std::isnan(value)
-           && value >= std::max<T>(static_cast<T>(range.Min), -std::numeric_limits<T>::max())
-           && value <= std::min<T>(static_cast<T>(range.Max), std::numeric_limits<T>::max());
-  }
-
-  /// @brief Checks if a signed integral value is within `range`.
-  template <Range range, SignedIntegral T>
-  KRYS_NODISCARD constexpr bool IsWithinRange(T value) noexcept
-  {
-    if constexpr (range.Min == -Range::Inf && range.Max == Range::Inf)
-    {
-      return value >= std::numeric_limits<T>::min() && value <= std::numeric_limits<T>::max();
-    }
-    else if constexpr (range.Min == -Range::Inf)
-    {
-      return value >= std::numeric_limits<T>::min()
-             && value <= std::min<T>(static_cast<T>(range.Max), std::numeric_limits<T>::max());
-    }
-    else if constexpr (range.Max == Range::Inf)
-    {
-      return value >= std::max<T>(static_cast<T>(range.Min), std::numeric_limits<T>::min())
-             && value <= std::numeric_limits<T>::max();
-    }
-    else
-    {
-      return value >= std::max<T>(static_cast<T>(range.Min), std::numeric_limits<T>::min())
-             && value <= std::min<T>(static_cast<T>(range.Max), std::numeric_limits<T>::max());
-    }
-  }
-
-  /// @brief Checks if an unsigned integral value is within `range`.
-  template <Range range, UnsignedIntegral T>
-  KRYS_NODISCARD constexpr bool IsWithinRange(T value) noexcept
-  {
-    static_assert(range.Min >= 0);
-
-    if constexpr (range.Max == Range::Inf)
-    {
-      return value >= std::max<T>(static_cast<T>(range.Min), std::numeric_limits<T>::min())
-             && value <= std::numeric_limits<T>::max();
-    }
-    else
-    {
-      return value >= std::max<T>(static_cast<T>(range.Min), std::numeric_limits<T>::min())
-             && value <= std::min<T>(static_cast<T>(range.Max), std::numeric_limits<T>::max());
     }
   }
 }

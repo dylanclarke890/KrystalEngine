@@ -805,29 +805,6 @@ namespace krys::web
     return css::computed::TextAlign::Start;
   }
 
-  template <>
-  struct style::ValueRepresentation<css::computed::TextAlign>
-  {
-    template <typename... F>
-    constexpr decltype(auto) operator()(css::computed::TextAlign value, F &&...f)
-    {
-      auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
-      switch (value)
-      {
-        case css::computed::TextAlign::Start:        return visitor(css::keywords::Start {});
-        case css::computed::TextAlign::End:          return visitor(css::keywords::End {});
-        case css::computed::TextAlign::Left:         return visitor(css::keywords::Left {});
-        case css::computed::TextAlign::Right:        return visitor(css::keywords::Right {});
-        case css::computed::TextAlign::Center:       return visitor(css::keywords::Center {});
-        case css::computed::TextAlign::Justify:      return visitor(css::keywords::Justify {});
-        case css::computed::TextAlign::WebKitLeft:   return visitor(css::keywords::InternalLeft {});
-        case css::computed::TextAlign::WebKitRight:  return visitor(css::keywords::InternalRight {});
-        case css::computed::TextAlign::WebKitCenter: return visitor(css::keywords::InternalCenter {});
-      }
-      krys_unreachable();
-    }
-  };
-
 #define KRYS_MAPPING_TYPE css::computed::TextAlignLast
 #define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
   CASE(Start) CASE(End) CASE(Left) CASE(Right) CASE(Center) CASE(Justify) CASE(Auto)
@@ -923,9 +900,7 @@ namespace krys::web
 
 #undef KRYS_EMIT_TO_VALUE_ID_SWITCH_CASE
 #undef KRYS_EMIT_FROM_VALUE_ID_SWITCH_CASE
-#undef KRYS_EMIT_VALUE_REPRESENTATION_SWITCH_CASE
 #undef KRYS_DEFINE_TO_VALUE_ID_FUNCTION
 #undef KRYS_DEFINE_FROM_VALUE_ID_FUNCTION
-#undef KRYS_DEFINE_VALUE_REPRESENTATION_FUNCTION
 #undef KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 }

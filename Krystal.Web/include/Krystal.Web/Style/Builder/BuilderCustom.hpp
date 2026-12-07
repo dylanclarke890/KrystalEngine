@@ -1033,7 +1033,7 @@ namespace krys::web::style
                                { return ConvertToStyle(number, builderState); });
     // FIXME: The spec says that zoom values of 0 should be treated as 1, not ignored entirely.
     // https://drafts.csswg.org/css-viewport/#valdef-zoom-number
-    if (!IsValueZero(zoom))
+    if (!zoom.IsZero())
     {
       builderState.SetZoom(zoom);
     }

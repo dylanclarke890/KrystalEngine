@@ -60,29 +60,7 @@ namespace krys::web::style
 {
   class BuilderState;
 
-#pragma region ValueRepresentation
-
-  /// @brief All leaf types that want to conform to ValueRepresentation must implement the following:
-  ///
-  /// template<>
-  /// struct krys::web::style::ValueRepresentation<StyleType>
-  /// {
-  ///   template<typename... F>
-  ///   bool operator()(const StyleType&, F&&... f) noexcept;
-  /// };
-  template <typename>
-  struct ValueRepresentation;
-
-  struct ValueRepresentationInvoker
-  {
-    template <typename StyleType, typename... F>
-    KRYS_NODISCARD decltype(auto) operator()(const StyleType &value, F &&...f) const noexcept
-    {
-      return ValueRepresentation<StyleType> {}(value, std::forward<F>(f)...);
-    }
-  };
-
-  constexpr ValueRepresentationInvoker valueRepresentation {};
+#pragma region Type Mapping
 
   /// @brief Types can specialize this and set the value to true to be treated as "non-converting" for css to
   /// style / style to css conversion algorithms. This means the type is identical for both css and style
@@ -472,17 +450,6 @@ namespace krys::web::style
   KRYS_NODISCARD auto ToStyleOnTupleLike(const From &tupleLike, Rest &&...rest) noexcept -> To
   {
     return krys::apply([&](const auto &...x) { return To {ConvertToStyle(x, rest...)...}; }, tupleLike);
-  }
-
-  template <typename To, typename From, typename... Rest>
-  KRYS_NODISCARD auto
-    ToStyleNoConversionDataRequiredOnTupleLike(const From &tupleLike,
-                                               // Passed to each element's conversion, so never forwarded.
-                                               // NOLINTNEXTLINE(cppcoreguidelines-missing-std-forward)
-                                               Rest &&...rest) noexcept -> To
-  {
-    return krys::apply([&](const auto &...x)
-                       { return To {ConvertToStyleNoConversionDataRequired(x, rest...)...}; }, tupleLike);
   }
 
   template <typename CSSType>
@@ -895,16 +862,6 @@ namespace krys::web::style
                    { Serialise(builder, style, alternative, std::forward<Rest>(rest)...); });
   }
 
-  // Constrained for `TreatAsEmptyLike`.
-  template <css::EmptyLike StyleType>
-  struct Serialiser<StyleType>
-  {
-    template <typename... Rest>
-    void operator()(StringBuilder &, const RenderStyle &, const StyleType &, Rest &&...) noexcept
-    {
-    }
-  };
-
   // Constrained for `TreatAsOptionalLike`.
   template <css::OptionalLike StyleType>
   struct Serialiser<StyleType>
@@ -1182,22 +1139,6 @@ namespace krys::web::style
         std::declval<const StyleType &>(), std::declval<const StyleType &>(),
         std::declval<const RenderStyle &>(), std::declval<const RenderStyle &>())
     } -> SameType<bool>;
-  };
-
-  template <typename StyleType>
-  concept HasBlendWithoutRenderStyleAndWithInterpolationContext = requires {
-    {
-      Blending<StyleType> {}.Blend(std::declval<const StyleType &>(), std::declval<const StyleType &>(),
-                                   std::declval<const interpolation::Context &>())
-    } -> SameType<StyleType>;
-  };
-
-  template <typename StyleType>
-  concept HasBlendWithoutRenderStyleAndWithBlendingContext = requires {
-    {
-      Blending<StyleType> {}.Blend(std::declval<const StyleType &>(), std::declval<const StyleType &>(),
-                                   std::declval<const BlendingContext &>())
-    } -> SameType<StyleType>;
   };
 
   template <typename StyleType>
@@ -2120,248 +2061,6 @@ namespace krys::web::style
       }
 
       return {krys::move(result)};
-    }
-  };
-
-#pragma endregion
-
-#pragma region IsZero
-
-  /// @brief All leaf types that want to conform to IsZero must implement the following (or have a member
-  /// function such that the type matches the `HasIsZero` concept):
-  ///
-  /// template<>
-  /// struct krys::web::style::IsZero<StyleType>
-  /// {
-  ///   bool operator()(const StyleType&) noexcept;
-  /// };
-  template <typename>
-  struct IsZero;
-
-  struct IsZeroInvoker
-  {
-    template <typename T>
-    KRYS_NODISCARD bool operator()(const T &value) const noexcept
-    {
-      if constexpr (css::HasIsZero<T>)
-      {
-        return value.IsZero();
-      }
-      else
-      {
-        return IsZero<T> {}(value);
-      }
-    }
-  };
-
-  constexpr IsZeroInvoker IsValueZero {};
-
-  // Constrained for `TreatAsTupleLike`.
-  template <css::TupleLike T>
-  struct IsZero<T>
-  {
-    KRYS_NODISCARD bool operator()(const T &value) noexcept
-    {
-      return krys::apply([&](const auto &...x) { return (IsValueZero(x) && ...); }, value);
-    }
-  };
-
-  // Constrained for `TreatAsVariantLike`.
-  template <css::VariantLike T>
-  struct IsZero<T>
-  {
-    KRYS_NODISCARD bool operator()(const T &value) noexcept
-    {
-      return krys::SwitchOn(value, [&](const auto &alternative) { return IsValueZero(alternative); });
-    }
-  };
-
-#pragma endregion
-
-#pragma region IsKnownZero
-
-  // All leaf types that want to conform to IsKnownZero must implement
-  // the following:
-  //
-  //    template<> struct krys::web::style::IsKnownZero<StyleType> {
-  //        bool operator()(const StyleType&);
-  //    };
-  //
-  // or have a member function such that the type matches the
-  // `HasIsKnownZero` concept.
-
-  template <typename>
-  struct IsKnownZero;
-
-  struct IsKnownZeroInvoker
-  {
-    template <typename T>
-    KRYS_NODISCARD bool operator()(const T &value) const noexcept
-    {
-      if constexpr (css::HasIsKnownZero<T>)
-      {
-        return value.IsKnownZero();
-      }
-      else if constexpr (css::HasIsZero<T>)
-      {
-        return value.IsZero();
-      }
-      else
-      {
-        return IsKnownZero<T> {}(value);
-      }
-    }
-  };
-
-  constexpr IsKnownZeroInvoker IsValueKnownZero {};
-
-  // Constrained for `TreatAsTupleLike`.
-  template <css::TupleLike T>
-  struct IsKnownZero<T>
-  {
-    KRYS_NODISCARD bool operator()(const T &value) noexcept
-    {
-      return krys::apply([&](const auto &...x) { return (IsValueKnownZero(x) && ...); }, value);
-    }
-  };
-
-  // Constrained for `TreatAsVariantLike`.
-  template <css::VariantLike T>
-  struct IsKnownZero<T>
-  {
-    KRYS_NODISCARD bool operator()(const T &value) noexcept
-    {
-      return krys::SwitchOn(value, [&](const auto &alternative) { return IsValueKnownZero(alternative); });
-    }
-  };
-
-#pragma endregion
-
-#pragma region IsEmpty
-
-  /// @brief All leaf types that want to conform to IsEmpty must implement the following (or have a member
-  /// function such that the type matches the `HasIsEmpty` concept):
-  ///
-  /// template<>
-  /// struct krys::web::style::IsEmpty<StyleType>
-  /// {
-  ///   bool operator()(const StyleType&) noexcept;
-  /// };
-  template <typename>
-  struct IsEmpty;
-
-  struct IsEmptyInvoker
-  {
-    template <typename T>
-    KRYS_NODISCARD bool operator()(const T &value) const noexcept
-    {
-      if constexpr (css::HasIsEmpty<T>)
-      {
-        return value.IsEmpty();
-      }
-      else
-      {
-        return IsEmpty<T> {}(value);
-      }
-    }
-  };
-
-  constexpr IsEmptyInvoker IsValueEmpty {};
-
-  // Specialization for `css::SpaceSeparatedSize`.
-  template <typename T>
-  struct IsEmpty<css::SpaceSeparatedSize<T>>
-  {
-    KRYS_NODISCARD bool operator()(const auto &value) noexcept
-    {
-      return IsValueZero(value.Width()) || IsValueZero(value.Height());
-    }
-  };
-
-  // Specialization for `css::MinimallySerialisingSpaceSeparatedPoint`.
-  template <typename T>
-  struct IsEmpty<css::MinimallySerialisingSpaceSeparatedPoint<T>>
-  {
-    KRYS_NODISCARD bool operator()(const auto &value) noexcept
-    {
-      return IsValueZero(value.x()) || IsValueZero(value.y());
-    }
-  };
-
-  // Specialization for `css::MinimallySerialisingSpaceSeparatedSize`.
-  template <typename T>
-  struct IsEmpty<css::MinimallySerialisingSpaceSeparatedSize<T>>
-  {
-    KRYS_NODISCARD bool operator()(const auto &value) noexcept
-    {
-      return IsValueZero(value.Width()) || IsValueZero(value.Height());
-    }
-  };
-
-#pragma endregion
-
-#pragma region IsKnownEmpty
-
-  /// @brief All leaf types that want to conform to IsKnownEmpty must implement the following (or have a
-  /// member function such that the type matches the `HasIsKnownEmpty` concept):
-  ///
-  /// template<>
-  /// struct krys::web::style::IsKnownEmpty<StyleType>
-  /// {
-  ///   bool operator()(const StyleType&) noexcept;
-  /// };
-  template <typename>
-  struct IsKnownEmpty;
-
-  struct IsKnownEmptyInvoker
-  {
-    template <typename T>
-    KRYS_NODISCARD bool operator()(const T &value) const noexcept
-    {
-      if constexpr (css::HasIsKnownEmpty<T>)
-      {
-        return value.IsKnownEmpty();
-      }
-      else if constexpr (css::HasIsEmpty<T>)
-      {
-        return value.IsEmpty();
-      }
-      else
-      {
-        return IsKnownEmpty<T> {}(value);
-      }
-    }
-  };
-
-  constexpr IsKnownEmptyInvoker IsValueKnownEmpty {};
-
-  // Specialization for `css::SpaceSeparatedSize`.
-  template <typename T>
-  struct IsKnownEmpty<css::SpaceSeparatedSize<T>>
-  {
-    KRYS_NODISCARD bool operator()(const auto &value) noexcept
-    {
-      return IsValueKnownZero(value.Width()) || IsValueKnownZero(value.Height());
-    }
-  };
-
-  // Specialization for `css::MinimallySerialisingSpaceSeparatedPoint`.
-  template <typename T>
-  struct IsKnownEmpty<css::MinimallySerialisingSpaceSeparatedPoint<T>>
-  {
-    KRYS_NODISCARD bool operator()(const auto &value) noexcept
-    {
-      return IsValueKnownZero(value.x()) || IsValueKnownZero(value.y());
-    }
-  };
-
-  // Specialization for `css::MinimallySerialisingSpaceSeparatedSize`.
-  template <typename T>
-  struct IsKnownEmpty<css::MinimallySerialisingSpaceSeparatedSize<T>>
-  {
-    KRYS_NODISCARD bool operator()(const auto &value) noexcept
-    {
-      return IsValueKnownZero(value.Width()) || IsValueKnownZero(value.Height());
     }
   };
 

@@ -53,15 +53,15 @@ namespace krys::web::css::computed
       },
       [&](const DynamicRangeLimitMixFunction &innerMix)
       {
-        if (!style::IsValueZero(innerMix->Standard))
+        if (!innerMix->Standard.IsZero())
         {
           addingTo->Standard.Value += mixPercentage.Value * (innerMix->Standard.Value / 100.0);
         }
-        if (!style::IsValueZero(innerMix->Constrained))
+        if (!innerMix->Constrained.IsZero())
         {
           addingTo->Constrained.Value += mixPercentage.Value * (innerMix->Constrained.Value / 100.0);
         }
-        if (!style::IsValueZero(innerMix->NoLimit))
+        if (!innerMix->NoLimit.IsZero())
         {
           addingTo->NoLimit.Value += mixPercentage.Value * (innerMix->NoLimit.Value / 100.0);
         }
@@ -77,17 +77,17 @@ namespace krys::web::style
     const css::computed::DynamicRangeLimitMixFunction &mix, const RenderStyle &style) noexcept
   {
     css::specified::DynamicRangeLimitMixFunction result;
-    if (!style::IsValueZero(mix.Parameters.Standard))
+    if (!mix.Parameters.Standard.IsZero())
     {
       result->Parameters.Value.emplace_back(css::specified::DynamicRangeLimit {css::keywords::Standard {}},
                                             ConvertToCSS(mix.Parameters.Standard, style));
     }
-    if (!style::IsValueZero(mix.Parameters.Constrained))
+    if (!mix.Parameters.Constrained.IsZero())
     {
       result->Parameters.Value.emplace_back(css::specified::DynamicRangeLimit {css::keywords::Constrained {}},
                                             ConvertToCSS(mix.Parameters.Constrained, style));
     }
-    if (!style::IsValueZero(mix.Parameters.NoLimit))
+    if (!mix.Parameters.NoLimit.IsZero())
     {
       result->Parameters.Value.emplace_back(css::specified::DynamicRangeLimit {css::keywords::NoLimit {}},
                                             ConvertToCSS(mix.Parameters.NoLimit, style));

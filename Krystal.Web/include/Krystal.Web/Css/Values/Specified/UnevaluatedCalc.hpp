@@ -91,8 +91,6 @@ namespace krys::web::css::specified
       return *_calc;
     }
 
-    KRYS_NODISCARD calc::Value &LeakRef() noexcept;
-
     KRYS_NODISCARD bool RequiresConversionData() const noexcept;
 
     void SerialisationForCss(StringBuilder &) const noexcept;

@@ -26,27 +26,16 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordValueRepresentationNeeded.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::style
 {
-  template <css::EnumWithoutValueRepresentation T>
+  template <IsEnum T>
   struct Serialiser<T>
   {
     void operator()(StringBuilder &builder, const RenderStyle &, T value) noexcept
     {
       builder.Append(css::ToLower(ToValueId(value)));
-    }
-  };
-
-  template <css::EnumWithValueRepresentation T>
-  struct Serialiser<T>
-  {
-    void operator()(StringBuilder &builder, const RenderStyle &style, const T &value) noexcept
-    {
-      return valueRepresentation(value,
-                                 [&](const auto &alternative) { Serialise(builder, style, alternative); });
     }
   };
 }

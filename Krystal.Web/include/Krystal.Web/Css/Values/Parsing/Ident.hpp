@@ -59,17 +59,6 @@ namespace krys::web::css::parse_property
     }
   }
 
-  KRYS_NODISCARD inline Maybe<ValueId> ConsumeIdentRangeRaw(TokenRange &tokens, ValueId lower,
-                                                            ValueId upper) noexcept
-  {
-    if (tokens.Peek().ValueId() < lower || tokens.Peek().ValueId() > upper)
-    {
-      return null;
-    }
-
-    return ConsumeIdentRaw(tokens);
-  }
-
   template <typename... EmptyBaseCase>
   KRYS_NODISCARD bool IdentMatches(ValueId valueId) noexcept
   {

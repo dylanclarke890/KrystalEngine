@@ -160,62 +160,6 @@ namespace krys::web::css
     }
   };
 
-  /// @brief Checks if casting `other` to unit type `T` is a valid cast.
-  template <UnitEnum T, UnitEnum U>
-  KRYS_NODISCARD constexpr bool IsUnit(U other) noexcept
-  {
-    if constexpr (SameType<T, U> || NestedUnitEnumOf<U, T>)
-    {
-      return true;
-    }
-    else if constexpr (NestedUnitEnumOf<T, U>)
-    {
-      return UnitTraits<U>::template Is<T>(other);
-    }
-  }
-
-  /// @brief Allows identity casts, upcasts or downcasts of a unit type.
-  template <UnitEnum T, UnitEnum U>
-  KRYS_NODISCARD constexpr T UnitCast(U other) noexcept
-  {
-    if constexpr (SameType<T, U>)
-    {
-      return other;
-    }
-    else if constexpr (NestedUnitEnumOf<U, T>)
-    {
-      return UnitTraits<T>::Upcast(other);
-    }
-    else if constexpr (NestedUnitEnumOf<T, U>)
-    {
-      krys_assert(IsUnit<T>(other));
-      return UnitTraits<U>::template Downcast<T>(other);
-    }
-  }
-
-  /// @brief Allows casting UP from a unit type to a composite unit type that includes it.
-  /// `AnglePercentageUnit::Deg` == UnitUpcast<AnglePercentageUnit>(AngleUnit::Deg)
-  template <UnitEnum T, UnitEnum U>
-  KRYS_NODISCARD constexpr Maybe<T> DynamicUnitCast(U other) noexcept
-  {
-    if constexpr (SameType<T, U>)
-    {
-      return other;
-    }
-    else if constexpr (NestedUnitEnumOf<U, T>)
-    {
-      return UnitTraits<T>::Upcast(other);
-    }
-    else if constexpr (NestedUnitEnumOf<T, U>)
-    {
-      if (!IsUnit<T>(other))
-      {
-        return {};
-      }
-      return UnitTraits<U>::template Downcast<T>(other);
-    }
-  }
-
   /// @brief Allows casting UP from a unit type to a composite unit type that includes it.
   /// `AnglePercentageUnit::Deg` == UnitUpcast<AnglePercentageUnit>(AngleUnit::Deg)
   template <UnitEnum T, UnitEnum U>
@@ -223,31 +167,6 @@ namespace krys::web::css
   KRYS_NODISCARD constexpr T UnitUpcast(U other) noexcept
   {
     return UnitTraits<T>::Upcast(other);
-  }
-
-  /// @brief Allows casting DOWN from a composite unit type to one of the unit types it includes.
-  /// `AngleUnit::Deg` == UnitDowncast<AngleUnit>(AnglePercentageUnit::Deg)
-  /// assert   == UnitDowncast<AngleUnit>(AnglePercentageUnit::Percentage)
-  template <UnitEnum T, UnitEnum U>
-  requires NestedUnitEnumOf<T, U>
-  KRYS_NODISCARD constexpr T UnitDowncast(U other) noexcept
-  {
-    krys_assert(IsUnit<T>(other));
-    return UnitTraits<U>::template Downcast<T>(other);
-  }
-
-  /// @brief Allows conditional casting DOWN from a composite unit type to one of the unit types it includes.
-  /// `AngleUnit::Deg` == DynamicUnitDowncast<AngleUnit>(AnglePercentageUnit::Deg)
-  /// `Maybe`   == DynamicUnitDowncast<AngleUnit>(AnglePercentageUnit::Percentage)
-  template <UnitEnum T, UnitEnum U>
-  requires NestedUnitEnumOf<T, U>
-  KRYS_NODISCARD constexpr Maybe<T> DynamicUnitDowncast(U other) noexcept
-  {
-    if (!IsUnit<T>(other))
-    {
-      return {};
-    }
-    return UnitTraits<U>::template Downcast<T>(other);
   }
 
   template <CompositeUnitEnum U, typename... F>
@@ -428,11 +347,6 @@ namespace krys::web::css
     constexpr static auto Category = css::Category::Percentage;
 
     KRYS_NODISCARD consteval static bool IsValidRangeForCategory(Range) noexcept
-    {
-      return true;
-    }
-
-    KRYS_NODISCARD consteval static bool IsValidRangeForUnitType(Range) noexcept
     {
       return true;
     }
@@ -797,19 +711,6 @@ namespace krys::web::css
     }
 
     template <UnitEnum E>
-    KRYS_NODISCARD constexpr static bool Is(AnglePercentageUnit unit) noexcept
-    {
-      if constexpr (SameType<E, AngleUnit>)
-      {
-        return unit != AnglePercentageUnit::Percentage;
-      }
-      else if constexpr (SameType<E, PercentageUnit>)
-      {
-        return unit == AnglePercentageUnit::Percentage;
-      }
-    }
-
-    template <UnitEnum E>
     KRYS_NODISCARD constexpr static E Downcast(AnglePercentageUnit unit) noexcept
     {
       if constexpr (SameType<E, AngleUnit>)
@@ -942,19 +843,6 @@ namespace krys::web::css
       else if constexpr (SameType<E, PercentageUnit>)
       {
         return LengthPercentageUnit::Percentage;
-      }
-    }
-
-    template <UnitEnum E>
-    KRYS_NODISCARD constexpr static bool Is(LengthPercentageUnit unit) noexcept
-    {
-      if constexpr (SameType<E, LengthUnit>)
-      {
-        return unit != LengthPercentageUnit::Percentage;
-      }
-      else if constexpr (SameType<E, PercentageUnit>)
-      {
-        return unit == LengthPercentageUnit::Percentage;
       }
     }
 

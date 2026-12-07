@@ -11,27 +11,6 @@ namespace krys::web::style::tests
 
   namespace
   {
-    // Has only `IsZero`, so `IsValueKnownZero` falls back to it.
-    struct OnlyIsZero
-    {
-      bool Zero {false};
-
-      KRYS_NODISCARD bool IsZero() const noexcept
-      {
-        return Zero;
-      }
-    };
-
-    struct HasEmpty
-    {
-      bool Empty {false};
-
-      KRYS_NODISCARD bool IsEmpty() const noexcept
-      {
-        return Empty;
-      }
-    };
-
     constexpr css::NoConversionDataRequiredTag NoConversionData {};
   }
 
@@ -109,32 +88,6 @@ namespace krys::web::style::tests
 
     CHECK(Blend(css::keywords::Auto {}, css::keywords::Auto {}, BlendingContext(0.5))
           == css::keywords::Auto {});
-  }
-
-  TEST_CASE("Style Types: zero and empty invokers", "[Style][Types]")
-  {
-    CHECK(IsValueZero(css::computed::Number<> {0}));
-    CHECK_FALSE(IsValueZero(css::computed::Number<> {1}));
-    CHECK(IsValueKnownZero(css::computed::Number<> {0}));
-    CHECK(IsValueZero(css::SpaceSeparatedSize<css::computed::Number<>> {css::computed::Number<> {0},
-                                                                        css::computed::Number<> {0}}));
-    CHECK_FALSE(IsValueZero(css::SpaceSeparatedSize<css::computed::Number<>> {css::computed::Number<> {0},
-                                                                              css::computed::Number<> {1}}));
-    CHECK(IsValueZero(
-      Variant<css::computed::Number<>, css::computed::Percentage<>> {css::computed::Percentage<> {0}}));
-
-    // Types with only `IsZero` report it as known zero.
-    CHECK(IsValueKnownZero(OnlyIsZero {true}));
-    CHECK_FALSE(IsValueKnownZero(OnlyIsZero {false}));
-
-    CHECK(IsValueEmpty(css::SpaceSeparatedSize<css::computed::Number<>> {css::computed::Number<> {0},
-                                                                         css::computed::Number<> {1}}));
-    CHECK_FALSE(IsValueEmpty(css::SpaceSeparatedSize<css::computed::Number<>> {css::computed::Number<> {2},
-                                                                               css::computed::Number<> {1}}));
-    CHECK(IsValueKnownEmpty(css::SpaceSeparatedSize<css::computed::Number<>> {css::computed::Number<> {2},
-                                                                              css::computed::Number<> {0}}));
-    CHECK(IsValueKnownEmpty(HasEmpty {true}));
-    CHECK_FALSE(IsValueKnownEmpty(HasEmpty {false}));
   }
 
   TEST_CASE("Style Types: evaluation through wrappers", "[Style][Types]")

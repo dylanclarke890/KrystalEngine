@@ -224,32 +224,6 @@ namespace krys::web::css::tests
     CHECK_FALSE(IsFontIndependentLength(UnitType::em));
   }
 
-  TEST_CASE("IsViewportPercentageLength", "[CSS][Units]")
-  {
-    for (auto unit :
-         {UnitType::vw, UnitType::vh, UnitType::vmin, UnitType::vmax, UnitType::vb, UnitType::vi,
-          UnitType::svw, UnitType::svi, UnitType::lvw, UnitType::lvi, UnitType::dvw, UnitType::dvi})
-    {
-      INFO(static_cast<int>(unit));
-      CHECK(IsViewportPercentageLength(unit));
-    }
-
-    CHECK_FALSE(IsViewportPercentageLength(UnitType::cqw));
-    CHECK_FALSE(IsViewportPercentageLength(UnitType::Percentage));
-  }
-
-  TEST_CASE("IsContainerPercentageLength", "[CSS][Units]")
-  {
-    for (auto unit :
-         {UnitType::cqw, UnitType::cqh, UnitType::cqi, UnitType::cqb, UnitType::cqmin, UnitType::cqmax})
-    {
-      INFO(static_cast<int>(unit));
-      CHECK(IsContainerPercentageLength(unit));
-    }
-
-    CHECK_FALSE(IsContainerPercentageLength(UnitType::vw));
-  }
-
   TEST_CASE("ConvertUnit", "[CSS][Units]")
   {
     constexpr double pi = std::numbers::pi;
@@ -277,25 +251,5 @@ namespace krys::web::css::tests
     CHECK_FALSE(ConvertUnit(1.0, UnitType::deg, UnitType::s));
     CHECK_FALSE(ConvertUnit(1.0, UnitType::em, UnitType::px));
     CHECK_FALSE(ConvertUnit(1.0, UnitType::Number, UnitType::Percentage));
-  }
-
-  TEST_CASE("ConvertUnitOrNumber", "[CSS][Units]")
-  {
-    CHECK(*ConvertUnitOrNumber(1.0, UnitType::in, UnitType::px) == Catch::Approx(96.0));
-    // A number is in the canonical unit of the other side.
-    CHECK(*ConvertUnitOrNumber(1.0, UnitType::in, UnitType::Number) == Catch::Approx(96.0));
-    CHECK(*ConvertUnitOrNumber(96.0, UnitType::Number, UnitType::in) == Catch::Approx(1.0));
-    CHECK(*ConvertUnitOrNumber(0.5, UnitType::turn, UnitType::Number) == Catch::Approx(180.0));
-    CHECK(ConvertUnitOrNumber(3.0, UnitType::Integer, UnitType::Number) == 3.0);
-    CHECK(ConvertUnitOrNumber(2.0, UnitType::fr, UnitType::Number) == 2.0);
-
-    // Numbers and percentages don't convert, nor do relative lengths and unrelated quantities.
-    CHECK_FALSE(ConvertUnitOrNumber(1.0, UnitType::Number, UnitType::Percentage));
-    CHECK_FALSE(ConvertUnitOrNumber(1.0, UnitType::Percentage, UnitType::Number));
-    CHECK_FALSE(ConvertUnitOrNumber(1.0, UnitType::em, UnitType::Number));
-    CHECK_FALSE(ConvertUnitOrNumber(1.0, UnitType::Number, UnitType::vw));
-    CHECK_FALSE(ConvertUnitOrNumber(1.0, UnitType::em, UnitType::rem));
-    CHECK_FALSE(ConvertUnitOrNumber(1.0, UnitType::deg, UnitType::px));
-    CHECK_FALSE(ConvertUnitOrNumber(1.0, UnitType::Unknown, UnitType::px));
   }
 }

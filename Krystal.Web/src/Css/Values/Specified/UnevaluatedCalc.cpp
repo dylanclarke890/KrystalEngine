@@ -56,11 +56,6 @@ namespace krys::web::css::specified
 
   UnevaluatedCalcBase::~UnevaluatedCalcBase() noexcept = default;
 
-  calc::Value &UnevaluatedCalcBase::LeakRef() noexcept
-  {
-    return *_calc.release();
-  }
-
   bool UnevaluatedCalcBase::Equal(const UnevaluatedCalcBase &other) const noexcept
   {
     return _calc->Equals(*other._calc);
