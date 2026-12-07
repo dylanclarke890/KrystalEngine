@@ -24,13 +24,16 @@
  */
 
 #include "Krystal.Web/Css/Modules/Box/BoxParsing.hpp"
+#include "Krystal.Web/Css/Modules/Box/Specified/MarginEdge.hpp"
 #include "Krystal.Web/Css/Modules/Box/Specified/MarginTrim.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/LengthPercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/PropertyParserOptions.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
@@ -39,6 +42,17 @@
 
 namespace krys::web::css::parse_property
 {
+  RefPtr<Value> ConsumeMarginEdge(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::MarginEdge;
+    auto edge = MetaConsumer<keywords::Auto, css::specified::LengthPercentage<AllUnzoomed>>::Consume(
+      tokens, state, {},
+      {.AnchorSizePolicy = AllowAnchorSize(true), .UnitlessZeroLength = AllowUnitlessZero(true)},
+      [](auto value) -> RefPtr<Value>
+      { return TypedValue<MarginEdge>::Create(MarginEdge {krys::move(value)}); });
+    return edge ? *edge : nullptr;
+  }
+
   RefPtr<Value> ConsumeMarginTrim(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <'margin-trim'> = none | [ block || inline ] | [ block-start || inline-start || block-end || inline-end

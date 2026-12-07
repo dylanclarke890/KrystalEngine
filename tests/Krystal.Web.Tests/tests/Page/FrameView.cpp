@@ -290,6 +290,32 @@ namespace krys::web::tests
       fixture.Frame->SetTextZoomFactor(1.5f);
       CHECK(fixture.Rendered(u8"f").UsedZoom() == 1);
       CHECK(fixture.Rendered(u8"f").ComputedFontSize() == 24);
+
+      // Margins in font-relative units grow with the text, and those in absolute ones don't; parsed (typed)
+      // and script-like (primitive) lengths alike.
+      auto &typed = Downcast<StyledElement>(fixture.ById(u8"f"));
+      auto &primitive = Downcast<StyledElement>(fixture.ById(u8"m"));
+      REQUIRE_FALSE(typed.SetAttribute(u8"style", u8"margin-left: 2em; margin-right: 10px").HasException());
+      (void)primitive.SetInlineStyleProperty(css::PropertyId::MarginLeft, 2, css::UnitType::em);
+      (void)primitive.SetInlineStyleProperty(css::PropertyId::MarginRight, 10, css::UnitType::px);
+      document.UpdateStyleIfNeeded();
+      auto margin = [&](DOMStringView id, auto edge)
+      {
+        auto &style = fixture.Rendered(id);
+        return FrameViewFixture::Serialised(style, edge(style));
+      };
+      auto left = [](const RenderStyle &style)
+      {
+        return style.MarginLeft();
+      };
+      auto right = [](const RenderStyle &style)
+      {
+        return style.MarginRight();
+      };
+      CHECK(margin(u8"f", left) == margin(u8"m", left));
+      CHECK(margin(u8"f", left) == "48px");
+      CHECK(margin(u8"f", right) == "10px");
+      CHECK(margin(u8"m", right) == "10px");
     }
   }
 

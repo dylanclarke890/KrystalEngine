@@ -5321,7 +5321,10 @@
           "name": "margin",
           "resolver": "block-end"
         },
-        "parser-grammar": "<margin-logical>"
+        "parser-function": "ConsumeMarginEdge",
+        "parser-grammar": "auto | <length-percentage anchor-size=allowed>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-logical-props",
@@ -5337,7 +5340,10 @@
           "name": "margin",
           "resolver": "block-start"
         },
-        "parser-grammar": "<margin-logical>"
+        "parser-function": "ConsumeMarginEdge",
+        "parser-grammar": "auto | <length-percentage anchor-size=allowed>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-logical-props",
@@ -5363,7 +5369,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MarginEdge",
-        "parser-grammar": "<length-percentage anchor-size=allowed> | auto"
+        "parser-function": "ConsumeMarginEdge",
+        "parser-grammar": "<length-percentage anchor-size=allowed> | auto",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-box-4",
@@ -5393,7 +5402,10 @@
           "name": "margin",
           "resolver": "inline-end"
         },
-        "parser-grammar": "<margin-logical>"
+        "parser-function": "ConsumeMarginEdge",
+        "parser-grammar": "auto | <length-percentage anchor-size=allowed>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-logical-props",
@@ -5410,7 +5422,10 @@
           "name": "margin",
           "resolver": "inline-start"
         },
-        "parser-grammar": "<margin-logical>"
+        "parser-function": "ConsumeMarginEdge",
+        "parser-grammar": "auto | <length-percentage anchor-size=allowed>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-logical-props",
@@ -5436,7 +5451,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MarginEdge",
-        "parser-grammar": "<length-percentage anchor-size=allowed> | auto"
+        "parser-function": "ConsumeMarginEdge",
+        "parser-grammar": "<length-percentage anchor-size=allowed> | auto",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-box-4",
@@ -5462,7 +5480,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MarginEdge",
-        "parser-grammar": "<length-percentage anchor-size=allowed> | auto"
+        "parser-function": "ConsumeMarginEdge",
+        "parser-grammar": "<length-percentage anchor-size=allowed> | auto",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-box-4",
@@ -5488,7 +5509,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MarginEdge",
-        "parser-grammar": "<length-percentage anchor-size=allowed> | auto"
+        "parser-function": "ConsumeMarginEdge",
+        "parser-grammar": "<length-percentage anchor-size=allowed> | auto",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-box-4",
@@ -12250,13 +12274,6 @@
         "module": "css-ui",
         "url": "https://drafts.csswg.org/css-ui-4/#typedef-outline-line-style",
         "comment": "Defined in prose as '<outline-line-style> accepts the same values as <line-style> (CSS Backgrounds 3 § 3.2 Line Patterns: the border-style properties) with the same meaning, except that hidden is not a legal outline style.'"
-      }
-    },
-    "<margin-logical>": {
-      "grammar": "auto | <length-percentage anchor-size=allowed>",
-      "specification": {
-        "module": "css-logical-props",
-        "url": "https://www.w3.org/TR/css-logical/#margin-properties"
       }
     },
     "<palette-identifier>": {

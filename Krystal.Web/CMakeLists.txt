@@ -456,6 +456,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Box/Computed/Margin.hpp
   include/Krystal.Web/Css/Modules/Box/Computed/MarginTrim.hpp
   include/Krystal.Web/Css/Modules/Box/Computed/Padding.hpp
+  include/Krystal.Web/Css/Modules/Box/Specified/MarginEdge.hpp
   include/Krystal.Web/Css/Modules/Box/Specified/MarginTrim.hpp
   include/Krystal.Web/Css/Modules/Break/BreakParsing.hpp
   include/Krystal.Web/Css/Modules/Break/Computed/BoxDecorationBreak.hpp
@@ -1589,7 +1590,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/PointerEvents/PointerEventsParsing.cpp
   src/Css/Modules/PointerEvents/Specified/TouchAction.cpp
   src/Css/Modules/Position/PositionParsing.cpp
-  src/Css/Modules/Position/Specified/InsetEdge.cpp
   src/Css/Modules/PropertiesValuesApi/CSSPropertyRule.cpp
   src/Css/Modules/PropertiesValuesApi/CustomPropertyRegistry.cpp
   src/Css/Modules/PropertiesValuesApi/CustomPropertySyntax.cpp

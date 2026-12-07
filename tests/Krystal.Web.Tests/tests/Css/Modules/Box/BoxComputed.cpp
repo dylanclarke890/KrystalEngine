@@ -1,8 +1,10 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/StylePropertiesTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/Box/Computed/Margin.hpp"
 #include "Krystal.Web/Css/Modules/Box/Computed/MarginTrim.hpp"
 #include "Krystal.Web/Css/Modules/Box/Computed/Padding.hpp"
+#include "Krystal.Web/Css/Modules/Position/Computed/Inset.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
@@ -45,6 +47,38 @@ namespace krys::web::style::tests
       auto quirky = ConvertCSSValueToStyle<css::computed::MarginEdge>(
         *State, *css::PrimitiveValue::Create(1, css::UnitType::QuirkyEm));
       CHECK(quirky.HasQuirk());
+
+      // The same from the user agent style sheet's syntax, which parses into a typed value.
+      auto declarations = css::tests::ParseDeclarations(
+        u8"margin-top: 1__qem; margin-bottom: 1em; margin-left: auto", css::ParserMode::UASheet);
+      auto convert = [&](PropertyId property)
+      {
+        auto value = declarations->GetPropertyCSSValue(property);
+        REQUIRE(value);
+        CHECK(value->Type() == css::ValueType::Typed);
+        return ConvertCSSValueToStyle<css::computed::MarginEdge>(*State, *value);
+      };
+      auto typedQuirky = convert(PropertyId::MarginTop);
+      CHECK(typedQuirky == quirky);
+      CHECK(typedQuirky.HasQuirk());
+      CHECK_FALSE(convert(PropertyId::MarginBottom).HasQuirk());
+      CHECK(convert(PropertyId::MarginLeft).IsAuto());
+    }
+
+    SECTION("Typed and primitive lengths compute alike")
+    {
+      for (auto [number, unit, text] :
+           {std::tuple {12.0, css::UnitType::px, u8"12px"}, std::tuple {2.0, css::UnitType::em, u8"2em"},
+            std::tuple {30.0, css::UnitType::Percentage, u8"30%"},
+            std::tuple {1e12, css::UnitType::px, u8"1000000000000px"},
+            std::tuple {-1e12, css::UnitType::px, u8"-1000000000000px"}})
+      {
+        auto primitive = css::PrimitiveValue::Create(number, unit);
+        CHECK(Convert<css::computed::MarginEdge>(PropertyId::MarginTop, text)
+              == ConvertCSSValueToStyle<css::computed::MarginEdge>(*State, *primitive));
+        CHECK(Convert<css::computed::InsetEdge>(PropertyId::Top, text)
+              == ConvertCSSValueToStyle<css::computed::InsetEdge>(*State, *primitive));
+      }
     }
 
     SECTION("A non-primitive value is invalid at computed-value time")

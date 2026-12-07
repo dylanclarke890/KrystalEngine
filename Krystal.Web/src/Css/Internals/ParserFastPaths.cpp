@@ -32,6 +32,7 @@
 #include "Krystal.Colour/NamedColours.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Modules/Box/Specified/MarginEdge.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorDescriptors.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
@@ -892,6 +893,17 @@ namespace krys::web::css
         case PropertyId::Top:
         {
           return create(std::type_identity<css::specified::InsetEdge> {});
+        }
+        case PropertyId::MarginBlockEnd:
+        case PropertyId::MarginBlockStart:
+        case PropertyId::MarginBottom:
+        case PropertyId::MarginInlineEnd:
+        case PropertyId::MarginInlineStart:
+        case PropertyId::MarginLeft:
+        case PropertyId::MarginRight:
+        case PropertyId::MarginTop:
+        {
+          return create(std::type_identity<css::specified::MarginEdge> {});
         }
         case PropertyId::PaddingBlockEnd:
         case PropertyId::PaddingBlockStart:

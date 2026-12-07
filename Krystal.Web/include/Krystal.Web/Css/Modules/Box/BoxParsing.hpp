@@ -35,6 +35,10 @@ namespace krys::web::css
 
   namespace parse_property
   {
+    // <'margin-top'> = <length-percentage> | auto, and anchor-size() in its calculations.
+    // https://drafts.csswg.org/css-box/#margin-physical
+    KRYS_NODISCARD RefPtr<Value> ConsumeMarginEdge(TokenRange &tokens, PropertyParserState &state) noexcept;
+
     /// @grammar <'margin-trim'>
     /// @see https://drafts.csswg.org/css-box/#margin-trim
     // https://drafts.csswg.org/css-box/#margin-trim

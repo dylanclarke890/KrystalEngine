@@ -26,17 +26,71 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
+#include "Krystal.Web/Css/Modules/Box/Specified/MarginEdge.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
+  /// @brief Margins in font-relative units grow with the text zoom, and those in absolute ones don't.
+  KRYS_NODISCARD static css::ToLengthConversionData
+    MarginConversionData(BuilderState &state, bool isFontIndependentLength) noexcept
+  {
+    if (state.UseSVGZoomRulesForLength())
+    {
+      return state.CssToLengthConversionData().CopyWithAdjustedZoom(1.0f);
+    }
+
+    auto usedZoom = 1.0f;
+    if (!isFontIndependentLength)
+    {
+      usedZoom = state.ZoomWithTextZoomFactor();
+    }
+    else if (!EvaluationTimeZoomEnabled(state))
+    {
+      usedZoom = state.Style().UsedZoom();
+    }
+    return state.CssToLengthConversionData().CopyWithAdjustedZoom(
+      usedZoom, css::computed::MarginEdge::Fixed::Range.ZoomOptions);
+  }
+
   css::computed::MarginEdge
     CSSValueConversion<css::computed::MarginEdge>::operator()(BuilderState &state,
                                                               const css::Value &value) noexcept
   {
+    using css::computed::MarginEdge;
+    using Specified = css::specified::MarginEdge;
+    using SpecifiedNumeric = MarginEdge::Specified::CSS;
+    if (const auto *typed = DynamicDowncast<css::TypedValue<Specified>>(value))
+    {
+      return krys::SwitchOn(
+        typed->Get(),
+        [&](const Specified::Raw &raw) -> MarginEdge
+        {
+          auto conversionData =
+            MarginConversionData(state, css::IsFontIndependentLength(css::ToUnitType(raw.Unit)));
+          auto computed = ConvertToStyle(SpecifiedNumeric {raw}, conversionData);
+          if (raw.Unit == css::LengthUnit::QuirkyEm)
+          {
+            return krys::SwitchOn(
+              computed, [](const MarginEdge::Fixed &fixed) { return MarginEdge {fixed, true}; },
+              [](const auto &other) { return MarginEdge {other}; });
+          }
+          return MarginEdge {computed};
+        },
+        [&](const Specified::Calc &calc) -> MarginEdge
+        {
+          auto primitiveValue = value.AsPrimitive();
+          return MarginEdge {ConvertToStyle(
+            SpecifiedNumeric {calc}, MarginConversionData(state, primitiveValue->IsFontIndependentLength()))};
+        },
+        [](css::keywords::Auto keyword) -> MarginEdge { return keyword; });
+    }
+
     auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
     if (!primitiveValue)
     {
@@ -54,28 +108,7 @@ namespace krys::web::style
       return css::keywords::Auto {};
     }
 
-    auto cssToLengthConversionDataWithTextZoomFactorIfNeeded =
-      [](BuilderState &state, bool isFontIndependentUnit) -> css::ToLengthConversionData
-    {
-      auto usedZoom = 1.0f;
-
-      if (isFontIndependentUnit)
-      {
-        usedZoom = EvaluationTimeZoomEnabled(state) ? 1.0f : state.Style().UsedZoom();
-      }
-      else
-      {
-        usedZoom = state.ZoomWithTextZoomFactor();
-      }
-
-      return state.CssToLengthConversionData().CopyWithAdjustedZoom(
-        usedZoom, css::computed::MarginEdge::Fixed::Range.ZoomOptions);
-    };
-
-    auto conversionData = state.UseSVGZoomRulesForLength()
-                            ? state.CssToLengthConversionData().CopyWithAdjustedZoom(1.0f)
-                            : cssToLengthConversionDataWithTextZoomFactorIfNeeded(
-                                state, primitiveValue.IsFontIndependentLength());
+    auto conversionData = MarginConversionData(state, primitiveValue.IsFontIndependentLength());
 
     if (primitiveValue.IsLength())
     {
