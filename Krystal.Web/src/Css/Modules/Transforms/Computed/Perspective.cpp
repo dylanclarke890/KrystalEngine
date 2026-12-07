@@ -24,57 +24,10 @@
 
 #include "Krystal.Web/Css/Modules/Transforms/Computed/Perspective.hpp"
 
-#include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-  css::computed::Perspective
-    CSSValueConversion<css::computed::Perspective>::operator()(BuilderState &state,
-                                                               const css::Value &value) noexcept
-  {
-    auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
-    {
-      return css::keywords::None {};
-    }
-
-    if (primitiveValue->ValueId() == css::ValueId::None)
-    {
-      return css::keywords::None {};
-    }
-
-    auto &conversionData = state.CssToLengthConversionData();
-
-    // NOTE: The isNumber() case below is only possible due to the `-webkit-perspective` legacy shorthand
-    // which extends the grammar to `<'perspective'> | <number [0,inf]>`.
-
-    float perspective = -1;
-    if (primitiveValue->IsLength())
-    {
-      perspective = primitiveValue->ResolveAsLength<float>(conversionData);
-    }
-    else if (primitiveValue->IsNumber())
-    {
-      perspective = primitiveValue->ResolveAsNumber<float>(conversionData) * conversionData.Zoom();
-    }
-    else
-    {
-      krys_debug_assert_msg(false, "Unreachable");
-    }
-
-    // FIXME: This should probably clamp to 0, like other numeric values would, rather than return
-    // css::keywords::None.
-    if (perspective < 0)
-    {
-      return css::keywords::None {};
-    }
-
-    return css::computed::Perspective::Length {perspective};
-  }
-
   // MARK: - Blending
   bool Blending<css::computed::Perspective>::CanBlend(const css::computed::Perspective &from,
                                                       const css::computed::Perspective &to) noexcept

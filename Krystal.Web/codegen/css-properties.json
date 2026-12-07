@@ -323,8 +323,10 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::BlockStepSize",
+        "parser-function": "ConsumePrimitiveLengthOrKeyword<keywords::None>",
         "parser-grammar": "none | <length [0,inf]>",
-        "parser-exported": true
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-rhythm",
@@ -6596,7 +6598,10 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::Length<>",
-        "parser-grammar": "<length>"
+        "parser-function": "ConsumePrimitiveLength",
+        "parser-grammar": "<length>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-ui",
@@ -8987,8 +8992,10 @@
         ],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::ColumnWidth",
+        "parser-function": "ConsumePrimitiveLengthOrKeyword<keywords::Auto>",
         "parser-grammar": "auto | <length [0,inf]>",
-        "parser-exported": true
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-multicol",
@@ -9975,8 +9982,10 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Perspective",
+        "parser-function": "ConsumePrimitiveLengthOrKeyword<keywords::None>",
         "parser-grammar": "none | <length [0,inf]>",
-        "parser-exported": true
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-transforms",
@@ -10453,7 +10462,10 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::TransformOriginZ",
-        "parser-grammar": "<length>"
+        "parser-function": "ConsumePrimitiveLength",
+        "parser-grammar": "<length>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-transforms",
@@ -10650,7 +10662,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollMarginEdge",
-        "parser-grammar": "<length>"
+        "parser-function": "ConsumePrimitiveLength",
+        "parser-grammar": "<length>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-scroll-snap",
@@ -10674,7 +10689,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollMarginEdge",
-        "parser-grammar": "<length>"
+        "parser-function": "ConsumePrimitiveLength",
+        "parser-grammar": "<length>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-scroll-snap",
@@ -10698,7 +10716,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollMarginEdge",
-        "parser-grammar": "<length>"
+        "parser-function": "ConsumePrimitiveLength",
+        "parser-grammar": "<length>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-scroll-snap",
@@ -10722,7 +10743,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollMarginEdge",
-        "parser-grammar": "<length>"
+        "parser-function": "ConsumePrimitiveLength",
+        "parser-grammar": "<length>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-scroll-snap",
@@ -10739,7 +10763,10 @@
           "name": "scroll-margin",
           "resolver": "inline-start"
         },
-        "parser-grammar": "<length>"
+        "parser-function": "ConsumePrimitiveLength",
+        "parser-grammar": "<length>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-scroll-snap",
@@ -10756,7 +10783,10 @@
           "name": "scroll-margin",
           "resolver": "block-start"
         },
-        "parser-grammar": "<length>"
+        "parser-function": "ConsumePrimitiveLength",
+        "parser-grammar": "<length>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-scroll-snap",
@@ -10773,7 +10803,10 @@
           "name": "scroll-margin",
           "resolver": "inline-end"
         },
-        "parser-grammar": "<length>"
+        "parser-function": "ConsumePrimitiveLength",
+        "parser-grammar": "<length>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-scroll-snap",
@@ -10790,7 +10823,10 @@
           "name": "scroll-margin",
           "resolver": "block-end"
         },
-        "parser-grammar": "<length>"
+        "parser-function": "ConsumePrimitiveLength",
+        "parser-grammar": "<length>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-scroll-snap",

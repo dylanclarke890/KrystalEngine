@@ -28,6 +28,7 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Value.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveLength.hpp"
 #include "Krystal.Web/Css/Modules/Values/Units.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
@@ -157,6 +158,11 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::Length<R, V> operator()(BuilderState &builderState,
                                                           const css::Value &value) noexcept
     {
+      if (const auto *typed = DynamicDowncast<css::TypedValue<css::specified::Length<R, V>>>(value))
+      {
+        return ConvertToStyle(typed->Get(), builderState);
+      }
+
       auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(builderState, value);
       if (!primitiveValue)
       {

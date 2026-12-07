@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveLength.hpp"
 
 namespace krys::web::css::computed
 {
@@ -35,6 +36,7 @@ namespace krys::web::css::computed
   {
     using Base::Base;
     using Length = typename Base::Value;
+    using Specified = css::specified::PrimitiveLengthOrKeyword<css::NonNegative, css::keywords::Auto>;
 
     KRYS_NODISCARD bool IsAuto() const noexcept
     {

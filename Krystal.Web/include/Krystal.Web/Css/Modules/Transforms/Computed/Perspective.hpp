@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveLength.hpp"
 
 namespace krys::web::css::computed
 {
@@ -35,6 +36,7 @@ namespace krys::web::css::computed
   {
     using Base::Base;
     using Length = typename Base::Value;
+    using Specified = css::specified::PrimitiveLengthOrKeyword<css::NonNegative, css::keywords::None>;
 
     KRYS_NODISCARD float UsedPerspective() const noexcept
     {
@@ -57,14 +59,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
-  template <>
-  struct CSSValueConversion<css::computed::Perspective>
-  {
-    KRYS_NODISCARD css::computed::Perspective operator()(BuilderState &, const css::Value &) noexcept;
-  };
-
   // MARK: - Blending
 
   template <>

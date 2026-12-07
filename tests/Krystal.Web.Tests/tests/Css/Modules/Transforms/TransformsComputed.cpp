@@ -173,6 +173,8 @@ namespace krys::web::style::tests
         Convert<css::computed::TransformOriginX>(PropertyId::TransformOriginX, u8"left"),
         Convert<css::computed::TransformOriginY>(PropertyId::TransformOriginY, u8"25%"),
         css::computed::TransformOriginZ {5_css_px}};
+      CHECK(Serialised(Convert<css::computed::TransformOriginZ>(PropertyId::TransformOriginZ, u8"2em"))
+            == "32px");
       CHECK(origin.XY() == css::computed::TransformOriginXY {origin.X, origin.Y});
       CHECK(Serialised(origin) == "0% 25% 5px");
       css::computed::PerspectiveOrigin perspectiveOrigin {
@@ -188,6 +190,10 @@ namespace krys::web::style::tests
       CHECK(perspective.IsLength());
       CHECK(perspective.UsedPerspective() == 100);
       CHECK(Serialised(perspective) == "100px");
+      CHECK(Serialised(Convert<css::computed::Perspective>(PropertyId::Perspective, u8"2em")) == "32px");
+      // Out-of-range calculations are clamped.
+      CHECK(Serialised(Convert<css::computed::Perspective>(PropertyId::Perspective, u8"calc(1px - 1em)"))
+            == "0px");
     }
   }
 }

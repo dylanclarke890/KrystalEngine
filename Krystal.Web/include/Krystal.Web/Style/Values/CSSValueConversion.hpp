@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
@@ -279,6 +280,17 @@ namespace krys::web::style
   {
     KRYS_NODISCARD T operator()(BuilderState &state, const css::Value &value) noexcept
     {
+      // The typed specified value its property parses into, where it names one.
+      if constexpr (requires { typename T::Specified; })
+      {
+        if (const auto *typed = DynamicDowncast<css::TypedValue<typename T::Specified>>(value))
+        {
+          return krys::SwitchOn(
+            typed->Get(), [](typename T::Keyword keyword) -> T { return keyword; },
+            [&](const auto &number) -> T { return ConvertToStyle(typename T::Value::CSS {number}, state); });
+        }
+      }
+
       if (value.ValueId() == T::Keyword::Value)
       {
         return typename T::Keyword {};

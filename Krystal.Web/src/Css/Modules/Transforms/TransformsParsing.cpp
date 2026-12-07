@@ -37,6 +37,7 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/Percentage.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Position.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveLength.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
@@ -589,7 +590,7 @@ namespace krys::web::css::parse_property
       tokens.DiscardWhitespace();
 
       bool atEnd = tokens.IsAtEnd();
-      auto resultZ = PrimitiveValueResolver<css::specified::Length<>>::ConsumeAndResolve(tokens, state);
+      auto resultZ = ConsumePrimitiveLength(tokens, state);
       if ((!resultZ && !atEnd) || !tokens.IsAtEnd())
       {
         return false;

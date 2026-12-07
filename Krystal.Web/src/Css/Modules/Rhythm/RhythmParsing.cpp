@@ -26,10 +26,11 @@
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveLength.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveLength.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -44,7 +45,7 @@ namespace krys::web::css::parse_property
 
     for (size_t propertiesParsed = 0uz; propertiesParsed < 4uz && !tokens.IsAtEnd(); ++propertiesParsed)
     {
-      if (!size && (size = PropertyParsing::ConsumeBlockStepSize(tokens, state)))
+      if (!size && (size = ConsumePrimitiveLengthOrKeyword<keywords::None>(tokens, state)))
       {
         continue;
       }
@@ -76,22 +77,23 @@ namespace krys::web::css::parse_property
     // Fill in default values if one was missing.
     if (!size)
     {
-      size = PrimitiveValue::Create(ValueId::None);
+      using Size = css::specified::PrimitiveLengthOrKeyword<NonNegative, keywords::None>;
+      size = TypedValue<Size>::Create(keywords::None {});
     }
 
     if (!insert)
     {
-      insert = PrimitiveValue::Create(ValueId::MarginBox);
+      insert = PropertyParsing::CreateKeywordValue(PropertyId::BlockStepInsert, ValueId::MarginBox);
     }
 
     if (!align)
     {
-      align = PrimitiveValue::Create(ValueId::Auto);
+      align = PropertyParsing::CreateKeywordValue(PropertyId::BlockStepAlign, ValueId::Auto);
     }
 
     if (!round)
     {
-      round = PrimitiveValue::Create(ValueId::Up);
+      round = PropertyParsing::CreateKeywordValue(PropertyId::BlockStepRound, ValueId::Up);
     }
 
     result.AddPropertyForCurrentShorthand(state, PropertyId::BlockStepSize, krys::move(size));
