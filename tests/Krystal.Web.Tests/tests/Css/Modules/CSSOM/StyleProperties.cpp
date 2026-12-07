@@ -163,7 +163,7 @@ namespace krys::web::css::tests
       CHECK(declaration(PropertyId::MarginTop).ShorthandId() == PropertyId::Margin);
       CHECK(declaration(PropertyId::Color).ShorthandId() == PropertyId::Invalid);
       CHECK(declaration(PropertyId::MarginTop).ToProperty().Implicit() == IsImplicit::No);
-      CHECK(declaration(PropertyId::BackgroundImage).ToProperty().Implicit() == IsImplicit::Yes);
+      CHECK(declaration(PropertyId::MarginRight).ToProperty().Implicit() == IsImplicit::Yes);
       CHECK(declaration(PropertyId::BackgroundColor).ToProperty().Implicit() == IsImplicit::No);
     }
 

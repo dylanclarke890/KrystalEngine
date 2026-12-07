@@ -53,7 +53,6 @@
 #include "Krystal.Web/Css/Values/SideValues.hpp"
 #include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
 #include <algorithm>
 
@@ -733,48 +732,22 @@ namespace krys::web::css
 
       // https://drafts.csswg.org/css-values-4/#linked-properties
 
-      // First, figure out the number of items in the coordinating list base property,
-      // which we'll need to match for all coordinated longhands, thus possibly trimming
-      // or expanding.
-      uint32 numberOfItemsForCoordinatingListBaseProperty = 1u;
-      if (auto *valueList = DynamicDowncast<ValueList>(LonghandValue(0)))
+      SmallList<ValueListBuilder, 4> longhandItems;
+      for (auto longhandIndex = 0uz; longhandIndex < Length(); ++longhandIndex)
       {
-        numberOfItemsForCoordinatingListBaseProperty =
-          std::max(valueList->size(), numberOfItemsForCoordinatingListBaseProperty);
+        longhandItems.push_back(ListItems(LonghandValue(longhandIndex)));
       }
 
-      // Now go through all longhands and ensure we repeat items earlier in the list
-      // should there not be a specified value.
+      // The first longhand, the base property, gives the number of items, and the others' are trimmed or
+      // repeated to match.
       StringBuilder result;
-      for (auto listItemIndex = 0u; listItemIndex < numberOfItemsForCoordinatingListBaseProperty;
-           ++listItemIndex)
+      for (auto listItemIndex = 0uz; listItemIndex < longhandItems[0].size(); ++listItemIndex)
       {
         LayerValues layerValues {_shorthand};
         for (auto longhandIndex = 0uz; longhandIndex < Length(); ++longhandIndex)
         {
-          auto &value = LonghandValue(longhandIndex);
-          if (auto *valueList = DynamicDowncast<ValueList>(value))
-          {
-            auto *valueInList = [&]() -> const Value *
-            {
-              if (listItemIndex < valueList->size())
-              {
-                return &(*valueList)[listItemIndex];
-              }
-
-              if (auto numberOfItemsInList = valueList->size())
-              {
-                return &(*valueList)[listItemIndex % numberOfItemsInList];
-              }
-
-              return nullptr;
-            }();
-            layerValues.Set(longhandIndex, valueInList);
-          }
-          else
-          {
-            layerValues.Set(longhandIndex, &value);
-          }
+          const auto &items = longhandItems[longhandIndex];
+          layerValues.Set(longhandIndex, items[listItemIndex % items.size()].get());
         }
 
         // The coordinating list base property must never be skipped.
@@ -787,32 +760,30 @@ namespace krys::web::css
 
     Maybe<CSSOMString> ShorthandSerialiser::SerialiseLayered() const noexcept
     {
-      uint32 numLayers = 1u;
+      auto numLayers = 1uz;
+      SmallList<ValueListBuilder, MaxShorthandLength> longhandItems;
       for (auto &value : LonghandValues())
       {
-        if (auto *valueList = DynamicDowncast<ValueList>(value))
-        {
-          numLayers = std::max(valueList->size(), numLayers);
-        }
+        longhandItems.push_back(ListItems(value));
+        numLayers = std::max(longhandItems.back().size(), numLayers);
       }
 
       StringBuilder result;
-      for (auto i = 0u; i < numLayers; i++)
+      for (auto i = 0uz; i < numLayers; i++)
       {
         LayerValues layerValues {_shorthand};
 
         for (auto j = 0uz; j < Length(); j++)
         {
-          auto &value = LonghandValue(j);
-          if (auto *valueList = DynamicDowncast<ValueList>(value))
+          const auto &items = longhandItems[j];
+          if (LonghandProperty(j) == PropertyId::BackgroundColor)
           {
-            layerValues.Set(j, i < valueList->size() ? &(*valueList)[i] : nullptr);
+            // The colour is only in the last layer.
+            layerValues.Set(j, items[0].get(), i != numLayers - 1);
           }
           else
           {
-            // Color is only in the last layer. Other singletons are only in the first.
-            auto singletonLayer = LonghandProperty(j) == PropertyId::BackgroundColor ? numLayers - 1 : 0;
-            layerValues.Set(j, &value, i != singletonLayer);
+            layerValues.Set(j, i < items.size() ? items[i].get() : nullptr);
           }
         }
 
@@ -1778,58 +1749,33 @@ namespace krys::web::css
 
     Maybe<CSSOMString> ShorthandSerialiser::SerialiseAnimationRange() const noexcept
     {
-      auto &startValue = LonghandValue(0);
-      auto &endValue = LonghandValue(1);
-      auto *startList = DynamicDowncast<ValueList>(startValue);
-      auto *endList = DynamicDowncast<ValueList>(endValue);
-      if (startList || endList)
+      auto starts = ListItems(LonghandValue(0));
+      auto ends = ListItems(LonghandValue(1));
+      // Lists of different lengths can't be represented by the shorthand.
+      if (starts.size() != ends.size())
       {
-        // Lists of different lengths can't be represented by the shorthand.
-        if (!startList || !endList || startList->size() != endList->size())
-        {
-          return null;
-        }
-
-        StringBuilder result;
-        for (auto i = 0u; i < startList->size(); i++)
-        {
-          auto *start = &(*startList)[i];
-          auto startId =
-            Downcast<TypedValue<css::specified::SingleAnimationRange>>(*start).Get().NameKeyword();
-
-          auto serialisedStart =
-            SerialiseSingleAnimationRange(*start, css::computed::SingleAnimationRangeType::Start);
-          auto serialisedEnd = SerialiseSingleAnimationRange(
-            (*endList)[i], css::computed::SingleAnimationRangeType::End, startId);
-          result.Append(serialisedStart);
-          if (!serialisedEnd.empty())
-          {
-            result.Append(u8' ');
-            result.Append(serialisedEnd);
-          }
-
-          if (i < startList->size() - 1)
-          {
-            result.Append(u8", ");
-          }
-        }
-
-        return krys::move(result).ToString();
+        return null;
       }
 
-      auto startId =
-        Downcast<TypedValue<css::specified::SingleAnimationRange>>(startValue).Get().NameKeyword();
-
-      auto serialisedStart =
-        SerialiseSingleAnimationRange(startValue, css::computed::SingleAnimationRangeType::Start);
-      auto serialisedEnd =
-        SerialiseSingleAnimationRange(endValue, css::computed::SingleAnimationRangeType::End, startId);
-      if (serialisedEnd.empty())
+      StringBuilder result;
+      for (auto i = 0uz; i < starts.size(); ++i)
       {
-        return serialisedStart;
+        if (i)
+        {
+          result.Append(u8", ");
+        }
+        auto startId =
+          Downcast<TypedValue<css::specified::SingleAnimationRange>>(*starts[i]).Get().NameKeyword();
+        result.Append(
+          SerialiseSingleAnimationRange(*starts[i], css::computed::SingleAnimationRangeType::Start));
+        auto end =
+          SerialiseSingleAnimationRange(*ends[i], css::computed::SingleAnimationRangeType::End, startId);
+        if (!end.empty())
+        {
+          result.Append(u8' ', end);
+        }
       }
-
-      return serialisedStart + u8' ' + serialisedEnd;
+      return krys::move(result).ToString();
     }
 
     CSSOMString ShorthandSerialiser::SerialiseWhiteSpace() const noexcept

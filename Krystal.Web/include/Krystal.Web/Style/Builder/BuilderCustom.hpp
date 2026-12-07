@@ -968,37 +968,17 @@ namespace krys::web::style
 
     auto &list = (builderState.Style().*listMutableGetter)();
 
-    auto set = [&](auto i, auto &item)
-    {
-      if (item.ValueId() == css::ValueId::Initial)
-      {
-        PropertyAccessor {list[i]}.Set(PropertyAccessor::Initial());
-      }
-      else
-      {
-        PropertyAccessor {list[i]}.Set(ConvertCSSValueToStyle<ItemType>(builderState, item));
-      }
-    };
-
+    // FIXME: Convert the specified items directly once conversions take them instead of values.
     size_t i = 0;
-    if (auto *valueList = DynamicDowncast<css::ValueList>(value))
+    for (const auto &item : css::ListItems(value))
     {
-      for (const auto &item : *valueList)
+      if (i >= list.ComputedLength())
       {
-        if (i >= list.ComputedLength())
-        {
-          list.Append(typename ListType::value_type {});
-        }
-
-        set(i, item);
-        ++i;
+        list.Append(typename ListType::value_type {});
       }
-    }
-    else
-    {
-      krys_debug_assert(list.ComputedLength() > 0);
-      set(0, value);
-      i = 1;
+
+      PropertyAccessor {list[i]}.Set(ConvertCSSValueToStyle<ItemType>(builderState, *item));
+      ++i;
     }
 
     for (; i < list.ComputedLength(); ++i)

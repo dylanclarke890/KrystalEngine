@@ -4,4 +4,5 @@
 namespace krys::web::css
 {
   template class TypedValue<specified::SingleAnimationTimeline>;
+  template class TypedValue<CommaSeparatedList<specified::SingleAnimationTimeline>>;
 }

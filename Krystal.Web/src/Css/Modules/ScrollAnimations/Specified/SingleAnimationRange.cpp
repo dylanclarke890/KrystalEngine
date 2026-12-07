@@ -17,4 +17,5 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   template class TypedValue<specified::SingleAnimationRange>;
+  template class TypedValue<CommaSeparatedList<specified::SingleAnimationRange>>;
 }

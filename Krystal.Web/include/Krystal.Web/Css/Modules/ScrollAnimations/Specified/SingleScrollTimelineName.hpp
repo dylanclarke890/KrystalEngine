@@ -22,8 +22,12 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
+  template <>
+  constexpr inline bool IsListItem<specified::SingleScrollTimelineName> = true;
+
   // Instantiated in SingleScrollTimelineName.cpp.
   extern template class TypedValue<specified::SingleScrollTimelineName>;
+  extern template class TypedValue<CommaSeparatedList<specified::SingleScrollTimelineName>>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::SingleScrollTimelineName);

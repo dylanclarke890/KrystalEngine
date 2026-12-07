@@ -22,7 +22,15 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
+  template <>
+  constexpr inline bool IsListItem<specified::SingleAnimationDuration> = true;
+
+  template <>
+  constexpr inline bool IsListItem<specified::SingleAnimationIterationCount> = true;
+
   // Instantiated in SingleAnimationTiming.cpp.
   extern template class TypedValue<specified::SingleAnimationDuration>;
+  extern template class TypedValue<CommaSeparatedList<specified::SingleAnimationDuration>>;
   extern template class TypedValue<specified::SingleAnimationIterationCount>;
+  extern template class TypedValue<CommaSeparatedList<specified::SingleAnimationIterationCount>>;
 }

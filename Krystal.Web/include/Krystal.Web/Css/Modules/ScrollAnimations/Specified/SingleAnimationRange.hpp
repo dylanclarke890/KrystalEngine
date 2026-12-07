@@ -56,8 +56,12 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
+  template <>
+  constexpr inline bool IsListItem<specified::SingleAnimationRange> = true;
+
   // Instantiated in SingleAnimationRange.cpp, with the serialisation and visitation of the types it holds.
   extern template class TypedValue<specified::SingleAnimationRange>;
+  extern template class TypedValue<CommaSeparatedList<specified::SingleAnimationRange>>;
 }
 
 KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::NamedAnimationRange, 2)

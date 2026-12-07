@@ -314,11 +314,11 @@ namespace krys::web::css::parse_property
     }
 
     result.AddPropertyForCurrentShorthand(state, PropertyId::ScrollTimelineName,
-                                          ValueList::CreateCommaSeparated(krys::move(namesList)));
+                                          TypedValueBase::CreateList(namesList));
     if (!axesList.empty())
     {
       result.AddPropertyForCurrentShorthand(state, PropertyId::ScrollTimelineAxis,
-                                            ValueList::CreateCommaSeparated(krys::move(axesList)));
+                                            TypedValueBase::CreateList(axesList));
     }
 
     return true;
@@ -397,11 +397,11 @@ namespace krys::web::css::parse_property
     }
 
     result.AddPropertyForCurrentShorthand(state, PropertyId::ViewTimelineName,
-                                          ValueList::CreateCommaSeparated(krys::move(namesList)));
+                                          TypedValueBase::CreateList(namesList));
     result.AddPropertyForCurrentShorthand(state, PropertyId::ViewTimelineAxis,
-                                          ValueList::CreateCommaSeparated(krys::move(axesList)));
+                                          TypedValueBase::CreateList(axesList));
     result.AddPropertyForCurrentShorthand(state, PropertyId::ViewTimelineInset,
-                                          ValueList::CreateCommaSeparated(krys::move(insetsList)));
+                                          TypedValueBase::CreateList(insetsList));
 
     return true;
   }
@@ -459,9 +459,9 @@ namespace krys::web::css::parse_property
     }
 
     result.AddPropertyForCurrentShorthand(state, PropertyId::AnimationRangeStart,
-                                          ValueList::CreateCommaSeparated(krys::move(startList)));
+                                          TypedValueBase::CreateList(startList));
     result.AddPropertyForCurrentShorthand(state, PropertyId::AnimationRangeEnd,
-                                          ValueList::CreateCommaSeparated(krys::move(endList)));
+                                          TypedValueBase::CreateList(endList));
 
     return true;
   }

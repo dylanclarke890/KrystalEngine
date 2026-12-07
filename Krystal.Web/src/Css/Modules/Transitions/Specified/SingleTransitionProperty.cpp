@@ -6,4 +6,5 @@
 namespace krys::web::css
 {
   template class TypedValue<specified::SingleTransitionProperty>;
+  template class TypedValue<CommaSeparatedList<specified::SingleTransitionProperty>>;
 }

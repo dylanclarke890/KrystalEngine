@@ -4,4 +4,5 @@
 namespace krys::web::css
 {
   template class TypedValue<specified::FillBox>;
+  template class TypedValue<CommaSeparatedList<specified::FillBox>>;
 }

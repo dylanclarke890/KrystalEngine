@@ -26,6 +26,7 @@
 #include "Krystal.Core/Memory/PointerComparison.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/Color.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/Specified/Transform.hpp"
@@ -37,7 +38,6 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -45,6 +45,16 @@
 
 namespace krys::web::style
 {
+  namespace
+  {
+    /// @brief An item of a registered custom property's list.
+    using SpecifiedItem =
+      Variant<css::specified::LengthPercentage<>, css::specified::Length<>, css::specified::Number<>,
+              css::specified::Percentage<>, css::specified::Angle<>, css::specified::Time<>,
+              css::specified::Resolution<>, css::specified::Image, css::specified::Color, css::specified::Url,
+              css::CustomIdentifier, CSSOMString, css::specified::TransformFunction>;
+  }
+
   bool CustomProperty::operator==(const CustomProperty &other) const noexcept
   {
     if (_name != other._name || _value.index() != other._value.index())
@@ -61,45 +71,53 @@ namespace krys::web::style
 
   RefPtr<css::Value> CustomProperty::PropertyValue(const RenderStyle &style) const noexcept
   {
-    auto typed = []<typename T>(T value) -> Ref<css::Value>
-    {
-      return css::TypedValue<T>::Create(krys::move(value));
-    };
-
-    auto convertValue = [&](const Value &value)
+    auto visit = [&](const Value &value, auto create)
     {
       return krys::SwitchOn(
-        value, [&](const css::computed::ImageWrapper &image) -> Ref<css::Value>
-        { return image.Value->ComputedStyleValue(style); },
-        [&](const css::computed::Color &colour) -> Ref<css::Value>
+        value,
+        [&](const css::computed::ImageWrapper &image)
         {
-          return typed(
+          auto computed = image.Value->ComputedStyleValue(style);
+          return create(Downcast<css::TypedValue<css::specified::Image>>(*computed).Get());
+        },
+        [&](const css::computed::Color &colour)
+        {
+          return create(
             css::specified::Color {css::specified::ResolvedColor {style.ColorResolvingCurrentColor(colour)}});
         },
-        [&](const css::CustomIdentifier &identifier) -> Ref<css::Value> { return typed(identifier); },
-        [&](const CSSOMString &string) -> Ref<css::Value> { return typed(string); },
-        [&](const auto &alternative) -> Ref<css::Value> { return typed(ConvertToCSS(alternative, style)); });
+        [&](const css::CustomIdentifier &identifier) { return create(identifier); },
+        [&](const CSSOMString &string) { return create(string); },
+        [&](const auto &alternative) { return create(ConvertToCSS(alternative, style)); });
+    };
+    auto toValue = [&](const Value &value) -> RefPtr<css::Value>
+    {
+      return visit(value, []<typename T>(T specified) -> RefPtr<css::Value>
+                   { return css::TypedValue<T>::Create(krys::move(specified)); });
     };
 
     return krys::SwitchOn(
       _value, [&](const GuaranteedInvalid &) -> RefPtr<css::Value> { return nullptr; },
       [&](const Ref<css::VariableData> &variableData) -> RefPtr<css::Value>
       { return css::VariableReferenceValue::Create(Ref<css::VariableData> {variableData}); },
-      [&](const Value &value) -> RefPtr<css::Value> { return convertValue(value); },
+      [&](const Value &value) { return toValue(value); },
       [&](const ValueList &valueList) -> RefPtr<css::Value>
       {
-        css::ValueListBuilder builder;
-        for (const auto &value : valueList.Values)
+        if (valueList.Values.size() == 1)
         {
-          builder.push_back(convertValue(value));
+          return toValue(valueList.Values[0]);
         }
-        switch (valueList.Separator)
+        auto toList = [&]<typename TList>(TList list) -> RefPtr<css::Value>
         {
-          case css::ValueSeparator::Space: return css::ValueList::CreateSpaceSeparated(krys::move(builder));
-          case css::ValueSeparator::Comma: return css::ValueList::CreateCommaSeparated(krys::move(builder));
-          case css::ValueSeparator::Slash: return css::ValueList::CreateSlashSeparated(krys::move(builder));
-        }
-        krys_unreachable();
+          for (const auto &value : valueList.Values)
+          {
+            list.Value.push_back(
+              visit(value, [](auto specified) { return SpecifiedItem {krys::move(specified)}; }));
+          }
+          return css::TypedValue<TList>::Create(krys::move(list));
+        };
+        return valueList.Separator == css::ValueSeparator::Comma
+                 ? toList(css::CommaSeparatedList<SpecifiedItem> {})
+                 : toList(css::SpaceSeparatedList<SpecifiedItem> {});
       });
   }
 

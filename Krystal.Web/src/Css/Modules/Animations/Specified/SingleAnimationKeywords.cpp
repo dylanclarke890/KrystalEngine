@@ -4,9 +4,13 @@
 namespace krys::web::css
 {
   template class TypedValue<specified::SingleAnimationComposition>;
+  template class TypedValue<CommaSeparatedList<specified::SingleAnimationComposition>>;
   template class TypedValue<specified::SingleAnimationDirection>;
+  template class TypedValue<CommaSeparatedList<specified::SingleAnimationDirection>>;
   template class TypedValue<specified::SingleAnimationFillMode>;
+  template class TypedValue<CommaSeparatedList<specified::SingleAnimationFillMode>>;
   template class TypedValue<specified::SingleAnimationPlayState>;
+  template class TypedValue<CommaSeparatedList<specified::SingleAnimationPlayState>>;
 }
 
 namespace krys::web::css::parse_property

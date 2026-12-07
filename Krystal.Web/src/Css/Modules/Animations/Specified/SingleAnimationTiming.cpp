@@ -4,7 +4,9 @@
 namespace krys::web::css
 {
   template class TypedValue<specified::SingleAnimationDuration>;
+  template class TypedValue<CommaSeparatedList<specified::SingleAnimationDuration>>;
   template class TypedValue<specified::SingleAnimationIterationCount>;
+  template class TypedValue<CommaSeparatedList<specified::SingleAnimationIterationCount>>;
 }
 
 namespace krys::web::css::parse_property

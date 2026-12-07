@@ -28,7 +28,6 @@
 #include "Krystal.Maths/Random.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
 #include <iterator>
 #include <mutex>
 
@@ -80,7 +79,6 @@ namespace krys::web::css
     return pool;
   }
 
-  // Defined here, where `ValueList` is complete.
   ValuePool::ValuePool() noexcept = default;
 
   ValuePool::~ValuePool() noexcept = default;

@@ -42,8 +42,12 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
+  template <>
+  constexpr inline bool IsListItem<specified::SingleAnimationTimeline> = true;
+
   // Instantiated in SingleAnimationTimeline.cpp.
   extern template class TypedValue<specified::SingleAnimationTimeline>;
+  extern template class TypedValue<CommaSeparatedList<specified::SingleAnimationTimeline>>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::SingleAnimationTimeline);

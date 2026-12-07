@@ -11,6 +11,7 @@
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
+#include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
 #include <memory>
 #include <tuple>
 
@@ -28,8 +29,19 @@ namespace krys::web::css
 {
   class PrimitiveValue;
 
+  /// @brief Whether properties take comma-separated lists of @p T that are read an item at a time, such as
+  /// the layers of `background-image`. Their values are `TypedValue<CommaSeparatedList<T>>`s.
+  template <typename T>
+  constexpr inline bool IsListItem = false;
+
   namespace detail
   {
+    template <typename T>
+    constexpr inline bool IsItemList = false;
+
+    template <typename T>
+    constexpr inline bool IsItemList<CommaSeparatedList<T>> = IsListItem<T>;
+
     template <ValueId C>
     KRYS_NODISCARD constexpr ValueId TypedKeyword(const KeywordValueConstant<C> &) noexcept
     {
@@ -52,6 +64,10 @@ namespace krys::web::css
       {
         auto keyword = value.Keyword();
         return keyword ? keyword->Value : ValueId::Invalid;
+      }
+      else if constexpr (IsItemList<T>)
+      {
+        return value.size() == 1uz ? TypedKeyword(value[0]) : ValueId::Invalid;
       }
       else if constexpr (VariantLike<T>)
       {
@@ -98,6 +114,10 @@ namespace krys::web::css
         return krys::SwitchOn(value, [](const auto &alternative) -> RefPtr<PrimitiveValue>
                               { return TypedNumber(alternative); });
       }
+      else if constexpr (IsItemList<T>)
+      {
+        return value.size() == 1uz ? TypedNumber(value[0]) : nullptr;
+      }
       else
       {
         return nullptr;
@@ -128,6 +148,11 @@ namespace krys::web::css
       void (*CollectComputedStyleDependencies)(const TypedValueBase &,
                                                css::ComputedStyleDependencies &) noexcept;
       void (*Destroy)(TypedValueBase &) noexcept;
+      /// @brief Null unless the type is a list item.
+      Ref<Value> (*CreateList)(Span<const Ref<Value>>) noexcept;
+      /// @brief Null, as `Item` is, unless the type is a list of items.
+      size_t (*ItemCount)(const TypedValueBase &) noexcept;
+      Ref<Value> (*Item)(const TypedValueBase &, size_t) noexcept;
     };
 
   private:
@@ -223,6 +248,28 @@ namespace krys::web::css
       _operations->CollectComputedStyleDependencies(*this, dependencies);
     }
 
+    /// @brief The comma-separated list of @p items.
+    /// @pre There's at least one item, and all hold the same type, one that is a list item.
+    KRYS_NODISCARD static Ref<Value> CreateList(Span<const Ref<Value>> items) noexcept;
+
+    /// @brief Whether this holds a list of items, which `ItemCount` and `Item` are for.
+    KRYS_NODISCARD bool IsList() const noexcept
+    {
+      return _operations->ItemCount != nullptr;
+    }
+
+    KRYS_NODISCARD size_t ItemCount() const noexcept
+    {
+      krys_debug_assert(IsList());
+      return _operations->ItemCount(*this);
+    }
+
+    KRYS_NODISCARD Ref<Value> Item(size_t index) const noexcept
+    {
+      krys_debug_assert(IsList() && index < ItemCount());
+      return _operations->Item(*this, index);
+    }
+
     /// @brief Destroys the value as the `TypedValue` it is, for `Value`'s destroying delete.
     void Destroy() noexcept
     {
@@ -316,6 +363,57 @@ namespace krys::web::css
     }
   };
 
+  namespace detail
+  {
+    /// @brief The list operations of @p T, null where they don't apply.
+    template <typename T>
+    struct ListOperations
+    {
+      constexpr static Ref<Value> (*CreateList)(Span<const Ref<Value>>) noexcept = nullptr;
+      constexpr static size_t (*ItemCount)(const TypedValueBase &) noexcept = nullptr;
+      constexpr static Ref<Value> (*Item)(const TypedValueBase &, size_t) noexcept = nullptr;
+    };
+
+    template <typename T>
+    requires(IsListItem<T>)
+    struct ListOperations<T>
+    {
+      KRYS_NODISCARD static Ref<Value> CreateList(Span<const Ref<Value>> items) noexcept
+      {
+        CommaSeparatedList<T> list;
+        list.Value.reserve(items.size());
+        for (const auto &item : items)
+        {
+          krys_debug_assert(item->Type() == ValueType::Typed);
+          krys_debug_assert(static_cast<const TypedValueBase &>(*item).template Holds<T>());
+          list.Value.push_back(static_cast<const TypedValue<T> &>(*item).Get());
+        }
+        return TypedValue<CommaSeparatedList<T>>::Create(krys::move(list));
+      }
+
+      constexpr static size_t (*ItemCount)(const TypedValueBase &) noexcept = nullptr;
+      constexpr static Ref<Value> (*Item)(const TypedValueBase &, size_t) noexcept = nullptr;
+    };
+
+    template <typename T>
+    requires(IsListItem<T>)
+    struct ListOperations<CommaSeparatedList<T>>
+    {
+      constexpr static Ref<Value> (*CreateList)(Span<const Ref<Value>>) noexcept = nullptr;
+
+      KRYS_NODISCARD static size_t ItemCount(const TypedValueBase &value) noexcept
+      {
+        return static_cast<const TypedValue<CommaSeparatedList<T>> &>(value).Get().size();
+      }
+
+      KRYS_NODISCARD static Ref<Value> Item(const TypedValueBase &value, size_t index) noexcept
+      {
+        return TypedValue<T>::Create(
+          static_cast<const TypedValue<CommaSeparatedList<T>> &>(value).Get()[index]);
+      }
+    };
+  }
+
   template <typename T>
   const TypedValueBase::Operations TypedValue<T>::TypeOperations {
     .CssText = &TypedValue::CssTextOf,
@@ -327,6 +425,9 @@ namespace krys::web::css
     .TraverseSubresources = &TypedValue::TraverseSubresourcesOf,
     .CollectComputedStyleDependencies = &TypedValue::CollectComputedStyleDependenciesOf,
     .Destroy = &TypedValue::DestroyOf,
+    .CreateList = detail::ListOperations<T>::CreateList,
+    .ItemCount = detail::ListOperations<T>::ItemCount,
+    .Item = detail::ListOperations<T>::Item,
   };
 
   template <typename T>
@@ -334,6 +435,9 @@ namespace krys::web::css
   {
     return _operations == &TypedValue<T>::TypeOperations;
   }
+
+  /// @brief The items of @p value if it's a list of them, otherwise @p value itself.
+  KRYS_NODISCARD ValueListBuilder ListItems(const Value &value) noexcept;
 }
 
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::css::TypedValueBase)

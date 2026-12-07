@@ -4,6 +4,7 @@
 namespace krys::web::css
 {
   template class TypedValue<specified::BackgroundAttachment>;
+  template class TypedValue<CommaSeparatedList<specified::BackgroundAttachment>>;
 }
 
 namespace krys::web::css::parse_property

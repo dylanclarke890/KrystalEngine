@@ -115,8 +115,8 @@ namespace krys::web::css::tests
       CHECK(ShorthandToText(u8"1s ease-in", PropertyId::Animation)
               .contains("animation-timing-function: ease-in"));
       CHECK(ShorthandToText(u8"opacity 1s linear", PropertyId::Transition)
-            == "transition-duration: 1s; transition-timing-function: linear; transition-delay: initial; "
-               "transition-behavior: initial; transition-property: opacity");
+            == "transition-duration: 1s; transition-timing-function: linear; transition-delay: 0s; "
+               "transition-behavior: normal; transition-property: opacity");
     }
 
     SECTION("mask with a position")

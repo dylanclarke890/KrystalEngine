@@ -33,14 +33,12 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
-#include "Krystal.Web/Css/Values/FunctionValue.hpp"
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
 #include "Krystal.Web/Dom/Events/EventTarget.hpp"
 
@@ -58,10 +56,6 @@ namespace krys::web::css
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<CustomPropertyValue>(*this));
       }
-      case ValueType::Function:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<FunctionValue>(*this));
-      }
       case ValueType::PendingSubstitution:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<PendingSubstitutionValue>(*this));
@@ -73,10 +67,6 @@ namespace krys::web::css
       case ValueType::Typed:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<TypedValueBase>(*this));
-      }
-      case ValueType::ValueList:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<ValueList>(*this));
       }
       case ValueType::VariableReference:
       {
@@ -151,21 +141,6 @@ namespace krys::web::css
 
   void Value::CollectComputedStyleDependencies(css::ComputedStyleDependencies &dependencies) const noexcept
   {
-    // FIXME: Unclear why it's OK that we do not cover CSSRectValue,
-    // CSSBorderImageSliceValue, CSSBorderImageWidthValue, and others here. Probably should use visitDerived
-    // unless they don't allow the primitive values that can have dependencies. May want to base this on a
-    // traverseValues or forEachValue function instead.
-    // FIXME: Consider a non-recursive algorithm for walking this tree of dependencies.
-    if (auto *asList = DynamicDowncast<ValueContainingList>(*this))
-    {
-      for (auto &listValue : *asList)
-      {
-        listValue.CollectComputedStyleDependencies(dependencies);
-      }
-
-      return;
-    }
-
     if (auto *asPrimitiveValue = DynamicDowncast<PrimitiveValue>(*this))
     {
       asPrimitiveValue->CollectComputedStyleDependencies(dependencies);
@@ -195,24 +170,11 @@ namespace krys::web::css
         });
     }
 
-    if (auto *thisList = DynamicDowncast<ValueList>(*this))
-    {
-      return thisList->ContainsSingleEqualItem(other);
-    }
-
-    if (auto *otherList = DynamicDowncast<ValueList>(other))
-    {
-      return otherList->ContainsSingleEqualItem(*this);
-    }
-
     return false;
   }
 
   bool Value::AddHash(size_t &seed) const noexcept
   {
-    // To match Equals() a single item list could have the same hash as the item.
-    // FIXME: Some Style::Builder functions can only handle list values.
-
     seed = CombineFastHashes(seed, _header.Type);
 
     // A class hashes its contents with an `AddDerivedHash`; without one, its values aren't hashed.
@@ -251,6 +213,28 @@ namespace krys::web::css
     }
     auto *typedValue = DynamicDowncast<TypedValueBase>(*this);
     return typedValue ? typedValue->Number() : nullptr;
+  }
+
+  Ref<Value> TypedValueBase::CreateList(Span<const Ref<Value>> items) noexcept
+  {
+    krys_debug_assert(!items.empty());
+    return Downcast<TypedValueBase>(*items[0])._operations->CreateList(items);
+  }
+
+  ValueListBuilder ListItems(const Value &value) noexcept
+  {
+    ValueListBuilder items;
+    const auto *typed = DynamicDowncast<TypedValueBase>(value);
+    if (typed && typed->IsList())
+    {
+      for (auto i = 0uz; i < typed->ItemCount(); ++i)
+      {
+        items.push_back(typed->Item(i));
+      }
+      return items;
+    }
+    items.push_back(ShareRef(const_cast<Value &>(value)));
+    return items;
   }
 
   css::ValueId Value::TypedValueKeyword() const noexcept

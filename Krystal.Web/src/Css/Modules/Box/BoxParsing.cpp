@@ -36,7 +36,6 @@
 #include "Krystal.Web/Css/Modules/Values/PropertyParserOptions.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 

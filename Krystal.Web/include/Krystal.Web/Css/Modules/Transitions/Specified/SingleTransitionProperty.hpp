@@ -23,8 +23,12 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
+  template <>
+  constexpr inline bool IsListItem<specified::SingleTransitionProperty> = true;
+
   // Instantiated in SingleTransitionProperty.cpp.
   extern template class TypedValue<specified::SingleTransitionProperty>;
+  extern template class TypedValue<CommaSeparatedList<specified::SingleTransitionProperty>>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::SingleTransitionProperty);

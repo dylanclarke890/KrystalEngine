@@ -7,7 +7,9 @@ namespace krys::web::css
   template class TypedValue<specified::Number<NonNegative, float>>;
   template class TypedValue<specified::Integer<>>;
   template class TypedValue<specified::Time<>>;
+  template class TypedValue<CommaSeparatedList<specified::Time<>>>;
   template class TypedValue<specified::Time<NonNegative>>;
+  template class TypedValue<CommaSeparatedList<specified::Time<NonNegative>>>;
   template class TypedValue<specified::CountOrAuto>;
 }
 

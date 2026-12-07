@@ -425,14 +425,12 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Rules/Rule.cpp
   tests/Css/Values/Aggregates.cpp
   tests/Css/Values/CustomPropertyValue.cpp
-  tests/Css/Values/FunctionValue.cpp
   tests/Css/Values/Indirect.cpp
   tests/Css/Values/PrimitiveValue.cpp
   tests/Css/Values/PrimitiveValueMappings.cpp
   tests/Css/Values/SideValues.cpp
   tests/Css/Values/TypedValue.cpp
   tests/Css/Values/Types.cpp
-  tests/Css/Values/ValueList.cpp
   tests/Css/Values/VariableReferenceValue.cpp
   tests/ResizeObserver/ResizeObserver.cpp
 )

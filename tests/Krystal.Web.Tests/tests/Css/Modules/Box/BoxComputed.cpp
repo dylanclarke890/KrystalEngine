@@ -7,6 +7,7 @@
 #include "Krystal.Web/Css/Modules/Position/Computed/Inset.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
@@ -75,9 +76,9 @@ namespace krys::web::style::tests
 
     SECTION("Another type of value is invalid at computed-value time")
     {
-      CHECK(
-        ConvertCSSValueToStyle<css::computed::MarginEdge>(*State, *css::ValueList::CreateSpaceSeparated({}))
-          .IsAuto());
+      CHECK(ConvertCSSValueToStyle<css::computed::MarginEdge>(
+              *State, *css::TypedValue<css::specified::Url>::Create({}))
+              .IsAuto());
       CHECK(IsInvalid());
     }
   }

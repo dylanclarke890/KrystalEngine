@@ -3,4 +3,5 @@
 namespace krys::web::css
 {
   template class TypedValue<specified::RepeatStyle>;
+  template class TypedValue<CommaSeparatedList<specified::RepeatStyle>>;
 }

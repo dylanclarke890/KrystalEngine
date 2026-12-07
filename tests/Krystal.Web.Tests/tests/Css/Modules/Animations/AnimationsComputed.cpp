@@ -36,44 +36,46 @@ namespace krys::web::style::tests
     CHECK_FALSE(keywordString.TryKeyframesName()->IsIdentifier);
     CHECK(Serialised(keywordString) == "\"none\"");
 
-    auto duration = Convert<css::computed::SingleAnimationDuration>(PropertyId::AnimationDuration, u8"2s");
+    auto duration =
+      ConvertFirstItem<css::computed::SingleAnimationDuration>(PropertyId::AnimationDuration, u8"2s");
     CHECK(duration.TryTime().value().Value == 2);
-    CHECK(Convert<css::computed::SingleAnimationDuration>(PropertyId::AnimationDuration, u8"auto").IsAuto());
-    CHECK(
-      Convert<css::computed::SingleAnimationIterationCount>(PropertyId::AnimationIterationCount, u8"infinite")
-        .IsInfinite());
-    CHECK(Serialised(Convert<css::computed::SingleAnimationIterationCount>(
+    CHECK(ConvertFirstItem<css::computed::SingleAnimationDuration>(PropertyId::AnimationDuration, u8"auto")
+            .IsAuto());
+    CHECK(ConvertFirstItem<css::computed::SingleAnimationIterationCount>(PropertyId::AnimationIterationCount,
+                                                                         u8"infinite")
+            .IsInfinite());
+    CHECK(Serialised(ConvertFirstItem<css::computed::SingleAnimationIterationCount>(
             PropertyId::AnimationIterationCount, u8"2.5"))
           == "2.5");
 
     SECTION("timeline")
     {
-      CHECK(
-        Convert<css::computed::SingleAnimationTimeline>(PropertyId::AnimationTimeline, u8"auto").IsAuto());
-      CHECK(
-        Convert<css::computed::SingleAnimationTimeline>(PropertyId::AnimationTimeline, u8"none").IsNone());
-      auto named =
-        Convert<css::computed::SingleAnimationTimeline>(PropertyId::AnimationTimeline, u8"--scroller");
+      CHECK(ConvertFirstItem<css::computed::SingleAnimationTimeline>(PropertyId::AnimationTimeline, u8"auto")
+              .IsAuto());
+      CHECK(ConvertFirstItem<css::computed::SingleAnimationTimeline>(PropertyId::AnimationTimeline, u8"none")
+              .IsNone());
+      auto named = ConvertFirstItem<css::computed::SingleAnimationTimeline>(PropertyId::AnimationTimeline,
+                                                                            u8"--scroller");
       CHECK(named.TryCustomIdentifier().value().Value == u8"--scroller");
 
-      auto scroll = Convert<css::computed::SingleAnimationTimeline>(PropertyId::AnimationTimeline,
-                                                                    u8"scroll(root inline)");
+      auto scroll = ConvertFirstItem<css::computed::SingleAnimationTimeline>(PropertyId::AnimationTimeline,
+                                                                             u8"scroll(root inline)");
       REQUIRE(scroll.TryScrollFunction());
       CHECK(scroll.TryScrollFunction()->Parameters.Scroller == Scroller::Root);
       CHECK(scroll.TryScrollFunction()->Parameters.Axis == ScrollAxis::Inline);
       CHECK(Serialised(scroll) == "scroll(root inline)");
-      CHECK(Serialised(
-              Convert<css::computed::SingleAnimationTimeline>(PropertyId::AnimationTimeline, u8"scroll()"))
+      CHECK(Serialised(ConvertFirstItem<css::computed::SingleAnimationTimeline>(PropertyId::AnimationTimeline,
+                                                                                u8"scroll()"))
             == "scroll()");
 
-      auto view =
-        Convert<css::computed::SingleAnimationTimeline>(PropertyId::AnimationTimeline, u8"view(x 10px auto)");
+      auto view = ConvertFirstItem<css::computed::SingleAnimationTimeline>(PropertyId::AnimationTimeline,
+                                                                           u8"view(x 10px auto)");
       REQUIRE(view.TryViewFunction());
       CHECK(view.TryViewFunction()->Parameters.Axis == ScrollAxis::X);
       CHECK(view.TryViewFunction()->Parameters.Insets.End().IsAuto());
       CHECK(Serialised(view) == "view(x 10px auto)");
-      CHECK(Serialised(
-              Convert<css::computed::SingleAnimationTimeline>(PropertyId::AnimationTimeline, u8"view(20%)"))
+      CHECK(Serialised(ConvertFirstItem<css::computed::SingleAnimationTimeline>(PropertyId::AnimationTimeline,
+                                                                                u8"view(20%)"))
             == "view(20%)");
     }
   }

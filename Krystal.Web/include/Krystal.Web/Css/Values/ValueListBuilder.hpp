@@ -7,5 +7,7 @@
 namespace krys::web::css
 {
   constexpr size_t ValueListBuilderInlineCapacity = 4uz;
+
+  /// @brief The items of a list while it's parsed or read.
   using ValueListBuilder = SmallList<Ref<Value>, ValueListBuilderInlineCapacity>;
 }

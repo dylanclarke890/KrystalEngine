@@ -18,7 +18,8 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Style scroll timelines", "[Style][Values][ScrollAnimations]")
   {
-    auto name = Convert<css::computed::ProgressTimelineName>(PropertyId::ScrollTimelineName, u8"--a");
+    auto name =
+      ConvertFirstItem<css::computed::ProgressTimelineName>(PropertyId::ScrollTimelineName, u8"--a");
     CHECK(name.Value.Value == u8"--a");
     CHECK(Serialised(name) == "--a");
 
@@ -39,25 +40,25 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Style animation-range", "[Style][Values][ScrollAnimations]")
   {
-    auto cover =
-      Convert<css::computed::SingleAnimationRangeStart>(PropertyId::AnimationRangeStart, u8"cover 10%");
+    auto cover = ConvertFirstItem<css::computed::SingleAnimationRangeStart>(PropertyId::AnimationRangeStart,
+                                                                            u8"cover 10%");
     CHECK(cover.GetName() == css::computed::SingleAnimationRangeName::Cover);
     CHECK(Serialised(cover) == "cover 10%");
     // The default offset (0% for a start, 100% for an end) is omitted.
-    CHECK(Serialised(
-            Convert<css::computed::SingleAnimationRangeStart>(PropertyId::AnimationRangeStart, u8"entry 0%"))
+    CHECK(Serialised(ConvertFirstItem<css::computed::SingleAnimationRangeStart>(
+            PropertyId::AnimationRangeStart, u8"entry 0%"))
           == "entry");
-    CHECK(Serialised(
-            Convert<css::computed::SingleAnimationRangeEnd>(PropertyId::AnimationRangeEnd, u8"exit 100%"))
+    CHECK(Serialised(ConvertFirstItem<css::computed::SingleAnimationRangeEnd>(PropertyId::AnimationRangeEnd,
+                                                                              u8"exit 100%"))
           == "exit");
-    CHECK(
-      Serialised(Convert<css::computed::SingleAnimationRangeEnd>(PropertyId::AnimationRangeEnd, u8"exit 0%"))
-      == "exit 0%");
-    CHECK(
-      Serialised(Convert<css::computed::SingleAnimationRangeStart>(PropertyId::AnimationRangeStart, u8"20px"))
-      == "20px");
-    CHECK(
-      Convert<css::computed::SingleAnimationRangeEnd>(PropertyId::AnimationRangeEnd, u8"normal").IsNormal());
+    CHECK(Serialised(ConvertFirstItem<css::computed::SingleAnimationRangeEnd>(PropertyId::AnimationRangeEnd,
+                                                                              u8"exit 0%"))
+          == "exit 0%");
+    CHECK(Serialised(ConvertFirstItem<css::computed::SingleAnimationRangeStart>(
+            PropertyId::AnimationRangeStart, u8"20px"))
+          == "20px");
+    CHECK(ConvertFirstItem<css::computed::SingleAnimationRangeEnd>(PropertyId::AnimationRangeEnd, u8"normal")
+            .IsNormal());
 
     auto viewDefault = css::computed::SingleAnimationRange::DefaultForViewTimeline();
     CHECK(viewDefault.Start.GetName() == css::computed::SingleAnimationRangeName::Cover);
@@ -75,7 +76,7 @@ namespace krys::web::style::tests
           == u8"exit-crossing");
 
     auto withoutElement = ConvertRangeEdgeWithoutElement<css::computed::SingleAnimationRangeStart>(
-      *Parse(PropertyId::AnimationRangeStart, u8"contain 25%"));
+      *css::ListItems(*Parse(PropertyId::AnimationRangeStart, u8"contain 25%"))[0]);
     REQUIRE(withoutElement);
     CHECK(withoutElement->GetName() == css::computed::SingleAnimationRangeName::Contain);
   }

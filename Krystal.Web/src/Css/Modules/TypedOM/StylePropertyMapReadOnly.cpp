@@ -34,7 +34,7 @@
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSStyleValueFactory.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 
 namespace krys::web
@@ -66,12 +66,11 @@ namespace krys::web
     {
       return values;
     }
-    const auto *list = DynamicDowncast<css::ValueList>(*value);
-    if (list && property && css::IsListValuedProperty(*property))
+    if (property && css::IsListValuedProperty(*property))
     {
-      for (const auto &item : *list)
+      for (const auto &item : css::ListItems(*value))
       {
-        if (auto reified = ReifyValue(document, ShareRefPtr(const_cast<css::Value *>(&item)), property))
+        if (auto reified = ReifyValue(document, item, property))
         {
           values.emplace_back(krys::move(reified));
         }

@@ -52,8 +52,12 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
+  template <>
+  constexpr inline bool IsListItem<specified::PositionTryFallback> = true;
+
   // Instantiated in PositionTryFallback.cpp.
   extern template class TypedValue<specified::PositionTryFallback>;
+  extern template class TypedValue<CommaSeparatedList<specified::PositionTryFallback>>;
 }
 
 KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TryRuleAndTactics, 2)

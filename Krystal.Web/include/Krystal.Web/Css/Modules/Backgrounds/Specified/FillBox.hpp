@@ -17,6 +17,10 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
+  template <>
+  constexpr inline bool IsListItem<specified::FillBox> = true;
+
   // Instantiated in FillBox.cpp.
   extern template class TypedValue<specified::FillBox>;
+  extern template class TypedValue<CommaSeparatedList<specified::FillBox>>;
 }

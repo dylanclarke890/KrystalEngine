@@ -49,8 +49,12 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
+  template <>
+  constexpr inline bool IsListItem<specified::BackgroundSize> = true;
+
   // Instantiated in BackgroundSize.cpp, with the serialisation and visitation of the types it holds.
   extern template class TypedValue<specified::BackgroundSize>;
+  extern template class TypedValue<CommaSeparatedList<specified::BackgroundSize>>;
 }
 
 KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::BackgroundSizeLengths, 2)

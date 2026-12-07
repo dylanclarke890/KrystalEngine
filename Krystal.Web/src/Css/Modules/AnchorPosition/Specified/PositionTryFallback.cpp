@@ -6,4 +6,5 @@
 namespace krys::web::css
 {
   template class TypedValue<specified::PositionTryFallback>;
+  template class TypedValue<CommaSeparatedList<specified::PositionTryFallback>>;
 }

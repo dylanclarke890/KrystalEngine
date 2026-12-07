@@ -35,6 +35,7 @@
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
 #include "Krystal.Web/Css/Properties/InitialValues.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web::css
 {
@@ -72,8 +73,21 @@ namespace krys::web::css
       return true;
     }
 
+    // A list is initial if its only item is.
+    if (const auto *typed = DynamicDowncast<TypedValueBase>(value); typed && typed->IsList())
+    {
+      return typed->ItemCount() == 1 && IsInitialValueForLonghand(longhand, *typed->Item(0));
+    }
+
     switch (longhand)
     {
+      case PropertyId::BackgroundPositionX:
+      case PropertyId::BackgroundPositionY:
+      case PropertyId::InternalMaskPositionX:
+      case PropertyId::InternalMaskPositionY:
+      {
+        return value.CssText(DefaultSerialisationContext()) == InitialValueTextForLonghand(longhand);
+      }
       case PropertyId::ViewTimelineInset:
       {
         if (IsTypedValueEqualTo(value, css::specified::ViewTimelineInsetItem {.Start = keywords::Auto {}}))

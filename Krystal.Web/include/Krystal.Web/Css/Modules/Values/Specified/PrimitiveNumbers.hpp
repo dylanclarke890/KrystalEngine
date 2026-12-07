@@ -39,11 +39,19 @@ namespace krys::web::css
   template <>
   constexpr bool IsLonePropertyValue<specified::Time<NonNegative>> = true;
 
+  template <>
+  constexpr inline bool IsListItem<specified::Time<>> = true;
+
+  template <>
+  constexpr inline bool IsListItem<specified::Time<NonNegative>> = true;
+
   // Instantiated in PrimitiveNumbers.cpp.
   extern template class TypedValue<specified::Number<>>;
   extern template class TypedValue<specified::Number<NonNegative, float>>;
   extern template class TypedValue<specified::Integer<>>;
   extern template class TypedValue<specified::Time<>>;
+  extern template class TypedValue<CommaSeparatedList<specified::Time<>>>;
   extern template class TypedValue<specified::Time<NonNegative>>;
+  extern template class TypedValue<CommaSeparatedList<specified::Time<NonNegative>>>;
   extern template class TypedValue<specified::CountOrAuto>;
 }

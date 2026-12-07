@@ -41,7 +41,6 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumbers.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -128,7 +127,7 @@ namespace krys::web::css::parse_property
       return TypedValue<css::specified::SingleTransitionProperty>::Create(
         css::specified::SingleTransitionProperty {keywords::None {}});
     }
-    return ConsumeListSeparatedBy<',', ListBounds::MinimumOf(1), ListOptimization::SingleValue, ValueList>(
+    return ConsumeCommaSeparatedList(
       tokens, [](TokenRange &tokens, PropertyParserState &state)
       { return ConsumeSingleTransitionProperty(tokens, state); }, state);
   }
@@ -227,7 +226,7 @@ namespace krys::web::css::parse_property
       {
         if (!parsedLonghand[i])
         {
-          longhands[i].push_back(ShareRef(PrimitiveValue::ImplicitInitialValue()));
+          longhands[i].push_back(InitialListItem(shorthandProperties[i]));
         }
         parsedLonghand[i] = false;
       }
@@ -244,7 +243,7 @@ namespace krys::web::css::parse_property
     for (size_t i = 0uz; i < longhandCount; ++i)
     {
       result.AddPropertyForCurrentShorthand(state, shorthandProperties[i],
-                                            ValueList::CreateCommaSeparated(krys::move(longhands[i])));
+                                            TypedValueBase::CreateList(longhands[i]));
     }
 
     return tokens.IsAtEnd();

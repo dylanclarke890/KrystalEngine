@@ -3043,9 +3043,7 @@ class MatchOneOrMoreAnyOrderTerm:
         self.kind = kind
         self.annotation = annotation
 
-        self.type = "ValueList"
         self.preserve_order = False
-        self.single_value_optimization = True
         self.settings_flag = None
         self._process_annotation(annotation)
 
@@ -3069,12 +3067,8 @@ class MatchOneOrMoreAnyOrderTerm:
         if not annotation:
             return
         for directive in annotation.directives:
-            if directive.name == "type":
-                self.type = directive.value[0]
-            elif directive.name == "preserve-order":
+            if directive.name == "preserve-order":
                 self.preserve_order = True
-            elif directive.name == "no-single-item-opt":
-                self.single_value_optimization = False
             elif directive.name == "settings-flag":
                 self.settings_flag = directive.value[0]
             else:
@@ -3128,8 +3122,6 @@ class MatchAllOrderedTerm:
         self.kind = kind
         self.annotation = annotation
 
-        self.type = "ValueList"
-        self.single_value_optimization = True
         self.settings_flag = None
         self._process_annotation(annotation)
 
@@ -3153,11 +3145,7 @@ class MatchAllOrderedTerm:
         if not annotation:
             return
         for directive in annotation.directives:
-            if directive.name == "type":
-                self.type = directive.value[0]
-            elif directive.name == "no-single-item-opt":
-                self.single_value_optimization = False
-            elif directive.name == "settings-flag":
+            if directive.name == "settings-flag":
                 self.settings_flag = directive.value[0]
             else:
                 raise Exception(f"Unknown grouping annotation directive '{directive}'.")
@@ -3210,9 +3198,7 @@ class MatchAllAnyOrderTerm:
         self.kind = kind
         self.annotation = annotation
 
-        self.type = "ValueList"
         self.preserve_order = False
-        self.single_value_optimization = True
         self.settings_flag = None
         self._process_annotation(annotation)
 
@@ -3236,12 +3222,8 @@ class MatchAllAnyOrderTerm:
         if not annotation:
             return
         for directive in annotation.directives:
-            if directive.name == "type":
-                self.type = directive.value[0]
-            elif directive.name == "preserve-order":
+            if directive.name == "preserve-order":
                 self.preserve_order = True
-            elif directive.name == "no-single-item-opt":
-                self.single_value_optimization = False
             elif directive.name == "settings-flag":
                 self.settings_flag = directive.value[0]
             else:
@@ -3348,8 +3330,6 @@ class UnboundedRepetitionTerm:
         self.min = min
         self.annotation = annotation
 
-        self.type = "ValueList"
-        self.single_value_optimization = True
         self.settings_flag = None
         self._process_annotation(annotation)
 
@@ -3385,11 +3365,7 @@ class UnboundedRepetitionTerm:
         if not annotation:
             return
         for directive in annotation.directives:
-            if directive.name == "type":
-                self.type = directive.value[0]
-            elif directive.name == "no-single-item-opt":
-                self.single_value_optimization = False
-            elif directive.name == "settings-flag":
+            if directive.name == "settings-flag":
                 self.settings_flag = directive.value[0]
             else:
                 raise Exception(f"Unknown multiplier annotation directive '{directive}'.")
@@ -3433,8 +3409,6 @@ class BoundedRepetitionTerm:
         self.max = max
         self.annotation = annotation
 
-        self.type = "ValueList"
-        self.single_value_optimization = True
         self.default = None
         self.settings_flag = None
         self._process_annotation(annotation)
@@ -3467,11 +3441,7 @@ class BoundedRepetitionTerm:
         if not annotation:
             return
         for directive in annotation.directives:
-            if directive.name == "type":
-                self.type = directive.value[0]
-            elif directive.name == "no-single-item-opt":
-                self.single_value_optimization = False
-            elif directive.name == "default":
+            if directive.name == "default":
                 self.default = directive.value[0]
             elif directive.name == "settings-flag":
                 self.settings_flag = directive.value[0]
@@ -3574,28 +3544,18 @@ class TermGenerator(object):
     def make(term, keyword_fast_path_generator=None):
         if isinstance(term, MatchOneTerm):
             return TermGeneratorMatchOneTerm(term, keyword_fast_path_generator)
-        elif isinstance(term, MatchOneOrMoreAnyOrderTerm):
-            return TermGeneratorMatchOneOrMoreAnyOrderTerm(term)
-        elif isinstance(term, MatchAllOrderedTerm):
-            return TermGeneratorMatchAllOrderedTerm(term)
-        elif isinstance(term, MatchAllAnyOrderTerm):
-            return TermGeneratorMatchAllAnyOrderTerm(term)
         elif isinstance(term, OptionalTerm):
             return TermGeneratorOptionalTerm(term)
         elif isinstance(term, UnboundedRepetitionTerm):
             return TermGeneratorUnboundedRepetitionTerm(term)
-        elif isinstance(term, BoundedRepetitionTerm):
-            return TermGeneratorBoundedRepetitionTerm(term)
         elif isinstance(term, ReferenceTerm):
             return TermGeneratorReferenceTerm(term)
-        elif isinstance(term, FunctionTerm):
-            return TermGeneratorFunctionTerm(term)
         elif isinstance(term, LiteralTerm):
             return TermGeneratorLiteralTerm(term)
         elif isinstance(term, KeywordTerm):
             return TermGeneratorNonFastPathKeywordTerm([term])
         else:
-            raise Exception(f"Unknown term type - {type(term)} - {term}")
+            raise Exception(f"'{term}' parses into a typed value, so its property needs a parser-function")
 
 
 # Generation support for a single `OptionalTerm`.
@@ -3611,122 +3571,11 @@ class TermGeneratorOptionalTerm(TermGenerator):
     def __repr__(self):
         return self.__str__()
 
-    @property
-    def produces_group(self):
-        return self.subterm_generator.produces_group
-
     def generate_conditional(self, *, to: Writer, range_string, state_string):
         self.subterm_generator.generate_conditional(to=to, range_string=range_string, state_string=state_string)
 
     def generate_unconditional(self, *, to: Writer, range_string, state_string):
         self.subterm_generator.generate_unconditional(to=to, range_string=range_string, state_string=state_string)
-
-
-# Generation support for a single `FunctionTerm`.
-class TermGeneratorFunctionTerm(TermGenerator):
-    def __init__(self, term):
-        self.term = term
-        self.parameter_group_generator = TermGenerator.make(term.parameter_group_term)
-        self.requires_state = self.parameter_group_generator.requires_state
-
-    def __str__(self):
-        return str(self.term)
-
-    def __repr__(self):
-        return self.__str__()
-
-    @property
-    def produces_group(self):
-        return False
-
-    def generate_conditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda(to=to)
-        to.newline()
-        with to.block(
-            prologue=f"if (auto result = {self._generate_call_string(range_string=range_string, state_string=state_string)})"
-        ):
-            to.write(f"return result;")
-
-    def generate_unconditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda(to=to)
-        to.newline()
-        to.write(f"return {self._generate_call_string(range_string=range_string, state_string=state_string)};")
-
-    def _generate_lambda(self, *, to: Writer):
-        lambda_declaration_parameters = ["TokenRange &tokens"]
-        if self.parameter_group_generator.requires_state:
-            lambda_declaration_parameters += ["PropertyParserState &state"]
-
-        with to.lambda_block(
-            signature=f"auto Consume{self.term.name.id_without_prefix}Function = []({', '.join(lambda_declaration_parameters)}) -> RefPtr<Value>"
-        ):
-            if self.term.settings_flag:
-                with to.block(prologue=f"if (!state.Context.{self.term.settings_flag})"):
-                    to.write("return {};")
-                to.newline()
-
-            inner_lambda_declaration_parameters = ["TokenRange &args"]
-            inner_lambda_declaration_calling_parameters = ["args"]
-            if self.parameter_group_generator.requires_state:
-                inner_lambda_declaration_parameters += ["PropertyParserState &state"]
-                inner_lambda_declaration_calling_parameters += ["state"]
-
-            with to.lambda_block(
-                signature=f"auto ConsumeParameters = []({', '.join(inner_lambda_declaration_parameters)}) -> Maybe<ValueListBuilder>"
-            ):
-                if self.parameter_group_generator.produces_group:
-                    self.parameter_group_generator.generate_unconditional_into_builder(  # type: ignore
-                        to=to, range_string="args", state_string="state"
-                    )
-                else:
-                    with to.lambda_block(
-                        signature=f"auto ConsumeParameter = []({', '.join(inner_lambda_declaration_parameters)}) -> RefPtr<Value>"
-                    ):
-                        self.parameter_group_generator.generate_unconditional(
-                            to=to, range_string="args", state_string="state"
-                        )
-                    to.newline()
-
-                    to.write(
-                        f"auto parameter = ConsumeParameter({', '.join(inner_lambda_declaration_calling_parameters)});"
-                    )
-                    with to.block(prologue="if (!parameter)"):
-                        if isinstance(self.parameter_group_generator, TermGeneratorOptionalTerm):
-                            to.write("return ValueListBuilder {};")
-                        else:
-                            to.write("return {};")
-                    to.newline()
-
-                    to.write("return ValueListBuilder {krys::move(parameter)};")
-            to.newline()
-
-            with to.block(prologue=f"if (tokens.Peek().FunctionId() != {self.term.name.id})"):
-                to.write("return {};")
-            to.newline()
-
-            to.write(f"TokenRange tokensCopy = tokens;")
-            to.write(f"TokenRange args = ConsumeFunction(tokensCopy);")
-            to.newline()
-
-            to.write(f"auto result = ConsumeParameters({', '.join(inner_lambda_declaration_calling_parameters)});")
-            with to.block(prologue=f"if (!result.has_value())"):
-                to.write("return {};")
-            to.newline()
-
-            with to.block(prologue=f"if (!args.IsAtEnd())"):
-                to.write("return {};")
-            to.newline()
-
-            to.write(f"tokens = tokensCopy;")
-            to.write(f"return FunctionValue::Create({self.term.name.id}, krys::move(result.value()));")
-
-    def _generate_call_string(self, *, range_string, state_string):
-        parameters = [range_string]
-        if self.parameter_group_generator.requires_state:
-            parameters += [state_string]
-        return f"Consume{self.term.name.id_without_prefix}Function({', '.join(parameters)})"
 
 
 # Generation support for a single `LiteralTerm`.
@@ -3740,10 +3589,6 @@ class TermGeneratorLiteralTerm(TermGenerator):
 
     def __repr__(self):
         return self.__str__()
-
-    @property
-    def produces_group(self):
-        return False
 
     def generate_conditional(self, *, to: Writer, range_string, state_string):
         # FIXME: Implement generation.
@@ -3767,10 +3612,6 @@ class TermGeneratorUnboundedRepetitionTerm(TermGenerator):
     def __repr__(self):
         return self.__str__()
 
-    @property
-    def produces_group(self):
-        return True
-
     def generate_conditional(self, *, to: Writer, range_string, state_string):
         to.write(f"// {str(self)}")
         self._generate_lambda(to=to)
@@ -3783,12 +3624,6 @@ class TermGeneratorUnboundedRepetitionTerm(TermGenerator):
     def generate_unconditional(self, *, to: Writer, range_string, state_string):
         to.write(f"// {str(self)}")
         self._generate_lambda(to=to)
-        to.newline()
-        to.write(f"return {self._generate_call_string(range_string=range_string, state_string=state_string)};")
-
-    def generate_unconditional_into_builder(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda_into_builder(to=to)
         to.newline()
         to.write(f"return {self._generate_call_string(range_string=range_string, state_string=state_string)};")
 
@@ -3822,187 +3657,15 @@ class TermGeneratorUnboundedRepetitionTerm(TermGenerator):
             if self.repeated_term_generator.requires_state:
                 parameters += ["state"]
 
-            if self.term.min <= 1 and self.term.single_value_optimization:
-                optimization = "SingleValue"
-            else:
-                optimization = "None"
-
-            to.write(
-                f"return ConsumeListSeparatedBy<'{self.term.separator}', ListBounds::MinimumOf({self.term.min}), ListOptimization::{optimization}, {self.term.type}>({', '.join(parameters)});"
-            )
-
-    def _generate_lambda_into_builder(self, *, to: Writer):
-        lambda_declaration_parameters = ["TokenRange &tokens"]
-        if self.repeated_term_generator.requires_state:
-            lambda_declaration_parameters += ["PropertyParserState &state"]
-
-        with to.lambda_block(
-            signature=f"auto ConsumeUnboundedRepetition = []({', '.join(lambda_declaration_parameters)}) -> Maybe<ValueListBuilder>"
-        ):
-            self._generate_consume_repeated_term_lambda(to=to)
-            to.newline()
-
-            parameters = ["tokens", "ConsumeRepeatedTerm"]
-            if self.repeated_term_generator.requires_state:
-                parameters += ["state"]
-
-            to.write(
-                f"return ConsumeListSeparatedByIntoBuilder<'{self.term.separator}', ListBounds::MinimumOf({self.term.min})>({', '.join(parameters)});"
-            )
+            if self.term.separator != "," or self.term.min > 1:
+                raise Exception(f"'{self.term}' parses into a typed value, so its property needs a parser-function")
+            to.write(f"return ConsumeCommaSeparatedList({', '.join(parameters)});")
 
     def _generate_call_string(self, *, range_string, state_string):
         parameters = [range_string]
         if self.repeated_term_generator.requires_state:
             parameters += [state_string]
         return f"ConsumeUnboundedRepetition({', '.join(parameters)})"
-
-
-# Generation support for a single `BoundedRepetitionTerm`.
-class TermGeneratorBoundedRepetitionTerm(TermGenerator):
-    def __init__(self, term):
-        self.term = term
-        self.repeated_term_generator = TermGenerator.make(term.repeated_term, None)
-        self.requires_state = self.repeated_term_generator.requires_state
-
-    def __str__(self):
-        return str(self.term)
-
-    def __repr__(self):
-        return self.__str__()
-
-    @property
-    def produces_group(self):
-        return True
-
-    def generate_conditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda(to=to)
-        to.newline()
-        with to.block(
-            prologue=f"if (auto result = {self._generate_call_string(range_string=range_string, state_string=state_string)})"
-        ):
-            to.write(f"return result;")
-
-    def generate_unconditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda(to=to)
-        to.newline()
-        to.write(f"return {self._generate_call_string(range_string=range_string, state_string=state_string)};")
-
-    def generate_unconditional_into_builder(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda_into_builder(to=to)
-        to.newline()
-        to.write(f"return {self._generate_call_string(range_string=range_string, state_string=state_string)};")
-
-    def _generate_consume_repeated_term_lambda(self, *, to: Writer):
-        lambda_declaration_parameters = ["TokenRange &tokens"]
-        if self.repeated_term_generator.requires_state:
-            lambda_declaration_parameters += ["PropertyParserState &state"]
-
-        with to.lambda_block(
-            signature=f"auto ConsumeRepeatedTerm = []({', '.join(lambda_declaration_parameters)}) -> RefPtr<Value>"
-        ):
-            self.repeated_term_generator.generate_unconditional(to=to, range_string="tokens", state_string="state")
-
-    def _generate_lambda(self, *, to: Writer):
-        lambda_declaration_parameters = ["TokenRange &tokens"]
-        if self.repeated_term_generator.requires_state:
-            lambda_declaration_parameters += ["PropertyParserState &state"]
-
-        with to.lambda_block(
-            signature=f"auto ConsumeBoundedRepetition = []({', '.join(lambda_declaration_parameters)}) -> RefPtr<Value>"
-        ):
-            if self.term.settings_flag:
-                with to.block(prologue=f"if (!state.Context.{self.term.settings_flag})"):
-                    to.write("return {};")
-                to.newline()
-
-            self._generate_consume_repeated_term_lambda(to=to)
-            to.newline()
-
-            if self.term.type != "ValueList":
-                inner_lambda_declaration_calling_parameters = ["tokensCopy"]
-                if self.repeated_term_generator.requires_state:
-                    inner_lambda_declaration_calling_parameters += ["state"]
-
-                to.write(f"TokenRange tokensCopy = tokens;")
-
-                terms_to_return = []
-
-                for i in range(0, self.term.min):
-                    terms_to_return.append(f"krys::move(term{i})")
-                    to.write(
-                        f"auto term{i} = ConsumeRepeatedTerm({', '.join(inner_lambda_declaration_calling_parameters)});"
-                    )
-                    with to.block(prologue=f"if (!term{i})"):
-                        to.write("return {};")
-                    to.newline()
-                to.newline()
-
-                for i in range(self.term.min, self.term.max):
-                    terms_to_return.append(f"krys::move(term{i})")
-                    to.write(
-                        f"auto term{i} = ConsumeRepeatedTerm({', '.join(inner_lambda_declaration_calling_parameters)});"
-                    )
-                    with to.block(prologue=f"if (!term{i})"):
-                        if self.term.default:
-                            if self.term.default == "previous":
-                                to.write(f"term{i} = term{i - 1};")
-                            else:
-                                raise Exception(f"Unknown default value pragma {self.term.default}")
-
-                            to.write(f"tokens = tokensCopy;")
-                            to.write(f"return {self.term.type}::Create({', '.join(terms_to_return)});")
-                        else:
-                            to.write(f"tokens = tokensCopy;")
-                            if i - 1 == 0 and self.term.single_value_optimization:
-                                to.write(f"return krys::move(term{i - 1}); // single item optimization")
-                            else:
-                                to.write(f"return {self.term.type}::Create({', '.join(terms_to_return[:-1])});")
-                    to.newline()
-
-                to.newline()
-                to.write(f"tokens = tokensCopy;")
-                to.write(f"return {self.term.type}::Create({', '.join(terms_to_return)});")
-            else:
-                consumeListParameters = ["tokens", "ConsumeRepeatedTerm"]
-                if self.repeated_term_generator.requires_state:
-                    consumeListParameters += ["state"]
-
-                if self.term.min <= 1 and self.term.single_value_optimization:
-                    optimization = "SingleValue"
-                else:
-                    optimization = "None"
-
-                to.write(
-                    f"return ConsumeListSeparatedBy<'{self.term.separator}', ListBounds {{ {self.term.min}, {self.term.max} }}, ListOptimization::{optimization}>({', '.join(consumeListParameters)});"
-                )
-
-    def _generate_lambda_into_builder(self, *, to: Writer):
-        lambda_declaration_parameters = ["TokenRange &tokens"]
-        if self.repeated_term_generator.requires_state:
-            lambda_declaration_parameters += ["PropertyParserState &state"]
-
-        with to.lambda_block(
-            signature=f"auto ConsumeBoundedRepetition = []({', '.join(lambda_declaration_parameters)}) -> Maybe<ValueListBuilder>"
-        ):
-            self._generate_consume_repeated_term_lambda(to=to)
-            to.newline()
-
-            consumeListParameters = ["tokens", "ConsumeRepeatedTerm"]
-            if self.repeated_term_generator.requires_state:
-                consumeListParameters += ["state"]
-
-            to.write(
-                f"return ConsumeListSeparatedByIntoBuilder<'{self.term.separator}', ListBounds {{ {self.term.min}, {self.term.max} }}>({', '.join(consumeListParameters)});"
-            )
-
-    def _generate_call_string(self, *, range_string, state_string):
-        parameters = [range_string]
-        if self.repeated_term_generator.requires_state:
-            parameters += [state_string]
-        return f"ConsumeBoundedRepetition({', '.join(parameters)})"
 
 
 # Generation support for a single `MatchOneTerm`.
@@ -4020,10 +3683,6 @@ class TermGeneratorMatchOneTerm(TermGenerator):
 
     def __repr__(self):
         return self.__str__()
-
-    @property
-    def produces_group(self):
-        return False
 
     @staticmethod
     def _build_term_generators(term, keyword_fast_path_generator):
@@ -4116,599 +3775,6 @@ class TermGeneratorMatchOneTerm(TermGenerator):
         last_term_generator.generate_unconditional(to=to, range_string=range_string, state_string=state_string)
 
 
-# Generation support for a single `MatchAllOrderedTerm`.
-class TermGeneratorMatchAllOrderedTerm(TermGenerator):
-    def __init__(self, term):
-        self.term = term
-        self.subterm_generators = [TermGenerator.make(subterm) for subterm in term.subterms]
-        self.requires_state = any(subterm_generator.requires_state for subterm_generator in self.subterm_generators)
-        self.number_of_terms = count_iterable(self.subterm_generators)
-        self.number_of_optional_terms = count_iterable(
-            filter(
-                lambda x: isinstance(x, TermGeneratorOptionalTerm),
-                self.subterm_generators,
-            )
-        )
-
-    def __str__(self):
-        return str(self.term)
-
-    def __repr__(self):
-        return self.__str__()
-
-    @property
-    def produces_group(self):
-        return True
-
-    def generate_conditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda(to=to)
-        to.newline()
-        with to.block(
-            prologue=f"if (auto result = {self._generate_call_string(range_string=range_string, state_string=state_string)})"
-        ):
-            to.write(f"return result;")
-
-    def generate_unconditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda(to=to)
-        to.newline()
-        to.write(f"return {self._generate_call_string(range_string=range_string, state_string=state_string)};")
-
-    def generate_unconditional_into_builder(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda_into_builder(to=to)
-        to.newline()
-        to.write(f"return {self._generate_call_string(range_string=range_string, state_string=state_string)};")
-
-    def _generate_consume_subterm_lambdas(self, *, to: Writer):
-        for i, subterm_generator in enumerate(self.subterm_generators):
-            inner_lambda_declaration_parameters = ["TokenRange &tokens"]
-            if subterm_generator.requires_state:
-                inner_lambda_declaration_parameters += ["PropertyParserState &state"]
-
-            with to.lambda_block(
-                signature=f"auto ConsumeTerm{i} = []({', '.join(inner_lambda_declaration_parameters)}) -> RefPtr<Value>"
-            ):
-                subterm_generator.generate_unconditional(to=to, range_string="tokens", state_string="state")
-            to.newline()
-
-    def _generate_lambda(self, *, to: Writer):
-        lambda_declaration_parameters = ["TokenRange &tokens"]
-        if self.requires_state:
-            lambda_declaration_parameters += ["PropertyParserState &state"]
-
-        with to.lambda_block(
-            signature=f"auto ConsumeMatchAllOrdered = []({', '.join(lambda_declaration_parameters)}) -> RefPtr<Value>"
-        ):
-            if self.term.settings_flag:
-                with to.block(prologue=f"if (!state.Context.{self.term.settings_flag})"):
-                    to.write("return {};")
-                to.newline()
-
-            self._generate_consume_subterm_lambdas(to=to)
-            to.newline()
-
-            if self.term.type == "ValueList":
-                return_type_create = "ValueList::CreateSpaceSeparated"
-            else:
-                return_type_create = f"{self.term.type}::Create"
-
-            if self.number_of_optional_terms > 0:
-                to.write(f"ValueListBuilder list;")
-
-                for i, subterm_generator in enumerate(self.subterm_generators):
-                    inner_lambda_call_parameters = ["tokens"]
-                    if subterm_generator.requires_state:
-                        inner_lambda_call_parameters += ["state"]
-
-                    to.write(f"// {str(subterm_generator)}")
-                    to.write(f"auto value{i} = ConsumeTerm{i}({', '.join(inner_lambda_call_parameters)});")
-                    with to.block(prologue=f"if (value{i})"):
-                        to.write(f"list.push_back(krys::move(value{i}));")
-
-                    if not isinstance(subterm_generator, TermGeneratorOptionalTerm):
-                        with to.block(prologue="else"):
-                            to.write("return {};")
-                    to.newline()
-
-                if self.term.type == "ValueList":
-                    if (
-                        self.number_of_terms - self.number_of_optional_terms <= 1
-                        and self.term.single_value_optimization
-                    ):
-                        # Only attempt the single item optimization if there are enough optional terms that it
-                        # can kick in and it hasn't been explicitly disabled via @(no-single-item-opt).
-                        with to.block(prologue="if (list.size() == 1)"):
-                            to.write("return krys::move(list[0]); // single item optimization")
-                        to.newline()
-                    to.write(f"return {return_type_create}(krys::move(list));")
-                else:
-                    min_values = self.number_of_terms - self.number_of_optional_terms
-                    max_values = self.number_of_terms
-
-                    list_value_strings = []
-                    for list_index in range(0, min_values - 1):
-                        list_value_strings.append(f"krys::move(list[{list_index}])")
-
-                    for list_index in range(min_values - 1, max_values - 1):
-                        list_value_strings.append(f"krys::move(list[{list_index}])")
-
-                        with to.block(prologue=f"if (list.size() == {list_index + 1})"):
-                            if list_index == 0 and self.term.single_value_optimization:
-                                to.write(f"return krys::move(list[0]); // single item optimization")
-                            else:
-                                to.write(f"return {return_type_create}({', '.join(list_value_strings)});")
-                        to.newline()
-
-                    list_value_strings.append(f"krys::move(list[{max_values - 1}])")
-                    to.write(f"return {return_type_create}({', '.join(list_value_strings)});")
-            else:
-                return_value_strings = []
-
-                for i, subterm_generator in enumerate(self.subterm_generators):
-                    inner_lambda_call_parameters = ["tokens"]
-                    if subterm_generator.requires_state:
-                        inner_lambda_call_parameters += ["state"]
-
-                    to.write(f"// {str(subterm_generator)}")
-                    to.write(f"auto value{i} = ConsumeTerm{i}({', '.join(inner_lambda_call_parameters)});")
-                    with to.block(prologue=f"if (!value{i})"):
-                        to.write("return {};")
-                    to.newline()
-                    return_value_strings.append(f"krys::move(value{i})")
-
-                to.write(f"return {return_type_create}({', '.join(return_value_strings)});")
-
-    def _generate_lambda_into_builder(self, *, to: Writer):
-        lambda_declaration_parameters = ["TokenRange &tokens"]
-        if self.requires_state:
-            lambda_declaration_parameters += ["PropertyParserState &state"]
-
-        with to.lambda_block(
-            signature=f"auto ConsumeMatchAllOrdered = []({', '.join(lambda_declaration_parameters)}) -> Maybe<ValueListBuilder>"
-        ):
-            self._generate_consume_subterm_lambdas(to=to)
-
-            to.write(f"ValueListBuilder list;")
-
-            for i, subterm_generator in enumerate(self.subterm_generators):
-                inner_lambda_call_parameters = ["tokens"]
-                if subterm_generator.requires_state:
-                    inner_lambda_call_parameters += ["state"]
-
-                to.write(f"// {str(subterm_generator)}")
-                to.write(f"auto value{i} = ConsumeTerm{i}({', '.join(inner_lambda_call_parameters)});")
-                with to.block(prologue=f"if (value{i})"):
-                    to.write(f"list.push_back(krys::move(value{i}));")
-
-                if not isinstance(subterm_generator, TermGeneratorOptionalTerm):
-                    with to.block(prologue="else"):
-                        to.write("return {};")
-                to.newline()
-
-            to.write("return {krys::move(list)};")
-
-    def _generate_call_string(self, *, range_string, state_string):
-        parameters = [range_string]
-        if self.requires_state:
-            parameters += [state_string]
-        return f"ConsumeMatchAllOrdered({', '.join(parameters)})"
-
-
-# Generation support for a single `MatchAllAnyOrderTerm`.
-class TermGeneratorMatchAllAnyOrderTerm(TermGenerator):
-    def __init__(self, term):
-        self.term = term
-        self.subterm_generators = [TermGenerator.make(subterm) for subterm in term.subterms]
-        self.requires_state = any(subterm_generator.requires_state for subterm_generator in self.subterm_generators)
-        self.number_of_terms = count_iterable(self.subterm_generators)
-        self.number_of_optional_terms = count_iterable(
-            filter(
-                lambda x: isinstance(x, TermGeneratorOptionalTerm),
-                self.subterm_generators,
-            )
-        )
-
-    def __str__(self):
-        return str(self.term)
-
-    def __repr__(self):
-        return self.__str__()
-
-    @property
-    def produces_group(self):
-        return True
-
-    def generate_conditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda(to=to)
-        to.newline()
-        with to.block(
-            prologue=f"if (auto result = {self._generate_call_string(range_string=range_string, state_string=state_string)})"
-        ):
-            to.write(f"return result;")
-
-    def generate_unconditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda(to=to)
-        to.newline()
-        to.write(f"return {self._generate_call_string(range_string=range_string, state_string=state_string)};")
-
-    def generate_unconditional_into_builder(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda_into_builder(to=to)
-        to.newline()
-        to.write(f"return {self._generate_call_string(range_string=range_string, state_string=state_string)};")
-
-    def _generate_consume_subterm_lambdas(self, *, to: Writer):
-        try_consume_strings = []
-
-        if self.term.preserve_order:
-            to.write(f"ValueListBuilder list;")
-
-        for i, subterm_generator in enumerate(self.subterm_generators):
-            inner_lambda_declaration_parameters = ["TokenRange &tokens"]
-            if subterm_generator.requires_state:
-                inner_lambda_declaration_parameters += ["PropertyParserState &state"]
-
-            if self.term.preserve_order:
-                to.write(f"bool consumedValue{i} = false; // {str(subterm_generator)}")
-                lambda_capture_list_parameters = [f"&list", f"&consumedValue{i}"]
-            else:
-                to.write(f"RefPtr<Value> value{i}; // {str(subterm_generator)}")
-                lambda_capture_list_parameters = [f"&value{i}"]
-
-            with to.lambda_block(
-                signature=f"auto TryConsumeTerm{i} = [{', '.join(lambda_capture_list_parameters)}]({', '.join(inner_lambda_declaration_parameters)}) -> bool"
-            ):
-                with to.lambda_block(
-                    signature=f"auto ConsumeTerm{i} = []({', '.join(inner_lambda_declaration_parameters)}) -> RefPtr<Value>"
-                ):
-                    subterm_generator.generate_unconditional(to=to, range_string="tokens", state_string="state")
-                to.newline()
-
-                inner_lambda_call_parameters = ["tokens"]
-                if subterm_generator.requires_state:
-                    inner_lambda_call_parameters += ["state"]
-
-                try_consume_strings.append(f"TryConsumeTerm{i}({', '.join(inner_lambda_call_parameters)})")
-
-                if self.term.preserve_order:
-                    with to.block(prologue=f"if (consumedValue{i})"):
-                        to.write(f"return false;")
-                    to.newline()
-
-                    with to.block(
-                        prologue=f"if (auto value = ConsumeTerm{i}({', '.join(inner_lambda_call_parameters)}))"
-                    ):
-                        to.write(f"list.push_back(krys::move(value));")
-                        to.write(f"consumedValue{i} = true;")
-                        to.write(f"return true;")
-                    to.newline()
-                    to.write(f"return false;")
-                else:
-                    with to.block(prologue=f"if (value{i})"):
-                        to.write(f"return false;")
-                    to.newline()
-
-                    to.write(f"value{i} = ConsumeTerm{i}({', '.join(inner_lambda_call_parameters)});")
-                    to.write(f"return !!value{i};")
-            to.newline()
-
-        to.write(f"for (size_t i = 0uz; i < {len(self.subterm_generators)} && !tokens.IsAtEnd(); ++i)")
-        with to.block():
-            with to.block(prologue=f"if ({' || '.join(try_consume_strings)})"):
-                to.write(f"continue;")
-            to.newline()
-            to.write(f"break;")
-
-    def _generate_lambda(self, *, to: Writer):
-        lambda_declaration_parameters = ["TokenRange &tokens"]
-        if self.requires_state:
-            lambda_declaration_parameters += ["PropertyParserState &state"]
-
-        with to.lambda_block(
-            signature=f"auto ConsumeMatchAllAnyOrder = []({', '.join(lambda_declaration_parameters)}) -> RefPtr<Value>"
-        ):
-            if self.term.settings_flag:
-                with to.block(prologue=f"if (!state.Context.{self.term.settings_flag})"):
-                    to.write("return {};")
-                to.newline()
-
-            self._generate_consume_subterm_lambdas(to=to)
-            to.newline()
-
-            if self.number_of_optional_terms > 0 or self.term.preserve_order:
-                if self.term.preserve_order:
-                    for i, subterm_generator in enumerate(self.subterm_generators):
-                        if not isinstance(subterm_generator, TermGeneratorOptionalTerm):
-                            with to.block(prologue=f"if (!consumedValue{i}) // {str(subterm_generator)}"):
-                                to.write("return {};")
-                            to.newline()
-                else:
-                    to.write(f"ValueListBuilder list;")
-                    for i, subterm_generator in enumerate(self.subterm_generators):
-                        with to.block(prologue=f"if (value{i}) // {str(subterm_generator)}"):
-                            to.write(f"list.push_back(krys::move(value{i}));")
-
-                        if not isinstance(subterm_generator, TermGeneratorOptionalTerm):
-                            with to.block(prologue="else"):
-                                to.write("return {};")
-                        to.newline()
-
-                if self.term.type == "ValueList":
-                    if (
-                        self.number_of_terms - self.number_of_optional_terms <= 1
-                        and self.term.single_value_optimization
-                    ):
-                        # Only attempt the single item optimization if there are enough optional terms that it
-                        # can kick in and it hasn't been explicitly disabled via @(no-single-item-opt).
-                        with to.block(prologue="if (list.size() == 1)"):
-                            to.write(f"return krys::move(list[0]); // single item optimization")
-                        to.newline()
-                    to.write(f"return ValueList::CreateSpaceSeparated(krys::move(list));")
-                else:
-                    return_type_create = f"{self.term.type}::Create"
-
-                    min_values = self.number_of_terms - self.number_of_optional_terms
-                    max_values = self.number_of_terms
-
-                    list_value_strings = []
-                    for list_index in range(0, min_values - 1):
-                        list_value_strings.append(f"krys::move(list[{list_index}])")
-
-                    for list_index in range(min_values - 1, max_values - 1):
-                        list_value_strings.append(f"krys::move(list[{list_index}])")
-
-                        with to.block(prologue=f"if (list.size() == {list_index + 1})"):
-                            if list_index == 0 and self.term.single_value_optimization:
-                                to.write(f"return krys::move(list[0]); // single item optimization")
-                            else:
-                                to.write(f"return {return_type_create}({', '.join(list_value_strings)});")
-                        to.newline()
-
-                    list_value_strings.append(f"krys::move(list[{max_values - 1}])")
-                    to.write(f"return {return_type_create}({', '.join(list_value_strings)});")
-            else:
-                if self.term.type == "ValueList":
-                    return_type_create = "ValueList::CreateSpaceSeparated"
-                else:
-                    return_type_create = f"{self.term.type}::Create"
-
-                return_value_strings = []
-
-                for i, subterm_generator in enumerate(self.subterm_generators):
-                    with to.block(prologue=f"if (!value{i}) // {str(subterm_generator)}"):
-                        to.write("return {};")
-                    to.newline()
-                    return_value_strings.append(f"krys::move(value{i})")
-
-                to.write(f"return {return_type_create}({', '.join(return_value_strings)});")
-
-    def _generate_lambda_into_builder(self, *, to: Writer):
-        lambda_declaration_parameters = ["TokenRange &tokens"]
-        if self.requires_state:
-            lambda_declaration_parameters += ["PropertyParserState &state"]
-
-        with to.lambda_block(
-            signature=f"auto ConsumeMatchAllAnyOrder = []({', '.join(lambda_declaration_parameters)}) -> Maybe<ValueListBuilder>"
-        ):
-            self._generate_consume_subterm_lambdas(to=to)
-
-            if self.term.preserve_order:
-                for i, subterm_generator in enumerate(self.subterm_generators):
-                    if not isinstance(subterm_generator, TermGeneratorOptionalTerm):
-                        with to.block(prologue=f"if (!consumedValue{i}) // {str(subterm_generator)}"):
-                            to.write("return {};")
-                        to.newline()
-            else:
-                to.write(f"ValueListBuilder list;")
-                for i, subterm_generator in enumerate(self.subterm_generators):
-                    with to.block(prologue=f"if (value{i}) // {str(subterm_generator)}"):
-                        to.write(f"list.push_back(krys::move(value{i}));")
-                    if not isinstance(subterm_generator, TermGeneratorOptionalTerm):
-                        with to.block(prologue="else"):
-                            to.write("return {};")
-                    to.newline()
-
-            to.write("return {krys::move(list)};")
-
-    def _generate_call_string(self, *, range_string, state_string):
-        parameters = [range_string]
-        if self.requires_state:
-            parameters += [state_string]
-        return f"ConsumeMatchAllAnyOrder({', '.join(parameters)})"
-
-
-# Generation support for a single `MatchOneOrMoreAnyOrderTerm`.
-class TermGeneratorMatchOneOrMoreAnyOrderTerm(TermGenerator):
-    def __init__(self, term):
-        self.term = term
-        self.subterm_generators = [TermGenerator.make(subterm) for subterm in term.subterms]
-        self.requires_state = any(subterm_generator.requires_state for subterm_generator in self.subterm_generators)
-
-    def __str__(self):
-        return str(self.term)
-
-    def __repr__(self):
-        return self.__str__()
-
-    @property
-    def produces_group(self):
-        return True
-
-    def generate_conditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda(to=to)
-        to.newline()
-        with to.block(
-            prologue=f"if (auto result = {self._generate_call_string(range_string=range_string, state_string=state_string)})"
-        ):
-            to.write(f"return result;")
-
-    def generate_unconditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda(to=to)
-        to.newline()
-        to.write(f"return {self._generate_call_string(range_string=range_string, state_string=state_string)};")
-
-    def generate_unconditional_into_builder(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda_into_builder(to=to)
-        to.newline()
-        to.write(f"return {self._generate_call_string(range_string=range_string, state_string=state_string)};")
-
-    def _generate_consume_subterm_lambdas(self, *, to: Writer):
-        try_consume_strings = []
-
-        if self.term.preserve_order:
-            to.write(f"ValueListBuilder list;")
-
-        for i, subterm_generator in enumerate(self.subterm_generators):
-            inner_lambda_declaration_parameters = ["TokenRange &range"]
-            if subterm_generator.requires_state:
-                inner_lambda_declaration_parameters += ["PropertyParserState &state"]
-
-            if self.term.preserve_order:
-                to.write(f"bool consumedValue{i} = false; // {str(subterm_generator)}")
-                lambda_capture_list_parameters = [f"&list", f"&consumedValue{i}"]
-            else:
-                to.write(f"RefPtr<Value> value{i}; // {str(subterm_generator)}")
-                lambda_capture_list_parameters = [f"&value{i}"]
-
-            with to.lambda_block(
-                signature=f"auto TryConsumeTerm{i} = [{', '.join(lambda_capture_list_parameters)}]({', '.join(inner_lambda_declaration_parameters)}) -> bool"
-            ):
-                with to.lambda_block(
-                    signature=f"auto ConsumeTerm{i} = []({', '.join(inner_lambda_declaration_parameters)}) -> RefPtr<Value>"
-                ):
-                    subterm_generator.generate_unconditional(to=to, range_string="range", state_string="state")
-                to.newline()
-
-                inner_lambda_call_parameters = ["range"]
-                if subterm_generator.requires_state:
-                    inner_lambda_call_parameters += ["state"]
-
-                try_consume_strings.append(f"TryConsumeTerm{i}({', '.join(inner_lambda_call_parameters)})")
-
-                if self.term.preserve_order:
-                    with to.block(prologue=f"if (consumedValue{i})"):
-                        to.write(f"return false;")
-                    to.newline()
-
-                    with to.block(
-                        prologue=f"if (auto value = ConsumeTerm{i}({', '.join(inner_lambda_call_parameters)}))"
-                    ):
-                        to.write(f"list.push_back(krys::move(value));")
-                        to.write(f"consumedValue{i} = true;")
-                        to.write(f"return true;")
-                    to.newline()
-
-                    to.write(f"return false;")
-                else:
-                    with to.block(prologue=f"if (value{i})"):
-                        to.write(f"return false;")
-                    to.newline()
-
-                    to.write(f"value{i} = ConsumeTerm{i}({', '.join(inner_lambda_call_parameters)});")
-                    to.write(f"return !!value{i};")
-            to.newline()
-
-        with to.block(prologue=f"for (size_t i = 0uz; i < {len(self.subterm_generators)} && !range.IsAtEnd(); ++i)"):
-            with to.block(prologue=f"if ({' || '.join(try_consume_strings)})"):
-                to.write(f"continue;")
-            to.newline()
-            to.write(f"break;")
-
-    def _generate_lambda(self, *, to: Writer):
-        lambda_declaration_parameters = ["TokenRange &range"]
-        if self.requires_state:
-            lambda_declaration_parameters += ["PropertyParserState &state"]
-
-        with to.lambda_block(
-            signature=f"auto ConsumeMatchOneOrMoreAnyOrder = []({', '.join(lambda_declaration_parameters)}) -> RefPtr<Value>"
-        ):
-            if self.term.settings_flag:
-                with to.block(prologue=f"if (!state.Context.{self.term.settings_flag})"):
-                    to.write("return {};")
-                to.newline()
-
-            self._generate_consume_subterm_lambdas(to=to)
-            to.newline()
-
-            if not self.term.preserve_order:
-                to.write(f"ValueListBuilder list;")
-                for i, subterm_generator in enumerate(self.subterm_generators):
-                    with to.block(prologue=f"if (value{i}) // {str(subterm_generator)}"):
-                        to.write(f"list.push_back(value{i});")
-                to.newline()
-
-            with to.block(prologue=f"if (list.empty())"):
-                to.write("return {};")
-            to.newline()
-
-            if self.term.type == "ValueList":
-                if self.term.single_value_optimization:
-                    with to.block(prologue=f"if (list.size() == 1)"):
-                        to.write(f"return krys::move(list[0]); // single item optimization")
-                    to.newline()
-
-                to.write(f"return ValueList::CreateSpaceSeparated(krys::move(list));")
-            else:
-                return_type_create = f"{self.term.type}::Create"
-
-                min_values = 1
-                max_values = len(self.subterm_generators)
-
-                list_value_strings = []
-                for list_index in range(0, min_values - 1):
-                    list_value_strings.append(f"krys::move(list[{list_index}])")
-
-                for list_index in range(min_values - 1, max_values - 1):
-                    list_value_strings.append(f"krys::move(list[{list_index}])")
-
-                    with to.block(prologue=f"if (list.size() == {list_index + 1})"):
-                        if list_index == 0 and self.term.single_value_optimization:
-                            to.write(f"return krys::move(list[0]); // single item optimization")
-                        else:
-                            to.write(f"return {return_type_create}({', '.join(list_value_strings)});")
-                    to.newline()
-                to.newline()
-
-                list_value_strings.append(f"krys::move(list[{max_values - 1}])")
-                to.write(f"return {return_type_create}({', '.join(list_value_strings)});")
-
-    def _generate_lambda_into_builder(self, *, to: Writer):
-        lambda_declaration_parameters = ["TokenRange &range"]
-        if self.requires_state:
-            lambda_declaration_parameters += ["PropertyParserState &state"]
-
-        with to.lambda_block(
-            signature=f"auto ConsumeMatchOneOrMoreAnyOrder = []({', '.join(lambda_declaration_parameters)}) -> Maybe<ValueListBuilder>"
-        ):
-            self._generate_consume_subterm_lambdas(to=to)
-            to.newline()
-
-            if not self.term.preserve_order:
-                to.write(f"ValueListBuilder list;")
-                for i, subterm_generator in enumerate(self.subterm_generators):
-                    with to.block(prologue=f"if (value{i}) // {str(subterm_generator)}"):
-                        to.write(f"list.push_back(value{i});")
-                to.newline()
-
-            with to.block(prologue=f"if (list.empty())"):
-                to.write("return {};")
-            to.newline()
-            to.write("return list;")
-
-    def _generate_call_string(self, *, range_string, state_string):
-        parameters = [range_string]
-        if self.requires_state:
-            parameters += [state_string]
-        return f"ConsumeMatchOneOrMoreAnyOrder({', '.join(parameters)})"
-
-
 # Generation support for a single `ReferenceTerm`.
 class TermGeneratorReferenceTerm(TermGenerator):
     def __init__(self, term):
@@ -4719,10 +3785,6 @@ class TermGeneratorReferenceTerm(TermGenerator):
 
     def __repr__(self):
         return self.__str__()
-
-    @property
-    def produces_group(self):
-        return False
 
     def generate_conditional(self, *, to: Writer, range_string, state_string):
         to.write(f"// {str(self)}")
@@ -4868,10 +3930,6 @@ class TermGeneratorNonFastPathKeywordTerm(TermGenerator):
     def __repr__(self):
         return self.__str__()
 
-    @property
-    def produces_group(self):
-        return False
-
     def generate_conditional(self, *, to: Writer, range_string, state_string):
         to.write(f"// {str(self)}")
         self._generate(
@@ -4958,10 +4016,6 @@ class TermGeneratorFastPathKeywordTerms(TermGenerator):
 
     def __repr__(self):
         return self.__str__()
-
-    @property
-    def produces_group(self):
-        return False
 
     def generate_conditional(self, *, to: Writer, range_string, state_string):
         to.write(f"// {str(self)}")
@@ -5964,24 +5018,6 @@ class BNFNodeMultiplier:
             raise Exception("Invalid to add an annotation to a multiplier node that already has an annotation.")
 
         SUPPORTED_DIRECTIVES = {
-            "no-single-item-opt": {
-                BNFNodeMultiplier.Kind.SPACE_SEPARATED_ZERO_OR_MORE,
-                BNFNodeMultiplier.Kind.SPACE_SEPARATED_ONE_OR_MORE,
-                BNFNodeMultiplier.Kind.SPACE_SEPARATED_AT_LEAST,
-                BNFNodeMultiplier.Kind.SPACE_SEPARATED_BETWEEN,
-                BNFNodeMultiplier.Kind.COMMA_SEPARATED_ONE_OR_MORE,
-                BNFNodeMultiplier.Kind.COMMA_SEPARATED_AT_LEAST,
-                BNFNodeMultiplier.Kind.COMMA_SEPARATED_BETWEEN,
-            },
-            "type": {
-                BNFNodeMultiplier.Kind.SPACE_SEPARATED_ZERO_OR_MORE,
-                BNFNodeMultiplier.Kind.SPACE_SEPARATED_ONE_OR_MORE,
-                BNFNodeMultiplier.Kind.SPACE_SEPARATED_BETWEEN,
-                BNFNodeMultiplier.Kind.SPACE_SEPARATED_EXACT,
-                BNFNodeMultiplier.Kind.COMMA_SEPARATED_ONE_OR_MORE,
-                BNFNodeMultiplier.Kind.COMMA_SEPARATED_BETWEEN,
-                BNFNodeMultiplier.Kind.COMMA_SEPARATED_EXACT,
-            },
             "default": {
                 BNFNodeMultiplier.Kind.SPACE_SEPARATED_BETWEEN,
                 BNFNodeMultiplier.Kind.COMMA_SEPARATED_BETWEEN,
@@ -6044,17 +5080,7 @@ class BNFGroupingNode:
             raise Exception("Invalid to add an annotation to a grouping node that already has an annotation.")
 
         SUPPORTED_DIRECTIVES = {
-            "no-single-item-opt": {
-                BNFGroupingNode.Kind.MATCH_ALL_ORDERED,
-                BNFGroupingNode.Kind.MATCH_ALL_ANY_ORDER,
-                BNFGroupingNode.Kind.MATCH_ONE_OR_MORE_ANY_ORDER,
-            },
             "preserve-order": {
-                BNFGroupingNode.Kind.MATCH_ALL_ANY_ORDER,
-                BNFGroupingNode.Kind.MATCH_ONE_OR_MORE_ANY_ORDER,
-            },
-            "type": {
-                BNFGroupingNode.Kind.MATCH_ALL_ORDERED,
                 BNFGroupingNode.Kind.MATCH_ALL_ANY_ORDER,
                 BNFGroupingNode.Kind.MATCH_ONE_OR_MORE_ANY_ORDER,
             },
@@ -6540,7 +5566,7 @@ class BNFParser:
             return self.top
         raise self.unexpected(token, state)
 
-    # BNFAnnotation.Directive. e.g. no-single-item-opt or settings-flag=cssFooEnabled
+    # BNFAnnotation.Directive. e.g. preserve-order or settings-flag=cssFooEnabled
     def enter_new_directive(self, token, state):
         self.push(
             BNFParserState.ANNOTATION_SEEN_ID,
@@ -8872,7 +7898,6 @@ class GeneratePropertyParsing:
                     "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp",
                     "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp",
                     "Krystal.Web/Css/Modules/Color/ColorType.hpp",
-                    "Krystal.Web/Css/Values/FunctionValue.hpp",
                 ],
             )
 

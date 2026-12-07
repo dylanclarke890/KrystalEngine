@@ -7,7 +7,6 @@
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
 
 namespace krys::web::css::tests
 {
@@ -191,15 +190,7 @@ namespace krys::web::css::tests
       INFO(ToNarrow(css::ToString(property)) << ": " << ToNarrow(text));
       auto value = ParseTypedProperty(property, text);
       REQUIRE(value);
-      if (const auto *list = DynamicDowncast<ValueList>(*value))
-      {
-        // The coordinated lists hold typed items.
-        CHECK(std::ranges::all_of(*list, [](const Value &item) { return Is<TypedValueBase>(item); }));
-      }
-      else
-      {
-        CHECK(Is<TypedValueBase>(*value));
-      }
+      CHECK(Is<TypedValueBase>(*value));
       CHECK(ToNarrow(value->CssText(DefaultSerialisationContext())) == serialised);
     }
   }

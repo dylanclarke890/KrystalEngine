@@ -19,7 +19,15 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
+  template <>
+  constexpr inline bool IsListItem<specified::MaskComposite> = true;
+
+  template <>
+  constexpr inline bool IsListItem<specified::MaskMode> = true;
+
   // Instantiated in MaskLayerKeywords.cpp.
   extern template class TypedValue<specified::MaskComposite>;
+  extern template class TypedValue<CommaSeparatedList<specified::MaskComposite>>;
   extern template class TypedValue<specified::MaskMode>;
+  extern template class TypedValue<CommaSeparatedList<specified::MaskMode>>;
 }

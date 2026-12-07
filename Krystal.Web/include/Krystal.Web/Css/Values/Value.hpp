@@ -8,7 +8,6 @@
 #include "Krystal.Core/Types/IterationStatus.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Modules/Values/UnitType.hpp"
-#include "Krystal.Web/Css/Values/ValueSeparator.hpp"
 #include "Krystal.Web/Css/Values/ValueType.hpp"
 #include <new>
 
@@ -67,8 +66,6 @@ namespace krys::web::css
     {
       // Ordered to pack into three bytes.
       ValueType Type : EnumBitWidth<ValueType>;
-      /// @brief Used by the lists.
-      ValueSeparator Separator : EnumBitWidth<ValueSeparator> {ValueSeparator::Space};
       /// @brief Used by `PrimitiveValue`.
       detail::PrimitiveKind PrimitiveKind
         : EnumBitWidth<detail::PrimitiveKind> {detail::PrimitiveKind::Number};
@@ -141,17 +138,6 @@ namespace krys::web::css
       return _header.IsImplicitInitialValue;
     }
 
-    /// @brief Whether the class derives from `ValueContainingList`.
-    KRYS_NODISCARD bool ContainsValueList() const noexcept
-    {
-      switch (_header.Type)
-      {
-        case ValueType::Function:
-        case ValueType::ValueList: return true;
-        default:                   return false;
-      }
-    }
-
     /// @brief Whether this is a `var()` reference, or a longhand waiting for its shorthand's.
     KRYS_NODISCARD bool HasVariableReferences() const noexcept
     {
@@ -163,7 +149,7 @@ namespace krys::web::css
     /// @see https://www.w3.org/TR/cssom-1/#serialize-a-css-value
     KRYS_NODISCARD CSSOMString CssText(const SerialisationContext &context) const noexcept;
 
-    /// @brief Whether the values are of the same class and equal, or one is a list holding just the other.
+    /// @brief Whether the values are of the same class and equal.
     KRYS_NODISCARD bool Equals(const Value &other) const noexcept;
 
     KRYS_NODISCARD bool operator==(const Value &other) const noexcept
@@ -235,11 +221,6 @@ namespace krys::web::css
 
     /// @brief Destroys the value as its own class, found from its `ValueType`.
     void operator delete(Value *value, std::destroying_delete_t) noexcept;
-
-    KRYS_NODISCARD ValueSeparator Separator() const noexcept
-    {
-      return _header.Separator;
-    }
 
   private:
     /// @brief The keyword a `TypedValue` holds, if it holds only a keyword, for `ValueId()`.

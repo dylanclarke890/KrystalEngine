@@ -190,10 +190,18 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
+  template <>
+  constexpr inline bool IsListItem<specified::PositionX> = true;
+
+  template <>
+  constexpr inline bool IsListItem<specified::PositionY> = true;
+
   // Instantiated in Position.cpp, with the serialisation and visitation of the types they hold.
   extern template class TypedValue<specified::Position>;
   extern template class TypedValue<specified::PositionX>;
+  extern template class TypedValue<CommaSeparatedList<specified::PositionX>>;
   extern template class TypedValue<specified::PositionY>;
+  extern template class TypedValue<CommaSeparatedList<specified::PositionY>>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TwoComponentPositionHorizontal, 1)

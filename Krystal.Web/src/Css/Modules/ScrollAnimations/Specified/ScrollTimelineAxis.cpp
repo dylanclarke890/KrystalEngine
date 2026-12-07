@@ -4,6 +4,7 @@
 namespace krys::web::css
 {
   template class TypedValue<specified::ScrollTimelineAxis>;
+  template class TypedValue<CommaSeparatedList<specified::ScrollTimelineAxis>>;
 }
 
 namespace krys::web::css::parse_property

@@ -29,7 +29,6 @@
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::css::computed
@@ -109,7 +108,8 @@ namespace krys::web::style
     CSSValueConversion<css::computed::ViewTimelineInsets>::operator()(BuilderState &state,
                                                                       const css::Value &value) noexcept
   {
-    auto list = RequiredListDowncast<css::ValueList, css::Value>(state, value);
+    using List = css::CommaSeparatedList<css::specified::ViewTimelineInsetItem>;
+    const auto *list = RequiredDowncast<css::TypedValue<List>>(state, value);
     if (!list)
     {
       return css::keywords::Auto {};
@@ -117,9 +117,7 @@ namespace krys::web::style
 
     return css::computed::ViewTimelineInsetList(
       std::from_range,
-      *list
-        | std::views::transform(
-          [&](const auto &element) -> css::computed::ViewTimelineInsetItem
-          { return ConvertCSSValueToStyle<css::computed::ViewTimelineInsetItem>(state, element); }));
+      list->Get()
+        | std::views::transform([&](const auto &item) { return ToComputedInsetItem(item, state); }));
   }
 }

@@ -15,6 +15,10 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
+  template <>
+  constexpr inline bool IsListItem<specified::TransitionBehavior> = true;
+
   // Instantiated in TransitionBehavior.cpp.
   extern template class TypedValue<specified::TransitionBehavior>;
+  extern template class TypedValue<CommaSeparatedList<specified::TransitionBehavior>>;
 }

@@ -26,7 +26,6 @@
 
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -145,100 +144,6 @@ namespace krys::web::style
     }
   };
 
-  // Specialization for `css::SpaceSeparatedEnumSet`.
-  template <typename T>
-  struct CSSValueConversion<css::SpaceSeparatedEnumSet<T>>
-  {
-    KRYS_NODISCARD css::SpaceSeparatedEnumSet<T> operator()(BuilderState &state,
-                                                            const css::Value &value) noexcept
-    {
-      if (auto *list = DynamicDowncast<css::ValueList>(value);
-          list && list->Separator() == css::ValueSeparator::Space)
-      {
-        return css::SpaceSeparatedEnumSet<T>(
-          std::from_range, *list
-                             | std::views::transform([&](const css::Value &element)
-                                                     { return ConvertCSSValueToStyle<T>(state, element); }));
-      }
-      return {ConvertCSSValueToStyle<T>(state, value)};
-    }
-  };
-
-  // Specialization for `css::CommaSeparatedEnumSet`.
-  template <typename T>
-  struct CSSValueConversion<css::CommaSeparatedEnumSet<T>>
-  {
-    KRYS_NODISCARD css::CommaSeparatedEnumSet<T> operator()(BuilderState &state,
-                                                            const css::Value &value) noexcept
-    {
-      if (auto *list = DynamicDowncast<css::ValueList>(value);
-          list && list->Separator() == css::ValueSeparator::Comma)
-      {
-        return css::CommaSeparatedEnumSet<T>(
-          std::from_range, *list
-                             | std::views::transform([&](const css::Value &element)
-                                                     { return ConvertCSSValueToStyle<T>(state, element); }));
-      }
-      return {ConvertCSSValueToStyle<T>(state, value)};
-    }
-  };
-
-  // Specialization for `css::SpaceSeparatedListHashSet`.
-  template <typename T>
-  struct CSSValueConversion<css::SpaceSeparatedListHashSet<T>>
-  {
-    KRYS_NODISCARD css::SpaceSeparatedListHashSet<T> operator()(BuilderState &state,
-                                                                const css::Value &value) noexcept
-    {
-      if (auto *list = DynamicDowncast<css::ValueList>(value))
-      {
-        return css::SpaceSeparatedListHashSet<T>(
-          std::from_range, *list
-                             | std::views::transform([&](const css::Value &element)
-                                                     { return ConvertCSSValueToStyle<T>(state, element); }));
-      }
-      return {ConvertCSSValueToStyle<T>(state, value)};
-    }
-  };
-
-  // Specialization for `css::CommaSeparatedListHashSet`.
-  template <typename T>
-  struct CSSValueConversion<css::CommaSeparatedListHashSet<T>>
-  {
-    KRYS_NODISCARD css::CommaSeparatedListHashSet<T> operator()(BuilderState &state,
-                                                                const css::Value &value) noexcept
-    {
-      if (auto *list = DynamicDowncast<css::ValueList>(value))
-      {
-        return css::CommaSeparatedListHashSet<T>(
-          std::from_range, *list
-                             | std::views::transform([&](const css::Value &element)
-                                                     { return ConvertCSSValueToStyle<T>(state, element); }));
-      }
-      return {ConvertCSSValueToStyle<T>(state, value)};
-    }
-  };
-
-  // Specialization for `css::SpaceSeparatedFixedList`.
-  template <typename StyleType>
-  struct CSSValueConversion<css::SpaceSeparatedFixedList<StyleType>>
-  {
-    KRYS_NODISCARD css::SpaceSeparatedFixedList<StyleType> operator()(BuilderState &state,
-                                                                      const css::Value &value) noexcept
-    {
-      if (auto *list = DynamicDowncast<css::ValueList>(value);
-          list && list->Separator() == css::ValueSeparator::Space)
-      {
-        return css::SpaceSeparatedFixedList<StyleType>(
-          std::from_range,
-          *list
-            | std::views::transform([&](const css::Value &element)
-                                    { return ConvertCSSValueToStyle<StyleType>(state, element); }));
-      }
-      return {ConvertCSSValueToStyle<StyleType>(state, value)};
-    }
-  };
-
   // Specialization for `css::CommaSeparatedFixedList`.
   template <typename StyleType>
   struct CSSValueConversion<css::CommaSeparatedFixedList<StyleType>>
@@ -246,16 +151,11 @@ namespace krys::web::style
     KRYS_NODISCARD css::CommaSeparatedFixedList<StyleType> operator()(BuilderState &state,
                                                                       const css::Value &value) noexcept
     {
-      if (auto *list = DynamicDowncast<css::ValueList>(value);
-          list && list->Separator() == css::ValueSeparator::Comma)
-      {
-        return css::CommaSeparatedFixedList<StyleType>(
-          std::from_range,
-          *list
-            | std::views::transform([&](const css::Value &element)
-                                    { return ConvertCSSValueToStyle<StyleType>(state, element); }));
-      }
-      return {ConvertCSSValueToStyle<StyleType>(state, value)};
+      return css::CommaSeparatedFixedList<StyleType>(
+        std::from_range,
+        css::ListItems(value)
+          | std::views::transform([&](const auto &item)
+                                  { return ConvertCSSValueToStyle<StyleType>(state, *item); }));
     }
   };
 
@@ -368,34 +268,27 @@ namespace krys::web::style
   {
     KRYS_NODISCARD T operator()(BuilderState &state, const css::Value &value) noexcept
     {
-      // The typed specified value its property parses into, where it names one.
-      if constexpr (requires { typename T::Specified; })
+      const auto *typed = DynamicDowncast<css::TypedValue<typename T::Specified>>(value);
+      if (!typed) KRYS_UNLIKELY
       {
-        if (const auto *typed = DynamicDowncast<css::TypedValue<typename T::Specified>>(value))
-        {
-          return krys::SwitchOn(
-            typed->Get().Value, [](typename T::Keyword keyword) -> T { return keyword; },
-            [](const auto &combination) -> T
-            {
-              typename T::EnumSet result;
-              auto add = [&]<css::ValueId C>(const Maybe<css::KeywordValueConstant<C>> &keyword)
-              {
-                if (keyword)
-                {
-                  result.Value.Add(FromValueId<typename T::value_type>(C));
-                }
-              };
-              krys::apply([&](const auto &...keywords) { (add(keywords), ...); }, combination);
-              return result;
-            });
-        }
-      }
-
-      if (value.ValueId() == T::Keyword::Value)
-      {
+        state.SetCurrentPropertyInvalidAtComputedValueTime();
         return typename T::Keyword {};
       }
-      return ConvertCSSValueToStyle<typename T::EnumSet>(state, value);
+      return krys::SwitchOn(
+        typed->Get().Value, [](typename T::Keyword keyword) -> T { return keyword; },
+        [](const auto &combination) -> T
+        {
+          typename T::EnumSet result;
+          auto add = [&]<css::ValueId C>(const Maybe<css::KeywordValueConstant<C>> &keyword)
+          {
+            if (keyword)
+            {
+              result.Value.Add(FromValueId<typename T::value_type>(C));
+            }
+          };
+          krys::apply([&](const auto &...keywords) { (add(keywords), ...); }, combination);
+          return result;
+        });
     }
   };
 }

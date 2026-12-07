@@ -113,6 +113,15 @@ namespace krys::web::style::tests
       return ConvertCSSValueToStyle<T>(*State, *parsed);
     }
 
+    /// @brief Converts the first item of the parsed `value` of `property`, which takes a list, to `T`.
+    template <typename T>
+    KRYS_NODISCARD T ConvertFirstItem(css::PropertyId property, utf8_stringview value) noexcept
+    {
+      auto parsed = Parse(property, value);
+      ResetState();
+      return ConvertCSSValueToStyle<T>(*State, *css::ListItems(*parsed)[0]);
+    }
+
     /// @brief Whether the last conversion made the current property invalid at computed-value time.
     KRYS_NODISCARD bool IsInvalid() const noexcept
     {

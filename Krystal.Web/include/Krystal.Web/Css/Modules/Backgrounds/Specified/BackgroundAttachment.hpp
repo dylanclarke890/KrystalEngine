@@ -15,6 +15,10 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
+  template <>
+  constexpr inline bool IsListItem<specified::BackgroundAttachment> = true;
+
   // Instantiated in BackgroundAttachment.cpp.
   extern template class TypedValue<specified::BackgroundAttachment>;
+  extern template class TypedValue<CommaSeparatedList<specified::BackgroundAttachment>>;
 }

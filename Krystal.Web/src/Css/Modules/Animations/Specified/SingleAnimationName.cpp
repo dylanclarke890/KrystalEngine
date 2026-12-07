@@ -6,4 +6,5 @@
 namespace krys::web::css
 {
   template class TypedValue<specified::SingleAnimationName>;
+  template class TypedValue<CommaSeparatedList<specified::SingleAnimationName>>;
 }

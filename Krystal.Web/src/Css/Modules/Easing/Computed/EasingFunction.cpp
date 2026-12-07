@@ -124,7 +124,9 @@ namespace krys::web::style
 
   Maybe<TimingFunction> CreateTimingFunctionDeprecated(const css::Value &value) noexcept
   {
-    if (const auto *easing = DynamicDowncast<css::TypedValue<css::specified::EasingFunction>>(value))
+    // A keyframe's animation-timing-function is a list, of which it uses the first.
+    auto item = css::ListItems(value)[0];
+    if (const auto *easing = DynamicDowncast<css::TypedValue<css::specified::EasingFunction>>(*item))
     {
       return CreateTimingFunctionDeprecated(easing->Get());
     }

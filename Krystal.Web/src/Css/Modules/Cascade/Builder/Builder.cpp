@@ -40,13 +40,13 @@
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/PropertiesValuesApi/CustomPropertyRegistry.hpp"
 #include "Krystal.Web/Css/Modules/PropertiesValuesApi/RegisteredCustomProperty.hpp"
+#include "Krystal.Web/Css/Modules/UI/Specified/InternalAutoBase.hpp"
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Web/Css/Modules/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
-#include "Krystal.Web/Css/Values/FunctionValue.hpp"
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
@@ -582,29 +582,17 @@ namespace krys::web::style
 
   Ref<css::Value> Builder::ResolveInternalAutoBaseFunction(css::Value &value) noexcept
   {
-    const auto *functionValue = DynamicDowncast<css::FunctionValue>(value);
-    if (!functionValue)
+    const auto *autoBase = DynamicDowncast<css::TypedValue<css::specified::InternalAutoBase>>(value);
+    if (!autoBase)
     {
       return ShareRef(value);
     }
 
-    if (functionValue->Name() != css::ValueId::InternalAutoBase)
-    {
-      return ShareRef(value);
-    }
-
-    auto index = _state->Style().Appearance() == css::computed::Appearance::Base
-                     || _state->Style().Appearance() == css::computed::Appearance::BaseSelect
-                   ? 1u
-                   : 0u;
-    const auto *result = index < functionValue->size() ? &(*functionValue)[index] : nullptr;
-
-    if (!result)
-    {
-      return ShareRef(value);
-    }
-
-    return ShareRef(const_cast<css::Value &>(*result));
+    auto appearance = _state->Style().Appearance();
+    return appearance == css::computed::Appearance::Base
+               || appearance == css::computed::Appearance::BaseSelect
+             ? autoBase->Get().Base
+             : autoBase->Get().Auto;
   }
 
   Ref<css::Value> Builder::ResolveVariableReferences(css::PropertyId propertyId, css::Value &value) noexcept

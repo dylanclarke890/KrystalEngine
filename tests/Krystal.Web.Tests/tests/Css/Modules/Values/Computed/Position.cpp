@@ -57,11 +57,14 @@ namespace krys::web::style::tests
 
     SECTION("Single axes")
     {
-      CHECK(Serialised(Convert<css::computed::PositionX>(PropertyId::BackgroundPositionX, u8"right 20px"))
+      CHECK(Serialised(
+              ConvertFirstItem<css::computed::PositionX>(PropertyId::BackgroundPositionX, u8"right 20px"))
             == "calc(100% - 20px)");
-      CHECK(Serialised(Convert<css::computed::PositionY>(PropertyId::BackgroundPositionY, u8"30%")) == "30%");
-      CHECK(Serialised(Convert<css::computed::PositionY>(PropertyId::BackgroundPositionY, u8"bottom"))
-            == "100%");
+      CHECK(Serialised(ConvertFirstItem<css::computed::PositionY>(PropertyId::BackgroundPositionY, u8"30%"))
+            == "30%");
+      CHECK(
+        Serialised(ConvertFirstItem<css::computed::PositionY>(PropertyId::BackgroundPositionY, u8"bottom"))
+        == "100%");
     }
 
     SECTION("Creation")

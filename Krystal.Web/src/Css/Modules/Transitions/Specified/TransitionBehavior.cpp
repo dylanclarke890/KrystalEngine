@@ -4,6 +4,7 @@
 namespace krys::web::css
 {
   template class TypedValue<specified::TransitionBehavior>;
+  template class TypedValue<CommaSeparatedList<specified::TransitionBehavior>>;
 }
 
 namespace krys::web::css::parse_property

@@ -1127,6 +1127,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/UI/Computed/Resize.hpp
   include/Krystal.Web/Css/Modules/UI/Computed/UserSelect.hpp
   include/Krystal.Web/Css/Modules/UI/Specified/Cursor.hpp
+  include/Krystal.Web/Css/Modules/UI/Specified/InternalAutoBase.hpp
   include/Krystal.Web/Css/Modules/UI/UIParsing.hpp
   include/Krystal.Web/Css/Modules/Values/Computed/Calc/Tree.hpp
   include/Krystal.Web/Css/Modules/Values/Computed/Calc/TreeConversion.hpp
@@ -1288,7 +1289,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Aggregates.hpp
   include/Krystal.Web/Css/Values/Concepts.hpp
   include/Krystal.Web/Css/Values/CustomPropertyValue.hpp
-  include/Krystal.Web/Css/Values/FunctionValue.hpp
   include/Krystal.Web/Css/Values/NoConversionDataRequiredTag.hpp
   include/Krystal.Web/Css/Values/PendingSubstitutionValue.hpp
   include/Krystal.Web/Css/Values/PrimitiveValue.hpp
@@ -1297,7 +1297,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/TypedValue.hpp
   include/Krystal.Web/Css/Values/Types.hpp
   include/Krystal.Web/Css/Values/Value.hpp
-  include/Krystal.Web/Css/Values/ValueList.hpp
   include/Krystal.Web/Css/Values/ValueListBuilder.hpp
   include/Krystal.Web/Css/Values/ValuePool.hpp
   include/Krystal.Web/Css/Values/ValueSeparator.hpp
@@ -1877,6 +1876,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/UI/Computed/Cursor.cpp
   src/Css/Modules/UI/Computed/Resize.cpp
   src/Css/Modules/UI/Specified/Cursor.cpp
+  src/Css/Modules/UI/Specified/InternalAutoBase.cpp
   src/Css/Modules/UI/UIParsing.cpp
   src/Css/Modules/Values/Computed/Calc/Tree.cpp
   src/Css/Modules/Values/Computed/Calc/TreeConversion.cpp
@@ -1894,6 +1894,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Values/Interpolation/Interpolation.cpp
   src/Css/Modules/Values/Parsing/Attr.cpp
   src/Css/Modules/Values/Parsing/Ident.cpp
+  src/Css/Modules/Values/Parsing/List.cpp
   src/Css/Modules/Values/Parsing/Percentage.cpp
   src/Css/Modules/Values/Parsing/Position.cpp
   src/Css/Modules/Values/Parsing/PrimitiveLength.cpp
@@ -1949,14 +1950,12 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Rules/Rule.cpp
   src/Css/Values/ToLengthConversionData.cpp
   src/Css/Values/CustomPropertyValue.cpp
-  src/Css/Values/FunctionValue.cpp
   src/Css/Values/PendingSubstitutionValue.cpp
   src/Css/Values/PrimitiveValue.cpp
   src/Css/Values/SerialisationContext.cpp
   src/Css/Values/SideValues.cpp
   src/Css/Values/Types.cpp
   src/Css/Values/Value.cpp
-  src/Css/Values/ValueList.cpp
   src/Css/Values/ValuePool.cpp
   src/Css/Values/VariableReferenceValue.cpp
   src/ResizeObserver/ResizeObserver.cpp

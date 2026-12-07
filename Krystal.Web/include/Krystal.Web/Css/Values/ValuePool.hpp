@@ -39,7 +39,6 @@
 
 namespace krys::web::css
 {
-  class ValueList;
   class ValuePool;
 
   /// @brief The values shared by every pool: keywords and small integers.

@@ -39,8 +39,12 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
+  template <>
+  constexpr inline bool IsListItem<specified::ViewTimelineInsetItem> = true;
+
   // Instantiated in ViewTimelineInsetItem.cpp, with the serialisation and visitation of the types it holds.
   extern template class TypedValue<specified::ViewTimelineInsetItem>;
+  extern template class TypedValue<CommaSeparatedList<specified::ViewTimelineInsetItem>>;
 }
 
 KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ViewTimelineInsetItem, 2)

@@ -4,6 +4,7 @@
 namespace krys::web::css
 {
   template class TypedValue<specified::BackgroundBlendMode>;
+  template class TypedValue<CommaSeparatedList<specified::BackgroundBlendMode>>;
 }
 
 namespace krys::web::css::parse_property

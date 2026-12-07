@@ -36,6 +36,7 @@
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Transitions/Specified/TransitionBehavior.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/List.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PercentageDefinitions.hpp"
@@ -330,7 +331,7 @@ namespace krys::web::css::parse_property
       {
         if (!parsedLonghand[i] && !IsResetOnlyLonghand(shorthandProperties[i]))
         {
-          longhands[i].push_back(ShareRef(PrimitiveValue::ImplicitInitialValue()));
+          longhands[i].push_back(InitialListItem(shorthandProperties[i]));
         }
 
         parsedLonghand[i] = false;
@@ -347,7 +348,7 @@ namespace krys::web::css::parse_property
       else
       {
         result.AddPropertyForCurrentShorthand(state, shorthandProperties[i],
-                                              ValueList::CreateCommaSeparated(krys::move(list)));
+                                              TypedValueBase::CreateList(list));
       }
     }
 

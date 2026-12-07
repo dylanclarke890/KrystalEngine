@@ -20,6 +20,10 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
+  template <>
+  constexpr inline bool IsListItem<specified::BackgroundBlendMode> = true;
+
   // Instantiated in BackgroundBlendMode.cpp.
   extern template class TypedValue<specified::BackgroundBlendMode>;
+  extern template class TypedValue<CommaSeparatedList<specified::BackgroundBlendMode>>;
 }

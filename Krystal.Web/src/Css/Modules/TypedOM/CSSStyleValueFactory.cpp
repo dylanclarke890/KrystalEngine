@@ -57,7 +57,6 @@
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
 
 namespace krys::web
@@ -228,20 +227,14 @@ namespace krys::web
 
     // 4. Subdivide into iterations whatToReturn, and set whatToReturn to the result.
     // https://drafts.css-houdini.org/css-typed-om/#subdivide-into-iterations
-    List<Ref<css::Value>> values;
+    css::ValueListBuilder values;
     if (auto value = result.ReleaseValue())
     {
       if (css::IsListValuedProperty(propertyId))
       {
-        if (auto *list = DynamicDowncast<css::ValueContainingList>(*value))
-        {
-          for (const auto &item : *list)
-          {
-            values.push_back(ShareRef(const_cast<css::Value &>(item)));
-          }
-        }
+        values = css::ListItems(*value);
       }
-      if (values.empty())
+      else
       {
         values.emplace_back(krys::move(value));
       }
@@ -274,7 +267,14 @@ namespace krys::web
   {
     // https://drafts.css-houdini.org/css-typed-om/#reify-as-a-cssstylevalue
     // https://drafts.css-houdini.org/css-typed-om/#reify-ident
-    if (Is<css::TypedValueBase>(value) && value.IsValueId())
+    const auto *typedValue = DynamicDowncast<css::TypedValueBase>(value);
+    // A list of one item is that item, and a list-valued property's list is its first item.
+    if (typedValue && typedValue->IsList()
+        && (typedValue->ItemCount() == 1 || (property && css::IsListValuedProperty(*property))))
+    {
+      return ReifyValue(document, *typedValue->Item(0), property);
+    }
+    if (typedValue && value.IsValueId())
     {
       return Ref<CSSStyleValue>(
         CSSKeywordValue::RectifyKeywordish(value.CssText(css::DefaultSerialisationContext())));
@@ -365,21 +365,9 @@ namespace krys::web
     {
       return ReifyListOrNone(textShadowValue->Get(), value);
     }
-    else if (const auto *valueList = DynamicDowncast<css::ValueList>(value))
-    {
-      // A list of one item is that item, and a list-valued property's list is its first item.
-      if (!valueList->size())
-      {
-        return Exception {ExceptionCode::TypeError};
-      }
-      if (valueList->size() == 1 || (property && css::IsListValuedProperty(*property)))
-      {
-        return ReifyValue(document, (*valueList)[0], property);
-      }
-    }
 
     // https://drafts.css-houdini.org/css-typed-om/#reify-ident
-    if (Is<css::TypedValueBase>(value) && !Is<css::TypedValue<css::specified::Color>>(value))
+    if (typedValue && !Is<css::TypedValue<css::specified::Color>>(value))
     {
       if (auto text = value.CssText(css::DefaultSerialisationContext()); IsIdentifier(text))
       {

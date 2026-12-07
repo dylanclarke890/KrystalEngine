@@ -14,7 +14,6 @@
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
 #include <algorithm>
 #include <bitset>
 
@@ -68,22 +67,6 @@ namespace krys::web::css
   CSSOMString SerialiseLonghandValue(const SerialisationContext &context, PropertyId property,
                                      const Value &value) noexcept
   {
-    // A comma-separated list from a shorthand (a background's layers, say) can hold implicit initial values.
-    // Any property's comma-separated list is handled, as only those lists have them.
-    if (const auto *list = DynamicDowncast<ValueList>(value);
-        list && list->Separator() == ValueSeparator::Comma)
-    {
-      CSSOMString result;
-      for (const auto &item : *list)
-      {
-        if (!result.empty())
-        {
-          result.append(u8", ");
-        }
-        result.append(SerialiseLonghandValue(context, property, item));
-      }
-      return result;
-    }
     if (value.IsImplicitInitialValue())
     {
       return CSSOMString(InitialValueTextForLonghand(property));

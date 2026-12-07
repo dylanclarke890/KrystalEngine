@@ -48,6 +48,7 @@
 #include "Krystal.Web/Css/Modules/Transforms/Computed/TransformFunction.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/TransformsParsing.hpp"
+#include "Krystal.Web/Css/Modules/UI/Specified/InternalAutoBase.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/Url.hpp"
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
@@ -75,17 +76,26 @@
 #include "Krystal.Web/Css/Rules/RuleType.hpp"
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
-#include "Krystal.Web/Css/Values/FunctionValue.hpp"
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
 
 namespace krys::web::css
 {
 #pragma region Custom Properties
 
-  KRYS_NODISCARD static Pair<RefPtr<Value>, CustomPropertySyntax::Type>
+  namespace
+  {
+    /// @brief The values of a registered custom property: one, or a list of them.
+    struct CustomPropertyComponents
+    {
+      ValueListBuilder Values;
+      CustomPropertySyntax::Type Type {CustomPropertySyntax::Type::Unknown};
+      CustomPropertySyntax::Multiplier Multiplier {CustomPropertySyntax::Multiplier::Single};
+    };
+  }
+
+  KRYS_NODISCARD static Maybe<CustomPropertyComponents>
     ConsumeCustomPropertyValueWithSyntax(TokenRange &range, PropertyParserState &state,
                                          const CustomPropertySyntax &syntax) noexcept;
 
@@ -174,7 +184,7 @@ namespace krys::web::css
 
 #pragma endregion
 
-#pragma region FunctionValue Consumer
+#pragma region -internal-auto-base()
 
   KRYS_NODISCARD static bool ConsumeFunctionArgument(TokenRange &range, size_t index, PropertyId property,
                                                      PropertyParserState &state,
@@ -236,8 +246,8 @@ namespace krys::web::css
       Property &autoProperty = autoProperties[index];
       Property &baseProperty = baseProperties[index];
 
-      auto value = FunctionValue::Create(ValueId::InternalAutoBase, ShareRef(autoProperty.Value()),
-                                         ShareRef(baseProperty.Value()));
+      auto value = TypedValue<css::specified::InternalAutoBase>::Create(
+        {.Auto = ShareRef(autoProperty.Value()), .Base = ShareRef(baseProperty.Value())});
       result.AddProperty(Property(autoProperty.Metadata(), krys::move(value)));
     }
 
@@ -467,13 +477,18 @@ namespace krys::web::css
       .Important = IsImportant::No,
     };
 
-    auto [value, syntaxType] = ConsumeCustomPropertyValueWithSyntax(range, state, syntax);
-    if (!value)
+    auto components = ConsumeCustomPropertyValueWithSyntax(range, state, syntax);
+    if (!components)
     {
       return {};
     }
 
-    return value->ComputedStyleDependencies();
+    ComputedStyleDependencies dependencies;
+    for (const auto &value : components->Values)
+    {
+      value->CollectComputedStyleDependencies(dependencies);
+    }
+    return dependencies;
   }
 
   bool PropertyParser::IsValidCustomPropertyValueForSyntax(const CustomPropertySyntax &syntax,
@@ -494,7 +509,7 @@ namespace krys::web::css
       .Important = IsImportant::No,
     };
 
-    return !!ConsumeCustomPropertyValueWithSyntax(range, state, syntax).first;
+    return ConsumeCustomPropertyValueWithSyntax(range, state, syntax).has_value();
   }
 
   Maybe<GlobalKeyword> PropertyParser::ParseGlobalKeyword(TokenRange tokens) noexcept
@@ -502,7 +517,7 @@ namespace krys::web::css
     return ConsumeGlobalKeyword(tokens);
   }
 
-  Pair<RefPtr<Value>, CustomPropertySyntax::Type>
+  Maybe<CustomPropertyComponents>
     ConsumeCustomPropertyValueWithSyntax(TokenRange &range, PropertyParserState &state,
                                          const CustomPropertySyntax &syntax) noexcept
   {
@@ -595,44 +610,49 @@ namespace krys::web::css
       return nullptr;
     };
 
-    auto ConsumeComponent = [&](auto &range, const auto &component) -> RefPtr<Value>
+    auto ConsumeComponent = [&](auto &range, const auto &component) -> Maybe<ValueListBuilder>
     {
+      auto ConsumeItem = [&](auto &range)
+      {
+        return ConsumeSingleValue(range, component);
+      };
       switch (component.Multiplier)
       {
         case CustomPropertySyntax::Multiplier::Single:
         {
-          return ConsumeSingleValue(range, component);
+          auto value = ConsumeItem(range);
+          return value ? Maybe<ValueListBuilder> {ValueListBuilder {Ref<Value> {krys::move(value)}}} : null;
         }
         case CustomPropertySyntax::Multiplier::CommaList:
         {
-          return parse_property::ConsumeListSeparatedBy<',', parse_property::OneOrMore>(
-            range, [&](auto &range) { return ConsumeSingleValue(range, component); });
+          return parse_property::ConsumeListSeparatedByIntoBuilder<',', parse_property::OneOrMore>(
+            range, ConsumeItem);
         }
         case CustomPropertySyntax::Multiplier::SpaceList:
         {
-          return parse_property::ConsumeListSeparatedBy<' ', parse_property::OneOrMore>(
-            range, [&](auto &range) { return ConsumeSingleValue(range, component); });
+          return parse_property::ConsumeListSeparatedByIntoBuilder<' ', parse_property::OneOrMore>(
+            range, ConsumeItem);
         }
       }
 
       krys_debug_assert(false);
-      return nullptr;
+      return null;
     };
 
     for (auto &component : syntax.Definition)
     {
-      if (RefPtr value = ConsumeComponent(range, component))
+      if (auto values = ConsumeComponent(range, component))
       {
         if (range.IsAtEnd())
         {
-          return {value, component.Type};
+          return CustomPropertyComponents {krys::move(*values), component.Type, component.Multiplier};
         }
       }
 
       range = rangeCopy;
     }
 
-    return {nullptr, CustomPropertySyntax::Type::Unknown};
+    return null;
   }
 
   Maybe<Variant<Ref<const style::CustomProperty>, GlobalKeyword>>
@@ -652,16 +672,15 @@ namespace krys::web::css
       return *keyword;
     }
 
-    auto [value, syntaxType] = ConsumeCustomPropertyValueWithSyntax(range, state, syntax);
-    if (!value)
+    auto components = ConsumeCustomPropertyValueWithSyntax(range, state, syntax);
+    if (!components)
     {
       return std::nullopt;
     }
 
-    auto resolveSyntaxValue = [&, syntaxType =
-                                    syntaxType](const Value &value) -> Maybe<style::CustomProperty::Value>
+    auto resolveSyntaxValue = [&](const Value &value) -> Maybe<style::CustomProperty::Value>
     {
-      switch (syntaxType)
+      switch (components->Type)
       {
         case CustomPropertySyntax::Type::LengthPercentage:
           return style::ConvertCSSValueToStyle<css::computed::LengthPercentage<>>(
@@ -712,7 +731,8 @@ namespace krys::web::css
       return std::nullopt;
     };
 
-    if (const auto *transformList = DynamicDowncast<TypedValue<css::specified::TransformList>>(*value))
+    if (const auto *transformList =
+          DynamicDowncast<TypedValue<css::specified::TransformList>>(*components->Values[0]))
     {
       auto syntaxValueList = style::CustomProperty::ValueList {{}, ValueSeparator::Space};
       for (const auto &function : transformList->Get())
@@ -722,13 +742,15 @@ namespace krys::web::css
       return style::CustomProperty::CreateForValueList(name, krys::move(syntaxValueList));
     }
 
-    if (Is<ValueList>(*value))
+    if (components->Multiplier != CustomPropertySyntax::Multiplier::Single)
     {
-      const auto &valueList = Downcast<ValueList>(*value);
-      auto syntaxValueList = style::CustomProperty::ValueList {{}, valueList.Separator()};
-      for (const auto &listValue : valueList)
+      auto syntaxValueList = style::CustomProperty::ValueList {
+        {},
+        components->Multiplier == CustomPropertySyntax::Multiplier::CommaList ? ValueSeparator::Comma
+                                                                              : ValueSeparator::Space};
+      for (const auto &listValue : components->Values)
       {
-        auto syntaxValue = resolveSyntaxValue(listValue);
+        auto syntaxValue = resolveSyntaxValue(*listValue);
         if (!syntaxValue)
         {
           return std::nullopt;
@@ -738,7 +760,7 @@ namespace krys::web::css
       return style::CustomProperty::CreateForValueList(name, krys::move(syntaxValueList));
     }
 
-    auto syntaxValue = resolveSyntaxValue(*value);
+    auto syntaxValue = resolveSyntaxValue(*components->Values[0]);
     if (!syntaxValue)
     {
       return std::nullopt;

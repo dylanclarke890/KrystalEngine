@@ -33,110 +33,14 @@
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
 #include <iterator>
 
 namespace krys::web::style
 {
-  namespace detail_builder_checking
-  {
-    /// @brief Downcasts a value known to be a `ValueType` (a no-op for `css::Value` itself).
-    template <typename ValueType>
-    KRYS_NODISCARD const ValueType &DowncastValue(const css::Value &value) noexcept
-    {
-      if constexpr (SameType<ValueType, css::Value>)
-      {
-        return value;
-      }
-      else
-      {
-        return Downcast<ValueType>(value);
-      }
-    }
-  }
-
+  /// @brief @p value as a @p ValueType, or null after making the current property invalid if it isn't one.
   template <typename ValueType>
-  KRYS_NODISCARD const ValueType *RequiredDowncast(BuilderState &, const css::Value &) noexcept;
-
-  template <typename ValueType>
-  struct TypedRequiredListIterator
-  {
-    using iterator_category = std::forward_iterator_tag;
-    using value_type = ValueType;
-    using difference_type = ptrdiff_t;
-    using pointer = const ValueType *;
-    using reference = const ValueType &;
-
-    css::ValueList::iterator Iterator;
-
-    TypedRequiredListIterator() noexcept = default;
-
-    TypedRequiredListIterator(css::ValueList::iterator iterator) noexcept : Iterator(iterator)
-    {
-    }
-
-    TypedRequiredListIterator &operator++() noexcept
-    {
-      ++Iterator;
-      return *this;
-    }
-
-    TypedRequiredListIterator operator++(int) noexcept
-    {
-      auto result = *this;
-      ++*this;
-      return result;
-    }
-
-    KRYS_NODISCARD const ValueType &operator*() const noexcept
-    {
-      return detail_builder_checking::DowncastValue<ValueType>(*Iterator);
-    }
-
-    KRYS_NODISCARD bool operator==(const TypedRequiredListIterator &other) const noexcept
-    {
-      return Iterator == other.Iterator;
-    }
-  };
-
-  static_assert(std::forward_iterator<TypedRequiredListIterator<css::Value>>);
-
-  template <typename ListType, typename ValueType>
-  struct TypedRequiredList
-  {
-    Ref<const ListType> List;
-
-    TypedRequiredList(const ListType &list) noexcept : List(ShareRef(list))
-    {
-    }
-
-    KRYS_NODISCARD uint32 size() const noexcept
-    {
-      return List->size();
-    }
-
-    KRYS_NODISCARD const ValueType &operator[](uint32 index) const noexcept KRYS_LIFETIME_BOUND
-    {
-      return detail_builder_checking::DowncastValue<ValueType>((*List)[index]);
-    }
-
-    KRYS_NODISCARD TypedRequiredListIterator<ValueType> begin() const noexcept KRYS_LIFETIME_BOUND
-    {
-      return List->begin();
-    }
-
-    KRYS_NODISCARD TypedRequiredListIterator<ValueType> end() const noexcept KRYS_LIFETIME_BOUND
-    {
-      return List->end();
-    }
-  };
-
-  template <typename ListType, typename ValueType, uint32 MinimumLength = 1>
-  KRYS_NODISCARD Maybe<TypedRequiredList<ListType, ValueType>>
-    RequiredListDowncast(BuilderState &, const css::Value &) noexcept;
-
-  template <typename ValueType>
-  inline const ValueType *RequiredDowncast(BuilderState &builderState, const css::Value &value) noexcept
+  KRYS_NODISCARD const ValueType *RequiredDowncast(BuilderState &builderState,
+                                                   const css::Value &value) noexcept
   {
     if constexpr (SameType<ValueType, css::Value>)
     {
@@ -152,29 +56,5 @@ namespace krys::web::style
       }
       return typedValue;
     }
-  }
-
-  template <typename ListType, typename ValueType, uint32 MinimumSize>
-  inline Maybe<TypedRequiredList<ListType, ValueType>> RequiredListDowncast(BuilderState &builderState,
-                                                                            const css::Value &value) noexcept
-  {
-    auto *listValue = RequiredDowncast<ListType>(builderState, value);
-    if (!listValue) KRYS_UNLIKELY
-    {
-      return null;
-    }
-    if (listValue->size() < MinimumSize) KRYS_UNLIKELY
-    {
-      builderState.SetCurrentPropertyInvalidAtComputedValueTime();
-      return null;
-    }
-    for (const auto &item : *listValue)
-    {
-      if (!RequiredDowncast<ValueType>(builderState, item)) KRYS_UNLIKELY
-      {
-        return null;
-      }
-    }
-    return TypedRequiredList<ListType, ValueType> {*listValue};
   }
 }

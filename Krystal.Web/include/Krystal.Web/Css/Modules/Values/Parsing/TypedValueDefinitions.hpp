@@ -21,7 +21,6 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumericOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -67,7 +66,7 @@ namespace krys::web::css::parse_property
   template <typename T>
   RefPtr<Value> ConsumeTypedValueList(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    return ConsumeListSeparatedBy<',', ListBounds::MinimumOf(1), ListOptimization::SingleValue, ValueList>(
+    return ConsumeCommaSeparatedList(
       tokens, [](TokenRange &tokens, PropertyParserState &state)
       { return ConsumeTypedValue<T>(tokens, state); }, state);
   }

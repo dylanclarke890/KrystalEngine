@@ -4,7 +4,9 @@
 namespace krys::web::css
 {
   template class TypedValue<specified::MaskComposite>;
+  template class TypedValue<CommaSeparatedList<specified::MaskComposite>>;
   template class TypedValue<specified::MaskMode>;
+  template class TypedValue<CommaSeparatedList<specified::MaskMode>>;
 }
 
 namespace krys::web::css::parse_property

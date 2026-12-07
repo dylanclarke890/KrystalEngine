@@ -12,20 +12,21 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Style Transition", "[Style][Values][Transitions]")
   {
-    CHECK(Convert<css::computed::SingleTransitionProperty>(PropertyId::TransitionProperty, u8"all").IsAll());
-    CHECK(
-      Convert<css::computed::SingleTransitionProperty>(PropertyId::TransitionProperty, u8"none").IsNone());
+    CHECK(ConvertFirstItem<css::computed::SingleTransitionProperty>(PropertyId::TransitionProperty, u8"all")
+            .IsAll());
+    CHECK(ConvertFirstItem<css::computed::SingleTransitionProperty>(PropertyId::TransitionProperty, u8"none")
+            .IsNone());
 
     auto opacity =
-      Convert<css::computed::SingleTransitionProperty>(PropertyId::TransitionProperty, u8"opacity");
+      ConvertFirstItem<css::computed::SingleTransitionProperty>(PropertyId::TransitionProperty, u8"opacity");
     CHECK(opacity.IsSingleProperty());
     CHECK(Serialised(opacity) == "opacity");
-    auto custom =
-      Convert<css::computed::SingleTransitionProperty>(PropertyId::TransitionProperty, u8"--my-prop");
+    auto custom = ConvertFirstItem<css::computed::SingleTransitionProperty>(PropertyId::TransitionProperty,
+                                                                            u8"--my-prop");
     CHECK(custom.IsSingleProperty());
     CHECK(Serialised(custom) == "--my-prop");
-    auto unknown =
-      Convert<css::computed::SingleTransitionProperty>(PropertyId::TransitionProperty, u8"not-a-property");
+    auto unknown = ConvertFirstItem<css::computed::SingleTransitionProperty>(PropertyId::TransitionProperty,
+                                                                             u8"not-a-property");
     CHECK(unknown.IsUnknownProperty());
     CHECK(Serialised(unknown) == "not-a-property");
 

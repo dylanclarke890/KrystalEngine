@@ -6,4 +6,5 @@
 namespace krys::web::css
 {
   template class TypedValue<specified::SingleScrollTimelineName>;
+  template class TypedValue<CommaSeparatedList<specified::SingleScrollTimelineName>>;
 }

@@ -7,8 +7,8 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/Ratio.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
@@ -56,7 +56,8 @@ namespace krys::web::style::tests
 
     SECTION("A string from a non-primitive value is invalid at computed-value time")
     {
-      CHECK(ConvertCSSValueToStyle<CSSOMString>(*State, *css::ValueList::CreateSpaceSeparated({})).empty());
+      CHECK(ConvertCSSValueToStyle<CSSOMString>(*State, *css::TypedValue<css::specified::Url>::Create({}))
+              .empty());
       CHECK(IsInvalid());
     }
 
@@ -109,28 +110,12 @@ namespace krys::web::style::tests
       CHECK(Serialised(css::computed::Appearance::MenulistButton) == "menulist-button");
     }
 
-    SECTION("Lists of keywords")
+    SECTION("A value that isn't a list is a list of one")
     {
-      auto list = css::ValueList::CreateSpaceSeparated(css::PrimitiveValue::Create(ValueId::Hidden),
-                                                       css::PrimitiveValue::Create(ValueId::Visible));
-      auto values =
-        ConvertCSSValueToStyle<css::SpaceSeparatedFixedList<css::computed::Visibility>>(*State, *list);
-      REQUIRE(values.size() == 2);
-      CHECK(values[0] == css::computed::Visibility::Hidden);
-      CHECK(values[1] == css::computed::Visibility::Visible);
-
-      // A single value is a list of one.
-      auto single = ConvertCSSValueToStyle<css::SpaceSeparatedFixedList<css::computed::Visibility>>(
+      auto single = ConvertCSSValueToStyle<css::CommaSeparatedFixedList<css::computed::Visibility>>(
         *State, *css::PrimitiveValue::Create(ValueId::Collapse));
       REQUIRE(single.size() == 1);
       CHECK(single[0] == css::computed::Visibility::Collapse);
-
-      // A comma-separated list isn't a space-separated one.
-      auto commaList = css::ValueList::CreateCommaSeparated({css::PrimitiveValue::Create(ValueId::Hidden)});
-      auto commas =
-        ConvertCSSValueToStyle<css::CommaSeparatedFixedList<css::computed::Visibility>>(*State, *commaList);
-      REQUIRE(commas.size() == 1);
-      CHECK(commas[0] == css::computed::Visibility::Hidden);
     }
   }
 
@@ -234,7 +219,8 @@ namespace krys::web::style::tests
 
     SECTION("A non-primitive value is invalid at computed-value time")
     {
-      CHECK(ConvertCSSValueToStyle<css::computed::Length<>>(*State, *css::ValueList::CreateSpaceSeparated({}))
+      CHECK(ConvertCSSValueToStyle<css::computed::Length<>>(*State,
+                                                            *css::TypedValue<css::specified::Url>::Create({}))
               .UnresolvedValue()
             == 0);
       CHECK(IsInvalid());

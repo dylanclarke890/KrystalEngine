@@ -45,7 +45,6 @@
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
 
 namespace krys::web::css::parse_property
@@ -224,22 +223,9 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    RefPtr<Value> resultX;
-    RefPtr<Value> resultY;
-    if (x.size() == 1uz)
-    {
-      resultX = krys::move(x[0]);
-      resultY = krys::move(y[0]);
-    }
-    else
-    {
-      resultX = ValueList::CreateCommaSeparated(krys::move(x));
-      resultY = ValueList::CreateCommaSeparated(krys::move(y));
-    }
-
     auto longhands = shorthand.Properties();
-    result.AddPropertyForCurrentShorthand(state, longhands[0], krys::move(resultX));
-    result.AddPropertyForCurrentShorthand(state, longhands[1], krys::move(resultY));
+    result.AddPropertyForCurrentShorthand(state, longhands[0], TypedValueBase::CreateList(x));
+    result.AddPropertyForCurrentShorthand(state, longhands[1], TypedValueBase::CreateList(y));
 
     return true;
   }

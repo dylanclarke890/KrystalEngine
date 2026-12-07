@@ -29,9 +29,25 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
+  template <>
+  constexpr inline bool IsListItem<specified::SingleAnimationComposition> = true;
+
+  template <>
+  constexpr inline bool IsListItem<specified::SingleAnimationDirection> = true;
+
+  template <>
+  constexpr inline bool IsListItem<specified::SingleAnimationFillMode> = true;
+
+  template <>
+  constexpr inline bool IsListItem<specified::SingleAnimationPlayState> = true;
+
   // Instantiated in SingleAnimationKeywords.cpp.
   extern template class TypedValue<specified::SingleAnimationComposition>;
+  extern template class TypedValue<CommaSeparatedList<specified::SingleAnimationComposition>>;
   extern template class TypedValue<specified::SingleAnimationDirection>;
+  extern template class TypedValue<CommaSeparatedList<specified::SingleAnimationDirection>>;
   extern template class TypedValue<specified::SingleAnimationFillMode>;
+  extern template class TypedValue<CommaSeparatedList<specified::SingleAnimationFillMode>>;
   extern template class TypedValue<specified::SingleAnimationPlayState>;
+  extern template class TypedValue<CommaSeparatedList<specified::SingleAnimationPlayState>>;
 }

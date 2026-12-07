@@ -28,7 +28,7 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
 #include <limits>
 
@@ -36,14 +36,10 @@ namespace krys::web::css
 {
   class TokenRange;
 
+  enum class PropertyId : uint16;
+
   namespace parse_property
   {
-    enum class ListOptimization : bool
-    {
-      None,
-      SingleValue,
-    };
-
     struct ListBounds
     {
       size_t Min;
@@ -122,46 +118,17 @@ namespace krys::web::css
       return {krys::move(list)};
     }
 
-    template <char Separator, ListBounds Bounds, ListOptimization Optimization = ListOptimization::None,
-              typename ListType = ValueList, typename SubConsumer, typename... Args>
-    KRYS_NODISCARD auto ConsumeListSeparatedBy(TokenRange &tokens, SubConsumer subConsumer,
-                                               Args &&...args) noexcept
-      -> std::conditional_t<Optimization == ListOptimization::None, RefPtr<ListType>, RefPtr<Value>>
+    /// @brief The comma-separated list of what @p subConsumer gives, or null if it's not one.
+    template <typename SubConsumer, typename... Args>
+    KRYS_NODISCARD RefPtr<Value> ConsumeCommaSeparatedList(TokenRange &tokens, SubConsumer subConsumer,
+                                                           Args &&...args) noexcept
     {
-      auto list = ConsumeListSeparatedByIntoBuilder<Separator, Bounds>(
+      auto items = ConsumeListSeparatedByIntoBuilder<',', OneOrMore>(
         tokens, std::forward<SubConsumer>(subConsumer), std::forward<Args>(args)...);
-      if (!list)
-      {
-        return nullptr;
-      }
-
-      if constexpr (Optimization == ListOptimization::SingleValue)
-      {
-        if (list->size() == 1uz)
-        {
-          return krys::move((*list)[0]);
-        }
-      }
-
-      if constexpr (SameType<ListType, ValueList>)
-      {
-        if constexpr (Separator == ',')
-        {
-          return ValueList::CreateCommaSeparated(krys::move(*list));
-        }
-        else if constexpr (Separator == '/')
-        {
-          return ValueList::CreateSlashSeparated(krys::move(*list));
-        }
-        else if constexpr (Separator == ' ')
-        {
-          return ValueList::CreateSpaceSeparated(krys::move(*list));
-        }
-      }
-      else
-      {
-        return ListType::Create(krys::move(*list));
-      }
+      return items ? RefPtr<Value> {TypedValueBase::CreateList(*items)} : nullptr;
     }
+
+    /// @brief The item a list of @p property, a list-valued longhand, has for a layer that leaves it out.
+    KRYS_NODISCARD Ref<Value> InitialListItem(PropertyId property) noexcept;
   }
 }

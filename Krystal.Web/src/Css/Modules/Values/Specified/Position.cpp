@@ -99,5 +99,7 @@ namespace krys::web::css
 {
   template class TypedValue<specified::Position>;
   template class TypedValue<specified::PositionX>;
+  template class TypedValue<CommaSeparatedList<specified::PositionX>>;
   template class TypedValue<specified::PositionY>;
+  template class TypedValue<CommaSeparatedList<specified::PositionY>>;
 }

@@ -56,8 +56,12 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
+  template <>
+  constexpr inline bool IsListItem<specified::RepeatStyle> = true;
+
   // Instantiated in RepeatStyle.cpp.
   extern template class TypedValue<specified::RepeatStyle>;
+  extern template class TypedValue<CommaSeparatedList<specified::RepeatStyle>>;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::RepeatStyle)

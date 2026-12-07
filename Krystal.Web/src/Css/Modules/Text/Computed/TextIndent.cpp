@@ -37,57 +37,18 @@ namespace krys::web::style
     CSSValueConversion<css::computed::TextIndent>::operator()(BuilderState &state,
                                                               const css::Value &value) noexcept
   {
-    if (const auto *typed = DynamicDowncast<css::TypedValue<css::specified::TextIndent>>(value))
-    {
-      using css::computed::TextIndentLength;
-      return krys::SwitchOn(
-        typed->Get(), [&](const css::specified::TextIndentLength &length) -> css::computed::TextIndent
-        { return TextIndentLength {ConvertToStyle(length, state)}; },
-        [&](const auto &indent) -> css::computed::TextIndent
-        {
-          return {TextIndentLength {ConvertToStyle(get<0>(indent), state)}, get<1>(indent), get<2>(indent)};
-        });
-    }
-
-    // Computed values are still made as primitive values and lists.
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      return ConvertCSSValueToStyle<css::computed::TextIndentLength>(state, *primitiveValue);
-    }
-
-    auto list = RequiredListDowncast<css::ValueList, css::PrimitiveValue>(state, value);
-    if (!list)
+    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::TextIndent>>(state, value);
+    if (!typed)
     {
       return 0_css_px;
     }
 
-    Maybe<css::computed::TextIndentLength> length;
-    Maybe<css::keywords::Hanging> hanging;
-    Maybe<css::keywords::EachLine> eachLine;
-
-    for (const auto &primitiveValue : *list)
-    {
-      if (primitiveValue.ValueId() == css::ValueId::Hanging)
-      {
-        hanging = css::keywords::Hanging {};
-      }
-      else if (primitiveValue.ValueId() == css::ValueId::EachLine)
-      {
-        eachLine = css::keywords::EachLine {};
-      }
-      else
-      {
-        length = ConvertCSSValueToStyle<css::computed::TextIndentLength>(state, primitiveValue);
-      }
-    }
-
-    if (!length)
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return 0_css_px;
-    }
-
-    return css::computed::TextIndent {krys::move(*length), hanging, eachLine};
+    using css::computed::TextIndentLength;
+    return krys::SwitchOn(
+      typed->Get(), [&](const css::specified::TextIndentLength &length) -> css::computed::TextIndent
+      { return TextIndentLength {ConvertToStyle(length, state)}; },
+      [&](const auto &indent) -> css::computed::TextIndent
+      { return {TextIndentLength {ConvertToStyle(get<0>(indent), state)}, get<1>(indent), get<2>(indent)}; });
   }
 
   // MARK: - Blending

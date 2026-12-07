@@ -4,7 +4,7 @@
 #include "Krystal.Web/Css/Modules/Color/Computed/Opacity.hpp"
 #include "Krystal.Web/Css/Modules/ColorHDR/Computed/DynamicRangeLimit.hpp"
 #include "Krystal.Web/Css/Modules/ColorHDR/Specified/DynamicRangeLimit.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
 
 namespace krys::web::style::tests
 {
@@ -60,7 +60,8 @@ namespace krys::web::style::tests
     CHECK(Convert<css::computed::Opacity>(PropertyId::Opacity, u8"-1") == css::computed::Opacity {0.f});
     CHECK_FALSE(IsInvalid());
 
-    CHECK(ConvertCSSValueToStyle<css::computed::Opacity>(*State, *css::ValueList::CreateSpaceSeparated({}))
+    CHECK(ConvertCSSValueToStyle<css::computed::Opacity>(*State,
+                                                         *css::TypedValue<css::specified::Url>::Create({}))
           == css::computed::Opacity {1.f});
     CHECK(IsInvalid());
   }
