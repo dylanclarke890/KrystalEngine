@@ -192,13 +192,6 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::BorderImageWidth operator()(BuilderState &, const css::Value &) noexcept;
   };
 
-  template <>
-  struct CSSValueCreation<css::computed::BorderImageWidth>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::BorderImageWidth &) noexcept;
-  };
-
   // MARK: - Blending
 
   template <>

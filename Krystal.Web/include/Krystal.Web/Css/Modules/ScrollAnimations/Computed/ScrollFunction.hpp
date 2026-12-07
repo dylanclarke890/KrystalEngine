@@ -52,13 +52,6 @@ namespace krys::web::style
   KRYS_NODISCARD css::computed::ScrollFunction
     ToComputedScrollFunction(const css::specified::ScrollFunction &value) noexcept;
 
-  template <>
-  struct CSSValueCreation<css::computed::ScrollFunction>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::ScrollFunction &) noexcept;
-  };
-
   // MARK: - Serialization
 
   template <>

@@ -33,7 +33,6 @@
 #include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 
 namespace krys::web::style
 {
@@ -58,18 +57,6 @@ namespace krys::web::style
       *fontStyle, [&](const css::specified::FontObliqueWithAngle &oblique) -> css::computed::FontStyle
       { return ConvertToStyle(get<1>(oblique), state); },
       [](css::specified::PrimitiveKeyword auto keyword) -> css::computed::FontStyle { return keyword; });
-  }
-
-  Ref<css::Value>
-    CSSValueCreation<css::computed::FontStyle>::operator()(css::ValuePool &, const RenderStyle &style,
-                                                           const css::computed::FontStyle &value) noexcept
-  {
-    return krys::SwitchOn(value,
-                          [&](const auto &alternative) -> Ref<css::Value>
-                          {
-                            return css::TypedValue<css::specified::FontStyle>::Create(
-                              css::specified::FontStyle {ConvertToCSS(alternative, style)});
-                          });
   }
 
   // MARK: - Blending

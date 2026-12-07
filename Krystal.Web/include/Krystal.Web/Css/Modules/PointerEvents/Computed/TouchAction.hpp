@@ -115,13 +115,6 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::TouchAction operator()(BuilderState &, const css::Value &) noexcept;
   };
 
-  template <>
-  struct CSSValueCreation<css::computed::TouchAction>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::TouchAction &) noexcept;
-  };
-
   // MARK: - Platform
 
   template <>

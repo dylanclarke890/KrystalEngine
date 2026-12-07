@@ -58,20 +58,4 @@ namespace krys::web::style
       },
       [](auto keyword) -> Computed { return keyword; });
   }
-
-  Ref<css::Value> CSSValueCreation<css::computed::FontVariantLigatures>::operator()(
-    css::ValuePool &, const RenderStyle &, const css::computed::FontVariantLigatures &value) noexcept
-  {
-    using css::specified::FontVariantLigatures;
-    // The computed value's tuple holds the specified keywords' members.
-    auto specified =
-      value.SwitchOn([](css::keywords::Normal) -> FontVariantLigatures { return {css::keywords::Normal {}}; },
-                     [](css::keywords::None) -> FontVariantLigatures { return {css::keywords::None {}}; },
-                     [](const auto &tuple) -> FontVariantLigatures
-                     {
-                       return {css::specified::FontVariantLigaturesKeywords {get<0>(tuple), get<1>(tuple),
-                                                                             get<2>(tuple), get<3>(tuple)}};
-                     });
-    return css::TypedValue<FontVariantLigatures>::Create(krys::move(specified));
-  }
 }

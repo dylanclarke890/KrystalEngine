@@ -49,20 +49,4 @@ namespace krys::web::style
       { return css::keywords::Stable {}; }, [](const auto &) -> css::computed::ScrollbarGutter
       { return {css::keywords::Stable {}, css::keywords::BothEdges {}}; });
   }
-
-  Ref<css::Value> CSSValueCreation<css::computed::ScrollbarGutter>::operator()(
-    css::ValuePool &, const RenderStyle &, const css::computed::ScrollbarGutter &value) noexcept
-  {
-    using css::specified::ScrollbarGutter;
-    if (value.IsStableBothEdges())
-    {
-      return css::TypedValue<ScrollbarGutter>::Create(
-        ScrollbarGutter {css::SpaceSeparatedTuple {css::keywords::Stable {}, css::keywords::BothEdges {}}});
-    }
-    if (value.IsStable())
-    {
-      return css::TypedValue<ScrollbarGutter>::Create(ScrollbarGutter {css::keywords::Stable {}});
-    }
-    return css::TypedValue<ScrollbarGutter>::Create(ScrollbarGutter {css::keywords::Auto {}});
-  }
 }

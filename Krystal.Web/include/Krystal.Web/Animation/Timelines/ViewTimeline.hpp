@@ -28,6 +28,7 @@
 #include "Krystal.Web/Animation/Timelines/ScrollTimeline.hpp"
 #include "Krystal.Web/Animation/Timelines/ViewTimelineOptions.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/ViewTimelineInsets.hpp"
+#include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSNumericValue.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 
@@ -98,14 +99,8 @@ namespace krys::web
       StickinessAdjustmentData StickinessData {};
     };
 
-    struct SpecifiedViewTimelineInsets
-    {
-      RefPtr<css::PrimitiveValue> Start;
-      RefPtr<css::PrimitiveValue> End;
-    };
-
     style::WeakStyleable _subject;
-    Maybe<SpecifiedViewTimelineInsets> _specifiedInsets;
+    Maybe<css::specified::ViewTimelineInsetItem> _specifiedInsets;
     css::computed::ViewTimelineInsetItem _insets;
     CurrentTimeData _cachedCurrentTimeData {};
 
@@ -197,7 +192,7 @@ namespace krys::web
 
     void CacheCurrentTime() noexcept;
 
-    KRYS_NODISCARD static ExceptionOr<SpecifiedViewTimelineInsets>
+    KRYS_NODISCARD static ExceptionOr<css::specified::ViewTimelineInsetItem>
       ValidateSpecifiedInsets(const ViewTimelineInsetValue &inset, const web::Document &document) noexcept;
   };
 }

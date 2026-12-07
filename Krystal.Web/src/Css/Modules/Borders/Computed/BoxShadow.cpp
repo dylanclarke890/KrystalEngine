@@ -66,20 +66,6 @@ namespace krys::web::style
     };
   }
 
-  Ref<css::Value> CSSValueCreation<css::computed::BoxShadowList>::operator()(
-    css::ValuePool &, const RenderStyle &style, const css::computed::BoxShadowList &value) noexcept
-  {
-    css::specified::BoxShadowProperty::List list;
-
-    for (const auto &shadow : value | std::views::reverse)
-    {
-      list.Value.push_back(ConvertToCSS(shadow, style));
-    }
-
-    return css::TypedValue<css::specified::BoxShadowProperty>::Create(
-      css::specified::BoxShadowProperty {krys::move(list)});
-  }
-
   css::computed::BoxShadows
     CSSValueConversion<css::computed::BoxShadows>::operator()(BuilderState &state,
                                                               const css::Value &value) noexcept

@@ -30,12 +30,12 @@
 #include "Krystal.Web/Css/Modules/UI/Specified/Cursor.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/Url.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleInvalidImage.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
 
 namespace krys::web::style
 {
@@ -102,22 +102,6 @@ namespace krys::web::style
           }));
 
     return {krys::move(images), predefined};
-  }
-
-  Ref<css::Value>
-    CSSValueCreation<css::computed::Cursor>::operator()(css::ValuePool &, const RenderStyle &style,
-                                                        const css::computed::Cursor &value) noexcept
-  {
-    css::CommaSeparatedList<css::specified::CursorImage> images;
-    if (value.Images)
-    {
-      for (const auto &image : *value.Images)
-      {
-        images.Value.push_back(SpecifiedCursorImage(image, style));
-      }
-    }
-    return css::TypedValue<css::specified::Cursor>::Create(
-      css::specified::Cursor {.Images = krys::move(images), .Predefined = {ToValueId(value.Predefined)}});
   }
 
   // MARK: - Serialization

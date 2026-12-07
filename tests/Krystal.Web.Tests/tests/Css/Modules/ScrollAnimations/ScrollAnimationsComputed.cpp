@@ -10,7 +10,6 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style::tests
@@ -75,9 +74,9 @@ namespace krys::web::style::tests
     CHECK(ConvertSingleAnimationRangeNameToRangeString(css::computed::SingleAnimationRangeName::ExitCrossing)
           == u8"exit-crossing");
 
-    auto deprecated = DeprecatedConvertCSSValueToStyle<css::computed::SingleAnimationRangeStart>(
-      nullptr, *Parse(PropertyId::AnimationRangeStart, u8"contain 25%"));
-    REQUIRE(deprecated);
-    CHECK(deprecated->GetName() == css::computed::SingleAnimationRangeName::Contain);
+    auto withoutElement = ConvertRangeEdgeWithoutElement<css::computed::SingleAnimationRangeStart>(
+      *Parse(PropertyId::AnimationRangeStart, u8"contain 25%"));
+    REQUIRE(withoutElement);
+    CHECK(withoutElement->GetName() == css::computed::SingleAnimationRangeName::Contain);
   }
 }

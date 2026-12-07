@@ -30,12 +30,10 @@
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/Specified/FontFeatureSettings.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style
@@ -69,28 +67,6 @@ namespace krys::web::style
         }
         return {krys::move(platformSettings)};
       });
-  }
-
-  Ref<css::Value> CSSValueCreation<css::computed::FontFeatureSettings>::operator()(
-    css::ValuePool &pool, const RenderStyle &style, const css::computed::FontFeatureSettings &value) noexcept
-  {
-    if (value.Platform().empty())
-    {
-      return CreateCSSValue(pool, style, css::keywords::Normal {});
-    }
-
-    css::CommaSeparatedList<css::specified::FontFeatureTagValue> features;
-    for (const auto &setting : value.Platform())
-    {
-      css::specified::FontFeatureTagValue feature {.Tag = {setting.Tag()}};
-      if (setting.Value() != 1)
-      {
-        feature.Value = ConvertToCSS(css::computed::FontFeatureSettings::Value {setting.Value()}, style);
-      }
-      features.Value.push_back(krys::move(feature));
-    }
-    return css::TypedValue<css::specified::FontFeatureSettings>::Create(
-      css::specified::FontFeatureSettings {krys::move(features)});
   }
 
   // MARK: - Serialization

@@ -97,13 +97,6 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::ScrollbarColor operator()(BuilderState &, const css::Value &) noexcept;
   };
 
-  template <>
-  struct CSSValueCreation<css::computed::ScrollbarColor>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::ScrollbarColor &) noexcept;
-  };
-
   // MARK: - Blending
 
   template <>

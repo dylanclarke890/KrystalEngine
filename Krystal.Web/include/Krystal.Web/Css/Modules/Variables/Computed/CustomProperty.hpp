@@ -44,7 +44,6 @@ namespace krys::web
   namespace css
   {
     class Value;
-    class ValuePool;
   }
 
   class RenderStyle;
@@ -119,7 +118,9 @@ namespace krys::web
 
       KRYS_NODISCARD bool operator==(const CustomProperty &) const noexcept;
 
-      KRYS_NODISCARD Ref<css::Value> PropertyValue(css::ValuePool &, const RenderStyle &) const noexcept;
+      /// @brief The value as a declaration of the property holds it, or null if it's the guaranteed-invalid
+      /// value.
+      KRYS_NODISCARD RefPtr<css::Value> PropertyValue(const RenderStyle &) const noexcept;
 
       KRYS_NODISCARD CSSOMString PropertyValueSerialisation(const css::SerialisationContext &,
                                                             const RenderStyle &) const noexcept;

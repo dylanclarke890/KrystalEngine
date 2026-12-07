@@ -128,13 +128,6 @@ namespace krys::web::style
   {
     KRYS_NODISCARD css::computed::SpeakAs operator()(BuilderState &, const css::Value &) noexcept;
   };
-
-  template <>
-  struct CSSValueCreation<css::computed::SpeakAs>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::SpeakAs &) noexcept;
-  };
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SpeakAs)

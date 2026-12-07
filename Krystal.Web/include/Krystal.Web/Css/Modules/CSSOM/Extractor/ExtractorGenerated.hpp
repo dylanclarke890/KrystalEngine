@@ -33,7 +33,6 @@
 namespace krys::web::css
 {
   struct SerialisationContext;
-  class Value;
 }
 
 namespace krys::web::style
@@ -44,9 +43,6 @@ namespace krys::web::style
   class ExtractorGenerated
   {
   public:
-    /// @brief Extracts value for `css::PropertyId` from `ExtractorState` as a `css::Value`.
-    KRYS_NODISCARD static RefPtr<css::Value> ExtractValue(ExtractorState &, css::PropertyId) noexcept;
-
     /// @brief Extracts value serialisation for `css::PropertyId` from `ExtractorState`, appending result to
     /// `builder`.
     static void ExtractValueSerialisation(ExtractorState &, StringBuilder &builder,

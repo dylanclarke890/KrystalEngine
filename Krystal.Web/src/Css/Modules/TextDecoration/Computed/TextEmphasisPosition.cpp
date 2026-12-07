@@ -51,21 +51,4 @@ namespace krys::web::style
     }
     return {vertical, horizontal};
   }
-
-  Ref<css::Value> CSSValueCreation<css::computed::TextEmphasisPosition>::operator()(
-    css::ValuePool &, const RenderStyle &, const css::computed::TextEmphasisPosition &value) noexcept
-  {
-    using css::computed::TextEmphasisPositionValue;
-    // The side is left out when it's the default, right.
-    css::specified::TextEmphasisPosition position {.Vertical = css::keywords::Over {}};
-    if (value.Contains(TextEmphasisPositionValue::Under))
-    {
-      position.Vertical = css::keywords::Under {};
-    }
-    if (value.Contains(TextEmphasisPositionValue::Left))
-    {
-      position.Horizontal = css::keywords::Left {};
-    }
-    return css::TypedValue<css::specified::TextEmphasisPosition>::Create(krys::move(position));
-  }
 }

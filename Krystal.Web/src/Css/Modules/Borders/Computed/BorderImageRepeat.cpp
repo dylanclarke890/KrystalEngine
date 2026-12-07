@@ -48,22 +48,4 @@ namespace krys::web::style
     };
     return css::computed::BorderImageRepeat {convert(repeat.Values.Width()), convert(repeat.Values.Height())};
   }
-
-  Ref<css::Value> CSSValueCreation<css::computed::BorderImageRepeat>::operator()(
-    css::ValuePool &, const RenderStyle &, const css::computed::BorderImageRepeat &value) noexcept
-  {
-    auto convert = [](NinePieceImageRule rule) -> css::specified::BorderImageRepeatRule
-    {
-      switch (rule)
-      {
-        case NinePieceImageRule::Stretch: return css::keywords::Stretch {};
-        case NinePieceImageRule::Repeat:  return css::keywords::Repeat {};
-        case NinePieceImageRule::Round:   return css::keywords::Round {};
-        case NinePieceImageRule::Space:   return css::keywords::Space {};
-      }
-      krys_unreachable();
-    };
-    return css::TypedValue<css::specified::BorderImageRepeat>::Create(
-      css::specified::BorderImageRepeat {{convert(value.HorizontalRule()), convert(value.VerticalRule())}});
-  }
 }

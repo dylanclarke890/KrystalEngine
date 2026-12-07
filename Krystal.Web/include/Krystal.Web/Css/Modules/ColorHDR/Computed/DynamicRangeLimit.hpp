@@ -159,13 +159,6 @@ namespace krys::web::style
   };
 
   template <>
-  struct CSSValueCreation<css::computed::DynamicRangeLimit>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::DynamicRangeLimit &) noexcept;
-  };
-
-  template <>
   struct CSSValueConversion<css::computed::DynamicRangeLimit>
   {
     KRYS_NODISCARD css::computed::DynamicRangeLimit operator()(BuilderState &, const css::Value &) noexcept;

@@ -26,21 +26,4 @@ namespace krys::web::style
                                     { return ScopedName {name.Value, state.StyleScopeOrdinal()}; }));
       });
   }
-
-  Ref<css::Value>
-    CSSValueCreation<css::computed::AnchorNames>::operator()(css::ValuePool &, const RenderStyle &,
-                                                             const css::computed::AnchorNames &value) noexcept
-  {
-    using css::specified::AnchorNames;
-    if (value.IsNone())
-    {
-      return css::TypedValue<AnchorNames>::Create(AnchorNames {css::keywords::None {}});
-    }
-    css::CommaSeparatedList<css::CustomIdentifier> names;
-    for (const auto &name : value)
-    {
-      names.Value.push_back(css::CustomIdentifier {name.Name});
-    }
-    return css::TypedValue<AnchorNames>::Create(AnchorNames {krys::move(names)});
-  }
 }

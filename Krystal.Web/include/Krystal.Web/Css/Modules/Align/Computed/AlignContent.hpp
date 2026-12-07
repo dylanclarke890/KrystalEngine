@@ -323,13 +323,6 @@ namespace krys::web::style
   {
     KRYS_NODISCARD css::computed::AlignContent operator()(BuilderState &, const css::Value &) noexcept;
   };
-
-  template <>
-  struct CSSValueCreation<css::computed::AlignContent>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::AlignContent &) noexcept;
-  };
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::AlignContent)

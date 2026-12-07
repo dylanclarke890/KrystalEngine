@@ -274,13 +274,6 @@ namespace krys::web::style
                                                    const css::Value &value) noexcept;
   };
 
-  template <>
-  struct CSSValueCreation<css::computed::Color>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &pool, const RenderStyle &style,
-                                              const css::computed::Color &value) noexcept;
-  };
-
   // MARK: - Blending
 
   template <>

@@ -29,7 +29,6 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
@@ -76,22 +75,6 @@ namespace krys::web::style
       { return scaling(get<0>(factors), get<1>(factors), nullptr); },
       [&](const css::SpaceSeparatedTuple<ScaleFactor, ScaleFactor, ScaleFactor> &factors)
       { return scaling(get<0>(factors), get<1>(factors), &get<2>(factors)); });
-  }
-
-  Ref<css::Value>
-    CSSValueCreation<css::computed::Scale>::operator()(css::ValuePool &, const RenderStyle &style,
-                                                       const css::computed::Scale &value) noexcept
-  {
-    using css::specified::Scale;
-    return krys::SwitchOn(
-      value, [](css::keywords::None keyword) -> Ref<css::Value>
-      { return css::TypedValue<Scale>::Create(Scale {keyword}); },
-      [&](const css::computed::Scale::Function &function) -> Ref<css::Value>
-      {
-        return krys::SwitchOn(
-          function, [&](const auto &alternative) -> Ref<css::Value>
-          { return css::TypedValue<Scale>::Create(Scale {ConvertToCSS(alternative, style)}); });
-      });
   }
 
   // MARK: - Blending

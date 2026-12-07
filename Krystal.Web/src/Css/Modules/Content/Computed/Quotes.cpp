@@ -100,30 +100,4 @@ namespace krys::web::style
       },
       [](auto keyword) -> css::computed::Quotes { return keyword; });
   }
-
-  Ref<css::Value>
-    CSSValueCreation<css::computed::Quotes>::operator()(css::ValuePool &, const RenderStyle &,
-                                                        const css::computed::Quotes &value) noexcept
-  {
-    using css::specified::Quotes;
-    auto specified = value.SwitchOn(
-      [](const css::computed::Quotes::Data &strings) -> Quotes
-      {
-        css::SpaceSeparatedList<css::specified::QuotePair> pairs;
-        Maybe<CSSOMString> open;
-        for (const auto &string : strings)
-        {
-          if (!open)
-          {
-            open = string;
-            continue;
-          }
-          pairs.Value.push_back({.Open = krys::move(*open), .Close = string});
-          open = null;
-        }
-        return {krys::move(pairs)};
-      },
-      [](auto keyword) -> Quotes { return {keyword}; });
-    return css::TypedValue<Quotes>::Create(krys::move(specified));
-  }
 }

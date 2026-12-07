@@ -1141,15 +1141,14 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp
   include/Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp
   include/Krystal.Web/Css/Modules/Values/Computed/LengthWrapperBlending.hpp
+  include/Krystal.Web/Css/Modules/Values/Computed/LengthWrapperConversionWithoutElement.hpp
   include/Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp
   include/Krystal.Web/Css/Modules/Values/Computed/LengthWrapperData.hpp
-  include/Krystal.Web/Css/Modules/Values/Computed/LengthWrapperDeprecatedCSSValueConversion.hpp
   include/Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp
   include/Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp
   include/Krystal.Web/Css/Modules/Values/Computed/NumericTypesCalc.hpp
   include/Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp
   include/Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp
-  include/Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp
   include/Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp
   include/Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp
   include/Krystal.Web/Css/Modules/Values/Computed/Position.hpp
@@ -1235,7 +1234,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Values/Specified/NumericTypesEvaluateCalc.hpp
   include/Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp
   include/Krystal.Web/Css/Modules/Values/Specified/NumericTypesSymbolReplacement.hpp
-  include/Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueCreation.hpp
   include/Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp
   include/Krystal.Web/Css/Modules/Values/Specified/Position.hpp
   include/Krystal.Web/Css/Modules/Values/Specified/PrimitiveData.hpp
@@ -1888,7 +1886,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Values/Computed/Calc/ValueMap.cpp
   src/Css/Modules/Values/Computed/LengthResolution.cpp
   src/Css/Modules/Values/Computed/LengthWrapperData.cpp
-  src/Css/Modules/Values/Computed/LengthWrapperDeprecatedCSSValueConversion.cpp
   src/Css/Modules/Values/Computed/NumericTypesConversions.cpp
   src/Css/Modules/Values/Computed/Position.cpp
   src/Css/Modules/Values/Computed/Ratio.cpp
@@ -1958,7 +1955,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/SerialisationContext.cpp
   src/Css/Values/SideValues.cpp
   src/Css/Values/Types.cpp
-  src/Css/Values/TypesValueCreation.cpp
   src/Css/Values/Value.cpp
   src/Css/Values/ValueList.cpp
   src/Css/Values/ValuePool.cpp
@@ -3931,7 +3927,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp
   include/Krystal.Web/Style/Values/NonStandard/WebKitLocale.hpp
   include/Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp
-  include/Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp
   include/Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp
   include/Krystal.Web/Style/Values/Primitives/KeywordValueRepresentationNeeded.hpp
   include/Krystal.Web/Style/Values/Types.hpp

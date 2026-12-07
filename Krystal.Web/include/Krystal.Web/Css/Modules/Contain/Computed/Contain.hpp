@@ -176,13 +176,6 @@ namespace krys::web::style
   {
     KRYS_NODISCARD css::computed::Contain operator()(BuilderState &, const css::Value &) noexcept;
   };
-
-  template <>
-  struct CSSValueCreation<css::computed::Contain>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::Contain &) noexcept;
-  };
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Contain)

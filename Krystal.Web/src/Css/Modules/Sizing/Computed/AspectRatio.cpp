@@ -52,22 +52,6 @@ namespace krys::web::style
     return ratio;
   }
 
-  Ref<css::Value>
-    CSSValueCreation<css::computed::AspectRatio>::operator()(css::ValuePool &, const RenderStyle &style,
-                                                             const css::computed::AspectRatio &value) noexcept
-  {
-    css::specified::AspectRatio aspectRatio;
-    if (value.IsAuto() || value.IsAutoAndRatio())
-    {
-      aspectRatio.Auto = css::keywords::Auto {};
-    }
-    if (!value.IsAuto())
-    {
-      aspectRatio.Ratio = ConvertToCSS(*value.TryRatio(), style);
-    }
-    return css::TypedValue<css::specified::AspectRatio>::Create(krys::move(aspectRatio));
-  }
-
   // MARK: - Blending
 
   bool Blending<css::computed::AspectRatio>::CanBlend(const css::computed::AspectRatio &a,

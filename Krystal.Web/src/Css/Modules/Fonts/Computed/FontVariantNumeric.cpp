@@ -71,19 +71,4 @@ namespace krys::web::style
         return Computed::Platform {figure, spacing, fraction, ordinal, slashedZero};
       });
   }
-
-  Ref<css::Value> CSSValueCreation<css::computed::FontVariantNumeric>::operator()(
-    css::ValuePool &, const RenderStyle &, const css::computed::FontVariantNumeric &value) noexcept
-  {
-    using css::specified::FontVariantNumeric;
-    // The computed value's tuple holds the specified keywords' members.
-    auto specified =
-      value.SwitchOn([](css::keywords::Normal) -> FontVariantNumeric { return {css::keywords::Normal {}}; },
-                     [](const auto &tuple) -> FontVariantNumeric
-                     {
-                       return {css::specified::FontVariantNumericKeywords {
-                         get<0>(tuple), get<1>(tuple), get<2>(tuple), get<3>(tuple), get<4>(tuple)}};
-                     });
-    return css::TypedValue<FontVariantNumeric>::Create(krys::move(specified));
-  }
 }

@@ -9,14 +9,12 @@
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextUnderlinePosition.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp"
 #include "Krystal.Web/Style/Values/NonStandard/WebKitLocale.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style::tests
@@ -64,7 +62,6 @@ namespace krys::web::style::tests
       CHECK(lines.HasUnderline());
       CHECK(lines.HasLineThrough());
       CHECK(Serialised(lines) == "underline line-through");
-      CHECK(Created(lines) == "underline line-through");
       CHECK(Serialised(Convert<css::computed::TextDecorationLine>(PropertyId::TextDecorationLine, u8"none"))
             == "none");
       CHECK(Serialised(
@@ -132,7 +129,6 @@ namespace krys::web::style::tests
       auto shadows =
         Convert<css::computed::TextShadows>(PropertyId::TextShadow, u8"1px 2px 3px red, 0 0 blue");
       CHECK(Serialised(shadows) == "rgb(255, 0, 0) 1px 2px 3px, rgb(0, 0, 255) 0px 0px 0px");
-      CHECK(Created(shadows) == "rgb(255, 0, 0) 1px 2px 3px, rgb(0, 0, 255) 0px 0px 0px");
 
       auto from = Convert<css::computed::TextShadows>(PropertyId::TextShadow, u8"0 0 0 black");
       auto to = Convert<css::computed::TextShadows>(PropertyId::TextShadow, u8"4px 8px 2px black");

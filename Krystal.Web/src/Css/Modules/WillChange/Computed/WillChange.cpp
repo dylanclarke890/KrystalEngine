@@ -220,24 +220,4 @@ namespace krys::web::style
     }
     return result;
   }
-
-  Ref<css::Value>
-    CSSValueCreation<css::computed::WillChange>::operator()(css::ValuePool &, const RenderStyle &,
-                                                            const css::computed::WillChange &value) noexcept
-  {
-    using css::specified::WillChange;
-    auto specified = value.SwitchOn(
-      [](css::keywords::Auto) -> WillChange { return {css::keywords::Auto {}}; },
-      [](const css::computed::WillChangeAnimatableFeatures &computedFeatures) -> WillChange
-      {
-        css::CommaSeparatedList<css::specified::AnimateableFeature> features;
-        for (const auto &feature : computedFeatures)
-        {
-          features.Value.push_back(feature.SwitchOn([](auto alternative) -> css::specified::AnimateableFeature
-                                                    { return alternative; }));
-        }
-        return {krys::move(features)};
-      });
-    return css::TypedValue<WillChange>::Create(krys::move(specified));
-  }
 }

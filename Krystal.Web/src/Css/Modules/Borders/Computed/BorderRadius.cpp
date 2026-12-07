@@ -81,14 +81,6 @@ namespace krys::web::style
     return {ConvertToStyle(corner->Get().Width(), state), ConvertToStyle(corner->Get().Height(), state)};
   }
 
-  Ref<css::Value> CSSValueCreation<css::computed::BorderRadiusValue>::operator()(
-    css::ValuePool &, const RenderStyle &style, const css::computed::BorderRadiusValue &value) noexcept
-  {
-    return css::TypedValue<css::specified::BorderRadius::Corner>::Create(
-      css::specified::BorderRadius::Corner {ConvertToCSS(value.Width(), style),
-                                            ConvertToCSS(value.Height(), style)});
-  }
-
   // MARK: - Evaluation
   RoundedRect::Radii Evaluation<css::computed::BorderRadius, RoundedRect::Radii>::operator()(
     const css::computed::BorderRadius &value, SizeF referenceSize, ZoomNeeded token) noexcept

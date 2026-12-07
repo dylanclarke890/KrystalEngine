@@ -57,24 +57,6 @@ namespace krys::web::style
       });
   }
 
-  Ref<css::Value> CSSValueCreation<css::computed::ScrollbarColor>::operator()(
-    css::ValuePool &, const RenderStyle &style, const css::computed::ScrollbarColor &value) noexcept
-  {
-    using css::specified::ScrollbarColor;
-    auto parts = value.TryValue();
-    if (!parts)
-    {
-      return css::TypedValue<ScrollbarColor>::Create(ScrollbarColor {css::keywords::Auto {}});
-    }
-    // As a colour's computed value, currentcolor resolved.
-    auto specified = [&](const css::computed::Color &color)
-    {
-      return css::specified::Color {css::specified::ResolvedColor {style.ColorResolvingCurrentColor(color)}};
-    };
-    return css::TypedValue<ScrollbarColor>::Create(ScrollbarColor {css::specified::ScrollbarColorParts {
-      .Thumb = specified(parts->Thumb), .Track = specified(parts->Track)}});
-  }
-
   // MARK: - Blending
 
   bool Blending<css::computed::ScrollbarColor>::Equals(const css::computed::ScrollbarColor &a,

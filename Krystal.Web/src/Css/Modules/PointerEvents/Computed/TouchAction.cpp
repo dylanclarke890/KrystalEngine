@@ -62,34 +62,6 @@ namespace krys::web::style
       [](auto keyword) -> css::computed::TouchAction { return keyword; });
   }
 
-  Ref<css::Value>
-    CSSValueCreation<css::computed::TouchAction>::operator()(css::ValuePool &, const RenderStyle &,
-                                                             const css::computed::TouchAction &value) noexcept
-  {
-    using css::computed::TouchActionValue;
-    using css::specified::TouchAction;
-    auto specified = value.SwitchOn(
-      [](const css::computed::TouchActionValueEnumSet &set) -> TouchAction
-      {
-        css::specified::TouchActionKeywords combination;
-        if (set.contains(TouchActionValue::PanX))
-        {
-          combination.PanX = css::keywords::PanX {};
-        }
-        if (set.contains(TouchActionValue::PanY))
-        {
-          combination.PanY = css::keywords::PanY {};
-        }
-        if (set.contains(TouchActionValue::PinchZoom))
-        {
-          combination.PinchZoom = css::keywords::PinchZoom {};
-        }
-        return {krys::move(combination)};
-      },
-      [](auto keyword) -> TouchAction { return {keyword}; });
-    return css::TypedValue<TouchAction>::Create(krys::move(specified));
-  }
-
   // MARK: - Platform
   EnumSet<web::TouchAction>
     ToPlatform<css::computed::TouchAction>::operator()(const css::computed::TouchAction &value) noexcept

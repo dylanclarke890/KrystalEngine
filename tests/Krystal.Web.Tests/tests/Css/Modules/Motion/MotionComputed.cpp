@@ -10,7 +10,6 @@
 #include "Krystal.Web/Css/Modules/Motion/Computed/OffsetRotate.hpp"
 #include "Krystal.Web/Css/Modules/Motion/Specified/OffsetPath.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
@@ -20,7 +19,6 @@
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style::tests
@@ -48,17 +46,14 @@ namespace krys::web::style::tests
     CHECK_FALSE(none.AffectedByTransformOrigin());
     CHECK_FALSE(TryPath(none, MotionData()));
 
-    SECTION("The value getComputedStyle creates is typed, and converts back to the same value")
+    SECTION("The text of the computed value parses into the same value")
     {
-      for (utf8_stringview text : {u8"none", u8"url(#p)", u8"padding-box", u8"ray(90deg)",
-                                   u8"ray(90deg) padding-box", u8"circle(10px) content-box"})
+      for (utf8_stringview specified : {u8"none", u8"url(#p)", u8"padding-box", u8"ray(90deg)",
+                                        u8"ray(90deg) padding-box", u8"circle(10px) content-box"})
       {
-        auto computed = Convert<css::computed::OffsetPath>(PropertyId::OffsetPath, text);
-        auto created = CreateCSSValue(css::ValuePool::MainThreadPool(), Style, computed);
-        REQUIRE(Is<css::TypedValue<css::specified::OffsetPath>>(*created));
-        CHECK(css::tests::CssText(*created) == Serialised(computed));
-        CHECK(Serialised(ConvertCSSValueToStyle<css::computed::OffsetPath>(*State, *created))
-              == Serialised(computed));
+        auto computed = Convert<css::computed::OffsetPath>(PropertyId::OffsetPath, specified);
+        auto text = Serialise(css::DefaultSerialisationContext(), Style, computed);
+        CHECK(Convert<css::computed::OffsetPath>(PropertyId::OffsetPath, text) == computed);
       }
     }
 
@@ -67,7 +62,6 @@ namespace krys::web::style::tests
       auto ray = Convert<css::computed::OffsetPath>(PropertyId::OffsetPath, u8"ray(90deg closest-side)");
       REQUIRE(ray.IsRay());
       CHECK(Serialised(ray) == "ray(90deg)");
-      CHECK(Created(ray) == "ray(90deg)");
       CHECK(ray.AffectedByTransformOrigin());
       CHECK(MotionPath::NeedsUpdateAfterContainingBlockLayout(ray));
 
@@ -90,12 +84,9 @@ namespace krys::web::style::tests
       // A ray needs the containing block.
       CHECK_FALSE(TryPath(ray, TransformOperationData {RectF {0, 0, 20, 20}}));
 
-      // The computed value keeps the coordinate box, and converting it back keeps it again.
+      // The computed value keeps the coordinate box.
       auto boxed = Convert<css::computed::OffsetPath>(PropertyId::OffsetPath, u8"ray(90deg) padding-box");
       CHECK(Serialised(boxed) == "ray(90deg) padding-box");
-      auto created = CreateCSSValue(css::ValuePool::MainThreadPool(), Style, boxed);
-      CHECK(Serialised(ConvertCSSValueToStyle<css::computed::OffsetPath>(*State, *created))
-            == "ray(90deg) padding-box");
     }
 
     SECTION("basic shapes and boxes")

@@ -80,13 +80,6 @@ namespace krys::web::style
   };
 
   template <>
-  struct CSSValueCreation<css::computed::Url>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::Url &) noexcept;
-  };
-
-  template <>
   struct CSSValueConversion<css::computed::Url>
   {
     KRYS_NODISCARD css::computed::Url operator()(BuilderState &, const css::Value &) noexcept;

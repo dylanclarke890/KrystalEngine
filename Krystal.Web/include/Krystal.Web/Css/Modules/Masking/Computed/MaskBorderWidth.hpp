@@ -192,13 +192,6 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::MaskBorderWidth operator()(BuilderState &, const css::Value &) noexcept;
   };
 
-  template <>
-  struct CSSValueCreation<css::computed::MaskBorderWidth>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::MaskBorderWidth &) noexcept;
-  };
-
   // MARK: - Blending
 
   template <>

@@ -59,25 +59,6 @@ namespace krys::web::style
       });
   }
 
-  Ref<css::Value>
-    CSSValueCreation<css::computed::ClipPath>::operator()(css::ValuePool &, const RenderStyle &style,
-                                                          const css::computed::ClipPath &value) noexcept
-  {
-    using ShapeAndBox = css::specified::ClipPath::ShapeAndBox;
-    auto specified =
-      value.SwitchOn([](css::keywords::None) -> css::specified::ClipPath { return {css::keywords::None {}}; },
-                     [&](const css::computed::ReferencePath &path) -> css::specified::ClipPath
-                     { return {ConvertToCSS(path.Url(), style)}; },
-                     [&](const css::computed::BasicShapePath &path) -> css::specified::ClipPath
-                     {
-                       return {ShapeAndBox {.Shape = ConvertToCSS(path.GetShape(), style),
-                                            .Box = ToGeometryBox(path.ReferenceBox())}};
-                     },
-                     [&](const css::computed::BoxPath &path) -> css::specified::ClipPath
-                     { return {ShapeAndBox {.Box = ToGeometryBox(path.ReferenceBox())}}; });
-    return css::TypedValue<css::specified::ClipPath>::Create(krys::move(specified));
-  }
-
   // MARK: - Blending
   bool Blending<css::computed::ClipPath>::CanBlend(const css::computed::ClipPath &a,
                                                    const css::computed::ClipPath &b) noexcept

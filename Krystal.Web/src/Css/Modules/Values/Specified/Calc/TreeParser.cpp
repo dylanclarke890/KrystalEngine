@@ -603,7 +603,6 @@ namespace krys::web::css::specified::calc
     // FIXME: Add a mechanism to pass along the depth count when doing this so that we can limit stack usage.
     auto numberParsingState = css::PropertyParserState {
       .Context = state.PropertyParserState.Context,
-      .Pool = state.PropertyParserState.Pool,
     };
     auto number = MetaConsumer<css::specified::Number<ClosedUnitRange>>::Consume(tokens, numberParsingState);
     if (!number)

@@ -132,13 +132,6 @@ namespace krys::web::style
     }
   }
 
-  Ref<css::Value> CSSValueCreation<css::computed::FontVariantAlternates>::operator()(
-    css::ValuePool &, const RenderStyle &, const css::computed::FontVariantAlternates &alternates) noexcept
-  {
-    return css::TypedValue<css::specified::FontVariantAlternates>::Create(
-      SpecifiedFontVariantAlternates(alternates));
-  }
-
   void Serialiser<css::computed::FontVariantAlternates>::operator()(
     StringBuilder &builder, const css::SerialisationContext &context, const RenderStyle &,
     const css::computed::FontVariantAlternates &alternates) noexcept

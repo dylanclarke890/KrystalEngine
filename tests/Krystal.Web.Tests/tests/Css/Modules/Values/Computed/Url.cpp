@@ -30,7 +30,6 @@ namespace krys::web::style::tests
     SECTION("Creation and serialisation")
     {
       css::computed::Url url {.Resolved = net::Url {u8"https://example.com/a.png"}, .Modifiers = {}};
-      CHECK(Created(url) == "url(\"https://example.com/a.png\")");
       CHECK(Serialised(url) == "url(\"https://example.com/a.png\")");
     }
 

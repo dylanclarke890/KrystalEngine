@@ -144,7 +144,6 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueCreation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumbers.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/StringOrAuto.hpp"
 #include "Krystal.Web/Css/Modules/Viewport/Specified/Zoom.hpp"

@@ -54,13 +54,6 @@ namespace krys::web::style
 {
   // MARK: - Conversion
 
-  Ref<css::Value>
-    CSSValueCreation<css::computed::ColorScheme>::operator()(css::ValuePool &, const RenderStyle &style,
-                                                             const css::computed::ColorScheme &value) noexcept
-  {
-    return css::TypedValue<css::specified::ColorScheme>::Create(ConvertToCSS(value, style));
-  }
-
   css::computed::ColorScheme
     CSSValueConversion<css::computed::ColorScheme>::operator()(BuilderState &state,
                                                                const css::Value &value) noexcept

@@ -125,13 +125,6 @@ namespace krys::web::style
   };
 
   template <>
-  struct CSSValueCreation<css::computed::ViewTimelineInsetItem>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::ViewTimelineInsetItem &) noexcept;
-  };
-
-  template <>
   struct CSSValueConversion<css::computed::ViewTimelineInsets>
   {
     KRYS_NODISCARD css::computed::ViewTimelineInsets operator()(BuilderState &, const css::Value &) noexcept;

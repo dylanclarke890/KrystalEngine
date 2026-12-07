@@ -34,12 +34,10 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::css::computed
@@ -130,25 +128,6 @@ namespace krys::web::style
           [&](const css::specified::Number<css::NonNegative, float> &number) -> css::computed::FontSizeAdjust
           { return {metric, ConvertToStyle(number, state)}; });
       });
-  }
-
-  Ref<css::Value> CSSValueCreation<css::computed::FontSizeAdjust>::operator()(
-    css::ValuePool &, const RenderStyle &style, const css::computed::FontSizeAdjust &value) noexcept
-  {
-    using css::specified::FontSizeAdjust;
-    Maybe<float> metricValue;
-    if (!value.IsNone())
-    {
-      metricValue = value.ResolvedMetricValue(style);
-    }
-    if (!metricValue)
-    {
-      return css::TypedValue<FontSizeAdjust>::Create(FontSizeAdjust {css::keywords::None {}});
-    }
-    return css::TypedValue<FontSizeAdjust>::Create(FontSizeAdjust {css::specified::FontSizeAdjustValue {
-      .Metric = SpecifiedFontSizeAdjustMetric(value.GetMetric()),
-      .Value = ConvertToCSS(css::computed::FontSizeAdjust::Number {*metricValue}, style),
-    }});
   }
 
   // MARK: - Serialization

@@ -54,21 +54,4 @@ namespace krys::web::style
         return {krys::move(set), state.StyleScopeOrdinal()};
       });
   }
-
-  Ref<css::Value> CSSValueCreation<NameScope>::operator()(css::ValuePool &, const RenderStyle &,
-                                                          const NameScope &value) noexcept
-  {
-    auto specified = value.SwitchOn(
-      [](const css::CommaSeparatedListHashSet<css::CustomIdentifier> &set) -> css::specified::NameScope
-      {
-        css::CommaSeparatedList<css::CustomIdentifier> names;
-        for (const auto &name : set)
-        {
-          names.Value.push_back(name);
-        }
-        return {krys::move(names)};
-      },
-      [](auto keyword) -> css::specified::NameScope { return {keyword}; });
-    return css::TypedValue<css::specified::NameScope>::Create(krys::move(specified));
-  }
 }

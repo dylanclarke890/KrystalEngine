@@ -67,40 +67,4 @@ namespace krys::web::style
       },
       [](auto keyword) -> css::computed::Contain { return keyword; });
   }
-
-  Ref<css::Value>
-    CSSValueCreation<css::computed::Contain>::operator()(css::ValuePool &, const RenderStyle &,
-                                                         const css::computed::Contain &value) noexcept
-  {
-    using css::computed::ContainValue;
-    using css::specified::Contain;
-    auto specified = value.SwitchOn(
-      [](const css::computed::ContainValueEnumSet &set) -> Contain
-      {
-        css::specified::ContainKeywords combination;
-        if (set.contains(ContainValue::Size))
-        {
-          combination.Size = css::keywords::Size {};
-        }
-        else if (set.contains(ContainValue::InlineSize))
-        {
-          combination.Size = css::keywords::InlineSize {};
-        }
-        if (set.contains(ContainValue::Layout))
-        {
-          combination.Layout = css::keywords::Layout {};
-        }
-        if (set.contains(ContainValue::Style))
-        {
-          combination.Style = css::keywords::Style {};
-        }
-        if (set.contains(ContainValue::Paint))
-        {
-          combination.Paint = css::keywords::Paint {};
-        }
-        return {krys::move(combination)};
-      },
-      [](auto keyword) -> Contain { return {keyword}; });
-    return css::TypedValue<Contain>::Create(krys::move(specified));
-  }
 }

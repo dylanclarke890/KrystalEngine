@@ -36,11 +36,6 @@ namespace krys::web
   class RenderStyle;
 }
 
-namespace krys::web::css
-{
-  class ValuePool;
-}
-
 namespace krys::web::style
 {
   /// @brief What a computed value is extracted from.
@@ -60,7 +55,5 @@ namespace krys::web::style
     const Maybe<style::PseudoElementIdentifier> &PseudoElementIdentifier;
 
     const RenderElement *Renderer;
-
-    css::ValuePool &Pool;
   };
 }

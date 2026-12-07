@@ -1038,7 +1038,6 @@ namespace krys::web::style
     {
       // FIXME: We should not need to use Style::Extractor here.
       Extractor extractor(static_cast<Element *>(nullptr));
-      auto &pool = css::ValuePool::MainThreadPool();
 
       for (auto *watchPropertiesMap : {&propertiesA, &propertiesB})
       {
@@ -1057,10 +1056,9 @@ namespace krys::web::style
           else if (auto propertyId = css::PropertyIdFromName(name.View());
                    propertyId != css::PropertyId::Invalid)
           {
-            auto valueA = extractor.PropertyValueInStyle(a, propertyId, pool);
-            auto valueB = extractor.PropertyValueInStyle(b, propertyId, pool);
-
-            if (valueA != valueB && (!valueA || !valueB || *valueA != *valueB))
+            const auto &context = css::DefaultSerialisationContext();
+            if (extractor.PropertyValueSerialisationInStyle(a, propertyId, context)
+                != extractor.PropertyValueSerialisationInStyle(b, propertyId, context))
             {
               return true;
             }

@@ -105,12 +105,6 @@ namespace krys::web::style
     return ToComputedInsetItem(item->Get(), state);
   }
 
-  Ref<css::Value> CSSValueCreation<css::computed::ViewTimelineInsetItem>::operator()(
-    css::ValuePool &, const RenderStyle &style, const css::computed::ViewTimelineInsetItem &value) noexcept
-  {
-    return css::TypedValue<css::specified::ViewTimelineInsetItem>::Create(ToSpecifiedInsetItem(value, style));
-  }
-
   css::computed::ViewTimelineInsets
     CSSValueConversion<css::computed::ViewTimelineInsets>::operator()(BuilderState &state,
                                                                       const css::Value &value) noexcept

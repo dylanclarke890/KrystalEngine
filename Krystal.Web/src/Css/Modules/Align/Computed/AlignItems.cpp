@@ -83,11 +83,4 @@ namespace krys::web::style
     return ConvertAlignment<css::computed::AlignItems, css::specified::AlignItems>(
       state, value, css::keywords::Normal {}, [](const auto &position) { return position; });
   }
-
-  Ref<css::Value>
-    CSSValueCreation<css::computed::AlignItems>::operator()(css::ValuePool &, const RenderStyle &,
-                                                            const css::computed::AlignItems &value) noexcept
-  {
-    return CreateAlignment<css::specified::AlignItems>(value);
-  }
 }

@@ -33,7 +33,7 @@
 #include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollPadding.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnitValue.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperDeprecatedCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperConversionWithoutElement.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -47,18 +47,9 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGModelObject.hpp"
 #include <utility>
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueCreation.hpp"
 
 namespace krys::web
 {
-  namespace
-  {
-    KRYS_NODISCARD bool IsValidInset(const RefPtr<css::PrimitiveValue> &inset) noexcept
-    {
-      return !inset || inset->ValueId() == css::ValueId::Auto || inset->IsLength() || inset->IsPercentage();
-    }
-  }
-
   ExceptionOr<Ref<ViewTimeline>> ViewTimeline::Create(web::Document &document,
                                                       const ViewTimelineOptions &options) noexcept
   {
@@ -70,13 +61,7 @@ namespace krys::web
       return specifiedInsetsOrException.ReleaseException();
     }
 
-    auto specifiedInsets = specifiedInsetsOrException.ReleaseValue();
-    if (!IsValidInset(specifiedInsets.Start) || !IsValidInset(specifiedInsets.End))
-    {
-      return Exception {ExceptionCode::TypeError};
-    }
-
-    viewTimeline->_specifiedInsets = krys::move(specifiedInsets);
+    viewTimeline->_specifiedInsets = specifiedInsetsOrException.ReleaseValue();
     viewTimeline->SetSubject(options.Subject.get());
     if (RefPtr subject = options.Subject)
     {
@@ -106,7 +91,7 @@ namespace krys::web
 
   auto ViewTimeline::ValidateSpecifiedInsets(const ViewTimelineInsetValue &inset,
                                              const web::Document &document) noexcept
-    -> ExceptionOr<SpecifiedViewTimelineInsets>
+    -> ExceptionOr<css::specified::ViewTimelineInsetItem>
   {
     // https://drafts.csswg.org/scroll-animations-1/#dom-viewtimeline-viewtimeline
 
@@ -127,53 +112,45 @@ namespace krys::web
         return Exception {ExceptionCode::TypeError};
       }
 
-      // FIXME: Keep the typed insets once ViewTimeline converts them itself.
-      auto primitiveValueFor =
-        [](const css::specified::ViewTimelineInset &inset) -> RefPtr<css::PrimitiveValue>
-      {
-        return DynamicDowncast<css::PrimitiveValue>(
-          css::CreateValue(css::ValuePool::MainThreadPool(), inset));
-      };
-      const auto &item =
-        Downcast<css::TypedValue<css::specified::ViewTimelineInsetItem>>(*consumedInset).Get();
-      return SpecifiedViewTimelineInsets {primitiveValueFor(item.Start),
-                                          item.End ? primitiveValueFor(*item.End) : nullptr};
+      return Downcast<css::TypedValue<css::specified::ViewTimelineInsetItem>>(*consumedInset).Get();
     }
 
-    auto cssPrimitiveValueForCSSNumericValue =
-      [&](const RefPtr<CSSNumericValue> &numericValue) -> ExceptionOr<RefPtr<css::PrimitiveValue>>
-    {
-      if (const auto *insetValue = DynamicDowncast<CSSUnitValue>(numericValue.get()))
-      {
-        auto cssValue = insetValue->ToCSSValue();
-        return DynamicDowncast<css::PrimitiveValue>(krys::move(cssValue));
-      }
-      return RefPtr<css::PrimitiveValue> {};
-    };
+    using Inset = css::specified::ViewTimelineInset;
 
-    auto cssPrimitiveValueForCSSKeywordValue =
-      [&](const Ref<CSSKeywordValue> &keywordValue) -> ExceptionOr<RefPtr<css::PrimitiveValue>>
+    auto insetForKeyword = [](const Ref<CSSKeywordValue> &keywordValue) -> ExceptionOr<Inset>
     {
       if (keywordValue->Value() != u8"auto")
       {
         return Exception {ExceptionCode::TypeError};
       }
-      return RefPtr<css::PrimitiveValue> {};
+      return Inset {css::keywords::Auto {}};
     };
 
-    auto cssPrimitiveValueForIndividualInset =
-      [&](const ViewTimelineIndividualInset &individualInset) -> ExceptionOr<RefPtr<css::PrimitiveValue>>
+    auto insetForIndividualInset =
+      [&](const ViewTimelineIndividualInset &individualInset) -> ExceptionOr<Inset>
     {
       if (const auto *numericInset = std::get_if<RefPtr<CSSNumericValue>>(&individualInset))
       {
-        return cssPrimitiveValueForCSSNumericValue(*numericInset);
+        const auto *unitValue = DynamicDowncast<CSSUnitValue>(numericInset->get());
+        if (!unitValue)
+        {
+          // FIXME: Keep a math value's calculation.
+          return Inset {css::keywords::Auto {}};
+        }
+        using LengthPercentage = css::specified::LengthPercentage<>;
+        auto unit = css::ToUnit<LengthPercentage::UnitType>(unitValue->UnitEnum());
+        if (!unit)
+        {
+          return Exception {ExceptionCode::TypeError};
+        }
+        return Inset {LengthPercentage {LengthPercentage::Raw {*unit, unitValue->Value()}}};
       }
       if (const auto *stringInset = std::get_if<DOMString>(&individualInset))
       {
-        return cssPrimitiveValueForCSSKeywordValue(CSSKeywordValue::RectifyKeywordish(*stringInset));
+        return insetForKeyword(CSSKeywordValue::RectifyKeywordish(*stringInset));
       }
       krys_debug_assert(std::holds_alternative<RefPtr<CSSKeywordValue>>(individualInset));
-      return cssPrimitiveValueForCSSKeywordValue(
+      return insetForKeyword(
         CSSKeywordValue::RectifyKeywordish(std::get<RefPtr<CSSKeywordValue>>(individualInset)));
     };
 
@@ -188,25 +165,25 @@ namespace krys::web
       return Exception {ExceptionCode::TypeError};
     }
 
-    auto startInsetOrException = cssPrimitiveValueForIndividualInset(insetList.at(0));
+    auto startInsetOrException = insetForIndividualInset(insetList.at(0));
     if (startInsetOrException.HasException())
     {
       return startInsetOrException.ReleaseException();
     }
-    auto startInset = startInsetOrException.ReleaseValue();
+    css::specified::ViewTimelineInsetItem insets {.Start = startInsetOrException.ReleaseValue()};
 
     if (numberOfInsets == 1)
     {
-      return SpecifiedViewTimelineInsets {startInset, startInset};
+      return insets;
     }
 
-    auto endInsetOrException = cssPrimitiveValueForIndividualInset(insetList.at(1));
+    auto endInsetOrException = insetForIndividualInset(insetList.at(1));
     if (endInsetOrException.HasException())
     {
       return endInsetOrException.ReleaseException();
     }
-    auto endInset = endInsetOrException.ReleaseValue();
-    return SpecifiedViewTimelineInsets {startInset, endInset};
+    insets.End = endInsetOrException.ReleaseValue();
+    return insets;
   }
 
   const web::Element *ViewTimeline::Subject() const noexcept
@@ -469,33 +446,20 @@ namespace krys::web
 
       if (_specifiedInsets)
       {
-        RefPtr subjectElement = ShareRefPtr(&subject->Element);
-
-        auto computedInset = [&](const css::PrimitiveValue &specifiedInset)
+        using Length = css::computed::ViewTimelineInsetItem::Length;
+        auto computedInset = [](const css::specified::ViewTimelineInset &inset)
         {
-          return style::DeprecatedConvertCSSValueToStyle<css::computed::ViewTimelineInsetItem::Length>(
-                   subjectElement, specifiedInset)
-            .value_or(css::computed::ViewTimelineInsetItem::Length {css::keywords::Auto {}});
+          return krys::SwitchOn(
+            inset, [](css::keywords::Auto) { return Length {css::keywords::Auto {}}; },
+            [](const css::specified::LengthPercentage<> &offset)
+            {
+              return style::ConvertToStyleWithoutElement<Length>(offset).value_or(
+                Length {css::keywords::Auto {}});
+            });
         };
 
-        if (_specifiedInsets->Start && _specifiedInsets->End)
-        {
-          _insets = {computedInset(*_specifiedInsets->Start), computedInset(*_specifiedInsets->End)};
-        }
-        else if (_specifiedInsets->Start)
-        {
-          _insets = {computedInset(*_specifiedInsets->Start)};
-        }
-        else if (_specifiedInsets->End)
-        {
-          _insets = {css::computed::ViewTimelineInsetItem::Length {css::keywords::Auto {}},
-                     computedInset(*_specifiedInsets->End)};
-        }
-        else
-        {
-          _insets = {css::computed::ViewTimelineInsetItem::Length {css::keywords::Auto {}},
-                     css::computed::ViewTimelineInsetItem::Length {css::keywords::Auto {}}};
-        }
+        const auto &end = _specifiedInsets->End ? *_specifiedInsets->End : _specifiedInsets->Start;
+        _insets = {computedInset(_specifiedInsets->Start), computedInset(end)};
       }
 
       enum class PaddingEdge : bool

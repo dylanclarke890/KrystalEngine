@@ -35,7 +35,6 @@
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::css::computed
@@ -128,13 +127,6 @@ namespace krys::web::style
           Span<const css::Property> {&property, 1}, css::ParserMode::HTMLStandard);
         return result;
       });
-  }
-
-  Ref<css::Value> CSSValueCreation<css::computed::PositionTryFallback::PositionArea>::operator()(
-    css::ValuePool &, const RenderStyle &,
-    const css::computed::PositionTryFallback::PositionArea &value) noexcept
-  {
-    return Ref<css::Value> {value.Properties->GetPropertyCSSValue(css::PropertyId::PositionArea)};
   }
 
   // MARK: - Serialization

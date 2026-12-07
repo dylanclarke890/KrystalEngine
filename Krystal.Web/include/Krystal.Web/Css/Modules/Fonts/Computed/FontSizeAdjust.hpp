@@ -103,14 +103,6 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::FontSizeAdjust operator()(BuilderState &, const css::Value &) noexcept;
   };
 
-  // NOTE: `FontSizeAdjust` is special-cased to allow resolution of `from-font`.
-  template <>
-  struct CSSValueCreation<css::computed::FontSizeAdjust>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::FontSizeAdjust &) noexcept;
-  };
-
   // MARK: - Serialization
 
   // NOTE: `FontSizeAdjust` is special-cased to allow resolution of `from-font`.

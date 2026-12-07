@@ -2179,8 +2179,8 @@ namespace krys::web
         [&](css::PropertyId propertyId)
         {
           auto string = computedStyleExtractor.PropertyValueSerialisationInStyle(
-            *animatedStyle, propertyId, css::DefaultSerialisationContext(), css::ValuePool::MainThreadPool(),
-            nullptr, style::ExtractorState::PropertyValueType::Computed);
+            *animatedStyle, propertyId, css::DefaultSerialisationContext(), nullptr,
+            style::ExtractorState::PropertyValueType::Computed);
           if (string.empty())
           {
             return false;
@@ -2406,21 +2406,20 @@ namespace krys::web
 
   const css::computed::SingleAnimationRange &WebAnimation::Range() noexcept
   {
-    if (RefPtr keyframeEffect = ShareRefPtr(GetKeyframeEffect()))
+    if (GetKeyframeEffect())
     {
-      RefPtr target = ShareRefPtr(keyframeEffect->Target());
       if (_specifiedRangeStart)
       {
         _timelineRange.Start =
-          style::DeprecatedConvertCSSValueToStyle<css::computed::SingleAnimationRangeStart>(
-            target, *_specifiedRangeStart)
+          style::ConvertRangeEdgeWithoutElement<css::computed::SingleAnimationRangeStart>(
+            *_specifiedRangeStart)
             .value_or(css::computed::SingleAnimationRangeStart {css::keywords::Normal {}});
       }
       if (_specifiedRangeEnd)
       {
-        _timelineRange.End = style::DeprecatedConvertCSSValueToStyle<css::computed::SingleAnimationRangeEnd>(
-                               target, *_specifiedRangeEnd)
-                               .value_or(css::computed::SingleAnimationRangeEnd {css::keywords::Normal {}});
+        _timelineRange.End =
+          style::ConvertRangeEdgeWithoutElement<css::computed::SingleAnimationRangeEnd>(*_specifiedRangeEnd)
+            .value_or(css::computed::SingleAnimationRangeEnd {css::keywords::Normal {}});
       }
     }
 

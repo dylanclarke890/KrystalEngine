@@ -56,13 +56,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  template <>
-  struct CSSValueCreation<css::computed::MaskBorder>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::MaskBorder &) noexcept;
-  };
-
   // MARK: - Serialization
 
   template <>

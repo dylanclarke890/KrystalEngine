@@ -82,12 +82,6 @@ namespace krys::web::style
     return ToStyleWithScriptExecutionContext(url, state.GetDocument());
   }
 
-  Ref<css::Value> CSSValueCreation<css::computed::Url>::operator()(css::ValuePool &, const RenderStyle &style,
-                                                                   const css::computed::Url &value) noexcept
-  {
-    return css::TypedValue<css::specified::Url>::Create(ConvertToCSS(value, style));
-  }
-
   css::computed::Url CSSValueConversion<css::computed::Url>::operator()(BuilderState &state,
                                                                         const css::Value &value) noexcept
   {

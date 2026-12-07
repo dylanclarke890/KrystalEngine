@@ -69,18 +69,4 @@ namespace krys::web::style
         return Computed::Platform {variant, width, ruby};
       });
   }
-
-  Ref<css::Value> CSSValueCreation<css::computed::FontVariantEastAsian>::operator()(
-    css::ValuePool &, const RenderStyle &, const css::computed::FontVariantEastAsian &value) noexcept
-  {
-    using css::specified::FontVariantEastAsian;
-    // The computed value's tuple holds the specified keywords' members.
-    auto specified = value.SwitchOn(
-      [](css::keywords::Normal) -> FontVariantEastAsian { return {css::keywords::Normal {}}; },
-      [](const auto &tuple) -> FontVariantEastAsian
-      {
-        return {css::specified::FontVariantEastAsianKeywords {get<0>(tuple), get<1>(tuple), get<2>(tuple)}};
-      });
-    return css::TypedValue<FontVariantEastAsian>::Create(krys::move(specified));
-  }
 }

@@ -355,13 +355,6 @@ namespace krys::web::style
   {
     KRYS_NODISCARD css::computed::WillChange operator()(BuilderState &, const css::Value &) noexcept;
   };
-
-  template <>
-  struct CSSValueCreation<css::computed::WillChange>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::WillChange &) noexcept;
-  };
 }
 
 KRYS_DEFINE_COMMA_SEPARATED_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::WillChangeAnimatableFeatures)

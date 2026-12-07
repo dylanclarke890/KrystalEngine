@@ -46,13 +46,6 @@ namespace krys::web::style
 {
   // MARK: - Conversion
 
-  template <>
-  struct CSSValueCreation<css::computed::FontFamilyName>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::FontFamilyName &) noexcept;
-  };
-
   // MARK: - Serialization
 
   template <>

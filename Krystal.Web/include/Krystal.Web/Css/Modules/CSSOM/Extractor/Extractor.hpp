@@ -48,7 +48,6 @@ namespace krys::web::css
   class PrimitiveValue;
   struct SerialisationContext;
   class Value;
-  class ValuePool;
 }
 
 namespace krys::web::style
@@ -75,29 +74,20 @@ namespace krys::web::style
       Yes,
     };
 
-    /// @brief Extract a css::Value for the specified property.
+    /// @brief The value of the specified longhand, as a declaration of it holds it, or null if it has none.
     KRYS_NODISCARD RefPtr<css::Value> PropertyValue(
       css::PropertyId, UpdateLayout = UpdateLayout::Yes,
       ExtractorState::PropertyValueType = ExtractorState::PropertyValueType::Resolved) const noexcept;
-
-    /// @brief The resolved value of the property as the value a declaration of it holds.
-    KRYS_NODISCARD RefPtr<css::Value> DeclarableValue(css::PropertyId) const noexcept;
 
     /// @brief Extract a serialised value for the specified property.
     KRYS_NODISCARD CSSOMString PropertyValueSerialisation(
       css::PropertyId, const css::SerialisationContext &, UpdateLayout = UpdateLayout::Yes,
       ExtractorState::PropertyValueType = ExtractorState::PropertyValueType::Resolved) const noexcept;
 
-    /// @brief Extract a css::Value for the specified property using the provided RenderStyle and
-    /// RenderElement.
-    KRYS_NODISCARD RefPtr<css::Value> PropertyValueInStyle(
-      const RenderStyle &, css::PropertyId, css::ValuePool &, const RenderElement * = nullptr,
-      ExtractorState::PropertyValueType = ExtractorState::PropertyValueType::Resolved) const noexcept;
-
     /// @brief Extract a serialised value for the specified property using the provided RenderStyle and
     /// RenderElement.
     KRYS_NODISCARD CSSOMString PropertyValueSerialisationInStyle(
-      const RenderStyle &, css::PropertyId, const css::SerialisationContext &, css::ValuePool &,
+      const RenderStyle &, css::PropertyId, const css::SerialisationContext &,
       const RenderElement * = nullptr,
       ExtractorState::PropertyValueType = ExtractorState::PropertyValueType::Resolved) const noexcept;
 

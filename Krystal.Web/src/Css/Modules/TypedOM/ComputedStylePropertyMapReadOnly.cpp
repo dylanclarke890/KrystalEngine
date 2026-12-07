@@ -31,6 +31,8 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp"
 
+#include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Modules/TypedOM/CSSStyleValueFactory.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -120,6 +122,20 @@ namespace krys::web
     style::Extractor extractor(element.get());
     for (auto property : exposedProperties)
     {
+      if (IsShorthand(property))
+      {
+        // A shorthand's value is its serialisation.
+        List<Ref<CSSStyleValue>> values;
+        if (auto value = CSSStyleValueFactory::ConstructStyleValueForShorthandSerialisation(
+              document, extractor.PropertyValueSerialisation(
+                          property, css::DefaultSerialisationContext(), style::Extractor::UpdateLayout::No,
+                          style::ExtractorState::PropertyValueType::Computed)))
+        {
+          values.emplace_back(krys::move(value));
+        }
+        entries.push_back(Entry {CSSOMString(ToString(property)), krys::move(values)});
+        continue;
+      }
       auto value = extractor.PropertyValue(property, style::Extractor::UpdateLayout::No,
                                            style::ExtractorState::PropertyValueType::Computed);
       entries.push_back(

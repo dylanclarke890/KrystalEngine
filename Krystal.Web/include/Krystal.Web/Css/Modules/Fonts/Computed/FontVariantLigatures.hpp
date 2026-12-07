@@ -125,13 +125,6 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::FontVariantLigatures operator()(BuilderState &,
                                                                   const css::Value &) noexcept;
   };
-
-  template <>
-  struct CSSValueCreation<css::computed::FontVariantLigatures>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::FontVariantLigatures &) noexcept;
-  };
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::FontVariantLigatures)

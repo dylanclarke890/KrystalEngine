@@ -62,13 +62,6 @@ namespace krys::web::style
   {
     KRYS_NODISCARD css::computed::GridTrackSizes operator()(BuilderState &, const css::Value &) noexcept;
   };
-
-  template <>
-  struct CSSValueCreation<css::computed::GridTrackSizes>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::GridTrackSizes &) noexcept;
-  };
 }
 
 KRYS_DEFINE_RANGE_LIKE_CONFORMANCE_FOR_LIST_OR_DEFAULT_DERIVED_TYPE(krys::web::css::computed::GridTrackSizes)

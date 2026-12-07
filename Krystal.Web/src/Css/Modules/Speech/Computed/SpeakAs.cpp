@@ -64,35 +64,4 @@ namespace krys::web::style
         return krys::move(result);
       });
   }
-
-  Ref<css::Value>
-    CSSValueCreation<css::computed::SpeakAs>::operator()(css::ValuePool &, const RenderStyle &,
-                                                         const css::computed::SpeakAs &value) noexcept
-  {
-    using css::computed::SpeakAsValue;
-    using css::specified::SpeakAs;
-    if (value.IsNormal())
-    {
-      return css::TypedValue<SpeakAs>::Create(SpeakAs {css::keywords::Normal {}});
-    }
-
-    css::specified::SpeakAsKeywords combination;
-    if (value.Contains(SpeakAsValue::SpellOut))
-    {
-      combination.SpellOut = css::keywords::SpellOut {};
-    }
-    if (value.Contains(SpeakAsValue::Digits))
-    {
-      combination.Digits = css::keywords::Digits {};
-    }
-    if (value.Contains(SpeakAsValue::LiteralPunctuation))
-    {
-      combination.Punctuation = css::keywords::LiteralPunctuation {};
-    }
-    else if (value.Contains(SpeakAsValue::NoPunctuation))
-    {
-      combination.Punctuation = css::keywords::NoPunctuation {};
-    }
-    return css::TypedValue<SpeakAs>::Create(SpeakAs {krys::move(combination)});
-  }
 }

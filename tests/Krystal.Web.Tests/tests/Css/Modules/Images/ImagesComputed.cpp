@@ -20,7 +20,6 @@
 #include "Krystal.Web/Rendering/Style/StyleInvalidImage.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style::tests
@@ -71,7 +70,6 @@ namespace krys::web::style::tests
     CHECK_FALSE(cached->UsesDataProtocol());
     CHECK(cached->ImageScaleFactor() == 1);
     CHECK(Serialised(url) == "url(\"https://example.com/a.png\")");
-    CHECK(Created(url) == "url(\"https://example.com/a.png\")");
 
     CHECK(ImageOf(Convert<css::computed::ImageOrNone>(PropertyId::ListStyleImage,
                                                       u8"url(data:image/png;base64,AAAA)"))

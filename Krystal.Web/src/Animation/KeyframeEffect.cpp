@@ -1277,8 +1277,8 @@ namespace krys::web
         if (styleString.empty())
         {
           styleString = computedStyleExtractor.PropertyValueSerialisationInStyle(
-            style, cssPropertyId, css::DefaultSerialisationContext(), css::ValuePool::MainThreadPool(),
-            nullptr, style::ExtractorState::PropertyValueType::Computed);
+            style, cssPropertyId, css::DefaultSerialisationContext(), nullptr,
+            style::ExtractorState::PropertyValueType::Computed);
         }
         computedKeyframe.StyleStrings.insert_or_assign(cssPropertyId, styleString);
       };

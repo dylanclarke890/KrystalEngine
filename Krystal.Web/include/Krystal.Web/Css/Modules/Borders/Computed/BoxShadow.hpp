@@ -115,13 +115,6 @@ namespace krys::web::style
   };
 
   template <>
-  struct CSSValueCreation<css::computed::BoxShadowList>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::BoxShadowList &) noexcept;
-  };
-
-  template <>
   struct CSSValueConversion<css::computed::BoxShadows>
   {
     KRYS_NODISCARD css::computed::BoxShadows operator()(BuilderState &, const css::Value &) noexcept;

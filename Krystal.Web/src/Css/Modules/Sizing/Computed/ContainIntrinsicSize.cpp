@@ -67,21 +67,6 @@ namespace krys::web::style
       });
   }
 
-  Ref<css::Value> CSSValueCreation<css::computed::ContainIntrinsicSize>::operator()(
-    css::ValuePool &, const RenderStyle &style, const css::computed::ContainIntrinsicSize &value) noexcept
-  {
-    css::specified::ContainIntrinsicSize specified {.Size = css::keywords::None {}};
-    if (value.HasAuto())
-    {
-      specified.Auto = css::keywords::Auto {};
-    }
-    if (auto length = value.TryLength())
-    {
-      specified.Size = ConvertToCSS(*length, style);
-    }
-    return css::TypedValue<css::specified::ContainIntrinsicSize>::Create(krys::move(specified));
-  }
-
   // MARK: - Blending
 
   bool Blending<css::computed::ContainIntrinsicSize>::CanBlend(

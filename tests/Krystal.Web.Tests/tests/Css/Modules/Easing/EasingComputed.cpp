@@ -2,11 +2,9 @@
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/Easing/Computed/EasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style::tests
@@ -38,7 +36,6 @@ namespace krys::web::style::tests
     CHECK(easeIn.Value == TimingFunction {CubicBezierTimingFunction::EaseIn()});
     CHECK(easeIn.Keyword == css::computed::CubicBezierKeyword::EaseIn);
     CHECK(Serialised(easeIn) == "ease-in");
-    CHECK(Created(easeIn) == "ease-in");
 
     auto custom = Convert<css::computed::EasingFunction>(PropertyId::AnimationTimingFunction,
                                                          u8"cubic-bezier(0.1, 0.2, 0.3, 2)");

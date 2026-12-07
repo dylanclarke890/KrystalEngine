@@ -48,11 +48,4 @@ namespace krys::web::style
   {
     KRYS_NODISCARD css::computed::BorderSpacing operator()(BuilderState &, const css::Value &) noexcept;
   };
-
-  template <>
-  struct CSSValueCreation<css::computed::BorderSpacing>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::BorderSpacing &) noexcept;
-  };
 }

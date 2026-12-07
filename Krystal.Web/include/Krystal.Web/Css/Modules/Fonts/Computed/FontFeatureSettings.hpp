@@ -78,13 +78,6 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::FontFeatureSettings operator()(BuilderState &, const css::Value &) noexcept;
   };
 
-  template <>
-  struct CSSValueCreation<css::computed::FontFeatureSettings>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::FontFeatureSettings &) noexcept;
-  };
-
   // MARK: - Serialization
 
   template <>

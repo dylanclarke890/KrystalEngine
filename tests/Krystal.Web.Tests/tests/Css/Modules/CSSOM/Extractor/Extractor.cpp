@@ -86,7 +86,7 @@ namespace krys::web::style::tests
     CHECK(Computed(root, css::PropertyId::Direction) == "ltr");
 
     CHECK(ComputedValue(ea, css::PropertyId::Color) == "rgb(0, 0, 255)");
-    CHECK(ComputedValue(ea, css::PropertyId::WhiteSpace) == "pre");
+    CHECK(Computed(ea, css::PropertyId::WhiteSpace) == "pre");
   }
 
   TEST_CASE_METHOD(css::tests::ValueFixture, "Extractor: shorthands", "[Style][Extractor]")
@@ -119,9 +119,6 @@ namespace krys::web::style::tests
 
     // A border whose sides differ has no shorthand value.
     CHECK(Computed(eb, css::PropertyId::Border).empty());
-    CHECK_FALSE(eb.PropertyValue(css::PropertyId::Border));
-
-    CHECK(ComputedValue(ea, css::PropertyId::Margin) == "1px 2px");
   }
 
   TEST_CASE_METHOD(css::tests::ValueFixture, "Extractor: pair shorthands", "[Style][Extractor]")
@@ -205,7 +202,6 @@ namespace krys::web::style::tests
     CHECK(Computed(eb, css::PropertyId::PageBreakInside).empty());
     CHECK(Computed(ec, css::PropertyId::PageBreakAfter).empty());
     CHECK(Computed(ec, css::PropertyId::PageBreakBefore).empty());
-    CHECK_FALSE(eb.PropertyValue(css::PropertyId::PageBreakAfter));
   }
 
   TEST_CASE_METHOD(css::tests::ValueFixture, "Extractor: custom properties and copies", "[Style][Extractor]")
@@ -273,7 +269,7 @@ namespace krys::web::style::tests
     CHECK(Computed(none, css::PropertyId::Color).empty());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Extractor: direct serialisation matches the values",
+  TEST_CASE_METHOD(css::tests::ValueFixture, "Extractor: the text of computed values parses back into them",
                    "[Style][Extractor]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
@@ -299,12 +295,23 @@ namespace krys::web::style::tests
     CHECK(Computed(ea, css::PropertyId::Transition) == "opacity 1s");
     CHECK(Computed(ea, css::PropertyId::Container) == "card / inline-size");
     CHECK(Computed(ea, css::PropertyId::TextWrap) == "nowrap balance");
+    CHECK(Computed(ea, css::PropertyId::Background)
+          == "url(\"https://example.com/a.png\") no-repeat scroll 10px 20px / cover padding-box border-box, "
+             "rgb(0, 128, 0) none repeat scroll 0% 0% / auto padding-box border-box");
+    CHECK(Computed(ea, css::PropertyId::Mask) == "none");
+    CHECK(Computed(ea, css::PropertyId::Offset) == "10px 20px");
+    CHECK(Computed(ea, css::PropertyId::FontVariant) == "small-caps");
+    CHECK(Computed(ea, css::PropertyId::ViewTimeline) == "--v inline");
 
-    // Direct serialisation and serialisation through a value must agree for every computed property.
+    // Parsing a computed value's text gives a value with the same text.
     for (auto property : css::ComputedPropertyIds)
     {
       CAPTURE(css::tests::ToNarrow(css::ToString(property)));
       auto direct = Computed(ea, property);
+      if (css::IsShorthand(property))
+      {
+        continue;
+      }
       auto value = ea.PropertyValue(property);
       if (!value)
       {

@@ -113,15 +113,6 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::PositionTryFallback operator()(BuilderState &, const css::Value &) noexcept;
   };
 
-  // `PositionTryFallback::PositionArea` is special-cased to handle `ImmutableStyleProperties`.
-  template <>
-  struct CSSValueCreation<css::computed::PositionTryFallback::PositionArea>
-  {
-    KRYS_NODISCARD Ref<css::Value>
-      operator()(css::ValuePool &, const RenderStyle &,
-                 const css::computed::PositionTryFallback::PositionArea &) noexcept;
-  };
-
   // MARK: - Serialization
 
   // `PositionTryFallback::PositionArea` is special-cased to handle `ImmutableStyleProperties`.

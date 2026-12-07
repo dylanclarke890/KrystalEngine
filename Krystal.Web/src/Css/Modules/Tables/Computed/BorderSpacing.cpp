@@ -21,11 +21,4 @@ namespace krys::web::style
     }
     return {ConvertToStyle(spacing->Get().Width(), state), ConvertToStyle(spacing->Get().Height(), state)};
   }
-
-  Ref<css::Value> CSSValueCreation<css::computed::BorderSpacing>::operator()(
-    css::ValuePool &, const RenderStyle &style, const css::computed::BorderSpacing &value) noexcept
-  {
-    return css::TypedValue<css::specified::BorderSpacing>::Create(css::specified::BorderSpacing {
-      ConvertToCSS(value.Width(), style), ConvertToCSS(value.Height(), style)});
-  }
 }

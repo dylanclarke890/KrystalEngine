@@ -31,6 +31,7 @@
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Specified/BoxShadowProperty.hpp"
+#include "Krystal.Web/Css/Modules/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StylePropertiesInlines.hpp"
@@ -66,6 +67,15 @@ namespace krys::web
     KRYS_NODISCARD Ref<CSSStyleValue> ReifyKeyword(css::ValueId keyword) noexcept
     {
       return CSSKeywordValue::RectifyKeywordish(CSSOMString(ToString(keyword)));
+    }
+
+    KRYS_NODISCARD bool IsIdentifier(CSSOMStringView text) noexcept
+    {
+      css::InputStream input {text};
+      css::Tokenizer tokenizer(input);
+      std::ignore = tokenizer.PumpTokenizer();
+      auto tokens = tokenizer.Tokens();
+      return tokens.Consume().Type() == css::TokenType::Ident && tokens.IsAtEnd();
     }
 
     /// @brief Reifies @p value as a `CSSUnitValue`, if it's a number, percentage or dimension.
@@ -365,6 +375,15 @@ namespace krys::web
       if (valueList->size() == 1 || (property && css::IsListValuedProperty(*property)))
       {
         return ReifyValue(document, (*valueList)[0], property);
+      }
+    }
+
+    // https://drafts.css-houdini.org/css-typed-om/#reify-ident
+    if (Is<css::TypedValueBase>(value) && !Is<css::TypedValue<css::specified::Color>>(value))
+    {
+      if (auto text = value.CssText(css::DefaultSerialisationContext()); IsIdentifier(text))
+      {
+        return Ref<CSSStyleValue>(CSSKeywordValue::RectifyKeywordish(krys::move(text)));
       }
     }
 

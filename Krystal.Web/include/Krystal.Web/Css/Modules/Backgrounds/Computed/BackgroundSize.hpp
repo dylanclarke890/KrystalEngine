@@ -157,13 +157,6 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::BackgroundSize operator()(BuilderState &, const css::Value &) noexcept;
   };
 
-  template <>
-  struct CSSValueCreation<css::computed::BackgroundSize>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::BackgroundSize &) noexcept;
-  };
-
   // MARK: - Serialization
 
   template <>

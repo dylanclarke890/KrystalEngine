@@ -6,12 +6,10 @@
 #include "Krystal.Web/Css/Modules/Borders/Computed/BoxShadow.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Computed/CornerShapeValue.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Computed/LineWidth.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style::tests
@@ -25,7 +23,6 @@ namespace krys::web::style::tests
     CHECK(Serialised(circle) == "10px");
     auto ellipse = Convert<css::computed::BorderRadiusValue>(PropertyId::BorderTopLeftRadius, u8"10px 50%");
     CHECK(Serialised(ellipse) == "10px 50%");
-    CHECK(Created(ellipse) == "10px 50%");
 
     css::computed::BorderRadius radius {ellipse, circle, circle, circle};
     auto radii = Evaluate<RoundedRect::Radii>(radius, SizeF {100, 40}, ZoomNeeded {});
@@ -44,7 +41,6 @@ namespace krys::web::style::tests
       Convert<css::computed::BoxShadows>(PropertyId::BoxShadow, u8"1px 2px 3px 4px red, inset 0 0 5px blue");
     REQUIRE_FALSE(shadows.IsNone());
     CHECK(Serialised(shadows) == "rgb(255, 0, 0) 1px 2px 3px 4px, rgb(0, 0, 255) 0px 0px 5px 0px inset");
-    CHECK(Created(shadows) == "rgb(255, 0, 0) 1px 2px 3px 4px, rgb(0, 0, 255) 0px 0px 5px 0px inset");
 
     // An unspecified colour is the current colour, which the computed value resolves against `color`.
     CHECK(Serialised(Convert<css::computed::BoxShadows>(PropertyId::BoxShadow, u8"1px 1px"))
@@ -111,7 +107,6 @@ namespace krys::web::style::tests
     auto slice = Convert<css::computed::BorderImageSlice>(PropertyId::BorderImageSlice, u8"10 20% fill");
     CHECK(slice.Fill);
     CHECK(Serialised(slice) == "10 20% fill");
-    CHECK(Created(slice) == "10 20% fill");
 
     auto width = Convert<css::computed::BorderImageWidth>(PropertyId::BorderImageWidth, u8"1px auto 2");
     // The left edge repeats the right one, so it's omitted.

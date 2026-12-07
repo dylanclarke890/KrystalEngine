@@ -67,18 +67,6 @@ namespace krys::web::style
     return css::computed::OffsetRotate {autoKeyword, css::computed::OffsetRotate::Angle {angleInDegrees}};
   }
 
-  Ref<css::Value> CSSValueCreation<css::computed::OffsetRotate>::operator()(
-    css::ValuePool &, const RenderStyle &style, const css::computed::OffsetRotate &value) noexcept
-  {
-    css::specified::OffsetRotate rotate;
-    if (value.HasAuto())
-    {
-      rotate.Modifier = css::keywords::Auto {};
-    }
-    rotate.Angle = ConvertToCSS(css::computed::Angle<> {value.GetAngle().Value}, style);
-    return css::TypedValue<css::specified::OffsetRotate>::Create(krys::move(rotate));
-  }
-
   // MARK: - Blending
 
   bool Blending<css::computed::OffsetRotate>::CanBlend(const css::computed::OffsetRotate &from,

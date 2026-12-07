@@ -20,15 +20,4 @@ namespace krys::web::style
       [&](const css::CustomIdentifier &name) -> css::computed::PositionAnchor
       { return ScopedName {name.Value, state.StyleScopeOrdinal()}; });
   }
-
-  Ref<css::Value> CSSValueCreation<css::computed::PositionAnchor>::operator()(
-    css::ValuePool &, const RenderStyle &, const css::computed::PositionAnchor &value) noexcept
-  {
-    using css::specified::PositionAnchor;
-    if (auto name = value.TryName())
-    {
-      return css::TypedValue<PositionAnchor>::Create(PositionAnchor {css::CustomIdentifier {name->Name}});
-    }
-    return css::TypedValue<PositionAnchor>::Create(PositionAnchor {css::keywords::Auto {}});
-  }
 }

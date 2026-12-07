@@ -138,13 +138,6 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::FontStyle operator()(BuilderState &, const css::Value &) noexcept;
   };
 
-  template <>
-  struct CSSValueCreation<css::computed::FontStyle>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::FontStyle &) noexcept;
-  };
-
   // MARK: - Blending
 
   template <>

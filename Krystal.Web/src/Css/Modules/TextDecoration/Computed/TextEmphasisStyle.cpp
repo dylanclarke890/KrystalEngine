@@ -30,7 +30,6 @@
 #include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextEmphasisStyle.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 

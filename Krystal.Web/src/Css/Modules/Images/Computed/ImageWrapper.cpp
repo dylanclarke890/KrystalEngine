@@ -34,13 +34,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-  Ref<css::Value> CSSValueCreation<css::computed::ImageWrapper>::operator()(
-    css::ValuePool &, const RenderStyle &style, const css::computed::ImageWrapper &value) noexcept
-  {
-    return value.Value->ComputedStyleValue(style);
-  }
-
   // MARK: - Serialization
   void Serialiser<css::computed::ImageWrapper>::operator()(StringBuilder &builder,
                                                            const css::SerialisationContext &context,

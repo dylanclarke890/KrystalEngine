@@ -71,23 +71,6 @@ namespace krys::web::style
     return css::computed::GridTemplateAreas {areas.Map};
   }
 
-  Ref<css::Value> CSSValueCreation<css::computed::GridTemplateAreas>::operator()(
-    css::ValuePool &, const RenderStyle &, const css::computed::GridTemplateAreas &value) noexcept
-  {
-    return krys::SwitchOn(
-      value,
-      [&](const css::keywords::None &keyword) -> Ref<css::Value>
-      {
-        return css::TypedValue<css::specified::GridTemplateAreas>::Create(
-          css::specified::GridTemplateAreas {keyword});
-      },
-      [&](const css::computed::GridNamedAreaMap &map) -> Ref<css::Value>
-      {
-        return css::TypedValue<css::specified::GridTemplateAreas>::Create(
-          css::specified::GridTemplateAreas {map});
-      });
-  }
-
   // MARK: - Serialization
   void Serialiser<css::computed::GridTemplateAreas>::operator()(
     StringBuilder &builder, const css::SerialisationContext &context, const RenderStyle &style,

@@ -5,7 +5,6 @@
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style::tests
@@ -36,7 +35,8 @@ namespace krys::web::style::tests
 
     auto counters = Convert<css::computed::Content>(
       PropertyId::Content, u8"counter(item) counter(item, upper-roman) counters(item, \".\", upper-roman)");
-    CHECK(Created(counters) == "counter(item) counter(item, upper-roman) counters(item, \".\", upper-roman)");
+    CHECK(Serialised(counters)
+          == "counter(item) counter(item, upper-roman) counters(item, \".\", upper-roman)");
 
     SECTION("attr()")
     {

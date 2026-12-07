@@ -3,7 +3,6 @@
 #include "Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style::tests
@@ -24,8 +23,8 @@ namespace krys::web::style::tests
 
     auto string = Convert<css::computed::ListStyleType>(PropertyId::ListStyleType, u8"\"-\"");
     CHECK(string.TryString() == u8"-");
-    CHECK(Created(string) == "\"-\"");
-    CHECK(Created(disc) == "disc");
-    CHECK(Created(css::computed::ListStyleType {css::keywords::None {}}) == "none");
+    CHECK(Serialised(string) == "\"-\"");
+    CHECK(Serialised(disc) == "disc");
+    CHECK(Serialised(css::computed::ListStyleType {css::keywords::None {}}) == "none");
   }
 }

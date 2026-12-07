@@ -125,12 +125,5 @@ namespace krys::web::style::tests
     {
       return css::tests::ToNarrow(Serialise(css::DefaultSerialisationContext(), Style, value));
     }
-
-    /// @brief Creates a CSS value from a computed value and serialises it.
-    template <typename T>
-    KRYS_NODISCARD std::string Created(const T &value) const noexcept
-    {
-      return css::tests::CssText(*CreateCSSValue(css::ValuePool::MainThreadPool(), Style, value));
-    }
   };
 }

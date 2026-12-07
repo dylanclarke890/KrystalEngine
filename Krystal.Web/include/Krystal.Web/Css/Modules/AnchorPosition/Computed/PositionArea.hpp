@@ -130,20 +130,6 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::PositionArea operator()(BuilderState &, const css::Value &) noexcept;
   };
 
-  template <>
-  struct CSSValueCreation<css::computed::PositionArea>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::PositionArea &) noexcept;
-  };
-
-  template <>
-  struct CSSValueCreation<css::computed::PositionAreaValue>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::PositionAreaValue &) noexcept;
-  };
-
   // MARK: - Serialization
 
   template <>

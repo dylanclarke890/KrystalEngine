@@ -178,7 +178,7 @@ namespace krys::web
     KRYS_NODISCARD RefPtr<css::Value> ExtractPropertyValue(style::Extractor &computedStyle,
                                                            PropertyId propertyID) noexcept
     {
-      return computedStyle.DeclarableValue(propertyID);
+      return computedStyle.PropertyValue(propertyID);
     }
 
     /// @brief The angle @p value, a `font-style`, gives `oblique`, or null if it doesn't give one (0 if it
@@ -1794,7 +1794,7 @@ namespace krys::web
         }
         if (primitiveValue->IsPercentage())
         {
-          if (auto computedPropertyValue = computedStyle.DeclarableValue(property.Id()))
+          if (auto computedPropertyValue = computedStyle.PropertyValue(property.Id()))
           {
             (void)fromComputedStyle->AddParsedProperty(
               css::Property(property.Id(), ShareRef(*computedPropertyValue)));
@@ -2252,13 +2252,12 @@ namespace krys::web
 
       style::Extractor computedStyle(node.get());
       RefPtr<css::Value> unicodeBidi = computedStyle.PropertyValue(PropertyId::UnicodeBidi);
-      auto *unicodeBidiPrimitive = DynamicDowncast<css::PrimitiveValue>(unicodeBidi.get());
-      if (!unicodeBidiPrimitive)
+      if (!unicodeBidi)
       {
         continue;
       }
 
-      auto unicodeBidiValue = unicodeBidiPrimitive->ValueId();
+      auto unicodeBidiValue = css::LonghandValueId(PropertyId::UnicodeBidi, *unicodeBidi);
       if (unicodeBidiValue == ValueId::Normal)
       {
         continue;
@@ -2271,13 +2270,12 @@ namespace krys::web
 
       krys_debug_assert(IsEmbedOrIsolate(unicodeBidiValue));
       RefPtr<css::Value> direction = computedStyle.PropertyValue(PropertyId::Direction);
-      auto *directionPrimitive = DynamicDowncast<css::PrimitiveValue>(direction.get());
-      if (!directionPrimitive)
+      if (!direction)
       {
         continue;
       }
 
-      auto directionValue = directionPrimitive->ValueId();
+      auto directionValue = css::LonghandValueId(PropertyId::Direction, *direction);
       if (directionValue != ValueId::Ltr && directionValue != ValueId::Rtl)
       {
         continue;

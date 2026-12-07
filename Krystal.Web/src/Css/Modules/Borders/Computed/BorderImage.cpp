@@ -28,9 +28,7 @@
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderImage.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 #include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::css::computed
@@ -54,34 +52,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-  Ref<css::Value>
-    CSSValueCreation<css::computed::BorderImage>::operator()(css::ValuePool &pool, const RenderStyle &style,
-                                                             const css::computed::BorderImage &value) noexcept
-  {
-    // The specified value of each part, from the value its computed value creates.
-    auto partOf = [&]<typename T>(Ref<css::Value> &&value) -> T
-    {
-      return Downcast<css::TypedValue<T>>(*value).Get();
-    };
-    auto source = CreateCSSValue(pool, style, value.Source);
-    auto imageOrNone =
-      source->ValueId() == css::ValueId::None
-        ? css::specified::ImageOrNone {css::keywords::None {}}
-        : css::specified::ImageOrNone {partOf.template operator()<css::specified::Image>(krys::move(source))};
-    return css::TypedValue<css::specified::BorderImage>::Create(css::specified::BorderImage {
-      .Source = krys::move(imageOrNone),
-      .Slice = partOf.template operator()<css::specified::BorderImageSlice>(
-        CreateCSSValue(pool, style, value.Slice)),
-      .Width = partOf.template operator()<css::specified::BorderImageWidth>(
-        CreateCSSValue(pool, style, value.Width)),
-      .Outset = partOf.template operator()<css::specified::BorderImageOutset>(
-        CreateCSSValue(pool, style, value.Outset)),
-      .Repeat = partOf.template operator()<css::specified::BorderImageRepeat>(
-        CreateCSSValue(pool, style, value.Repeat)),
-    });
-  }
-
   // MARK: - Serialization
   void Serialiser<css::computed::BorderImage>::operator()(StringBuilder &builder,
                                                           const css::SerialisationContext &context,

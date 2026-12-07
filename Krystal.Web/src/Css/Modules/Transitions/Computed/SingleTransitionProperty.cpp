@@ -49,17 +49,4 @@ namespace krys::web::style
       [](const css::CustomIdentifier &name) -> Computed { return css::CustomIdentifier {name}; },
       [](auto keyword) -> Computed { return keyword; });
   }
-
-  Ref<css::Value> CSSValueCreation<css::computed::SingleTransitionProperty>::operator()(
-    css::ValuePool &, const RenderStyle &, const css::computed::SingleTransitionProperty &value) noexcept
-  {
-    using Computed = css::computed::SingleTransitionProperty;
-    using css::specified::SingleTransitionProperty;
-    auto specified = value.SwitchOn(
-      [](const Computed::UnknownProperty &property) -> SingleTransitionProperty { return {property.Value}; },
-      [](const Computed::SingleProperty &property) -> SingleTransitionProperty
-      { return {css::CustomIdentifier {AnimatablePropertyAsString(property.Value)}}; },
-      [](auto keyword) -> SingleTransitionProperty { return {keyword}; });
-    return css::TypedValue<SingleTransitionProperty>::Create(krys::move(specified));
-  }
 }

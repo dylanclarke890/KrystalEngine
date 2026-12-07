@@ -47,7 +47,6 @@
 #include "Krystal.Web/Css/Modules/Color/Specified/KeywordColor.hpp"
 #include "Krystal.Web/Css/Modules/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
@@ -363,14 +362,6 @@ namespace krys::web::style
                                                                             const css::Value &value) noexcept
   {
     return ConvertToStyle(Downcast<css::TypedValue<css::specified::Color>>(value).Get(), builderState);
-  }
-
-  Ref<css::Value>
-    CSSValueCreation<css::computed::Color>::operator()(css::ValuePool &, const RenderStyle &style,
-                                                       const css::computed::Color &value) noexcept
-  {
-    return css::TypedValue<css::specified::Color>::Create(
-      css::specified::Color {css::specified::ResolvedColor {style.ColorResolvingCurrentColor(value)}});
   }
 
   // MARK: - Blending

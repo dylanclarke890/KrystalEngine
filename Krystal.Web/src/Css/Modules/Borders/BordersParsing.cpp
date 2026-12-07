@@ -53,7 +53,6 @@
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/TreeParser.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueCreation.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"

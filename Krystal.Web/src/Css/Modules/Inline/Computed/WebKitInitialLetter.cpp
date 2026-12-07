@@ -48,17 +48,4 @@ namespace krys::web::style
       { return css::keywords::Normal {}; }, [&](const auto &sizeAndSink) -> css::computed::WebkitInitialLetter
       { return {ConvertToStyle(sizeAndSink.first(), state), ConvertToStyle(sizeAndSink.second(), state)}; });
   }
-
-  Ref<css::Value> CSSValueCreation<css::computed::WebkitInitialLetter>::operator()(
-    css::ValuePool &, const RenderStyle &style, const css::computed::WebkitInitialLetter &value) noexcept
-  {
-    using css::specified::InitialLetter;
-    if (value.IsNormal())
-    {
-      return css::TypedValue<InitialLetter>::Create(InitialLetter {css::keywords::Normal {}});
-    }
-    using Number = css::computed::Number<css::NonNegative, float>;
-    return css::TypedValue<InitialLetter>::Create(InitialLetter {css::MinimallySerialisingSpaceSeparatedPair {
-      ConvertToCSS(Number {value.Height()}, style), ConvertToCSS(Number {value.Drop()}, style)}});
-  }
 }

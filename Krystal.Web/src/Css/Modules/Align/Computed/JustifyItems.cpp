@@ -97,10 +97,4 @@ namespace krys::web::style
     return ConvertAlignment<css::computed::JustifyItems, css::specified::JustifyItems>(
       state, value, css::keywords::Legacy {}, [](const auto &position) { return position; });
   }
-
-  Ref<css::Value> CSSValueCreation<css::computed::JustifyItems>::operator()(
-    css::ValuePool &, const RenderStyle &, const css::computed::JustifyItems &value) noexcept
-  {
-    return CreateAlignment<css::specified::JustifyItems>(value);
-  }
 }

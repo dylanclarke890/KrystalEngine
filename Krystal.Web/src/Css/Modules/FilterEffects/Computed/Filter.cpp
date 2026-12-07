@@ -155,13 +155,6 @@ namespace krys::web::style
     return ConvertToStyle(Downcast<css::TypedValue<css::specified::Filter>>(value).Get(), state);
   }
 
-  Ref<css::Value>
-    CSSValueCreation<css::computed::Filter>::operator()(css::ValuePool &, const RenderStyle &style,
-                                                        const css::computed::Filter &value) noexcept
-  {
-    return css::TypedValue<css::specified::Filter>::Create(ConvertToCSS(value, style));
-  }
-
   // MARK: - Serialization
   void Serialiser<css::computed::Filter>::operator()(StringBuilder &builder,
                                                      const css::SerialisationContext &context,

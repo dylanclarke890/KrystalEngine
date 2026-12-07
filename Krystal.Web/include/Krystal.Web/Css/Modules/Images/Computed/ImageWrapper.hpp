@@ -47,13 +47,6 @@ namespace krys::web::style
 {
   // MARK: - Conversion
 
-  template <>
-  struct CSSValueCreation<css::computed::ImageWrapper>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::ImageWrapper &) noexcept;
-  };
-
   // MARK: - Serialization
 
   template <>

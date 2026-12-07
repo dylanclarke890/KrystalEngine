@@ -85,13 +85,6 @@ namespace krys::web
       KRYS_NODISCARD css::computed::EasingFunction operator()(BuilderState &, const css::Value &) noexcept;
     };
 
-    template <>
-    struct CSSValueCreation<css::computed::EasingFunction>
-    {
-      KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                                const css::computed::EasingFunction &) noexcept;
-    };
-
     // MARK: - Serialization
 
     template <>

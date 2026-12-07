@@ -139,14 +139,6 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::Clip operator()(BuilderState &, const css::Value &) noexcept;
   };
 
-  // `ClipRect` is special-cased to return a `css::ValueId::Rect`.
-  template <>
-  struct CSSValueCreation<css::computed::Clip>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::Clip &) noexcept;
-  };
-
   // MARK: - Blending
 
   template <>

@@ -56,8 +56,8 @@ namespace krys::web::style::tests
       KRYS_NODISCARD std::string Value(const RenderStyle &style, css::PropertyId property) noexcept
       {
         Extractor extractor(&ById(u8"a"));
-        return css::tests::ToNarrow(extractor.PropertyValueSerialisationInStyle(
-          style, property, css::DefaultSerialisationContext(), css::ValuePool::MainThreadPool()));
+        return css::tests::ToNarrow(
+          extractor.PropertyValueSerialisationInStyle(style, property, css::DefaultSerialisationContext()));
       }
 
       KRYS_NODISCARD UniquePtr<RenderStyle>

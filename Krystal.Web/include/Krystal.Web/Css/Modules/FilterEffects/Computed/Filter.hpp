@@ -207,13 +207,6 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::Filter operator()(BuilderState &, const css::Value &) noexcept;
   };
 
-  template <>
-  struct CSSValueCreation<css::computed::Filter>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::Filter &) noexcept;
-  };
-
   // MARK: - Serialization
 
   template <>

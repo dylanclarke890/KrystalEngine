@@ -51,19 +51,6 @@ namespace krys::web::style
       { return ConvertToStyle(path, state); });
   }
 
-  Ref<css::Value>
-    CSSValueCreation<css::computed::SVGPathData>::operator()(css::ValuePool &, const RenderStyle &style,
-                                                             const css::computed::SVGPathData &value) noexcept
-  {
-    using TypedPathData = css::TypedValue<css::specified::SVGPathData>;
-    if (value.IsNone())
-    {
-      return TypedPathData::Create(css::specified::SVGPathData {css::keywords::None {}});
-    }
-    return TypedPathData::Create(css::specified::SVGPathData {
-      ConvertToCSS(*value.TryPath(), style, css::computed::PathConversion::ForceAbsolute)});
-  }
-
   // MARK: - Serialization
   void Serialiser<css::computed::SVGPathData>::operator()(StringBuilder &builder,
                                                           const css::SerialisationContext &context,

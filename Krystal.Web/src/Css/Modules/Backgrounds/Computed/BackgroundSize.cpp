@@ -32,12 +32,10 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style
@@ -87,27 +85,6 @@ namespace krys::web::style
                                      : css::computed::BackgroundSizeLength {css::keywords::Auto {}};
         return css::computed::BackgroundSize::LengthSize {ComputedBackgroundSizeLength(lengths.Width, state),
                                                           krys::move(height)};
-      });
-  }
-
-  Ref<css::Value> CSSValueCreation<css::computed::BackgroundSize>::operator()(
-    css::ValuePool &, const RenderStyle &style, const css::computed::BackgroundSize &value) noexcept
-  {
-    using css::specified::BackgroundSize;
-    return krys::SwitchOn(
-      value, [](const css::keywords::Cover &) -> Ref<css::Value>
-      { return css::TypedValue<BackgroundSize>::Create(BackgroundSize {css::keywords::Cover {}}); },
-      [](const css::keywords::Contain &) -> Ref<css::Value>
-      { return css::TypedValue<BackgroundSize>::Create(BackgroundSize {css::keywords::Contain {}}); },
-      [&](const css::computed::BackgroundSize::LengthSize &lengthSize) -> Ref<css::Value>
-      {
-        css::specified::BackgroundSizeLengths lengths {
-          .Width = SpecifiedBackgroundSizeLength(lengthSize.Width(), style)};
-        if (!lengthSize.Width().IsAuto() || !lengthSize.Height().IsAuto())
-        {
-          lengths.Height = SpecifiedBackgroundSizeLength(lengthSize.Height(), style);
-        }
-        return css::TypedValue<BackgroundSize>::Create(BackgroundSize {krys::move(lengths)});
       });
   }
 

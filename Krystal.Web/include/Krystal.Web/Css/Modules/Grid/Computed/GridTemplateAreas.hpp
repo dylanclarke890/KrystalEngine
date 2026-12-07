@@ -96,13 +96,6 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::GridTemplateAreas operator()(BuilderState &, const css::Value &) noexcept;
   };
 
-  template <>
-  struct CSSValueCreation<css::computed::GridTemplateAreas>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::GridTemplateAreas &) noexcept;
-  };
-
   // MARK: - Serialization
 
   template <>

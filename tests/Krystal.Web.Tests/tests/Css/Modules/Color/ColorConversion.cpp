@@ -30,8 +30,8 @@ namespace krys::web::style::tests
     SECTION("Creation resolves currentcolor")
     {
       Style.SetColor(Colour::blue);
-      CHECK(Created(css::computed::Color {css::computed::CurrentColor {}}) == "rgb(0, 0, 255)");
-      CHECK(Created(css::computed::Color {Colour::red}) == "rgb(255, 0, 0)");
+      CHECK(Serialised(css::computed::Color {css::computed::CurrentColor {}}) == "rgb(0, 0, 255)");
+      CHECK(Serialised(css::computed::Color {Colour::red}) == "rgb(255, 0, 0)");
     }
   }
 
@@ -48,7 +48,7 @@ namespace krys::web::style::tests
             *State, *TypedDynamicRangeLimit::Create(
                       css::specified::DynamicRangeLimit {css::keywords::Constrained {}}))
           == css::computed::DynamicRangeLimit {css::keywords::Constrained {}});
-    CHECK(Created(css::computed::DynamicRangeLimit {css::keywords::NoLimit {}}) == "no-limit");
+    CHECK(Serialised(css::computed::DynamicRangeLimit {css::keywords::NoLimit {}}) == "no-limit");
     CHECK_FALSE(IsInvalid());
   }
 

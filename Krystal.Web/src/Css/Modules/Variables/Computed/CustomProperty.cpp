@@ -25,18 +25,22 @@
 #include "Krystal.Web/Css/Modules/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Core/Memory/PointerComparison.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Modules/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Specified/Transform.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style
@@ -55,21 +59,34 @@ namespace krys::web::style
       [&](const ValueList &value) { return value == std::get<ValueList>(other._value); });
   }
 
-  Ref<css::Value> CustomProperty::PropertyValue(css::ValuePool &pool, const RenderStyle &style) const noexcept
+  RefPtr<css::Value> CustomProperty::PropertyValue(const RenderStyle &style) const noexcept
   {
+    auto typed = []<typename T>(T value) -> Ref<css::Value>
+    {
+      return css::TypedValue<T>::Create(krys::move(value));
+    };
+
     auto convertValue = [&](const Value &value)
     {
-      return krys::SwitchOn(value, [&](const auto &alternative) -> Ref<css::Value>
-                            { return CreateCSSValue(pool, style, alternative); });
+      return krys::SwitchOn(
+        value, [&](const css::computed::ImageWrapper &image) -> Ref<css::Value>
+        { return image.Value->ComputedStyleValue(style); },
+        [&](const css::computed::Color &colour) -> Ref<css::Value>
+        {
+          return typed(
+            css::specified::Color {css::specified::ResolvedColor {style.ColorResolvingCurrentColor(colour)}});
+        },
+        [&](const css::CustomIdentifier &identifier) -> Ref<css::Value> { return typed(identifier); },
+        [&](const CSSOMString &string) -> Ref<css::Value> { return typed(string); },
+        [&](const auto &alternative) -> Ref<css::Value> { return typed(ConvertToCSS(alternative, style)); });
     };
 
     return krys::SwitchOn(
-      _value, [&](const GuaranteedInvalid &) -> Ref<css::Value>
-      { return css::PrimitiveValue::Create(CSSOMString {}); },
-      [&](const Ref<css::VariableData> &variableData) -> Ref<css::Value>
+      _value, [&](const GuaranteedInvalid &) -> RefPtr<css::Value> { return nullptr; },
+      [&](const Ref<css::VariableData> &variableData) -> RefPtr<css::Value>
       { return css::VariableReferenceValue::Create(Ref<css::VariableData> {variableData}); },
-      [&](const Value &value) -> Ref<css::Value> { return convertValue(value); },
-      [&](const ValueList &valueList) -> Ref<css::Value>
+      [&](const Value &value) -> RefPtr<css::Value> { return convertValue(value); },
+      [&](const ValueList &valueList) -> RefPtr<css::Value>
       {
         css::ValueListBuilder builder;
         for (const auto &value : valueList.Values)

@@ -58,22 +58,6 @@ namespace krys::web::style
       });
   }
 
-  Ref<css::Value>
-    CSSValueCreation<css::computed::Transform>::operator()(css::ValuePool &, const RenderStyle &style,
-                                                           const css::computed::Transform &value) noexcept
-  {
-    if (value.IsNone())
-    {
-      return css::TypedValue<css::specified::Transform>::Create(css::keywords::None {});
-    }
-    css::specified::TransformList list;
-    for (const auto &function : value)
-    {
-      list.Value.push_back(ConvertToCSS(function, style));
-    }
-    return css::TypedValue<css::specified::Transform>::Create(krys::move(list));
-  }
-
   // MARK: - Blending
   bool Blending<css::computed::Transform>::CanBlend(const css::computed::Transform &from,
                                                     const css::computed::Transform &to,

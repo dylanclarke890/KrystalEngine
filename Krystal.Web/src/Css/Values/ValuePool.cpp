@@ -104,23 +104,4 @@ namespace krys::web::css
     }
     return _fontFaceValueCache.emplace(string, krys::move(value)).first->second;
   }
-
-  Ref<PrimitiveValue> ValuePool::CreateFontFamilyValue(const CSSOMStringAtom &familyName) noexcept
-  {
-    constexpr size_t maximumFontFamilyCacheSize = 128uz;
-    RemoveRandomEntryIfFull(_fontFamilyValueCache, maximumFontFamilyCacheSize);
-
-    if (auto it = _fontFamilyValueCache.find(familyName); it != _fontFamilyValueCache.end())
-    {
-      return it->second;
-    }
-    auto value = PrimitiveValue::CreateFontFamily(familyName.ToString());
-    return _fontFamilyValueCache.emplace(familyName, krys::move(value)).first->second;
-  }
-
-  void ValuePool::Drain() noexcept
-  {
-    _fontFaceValueCache.clear();
-    _fontFamilyValueCache.clear();
-  }
 }

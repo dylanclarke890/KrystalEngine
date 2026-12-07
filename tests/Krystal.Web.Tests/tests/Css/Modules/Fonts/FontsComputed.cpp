@@ -17,13 +17,11 @@
 #include "Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style::tests
@@ -51,7 +49,6 @@ namespace krys::web::style::tests
     CHECK(families.ToPlatform()[1] == css::generic_font_family_names::SerifFamily());
     CHECK(families.Last().Value == u8"Arial");
     CHECK(Serialised(families) == "\"Foo Bar\", serif, Arial");
-    CHECK(Created(families) == "\"Foo Bar\", serif, Arial");
 
     auto generic = Convert<css::computed::FontFamilies>(PropertyId::FontFamily, u8"monospace, Courier");
     CHECK(generic.FirstFontKind() == css::computed::FontFamilyKind::Generic);
@@ -82,7 +79,6 @@ namespace krys::web::style::tests
     CHECK(settings.Platform()[0].Value() == 1);
     CHECK(settings.Platform()[1].Value() == 0);
     CHECK(Serialised(settings) == "\"kern\", \"liga\" 0");
-    CHECK(Created(settings) == "\"kern\", \"liga\" 0");
     CHECK(Serialised(css::computed::FontFeatureSettings {css::keywords::Normal {}}) == "normal");
 
     CHECK(ConvertSystemFont<css::computed::FontFeatureSettings>(*State).Platform().empty());
@@ -95,8 +91,7 @@ namespace krys::web::style::tests
     REQUIRE(settings.Platform().size() == 2);
     CHECK(settings.Platform()[1].Value() == 400.f);
     CHECK(Serialised(settings) == "\"wdth\" 75.5, \"wght\" 400");
-    CHECK(Created(settings) == "\"wdth\" 75.5, \"wght\" 400");
-    CHECK(Created(css::computed::FontVariationSettings {css::keywords::Normal {}}) == "normal");
+    CHECK(Serialised(css::computed::FontVariationSettings {css::keywords::Normal {}}) == "normal");
 
     auto from =
       Convert<css::computed::FontVariationSettings>(PropertyId::FontVariationSettings, u8"\"wght\" 400");
@@ -120,7 +115,6 @@ namespace krys::web::style::tests
     CHECK(custom.Platform().PaletteType == web::FontPalette::Type::Custom);
     CHECK(custom.Platform().Identifier == u8"--custom");
     CHECK(Serialised(custom) == "--custom");
-    CHECK(Created(custom) == "--custom");
 
     CHECK(ConvertSystemFont<css::computed::FontPalette>(*State).Platform().PaletteType
           == web::FontPalette::Type::Normal);
@@ -134,12 +128,10 @@ namespace krys::web::style::tests
     CHECK(number.GetMetric() == css::computed::FontSizeAdjust::Metric::ExHeight);
     CHECK(number.MetricValue() == 0.5f);
     CHECK(Serialised(number) == "0.5");
-    CHECK(Created(number) == "0.5");
 
     auto capHeight = Convert<css::computed::FontSizeAdjust>(PropertyId::FontSizeAdjust, u8"cap-height 0.75");
     CHECK(capHeight.GetMetric() == css::computed::FontSizeAdjust::Metric::CapHeight);
     CHECK(Serialised(capHeight) == "cap-height 0.75");
-    CHECK(Created(capHeight) == "cap-height 0.75");
 
     // `from-font` resolves against the primary font: the bundled Liberation Sans, whose x-height is
     // 1082/2048em and whose water ideogram is missing (1em).
@@ -179,7 +171,6 @@ namespace krys::web::style::tests
     CHECK(italic.IsItalic());
     CHECK(italic.PlatformAxis() == FontStyleAxis::ital);
     CHECK(Serialised(italic) == "italic");
-    CHECK(Created(italic) == "italic");
 
     auto oblique = Convert<css::computed::FontStyle>(PropertyId::FontStyle, u8"oblique");
     CHECK(oblique.IsOblique());
@@ -191,7 +182,6 @@ namespace krys::web::style::tests
     CHECK(angle.IsConsideredItalic());
     CHECK(angle.GetAngle().value().Value == 20);
     CHECK(Serialised(angle) == "oblique 20deg");
-    CHECK(Created(angle) == "oblique 20deg");
     CHECK_FALSE(
       Convert<css::computed::FontStyle>(PropertyId::FontStyle, u8"oblique 10deg").IsConsideredItalic());
 
@@ -214,7 +204,6 @@ namespace krys::web::style::tests
     CHECK(bold.IsBold());
     CHECK(bold.IsConsideredBold());
     CHECK(Serialised(bold) == "700");
-    CHECK(Created(bold) == "700");
     CHECK(Serialised(Convert<css::computed::FontWeight>(PropertyId::FontWeight, u8"550")) == "550");
 
     // `bolder` and `lighter` are relative to the parent's weight (`normal`, then `bold`).
@@ -242,7 +231,6 @@ namespace krys::web::style::tests
     auto condensed = Convert<css::computed::FontWidth>(PropertyId::FontWidth, u8"condensed");
     CHECK(condensed.Platform() == CondensedWidthValue());
     CHECK(Serialised(condensed) == "75%");
-    CHECK(Created(condensed) == "75%");
     CHECK(Convert<css::computed::FontWidth>(PropertyId::FontWidth, u8"semi-expanded").Platform()
           == SemiExpandedWidthValue());
     CHECK(Serialised(Convert<css::computed::FontWidth>(PropertyId::FontWidth, u8"150%")) == "150%");
@@ -263,7 +251,6 @@ namespace krys::web::style::tests
       Convert<css::computed::FontVariantAlternates>(PropertyId::FontVariantAlternates, u8"historical-forms");
     CHECK(historical.GetPlatform().GetValues().HistoricalForms);
     CHECK(Serialised(historical) == "historical-forms");
-    CHECK(Created(historical) == "historical-forms");
 
     auto functions = Convert<css::computed::FontVariantAlternates>(
       PropertyId::FontVariantAlternates, u8"swash(flowing) styleset(a, b) historical-forms stylistic(s)");
@@ -273,7 +260,6 @@ namespace krys::web::style::tests
     CHECK(values.Stylistic == CSSOMString {u8"s"});
     CHECK_FALSE(values.Ornaments);
     CHECK(Serialised(functions) == "stylistic(s) historical-forms styleset(a, b) swash(flowing)");
-    CHECK(Created(functions) == "stylistic(s) historical-forms styleset(a, b) swash(flowing)");
   }
 
   TEST_CASE_METHOD(BuilderFixture, "Style FontVariantEastAsian", "[Style][Values][Fonts]")
@@ -286,7 +272,6 @@ namespace krys::web::style::tests
     CHECK(value.GetPlatform().Width == FontVariantEastAsianWidth::Full);
     CHECK(value.GetPlatform().Ruby == FontVariantEastAsianRuby::Yes);
     CHECK(Serialised(value) == "jis78 full-width ruby");
-    CHECK(Created(value) == "jis78 full-width ruby");
   }
 
   TEST_CASE_METHOD(BuilderFixture, "Style FontVariantLigatures", "[Style][Values][Fonts]")
@@ -303,7 +288,6 @@ namespace krys::web::style::tests
     CHECK(value.GetPlatform().Discretionary == web::FontVariantLigatures::Yes);
     CHECK(value.GetPlatform().Historical == web::FontVariantLigatures::Normal);
     CHECK(Serialised(value) == "no-common-ligatures discretionary-ligatures no-contextual");
-    CHECK(Created(value) == "no-common-ligatures discretionary-ligatures no-contextual");
   }
 
   TEST_CASE_METHOD(BuilderFixture, "Style FontVariantNumeric", "[Style][Values][Fonts]")
@@ -315,6 +299,5 @@ namespace krys::web::style::tests
     CHECK(value.GetPlatform().Spacing == FontVariantNumericSpacing::TabularNumbers);
     CHECK(value.GetPlatform().Fraction == FontVariantNumericFraction::Normal);
     CHECK(Serialised(value) == "oldstyle-nums tabular-nums ordinal slashed-zero");
-    CHECK(Created(value) == "oldstyle-nums tabular-nums ordinal slashed-zero");
   }
 }

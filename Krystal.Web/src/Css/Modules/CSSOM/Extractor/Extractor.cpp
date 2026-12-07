@@ -425,7 +425,7 @@ namespace krys::web::style
       return nullptr;
     }
 
-    return value->PropertyValue(css::ValuePool::MainThreadPool(), *style);
+    return value->PropertyValue(*style);
   }
 
   CSSOMString
@@ -524,16 +524,14 @@ namespace krys::web::style
   RefPtr<css::Value> Extractor::PropertyValue(css::PropertyId propertyID, UpdateLayout updateLayout,
                                               ExtractorState::PropertyValueType valueType) const noexcept
   {
-    UniquePtr<RenderStyle> ownedStyle;
-    const auto *style = ComputeStyle(propertyID, updateLayout, ownedStyle);
-    if (!style)
+    krys_debug_assert(!css::IsShorthand(propertyID));
+    auto text =
+      PropertyValueSerialisation(propertyID, css::DefaultSerialisationContext(), updateLayout, valueType);
+    if (text.empty())
     {
       return nullptr;
     }
-
-    return PropertyValueInStyle(
-      *style, propertyID, css::ValuePool::MainThreadPool(),
-      valueType == ExtractorState::PropertyValueType::Resolved ? ComputeRenderer() : nullptr, valueType);
+    return css::PropertyParser::ParseStylePropertyLonghand(propertyID, text, css::UASheetParserContext());
   }
 
   CSSOMString
@@ -566,34 +564,13 @@ namespace krys::web::style
     }
 
     return PropertyValueSerialisationInStyle(
-      *style, propertyID, context, css::ValuePool::MainThreadPool(),
+      *style, propertyID, context,
       valueType == ExtractorState::PropertyValueType::Resolved ? ComputeRenderer() : nullptr, valueType);
   }
 
-  RefPtr<css::Value>
-    Extractor::PropertyValueInStyle(const RenderStyle &style, css::PropertyId propertyID,
-                                    css::ValuePool &pool, const RenderElement *renderer,
-                                    ExtractorState::PropertyValueType valueType) const noexcept
-  {
-    krys_debug_assert(
-      css::IsExposed(propertyID, _element->NodeDocument().CssParserContext().PropertySettings));
-
-    ExtractorState state {
-      .ValueType = valueType,
-      .Style = style,
-      .Element = _element,
-      .PseudoElementIdentifier = _pseudoElementIdentifier,
-      .Renderer = renderer,
-      .Pool = pool,
-    };
-    return ExtractorGenerated::ExtractValue(state, propertyID);
-  }
-
-  CSSOMString
-    Extractor::PropertyValueSerialisationInStyle(const RenderStyle &style, css::PropertyId propertyID,
-                                                 const css::SerialisationContext &context,
-                                                 css::ValuePool &pool, const RenderElement *renderer,
-                                                 ExtractorState::PropertyValueType valueType) const noexcept
+  CSSOMString Extractor::PropertyValueSerialisationInStyle(
+    const RenderStyle &style, css::PropertyId propertyID, const css::SerialisationContext &context,
+    const RenderElement *renderer, ExtractorState::PropertyValueType valueType) const noexcept
   {
     krys_debug_assert(
       css::IsExposed(propertyID, _element->NodeDocument().CssParserContext().PropertySettings));
@@ -606,22 +583,10 @@ namespace krys::web::style
       .Element = _element,
       .PseudoElementIdentifier = _pseudoElementIdentifier,
       .Renderer = renderer,
-      .Pool = pool,
     };
     ExtractorGenerated::ExtractValueSerialisation(state, builder, context, propertyID);
 
     return krys::move(builder).ToString();
-  }
-
-  RefPtr<css::Value> Extractor::DeclarableValue(css::PropertyId property) const noexcept
-  {
-    auto value = PropertyValue(property);
-    if (!value || Is<css::TypedValueBase>(*value))
-    {
-      return value;
-    }
-    return css::PropertyParser::ParseStylePropertyLonghand(
-      property, value->CssText(css::DefaultSerialisationContext()), css::UASheetParserContext());
   }
 
   bool Extractor::PropertyMatches(css::PropertyId propertyID, const css::Value *value) const noexcept
@@ -639,7 +604,7 @@ namespace krys::web::style
         return true;
       }
     }
-    auto computedValue = DeclarableValue(propertyID);
+    auto computedValue = PropertyValue(propertyID);
     return computedValue && computedValue->Equals(*value);
   }
 
@@ -649,7 +614,7 @@ namespace krys::web::style
     List<css::Property> list;
     for (auto property : properties)
     {
-      if (auto value = DeclarableValue(property))
+      if (auto value = PropertyValue(property))
       {
         list.emplace_back(property, krys::move(value));
       }
@@ -662,7 +627,7 @@ namespace krys::web::style
     List<css::Property> list;
     for (auto property : css::AllLonghandProperties())
     {
-      if (auto value = DeclarableValue(property))
+      if (auto value = PropertyValue(property))
       {
         list.emplace_back(property, krys::move(value));
       }

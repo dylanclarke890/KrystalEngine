@@ -32,7 +32,6 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
@@ -61,25 +60,6 @@ namespace krys::web::style
     };
     return css::computed::MaskBorderWidth {convert(width.Values.Top()), convert(width.Values.Right()),
                                            convert(width.Values.Bottom()), convert(width.Values.Left())};
-  }
-
-  Ref<css::Value> CSSValueCreation<css::computed::MaskBorderWidth>::operator()(
-    css::ValuePool &, const RenderStyle &style, const css::computed::MaskBorderWidth &value) noexcept
-  {
-    auto convert =
-      [&](const css::computed::MaskBorderWidthValue &edge) -> css::specified::BorderImageWidthValue
-    {
-      return edge.SwitchOn(
-        [](const css::keywords::Auto &keyword) -> css::specified::BorderImageWidthValue { return keyword; },
-        [&](const css::computed::MaskBorderWidthValue::LengthPercentage &length)
-          -> css::specified::BorderImageWidthValue { return ConvertToCSS(*length.TrySpecified(), style); },
-        [&](
-          const css::computed::MaskBorderWidthValue::Number &number) -> css::specified::BorderImageWidthValue
-        { return ConvertToCSS(number, style); });
-    };
-    return css::TypedValue<css::specified::BorderImageWidth>::Create(
-      css::specified::BorderImageWidth {{convert(value.Values.Top()), convert(value.Values.Right()),
-                                         convert(value.Values.Bottom()), convert(value.Values.Left())}});
   }
 
   // MARK: - Blending

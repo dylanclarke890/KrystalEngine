@@ -82,17 +82,4 @@ namespace krys::web::style
           [](auto keyword) -> Computed { return {keyword, css::keywords::Markers {}}; });
       });
   }
-
-  Ref<css::Value> CSSValueCreation<css::computed::SVGPaintOrder>::operator()(
-    css::ValuePool &, const RenderStyle &, const css::computed::SVGPaintOrder &value) noexcept
-  {
-    using css::specified::SVGPaintOrder;
-    using css::specified::SVGPaintOrderKeywords;
-    auto specified = value.SwitchOn(
-      [](css::keywords::Normal) -> SVGPaintOrder { return {css::keywords::Normal {}}; },
-      []<typename K, typename L>(const css::SpaceSeparatedTuple<K, L> &) -> SVGPaintOrder
-      { return {SVGPaintOrderKeywords {.First = K {}, .Second = css::specified::PaintOrderKeyword {L {}}}}; },
-      [](auto keyword) -> SVGPaintOrder { return {SVGPaintOrderKeywords {.First = keyword}}; });
-    return css::TypedValue<SVGPaintOrder>::Create(krys::move(specified));
-  }
 }

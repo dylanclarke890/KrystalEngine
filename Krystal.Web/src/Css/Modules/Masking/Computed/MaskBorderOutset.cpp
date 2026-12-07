@@ -30,7 +30,6 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
@@ -53,20 +52,6 @@ namespace krys::web::style
     };
     return css::computed::MaskBorderOutset {convert(outset.Values.Top()), convert(outset.Values.Right()),
                                             convert(outset.Values.Bottom()), convert(outset.Values.Left())};
-  }
-
-  Ref<css::Value> CSSValueCreation<css::computed::MaskBorderOutset>::operator()(
-    css::ValuePool &, const RenderStyle &style, const css::computed::MaskBorderOutset &value) noexcept
-  {
-    auto convert =
-      [&](const css::computed::MaskBorderOutsetValue &edge) -> css::specified::BorderImageOutsetValue
-    {
-      return edge.SwitchOn([&](const auto &numeric) -> css::specified::BorderImageOutsetValue
-                           { return ConvertToCSS(numeric, style); });
-    };
-    return css::TypedValue<css::specified::BorderImageOutset>::Create(
-      css::specified::BorderImageOutset {{convert(value.Values.Top()), convert(value.Values.Right()),
-                                          convert(value.Values.Bottom()), convert(value.Values.Left())}});
   }
 
   // MARK: - Blending

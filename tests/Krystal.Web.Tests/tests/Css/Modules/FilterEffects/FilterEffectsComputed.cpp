@@ -19,7 +19,6 @@ namespace krys::web::style::tests
     auto filter = Convert<css::computed::Filter>(PropertyId::Filter,
                                                  u8"blur(4px) grayscale(50%) drop-shadow(1px 2px 3px black)");
     CHECK(Serialised(filter) == "blur(4px) grayscale(0.5) drop-shadow(rgb(0, 0, 0) 1px 2px 3px)");
-    CHECK(Created(filter) == "blur(4px) grayscale(0.5) drop-shadow(rgb(0, 0, 0) 1px 2px 3px)");
     CHECK(filter.HasFilterThatMovesPixels());
     CHECK_FALSE(filter.HasReferenceFilter());
 

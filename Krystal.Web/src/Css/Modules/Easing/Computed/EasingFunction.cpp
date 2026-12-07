@@ -247,12 +247,6 @@ namespace krys::web::style
                                 Downcast<css::TypedValue<css::specified::EasingFunction>>(value).Get());
   }
 
-  Ref<css::Value> CSSValueCreation<css::computed::EasingFunction>::operator()(
-    css::ValuePool &, const RenderStyle &style, const css::computed::EasingFunction &value) noexcept
-  {
-    return css::TypedValue<css::specified::EasingFunction>::Create(ToCSSEasingFunction(value, style));
-  }
-
   // MARK: - Serialization
 
   void Serialiser<css::computed::EasingFunction>::operator()(

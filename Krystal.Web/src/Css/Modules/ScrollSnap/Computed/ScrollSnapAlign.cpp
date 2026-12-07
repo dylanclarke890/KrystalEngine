@@ -67,11 +67,4 @@ namespace krys::web::style
     }
     return {ScrollSnapAxisAlignOf(align->Get().first()), ScrollSnapAxisAlignOf(align->Get().second())};
   }
-
-  Ref<css::Value> CSSValueCreation<css::computed::ScrollSnapAlign>::operator()(
-    css::ValuePool &, const RenderStyle &, const css::computed::ScrollSnapAlign &value) noexcept
-  {
-    return css::TypedValue<css::specified::ScrollSnapAlign>::Create(css::specified::ScrollSnapAlign {
-      SpecifiedScrollSnapAxisAlign(value.BlockAlign), SpecifiedScrollSnapAxisAlign(value.InlineAlign)});
-  }
 }

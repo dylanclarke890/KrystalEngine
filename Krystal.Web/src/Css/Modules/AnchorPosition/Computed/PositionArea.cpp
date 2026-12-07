@@ -536,29 +536,6 @@ namespace krys::web::style
     return css::ValueId::Left;
   }
 
-  Ref<css::Value> CSSValueCreation<css::computed::PositionArea>::operator()(
-    css::ValuePool &pool, const RenderStyle &style, const css::computed::PositionArea &value) noexcept
-  {
-    if (auto area = value.TryValue())
-    {
-      return CreateCSSValue(pool, style, *area);
-    }
-    return css::TypedValue<css::specified::PositionArea>::Create(
-      css::specified::PositionArea {css::keywords::None {}});
-  }
-
-  Ref<css::Value> CSSValueCreation<css::computed::PositionAreaValue>::operator()(
-    css::ValuePool &, const RenderStyle &, const css::computed::PositionAreaValue &value) noexcept
-  {
-    auto blockOrXAxisKeyword = KeywordForPositionAreaSpan(value.BlockOrXAxis());
-    auto inlineOrYAxisKeyword = KeywordForPositionAreaSpan(value.InlineOrYAxis());
-
-    auto keywords = css::parse_property::MinimalPositionAreaKeywords(
-      blockOrXAxisKeyword, inlineOrYAxisKeyword, css::parse_property::ValueType::Computed);
-    krys_debug_assert(keywords);
-    return css::TypedValue<css::specified::PositionArea>::Create(css::specified::PositionArea {*keywords});
-  }
-
   // MARK: - Serialization
   void Serialiser<css::computed::PositionAreaValue>::operator()(
     StringBuilder &builder, const css::SerialisationContext &context, const RenderStyle &,

@@ -1,7 +1,6 @@
 ﻿#include "Krystal.Web/Css/Modules/Values/Computed/Position.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 
@@ -67,8 +66,8 @@ namespace krys::web::style::tests
 
     SECTION("Creation")
     {
-      CHECK(Created(css::computed::Position {css::computed::PositionX {10_css_px},
-                                             css::computed::PositionY {20_css_percentage}})
+      CHECK(Serialised(css::computed::Position {css::computed::PositionX {10_css_px},
+                                                css::computed::PositionY {20_css_percentage}})
             == "10px 20%");
     }
 

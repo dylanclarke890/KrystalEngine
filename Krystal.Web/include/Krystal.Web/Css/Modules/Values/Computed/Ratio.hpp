@@ -63,13 +63,6 @@ namespace krys::web::style
 namespace krys::web::style
 {
   // MARK: Conversion
-
-  template <>
-  struct CSSValueCreation<css::computed::Ratio>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::Ratio &) noexcept;
-  };
 }
 
 KRYS_DEFINE_SLASH_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Ratio, 2)

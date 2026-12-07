@@ -29,7 +29,6 @@
 #include "Krystal.Web/Css/Values/KeywordVariant.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style
@@ -42,23 +41,6 @@ namespace krys::web::style
     return css::computed::ScrollFunction {css::computed::ScrollFunctionParameters {
       scroller ? FromValueId<Scroller>(css::detail::TypedKeyword(*scroller)) : Scroller::Nearest,
       axis ? FromValueId<ScrollAxis>(css::detail::TypedKeyword(*axis)) : ScrollAxis::Block}};
-  }
-
-  Ref<css::Value> CSSValueCreation<css::computed::ScrollFunction>::operator()(
-    css::ValuePool &, const RenderStyle &, const css::computed::ScrollFunction &value) noexcept
-  {
-    Maybe<css::specified::Scroller> scroller;
-    if (value->Scroller != Scroller::Nearest)
-    {
-      scroller = css::KeywordVariantFromId<css::specified::Scroller>(ToValueId(value->Scroller));
-    }
-    Maybe<css::specified::ScrollTimelineAxis> axis;
-    if (value->Axis != ScrollAxis::Block)
-    {
-      axis = css::KeywordVariantFromId<css::specified::ScrollTimelineAxis>(ToValueId(value->Axis));
-    }
-    return css::TypedValue<css::specified::SingleAnimationTimeline>::Create(
-      {css::specified::ScrollFunction {.Parameters = {scroller, axis}}});
   }
 
   // MARK: - Serialization

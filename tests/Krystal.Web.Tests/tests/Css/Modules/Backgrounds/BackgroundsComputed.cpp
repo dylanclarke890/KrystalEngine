@@ -2,13 +2,11 @@
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/Backgrounds/Computed/BackgroundLayers.hpp"
 #include "Krystal.Web/Css/Modules/Backgrounds/FillLayers.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style::tests
@@ -45,7 +43,6 @@ namespace krys::web::style::tests
       CHECK(size.IsLengthSize());
       // The second value is kept even when it's `auto`.
       CHECK(Serialised(size) == "10px auto");
-      CHECK(Created(size) == "10px auto");
 
       auto both =
         ConvertFirstLayer<css::computed::BackgroundSize>(*this, PropertyId::BackgroundSize, u8"50% 0");

@@ -42,7 +42,6 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
@@ -351,12 +350,6 @@ namespace krys::web::style
        number(transform.M32()), number(transform.M33()), number(transform.M34() * zoom),
        number(transform.M41() / zoom), number(transform.M42() / zoom), number(transform.M43() / zoom),
        number(transform.M44())}};
-  }
-
-  Ref<css::Value> CSSValueCreation<css::computed::TransformFunction>::operator()(
-    css::ValuePool &, const RenderStyle &style, const css::computed::TransformFunction &value) noexcept
-  {
-    return css::TypedValue<css::specified::TransformFunction>::Create(ConvertToCSS(value, style));
   }
 
   // MARK: - Serialization

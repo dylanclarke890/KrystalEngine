@@ -56,33 +56,4 @@ namespace krys::web::style
       },
       [](auto keyword) -> css::computed::TextAutospace { return keyword; });
   }
-
-  Ref<css::Value> CSSValueCreation<css::computed::TextAutospace>::operator()(
-    css::ValuePool &, const RenderStyle &, const css::computed::TextAutospace &value) noexcept
-  {
-    using css::specified::TextAutospace;
-    if (value.IsNormal())
-    {
-      return css::TypedValue<TextAutospace>::Create(TextAutospace {css::keywords::Normal {}});
-    }
-    if (value.IsAuto())
-    {
-      return css::TypedValue<TextAutospace>::Create(TextAutospace {css::keywords::Auto {}});
-    }
-    if (value.IsNoAutospace())
-    {
-      return css::TypedValue<TextAutospace>::Create(TextAutospace {css::keywords::NoAutospace {}});
-    }
-
-    css::specified::TextAutospaceKeywords combination;
-    if (value.HasIdeographAlpha())
-    {
-      combination.IdeographAlpha = css::keywords::IdeographAlpha {};
-    }
-    if (value.HasIdeographNumeric())
-    {
-      combination.IdeographNumeric = css::keywords::IdeographNumeric {};
-    }
-    return css::TypedValue<TextAutospace>::Create(TextAutospace {krys::move(combination)});
-  }
 }

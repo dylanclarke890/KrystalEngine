@@ -41,43 +41,6 @@ namespace krys::web::style
       }
     }
 
-    KRYS_NODISCARD css::specified::TextEdgeOver SpecifiedTextEdgeOver(TextEdgeOver over) noexcept
-    {
-      switch (over)
-      {
-        case TextEdgeOver::Text:           return css::keywords::Text {};
-        case TextEdgeOver::Cap:            return css::keywords::Cap {};
-        case TextEdgeOver::Ex:             return css::keywords::Ex {};
-        case TextEdgeOver::Ideographic:    return css::keywords::Ideographic {};
-        case TextEdgeOver::IdeographicInk: return css::keywords::IdeographicInk {};
-      }
-      std::unreachable();
-    }
-
-    KRYS_NODISCARD css::specified::TextEdgeUnder SpecifiedTextEdgeUnder(TextEdgeUnder under) noexcept
-    {
-      switch (under)
-      {
-        case TextEdgeUnder::Text:           return css::keywords::Text {};
-        case TextEdgeUnder::Alphabetic:     return css::keywords::Alphabetic {};
-        case TextEdgeUnder::Ideographic:    return css::keywords::Ideographic {};
-        case TextEdgeUnder::IdeographicInk: return css::keywords::IdeographicInk {};
-      }
-      std::unreachable();
-    }
-
-    /// @brief @p edge, leaving out the under edge when its over edge implies it.
-    KRYS_NODISCARD css::specified::TextEdge
-      SpecifiedTextEdge(const css::computed::TextEdgePair &edge) noexcept
-    {
-      css::specified::TextEdge result {.Over = SpecifiedTextEdgeOver(edge.Over)};
-      if (ComputedTextEdge(result).Under != edge.Under)
-      {
-        result.Under = SpecifiedTextEdgeUnder(edge.Under);
-      }
-      return result;
-    }
-
     template <typename Computed, typename Specified>
     KRYS_NODISCARD Computed ConvertTextEdge(BuilderState &state, const css::Value &value) noexcept
     {
@@ -95,17 +58,6 @@ namespace krys::web::style
           return {pair.Over, pair.Under};
         });
     }
-
-    template <typename Specified, typename Computed>
-    KRYS_NODISCARD Ref<css::Value> CreateTextEdge(const Computed &value) noexcept
-    {
-      using Keyword = typename Computed::Keyword;
-      if (auto pair = value.TryTextEdgePair())
-      {
-        return css::TypedValue<Specified>::Create(Specified {SpecifiedTextEdge(*pair)});
-      }
-      return css::TypedValue<Specified>::Create(Specified {Keyword {}});
-    }
   }
 
   css::computed::TextBoxEdge
@@ -115,24 +67,10 @@ namespace krys::web::style
     return ConvertTextEdge<css::computed::TextBoxEdge, css::specified::TextBoxEdge>(state, value);
   }
 
-  Ref<css::Value>
-    CSSValueCreation<css::computed::TextBoxEdge>::operator()(css::ValuePool &, const RenderStyle &,
-                                                             const css::computed::TextBoxEdge &value) noexcept
-  {
-    return CreateTextEdge<css::specified::TextBoxEdge>(value);
-  }
-
   css::computed::LineFitEdge
     CSSValueConversion<css::computed::LineFitEdge>::operator()(BuilderState &state,
                                                                const css::Value &value) noexcept
   {
     return ConvertTextEdge<css::computed::LineFitEdge, css::specified::LineFitEdge>(state, value);
-  }
-
-  Ref<css::Value>
-    CSSValueCreation<css::computed::LineFitEdge>::operator()(css::ValuePool &, const RenderStyle &,
-                                                             const css::computed::LineFitEdge &value) noexcept
-  {
-    return CreateTextEdge<css::specified::LineFitEdge>(value);
   }
 }

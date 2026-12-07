@@ -29,7 +29,6 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
@@ -57,31 +56,6 @@ namespace krys::web::style
         return css::computed::ClipRect {convertEdge(rect->Top()), convertEdge(rect->Right()),
                                         convertEdge(rect->Bottom()), convertEdge(rect->Left())};
       });
-  }
-
-  Ref<css::Value> CSSValueCreation<css::computed::Clip>::operator()(css::ValuePool &,
-                                                                    const RenderStyle &style,
-                                                                    const css::computed::Clip &value) noexcept
-  {
-    using TypedClip = css::TypedValue<css::specified::Clip>;
-    auto convertEdge = [&](const css::computed::ClipEdge &edge) -> css::specified::ClipEdge
-    {
-      if (auto length = edge.TryLength())
-      {
-        return ConvertToCSS(*length, style);
-      }
-      return css::keywords::Auto {};
-    };
-
-    return value.SwitchOn([](const css::keywords::Auto &keyword) -> Ref<css::Value>
-                          { return TypedClip::Create(css::specified::Clip {keyword}); },
-                          [&](const css::computed::ClipRect &rect) -> Ref<css::Value>
-                          {
-                            return TypedClip::Create(css::specified::Clip {css::specified::ClipRect {
-                              css::CommaSeparatedRectEdges<css::specified::ClipEdge> {
-                                convertEdge(rect.Value->Top()), convertEdge(rect.Value->Right()),
-                                convertEdge(rect.Value->Bottom()), convertEdge(rect.Value->Left())}}});
-                          });
   }
 
   // MARK: - Blending

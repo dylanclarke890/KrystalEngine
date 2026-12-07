@@ -9530,10 +9530,6 @@ class GenerateStyleExtractorGenerated:
     # MARK: - Helper generator functions for ExtractorGenerated.cpp
 
     @staticmethod
-    def wrap_in_converter(property, value):
-        return f"CreateCSSValue(extractorState.Pool, extractorState.Style, {value})"
-
-    @staticmethod
     def wrap_in_serialiser(property, value):
         return f"Serialise(builder, context, extractorState.Style, {value})"
 
@@ -9545,18 +9541,6 @@ class GenerateStyleExtractorGenerated:
         to.write("}")
 
     # Animation property getters.
-
-    def _generate_coordinated_value_list_property_value_getter(self, to: Writer, property):
-        to.write(
-            f"auto mapper = [](auto &extractorState, const auto &value, const Maybe<{property.type_name_for_coordinated_value_list}::value_type> &, const auto &) -> Ref<css::Value>"
-        )
-        to.write("{")
-        with to.indent():
-            to.write(f"return {GenerateStyleExtractorGenerated.wrap_in_converter(property, 'value')};")
-        to.write("};")
-        to.write(
-            f"return ExtractCoordinatedValueListValue<css::{property.id_or_cascade_alias_id}>(extractorState, extractorState.Style.{property.method_name_for_get_coordinated_value_list}(), mapper);"
-        )
 
     def _generate_coordinated_value_list_property_value_serialisation_getter(self, to: Writer, property):
         to.write(
@@ -9572,27 +9556,12 @@ class GenerateStyleExtractorGenerated:
 
     # All other property value getters.
 
-    def _generate_property_value_getter(self, to: Writer, property):
-        to.write(
-            f"return {GenerateStyleExtractorGenerated.wrap_in_converter(property, f'extractorState.Style.{property.codegen_properties.render_style_getter}()')};"
-        )
-
     def _generate_property_value_serialisation_getter(self, to: Writer, property):
         to.write(
             f"{GenerateStyleExtractorGenerated.wrap_in_serialiser(property, f'extractorState.Style.{property.codegen_properties.render_style_getter}()')};"
         )
 
     # Shorthand property value getter.
-
-    def _generate_style_extractor_generated_cpp_shorthand_value_extractor(self, to: Writer, property: StyleProperty):
-        pattern = property.codegen_properties.shorthand_style_extractor_pattern
-        self._write_function(
-            to,
-            f"KRYS_NODISCARD static RefPtr<css::Value> Extract{property.id_without_prefix}Shorthand(ExtractorState &extractorState) noexcept",
-            lambda: to.write(
-                f"return Extract{pattern}Shorthand(extractorState, css::{property.id_without_prefix}Shorthand());"
-            ),
-        )
 
     def _generate_style_extractor_generated_cpp_shorthand_value_serialisation_extractor(
         self, to: Writer, property: StyleProperty
@@ -9607,19 +9576,6 @@ class GenerateStyleExtractorGenerated:
         )
 
     # Longhand property value getter.
-
-    def _generate_style_extractor_generated_cpp_value_extractor(self, to: Writer, property: StyleProperty):
-        def body():
-            if property.codegen_properties.coordinated_value_list_property:
-                self._generate_coordinated_value_list_property_value_getter(to, property)
-            else:
-                self._generate_property_value_getter(to, property)
-
-        self._write_function(
-            to,
-            f"KRYS_NODISCARD static RefPtr<css::Value> Extract{property.id_without_prefix}(ExtractorState &extractorState) noexcept",
-            body,
-        )
 
     def _generate_style_extractor_generated_cpp_value_serialisation_extractor(
         self, to: Writer, property: StyleProperty
@@ -9656,10 +9612,8 @@ class GenerateStyleExtractorGenerated:
                 if property.codegen_properties.longhands:
                     if not property.codegen_properties.shorthand_style_extractor_pattern:
                         continue
-                    self._generate_style_extractor_generated_cpp_shorthand_value_extractor(to, property)
                     self._generate_style_extractor_generated_cpp_shorthand_value_serialisation_extractor(to, property)
                 else:
-                    self._generate_style_extractor_generated_cpp_value_extractor(to, property)
                     self._generate_style_extractor_generated_cpp_value_serialisation_extractor(to, property)
 
         to.write("};")
@@ -9720,21 +9674,6 @@ class GenerateStyleExtractorGenerated:
         to.write("}")
         to.newline()
 
-    # Property getter dispatch.
-
-    def _generate_style_extractor_generated_cpp_extractor_generated_extract_value(self, *, to: Writer):
-        self._generate_dispatch(
-            to=to,
-            signature="RefPtr<css::Value> ExtractorGenerated::ExtractValue(ExtractorState &extractorState, css::PropertyId id) noexcept",
-            skipped="return nullptr;",
-            logical=[
-                "return ExtractValue(extractorState, css::ResolveDirectionAwareProperty(id, extractorState.Style.GetWritingMode()));"
-            ],
-            shorthand=lambda scope, property: [f"return {scope}::Extract{property.id_without_prefix}Shorthand(extractorState);"],
-            longhand=lambda scope, property: [f"return {scope}::Extract{property.id_without_prefix}(extractorState);"],
-            after=["return nullptr;"],
-        )
-
     # Property serialisation dispatch.
 
     def _generate_style_extractor_generated_cpp_extractor_generated_extract_serialisation(self, *, to: Writer):
@@ -9779,7 +9718,6 @@ class GenerateStyleExtractorGenerated:
             writer.write("// NOLINTBEGIN(bugprone-branch-clone)")
             with writer.namespace(namespace="krys::web::style"):
                 self._generate_style_extractor_generated_cpp_extractor_functions_class(to=writer)
-                self._generate_style_extractor_generated_cpp_extractor_generated_extract_value(to=writer)
                 self._generate_style_extractor_generated_cpp_extractor_generated_extract_serialisation(to=writer)
             writer.write("// NOLINTEND(bugprone-branch-clone)")
 

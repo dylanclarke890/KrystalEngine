@@ -37,8 +37,6 @@ namespace krys::web::css
   {
     const ParserContext &Context;
 
-    ValuePool &Pool {ValuePool::MainThreadPool()};
-
     RuleType CurrentRule {RuleType::Style};
     PropertyId CurrentProperty {PropertyId::Invalid};
     IsImportant Important {IsImportant::No};

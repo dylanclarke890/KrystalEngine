@@ -22,16 +22,35 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperDeprecatedCSSValueConversion.hpp"
+#pragma once
+
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
 
 namespace krys::web::style
 {
-  Maybe<css::ToLengthConversionData>
-    DeprecatedLengthConversionCreateCSSToLengthConversionData(const RefPtr<Element> &) noexcept
+  /// @brief Converts @p value where there's no element to resolve it against; null if it needs one.
+  // FIXME: Resolve against the element instead: build the conversion data from its renderer's style, the
+  // document element's, the parent's and the render view.
+  template <css::computed::LengthWrapperBaseDerived T>
+  KRYS_NODISCARD Maybe<T>
+    ConvertToStyleWithoutElement(const css::specified::LengthPercentage<> &value) noexcept
   {
-    // FIXME: Build the conversion data from the element's renderer style, the document element's renderer
-    // style, the parent renderer's style and the render view (container query units are still to be
-    // investigated); until then lengths aren't resolved.
+    const auto raw = value.GetRaw();
+    if (!raw)
+    {
+      return null;
+    }
+    if (raw->Unit == css::LengthPercentageUnit::Px)
+    {
+      return T {typename T::Fixed {css::ClampToRange<T::Fixed::Range, float>(
+        raw->Value, style::MinValueForCssLength, style::MaxValueForCssLength)}};
+    }
+    if (raw->Unit == css::LengthPercentageUnit::Percentage)
+    {
+      return T {typename T::Percentage {css::ClampToRange<T::Percentage::Range, float>(raw->Value)}};
+    }
     return null;
   }
 }

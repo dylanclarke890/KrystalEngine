@@ -4,11 +4,9 @@
 #include "Krystal.Web/Css/Modules/Easing/Computed/EasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style::tests
@@ -64,7 +62,6 @@ namespace krys::web::style::tests
       CHECK(scroll.TryScrollFunction()->Parameters.Scroller == Scroller::Root);
       CHECK(scroll.TryScrollFunction()->Parameters.Axis == ScrollAxis::Inline);
       CHECK(Serialised(scroll) == "scroll(root inline)");
-      CHECK(Created(scroll) == "scroll(root inline)");
       CHECK(Serialised(
               Convert<css::computed::SingleAnimationTimeline>(PropertyId::AnimationTimeline, u8"scroll()"))
             == "scroll()");
@@ -75,7 +72,6 @@ namespace krys::web::style::tests
       CHECK(view.TryViewFunction()->Parameters.Axis == ScrollAxis::X);
       CHECK(view.TryViewFunction()->Parameters.Insets.End().IsAuto());
       CHECK(Serialised(view) == "view(x 10px auto)");
-      CHECK(Created(view) == "view(x 10px auto)");
       CHECK(Serialised(
               Convert<css::computed::SingleAnimationTimeline>(PropertyId::AnimationTimeline, u8"view(20%)"))
             == "view(20%)");

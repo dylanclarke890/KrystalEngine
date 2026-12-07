@@ -31,7 +31,6 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
@@ -97,38 +96,6 @@ namespace krys::web::style
       {
         return translation(toStyle(get<0>(lengths)), toStyle(get<1>(lengths)),
                            ConvertToStyle(get<2>(lengths), state), Type::Translate3D);
-      });
-  }
-
-  Ref<css::Value>
-    CSSValueCreation<css::computed::Translate>::operator()(css::ValuePool &, const RenderStyle &style,
-                                                           const css::computed::Translate &value) noexcept
-  {
-    using css::specified::Translate;
-    return krys::SwitchOn(
-      value, [](css::keywords::None keyword) -> Ref<css::Value>
-      { return css::TypedValue<Translate>::Create(Translate {keyword}); },
-      [&](const css::computed::Translate::Function &function) -> Ref<css::Value>
-      {
-        const auto &translate = function.Value.Get<css::computed::TranslateFunction>();
-        auto toCSS = [&](const css::computed::TranslateLengthPercentage &length)
-        {
-          return ConvertToCSS(*length.TrySpecified(), style);
-        };
-        using LengthPercentage = css::specified::LengthPercentage<>;
-        if (!translate.Z.IsZero())
-        {
-          return css::TypedValue<Translate>::Create(
-            css::SpaceSeparatedTuple<LengthPercentage, LengthPercentage, css::specified::Length<>> {
-              toCSS(translate.X), toCSS(translate.Y), ConvertToCSS(translate.Z, style)});
-        }
-        if (!translate.Y.IsKnownZero() || translate.Y.IsPercent())
-        {
-          return css::TypedValue<Translate>::Create(
-            css::SpaceSeparatedTuple<LengthPercentage, LengthPercentage> {toCSS(translate.X),
-                                                                          toCSS(translate.Y)});
-        }
-        return css::TypedValue<Translate>::Create(toCSS(translate.X));
       });
   }
 

@@ -57,13 +57,4 @@ namespace krys::web::style
                          | std::views::transform([&](const css::specified::GridTrackSize &size)
                                                  { return ConvertToStyle(size, state); }));
   }
-
-  Ref<css::Value> CSSValueCreation<css::computed::GridTrackSizes>::operator()(
-    css::ValuePool &, const RenderStyle &style, const css::computed::GridTrackSizes &value) noexcept
-  {
-    return css::TypedValue<css::specified::GridTrackSizes>::Create(css::specified::GridTrackSizes(
-      std::from_range, value
-                         | std::views::transform([&](const css::computed::GridTrackSize &size)
-                                                 { return ConvertToCSS(size, style); })));
-  }
 }

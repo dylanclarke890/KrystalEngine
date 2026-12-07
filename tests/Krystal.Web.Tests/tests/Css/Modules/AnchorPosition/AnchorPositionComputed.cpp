@@ -10,7 +10,6 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style::tests
@@ -40,7 +39,6 @@ namespace krys::web::style::tests
     auto anchor = Style.PositionAnchor();
     CHECK(anchor.IsName());
     CHECK(Serialised(anchor) == "--a");
-    CHECK(Created(anchor) == "--a");
 
     CHECK(Convert<css::computed::PositionVisibility>(PropertyId::PositionVisibility, u8"always").IsAlways());
     CHECK(Serialised(Convert<css::computed::PositionVisibility>(PropertyId::PositionVisibility,
@@ -57,7 +55,6 @@ namespace krys::web::style::tests
     CHECK(area.TryValue().value().BlockOrXAxis().Track() == css::computed::PositionAreaTrack::Start);
     // The computed value puts the x axis first.
     CHECK(Serialised(area) == "left top");
-    CHECK(Created(area) == "left top");
 
     CHECK(Serialised(Convert<css::computed::PositionArea>(PropertyId::PositionArea, u8"span-all center"))
           == "span-all center");
@@ -72,7 +69,6 @@ namespace krys::web::style::tests
     Build(PropertyId::PositionTryFallbacks, u8"--foo flip-block, flip-x flip-y, left");
     auto fallbacks = Style.PositionTryFallbacks();
     CHECK(Serialised(fallbacks) == "--foo flip-block, flip-x flip-y, left");
-    CHECK(Created(fallbacks) == "--foo flip-block, flip-x flip-y, left");
 
     REQUIRE(fallbacks.size() == 3);
     const auto &rule = fallbacks[0];

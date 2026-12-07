@@ -2,14 +2,12 @@
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/Computed/ShapeOutside.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/Specified/ShapeOutside.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style::tests
@@ -38,15 +36,14 @@ namespace krys::web::style::tests
     CHECK(box.GetShape() == nullptr);
     CHECK(box.EffectiveCSSBox() == CSSBoxType::MarginBox);
 
-    SECTION("The value getComputedStyle creates is typed, and converts back to the same value")
+    SECTION("The text of the computed value parses into the same value")
     {
-      for (utf8_stringview text : {u8"none", u8"margin-box", u8"circle(50px at 50px 100px)",
-                                   u8"circle(50px at 50px 100px) content-box"})
+      for (utf8_stringview specified : {u8"none", u8"margin-box", u8"circle(50px at 50px 100px)",
+                                        u8"circle(50px at 50px 100px) content-box"})
       {
-        auto computed = Convert<css::computed::ShapeOutside>(PropertyId::ShapeOutside, text);
-        auto created = CreateCSSValue(css::ValuePool::MainThreadPool(), Style, computed);
-        REQUIRE(Is<css::TypedValue<css::specified::ShapeOutside>>(*created));
-        CHECK(ConvertCSSValueToStyle<css::computed::ShapeOutside>(*State, *created) == computed);
+        auto computed = Convert<css::computed::ShapeOutside>(PropertyId::ShapeOutside, specified);
+        auto text = Serialise(css::DefaultSerialisationContext(), Style, computed);
+        CHECK(Convert<css::computed::ShapeOutside>(PropertyId::ShapeOutside, text) == computed);
       }
     }
 
@@ -55,7 +52,6 @@ namespace krys::web::style::tests
       auto circle = Convert<css::computed::ShapeOutside>(PropertyId::ShapeOutside,
                                                          u8"circle(50px at 50px 100px) content-box");
       CHECK(Serialised(circle) == "circle(50px at 50px 100px) content-box");
-      CHECK(Created(circle) == "circle(50px at 50px 100px) content-box");
       CHECK(circle.EffectiveCSSBox() == CSSBoxType::ContentBox);
       CHECK(ShapePath(circle).BoundingRect() == RectF {0, 50, 100, 100});
     }

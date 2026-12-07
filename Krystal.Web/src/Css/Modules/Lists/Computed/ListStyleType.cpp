@@ -76,16 +76,4 @@ namespace krys::web::style
       [](const css::CustomIdentifier &name) -> Computed { return css::computed::CounterStyle {name}; },
       [](const CSSOMStringAtom &string) -> Computed { return CSSOMStringAtom {string}; });
   }
-
-  Ref<css::Value> CSSValueCreation<css::computed::ListStyleType>::operator()(
-    css::ValuePool &, const RenderStyle &, const css::computed::ListStyleType &value) noexcept
-  {
-    using css::specified::ListStyleType;
-    auto specified = krys::SwitchOn(
-      value, [](const css::keywords::None &) -> ListStyleType { return {css::keywords::None {}}; },
-      [](const css::computed::CounterStyle &counterStyle) -> ListStyleType
-      { return {counterStyle.Identifier}; },
-      [](const CSSOMStringAtom &string) -> ListStyleType { return {string}; });
-    return css::TypedValue<ListStyleType>::Create(krys::move(specified));
-  }
 }

@@ -85,13 +85,6 @@ namespace krys::web::style
                                                                    const css::Value &) noexcept;
   };
 
-  template <>
-  struct CSSValueCreation<css::computed::FontVariantAlternates>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::FontVariantAlternates &) noexcept;
-  };
-
   // MARK: - Serialization
 
   template <>

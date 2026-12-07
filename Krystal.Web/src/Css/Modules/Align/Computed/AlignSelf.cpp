@@ -113,11 +113,4 @@ namespace krys::web::style
       state, value, css::keywords::Auto {}, [&]<typename P>(const P &position) -> P
       { return css::KeywordAlternative<P>(flip(css::KeywordOf(position))).value_or(position); });
   }
-
-  Ref<css::Value>
-    CSSValueCreation<css::computed::AlignSelf>::operator()(css::ValuePool &, const RenderStyle &,
-                                                           const css::computed::AlignSelf &value) noexcept
-  {
-    return CreateAlignment<css::specified::AlignSelf>(value);
-  }
 }

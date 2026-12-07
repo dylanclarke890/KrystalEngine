@@ -28,17 +28,9 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-  Ref<css::Value> CSSValueCreation<css::computed::FontFamilyName>::operator()(
-    css::ValuePool &pool, const RenderStyle &, const css::computed::FontFamilyName &value) noexcept
-  {
-    return pool.CreateFontFamilyValue(value.Value);
-  }
-
   // MARK: - Serialization
   void Serialiser<css::computed::FontFamilyName>::operator()(
     StringBuilder &builder, const css::SerialisationContext &, const RenderStyle &,

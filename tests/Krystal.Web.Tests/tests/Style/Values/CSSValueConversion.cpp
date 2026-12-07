@@ -2,16 +2,14 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperConversionWithoutElement.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperDeprecatedCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/Ratio.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style::tests
@@ -106,11 +104,9 @@ namespace krys::web::style::tests
 
     SECTION("Creation and serialisation, with and without a value representation")
     {
-      CHECK(Created(css::computed::Visibility::Collapse) == "collapse");
       CHECK(Serialised(css::computed::Visibility::Collapse) == "collapse");
-      CHECK(Created(css::computed::BorderStyle::Groove) == "groove");
       CHECK(Serialised(css::computed::BorderStyle::Groove) == "groove");
-      CHECK(Created(css::computed::Appearance::MenulistButton) == "menulist-button");
+      CHECK(Serialised(css::computed::Appearance::MenulistButton) == "menulist-button");
     }
 
     SECTION("Lists of keywords")
@@ -246,10 +242,10 @@ namespace krys::web::style::tests
 
     SECTION("Creation")
     {
-      CHECK(Created(css::computed::Length<> {32}) == "32px");
-      CHECK(Created(css::computed::Number<> {1.5}) == "1.5");
-      CHECK(Created(css::computed::Percentage<> {20}) == "20%");
-      CHECK(Created(css::computed::Ratio {16, 9}) == "16 / 9");
+      CHECK(Serialised(css::computed::Length<> {32}) == "32px");
+      CHECK(Serialised(css::computed::Number<> {1.5}) == "1.5");
+      CHECK(Serialised(css::computed::Percentage<> {20}) == "20%");
+      CHECK(Serialised(css::computed::Ratio {16, 9}) == "16 / 9");
     }
   }
 
@@ -297,21 +293,19 @@ namespace krys::web::style::tests
       CHECK(convert(u8"calc(50% - 10px)").IsCalculated());
     }
 
-    SECTION("Deprecated conversion without a renderer")
+    SECTION("Conversion without an element")
     {
-      RefPtr<web::Element> element;
-      auto px = DeprecatedCSSValueConversion<ConversionTestSize> {}(element, *parsePrimitive(u8"10px"));
+      using LengthPercentage = css::specified::LengthPercentage<>;
+      auto convertRaw = [](css::LengthPercentageUnit unit, double value)
+      {
+        return ConvertToStyleWithoutElement<ConversionTestSize>(
+          LengthPercentage {LengthPercentage::Raw {unit, value}});
+      };
+      auto px = convertRaw(css::LengthPercentageUnit::Px, 10);
       REQUIRE(px);
       CHECK(px->TryFixed()->UnresolvedValue() == 10);
-      CHECK(DeprecatedCSSValueConversion<ConversionTestSize> {}(element, *parsePrimitive(u8"50%"))
-              .value()
-              .IsPercent());
-      CHECK_FALSE(DeprecatedCSSValueConversion<ConversionTestSize> {}(element, *parsePrimitive(u8"2em")));
-      CHECK_FALSE(
-        DeprecatedCSSValueConversion<ConversionTestSize> {}(element, *parsePrimitive(u8"calc(1px + 2%)")));
-      CHECK(DeprecatedCSSValueConversion<ConversionTestSize> {}(element, *parsePrimitive(u8"auto"))
-              .value()
-              .HoldsAlternative<css::keywords::Auto>());
+      CHECK(convertRaw(css::LengthPercentageUnit::Percentage, 50).value().IsPercent());
+      CHECK_FALSE(convertRaw(css::LengthPercentageUnit::Em, 2));
     }
   }
 }

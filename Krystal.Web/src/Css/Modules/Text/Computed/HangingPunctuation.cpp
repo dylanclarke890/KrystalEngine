@@ -63,34 +63,4 @@ namespace krys::web::style
         return krys::move(result);
       });
   }
-
-  Ref<css::Value> CSSValueCreation<css::computed::HangingPunctuation>::operator()(
-    css::ValuePool &, const RenderStyle &, const css::computed::HangingPunctuation &value) noexcept
-  {
-    using css::computed::HangingPunctuationValue;
-    using css::specified::HangingPunctuation;
-    if (value.IsNone())
-    {
-      return css::TypedValue<HangingPunctuation>::Create(HangingPunctuation {css::keywords::None {}});
-    }
-
-    css::specified::HangingPunctuationKeywords combination;
-    if (value.Contains(HangingPunctuationValue::First))
-    {
-      combination.First = css::keywords::First {};
-    }
-    if (value.Contains(HangingPunctuationValue::ForceEnd))
-    {
-      combination.End = css::keywords::ForceEnd {};
-    }
-    else if (value.Contains(HangingPunctuationValue::AllowEnd))
-    {
-      combination.End = css::keywords::AllowEnd {};
-    }
-    if (value.Contains(HangingPunctuationValue::Last))
-    {
-      combination.Last = css::keywords::Last {};
-    }
-    return css::TypedValue<HangingPunctuation>::Create(HangingPunctuation {krys::move(combination)});
-  }
 }

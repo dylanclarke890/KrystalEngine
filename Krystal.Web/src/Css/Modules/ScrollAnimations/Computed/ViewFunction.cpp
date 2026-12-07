@@ -27,9 +27,7 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
@@ -50,23 +48,6 @@ namespace krys::web::style
       .Insets = insets ? ToComputedInsetItem(*insets, state)
                        : css::computed::ViewTimelineInsetItem {css::keywords::Auto {}},
     }};
-  }
-
-  Ref<css::Value> CSSValueCreation<css::computed::ViewFunction>::operator()(
-    css::ValuePool &, const RenderStyle &style, const css::computed::ViewFunction &value) noexcept
-  {
-    Maybe<css::specified::ScrollTimelineAxis> axis;
-    if (value->Axis != ScrollAxis::Block)
-    {
-      axis = css::KeywordVariantFromId<css::specified::ScrollTimelineAxis>(ToValueId(value->Axis));
-    }
-    Maybe<css::specified::ViewTimelineInsetItem> insets;
-    if (!value->Insets.Start().IsAuto() || !value->Insets.End().IsAuto())
-    {
-      insets = ToSpecifiedInsetItem(value->Insets, style);
-    }
-    return css::TypedValue<css::specified::SingleAnimationTimeline>::Create(
-      {css::specified::ViewFunction {.Parameters = {axis, krys::move(insets)}}});
   }
 
   // MARK: - Serialization

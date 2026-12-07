@@ -29,7 +29,6 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
@@ -80,22 +79,6 @@ namespace krys::web::style
       {
         return rotation(ConvertToStyle(get<0>(vector), state), ConvertToStyle(get<1>(vector), state),
                         ConvertToStyle(get<2>(vector), state), get<3>(vector), Type::Rotate3D);
-      });
-  }
-
-  Ref<css::Value>
-    CSSValueCreation<css::computed::Rotate>::operator()(css::ValuePool &, const RenderStyle &style,
-                                                        const css::computed::Rotate &value) noexcept
-  {
-    using css::specified::Rotate;
-    return krys::SwitchOn(
-      value, [](css::keywords::None keyword) -> Ref<css::Value>
-      { return css::TypedValue<Rotate>::Create(Rotate {keyword}); },
-      [&](const css::computed::Rotate::Function &function) -> Ref<css::Value>
-      {
-        return krys::SwitchOn(
-          function, [&](const auto &alternative) -> Ref<css::Value>
-          { return css::TypedValue<Rotate>::Create(Rotate {ConvertToCSS(alternative, style)}); });
       });
   }
 

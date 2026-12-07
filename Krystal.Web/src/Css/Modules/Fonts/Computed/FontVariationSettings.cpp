@@ -31,13 +31,11 @@
 #include "Krystal.Web/Css/Modules/Fonts/Specified/FontVariationSettings.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style
@@ -71,26 +69,6 @@ namespace krys::web::style
         }
         return {krys::move(platformSettings)};
       });
-  }
-
-  Ref<css::Value> CSSValueCreation<css::computed::FontVariationSettings>::operator()(
-    css::ValuePool &pool, const RenderStyle &style,
-    const css::computed::FontVariationSettings &value) noexcept
-  {
-    if (value.Platform().empty())
-    {
-      return CreateCSSValue(pool, style, css::keywords::Normal {});
-    }
-
-    css::CommaSeparatedList<css::specified::FontVariationTagValue> variations;
-    for (const auto &setting : value.Platform())
-    {
-      variations.Value.push_back(
-        {.Tag = {setting.Tag()},
-         .Value = ConvertToCSS(css::computed::FontVariationSettings::Value {setting.Value()}, style)});
-    }
-    return css::TypedValue<css::specified::FontVariationSettings>::Create(
-      css::specified::FontVariationSettings {krys::move(variations)});
   }
 
   // MARK: - Serialization

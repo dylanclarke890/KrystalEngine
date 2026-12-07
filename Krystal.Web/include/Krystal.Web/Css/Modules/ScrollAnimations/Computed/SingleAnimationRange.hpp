@@ -196,19 +196,16 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  template <>
-  struct DeprecatedCSSValueConversion<css::computed::SingleAnimationRangeStart>
-  {
-    KRYS_NODISCARD Maybe<css::computed::SingleAnimationRangeStart> operator()(const RefPtr<Element> &,
-                                                                              const css::Value &) noexcept;
-  };
+  /// @brief Converts the range edge @p value where there's no element to resolve it against; null if it needs
+  /// one.
+  template <typename Edge>
+  KRYS_NODISCARD Maybe<Edge> ConvertRangeEdgeWithoutElement(const css::Value &value) noexcept;
 
-  template <>
-  struct DeprecatedCSSValueConversion<css::computed::SingleAnimationRangeEnd>
-  {
-    KRYS_NODISCARD Maybe<css::computed::SingleAnimationRangeEnd> operator()(const RefPtr<Element> &,
-                                                                            const css::Value &) noexcept;
-  };
+  extern template Maybe<css::computed::SingleAnimationRangeStart>
+    ConvertRangeEdgeWithoutElement<css::computed::SingleAnimationRangeStart>(const css::Value &) noexcept;
+
+  extern template Maybe<css::computed::SingleAnimationRangeEnd>
+    ConvertRangeEdgeWithoutElement<css::computed::SingleAnimationRangeEnd>(const css::Value &) noexcept;
 
   // MARK: - Conversion
 
@@ -220,24 +217,10 @@ namespace krys::web::style
   };
 
   template <>
-  struct CSSValueCreation<css::computed::SingleAnimationRangeStart>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::SingleAnimationRangeStart &) noexcept;
-  };
-
-  template <>
   struct CSSValueConversion<css::computed::SingleAnimationRangeEnd>
   {
     KRYS_NODISCARD css::computed::SingleAnimationRangeEnd operator()(BuilderState &,
                                                                      const css::Value &) noexcept;
-  };
-
-  template <>
-  struct CSSValueCreation<css::computed::SingleAnimationRangeEnd>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::SingleAnimationRangeEnd &) noexcept;
   };
 }
 

@@ -62,13 +62,6 @@ namespace krys::web::style
                                                                 const RenderStyle &) noexcept;
   };
 
-  template <>
-  struct CSSValueCreation<css::computed::TransformFunction>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::TransformFunction &) noexcept;
-  };
-
   // MARK: - Serialization
 
   template <>

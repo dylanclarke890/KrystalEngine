@@ -92,13 +92,6 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::SVGPathData operator()(BuilderState &, const css::Value &) noexcept;
   };
 
-  template <>
-  struct CSSValueCreation<css::computed::SVGPathData>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::SVGPathData &) noexcept;
-  };
-
   // MARK: - Serialization
 
   template <>

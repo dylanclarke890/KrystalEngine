@@ -52,13 +52,6 @@ namespace krys::web::style
   KRYS_NODISCARD css::computed::ViewFunction ToComputedViewFunction(const css::specified::ViewFunction &value,
                                                                     const BuilderState &state) noexcept;
 
-  template <>
-  struct CSSValueCreation<css::computed::ViewFunction>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::ViewFunction &) noexcept;
-  };
-
   // MARK: - Serialization
 
   template <>

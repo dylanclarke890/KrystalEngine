@@ -2,7 +2,6 @@
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
@@ -10,7 +9,6 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 #include <string>
 
@@ -40,6 +38,7 @@ namespace krys::web::style::tests
 
     auto invalid = CustomProperty::CreateForGuaranteedInvalid(name);
     CHECK(invalid->IsGuaranteedInvalid());
+    CHECK_FALSE(invalid->PropertyValue(RenderStyle::DefaultStyleSingleton()));
     CHECK_FALSE(invalid->IsAnimatable());
     CHECK(Serialised(*invalid).empty());
     CHECK(invalid->Tokens().empty());
@@ -60,18 +59,14 @@ namespace krys::web::style::tests
     // Typed values are tokenized from their serialisation.
     REQUIRE(length->Tokens().size() == 1);
     CHECK(length->Tokens()[0].Type() == css::TokenType::Dimension);
-    CHECK(css::tests::CssText(
-            *length->PropertyValue(css::ValuePool::MainThreadPool(), RenderStyle::DefaultStyleSingleton()))
-          == "10px");
+    CHECK(css::tests::CssText(*length->PropertyValue(RenderStyle::DefaultStyleSingleton())) == "10px");
 
     auto list = CustomProperty::CreateForValueList(
       name, CustomProperty::ValueList {.Values = {css::computed::Length<> {1}, css::computed::Length<> {2}},
                                        .Separator = css::ValueSeparator::Comma});
     CHECK(list->IsValueList());
     CHECK(Serialised(*list) == "1px, 2px");
-    CHECK(css::tests::CssText(
-            *list->PropertyValue(css::ValuePool::MainThreadPool(), RenderStyle::DefaultStyleSingleton()))
-          == "1px, 2px");
+    CHECK(css::tests::CssText(*list->PropertyValue(RenderStyle::DefaultStyleSingleton())) == "1px, 2px");
 
     CHECK_FALSE(*length == *list);
     CHECK_FALSE(

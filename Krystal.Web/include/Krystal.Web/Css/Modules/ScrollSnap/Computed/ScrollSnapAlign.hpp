@@ -83,13 +83,6 @@ namespace krys::web::style
   {
     KRYS_NODISCARD css::computed::ScrollSnapAlign operator()(BuilderState &, const css::Value &) noexcept;
   };
-
-  template <>
-  struct CSSValueCreation<css::computed::ScrollSnapAlign>
-  {
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &, const RenderStyle &,
-                                              const css::computed::ScrollSnapAlign &) noexcept;
-  };
 }
 
 KRYS_DEFINE_COALESCING_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::ScrollSnapAlign, 2)

@@ -21,7 +21,6 @@ namespace krys::web::style::tests
     CHECK(only.Only);
     CHECK(only.GetColorScheme() == EnumSet<web::ColorScheme> {web::ColorScheme::Dark});
     CHECK(Serialised(only) == "dark only");
-    CHECK(Created(only) == "dark only");
     CHECK(Serialised(css::computed::ColorScheme {css::keywords::Normal {}}) == "normal");
   }
 

@@ -65,42 +65,4 @@ namespace krys::web::style
         return krys::move(result);
       });
   }
-
-  Ref<css::Value> CSSValueCreation<css::computed::TextTransform>::operator()(
-    css::ValuePool &, const RenderStyle &, const css::computed::TextTransform &value) noexcept
-  {
-    using css::computed::TextTransformValue;
-    using css::specified::TextTransform;
-    if (value.IsNone())
-    {
-      return css::TypedValue<TextTransform>::Create(TextTransform {css::keywords::None {}});
-    }
-    if (value.Contains(TextTransformValue::MathAuto))
-    {
-      return css::TypedValue<TextTransform>::Create(TextTransform {css::keywords::MathAuto {}});
-    }
-
-    css::specified::TextTransformKeywords combination;
-    if (value.Contains(TextTransformValue::Capitalize))
-    {
-      combination.Case = css::keywords::Capitalize {};
-    }
-    else if (value.Contains(TextTransformValue::Uppercase))
-    {
-      combination.Case = css::keywords::Uppercase {};
-    }
-    else if (value.Contains(TextTransformValue::Lowercase))
-    {
-      combination.Case = css::keywords::Lowercase {};
-    }
-    if (value.Contains(TextTransformValue::FullWidth))
-    {
-      combination.FullWidth = css::keywords::FullWidth {};
-    }
-    if (value.Contains(TextTransformValue::FullSizeKana))
-    {
-      combination.FullSizeKana = css::keywords::FullSizeKana {};
-    }
-    return css::TypedValue<TextTransform>::Create(TextTransform {krys::move(combination)});
-  }
 }

@@ -88,19 +88,4 @@ namespace krys::web::style
     }
     return {krys::move(families), *firstFontKind};
   }
-
-  Ref<css::Value> CSSValueCreation<css::computed::FontFamilies>::operator()(
-    css::ValuePool &, const RenderStyle &, const css::computed::FontFamilies &value) noexcept
-  {
-    css::specified::FontFamilies families;
-    for (const auto &family : value)
-    {
-      krys::SwitchOn(
-        family, [&](const css::computed::FontFamilyName &name)
-        { families.Value.push_back(css::specified::FontFamilyName {name.Value}); },
-        [&](css::specified::PrimitiveKeyword auto keyword)
-        { families.Value.push_back(css::specified::FontFamily {keyword}); });
-    }
-    return css::TypedValue<css::specified::FontFamilies>::Create(krys::move(families));
-  }
 }

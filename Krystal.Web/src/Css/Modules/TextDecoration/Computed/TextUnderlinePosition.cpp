@@ -63,34 +63,4 @@ namespace krys::web::style
         return krys::move(result);
       });
   }
-
-  Ref<css::Value> CSSValueCreation<css::computed::TextUnderlinePosition>::operator()(
-    css::ValuePool &, const RenderStyle &, const css::computed::TextUnderlinePosition &value) noexcept
-  {
-    using css::computed::TextUnderlinePositionValue;
-    using css::specified::TextUnderlinePosition;
-    if (value.IsAuto())
-    {
-      return css::TypedValue<TextUnderlinePosition>::Create(TextUnderlinePosition {css::keywords::Auto {}});
-    }
-
-    css::specified::TextUnderlinePositionKeywords combination;
-    if (value.Contains(TextUnderlinePositionValue::Under))
-    {
-      combination.Vertical = css::keywords::Under {};
-    }
-    else if (value.Contains(TextUnderlinePositionValue::FromFont))
-    {
-      combination.Vertical = css::keywords::FromFont {};
-    }
-    if (value.Contains(TextUnderlinePositionValue::Left))
-    {
-      combination.Side = css::keywords::Left {};
-    }
-    else if (value.Contains(TextUnderlinePositionValue::Right))
-    {
-      combination.Side = css::keywords::Right {};
-    }
-    return css::TypedValue<TextUnderlinePosition>::Create(TextUnderlinePosition {krys::move(combination)});
-  }
 }

@@ -32,7 +32,6 @@
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
@@ -85,37 +84,6 @@ namespace krys::web::style
         return flags;
       },
       [](auto keyword) -> css::computed::TextDecorationLine { return keyword; });
-  }
-
-  Ref<css::Value> CSSValueCreation<css::computed::TextDecorationLine>::operator()(
-    css::ValuePool &, const RenderStyle &, const css::computed::TextDecorationLine &value) noexcept
-  {
-    using Flag = css::computed::TextDecorationLine::Flag;
-    using css::specified::TextDecorationLine;
-    auto specified = value.SwitchOn(
-      [](const EnumSet<Flag> &flags) -> TextDecorationLine
-      {
-        css::specified::TextDecorationLineKeywords combination;
-        if (flags.contains(Flag::Underline))
-        {
-          combination.Underline = css::keywords::Underline {};
-        }
-        if (flags.contains(Flag::Overline))
-        {
-          combination.Overline = css::keywords::Overline {};
-        }
-        if (flags.contains(Flag::LineThrough))
-        {
-          combination.LineThrough = css::keywords::LineThrough {};
-        }
-        if (flags.contains(Flag::Blink))
-        {
-          combination.Blink = css::keywords::Blink {};
-        }
-        return {krys::move(combination)};
-      },
-      [](auto keyword) -> TextDecorationLine { return {keyword}; });
-    return css::TypedValue<TextDecorationLine>::Create(krys::move(specified));
   }
 
   void Serialiser<EnumSet<css::computed::TextDecorationLine::Flag>>::operator()(

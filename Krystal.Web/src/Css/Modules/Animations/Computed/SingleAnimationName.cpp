@@ -50,21 +50,4 @@ namespace krys::web::style
       [&](const CSSOMStringAtom &name)
       { return SingleAnimationName {ScopedName {name, state.StyleScopeOrdinal(), false}}; });
   }
-
-  Ref<css::Value> CSSValueCreation<css::computed::SingleAnimationName>::operator()(
-    css::ValuePool &, const RenderStyle &, const css::computed::SingleAnimationName &value) noexcept
-  {
-    using css::specified::SingleAnimationName;
-    auto name = value.TryKeyframesName();
-    if (!name)
-    {
-      return css::TypedValue<SingleAnimationName>::Create(SingleAnimationName {css::keywords::None {}});
-    }
-    if (name->IsIdentifier)
-    {
-      return css::TypedValue<SingleAnimationName>::Create(
-        SingleAnimationName {css::CustomIdentifier {name->Name}});
-    }
-    return css::TypedValue<SingleAnimationName>::Create(SingleAnimationName {name->Name});
-  }
 }

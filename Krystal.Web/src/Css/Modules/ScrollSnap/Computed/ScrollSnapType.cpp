@@ -55,34 +55,4 @@ namespace krys::web::style
                                       : css::computed::ScrollSnapStrictness::Proximity};
       });
   }
-
-  Ref<css::Value> CSSValueCreation<css::computed::ScrollSnapType>::operator()(
-    css::ValuePool &, const RenderStyle &, const css::computed::ScrollSnapType &value) noexcept
-  {
-    using css::computed::ScrollSnapAxis;
-    using css::specified::ScrollSnapType;
-    auto container = value.TryContainer();
-    if (!container)
-    {
-      return css::TypedValue<ScrollSnapType>::Create(ScrollSnapType {css::keywords::None {}});
-    }
-
-    using Axis = Variant<css::keywords::X, css::keywords::Y, css::keywords::Block, css::keywords::Inline,
-                         css::keywords::Both>;
-    Axis axis = css::keywords::Both {};
-    switch (container->Axis)
-    {
-      case ScrollSnapAxis::XAxis:  axis = css::keywords::X {}; break;
-      case ScrollSnapAxis::YAxis:  axis = css::keywords::Y {}; break;
-      case ScrollSnapAxis::Block:  axis = css::keywords::Block {}; break;
-      case ScrollSnapAxis::Inline: axis = css::keywords::Inline {}; break;
-      case ScrollSnapAxis::Both:   break;
-    }
-    css::specified::ScrollSnapTypeAxis type {.Axis = krys::move(axis)};
-    if (container->Strictness == css::computed::ScrollSnapStrictness::Mandatory)
-    {
-      type.Strictness = css::keywords::Mandatory {};
-    }
-    return css::TypedValue<ScrollSnapType>::Create(ScrollSnapType {krys::move(type)});
-  }
 }

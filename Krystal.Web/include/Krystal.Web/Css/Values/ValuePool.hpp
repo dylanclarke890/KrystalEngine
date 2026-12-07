@@ -74,7 +74,6 @@ namespace krys::web::css
 
   private:
     HashMap<CSSOMStringAtom, RefPtr<Value>> _fontFaceValueCache;
-    HashMap<CSSOMStringAtom, Ref<PrimitiveValue>> _fontFamilyValueCache;
 
   public:
     ValuePool() noexcept;
@@ -87,12 +86,8 @@ namespace krys::web::css
     // directly with the value pool at all.
     KRYS_NODISCARD static ValuePool &MainThreadPool() noexcept;
 
-    void Drain() noexcept;
-
     /// @brief @p string as a `font-family` value, or null if it isn't one.
     KRYS_NODISCARD RefPtr<Value> CreateFontFaceValue(const CSSOMStringAtom &string) noexcept;
-
-    KRYS_NODISCARD Ref<PrimitiveValue> CreateFontFamilyValue(const CSSOMStringAtom &familyName) noexcept;
   };
 
   inline PrimitiveValue &PrimitiveValue::ImplicitInitialValue() noexcept

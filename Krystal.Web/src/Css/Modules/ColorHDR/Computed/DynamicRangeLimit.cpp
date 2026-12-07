@@ -124,12 +124,6 @@ namespace krys::web::style
       { return css::computed::Resolve(ConvertToStyle(mix, conversionData)); });
   }
 
-  Ref<css::Value> CSSValueCreation<css::computed::DynamicRangeLimit>::operator()(
-    css::ValuePool &, const RenderStyle &style, const css::computed::DynamicRangeLimit &value) noexcept
-  {
-    return css::TypedValue<css::specified::DynamicRangeLimit>::Create(ConvertToCSS(value, style));
-  }
-
   css::computed::DynamicRangeLimit
     CSSValueConversion<css::computed::DynamicRangeLimit>::operator()(BuilderState &state,
                                                                      const css::Value &value) noexcept

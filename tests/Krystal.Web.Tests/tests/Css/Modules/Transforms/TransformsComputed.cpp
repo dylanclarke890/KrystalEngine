@@ -11,13 +11,11 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperationsSharedPrimitivesPrefix.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style::tests
@@ -43,7 +41,6 @@ namespace krys::web::style::tests
     auto transform = Convert<css::computed::Transform>(PropertyId::Transform,
                                                        u8"translate(10px, 20%) rotate(45deg) scale(2)");
     CHECK(Serialised(transform) == "translate(10px, 20%) rotate(45deg) scale(2)");
-    CHECK(Created(transform) == "translate(10px, 20%) rotate(45deg) scale(2)");
     CHECK(transform.HasTransformOfType<css::computed::TransformFunctionType::Rotate>());
     CHECK_FALSE(transform.Has3DOperation());
     CHECK(transform.AffectedByTransformOrigin());

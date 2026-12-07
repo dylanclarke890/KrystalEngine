@@ -5,7 +5,6 @@
 #include "Krystal.Web/Css/Modules/Masking/Computed/MaskBorder.hpp"
 #include "Krystal.Web/Css/Modules/Masking/Computed/MaskLayers.hpp"
 #include "Krystal.Web/Css/Modules/Masking/Specified/ClipPath.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueCreation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
@@ -14,7 +13,6 @@
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
 #include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style::tests
@@ -55,17 +53,14 @@ namespace krys::web::style::tests
   {
     CHECK(Convert<css::computed::ClipPath>(PropertyId::ClipPath, u8"none").IsNone());
 
-    SECTION("The value getComputedStyle creates is typed, and converts back to the same value")
+    SECTION("The text of the computed value parses into the same value")
     {
-      for (utf8_stringview text : {u8"none", u8"url(#a)", u8"padding-box", u8"circle(10px)",
-                                   u8"circle(10px) content-box", u8"inset(1px) view-box"})
+      for (utf8_stringview specified : {u8"none", u8"url(#a)", u8"padding-box", u8"circle(10px)",
+                                        u8"circle(10px) content-box", u8"inset(1px) view-box"})
       {
-        auto computed = Convert<css::computed::ClipPath>(PropertyId::ClipPath, text);
-        auto created = CreateCSSValue(css::ValuePool::MainThreadPool(), Style, computed);
-        REQUIRE(Is<css::TypedValue<css::specified::ClipPath>>(*created));
-        CHECK(css::tests::CssText(*created) == Serialised(computed));
-        CHECK(Serialised(ConvertCSSValueToStyle<css::computed::ClipPath>(*State, *created))
-              == Serialised(computed));
+        auto computed = Convert<css::computed::ClipPath>(PropertyId::ClipPath, specified);
+        auto text = Serialise(css::DefaultSerialisationContext(), Style, computed);
+        CHECK(Convert<css::computed::ClipPath>(PropertyId::ClipPath, text) == computed);
       }
     }
 
@@ -79,7 +74,6 @@ namespace krys::web::style::tests
       Convert<css::computed::ClipPath>(PropertyId::ClipPath, u8"circle(10px at 20px 30px) content-box");
     REQUIRE(shape.IsBasicShape());
     CHECK(Serialised(shape) == "circle(10px at 20px 30px) content-box");
-    CHECK(Created(shape) == "circle(10px at 20px 30px) content-box");
     CHECK(shape.HoldsAlternative<css::computed::BasicShapePath>());
     CHECK_FALSE(shape.HoldsAlternative<css::computed::BoxPath>());
 
@@ -141,9 +135,9 @@ namespace krys::web::style::tests
           == "round space");
 
     auto slice = Convert<css::computed::MaskBorderSlice>(PropertyId::MaskBorderSlice, u8"10");
-    CHECK(Created(slice) == "10");
+    CHECK(Serialised(slice) == "10");
     auto width = Convert<css::computed::MaskBorderWidth>(PropertyId::MaskBorderWidth, u8"auto");
-    CHECK(Created(width) == "auto");
+    CHECK(Serialised(width) == "auto");
 
     SECTION("blending")
     {
