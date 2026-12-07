@@ -96,8 +96,7 @@ namespace krys::web::css
   template <>
   struct Serialiser<specified::BorderRadius>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::BorderRadius &value) noexcept;
+    void operator()(StringBuilder &builder, const specified::BorderRadius &value) noexcept;
   };
 
   // Instantiated in BorderRadius.cpp, with the serialisation and visitation of the types they hold.

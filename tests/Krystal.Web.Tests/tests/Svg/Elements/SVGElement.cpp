@@ -17,7 +17,7 @@ namespace krys::web::svg::tests
     KRYS_NODISCARD std::string Hints(const Element &element) noexcept
     {
       const auto *style = Downcast<StyledElement>(element).PresentationalHintStyle();
-      return style ? css::tests::ToNarrow(style->AsText(css::DefaultSerialisationContext())) : std::string {};
+      return style ? css::tests::ToNarrow(style->AsText()) : std::string {};
     }
   }
 

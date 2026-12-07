@@ -517,8 +517,7 @@ namespace krys::web::css
                               _descriptors->Order.end());
   }
 
-  CSSOMString FontFaceRule::DescriptorText(DescriptorId id,
-                                           const SerialisationContext &context) const noexcept
+  CSSOMString FontFaceRule::DescriptorText(DescriptorId id) const noexcept
   {
     CSSOMString text;
     specified::FontFaceDescriptors::Visit(std::as_const(*_descriptors), id,
@@ -526,13 +525,13 @@ namespace krys::web::css
                                           {
                                             if (descriptor)
                                             {
-                                              text = Serialise(context, *descriptor);
+                                              text = Serialise(*descriptor);
                                             }
                                           });
     return text;
   }
 
-  CSSOMString FontFaceRule::DescriptorsText(const SerialisationContext &context) const noexcept
+  CSSOMString FontFaceRule::DescriptorsText() const noexcept
   {
     CSSOMString text;
     for (auto id : _descriptors->Order)
@@ -541,7 +540,7 @@ namespace krys::web::css
       {
         text.push_back(u8' ');
       }
-      text.append(ToString(id)).append(u8": ").append(DescriptorText(id, context)).push_back(u8';');
+      text.append(ToString(id)).append(u8": ").append(DescriptorText(id)).push_back(u8';');
     }
     return text;
   }

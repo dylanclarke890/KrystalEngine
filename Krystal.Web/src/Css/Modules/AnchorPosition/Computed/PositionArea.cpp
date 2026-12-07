@@ -531,8 +531,7 @@ namespace krys::web::style
 
   // MARK: - Serialization
   void Serialiser<css::computed::PositionAreaValue>::operator()(
-    StringBuilder &builder, const css::SerialisationContext &context, const RenderStyle &,
-    const css::computed::PositionAreaValue &value) noexcept
+    StringBuilder &builder, const RenderStyle &, const css::computed::PositionAreaValue &value) noexcept
   {
     auto blockOrXAxisKeyword = KeywordForPositionAreaSpan(value.BlockOrXAxis());
     auto inlineOrYAxisKeyword = KeywordForPositionAreaSpan(value.InlineOrYAxis());
@@ -540,7 +539,7 @@ namespace krys::web::style
     auto keywords = css::parse_property::MinimalPositionAreaKeywords(
       blockOrXAxisKeyword, inlineOrYAxisKeyword, css::parse_property::PositionAreaValueType::Computed);
     krys_debug_assert(keywords);
-    css::Serialise(builder, context, *keywords);
+    css::Serialise(builder, *keywords);
   }
 }
 

@@ -45,144 +45,130 @@ namespace krys::web::css
 
     // Writes `<affinity> <offset>`, shared by the `to`/`by` halves of every command.
     template <typename T>
-    void SerialiseAffinityAndOffset(StringBuilder &builder, const SerialisationContext &context,
-                                    const T &value) noexcept
+    void SerialiseAffinityAndOffset(StringBuilder &builder, const T &value) noexcept
     {
       AppendKeyword(builder, value.Affinity.Value);
       builder.Append(u8" ");
-      Serialise(builder, context, value.Offset);
+      Serialise(builder, value.Offset);
     }
 
     // Writes `<name> <to-by>`, shared by every command.
     template <typename T>
-    void SerialiseNameAndToBy(StringBuilder &builder, const SerialisationContext &context,
-                              const T &value) noexcept
+    void SerialiseNameAndToBy(StringBuilder &builder, const T &value) noexcept
     {
       AppendKeyword(builder, value.Name);
       builder.Append(u8" ");
-      Serialise(builder, context, value.ToBy);
+      Serialise(builder, value.ToBy);
     }
 
     template <typename T>
-    void SerialiseControlPoint(StringBuilder &builder, const SerialisationContext &context,
-                               const T &value) noexcept
+    void SerialiseControlPoint(StringBuilder &builder, const T &value) noexcept
     {
-      Serialise(builder, context, value.Offset);
+      Serialise(builder, value.Offset);
 
       if (value.Anchor)
       {
         AppendSpacedKeyword(builder, ValueId::From);
-        Serialise(builder, context, *value.Anchor);
+        Serialise(builder, *value.Anchor);
       }
     }
 
     template <typename T>
-    void SerialiseCurveToBy(StringBuilder &builder, const SerialisationContext &context,
-                            const T &value) noexcept
+    void SerialiseCurveToBy(StringBuilder &builder, const T &value) noexcept
     {
-      SerialiseAffinityAndOffset(builder, context, value);
+      SerialiseAffinityAndOffset(builder, value);
 
       AppendSpacedKeyword(builder, ValueId::With);
-      Serialise(builder, context, value.ControlPoint1);
+      Serialise(builder, value.ControlPoint1);
       if (value.ControlPoint2)
       {
         builder.Append(u8" / ");
-        Serialise(builder, context, *value.ControlPoint2);
+        Serialise(builder, *value.ControlPoint2);
       }
     }
 
     template <typename T>
-    void SerialiseSmoothToBy(StringBuilder &builder, const SerialisationContext &context,
-                             const T &value) noexcept
+    void SerialiseSmoothToBy(StringBuilder &builder, const T &value) noexcept
     {
-      SerialiseAffinityAndOffset(builder, context, value);
+      SerialiseAffinityAndOffset(builder, value);
 
       if (value.ControlPoint)
       {
         AppendSpacedKeyword(builder, ValueId::With);
-        Serialise(builder, context, *value.ControlPoint);
+        Serialise(builder, *value.ControlPoint);
       }
     }
   }
 
   void Serialiser<specified::ToPosition>::operator()(StringBuilder &builder,
-                                                     const SerialisationContext &context,
                                                      const specified::ToPosition &value) noexcept
   {
     // <to-position> = to <position>
 
-    SerialiseAffinityAndOffset(builder, context, value);
+    SerialiseAffinityAndOffset(builder, value);
   }
 
   void Serialiser<specified::ByCoordinatePair>::operator()(StringBuilder &builder,
-                                                           const SerialisationContext &context,
                                                            const specified::ByCoordinatePair &value) noexcept
   {
     // <by-coordinate-pair> = by <coordinate-pair>
 
-    SerialiseAffinityAndOffset(builder, context, value);
+    SerialiseAffinityAndOffset(builder, value);
   }
 
   void Serialiser<specified::RelativeControlPoint>::operator()(
-    StringBuilder &builder, const SerialisationContext &context,
-    const specified::RelativeControlPoint &value) noexcept
+    StringBuilder &builder, const specified::RelativeControlPoint &value) noexcept
   {
     // <relative-control-point> = [<coordinate-pair> [from [start | end | origin]]?]
     // Specified https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
 
-    SerialiseControlPoint(builder, context, value);
+    SerialiseControlPoint(builder, value);
   }
 
   void Serialiser<specified::AbsoluteControlPoint>::operator()(
-    StringBuilder &builder, const SerialisationContext &context,
-    const specified::AbsoluteControlPoint &value) noexcept
+    StringBuilder &builder, const specified::AbsoluteControlPoint &value) noexcept
   {
     // <to-control-point> = [<position> | <relative-control-point>]
     // Specified https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
 
     // Representation diverges from grammar due to overlap between <position> and <relative-control-point>.
 
-    SerialiseControlPoint(builder, context, value);
+    SerialiseControlPoint(builder, value);
   }
 
   void Serialiser<specified::MoveCommand>::operator()(StringBuilder &builder,
-                                                      const SerialisationContext &context,
                                                       const specified::MoveCommand &value) noexcept
   {
     // <move-command> = move [to <position>] | [by <coordinate-pair>]
     // https://drafts.csswg.org/css-shapes-2/#typedef-shape-move-command
     // Modified by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
 
-    SerialiseNameAndToBy(builder, context, value);
+    SerialiseNameAndToBy(builder, value);
   }
 
   void Serialiser<specified::LineCommand>::operator()(StringBuilder &builder,
-                                                      const SerialisationContext &context,
                                                       const specified::LineCommand &value) noexcept
   {
     // <line-command> = line [to <position>] | [by <coordinate-pair>]
     // https://drafts.csswg.org/css-shapes-2/#typedef-shape-line-command
     // Modified by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
 
-    SerialiseNameAndToBy(builder, context, value);
+    SerialiseNameAndToBy(builder, value);
   }
 
   void Serialiser<specified::HLineCommand::To>::operator()(StringBuilder &builder,
-                                                           const SerialisationContext &context,
                                                            const specified::HLineCommand::To &value) noexcept
   {
-    SerialiseAffinityAndOffset(builder, context, value);
+    SerialiseAffinityAndOffset(builder, value);
   }
 
   void Serialiser<specified::HLineCommand::By>::operator()(StringBuilder &builder,
-                                                           const SerialisationContext &context,
                                                            const specified::HLineCommand::By &value) noexcept
   {
-    SerialiseAffinityAndOffset(builder, context, value);
+    SerialiseAffinityAndOffset(builder, value);
   }
 
   void Serialiser<specified::HLineCommand>::operator()(StringBuilder &builder,
-                                                       const SerialisationContext &context,
                                                        const specified::HLineCommand &value) noexcept
   {
     // <horizontal-line-command> = hline [ to [ <length-percentage> | left | center | right
@@ -191,25 +177,22 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-shapes-2/#typedef-shape-hv-line-command
     // Modified by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2426552611
 
-    SerialiseNameAndToBy(builder, context, value);
+    SerialiseNameAndToBy(builder, value);
   }
 
   void Serialiser<specified::VLineCommand::To>::operator()(StringBuilder &builder,
-                                                           const SerialisationContext &context,
                                                            const specified::VLineCommand::To &value) noexcept
   {
-    SerialiseAffinityAndOffset(builder, context, value);
+    SerialiseAffinityAndOffset(builder, value);
   }
 
   void Serialiser<specified::VLineCommand::By>::operator()(StringBuilder &builder,
-                                                           const SerialisationContext &context,
                                                            const specified::VLineCommand::By &value) noexcept
   {
-    SerialiseAffinityAndOffset(builder, context, value);
+    SerialiseAffinityAndOffset(builder, value);
   }
 
   void Serialiser<specified::VLineCommand>::operator()(StringBuilder &builder,
-                                                       const SerialisationContext &context,
                                                        const specified::VLineCommand &value) noexcept
   {
     // <vertical-line-command> = vline [ to [ <length-percentage> | top | center | bottom | y-start | y-end ]
@@ -217,25 +200,22 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-shapes-2/#typedef-shape-hv-line-command
     // Modified by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2426552611
 
-    SerialiseNameAndToBy(builder, context, value);
+    SerialiseNameAndToBy(builder, value);
   }
 
   void Serialiser<specified::CurveCommand::To>::operator()(StringBuilder &builder,
-                                                           const SerialisationContext &context,
                                                            const specified::CurveCommand::To &value) noexcept
   {
-    SerialiseCurveToBy(builder, context, value);
+    SerialiseCurveToBy(builder, value);
   }
 
   void Serialiser<specified::CurveCommand::By>::operator()(StringBuilder &builder,
-                                                           const SerialisationContext &context,
                                                            const specified::CurveCommand::By &value) noexcept
   {
-    SerialiseCurveToBy(builder, context, value);
+    SerialiseCurveToBy(builder, value);
   }
 
   void Serialiser<specified::CurveCommand>::operator()(StringBuilder &builder,
-                                                       const SerialisationContext &context,
                                                        const specified::CurveCommand &value) noexcept
   {
     // <curve-command> = curve [to <position> with <to-control-point> [/ <to-control-point>]?]
@@ -244,27 +224,24 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-shapes-2/#typedef-shape-curve-command
     // Modified by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
 
-    SerialiseNameAndToBy(builder, context, value);
+    SerialiseNameAndToBy(builder, value);
   }
 
   void
     Serialiser<specified::SmoothCommand::To>::operator()(StringBuilder &builder,
-                                                         const SerialisationContext &context,
                                                          const specified::SmoothCommand::To &value) noexcept
   {
-    SerialiseSmoothToBy(builder, context, value);
+    SerialiseSmoothToBy(builder, value);
   }
 
   void
     Serialiser<specified::SmoothCommand::By>::operator()(StringBuilder &builder,
-                                                         const SerialisationContext &context,
                                                          const specified::SmoothCommand::By &value) noexcept
   {
-    SerialiseSmoothToBy(builder, context, value);
+    SerialiseSmoothToBy(builder, value);
   }
 
   void Serialiser<specified::SmoothCommand>::operator()(StringBuilder &builder,
-                                                        const SerialisationContext &context,
                                                         const specified::SmoothCommand &value) noexcept
   {
     // <smooth-command> = smooth [to <position> [with <to-control-point>]?]
@@ -272,11 +249,10 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-shapes-2/#typedef-shape-smooth-command
     // Modified by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
 
-    SerialiseNameAndToBy(builder, context, value);
+    SerialiseNameAndToBy(builder, value);
   }
 
   void Serialiser<specified::ArcCommand>::operator()(StringBuilder &builder,
-                                                     const SerialisationContext &context,
                                                      const specified::ArcCommand &value) noexcept
   {
     // <arc-command> = arc [to <position>] | [by <coordinate-pair>] of <length-percentage>{1,2}
@@ -284,52 +260,52 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-shapes-2/#typedef-shape-arc-command
     // Modified by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
 
-    SerialiseNameAndToBy(builder, context, value);
+    SerialiseNameAndToBy(builder, value);
 
     AppendSpacedKeyword(builder, ValueId::Of);
     if (value.Size.Width() == value.Size.Height())
     {
-      Serialise(builder, context, value.Size.Width());
+      Serialise(builder, value.Size.Width());
     }
     else
     {
-      Serialise(builder, context, value.Size);
+      Serialise(builder, value.Size);
     }
 
     if (!std::holds_alternative<keywords::Ccw>(value.ArcSweep))
     {
       builder.Append(u8" ");
-      Serialise(builder, context, value.ArcSweep);
+      Serialise(builder, value.ArcSweep);
     }
 
     if (!std::holds_alternative<keywords::Small>(value.ArcSize))
     {
       builder.Append(u8" ");
-      Serialise(builder, context, value.ArcSize);
+      Serialise(builder, value.ArcSize);
     }
 
     if (value.Rotation != 0_css_deg)
     {
       AppendSpacedKeyword(builder, ValueId::Rotate);
-      Serialise(builder, context, value.Rotation);
+      Serialise(builder, value.Rotation);
     }
   }
 
-  void Serialiser<specified::Shape>::operator()(StringBuilder &builder, const SerialisationContext &context,
+  void Serialiser<specified::Shape>::operator()(StringBuilder &builder,
                                                 const specified::Shape &value) noexcept
   {
     // shape() = shape( <'fill-rule'>? from <coordinate-pair>, <shape-command>#)
 
     if (value.FillRule && !std::holds_alternative<keywords::Nonzero>(*value.FillRule))
     {
-      Serialise(builder, context, *value.FillRule);
+      Serialise(builder, *value.FillRule);
       builder.Append(u8" ");
     }
 
     AppendKeyword(builder, ValueId::From);
     builder.Append(u8" ");
-    Serialise(builder, context, value.StartingPoint);
+    Serialise(builder, value.StartingPoint);
     builder.Append(u8", ");
-    Serialise(builder, context, value.Commands);
+    Serialise(builder, value.Commands);
   }
 }

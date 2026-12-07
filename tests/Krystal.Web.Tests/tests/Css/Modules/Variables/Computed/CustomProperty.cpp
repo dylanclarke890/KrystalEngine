@@ -4,7 +4,6 @@
 #include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp"
@@ -25,8 +24,7 @@ namespace krys::web::style::tests
 
     KRYS_NODISCARD std::string Serialised(const CustomProperty &property) noexcept
     {
-      auto text = property.PropertyValueSerialisation(css::DefaultSerialisationContext(),
-                                                      RenderStyle::DefaultStyleSingleton());
+      auto text = property.PropertyValueSerialisation(RenderStyle::DefaultStyleSingleton());
       return {text.begin(), text.end()};
     }
   }

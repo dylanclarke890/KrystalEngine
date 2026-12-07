@@ -90,7 +90,7 @@ namespace krys::web::css
 
     KRYS_NODISCARD bool operator==(const VariableReference &other) const noexcept;
 
-    KRYS_NODISCARD CSSOMString CssText(const SerialisationContext &context) const noexcept;
+    KRYS_NODISCARD CSSOMString CssText() const noexcept;
 
     KRYS_NODISCARD RefPtr<VariableData> ResolveVariableReferences(style::Builder &builder) const noexcept;
 

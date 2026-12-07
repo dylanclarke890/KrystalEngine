@@ -51,14 +51,13 @@ namespace krys::web::css::computed
       return ColorMix::Component::PercentageType {100.0 - percentage.Value};
     }
 
-    void SerialiseColorMixPercentage(StringBuilder &builder, const css::SerialisationContext &context,
+    void SerialiseColorMixPercentage(StringBuilder &builder,
                                      const ColorMix::Component::PercentageType &percentage) noexcept
     {
-      css::Serialise(builder, context, css::PercentageRaw<> {percentage.Value});
+      css::Serialise(builder, css::PercentageRaw<> {percentage.Value});
     }
 
-    void SerialisationForColorMixPercentage1(StringBuilder &builder, const css::SerialisationContext &context,
-                                             const ColorMix &value) noexcept
+    void SerialisationForColorMixPercentage1(StringBuilder &builder, const ColorMix &value) noexcept
     {
       if (value.MixComponents1.Percentage && value.MixComponents2.Percentage)
       {
@@ -68,7 +67,7 @@ namespace krys::web::css::computed
           return;
         }
         builder.Append(u8' ');
-        SerialiseColorMixPercentage(builder, context, *value.MixComponents1.Percentage);
+        SerialiseColorMixPercentage(builder, *value.MixComponents1.Percentage);
       }
       else if (value.MixComponents1.Percentage)
       {
@@ -77,7 +76,7 @@ namespace krys::web::css::computed
           return;
         }
         builder.Append(u8' ');
-        SerialiseColorMixPercentage(builder, context, *value.MixComponents1.Percentage);
+        SerialiseColorMixPercentage(builder, *value.MixComponents1.Percentage);
       }
       else if (value.MixComponents2.Percentage)
       {
@@ -93,12 +92,11 @@ namespace krys::web::css::computed
         }
 
         builder.Append(u8' ');
-        SerialiseColorMixPercentage(builder, context, *subtractedPercent);
+        SerialiseColorMixPercentage(builder, *subtractedPercent);
       }
     }
 
-    void SerialisationForColorMixPercentage2(StringBuilder &builder, const css::SerialisationContext &context,
-                                             const ColorMix &value) noexcept
+    void SerialisationForColorMixPercentage2(StringBuilder &builder, const ColorMix &value) noexcept
     {
       if (value.MixComponents1.Percentage && value.MixComponents2.Percentage)
       {
@@ -108,7 +106,7 @@ namespace krys::web::css::computed
         }
 
         builder.Append(u8' ');
-        SerialiseColorMixPercentage(builder, context, *value.MixComponents2.Percentage);
+        SerialiseColorMixPercentage(builder, *value.MixComponents2.Percentage);
       }
     }
   }
@@ -136,8 +134,7 @@ namespace krys::web::css::computed
            || css::computed::ContainsCurrentColor(colorMix.MixComponents2.Color);
   }
 
-  void SerialisationForCSSTokenization(StringBuilder &builder, const css::SerialisationContext &context,
-                                       const ColorMix &colorMix) noexcept
+  void SerialisationForCSSTokenization(StringBuilder &builder, const ColorMix &colorMix) noexcept
   {
     builder.Append(u8"color-mix(");
 
@@ -148,19 +145,18 @@ namespace krys::web::css::computed
       builder.Append(u8", ");
     }
 
-    SerialisationForCSSTokenization(builder, context, colorMix.MixComponents1.Color);
-    SerialisationForColorMixPercentage1(builder, context, colorMix);
+    SerialisationForCSSTokenization(builder, colorMix.MixComponents1.Color);
+    SerialisationForColorMixPercentage1(builder, colorMix);
     builder.Append(u8", ");
-    SerialisationForCSSTokenization(builder, context, colorMix.MixComponents2.Color);
-    SerialisationForColorMixPercentage2(builder, context, colorMix);
+    SerialisationForCSSTokenization(builder, colorMix.MixComponents2.Color);
+    SerialisationForColorMixPercentage2(builder, colorMix);
     builder.Append(u8')');
   }
 
-  CSSOMString SerialisationForCSSTokenization(const css::SerialisationContext &context,
-                                              const ColorMix &colorMix) noexcept
+  CSSOMString SerialisationForCSSTokenization(const ColorMix &colorMix) noexcept
   {
     StringBuilder builder;
-    SerialisationForCSSTokenization(builder, context, colorMix);
+    SerialisationForCSSTokenization(builder, colorMix);
     return krys::move(builder).ToString();
   }
 }

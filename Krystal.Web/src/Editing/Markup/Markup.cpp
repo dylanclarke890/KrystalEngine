@@ -30,7 +30,6 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Text/UnicodeHelpers.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Dom/Nodes/Attr.hpp"
 #include "Krystal.Web/Dom/Nodes/Comment.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -453,7 +452,7 @@ namespace krys::web
       }
       out.append(u8"style=\"");
 
-      AppendAttributeValue(out, style->AsText(css::DefaultSerialisationContext()));
+      AppendAttributeValue(out, style->AsText());
       out.append(u8"\">");
     }
 
@@ -726,7 +725,7 @@ namespace krys::web
         if (!newInlineStyle->IsEmpty())
         {
           out.append(u8" style=\"");
-          AppendAttributeValue(out, newInlineStyle->Style()->AsText(css::DefaultSerialisationContext()));
+          AppendAttributeValue(out, newInlineStyle->Style()->AsText());
           out.push_back(u8'"');
         }
       }

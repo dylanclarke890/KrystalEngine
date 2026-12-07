@@ -63,8 +63,7 @@ namespace krys::web::css
   template <>
   struct Serialiser<specified::CustomProperty>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::CustomProperty &value) noexcept;
+    void operator()(StringBuilder &builder, const specified::CustomProperty &value) noexcept;
   };
 
   template <>

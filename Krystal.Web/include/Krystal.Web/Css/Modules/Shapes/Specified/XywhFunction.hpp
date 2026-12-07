@@ -69,8 +69,7 @@ namespace krys::web::css
   template <>
   struct Serialiser<specified::Xywh>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::Xywh &value) noexcept;
+    void operator()(StringBuilder &builder, const specified::Xywh &value) noexcept;
   };
 }
 

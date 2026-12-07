@@ -58,7 +58,7 @@ namespace krys::web::style::tests
                                         u8"circle(10px) content-box", u8"inset(1px) view-box"})
       {
         auto computed = Convert<css::computed::ClipPath, PropertyId::ClipPath>(specified);
-        auto text = Serialise(css::DefaultSerialisationContext(), Style, computed);
+        auto text = Serialise(Style, computed);
         CHECK(Convert<css::computed::ClipPath, PropertyId::ClipPath>(text) == computed);
       }
     }

@@ -26,7 +26,6 @@
 #include "Krystal.Web/Css/Modules/Mixins/CSSFunctionDeclarations.hpp"
 #include "Krystal.Web/Css/Internals/Rules/FunctionRule.hpp"
 #include "Krystal.Web/Css/Modules/Mixins/CSSFunctionDescriptors.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 
 namespace krys::web
 {
@@ -55,7 +54,7 @@ namespace krys::web
 
   CSSOMString CSSFunctionDeclarations::CssText() const noexcept
   {
-    return _styleRule->DeclarationsText(css::DefaultSerialisationContext());
+    return _styleRule->DeclarationsText();
   }
 
   void CSSFunctionDeclarations::Reattach(css::Rule &rule) noexcept

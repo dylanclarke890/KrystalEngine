@@ -113,8 +113,7 @@ namespace krys::web::css
   template <>
   struct Serialiser<specified::FontFaceSrcUrl>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::FontFaceSrcUrl &value) noexcept;
+    void operator()(StringBuilder &builder, const specified::FontFaceSrcUrl &value) noexcept;
   };
 
   template <>

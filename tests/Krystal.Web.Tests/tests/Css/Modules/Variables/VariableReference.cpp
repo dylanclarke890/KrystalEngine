@@ -29,7 +29,7 @@ namespace krys::web::css::tests
       auto value = VariableReference::Create(css::TokenRange(tokenizer.Tokens()), context);
       CHECK(value->Context() == context);
       CHECK(value->Data().Tokens().size() == tokenizer.Tokens().Size());
-      CHECK(ToNarrow(value->CssText(DefaultSerialisationContext())) == "env(safe-area-inset-top)");
+      CHECK(ToNarrow(value->CssText()) == "env(safe-area-inset-top)");
     }
   }
 
@@ -41,9 +41,9 @@ namespace krys::web::css::tests
       auto narrow = ToNarrow(css);
       INFO(narrow);
       auto value = MakeVariableReference(css);
-      CHECK(ToNarrow(value->CssText(DefaultSerialisationContext())) == narrow);
+      CHECK(ToNarrow(value->CssText()) == narrow);
       // The text is cached; serialising again gives the same result.
-      CHECK(ToNarrow(value->CssText(DefaultSerialisationContext())) == narrow);
+      CHECK(ToNarrow(value->CssText()) == narrow);
     }
   }
 

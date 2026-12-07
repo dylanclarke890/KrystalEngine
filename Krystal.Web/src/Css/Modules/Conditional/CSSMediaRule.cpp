@@ -42,14 +42,6 @@ namespace krys::web
     return krys::move(builder).ToString();
   }
 
-  CSSOMString CSSMediaRule::CssText(const css::SerialisationContext &context) const noexcept
-  {
-    StringBuilder builder;
-    builder.Append(u8"@media ", ConditionText());
-    AppendCSSTextWithReplacementUrlsForItems(builder, context);
-    return krys::move(builder).ToString();
-  }
-
   CSSOMString CSSMediaRule::ConditionText() const noexcept
   {
     StringBuilder builder;

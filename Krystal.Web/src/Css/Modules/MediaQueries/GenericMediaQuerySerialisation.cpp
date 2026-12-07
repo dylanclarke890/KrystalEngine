@@ -25,7 +25,6 @@
 #include "Krystal.Web/Css/Modules/MediaQueries/GenericMediaQuerySerialisation.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Markup.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
 
 namespace krys::web::css::mq
@@ -97,7 +96,7 @@ namespace krys::web::css::mq
       auto &value = range.Values[i];
       if (value.Value)
       {
-        css::Serialise(builder, DefaultSerialisationContext(), *value.Value);
+        css::Serialise(builder, *value.Value);
       }
       else
       {
@@ -108,10 +107,9 @@ namespace krys::web::css::mq
 
   static void SerialiseFeatureValue(StringBuilder &builder, const FeatureValue &value) noexcept
   {
-    const auto &context = DefaultSerialisationContext();
     krys::SwitchOn(
       value, [&](ValueId keyword) { builder.Append(ToString(keyword)); },
-      [&](const auto &other) { css::Serialise(builder, context, other); });
+      [&](const auto &other) { css::Serialise(builder, other); });
   }
 
   void Serialise(StringBuilder &builder, const Feature &feature) noexcept

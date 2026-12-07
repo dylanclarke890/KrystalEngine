@@ -61,22 +61,20 @@ namespace krys::web::style
 
   // MARK: - Serialisation
 
-  void Serialiser<css::computed::ColorScheme>::operator()(StringBuilder &builder,
-                                                          const css::SerialisationContext &context,
-                                                          const RenderStyle &style,
+  void Serialiser<css::computed::ColorScheme>::operator()(StringBuilder &builder, const RenderStyle &style,
                                                           const css::computed::ColorScheme &value) noexcept
   {
     if (value.IsNormal())
     {
-      Serialise(builder, context, style, css::keywords::Normal {});
+      Serialise(builder, style, css::keywords::Normal {});
       return;
     }
 
-    Serialise(builder, context, style, value.Schemes);
+    Serialise(builder, style, value.Schemes);
     if (value.Only)
     {
       builder.Append(u8" ");
-      Serialise(builder, context, style, *value.Only);
+      Serialise(builder, style, *value.Only);
     }
   }
 }

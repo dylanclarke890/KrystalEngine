@@ -45,7 +45,6 @@
 #include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextDecorationLine.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Modules/Values/Internals/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
@@ -269,7 +268,7 @@ namespace krys::web
 
     KRYS_NODISCARD CSSOMString ToCssText(const DecorationLines &lines) noexcept
     {
-      return css::Serialise(css::DefaultSerialisationContext(), css::specified::TextDecorationLine {lines});
+      return css::Serialise(css::specified::TextDecorationLine {lines});
     }
 
     KRYS_NODISCARD bool HaveSameValue(const Maybe<css::Property> &first,
@@ -457,7 +456,7 @@ namespace krys::web
     {
       if (auto value = AttributeAsProperty(element))
       {
-        style->SetProperty(_propertyID, value->CssText(css::DefaultSerialisationContext()));
+        style->SetProperty(_propertyID, value->CssText());
       }
     }
 
@@ -679,13 +678,11 @@ namespace krys::web
     {
       if (auto value = BackgroundColorInEffect(node.get()))
       {
-        (void)mutableStyle.SetProperty(PropertyId::BackgroundColor,
-                                       value->CssText(css::DefaultSerialisationContext()));
+        (void)mutableStyle.SetProperty(PropertyId::BackgroundColor, value->CssText());
       }
       if (auto value = computedStyleAtPosition.GetProperty(PropertyId::InternalTextDecorationsInEffect))
       {
-        (void)mutableStyle.SetProperty(PropertyId::TextDecorationLine,
-                                       value->CssText(css::DefaultSerialisationContext()));
+        (void)mutableStyle.SetProperty(PropertyId::TextDecorationLine, value->CssText());
         (void)mutableStyle.SetProperty(PropertyId::TextDecorationThickness, ValueId::Auto);
         (void)mutableStyle.SetProperty(PropertyId::TextDecorationStyle, ValueId::Solid);
         (void)mutableStyle.SetProperty(PropertyId::TextDecorationColor, ValueId::Currentcolor);
@@ -972,8 +969,7 @@ namespace krys::web
     if (DecorationLinesOf(textDecorationsInEffect))
     {
       auto isImportant = css::IsImportant(mutableStyle.PropertyIsImportant(PropertyId::TextDecorationLine));
-      (void)mutableStyle.SetProperty(PropertyId::TextDecoration,
-                                     textDecorationsInEffect->CssText(css::DefaultSerialisationContext()),
+      (void)mutableStyle.SetProperty(PropertyId::TextDecoration, textDecorationsInEffect->CssText(),
                                      isImportant);
     }
     else
@@ -2149,7 +2145,7 @@ namespace krys::web
       {
         if (auto value = BackgroundColorInEffect(dom::CommonInclusiveAncestor(*range)))
         {
-          style->SetProperty(PropertyId::BackgroundColor, value->CssText(css::DefaultSerialisationContext()));
+          style->SetProperty(PropertyId::BackgroundColor, value->CssText());
         }
       }
     }
@@ -2281,8 +2277,7 @@ namespace krys::web
       krys_debug_assert(!textDecorationsInEffect || !textDecoration);
       if (textDecorationsInEffect)
       {
-        (void)style.SetProperty(PropertyId::TextDecoration,
-                                textDecorationsInEffect->CssText(css::DefaultSerialisationContext()));
+        (void)style.SetProperty(PropertyId::TextDecoration, textDecorationsInEffect->CssText());
         (void)style.RemoveProperty(PropertyId::InternalTextDecorationsInEffect);
         textDecoration = textDecorationsInEffect;
       }
@@ -2399,9 +2394,7 @@ namespace krys::web
     }
 
     return (!_cssStyle && !other._cssStyle)
-           || (_cssStyle && other._cssStyle
-               && _cssStyle->AsText(css::DefaultSerialisationContext())
-                    == other._cssStyle->AsText(css::DefaultSerialisationContext()));
+           || (_cssStyle && other._cssStyle && _cssStyle->AsText() == other._cssStyle->AsText());
   }
 
   namespace

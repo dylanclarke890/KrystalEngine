@@ -189,25 +189,6 @@ namespace krys::web
     }
   }
 
-  void CSSGroupingRule::AppendCSSTextWithReplacementUrlsForItems(
-    StringBuilder &builder, const css::SerialisationContext &context) const noexcept
-  {
-    StringBuilder rules;
-    CssTextForRulesWithReplacementUrls(rules, context);
-    AppendCSSTextForItemsInternal(builder, rules);
-  }
-
-  void CSSGroupingRule::CssTextForRulesWithReplacementUrls(
-    StringBuilder &rules, const css::SerialisationContext &context) const noexcept
-  {
-    const auto &childRules = _groupRule->ChildRules();
-    for (uint32 index = 0; index < childRules.size(); index++)
-    {
-      auto *wrappedRule = Item(index);
-      rules.Append(u8"\n  ", wrappedRule->CssText(context));
-    }
-  }
-
   RefPtr<css::StyleRuleWithNesting>
     CSSGroupingRule::PrepareChildStyleRuleForNesting(css::StyleRule &styleRule) noexcept
   {

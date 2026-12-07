@@ -44,7 +44,7 @@ namespace krys::web::style
 
   // MARK: - Serialization
   void Serialiser<css::computed::ScrollFunctionParameters>::operator()(
-    StringBuilder &builder, const css::SerialisationContext &context, const RenderStyle &style,
+    StringBuilder &builder, const RenderStyle &style,
     const css::computed::ScrollFunctionParameters &value) noexcept
   {
     auto hasScroller = value.Scroller != Scroller::Nearest;
@@ -53,7 +53,7 @@ namespace krys::web::style
     bool needsSpace = false;
     if (hasScroller)
     {
-      Serialise(builder, context, style, value.Scroller);
+      Serialise(builder, style, value.Scroller);
       needsSpace = true;
     }
 
@@ -63,7 +63,7 @@ namespace krys::web::style
       {
         builder.Append(u8' ');
       }
-      Serialise(builder, context, style, value.Axis);
+      Serialise(builder, style, value.Axis);
     }
   }
 }

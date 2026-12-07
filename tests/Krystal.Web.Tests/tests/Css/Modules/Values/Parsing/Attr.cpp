@@ -1,7 +1,6 @@
 ﻿#include "Krystal.Web/Css/Modules/Values/Parsing/Attr.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 
 namespace krys::web::css::parse_property::tests
 {
@@ -14,7 +13,7 @@ namespace krys::web::css::parse_property::tests
       context.IsHTMLDocument = isHTMLDocument;
       PropertyParserState state {.Context = context};
       auto attr = ConsumeAttr(tokens.Tokenizer.Tokens(), state);
-      return attr ? css::tests::ToNarrow(Serialise(DefaultSerialisationContext(), *attr)) : "<null>";
+      return attr ? css::tests::ToNarrow(Serialise(*attr)) : "<null>";
     }
   }
 

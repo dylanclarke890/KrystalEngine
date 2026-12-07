@@ -68,8 +68,7 @@ namespace krys::web::css
   template <>
   struct Serialiser<specified::Ellipse>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::Ellipse &value) noexcept;
+    void operator()(StringBuilder &builder, const specified::Ellipse &value) noexcept;
   };
 }
 

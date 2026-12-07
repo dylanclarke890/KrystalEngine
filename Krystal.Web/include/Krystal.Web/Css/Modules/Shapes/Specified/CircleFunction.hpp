@@ -68,8 +68,7 @@ namespace krys::web::css
   template <>
   struct Serialiser<specified::Circle>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::Circle &value) noexcept;
+    void operator()(StringBuilder &builder, const specified::Circle &value) noexcept;
   };
 }
 

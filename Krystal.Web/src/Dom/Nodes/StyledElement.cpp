@@ -9,7 +9,6 @@
 #include "Krystal.Web/Css/Modules/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/InlineStylePropertyMap.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/ElementRareData.hpp"
@@ -95,7 +94,7 @@ namespace krys::web
     _nodeFlags.Remove(dom::NodeFlag::StyleAttributeIsDirty);
     if (const auto *inlineStyle = InlineStyle())
     {
-      SetSynchronizedLazyAttribute(u8"style", inlineStyle->AsText(css::DefaultSerialisationContext()));
+      SetSynchronizedLazyAttribute(u8"style", inlineStyle->AsText());
     }
   }
 
@@ -104,7 +103,7 @@ namespace krys::web
     if (const auto *inlineStyle = InlineStyle())
     {
       _nodeFlags.Remove(dom::NodeFlag::StyleAttributeIsDirty);
-      auto newValue = inlineStyle->AsText(css::DefaultSerialisationContext());
+      auto newValue = inlineStyle->AsText();
       auto oldValue = GetAttribute(u8"style");
       style::AttributeChangeInvalidation styleInvalidation(*this, QualifiedName {null, null, u8"style"},
                                                            oldValue ? Maybe<DOMStringView>(*oldValue) : null,

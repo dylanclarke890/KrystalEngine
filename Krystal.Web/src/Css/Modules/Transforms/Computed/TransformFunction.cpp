@@ -353,18 +353,15 @@ namespace krys::web::style
   // MARK: - Serialization
 
   void Serialiser<css::computed::TransformFunction>::operator()(
-    StringBuilder &builder, const css::SerialisationContext &context, const RenderStyle &style,
-    const css::computed::TransformFunction &value) noexcept
+    StringBuilder &builder, const RenderStyle &style, const css::computed::TransformFunction &value) noexcept
   {
-    css::Serialise(builder, context, ConvertToCSS(value, style));
+    css::Serialise(builder, ConvertToCSS(value, style));
   }
 
-  void Serialiser<TransformationMatrix>::operator()(StringBuilder &builder,
-                                                    const css::SerialisationContext &context,
-                                                    const RenderStyle &style,
+  void Serialiser<TransformationMatrix>::operator()(StringBuilder &builder, const RenderStyle &style,
                                                     const TransformationMatrix &transform) noexcept
   {
-    css::Serialise(builder, context, ConvertToCSS(transform, style));
+    css::Serialise(builder, ConvertToCSS(transform, style));
   }
 
   // MARK: - Blending

@@ -78,8 +78,7 @@ namespace krys::web::css
   template <>
   struct Serialiser<specified::CursorPredefined>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &,
-                    const specified::CursorPredefined &value) noexcept
+    void operator()(StringBuilder &builder, const specified::CursorPredefined &value) noexcept
     {
       builder.Append(ToString(value.Value));
     }
@@ -98,8 +97,7 @@ namespace krys::web::css
   template <>
   struct Serialiser<specified::Cursor>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::Cursor &value) noexcept;
+    void operator()(StringBuilder &builder, const specified::Cursor &value) noexcept;
   };
 
   // Instantiated in Cursor.cpp, with the serialisation and visitation of the types it holds.

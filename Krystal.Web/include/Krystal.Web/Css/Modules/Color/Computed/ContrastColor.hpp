@@ -48,11 +48,9 @@ namespace krys::web::css::computed
 
   KRYS_NODISCARD bool ContainsCurrentColor(const ContrastColor &contrastColor) noexcept;
 
-  void SerialisationForCSSTokenization(StringBuilder &builder, const css::SerialisationContext &context,
-                                       const ContrastColor &contrastColor) noexcept;
+  void SerialisationForCSSTokenization(StringBuilder &builder, const ContrastColor &contrastColor) noexcept;
 
-  KRYS_NODISCARD CSSOMString SerialisationForCSSTokenization(const css::SerialisationContext &context,
-                                                             const ContrastColor &contrastColor) noexcept;
+  KRYS_NODISCARD CSSOMString SerialisationForCSSTokenization(const ContrastColor &contrastColor) noexcept;
 }
 
 namespace krys::web::style

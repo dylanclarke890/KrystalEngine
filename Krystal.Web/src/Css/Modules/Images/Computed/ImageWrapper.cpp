@@ -36,12 +36,10 @@
 namespace krys::web::style
 {
   // MARK: - Serialization
-  void Serialiser<css::computed::ImageWrapper>::operator()(StringBuilder &builder,
-                                                           const css::SerialisationContext &context,
-                                                           const RenderStyle &style,
+  void Serialiser<css::computed::ImageWrapper>::operator()(StringBuilder &builder, const RenderStyle &style,
                                                            const css::computed::ImageWrapper &value) noexcept
   {
-    css::Serialise(builder, context, value.Value->ToSpecified(style));
+    css::Serialise(builder, value.Value->ToSpecified(style));
   }
 
   // MARK: - Blending

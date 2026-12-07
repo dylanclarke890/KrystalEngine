@@ -134,8 +134,7 @@ namespace krys::web::style
   template <>
   struct Serialiser<css::computed::Path>
   {
-    void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
-                    const css::computed::Path &,
+    void operator()(StringBuilder &, const RenderStyle &, const css::computed::Path &,
                     css::computed::PathConversion = css::computed::PathConversion::None) noexcept;
   };
 

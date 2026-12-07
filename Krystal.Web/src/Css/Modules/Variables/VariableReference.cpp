@@ -60,7 +60,7 @@ namespace krys::web::css
     return _data.get() == other._data.get() || *_data == *other._data;
   }
 
-  CSSOMString VariableReference::CssText(const SerialisationContext &) const noexcept
+  CSSOMString VariableReference::CssText() const noexcept
   {
     if (_stringValue.empty())
     {

@@ -300,57 +300,50 @@ namespace krys::web::css
   template <>
   struct Serialiser<specified::GradientAngularColorStop>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::GradientAngularColorStop &stop) noexcept;
+    void operator()(StringBuilder &builder, const specified::GradientAngularColorStop &stop) noexcept;
   };
 
   template <>
   struct Serialiser<specified::GradientLinearColorStop>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::GradientLinearColorStop &stop) noexcept;
+    void operator()(StringBuilder &builder, const specified::GradientLinearColorStop &stop) noexcept;
   };
 
   template <>
   struct Serialiser<specified::LinearGradient>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::LinearGradient &gradient) noexcept;
+    void operator()(StringBuilder &builder, const specified::LinearGradient &gradient) noexcept;
   };
 
   template <>
   struct Serialiser<specified::RadialGradient::Ellipse>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::RadialGradient::Ellipse &ellipse) noexcept;
+    void operator()(StringBuilder &builder, const specified::RadialGradient::Ellipse &ellipse) noexcept;
   };
 
   template <>
   struct Serialiser<specified::RadialGradient::Circle>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::RadialGradient::Circle &circle) noexcept;
+    void operator()(StringBuilder &builder, const specified::RadialGradient::Circle &circle) noexcept;
   };
 
   template <>
   struct Serialiser<specified::RadialGradient>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::RadialGradient &gradient) noexcept;
+    void operator()(StringBuilder &builder, const specified::RadialGradient &gradient) noexcept;
   };
 
   template <>
   struct Serialiser<specified::ConicGradient::GradientBoxType>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
+    void operator()(StringBuilder &builder,
                     const specified::ConicGradient::GradientBoxType &gradientBox) noexcept;
   };
 
   template <>
   struct Serialiser<specified::ConicGradient>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::ConicGradient &gradient) noexcept;
+    void operator()(StringBuilder &builder, const specified::ConicGradient &gradient) noexcept;
   };
 }
 

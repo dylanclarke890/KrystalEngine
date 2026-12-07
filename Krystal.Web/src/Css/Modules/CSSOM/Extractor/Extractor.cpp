@@ -35,7 +35,6 @@
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/ShorthandSerialiser.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Interpolation/Interpolation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Specified.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
@@ -410,26 +409,22 @@ namespace krys::web::style
     return style;
   }
 
-  CSSOMString
-    Extractor::CustomPropertyValueSerialisation(const CSSOMStringAtom &propertyName,
-                                                const css::SerialisationContext &context) const noexcept
+  CSSOMString Extractor::CustomPropertyValueSerialisation(const CSSOMStringAtom &propertyName) const noexcept
   {
     UniquePtr<RenderStyle> ownedStyle;
     if (const auto *style = ComputeStyleForCustomProperty(ownedStyle))
     {
-      return CustomPropertyValueSerialisationInStyle(*style, propertyName, context);
+      return CustomPropertyValueSerialisationInStyle(*style, propertyName);
     }
     return {};
   }
 
-  CSSOMString
-    Extractor::CustomPropertyValueSerialisationInStyle(const RenderStyle &style,
-                                                       const CSSOMStringAtom &propertyName,
-                                                       const css::SerialisationContext &context) noexcept
+  CSSOMString Extractor::CustomPropertyValueSerialisationInStyle(const RenderStyle &style,
+                                                                 const CSSOMStringAtom &propertyName) noexcept
   {
     if (const auto *value = style.CustomPropertyValue(propertyName))
     {
-      return value->PropertyValueSerialisation(context, style);
+      return value->PropertyValueSerialisation(style);
     }
     return {};
   }
@@ -507,8 +502,7 @@ namespace krys::web::style
                                               ExtractorState::PropertyValueType valueType) const noexcept
   {
     krys_debug_assert(!css::IsShorthand(propertyID));
-    auto text =
-      PropertyValueSerialisation(propertyID, css::DefaultSerialisationContext(), updateLayout, valueType);
+    auto text = PropertyValueSerialisation(propertyID, updateLayout, valueType);
     if (text.empty())
     {
       return null;
@@ -517,8 +511,7 @@ namespace krys::web::style
   }
 
   CSSOMString
-    Extractor::PropertyValueSerialisation(css::PropertyId propertyID,
-                                          const css::SerialisationContext &context, UpdateLayout updateLayout,
+    Extractor::PropertyValueSerialisation(css::PropertyId propertyID, UpdateLayout updateLayout,
                                           ExtractorState::PropertyValueType valueType) const noexcept
   {
     UniquePtr<RenderStyle> ownedStyle;
@@ -542,17 +535,18 @@ namespace krys::web::style
     };
     if (css::IsShorthand(propertyID) && canUseShorthandSerialiserForPropertyValue())
     {
-      return css::SerialiseShorthandValue(context, *this, propertyID);
+      return css::SerialiseShorthandValue(*this, propertyID);
     }
 
     return PropertyValueSerialisationInStyle(
-      *style, propertyID, context,
+      *style, propertyID,
       valueType == ExtractorState::PropertyValueType::Resolved ? ComputeRenderer() : nullptr, valueType);
   }
 
-  CSSOMString Extractor::PropertyValueSerialisationInStyle(
-    const RenderStyle &style, css::PropertyId propertyID, const css::SerialisationContext &context,
-    const RenderElement *renderer, ExtractorState::PropertyValueType valueType) const noexcept
+  CSSOMString
+    Extractor::PropertyValueSerialisationInStyle(const RenderStyle &style, css::PropertyId propertyID,
+                                                 const RenderElement *renderer,
+                                                 ExtractorState::PropertyValueType valueType) const noexcept
   {
     krys_debug_assert(
       css::IsExposed(propertyID, _element->NodeDocument().CssParserContext().PropertySettings));
@@ -566,7 +560,7 @@ namespace krys::web::style
       .PseudoElementIdentifier = _pseudoElementIdentifier,
       .Renderer = renderer,
     };
-    ExtractorGenerated::ExtractValueSerialisation(state, builder, context, propertyID);
+    ExtractorGenerated::ExtractValueSerialisation(state, builder, propertyID);
 
     return krys::move(builder).ToString();
   }

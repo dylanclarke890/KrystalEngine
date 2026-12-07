@@ -38,8 +38,7 @@ namespace krys::web::css
   template <>
   struct Serialiser<specified::FontFamilyName>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::FontFamilyName &value) noexcept;
+    void operator()(StringBuilder &builder, const specified::FontFamilyName &value) noexcept;
   };
 }
 

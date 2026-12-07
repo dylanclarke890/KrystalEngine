@@ -90,11 +90,9 @@ namespace krys::web::style
 
   // MARK: - Serialisation
 
-  void Serialiser<css::computed::Url>::operator()(StringBuilder &builder,
-                                                  const css::SerialisationContext &context,
-                                                  const RenderStyle &style,
+  void Serialiser<css::computed::Url>::operator()(StringBuilder &builder, const RenderStyle &style,
                                                   const css::computed::Url &value) noexcept
   {
-    css::Serialise(builder, context, ConvertToCSS(value, style));
+    css::Serialise(builder, ConvertToCSS(value, style));
   }
 }

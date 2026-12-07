@@ -49,17 +49,15 @@ namespace krys::web::style
   }
 
   // MARK: - Serialization
-  void Serialiser<css::computed::SVGPathData>::operator()(StringBuilder &builder,
-                                                          const css::SerialisationContext &context,
-                                                          const RenderStyle &style,
+  void Serialiser<css::computed::SVGPathData>::operator()(StringBuilder &builder, const RenderStyle &style,
                                                           const css::computed::SVGPathData &value) noexcept
   {
     if (value.IsNone())
     {
-      Serialise(builder, context, style, css::keywords::None {});
+      Serialise(builder, style, css::keywords::None {});
       return;
     }
-    Serialise(builder, context, style, *value.TryPath(), css::computed::PathConversion::ForceAbsolute);
+    Serialise(builder, style, *value.TryPath(), css::computed::PathConversion::ForceAbsolute);
   }
 
   // MARK: - Blending

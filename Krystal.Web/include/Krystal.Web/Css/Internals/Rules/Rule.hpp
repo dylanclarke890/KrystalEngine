@@ -39,7 +39,6 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   struct ParserContext;
-  struct SerialisationContext;
 
   enum class DescriptorId : uint8;
 
@@ -418,11 +417,10 @@ namespace krys::web::css
     void RemoveDescriptor(DescriptorId id) noexcept;
 
     /// @brief The serialised value of @p id, or empty if it isn't set.
-    KRYS_NODISCARD CSSOMString DescriptorText(DescriptorId id,
-                                              const SerialisationContext &context) const noexcept;
+    KRYS_NODISCARD CSSOMString DescriptorText(DescriptorId id) const noexcept;
 
     /// @brief The serialised descriptors, in the order they're declared in.
-    KRYS_NODISCARD CSSOMString DescriptorsText(const SerialisationContext &context) const noexcept;
+    KRYS_NODISCARD CSSOMString DescriptorsText() const noexcept;
 
     /// @brief Whether a font's URL may resolve differently against another base URL.
     KRYS_NODISCARD bool MayDependOnBaseUrl() const noexcept;

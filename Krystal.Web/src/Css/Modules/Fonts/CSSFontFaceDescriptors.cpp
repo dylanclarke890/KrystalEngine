@@ -28,7 +28,6 @@
 #include "Krystal.Web/Css/Modules/Fonts/CSSFontFaceRule.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Properties/Descriptors.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 
@@ -60,7 +59,7 @@ namespace krys::web
 
   CSSOMString CSSFontFaceDescriptors::GetDescriptor(css::DescriptorId id) const noexcept
   {
-    return _rule->DescriptorText(id, css::DefaultSerialisationContext());
+    return _rule->DescriptorText(id);
   }
 
   ExceptionOr<void> CSSFontFaceDescriptors::SetDescriptor(css::DescriptorId id,
@@ -127,7 +126,7 @@ namespace krys::web
 
   CSSOMString CSSFontFaceDescriptors::CssText() const noexcept
   {
-    return _rule->DescriptorsText(css::DefaultSerialisationContext());
+    return _rule->DescriptorsText();
   }
 
   ExceptionOr<void> CSSFontFaceDescriptors::SetCssText(const CSSOMString &text) noexcept

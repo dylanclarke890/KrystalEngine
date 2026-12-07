@@ -63,15 +63,13 @@ namespace krys::web::css
   template <>
   struct Serialiser<SymbolRaw>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const SymbolRaw &value) noexcept;
+    void operator()(StringBuilder &builder, const SymbolRaw &value) noexcept;
   };
 
   template <>
   struct Serialiser<css::specified::Symbol>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const css::specified::Symbol &value) noexcept;
+    void operator()(StringBuilder &builder, const css::specified::Symbol &value) noexcept;
   };
 
   template <>

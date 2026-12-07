@@ -25,7 +25,6 @@
 
 #include "Krystal.Web/Css/Modules/TypedOM/ComputedStylePropertyMapReadOnly.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Extractor/Extractor.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -65,8 +64,7 @@ namespace krys::web
     ComputedStylePropertyMapReadOnly::ShorthandPropertySerialisation(css::PropertyId property) const noexcept
   {
     return style::Extractor(_element.get())
-      .PropertyValueSerialisation(property, css::DefaultSerialisationContext(),
-                                  style::Extractor::UpdateLayout::Yes,
+      .PropertyValueSerialisation(property, style::Extractor::UpdateLayout::Yes,
                                   style::ExtractorState::PropertyValueType::Computed);
   }
 
@@ -131,8 +129,7 @@ namespace krys::web
         // A shorthand's value is its serialisation.
         List<Ref<CSSStyleValue>> values;
         if (auto value = CSSStyleValueFactory::ConstructStyleValueForShorthandSerialisation(
-              extractor.PropertyValueSerialisation(property, css::DefaultSerialisationContext(),
-                                                   style::Extractor::UpdateLayout::No,
+              extractor.PropertyValueSerialisation(property, style::Extractor::UpdateLayout::No,
                                                    style::ExtractorState::PropertyValueType::Computed)))
         {
           values.emplace_back(krys::move(value));

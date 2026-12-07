@@ -19,7 +19,7 @@ namespace krys::web::mathml::tests
       auto element = document->GetElementById(u8"e");
       krys_assert(element);
       const auto *style = Downcast<StyledElement>(*element).PresentationalHintStyle();
-      return style ? css::tests::ToNarrow(style->AsText(css::DefaultSerialisationContext())) : std::string {};
+      return style ? css::tests::ToNarrow(style->AsText()) : std::string {};
     }
   }
 

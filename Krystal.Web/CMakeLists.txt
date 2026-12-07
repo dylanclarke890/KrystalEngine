@@ -1170,7 +1170,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Values/Internals/KeywordMappings.hpp
   include/Krystal.Web/Css/Modules/Values/Internals/KeywordVariant.hpp
   include/Krystal.Web/Css/Modules/Values/Internals/NoConversionDataRequiredTag.hpp
-  include/Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp
   include/Krystal.Web/Css/Modules/Values/Internals/SideValues.hpp
   include/Krystal.Web/Css/Modules/Values/Internals/SpecifiedKeyword.hpp
   include/Krystal.Web/Css/Modules/Values/Internals/SpecifiedStorage.hpp
@@ -1882,7 +1881,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Values/Computed/UnevaluatedCalc.cpp
   src/Css/Modules/Values/Computed/Url.cpp
   src/Css/Modules/Values/Internals/ComputedStyleDependencies.cpp
-  src/Css/Modules/Values/Internals/SerialisationContext.cpp
   src/Css/Modules/Values/Internals/SideValues.cpp
   src/Css/Modules/Values/Internals/SpecifiedType.cpp
   src/Css/Modules/Values/Internals/ToLengthConversionData.cpp

@@ -88,12 +88,10 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   void Serialiser<specified::CustomProperty>::operator()(StringBuilder &builder,
-                                                         const SerialisationContext &context,
                                                          const specified::CustomProperty &value) noexcept
   {
     krys::SwitchOn(
-      value.Value,
-      [&](const Ref<VariableReference> &reference) { builder.Append(reference->CssText(context)); },
+      value.Value, [&](const Ref<VariableReference> &reference) { builder.Append(reference->CssText()); },
       [&](const Ref<VariableData> &data) { builder.Append(data->Serialise()); },
       [&](GlobalKeyword keyword) { builder.Append(ToLower(ToValueId(keyword))); });
   }

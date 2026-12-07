@@ -40,17 +40,13 @@ namespace krys::web::css
 
   enum class PropertyId : uint16;
 
-  struct SerialisationContext;
-
   /// @brief Serialises the shorthand `shorthandId` from its longhands in `properties`.
   /// @return The serialisation, or `null` if the longhands can't be represented by the shorthand.
-  KRYS_NODISCARD Maybe<CSSOMString> SerialiseShorthandValue(const SerialisationContext &context,
-                                                            const StyleProperties &properties,
+  KRYS_NODISCARD Maybe<CSSOMString> SerialiseShorthandValue(const StyleProperties &properties,
                                                             PropertyId shorthandId) noexcept;
 
   /// @brief Serialises the shorthand `shorthandId` from the computed values of its longhands.
   /// @return The serialisation, or an empty string if a longhand has no computed value.
-  KRYS_NODISCARD CSSOMString SerialiseShorthandValue(const SerialisationContext &context,
-                                                     const style::Extractor &extractor,
+  KRYS_NODISCARD CSSOMString SerialiseShorthandValue(const style::Extractor &extractor,
                                                      PropertyId shorthandId) noexcept;
 }

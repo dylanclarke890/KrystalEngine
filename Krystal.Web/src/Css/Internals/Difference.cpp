@@ -1052,9 +1052,8 @@ namespace krys::web::style
           else if (auto propertyId = css::PropertyIdFromName(name.View());
                    propertyId != css::PropertyId::Invalid)
           {
-            const auto &context = css::DefaultSerialisationContext();
-            if (extractor.PropertyValueSerialisationInStyle(a, propertyId, context)
-                != extractor.PropertyValueSerialisationInStyle(b, propertyId, context))
+            if (extractor.PropertyValueSerialisationInStyle(a, propertyId)
+                != extractor.PropertyValueSerialisationInStyle(b, propertyId))
             {
               return true;
             }

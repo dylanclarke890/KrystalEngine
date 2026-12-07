@@ -96,8 +96,7 @@ namespace krys::web
     template <>
     struct Serialiser<css::computed::EasingFunction>
     {
-      void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
-                      const css::computed::EasingFunction &) noexcept;
+      void operator()(StringBuilder &, const RenderStyle &, const css::computed::EasingFunction &) noexcept;
     };
   }
 }

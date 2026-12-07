@@ -105,11 +105,10 @@ namespace krys::web::css::tests
     CHECK(RuleText(style).starts_with("a {\n  @media screen {"));
   }
 
-  TEST_CASE("CSSGroupingRule: cssText with a serialisation context", "[CSS][CSSOM][CSSGroupingRule]")
+  TEST_CASE("CSSGroupingRule: cssText", "[CSS][CSSOM][CSSGroupingRule]")
   {
     auto sheet = SheetFromText(u8"@media screen { a { } b { } }");
     auto &media = RuleAt<CSSMediaRule>(*sheet, 0);
-    CHECK(ToNarrow(static_cast<CSSRule &>(media).CssText(DefaultSerialisationContext()))
-          == "@media screen {\n  a { }\n  b { }\n}");
+    CHECK(ToNarrow(static_cast<CSSRule &>(media).CssText()) == "@media screen {\n  a { }\n  b { }\n}");
   }
 }

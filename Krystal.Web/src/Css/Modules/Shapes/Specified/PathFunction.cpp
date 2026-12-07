@@ -31,14 +31,13 @@
 
 namespace krys::web::css
 {
-  void Serialiser<specified::Path>::operator()(StringBuilder &builder, const SerialisationContext &context,
-                                               const specified::Path &value) noexcept
+  void Serialiser<specified::Path>::operator()(StringBuilder &builder, const specified::Path &value) noexcept
   {
     // <path()> = path( <'fill-rule'>? , <string> )
 
     if (value.FillRule && !std::holds_alternative<keywords::Nonzero>(*value.FillRule))
     {
-      Serialise(builder, context, *value.FillRule);
+      Serialise(builder, *value.FillRule);
       builder.Append(u8", ");
     }
 

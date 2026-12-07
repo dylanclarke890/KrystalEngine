@@ -67,15 +67,13 @@ namespace krys::web::style
   template <>
   struct Serialiser<css::computed::TransformFunction>
   {
-    void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
-                    const css::computed::TransformFunction &) noexcept;
+    void operator()(StringBuilder &, const RenderStyle &, const css::computed::TransformFunction &) noexcept;
   };
 
   template <>
   struct Serialiser<TransformationMatrix>
   {
-    void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
-                    const TransformationMatrix &) noexcept;
+    void operator()(StringBuilder &, const RenderStyle &, const TransformationMatrix &) noexcept;
   };
 
   // MARK: - Blending

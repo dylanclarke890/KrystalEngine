@@ -4,7 +4,6 @@
 #include "Krystal.Web.Tests/Css/CalcTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/Calc/Value.hpp"
 #include "Krystal.Web/Css/Modules/Values/Internals/NoConversionDataRequiredTag.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Internals/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Modules/Values/NumericCategory.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/SymbolTable.hpp"
@@ -66,7 +65,7 @@ namespace krys::web::css::specified::calc::tests
              Type::CreateLength());
     auto simplified = length->CopySimplified(NoConversionDataRequiredTag {});
     CHECK(simplified.get() != length.get());
-    CHECK(simplified->CssText(DefaultSerialisationContext()) == u8"calc(100px)");
+    CHECK(simplified->CssText() == u8"calc(100px)");
 
     // A value that is already simplified is shared rather than copied.
     auto again = simplified->CopySimplified(NoConversionDataRequiredTag {});
@@ -77,9 +76,7 @@ namespace krys::web::css::specified::calc::tests
     auto symbol =
       Create(css::Category::Number, All, CreateChild(Symbol {.Id = ValueId::Alpha, .Unit = UnitType::Number}),
              Type::CreateNumber());
-    CHECK(
-      symbol->CopySimplified(NoConversionDataRequiredTag {}, symbols)->CssText(DefaultSerialisationContext())
-      == u8"calc(0.25)");
+    CHECK(symbol->CopySimplified(NoConversionDataRequiredTag {}, symbols)->CssText() == u8"calc(0.25)");
   }
 
   TEST_CASE("Value(CreateCalculationValue)", "[CSS][Calc][Value]")

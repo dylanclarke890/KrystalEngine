@@ -31,7 +31,7 @@ namespace krys::web::css
 {
   // MARK: - Serialise
 
-  void Serialiser<specified::HexColor>::operator()(StringBuilder &builder, const SerialisationContext &,
+  void Serialiser<specified::HexColor>::operator()(StringBuilder &builder,
                                                    const specified::HexColor &value) noexcept
   {
     builder.Append(SerialisationForCss(Colour {value.Value}));

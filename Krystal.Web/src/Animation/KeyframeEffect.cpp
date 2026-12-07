@@ -57,7 +57,6 @@
 #include "Krystal.Web/Css/Modules/Transforms/TransformResolver.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnitValue.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Interpolation/Interpolation.hpp"
 #include "Krystal.Web/Css/Modules/WillChange/Computed/WillChange.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
@@ -1081,7 +1080,7 @@ namespace krys::web
           }
           if (auto property = parsedKeyframe.Style->GetProperty(cssPropertyId))
           {
-            stringValue = property->CssText(css::DefaultSerialisationContext());
+            stringValue = property->CssText();
           }
         }
         computedKeyframe.Easing = style::CssText(*TimingFunctionForKeyframeAtIndex(i));
@@ -1276,8 +1275,7 @@ namespace krys::web
         if (styleString.empty())
         {
           styleString = computedStyleExtractor.PropertyValueSerialisationInStyle(
-            style, cssPropertyId, css::DefaultSerialisationContext(), nullptr,
-            style::ExtractorState::PropertyValueType::Computed);
+            style, cssPropertyId, nullptr, style::ExtractorState::PropertyValueType::Computed);
         }
         computedKeyframe.StyleStrings.insert_or_assign(cssPropertyId, styleString);
       };
@@ -1307,8 +1305,7 @@ namespace krys::web
         }
         if (styleString.empty())
         {
-          styleString = computedStyleExtractor.CustomPropertyValueSerialisationInStyle(
-            style, customProperty, css::DefaultSerialisationContext());
+          styleString = computedStyleExtractor.CustomPropertyValueSerialisationInStyle(style, customProperty);
         }
         computedKeyframe.CustomStyleStrings.insert_or_assign(customProperty, styleString);
       };

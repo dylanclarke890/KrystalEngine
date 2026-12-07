@@ -68,8 +68,7 @@ namespace krys::web::css
   template <>
   struct Serialiser<specified::ColorScheme>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::ColorScheme &value) noexcept;
+    void operator()(StringBuilder &builder, const specified::ColorScheme &value) noexcept;
   };
 
   // Instantiated in ColorScheme.cpp.

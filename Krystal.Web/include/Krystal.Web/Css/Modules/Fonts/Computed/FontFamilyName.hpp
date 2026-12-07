@@ -51,7 +51,6 @@ namespace krys::web::style
   template <>
   struct Serialiser<css::computed::FontFamilyName>
   {
-    void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
-                    const css::computed::FontFamilyName &) noexcept;
+    void operator()(StringBuilder &, const RenderStyle &, const css::computed::FontFamilyName &) noexcept;
   };
 }

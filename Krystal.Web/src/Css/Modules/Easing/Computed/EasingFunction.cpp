@@ -233,11 +233,11 @@ namespace krys::web::style
 
   // MARK: - Serialization
 
-  void Serialiser<css::computed::EasingFunction>::operator()(
-    StringBuilder &builder, const css::SerialisationContext &context, const RenderStyle &style,
-    const css::computed::EasingFunction &value) noexcept
+  void
+    Serialiser<css::computed::EasingFunction>::operator()(StringBuilder &builder, const RenderStyle &style,
+                                                          const css::computed::EasingFunction &value) noexcept
   {
     // FIXME: Optimize by avoiding CSSEasingFunction conversion.
-    css::Serialise(builder, context, ToCSSEasingFunction(value, style));
+    css::Serialise(builder, ToCSSEasingFunction(value, style));
   }
 }

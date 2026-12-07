@@ -56,8 +56,7 @@ namespace krys::web::css
   template <>
   struct Serialiser<specified::GridLineNames>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::GridLineNames &value) noexcept;
+    void operator()(StringBuilder &builder, const specified::GridLineNames &value) noexcept;
   };
 }
 

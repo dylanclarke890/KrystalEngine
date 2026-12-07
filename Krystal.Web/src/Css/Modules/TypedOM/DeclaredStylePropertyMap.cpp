@@ -30,7 +30,6 @@
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StylePropertiesInlines.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableReference.hpp"
 
@@ -129,9 +128,8 @@ namespace krys::web
     CSSStyleSheet::RuleMutationScope mutationScope(_ownerRule.get());
     auto *styleRule = GetStyleRule();
     bool didFailParsing = false;
-    std::ignore = styleRule->MutableProperties().SetProperty(
-      property.Id(), property.CssText(css::DefaultSerialisationContext()), css::IsImportant::No,
-      &didFailParsing);
+    std::ignore = styleRule->MutableProperties().SetProperty(property.Id(), property.CssText(),
+                                                             css::IsImportant::No, &didFailParsing);
     return !didFailParsing;
   }
 

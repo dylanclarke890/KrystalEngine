@@ -118,13 +118,13 @@ namespace krys::web::style
   }
 
   // MARK: - Serialization
-  void Serialiser<css::computed::FontSizeAdjust>::operator()(
-    StringBuilder &builder, const css::SerialisationContext &context, const RenderStyle &style,
-    const css::computed::FontSizeAdjust &value) noexcept
+  void
+    Serialiser<css::computed::FontSizeAdjust>::operator()(StringBuilder &builder, const RenderStyle &style,
+                                                          const css::computed::FontSizeAdjust &value) noexcept
   {
     if (value.IsNone())
     {
-      Serialise(builder, context, style, css::keywords::None {});
+      Serialise(builder, style, css::keywords::None {});
       return;
     }
 
@@ -133,17 +133,17 @@ namespace krys::web::style
 
     if (!metricValue)
     {
-      Serialise(builder, context, style, css::keywords::None {});
+      Serialise(builder, style, css::keywords::None {});
       return;
     }
 
     if (metric == DefaultMetric)
     {
-      Serialise(builder, context, style, css::computed::FontSizeAdjust::Number {*metricValue});
+      Serialise(builder, style, css::computed::FontSizeAdjust::Number {*metricValue});
       return;
     }
 
-    Serialise(builder, context, style,
+    Serialise(builder, style,
               css::SpaceSeparatedTuple {metric, css::computed::FontSizeAdjust::Number {*metricValue}});
   }
 

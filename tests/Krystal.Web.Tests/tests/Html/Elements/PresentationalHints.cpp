@@ -33,8 +33,7 @@ namespace krys::web::html::tests
 
       KRYS_NODISCARD static std::string Text(const css::StyleProperties *style) noexcept
       {
-        return style ? css::tests::ToNarrow(style->AsText(css::DefaultSerialisationContext()))
-                     : std::string {};
+        return style ? css::tests::ToNarrow(style->AsText()) : std::string {};
       }
 
       KRYS_NODISCARD std::string Hints(utf8_string markup, DOMStringView id = u8"e") noexcept

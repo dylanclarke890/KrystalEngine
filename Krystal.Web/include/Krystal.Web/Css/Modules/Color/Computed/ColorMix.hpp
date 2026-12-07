@@ -65,11 +65,9 @@ namespace krys::web::css::computed
 
   KRYS_NODISCARD bool ContainsCurrentColor(const ColorMix &colorMix) noexcept;
 
-  void SerialisationForCSSTokenization(StringBuilder &builder, const css::SerialisationContext &context,
-                                       const ColorMix &colorMix) noexcept;
+  void SerialisationForCSSTokenization(StringBuilder &builder, const ColorMix &colorMix) noexcept;
 
-  KRYS_NODISCARD CSSOMString SerialisationForCSSTokenization(const css::SerialisationContext &context,
-                                                             const ColorMix &colorMix) noexcept;
+  KRYS_NODISCARD CSSOMString SerialisationForCSSTokenization(const ColorMix &colorMix) noexcept;
 }
 
 namespace krys::web::style

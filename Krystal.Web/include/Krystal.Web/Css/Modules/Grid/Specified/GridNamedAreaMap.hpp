@@ -62,8 +62,7 @@ namespace krys::web::css
   template <>
   struct Serialiser<specified::GridNamedAreaMap>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::GridNamedAreaMap &value) noexcept;
+    void operator()(StringBuilder &builder, const specified::GridNamedAreaMap &value) noexcept;
   };
 
   /// @brief Area names hold no `Value`s.

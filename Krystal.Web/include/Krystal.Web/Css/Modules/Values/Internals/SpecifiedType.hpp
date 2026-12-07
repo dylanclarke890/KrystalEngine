@@ -1,7 +1,6 @@
 ﻿#pragma once
 
 #include "Krystal.Web/Css/Modules/Values/Internals/Aggregates.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Internals/SpecifiedKeyword.hpp"
 #include "Krystal.Web/Css/Modules/Values/Internals/SpecifiedStorage.hpp"
 #include "Krystal.Web/Css/Modules/Values/Internals/Types.hpp"
@@ -106,10 +105,9 @@ namespace krys::web::css
   }
 
   template <typename T>
-  CSSOMString SpecifiedType<T>::CssText(const std::byte *payload,
-                                        const SerialisationContext &context) noexcept
+  CSSOMString SpecifiedType<T>::CssText(const std::byte *payload) noexcept
   {
-    return Serialise(context, Of(payload));
+    return Serialise(Of(payload));
   }
 
   template <typename T>

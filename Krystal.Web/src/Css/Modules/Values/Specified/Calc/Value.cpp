@@ -136,11 +136,10 @@ namespace krys::web::css::specified::calc
     calc::CollectComputedStyleDependencies(_tree, dependencies);
   }
 
-  CSSOMString Value::CssText(const SerialisationContext &context) const noexcept
+  CSSOMString Value::CssText() const noexcept
   {
     const auto options = SerialisationOptions {
       .Range = _range,
-      .SerialisationContext = context,
     };
     return SerialisationForCss(_tree, options);
   }

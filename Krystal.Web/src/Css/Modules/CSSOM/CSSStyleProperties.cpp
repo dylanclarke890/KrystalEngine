@@ -36,7 +36,6 @@
 #include "Krystal.Web/Css/Modules/CSSOM/StyleAttributeMutationScope.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StyleSheetContents.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/StyledElement.hpp"
@@ -282,7 +281,7 @@ namespace krys::web
 
   CSSOMString PropertySetCSSStyleProperties::CssText() const noexcept
   {
-    return _propertySet->AsText(css::DefaultSerialisationContext());
+    return _propertySet->AsText();
   }
 
   ExceptionOr<void> PropertySetCSSStyleProperties::SetCssText(const CSSOMString &text) noexcept

@@ -29,26 +29,22 @@
 
 namespace krys::web::css
 {
-  void SerialiseCustomIdentifier(StringBuilder &builder, const SerialisationContext &,
-                                 const CustomIdentifier &value) noexcept
+  void SerialiseCustomIdentifier(StringBuilder &builder, const CustomIdentifier &value) noexcept
   {
     SerialiseIdentifier(value.Value.ToString(), builder);
   }
 
-  void SerialisePropertyIdentifier(StringBuilder &builder, const SerialisationContext &,
-                                   const PropertyIdentifier &value) noexcept
+  void SerialisePropertyIdentifier(StringBuilder &builder, const PropertyIdentifier &value) noexcept
   {
     builder.Append(ToString(value.Value));
   }
 
-  void SerialiseString(StringBuilder &builder, const SerialisationContext &,
-                       const CSSOMStringAtom &value) noexcept
+  void SerialiseString(StringBuilder &builder, const CSSOMStringAtom &value) noexcept
   {
     css::SerialiseString(value.ToString(), builder);
   }
 
-  void SerialiseString(StringBuilder &builder, const SerialisationContext &,
-                       const CSSOMString &value) noexcept
+  void SerialiseString(StringBuilder &builder, const CSSOMString &value) noexcept
   {
     css::SerialiseString(value, builder);
   }

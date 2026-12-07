@@ -29,7 +29,7 @@
 
 namespace krys::web::css
 {
-  void Serialiser<specified::UnicodeRange>::operator()(StringBuilder &builder, const SerialisationContext &,
+  void Serialiser<specified::UnicodeRange>::operator()(StringBuilder &builder,
                                                        const specified::UnicodeRange &value) noexcept
   {
     builder.Append(u8"U+", Hex(value.From, HexConversionMode::Lowercase));

@@ -2,7 +2,6 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/Computed/AnchorSizeDimension.hpp"
 #include "Krystal.Web/Css/Modules/Values/Internals/ComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/NumericCategory.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/RandomCachingKeyMap.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/TreeComputedStyleDependencies.hpp"
@@ -259,7 +258,7 @@ namespace krys::web::css::specified::calc::tests
     CHECK_FALSE(
       value->Equals(*calc::Value::Create(Category::Length, All, CreateTree(Px(1.0), Type::CreateLength()))));
     // Sum children are sorted by unit name.
-    CHECK(value->CssText(DefaultSerialisationContext()) == u8"calc(2em + 1px)");
+    CHECK(value->CssText() == u8"calc(2em + 1px)");
 
     ComputedStyleDependencies dependencies;
     value->CollectComputedStyleDependencies(dependencies);

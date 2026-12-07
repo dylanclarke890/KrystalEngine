@@ -115,8 +115,7 @@ namespace krys::web::style
   template <>
   struct Serialiser<css::computed::TextShadowList>
   {
-    void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
-                    const css::computed::TextShadowList &) noexcept;
+    void operator()(StringBuilder &, const RenderStyle &, const css::computed::TextShadowList &) noexcept;
   };
 
   // MARK: - Blending

@@ -174,8 +174,7 @@ namespace krys::web::css
   template <>
   struct Serialiser<specified::ImageUrl>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::ImageUrl &value) noexcept;
+    void operator()(StringBuilder &builder, const specified::ImageUrl &value) noexcept;
   };
 
   /// @brief Depends on no computed style.

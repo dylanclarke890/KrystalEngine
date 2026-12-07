@@ -32,7 +32,6 @@
 #include "Krystal.Web/Css/Modules/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
@@ -57,22 +56,19 @@ namespace krys::web::style
       [&](const ValueList &value) { return value == std::get<ValueList>(other._value); });
   }
 
-  CSSOMString CustomProperty::PropertyValueSerialisation(const css::SerialisationContext &context,
-                                                         const RenderStyle &style) const noexcept
+  CSSOMString CustomProperty::PropertyValueSerialisation(const RenderStyle &style) const noexcept
   {
     StringBuilder builder;
-    PropertyValueSerialisation(builder, context, style);
+    PropertyValueSerialisation(builder, style);
     return krys::move(builder).ToString();
   }
 
   void CustomProperty::PropertyValueSerialisation(StringBuilder &builder,
-                                                  const css::SerialisationContext &context,
                                                   const RenderStyle &style) const noexcept
   {
     auto serialiseValue = [&](const Value &value)
     {
-      krys::SwitchOn(value, [&](const auto &alternative)
-                     { style::Serialise(builder, context, style, alternative); });
+      krys::SwitchOn(value, [&](const auto &alternative) { style::Serialise(builder, style, alternative); });
     };
 
     krys::SwitchOn(
@@ -99,16 +95,14 @@ namespace krys::web::style
   }
 
   CSSOMString
-    CustomProperty::PropertyValueSerialisationForTokenization(const css::SerialisationContext &context,
-                                                              const RenderStyle &style) const noexcept
+    CustomProperty::PropertyValueSerialisationForTokenization(const RenderStyle &style) const noexcept
   {
     StringBuilder builder;
-    PropertyValueSerialisationForTokenization(builder, context, style);
+    PropertyValueSerialisationForTokenization(builder, style);
     return krys::move(builder).ToString();
   }
 
   void CustomProperty::PropertyValueSerialisationForTokenization(StringBuilder &builder,
-                                                                 const css::SerialisationContext &context,
                                                                  const RenderStyle &style) const noexcept
   {
     // `PropertyValueSerialisationForTokenization` differs from `PropertyValueSerialisation` only in how it
@@ -123,8 +117,8 @@ namespace krys::web::style
     {
       krys::SwitchOn(
         value, [&](const css::computed::Color &color)
-        { css::computed::SerialisationForCSSTokenization(builder, context, color); },
-        [&](const auto &alternative) { style::Serialise(builder, context, style, alternative); });
+        { css::computed::SerialisationForCSSTokenization(builder, color); },
+        [&](const auto &alternative) { style::Serialise(builder, style, alternative); });
     };
 
     krys::SwitchOn(
@@ -159,8 +153,8 @@ namespace krys::web::style
       {
         if (!_cachedTokens)
         {
-          css::InputStream input {PropertyValueSerialisationForTokenization(
-            css::DefaultSerialisationContext(), RenderStyle::DefaultStyleSingleton())};
+          css::InputStream input {
+            PropertyValueSerialisationForTokenization(RenderStyle::DefaultStyleSingleton())};
           css::Tokenizer tokenizer {input};
           std::ignore = tokenizer.PumpTokenizer();
           _cachedTokens = css::VariableData::Create(tokenizer.Tokens());

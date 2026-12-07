@@ -1,6 +1,5 @@
 ﻿#include "Krystal.Web/Css/Modules/Values/Specified/Ratio.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
 
 namespace krys::web::css::tests
@@ -24,11 +23,9 @@ namespace krys::web::css::tests
 
   TEST_CASE("Ratio(Serialise)", "[CSS][Primitives][Ratio]")
   {
-    const auto &context = DefaultSerialisationContext();
-
-    CHECK(Serialise(context, css::specified::Ratio {16_css_number, 9_css_number}) == u8"16 / 9");
-    CHECK(Serialise(context, css::specified::Ratio {1.5_css_number, 0.5_css_number}) == u8"1.5 / 0.5");
+    CHECK(Serialise(css::specified::Ratio {16_css_number, 9_css_number}) == u8"16 / 9");
+    CHECK(Serialise(css::specified::Ratio {1.5_css_number, 0.5_css_number}) == u8"1.5 / 0.5");
     // The denominator is always serialised, even when it was omitted.
-    CHECK(Serialise(context, css::specified::Ratio {2_css_number}) == u8"2 / 1");
+    CHECK(Serialise(css::specified::Ratio {2_css_number}) == u8"2 / 1");
   }
 }

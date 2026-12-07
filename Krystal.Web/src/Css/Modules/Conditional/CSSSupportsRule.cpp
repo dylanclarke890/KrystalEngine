@@ -52,14 +52,6 @@ namespace krys::web
     return krys::move(builder).ToString();
   }
 
-  CSSOMString CSSSupportsRule::CssText(const css::SerialisationContext &context) const noexcept
-  {
-    StringBuilder builder;
-    builder.Append(u8"@supports ", ConditionText());
-    AppendCSSTextWithReplacementUrlsForItems(builder, context);
-    return krys::move(builder).ToString();
-  }
-
   CSSOMString CSSSupportsRule::ConditionText() const noexcept
   {
     return Downcast<css::SupportsRule>(GetGroupRule()).ConditionText();

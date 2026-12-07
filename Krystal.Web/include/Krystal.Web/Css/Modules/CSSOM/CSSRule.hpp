@@ -21,7 +21,6 @@ namespace krys::web::css
 {
   struct ParserContext;
   class Rule;
-  struct SerialisationContext;
   class StyleRule;
   class StyleRuleWithNesting;
 }
@@ -83,12 +82,6 @@ namespace krys::web
     KRYS_NODISCARD virtual bool IsGroupingRule() const noexcept
     {
       return false;
-    }
-
-    /// @brief The rule serialised in @p context, which can replace the URLs in it.
-    KRYS_NODISCARD virtual CSSOMString CssText(const css::SerialisationContext &) const noexcept
-    {
-      return CssText();
     }
 
     /// @brief Points the wrapper at @p rule, the copy of its rule made when its style sheet's contents were

@@ -70,12 +70,11 @@ namespace krys::web::style
 
   // MARK: - Serialization
   void Serialiser<css::computed::GridTemplateAreas>::operator()(
-    StringBuilder &builder, const css::SerialisationContext &context, const RenderStyle &style,
-    const css::computed::GridTemplateAreas &value) noexcept
+    StringBuilder &builder, const RenderStyle &style, const css::computed::GridTemplateAreas &value) noexcept
   {
     krys::SwitchOn(
-      value, [&](const css::keywords::None &keyword) { Serialise(builder, context, style, keyword); },
-      [&](const css::computed::GridNamedAreaMap &map) { Serialise(builder, context, style, map); });
+      value, [&](const css::keywords::None &keyword) { Serialise(builder, style, keyword); },
+      [&](const css::computed::GridNamedAreaMap &map) { Serialise(builder, style, map); });
   }
 }
 

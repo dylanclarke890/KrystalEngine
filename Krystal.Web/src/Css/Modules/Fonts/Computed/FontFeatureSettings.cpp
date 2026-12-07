@@ -55,12 +55,12 @@ namespace krys::web::style
 
   // MARK: - Serialization
   void Serialiser<css::computed::FontFeatureSettings>::operator()(
-    StringBuilder &builder, const css::SerialisationContext &context, const RenderStyle &style,
+    StringBuilder &builder, const RenderStyle &style,
     const css::computed::FontFeatureSettings &value) noexcept
   {
     if (value.Platform().empty())
     {
-      Serialise(builder, context, style, css::keywords::Normal {});
+      Serialise(builder, style, css::keywords::Normal {});
       return;
     }
 
@@ -72,11 +72,11 @@ namespace krys::web::style
         builder.Append(u8", ");
       }
       first = false;
-      Serialise(builder, context, style, css::computed::FontOpentypeTag {setting.Tag()});
+      Serialise(builder, style, css::computed::FontOpentypeTag {setting.Tag()});
       if (setting.Value() != 1)
       {
         builder.Append(u8' ');
-        Serialise(builder, context, style, css::computed::FontFeatureSettings::Value {setting.Value()});
+        Serialise(builder, style, css::computed::FontFeatureSettings::Value {setting.Value()});
       }
     }
   }

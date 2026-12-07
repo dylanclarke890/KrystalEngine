@@ -29,7 +29,6 @@
 #include "Krystal.Web/Css/Modules/AnchorPosition/CSSPositionTryDescriptors.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 
 namespace krys::web
 {
@@ -51,8 +50,7 @@ namespace krys::web
     StringBuilder builder;
     builder.Append(u8"@position-try ", Name().View(), u8" {");
 
-    if (auto declarations = _positionTryRule->Properties().AsText(css::DefaultSerialisationContext());
-        !declarations.empty())
+    if (auto declarations = _positionTryRule->Properties().AsText(); !declarations.empty())
     {
       builder.Append(u8" ", declarations, u8' ');
     }

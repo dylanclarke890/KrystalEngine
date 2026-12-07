@@ -136,7 +136,6 @@ namespace krys::web::css
   }
 
   void Serialiser<specified::GridNamedAreaMap>::operator()(StringBuilder &builder,
-                                                           const SerialisationContext &,
                                                            const specified::GridNamedAreaMap &value) noexcept
   {
     for (size_t row = 0; row < value.RowCount; ++row)

@@ -45,7 +45,6 @@ namespace krys::web
 namespace krys::web::css
 {
   class MutableStyleProperties;
-  struct SerialisationContext;
   class Property;
 }
 
@@ -80,14 +79,13 @@ namespace krys::web::style
 
     /// @brief Extract a serialised value for the specified property.
     KRYS_NODISCARD CSSOMString PropertyValueSerialisation(
-      css::PropertyId, const css::SerialisationContext &, UpdateLayout = UpdateLayout::Yes,
+      css::PropertyId, UpdateLayout = UpdateLayout::Yes,
       ExtractorState::PropertyValueType = ExtractorState::PropertyValueType::Resolved) const noexcept;
 
     /// @brief Extract a serialised value for the specified property using the provided RenderStyle and
     /// RenderElement.
     KRYS_NODISCARD CSSOMString PropertyValueSerialisationInStyle(
-      const RenderStyle &, css::PropertyId, const css::SerialisationContext &,
-      const RenderElement * = nullptr,
+      const RenderStyle &, css::PropertyId, const RenderElement * = nullptr,
       ExtractorState::PropertyValueType = ExtractorState::PropertyValueType::Resolved) const noexcept;
 
     /// @brief The style that has the element's custom properties, which @p ownedStyle may be made to hold, or
@@ -96,13 +94,13 @@ namespace krys::web::style
       ComputeStyleForCustomProperty(UniquePtr<RenderStyle> &ownedStyle) const noexcept;
 
     /// @brief Extract a serialised value for the specified custom property.
-    KRYS_NODISCARD CSSOMString CustomPropertyValueSerialisation(
-      const CSSOMStringAtom &propertyName, const css::SerialisationContext &) const noexcept;
+    KRYS_NODISCARD CSSOMString
+      CustomPropertyValueSerialisation(const CSSOMStringAtom &propertyName) const noexcept;
 
     /// @brief Extract a serialised value for the specified custom property using the provided RenderStyle.
     KRYS_NODISCARD static CSSOMString
-      CustomPropertyValueSerialisationInStyle(const RenderStyle &, const CSSOMStringAtom &propertyName,
-                                              const css::SerialisationContext &) noexcept;
+      CustomPropertyValueSerialisationInStyle(const RenderStyle &,
+                                              const CSSOMStringAtom &propertyName) noexcept;
 
     // Helper methods for HTML editing.
     KRYS_NODISCARD Ref<css::MutableStyleProperties>

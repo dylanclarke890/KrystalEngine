@@ -6,7 +6,6 @@
 #include "Krystal.Web/Css/Modules/UI/InternalAutoBase.hpp"
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Modules/Values/Internals/ComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Modules/Variables/PendingSubstitution.hpp"
 #include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
@@ -239,7 +238,7 @@ namespace krys::web::css
     *this = krys::move(joined);
   }
 
-  CSSOMString Property::CssText(const SerialisationContext &context) const noexcept
+  CSSOMString Property::CssText() const noexcept
   {
     switch (_content)
     {
@@ -247,11 +246,11 @@ namespace krys::web::css
       case Content::GlobalKeyword:
       case Content::SystemFont:          return CSSOMString(ToString(Keyword()));
       case Content::ImplicitInitial:     return CSSOMString(InitialValueTextForLonghand(_id));
-      case Content::Specified:           return Operations().CssText(Specified(), context);
-      case Content::VariableReference:   return Pointer<css::VariableReference>()->CssText(context);
+      case Content::Specified:           return Operations().CssText(Specified());
+      case Content::VariableReference:   return Pointer<css::VariableReference>()->CssText();
       // The value is the shorthand's to serialise.
       case Content::PendingSubstitution: return {};
-      case Content::InternalAutoBase:    return Pointer<css::InternalAutoBase>()->CssText(context);
+      case Content::InternalAutoBase:    return Pointer<css::InternalAutoBase>()->CssText();
     }
     krys_unreachable();
   }
@@ -311,7 +310,7 @@ namespace krys::web::css
           return false;
         }
         // Equal values have the same serialisation.
-        seed = CombineFastHashes(seed, CssText(DefaultSerialisationContext()));
+        seed = CombineFastHashes(seed, CssText());
         return true;
       }
       default: return false;

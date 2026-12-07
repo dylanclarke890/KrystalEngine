@@ -113,11 +113,9 @@ namespace krys::web
 
       KRYS_NODISCARD bool operator==(const CustomProperty &) const noexcept;
 
-      KRYS_NODISCARD CSSOMString PropertyValueSerialisation(const css::SerialisationContext &,
-                                                            const RenderStyle &) const noexcept;
+      KRYS_NODISCARD CSSOMString PropertyValueSerialisation(const RenderStyle &) const noexcept;
 
-      void PropertyValueSerialisation(StringBuilder &, const css::SerialisationContext &,
-                                      const RenderStyle &) const noexcept;
+      void PropertyValueSerialisation(StringBuilder &, const RenderStyle &) const noexcept;
 
     private:
       CustomProperty(CSSOMStringAtom name, Kind &&value) noexcept
@@ -125,11 +123,10 @@ namespace krys::web
       {
       }
 
-      KRYS_NODISCARD CSSOMString PropertyValueSerialisationForTokenization(
-        const css::SerialisationContext &, const RenderStyle &) const noexcept;
+      KRYS_NODISCARD CSSOMString
+        PropertyValueSerialisationForTokenization(const RenderStyle &) const noexcept;
 
-      void PropertyValueSerialisationForTokenization(StringBuilder &, const css::SerialisationContext &,
-                                                     const RenderStyle &) const noexcept;
+      void PropertyValueSerialisationForTokenization(StringBuilder &, const RenderStyle &) const noexcept;
     };
 
     inline Ref<const CustomProperty>

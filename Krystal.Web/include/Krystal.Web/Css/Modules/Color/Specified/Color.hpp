@@ -250,8 +250,7 @@ namespace krys::web::css
   template <>
   struct Serialiser<specified::Color>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::Color &value) noexcept;
+    void operator()(StringBuilder &builder, const specified::Color &value) noexcept;
   };
 
   template <>

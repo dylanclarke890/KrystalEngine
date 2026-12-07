@@ -236,7 +236,7 @@ namespace krys::web::css::tests
 
     auto serialised = [&](const style::CustomProperty &property)
     {
-      auto text = property.PropertyValueSerialisation(DefaultSerialisationContext(), Style);
+      auto text = property.PropertyValueSerialisation(Style);
       return ToNarrow(text);
     };
 

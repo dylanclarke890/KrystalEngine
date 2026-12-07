@@ -34,7 +34,6 @@
 #include "Krystal.Web/Css/Modules/Syntax/Token.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
@@ -156,7 +155,7 @@ namespace krys::web::css
 
     if (returnText)
     {
-      *returnText = PropertyAt(*index).CssText(DefaultSerialisationContext());
+      *returnText = PropertyAt(*index).CssText();
     }
 
     // A more efficient removal strategy would involve marking entries as empty

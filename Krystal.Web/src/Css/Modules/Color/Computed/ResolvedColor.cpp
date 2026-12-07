@@ -34,14 +34,12 @@ namespace krys::web::css::computed
 {
   // MARK: - Serialisation
 
-  void SerialisationForCSSTokenization(StringBuilder &builder, const css::SerialisationContext &,
-                                       const ResolvedColor &value) noexcept
+  void SerialisationForCSSTokenization(StringBuilder &builder, const ResolvedColor &value) noexcept
   {
     builder.Append(SerialisationForCss(value.Value));
   }
 
-  CSSOMString SerialisationForCSSTokenization(const css::SerialisationContext &,
-                                              const ResolvedColor &value) noexcept
+  CSSOMString SerialisationForCSSTokenization(const ResolvedColor &value) noexcept
   {
     return SerialisationForCss(value.Value);
   }

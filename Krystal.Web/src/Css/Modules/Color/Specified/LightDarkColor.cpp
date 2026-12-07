@@ -59,13 +59,12 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   void Serialiser<specified::LightDarkColor>::operator()(StringBuilder &builder,
-                                                         const SerialisationContext &context,
                                                          const specified::LightDarkColor &value) noexcept
   {
     builder.Append(u8"light-dark(");
-    Serialise(builder, context, value.LightColor);
+    Serialise(builder, value.LightColor);
     builder.Append(u8", ");
-    Serialise(builder, context, value.DarkColor);
+    Serialise(builder, value.DarkColor);
     builder.Append(u8')');
   }
 

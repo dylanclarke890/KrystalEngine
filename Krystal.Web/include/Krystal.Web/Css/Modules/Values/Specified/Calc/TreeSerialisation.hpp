@@ -29,11 +29,6 @@
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Modules/Values/Range.hpp"
 
-namespace krys::web::css
-{
-  struct SerialisationContext;
-}
-
 namespace krys::web::css::specified::calc
 {
   struct Child;
@@ -43,9 +38,6 @@ namespace krys::web::css::specified::calc
   {
     // `Range` represents the allowed numeric range for the calculated result.
     css::Range Range;
-
-    // `SerialisationContext` is the context used for CSS serialisation state.
-    const css::SerialisationContext &SerialisationContext;
   };
 
   // https://drafts.csswg.org/css-values-4/#serialize-a-math-function

@@ -56,8 +56,7 @@ namespace krys::web::css
   template <>
   struct Serialiser<specified::PositionAreaKeyword>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &,
-                    const specified::PositionAreaKeyword &value) noexcept
+    void operator()(StringBuilder &builder, const specified::PositionAreaKeyword &value) noexcept
     {
       builder.Append(ToString(value.Value));
     }

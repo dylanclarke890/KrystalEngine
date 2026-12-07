@@ -95,8 +95,7 @@ namespace krys::web::style
   template <>
   struct Serialiser<css::computed::ColorScheme>
   {
-    void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
-                    const css::computed::ColorScheme &) noexcept;
+    void operator()(StringBuilder &, const RenderStyle &, const css::computed::ColorScheme &) noexcept;
   };
 }
 

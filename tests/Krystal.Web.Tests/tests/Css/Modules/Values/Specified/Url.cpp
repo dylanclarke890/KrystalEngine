@@ -1,7 +1,6 @@
 ﻿#include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
 #include <string>
@@ -94,21 +93,19 @@ namespace krys::web::css::tests
 
   TEST_CASE("CSSURL(Serialise)", "[CSS][Primitives][URL]")
   {
-    const auto &context = DefaultSerialisationContext();
     auto url = *specified::CompleteUrl(u8"images/a b.png", ContextWithBase(u8"https://example.com/"));
 
     // The specified URL is serialised, as a string.
-    CHECK(S(Serialise(context, url)) == "url(\"images/a b.png\")");
-    CHECK(
-      S(Serialise(context, *specified::CompleteUrl(u8"say \"hi\"", ParserContext {ParserMode::HTMLStandard})))
-      == "url(\"say \\\"hi\\\"\")");
+    CHECK(S(Serialise(url)) == "url(\"images/a b.png\")");
+    CHECK(S(Serialise(*specified::CompleteUrl(u8"say \"hi\"", ParserContext {ParserMode::HTMLStandard})))
+          == "url(\"say \\\"hi\\\"\")");
 
     url.Modifiers.CrossOrigin =
       css::specified::UrlCrossOriginFunction {.Parameters = {keywords::UseCredentials {}}};
     url.Modifiers.Integrity = css::specified::UrlIntegrityFunction {.Parameters = u8"sha384-abc"};
     url.Modifiers.ReferrerPolicy =
       css::specified::UrlReferrerPolicyFunction {.Parameters = {keywords::NoReferrer {}}};
-    CHECK(S(Serialise(context, url))
+    CHECK(S(Serialise(url))
           == "url(\"images/a b.png\" cross-origin(use-credentials) integrity(\"sha384-abc\") "
              "referrer-policy(no-referrer))");
   }

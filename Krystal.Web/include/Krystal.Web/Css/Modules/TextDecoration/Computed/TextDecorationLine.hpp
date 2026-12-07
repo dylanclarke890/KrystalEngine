@@ -355,7 +355,7 @@ namespace krys::web::style
   template <>
   struct Serialiser<EnumSet<css::computed::TextDecorationLine::Flag>>
   {
-    void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
+    void operator()(StringBuilder &, const RenderStyle &,
                     const EnumSet<css::computed::TextDecorationLine::Flag> &) noexcept;
   };
 }

@@ -59,7 +59,6 @@ namespace krys::web::css
   struct NoConversionDataRequiredTag;
   struct PropertyParserOptions;
   struct PropertyParserState;
-  struct SerialisationContext;
 
   enum class Category : uint8;
   enum class UnitType : uint8;
@@ -145,7 +144,7 @@ namespace krys::web::css::specified::calc
 
     void CollectComputedStyleDependencies(ComputedStyleDependencies &) const noexcept;
 
-    KRYS_NODISCARD CSSOMString CssText(const SerialisationContext &) const noexcept;
+    KRYS_NODISCARD CSSOMString CssText() const noexcept;
 
     KRYS_NODISCARD bool Equals(const Value &) const noexcept;
 

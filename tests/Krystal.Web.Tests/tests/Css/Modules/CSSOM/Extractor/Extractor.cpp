@@ -15,15 +15,14 @@ namespace krys::web::style::tests
   {
     KRYS_NODISCARD std::string Computed(const Extractor &extractor, css::PropertyId property)
     {
-      return css::tests::ToNarrow(
-        extractor.PropertyValueSerialisation(property, css::DefaultSerialisationContext()));
+      return css::tests::ToNarrow(extractor.PropertyValueSerialisation(property));
     }
 
     KRYS_NODISCARD std::string ComputedValue(const Extractor &extractor, css::PropertyId property)
     {
       auto value = extractor.GetProperty(property);
       REQUIRE(value);
-      return css::tests::ToNarrow(value->CssText(css::DefaultSerialisationContext()));
+      return css::tests::ToNarrow(value->CssText());
     }
   }
 
@@ -69,7 +68,7 @@ namespace krys::web::style::tests
     CHECK(Computed(ea, css::PropertyId::Transform) == "none");
     CHECK(css::tests::ToNarrow(ea.GetProperty(css::PropertyId::Transform, Extractor::UpdateLayout::Yes,
                                               ExtractorState::PropertyValueType::Computed)
-                                 ->CssText(css::DefaultSerialisationContext()))
+                                 ->CssText())
           == "rotate(45deg)");
 
     CHECK(Computed(ea, css::PropertyId::CounterReset) != "none");
@@ -208,13 +207,9 @@ namespace krys::web::style::tests
     Extractor ea {&fixture.ById(u8"a")};
     Extractor eb {&fixture.ById(u8"b")};
 
-    CHECK(
-      css::tests::ToNarrow(ea.CustomPropertyValueSerialisation(u8"--x", css::DefaultSerialisationContext()))
-      == "1px  2px");
-    CHECK(
-      css::tests::ToNarrow(eb.CustomPropertyValueSerialisation(u8"--x", css::DefaultSerialisationContext()))
-      == "1px  2px");
-    CHECK(ea.CustomPropertyValueSerialisation(u8"--y", css::DefaultSerialisationContext()).empty());
+    CHECK(css::tests::ToNarrow(ea.CustomPropertyValueSerialisation(u8"--x")) == "1px  2px");
+    CHECK(css::tests::ToNarrow(eb.CustomPropertyValueSerialisation(u8"--x")) == "1px  2px");
+    CHECK(ea.CustomPropertyValueSerialisation(u8"--y").empty());
 
     auto copy = ea.CopyProperties();
     CHECK(css::tests::ToNarrow(copy->GetPropertyValue(css::PropertyId::Color)) == "rgb(1, 2, 3)");
@@ -312,7 +307,7 @@ namespace krys::web::style::tests
         CHECK(direct.empty());
         continue;
       }
-      CHECK(direct == css::tests::ToNarrow(value->CssText(css::DefaultSerialisationContext())));
+      CHECK(direct == css::tests::ToNarrow(value->CssText()));
     }
   }
 }

@@ -455,141 +455,121 @@ namespace krys::web::css
   template <>
   struct Serialiser<specified::ToPosition>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::ToPosition &) noexcept;
+    void operator()(StringBuilder &builder, const specified::ToPosition &) noexcept;
   };
 
   template <>
   struct Serialiser<specified::ByCoordinatePair>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::ByCoordinatePair &) noexcept;
+    void operator()(StringBuilder &builder, const specified::ByCoordinatePair &) noexcept;
   };
 
   template <>
   struct Serialiser<specified::RelativeControlPoint>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::RelativeControlPoint &) noexcept;
+    void operator()(StringBuilder &builder, const specified::RelativeControlPoint &) noexcept;
   };
 
   template <>
   struct Serialiser<specified::AbsoluteControlPoint>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::AbsoluteControlPoint &) noexcept;
+    void operator()(StringBuilder &builder, const specified::AbsoluteControlPoint &) noexcept;
   };
 
   template <>
   struct Serialiser<specified::MoveCommand>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::MoveCommand &) noexcept;
+    void operator()(StringBuilder &builder, const specified::MoveCommand &) noexcept;
   };
 
   template <>
   struct Serialiser<specified::LineCommand>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::LineCommand &) noexcept;
+    void operator()(StringBuilder &builder, const specified::LineCommand &) noexcept;
   };
 
   template <>
   struct Serialiser<specified::HLineCommand::To>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::HLineCommand::To &) noexcept;
+    void operator()(StringBuilder &builder, const specified::HLineCommand::To &) noexcept;
   };
 
   template <>
   struct Serialiser<specified::HLineCommand::By>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::HLineCommand::By &) noexcept;
+    void operator()(StringBuilder &builder, const specified::HLineCommand::By &) noexcept;
   };
 
   template <>
   struct Serialiser<specified::HLineCommand>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::HLineCommand &) noexcept;
+    void operator()(StringBuilder &builder, const specified::HLineCommand &) noexcept;
   };
 
   template <>
   struct Serialiser<specified::VLineCommand::To>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::VLineCommand::To &) noexcept;
+    void operator()(StringBuilder &builder, const specified::VLineCommand::To &) noexcept;
   };
 
   template <>
   struct Serialiser<specified::VLineCommand::By>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::VLineCommand::By &) noexcept;
+    void operator()(StringBuilder &builder, const specified::VLineCommand::By &) noexcept;
   };
 
   template <>
   struct Serialiser<specified::VLineCommand>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::VLineCommand &) noexcept;
+    void operator()(StringBuilder &builder, const specified::VLineCommand &) noexcept;
   };
 
   template <>
   struct Serialiser<specified::CurveCommand::To>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::CurveCommand::To &) noexcept;
+    void operator()(StringBuilder &builder, const specified::CurveCommand::To &) noexcept;
   };
 
   template <>
   struct Serialiser<specified::CurveCommand::By>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::CurveCommand::By &) noexcept;
+    void operator()(StringBuilder &builder, const specified::CurveCommand::By &) noexcept;
   };
 
   template <>
   struct Serialiser<specified::CurveCommand>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::CurveCommand &) noexcept;
+    void operator()(StringBuilder &builder, const specified::CurveCommand &) noexcept;
   };
 
   template <>
   struct Serialiser<specified::SmoothCommand::To>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::SmoothCommand::To &) noexcept;
+    void operator()(StringBuilder &builder, const specified::SmoothCommand::To &) noexcept;
   };
 
   template <>
   struct Serialiser<specified::SmoothCommand::By>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::SmoothCommand::By &) noexcept;
+    void operator()(StringBuilder &builder, const specified::SmoothCommand::By &) noexcept;
   };
 
   template <>
   struct Serialiser<specified::SmoothCommand>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::SmoothCommand &) noexcept;
+    void operator()(StringBuilder &builder, const specified::SmoothCommand &) noexcept;
   };
 
   template <>
   struct Serialiser<specified::ArcCommand>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::ArcCommand &) noexcept;
+    void operator()(StringBuilder &builder, const specified::ArcCommand &) noexcept;
   };
 
   template <>
   struct Serialiser<specified::Shape>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::Shape &) noexcept;
+    void operator()(StringBuilder &builder, const specified::Shape &) noexcept;
   };
 }
 

@@ -184,7 +184,7 @@ namespace krys::web::css::tests
       auto value = ParseTypedProperty(property, text);
       REQUIRE(value);
       CHECK(value->HasSpecified());
-      CHECK(ToNarrow(value->CssText(DefaultSerialisationContext())) == serialised);
+      CHECK(ToNarrow(value->CssText()) == serialised);
     }
   }
 

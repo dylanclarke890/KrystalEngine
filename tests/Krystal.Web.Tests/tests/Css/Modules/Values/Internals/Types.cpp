@@ -2,7 +2,6 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Symbol.hpp"
 
 namespace krys::web::css::tests
@@ -28,7 +27,7 @@ namespace krys::web::css::tests
 
     StringBuilder builder;
     builder.Append(u8"x: ");
-    Serialise(builder, DefaultSerialisationContext(), keywords::None {});
+    Serialise(builder, keywords::None {});
     CHECK(builder == u8"x: none");
   }
 

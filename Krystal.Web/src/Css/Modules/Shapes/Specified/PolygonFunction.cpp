@@ -28,7 +28,7 @@
 
 namespace krys::web::css
 {
-  void Serialiser<specified::Polygon>::operator()(StringBuilder &builder, const SerialisationContext &context,
+  void Serialiser<specified::Polygon>::operator()(StringBuilder &builder,
                                                   const specified::Polygon &value) noexcept
   {
     // <polygon()> = polygon( <'fill-rule'>? [ round <length> ]? ,
@@ -38,10 +38,10 @@ namespace krys::web::css
 
     if (value.FillRule && std::holds_alternative<keywords::Evenodd>(*value.FillRule))
     {
-      Serialise(builder, context, *value.FillRule);
+      Serialise(builder, *value.FillRule);
       builder.Append(u8", ");
     }
 
-    Serialise(builder, context, value.Vertices);
+    Serialise(builder, value.Vertices);
   }
 }

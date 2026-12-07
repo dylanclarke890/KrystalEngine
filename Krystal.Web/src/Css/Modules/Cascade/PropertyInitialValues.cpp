@@ -33,7 +33,6 @@
 #include "Krystal.Web/Css/Modules/Grid/Specified/GridTrackSizes.hpp"
 #include "Krystal.Web/Css/Modules/Motion/Specified/OffsetRotate.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Properties/InitialValues.hpp"
 
 namespace krys::web::css
@@ -70,7 +69,7 @@ namespace krys::web::css
       case PropertyId::InternalMaskPositionX:
       case PropertyId::InternalMaskPositionY:
       {
-        return property.CssText(DefaultSerialisationContext()) == InitialValueTextForLonghand(longhand);
+        return property.CssText() == InitialValueTextForLonghand(longhand);
       }
       case PropertyId::ViewTimelineInset:
       {

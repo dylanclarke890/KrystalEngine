@@ -30,7 +30,6 @@
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include <charconv>
 
 namespace krys::web::css
@@ -158,7 +157,7 @@ namespace krys::web::css
 
   CSSOMString KeyframeRule::CssText() const noexcept
   {
-    if (auto declarations = _properties->AsText(DefaultSerialisationContext()); !declarations.empty())
+    if (auto declarations = _properties->AsText(); !declarations.empty())
     {
       return KeyText() + u8" { " + declarations + u8" }";
     }

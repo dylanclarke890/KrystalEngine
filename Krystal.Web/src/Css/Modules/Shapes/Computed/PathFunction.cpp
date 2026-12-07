@@ -137,12 +137,11 @@ namespace krys::web::style
   }
 
   // MARK: - Serialization
-  void Serialiser<css::computed::Path>::operator()(StringBuilder &builder,
-                                                   const css::SerialisationContext &context,
-                                                   const RenderStyle &style, const css::computed::Path &value,
+  void Serialiser<css::computed::Path>::operator()(StringBuilder &builder, const RenderStyle &style,
+                                                   const css::computed::Path &value,
                                                    css::computed::PathConversion conversion) noexcept
   {
-    css::Serialise(builder, context, ConvertToCSS(value, style, conversion));
+    css::Serialise(builder, ConvertToCSS(value, style, conversion));
   }
 
   // MARK: - Path

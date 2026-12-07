@@ -61,7 +61,6 @@ namespace krys::web::css::specified::calc
       GroupingParenthesis Grouping = GroupingParenthesis::Include;
       calc::Stage Stage = calc::Stage::Specified;
       css::Range Range = css::All;
-      const css::SerialisationContext &SerialisationContext;
     };
 
     struct ParenthesisSaver
@@ -546,7 +545,7 @@ namespace krys::web::css::specified::calc
       {
         builder.Append(ToString(ValueId::Fixed));
         builder.Append(u8' ');
-        Serialise(builder, state.SerialisationContext, fixed.Value);
+        Serialise(builder, fixed.Value);
         builder.Append(u8", ");
       });
 
@@ -708,9 +707,9 @@ namespace krys::web::css::specified::calc
   }
 
   void SerialiseCalculationTree(StringBuilder &builder, const keywords::None &root,
-                                SerialisationState &state) noexcept
+                                SerialisationState &) noexcept
   {
-    Serialise(builder, state.SerialisationContext, root);
+    Serialise(builder, root);
   }
 
   template <Numeric Op>
@@ -919,7 +918,6 @@ namespace krys::web::css::specified::calc
     SerialisationState state {
       .Stage = tree.Stage,
       .Range = options.Range,
-      .SerialisationContext = options.SerialisationContext,
     };
     SerialiseMathFunction(builder, tree.Root, state);
   }
@@ -936,7 +934,6 @@ namespace krys::web::css::specified::calc
   {
     SerialisationState state {
       .Range = options.Range,
-      .SerialisationContext = options.SerialisationContext,
     };
     SerialiseCalculationTree(builder, child, state);
   }

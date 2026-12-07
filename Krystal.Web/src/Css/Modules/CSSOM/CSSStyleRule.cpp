@@ -14,7 +14,6 @@
 #include "Krystal.Web/Css/Modules/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/DeclaredStylePropertyMap.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 
 namespace krys::web
@@ -225,11 +224,6 @@ namespace krys::web
 
   CSSOMString CSSStyleRule::CssText() const noexcept
   {
-    return CssText(css::DefaultSerialisationContext());
-  }
-
-  CSSOMString CSSStyleRule::CssText(const css::SerialisationContext &context) const noexcept
-  {
     // 1. Let s initially be the result of performing serialize a group of selectors on the rule's associated
     //    selectors, followed by the string " {", i.e., a single SPACE (U+0020), followed by LEFT CURLY
     //    BRACKET (U+007B).
@@ -238,7 +232,7 @@ namespace krys::web
 
     // 2. Let decls be the result of performing serialize a CSS declaration block on the rule's associated
     //    declarations, or null if there are no such declarations.
-    auto declarations = _rule->Properties().AsText(context);
+    auto declarations = _rule->Properties().AsText();
 
     // 3. Let rules be the result of performing serialize a CSS rule on each rule in the rule's cssRules list,
     //    or null if there are no such rules.
@@ -274,7 +268,7 @@ namespace krys::web
     appendRule(declarations);
     for (uint32 index = 0; index < Length(); ++index)
     {
-      appendRule(Item(index)->CssText(context));
+      appendRule(Item(index)->CssText());
     }
 
     // 6c. Append a newline followed by RIGHT CURLY BRACKET (U+007D) to s.

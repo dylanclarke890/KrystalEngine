@@ -5,7 +5,6 @@
 #include "Krystal.Web/Css/Modules/Conditional/ContainerQueryParser.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StyleSheetContents.hpp"
 #include "Krystal.Web/Css/Modules/MediaQueries/MediaQueryParser.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 
 namespace krys::web::css::tests
 {
@@ -332,7 +331,7 @@ namespace krys::web::css::tests
         ParseDescriptors<specified::FontFaceDescriptors>(u8"font-family: foo; font-display: swap"));
       auto text = [](const FontFaceRule &fontFace)
       {
-        return ToNarrow(fontFace.DescriptorsText(DefaultSerialisationContext()));
+        return ToNarrow(fontFace.DescriptorsText());
       };
       CHECK(rule->Type() == RuleType::FontFace);
       CHECK(rule->IsFontFaceRule());
@@ -347,7 +346,7 @@ namespace krys::web::css::tests
       rule->RemoveDescriptor(DescriptorId::FontFaceFontDisplay);
       rule->SetDescriptor(DescriptorId::FontFaceFontWeight, u8"", context);
       CHECK(text(*rule) == "font-family: bar;");
-      CHECK(rule->DescriptorText(DescriptorId::FontFaceFontWeight, DefaultSerialisationContext()).empty());
+      CHECK(rule->DescriptorText(DescriptorId::FontFaceFontWeight).empty());
 
       CHECK(text(*copy) == "font-family: foo; font-display: swap;");
     }

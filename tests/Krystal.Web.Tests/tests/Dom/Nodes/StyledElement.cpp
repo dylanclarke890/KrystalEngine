@@ -7,7 +7,6 @@
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Modules/Values/UnitType.hpp"
 #include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
@@ -114,8 +113,7 @@ namespace krys::web::dom::tests
       REQUIRE_FALSE(element->SetAttribute(u8"style", u8"color: red; margin: 1px 2px").HasException());
       REQUIRE(element->InlineStyle() != nullptr);
       REQUIRE_FALSE(element->InlineStyle()->IsMutable());
-      REQUIRE(ToNarrow(element->InlineStyle()->AsText(css::DefaultSerialisationContext()))
-              == "color: red; margin: 1px 2px;");
+      REQUIRE(ToNarrow(element->InlineStyle()->AsText()) == "color: red; margin: 1px 2px;");
 
       auto &style = element->Style();
       REQUIRE(PropertyValue(style, u8"color") == "red");
@@ -376,7 +374,7 @@ namespace krys::web::dom::tests
       auto element = CreateDiv(*document);
       auto properties = css::Parser::ParseInlineStyleDeclaration(u8"color: red; color: blue", *element);
       REQUIRE(properties->ParserMode() == css::ParserMode::HTMLStandard);
-      REQUIRE(ToNarrow(properties->AsText(css::DefaultSerialisationContext())) == "color: blue;");
+      REQUIRE(ToNarrow(properties->AsText()) == "color: blue;");
     }
   }
 

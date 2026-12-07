@@ -168,8 +168,7 @@ namespace krys::web::style
   template <>
   struct Serialiser<css::computed::BackgroundSize>
   {
-    void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
-                    const css::computed::BackgroundSize &) noexcept;
+    void operator()(StringBuilder &, const RenderStyle &, const css::computed::BackgroundSize &) noexcept;
   };
 
   // MARK: - Blending

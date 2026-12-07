@@ -22,7 +22,6 @@ namespace krys::web
 namespace krys::web::css
 {
   struct ComputedStyleDependencies;
-  struct SerialisationContext;
   struct SpecifiedOperations;
 
   enum class PropertyId : uint16;
@@ -111,7 +110,7 @@ namespace krys::web::css
     void (*Relocate)(std::byte *, std::byte *) noexcept;
     void (*Destroy)(std::byte *) noexcept;
 
-    CSSOMString (*CssText)(const std::byte *, const SerialisationContext &) noexcept;
+    CSSOMString (*CssText)(const std::byte *) noexcept;
     bool (*Equals)(const std::byte *, const std::byte *) noexcept;
     ValueId (*Keyword)(const std::byte *) noexcept;
     Maybe<ValueNumber> (*Number)(const std::byte *) noexcept;
@@ -147,8 +146,7 @@ namespace krys::web::css
 
     static void Destroy(std::byte *payload) noexcept;
 
-    KRYS_NODISCARD static CSSOMString CssText(const std::byte *payload,
-                                              const SerialisationContext &context) noexcept;
+    KRYS_NODISCARD static CSSOMString CssText(const std::byte *payload) noexcept;
 
     KRYS_NODISCARD static bool Equals(const std::byte *a, const std::byte *b) noexcept;
 

@@ -28,7 +28,6 @@
 #include "Krystal.Web/Css/Internals/Rules/FunctionRule.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/Mixins/CSSFunctionDeclarations.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Properties/Descriptors.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 
@@ -89,7 +88,7 @@ namespace krys::web
 
   CSSOMString CSSFunctionDescriptors::CssText() const noexcept
   {
-    return _rule->DeclarationsText(css::DefaultSerialisationContext());
+    return _rule->DeclarationsText();
   }
 
   // FIXME: The setters need <declaration-rule-list> parsing.

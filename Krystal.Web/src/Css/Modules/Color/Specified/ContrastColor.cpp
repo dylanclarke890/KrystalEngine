@@ -51,11 +51,10 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   void Serialiser<specified::ContrastColor>::operator()(StringBuilder &builder,
-                                                        const SerialisationContext &context,
                                                         const specified::ContrastColor &value) noexcept
   {
     builder.Append(u8"contrast-color(");
-    Serialise(builder, context, value.Color);
+    Serialise(builder, value.Color);
     builder.Append(u8')');
   }
 

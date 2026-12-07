@@ -44,7 +44,6 @@
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/LengthDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
@@ -947,7 +946,7 @@ namespace krys::web::html
       style::ComputeUnzoomedNonCalcLengthDouble(rawLength->Value, rawLength->Unit, property, &fontCascade);
 
     StringBuilder serialised;
-    css::Serialise(serialised, css::DefaultSerialisationContext(), *rawLength);
+    css::Serialise(serialised, *rawLength);
     return ParsedSpacing {.Serialised = krys::move(serialised).ToString(), .Pixels = pixels};
   }
 

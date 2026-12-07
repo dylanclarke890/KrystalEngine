@@ -112,13 +112,12 @@ namespace krys::web::css
   template <typename D>
   struct Serialiser<specified::RelativeColor<D>>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::RelativeColor<D> &value) noexcept
+    void operator()(StringBuilder &builder, const specified::RelativeColor<D> &value) noexcept
     {
       if constexpr (D::UsesColorFunctionForSerialisation)
       {
         builder.Append(u8"color(from ");
-        Serialise(builder, context, value.Origin);
+        Serialise(builder, value.Origin);
         builder.Append(u8' ');
         builder.Append(CssName(ColourSpaceFor<typename D::ColorType>));
       }
@@ -126,22 +125,22 @@ namespace krys::web::css
       {
         builder.Append(D::SerialisationFunctionName);
         builder.Append(u8"(from ");
-        Serialise(builder, context, value.Origin);
+        Serialise(builder, value.Origin);
       }
 
       const auto &[c1, c2, c3, alpha] = value.Components;
 
       builder.Append(u8' ');
-      Serialise(builder, context, c1);
+      Serialise(builder, c1);
       builder.Append(u8' ');
-      Serialise(builder, context, c2);
+      Serialise(builder, c2);
       builder.Append(u8' ');
-      Serialise(builder, context, c3);
+      Serialise(builder, c3);
 
       if (alpha)
       {
         builder.Append(u8" / ");
-        Serialise(builder, context, *alpha);
+        Serialise(builder, *alpha);
       }
 
       builder.Append(u8')');

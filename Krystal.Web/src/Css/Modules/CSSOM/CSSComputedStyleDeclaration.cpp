@@ -1,7 +1,6 @@
 ﻿#include "Krystal.Web/Css/Modules/CSSOM/CSSComputedStyleDeclaration.hpp"
 #include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -53,7 +52,7 @@ namespace krys::web
     {
       return {};
     }
-    return GetExtractor().PropertyValueSerialisation(property, css::DefaultSerialisationContext());
+    return GetExtractor().PropertyValueSerialisation(property);
   }
 
   CSSOMString CSSComputedStyleDeclaration::CssText() const noexcept
@@ -119,8 +118,7 @@ namespace krys::web
     }
     if (css::IsCustomPropertyName(propertyName))
     {
-      return GetExtractor().CustomPropertyValueSerialisation(CSSOMStringAtom {propertyName},
-                                                             css::DefaultSerialisationContext());
+      return GetExtractor().CustomPropertyValueSerialisation(CSSOMStringAtom {propertyName});
     }
     // A shorthand's value is serialised from its longhands.
     auto property = css::PropertyIdFromName(propertyName);
@@ -128,7 +126,7 @@ namespace krys::web
     {
       return {};
     }
-    return GetExtractor().PropertyValueSerialisation(property, css::DefaultSerialisationContext());
+    return GetExtractor().PropertyValueSerialisation(property);
   }
 
   CSSOMString CSSComputedStyleDeclaration::GetPropertyPriority(const CSSOMString &) noexcept

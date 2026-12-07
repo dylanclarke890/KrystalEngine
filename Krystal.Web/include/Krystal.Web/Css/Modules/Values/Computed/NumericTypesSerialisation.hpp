@@ -27,7 +27,6 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -36,33 +35,30 @@ namespace krys::web::style
   template <css::computed::Numeric StyleType>
   struct Serialiser<StyleType>
   {
-    void operator()(StringBuilder &builder, const css::SerialisationContext &context,
-                    const RenderStyle &style, const StyleType &value) noexcept
+    void operator()(StringBuilder &builder, const RenderStyle &style, const StyleType &value) noexcept
     {
       // FIXME: Do this more efficiently without creating and destroying a css::Numeric object.
-      css::Serialise(builder, context, ConvertToCSS(value, style));
+      css::Serialise(builder, ConvertToCSS(value, style));
     }
   };
 
   template <css::computed::DimensionPercentageNumeric StyleType>
   struct Serialiser<StyleType>
   {
-    void operator()(StringBuilder &builder, const css::SerialisationContext &context,
-                    const RenderStyle &style, const StyleType &value) noexcept
+    void operator()(StringBuilder &builder, const RenderStyle &style, const StyleType &value) noexcept
     {
       // FIXME: Do this more efficiently without creating and destroying a css::Numeric object.
-      css::Serialise(builder, context, ConvertToCSS(value, style));
+      css::Serialise(builder, ConvertToCSS(value, style));
     }
   };
 
   template <css::computed::Calc StyleType>
   struct Serialiser<StyleType>
   {
-    void operator()(StringBuilder &builder, const css::SerialisationContext &context,
-                    const RenderStyle &style, const StyleType &value) noexcept
+    void operator()(StringBuilder &builder, const RenderStyle &style, const StyleType &value) noexcept
     {
       // FIXME: Do this more efficiently without creating and destroying a css::UnevaluatedCalc object.
-      css::Serialise(builder, context, ConvertToCSS(value, style));
+      css::Serialise(builder, ConvertToCSS(value, style));
     }
   };
 
@@ -71,11 +67,10 @@ namespace krys::web::style
   {
     using StyleType = css::computed::NumberOrPercentage<nR, pR, V>;
 
-    void operator()(StringBuilder &builder, const css::SerialisationContext &context,
-                    const RenderStyle &style, const StyleType &value) noexcept
+    void operator()(StringBuilder &builder, const RenderStyle &style, const StyleType &value) noexcept
     {
       // FIXME: Do this more efficiently without creating and destroying a css::UnevaluatedCalc object.
-      css::Serialise(builder, context, ConvertToCSS(value, style));
+      css::Serialise(builder, ConvertToCSS(value, style));
     }
   };
 
@@ -84,11 +79,10 @@ namespace krys::web::style
   {
     using StyleType = css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V>;
 
-    void operator()(StringBuilder &builder, const css::SerialisationContext &context,
-                    const RenderStyle &style, const StyleType &value) noexcept
+    void operator()(StringBuilder &builder, const RenderStyle &style, const StyleType &value) noexcept
     {
       // FIXME: Do this more efficiently without creating and destroying a css::UnevaluatedCalc object.
-      css::Serialise(builder, context, ConvertToCSS(value, style));
+      css::Serialise(builder, ConvertToCSS(value, style));
     }
   };
 }

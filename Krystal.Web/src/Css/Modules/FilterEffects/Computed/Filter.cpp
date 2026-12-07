@@ -155,12 +155,10 @@ namespace krys::web::style
   }
 
   // MARK: - Serialization
-  void Serialiser<css::computed::Filter>::operator()(StringBuilder &builder,
-                                                     const css::SerialisationContext &context,
-                                                     const RenderStyle &style,
+  void Serialiser<css::computed::Filter>::operator()(StringBuilder &builder, const RenderStyle &style,
                                                      const css::computed::Filter &value) noexcept
   {
-    css::Serialise(builder, context, ConvertToCSS(value, style));
+    css::Serialise(builder, ConvertToCSS(value, style));
   }
 
   // MARK: - Blending

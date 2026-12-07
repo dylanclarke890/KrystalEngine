@@ -1,7 +1,6 @@
 ﻿#pragma once
 
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Internals/SpecifiedType.hpp"
 #include <string>
 
@@ -16,13 +15,13 @@ namespace krys::web::css::tests
   /// @brief Serialises `value` with the default serialisation context.
   KRYS_NODISCARD inline std::string CssText(const Property &value) noexcept
   {
-    return ToNarrow(value.CssText(DefaultSerialisationContext()));
+    return ToNarrow(value.CssText());
   }
 
   /// @brief @p value serialised with the default context.
   template <typename T>
   KRYS_NODISCARD CSSOMString SerialiseForTest(const T &value)
   {
-    return Serialise(DefaultSerialisationContext(), value);
+    return Serialise(value);
   }
 }

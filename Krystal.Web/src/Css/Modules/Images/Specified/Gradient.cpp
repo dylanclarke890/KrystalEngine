@@ -35,38 +35,36 @@ namespace krys::web::css
   namespace
   {
     template <typename C, typename P>
-    void ColorStopSerialisationForCSS(StringBuilder &builder, const SerialisationContext &context,
+    void ColorStopSerialisationForCSS(StringBuilder &builder,
                                       const specified::GradientColorStop<C, P> &stop) noexcept
     {
       if (stop.Color && stop.Position)
       {
-        Serialise(builder, context, *stop.Color);
+        Serialise(builder, *stop.Color);
         builder.Append(u8' ');
-        Serialise(builder, context, *stop.Position);
+        Serialise(builder, *stop.Position);
       }
       else if (stop.Color)
       {
-        Serialise(builder, context, *stop.Color);
+        Serialise(builder, *stop.Color);
       }
       else if (stop.Position)
       {
-        Serialise(builder, context, *stop.Position);
+        Serialise(builder, *stop.Position);
       }
     }
   }
 
   void Serialiser<specified::GradientAngularColorStop>::operator()(
-    StringBuilder &builder, const SerialisationContext &context,
-    const specified::GradientAngularColorStop &stop) noexcept
+    StringBuilder &builder, const specified::GradientAngularColorStop &stop) noexcept
   {
-    ColorStopSerialisationForCSS(builder, context, stop);
+    ColorStopSerialisationForCSS(builder, stop);
   }
 
   void Serialiser<specified::GradientLinearColorStop>::operator()(
-    StringBuilder &builder, const SerialisationContext &context,
-    const specified::GradientLinearColorStop &stop) noexcept
+    StringBuilder &builder, const specified::GradientLinearColorStop &stop) noexcept
   {
-    ColorStopSerialisationForCSS(builder, context, stop);
+    ColorStopSerialisationForCSS(builder, stop);
   }
 
   // MARK: - Gradient Color Interpolation
@@ -113,7 +111,6 @@ namespace krys::web::css
 
   // MARK: - LinearGradient
   void Serialiser<specified::LinearGradient>::operator()(StringBuilder &builder,
-                                                         const SerialisationContext &context,
                                                          const specified::LinearGradient &gradient) noexcept
   {
     bool wroteSomething = false;
@@ -131,19 +128,19 @@ namespace krys::web::css
               return;
             }
 
-            Serialise(builder, context, angleRaw);
+            Serialise(builder, angleRaw);
             wroteSomething = true;
           },
           [&](const css::specified::Angle<>::Calc &angleCalc)
           {
-            Serialise(builder, context, angleCalc);
+            Serialise(builder, angleCalc);
             wroteSomething = true;
           });
       },
       [&](const specified::Horizontal &horizontal)
       {
         builder.Append(u8"to ");
-        Serialise(builder, context, horizontal);
+        Serialise(builder, horizontal);
         wroteSomething = true;
       },
       [&](const specified::Vertical &vertical)
@@ -154,13 +151,13 @@ namespace krys::web::css
         }
 
         builder.Append(u8"to ");
-        Serialise(builder, context, vertical);
+        Serialise(builder, vertical);
         wroteSomething = true;
       },
       [&](const SpaceSeparatedTuple<specified::Horizontal, specified::Vertical> &pair)
       {
         builder.Append(u8"to ");
-        Serialise(builder, context, pair);
+        Serialise(builder, pair);
         wroteSomething = true;
       });
 
@@ -174,24 +171,23 @@ namespace krys::web::css
       builder.Append(u8", ");
     }
 
-    Serialise(builder, context, gradient.Stops);
+    Serialise(builder, gradient.Stops);
   }
 
   // MARK: - RadialGradient
   void Serialiser<specified::RadialGradient::Ellipse>::operator()(
-    StringBuilder &builder, const SerialisationContext &context,
-    const specified::RadialGradient::Ellipse &ellipse) noexcept
+    StringBuilder &builder, const specified::RadialGradient::Ellipse &ellipse) noexcept
   {
     auto lengthBefore = builder.Length();
 
     krys::SwitchOn(
       ellipse.Size,
-      [&](const specified::RadialGradient::Ellipse::SizeType &size) { Serialise(builder, context, size); },
+      [&](const specified::RadialGradient::Ellipse::SizeType &size) { Serialise(builder, size); },
       [&](const specified::RadialGradient::Extent &extent)
       {
         if (!std::holds_alternative<keywords::FarthestCorner>(extent))
         {
-          Serialise(builder, context, extent);
+          Serialise(builder, extent);
         }
       });
 
@@ -206,24 +202,23 @@ namespace krys::web::css
         }
 
         builder.Append(u8"at ");
-        Serialise(builder, context, *ellipse.Position);
+        Serialise(builder, *ellipse.Position);
       }
     }
   }
 
   void Serialiser<specified::RadialGradient::Circle>::operator()(
-    StringBuilder &builder, const SerialisationContext &context,
-    const specified::RadialGradient::Circle &circle) noexcept
+    StringBuilder &builder, const specified::RadialGradient::Circle &circle) noexcept
   {
     krys::SwitchOn(
       circle.Size,
-      [&](const specified::RadialGradient::Circle::Length &length) { Serialise(builder, context, length); },
+      [&](const specified::RadialGradient::Circle::Length &length) { Serialise(builder, length); },
       [&](const specified::RadialGradient::Extent &extent)
       {
         if (!std::holds_alternative<keywords::FarthestCorner>(extent))
         {
           builder.Append(u8"circle ");
-          Serialise(builder, context, extent);
+          Serialise(builder, extent);
         }
         else
         {
@@ -236,17 +231,16 @@ namespace krys::web::css
       if (!IsCenterPosition(*circle.Position))
       {
         builder.Append(u8" at ");
-        Serialise(builder, context, *circle.Position);
+        Serialise(builder, *circle.Position);
       }
     }
   }
 
   void Serialiser<specified::RadialGradient>::operator()(StringBuilder &builder,
-                                                         const SerialisationContext &context,
                                                          const specified::RadialGradient &gradient) noexcept
   {
     auto lengthBefore = builder.Length();
-    Serialise(builder, context, gradient.GradientBox);
+    Serialise(builder, gradient.GradientBox);
     bool wroteSomething = builder.Length() != lengthBefore;
 
     if (AppendColorInterpolationMethod(builder, gradient.ColourInterpolationMethod, wroteSomething))
@@ -259,13 +253,12 @@ namespace krys::web::css
       builder.Append(u8", ");
     }
 
-    Serialise(builder, context, gradient.Stops);
+    Serialise(builder, gradient.Stops);
   }
 
   // MARK: - ConicGradient
   void Serialiser<specified::ConicGradient::GradientBoxType>::operator()(
-    StringBuilder &builder, const SerialisationContext &context,
-    const specified::ConicGradient::GradientBoxType &gradientBox) noexcept
+    StringBuilder &builder, const specified::ConicGradient::GradientBoxType &gradientBox) noexcept
   {
     bool wroteSomething = false;
 
@@ -278,14 +271,14 @@ namespace krys::web::css
           if (angleRaw.Value)
           {
             builder.Append(u8"from ");
-            Serialise(builder, context, angleRaw);
+            Serialise(builder, angleRaw);
             wroteSomething = true;
           }
         },
         [&](const css::specified::Angle<>::Calc &angleCalc)
         {
           builder.Append(u8"from ");
-          Serialise(builder, context, angleCalc);
+          Serialise(builder, angleCalc);
           wroteSomething = true;
         });
     }
@@ -297,16 +290,15 @@ namespace krys::web::css
         builder.Append(u8' ');
       }
       builder.Append(u8"at ");
-      Serialise(builder, context, *gradientBox.Position);
+      Serialise(builder, *gradientBox.Position);
     }
   }
 
   void Serialiser<specified::ConicGradient>::operator()(StringBuilder &builder,
-                                                        const SerialisationContext &context,
                                                         const specified::ConicGradient &gradient) noexcept
   {
     auto lengthBefore = builder.Length();
-    Serialise(builder, context, gradient.GradientBox);
+    Serialise(builder, gradient.GradientBox);
     bool wroteSomething = builder.Length() != lengthBefore;
 
     if (AppendColorInterpolationMethod(builder, gradient.ColourInterpolationMethod, wroteSomething))
@@ -319,6 +311,6 @@ namespace krys::web::css
       builder.Append(u8", ");
     }
 
-    Serialise(builder, context, gradient.Stops);
+    Serialise(builder, gradient.Stops);
   }
 }

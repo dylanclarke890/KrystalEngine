@@ -11,7 +11,6 @@
 #include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Internals/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -67,7 +66,7 @@ namespace krys::web::style::tests
     /// @brief Serialises for tokenization as a std::string, which Catch2 can print.
     std::string Tokenised(const css::computed::Color &color)
     {
-      auto serialised = SerialisationForCSSTokenization(css::DefaultSerialisationContext(), color);
+      auto serialised = SerialisationForCSSTokenization(color);
       return std::string(serialised.begin(), serialised.end());
     }
 
@@ -340,20 +339,15 @@ namespace krys::web::style::tests
   {
     CHECK(Tokenised(css::computed::Color {}) == "currentcolor");
     CHECK(Tokenised(css::computed::Color {SRGBRed}) == "rgb(255, 0, 0)");
-    CHECK(ToString(SerialisationForCSSTokenization(css::DefaultSerialisationContext(),
-                                                   css::computed::CurrentColor {}))
-          == "currentcolor");
-    CHECK(ToString(SerialisationForCSSTokenization(css::DefaultSerialisationContext(),
-                                                   css::computed::ResolvedColor {Colour {SRGBBlue}}))
+    CHECK(ToString(SerialisationForCSSTokenization(css::computed::CurrentColor {})) == "currentcolor");
+    CHECK(ToString(SerialisationForCSSTokenization(css::computed::ResolvedColor {Colour {SRGBBlue}}))
           == "rgb(0, 0, 255)");
 
     // Computed values serialise the used colour.
     RenderStyle style {RenderStyle::Create()};
     style.SetColor(Colour {Green});
-    CHECK(ToString(Serialise(css::DefaultSerialisationContext(), style, css::computed::Color {}))
-          == "rgb(0, 128, 0)");
-    CHECK(ToString(Serialise(css::DefaultSerialisationContext(), style, css::computed::Color {SRGBRed}))
-          == "rgb(255, 0, 0)");
+    CHECK(ToString(Serialise(style, css::computed::Color {})) == "rgb(0, 128, 0)");
+    CHECK(ToString(Serialise(style, css::computed::Color {SRGBRed})) == "rgb(255, 0, 0)");
 
     auto cssColor = ConvertToCSS(css::computed::Color {}, style);
     REQUIRE(cssColor.Resolved());

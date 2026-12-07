@@ -51,13 +51,13 @@ namespace krys::web::style
 
   // MARK: - Serialization
   void Serialiser<css::computed::ViewFunctionParameters>::operator()(
-    StringBuilder &builder, const css::SerialisationContext &context, const RenderStyle &style,
+    StringBuilder &builder, const RenderStyle &style,
     const css::computed::ViewFunctionParameters &value) noexcept
   {
     bool needsSpace = false;
     if (value.Axis != ScrollAxis::Block)
     {
-      Serialise(builder, context, style, value.Axis);
+      Serialise(builder, style, value.Axis);
       needsSpace = true;
     }
 
@@ -72,7 +72,7 @@ namespace krys::web::style
       {
         builder.Append(u8' ');
       }
-      Serialise(builder, context, style, value.Insets.Start());
+      Serialise(builder, style, value.Insets.Start());
     }
     else
     {
@@ -81,9 +81,9 @@ namespace krys::web::style
         builder.Append(u8' ');
       }
 
-      Serialise(builder, context, style, value.Insets.Start());
+      Serialise(builder, style, value.Insets.Start());
       builder.Append(u8' ');
-      Serialise(builder, context, style, value.Insets.End());
+      Serialise(builder, style, value.Insets.End());
     }
   }
 }

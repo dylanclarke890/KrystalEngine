@@ -125,7 +125,7 @@ namespace krys::web::style
   template <>
   struct Serialiser<css::computed::PositionTryFallback::PositionArea>
   {
-    void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
+    void operator()(StringBuilder &, const RenderStyle &,
                     const css::computed::PositionTryFallback::PositionArea &) noexcept;
   };
 }

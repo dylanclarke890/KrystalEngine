@@ -90,8 +90,7 @@ namespace krys::web::css
   template <typename D>
   struct Serialiser<specified::AbsoluteColor<D>>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::AbsoluteColor<D> &value) noexcept
+    void operator()(StringBuilder &builder, const specified::AbsoluteColor<D> &value) noexcept
     {
       if constexpr (D::UsesColorFunctionForSerialisation)
       {
@@ -107,16 +106,16 @@ namespace krys::web::css
 
       const auto &[c1, c2, c3, alpha] = value.Components;
 
-      Serialise(builder, context, c1);
+      Serialise(builder, c1);
       builder.Append(u8' ');
-      Serialise(builder, context, c2);
+      Serialise(builder, c2);
       builder.Append(u8' ');
-      Serialise(builder, context, c3);
+      Serialise(builder, c3);
 
       if (alpha)
       {
         builder.Append(u8" / ");
-        Serialise(builder, context, *alpha);
+        Serialise(builder, *alpha);
       }
 
       builder.Append(u8')');

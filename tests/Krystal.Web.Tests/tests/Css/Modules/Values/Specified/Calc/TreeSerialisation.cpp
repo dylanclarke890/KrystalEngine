@@ -2,7 +2,6 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/CalcTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/Computed/AnchorSizeDimension.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Modules/Values/UnitType.hpp"
 
@@ -14,8 +13,7 @@ namespace krys::web::css::specified::calc::tests
     CSSOMString SerialiseTree(Child &&root, Stage stage = Stage::Specified, css::Range range = All)
     {
       auto tree = Tree {.Root = krys::move(root), .Type = Type::CreateLength(), .Stage = stage};
-      return SerialisationForCss(tree,
-                                 {.Range = range, .SerialisationContext = DefaultSerialisationContext()});
+      return SerialisationForCss(tree, {.Range = range});
     }
   }
 
@@ -102,9 +100,9 @@ namespace krys::web::css::specified::calc::tests
     CHECK(SerialiseTree(Child {SiblingCount {}}) == u8"sibling-count()");
 
     // Serialising a child directly skips the math function.
-    CHECK(SerialisationForCss(OperationNode(Add(Num(1.0, UnitType::px), Num(2.0, UnitType::px))),
-                              {.Range = All, .SerialisationContext = DefaultSerialisationContext()})
-          == u8"(1px + 2px)");
+    CHECK(
+      SerialisationForCss(OperationNode(Add(Num(1.0, UnitType::px), Num(2.0, UnitType::px))), {.Range = All})
+      == u8"(1px + 2px)");
   }
 
   TEST_CASE("TreeSerialisation(random and anchors)", "[CSS][Calc][TreeSerialisation]")

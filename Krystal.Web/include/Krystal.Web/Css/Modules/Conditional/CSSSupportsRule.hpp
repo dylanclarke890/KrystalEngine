@@ -54,8 +54,6 @@ namespace krys::web
 
     KRYS_NODISCARD CSSOMString CssText() const noexcept final;
 
-    KRYS_NODISCARD CSSOMString CssText(const css::SerialisationContext &context) const noexcept final;
-
     KRYS_NODISCARD CSSOMString ConditionText() const noexcept final;
 
   private:

@@ -66,8 +66,7 @@ namespace krys::web::css
   template <>
   struct Serialiser<specified::HexColor>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::HexColor &value) noexcept;
+    void operator()(StringBuilder &builder, const specified::HexColor &value) noexcept;
   };
 
   template <>

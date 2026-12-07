@@ -48,7 +48,7 @@ namespace krys::web::style
   template <>
   struct Serialiser<css::computed::FontOpentypeTag>
   {
-    void operator()(StringBuilder &builder, const css::SerialisationContext &, const RenderStyle &,
+    void operator()(StringBuilder &builder, const RenderStyle &,
                     const css::computed::FontOpentypeTag &tag) noexcept
     {
       builder.Append(u8'"');

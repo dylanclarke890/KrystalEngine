@@ -26,7 +26,7 @@ namespace krys::web::css::tests
     KRYS_NODISCARD bool CanSerialise(utf8_stringview css, PropertyId shorthand)
     {
       auto properties = ParseDeclarations(css);
-      return SerialiseShorthandValue(DefaultSerialisationContext(), *properties, shorthand).has_value();
+      return SerialiseShorthandValue(*properties, shorthand).has_value();
     }
   }
 

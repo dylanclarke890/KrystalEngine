@@ -30,11 +30,6 @@
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 
-namespace krys::web::css
-{
-  struct SerialisationContext;
-}
-
 namespace krys::web::style
 {
   struct ExtractorState;
@@ -45,7 +40,6 @@ namespace krys::web::style
   public:
     /// @brief Extracts value serialisation for `css::PropertyId` from `ExtractorState`, appending result to
     /// `builder`.
-    static void ExtractValueSerialisation(ExtractorState &, StringBuilder &builder,
-                                          const css::SerialisationContext &, css::PropertyId) noexcept;
+    static void ExtractValueSerialisation(ExtractorState &, StringBuilder &builder, css::PropertyId) noexcept;
   };
 }

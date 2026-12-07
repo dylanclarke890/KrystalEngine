@@ -258,8 +258,7 @@ namespace krys::web::style
   template <>
   struct Serialiser<css::computed::OffsetPath>
   {
-    void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
-                    const css::computed::OffsetPath &) noexcept;
+    void operator()(StringBuilder &, const RenderStyle &, const css::computed::OffsetPath &) noexcept;
   };
 
   // MARK: - Blending

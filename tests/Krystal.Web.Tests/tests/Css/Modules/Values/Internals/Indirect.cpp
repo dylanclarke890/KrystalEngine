@@ -13,7 +13,7 @@ namespace krys::web::css::tests
     auto copy = a;
     CHECK(copy == a);
     CHECK(&*copy != &*a);
-    CHECK(ToNarrow(Serialise(DefaultSerialisationContext(), copy)) == "a b");
+    CHECK(ToNarrow(Serialise(copy)) == "a b");
 
     Indirect<Pair> other {Pair {CustomIdentifier {u8"a"}, CustomIdentifier {u8"c"}}};
     CHECK_FALSE(other == a);

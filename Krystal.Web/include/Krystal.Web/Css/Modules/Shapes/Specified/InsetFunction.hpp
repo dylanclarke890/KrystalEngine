@@ -63,8 +63,7 @@ namespace krys::web::css
   template <>
   struct Serialiser<specified::Inset>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::Inset &value) noexcept;
+    void operator()(StringBuilder &builder, const specified::Inset &value) noexcept;
   };
 }
 

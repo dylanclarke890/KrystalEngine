@@ -2,7 +2,6 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/CSSFontFaceDescriptors.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 
 namespace krys::web
 {
@@ -53,12 +52,7 @@ namespace krys::web
 
   CSSOMString CSSFontFaceRule::CssText() const noexcept
   {
-    return CssText(css::DefaultSerialisationContext());
-  }
-
-  CSSOMString CSSFontFaceRule::CssText(const css::SerialisationContext &context) const noexcept
-  {
-    return FontFaceRuleText(_rule->DescriptorsText(context));
+    return FontFaceRuleText(_rule->DescriptorsText());
   }
 
   void CSSFontFaceRule::Reattach(css::Rule &rule) noexcept

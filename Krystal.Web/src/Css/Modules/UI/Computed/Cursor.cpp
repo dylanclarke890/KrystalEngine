@@ -102,11 +102,9 @@ namespace krys::web::style
   }
 
   // MARK: - Serialization
-  void Serialiser<css::computed::CursorImage>::operator()(StringBuilder &builder,
-                                                          const css::SerialisationContext &context,
-                                                          const RenderStyle &style,
+  void Serialiser<css::computed::CursorImage>::operator()(StringBuilder &builder, const RenderStyle &style,
                                                           const css::computed::CursorImage &value) noexcept
   {
-    css::Serialise(builder, context, SpecifiedCursorImage(value, style));
+    css::Serialise(builder, SpecifiedCursorImage(value, style));
   }
 }

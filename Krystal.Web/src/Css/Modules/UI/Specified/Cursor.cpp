@@ -4,15 +4,15 @@
 
 namespace krys::web::css
 {
-  void Serialiser<specified::Cursor>::operator()(StringBuilder &builder, const SerialisationContext &context,
+  void Serialiser<specified::Cursor>::operator()(StringBuilder &builder,
                                                  const specified::Cursor &value) noexcept
   {
     for (const auto &image : value.Images)
     {
-      Serialise(builder, context, image);
+      Serialise(builder, image);
       builder.Append(u8", ");
     }
-    Serialise(builder, context, value.Predefined);
+    Serialise(builder, value.Predefined);
   }
 
   template struct SpecifiedType<specified::Cursor>;

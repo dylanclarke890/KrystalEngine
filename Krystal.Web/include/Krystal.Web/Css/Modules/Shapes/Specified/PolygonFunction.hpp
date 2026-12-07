@@ -65,8 +65,7 @@ namespace krys::web::css
   template <>
   struct Serialiser<specified::Polygon>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::Polygon &value) noexcept;
+    void operator()(StringBuilder &builder, const specified::Polygon &value) noexcept;
   };
 }
 

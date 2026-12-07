@@ -55,8 +55,7 @@ namespace krys::web::css
   template <>
   struct Serialiser<SerialisableNumber>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &,
-                    const SerialisableNumber &number) noexcept
+    void operator()(StringBuilder &builder, const SerialisableNumber &number) noexcept
     {
       FormatCSSNumberValue(builder, number);
     }
@@ -65,32 +64,31 @@ namespace krys::web::css
   template <NumericRaw RawType>
   struct Serialiser<RawType>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const RawType &value) noexcept
+    void operator()(StringBuilder &builder, const RawType &value) noexcept
     {
-      Serialise(builder, context, SerialisableNumber {value.Value, UnitString(value.Unit)});
+      Serialise(builder, SerialisableNumber {value.Value, UnitString(value.Unit)});
     }
   };
 
   template <Range nR, Range pR, typename V>
   struct Serialiser<css::specified::NumberOrPercentageResolvedToNumber<nR, pR, V>>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
+    void operator()(StringBuilder &builder,
                     const css::specified::NumberOrPercentageResolvedToNumber<nR, pR, V> &value) noexcept
     {
       value.SwitchOn(
         [&](const typename css::specified::NumberOrPercentageResolvedToNumber<nR, pR, V>::Number &number)
-        { Serialise(builder, context, number); },
+        { Serialise(builder, number); },
         [&](const typename css::specified::NumberOrPercentageResolvedToNumber<nR, pR, V>::Percentage
               &percentage)
         {
           if (auto raw = percentage.GetRaw())
           {
-            Serialise(builder, context, NumberRaw<nR, V> {raw->Value / 100.0});
+            Serialise(builder, NumberRaw<nR, V> {raw->Value / 100.0});
           }
           else
           {
-            Serialise(builder, context, percentage);
+            Serialise(builder, percentage);
           }
         });
     }

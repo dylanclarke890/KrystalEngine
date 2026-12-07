@@ -25,7 +25,6 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Internals/ValueId.hpp"
 
 namespace krys::web::css
@@ -33,7 +32,6 @@ namespace krys::web::css
   // MARK: - Serialisation
 
   void Serialiser<css::specified::Url>::operator()(StringBuilder &builder,
-                                                   const SerialisationContext &context,
                                                    const css::specified::Url &value) noexcept
   {
     // https://drafts.csswg.org/cssom/#serialize-a-url
@@ -41,24 +39,22 @@ namespace krys::web::css
     builder.Append(ToLower(ValueId::Url));
     builder.Append(u8'(');
 
-    // FIXME: Upstream can serialise the resolved URL instead (SerialisationContext's replacement URLs and
-    // shouldUseResolvedURLInCSSText, used for web archives); the specified URL is upstream's default.
-    SerialiseString(builder, context, value.Specified);
+    SerialiseString(builder, value.Specified);
 
     if (value.Modifiers.CrossOrigin)
     {
       builder.Append(u8' ');
-      Serialise(builder, context, *value.Modifiers.CrossOrigin);
+      Serialise(builder, *value.Modifiers.CrossOrigin);
     }
     if (value.Modifiers.Integrity)
     {
       builder.Append(u8' ');
-      Serialise(builder, context, *value.Modifiers.Integrity);
+      Serialise(builder, *value.Modifiers.Integrity);
     }
     if (value.Modifiers.ReferrerPolicy)
     {
       builder.Append(u8' ');
-      Serialise(builder, context, *value.Modifiers.ReferrerPolicy);
+      Serialise(builder, *value.Modifiers.ReferrerPolicy);
     }
 
     builder.Append(u8')');

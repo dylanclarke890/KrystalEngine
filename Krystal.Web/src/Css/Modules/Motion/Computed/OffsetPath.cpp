@@ -69,15 +69,13 @@ namespace krys::web::style
 
   // MARK: - Serialization
 
-  void Serialiser<css::computed::OffsetPath>::operator()(StringBuilder &builder,
-                                                         const css::SerialisationContext &context,
-                                                         const RenderStyle &style,
+  void Serialiser<css::computed::OffsetPath>::operator()(StringBuilder &builder, const RenderStyle &style,
                                                          const css::computed::OffsetPath &value) noexcept
   {
     return krys::SwitchOn(
       value, [&](const css::computed::BasicShapePath &path)
-      { Serialise(builder, context, style, path, css::computed::PathConversion::ForceAbsolute); },
-      [&](const auto &path) { Serialise(builder, context, style, path); });
+      { Serialise(builder, style, path, css::computed::PathConversion::ForceAbsolute); },
+      [&](const auto &path) { Serialise(builder, style, path); });
   }
 
   // MARK: - Blending

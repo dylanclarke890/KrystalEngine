@@ -84,7 +84,6 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   void Serialiser<specified::BorderRadius>::operator()(StringBuilder &builder,
-                                                       const SerialisationContext &context,
                                                        const specified::BorderRadius &value) noexcept
   {
     // <'border-radius'> = <length-percentage [0,∞]>{1,4} [ / <length-percentage [0,∞]>{1,4} ]?
@@ -93,11 +92,11 @@ namespace krys::web::css
     auto horizontal = GatherSerialisableRadiiForAxis(value.Horizontal).first;
     auto vertical = GatherSerialisableRadiiForAxis(value.Vertical).first;
 
-    Serialise(builder, context, horizontal);
+    Serialise(builder, horizontal);
     if (horizontal != vertical)
     {
       builder.Append(u8" / ");
-      Serialise(builder, context, vertical);
+      Serialise(builder, vertical);
     }
   }
 

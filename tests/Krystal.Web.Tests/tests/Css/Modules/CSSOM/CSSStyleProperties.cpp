@@ -115,7 +115,7 @@ namespace krys::web::css::tests
     SECTION("copyProperties")
     {
       auto copy = rule.Style().CopyProperties();
-      CHECK(ToNarrow(copy->AsText(DefaultSerialisationContext())) == ToNarrow(style.CssText()));
+      CHECK(ToNarrow(copy->AsText()) == ToNarrow(style.CssText()));
       copy->Clear();
       CHECK(style.Length() == 7);
     }
@@ -157,7 +157,7 @@ namespace krys::web::css::tests
     CHECK(properties->GetRefCount() == count);
 
     REQUIRE_FALSE(style.SetProperty(u8"color", u8"blue", u8"").HasException());
-    CHECK(ToNarrow(properties->AsText(DefaultSerialisationContext())) == "color: blue; margin: 1px;");
+    CHECK(ToNarrow(properties->AsText()) == "color: blue; margin: 1px;");
     REQUIRE_FALSE(style.SetCssText(u8"padding: 0").HasException());
     CHECK(ToNarrow(style.CssText()) == "padding: 0px;");
   }

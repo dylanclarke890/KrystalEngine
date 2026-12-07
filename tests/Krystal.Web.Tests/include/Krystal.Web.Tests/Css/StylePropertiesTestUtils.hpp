@@ -6,7 +6,6 @@
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StylePropertiesInlines.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableParser.hpp"
@@ -104,7 +103,7 @@ namespace krys::web::css::tests
   /// @brief The serialisation of a declaration block, as a narrow string.
   KRYS_NODISCARD inline std::string AsText(const StyleProperties &properties)
   {
-    return ToNarrow(properties.AsText(DefaultSerialisationContext()));
+    return ToNarrow(properties.AsText());
   }
 
   /// @brief The value of `property` (a longhand or shorthand) in `properties`, as a narrow string.

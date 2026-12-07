@@ -80,11 +80,11 @@ namespace krys::web::style
   }
 
   // MARK: - Serialization
-  void Serialiser<css::computed::TextShadowList>::operator()(
-    StringBuilder &builder, const css::SerialisationContext &context, const RenderStyle &style,
-    const css::computed::TextShadowList &value) noexcept
+  void
+    Serialiser<css::computed::TextShadowList>::operator()(StringBuilder &builder, const RenderStyle &style,
+                                                          const css::computed::TextShadowList &value) noexcept
   {
-    SerialisationForCSSOnRangeLike(builder, context, style, value | std::views::reverse,
+    SerialisationForCSSOnRangeLike(builder, style, value | std::views::reverse,
                                    css::SerialisationSeparatorString<css::computed::TextShadowList>);
   }
 

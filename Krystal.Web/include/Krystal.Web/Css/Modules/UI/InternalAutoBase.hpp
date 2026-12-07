@@ -35,7 +35,7 @@ namespace krys::web::css
       return _base;
     }
 
-    KRYS_NODISCARD CSSOMString CssText(const SerialisationContext &context) const noexcept;
+    KRYS_NODISCARD CSSOMString CssText() const noexcept;
 
     KRYS_NODISCARD bool operator==(const InternalAutoBase &other) const noexcept
     {

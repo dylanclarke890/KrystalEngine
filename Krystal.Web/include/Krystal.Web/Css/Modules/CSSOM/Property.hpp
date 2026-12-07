@@ -31,7 +31,6 @@ namespace krys::web::css
   class VariableReference;
 
   struct ComputedStyleDependencies;
-  struct SerialisationContext;
 
   enum class GlobalKeyword : uint8;
   enum class ValueId : uint16;
@@ -316,7 +315,7 @@ namespace krys::web::css
 
     /// @brief The value serialised, an implicit initial one as the property's initial value.
     /// @see https://www.w3.org/TR/cssom-1/#serialize-a-css-value
-    KRYS_NODISCARD CSSOMString CssText(const SerialisationContext &context) const noexcept;
+    KRYS_NODISCARD CSSOMString CssText() const noexcept;
 
     /// @brief Whether the values are equal, whatever the declarations' flags.
     KRYS_NODISCARD bool HasSameValueAs(const Property &other) const noexcept;

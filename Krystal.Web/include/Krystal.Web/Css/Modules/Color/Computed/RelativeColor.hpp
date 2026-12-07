@@ -68,15 +68,14 @@ namespace krys::web::css::computed
   }
 
   template <typename D>
-  void SerialisationForCSSTokenization(StringBuilder &builder, const css::SerialisationContext &context,
-                                       const RelativeColor<D> &relative) noexcept
+  void SerialisationForCSSTokenization(StringBuilder &builder, const RelativeColor<D> &relative) noexcept
   {
     using ColorType = typename D::ColorType;
 
     if constexpr (D::UsesColorFunctionForSerialisation)
     {
       builder.Append(u8"color(from ");
-      SerialisationForCSSTokenization(builder, context, relative.Origin);
+      SerialisationForCSSTokenization(builder, relative.Origin);
       builder.Append(u8' ');
       builder.Append(CssName(ColourSpaceFor<ColorType>));
     }
@@ -84,33 +83,32 @@ namespace krys::web::css::computed
     {
       builder.Append(D::SerialisationFunctionName);
       builder.Append(u8"(from ");
-      SerialisationForCSSTokenization(builder, context, relative.Origin);
+      SerialisationForCSSTokenization(builder, relative.Origin);
     }
 
     const auto &[c1, c2, c3, alpha] = relative.Components;
 
     builder.Append(u8' ');
-    css::Serialise(builder, context, c1);
+    css::Serialise(builder, c1);
     builder.Append(u8' ');
-    css::Serialise(builder, context, c2);
+    css::Serialise(builder, c2);
     builder.Append(u8' ');
-    css::Serialise(builder, context, c3);
+    css::Serialise(builder, c3);
 
     if (alpha)
     {
       builder.Append(u8" / ");
-      css::Serialise(builder, context, *alpha);
+      css::Serialise(builder, *alpha);
     }
 
     builder.Append(u8')');
   }
 
   template <typename D>
-  KRYS_NODISCARD CSSOMString SerialisationForCSSTokenization(const css::SerialisationContext &context,
-                                                             const RelativeColor<D> &relative) noexcept
+  KRYS_NODISCARD CSSOMString SerialisationForCSSTokenization(const RelativeColor<D> &relative) noexcept
   {
     StringBuilder builder;
-    SerialisationForCSSTokenization(builder, context, relative);
+    SerialisationForCSSTokenization(builder, relative);
     return krys::move(builder).ToString();
   }
 }

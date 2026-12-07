@@ -78,7 +78,7 @@ namespace krys::web::style
   }
 
   void Serialiser<EnumSet<css::computed::TextDecorationLine::Flag>>::operator()(
-    StringBuilder &builder, const css::SerialisationContext &, const RenderStyle &,
+    StringBuilder &builder, const RenderStyle &,
     const EnumSet<css::computed::TextDecorationLine::Flag> &value) noexcept
   {
     krys_debug_assert(!value.empty());

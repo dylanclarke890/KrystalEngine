@@ -12,7 +12,7 @@ namespace krys::web::css::tests
     CHECK(TypeOf(rule) == RuleType::Supports);
     CHECK(ToNarrow(rule.ConditionText()) == "(display: grid) and (not (color: red))");
     CHECK(RuleText(rule) == "@supports (display: grid) and (not (color: red)) {\n  a { color: red; }\n}");
-    CHECK(ToNarrow(rule.CssText(DefaultSerialisationContext()))
+    CHECK(ToNarrow(rule.CssText())
           == "@supports (display: grid) and (not (color: red)) {\n  a { color: red; }\n}");
   }
 }

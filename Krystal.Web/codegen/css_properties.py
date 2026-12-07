@@ -7745,7 +7745,7 @@ class GenerateStyleExtractorGenerated:
 
     @staticmethod
     def wrap_in_serialiser(property, value):
-        return f"Serialise(builder, context, extractorState.Style, {value})"
+        return f"Serialise(builder, extractorState.Style, {value})"
 
     def _write_function(self, to: Writer, signature: str, write_body):
         to.write(signature)
@@ -7758,14 +7758,14 @@ class GenerateStyleExtractorGenerated:
 
     def _generate_coordinated_value_list_property_value_serialisation_getter(self, to: Writer, property):
         to.write(
-            f"auto mapper = [](auto &extractorState, auto &builder, const auto &context, const auto &value, const Maybe<{property.type_name_for_coordinated_value_list}::value_type> &, const auto &)"
+            f"auto mapper = [](auto &extractorState, auto &builder, const auto &value, const Maybe<{property.type_name_for_coordinated_value_list}::value_type> &, const auto &)"
         )
         to.write("{")
         with to.indent():
             to.write(f"{GenerateStyleExtractorGenerated.wrap_in_serialiser(property, 'value')};")
         to.write("};")
         to.write(
-            f"ExtractCoordinatedValueListSerialisation<css::{property.id_or_cascade_alias_id}>(extractorState, builder, context, extractorState.Style.{property.method_name_for_get_coordinated_value_list}(), mapper);"
+            f"ExtractCoordinatedValueListSerialisation<css::{property.id_or_cascade_alias_id}>(extractorState, builder, extractorState.Style.{property.method_name_for_get_coordinated_value_list}(), mapper);"
         )
 
     # All other property value getters.
@@ -7783,9 +7783,9 @@ class GenerateStyleExtractorGenerated:
         pattern = property.codegen_properties.shorthand_style_extractor_pattern
         self._write_function(
             to,
-            f"static void Extract{property.id_without_prefix}ShorthandSerialisation(ExtractorState &extractorState, StringBuilder &builder, const css::SerialisationContext &context) noexcept",
+            f"static void Extract{property.id_without_prefix}ShorthandSerialisation(ExtractorState &extractorState, StringBuilder &builder) noexcept",
             lambda: to.write(
-                f"Extract{pattern}ShorthandSerialisation(extractorState, builder, context, css::{property.id_without_prefix}Shorthand());"
+                f"Extract{pattern}ShorthandSerialisation(extractorState, builder, css::{property.id_without_prefix}Shorthand());"
             ),
         )
 
@@ -7802,7 +7802,7 @@ class GenerateStyleExtractorGenerated:
 
         self._write_function(
             to,
-            f"static void Extract{property.id_without_prefix}Serialisation(ExtractorState &extractorState, StringBuilder &builder, const css::SerialisationContext &context) noexcept",
+            f"static void Extract{property.id_without_prefix}Serialisation(ExtractorState &extractorState, StringBuilder &builder) noexcept",
             body,
         )
 
@@ -7888,18 +7888,18 @@ class GenerateStyleExtractorGenerated:
     def _generate_style_extractor_generated_cpp_extractor_generated_extract_serialisation(self, *, to: Writer):
         self._generate_dispatch(
             to=to,
-            signature="void ExtractorGenerated::ExtractValueSerialisation(ExtractorState &extractorState, StringBuilder &builder, const css::SerialisationContext &context, css::PropertyId id) noexcept",
+            signature="void ExtractorGenerated::ExtractValueSerialisation(ExtractorState &extractorState, StringBuilder &builder, css::PropertyId id) noexcept",
             skipped="return;",
             logical=[
-                "ExtractValueSerialisation(extractorState, builder, context, css::ResolveDirectionAwareProperty(id, extractorState.Style.GetWritingMode()));",
+                "ExtractValueSerialisation(extractorState, builder, css::ResolveDirectionAwareProperty(id, extractorState.Style.GetWritingMode()));",
                 "return;",
             ],
             shorthand=lambda scope, property: [
-                f"{scope}::Extract{property.id_without_prefix}ShorthandSerialisation(extractorState, builder, context);",
+                f"{scope}::Extract{property.id_without_prefix}ShorthandSerialisation(extractorState, builder);",
                 "return;",
             ],
             longhand=lambda scope, property: [
-                f"{scope}::Extract{property.id_without_prefix}Serialisation(extractorState, builder, context);",
+                f"{scope}::Extract{property.id_without_prefix}Serialisation(extractorState, builder);",
                 "return;",
             ],
             after=[],

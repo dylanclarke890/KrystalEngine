@@ -33,7 +33,6 @@
 #include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Modules/Images/Specified/ImageOrNone.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/Specified/ShapeOutside.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Internals/SpecifiedStorage.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
@@ -58,7 +57,7 @@ namespace krys::web
 
   void CSSImageValue::Serialise(StringBuilder &builder, EnumSet<SerialisationArguments>) const noexcept
   {
-    css::Serialise(builder, css::DefaultSerialisationContext(), _image);
+    css::Serialise(builder, _image);
   }
 
   Maybe<css::Property> CSSImageValue::ToDeclaration(css::PropertyId property) const noexcept

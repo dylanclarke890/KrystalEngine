@@ -44,7 +44,7 @@ namespace krys::web::css
     }
   }
 
-  void Serialiser<specified::Ellipse>::operator()(StringBuilder &builder, const SerialisationContext &context,
+  void Serialiser<specified::Ellipse>::operator()(StringBuilder &builder,
                                                   const specified::Ellipse &value) noexcept
   {
     // <ellipse()> = ellipse( <radial-size>? [ at <position> ]? )
@@ -54,7 +54,7 @@ namespace krys::web::css
     if (!HasDefaultValueForEllipseRadius(get<0>(value.Radii))
         || !HasDefaultValueForEllipseRadius(get<1>(value.Radii)))
     {
-      Serialise(builder, context, value.Radii);
+      Serialise(builder, value.Radii);
     }
 
     if (value.Position)
@@ -63,7 +63,7 @@ namespace krys::web::css
       // value of 50% 50%, but this does not match the tests.
       bool wroteSomething = builder.Length() != lengthBefore;
       builder.Append(wroteSomething ? u8" at " : u8"at ");
-      Serialise(builder, context, *value.Position);
+      Serialise(builder, *value.Position);
     }
   }
 }

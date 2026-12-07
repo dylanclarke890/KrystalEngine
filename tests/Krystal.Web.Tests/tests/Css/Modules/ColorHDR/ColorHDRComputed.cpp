@@ -8,7 +8,6 @@
 #include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Internals/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
@@ -44,7 +43,7 @@ namespace krys::web::style::tests
     std::string Serialised(const css::computed::DynamicRangeLimit &limit)
     {
       RenderStyle style {RenderStyle::Create()};
-      auto serialised = Serialise(css::DefaultSerialisationContext(), style, limit);
+      auto serialised = Serialise(style, limit);
       return std::string(serialised.begin(), serialised.end());
     }
 

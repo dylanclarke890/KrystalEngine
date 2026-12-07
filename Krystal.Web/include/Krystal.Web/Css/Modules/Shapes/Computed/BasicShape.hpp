@@ -90,8 +90,7 @@ namespace krys::web::style
   template <>
   struct Serialiser<css::computed::BasicShape>
   {
-    void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
-                    const css::computed::BasicShape &,
+    void operator()(StringBuilder &, const RenderStyle &, const css::computed::BasicShape &,
                     css::computed::PathConversion = css::computed::PathConversion::None) noexcept;
   };
 

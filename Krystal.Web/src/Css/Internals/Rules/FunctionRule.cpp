@@ -97,7 +97,7 @@ namespace krys::web::css
     return _customProperties->PropertyAt(_result && index > _resultPosition ? index - 1u : index).CssName();
   }
 
-  CSSOMString FunctionDeclarationsRule::DeclarationsText(const SerialisationContext &context) const noexcept
+  CSSOMString FunctionDeclarationsRule::DeclarationsText() const noexcept
   {
     StringBuilder builder;
     for (auto i = 0u; i < DeclarationCount(); ++i)
@@ -110,7 +110,7 @@ namespace krys::web::css
       else
       {
         const auto &property = _customProperties->PropertyAt(_result && i > _resultPosition ? i - 1u : i);
-        builder.Append(property.CssText(context));
+        builder.Append(property.CssText());
       }
       builder.Append(u8';');
     }

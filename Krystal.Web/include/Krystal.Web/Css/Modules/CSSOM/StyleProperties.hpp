@@ -22,8 +22,6 @@ namespace krys::web::css
   class ImmutableStyleProperties;
   class MutableStyleProperties;
 
-  struct SerialisationContext;
-
   enum class ParserMode : uint8;
   enum class ValueId : uint16;
 
@@ -99,9 +97,9 @@ namespace krys::web::css
 
     /// @brief The block serialised, with longhands collapsed into their shorthands where they can be.
     /// @see https://drafts.csswg.org/cssom-1/#serialize-a-css-declaration-block
-    KRYS_NODISCARD CSSOMString AsText(const SerialisationContext &context) const noexcept;
+    KRYS_NODISCARD CSSOMString AsText() const noexcept;
 
-    KRYS_NODISCARD CSSOMStringAtom AsTextAtom(const SerialisationContext &context) const noexcept;
+    KRYS_NODISCARD CSSOMStringAtom AsTextAtom() const noexcept;
 
     KRYS_NODISCARD bool IsMutable() const noexcept
     {

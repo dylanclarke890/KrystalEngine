@@ -93,8 +93,7 @@ namespace krys::web::style
   template <>
   struct Serialiser<css::computed::Url>
   {
-    void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
-                    const css::computed::Url &) noexcept;
+    void operator()(StringBuilder &, const RenderStyle &, const css::computed::Url &) noexcept;
   };
 }
 

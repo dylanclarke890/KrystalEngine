@@ -90,14 +90,14 @@ namespace krys::web::css
   struct Serialiser<specified::StepsEasingParameters::Kind<T, TKeyword, TShouldSerialiseKeyword>>
   {
     void operator()(
-      StringBuilder &builder, const SerialisationContext &context,
+      StringBuilder &builder,
       const specified::StepsEasingParameters::Kind<T, TKeyword, TShouldSerialiseKeyword> &value) noexcept
     {
-      Serialise(builder, context, value.Steps);
+      Serialise(builder, value.Steps);
       if constexpr (TShouldSerialiseKeyword == specified::StepsEasingParameters::ShouldSerialiseKeyword::Yes)
       {
         builder.Append(u8", ");
-        Serialise(builder, context, value.Keyword);
+        Serialise(builder, value.Keyword);
       }
     }
   };

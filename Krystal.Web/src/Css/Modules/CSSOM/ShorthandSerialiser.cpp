@@ -45,7 +45,6 @@
 #include "Krystal.Web/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Internals/SideValues.hpp"
 #include "Krystal.Web/Css/Modules/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
@@ -67,13 +66,11 @@ namespace krys::web::css
       SmallList<Property, MaxShorthandLength> _longhands;
       Maybe<CSSOMString> _result;
       bool _commonSerialisationChecksSuppliedResult {false};
-      const SerialisationContext &_serialisationContext;
 
     public:
       template <typename TProperties>
-      ShorthandSerialiser(const SerialisationContext &serialisationContext, const TProperties &properties,
-                          PropertyId shorthandId) noexcept
-          : _shorthand(ShorthandForProperty(shorthandId)), _serialisationContext(serialisationContext)
+      ShorthandSerialiser(const TProperties &properties, PropertyId shorthandId) noexcept
+          : _shorthand(ShorthandForProperty(shorthandId))
       {
         _commonSerialisationChecksSuppliedResult = CommonSerialisationChecks(properties);
       }
@@ -124,7 +121,7 @@ namespace krys::web::css
 
       KRYS_NODISCARD CSSOMString SerialiseLonghandValue(size_t index) const noexcept
       {
-        return GetLonghand(index).CssText(_serialisationContext);
+        return GetLonghand(index).CssText();
       }
 
       KRYS_NODISCARD bool SubsequentLonghandsHaveInitialValues(size_t index) const noexcept;
@@ -337,7 +334,7 @@ namespace krys::web::css
 
       if (*firstValueFromShorthand)
       {
-        _result = (*firstValueFromShorthand)->ShorthandValue().CssText(_serialisationContext);
+        _result = (*firstValueFromShorthand)->ShorthandValue().CssText();
         return true;
       }
 
@@ -480,7 +477,7 @@ namespace krys::web::css
         if (!HasInitialValue(longhand))
         {
           result.Append(std::exchange(prefix, u8" "));
-          result.Append(longhand.CssText(_serialisationContext));
+          result.Append(longhand.CssText());
         }
       }
 
@@ -601,7 +598,7 @@ namespace krys::web::css
         return result && *result != ValueId::Invalid;
       }
 
-      void Serialise(StringBuilder &builder, const SerialisationContext &context) const noexcept
+      void Serialise(StringBuilder &builder) const noexcept
       {
         // If all are skipped, then serialize the first.
         auto range = Span<const bool>(_skipSerialising.data(), _shorthand.Size());
@@ -625,7 +622,7 @@ namespace krys::web::css
           builder.Append(separator);
           if (auto &value = _values[j])
           {
-            builder.Append(value->CssText(context));
+            builder.Append(value->CssText());
           }
           else
           {
@@ -663,7 +660,7 @@ namespace krys::web::css
 
         // The coordinating list base property must never be skipped.
         layerValues.Skip(0) = false;
-        layerValues.Serialise(result, _serialisationContext);
+        layerValues.Serialise(result);
       }
 
       return krys::move(result).ToString();
@@ -867,7 +864,7 @@ namespace krys::web::css
           }
         }
 
-        layerValues.Serialise(result, _serialisationContext);
+        layerValues.Serialise(result);
       }
 
       return krys::move(result).ToString();
@@ -951,7 +948,7 @@ namespace krys::web::css
           return null;
         }
 
-        CSSOMString valueText = longhand.CssText(_serialisationContext);
+        CSSOMString valueText = longhand.CssText();
 
         // Append separator and text.
         if (longhand.Id() == PropertyId::BorderImageWidth || longhand.Id() == PropertyId::MaskBorderWidth)
@@ -995,7 +992,7 @@ namespace krys::web::css
         .Vertical = {topLeft.Height(), topRight.Height(), bottomRight.Height(), bottomLeft.Height()},
       };
       StringBuilder result;
-      css::Serialise(result, _serialisationContext, radii);
+      css::Serialise(result, radii);
       return krys::move(result).ToString();
     }
 
@@ -1333,13 +1330,12 @@ namespace krys::web::css
       return krys::move(result).ToString();
     }
 
-    KRYS_NODISCARD bool CanOmitTrailingGridAreaValue(const Property &value, const Property &trailing,
-                                                     const SerialisationContext &context) noexcept
+    KRYS_NODISCARD bool CanOmitTrailingGridAreaValue(const Property &value, const Property &trailing) noexcept
     {
       const auto *line = value.TryGet<css::specified::GridLine>();
       if (line && krys::HoldsAlternative<CustomIdentifier>(*line))
       {
-        return value.CssText(context) == trailing.CssText(context);
+        return value.CssText() == trailing.CssText();
       }
 
       return trailing.ValueId() == ValueId::Auto;
@@ -1349,13 +1345,13 @@ namespace krys::web::css
     {
       krys_debug_assert(Length() == 4);
       auto longhandsToSerialise = 4uz;
-      if (CanOmitTrailingGridAreaValue(GetLonghand(1), GetLonghand(3), _serialisationContext))
+      if (CanOmitTrailingGridAreaValue(GetLonghand(1), GetLonghand(3)))
       {
         --longhandsToSerialise;
-        if (CanOmitTrailingGridAreaValue(GetLonghand(0), GetLonghand(2), _serialisationContext))
+        if (CanOmitTrailingGridAreaValue(GetLonghand(0), GetLonghand(2)))
         {
           --longhandsToSerialise;
-          if (CanOmitTrailingGridAreaValue(GetLonghand(0), GetLonghand(1), _serialisationContext))
+          if (CanOmitTrailingGridAreaValue(GetLonghand(0), GetLonghand(1)))
           {
             --longhandsToSerialise;
           }
@@ -1368,8 +1364,8 @@ namespace krys::web::css
     CSSOMString ShorthandSerialiser::SerialiseGridRowColumn() const noexcept
     {
       krys_debug_assert(Length() == 2);
-      return SerialiseLonghands(
-        CanOmitTrailingGridAreaValue(GetLonghand(0), GetLonghand(1), _serialisationContext) ? 1 : 2, u8" / ");
+      return SerialiseLonghands(CanOmitTrailingGridAreaValue(GetLonghand(0), GetLonghand(1)) ? 1 : 2,
+                                u8" / ");
     }
 
     Maybe<CSSOMString> ShorthandSerialiser::SerialiseGridTemplate() const noexcept
@@ -1422,7 +1418,7 @@ namespace krys::web::css
 
         if (krys::HoldsAlternative<css::specified::GridLineNames>(item))
         {
-          css::Serialise(result, _serialisationContext, item);
+          css::Serialise(result, item);
           continue;
         }
 
@@ -1432,7 +1428,7 @@ namespace krys::web::css
         if (css::SpecifiedKeyword(item) != ValueId::Auto)
         {
           result.Append(u8' ');
-          css::Serialise(result, _serialisationContext, item);
+          css::Serialise(result, item);
         }
 
         row++;
@@ -1591,10 +1587,10 @@ namespace krys::web::css
 
       if (textBoxTrim == ValueId::TrimBoth)
       {
-        return textBoxEdge.CssText(_serialisationContext);
+        return textBoxEdge.CssText();
       }
 
-      return NameString(textBoxTrim) + u8' ' + textBoxEdge.CssText(_serialisationContext);
+      return NameString(textBoxTrim) + u8' ' + textBoxEdge.CssText();
     }
 
     CSSOMString ShorthandSerialiser::SerialiseTextWrap() const noexcept
@@ -1640,12 +1636,12 @@ namespace krys::web::css
         {
           return NameString(range.NameKeyword());
         }
-        return css::Serialise(_serialisationContext, range);
+        return css::Serialise(range);
       }
 
       if (std::holds_alternative<css::specified::LengthPercentage<>>(range.Value))
       {
-        return css::Serialise(_serialisationContext, range);
+        return css::Serialise(range);
       }
 
       // normal
@@ -1728,15 +1724,13 @@ namespace krys::web::css
     }
   }
 
-  Maybe<CSSOMString> SerialiseShorthandValue(const SerialisationContext &context,
-                                             const StyleProperties &properties, PropertyId shorthand) noexcept
+  Maybe<CSSOMString> SerialiseShorthandValue(const StyleProperties &properties, PropertyId shorthand) noexcept
   {
-    return ShorthandSerialiser(context, properties, shorthand).Serialise();
+    return ShorthandSerialiser(properties, shorthand).Serialise();
   }
 
-  CSSOMString SerialiseShorthandValue(const SerialisationContext &context, const style::Extractor &extractor,
-                                      PropertyId shorthand) noexcept
+  CSSOMString SerialiseShorthandValue(const style::Extractor &extractor, PropertyId shorthand) noexcept
   {
-    return ShorthandSerialiser(context, extractor, shorthand).Serialise().value_or(CSSOMString {});
+    return ShorthandSerialiser(extractor, shorthand).Serialise().value_or(CSSOMString {});
   }
 }

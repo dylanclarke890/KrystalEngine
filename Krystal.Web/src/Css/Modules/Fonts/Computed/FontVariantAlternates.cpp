@@ -117,9 +117,9 @@ namespace krys::web::style
   }
 
   void Serialiser<css::computed::FontVariantAlternates>::operator()(
-    StringBuilder &builder, const css::SerialisationContext &context, const RenderStyle &,
+    StringBuilder &builder, const RenderStyle &,
     const css::computed::FontVariantAlternates &alternates) noexcept
   {
-    css::Serialise(builder, context, SpecifiedFontVariantAlternates(alternates));
+    css::Serialise(builder, SpecifiedFontVariantAlternates(alternates));
   }
 }

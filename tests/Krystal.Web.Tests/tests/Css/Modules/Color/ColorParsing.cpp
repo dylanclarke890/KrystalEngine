@@ -13,7 +13,6 @@
 #include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
@@ -65,7 +64,7 @@ namespace krys::web::css::tests
     template <typename T>
     std::string SerialiseToNarrow(const T &value)
     {
-      auto serialised = Serialise(DefaultSerialisationContext(), value);
+      auto serialised = Serialise(value);
       return std::string(serialised.begin(), serialised.end());
     }
 

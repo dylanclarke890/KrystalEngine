@@ -131,10 +131,9 @@ namespace krys::web::style
   // MARK: - Serialisation
 
   void Serialiser<css::computed::DynamicRangeLimit>::operator()(
-    StringBuilder &builder, const css::SerialisationContext &context, const RenderStyle &style,
-    const css::computed::DynamicRangeLimit &value) noexcept
+    StringBuilder &builder, const RenderStyle &style, const css::computed::DynamicRangeLimit &value) noexcept
   {
-    css::Serialise(builder, context, ConvertToCSS(value, style));
+    css::Serialise(builder, ConvertToCSS(value, style));
   }
 
   // MARK: - Blending

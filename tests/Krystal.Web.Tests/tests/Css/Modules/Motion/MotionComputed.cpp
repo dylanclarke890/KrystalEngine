@@ -52,7 +52,7 @@ namespace krys::web::style::tests
                                         u8"ray(90deg) padding-box", u8"circle(10px) content-box"})
       {
         auto computed = Convert<css::computed::OffsetPath, PropertyId::OffsetPath>(specified);
-        auto text = Serialise(css::DefaultSerialisationContext(), Style, computed);
+        auto text = Serialise(Style, computed);
         CHECK(Convert<css::computed::OffsetPath, PropertyId::OffsetPath>(text) == computed);
       }
     }

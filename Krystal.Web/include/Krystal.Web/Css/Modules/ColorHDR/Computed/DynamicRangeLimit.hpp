@@ -175,8 +175,8 @@ namespace krys::web::style
   template <>
   struct Serialiser<css::computed::DynamicRangeLimit>
   {
-    void operator()(StringBuilder &builder, const css::SerialisationContext &context,
-                    const RenderStyle &style, const css::computed::DynamicRangeLimit &value) noexcept;
+    void operator()(StringBuilder &builder, const RenderStyle &style,
+                    const css::computed::DynamicRangeLimit &value) noexcept;
   };
 
   // MARK: Blending

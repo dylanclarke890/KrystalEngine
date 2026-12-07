@@ -43,9 +43,6 @@ namespace krys::web
     /// @see https://drafts.csswg.org/cssom/#serialize-a-css-rule
     KRYS_NODISCARD CSSOMString CssText() const noexcept final;
 
-    /// @see https://drafts.csswg.org/cssom/#serialize-a-css-rule
-    KRYS_NODISCARD CSSOMString CssText(const css::SerialisationContext &context) const noexcept final;
-
     void Reattach(css::Rule &rule) noexcept final;
   };
 }

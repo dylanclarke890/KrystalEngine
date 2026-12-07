@@ -3,7 +3,6 @@
 #include "Krystal.Web/Css/Modules/CSSOM/CSSStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 
 namespace krys::web
 {
@@ -32,7 +31,7 @@ namespace krys::web
 
   CSSOMString CSSNestedDeclarations::CssText() const noexcept
   {
-    return _rule->Properties().AsText(css::DefaultSerialisationContext());
+    return _rule->Properties().AsText();
   }
 
   void CSSNestedDeclarations::Reattach(css::Rule &rule) noexcept

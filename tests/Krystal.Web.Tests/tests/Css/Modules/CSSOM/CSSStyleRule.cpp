@@ -22,8 +22,7 @@ namespace krys::web::css::tests
     CHECK(RuleText(*sheet->Item(2)) == "d {\n  color: red;\n  & e { color: blue; }\n}");
     CHECK(RuleText(*sheet->Item(3)) == "f {\n  & g { }\n}");
     CHECK(RuleText(*sheet->Item(4)) == "h {\n  @media screen {\n  color: red;\n}\n}");
-    CHECK(ToNarrow(sheet->Item(2)->CssText(DefaultSerialisationContext()))
-          == "d {\n  color: red;\n  & e { color: blue; }\n}");
+    CHECK(ToNarrow(sheet->Item(2)->CssText()) == "d {\n  color: red;\n  & e { color: blue; }\n}");
   }
 
   TEST_CASE("CSSStyleRule: selectorText", "[CSS][CSSOM][CSSStyleRule][cssom-1:dom-cssstylerule-selectortext]")

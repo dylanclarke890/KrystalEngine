@@ -41,56 +41,50 @@ namespace krys::web::css
 {
 #pragma region Serialisation
 
-  struct SerialisationContext;
-
   template <typename CSSType>
   struct Serialiser;
 
   struct SerialiseInvoker
   {
     template <typename CSSType, typename... Rest>
-    void operator()(StringBuilder &builder, const SerialisationContext &context, const CSSType &value,
-                    Rest &&...rest) const noexcept
+    void operator()(StringBuilder &builder, const CSSType &value, Rest &&...rest) const noexcept
     {
-      Serialiser<CSSType> {}(builder, context, value, std::forward<Rest>(rest)...);
+      Serialiser<CSSType> {}(builder, value, std::forward<Rest>(rest)...);
     }
 
     template <typename CSSType, typename... Rest>
-    KRYS_NODISCARD CSSOMString operator()(const SerialisationContext &context, const CSSType &value,
-                                          Rest &&...rest) const noexcept
+    requires(!SameType<CSSType, StringBuilder>)
+    KRYS_NODISCARD CSSOMString operator()(const CSSType &value, Rest &&...rest) const noexcept
     {
       StringBuilder builder;
-      this->operator()(builder, context, value, std::forward<Rest>(rest)...);
+      this->operator()(builder, value, std::forward<Rest>(rest)...);
       return krys::move(builder).ToString();
     }
   };
 
   constexpr SerialiseInvoker Serialise {};
 
-  void SerialiseCustomIdentifier(StringBuilder &, const SerialisationContext &,
-                                 const CustomIdentifier &) noexcept;
+  void SerialiseCustomIdentifier(StringBuilder &, const CustomIdentifier &) noexcept;
 
-  void SerialisePropertyIdentifier(StringBuilder &, const SerialisationContext &,
-                                   const PropertyIdentifier &) noexcept;
+  void SerialisePropertyIdentifier(StringBuilder &, const PropertyIdentifier &) noexcept;
 
-  void SerialiseString(StringBuilder &, const SerialisationContext &, const CSSOMStringAtom &) noexcept;
+  void SerialiseString(StringBuilder &, const CSSOMStringAtom &) noexcept;
 
-  void SerialiseString(StringBuilder &, const SerialisationContext &, const CSSOMString &) noexcept;
+  void SerialiseString(StringBuilder &, const CSSOMString &) noexcept;
 
   template <typename CSSType, typename... Rest>
-  void SerialiseOnOptionalLike(StringBuilder &builder, const SerialisationContext &context,
-                               const CSSType &value, Rest &&...rest) noexcept
+  void SerialiseOnOptionalLike(StringBuilder &builder, const CSSType &value, Rest &&...rest) noexcept
   {
     if (!value)
     {
       return;
     }
 
-    Serialise(builder, context, *value, std::forward<Rest>(rest)...);
+    Serialise(builder, *value, std::forward<Rest>(rest)...);
   }
 
   template <typename CSSType, typename... Rest>
-  void SerialiseOnTupleLike(StringBuilder &builder, const SerialisationContext &context, const CSSType &value,
+  void SerialiseOnTupleLike(StringBuilder &builder, const CSSType &value,
                             // Passed to each element's conversion, so never forwarded.
                             // NOLINTNEXTLINE(cppcoreguidelines-missing-std-forward)
                             CSSOMStringView separator, Rest &&...rest) noexcept
@@ -105,62 +99,60 @@ namespace krys::web::css
         }
 
         builder.Append(std::exchange(swappedSeparator, separator));
-        Serialise(builder, context, *element, rest...);
+        Serialise(builder, *element, rest...);
       },
       [&](const auto &element)
       {
         builder.Append(std::exchange(swappedSeparator, separator));
-        Serialise(builder, context, element, rest...);
+        Serialise(builder, element, rest...);
       });
 
     krys::apply([&](const auto &...x) { (..., caller(x)); }, value);
   }
 
   template <typename CSSType, typename... Rest>
-  void SerialiseOnTupleLikeCoalescing(StringBuilder &builder, const SerialisationContext &context,
-                                      const CSSType &value, CSSOMStringView separator,
+  void SerialiseOnTupleLikeCoalescing(StringBuilder &builder, const CSSType &value, CSSOMStringView separator,
                                       Rest &&...rest) noexcept
   {
     if constexpr (std::tuple_size_v<CSSType> == 2)
     {
       if (get<0>(value) != get<1>(value))
       {
-        SerialiseOnTupleLike(builder, context, std::tuple {get<0>(value), get<1>(value)}, separator,
+        SerialiseOnTupleLike(builder, std::tuple {get<0>(value), get<1>(value)}, separator,
                              std::forward<Rest>(rest)...);
         return;
       }
 
-      Serialise(builder, context, get<0>(value), std::forward<Rest>(rest)...);
+      Serialise(builder, get<0>(value), std::forward<Rest>(rest)...);
     }
     else if constexpr (std::tuple_size_v<CSSType> == 4)
     {
       if (get<3>(value) != get<1>(value))
       {
-        SerialiseOnTupleLike(builder, context,
-                             std::tuple {get<0>(value), get<1>(value), get<2>(value), get<3>(value)},
+        SerialiseOnTupleLike(builder, std::tuple {get<0>(value), get<1>(value), get<2>(value), get<3>(value)},
                              separator, std::forward<Rest>(rest)...);
         return;
       }
 
       if (get<2>(value) != get<0>(value))
       {
-        SerialiseOnTupleLike(builder, context, std::tuple {get<0>(value), get<1>(value), get<2>(value)},
-                             separator, std::forward<Rest>(rest)...);
+        SerialiseOnTupleLike(builder, std::tuple {get<0>(value), get<1>(value), get<2>(value)}, separator,
+                             std::forward<Rest>(rest)...);
         return;
       }
 
       if (get<1>(value) != get<0>(value))
       {
-        SerialiseOnTupleLike(builder, context, std::tuple {get<0>(value), get<1>(value)}, separator,
+        SerialiseOnTupleLike(builder, std::tuple {get<0>(value), get<1>(value)}, separator,
                              std::forward<Rest>(rest)...);
         return;
       }
-      Serialise(builder, context, get<0>(value), std::forward<Rest>(rest)...);
+      Serialise(builder, get<0>(value), std::forward<Rest>(rest)...);
     }
   }
 
   template <typename CSSType, typename... Rest>
-  void SerialiseOnRangeLike(StringBuilder &builder, const SerialisationContext &context, const CSSType &value,
+  void SerialiseOnRangeLike(StringBuilder &builder, const CSSType &value,
                             // Passed to each element's conversion, so never forwarded.
                             // NOLINTNEXTLINE(cppcoreguidelines-missing-std-forward)
                             CSSOMStringView separator, Rest &&...rest) noexcept
@@ -169,16 +161,15 @@ namespace krys::web::css
     for (const auto &element : value)
     {
       builder.Append(std::exchange(swappedSeparator, separator));
-      Serialise(builder, context, element, rest...);
+      Serialise(builder, element, rest...);
     }
   }
 
   template <typename CSSType, typename... Rest>
-  void SerialiseOnVariantLike(StringBuilder &builder, const SerialisationContext &context,
-                              const CSSType &value, Rest &&...rest) noexcept
+  void SerialiseOnVariantLike(StringBuilder &builder, const CSSType &value, Rest &&...rest) noexcept
   {
     krys::SwitchOn(value, [&](const auto &alternative)
-                   { Serialise(builder, context, alternative, std::forward<Rest>(rest)...); });
+                   { Serialise(builder, alternative, std::forward<Rest>(rest)...); });
   }
 
   // Constrained for `TreatAsEmptyLike`.
@@ -186,7 +177,7 @@ namespace krys::web::css
   struct Serialiser<CSSType>
   {
     template <typename... Rest>
-    void operator()(StringBuilder &, const SerialisationContext &, const CSSType &, Rest &&...) noexcept
+    void operator()(StringBuilder &, const CSSType &, Rest &&...) noexcept
     {
     }
   };
@@ -196,10 +187,9 @@ namespace krys::web::css
   struct Serialiser<CSSType>
   {
     template <typename... Rest>
-    void operator()(StringBuilder &builder, const SerialisationContext &context, const CSSType &value,
-                    Rest &&...rest) noexcept
+    void operator()(StringBuilder &builder, const CSSType &value, Rest &&...rest) noexcept
     {
-      SerialiseOnOptionalLike(builder, context, value, std::forward<Rest>(rest)...);
+      SerialiseOnOptionalLike(builder, value, std::forward<Rest>(rest)...);
     }
   };
 
@@ -208,17 +198,16 @@ namespace krys::web::css
   struct Serialiser<CSSType>
   {
     template <typename... Rest>
-    void operator()(StringBuilder &builder, const SerialisationContext &context, const CSSType &value,
-                    Rest &&...rest) noexcept
+    void operator()(StringBuilder &builder, const CSSType &value, Rest &&...rest) noexcept
     {
       if constexpr (SerialisationCoalescing<CSSType> == SerialisationCoalescingType::Minimal)
       {
-        SerialiseOnTupleLikeCoalescing(builder, context, value, SerialisationSeparatorString<CSSType>,
+        SerialiseOnTupleLikeCoalescing(builder, value, SerialisationSeparatorString<CSSType>,
                                        std::forward<Rest>(rest)...);
       }
       else
       {
-        SerialiseOnTupleLike(builder, context, value, SerialisationSeparatorString<CSSType>,
+        SerialiseOnTupleLike(builder, value, SerialisationSeparatorString<CSSType>,
                              std::forward<Rest>(rest)...);
       }
     }
@@ -229,10 +218,9 @@ namespace krys::web::css
   struct Serialiser<CSSType>
   {
     template <typename... Rest>
-    void operator()(StringBuilder &builder, const SerialisationContext &context, const CSSType &value,
-                    Rest &&...rest) noexcept
+    void operator()(StringBuilder &builder, const CSSType &value, Rest &&...rest) noexcept
     {
-      SerialiseOnRangeLike(builder, context, value, SerialisationSeparatorString<CSSType>,
+      SerialiseOnRangeLike(builder, value, SerialisationSeparatorString<CSSType>,
                            std::forward<Rest>(rest)...);
     }
   };
@@ -242,10 +230,9 @@ namespace krys::web::css
   struct Serialiser<CSSType>
   {
     template <typename... Rest>
-    void operator()(StringBuilder &builder, const SerialisationContext &context, const CSSType &value,
-                    Rest &&...rest) noexcept
+    void operator()(StringBuilder &builder, const CSSType &value, Rest &&...rest) noexcept
     {
-      SerialiseOnVariantLike(builder, context, value, std::forward<Rest>(rest)...);
+      SerialiseOnVariantLike(builder, value, std::forward<Rest>(rest)...);
     }
   };
 
@@ -254,8 +241,7 @@ namespace krys::web::css
   struct Serialiser<KeywordValueConstant<C>>
   {
     template <typename... Rest>
-    void operator()(StringBuilder &builder, const SerialisationContext &,
-                    const KeywordValueConstant<C> &value, Rest &&...) noexcept
+    void operator()(StringBuilder &builder, const KeywordValueConstant<C> &value, Rest &&...) noexcept
     {
       builder.Append(ToLower(value.Value));
     }
@@ -266,10 +252,9 @@ namespace krys::web::css
   struct Serialiser<CustomIdentifier>
   {
     template <typename... Rest>
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const CustomIdentifier &value, Rest &&...) noexcept
+    void operator()(StringBuilder &builder, const CustomIdentifier &value, Rest &&...) noexcept
     {
-      SerialiseCustomIdentifier(builder, context, value);
+      SerialiseCustomIdentifier(builder, value);
     }
   };
 
@@ -278,10 +263,9 @@ namespace krys::web::css
   struct Serialiser<PropertyIdentifier>
   {
     template <typename... Rest>
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const PropertyIdentifier &value, Rest &&...) noexcept
+    void operator()(StringBuilder &builder, const PropertyIdentifier &value, Rest &&...) noexcept
     {
-      SerialisePropertyIdentifier(builder, context, value);
+      SerialisePropertyIdentifier(builder, value);
     }
   };
 
@@ -290,10 +274,9 @@ namespace krys::web::css
   struct Serialiser<CSSOMString>
   {
     template <typename... Rest>
-    void operator()(StringBuilder &builder, const SerialisationContext &context, const CSSOMString &value,
-                    Rest &&...) noexcept
+    void operator()(StringBuilder &builder, const CSSOMString &value, Rest &&...) noexcept
     {
-      SerialiseString(builder, context, value);
+      SerialiseString(builder, value);
     }
   };
 
@@ -302,10 +285,9 @@ namespace krys::web::css
   struct Serialiser<CSSOMStringAtom>
   {
     template <typename... Rest>
-    void operator()(StringBuilder &builder, const SerialisationContext &context, const CSSOMStringAtom &value,
-                    Rest &&...) noexcept
+    void operator()(StringBuilder &builder, const CSSOMStringAtom &value, Rest &&...) noexcept
     {
-      SerialiseString(builder, context, value);
+      SerialiseString(builder, value);
     }
   };
 
@@ -314,12 +296,12 @@ namespace krys::web::css
   struct Serialiser<FunctionNotation<Name, CSSType>>
   {
     template <typename... Rest>
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const FunctionNotation<Name, CSSType> &value, Rest &&...rest) noexcept
+    void operator()(StringBuilder &builder, const FunctionNotation<Name, CSSType> &value,
+                    Rest &&...rest) noexcept
     {
       builder.Append(ToString(value.Name));
       builder.Append(u8'(');
-      Serialise(builder, context, value.Parameters, std::forward<Rest>(rest)...);
+      Serialise(builder, value.Parameters, std::forward<Rest>(rest)...);
       builder.Append(u8')');
     }
   };

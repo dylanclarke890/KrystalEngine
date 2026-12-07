@@ -120,9 +120,9 @@ namespace krys::web::style
 
   // MARK: - Serialization
   void Serialiser<css::computed::PositionTryFallback::PositionArea>::operator()(
-    StringBuilder &builder, const css::SerialisationContext &context, const RenderStyle &,
+    StringBuilder &builder, const RenderStyle &,
     const css::computed::PositionTryFallback::PositionArea &value) noexcept
   {
-    builder.Append(value.Properties->GetProperty(css::PropertyId::PositionArea)->CssText(context));
+    builder.Append(value.Properties->GetProperty(css::PropertyId::PositionArea)->CssText());
   }
 }

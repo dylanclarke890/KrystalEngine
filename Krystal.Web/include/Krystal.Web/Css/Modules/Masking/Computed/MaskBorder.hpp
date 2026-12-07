@@ -61,7 +61,6 @@ namespace krys::web::style
   template <>
   struct Serialiser<css::computed::MaskBorder>
   {
-    void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
-                    const css::computed::MaskBorder &) noexcept;
+    void operator()(StringBuilder &, const RenderStyle &, const css::computed::MaskBorder &) noexcept;
   };
 }

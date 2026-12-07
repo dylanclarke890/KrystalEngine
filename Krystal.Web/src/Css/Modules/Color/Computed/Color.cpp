@@ -289,25 +289,22 @@ namespace krys::web::css::computed
 
   // MARK: - Serialisation
 
-  CSSOMString SerialisationForCSSTokenization(const css::SerialisationContext &context,
-                                              const Color &value) noexcept
+  CSSOMString SerialisationForCSSTokenization(const Color &value) noexcept
   {
     return krys::SwitchOn(value, [&](const auto &kind)
-                          { return css::computed::SerialisationForCSSTokenization(context, kind); });
+                          { return css::computed::SerialisationForCSSTokenization(kind); });
   }
 
-  void SerialisationForCSSTokenization(StringBuilder &builder, const css::SerialisationContext &context,
-                                       const Color &value) noexcept
+  void SerialisationForCSSTokenization(StringBuilder &builder, const Color &value) noexcept
   {
-    krys::SwitchOn(value, [&](const auto &kind)
-                   { css::computed::SerialisationForCSSTokenization(builder, context, kind); });
+    krys::SwitchOn(value,
+                   [&](const auto &kind) { css::computed::SerialisationForCSSTokenization(builder, kind); });
   }
 }
 
 namespace krys::web::style
 {
-  void Serialiser<css::computed::Color>::operator()(StringBuilder &builder, const css::SerialisationContext &,
-                                                    const RenderStyle &style,
+  void Serialiser<css::computed::Color>::operator()(StringBuilder &builder, const RenderStyle &style,
                                                     const css::computed::Color &value) noexcept
   {
     // NOTE: The specialization of style::Serialiser is used for computed value serialization, so the resolved

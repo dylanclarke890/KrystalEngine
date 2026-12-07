@@ -209,11 +209,9 @@ namespace krys::web::css::computed
 
   KRYS_NODISCARD bool ContainsCurrentColor(const Color &value) noexcept;
 
-  void SerialisationForCSSTokenization(StringBuilder &builder, const css::SerialisationContext &context,
-                                       const Color &value) noexcept;
+  void SerialisationForCSSTokenization(StringBuilder &builder, const Color &value) noexcept;
 
-  KRYS_NODISCARD CSSOMString SerialisationForCSSTokenization(const css::SerialisationContext &context,
-                                                             const Color &value) noexcept;
+  KRYS_NODISCARD CSSOMString SerialisationForCSSTokenization(const Color &value) noexcept;
 
   // MARK: - Color Implementation
 
@@ -236,8 +234,8 @@ namespace krys::web::style
   template <>
   struct Serialiser<css::computed::Color>
   {
-    void operator()(StringBuilder &builder, const css::SerialisationContext &context,
-                    const RenderStyle &style, const css::computed::Color &value) noexcept;
+    void operator()(StringBuilder &builder, const RenderStyle &style,
+                    const css::computed::Color &value) noexcept;
   };
 
   KRYS_NODISCARD css::computed::Color ToStyleColor(const css::specified::Color &value,

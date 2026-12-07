@@ -357,10 +357,10 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
-  void Serialiser<specified::Color>::operator()(StringBuilder &builder, const SerialisationContext &context,
+  void Serialiser<specified::Color>::operator()(StringBuilder &builder,
                                                 const specified::Color &value) noexcept
   {
-    krys::SwitchOn(value, [&](const auto &color) { Serialise(builder, context, color); });
+    krys::SwitchOn(value, [&](const auto &color) { Serialise(builder, color); });
   }
 
   void

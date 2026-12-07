@@ -69,8 +69,7 @@ namespace krys::web::css
   template <>
   struct Serialiser<specified::Path>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::Path &value) noexcept;
+    void operator()(StringBuilder &builder, const specified::Path &value) noexcept;
   };
 
   template <>

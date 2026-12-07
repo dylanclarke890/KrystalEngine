@@ -3,7 +3,6 @@
 namespace krys::web::css
 {
   void Serialiser<specified::FontOpentypeTag>::operator()(StringBuilder &builder,
-                                                          const SerialisationContext &,
                                                           const specified::FontOpentypeTag &value) noexcept
   {
     builder.Append(u8'"');

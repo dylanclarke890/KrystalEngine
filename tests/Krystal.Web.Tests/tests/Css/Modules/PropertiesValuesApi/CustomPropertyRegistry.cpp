@@ -7,7 +7,6 @@
 #include "Krystal.Web/Css/Internals/Resolver.hpp"
 #include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
@@ -37,8 +36,7 @@ namespace krys::web::style::tests
       {
         return "<null>";
       }
-      return ToNarrow(property->PropertyValueSerialisation(css::DefaultSerialisationContext(),
-                                                           RenderStyle::DefaultStyleSingleton()));
+      return ToNarrow(property->PropertyValueSerialisation(RenderStyle::DefaultStyleSingleton()));
     }
 
     /// @brief A registration as an `@property` rule would make it.

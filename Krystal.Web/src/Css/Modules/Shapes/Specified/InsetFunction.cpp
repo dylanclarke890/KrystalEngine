@@ -28,19 +28,19 @@
 
 namespace krys::web::css
 {
-  void Serialiser<specified::Inset>::operator()(StringBuilder &builder, const SerialisationContext &context,
+  void Serialiser<specified::Inset>::operator()(StringBuilder &builder,
                                                 const specified::Inset &value) noexcept
   {
     // <inset()> = inset( <length-percentage>{1,4} [ round <'border-radius'> ]? )
 
-    Serialise(builder, context, value.Insets);
+    Serialise(builder, value.Insets);
 
     if (!HasDefaultValue(value.Radii))
     {
       builder.Append(u8" ");
       builder.Append(ToLower(ValueId::Round));
       builder.Append(u8" ");
-      Serialise(builder, context, value.Radii);
+      Serialise(builder, value.Radii);
     }
   }
 }

@@ -95,7 +95,7 @@ namespace krys::web::css::specified
 
     KRYS_NODISCARD bool RequiresConversionData() const noexcept;
 
-    void SerialisationForCss(StringBuilder &, const SerialisationContext &) const noexcept;
+    void SerialisationForCss(StringBuilder &) const noexcept;
 
     void CollectComputedStyleDependencies(ComputedStyleDependencies &) const noexcept;
 
@@ -257,9 +257,9 @@ namespace krys::web::css
   template <css::specified::Calc T>
   struct Serialiser<T>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context, const T &value) noexcept
+    void operator()(StringBuilder &builder, const T &value) noexcept
     {
-      value.SerialisationForCss(builder, context);
+      value.SerialisationForCss(builder);
     }
   };
 }

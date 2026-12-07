@@ -60,8 +60,7 @@ namespace krys::web::css
   template <>
   struct Serialiser<specified::BorderImage>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::BorderImage &value) noexcept;
+    void operator()(StringBuilder &builder, const specified::BorderImage &value) noexcept;
   };
 }
 

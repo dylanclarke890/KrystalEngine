@@ -1,7 +1,6 @@
 ﻿#include "Krystal.Web/Css/Modules/Values/Internals/SideValues.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 
 namespace krys::web::css::tests
 {

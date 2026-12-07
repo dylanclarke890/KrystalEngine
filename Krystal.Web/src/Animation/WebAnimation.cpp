@@ -40,7 +40,6 @@
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
@@ -2178,8 +2177,7 @@ namespace krys::web
         [&](css::PropertyId propertyId)
         {
           auto string = computedStyleExtractor.PropertyValueSerialisationInStyle(
-            *animatedStyle, propertyId, css::DefaultSerialisationContext(), nullptr,
-            style::ExtractorState::PropertyValueType::Computed);
+            *animatedStyle, propertyId, nullptr, style::ExtractorState::PropertyValueType::Computed);
           if (string.empty())
           {
             return false;
@@ -2190,8 +2188,8 @@ namespace krys::web
         },
         [&](const CSSOMStringAtom &customProperty)
         {
-          auto string = computedStyleExtractor.CustomPropertyValueSerialisationInStyle(
-            *animatedStyle, customProperty, css::DefaultSerialisationContext());
+          auto string =
+            computedStyleExtractor.CustomPropertyValueSerialisationInStyle(*animatedStyle, customProperty);
           if (!string.empty())
           {
             return inlineStyle->SetCustomProperty(customProperty.ToString(), string, parserContext);
@@ -2223,8 +2221,7 @@ namespace krys::web
 
     if (didMutate)
     {
-      (void)styledElement->SetAttribute(
-        u8"style", inlineStyle->AsTextAtom(css::DefaultSerialisationContext()).ToString());
+      (void)styledElement->SetAttribute(u8"style", inlineStyle->AsTextAtom().ToString());
     }
 
     return {};

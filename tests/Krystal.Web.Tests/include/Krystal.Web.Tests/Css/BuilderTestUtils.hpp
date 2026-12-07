@@ -10,7 +10,6 @@
 #include "Krystal.Web/Css/Modules/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyCascade.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Properties/PropertySpecified.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -130,7 +129,7 @@ namespace krys::web::style::tests
     template <typename T>
     KRYS_NODISCARD std::string Serialised(const T &value) const noexcept
     {
-      return css::tests::ToNarrow(Serialise(css::DefaultSerialisationContext(), Style, value));
+      return css::tests::ToNarrow(Serialise(Style, value));
     }
   };
 }

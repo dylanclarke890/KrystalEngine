@@ -47,19 +47,17 @@ namespace krys::web::css::computed
 
   // MARK: - Serialisation
 
-  void SerialisationForCSSTokenization(StringBuilder &builder, const css::SerialisationContext &context,
-                                       const ContrastColor &contrastColor) noexcept
+  void SerialisationForCSSTokenization(StringBuilder &builder, const ContrastColor &contrastColor) noexcept
   {
     builder.Append(u8"contrast-color(");
-    SerialisationForCSSTokenization(builder, context, contrastColor.Color);
+    SerialisationForCSSTokenization(builder, contrastColor.Color);
     builder.Append(u8')');
   }
 
-  CSSOMString SerialisationForCSSTokenization(const css::SerialisationContext &context,
-                                              const ContrastColor &contrastColor) noexcept
+  CSSOMString SerialisationForCSSTokenization(const ContrastColor &contrastColor) noexcept
   {
     StringBuilder builder;
-    SerialisationForCSSTokenization(builder, context, contrastColor);
+    SerialisationForCSSTokenization(builder, contrastColor);
     return krys::move(builder).ToString();
   }
 }

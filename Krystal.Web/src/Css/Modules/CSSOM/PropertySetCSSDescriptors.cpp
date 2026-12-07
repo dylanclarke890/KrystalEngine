@@ -27,7 +27,6 @@
 #include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 
 namespace krys::web
@@ -73,7 +72,7 @@ namespace krys::web
 
   CSSOMString PropertySetCSSDescriptors::CssText() const noexcept
   {
-    return _propertySet->AsText(css::DefaultSerialisationContext());
+    return _propertySet->AsText();
   }
 
   ExceptionOr<void> PropertySetCSSDescriptors::SetCssText(const CSSOMString &text) noexcept

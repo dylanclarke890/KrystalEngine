@@ -31,7 +31,6 @@
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSStyleValueFactory.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 
 namespace krys::web
@@ -95,7 +94,7 @@ namespace krys::web
   {
     if (_declaration)
     {
-      builder.Append(_declaration->CssText(css::DefaultSerialisationContext()));
+      builder.Append(_declaration->CssText());
       return;
     }
     builder.Append(_cssText);

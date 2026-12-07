@@ -44,7 +44,7 @@ namespace krys::web::css
     }
   }
 
-  void Serialiser<specified::Circle>::operator()(StringBuilder &builder, const SerialisationContext &context,
+  void Serialiser<specified::Circle>::operator()(StringBuilder &builder,
                                                  const specified::Circle &value) noexcept
   {
     // <circle()> = circle( <radial-size>? [ at <position> ]? )
@@ -53,7 +53,7 @@ namespace krys::web::css
 
     if (!HasDefaultValueForCircleRadius(value.Radius))
     {
-      Serialise(builder, context, value.Radius);
+      Serialise(builder, value.Radius);
     }
 
     if (value.Position)
@@ -62,7 +62,7 @@ namespace krys::web::css
       // value of 50% 50%, but this does not match the tests.
       bool wroteSomething = builder.Length() != lengthBefore;
       builder.Append(wroteSomething ? u8" at " : u8"at ");
-      Serialise(builder, context, *value.Position);
+      Serialise(builder, *value.Position);
     }
   }
 }

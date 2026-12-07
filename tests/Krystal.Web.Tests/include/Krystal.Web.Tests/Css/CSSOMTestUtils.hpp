@@ -8,7 +8,6 @@
 #include "Krystal.Web/Css/Modules/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StyleSheetContents.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Parser.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 
 namespace krys::web::css::tests
@@ -51,7 +50,7 @@ namespace krys::web::css::tests
   /// @brief The `cssText` of `sheet`, as a narrow string.
   KRYS_NODISCARD inline std::string SheetText(CSSStyleSheet &sheet)
   {
-    return ToNarrow(sheet.CssText(DefaultSerialisationContext()));
+    return ToNarrow(sheet.CssText());
   }
 
   /// @brief The rule at `index` in `sheet`, downcast to `TRule`.

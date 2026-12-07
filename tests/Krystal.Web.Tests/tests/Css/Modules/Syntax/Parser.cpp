@@ -13,7 +13,6 @@
 #include "Krystal.Web/Css/Modules/CSSOM/StyleSheetContents.hpp"
 #include "Krystal.Web/Css/Modules/MediaQueries/MediaQueryParser.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Properties/Descriptors.hpp"
 
 namespace krys::web::css::tests
@@ -342,7 +341,7 @@ namespace krys::web::css::tests
       auto sheet = ParseSheet(u8"@font-face { font-family: Foo; font-weight: bold; color: red } "
                               u8"@font-face { font-display: swap !important } @font-face x { }");
       REQUIRE(sheet->RuleCount() == 2);
-      CHECK(ToNarrow(Downcast<FontFaceRule>(*sheet->RuleAt(0)).DescriptorsText(DefaultSerialisationContext()))
+      CHECK(ToNarrow(Downcast<FontFaceRule>(*sheet->RuleAt(0)).DescriptorsText())
             == "font-family: Foo; font-weight: bold;");
       // !important isn't allowed in @font-face.
       CHECK(Downcast<FontFaceRule>(*sheet->RuleAt(1)).Descriptors().Order.empty());
@@ -354,7 +353,7 @@ namespace krys::web::css::tests
                               u8"font-style; FONT-FAMILY: Foo; font-weight: 1px; font-weight: 200 }");
       REQUIRE(sheet->RuleCount() == 1);
       // The last valid declaration of a descriptor counts, in its place.
-      CHECK(ToNarrow(Downcast<FontFaceRule>(*sheet->RuleAt(0)).DescriptorsText(DefaultSerialisationContext()))
+      CHECK(ToNarrow(Downcast<FontFaceRule>(*sheet->RuleAt(0)).DescriptorsText())
             == "font-family: Foo; font-weight: 200;");
     }
 

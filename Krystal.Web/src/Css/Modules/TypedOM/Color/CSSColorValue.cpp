@@ -41,7 +41,6 @@
 #include "Krystal.Web/Css/Modules/TypedOM/Color/CSSOKLCH.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/Color/CSSRGB.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnitValue.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/UnitType.hpp"
@@ -451,7 +450,7 @@ namespace krys::web
     }
     // A colour the colour values can't hold (`color-mix()`, a relative colour, or a component of another
     // type) is a plain style value.
-    return CSSStyleValue::Create(css::Serialise(css::DefaultSerialisationContext(), *result));
+    return CSSStyleValue::Create(css::Serialise(*result));
   }
 
   css::TokenBuilder CSSColorValue::FunctionTokens(utf8_stringview name,
@@ -535,7 +534,7 @@ namespace krys::web
     tokens.DiscardWhitespace();
     if (color && tokens.IsAtEnd())
     {
-      css::Serialise(builder, css::DefaultSerialisationContext(), *color);
+      css::Serialise(builder, *color);
     }
   }
 

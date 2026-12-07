@@ -50,8 +50,7 @@ namespace krys::web::css
                                 : null;
     }
 
-    void SerialiseColorMixPercentage1(StringBuilder &builder, const SerialisationContext &context,
-                                      const specified::ColorMix &value) noexcept
+    void SerialiseColorMixPercentage1(StringBuilder &builder, const specified::ColorMix &value) noexcept
     {
       if (value.MixComponents1.Percentage && value.MixComponents2.Percentage)
       {
@@ -61,7 +60,7 @@ namespace krys::web::css
           return;
         }
         builder.Append(u8' ');
-        Serialise(builder, context, *value.MixComponents1.Percentage);
+        Serialise(builder, *value.MixComponents1.Percentage);
       }
       else if (value.MixComponents1.Percentage)
       {
@@ -70,7 +69,7 @@ namespace krys::web::css
           return;
         }
         builder.Append(u8' ');
-        Serialise(builder, context, *value.MixComponents1.Percentage);
+        Serialise(builder, *value.MixComponents1.Percentage);
       }
       else if (value.MixComponents2.Percentage)
       {
@@ -86,12 +85,11 @@ namespace krys::web::css
         }
 
         builder.Append(u8' ');
-        Serialise(builder, context, *subtractedPercent);
+        Serialise(builder, *subtractedPercent);
       }
     }
 
-    void SerialiseColorMixPercentage2(StringBuilder &builder, const SerialisationContext &context,
-                                      const specified::ColorMix &value) noexcept
+    void SerialiseColorMixPercentage2(StringBuilder &builder, const specified::ColorMix &value) noexcept
     {
       if (value.MixComponents1.Percentage && value.MixComponents2.Percentage)
       {
@@ -101,7 +99,7 @@ namespace krys::web::css
         }
 
         builder.Append(u8' ');
-        Serialise(builder, context, *value.MixComponents2.Percentage);
+        Serialise(builder, *value.MixComponents2.Percentage);
       }
       else if (value.MixComponents2.Percentage)
       {
@@ -115,7 +113,7 @@ namespace krys::web::css
         }
 
         builder.Append(u8' ');
-        Serialise(builder, context, *value.MixComponents2.Percentage);
+        Serialise(builder, *value.MixComponents2.Percentage);
       }
     }
   }
@@ -181,7 +179,6 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   void Serialiser<specified::ColorMix>::operator()(StringBuilder &builder,
-                                                   const SerialisationContext &context,
                                                    const specified::ColorMix &value) noexcept
   {
     builder.Append(u8"color-mix(");
@@ -192,11 +189,11 @@ namespace krys::web::css
       builder.Append(u8", ");
     }
 
-    Serialise(builder, context, value.MixComponents1.Color);
-    SerialiseColorMixPercentage1(builder, context, value);
+    Serialise(builder, value.MixComponents1.Color);
+    SerialiseColorMixPercentage1(builder, value);
     builder.Append(u8", ");
-    Serialise(builder, context, value.MixComponents2.Color);
-    SerialiseColorMixPercentage2(builder, context, value);
+    Serialise(builder, value.MixComponents2.Color);
+    SerialiseColorMixPercentage2(builder, value);
     builder.Append(u8')');
   }
 

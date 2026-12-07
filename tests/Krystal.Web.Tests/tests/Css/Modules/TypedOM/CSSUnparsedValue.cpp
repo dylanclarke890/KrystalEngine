@@ -44,8 +44,7 @@ namespace krys::web::css::tests
     CHECK(outOfRange.GetException().Code() == ExceptionCode::RangeError);
 
     // A custom property is declared with it as a variable reference.
-    CHECK(ToNarrow(value->ToVariableReference()->CssText(DefaultSerialisationContext()))
-          == ToNarrow(value->ToString()));
+    CHECK(ToNarrow(value->ToVariableReference()->CssText()) == ToNarrow(value->ToString()));
   }
 
   TEST_CASE("CSSUnparsedValue: reifying tokens",

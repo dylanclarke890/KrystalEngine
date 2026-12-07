@@ -96,7 +96,7 @@ namespace krys::web::css::tests
     SECTION("Empty")
     {
       CHECK(AsText(MutableStyleProperties::Create()).empty());
-      CHECK(MutableStyleProperties::Create()->AsTextAtom(DefaultSerialisationContext()).View().empty());
+      CHECK(MutableStyleProperties::Create()->AsTextAtom().View().empty());
     }
   }
 

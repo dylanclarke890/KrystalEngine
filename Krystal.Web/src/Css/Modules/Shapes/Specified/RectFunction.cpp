@@ -29,19 +29,18 @@
 namespace krys::web::css
 {
   void Serialiser<specified::RectShape>::operator()(StringBuilder &builder,
-                                                    const SerialisationContext &context,
                                                     const specified::RectShape &value) noexcept
   {
     // <rect()> = rect( [ <length-percentage> | auto ]{4} [ round <'border-radius'> ]? )
 
-    Serialise(builder, context, value.Edges);
+    Serialise(builder, value.Edges);
 
     if (!HasDefaultValue(value.Radii))
     {
       builder.Append(u8" ");
       builder.Append(ToLower(ValueId::Round));
       builder.Append(u8" ");
-      Serialise(builder, context, value.Radii);
+      Serialise(builder, value.Radii);
     }
   }
 }

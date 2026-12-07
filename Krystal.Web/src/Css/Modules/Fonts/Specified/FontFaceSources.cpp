@@ -107,10 +107,9 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   void Serialiser<specified::FontFaceSrcUrl>::operator()(StringBuilder &builder,
-                                                         const SerialisationContext &context,
                                                          const specified::FontFaceSrcUrl &value) noexcept
   {
-    Serialise(builder, context, value.Location());
+    Serialise(builder, value.Location());
 
     if (!value.Format().empty())
     {

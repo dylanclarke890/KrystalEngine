@@ -29,7 +29,6 @@
 #include "Krystal.Web/Css/Modules/CSSOM/CSSStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/Selectors/SelectorCheckerTestFunctions.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/StyledElement.hpp"
@@ -863,8 +862,7 @@ namespace krys::web
       // are set.
       else if (newInlineStyle->Style()->size() != inlineStyle->size())
       {
-        SetNodeAttribute(*element, u8"style",
-                         newInlineStyle->Style()->AsText(css::DefaultSerialisationContext()));
+        SetNodeAttribute(*element, u8"style", newInlineStyle->Style()->AsText());
       }
 
       // FIXME: Tolerate differences in id, class, and style attributes.

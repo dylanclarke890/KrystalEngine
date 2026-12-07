@@ -14,7 +14,6 @@
 #include "Krystal.Web/Css/Modules/MediaQueries/MediaQueryParser.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Nodes/Node.hpp"
@@ -633,13 +632,13 @@ namespace krys::web
     }
   }
 
-  CSSOMString CSSStyleSheet::CssText(const css::SerialisationContext &context) noexcept
+  CSSOMString CSSStyleSheet::CssText() noexcept
   {
     // The rules' serialisations, separated by spaces.
     CSSOMString text;
     for (uint32 index = 0; index < Length(); ++index)
     {
-      auto ruleText = Item(index)->CssText(context);
+      auto ruleText = Item(index)->CssText();
       if (!text.empty() && !ruleText.empty())
       {
         text.push_back(u8' ');

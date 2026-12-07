@@ -27,7 +27,6 @@
 #include "Krystal.Web/Css/Modules/CSSOM/StyleAttributeMutationScope.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StylePropertiesInlines.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableReference.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -133,9 +132,8 @@ namespace krys::web
     StyleAttributeMutationScope mutationScope(_element.get());
     bool didFailParsing = false;
     // FIXME: Validating the value without serialising it and parsing the text.
-    std::ignore =
-      _element->SetInlineStyleProperty(property.Id(), property.CssText(css::DefaultSerialisationContext()),
-                                       css::IsImportant::No, &didFailParsing);
+    std::ignore = _element->SetInlineStyleProperty(property.Id(), property.CssText(), css::IsImportant::No,
+                                                   &didFailParsing);
     if (!didFailParsing)
     {
       std::ignore = _element->SetInlineStyleProperty(property);

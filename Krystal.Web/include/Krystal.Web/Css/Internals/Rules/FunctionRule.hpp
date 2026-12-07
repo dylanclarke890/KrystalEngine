@@ -31,8 +31,6 @@
 
 namespace krys::web::css
 {
-  struct SerialisationContext;
-
   /// @brief `@function`: a custom function's name, parameters, return type and body.
   class FunctionRule final : public GroupRule
   {
@@ -120,7 +118,7 @@ namespace krys::web::css
     KRYS_NODISCARD CSSOMString DeclarationNameAt(uint32 index) const noexcept;
 
     /// @brief The serialised declarations.
-    KRYS_NODISCARD CSSOMString DeclarationsText(const SerialisationContext &context) const noexcept;
+    KRYS_NODISCARD CSSOMString DeclarationsText() const noexcept;
   };
 }
 

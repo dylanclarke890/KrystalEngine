@@ -4,11 +4,10 @@
 namespace krys::web::css
 {
   void Serialiser<specified::GridLineNames>::operator()(StringBuilder &builder,
-                                                        const SerialisationContext &context,
                                                         const specified::GridLineNames &value) noexcept
   {
     builder.Append(u8'[');
-    Serialise(builder, context, value.Names);
+    Serialise(builder, value.Names);
     builder.Append(u8']');
   }
 

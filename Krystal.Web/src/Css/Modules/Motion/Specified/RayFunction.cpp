@@ -29,24 +29,23 @@
 
 namespace krys::web::css
 {
-  void Serialiser<specified::Ray>::operator()(StringBuilder &builder, const SerialisationContext &context,
-                                              const specified::Ray &value) noexcept
+  void Serialiser<specified::Ray>::operator()(StringBuilder &builder, const specified::Ray &value) noexcept
   {
     // ray() = ray( <angle> && <ray-size>? && contain? && [at <position>]? )
     // https://drafts.csswg.org/motion-1/#ray-function
 
-    Serialise(builder, context, value.Angle);
+    Serialise(builder, value.Angle);
 
     if (!std::holds_alternative<keywords::ClosestSide>(value.Size))
     {
       builder.Append(u8' ');
-      Serialise(builder, context, value.Size);
+      Serialise(builder, value.Size);
     }
 
     if (value.Contain)
     {
       builder.Append(u8' ');
-      Serialise(builder, context, *value.Contain);
+      Serialise(builder, *value.Contain);
     }
 
     if (value.Position)
@@ -54,7 +53,7 @@ namespace krys::web::css
       builder.Append(u8' ');
       builder.Append(ToLower(ValueId::At));
       builder.Append(u8' ');
-      Serialise(builder, context, *value.Position);
+      Serialise(builder, *value.Position);
     }
   }
 }

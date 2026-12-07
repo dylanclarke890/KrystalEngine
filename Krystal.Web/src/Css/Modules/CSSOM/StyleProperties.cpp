@@ -6,7 +6,6 @@
 #include "Krystal.Web/Css/Modules/CSSOM/ShorthandSerialiser.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StylePropertiesInlines.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Modules/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Modules/Variables/PendingSubstitution.hpp"
@@ -84,9 +83,9 @@ namespace krys::web::css
     if (IsLonghand(property))
     {
       auto declaration = GetProperty(property);
-      return declaration ? declaration->CssText(DefaultSerialisationContext()) : CSSOMString();
+      return declaration ? declaration->CssText() : CSSOMString();
     }
-    return SerialiseShorthandValue(DefaultSerialisationContext(), *this, property).value_or(CSSOMString());
+    return SerialiseShorthandValue(*this, property).value_or(CSSOMString());
   }
 
   Maybe<Colour> StyleProperties::PropertyAsColor(PropertyId property) const noexcept
@@ -104,8 +103,7 @@ namespace krys::web::css
       }
     }
     // Other colours, such as named ones, are parsed from their text.
-    return parse_property::DeprecatedParseColorRawWithoutContext(
-      declaration->CssText(DefaultSerialisationContext()));
+    return parse_property::DeprecatedParseColorRawWithoutContext(declaration->CssText());
   }
 
   Maybe<ValueId> StyleProperties::PropertyAsValueId(PropertyId property) const noexcept
@@ -135,7 +133,7 @@ namespace krys::web::css
   CSSOMString StyleProperties::GetCustomPropertyValue(CSSOMStringView propertyName) const noexcept
   {
     auto index = FindCustomPropertyIndex(propertyName);
-    return index ? PropertyAt(*index).CssText(DefaultSerialisationContext()) : CSSOMString();
+    return index ? PropertyAt(*index).CssText() : CSSOMString();
   }
 
   bool StyleProperties::CustomPropertyIsImportant(CSSOMStringView propertyName) const noexcept
@@ -172,7 +170,7 @@ namespace krys::web::css
     return MutableStyleProperties::Create(krys::move(copied));
   }
 
-  CSSOMString StyleProperties::AsText(const SerialisationContext &context) const noexcept
+  CSSOMString StyleProperties::AsText() const noexcept
   {
     constexpr auto shorthandCount =
       static_cast<size_t>(LastShorthandProperty) - static_cast<size_t>(FirstShorthandProperty) + 1uz;
@@ -207,7 +205,7 @@ namespace krys::web::css
         }
         tried.set(index);
         // Null when the longhands can't be written as this shorthand, such as when some aren't declared.
-        value = SerialiseShorthandValue(context, *this, shorthand);
+        value = SerialiseShorthandValue(*this, shorthand);
         if (value)
         {
           name = shorthand;
@@ -226,7 +224,7 @@ namespace krys::web::css
       }
       result.append(value ? CSSOMString(ToString(name)) : property.CssName());
       result.append(u8": ");
-      result.append(value ? *value : property.CssText(context));
+      result.append(value ? *value : property.CssText());
       if (property.IsImportant())
       {
         result.append(u8" !important");
@@ -236,9 +234,9 @@ namespace krys::web::css
     return result;
   }
 
-  CSSOMStringAtom StyleProperties::AsTextAtom(const SerialisationContext &context) const noexcept
+  CSSOMStringAtom StyleProperties::AsTextAtom() const noexcept
   {
-    return CSSOMStringAtom(AsText(context));
+    return CSSOMStringAtom(AsText());
   }
 
   bool StyleProperties::TraverseSubresources(

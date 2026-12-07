@@ -34,7 +34,6 @@
 #include "Krystal.Web/Css/Modules/Fonts/DocumentFontLoader.hpp"
 #include "Krystal.Web/Css/Modules/HighlightApi/HighlightRegistry.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/RandomCachingKeyMap.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Dom/Collections/HTMLCollection.hpp"
@@ -5274,7 +5273,7 @@ namespace krys::web
       if (auto colorScheme = parseColorScheme(*metaElement))
       {
         StringBuilder builder;
-        css::Serialise(builder, css::DefaultSerialisationContext(), *colorScheme);
+        css::Serialise(builder, *colorScheme);
         colorSchemeString = krys::move(builder).ToString();
         break;
       }

@@ -21,8 +21,7 @@ namespace krys::web::css
   template <>
   struct Serialiser<specified::FontOpentypeTag>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::FontOpentypeTag &value) noexcept;
+    void operator()(StringBuilder &builder, const specified::FontOpentypeTag &value) noexcept;
   };
 
   template <>

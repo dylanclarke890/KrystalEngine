@@ -31,9 +31,9 @@
 namespace krys::web::style
 {
   // MARK: - Serialization
-  void Serialiser<css::computed::FontFamilyName>::operator()(
-    StringBuilder &builder, const css::SerialisationContext &, const RenderStyle &,
-    const css::computed::FontFamilyName &value) noexcept
+  void
+    Serialiser<css::computed::FontFamilyName>::operator()(StringBuilder &builder, const RenderStyle &,
+                                                          const css::computed::FontFamilyName &value) noexcept
   {
     builder.Append(css::SerialiseFontFamily(value.Value.ToString()));
   }

@@ -54,13 +54,11 @@ namespace krys::web::style
   }
 
   // MARK: - Serialization
-  void Serialiser<css::computed::BasicShape>::operator()(StringBuilder &builder,
-                                                         const css::SerialisationContext &context,
-                                                         const RenderStyle &style,
+  void Serialiser<css::computed::BasicShape>::operator()(StringBuilder &builder, const RenderStyle &style,
                                                          const css::computed::BasicShape &value,
                                                          css::computed::PathConversion conversion) noexcept
   {
-    css::Serialise(builder, context, ConvertToCSS(value, style, conversion));
+    css::Serialise(builder, ConvertToCSS(value, style, conversion));
   }
 
   // MARK: - Blending

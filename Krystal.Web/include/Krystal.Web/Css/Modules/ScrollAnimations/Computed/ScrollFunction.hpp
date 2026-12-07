@@ -57,7 +57,7 @@ namespace krys::web::style
   template <>
   struct Serialiser<css::computed::ScrollFunctionParameters>
   {
-    void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
+    void operator()(StringBuilder &, const RenderStyle &,
                     const css::computed::ScrollFunctionParameters &) noexcept;
   };
 }

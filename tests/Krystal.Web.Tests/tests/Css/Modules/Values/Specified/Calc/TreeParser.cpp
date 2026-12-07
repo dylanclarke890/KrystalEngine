@@ -6,7 +6,6 @@
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Modules/Values/Internals/NoConversionDataRequiredTag.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/NumericCategory.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserOptions.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
@@ -76,7 +75,7 @@ namespace krys::web::css::specified::calc::tests
         return "<null>";
       }
 
-      auto text = value->CssText(DefaultSerialisationContext());
+      auto text = value->CssText();
       return std::string(text.begin(), text.end());
     }
 

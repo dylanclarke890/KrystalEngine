@@ -12,8 +12,7 @@ namespace krys::web::css::tests
     CHECK(sheet->Item(0)->StyleRuleType() == RuleType::FontFace);
     CHECK(RuleText(*sheet->Item(0)) == "@font-face { }");
     CHECK(RuleText(*sheet->Item(1)) == "@font-face { font-family: a; src: url(\"a.woff\"); }");
-    CHECK(ToNarrow(sheet->Item(1)->CssText(DefaultSerialisationContext()))
-          == "@font-face { font-family: a; src: url(\"a.woff\"); }");
+    CHECK(ToNarrow(sheet->Item(1)->CssText()) == "@font-face { font-family: a; src: url(\"a.woff\"); }");
 
     SECTION("style")
     {

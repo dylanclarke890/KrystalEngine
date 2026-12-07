@@ -44,9 +44,6 @@ namespace krys::web
     /// @see https://drafts.csswg.org/cssom/#serialize-a-css-rule
     KRYS_NODISCARD CSSOMString CssText() const noexcept final;
 
-    /// @see https://drafts.csswg.org/cssom/#serialize-a-css-rule
-    KRYS_NODISCARD CSSOMString CssText(const css::SerialisationContext &context) const noexcept final;
-
     /// @brief The serialisation of the media queries.
     /// @see https://drafts.csswg.org/css-conditional-3/#dom-cssconditionrule-conditiontext
     KRYS_NODISCARD CSSOMString ConditionText() const noexcept final;

@@ -52,8 +52,7 @@ namespace krys::web::css
   template <>
   struct Serialiser<specified::UnicodeRange>
   {
-    void operator()(StringBuilder &builder, const SerialisationContext &context,
-                    const specified::UnicodeRange &value) noexcept;
+    void operator()(StringBuilder &builder, const specified::UnicodeRange &value) noexcept;
   };
 
   template <>

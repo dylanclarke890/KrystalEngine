@@ -61,7 +61,7 @@ namespace krys::web::style::tests
         {
           return "<invalid>";
         }
-        return ToNarrow(property->PropertyValueSerialisation(css::DefaultSerialisationContext(), style));
+        return ToNarrow(property->PropertyValueSerialisation(style));
       }
 
       KRYS_NODISCARD std::string Custom(utf8_stringview name) const noexcept
@@ -317,7 +317,7 @@ namespace krys::web::style::tests
     auto initial = resolve(u8"--len", css::GlobalKeyword::Initial);
     REQUIRE(initial);
     CHECK(Custom(Style, u8"--len") == "<none>");
-    CHECK(ToNarrow(initial->PropertyValueSerialisation(css::DefaultSerialisationContext(), Style)) == "7px");
+    CHECK(ToNarrow(initial->PropertyValueSerialisation(Style)) == "7px");
 
     CHECK(resolve(u8"--unregistered", css::GlobalKeyword::Initial)->IsGuaranteedInvalid());
     CHECK_FALSE(resolve(u8"--len", css::GlobalKeyword::Revert));

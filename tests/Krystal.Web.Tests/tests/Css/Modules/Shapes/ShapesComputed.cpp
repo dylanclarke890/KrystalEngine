@@ -42,7 +42,7 @@ namespace krys::web::style::tests
                                         u8"circle(50px at 50px 100px) content-box"})
       {
         auto computed = Convert<css::computed::ShapeOutside, PropertyId::ShapeOutside>(specified);
-        auto text = Serialise(css::DefaultSerialisationContext(), Style, computed);
+        auto text = Serialise(Style, computed);
         CHECK(Convert<css::computed::ShapeOutside, PropertyId::ShapeOutside>(text) == computed);
       }
     }

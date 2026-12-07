@@ -28,21 +28,20 @@
 
 namespace krys::web::css
 {
-  void Serialiser<specified::Xywh>::operator()(StringBuilder &builder, const SerialisationContext &context,
-                                               const specified::Xywh &value) noexcept
+  void Serialiser<specified::Xywh>::operator()(StringBuilder &builder, const specified::Xywh &value) noexcept
   {
     // <xywh()> = xywh( <length-percentage>{2} <length-percentage [0,∞]>{2} [ round <'border-radius'> ]? )
 
-    Serialise(builder, context, value.Location);
+    Serialise(builder, value.Location);
     builder.Append(u8" ");
-    Serialise(builder, context, value.Size);
+    Serialise(builder, value.Size);
 
     if (!HasDefaultValue(value.Radii))
     {
       builder.Append(u8" ");
       builder.Append(ToLower(ValueId::Round));
       builder.Append(u8" ");
-      Serialise(builder, context, value.Radii);
+      Serialise(builder, value.Radii);
     }
   }
 }

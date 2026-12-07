@@ -31,11 +31,6 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 
-namespace krys::web::css
-{
-  struct SerialisationContext;
-}
-
 namespace krys::web::css::computed
 {
   /// @brief `currentcolor`, resolved at use time.
@@ -54,9 +49,7 @@ namespace krys::web::css::computed
     return true;
   }
 
-  void SerialisationForCSSTokenization(StringBuilder &builder, const css::SerialisationContext &context,
-                                       const CurrentColor &value) noexcept;
+  void SerialisationForCSSTokenization(StringBuilder &builder, const CurrentColor &value) noexcept;
 
-  KRYS_NODISCARD CSSOMString SerialisationForCSSTokenization(const css::SerialisationContext &context,
-                                                             const CurrentColor &value) noexcept;
+  KRYS_NODISCARD CSSOMString SerialisationForCSSTokenization(const CurrentColor &value) noexcept;
 }

@@ -51,7 +51,6 @@
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnparsedValue.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/Transform/CSSTransformValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/Css/Modules/Variables/PendingSubstitution.hpp"
@@ -278,7 +277,7 @@ namespace krys::web
       return ReifyValue(document, property.Item(0uz));
     }
 
-    auto text = property.CssText(css::DefaultSerialisationContext());
+    auto text = property.CssText();
 
     // https://drafts.css-houdini.org/css-typed-om/#reify-ident
     if (property.IsValueId())
@@ -351,7 +350,7 @@ namespace krys::web
   {
     auto textOf = [&]
     {
-      return property.PropertyValueSerialisation(css::DefaultSerialisationContext(), style);
+      return property.PropertyValueSerialisation(style);
     };
     auto reify = [&](const style::CustomProperty::Value &value) -> RefPtr<CSSStyleValue>
     {
