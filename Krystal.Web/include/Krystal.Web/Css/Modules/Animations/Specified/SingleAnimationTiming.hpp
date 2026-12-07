@@ -29,8 +29,6 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::SingleAnimationIterationCount> = true;
 
   // Instantiated in SingleAnimationTiming.cpp.
-  extern template struct SpecifiedType<specified::SingleAnimationDuration>;
   extern template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationDuration>>;
-  extern template struct SpecifiedType<specified::SingleAnimationIterationCount>;
   extern template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationIterationCount>>;
 }

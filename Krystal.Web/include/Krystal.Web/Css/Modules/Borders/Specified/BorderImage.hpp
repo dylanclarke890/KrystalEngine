@@ -63,9 +63,6 @@ namespace krys::web::css
     void operator()(StringBuilder &builder, const SerialisationContext &context,
                     const specified::BorderImage &value) noexcept;
   };
-
-  // Instantiated in BorderImage.cpp, with the serialisation and visitation of the types it holds.
-  extern template struct SpecifiedType<specified::BorderImage>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::BorderImage, 5)

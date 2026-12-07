@@ -21,6 +21,5 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::FillBox> = true;
 
   // Instantiated in FillBox.cpp.
-  extern template struct SpecifiedType<specified::FillBox>;
   extern template struct SpecifiedType<CommaSeparatedList<specified::FillBox>>;
 }

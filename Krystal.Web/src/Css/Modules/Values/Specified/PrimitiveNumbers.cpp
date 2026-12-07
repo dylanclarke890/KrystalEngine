@@ -6,9 +6,7 @@ namespace krys::web::css
   template struct SpecifiedType<specified::Number<>>;
   template struct SpecifiedType<specified::Number<NonNegative, float>>;
   template struct SpecifiedType<specified::Integer<>>;
-  template struct SpecifiedType<specified::Time<>>;
   template struct SpecifiedType<CommaSeparatedList<specified::Time<>>>;
-  template struct SpecifiedType<specified::Time<NonNegative>>;
   template struct SpecifiedType<CommaSeparatedList<specified::Time<NonNegative>>>;
   template struct SpecifiedType<specified::CountOrAuto>;
 }

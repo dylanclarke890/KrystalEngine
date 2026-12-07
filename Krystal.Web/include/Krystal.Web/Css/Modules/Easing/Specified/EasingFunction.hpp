@@ -70,7 +70,6 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::EasingFunction> = true;
 
   // Instantiated in EasingFunction.cpp, with the serialisation and visitation of the types it holds.
-  extern template struct SpecifiedType<specified::EasingFunction>;
   extern template struct SpecifiedType<CommaSeparatedList<specified::EasingFunction>>;
 }
 

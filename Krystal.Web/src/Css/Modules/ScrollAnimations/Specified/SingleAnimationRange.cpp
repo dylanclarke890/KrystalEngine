@@ -15,6 +15,5 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
-  template struct SpecifiedType<specified::SingleAnimationRange>;
   template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationRange>>;
 }

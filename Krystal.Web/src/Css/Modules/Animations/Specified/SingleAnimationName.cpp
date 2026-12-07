@@ -4,6 +4,5 @@
 
 namespace krys::web::css
 {
-  template struct SpecifiedType<specified::SingleAnimationName>;
   template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationName>>;
 }

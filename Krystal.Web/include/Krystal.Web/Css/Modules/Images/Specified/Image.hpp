@@ -195,9 +195,6 @@ namespace krys::web::css
       return !value.IsInvalid() && specified::MayDependOnBaseUrl(value.Location);
     }
   };
-
-  // Instantiated in Image.cpp, with the serialisation and visitation of the types it holds.
-  extern template struct SpecifiedType<specified::Image>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::Image);

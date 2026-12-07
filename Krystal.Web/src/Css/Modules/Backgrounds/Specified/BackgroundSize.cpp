@@ -4,6 +4,5 @@
 
 namespace krys::web::css
 {
-  template struct SpecifiedType<specified::BackgroundSize>;
   template struct SpecifiedType<CommaSeparatedList<specified::BackgroundSize>>;
 }

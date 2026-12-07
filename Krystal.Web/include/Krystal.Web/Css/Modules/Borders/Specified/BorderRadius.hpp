@@ -101,7 +101,6 @@ namespace krys::web::css
   };
 
   // Instantiated in BorderRadius.cpp, with the serialisation and visitation of the types they hold.
-  extern template struct SpecifiedType<specified::BorderRadius>;
   extern template struct SpecifiedType<specified::BorderRadius::Corner>;
 }
 

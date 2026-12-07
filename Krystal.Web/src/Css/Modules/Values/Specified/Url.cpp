@@ -112,8 +112,3 @@ namespace krys::web::css::specified
     return !url.Specified.empty() && !url.Specified.starts_with(u8'#') && !url.Resolved.ProtocolIsData();
   }
 }
-
-namespace krys::web::css
-{
-  template struct SpecifiedType<specified::Url>;
-}

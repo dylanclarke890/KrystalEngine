@@ -2,6 +2,7 @@
 
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericVariant.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
 #include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
@@ -12,10 +13,10 @@ namespace krys::web::css::specified
   // <'font-size'> = <absolute-size> | <relative-size> | <length-percentage [0,∞]> | math
   /// @brief With the user agent's own `-internal-ruby-text`.
   // https://drafts.csswg.org/css-fonts-4/#propdef-font-size
-  using FontSize =
-    Variant<keywords::XxSmall, keywords::XSmall, keywords::Small, keywords::Medium, keywords::Large,
-            keywords::XLarge, keywords::XxLarge, keywords::XxxLarge, keywords::Larger, keywords::Smaller,
-            keywords::Math, keywords::InternalRubyText, LengthPercentage<NonNegative>>;
+  using FontSize = NumericVariant<keywords::XxSmall, keywords::XSmall, keywords::Small, keywords::Medium,
+                                  keywords::Large, keywords::XLarge, keywords::XxLarge, keywords::XxxLarge,
+                                  keywords::Larger, keywords::Smaller, keywords::Math,
+                                  keywords::InternalRubyText, LengthPercentage<NonNegative>>;
 }
 
 namespace krys::web::css

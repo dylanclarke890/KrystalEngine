@@ -4,6 +4,5 @@
 
 namespace krys::web::css
 {
-  template struct SpecifiedType<specified::SingleTransitionProperty>;
   template struct SpecifiedType<CommaSeparatedList<specified::SingleTransitionProperty>>;
 }

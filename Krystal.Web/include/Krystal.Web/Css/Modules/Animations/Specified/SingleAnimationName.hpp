@@ -26,7 +26,6 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::SingleAnimationName> = true;
 
   // Instantiated in SingleAnimationName.cpp.
-  extern template struct SpecifiedType<specified::SingleAnimationName>;
   extern template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationName>>;
 }
 

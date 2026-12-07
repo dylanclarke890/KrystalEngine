@@ -4,6 +4,7 @@
 namespace krys::web::css
 {
   template struct SpecifiedType<specified::FontSize>;
+  static_assert(SpecifiedStorage::IsInline<specified::FontSize>);
 }
 
 namespace krys::web::css::parse_property

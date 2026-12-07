@@ -4,7 +4,9 @@
 namespace krys::web::css
 {
   template struct SpecifiedType<specified::StrokeWidth>;
+  static_assert(SpecifiedStorage::IsInline<specified::StrokeWidth>);
   template struct SpecifiedType<specified::StrokeDashoffset>;
+  static_assert(SpecifiedStorage::IsInline<specified::StrokeDashoffset>);
   template struct SpecifiedType<specified::StrokeDasharray>;
 }
 

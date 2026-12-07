@@ -18,6 +18,7 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericVariant.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumericOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 
@@ -36,6 +37,12 @@ namespace krys::web::css::parse_property
     struct SpecifiedConsumer<css::specified::PrimitiveNumericOrKeyword<N, Ks...>>
     {
       using type = MetaConsumer<Ks..., N>;
+    };
+
+    template <typename... Ts>
+    struct SpecifiedConsumer<css::specified::NumericVariant<Ts...>>
+    {
+      using type = MetaConsumer<Ts...>;
     };
 
     template <typename... Ts>

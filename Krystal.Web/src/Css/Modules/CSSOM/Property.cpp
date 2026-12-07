@@ -63,8 +63,9 @@ namespace krys::web::css
   }
 
   Property::Property(const Property &other) noexcept
+      : _payload(other._payload), _content(other._content), _id(other._id), _flags(other._flags),
+        _shorthandIndex(other._shorthandIndex)
   {
-    std::memcpy(static_cast<void *>(this), static_cast<const void *>(&other), sizeof(Property));
     switch (_content)
     {
       case Content::None:
@@ -73,20 +74,23 @@ namespace krys::web::css
       case Content::SystemFont:      break;
       case Content::Specified:
       {
-        const auto &operations = Operations();
-        if (operations.IsBoxed)
+        if (auto *copy = Operations().Copy)
         {
-          ++SpecifiedStorage::HeaderOf(_payload.data()).RefCount;
-        }
-        else if (operations.Copy)
-        {
-          operations.Copy(_payload.data(), other._payload.data());
+          copy(_payload.data(), other._payload.data());
         }
         break;
       }
       case Content::VariableReference:   Pointer<css::VariableReference>()->AddRef(); break;
       case Content::PendingSubstitution: Pointer<css::PendingSubstitution>()->AddRef(); break;
       case Content::InternalAutoBase:    Pointer<css::InternalAutoBase>()->AddRef(); break;
+    }
+  }
+
+  void Property::RelocateSpecified(Property &from) noexcept
+  {
+    if (auto *relocate = Operations().Relocate)
+    {
+      relocate(_payload.data(), from._payload.data());
     }
   }
 
@@ -100,19 +104,9 @@ namespace krys::web::css
       case Content::SystemFont:      break;
       case Content::Specified:
       {
-        const auto &operations = Operations();
-        if (operations.IsBoxed)
+        if (auto *destroy = Operations().Destroy)
         {
-          const auto &header = SpecifiedStorage::HeaderOf(_payload.data());
-          krys_debug_assert(header.RefCount > 0u);
-          if (--header.RefCount == 0u)
-          {
-            operations.DeleteBox(header);
-          }
-        }
-        else if (operations.Destroy)
-        {
-          operations.Destroy(_payload.data());
+          destroy(_payload.data());
         }
         break;
       }

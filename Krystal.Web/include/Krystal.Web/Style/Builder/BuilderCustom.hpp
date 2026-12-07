@@ -1719,7 +1719,7 @@ namespace krys::web::style
     }
     else
     {
-      const auto &length = std::get<css::specified::LengthPercentage<css::NonNegative>>(value);
+      auto length = *value.TryGet<css::specified::LengthPercentage<css::NonNegative>>();
       builderState.SetFontDescriptionIsAbsoluteSize(parentIsAbsoluteSize
                                                     || !IsRelativeToParentFontSize(length));
       size =

@@ -1111,8 +1111,7 @@ namespace krys::web::css
       if (widthKeyword == ValueId::Invalid)
       {
         const auto *width = GetLonghand(widthIndex).TryGet<css::specified::FontWidth>();
-        const auto *percentage =
-          width ? std::get_if<css::specified::Percentage<NonNegative>>(width) : nullptr;
+        auto percentage = width ? width->TryGet<css::specified::Percentage<NonNegative>>() : null;
         auto raw = percentage ? percentage->GetRaw() : null;
         if (!raw)
         {

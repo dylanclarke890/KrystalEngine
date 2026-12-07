@@ -391,6 +391,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Values/Specified/Calc/TreeSimplification.cpp
   tests/Css/Modules/Values/Specified/Calc/Value.cpp
   tests/Css/Modules/Values/Specified/NumericTypesSerialisation.cpp
+  tests/Css/Modules/Values/Specified/NumericVariant.cpp
   tests/Css/Modules/Values/Specified/Position.cpp
   tests/Css/Modules/Values/Specified/PrimitiveNumeric.cpp
   tests/Css/Modules/Values/Specified/Ratio.cpp

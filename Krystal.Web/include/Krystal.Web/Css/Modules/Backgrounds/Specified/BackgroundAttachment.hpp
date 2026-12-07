@@ -19,6 +19,5 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::BackgroundAttachment> = true;
 
   // Instantiated in BackgroundAttachment.cpp.
-  extern template struct SpecifiedType<specified::BackgroundAttachment>;
   extern template struct SpecifiedType<CommaSeparatedList<specified::BackgroundAttachment>>;
 }

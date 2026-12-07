@@ -1240,6 +1240,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp
   include/Krystal.Web/Css/Modules/Values/Specified/NumericTypesSymbolReplacement.hpp
   include/Krystal.Web/Css/Modules/Values/Specified/Position.hpp
+  include/Krystal.Web/Css/Modules/Values/Specified/NumericVariant.hpp
   include/Krystal.Web/Css/Modules/Values/Specified/PrimitiveData.hpp
   include/Krystal.Web/Css/Modules/Values/Specified/PrimitiveKeywordList.hpp
   include/Krystal.Web/Css/Modules/Values/Specified/PrimitiveLength.hpp
@@ -1922,7 +1923,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Values/Specified/PrimitiveLength.cpp
   src/Css/Modules/Values/Specified/PrimitiveLengthPercentage.cpp
   src/Css/Modules/Values/Specified/PrimitiveNumbers.cpp
-  src/Css/Modules/Values/Specified/Ratio.cpp
   src/Css/Modules/Values/Specified/StringOrAuto.cpp
   src/Css/Modules/Values/Specified/Symbol.cpp
   src/Css/Modules/Values/Specified/UnevaluatedCalc.cpp

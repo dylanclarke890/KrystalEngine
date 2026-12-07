@@ -4,6 +4,7 @@
 namespace krys::web::css
 {
   template struct SpecifiedType<specified::Zoom>;
+  static_assert(SpecifiedStorage::IsInline<specified::Zoom>);
 }
 
 namespace krys::web::css::parse_property

@@ -56,7 +56,6 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::PositionTryFallback> = true;
 
   // Instantiated in PositionTryFallback.cpp.
-  extern template struct SpecifiedType<specified::PositionTryFallback>;
   extern template struct SpecifiedType<CommaSeparatedList<specified::PositionTryFallback>>;
 }
 

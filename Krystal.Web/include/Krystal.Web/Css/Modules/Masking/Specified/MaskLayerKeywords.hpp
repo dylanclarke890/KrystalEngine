@@ -26,8 +26,6 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::MaskMode> = true;
 
   // Instantiated in MaskLayerKeywords.cpp.
-  extern template struct SpecifiedType<specified::MaskComposite>;
   extern template struct SpecifiedType<CommaSeparatedList<specified::MaskComposite>>;
-  extern template struct SpecifiedType<specified::MaskMode>;
   extern template struct SpecifiedType<CommaSeparatedList<specified::MaskMode>>;
 }

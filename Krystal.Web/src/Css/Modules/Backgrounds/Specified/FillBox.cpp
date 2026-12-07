@@ -3,6 +3,5 @@
 
 namespace krys::web::css
 {
-  template struct SpecifiedType<specified::FillBox>;
   template struct SpecifiedType<CommaSeparatedList<specified::FillBox>>;
 }

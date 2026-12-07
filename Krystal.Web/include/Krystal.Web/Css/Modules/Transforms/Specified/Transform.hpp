@@ -107,7 +107,5 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   // Instantiated in Transform.cpp.
-  extern template struct SpecifiedType<specified::TransformFunction>;
-  extern template struct SpecifiedType<specified::TransformList>;
   extern template struct SpecifiedType<specified::Transform>;
 }

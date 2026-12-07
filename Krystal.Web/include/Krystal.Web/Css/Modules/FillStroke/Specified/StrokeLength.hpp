@@ -4,6 +4,7 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Modules/Values/Range.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericVariant.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumericOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
 #include "Krystal.Web/Css/Values/SpecifiedType.hpp"
@@ -13,7 +14,7 @@ namespace krys::web::css::specified
 {
   /// @brief `<length-percentage> | <number>` in range @p R, where a number is in pixels.
   template <Range R>
-  using StrokeLength = Variant<LengthPercentage<R>, Number<R>>;
+  using StrokeLength = NumericVariant<LengthPercentage<R>, Number<R>>;
 
   // <'stroke-width'> = <length-percentage [0,∞]> | <number [0,∞]>
   // https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-width

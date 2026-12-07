@@ -42,12 +42,8 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::SingleAnimationPlayState> = true;
 
   // Instantiated in SingleAnimationKeywords.cpp.
-  extern template struct SpecifiedType<specified::SingleAnimationComposition>;
   extern template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationComposition>>;
-  extern template struct SpecifiedType<specified::SingleAnimationDirection>;
   extern template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationDirection>>;
-  extern template struct SpecifiedType<specified::SingleAnimationFillMode>;
   extern template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationFillMode>>;
-  extern template struct SpecifiedType<specified::SingleAnimationPlayState>;
   extern template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationPlayState>>;
 }

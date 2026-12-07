@@ -3,9 +3,7 @@
 
 namespace krys::web::css
 {
-  template struct SpecifiedType<specified::SingleAnimationDuration>;
   template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationDuration>>;
-  template struct SpecifiedType<specified::SingleAnimationIterationCount>;
   template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationIterationCount>>;
 }
 

@@ -112,10 +112,4 @@ namespace krys::web::css
   };
 }
 
-namespace krys::web::css
-{
-  // Instantiated in Url.cpp.
-  extern template struct SpecifiedType<specified::Url>;
-}
-
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Url, 3)

@@ -19,6 +19,5 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::TransitionBehavior> = true;
 
   // Instantiated in TransitionBehavior.cpp.
-  extern template struct SpecifiedType<specified::TransitionBehavior>;
   extern template struct SpecifiedType<CommaSeparatedList<specified::TransitionBehavior>>;
 }

@@ -27,7 +27,6 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::SingleTransitionProperty> = true;
 
   // Instantiated in SingleTransitionProperty.cpp.
-  extern template struct SpecifiedType<specified::SingleTransitionProperty>;
   extern template struct SpecifiedType<CommaSeparatedList<specified::SingleTransitionProperty>>;
 }
 

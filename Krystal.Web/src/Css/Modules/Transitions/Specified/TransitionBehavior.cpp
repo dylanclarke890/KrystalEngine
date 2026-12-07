@@ -3,7 +3,6 @@
 
 namespace krys::web::css
 {
-  template struct SpecifiedType<specified::TransitionBehavior>;
   template struct SpecifiedType<CommaSeparatedList<specified::TransitionBehavior>>;
 }
 

@@ -3,13 +3,9 @@
 
 namespace krys::web::css
 {
-  template struct SpecifiedType<specified::SingleAnimationComposition>;
   template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationComposition>>;
-  template struct SpecifiedType<specified::SingleAnimationDirection>;
   template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationDirection>>;
-  template struct SpecifiedType<specified::SingleAnimationFillMode>;
   template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationFillMode>>;
-  template struct SpecifiedType<specified::SingleAnimationPlayState>;
   template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationPlayState>>;
 }
 

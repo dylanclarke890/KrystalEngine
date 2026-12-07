@@ -24,6 +24,4 @@ namespace krys::web::css
       Serialise(builder, context, value.Location);
     }
   }
-
-  template struct SpecifiedType<specified::Image>;
 }

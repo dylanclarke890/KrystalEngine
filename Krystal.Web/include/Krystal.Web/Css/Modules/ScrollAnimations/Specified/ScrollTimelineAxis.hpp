@@ -19,6 +19,5 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::ScrollTimelineAxis> = true;
 
   // Instantiated in ScrollTimelineAxis.cpp.
-  extern template struct SpecifiedType<specified::ScrollTimelineAxis>;
   extern template struct SpecifiedType<CommaSeparatedList<specified::ScrollTimelineAxis>>;
 }

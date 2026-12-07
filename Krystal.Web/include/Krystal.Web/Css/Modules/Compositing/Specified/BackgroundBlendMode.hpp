@@ -24,6 +24,5 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::BackgroundBlendMode> = true;
 
   // Instantiated in BackgroundBlendMode.cpp.
-  extern template struct SpecifiedType<specified::BackgroundBlendMode>;
   extern template struct SpecifiedType<CommaSeparatedList<specified::BackgroundBlendMode>>;
 }

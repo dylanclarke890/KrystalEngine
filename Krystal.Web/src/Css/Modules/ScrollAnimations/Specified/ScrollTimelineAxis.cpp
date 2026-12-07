@@ -3,7 +3,6 @@
 
 namespace krys::web::css
 {
-  template struct SpecifiedType<specified::ScrollTimelineAxis>;
   template struct SpecifiedType<CommaSeparatedList<specified::ScrollTimelineAxis>>;
 }
 

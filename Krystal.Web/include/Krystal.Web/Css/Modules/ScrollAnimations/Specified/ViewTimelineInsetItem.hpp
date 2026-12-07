@@ -43,7 +43,6 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::ViewTimelineInsetItem> = true;
 
   // Instantiated in ViewTimelineInsetItem.cpp, with the serialisation and visitation of the types it holds.
-  extern template struct SpecifiedType<specified::ViewTimelineInsetItem>;
   extern template struct SpecifiedType<CommaSeparatedList<specified::ViewTimelineInsetItem>>;
 }
 

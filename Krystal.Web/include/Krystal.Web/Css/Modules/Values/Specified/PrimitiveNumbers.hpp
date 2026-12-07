@@ -30,9 +30,7 @@ namespace krys::web::css
   extern template struct SpecifiedType<specified::Number<>>;
   extern template struct SpecifiedType<specified::Number<NonNegative, float>>;
   extern template struct SpecifiedType<specified::Integer<>>;
-  extern template struct SpecifiedType<specified::Time<>>;
   extern template struct SpecifiedType<CommaSeparatedList<specified::Time<>>>;
-  extern template struct SpecifiedType<specified::Time<NonNegative>>;
   extern template struct SpecifiedType<CommaSeparatedList<specified::Time<NonNegative>>>;
   extern template struct SpecifiedType<specified::CountOrAuto>;
 }

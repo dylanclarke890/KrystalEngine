@@ -17,6 +17,7 @@
 #include "Krystal.Web/Css/Values/SpecifiedStorage.hpp"
 #include "Krystal.Web/Css/Values/ValueNumber.hpp"
 #include <cstring>
+#include <memory>
 
 namespace krys::web
 {
@@ -61,9 +62,9 @@ namespace krys::web::css
       InternalAutoBase,
     };
 
-    /// @brief The value. The rest of the declaration is where the tail padding of a number and its unit would
-    /// be, which is why nothing may write a value here through its own type.
-    alignas(8) Array<std::byte, SpecifiedStorage::InlineSize> _payload {};
+    /// @brief The object `SpecifiedStorage` makes of a specified value, a pointer to what stands in for one,
+    /// or a keyword.
+    alignas(SpecifiedStorage::PayloadAlignment) Array<std::byte, SpecifiedStorage::PayloadSize> _payload {};
     Content _content {Content::None};
     PropertyId _id {PropertyId::Invalid};
     PropertyFlags _flags;
@@ -120,22 +121,28 @@ namespace krys::web::css
     Property(const Property &other) noexcept;
 
     Property(Property &&other) noexcept
+        : _payload(other._payload), _content(other._content), _id(other._id), _flags(other._flags),
+          _shorthandIndex(other._shorthandIndex)
     {
-      std::memcpy(static_cast<void *>(this), static_cast<const void *>(&other), sizeof(Property));
+      if (_content == Content::Specified)
+      {
+        RelocateSpecified(other);
+      }
       other._content = Content::None;
     }
 
     Property &operator=(const Property &other) noexcept
     {
-      Property copy {other};
-      swap(*this, copy);
-      return *this;
+      return *this = Property {other};
     }
 
     Property &operator=(Property &&other) noexcept
     {
-      Property moved {krys::move(other)};
-      swap(*this, moved);
+      if (this != &other)
+      {
+        std::destroy_at(this);
+        std::construct_at(this, krys::move(other));
+      }
       return *this;
     }
 
@@ -145,14 +152,6 @@ namespace krys::web::css
       {
         DestroyContent();
       }
-    }
-
-    friend void swap(Property &a, Property &b) noexcept
-    {
-      Array<std::byte, 16uz> bytes;
-      std::memcpy(bytes.data(), static_cast<const void *>(&a), sizeof(Property));
-      std::memcpy(static_cast<void *>(&a), static_cast<const void *>(&b), sizeof(Property));
-      std::memcpy(static_cast<void *>(&b), bytes.data(), sizeof(Property));
     }
 
     // The declaration.
@@ -352,10 +351,10 @@ namespace krys::web::css
       return OperationsOfProperty(_id);
     }
 
-    /// @brief The specified value's address, for `SpecifiedOperations`.
-    KRYS_NODISCARD const void *Specified() const noexcept
+    /// @brief The payload, for `SpecifiedOperations`.
+    KRYS_NODISCARD const std::byte *Specified() const noexcept
     {
-      return SpecifiedStorage::Data(Operations(), _payload.data());
+      return _payload.data();
     }
 
     /// @brief The reference counted object held instead of a specified value.
@@ -377,8 +376,11 @@ namespace krys::web::css
 
     void SetKeyword(css::ValueId keyword) noexcept;
 
+    /// @brief Moves the specified value of @p from, whose other members this already has.
+    void RelocateSpecified(Property &from) noexcept;
+
     void DestroyContent() noexcept;
   };
 
-  static_assert(sizeof(Property) == 16uz, "a declaration should stay small");
+  static_assert(sizeof(Property) == 24uz, "a declaration should stay small");
 }

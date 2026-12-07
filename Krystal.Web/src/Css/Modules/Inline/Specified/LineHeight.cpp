@@ -4,6 +4,7 @@
 namespace krys::web::css
 {
   template struct SpecifiedType<specified::LineHeight>;
+  static_assert(SpecifiedStorage::IsInline<specified::LineHeight>);
 }
 
 namespace krys::web::css::parse_property

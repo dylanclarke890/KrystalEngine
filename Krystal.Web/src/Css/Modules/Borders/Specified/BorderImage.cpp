@@ -47,6 +47,4 @@ namespace krys::web::css
       Serialise(builder, context, *value.Repeat);
     }
   }
-
-  template struct SpecifiedType<specified::BorderImage>;
 }

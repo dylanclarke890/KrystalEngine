@@ -3,6 +3,5 @@
 
 namespace krys::web::css
 {
-  template struct SpecifiedType<specified::SingleAnimationTimeline>;
   template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationTimeline>>;
 }

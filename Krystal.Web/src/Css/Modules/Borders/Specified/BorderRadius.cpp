@@ -101,6 +101,5 @@ namespace krys::web::css
     }
   }
 
-  template struct SpecifiedType<specified::BorderRadius>;
   template struct SpecifiedType<specified::BorderRadius::Corner>;
 }

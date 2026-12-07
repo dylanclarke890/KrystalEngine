@@ -47,31 +47,32 @@ namespace krys::web::css
     template <typename T>
     struct ListOperations
     {
-      constexpr static size_t (*ItemCount)(const void *) noexcept = nullptr;
-      constexpr static void (*ConstructItem)(std::byte *, const void *, size_t) noexcept = nullptr;
-      constexpr static void (*ConstructJoined)(std::byte *, const void *, const void *) noexcept = nullptr;
+      constexpr static size_t (*ItemCount)(const std::byte *) noexcept = nullptr;
+      constexpr static void (*ConstructItem)(std::byte *, const std::byte *, size_t) noexcept = nullptr;
+      constexpr static void (*ConstructJoined)(std::byte *, const std::byte *,
+                                               const std::byte *) noexcept = nullptr;
     };
 
     template <typename T>
     requires(IsItemList<T>)
     struct ListOperations<T>
     {
-      KRYS_NODISCARD static size_t ItemCount(const void *value) noexcept
+      KRYS_NODISCARD static size_t ItemCount(const std::byte *payload) noexcept
       {
-        return static_cast<const T *>(value)->size();
+        return SpecifiedStorage::Get<T>(payload).size();
       }
 
-      static void ConstructItem(std::byte *payload, const void *value, size_t index) noexcept
+      static void ConstructItem(std::byte *payload, const std::byte *from, size_t index) noexcept
       {
         T list;
-        list.Value.push_back((*static_cast<const T *>(value))[index]);
+        list.Value.push_back(SpecifiedStorage::Get<T>(from)[index]);
         SpecifiedStorage::Construct<T>(payload, krys::move(list));
       }
 
-      static void ConstructJoined(std::byte *payload, const void *a, const void *b) noexcept
+      static void ConstructJoined(std::byte *payload, const std::byte *a, const std::byte *b) noexcept
       {
-        T list = *static_cast<const T *>(a);
-        const auto &added = *static_cast<const T *>(b);
+        T list = SpecifiedStorage::Get<T>(a);
+        const auto &added = SpecifiedStorage::Get<T>(b);
         list.Value.reserve(list.size() + added.size());
         for (const auto &item : added)
         {
@@ -83,76 +84,78 @@ namespace krys::web::css
   }
 
   template <typename T>
-  void SpecifiedType<T>::Copy(std::byte *payload, const void *value) noexcept
+  void SpecifiedType<T>::Copy(std::byte *payload, const std::byte *from) noexcept
   {
-    if constexpr (SpecifiedStorage::IsInline<T>)
-    {
-      SpecifiedStorage::Construct<T>(payload, T(Of(value)));
-    }
+    using Stored = SpecifiedStorage::Stored<T>;
+    new (static_cast<void *>(payload)) Stored(SpecifiedStorage::StoredIn<T>(from));
   }
 
   template <typename T>
-  void SpecifiedType<T>::Destroy(void *value) noexcept
+  void SpecifiedType<T>::Relocate(std::byte *payload, std::byte *from) noexcept
   {
-    std::destroy_at(static_cast<T *>(value));
+    using Stored = SpecifiedStorage::Stored<T>;
+    auto &stored = SpecifiedStorage::StoredIn<T>(from);
+    new (static_cast<void *>(payload)) Stored(krys::move(stored));
+    std::destroy_at(&stored);
   }
 
   template <typename T>
-  void SpecifiedType<T>::DeleteBox(const SpecifiedStorage::BoxHeader &box) noexcept
+  void SpecifiedType<T>::Destroy(std::byte *payload) noexcept
   {
-    delete static_cast<const SpecifiedStorage::Box<T> *>(&box);
+    std::destroy_at(&SpecifiedStorage::StoredIn<T>(payload));
   }
 
   template <typename T>
-  CSSOMString SpecifiedType<T>::CssText(const void *value, const SerialisationContext &context) noexcept
+  CSSOMString SpecifiedType<T>::CssText(const std::byte *payload,
+                                        const SerialisationContext &context) noexcept
   {
-    return Serialise(context, Of(value));
+    return Serialise(context, Of(payload));
   }
 
   template <typename T>
-  bool SpecifiedType<T>::Equals(const void *a, const void *b) noexcept
+  bool SpecifiedType<T>::Equals(const std::byte *a, const std::byte *b) noexcept
   {
     return Of(a) == Of(b);
   }
 
   template <typename T>
-  ValueId SpecifiedType<T>::Keyword(const void *value) noexcept
+  ValueId SpecifiedType<T>::Keyword(const std::byte *payload) noexcept
   {
-    return SpecifiedKeyword(Of(value));
+    return SpecifiedKeyword(Of(payload));
   }
 
   template <typename T>
-  Maybe<ValueNumber> SpecifiedType<T>::Number(const void *value) noexcept
+  Maybe<ValueNumber> SpecifiedType<T>::Number(const std::byte *payload) noexcept
   {
-    return detail::TypedNumber(Of(value));
+    return detail::TypedNumber(Of(payload));
   }
 
   template <typename T>
-  bool SpecifiedType<T>::MayDependOnBaseUrl(const void *value) noexcept
+  bool SpecifiedType<T>::MayDependOnBaseUrl(const std::byte *payload) noexcept
   {
-    return MayDependOnBaseUrlIn(Of(value));
+    return MayDependOnBaseUrlIn(Of(payload));
   }
 
   template <typename T>
-  bool SpecifiedType<T>::TraverseSubresources(const void *value,
+  bool SpecifiedType<T>::TraverseSubresources(const std::byte *payload,
                                               const Func<bool(const CachedResource &)> &handler) noexcept
   {
-    return TraverseSubresourcesIn(handler, Of(value));
+    return TraverseSubresourcesIn(handler, Of(payload));
   }
 
   template <typename T>
-  void SpecifiedType<T>::CollectComputedStyleDependencies(const void *value,
+  void SpecifiedType<T>::CollectComputedStyleDependencies(const std::byte *payload,
                                                           ComputedStyleDependencies &dependencies) noexcept
   {
-    css::CollectComputedStyleDependencies(dependencies, Of(value));
+    css::CollectComputedStyleDependencies(dependencies, Of(payload));
   }
 
   template <typename T>
   const SpecifiedOperations SpecifiedType<T>::Operations {
     .IsBoxed = !SpecifiedStorage::IsInline<T>,
-    .Copy = TriviallyCopyConstructible<T> ? nullptr : &SpecifiedType::Copy,
-    .Destroy = TriviallyDestructible<T> ? nullptr : &SpecifiedType::Destroy,
-    .DeleteBox = &SpecifiedType::DeleteBox,
+    .Copy = TriviallyCopyable<SpecifiedStorage::Stored<T>> ? nullptr : &SpecifiedType::Copy,
+    .Relocate = TriviallyCopyable<SpecifiedStorage::Stored<T>> ? nullptr : &SpecifiedType::Relocate,
+    .Destroy = TriviallyDestructible<SpecifiedStorage::Stored<T>> ? nullptr : &SpecifiedType::Destroy,
     .CssText = &SpecifiedType::CssText,
     .Equals = &SpecifiedType::Equals,
     .Keyword = &SpecifiedType::Keyword,

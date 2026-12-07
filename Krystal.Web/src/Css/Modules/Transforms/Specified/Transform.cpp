@@ -3,7 +3,5 @@
 
 namespace krys::web::css
 {
-  template struct SpecifiedType<specified::TransformFunction>;
-  template struct SpecifiedType<specified::TransformList>;
   template struct SpecifiedType<specified::Transform>;
 }

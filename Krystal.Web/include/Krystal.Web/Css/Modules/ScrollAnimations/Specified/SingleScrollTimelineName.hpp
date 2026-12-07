@@ -26,7 +26,6 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::SingleScrollTimelineName> = true;
 
   // Instantiated in SingleScrollTimelineName.cpp.
-  extern template struct SpecifiedType<specified::SingleScrollTimelineName>;
   extern template struct SpecifiedType<CommaSeparatedList<specified::SingleScrollTimelineName>>;
 }
 

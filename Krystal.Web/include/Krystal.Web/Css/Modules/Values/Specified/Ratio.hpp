@@ -56,10 +56,4 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
-{
-  // Instantiated in Ratio.cpp, with the serialisation and visitation of the types it holds.
-  extern template struct SpecifiedType<specified::Ratio>;
-}
-
 KRYS_DEFINE_SLASH_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Ratio, 2)

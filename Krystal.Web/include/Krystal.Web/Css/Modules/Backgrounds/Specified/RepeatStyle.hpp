@@ -60,7 +60,6 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::RepeatStyle> = true;
 
   // Instantiated in RepeatStyle.cpp.
-  extern template struct SpecifiedType<specified::RepeatStyle>;
   extern template struct SpecifiedType<CommaSeparatedList<specified::RepeatStyle>>;
 }
 

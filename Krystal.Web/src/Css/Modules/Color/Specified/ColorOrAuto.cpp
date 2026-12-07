@@ -4,4 +4,6 @@
 namespace krys::web::css
 {
   template struct SpecifiedType<specified::ColorOrAuto>;
+
+  static_assert(SpecifiedStorage::IsInline<specified::Color>);
 }

@@ -4,6 +4,5 @@
 
 namespace krys::web::css
 {
-  template struct SpecifiedType<specified::PositionTryFallback>;
   template struct SpecifiedType<CommaSeparatedList<specified::PositionTryFallback>>;
 }

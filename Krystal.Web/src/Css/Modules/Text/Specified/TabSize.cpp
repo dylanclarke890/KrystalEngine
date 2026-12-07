@@ -4,6 +4,7 @@
 namespace krys::web::css
 {
   template struct SpecifiedType<specified::TabSize>;
+  static_assert(SpecifiedStorage::IsInline<specified::TabSize>);
 }
 
 namespace krys::web::css::parse_property

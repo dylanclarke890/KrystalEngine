@@ -201,7 +201,7 @@ namespace krys::web
     KRYS_NODISCARD Maybe<FontSelectionValue> FontWeightNumberOf(const css::Property &value) noexcept
     {
       const auto *fontWeight = value.TryGet<css::specified::FontWeight>();
-      const auto *number = fontWeight ? std::get_if<css::specified::FontWeightNumber>(fontWeight) : nullptr;
+      auto number = fontWeight ? fontWeight->TryGet<css::specified::FontWeightNumber>() : null;
       if (!number || css::RequiresConversionData(*number))
       {
         return null;
@@ -2581,8 +2581,7 @@ namespace krys::web
                            LegacyFontSizeMode mode) noexcept
     {
       const auto *fontSize = value.TryGet<css::specified::FontSize>();
-      const auto *length =
-        fontSize ? std::get_if<css::specified::LengthPercentage<css::NonNegative>>(fontSize) : nullptr;
+      auto length = fontSize ? fontSize->TryGet<css::specified::LengthPercentage<css::NonNegative>>() : null;
       if (length)
       {
         // Only a length that doesn't depend on fonts has a size here.

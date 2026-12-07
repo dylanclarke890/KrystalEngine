@@ -46,7 +46,6 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::SingleAnimationTimeline> = true;
 
   // Instantiated in SingleAnimationTimeline.cpp.
-  extern template struct SpecifiedType<specified::SingleAnimationTimeline>;
   extern template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationTimeline>>;
 }
 
