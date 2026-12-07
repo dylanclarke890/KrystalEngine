@@ -31,6 +31,11 @@
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct Cursor;
+}
+
 namespace krys::web::css::computed
 {
   // <cursor-image> = [ <url> | <url-set> ] <number>{2}?
@@ -95,9 +100,9 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::Cursor>
+  struct SpecifiedConversion<css::computed::Cursor>
   {
-    KRYS_NODISCARD css::computed::Cursor operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::Cursor operator()(BuilderState &, const css::specified::Cursor &) noexcept;
   };
 
   // MARK: - Serialization

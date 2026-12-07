@@ -33,7 +33,6 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 namespace krys::web::style
@@ -344,16 +343,10 @@ namespace krys::web::style
             {OppositePositionAreaAxis(blockOrXSpan.Axis()), blockOrXSpan.Track(), blockOrXSpan.Self()}};
   }
 
-  css::computed::PositionArea
-    CSSValueConversion<css::computed::PositionArea>::operator()(BuilderState &state,
-                                                                const css::Value &value) noexcept
+  css::computed::PositionArea SpecifiedConversion<css::computed::PositionArea>::operator()(
+    BuilderState &state, const css::specified::PositionArea &value) noexcept
   {
-    const auto *specified = RequiredDowncast<css::TypedValue<css::specified::PositionArea>>(state, value);
-    if (!specified)
-    {
-      return css::keywords::None {};
-    }
-    const auto *keywords = std::get_if<css::specified::PositionAreaKeywords>(&specified->Get().Value);
+    const auto *keywords = std::get_if<css::specified::PositionAreaKeywords>(&value.Value);
     if (!keywords)
     {
       return css::keywords::None {};

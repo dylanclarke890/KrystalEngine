@@ -26,23 +26,15 @@
 
 #include "Krystal.Web/Css/Modules/Box/Specified/MarginTrim.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
-  css::computed::MarginTrim
-    CSSValueConversion<css::computed::MarginTrim>::operator()(BuilderState &state,
-                                                              const css::Value &value) noexcept
+  css::computed::MarginTrim SpecifiedConversion<css::computed::MarginTrim>::operator()(
+    BuilderState &, const css::specified::MarginTrim &value) noexcept
   {
     using css::computed::MarginTrimSide;
-    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::MarginTrim>>(state, value);
-    if (!typed)
-    {
-      return css::keywords::None {};
-    }
     return krys::SwitchOn(
-      typed->Get().Value,
-      [](css::keywords::None) -> css::computed::MarginTrim { return css::keywords::None {}; },
+      value.Value, [](css::keywords::None) -> css::computed::MarginTrim { return css::keywords::None {}; },
       [](const css::specified::MarginTrimAxes &axes) -> css::computed::MarginTrim
       {
         css::computed::MarginTrimSideEnumSet result;

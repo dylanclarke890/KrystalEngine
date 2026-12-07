@@ -117,16 +117,18 @@ namespace krys::web::style
     ToSpecifiedInsetItem(const css::computed::ViewTimelineInsetItem &item, const RenderStyle &style) noexcept;
 
   template <>
-  struct CSSValueConversion<css::computed::ViewTimelineInsetItem>
+  struct SpecifiedConversion<css::computed::ViewTimelineInsetItem>
   {
-    KRYS_NODISCARD css::computed::ViewTimelineInsetItem operator()(BuilderState &,
-                                                                   const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::ViewTimelineInsetItem
+      operator()(BuilderState &, const css::specified::ViewTimelineInsetItem &) noexcept;
   };
 
   template <>
-  struct CSSValueConversion<css::computed::ViewTimelineInsets>
+  struct SpecifiedConversion<css::computed::ViewTimelineInsets>
   {
-    KRYS_NODISCARD css::computed::ViewTimelineInsets operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::ViewTimelineInsets
+      operator()(BuilderState &,
+                 const css::CommaSeparatedList<css::specified::ViewTimelineInsetItem> &) noexcept;
   };
 }
 

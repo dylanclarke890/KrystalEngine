@@ -2,7 +2,6 @@
 #include "algorithm"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Dom/Collections/LiveHTMLCollection.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
@@ -808,12 +807,7 @@ namespace krys::web
     }
     if (localName == u8"background")
     {
-      if (auto url = infra::StringAlgorithms::StripLeadingAndTrailingWhitespace(value); !url.empty())
-      {
-        style.SetProperty(css::PropertyId::BackgroundImage,
-                          css::TypedValue<css::specified::Image>::Create(
-                            css::specified::ImageAtUrl(NodeDocument().CompleteUrl(url))));
-      }
+      AddBackgroundImageToStyle(style, value);
       return;
     }
     if (localName == u8"valign")

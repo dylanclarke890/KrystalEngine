@@ -296,11 +296,12 @@ namespace krys::web::style
       ResolvePositionTryFallbackProperty(css::PropertyId, WritingMode,
                                          const BuilderPositionTryFallback &) noexcept;
 
-    /// @brief Swaps a self-alignment position (`align-self`/`justify-self`) according to a position-try
-    /// fallback's tactics.
-    KRYS_NODISCARD static css::ValueId
-      ResolvePositionTryFallbackValueForSelfPosition(css::PropertyId, css::ValueId position, WritingMode,
-                                                     const BuilderPositionTryFallback &) noexcept;
+    /// @brief @p value, declared for @p declared (`align-self` or `justify-self`), as @p applied's value once
+    /// @p fallback's tactics are applied; null if its position has no counterpart there.
+    KRYS_NODISCARD static RefPtr<css::Value>
+      ResolvePositionTryFallbackSelfAlignment(css::PropertyId declared, css::PropertyId applied,
+                                              const css::Value &value, WritingMode writingMode,
+                                              const BuilderPositionTryFallback &fallback) noexcept;
 
     KRYS_NODISCARD static bool OverflowsInsetModifiedContainingBlock(const RenderBox &anchoredBox) noexcept;
 

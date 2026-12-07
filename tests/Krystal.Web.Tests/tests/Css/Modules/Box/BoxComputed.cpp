@@ -5,7 +5,7 @@
 #include "Krystal.Web/Css/Modules/Box/Computed/MarginTrim.hpp"
 #include "Krystal.Web/Css/Modules/Box/Computed/Padding.hpp"
 #include "Krystal.Web/Css/Modules/Position/Computed/Inset.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Values/ValueIdMappings.hpp"
@@ -20,16 +20,16 @@ namespace krys::web::style::tests
   {
     SECTION("Keywords, lengths and percentages")
     {
-      CHECK(Convert<css::computed::MarginEdge>(PropertyId::MarginTop, u8"auto").IsAuto());
-      CHECK(Convert<css::computed::MarginEdge>(PropertyId::MarginTop, u8"10px")
+      CHECK(Convert<css::computed::MarginEdge, PropertyId::MarginTop>(u8"auto").IsAuto());
+      CHECK(Convert<css::computed::MarginEdge, PropertyId::MarginTop>(u8"10px")
             == css::computed::MarginEdge {10_css_px});
-      CHECK(Convert<css::computed::MarginEdge>(PropertyId::MarginTop, u8"2em")
+      CHECK(Convert<css::computed::MarginEdge, PropertyId::MarginTop>(u8"2em")
             == css::computed::MarginEdge {32_css_px});
-      CHECK(Convert<css::computed::MarginEdge>(PropertyId::MarginTop, u8"25%")
+      CHECK(Convert<css::computed::MarginEdge, PropertyId::MarginTop>(u8"25%")
             == css::computed::MarginEdge {25_css_percentage});
-      CHECK(Convert<css::computed::MarginEdge>(PropertyId::MarginTop, u8"-4px")
+      CHECK(Convert<css::computed::MarginEdge, PropertyId::MarginTop>(u8"-4px")
             == css::computed::MarginEdge {-4_css_px});
-      CHECK(Convert<css::computed::MarginEdge>(PropertyId::MarginTop, u8"calc(10% + 1px)").IsCalculated());
+      CHECK(Convert<css::computed::MarginEdge, PropertyId::MarginTop>(u8"calc(10% + 1px)").IsCalculated());
       CHECK_FALSE(IsInvalid());
     }
 
@@ -53,7 +53,8 @@ namespace krys::web::style::tests
         auto value = declarations->GetPropertyCSSValue(property);
         REQUIRE(value);
         CHECK(value->Type() == css::ValueType::Typed);
-        return ConvertCSSValueToStyle<css::computed::MarginEdge>(*State, *value);
+        return ConvertSpecified<css::computed::MarginEdge>(
+          *State, css::SpecifiedValue<PropertyId::MarginTop>(*value));
       };
       auto quirky = convert(PropertyId::MarginTop);
       CHECK(quirky.HasQuirk());
@@ -67,35 +68,27 @@ namespace krys::web::style::tests
       for (auto [text, limit] : {std::pair {u8"1000000000000px", MaxValueForCssLength},
                                  std::pair {u8"-1000000000000px", MinValueForCssLength}})
       {
-        CHECK(Convert<css::computed::MarginEdge>(PropertyId::MarginTop, text).TryFixed()->UnresolvedValue()
+        CHECK(Convert<css::computed::MarginEdge, PropertyId::MarginTop>(text).TryFixed()->UnresolvedValue()
               == static_cast<float>(limit));
-        CHECK(Convert<css::computed::InsetEdge>(PropertyId::Top, text).TryFixed()->UnresolvedValue()
+        CHECK(Convert<css::computed::InsetEdge, PropertyId::Top>(text).TryFixed()->UnresolvedValue()
               == static_cast<float>(limit));
       }
-    }
-
-    SECTION("Another type of value is invalid at computed-value time")
-    {
-      CHECK(ConvertCSSValueToStyle<css::computed::MarginEdge>(
-              *State, *css::TypedValue<css::specified::Url>::Create({}))
-              .IsAuto());
-      CHECK(IsInvalid());
     }
   }
 
   TEST_CASE_METHOD(BuilderFixture, "Style css::computed::MarginTrim", "[Style][Values][Box]")
   {
-    CHECK(Convert<css::computed::MarginTrim>(PropertyId::MarginTrim, u8"none").IsNone());
+    CHECK(Convert<css::computed::MarginTrim, PropertyId::MarginTrim>(u8"none").IsNone());
     CHECK_FALSE(IsInvalid());
 
-    auto block = Convert<css::computed::MarginTrim>(PropertyId::MarginTrim, u8"block");
+    auto block = Convert<css::computed::MarginTrim, PropertyId::MarginTrim>(u8"block");
     CHECK(block.ContainsAll(
       {css::computed::MarginTrimSide::BlockStart, css::computed::MarginTrimSide::BlockEnd}));
     CHECK_FALSE(block.ContainsAny(
       {css::computed::MarginTrimSide::InlineStart, css::computed::MarginTrimSide::InlineEnd}));
     CHECK(Serialised(block) == "block");
 
-    auto sides = Convert<css::computed::MarginTrim>(PropertyId::MarginTrim, u8"inline-start block-end");
+    auto sides = Convert<css::computed::MarginTrim, PropertyId::MarginTrim>(u8"inline-start block-end");
     CHECK(sides.ContainsOnly(
       {css::computed::MarginTrimSide::InlineStart, css::computed::MarginTrimSide::BlockEnd}));
     CHECK(Serialised(sides) == "inline-start block-end");
@@ -110,9 +103,9 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Style Padding", "[Style][Values][Box]")
   {
-    CHECK(Convert<css::computed::PaddingEdge>(PropertyId::PaddingLeft, u8"3px")
+    CHECK(Convert<css::computed::PaddingEdge, PropertyId::PaddingLeft>(u8"3px")
           == css::computed::PaddingEdge {3_css_px});
-    CHECK(Convert<css::computed::PaddingEdge>(PropertyId::PaddingLeft, u8"10%")
+    CHECK(Convert<css::computed::PaddingEdge, PropertyId::PaddingLeft>(u8"10%")
           == css::computed::PaddingEdge {10_css_percentage});
   }
 }

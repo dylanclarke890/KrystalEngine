@@ -139,12 +139,6 @@
 
 namespace krys::web
 {
-  template <typename TargetType>
-  KRYS_NODISCARD TargetType FromCSSValue(const css::Value &value) noexcept
-  {
-    return FromValueId<TargetType>(value.ValueId());
-  }
-
   KRYS_NODISCARD constexpr css::ValueId ToValueId(CompositeOperator e) noexcept
   {
     switch (e)

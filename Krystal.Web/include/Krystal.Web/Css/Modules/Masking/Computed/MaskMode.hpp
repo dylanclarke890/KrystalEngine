@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Masking/Specified/MaskLayerKeywords.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
@@ -45,8 +46,9 @@ namespace krys::web::style
 
   // NOTE: Custom conversion is required to resolve `auto` value when aliased to `-webkit-mask-source-type`.
   template <>
-  struct CSSValueConversion<css::computed::MaskMode>
+  struct SpecifiedConversion<css::computed::MaskMode>
   {
-    KRYS_NODISCARD css::computed::MaskMode operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::MaskMode operator()(BuilderState &,
+                                                      const css::specified::MaskMode &) noexcept;
   };
 }

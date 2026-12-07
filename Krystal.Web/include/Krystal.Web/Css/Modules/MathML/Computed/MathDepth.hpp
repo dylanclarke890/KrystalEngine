@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/MathML/Specified/MathDepth.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/PrimitiveNumeric.hpp"
 
 namespace krys::web::css::computed
@@ -42,8 +43,9 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::MathDepth>
+  struct SpecifiedConversion<css::computed::MathDepth>
   {
-    KRYS_NODISCARD css::computed::MathDepth operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::MathDepth operator()(BuilderState &,
+                                                       const css::specified::MathDepth &) noexcept;
   };
 }

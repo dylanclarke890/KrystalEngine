@@ -31,9 +31,9 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/Url.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
+#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/SVGURIReference.hpp"
 

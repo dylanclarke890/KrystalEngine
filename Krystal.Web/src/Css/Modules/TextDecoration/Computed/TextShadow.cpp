@@ -36,7 +36,6 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include <ranges>
 
 namespace krys::web::style
@@ -65,12 +64,11 @@ namespace krys::web::style
     };
   }
 
-  css::computed::TextShadows
-    CSSValueConversion<css::computed::TextShadows>::operator()(BuilderState &state,
-                                                               const css::Value &value) noexcept
+  css::computed::TextShadows SpecifiedConversion<css::computed::TextShadows>::operator()(
+    BuilderState &state, const css::specified::TextShadowProperty &value) noexcept
   {
     return krys::SwitchOn(
-      Downcast<css::TypedValue<css::specified::TextShadowProperty>>(value).Get(),
+      value,
       [&](const css::keywords::None &) -> css::computed::TextShadows { return css::keywords::None {}; },
       [&](const typename css::specified::TextShadowProperty::List &list) -> css::computed::TextShadows
       {

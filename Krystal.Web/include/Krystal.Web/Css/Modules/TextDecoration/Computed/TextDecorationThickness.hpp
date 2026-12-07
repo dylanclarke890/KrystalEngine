@@ -26,6 +26,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextDecorationThickness.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp"
 
 namespace krys::web
@@ -92,10 +93,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::TextDecorationThickness>
+  struct SpecifiedConversion<css::computed::TextDecorationThickness>
   {
-    KRYS_NODISCARD css::computed::TextDecorationThickness operator()(BuilderState &,
-                                                                     const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::TextDecorationThickness
+      operator()(BuilderState &, const css::specified::TextDecorationThickness &) noexcept;
   };
 
   // MARK: - Blending

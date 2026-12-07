@@ -30,8 +30,6 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumericOrKeyword.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::css::computed
 {
@@ -56,20 +54,15 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <css::computed::LengthWrapperBaseDerived T>
-  struct CSSValueConversion<T>
+  struct SpecifiedConversion<T>
   {
-    KRYS_NODISCARD T operator()(BuilderState &state, const css::Value &value) noexcept
+    KRYS_NODISCARD T operator()(BuilderState &state,
+                                const css::computed::LengthWrapperSpecified<T> &value) noexcept
     {
-      using namespace css::literals;
       using Specified = css::computed::LengthWrapperSpecified<T>;
       using SpecifiedNumeric = typename T::Specified::CSS;
-      const auto *typed = RequiredDowncast<css::TypedValue<Specified>>(state, value);
-      if (!typed)
-      {
-        return 0_css_px;
-      }
       return krys::SwitchOn(
-        typed->Get(), [&](const typename Specified::Raw &raw) -> T
+        value, [&](const typename Specified::Raw &raw) -> T
         { return T {ConvertToStyle(SpecifiedNumeric {raw}, state)}; },
         [&](const typename Specified::Calc &calc) -> T
         { return T {ConvertToStyle(SpecifiedNumeric {calc}, state)}; },

@@ -29,6 +29,11 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSizeAdjust.hpp"
 
+namespace krys::web::css::specified
+{
+  struct FontSizeAdjust;
+}
+
 namespace krys::web::css::computed
 {
   // <'font-size-adjust'> = none | [ [ ex-height | cap-height | ch-width | ic-width | ic-height ]? [ from-font
@@ -98,9 +103,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::FontSizeAdjust>
+  struct SpecifiedConversion<css::computed::FontSizeAdjust>
   {
-    KRYS_NODISCARD css::computed::FontSizeAdjust operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::FontSizeAdjust operator()(BuilderState &,
+                                                            const css::specified::FontSizeAdjust &) noexcept;
   };
 
   // MARK: - Serialization

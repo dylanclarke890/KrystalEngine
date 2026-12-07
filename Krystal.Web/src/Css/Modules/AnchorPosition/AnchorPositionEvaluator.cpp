@@ -29,6 +29,8 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Internals/Styleable.hpp"
+#include "Krystal.Web/Css/Modules/Align/Computed/AlignmentConversion.hpp"
+#include "Krystal.Web/Css/Modules/Align/Specified/Alignment.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -1796,9 +1798,10 @@ namespace krys::web::style
     return propertyID;
   }
 
-  css::ValueId AnchorPositionEvaluator::ResolvePositionTryFallbackValueForSelfPosition(
-    css::PropertyId propertyID, css::ValueId position, WritingMode writingMode,
-    const BuilderPositionTryFallback &fallback) noexcept
+  KRYS_NODISCARD static css::ValueId
+    ResolvePositionTryFallbackValueForSelfPosition(css::PropertyId propertyID, css::ValueId position,
+                                                   WritingMode writingMode,
+                                                   const BuilderPositionTryFallback &fallback) noexcept
   {
     // Implements the bullet starting "For the self-alignment properties" from step 4 of
     // https://drafts.csswg.org/css-anchor-position-1/#swap-due-to-a-try-tactic.
@@ -1879,6 +1882,55 @@ namespace krys::web::style
     }
 
     return position;
+  }
+
+  /// @brief @p value as a @p To (position-try's `flip-start` applies `justify-self` to `align-self` and
+  /// back), its position through @p flip; null when that position has no counterpart.
+  template <typename To, typename From, typename F>
+  KRYS_NODISCARD static Maybe<To> RetypedSelfAlignment(const From &value, F &&flip) noexcept
+  {
+    using Positioned = typename To::Positioned;
+    using Position = typename Positioned::PositionType;
+    return krys::SwitchOn(
+      value.Value,
+      [&](const auto &alternative) -> Maybe<To>
+      {
+        using A = remove_cvref_t<decltype(alternative)>;
+        if constexpr (style::detail::IsPositionWithOverflow<A>)
+        {
+          auto position = css::KeywordAlternative<Position>(flip(css::KeywordOf(alternative.Position)));
+          if (!position)
+          {
+            return null;
+          }
+          return To {Positioned {.Overflow = alternative.Overflow, .Position = *position}};
+        }
+        else
+        {
+          return To {alternative};
+        }
+      });
+  }
+
+  RefPtr<css::Value> AnchorPositionEvaluator::ResolvePositionTryFallbackSelfAlignment(
+    css::PropertyId declared, css::PropertyId applied, const css::Value &value, WritingMode writingMode,
+    const BuilderPositionTryFallback &fallback) noexcept
+  {
+    auto flip = [&](css::ValueId position)
+    {
+      return ResolvePositionTryFallbackValueForSelfPosition(declared, position, writingMode, fallback);
+    };
+    auto retype = [&](const auto &alignment) -> RefPtr<css::Value>
+    {
+      return applied == css::PropertyId::AlignSelf
+               ? css::ToValue(RetypedSelfAlignment<css::specified::AlignSelf>(alignment, flip))
+               : css::ToValue(RetypedSelfAlignment<css::specified::JustifySelf>(alignment, flip));
+    };
+    if (const auto *align = DynamicDowncast<css::TypedValue<css::specified::AlignSelf>>(value))
+    {
+      return retype(align->Get());
+    }
+    return retype(Downcast<css::TypedValue<css::specified::JustifySelf>>(value).Get());
   }
 
   bool AnchorPositionEvaluator::OverflowsInsetModifiedContainingBlock(const RenderBox &anchoredBox) noexcept

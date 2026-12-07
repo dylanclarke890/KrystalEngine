@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveLength.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
@@ -117,9 +118,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::ScrollMarginEdge>
+  struct SpecifiedConversion<css::computed::ScrollMarginEdge>
   {
-    KRYS_NODISCARD css::computed::ScrollMarginEdge operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::ScrollMarginEdge
+      operator()(BuilderState &, const css::specified::PrimitiveLength<> &) noexcept;
   };
 }
 

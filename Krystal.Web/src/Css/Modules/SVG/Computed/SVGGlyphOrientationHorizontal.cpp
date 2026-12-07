@@ -26,25 +26,16 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/SVG/Specified/SVGGlyphOrientation.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include <cmath>
 
 namespace krys::web::style
 {
   css::computed::SVGGlyphOrientationHorizontal
-    CSSValueConversion<css::computed::SVGGlyphOrientationHorizontal>::operator()(
-      BuilderState &state, const css::Value &value) noexcept
+    SpecifiedConversion<css::computed::SVGGlyphOrientationHorizontal>::operator()(
+      BuilderState &state, const css::specified::SVGGlyphOrientationHorizontal &value) noexcept
   {
-    auto specified = css::SpecifiedFrom<css::specified::SVGGlyphOrientationHorizontal>(value);
-    if (!specified)
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::computed::SVGGlyphOrientationHorizontal::Degrees0;
-    }
-
-    auto angle = std::abs(std::fmod(ConvertToStyle(*specified, state).Value, 360.0f));
+    auto angle = std::abs(std::fmod(ConvertToStyle(value, state).Value, 360.0f));
     if (angle <= 45.0f || angle > 315.0f)
     {
       return css::computed::SVGGlyphOrientationHorizontal::Degrees0;

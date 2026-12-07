@@ -26,22 +26,23 @@
 #include "Krystal.Web/Css/Modules/Borders/Computed/BorderImageSource.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/ImageOrNone.hpp"
 #include "Krystal.Web/Css/Values/Value.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::BorderImageSource
-    CSSValueConversion<css::computed::BorderImageSource>::operator()(BuilderState &state,
-                                                                     const css::Value &value) noexcept
+  css::computed::BorderImageSource SpecifiedConversion<css::computed::BorderImageSource>::operator()(
+    BuilderState &state, const css::specified::ImageOrNone &value) noexcept
   {
-    if (value.ValueId() == css::ValueId::None)
+    const auto *specified = std::get_if<css::specified::Image>(&value.Value);
+    if (!specified)
     {
       return css::keywords::None {};
     }
 
-    auto image = state.CreateStyleImage(value);
+    auto image = state.CreateStyleImage(*specified);
     if (!image)
     {
       return css::keywords::None {};

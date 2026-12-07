@@ -26,6 +26,11 @@
 
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct TextUnderlinePosition;
+}
+
 namespace krys::web::css::computed
 {
   // <'text-underline-position'> = auto | [ from-font | under ] || [ left | right ]
@@ -152,10 +157,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::TextUnderlinePosition>
+  struct SpecifiedConversion<css::computed::TextUnderlinePosition>
   {
-    KRYS_NODISCARD css::computed::TextUnderlinePosition operator()(BuilderState &,
-                                                                   const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::TextUnderlinePosition
+      operator()(BuilderState &, const css::specified::TextUnderlinePosition &) noexcept;
   };
 }
 

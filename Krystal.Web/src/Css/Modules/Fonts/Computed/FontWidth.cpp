@@ -29,31 +29,17 @@
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/Specified/FontWidth.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
   css::computed::FontWidth
-    CSSValueConversion<css::computed::FontWidth>::operator()(BuilderState &state,
-                                                             const css::Value &value) noexcept
+    SpecifiedConversion<css::computed::FontWidth>::operator()(BuilderState &state,
+                                                              const css::specified::FontWidth &value) noexcept
   {
-    // The `font` shorthand's system fonts are the keyword until now.
-    if (css::parse_property::IsSystemFontShorthand(value.ValueId()))
-    {
-      return css::keywords::Normal {};
-    }
-    auto width = css::SpecifiedFrom<css::specified::FontWidth>(value);
-    if (!width)
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::Normal {};
-    }
-
     return krys::SwitchOn(
-      *width, [&](const css::specified::Percentage<css::NonNegative> &percentage) -> css::computed::FontWidth
+      value, [&](const css::specified::Percentage<css::NonNegative> &percentage) -> css::computed::FontWidth
       { return ConvertToStyle(percentage, state); },
       [](css::specified::PrimitiveKeyword auto keyword) -> css::computed::FontWidth { return keyword; });
   }

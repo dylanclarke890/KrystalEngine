@@ -26,6 +26,11 @@
 
 #include "Krystal.Web/Css/Modules/Values/Computed/Ratio.hpp"
 
+namespace krys::web::css::specified
+{
+  struct AspectRatio;
+}
+
 namespace krys::web::css::computed
 {
   using namespace literals;
@@ -141,9 +146,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::AspectRatio>
+  struct SpecifiedConversion<css::computed::AspectRatio>
   {
-    KRYS_NODISCARD css::computed::AspectRatio operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::AspectRatio operator()(BuilderState &,
+                                                         const css::specified::AspectRatio &) noexcept;
   };
 
   // MARK: - Blending

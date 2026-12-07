@@ -36,20 +36,21 @@
 #include "Krystal.Web/Css/Modules/Fonts/Specified/FontSize.hpp"
 #include "Krystal.Web/Css/Modules/Lists/Specified/CounterDirectives.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/CoordinatedValueListValue.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Modules/Viewport/Specified/Zoom.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
+#include "Krystal.Web/Css/Properties/PropertySpecified.hpp"
+#include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedKeyword.hpp"
 #include "Krystal.Web/Css/Values/ValueIdMappings.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
+#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 #include "Krystal.Web/Text/TextSpacing.hpp"
 #include <cmath>
 
@@ -58,7 +59,8 @@ namespace krys::web::style
 #define KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(property)                                                      \
   static void ApplyInherit##property(BuilderState &) noexcept;                                               \
   static void ApplyInitial##property(BuilderState &) noexcept;                                               \
-  static void ApplyValue##property(BuilderState &, css::Value &) noexcept
+  static void ApplyValue##property(BuilderState &,                                                           \
+                                   const css::PropertySpecified<css::PropertyId::property> &) noexcept
 
   template <typename T>
   KRYS_NODISCARD inline T ForwardInheritedValue(T &&value) noexcept
@@ -879,20 +881,28 @@ namespace krys::web::style
     static void ApplyInitialColumnRuleWidth(BuilderState &) noexcept;
 
     // Custom handling of value setting only.
-    static void ApplyValueDirection(BuilderState &, css::Value &) noexcept;
+    static void ApplyValueDirection(BuilderState &, const css::specified::DirectionKeyword &) noexcept;
 
-    static void ApplyValueTextOrientation(BuilderState &, css::Value &) noexcept;
+    static void ApplyValueTextOrientation(BuilderState &,
+                                          const css::specified::TextOrientationKeyword &) noexcept;
 
-    static void ApplyValueWritingMode(BuilderState &, css::Value &) noexcept;
+    static void ApplyValueWritingMode(BuilderState &, const css::specified::WritingModeKeyword &) noexcept;
 
-    static void ApplyValueColorScheme(BuilderState &, css::Value &) noexcept;
+    static void ApplyValueColorScheme(BuilderState &, const css::specified::ColorScheme &) noexcept;
 
-    static void ApplyValueStrokeWidth(BuilderState &, css::Value &) noexcept;
+    static void ApplyValueStrokeWidth(BuilderState &, const css::specified::StrokeWidth &) noexcept;
 
-    static void ApplyValueStrokeColor(BuilderState &, css::Value &) noexcept;
+    static void ApplyValueStrokeColor(BuilderState &, const css::specified::Color &) noexcept;
+
+    /// @brief Applies what the system font @p keyword, set by a `font` shorthand such as `font: caption`,
+    /// sets the longhand @p id to; returns false for the longhands it leaves at their initial value.
+    KRYS_NODISCARD static bool ApplySystemFont(css::PropertyId id, BuilderState &,
+                                               css::ValueId keyword) noexcept;
 
   private:
     static void ResetUsedZoom(BuilderState &) noexcept;
+
+    static void SetFontFamilies(BuilderState &, css::computed::FontFamilies) noexcept;
 
     enum CounterBehavior
     {
@@ -905,7 +915,7 @@ namespace krys::web::style
     static void ApplyInheritCounter(BuilderState &) noexcept;
 
     template <CounterBehavior>
-    static void ApplyValueCounter(BuilderState &, css::Value &) noexcept;
+    static void ApplyValueCounter(BuilderState &, const css::specified::CounterDirectives &) noexcept;
 
     KRYS_NODISCARD static float LargerFontSize(float size) noexcept;
 
@@ -961,23 +971,23 @@ namespace krys::web::style
     }
   }
 
-  template <auto propertyID, auto listMutableGetter, typename ItemType, typename ListType>
-  void ApplyValueCoordinatedValueListProperty(BuilderState &builderState, css::Value &value) noexcept
+  template <auto propertyID, auto listMutableGetter, typename ItemType, typename ListType, typename Specified>
+  void ApplyValueCoordinatedValueListProperty(BuilderState &builderState,
+                                              const css::CommaSeparatedList<Specified> &value) noexcept
   {
     using PropertyAccessor = CoordinatedValueListPropertyAccessor<propertyID>;
 
     auto &list = (builderState.Style().*listMutableGetter)();
 
-    // FIXME: Convert the specified items directly once conversions take them instead of values.
     size_t i = 0;
-    for (const auto &item : css::ListItems(value))
+    for (const auto &item : value)
     {
       if (i >= list.ComputedLength())
       {
         list.Append(typename ListType::value_type {});
       }
 
-      PropertyAccessor {list[i]}.Set(ConvertCSSValueToStyle<ItemType>(builderState, *item));
+      PropertyAccessor {list[i]}.Set(ConvertSpecified<ItemType>(builderState, item));
       ++i;
     }
 
@@ -989,9 +999,10 @@ namespace krys::web::style
 
   // MARK: - Custom conversions
 
-  inline void BuilderCustom::ApplyValueDirection(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueDirection(BuilderState &builderState,
+                                                 const css::specified::DirectionKeyword &value) noexcept
   {
-    builderState.Style().SetDirection(FromCSSValue<text::TextDirection>(value));
+    builderState.Style().SetDirection(FromValueId<text::TextDirection>(css::SpecifiedKeyword(value)));
     builderState.Style().SetHasExplicitlySetDirection(true);
   }
 
@@ -1013,20 +1024,13 @@ namespace krys::web::style
     builderState.SetZoom(ForwardInheritedValue(builderState.ParentStyle().Zoom()));
   }
 
-  inline void BuilderCustom::ApplyValueZoom(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueZoom(BuilderState &builderState,
+                                            const css::specified::Zoom &value) noexcept
   {
-    auto specified = css::SpecifiedFrom<css::specified::Zoom>(value);
-    if (!specified)
-    {
-      builderState.SetCurrentPropertyInvalidAtComputedValueTime();
-      return;
-    }
-
     ResetUsedZoom(builderState);
 
     auto zoom = krys::SwitchOn(
-      *specified,
-      [](css::keywords::Normal) -> css::computed::Zoom { return style::ComputedStyle::InitialZoom(); },
+      value, [](css::keywords::Normal) -> css::computed::Zoom { return style::ComputedStyle::InitialZoom(); },
       [&](const auto &number) -> css::computed::Zoom { return ConvertToStyle(number, builderState); });
     // FIXME: The spec says that zoom values of 0 should be treated as 1, not ignored entirely.
     // https://drafts.csswg.org/css-viewport/#valdef-zoom-number
@@ -1036,8 +1040,9 @@ namespace krys::web::style
     }
   }
 
-  inline void MaybeUpdateFontForLetterSpacingOrWordSpacing(BuilderState &builderState,
-                                                           css::Value &value) noexcept
+  inline void
+    MaybeUpdateFontForLetterSpacingOrWordSpacing(BuilderState &builderState,
+                                                 const css::ComputedStyleDependencies &dependencies) noexcept
   {
     // This is unfortunate. It's related to https://github.com/w3c/csswg-drafts/issues/5498.
     //
@@ -1052,14 +1057,13 @@ namespace krys::web::style
     // smart enough to consider fonts as one indivisible thing, rather than having the deeper
     // understanding that different parts of fonts may or may not depend on each other.
     //
-    // So, we update the font early here, so that if there is a font-relative unit inside the css::Value,
+    // So, we update the font early here, so that if there is a font-relative unit inside the value,
     // its font is updated and ready to go. In the worst case there might be a second call to
     // updateFont() later, but that isn't bad for perf because 1. It only happens twice if there is
     // actually a font-relative unit passed to letter-spacing or word-spacing, and 2. updateFont() internally
     // has logic to only do work if the font is actually dirty.
 
     // Only font-relative units add properties.
-    auto dependencies = value.ComputedStyleDependencies();
     if (!dependencies.Properties.empty() || !dependencies.RootProperties.empty())
     {
       builderState.UpdateFont();
@@ -1079,11 +1083,11 @@ namespace krys::web::style
     builderState.SetFontDirty();
   }
 
-  inline void BuilderCustom::ApplyValueWordSpacing(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueWordSpacing(BuilderState &builderState,
+                                                   const css::specified::TextSpacing &value) noexcept
   {
-    MaybeUpdateFontForLetterSpacingOrWordSpacing(builderState, value);
-    builderState.Style().SetWordSpacing(
-      ConvertCSSValueToStyle<css::computed::WordSpacing>(builderState, value));
+    MaybeUpdateFontForLetterSpacingOrWordSpacing(builderState, css::CollectComputedStyleDependencies(value));
+    builderState.Style().SetWordSpacing(ConvertSpecified<css::computed::WordSpacing>(builderState, value));
     builderState.SetFontDirty();
   }
 
@@ -1100,11 +1104,12 @@ namespace krys::web::style
     builderState.SetFontDirty();
   }
 
-  inline void BuilderCustom::ApplyValueLetterSpacing(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueLetterSpacing(BuilderState &builderState,
+                                                     const css::specified::TextSpacing &value) noexcept
   {
-    MaybeUpdateFontForLetterSpacingOrWordSpacing(builderState, value);
+    MaybeUpdateFontForLetterSpacingOrWordSpacing(builderState, css::CollectComputedStyleDependencies(value));
     builderState.Style().SetLetterSpacing(
-      ConvertCSSValueToStyle<css::computed::LetterSpacing>(builderState, value));
+      ConvertSpecified<css::computed::LetterSpacing>(builderState, value));
     builderState.SetFontDirty();
   }
 
@@ -1126,38 +1131,37 @@ namespace krys::web::style
     }
   }
 
-  inline void BuilderCustom::ApplyValueCaretColor(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueCaretColor(BuilderState &builderState,
+                                                  const css::specified::ColorOrAuto &value) noexcept
   {
-    if (value.ValueId() == css::ValueId::Auto)
+    if (const auto *color = std::get_if<css::specified::Color>(&value))
     {
-      builderState.Style().SetHasAutoCaretColor();
-    }
-    else if (const auto *typed = DynamicDowncast<css::TypedValue<css::specified::ColorOrAuto>>(value))
-    {
-      builderState.Style().SetCaretColor(
-        ConvertToStyle(std::get<css::specified::Color>(typed->Get()), builderState));
+      builderState.Style().SetCaretColor(ConvertToStyle(*color, builderState));
     }
     else
     {
-      builderState.Style().SetCaretColor(ConvertCSSValueToStyle<css::computed::Color>(builderState, value));
+      builderState.Style().SetHasAutoCaretColor();
     }
   }
 
-  inline void BuilderCustom::ApplyValueWritingMode(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueWritingMode(BuilderState &builderState,
+                                                   const css::specified::WritingModeKeyword &value) noexcept
   {
-    builderState.SetWritingMode(FromCSSValue<StyleWritingMode>(value));
+    builderState.SetWritingMode(FromValueId<StyleWritingMode>(css::SpecifiedKeyword(value)));
     builderState.Style().SetHasExplicitlySetWritingMode(true);
   }
 
-  inline void BuilderCustom::ApplyValueTextOrientation(BuilderState &builderState, css::Value &value) noexcept
+  inline void
+    BuilderCustom::ApplyValueTextOrientation(BuilderState &builderState,
+                                             const css::specified::TextOrientationKeyword &value) noexcept
   {
-    builderState.SetTextOrientation(FromCSSValue<TextOrientation>(value));
+    builderState.SetTextOrientation(FromValueId<TextOrientation>(css::SpecifiedKeyword(value)));
   }
 
-  inline void BuilderCustom::ApplyValueColorScheme(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueColorScheme(BuilderState &builderState,
+                                                   const css::specified::ColorScheme &value) noexcept
   {
-    builderState.Style().SetColorScheme(
-      ConvertCSSValueToStyle<css::computed::ColorScheme>(builderState, value));
+    builderState.Style().SetColorScheme(ConvertSpecified<css::computed::ColorScheme>(builderState, value));
     builderState.Style().SetHasExplicitlySetColorScheme(true);
   }
 
@@ -1189,15 +1193,15 @@ namespace krys::web::style
     builderState.SetFontDescriptionFamilies(ForwardInheritedValue(builderState.ParentStyle().FontFamily()));
   }
 
-  inline void BuilderCustom::ApplyValueFontFamily(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::SetFontFamilies(BuilderState &builderState,
+                                             css::computed::FontFamilies families) noexcept
   {
     auto &fontDescription = builderState.GetFontDescription();
 
     // Before mapping in a new font-family property, we should reset the generic family.
     bool oldFamilyUsedFixedDefaultSize = fontDescription.UseFixedDefaultSize();
 
-    builderState.SetFontDescriptionFamilies(
-      ConvertCSSValueToStyle<css::computed::FontFamilies>(builderState, value));
+    builderState.SetFontDescriptionFamilies(krys::move(families));
 
     if (fontDescription.UseFixedDefaultSize() != oldFamilyUsedFixedDefaultSize)
     {
@@ -1207,6 +1211,47 @@ namespace krys::web::style
         builderState.SetFontDescriptionFontSize(style::FontSizeForKeyword(
           static_cast<uint32>(sizeIdentifier), !oldFamilyUsedFixedDefaultSize, builderState.GetDocument()));
       }
+    }
+  }
+
+  inline void BuilderCustom::ApplyValueFontFamily(BuilderState &builderState,
+                                                  const css::specified::FontFamilies &value) noexcept
+  {
+    SetFontFamilies(builderState, ConvertSpecified<css::computed::FontFamilies>(builderState, value));
+  }
+
+  inline bool BuilderCustom::ApplySystemFont(css::PropertyId id, BuilderState &builderState,
+                                             css::ValueId keyword) noexcept
+  {
+    krys_debug_assert(css::parse_property::IsSystemFontShorthand(keyword));
+    const auto &font = builderState.GetDocument()
+                         .GetSettings()
+                         .Values.SystemFonts[css::parse_property::LowerFontShorthand(keyword)];
+    switch (id)
+    {
+      case css::PropertyId::FontFamily:
+        // The host's family for the keyword, or else the standard family.
+        if (font.Family == null || font.Family.View().empty())
+        {
+          SetFontFamilies(builderState, {css::generic_font_family_names::StandardFamily(),
+                                         css::computed::FontFamilyKind::Generic});
+        }
+        else
+        {
+          SetFontFamilies(builderState, {font.Family, css::computed::FontFamilyKind::Specified});
+        }
+        return true;
+      case css::PropertyId::FontSize:
+        builderState.SetFontDescriptionKeywordSizeFromIdentifier(css::ValueId::Invalid);
+        builderState.SetFontDescriptionIsAbsoluteSize(true);
+        if (font.Size >= 0)
+        {
+          builderState.SetFontDescriptionFontSize(
+            std::min(MaximumAllowedFontSize, static_cast<float>(font.Size)));
+        }
+        return true;
+      case css::PropertyId::FontWeight: builderState.SetFontDescriptionWeight(font.Weight); return true;
+      default:                          return false;
     }
   }
 
@@ -1265,11 +1310,11 @@ namespace krys::web::style
       builderState.ParentStyle().HasExplicitlySetBorderBottomLeftRadius());
   }
 
-  inline void BuilderCustom::ApplyValueBorderBottomLeftRadius(BuilderState &builderState,
-                                                              css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueBorderBottomLeftRadius(
+    BuilderState &builderState, const css::specified::BorderRadius::Corner &value) noexcept
   {
     builderState.Style().SetBorderBottomLeftRadius(
-      ConvertCSSValueToStyle<css::computed::BorderRadiusValue>(builderState, value));
+      ConvertSpecified<css::computed::BorderRadiusValue>(builderState, value));
     builderState.Style().SetHasExplicitlySetBorderBottomLeftRadius(true);
   }
 
@@ -1287,11 +1332,11 @@ namespace krys::web::style
       builderState.ParentStyle().HasExplicitlySetBorderBottomRightRadius());
   }
 
-  inline void BuilderCustom::ApplyValueBorderBottomRightRadius(BuilderState &builderState,
-                                                               css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueBorderBottomRightRadius(
+    BuilderState &builderState, const css::specified::BorderRadius::Corner &value) noexcept
   {
     builderState.Style().SetBorderBottomRightRadius(
-      ConvertCSSValueToStyle<css::computed::BorderRadiusValue>(builderState, value));
+      ConvertSpecified<css::computed::BorderRadiusValue>(builderState, value));
     builderState.Style().SetHasExplicitlySetBorderBottomRightRadius(true);
   }
 
@@ -1309,11 +1354,12 @@ namespace krys::web::style
       builderState.ParentStyle().HasExplicitlySetBorderTopLeftRadius());
   }
 
-  inline void BuilderCustom::ApplyValueBorderTopLeftRadius(BuilderState &builderState,
-                                                           css::Value &value) noexcept
+  inline void
+    BuilderCustom::ApplyValueBorderTopLeftRadius(BuilderState &builderState,
+                                                 const css::specified::BorderRadius::Corner &value) noexcept
   {
     builderState.Style().SetBorderTopLeftRadius(
-      ConvertCSSValueToStyle<css::computed::BorderRadiusValue>(builderState, value));
+      ConvertSpecified<css::computed::BorderRadiusValue>(builderState, value));
     builderState.Style().SetHasExplicitlySetBorderTopLeftRadius(true);
   }
 
@@ -1331,11 +1377,12 @@ namespace krys::web::style
       builderState.ParentStyle().HasExplicitlySetBorderTopRightRadius());
   }
 
-  inline void BuilderCustom::ApplyValueBorderTopRightRadius(BuilderState &builderState,
-                                                            css::Value &value) noexcept
+  inline void
+    BuilderCustom::ApplyValueBorderTopRightRadius(BuilderState &builderState,
+                                                  const css::specified::BorderRadius::Corner &value) noexcept
   {
     builderState.Style().SetBorderTopRightRadius(
-      ConvertCSSValueToStyle<css::computed::BorderRadiusValue>(builderState, value));
+      ConvertSpecified<css::computed::BorderRadiusValue>(builderState, value));
     builderState.Style().SetHasExplicitlySetBorderTopRightRadius(true);
   }
 
@@ -1362,14 +1409,12 @@ namespace krys::web::style
   }
 
   template <BuilderCustom::CounterBehavior counterBehavior>
-  inline void BuilderCustom::ApplyValueCounter(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueCounter(BuilderState &builderState,
+                                               const css::specified::CounterDirectives &value) noexcept
   {
-    bool setCounterIncrementToNone = counterBehavior == Increment && value.ValueId() == css::ValueId::None;
-
     using DirectiveList = css::SpaceSeparatedList<css::specified::CounterDirective>;
-    const auto *typed = DynamicDowncast<css::TypedValue<css::specified::CounterDirectives>>(value);
-    const auto *list = typed ? std::get_if<DirectiveList>(&typed->Get().Value) : nullptr;
-    if (!list && !setCounterIncrementToNone)
+    const auto *list = std::get_if<DirectiveList>(&value.Value);
+    if (!list && counterBehavior != Increment)
     {
       return;
     }
@@ -1389,11 +1434,6 @@ namespace krys::web::style
       {
         directives.SetValue = std::nullopt;
       }
-    }
-
-    if (setCounterIncrementToNone)
-    {
-      return;
     }
 
     if (!list)
@@ -1430,8 +1470,9 @@ namespace krys::web::style
     ApplyInheritCounter<Increment>(builderState);
   }
 
-  inline void BuilderCustom::ApplyValueCounterIncrement(BuilderState &builderState,
-                                                        css::Value &value) noexcept
+  inline void
+    BuilderCustom::ApplyValueCounterIncrement(BuilderState &builderState,
+                                              const css::specified::CounterDirectives &value) noexcept
   {
     ApplyValueCounter<Increment>(builderState, value);
   }
@@ -1445,7 +1486,8 @@ namespace krys::web::style
     ApplyInheritCounter<Reset>(builderState);
   }
 
-  inline void BuilderCustom::ApplyValueCounterReset(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueCounterReset(BuilderState &builderState,
+                                                    const css::specified::CounterDirectives &value) noexcept
   {
     ApplyValueCounter<Reset>(builderState, value);
   }
@@ -1459,7 +1501,8 @@ namespace krys::web::style
     ApplyInheritCounter<Set>(builderState);
   }
 
-  inline void BuilderCustom::ApplyValueCounterSet(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueCounterSet(BuilderState &builderState,
+                                                  const css::specified::CounterDirectives &value) noexcept
   {
     ApplyValueCounter<Set>(builderState, value);
   }
@@ -1478,10 +1521,11 @@ namespace krys::web::style
     style.SetFill(ForwardInheritedValue(parentStyle.Fill()));
   }
 
-  inline void BuilderCustom::ApplyValueFill(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueFill(BuilderState &builderState,
+                                            const css::specified::SVGPaint &value) noexcept
   {
     auto &style = builderState.Style();
-    style.SetFill(ConvertCSSValueToStyle<css::computed::SVGPaint>(builderState, value));
+    style.SetFill(ConvertSpecified<css::computed::SVGPaint>(builderState, value));
   }
 
   inline void BuilderCustom::ApplyInitialStroke(BuilderState &builderState) noexcept
@@ -1498,10 +1542,11 @@ namespace krys::web::style
     style.SetStroke(ForwardInheritedValue(parentStyle.Stroke()));
   }
 
-  inline void BuilderCustom::ApplyValueStroke(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueStroke(BuilderState &builderState,
+                                              const css::specified::SVGPaint &value) noexcept
   {
     auto &style = builderState.Style();
-    style.SetStroke(ConvertCSSValueToStyle<css::computed::SVGPaint>(builderState, value));
+    style.SetStroke(ConvertSpecified<css::computed::SVGPaint>(builderState, value));
   }
 
   inline void BuilderCustom::ApplyInitialFontSize(BuilderState &builderState) noexcept
@@ -1632,7 +1677,8 @@ namespace krys::web::style
            || !css::CollectComputedStyleDependencies(size).Properties.empty();
   }
 
-  inline void BuilderCustom::ApplyValueFontSize(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueFontSize(BuilderState &builderState,
+                                                const css::specified::FontSize &value) noexcept
   {
     auto &fontDescription = builderState.GetFontDescription();
     builderState.SetFontDescriptionKeywordSizeFromIdentifier(css::ValueId::Invalid);
@@ -1641,21 +1687,12 @@ namespace krys::web::style
     bool parentIsAbsoluteSize = builderState.ParentStyle().GetFontDescription().IsAbsoluteSize;
 
     float size = 0;
-    if (css::ValueId ident = value.ValueId(); ident != css::ValueId::Invalid)
+    if (css::ValueId ident = css::SpecifiedKeyword(value); ident != css::ValueId::Invalid)
     {
       builderState.SetFontDescriptionIsAbsoluteSize(
-        (parentIsAbsoluteSize
-         && (ident == css::ValueId::Larger || ident == css::ValueId::Smaller
-             || ident == css::ValueId::InternalRubyText || ident == css::ValueId::Math))
-        || css::parse_property::IsSystemFontShorthand(ident));
-
-      if (css::parse_property::IsSystemFontShorthand(ident))
-      {
-        size = builderState.GetDocument()
-                 .GetSettings()
-                 .Values.SystemFonts[css::parse_property::LowerFontShorthand(ident)]
-                 .Size;
-      }
+        parentIsAbsoluteSize
+        && (ident == css::ValueId::Larger || ident == css::ValueId::Smaller
+            || ident == css::ValueId::InternalRubyText || ident == css::ValueId::Math));
 
       switch (ident)
       {
@@ -1682,18 +1719,11 @@ namespace krys::web::style
     }
     else
     {
-      auto fontSize = css::SpecifiedFrom<css::specified::FontSize>(value);
-      const auto *length =
-        fontSize ? std::get_if<css::specified::LengthPercentage<css::NonNegative>>(&*fontSize) : nullptr;
-      if (!length)
-      {
-        builderState.SetCurrentPropertyInvalidAtComputedValueTime();
-        return;
-      }
+      const auto &length = std::get<css::specified::LengthPercentage<css::NonNegative>>(value);
       builderState.SetFontDescriptionIsAbsoluteSize(parentIsAbsoluteSize
-                                                    || !IsRelativeToParentFontSize(*length));
+                                                    || !IsRelativeToParentFontSize(length));
       size =
-        Evaluate<float>(ConvertToStyle(*length, builderState.CssToLengthConversionData().CopyForFontSize()),
+        Evaluate<float>(ConvertToStyle(length, builderState.CssToLengthConversionData().CopyForFontSize()),
                         parentSize, style::ZoomNeeded {});
     }
 
@@ -1705,23 +1735,25 @@ namespace krys::web::style
     builderState.SetFontDescriptionFontSize(std::min(MaximumAllowedFontSize, size));
   }
 
-  inline void BuilderCustom::ApplyValueStrokeWidth(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueStrokeWidth(BuilderState &builderState,
+                                                   const css::specified::StrokeWidth &value) noexcept
   {
-    builderState.Style().SetStrokeWidth(
-      ConvertCSSValueToStyle<css::computed::StrokeWidth>(builderState, value));
+    builderState.Style().SetStrokeWidth(ConvertSpecified<css::computed::StrokeWidth>(builderState, value));
     builderState.Style().SetHasExplicitlySetStrokeWidth(true);
   }
 
-  inline void BuilderCustom::ApplyValueStrokeColor(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueStrokeColor(BuilderState &builderState,
+                                                   const css::specified::Color &value) noexcept
   {
-    builderState.Style().SetStrokeColor(ConvertCSSValueToStyle<css::computed::Color>(builderState, value));
+    builderState.Style().SetStrokeColor(ConvertSpecified<css::computed::Color>(builderState, value));
     builderState.Style().SetHasExplicitlySetStrokeColor(true);
   }
 
   // For the color property, "currentcolor" is actually the inherited computed color.
-  inline void BuilderCustom::ApplyValueColor(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueColor(BuilderState &builderState,
+                                             const css::specified::Color &value) noexcept
   {
-    auto color = ConvertCSSValueToStyle<css::computed::Color>(builderState, value);
+    auto color = ConvertSpecified<css::computed::Color>(builderState, value);
     builderState.Style().SetColor(color.ResolveColor(builderState.ParentStyle().Color()));
 
     builderState.Style().SetDisallowsFastPathInheritance();
@@ -1756,10 +1788,11 @@ namespace krys::web::style
     builderState.Style().SetHasExplicitlySetPaddingBottom(builderState.IsAuthorOrigin());
   }
 
-  inline void BuilderCustom::ApplyValuePaddingBottom(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValuePaddingBottom(
+    BuilderState &builderState,
+    const css::specified::PrimitiveLengthPercentage<css::NonNegativeUnzoomed> &value) noexcept
   {
-    builderState.Style().SetPaddingBottom(
-      ConvertCSSValueToStyle<css::computed::PaddingEdge>(builderState, value));
+    builderState.Style().SetPaddingBottom(ConvertSpecified<css::computed::PaddingEdge>(builderState, value));
     builderState.Style().SetHasExplicitlySetPaddingBottom(builderState.IsAuthorOrigin());
   }
 
@@ -1775,10 +1808,11 @@ namespace krys::web::style
     builderState.Style().SetHasExplicitlySetPaddingLeft(builderState.IsAuthorOrigin());
   }
 
-  inline void BuilderCustom::ApplyValuePaddingLeft(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValuePaddingLeft(
+    BuilderState &builderState,
+    const css::specified::PrimitiveLengthPercentage<css::NonNegativeUnzoomed> &value) noexcept
   {
-    builderState.Style().SetPaddingLeft(
-      ConvertCSSValueToStyle<css::computed::PaddingEdge>(builderState, value));
+    builderState.Style().SetPaddingLeft(ConvertSpecified<css::computed::PaddingEdge>(builderState, value));
     builderState.Style().SetHasExplicitlySetPaddingLeft(builderState.IsAuthorOrigin());
   }
 
@@ -1794,10 +1828,11 @@ namespace krys::web::style
     builderState.Style().SetHasExplicitlySetPaddingRight(builderState.IsAuthorOrigin());
   }
 
-  inline void BuilderCustom::ApplyValuePaddingRight(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValuePaddingRight(
+    BuilderState &builderState,
+    const css::specified::PrimitiveLengthPercentage<css::NonNegativeUnzoomed> &value) noexcept
   {
-    builderState.Style().SetPaddingRight(
-      ConvertCSSValueToStyle<css::computed::PaddingEdge>(builderState, value));
+    builderState.Style().SetPaddingRight(ConvertSpecified<css::computed::PaddingEdge>(builderState, value));
     builderState.Style().SetHasExplicitlySetPaddingRight(builderState.IsAuthorOrigin());
   }
 
@@ -1813,10 +1848,11 @@ namespace krys::web::style
     builderState.Style().SetHasExplicitlySetPaddingTop(builderState.IsAuthorOrigin());
   }
 
-  inline void BuilderCustom::ApplyValuePaddingTop(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValuePaddingTop(
+    BuilderState &builderState,
+    const css::specified::PrimitiveLengthPercentage<css::NonNegativeUnzoomed> &value) noexcept
   {
-    builderState.Style().SetPaddingTop(
-      ConvertCSSValueToStyle<css::computed::PaddingEdge>(builderState, value));
+    builderState.Style().SetPaddingTop(ConvertSpecified<css::computed::PaddingEdge>(builderState, value));
     builderState.Style().SetHasExplicitlySetPaddingTop(builderState.IsAuthorOrigin());
   }
 

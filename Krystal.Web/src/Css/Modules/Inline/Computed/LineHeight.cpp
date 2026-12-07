@@ -34,30 +34,14 @@
 #include "Krystal.Web/Css/Modules/Inline/Specified/LineHeight.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 
 namespace krys::web::style
 {
-  css::computed::LineHeight
-    CSSValueConversion<css::computed::LineHeight>::operator()(BuilderState &state, const css::Value &value,
-                                                              float multiplier) noexcept
+  css::computed::LineHeight SpecifiedConversion<css::computed::LineHeight>::operator()(
+    BuilderState &state, const css::specified::LineHeight &value, float multiplier) noexcept
   {
-    // The `font` shorthand's system fonts.
-    if (css::parse_property::IsSystemFontShorthand(value.ValueId()))
-    {
-      return css::keywords::Normal {};
-    }
-
-    auto specified = css::SpecifiedFrom<css::specified::LineHeight>(value);
-    if (!specified)
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::Normal {};
-    }
-
     auto conversionData = state.CssToLengthConversionData().CopyForLineHeight(state.ZoomWithTextZoomFactor());
     auto fontSize =
       state.Style().GetFontDescription().ComputedSizeForRangeZoomOption(conversionData.RangeZoomOption());
@@ -75,7 +59,7 @@ namespace krys::web::style
     // the inner element should have a line-height of 150px. Therefore, we map percentages to Fixed
     // values and raw numbers to percentages.
     return krys::SwitchOn(
-      *specified, [](css::keywords::Normal keyword) -> css::computed::LineHeight { return keyword; },
+      value, [](css::keywords::Normal keyword) -> css::computed::LineHeight { return keyword; },
       [&](const css::specified::Number<css::NonNegative> &number) -> css::computed::LineHeight
       {
         return css::computed::LineHeight::Percentage {

@@ -582,11 +582,6 @@ class StylePropertyCodeGenProperties:
         Schema.Entry("render-style-storage-path", allowed_types=[list]),
         Schema.Entry("render-style-type", allowed_types=[str]),
         Schema.Entry("style-builder-custom", allowed_types=[str]),
-        Schema.Entry(
-            "style-builder-needs-system-font-shorthand-check",
-            allowed_types=[bool],
-            default_value=False,
-        ),
         Schema.Entry("style-extractor-custom", allowed_types=[bool], default_value=False),
     )
 
@@ -689,7 +684,6 @@ class StylePropertyCodeGenProperties:
     render_style_type: str | None
 
     style_builder_custom: str | None
-    style_builder_needs_system_font_shorthand_check: bool
     style_extractor_custom: bool
 
     def __init__(self, property_name: PropertyName, **dictionary):
@@ -6915,6 +6909,7 @@ class GeneratePropertyParsing:
         self._generate_property_parsing_cpp()
         self._generate_keyword_values_hpp()
         self._generate_keyword_values_cpp()
+        self._generate_property_specified_hpp()
 
     @property
     def keyword_only_style_property_consumers(self):
@@ -6924,9 +6919,28 @@ class GeneratePropertyParsing:
             if isinstance(consumer, FastPathKeywordOnlyPropertyConsumer) and isinstance(consumer.property, StyleProperty)
         ]
 
+    # The properties of a logical property group share a type, as their values are applied to one another.
     @staticmethod
     def _keyword_value_type_name(property):
+        group = property.codegen_properties.logical_property_group
+        if group:
+            return f"{Name(group.name).id_without_prefix}Keyword"
         return f"{property.property_name.id_without_prefix}Keyword"
+
+    # A consumer for each type of keyword value, the one that takes the most keywords if properties share it.
+    @property
+    def keyword_value_type_consumers(self):
+        def keywords(consumer):
+            return {term.value.id for term in consumer.keyword_fast_path_generator.keyword_terms}
+
+        consumers = {}
+        for consumer in self.keyword_only_style_property_consumers:
+            name = self._keyword_value_type_name(consumer.property)
+            widest = max(consumers.get(name, consumer), consumer, key=lambda consumer: len(keywords(consumer)))
+            if not keywords(widest) >= keywords(consumer) | keywords(consumers.get(name, consumer)):
+                raise Exception(f"'{consumer.property}' takes keywords that the type it shares with '{widest.property}' lacks")
+            consumers[name] = widest
+        return list(consumers.values())
 
     def _generate_keyword_values_hpp(self):
         with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/KeywordValues.hpp"), "w") as output_file:
@@ -6941,7 +6955,7 @@ class GeneratePropertyParsing:
                 ],
             )
 
-            consumers = self.keyword_only_style_property_consumers
+            consumers = self.keyword_value_type_consumers
             with writer.namespace(namespace="krys::web::css::specified"):
                 for consumer in consumers:
                     name = self._keyword_value_type_name(consumer.property)
@@ -6949,7 +6963,12 @@ class GeneratePropertyParsing:
                         f"keywords::{term.value.id_without_prefix}"
                         for term in consumer.keyword_fast_path_generator.keyword_terms
                     )
-                    writer.write(f"/// @brief A keyword of `{consumer.property.name}`.")
+                    group = consumer.property.codegen_properties.logical_property_group
+                    writer.write(
+                        f"/// @brief A keyword of the `{group.name}` properties."
+                        if group
+                        else f"/// @brief A keyword of `{consumer.property.name}`."
+                    )
                     with writer.struct_block(name=name):
                         writer.write(f"Variant<{keywords}> Value;")
                         writer.newline()
@@ -6987,7 +7006,7 @@ class GeneratePropertyParsing:
 
             consumers = self.keyword_only_style_property_consumers
             with writer.namespace(namespace="krys::web::css"):
-                for consumer in consumers:
+                for consumer in self.keyword_value_type_consumers:
                     writer.write(
                         f"template class TypedValue<specified::{self._keyword_value_type_name(consumer.property)}>;"
                     )
@@ -7014,6 +7033,51 @@ class GeneratePropertyParsing:
                                         writer.write("return nullptr;")
                         with writer.default_case_block():
                             writer.write("return nullptr;")
+
+    def _generate_property_specified_hpp(self):
+        with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/PropertySpecified.hpp"), "w") as output_file:
+            writer = Writer(output_file)
+            writer.hpp_prelude(
+                generator_name=GENERATOR_NAME,
+                headers=[
+                    "Krystal.Web/Css/Modules/Values/PropertyParserCustom.hpp",
+                    "Krystal.Web/Css/Properties/KeywordValues.hpp",
+                    "Krystal.Web/Css/Properties/PropertyId.hpp",
+                ],
+            )
+
+            with writer.namespace(namespace="krys::web::css"):
+                with writer.namespace(namespace="detail"):
+                    writer.write("using namespace parse_property;")
+                    writer.newline()
+                    writer.write("template <PropertyId>")
+                    writer.write("struct PropertySpecifiedType;")
+                    writer.newline()
+                    for consumer in self.all_property_consumers:
+                        property = consumer.property
+                        if not isinstance(property, StyleProperty):
+                            continue
+                        if isinstance(consumer, FastPathKeywordOnlyPropertyConsumer):
+                            type = f"specified::{self._keyword_value_type_name(property)}"
+                        elif isinstance(consumer, CustomPropertyConsumer):
+                            type = f"typename decltype({property.codegen_properties.parser_function}(std::declval<TokenRange &>(), std::declval<PropertyParserState &>()))::value_type"
+                        else:
+                            continue
+                        writer.write("template <>")
+                        with writer.struct_block(name=f"PropertySpecifiedType<{property.id}>"):
+                            writer.write(f"using type = {type};")
+                        writer.newline()
+
+                writer.write("/// @brief The specified type the longhand @p Id parses into.")
+                writer.write("template <PropertyId Id>")
+                writer.write("using PropertySpecified = typename detail::PropertySpecifiedType<Id>::type;")
+                writer.newline()
+                writer.write("/// @brief The specified value of the longhand @p Id that @p value holds.")
+                writer.write("/// @pre @p value was parsed for @p Id, and isn't a CSS-wide keyword or an unresolved `var()`.")
+                writer.write("template <PropertyId Id>")
+                writer.write("KRYS_NODISCARD const PropertySpecified<Id> &SpecifiedValue(const Value &value) noexcept")
+                with writer.block():
+                    writer.write("return Downcast<TypedValue<PropertySpecified<Id>>>(value).Get();")
 
     def _generate_property_parsing_hpp(self):
         with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/PropertyParsing.hpp"), "w") as output_file:
@@ -7510,7 +7574,7 @@ class GenerateStyleBuilderGenerated:
 
     def _converted_value(self, property, additional_parameters=[]):
         parameters = ["builderState", "value"] + additional_parameters
-        return f"ConvertCSSValueToStyle<{property.codegen_properties.render_style_type}>({', '.join(parameters)})"
+        return f"ConvertSpecified<{property.codegen_properties.render_style_type}>({', '.join(parameters)})"
 
     def _inherited_value(self, property):
         return f"ForwardInheritedValue(builderState.ParentStyle().{property.codegen_properties.render_style_getter}())"
@@ -7583,23 +7647,11 @@ class GenerateStyleBuilderGenerated:
 
     def _generate_style_builder_generated_cpp_value_setter(self, to: Writer, property):
         to.write(
-            f"static void ApplyValue{property.id_without_prefix}(BuilderState &builderState, css::Value &value) noexcept"
+            f"static void ApplyValue{property.id_without_prefix}(BuilderState &builderState, const css::PropertySpecified<css::{property.id}> &value) noexcept"
         )
         to.write("{")
 
         with to.indent():
-            if (
-                property in self.style_properties.all_by_name["font"].codegen_properties.longhands
-                and "Initial" not in property.codegen_properties.style_builder_custom
-                and property.codegen_properties.style_builder_needs_system_font_shorthand_check
-            ):
-                to.write("if (css::parse_property::IsSystemFontShorthand(value.ValueId()))")
-                to.write("{")
-                with to.indent():
-                    to.write(f"ApplyInitial{property.id_without_prefix}(builderState);")
-                    to.write("return;")
-                to.write("}")
-
             if property.codegen_properties.coordinated_value_list_property:
                 self._generate_coordinated_value_list_property_value_setter(to, property)
             elif property.codegen_properties.font_property:
@@ -7652,6 +7704,14 @@ class GenerateStyleBuilderGenerated:
         to.write("{")
 
         with to.indent():
+            to.write("if (valueType == ApplyValueType::Value && Is<css::KeywordValue>(value))")
+            with to.block():
+                to.write("// The `font` shorthand's system fonts.")
+                to.write("if (BuilderCustom::ApplySystemFont(id, builderState, value.ValueId()))")
+                with to.block():
+                    to.write("return;")
+                to.write("valueType = ApplyValueType::Initial;")
+            to.newline()
             to.write("switch (id)")
             to.write("{")
             with to.indent():
@@ -7698,7 +7758,7 @@ class GenerateStyleBuilderGenerated:
                                 to.write("case ApplyValueType::Value:")
                                 with to.indent():
                                     to.write(
-                                        f"{scope_for_function(property, 'Value')}::ApplyValue{property.id_without_prefix}(builderState, value);"
+                                        f"{scope_for_function(property, 'Value')}::ApplyValue{property.id_without_prefix}(builderState, css::SpecifiedValue<css::{property.id}>(value));"
                                     )
                                     to.write("break;")
                             to.write("}")
@@ -7714,8 +7774,9 @@ class GenerateStyleBuilderGenerated:
                 generator_name=GENERATOR_NAME,
                 for_header="Krystal.Web/Css/Modules/Cascade/Builder/BuilderGenerated.hpp",
                 headers=[
-                    "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp",
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
+                    "Krystal.Web/Css/Properties/PropertySpecified.hpp",
+                    "Krystal.Web/Css/Values/KeywordValue.hpp",
                     "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp",
                     "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp",
                     "Krystal.Web/Style/Builder/BuilderCustom.hpp",

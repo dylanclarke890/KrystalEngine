@@ -28,23 +28,16 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Inline/Specified/InitialLetter.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::WebkitInitialLetter
-    CSSValueConversion<css::computed::WebkitInitialLetter>::operator()(BuilderState &state,
-                                                                       const css::Value &value) noexcept
+  css::computed::WebkitInitialLetter SpecifiedConversion<css::computed::WebkitInitialLetter>::operator()(
+    BuilderState &state, const css::specified::InitialLetter &value) noexcept
   {
-    const auto *letter = RequiredDowncast<css::TypedValue<css::specified::InitialLetter>>(state, value);
-    if (!letter)
-    {
-      return css::keywords::Normal {};
-    }
     return krys::SwitchOn(
-      letter->Get().Value, [](css::keywords::Normal) -> css::computed::WebkitInitialLetter
+      value.Value, [](css::keywords::Normal) -> css::computed::WebkitInitialLetter
       { return css::keywords::Normal {}; }, [&](const auto &sizeAndSink) -> css::computed::WebkitInitialLetter
       { return {ConvertToStyle(sizeAndSink.first(), state), ConvertToStyle(sizeAndSink.second(), state)}; });
   }

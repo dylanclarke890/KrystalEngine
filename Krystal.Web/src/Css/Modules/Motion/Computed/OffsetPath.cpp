@@ -37,16 +37,14 @@ namespace krys::web::style
 {
   // MARK: - Conversion
 
-  css::computed::OffsetPath
-    CSSValueConversion<css::computed::OffsetPath>::operator()(BuilderState &state,
-                                                              const css::Value &value) noexcept
+  css::computed::OffsetPath SpecifiedConversion<css::computed::OffsetPath>::operator()(
+    BuilderState &state, const css::specified::OffsetPath &offsetPath) noexcept
   {
     auto offsetPathOf = [](RefPtr<PathOperation> operation)
     {
       return css::computed::OffsetPath {krys::move(operation)};
     };
 
-    const auto &offsetPath = Downcast<css::TypedValue<css::specified::OffsetPath>>(value).Get();
     return krys::SwitchOn(
       offsetPath.Value,
       [](css::keywords::None) -> css::computed::OffsetPath { return css::keywords::None {}; },

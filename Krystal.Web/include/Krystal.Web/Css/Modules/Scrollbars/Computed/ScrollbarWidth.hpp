@@ -29,6 +29,11 @@
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct ScrollbarWidthKeyword;
+}
+
 namespace krys::web::css::computed
 {
   /// @brief How thick a box's scrollbars are: the platform's default, a thinner variant, or none.
@@ -52,9 +57,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::ScrollbarWidth>
+  struct SpecifiedConversion<css::computed::ScrollbarWidth>
   {
-    KRYS_NODISCARD css::computed::ScrollbarWidth operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::ScrollbarWidth
+      operator()(BuilderState &, const css::specified::ScrollbarWidthKeyword &) noexcept;
   };
 
   // MARK: - Platform

@@ -27,6 +27,11 @@
 
 #include "Krystal.Web/Css/Modules/Values/Computed/PrimitiveNumeric.hpp"
 
+namespace krys::web::css::specified
+{
+  struct BorderImageSlice;
+}
+
 namespace krys::web::css::computed
 {
   // <mask-border-slice-value> = <number [0,∞]> | <percentage [0,∞]>
@@ -151,9 +156,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::MaskBorderSlice>
+  struct SpecifiedConversion<css::computed::MaskBorderSlice>
   {
-    KRYS_NODISCARD css::computed::MaskBorderSlice operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::MaskBorderSlice
+      operator()(BuilderState &, const css::specified::BorderImageSlice &) noexcept;
   };
 
   // MARK: - Blending

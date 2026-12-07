@@ -26,23 +26,15 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Text/Specified/TextTransform.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
-  css::computed::TextTransform
-    CSSValueConversion<css::computed::TextTransform>::operator()(BuilderState &state,
-                                                                 const css::Value &value) noexcept
+  css::computed::TextTransform SpecifiedConversion<css::computed::TextTransform>::operator()(
+    BuilderState &, const css::specified::TextTransform &value) noexcept
   {
     using css::computed::TextTransformValue;
-    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::TextTransform>>(state, value);
-    if (!typed)
-    {
-      return css::keywords::None {};
-    }
     return krys::SwitchOn(
-      typed->Get().Value,
-      [](css::keywords::None) -> css::computed::TextTransform { return css::keywords::None {}; },
+      value.Value, [](css::keywords::None) -> css::computed::TextTransform { return css::keywords::None {}; },
       [](css::keywords::MathAuto) -> css::computed::TextTransform { return {TextTransformValue::MathAuto}; },
       [](const css::specified::TextTransformKeywords &combination) -> css::computed::TextTransform
       {

@@ -27,6 +27,11 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/Position.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct OffsetPosition;
+}
+
 namespace krys::web::css::computed
 {
   // <'offset-position'> = auto | normal | <position>
@@ -99,9 +104,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::OffsetPosition>
+  struct SpecifiedConversion<css::computed::OffsetPosition>
   {
-    KRYS_NODISCARD css::computed::OffsetPosition operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::OffsetPosition operator()(BuilderState &,
+                                                            const css::specified::OffsetPosition &) noexcept;
   };
 
   // MARK: - Blending

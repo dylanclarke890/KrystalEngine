@@ -87,7 +87,7 @@ namespace krys::web::style::tests
     SECTION("The invalid id is ignored")
     {
       auto value = css::KeywordValue::Create(css::ValueId::Initial);
-      Apply(PropertyId::Invalid, *value, ApplyValueType::Value);
+      Apply(PropertyId::Invalid, *value, ApplyValueType::Initial);
       CHECK(Style.Opacity() == ComputedStyle::InitialOpacity());
     }
   }

@@ -951,7 +951,6 @@
         "font-description-name-for-methods": "Kerning",
         "font-property": true,
         "high-priority": true,
-        "style-builder-needs-system-font-shorthand-check": true,
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_inheritedData",
@@ -1042,7 +1041,6 @@
         "font-description-name-for-methods": "VariantPosition",
         "font-property": true,
         "high-priority": true,
-        "style-builder-needs-system-font-shorthand-check": true,
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_inheritedData",
@@ -1076,7 +1074,6 @@
         "font-description-name-for-methods": "VariantCaps",
         "font-property": true,
         "high-priority": true,
-        "style-builder-needs-system-font-shorthand-check": true,
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_inheritedData",
@@ -1205,7 +1202,6 @@
         "font-description-name-for-methods": "VariantEmoji",
         "font-property": true,
         "high-priority": true,
-        "style-builder-needs-system-font-shorthand-check": true,
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_inheritedData",
@@ -1319,7 +1315,6 @@
         "font-description-name-for-methods": "OpticalSizing",
         "font-property": true,
         "high-priority": true,
-        "style-builder-needs-system-font-shorthand-check": true,
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_inheritedData",

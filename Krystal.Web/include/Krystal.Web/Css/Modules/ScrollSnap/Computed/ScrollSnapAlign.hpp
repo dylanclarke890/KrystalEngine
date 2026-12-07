@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/ScrollSnap/Specified/ScrollSnapAlign.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -79,9 +80,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::ScrollSnapAlign>
+  struct SpecifiedConversion<css::computed::ScrollSnapAlign>
   {
-    KRYS_NODISCARD css::computed::ScrollSnapAlign operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::ScrollSnapAlign
+      operator()(BuilderState &, const css::specified::ScrollSnapAlign &) noexcept;
   };
 }
 

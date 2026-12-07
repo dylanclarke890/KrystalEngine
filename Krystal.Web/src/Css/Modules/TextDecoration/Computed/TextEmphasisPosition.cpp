@@ -26,21 +26,14 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextEmphasisPosition.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
-  css::computed::TextEmphasisPosition
-    CSSValueConversion<css::computed::TextEmphasisPosition>::operator()(BuilderState &state,
-                                                                        const css::Value &value) noexcept
+  css::computed::TextEmphasisPosition SpecifiedConversion<css::computed::TextEmphasisPosition>::operator()(
+    BuilderState &, const css::specified::TextEmphasisPosition &value) noexcept
   {
     using css::computed::TextEmphasisPositionValue;
-    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::TextEmphasisPosition>>(state, value);
-    if (!typed)
-    {
-      return {TextEmphasisPositionValue::Over, TextEmphasisPositionValue::Right};
-    }
-    const auto &position = typed->Get();
+    const auto &position = value;
     auto vertical = krys::SwitchOn(
       position.Vertical, [](css::keywords::Over) { return TextEmphasisPositionValue::Over; },
       [](css::keywords::Under) { return TextEmphasisPositionValue::Under; });

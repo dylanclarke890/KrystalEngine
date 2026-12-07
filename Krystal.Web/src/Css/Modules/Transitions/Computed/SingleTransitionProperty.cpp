@@ -27,24 +27,17 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Transitions/Specified/SingleTransitionProperty.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
   css::computed::SingleTransitionProperty
-    CSSValueConversion<css::computed::SingleTransitionProperty>::operator()(BuilderState &state,
-                                                                            const css::Value &value) noexcept
+    SpecifiedConversion<css::computed::SingleTransitionProperty>::operator()(
+      BuilderState &, const css::specified::SingleTransitionProperty &value) noexcept
   {
     using Computed = css::computed::SingleTransitionProperty;
-    const auto *typed =
-      RequiredDowncast<css::TypedValue<css::specified::SingleTransitionProperty>>(state, value);
-    if (!typed)
-    {
-      return css::keywords::All {};
-    }
     return krys::SwitchOn(
-      typed->Get().Value, [](const css::PropertyIdentifier &property) -> Computed { return property.Value; },
+      value.Value, [](const css::PropertyIdentifier &property) -> Computed { return property.Value; },
       [](const css::CustomIdentifier &name) -> Computed { return css::CustomIdentifier {name}; },
       [](auto keyword) -> Computed { return keyword; });
   }

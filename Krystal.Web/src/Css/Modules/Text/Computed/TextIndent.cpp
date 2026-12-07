@@ -27,25 +27,17 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Text/Specified/TextIndent.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
-  css::computed::TextIndent
-    CSSValueConversion<css::computed::TextIndent>::operator()(BuilderState &state,
-                                                              const css::Value &value) noexcept
+  css::computed::TextIndent SpecifiedConversion<css::computed::TextIndent>::operator()(
+    BuilderState &state, const css::specified::TextIndent &value) noexcept
   {
-    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::TextIndent>>(state, value);
-    if (!typed)
-    {
-      return 0_css_px;
-    }
-
     using css::computed::TextIndentLength;
     return krys::SwitchOn(
-      typed->Get(), [&](const css::specified::TextIndentLength &length) -> css::computed::TextIndent
+      value, [&](const css::specified::TextIndentLength &length) -> css::computed::TextIndent
       { return TextIndentLength {ConvertToStyle(length, state)}; },
       [&](const auto &indent) -> css::computed::TextIndent
       { return {TextIndentLength {ConvertToStyle(get<0>(indent), state)}, get<1>(indent), get<2>(indent)}; });

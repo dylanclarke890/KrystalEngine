@@ -49,11 +49,9 @@ namespace krys::web::css::computed
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::ShapeOutside
-    CSSValueConversion<css::computed::ShapeOutside>::operator()(BuilderState &state,
-                                                                const css::Value &value) noexcept
+  css::computed::ShapeOutside SpecifiedConversion<css::computed::ShapeOutside>::operator()(
+    BuilderState &state, const css::specified::ShapeOutside &shapeOutside) noexcept
   {
-    const auto &shapeOutside = Downcast<css::TypedValue<css::specified::ShapeOutside>>(value).Get();
     return krys::SwitchOn(
       shapeOutside.Value,
       [](css::keywords::None) -> css::computed::ShapeOutside { return css::keywords::None {}; },

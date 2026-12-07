@@ -28,6 +28,11 @@
 #include "Krystal.Web/Style/Values/Types.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 
+namespace krys::web::css::specified
+{
+  struct FontVariantNumeric;
+}
+
 namespace krys::web::css::computed
 {
   // <'font-variant-numeric'> = normal | [ <numeric-figure-values> || <numeric-spacing-values> ||
@@ -147,9 +152,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::FontVariantNumeric>
+  struct SpecifiedConversion<css::computed::FontVariantNumeric>
   {
-    KRYS_NODISCARD css::computed::FontVariantNumeric operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::FontVariantNumeric
+      operator()(BuilderState &, const css::specified::FontVariantNumeric &) noexcept;
   };
 }
 

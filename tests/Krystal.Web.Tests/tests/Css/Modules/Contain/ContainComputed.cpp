@@ -4,9 +4,9 @@
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContainerName.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContainerType.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Computed/ContentVisibility.hpp"
-#include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
+#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 #include <algorithm>
 
 namespace krys::web::style::tests
@@ -18,13 +18,13 @@ namespace krys::web::style::tests
     using css::computed::Contain;
     using css::computed::ContainValue;
 
-    CHECK(Convert<Contain>(PropertyId::Contain, u8"none").IsNone());
-    auto strict = Convert<Contain>(PropertyId::Contain, u8"strict");
+    CHECK(Convert<Contain, PropertyId::Contain>(u8"none").IsNone());
+    auto strict = Convert<Contain, PropertyId::Contain>(u8"strict");
     CHECK(strict.ContainsAll(
       {ContainValue::Size, ContainValue::Layout, ContainValue::Paint, ContainValue::Style}));
     CHECK(Serialised(strict) == "strict");
-    CHECK(Serialised(Convert<Contain>(PropertyId::Contain, u8"content")) == "content");
-    auto list = Convert<Contain>(PropertyId::Contain, u8"inline-size layout");
+    CHECK(Serialised(Convert<Contain, PropertyId::Contain>(u8"content")) == "content");
+    auto list = Convert<Contain, PropertyId::Contain>(u8"inline-size layout");
     CHECK(list.ContainsOnly({ContainValue::InlineSize, ContainValue::Layout}));
     CHECK(Serialised(list) == "inline-size layout");
     CHECK(FromValueId<ContainValue>(ToValueId(ContainValue::Paint)) == ContainValue::Paint);
@@ -50,7 +50,7 @@ namespace krys::web::style::tests
 
     SECTION("container-type")
     {
-      CHECK(Convert<computed::ContainerType>(PropertyId::ContainerType, u8"inline-size")
+      CHECK(Convert<computed::ContainerType, PropertyId::ContainerType>(u8"inline-size")
             == computed::ContainerType::InlineSize);
       CHECK(containRoundTrips({computed::ContainerType::Normal, computed::ContainerType::Size,
                                computed::ContainerType::InlineSize}));
@@ -59,7 +59,7 @@ namespace krys::web::style::tests
 
     SECTION("content-visibility")
     {
-      CHECK(Convert<computed::ContentVisibility>(PropertyId::ContentVisibility, u8"auto")
+      CHECK(Convert<computed::ContentVisibility, PropertyId::ContentVisibility>(u8"auto")
             == computed::ContentVisibility::Auto);
       CHECK(containRoundTrips({computed::ContentVisibility::Visible, computed::ContentVisibility::Auto,
                                computed::ContentVisibility::Hidden}));

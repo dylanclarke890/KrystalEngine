@@ -26,23 +26,16 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/ScrollSnap/Specified/ScrollSnapType.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
 
 namespace krys::web::style
 {
-  css::computed::ScrollSnapType
-    CSSValueConversion<css::computed::ScrollSnapType>::operator()(BuilderState &state,
-                                                                  const css::Value &value) noexcept
+  css::computed::ScrollSnapType SpecifiedConversion<css::computed::ScrollSnapType>::operator()(
+    BuilderState &, const css::specified::ScrollSnapType &value) noexcept
   {
     using css::computed::ScrollSnapAxis;
-    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::ScrollSnapType>>(state, value);
-    if (!typed)
-    {
-      return css::keywords::None {};
-    }
     return krys::SwitchOn(
-      typed->Get().Value,
+      value.Value,
       [](css::keywords::None) -> css::computed::ScrollSnapType { return css::keywords::None {}; },
       [](const css::specified::ScrollSnapTypeAxis &type) -> css::computed::ScrollSnapType
       {

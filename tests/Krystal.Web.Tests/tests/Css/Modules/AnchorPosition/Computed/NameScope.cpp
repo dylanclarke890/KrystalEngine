@@ -45,11 +45,6 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "NameScope: conversion", "[Style][NameScope]")
   {
-    auto convert = [&](const css::Value &value)
-    {
-      return CSSValueConversion<NameScope> {}(*State, value);
-    };
-
     Build(css::PropertyId::AnchorScope, u8"none");
     CHECK(Style.AnchorScope().Type == NameScope::Type::None);
 
@@ -60,9 +55,5 @@ namespace krys::web::style::tests
     CHECK(Style.AnchorScope() == NameScope {Names({u8"--a"}), ScopeOrdinal::Shadow});
     Build(css::PropertyId::TimelineScope, u8"--a, --b");
     CHECK(Style.TimelineScope() == NameScope {Names({u8"--a", u8"--b"}), ScopeOrdinal::Element});
-
-    // A value that isn't a parsed scope is invalid at computed-value time.
-    CHECK(convert(*css::tests::Px(1)).Type == NameScope::Type::None);
-    CHECK(IsInvalid());
   }
 }

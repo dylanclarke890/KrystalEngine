@@ -28,9 +28,7 @@
 #include "Krystal.Web/Css/Modules/Transforms/Specified/Rotate.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 
 namespace krys::web::css::computed
 {
@@ -49,16 +47,9 @@ namespace krys::web::style
 
   // MARK: - Conversion
   css::computed::Rotate
-    CSSValueConversion<css::computed::Rotate>::operator()(BuilderState &state,
-                                                          const css::Value &value) noexcept
+    SpecifiedConversion<css::computed::Rotate>::operator()(BuilderState &state,
+                                                           const css::specified::Rotate &value) noexcept
   {
-    auto rotate = css::SpecifiedFrom<css::specified::Rotate>(value);
-    if (!rotate)
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::None {};
-    }
-
     using css::computed::Rotate;
     using Type = css::computed::TransformFunctionType;
     auto rotation = [&](css::computed::Number<> x, css::computed::Number<> y, css::computed::Number<> z,
@@ -68,7 +59,7 @@ namespace krys::web::style
         css::computed::RotateFunction {x, y, z, ConvertToStyle(angle, state)}, type);
     };
     return krys::SwitchOn(
-      *rotate, [](css::keywords::None keyword) -> Rotate { return keyword; },
+      value, [](css::keywords::None keyword) -> Rotate { return keyword; },
       [&](const css::specified::Angle<> &angle) -> Rotate
       { return rotation(0_css_number, 0_css_number, 1_css_number, angle, Type::Rotate); },
       [&](const css::SpaceSeparatedTuple<css::keywords::X, css::specified::Angle<>> &x) -> Rotate

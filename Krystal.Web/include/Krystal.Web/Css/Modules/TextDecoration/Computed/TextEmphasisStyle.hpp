@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextEmphasisStyle.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -90,9 +91,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::TextEmphasisStyle>
+  struct SpecifiedConversion<css::computed::TextEmphasisStyle>
   {
-    KRYS_NODISCARD css::computed::TextEmphasisStyle operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::TextEmphasisStyle
+      operator()(BuilderState &, const css::specified::TextEmphasisStyle &) noexcept;
   };
 }
 

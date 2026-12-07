@@ -27,24 +27,17 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/StringOrAuto.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
 
-  WebkitLocale CSSValueConversion<WebkitLocale>::operator()(BuilderState &state,
-                                                            const css::Value &value) noexcept
+  WebkitLocale
+    SpecifiedConversion<WebkitLocale>::operator()(BuilderState &,
+                                                  const css::specified::StringOrAuto &value) noexcept
   {
-    auto locale = css::SpecifiedFrom<css::specified::StringOrAuto>(value);
-    if (!locale)
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::Auto {};
-    }
     return krys::SwitchOn(
-      *locale, [](css::keywords::Auto keyword) -> WebkitLocale { return keyword; },
+      value, [](css::keywords::Auto keyword) -> WebkitLocale { return keyword; },
       [](const CSSOMStringAtom &string) -> WebkitLocale { return string; });
   }
 }

@@ -28,19 +28,16 @@
 #include "Krystal.Web/Css/Modules/Motion/Specified/OffsetAnchor.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
 
-  css::computed::OffsetAnchor
-    CSSValueConversion<css::computed::OffsetAnchor>::operator()(BuilderState &state,
-                                                                const css::Value &value) noexcept
+  css::computed::OffsetAnchor SpecifiedConversion<css::computed::OffsetAnchor>::operator()(
+    BuilderState &state, const css::specified::OffsetAnchor &value) noexcept
   {
     return krys::SwitchOn(
-      Downcast<css::TypedValue<css::specified::OffsetAnchor>>(value).Get().Value,
-      [&](const css::specified::Position &position) -> css::computed::OffsetAnchor
+      value.Value, [&](const css::specified::Position &position) -> css::computed::OffsetAnchor
       { return css::computed::OffsetAnchor {ConvertToStyle(position, state)}; },
       [](const auto &keyword) -> css::computed::OffsetAnchor
       { return css::computed::OffsetAnchor {keyword}; });

@@ -28,30 +28,14 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/Specified/FontPalette.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
+#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::FontPalette
-    CSSValueConversion<css::computed::FontPalette>::operator()(BuilderState &state,
-                                                               const css::Value &value) noexcept
+  css::computed::FontPalette SpecifiedConversion<css::computed::FontPalette>::operator()(
+    BuilderState &, const css::specified::FontPalette &value) noexcept
   {
-    // The `font` shorthand's system fonts are the keyword until now.
-    if (css::parse_property::IsSystemFontShorthand(value.ValueId()))
-    {
-      return css::keywords::Normal {};
-    }
-    auto palette = css::SpecifiedFrom<css::specified::FontPalette>(value);
-    if (!palette)
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::Normal {};
-    }
-
-    return krys::SwitchOn(*palette,
-                          [](auto alternative) -> css::computed::FontPalette { return alternative; });
+    return krys::SwitchOn(value, [](auto alternative) -> css::computed::FontPalette { return alternative; });
   }
 }

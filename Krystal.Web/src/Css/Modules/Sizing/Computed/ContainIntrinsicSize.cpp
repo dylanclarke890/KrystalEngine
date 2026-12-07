@@ -28,22 +28,15 @@
 #include "Krystal.Web/Css/Modules/Sizing/Specified/ContainIntrinsicSize.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
-  css::computed::ContainIntrinsicSize
-    CSSValueConversion<css::computed::ContainIntrinsicSize>::operator()(BuilderState &state,
-                                                                        const css::Value &value) noexcept
+  css::computed::ContainIntrinsicSize SpecifiedConversion<css::computed::ContainIntrinsicSize>::operator()(
+    BuilderState &state, const css::specified::ContainIntrinsicSize &value) noexcept
   {
     using Computed = css::computed::ContainIntrinsicSize;
-    const auto *size = RequiredDowncast<css::TypedValue<css::specified::ContainIntrinsicSize>>(state, value);
-    if (!size)
-    {
-      return css::keywords::None {};
-    }
 
-    const auto &specified = size->Get();
+    const auto &specified = value;
     return krys::SwitchOn(
       specified.Size,
       [&](css::keywords::None) -> Computed

@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Web/Css/Modules/Text/Computed/HyphenateLimitEdge.hpp"
+#include "Krystal.Web/Css/Modules/Text/Specified/HyphenateLimits.hpp"
 
 namespace krys::web::css::computed
 {
@@ -52,9 +53,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::HyphenateLimitChars>
+  struct SpecifiedConversion<css::computed::HyphenateLimitChars>
   {
-    KRYS_NODISCARD css::computed::HyphenateLimitChars operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::HyphenateLimitChars
+      operator()(BuilderState &, const css::specified::HyphenateLimitChars &) noexcept;
   };
 }
 

@@ -29,6 +29,11 @@
 #include "Krystal.Web/Rendering/Style/StyleContentAlignmentData.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct JustifyContent;
+}
+
 namespace krys::web::css::computed
 {
   // <'justify-content'> = normal | <content-distribution> | <overflow-position>? [ <content-position> | left
@@ -302,9 +307,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::JustifyContent>
+  struct SpecifiedConversion<css::computed::JustifyContent>
   {
-    KRYS_NODISCARD css::computed::JustifyContent operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::JustifyContent operator()(BuilderState &,
+                                                            const css::specified::JustifyContent &) noexcept;
   };
 }
 

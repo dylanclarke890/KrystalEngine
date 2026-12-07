@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/CSS2/Specified/ZIndex.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/PrimitiveNumeric.hpp"
 
 namespace krys::web
@@ -118,9 +119,9 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::ZIndex>
+  struct SpecifiedConversion<css::computed::ZIndex>
   {
-    KRYS_NODISCARD css::computed::ZIndex operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::ZIndex operator()(BuilderState &, const css::specified::ZIndex &) noexcept;
   };
 
   // MARK: - Blending

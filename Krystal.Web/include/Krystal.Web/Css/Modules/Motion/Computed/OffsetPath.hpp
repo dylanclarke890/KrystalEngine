@@ -30,6 +30,11 @@
 #include "Krystal.Web/Css/Modules/Masking/Computed/PathOperationWrappers.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct OffsetPath;
+}
+
 namespace krys::web::css::computed
 {
   // <'offset-path'> = none | [ [ <ray()> | <url> | <basic-shape> ] || <coord-box> ]
@@ -242,9 +247,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::OffsetPath>
+  struct SpecifiedConversion<css::computed::OffsetPath>
   {
-    KRYS_NODISCARD css::computed::OffsetPath operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::OffsetPath operator()(BuilderState &,
+                                                        const css::specified::OffsetPath &) noexcept;
   };
 
   // MARK: - Serialization

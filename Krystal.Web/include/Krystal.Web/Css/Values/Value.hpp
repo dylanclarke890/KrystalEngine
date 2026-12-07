@@ -156,10 +156,6 @@ namespace krys::web::css
 
     void CollectComputedStyleDependencies(css::ComputedStyleDependencies &dependencies) const noexcept;
 
-    /// @brief Whether @p conversionData has everything the value's dependencies need.
-    KRYS_NODISCARD bool
-      CanResolveDependenciesWith(const ToLengthConversionData &conversionData) const noexcept;
-
     /// @brief Whether the value holds a URL that would resolve differently against another base URL.
     KRYS_NODISCARD bool MayDependOnBaseUrl() const noexcept;
 

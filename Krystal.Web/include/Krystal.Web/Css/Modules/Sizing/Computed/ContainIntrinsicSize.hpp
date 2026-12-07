@@ -26,6 +26,11 @@
 
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 
+namespace krys::web::css::specified
+{
+  struct ContainIntrinsicSize;
+}
+
 namespace krys::web::css::computed
 {
   using namespace literals;
@@ -155,10 +160,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::ContainIntrinsicSize>
+  struct SpecifiedConversion<css::computed::ContainIntrinsicSize>
   {
-    KRYS_NODISCARD css::computed::ContainIntrinsicSize operator()(BuilderState &,
-                                                                  const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::ContainIntrinsicSize
+      operator()(BuilderState &, const css::specified::ContainIntrinsicSize &) noexcept;
   };
 
   // MARK: - Blending

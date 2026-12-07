@@ -27,6 +27,11 @@
 #include "Krystal.Web/Css/Values/KeywordMappings.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct SpeakAs;
+}
+
 namespace krys::web::css::computed
 {
   // <'speak-as'> = none | normal | spell-out || digits || [ literal-punctuation | no-punctuation ]
@@ -124,9 +129,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::SpeakAs>
+  struct SpecifiedConversion<css::computed::SpeakAs>
   {
-    KRYS_NODISCARD css::computed::SpeakAs operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::SpeakAs operator()(BuilderState &,
+                                                     const css::specified::SpeakAs &) noexcept;
   };
 }
 

@@ -28,6 +28,11 @@
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/ViewFunction.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct SingleAnimationTimeline;
+}
+
 namespace krys::web::css::computed
 {
   // <single-animation-timeline> = auto | none | <custom-ident> | <scroll()> | <view()>
@@ -119,10 +124,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::SingleAnimationTimeline>
+  struct SpecifiedConversion<css::computed::SingleAnimationTimeline>
   {
-    KRYS_NODISCARD css::computed::SingleAnimationTimeline operator()(BuilderState &,
-                                                                     const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::SingleAnimationTimeline
+      operator()(BuilderState &, const css::specified::SingleAnimationTimeline &) noexcept;
   };
 }
 

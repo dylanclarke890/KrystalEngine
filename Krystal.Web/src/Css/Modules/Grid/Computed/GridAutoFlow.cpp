@@ -27,23 +27,16 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Grid/Specified/GridAutoFlow.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::GridAutoFlow
-    CSSValueConversion<css::computed::GridAutoFlow>::operator()(BuilderState &state,
-                                                                const css::Value &value) noexcept
+  css::computed::GridAutoFlow SpecifiedConversion<css::computed::GridAutoFlow>::operator()(
+    BuilderState &, const css::specified::GridAutoFlow &value) noexcept
   {
     using Computed = css::computed::GridAutoFlow;
-    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::GridAutoFlow>>(state, value);
-    if (!typed)
-    {
-      return css::keywords::Normal {};
-    }
     return krys::SwitchOn(
-      typed->Get().Value, [](css::keywords::Normal) -> Computed { return css::keywords::Normal {}; },
+      value.Value, [](css::keywords::Normal) -> Computed { return css::keywords::Normal {}; },
       [](const css::specified::GridAutoFlowKeywords &flow) -> Computed
       {
         if (!flow.Direction)

@@ -191,21 +191,24 @@ namespace krys::web::style
   };
 
   template <>
-  struct CSSValueConversion<css::computed::Position>
+  struct SpecifiedConversion<css::computed::Position>
   {
-    KRYS_NODISCARD css::computed::Position operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::Position operator()(BuilderState &,
+                                                      const css::specified::Position &) noexcept;
   };
 
   template <>
-  struct CSSValueConversion<css::computed::PositionX>
+  struct SpecifiedConversion<css::computed::PositionX>
   {
-    KRYS_NODISCARD css::computed::PositionX operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::PositionX operator()(BuilderState &,
+                                                       const css::specified::PositionX &) noexcept;
   };
 
   template <>
-  struct CSSValueConversion<css::computed::PositionY>
+  struct SpecifiedConversion<css::computed::PositionY>
   {
-    KRYS_NODISCARD css::computed::PositionY operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::PositionY operator()(BuilderState &,
+                                                       const css::specified::PositionY &) noexcept;
   };
 }
 

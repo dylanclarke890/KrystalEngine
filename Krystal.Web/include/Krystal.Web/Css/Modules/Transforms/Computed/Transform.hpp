@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Modules/Transforms/Computed/TransformList.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -113,9 +114,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::Transform>
+  struct SpecifiedConversion<css::computed::Transform>
   {
-    KRYS_NODISCARD css::computed::Transform operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::Transform operator()(BuilderState &,
+                                                       const css::specified::Transform &) noexcept;
   };
 
   // MARK: - Blending

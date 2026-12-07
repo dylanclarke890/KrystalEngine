@@ -26,32 +26,23 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/SVG/Specified/SVGGlyphOrientation.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
 #include <cmath>
 
 namespace krys::web::style
 {
   css::computed::SVGGlyphOrientationVertical
-    CSSValueConversion<css::computed::SVGGlyphOrientationVertical>::operator()(
-      BuilderState &state, const css::Value &value) noexcept
+    SpecifiedConversion<css::computed::SVGGlyphOrientationVertical>::operator()(
+      BuilderState &state, const css::specified::SVGGlyphOrientationVertical &value) noexcept
   {
-    auto specified = css::SpecifiedFrom<css::specified::SVGGlyphOrientationVertical>(value);
-    if (!specified)
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::computed::SVGGlyphOrientationVertical::Auto;
-    }
-
-    if (specified->HoldsAlternative<css::keywords::Auto>())
+    if (value.HoldsAlternative<css::keywords::Auto>())
     {
       return css::computed::SVGGlyphOrientationVertical::Auto;
     }
 
     auto specifiedAngle = krys::SwitchOn(
-      *specified, [](css::keywords::Auto) { return css::specified::Angle<> {css::AngleUnit::Deg, 0.0}; },
+      value, [](css::keywords::Auto) { return css::specified::Angle<> {css::AngleUnit::Deg, 0.0}; },
       [](const auto &angle) { return css::specified::Angle<> {angle}; });
     auto angle = std::abs(std::fmod(ConvertToStyle(specifiedAngle, state).Value, 360.0f));
     if (angle <= 45.0f || angle > 315.0f)

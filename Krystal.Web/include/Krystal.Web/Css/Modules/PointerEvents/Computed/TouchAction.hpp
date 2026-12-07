@@ -28,6 +28,11 @@
 #include "Krystal.Web/Style/TouchAction.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct TouchAction;
+}
+
 namespace krys::web::css::computed
 {
   // <'touch-action'> = auto | none | [ [ pan-x | pan-left | pan-right ] || [ pan-y | pan-up | pan-down ] ] |
@@ -110,9 +115,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::TouchAction>
+  struct SpecifiedConversion<css::computed::TouchAction>
   {
-    KRYS_NODISCARD css::computed::TouchAction operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::TouchAction operator()(BuilderState &,
+                                                         const css::specified::TouchAction &) noexcept;
   };
 
   // MARK: - Platform

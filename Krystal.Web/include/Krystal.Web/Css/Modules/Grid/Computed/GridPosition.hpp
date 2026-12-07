@@ -35,6 +35,7 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Modules/Grid/GridPositionSide.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridLine.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/PrimitiveNumeric.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
@@ -192,9 +193,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::GridPosition>
+  struct SpecifiedConversion<css::computed::GridPosition>
   {
-    KRYS_NODISCARD css::computed::GridPosition operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::GridPosition operator()(BuilderState &,
+                                                          const css::specified::GridLine &) noexcept;
   };
 }
 

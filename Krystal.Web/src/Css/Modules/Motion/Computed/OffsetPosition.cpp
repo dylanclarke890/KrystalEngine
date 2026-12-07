@@ -26,7 +26,6 @@
 
 #include "Krystal.Web/Css/Modules/Motion/Specified/OffsetPosition.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
@@ -35,13 +34,11 @@ namespace krys::web::style
 {
   // MARK: - Conversion
 
-  css::computed::OffsetPosition
-    CSSValueConversion<css::computed::OffsetPosition>::operator()(BuilderState &state,
-                                                                  const css::Value &value) noexcept
+  css::computed::OffsetPosition SpecifiedConversion<css::computed::OffsetPosition>::operator()(
+    BuilderState &state, const css::specified::OffsetPosition &value) noexcept
   {
     return krys::SwitchOn(
-      Downcast<css::TypedValue<css::specified::OffsetPosition>>(value).Get().Value,
-      [&](const css::specified::Position &position) -> css::computed::OffsetPosition
+      value.Value, [&](const css::specified::Position &position) -> css::computed::OffsetPosition
       { return css::computed::OffsetPosition {ConvertToStyle(position, state)}; },
       [](const auto &keyword) -> css::computed::OffsetPosition
       { return css::computed::OffsetPosition {keyword}; });

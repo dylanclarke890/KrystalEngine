@@ -29,7 +29,6 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextEmphasisStyle.hpp"
 #include "Krystal.Web/Css/Values/ValueIdMappings.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
@@ -112,27 +111,21 @@ namespace krys::web::style
   }
 
   // MARK: - Conversion
-  css::computed::TextEmphasisStyle
-    CSSValueConversion<css::computed::TextEmphasisStyle>::operator()(BuilderState &state,
-                                                                     const css::Value &value) noexcept
+  css::computed::TextEmphasisStyle SpecifiedConversion<css::computed::TextEmphasisStyle>::operator()(
+    BuilderState &state, const css::specified::TextEmphasisStyle &value) noexcept
   {
     using Computed = css::computed::TextEmphasisStyle;
-    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::TextEmphasisStyle>>(state, value);
-    if (!typed)
-    {
-      return css::keywords::None {};
-    }
 
     auto computedFill = [](const css::specified::TextEmphasisFill &fill)
     {
-      return FromValueId<TextEmphasisFill>(css::detail::TypedKeyword(fill));
+      return FromValueId<TextEmphasisFill>(css::SpecifiedKeyword(fill));
     };
     auto computedMark = [](const css::specified::TextEmphasisMark &mark)
     {
-      return FromValueId<TextEmphasisMark>(css::detail::TypedKeyword(mark));
+      return FromValueId<TextEmphasisMark>(css::SpecifiedKeyword(mark));
     };
     return krys::SwitchOn(
-      typed->Get(), [](css::keywords::None) -> Computed { return css::keywords::None {}; },
+      value, [](css::keywords::None) -> Computed { return css::keywords::None {}; },
       [&](const css::specified::TextEmphasisFill &fill) -> Computed
       { return DefaultTextEmphasisShape(state.Style().GetWritingMode(), computedFill(fill)); },
       [&](const css::specified::TextEmphasisMark &mark) -> Computed

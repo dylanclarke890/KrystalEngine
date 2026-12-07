@@ -26,24 +26,16 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/SingleScrollTimelineName.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::ProgressTimelineName
-    CSSValueConversion<css::computed::ProgressTimelineName>::operator()(BuilderState &state,
-                                                                        const css::Value &value) noexcept
+  css::computed::ProgressTimelineName SpecifiedConversion<css::computed::ProgressTimelineName>::operator()(
+    BuilderState &, const css::specified::SingleScrollTimelineName &value) noexcept
   {
     // FIXME: `none` should be modelled by `ProgressTimelineName` rather than named "none".
-    const auto *typed =
-      RequiredDowncast<css::TypedValue<css::specified::SingleScrollTimelineName>>(state, value);
-    if (!typed)
-    {
-      return css::computed::ProgressTimelineName {css::CustomIdentifier {CSSOMStringAtom::Empty()}};
-    }
     return krys::SwitchOn(
-      typed->Get().Value,
+      value.Value,
       [](css::keywords::None)
       {
         return css::computed::ProgressTimelineName {

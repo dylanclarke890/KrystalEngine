@@ -26,6 +26,11 @@
 
 #include "Krystal.Web/Css/Modules/Images/Computed/ImageWrapper.hpp"
 
+namespace krys::web::css::specified
+{
+  struct ImageOrNone;
+}
+
 namespace krys::web::css::computed
 {
   struct ImageOrNone
@@ -89,9 +94,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::ImageOrNone>
+  struct SpecifiedConversion<css::computed::ImageOrNone>
   {
-    KRYS_NODISCARD css::computed::ImageOrNone operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::ImageOrNone operator()(BuilderState &,
+                                                         const css::specified::ImageOrNone &) noexcept;
   };
 
   // MARK: - Blending

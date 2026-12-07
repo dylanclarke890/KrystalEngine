@@ -240,12 +240,10 @@ namespace krys::web::style
 
   // MARK: - Conversion
 
-  css::computed::EasingFunction
-    CSSValueConversion<css::computed::EasingFunction>::operator()(BuilderState &state,
-                                                                  const css::Value &value) noexcept
+  css::computed::EasingFunction SpecifiedConversion<css::computed::EasingFunction>::operator()(
+    BuilderState &state, const css::specified::EasingFunction &value) noexcept
   {
-    return CreateEasingFunction(state,
-                                Downcast<css::TypedValue<css::specified::EasingFunction>>(value).Get());
+    return CreateEasingFunction(state, value);
   }
 
   // MARK: - Serialization

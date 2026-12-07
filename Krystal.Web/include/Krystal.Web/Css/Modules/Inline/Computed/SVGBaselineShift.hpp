@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Inline/Specified/BaselineShift.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp"
 
 namespace krys::web::css::computed
@@ -102,9 +103,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::SVGBaselineShift>
+  struct SpecifiedConversion<css::computed::SVGBaselineShift>
   {
-    KRYS_NODISCARD css::computed::SVGBaselineShift operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::SVGBaselineShift operator()(BuilderState &,
+                                                              const css::specified::BaselineShift &) noexcept;
   };
 
   // MARK: - Blending

@@ -42,7 +42,6 @@
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterFunctions.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include <algorithm>
 #include <ranges>
 
@@ -149,10 +148,10 @@ namespace krys::web::style
   }
 
   css::computed::Filter
-    CSSValueConversion<css::computed::Filter>::operator()(BuilderState &state,
-                                                          const css::Value &value) noexcept
+    SpecifiedConversion<css::computed::Filter>::operator()(BuilderState &state,
+                                                           const css::specified::Filter &value) noexcept
   {
-    return ConvertToStyle(Downcast<css::TypedValue<css::specified::Filter>>(value).Get(), state);
+    return ConvertToStyle(value, state);
   }
 
   // MARK: - Serialization

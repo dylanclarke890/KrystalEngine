@@ -31,7 +31,6 @@
 #include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextDecorationLine.hpp"
 #include "Krystal.Web/Css/Values/ValueIdMappings.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
@@ -48,18 +47,12 @@ namespace krys::web::css::computed
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::TextDecorationLine
-    CSSValueConversion<css::computed::TextDecorationLine>::operator()(BuilderState &state,
-                                                                      const css::Value &value) noexcept
+  css::computed::TextDecorationLine SpecifiedConversion<css::computed::TextDecorationLine>::operator()(
+    BuilderState &, const css::specified::TextDecorationLine &value) noexcept
   {
     using Flag = css::computed::TextDecorationLine::Flag;
-    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::TextDecorationLine>>(state, value);
-    if (!typed)
-    {
-      return css::keywords::None {};
-    }
     return krys::SwitchOn(
-      typed->Get().Value,
+      value.Value,
       [](const css::specified::TextDecorationLineKeywords &combination) -> css::computed::TextDecorationLine
       {
         EnumSet<Flag> flags;

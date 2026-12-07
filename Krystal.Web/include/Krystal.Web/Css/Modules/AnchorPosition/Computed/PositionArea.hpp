@@ -28,6 +28,11 @@
 #include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionAreaSpan.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct PositionArea;
+}
+
 namespace krys::web
 {
   enum class BoxAxis : uint8;
@@ -125,9 +130,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::PositionArea>
+  struct SpecifiedConversion<css::computed::PositionArea>
   {
-    KRYS_NODISCARD css::computed::PositionArea operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::PositionArea operator()(BuilderState &,
+                                                          const css::specified::PositionArea &) noexcept;
   };
 
   // MARK: - Serialization

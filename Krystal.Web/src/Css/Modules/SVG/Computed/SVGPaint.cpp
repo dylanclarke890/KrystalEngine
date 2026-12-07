@@ -29,7 +29,6 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/SVG/Specified/SVGPaint.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::css::computed
 {
@@ -47,8 +46,8 @@ namespace krys::web::style
 {
   // MARK: - Conversion
   css::computed::SVGPaint
-    CSSValueConversion<css::computed::SVGPaint>::operator()(BuilderState &state,
-                                                            const css::Value &value) noexcept
+    SpecifiedConversion<css::computed::SVGPaint>::operator()(BuilderState &state,
+                                                             const css::specified::SVGPaint &value) noexcept
   {
     auto toColor = [&](const css::specified::Color &color) -> css::computed::Color
     {
@@ -61,8 +60,7 @@ namespace krys::web::style
     };
 
     return krys::SwitchOn(
-      Downcast<css::TypedValue<css::specified::SVGPaint>>(value).Get().Value,
-      [](const css::keywords::None &keyword) -> css::computed::SVGPaint { return keyword; },
+      value.Value, [](const css::keywords::None &keyword) -> css::computed::SVGPaint { return keyword; },
       [&](const css::specified::Color &color) -> css::computed::SVGPaint { return toColor(color); },
       [&](const css::specified::SVGPaint::UrlAndFallback &paint) -> css::computed::SVGPaint
       {

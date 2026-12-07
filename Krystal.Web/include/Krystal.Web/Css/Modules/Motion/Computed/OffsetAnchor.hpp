@@ -27,6 +27,11 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/Position.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct OffsetAnchor;
+}
+
 namespace krys::web::css::computed
 {
   // <'offset-anchor'> = auto | <position>
@@ -90,9 +95,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::OffsetAnchor>
+  struct SpecifiedConversion<css::computed::OffsetAnchor>
   {
-    KRYS_NODISCARD css::computed::OffsetAnchor operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::OffsetAnchor operator()(BuilderState &,
+                                                          const css::specified::OffsetAnchor &) noexcept;
   };
 
   // MARK: - Blending

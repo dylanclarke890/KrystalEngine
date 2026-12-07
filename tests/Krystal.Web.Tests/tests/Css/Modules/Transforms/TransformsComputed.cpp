@@ -8,15 +8,15 @@
 #include "Krystal.Web/Css/Modules/Transforms/Computed/Transform.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/Computed/TransformOrigin.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/Computed/Translate.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperationsSharedPrimitivesPrefix.hpp"
-#include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
+#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
 namespace krys::web::style::tests
 {
@@ -35,11 +35,11 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Style Transform", "[Style][Values][Transforms]")
   {
-    CHECK(Convert<css::computed::Transform>(PropertyId::Transform, u8"none").IsNone());
-    CHECK(Serialised(Convert<css::computed::Transform>(PropertyId::Transform, u8"none")) == "none");
+    CHECK(Convert<css::computed::Transform, PropertyId::Transform>(u8"none").IsNone());
+    CHECK(Serialised(Convert<css::computed::Transform, PropertyId::Transform>(u8"none")) == "none");
 
-    auto transform = Convert<css::computed::Transform>(PropertyId::Transform,
-                                                       u8"translate(10px, 20%) rotate(45deg) scale(2)");
+    auto transform = Convert<css::computed::Transform, PropertyId::Transform>(
+      u8"translate(10px, 20%) rotate(45deg) scale(2)");
     CHECK(Serialised(transform) == "translate(10px, 20%) rotate(45deg) scale(2)");
     CHECK(transform.HasTransformOfType<css::computed::TransformFunctionType::Rotate>());
     CHECK_FALSE(transform.Has3DOperation());
@@ -48,7 +48,7 @@ namespace krys::web::style::tests
     CHECK(transform.ComputeSizeDependencies().IsHeightDependent);
     CHECK_FALSE(transform.ComputeSizeDependencies().IsWidthDependent);
 
-    auto matrix = Applied(Convert<css::computed::Transform>(PropertyId::Transform, u8"translate(10px, 20%)"));
+    auto matrix = Applied(Convert<css::computed::Transform, PropertyId::Transform>(u8"translate(10px, 20%)"));
     CHECK(matrix.E() == 10);
     CHECK(matrix.F() == 10);
 
@@ -64,8 +64,8 @@ namespace krys::web::style::tests
       // Keyframes' lists share primitives up to the first pair that has none.
       TransformOperationsSharedPrimitivesPrefix<css::computed::TransformFunctionType> prefix;
       prefix.Update(
-        Convert<css::computed::Transform>(PropertyId::Transform, u8"translateX(1px) rotate(1deg)"));
-      prefix.Update(Convert<css::computed::Transform>(PropertyId::Transform, u8"translateZ(1px) scale(1)"));
+        Convert<css::computed::Transform, PropertyId::Transform>(u8"translateX(1px) rotate(1deg)"));
+      prefix.Update(Convert<css::computed::Transform, PropertyId::Transform>(u8"translateZ(1px) scale(1)"));
       CHECK(prefix.HadIncompatibleTransformFunctions());
       REQUIRE(prefix.Primitives().size() == 1);
       CHECK(prefix.Primitives()[0] == css::computed::TransformFunctionType::Translate3D);
@@ -74,42 +74,42 @@ namespace krys::web::style::tests
     SECTION("functions")
     {
       CHECK(
-        Serialised(Convert<css::computed::Transform>(PropertyId::Transform, u8"translate3d(1px, 2px, 3px)"))
+        Serialised(Convert<css::computed::Transform, PropertyId::Transform>(u8"translate3d(1px, 2px, 3px)"))
         == "translate3d(1px, 2px, 3px)");
       CHECK(Serialised(
-              Convert<css::computed::Transform>(PropertyId::Transform, u8"translateX(5px) translateY(0)"))
+              Convert<css::computed::Transform, PropertyId::Transform>(u8"translateX(5px) translateY(0)"))
             == "translateX(5px) translateY(0px)");
       CHECK(
-        Serialised(Convert<css::computed::Transform>(PropertyId::Transform, u8"scale(2, 2) scale3d(1, 2, 3)"))
+        Serialised(Convert<css::computed::Transform, PropertyId::Transform>(u8"scale(2, 2) scale3d(1, 2, 3)"))
         == "scale(2) scale3d(1, 2, 3)");
-      CHECK(Serialised(Convert<css::computed::Transform>(PropertyId::Transform,
-                                                         u8"rotate3d(0, 0, 1, 10deg) rotateX(1turn)"))
+      CHECK(Serialised(Convert<css::computed::Transform, PropertyId::Transform>(
+              u8"rotate3d(0, 0, 1, 10deg) rotateX(1turn)"))
             == "rotate3d(0, 0, 1, 10deg) rotateX(360deg)");
-      CHECK(Serialised(Convert<css::computed::Transform>(PropertyId::Transform,
-                                                         u8"skew(10deg) skew(10deg, 20deg) skewY(5deg)"))
+      CHECK(Serialised(Convert<css::computed::Transform, PropertyId::Transform>(
+              u8"skew(10deg) skew(10deg, 20deg) skewY(5deg)"))
             == "skew(10deg) skew(10deg, 20deg) skewY(5deg)");
-      CHECK(Serialised(Convert<css::computed::Transform>(PropertyId::Transform, u8"perspective(100px)"))
+      CHECK(Serialised(Convert<css::computed::Transform, PropertyId::Transform>(u8"perspective(100px)"))
             == "perspective(100px)");
-      CHECK(Serialised(Convert<css::computed::Transform>(PropertyId::Transform, u8"matrix(1, 2, 3, 4, 5, 6)"))
+      CHECK(Serialised(Convert<css::computed::Transform, PropertyId::Transform>(u8"matrix(1, 2, 3, 4, 5, 6)"))
             == "matrix(1, 2, 3, 4, 5, 6)");
-      CHECK(Serialised(Convert<css::computed::Transform>(
-              PropertyId::Transform, u8"matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2)"))
+      CHECK(Serialised(Convert<css::computed::Transform, PropertyId::Transform>(
+              u8"matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2)"))
             == "matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2)");
-      CHECK(Convert<css::computed::Transform>(PropertyId::Transform, u8"translateZ(1px)").Has3DOperation());
+      CHECK(Convert<css::computed::Transform, PropertyId::Transform>(u8"translateZ(1px)").Has3DOperation());
     }
 
     SECTION("blending")
     {
-      auto from = Convert<css::computed::Transform>(PropertyId::Transform, u8"translate(0px) rotate(0deg)");
-      auto to = Convert<css::computed::Transform>(PropertyId::Transform, u8"translate(20px) rotate(90deg)");
+      auto from = Convert<css::computed::Transform, PropertyId::Transform>(u8"translate(0px) rotate(0deg)");
+      auto to = Convert<css::computed::Transform, PropertyId::Transform>(u8"translate(20px) rotate(90deg)");
       CHECK(Blending<css::computed::Transform> {}.CanBlend(from, to, CompositeOperation::Replace));
       auto blended = Blending<css::computed::Transform> {}.Blend(from, to, BlendingContext {0.5});
       CHECK(Serialised(blended) == "translate(10px) rotate(45deg)");
 
       // Different primitives blend as matrices from there on.
       auto mismatched = Blending<css::computed::Transform> {}.Blend(
-        Convert<css::computed::Transform>(PropertyId::Transform, u8"rotate(90deg)"),
-        Convert<css::computed::Transform>(PropertyId::Transform, u8"translate(10px)"), BlendingContext {0});
+        Convert<css::computed::Transform, PropertyId::Transform>(u8"rotate(90deg)"),
+        Convert<css::computed::Transform, PropertyId::Transform>(u8"translate(10px)"), BlendingContext {0});
       CHECK(Serialised(mismatched).starts_with("matrix("));
 
       auto added = Blending<css::computed::Transform> {}.Blend(
@@ -122,44 +122,44 @@ namespace krys::web::style::tests
   {
     SECTION("rotate")
     {
-      CHECK(Convert<css::computed::Rotate>(PropertyId::Rotate, u8"none").IsNone());
-      CHECK(Serialised(Convert<css::computed::Rotate>(PropertyId::Rotate, u8"45deg")) == "45deg");
-      CHECK(Serialised(Convert<css::computed::Rotate>(PropertyId::Rotate, u8"x 90deg")) == "x 90deg");
-      CHECK(Serialised(Convert<css::computed::Rotate>(PropertyId::Rotate, u8"1 2 3 10deg")) == "1 2 3 10deg");
-      CHECK(Convert<css::computed::Rotate>(PropertyId::Rotate, u8"y 10deg").Is3DOperation());
+      CHECK(Convert<css::computed::Rotate, PropertyId::Rotate>(u8"none").IsNone());
+      CHECK(Serialised(Convert<css::computed::Rotate, PropertyId::Rotate>(u8"45deg")) == "45deg");
+      CHECK(Serialised(Convert<css::computed::Rotate, PropertyId::Rotate>(u8"x 90deg")) == "x 90deg");
+      CHECK(Serialised(Convert<css::computed::Rotate, PropertyId::Rotate>(u8"1 2 3 10deg")) == "1 2 3 10deg");
+      CHECK(Convert<css::computed::Rotate, PropertyId::Rotate>(u8"y 10deg").Is3DOperation());
       auto blended = Blending<css::computed::Rotate> {}.Blend(
         css::computed::Rotate {css::keywords::None {}},
-        Convert<css::computed::Rotate>(PropertyId::Rotate, u8"90deg"), BlendingContext {0.5});
+        Convert<css::computed::Rotate, PropertyId::Rotate>(u8"90deg"), BlendingContext {0.5});
       CHECK(Serialised(blended) == "45deg");
     }
 
     SECTION("scale")
     {
-      CHECK(Convert<css::computed::Scale>(PropertyId::Scale, u8"none").IsNone());
-      CHECK(Serialised(Convert<css::computed::Scale>(PropertyId::Scale, u8"2")) == "2");
-      CHECK(Serialised(Convert<css::computed::Scale>(PropertyId::Scale, u8"2 3")) == "2 3");
-      CHECK(Serialised(Convert<css::computed::Scale>(PropertyId::Scale, u8"50% 1 2")) == "0.5 1 2");
+      CHECK(Convert<css::computed::Scale, PropertyId::Scale>(u8"none").IsNone());
+      CHECK(Serialised(Convert<css::computed::Scale, PropertyId::Scale>(u8"2")) == "2");
+      CHECK(Serialised(Convert<css::computed::Scale, PropertyId::Scale>(u8"2 3")) == "2 3");
+      CHECK(Serialised(Convert<css::computed::Scale, PropertyId::Scale>(u8"50% 1 2")) == "0.5 1 2");
       auto blended = Blending<css::computed::Scale> {}.Blend(
-        Convert<css::computed::Scale>(PropertyId::Scale, u8"1"),
-        Convert<css::computed::Scale>(PropertyId::Scale, u8"3"), BlendingContext {0.5});
+        Convert<css::computed::Scale, PropertyId::Scale>(u8"1"),
+        Convert<css::computed::Scale, PropertyId::Scale>(u8"3"), BlendingContext {0.5});
       CHECK(Serialised(blended) == "2");
     }
 
     SECTION("translate")
     {
-      CHECK(Convert<css::computed::Translate>(PropertyId::Translate, u8"none").IsNone());
-      CHECK(Serialised(Convert<css::computed::Translate>(PropertyId::Translate, u8"10px")) == "10px");
-      CHECK(Serialised(Convert<css::computed::Translate>(PropertyId::Translate, u8"10px 20%")) == "10px 20%");
-      CHECK(Serialised(Convert<css::computed::Translate>(PropertyId::Translate, u8"10px 20px 30px"))
+      CHECK(Convert<css::computed::Translate, PropertyId::Translate>(u8"none").IsNone());
+      CHECK(Serialised(Convert<css::computed::Translate, PropertyId::Translate>(u8"10px")) == "10px");
+      CHECK(Serialised(Convert<css::computed::Translate, PropertyId::Translate>(u8"10px 20%")) == "10px 20%");
+      CHECK(Serialised(Convert<css::computed::Translate, PropertyId::Translate>(u8"10px 20px 30px"))
             == "10px 20px 30px");
-      auto translate = Convert<css::computed::Translate>(PropertyId::Translate, u8"10% 5px");
+      auto translate = Convert<css::computed::Translate, PropertyId::Translate>(u8"10% 5px");
       CHECK(translate.ComputeSizeDependencies().IsWidthDependent);
       TransformationMatrix matrix;
       translate.Apply(matrix, SizeF {200, 100});
       CHECK(matrix.E() == 20);
       auto blended = Blending<css::computed::Translate> {}.Blend(
-        Convert<css::computed::Translate>(PropertyId::Translate, u8"0px"),
-        Convert<css::computed::Translate>(PropertyId::Translate, u8"10px 20px"), BlendingContext {0.5});
+        Convert<css::computed::Translate, PropertyId::Translate>(u8"0px"),
+        Convert<css::computed::Translate, PropertyId::Translate>(u8"10px 20px"), BlendingContext {0.5});
       CHECK(Serialised(blended) == "5px 10px");
     }
 
@@ -167,29 +167,29 @@ namespace krys::web::style::tests
     {
       using namespace css::literals;
       css::computed::TransformOrigin origin {
-        Convert<css::computed::TransformOriginX>(PropertyId::TransformOriginX, u8"left"),
-        Convert<css::computed::TransformOriginY>(PropertyId::TransformOriginY, u8"25%"),
+        Convert<css::computed::TransformOriginX, PropertyId::TransformOriginX>(u8"left"),
+        Convert<css::computed::TransformOriginY, PropertyId::TransformOriginY>(u8"25%"),
         css::computed::TransformOriginZ {5_css_px}};
-      CHECK(Serialised(Convert<css::computed::TransformOriginZ>(PropertyId::TransformOriginZ, u8"2em"))
+      CHECK(Serialised(Convert<css::computed::TransformOriginZ, PropertyId::TransformOriginZ>(u8"2em"))
             == "32px");
       CHECK(origin.XY() == css::computed::TransformOriginXY {origin.X, origin.Y});
       CHECK(Serialised(origin) == "0% 25% 5px");
       css::computed::PerspectiveOrigin perspectiveOrigin {
-        Convert<css::computed::PerspectiveOriginX>(PropertyId::PerspectiveOriginX, u8"right"),
-        Convert<css::computed::PerspectiveOriginY>(PropertyId::PerspectiveOriginY, u8"10px")};
+        Convert<css::computed::PerspectiveOriginX, PropertyId::PerspectiveOriginX>(u8"right"),
+        Convert<css::computed::PerspectiveOriginY, PropertyId::PerspectiveOriginY>(u8"10px")};
       CHECK(Serialised(perspectiveOrigin) == "100% 10px");
     }
 
     SECTION("perspective")
     {
-      CHECK(Convert<css::computed::Perspective>(PropertyId::Perspective, u8"none").IsNone());
-      auto perspective = Convert<css::computed::Perspective>(PropertyId::Perspective, u8"100px");
+      CHECK(Convert<css::computed::Perspective, PropertyId::Perspective>(u8"none").IsNone());
+      auto perspective = Convert<css::computed::Perspective, PropertyId::Perspective>(u8"100px");
       CHECK(perspective.IsLength());
       CHECK(perspective.UsedPerspective() == 100);
       CHECK(Serialised(perspective) == "100px");
-      CHECK(Serialised(Convert<css::computed::Perspective>(PropertyId::Perspective, u8"2em")) == "32px");
+      CHECK(Serialised(Convert<css::computed::Perspective, PropertyId::Perspective>(u8"2em")) == "32px");
       // Out-of-range calculations are clamped.
-      CHECK(Serialised(Convert<css::computed::Perspective>(PropertyId::Perspective, u8"calc(1px - 1em)"))
+      CHECK(Serialised(Convert<css::computed::Perspective, PropertyId::Perspective>(u8"calc(1px - 1em)"))
             == "0px");
     }
   }

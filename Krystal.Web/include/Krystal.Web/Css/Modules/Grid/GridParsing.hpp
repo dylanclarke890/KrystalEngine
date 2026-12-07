@@ -38,6 +38,8 @@ namespace krys::web::css::specified
 {
   struct GridAutoFlow;
   struct GridTemplateAreas;
+
+  using GridNamedAreaMapRow = SmallList<CSSOMString, 8>;
 }
 
 namespace krys::web::css
@@ -47,7 +49,6 @@ namespace krys::web::css
   struct PropertyParserState;
   class TokenRange;
   class Value;
-  using GridNamedAreaMapRow = SmallList<CSSOMString, 8uz>;
 
   namespace parse_property
   {

@@ -148,11 +148,6 @@ namespace krys::web::css
     }
   }
 
-  bool Value::CanResolveDependenciesWith(const ToLengthConversionData &conversionData) const noexcept
-  {
-    return ComputedStyleDependencies().CanResolveDependenciesWithConversionData(conversionData);
-  }
-
   bool Value::Equals(const Value &other) const noexcept
   {
     if (_header.Type == other._header.Type)

@@ -32,7 +32,6 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/PlatformDynamicRangeLimit.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::css::computed
 {
@@ -123,11 +122,10 @@ namespace krys::web::style
       { return css::computed::Resolve(ConvertToStyle(mix, conversionData)); });
   }
 
-  css::computed::DynamicRangeLimit
-    CSSValueConversion<css::computed::DynamicRangeLimit>::operator()(BuilderState &state,
-                                                                     const css::Value &value) noexcept
+  css::computed::DynamicRangeLimit SpecifiedConversion<css::computed::DynamicRangeLimit>::operator()(
+    BuilderState &state, const css::specified::DynamicRangeLimit &value) noexcept
   {
-    return ConvertToStyle(Downcast<css::TypedValue<css::specified::DynamicRangeLimit>>(value).Get(), state);
+    return ConvertToStyle(value, state);
   }
 
   // MARK: - Serialisation

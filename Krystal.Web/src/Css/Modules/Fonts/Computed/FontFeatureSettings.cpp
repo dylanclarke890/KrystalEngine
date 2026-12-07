@@ -29,33 +29,18 @@
 #include "Krystal.Web/Css/Modules/Fonts/Computed/FontOpentypeTag.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/Specified/FontFeatureSettings.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::FontFeatureSettings
-    CSSValueConversion<css::computed::FontFeatureSettings>::operator()(BuilderState &state,
-                                                                       const css::Value &value) noexcept
+  css::computed::FontFeatureSettings SpecifiedConversion<css::computed::FontFeatureSettings>::operator()(
+    BuilderState &state, const css::specified::FontFeatureSettings &value) noexcept
   {
-    // The `font` shorthand's system fonts are the keyword until now.
-    if (css::parse_property::IsSystemFontShorthand(value.ValueId()))
-    {
-      return css::keywords::Normal {};
-    }
-    auto settings = css::SpecifiedFrom<css::specified::FontFeatureSettings>(value);
-    if (!settings)
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::Normal {};
-    }
-
     return krys::SwitchOn(
-      *settings, [](css::keywords::Normal keyword) -> css::computed::FontFeatureSettings { return keyword; },
+      value, [](css::keywords::Normal keyword) -> css::computed::FontFeatureSettings { return keyword; },
       [&](const auto &features) -> css::computed::FontFeatureSettings
       {
         web::FontFeatureSettings platformSettings;

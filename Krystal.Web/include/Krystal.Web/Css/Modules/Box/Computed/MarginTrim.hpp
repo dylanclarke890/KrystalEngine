@@ -26,6 +26,11 @@
 
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct MarginTrim;
+}
+
 namespace krys::web::css::computed
 {
   // <'margin-trim'> = none | [ block || inline ] | [ block-start || inline-start || block-end || inline-end ]
@@ -144,9 +149,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::MarginTrim>
+  struct SpecifiedConversion<css::computed::MarginTrim>
   {
-    KRYS_NODISCARD css::computed::MarginTrim operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::MarginTrim operator()(BuilderState &,
+                                                        const css::specified::MarginTrim &) noexcept;
   };
 }
 

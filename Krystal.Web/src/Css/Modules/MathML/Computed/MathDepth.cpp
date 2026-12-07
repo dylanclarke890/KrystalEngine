@@ -27,26 +27,18 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/MathML/Specified/MathDepth.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
   css::computed::MathDepth
-    CSSValueConversion<css::computed::MathDepth>::operator()(BuilderState &state,
-                                                             const css::Value &value) noexcept
+    SpecifiedConversion<css::computed::MathDepth>::operator()(BuilderState &state,
+                                                              const css::specified::MathDepth &value) noexcept
   {
-    auto specified = css::SpecifiedFrom<css::specified::MathDepth>(value);
-    if (!specified)
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return {state.ParentStyle().MathDepth().Value};
-    }
-
     auto parentDepth = state.ParentStyle().MathDepth().Value;
     return krys::SwitchOn(
-      *specified, [&](css::keywords::AutoAdd) -> css::computed::MathDepth
+      value, [&](css::keywords::AutoAdd) -> css::computed::MathDepth
       { return {parentDepth + (state.ParentStyle().MathStyle() == css::computed::MathStyle::Compact)}; },
       [&](const css::specified::Integer<> &depth) -> css::computed::MathDepth
       { return {ConvertToStyle(depth, state).Value}; },

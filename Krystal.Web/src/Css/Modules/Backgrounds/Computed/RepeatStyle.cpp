@@ -27,21 +27,19 @@
 
 #include "Krystal.Web/Css/Modules/Backgrounds/Specified/RepeatStyle.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::RepeatStyle
-    CSSValueConversion<css::computed::RepeatStyle>::operator()(BuilderState &,
-                                                               const css::Value &value) noexcept
+  css::computed::RepeatStyle SpecifiedConversion<css::computed::RepeatStyle>::operator()(
+    BuilderState &, const css::specified::RepeatStyle &repeatStyle) noexcept
   {
     auto toFillRepeat = [](const css::specified::Repetition &repetition)
     {
       return krys::SwitchOn(repetition, []<css::ValueId Id>(css::KeywordValueConstant<Id>)
                             { return FromValueId<FillRepeat>(Id); });
     };
-    const auto &repeatStyle = Downcast<css::TypedValue<css::specified::RepeatStyle>>(value).Get();
     return css::computed::RepeatStyle {
       .Values {toFillRepeat(repeatStyle.X()), toFillRepeat(repeatStyle.Y())}};
   }

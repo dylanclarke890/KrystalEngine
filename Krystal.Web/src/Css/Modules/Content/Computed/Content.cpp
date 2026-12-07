@@ -31,22 +31,16 @@
 #include "Krystal.Web/Css/Modules/Content/Specified/Content.hpp"
 #include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
 
   css::computed::Content
-    CSSValueConversion<css::computed::Content>::operator()(BuilderState &state,
-                                                           const css::Value &value) noexcept
+    SpecifiedConversion<css::computed::Content>::operator()(BuilderState &state,
+                                                            const css::specified::Content &value) noexcept
   {
     using Computed = css::computed::Content;
-    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::Content>>(state, value);
-    if (!typed)
-    {
-      return css::keywords::Normal {};
-    }
 
     // FIXME: Replace with support for CSS Values 5 attr() substitution function.
     auto attributeText = [&](const css::specified::AttrFunction &attr) -> CSSOMString
@@ -115,7 +109,7 @@ namespace krys::web::style
     };
 
     return krys::SwitchOn(
-      typed->Get().Value, [](css::keywords::Normal keyword) -> Computed { return keyword; },
+      value.Value, [](css::keywords::Normal keyword) -> Computed { return keyword; },
       [](css::keywords::None keyword) -> Computed { return keyword; },
       [&](const css::specified::ContentList &content) -> Computed
       {

@@ -49,6 +49,7 @@
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/KeywordValue.hpp"
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -373,8 +374,17 @@ namespace krys::web::style
 
     if (_state->GetPositionTryFallback())
     {
-      id = AnchorPositionEvaluator::ResolvePositionTryFallbackProperty(id, style.GetWritingMode(),
-                                                                       *_state->GetPositionTryFallback());
+      const auto &fallback = *_state->GetPositionTryFallback();
+      auto declaredId = id;
+      id = AnchorPositionEvaluator::ResolvePositionTryFallbackProperty(id, style.GetWritingMode(), fallback);
+      if ((id == css::PropertyId::AlignSelf || id == css::PropertyId::JustifySelf)
+          && Is<css::TypedValueBase>(*valueToApply))
+      {
+        auto flipped = AnchorPositionEvaluator::ResolvePositionTryFallbackSelfAlignment(
+          declaredId, id, *valueToApply, style.GetWritingMode(), fallback);
+        valueToApply = flipped ? Ref<css::Value> {krys::move(flipped)}
+                               : Ref<css::Value> {css::KeywordValue::Create(css::ValueId::Unset)};
+      }
     }
 
     auto valueId = valueToApply->ValueId();

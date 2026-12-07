@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Values/SpecifiedKeyword.hpp"
 #include "Krystal.Web/Css/Values/ValueIdMappings.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -31,11 +32,12 @@ namespace krys::web::style
 {
   template <typename T>
   requires IsEnum<T>
-  struct CSSValueConversion<T>
+  struct SpecifiedConversion<T>
   {
-    KRYS_NODISCARD T operator()(BuilderState &, const css::Value &value) noexcept
+    template <typename Specified>
+    KRYS_NODISCARD T operator()(BuilderState &, const Specified &value) noexcept
     {
-      return FromValueId<T>(value.ValueId());
+      return FromValueId<T>(css::SpecifiedKeyword(value));
     }
   };
 }

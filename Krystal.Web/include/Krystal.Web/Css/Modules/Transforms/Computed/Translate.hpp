@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Modules/Transforms/Computed/TransformFunctions.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Specified/Translate.hpp"
 
 namespace krys::web::css::computed
 {
@@ -149,9 +150,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::Translate>
+  struct SpecifiedConversion<css::computed::Translate>
   {
-    KRYS_NODISCARD css::computed::Translate operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::Translate operator()(BuilderState &,
+                                                       const css::specified::Translate &) noexcept;
   };
 
   // MARK: - Blending

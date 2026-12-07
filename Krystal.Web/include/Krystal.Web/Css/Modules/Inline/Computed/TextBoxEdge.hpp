@@ -26,6 +26,11 @@
 
 #include "Krystal.Web/Css/Modules/Inline/Computed/TextEdge.hpp"
 
+namespace krys::web::css::specified
+{
+  struct TextBoxEdge;
+}
+
 namespace krys::web::css::computed
 {
   // <'text-box-edge'> = auto | <text-edge>
@@ -44,9 +49,10 @@ namespace krys::web::css::computed
 namespace krys::web::style
 {
   template <>
-  struct CSSValueConversion<css::computed::TextBoxEdge>
+  struct SpecifiedConversion<css::computed::TextBoxEdge>
   {
-    KRYS_NODISCARD css::computed::TextBoxEdge operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::TextBoxEdge operator()(BuilderState &,
+                                                         const css::specified::TextBoxEdge &) noexcept;
   };
 }
 

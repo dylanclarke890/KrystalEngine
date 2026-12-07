@@ -40,6 +40,11 @@
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct Filter;
+}
+
 namespace krys::web
 {
   namespace css::specified
@@ -202,9 +207,9 @@ namespace krys::web::style
   };
 
   template <>
-  struct CSSValueConversion<css::computed::Filter>
+  struct SpecifiedConversion<css::computed::Filter>
   {
-    KRYS_NODISCARD css::computed::Filter operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::Filter operator()(BuilderState &, const css::specified::Filter &) noexcept;
   };
 
   // MARK: - Serialization

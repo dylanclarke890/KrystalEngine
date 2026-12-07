@@ -268,10 +268,10 @@ namespace krys::web::style
   };
 
   template <>
-  struct CSSValueConversion<css::computed::Color>
+  struct SpecifiedConversion<css::computed::Color>
   {
     KRYS_NODISCARD css::computed::Color operator()(BuilderState &builderState,
-                                                   const css::Value &value) noexcept;
+                                                   const css::specified::Color &value) noexcept;
   };
 
   // MARK: - Blending

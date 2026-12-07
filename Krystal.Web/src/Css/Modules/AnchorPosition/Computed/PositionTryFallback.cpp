@@ -31,9 +31,8 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserMode.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
 
 namespace krys::web::css::computed
 {
@@ -79,18 +78,12 @@ namespace krys::web::css::computed
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::PositionTryFallback
-    CSSValueConversion<css::computed::PositionTryFallback>::operator()(BuilderState &state,
-                                                                       const css::Value &value) noexcept
+  css::computed::PositionTryFallback SpecifiedConversion<css::computed::PositionTryFallback>::operator()(
+    BuilderState &state, const css::specified::PositionTryFallback &value) noexcept
   {
     using Tactic = css::computed::PositionTryFallbackTactic;
-    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::PositionTryFallback>>(state, value);
-    if (!typed)
-    {
-      return {};
-    }
     return krys::SwitchOn(
-      typed->Get().Value, [](css::keywords::None) { return css::computed::PositionTryFallback {}; },
+      value.Value, [](css::keywords::None) { return css::computed::PositionTryFallback {}; },
       [&](const css::specified::TryRuleAndTactics &fallback)
       {
         css::computed::PositionTryFallback result;

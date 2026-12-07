@@ -28,6 +28,7 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/Computed/FontFamilyName.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontFamilies.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 #include <iterator>
 
@@ -211,9 +212,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::FontFamilies>
+  struct SpecifiedConversion<css::computed::FontFamilies>
   {
-    KRYS_NODISCARD css::computed::FontFamilies operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::FontFamilies operator()(BuilderState &,
+                                                          const css::specified::FontFamilies &) noexcept;
   };
 }
 

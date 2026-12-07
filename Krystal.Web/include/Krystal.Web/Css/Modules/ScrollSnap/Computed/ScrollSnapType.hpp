@@ -27,6 +27,11 @@
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct ScrollSnapType;
+}
+
 namespace krys::web::css::computed
 {
   // <'scroll-snap-type'> = none | [ x | y | block | inline | both ] [ mandatory | proximity
@@ -98,9 +103,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::ScrollSnapType>
+  struct SpecifiedConversion<css::computed::ScrollSnapType>
   {
-    KRYS_NODISCARD css::computed::ScrollSnapType operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::ScrollSnapType operator()(BuilderState &,
+                                                            const css::specified::ScrollSnapType &) noexcept;
   };
 }
 

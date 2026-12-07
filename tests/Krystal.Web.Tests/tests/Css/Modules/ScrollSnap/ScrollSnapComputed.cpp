@@ -4,13 +4,13 @@
 #include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollPadding.hpp"
 #include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollSnapAlign.hpp"
 #include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollSnapType.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Values/ValueIdMappings.hpp"
-#include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
+#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
 namespace krys::web::style::tests
 {
@@ -18,36 +18,35 @@ namespace krys::web::style::tests
 
   namespace
   {
-    template <typename T>
-    std::string ScrollSnapRoundTrip(BuilderFixture &fixture, PropertyId property,
-                                    utf8_stringview value) noexcept
+    template <typename T, PropertyId Property>
+    std::string ScrollSnapRoundTrip(BuilderFixture &fixture, utf8_stringview value) noexcept
     {
-      return fixture.Serialised(fixture.Convert<T>(property, value));
+      return fixture.Serialised(fixture.Convert<T, Property>(value));
     }
   }
 
   TEST_CASE_METHOD(BuilderFixture, "Style scroll snap values", "[Style][Values][ScrollSnap]")
   {
-    CHECK(Convert<css::computed::ScrollSnapType>(PropertyId::ScrollSnapType, u8"none").IsNone());
+    CHECK(Convert<css::computed::ScrollSnapType, PropertyId::ScrollSnapType>(u8"none").IsNone());
     CHECK(
-      ScrollSnapRoundTrip<css::computed::ScrollSnapType>(*this, PropertyId::ScrollSnapType, u8"x mandatory")
+      ScrollSnapRoundTrip<css::computed::ScrollSnapType, PropertyId::ScrollSnapType>(*this, u8"x mandatory")
       == "x mandatory");
-    CHECK(ScrollSnapRoundTrip<css::computed::ScrollSnapType>(*this, PropertyId::ScrollSnapType,
-                                                             u8"both proximity")
+    CHECK(ScrollSnapRoundTrip<css::computed::ScrollSnapType, PropertyId::ScrollSnapType>(*this,
+                                                                                         u8"both proximity")
           == "both");
     CHECK(
-      ScrollSnapRoundTrip<css::computed::ScrollSnapAlign>(*this, PropertyId::ScrollSnapAlign, u8"start end")
+      ScrollSnapRoundTrip<css::computed::ScrollSnapAlign, PropertyId::ScrollSnapAlign>(*this, u8"start end")
       == "start end");
-    CHECK(ScrollSnapRoundTrip<css::computed::ScrollSnapAlign>(*this, PropertyId::ScrollSnapAlign,
-                                                              u8"center center")
+    CHECK(ScrollSnapRoundTrip<css::computed::ScrollSnapAlign, PropertyId::ScrollSnapAlign>(*this,
+                                                                                           u8"center center")
           == "center");
 
-    CHECK(ScrollSnapRoundTrip<css::computed::ScrollMarginEdge>(*this, PropertyId::ScrollMarginTop, u8"4px")
+    CHECK(ScrollSnapRoundTrip<css::computed::ScrollMarginEdge, PropertyId::ScrollMarginTop>(*this, u8"4px")
           == "4px");
     CHECK(
-      ScrollSnapRoundTrip<css::computed::ScrollPaddingEdge>(*this, PropertyId::ScrollPaddingLeft, u8"auto")
+      ScrollSnapRoundTrip<css::computed::ScrollPaddingEdge, PropertyId::ScrollPaddingLeft>(*this, u8"auto")
       == "auto");
-    CHECK(ScrollSnapRoundTrip<css::computed::ScrollPaddingEdge>(*this, PropertyId::ScrollPaddingLeft, u8"10%")
+    CHECK(ScrollSnapRoundTrip<css::computed::ScrollPaddingEdge, PropertyId::ScrollPaddingLeft>(*this, u8"10%")
           == "10%");
   }
 }

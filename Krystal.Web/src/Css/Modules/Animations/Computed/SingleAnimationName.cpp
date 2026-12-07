@@ -27,23 +27,16 @@
 
 #include "Krystal.Web/Css/Modules/Animations/Specified/SingleAnimationName.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::SingleAnimationName
-    CSSValueConversion<css::computed::SingleAnimationName>::operator()(BuilderState &state,
-                                                                       const css::Value &value) noexcept
+  css::computed::SingleAnimationName SpecifiedConversion<css::computed::SingleAnimationName>::operator()(
+    BuilderState &state, const css::specified::SingleAnimationName &value) noexcept
   {
     using css::computed::SingleAnimationName;
-    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::SingleAnimationName>>(state, value);
-    if (!typed)
-    {
-      return SingleAnimationName {css::keywords::None {}};
-    }
     return krys::SwitchOn(
-      typed->Get().Value, [](css::keywords::None) { return SingleAnimationName {css::keywords::None {}}; },
+      value.Value, [](css::keywords::None) { return SingleAnimationName {css::keywords::None {}}; },
       [&](const css::CustomIdentifier &name)
       { return SingleAnimationName {ScopedName {name.Value, state.StyleScopeOrdinal(), true}}; },
       [&](const CSSOMStringAtom &name)

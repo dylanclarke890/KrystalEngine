@@ -4,14 +4,12 @@
 
 namespace krys::web::style
 {
-  css::computed::SVGMarkerResource
-    CSSValueConversion<css::computed::SVGMarkerResource>::operator()(BuilderState &state,
-                                                                     const css::Value &value) noexcept
+  css::computed::SVGMarkerResource SpecifiedConversion<css::computed::SVGMarkerResource>::operator()(
+    BuilderState &state, const css::specified::SVGMarkerResource &value) noexcept
   {
     return krys::SwitchOn(
-      Downcast<css::TypedValue<css::specified::SVGMarkerResource>>(value).Get().Value,
-      [](const css::keywords::None &keyword) -> css::computed::SVGMarkerResource { return keyword; },
-      [&](const css::specified::Url &url) -> css::computed::SVGMarkerResource
+      value.Value, [](const css::keywords::None &keyword) -> css::computed::SVGMarkerResource
+      { return keyword; }, [&](const css::specified::Url &url) -> css::computed::SVGMarkerResource
       { return ConvertToStyle(url, state); });
   }
 }

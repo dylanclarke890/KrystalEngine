@@ -27,6 +27,11 @@
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/Url.hpp"
 
+namespace krys::web::css::specified
+{
+  struct SVGPaint;
+}
+
 namespace krys::web::css::computed
 {
   // <paint> = none | <color> | <url> [none | <color>]? | context-fill | context-stroke
@@ -235,9 +240,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::SVGPaint>
+  struct SpecifiedConversion<css::computed::SVGPaint>
   {
-    KRYS_NODISCARD css::computed::SVGPaint operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::SVGPaint operator()(BuilderState &,
+                                                      const css::specified::SVGPaint &) noexcept;
   };
 
   // MARK: - Blending

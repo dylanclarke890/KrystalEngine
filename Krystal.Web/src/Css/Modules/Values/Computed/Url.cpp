@@ -27,7 +27,6 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
@@ -82,10 +81,11 @@ namespace krys::web::style
     return ToStyleWithScriptExecutionContext(url, state.GetDocument());
   }
 
-  css::computed::Url CSSValueConversion<css::computed::Url>::operator()(BuilderState &state,
-                                                                        const css::Value &value) noexcept
+  css::computed::Url
+    SpecifiedConversion<css::computed::Url>::operator()(BuilderState &state,
+                                                        const css::specified::Url &value) noexcept
   {
-    return ConvertToStyle(Downcast<css::TypedValue<css::specified::Url>>(value).Get(), state);
+    return ConvertToStyle(value, state);
   }
 
   // MARK: - Serialisation

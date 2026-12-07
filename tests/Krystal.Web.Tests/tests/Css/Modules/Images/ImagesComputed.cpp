@@ -18,9 +18,9 @@
 #include "Krystal.Web/Rendering/Style/StyleGradientImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImageSet.hpp"
 #include "Krystal.Web/Rendering/Style/StyleInvalidImage.hpp"
-#include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
+#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
 namespace krys::web::style::tests
 {
@@ -56,11 +56,11 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Style ImageOrNone", "[Style][Values][Images]")
   {
-    CHECK(Convert<css::computed::ImageOrNone>(PropertyId::ListStyleImage, u8"none").IsNone());
-    CHECK(Serialised(Convert<css::computed::ImageOrNone>(PropertyId::ListStyleImage, u8"none")) == "none");
+    CHECK(Convert<css::computed::ImageOrNone, PropertyId::ListStyleImage>(u8"none").IsNone());
+    CHECK(Serialised(Convert<css::computed::ImageOrNone, PropertyId::ListStyleImage>(u8"none")) == "none");
 
     auto url =
-      Convert<css::computed::ImageOrNone>(PropertyId::ListStyleImage, u8"url(https://example.com/a.png)");
+      Convert<css::computed::ImageOrNone, PropertyId::ListStyleImage>(u8"url(https://example.com/a.png)");
     REQUIRE(url.IsImage());
     auto cached = ImageOf(url);
     CHECK(cached->IsCachedImage());
@@ -71,22 +71,22 @@ namespace krys::web::style::tests
     CHECK(cached->ImageScaleFactor() == 1);
     CHECK(Serialised(url) == "url(\"https://example.com/a.png\")");
 
-    CHECK(ImageOf(Convert<css::computed::ImageOrNone>(PropertyId::ListStyleImage,
-                                                      u8"url(data:image/png;base64,AAAA)"))
+    CHECK(ImageOf(Convert<css::computed::ImageOrNone, PropertyId::ListStyleImage>(
+                    u8"url(data:image/png;base64,AAAA)"))
             ->UsesDataProtocol());
 
     // Equal URLs make equal images.
     CHECK((url
-           == Convert<css::computed::ImageOrNone>(PropertyId::ListStyleImage,
-                                                  u8"url(https://example.com/a.png)")));
+           == Convert<css::computed::ImageOrNone, PropertyId::ListStyleImage>(
+             u8"url(https://example.com/a.png)")));
     CHECK_FALSE((url
-                 == Convert<css::computed::ImageOrNone>(PropertyId::ListStyleImage,
-                                                        u8"url(https://example.com/b.png)")));
+                 == Convert<css::computed::ImageOrNone, PropertyId::ListStyleImage>(
+                   u8"url(https://example.com/b.png)")));
 
     SECTION("generated images")
     {
       auto gradient =
-        Convert<css::computed::ImageOrNone>(PropertyId::ListStyleImage, u8"linear-gradient(red, blue)");
+        Convert<css::computed::ImageOrNone, PropertyId::ListStyleImage>(u8"linear-gradient(red, blue)");
       REQUIRE(gradient.IsImage());
       CHECK(ImageOf(gradient)->IsGradientImage());
       CHECK(ImageOf(gradient)->IsGeneratedImage());
@@ -95,8 +95,7 @@ namespace krys::web::style::tests
       CHECK(ImageOf(gradient)->Data() == ImageOf(gradient).get());
       CHECK(Serialised(gradient) == "linear-gradient(rgb(255, 0, 0), rgb(0, 0, 255))");
 
-      auto crossfade = Convert<css::computed::ImageOrNone>(
-        PropertyId::ListStyleImage,
+      auto crossfade = Convert<css::computed::ImageOrNone, PropertyId::ListStyleImage>(
         u8"cross-fade(url(https://example.com/a.png), url(https://example.com/b.png) 25%)");
       REQUIRE(crossfade.IsImage());
       CHECK(ImageOf(crossfade)->IsCrossfadeImage());
@@ -107,8 +106,8 @@ namespace krys::web::style::tests
       CHECK(Serialised(crossfade)
             == "cross-fade(url(\"https://example.com/a.png\") 75%, url(\"https://example.com/b.png\") 25%)");
 
-      auto filter = Convert<css::computed::ImageOrNone>(
-        PropertyId::ListStyleImage, u8"filter(url(https://example.com/a.png), blur(2px))");
+      auto filter = Convert<css::computed::ImageOrNone, PropertyId::ListStyleImage>(
+        u8"filter(url(https://example.com/a.png), blur(2px))");
       REQUIRE(filter.IsImage());
       CHECK(ImageOf(filter)->IsFilterImage());
       CHECK(Serialised(filter) == "filter(url(\"https://example.com/a.png\"), blur(2px))");
@@ -116,9 +115,9 @@ namespace krys::web::style::tests
 
     SECTION("image sets")
     {
-      auto set = Convert<css::computed::ImageOrNone>(
-        PropertyId::ListStyleImage, u8"image-set(url(https://example.com/b.png) 2x, "
-                                    u8"url(https://example.com/a.png) 1x type(\"image/png\"))");
+      auto set = Convert<css::computed::ImageOrNone, PropertyId::ListStyleImage>(
+        u8"image-set(url(https://example.com/b.png) 2x, "
+        u8"url(https://example.com/a.png) 1x type(\"image/png\"))");
       REQUIRE(set.IsImage());
       auto image = ImageOf(set);
       REQUIRE(image->IsImageSet());
@@ -136,9 +135,9 @@ namespace krys::web::style::tests
       CHECK(best.Image->Url().Resolved.String() == u8"https://example.com/a.png");
 
       // Unsupported types are skipped.
-      auto unsupported = ImageOf(Convert<css::computed::ImageOrNone>(
-        PropertyId::ListStyleImage, u8"image-set(url(https://example.com/a.png) 1x type(\"image/unknown\"), "
-                                    u8"url(https://example.com/b.png) 3x)"));
+      auto unsupported = ImageOf(Convert<css::computed::ImageOrNone, PropertyId::ListStyleImage>(
+        u8"image-set(url(https://example.com/a.png) 1x type(\"image/unknown\"), "
+        u8"url(https://example.com/b.png) 3x)"));
       auto bestSupported = Downcast<StyleImageSet>(*unsupported).SelectBestFitImage(*Document);
       CHECK(bestSupported.ScaleFactor == 3);
     }
@@ -147,8 +146,10 @@ namespace krys::web::style::tests
     {
       // Each style resolution makes its own style image of a gradient, equal to the others.
       auto value = Parse(PropertyId::ListStyleImage, u8"linear-gradient(red, blue)");
-      auto a = State->CreateStyleImage(*value);
-      auto b = State->CreateStyleImage(*value);
+      const auto &image =
+        std::get<css::specified::Image>(css::SpecifiedValue<PropertyId::ListStyleImage>(*value).Value);
+      auto a = State->CreateStyleImage(image);
+      auto b = State->CreateStyleImage(image);
       REQUIRE(a);
       REQUIRE(b);
       CHECK(a != b);
@@ -158,9 +159,9 @@ namespace krys::web::style::tests
     SECTION("blending")
     {
       auto a =
-        Convert<css::computed::ImageOrNone>(PropertyId::ListStyleImage, u8"url(https://example.com/a.png)");
+        Convert<css::computed::ImageOrNone, PropertyId::ListStyleImage>(u8"url(https://example.com/a.png)");
       auto b =
-        Convert<css::computed::ImageOrNone>(PropertyId::ListStyleImage, u8"url(https://example.com/b.png)");
+        Convert<css::computed::ImageOrNone, PropertyId::ListStyleImage>(u8"url(https://example.com/b.png)");
       CHECK(Blending<css::computed::ImageOrNone> {}.CanBlend(a, b));
       CHECK_FALSE(Blending<css::computed::ImageOrNone> {}.CanBlend(
         a, css::computed::ImageOrNone {css::keywords::None {}}));
@@ -248,9 +249,9 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Style ImageOrientation", "[Style][Values][Images]")
   {
-    CHECK(Convert<css::computed::ImageOrientation>(PropertyId::ImageOrientation, u8"none")
+    CHECK(Convert<css::computed::ImageOrientation, PropertyId::ImageOrientation>(u8"none")
           == css::computed::ImageOrientation::None);
-    CHECK(Convert<css::computed::ImageOrientation>(PropertyId::ImageOrientation, u8"from-image")
+    CHECK(Convert<css::computed::ImageOrientation, PropertyId::ImageOrientation>(u8"from-image")
           == css::computed::ImageOrientation::FromImage);
     CHECK(Serialised(css::computed::ImageOrientation::FromImage) == "from-image");
     CHECK(ConvertToPlatform(css::computed::ImageOrientation::None)

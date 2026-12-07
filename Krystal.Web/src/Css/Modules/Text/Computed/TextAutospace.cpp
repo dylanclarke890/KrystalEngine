@@ -26,22 +26,15 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Text/Specified/TextAutospace.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::TextAutospace
-    CSSValueConversion<css::computed::TextAutospace>::operator()(BuilderState &state,
-                                                                 const css::Value &value) noexcept
+  css::computed::TextAutospace SpecifiedConversion<css::computed::TextAutospace>::operator()(
+    BuilderState &, const css::specified::TextAutospace &value) noexcept
   {
-    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::TextAutospace>>(state, value);
-    if (!typed)
-    {
-      return css::keywords::NoAutospace {};
-    }
     return krys::SwitchOn(
-      typed->Get().Value,
+      value.Value,
       [](const css::specified::TextAutospaceKeywords &combination) -> css::computed::TextAutospace
       {
         if (combination.IdeographAlpha && combination.IdeographNumeric)

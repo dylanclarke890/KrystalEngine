@@ -29,6 +29,11 @@
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 
+namespace krys::web::css::specified
+{
+  struct ScrollbarColor;
+}
+
 namespace krys::web::css::computed
 {
   // <scrollbar-color-parts> = <color>{2}
@@ -92,9 +97,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::ScrollbarColor>
+  struct SpecifiedConversion<css::computed::ScrollbarColor>
   {
-    KRYS_NODISCARD css::computed::ScrollbarColor operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::ScrollbarColor operator()(BuilderState &,
+                                                            const css::specified::ScrollbarColor &) noexcept;
   };
 
   // MARK: - Blending

@@ -26,22 +26,16 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Specified/Contain.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
   css::computed::Contain
-    CSSValueConversion<css::computed::Contain>::operator()(BuilderState &state,
-                                                           const css::Value &value) noexcept
+    SpecifiedConversion<css::computed::Contain>::operator()(BuilderState &,
+                                                            const css::specified::Contain &value) noexcept
   {
     using css::computed::ContainValue;
-    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::Contain>>(state, value);
-    if (!typed)
-    {
-      return css::keywords::None {};
-    }
     return krys::SwitchOn(
-      typed->Get().Value,
+      value.Value,
       [](const css::specified::ContainKeywords &combination) -> css::computed::Contain
       {
         css::computed::ContainValueEnumSet result;

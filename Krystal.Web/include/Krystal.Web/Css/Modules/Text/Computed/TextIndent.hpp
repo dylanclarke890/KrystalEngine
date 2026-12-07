@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Text/Specified/TextIndent.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -97,9 +98,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::TextIndent>
+  struct SpecifiedConversion<css::computed::TextIndent>
   {
-    KRYS_NODISCARD css::computed::TextIndent operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::TextIndent operator()(BuilderState &,
+                                                        const css::specified::TextIndent &) noexcept;
   };
 
   // MARK: - Blending

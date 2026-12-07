@@ -28,7 +28,6 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::css::computed
 {
@@ -54,11 +53,10 @@ namespace krys::web::style
 {
   // MARK: - Conversion
 
-  css::computed::ColorScheme
-    CSSValueConversion<css::computed::ColorScheme>::operator()(BuilderState &state,
-                                                               const css::Value &value) noexcept
+  css::computed::ColorScheme SpecifiedConversion<css::computed::ColorScheme>::operator()(
+    BuilderState &state, const css::specified::ColorScheme &value) noexcept
   {
-    return ConvertToStyle(Downcast<css::TypedValue<css::specified::ColorScheme>>(value).Get(), state);
+    return ConvertToStyle(value, state);
   }
 
   // MARK: - Serialisation

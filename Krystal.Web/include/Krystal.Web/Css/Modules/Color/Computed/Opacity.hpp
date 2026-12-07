@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Color/Specified/OpacityValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -78,9 +79,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::Opacity>
+  struct SpecifiedConversion<css::computed::Opacity>
   {
-    KRYS_NODISCARD css::computed::Opacity operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::Opacity operator()(BuilderState &,
+                                                     const css::specified::OpacityValue &) noexcept;
   };
 }
 

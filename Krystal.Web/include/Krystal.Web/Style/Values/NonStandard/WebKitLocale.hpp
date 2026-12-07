@@ -26,6 +26,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/StringOrAuto.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::style
@@ -85,9 +86,9 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<WebkitLocale>
+  struct SpecifiedConversion<WebkitLocale>
   {
-    KRYS_NODISCARD WebkitLocale operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD WebkitLocale operator()(BuilderState &, const css::specified::StringOrAuto &) noexcept;
   };
 
   // MARK: - Platform

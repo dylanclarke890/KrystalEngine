@@ -27,27 +27,17 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Inline/Specified/BaselineShift.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
-  css::computed::SVGBaselineShift
-    CSSValueConversion<css::computed::SVGBaselineShift>::operator()(BuilderState &state,
-                                                                    const css::Value &value) noexcept
+  css::computed::SVGBaselineShift SpecifiedConversion<css::computed::SVGBaselineShift>::operator()(
+    BuilderState &state, const css::specified::BaselineShift &value) noexcept
   {
-    auto specified = css::SpecifiedFrom<css::specified::BaselineShift>(value);
-    if (!specified)
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::Baseline {};
-    }
-
-    return krys::SwitchOn(*specified,
+    return krys::SwitchOn(value,
                           [&](const auto &value) -> css::computed::SVGBaselineShift
                           {
                             if constexpr (css::specified::PrimitiveKeyword<remove_cvref_t<decltype(value)>>)

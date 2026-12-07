@@ -32,6 +32,11 @@
 #include "Krystal.Web/Css/Modules/ColorHDR/Computed/DynamicRangeLimitMix.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct DynamicRangeLimit;
+}
+
 namespace krys::web
 {
   class PlatformDynamicRangeLimit;
@@ -159,9 +164,10 @@ namespace krys::web::style
   };
 
   template <>
-  struct CSSValueConversion<css::computed::DynamicRangeLimit>
+  struct SpecifiedConversion<css::computed::DynamicRangeLimit>
   {
-    KRYS_NODISCARD css::computed::DynamicRangeLimit operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::DynamicRangeLimit
+      operator()(BuilderState &, const css::specified::DynamicRangeLimit &) noexcept;
   };
 
   // MARK: Serialisation

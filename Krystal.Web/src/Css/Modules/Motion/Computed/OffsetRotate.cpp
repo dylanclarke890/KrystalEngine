@@ -41,12 +41,9 @@ namespace krys::web::style
 {
   // MARK: - Conversion
 
-  css::computed::OffsetRotate
-    CSSValueConversion<css::computed::OffsetRotate>::operator()(BuilderState &state,
-                                                                const css::Value &value) noexcept
+  css::computed::OffsetRotate SpecifiedConversion<css::computed::OffsetRotate>::operator()(
+    BuilderState &state, const css::specified::OffsetRotate &rotate) noexcept
   {
-    const auto &rotate = Downcast<css::TypedValue<css::specified::OffsetRotate>>(value).Get();
-
     auto angleInDegrees = 0.0f;
     if (rotate.Angle)
     {

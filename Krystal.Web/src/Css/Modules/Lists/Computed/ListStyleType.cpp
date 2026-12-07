@@ -27,7 +27,6 @@
 #include "Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Lists/Specified/ListStyleType.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
@@ -60,18 +59,12 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  css::computed::ListStyleType
-    CSSValueConversion<css::computed::ListStyleType>::operator()(BuilderState &state,
-                                                                 const css::Value &value) noexcept
+  css::computed::ListStyleType SpecifiedConversion<css::computed::ListStyleType>::operator()(
+    BuilderState &, const css::specified::ListStyleType &value) noexcept
   {
     using Computed = css::computed::ListStyleType;
-    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::ListStyleType>>(state, value);
-    if (!typed)
-    {
-      return css::keywords::None {};
-    }
     return krys::SwitchOn(
-      typed->Get().Value, [](css::keywords::None) -> Computed { return css::keywords::None {}; },
+      value.Value, [](css::keywords::None) -> Computed { return css::keywords::None {}; },
       [](const css::CustomIdentifier &name) -> Computed { return css::computed::CounterStyle {name}; },
       [](const CSSOMStringAtom &string) -> Computed { return CSSOMStringAtom {string}; });
   }

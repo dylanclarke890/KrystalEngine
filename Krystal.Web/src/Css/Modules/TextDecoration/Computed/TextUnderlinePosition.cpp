@@ -26,23 +26,15 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextUnderlinePosition.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
-  css::computed::TextUnderlinePosition
-    CSSValueConversion<css::computed::TextUnderlinePosition>::operator()(BuilderState &state,
-                                                                         const css::Value &value) noexcept
+  css::computed::TextUnderlinePosition SpecifiedConversion<css::computed::TextUnderlinePosition>::operator()(
+    BuilderState &, const css::specified::TextUnderlinePosition &value) noexcept
   {
     using css::computed::TextUnderlinePositionValue;
-    const auto *typed =
-      RequiredDowncast<css::TypedValue<css::specified::TextUnderlinePosition>>(state, value);
-    if (!typed)
-    {
-      return css::keywords::Auto {};
-    }
     return krys::SwitchOn(
-      typed->Get().Value,
+      value.Value,
       [](css::keywords::Auto) -> css::computed::TextUnderlinePosition { return css::keywords::Auto {}; },
       [](const css::specified::TextUnderlinePositionKeywords &combination)
         -> css::computed::TextUnderlinePosition

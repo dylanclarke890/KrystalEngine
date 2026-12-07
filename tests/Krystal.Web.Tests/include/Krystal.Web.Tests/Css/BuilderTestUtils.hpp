@@ -10,6 +10,7 @@
 #include "Krystal.Web/Css/Modules/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyCascade.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
+#include "Krystal.Web/Css/Properties/PropertySpecified.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -103,22 +104,22 @@ namespace krys::web::style::tests
       builder.ApplyAllProperties();
     }
 
-    /// @brief Converts the parsed `value` of `property` to `T`, as the builder applies it.
-    template <typename T>
-    KRYS_NODISCARD T Convert(css::PropertyId property, utf8_stringview value) noexcept
+    /// @brief Converts the parsed `value` of `Property` to `T`, as the builder applies it.
+    template <typename T, css::PropertyId Property>
+    KRYS_NODISCARD T Convert(utf8_stringview value) noexcept
     {
-      auto parsed = Parse(property, value);
+      auto parsed = Parse(Property, value);
       ResetState();
-      return ConvertCSSValueToStyle<T>(*State, *parsed);
+      return ConvertSpecified<T>(*State, css::SpecifiedValue<Property>(*parsed));
     }
 
-    /// @brief Converts the first item of the parsed `value` of `property`, which takes a list, to `T`.
-    template <typename T>
-    KRYS_NODISCARD T ConvertFirstItem(css::PropertyId property, utf8_stringview value) noexcept
+    /// @brief Converts the first item of the parsed `value` of `Property`, which takes a list, to `T`.
+    template <typename T, css::PropertyId Property>
+    KRYS_NODISCARD T ConvertFirstItem(utf8_stringview value) noexcept
     {
-      auto parsed = Parse(property, value);
+      auto parsed = Parse(Property, value);
       ResetState();
-      return ConvertCSSValueToStyle<T>(*State, *css::ListItems(*parsed)[0]);
+      return ConvertSpecified<T>(*State, css::SpecifiedValue<Property>(*parsed)[0]);
     }
 
     /// @brief Whether the last conversion made the current property invalid at computed-value time.

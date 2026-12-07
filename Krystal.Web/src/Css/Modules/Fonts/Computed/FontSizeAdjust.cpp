@@ -33,12 +33,11 @@
 #include "Krystal.Web/Css/Modules/Fonts/Specified/FontSizeAdjust.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
 
 namespace krys::web::css::computed
 {
@@ -95,23 +94,11 @@ namespace krys::web::style
   }
 
   // MARK: - Conversion
-  css::computed::FontSizeAdjust
-    CSSValueConversion<css::computed::FontSizeAdjust>::operator()(BuilderState &state,
-                                                                  const css::Value &value) noexcept
+  css::computed::FontSizeAdjust SpecifiedConversion<css::computed::FontSizeAdjust>::operator()(
+    BuilderState &state, const css::specified::FontSizeAdjust &value) noexcept
   {
-    // The font shorthand's system fonts set it to their keyword.
-    if (css::parse_property::IsSystemFontShorthand(value.ValueId()))
-    {
-      return css::keywords::None {};
-    }
-
-    const auto *adjust = RequiredDowncast<css::TypedValue<css::specified::FontSizeAdjust>>(state, value);
-    if (!adjust)
-    {
-      return css::keywords::None {};
-    }
     return krys::SwitchOn(
-      adjust->Get().Value,
+      value.Value,
       [](css::keywords::None) -> css::computed::FontSizeAdjust { return css::keywords::None {}; },
       [&](const css::specified::FontSizeAdjustValue &specified) -> css::computed::FontSizeAdjust
       {

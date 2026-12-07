@@ -7,9 +7,9 @@
 #include "Krystal.Web/Css/Modules/SVG/Computed/SVGPathData.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
+#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
 namespace krys::web::style::tests
 {
@@ -20,9 +20,7 @@ namespace krys::web::style::tests
     KRYS_NODISCARD css::computed::SVGPaint ConvertPaint(BuilderFixture &fixture,
                                                         utf8_stringview value) noexcept
     {
-      auto parsed = fixture.Parse(PropertyId::Fill, value);
-      fixture.ResetState();
-      return ConvertCSSValueToStyle<css::computed::SVGPaint>(*fixture.State, *parsed);
+      return fixture.Convert<css::computed::SVGPaint, PropertyId::Fill>(value);
     }
   }
 
@@ -68,16 +66,16 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Style SVG glyph orientation and paint order", "[Style][Values][SVG]")
   {
-    CHECK(Convert<css::computed::SVGGlyphOrientationVertical>(PropertyId::GlyphOrientationVertical, u8"auto")
+    CHECK(Convert<css::computed::SVGGlyphOrientationVertical, PropertyId::GlyphOrientationVertical>(u8"auto")
           == css::computed::SVGGlyphOrientationVertical::Auto);
-    CHECK(Convert<css::computed::SVGGlyphOrientationVertical>(PropertyId::GlyphOrientationVertical, u8"90deg")
+    CHECK(Convert<css::computed::SVGGlyphOrientationVertical, PropertyId::GlyphOrientationVertical>(u8"90deg")
           == css::computed::SVGGlyphOrientationVertical::Degrees90);
-    CHECK(Convert<css::computed::SVGGlyphOrientationHorizontal>(PropertyId::GlyphOrientationHorizontal,
-                                                                u8"180deg")
+    CHECK(Convert<css::computed::SVGGlyphOrientationHorizontal, PropertyId::GlyphOrientationHorizontal>(
+            u8"180deg")
           == css::computed::SVGGlyphOrientationHorizontal::Degrees180);
 
-    CHECK(Convert<css::computed::SVGPaintOrder>(PropertyId::PaintOrder, u8"normal").IsNormal());
-    auto order = Convert<css::computed::SVGPaintOrder>(PropertyId::PaintOrder, u8"markers stroke");
+    CHECK(Convert<css::computed::SVGPaintOrder, PropertyId::PaintOrder>(u8"normal").IsNormal());
+    auto order = Convert<css::computed::SVGPaintOrder, PropertyId::PaintOrder>(u8"markers stroke");
     CHECK(Serialised(order) == "markers stroke");
     auto types = order.PaintTypes();
     CHECK(types[0] == css::computed::PaintType::Markers);
@@ -87,16 +85,16 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Style SVG path data", "[Style][Values][SVG]")
   {
-    CHECK(Convert<css::computed::SVGPathData>(PropertyId::D, u8"none").IsNone());
-    auto from = Convert<css::computed::SVGPathData>(PropertyId::D, u8"path('M 0 0 L 10 10')");
+    CHECK(Convert<css::computed::SVGPathData, PropertyId::D>(u8"none").IsNone());
+    auto from = Convert<css::computed::SVGPathData, PropertyId::D>(u8"path('M 0 0 L 10 10')");
     REQUIRE(from.IsPath());
     CHECK(Serialised(from) == "path(\"M 0 0 L 10 10\")");
 
-    auto to = Convert<css::computed::SVGPathData>(PropertyId::D, u8"path('M 10 10 L 30 50')");
+    auto to = Convert<css::computed::SVGPathData, PropertyId::D>(u8"path('M 10 10 L 30 50')");
     CHECK(Blending<css::computed::SVGPathData> {}.CanBlend(from, to));
     CHECK(Serialised(Blending<css::computed::SVGPathData> {}.Blend(from, to, BlendingContext {0.5}))
           == "path(\"M 5 5 L 20 30\")");
     CHECK_FALSE(Blending<css::computed::SVGPathData> {}.CanBlend(
-      from, Convert<css::computed::SVGPathData>(PropertyId::D, u8"none")));
+      from, Convert<css::computed::SVGPathData, PropertyId::D>(u8"none")));
   }
 }

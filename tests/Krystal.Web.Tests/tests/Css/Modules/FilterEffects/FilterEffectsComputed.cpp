@@ -4,7 +4,7 @@
 #include "Krystal.Web/Css/Modules/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterFunctions.hpp"
-#include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
+#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
 namespace krys::web::style::tests
 {
@@ -13,11 +13,11 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Style Filter", "[Style][Values][FilterEffects]")
   {
-    CHECK(Convert<css::computed::Filter>(PropertyId::Filter, u8"none").IsNone());
-    CHECK(Serialised(Convert<css::computed::Filter>(PropertyId::Filter, u8"none")) == "none");
+    CHECK(Convert<css::computed::Filter, PropertyId::Filter>(u8"none").IsNone());
+    CHECK(Serialised(Convert<css::computed::Filter, PropertyId::Filter>(u8"none")) == "none");
 
-    auto filter = Convert<css::computed::Filter>(PropertyId::Filter,
-                                                 u8"blur(4px) grayscale(50%) drop-shadow(1px 2px 3px black)");
+    auto filter = Convert<css::computed::Filter, PropertyId::Filter>(
+      u8"blur(4px) grayscale(50%) drop-shadow(1px 2px 3px black)");
     CHECK(Serialised(filter) == "blur(4px) grayscale(0.5) drop-shadow(rgb(0, 0, 0) 1px 2px 3px)");
     CHECK(filter.HasFilterThatMovesPixels());
     CHECK_FALSE(filter.HasReferenceFilter());
@@ -34,18 +34,18 @@ namespace krys::web::style::tests
     SECTION("functions")
     {
       CHECK(Serialised(
-              Convert<css::computed::Filter>(PropertyId::Filter, u8"brightness(2) contrast(150%) invert()"))
+              Convert<css::computed::Filter, PropertyId::Filter>(u8"brightness(2) contrast(150%) invert()"))
             == "brightness(2) contrast(1.5) invert(1)");
       CHECK(
-        Serialised(Convert<css::computed::Filter>(PropertyId::Filter, u8"hue-rotate(1turn) opacity(0.25)"))
+        Serialised(Convert<css::computed::Filter, PropertyId::Filter>(u8"hue-rotate(1turn) opacity(0.25)"))
         == "hue-rotate(360deg) opacity(0.25)");
-      CHECK(Serialised(Convert<css::computed::Filter>(PropertyId::Filter, u8"saturate(3) sepia(1)"))
+      CHECK(Serialised(Convert<css::computed::Filter, PropertyId::Filter>(u8"saturate(3) sepia(1)"))
             == "saturate(3) sepia(1)");
     }
 
     SECTION("reference")
     {
-      auto reference = Convert<css::computed::Filter>(PropertyId::Filter, u8"url(#a)");
+      auto reference = Convert<css::computed::Filter, PropertyId::Filter>(u8"url(#a)");
       CHECK(reference.IsReferenceFilter());
       CHECK(reference.HasReferenceFilter());
       CHECK_FALSE(
@@ -54,8 +54,8 @@ namespace krys::web::style::tests
 
     SECTION("blending")
     {
-      auto from = Convert<css::computed::Filter>(PropertyId::Filter, u8"blur(0px)");
-      auto to = Convert<css::computed::Filter>(PropertyId::Filter, u8"blur(10px) brightness(3)");
+      auto from = Convert<css::computed::Filter, PropertyId::Filter>(u8"blur(0px)");
+      auto to = Convert<css::computed::Filter, PropertyId::Filter>(u8"blur(10px) brightness(3)");
       CHECK(Blending<css::computed::Filter> {}.CanBlend(from, to, CompositeOperation::Replace));
       CHECK(Serialised(Blending<css::computed::Filter> {}.Blend(from, to, BlendingContext {0.5}))
             == "blur(5px) brightness(2)");
@@ -65,8 +65,8 @@ namespace krys::web::style::tests
 
       // Shadows blend their colours, resolved against each end's current colour.
       auto shadowFrom =
-        Convert<css::computed::Filter>(PropertyId::Filter, u8"drop-shadow(0 0 0 currentcolor)");
-      auto shadowTo = Convert<css::computed::Filter>(PropertyId::Filter, u8"drop-shadow(4px 2px 2px blue)");
+        Convert<css::computed::Filter, PropertyId::Filter>(u8"drop-shadow(0 0 0 currentcolor)");
+      auto shadowTo = Convert<css::computed::Filter, PropertyId::Filter>(u8"drop-shadow(4px 2px 2px blue)");
       BlendingContext context {0.5};
       context.FromCurrentColor = Colour::white;
       CHECK(Serialised(Blending<css::computed::Filter> {}.Blend(shadowFrom, shadowTo, context))
@@ -75,7 +75,7 @@ namespace krys::web::style::tests
 
     SECTION("backdrop-filter")
     {
-      CHECK(Serialised(Convert<css::computed::Filter>(PropertyId::BackdropFilter, u8"blur(2px)"))
+      CHECK(Serialised(Convert<css::computed::Filter, PropertyId::BackdropFilter>(u8"blur(2px)"))
             == "blur(2px)");
     }
   }

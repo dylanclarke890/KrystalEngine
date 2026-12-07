@@ -29,6 +29,11 @@
 #include "Krystal.Web/Css/Modules/Masking/Computed/PathOperationWrappers.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct ClipPath;
+}
+
 namespace krys::web::style
 {
   struct OffsetPath;
@@ -221,9 +226,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::ClipPath>
+  struct SpecifiedConversion<css::computed::ClipPath>
   {
-    KRYS_NODISCARD css::computed::ClipPath operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::ClipPath operator()(BuilderState &,
+                                                      const css::specified::ClipPath &) noexcept;
   };
 
   // MARK: - Blending

@@ -28,7 +28,6 @@
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/WillChange/Specified/WillChange.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include <algorithm>
 
 namespace krys::web::css::computed
@@ -182,20 +181,14 @@ namespace krys::web::css::computed
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::WillChange
-    CSSValueConversion<css::computed::WillChange>::operator()(BuilderState &state,
-                                                              const css::Value &value) noexcept
+  css::computed::WillChange SpecifiedConversion<css::computed::WillChange>::operator()(
+    BuilderState &state, const css::specified::WillChange &value) noexcept
   {
     // FIXME: This should also be storing <custom-ident> values that aren't valid css::PropertyIds for
     // computed value serialization.
     using Feature = css::computed::WillChangeAnimatableFeature::Feature;
-    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::WillChange>>(state, value);
-    if (!typed)
-    {
-      return css::keywords::Auto {};
-    }
     const auto *features =
-      std::get_if<css::CommaSeparatedList<css::specified::AnimateableFeature>>(&typed->Get().Value);
+      std::get_if<css::CommaSeparatedList<css::specified::AnimateableFeature>>(&value.Value);
     if (!features)
     {
       return css::keywords::Auto {};

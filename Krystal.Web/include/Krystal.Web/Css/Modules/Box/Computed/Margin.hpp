@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Box/Specified/MarginEdge.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp"
 
 namespace krys::web::css::computed
@@ -51,9 +52,10 @@ namespace krys::web::css::computed
 namespace krys::web::style
 {
   template <>
-  struct CSSValueConversion<css::computed::MarginEdge>
+  struct SpecifiedConversion<css::computed::MarginEdge>
   {
-    KRYS_NODISCARD css::computed::MarginEdge operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::MarginEdge operator()(BuilderState &,
+                                                        const css::specified::MarginEdge &) noexcept;
   };
 }
 

@@ -84,9 +84,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::ColorScheme>
+  struct SpecifiedConversion<css::computed::ColorScheme>
   {
-    KRYS_NODISCARD css::computed::ColorScheme operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::ColorScheme operator()(BuilderState &,
+                                                         const css::specified::ColorScheme &) noexcept;
   };
 
   // MARK: - Serialisation

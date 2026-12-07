@@ -26,29 +26,19 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/FillStroke/Specified/StrokeLength.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 
 namespace krys::web::style
 {
   using namespace css::literals;
 
   // MARK: - Conversion
-  css::computed::SVGStrokeDashoffset
-    CSSValueConversion<css::computed::SVGStrokeDashoffset>::operator()(BuilderState &state,
-                                                                       const css::Value &value) noexcept
+  css::computed::SVGStrokeDashoffset SpecifiedConversion<css::computed::SVGStrokeDashoffset>::operator()(
+    BuilderState &state, const css::specified::StrokeDashoffset &value) noexcept
   {
-    auto specified = css::SpecifiedFrom<css::specified::StrokeDashoffset>(value);
-    if (!specified)
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return 0_css_px;
-    }
-
     return krys::SwitchOn(
-      *specified,
+      value,
       [&](const css::specified::LengthPercentage<css::All> &length) -> css::computed::SVGStrokeDashoffset
       { return css::computed::SVGStrokeDashoffsetLength {ConvertToStyle(length, state)}; },
       // A number is in pixels.

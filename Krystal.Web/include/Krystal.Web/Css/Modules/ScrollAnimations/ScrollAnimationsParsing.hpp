@@ -37,7 +37,7 @@ namespace krys::web::css::specified
   struct ViewTimelineInsetItem;
 }
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   enum class SingleAnimationRangeType : bool;
 }

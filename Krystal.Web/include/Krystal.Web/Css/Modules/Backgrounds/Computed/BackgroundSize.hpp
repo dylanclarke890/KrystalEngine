@@ -28,6 +28,11 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp"
 
+namespace krys::web::css::specified
+{
+  struct BackgroundSize;
+}
+
 namespace krys::web::css::computed
 {
   struct BackgroundSizeLength
@@ -152,9 +157,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::BackgroundSize>
+  struct SpecifiedConversion<css::computed::BackgroundSize>
   {
-    KRYS_NODISCARD css::computed::BackgroundSize operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::BackgroundSize operator()(BuilderState &,
+                                                            const css::specified::BackgroundSize &) noexcept;
   };
 
   // MARK: - Serialization

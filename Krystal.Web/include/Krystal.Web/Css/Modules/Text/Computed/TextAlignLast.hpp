@@ -26,6 +26,11 @@
 
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct TextAlignLastKeyword;
+}
+
 namespace krys::web::css::computed
 {
   // <'text-align-last'> = auto | start | end | left | right | center | justify | match-parent
@@ -49,8 +54,9 @@ namespace krys::web::style
 
   // NOTE: Custom conversion is required to resolve `match-parent`.
   template <>
-  struct CSSValueConversion<css::computed::TextAlignLast>
+  struct SpecifiedConversion<css::computed::TextAlignLast>
   {
-    KRYS_NODISCARD css::computed::TextAlignLast operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::TextAlignLast
+      operator()(BuilderState &, const css::specified::TextAlignLastKeyword &) noexcept;
   };
 }

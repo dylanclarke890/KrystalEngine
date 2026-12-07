@@ -28,6 +28,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Shadow.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Specified/BoxShadow.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Specified/BoxShadowProperty.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumeric.hpp"
@@ -115,9 +116,10 @@ namespace krys::web::style
   };
 
   template <>
-  struct CSSValueConversion<css::computed::BoxShadows>
+  struct SpecifiedConversion<css::computed::BoxShadows>
   {
-    KRYS_NODISCARD css::computed::BoxShadows operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::BoxShadows operator()(BuilderState &,
+                                                        const css::specified::BoxShadowProperty &) noexcept;
   };
 
   // MARK: - Serialization

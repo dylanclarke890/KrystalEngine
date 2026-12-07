@@ -27,6 +27,11 @@
 
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 
+namespace krys::web::css::specified
+{
+  struct BorderImageOutset;
+}
+
 namespace krys::web::css::computed
 {
   // <border-image-outset-value> = <length [0,∞]> | <number [0,∞]>
@@ -143,9 +148,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::BorderImageOutset>
+  struct SpecifiedConversion<css::computed::BorderImageOutset>
   {
-    KRYS_NODISCARD css::computed::BorderImageOutset operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::BorderImageOutset
+      operator()(BuilderState &, const css::specified::BorderImageOutset &) noexcept;
   };
 
   // MARK: - Blending

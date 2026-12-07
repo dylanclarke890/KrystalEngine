@@ -7,14 +7,14 @@
 #include "Krystal.Web/Css/Modules/Sizing/Computed/MaximumSize.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/MinimumSize.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
 
 namespace krys::web::style::tests
 {
@@ -25,29 +25,29 @@ namespace krys::web::style::tests
   {
     SECTION("Preferred sizes")
     {
-      CHECK(Convert<css::computed::PreferredSize>(PropertyId::Width, u8"auto").IsAuto());
-      CHECK(Convert<css::computed::PreferredSize>(PropertyId::Width, u8"min-content").IsMinContent());
-      CHECK(Convert<css::computed::PreferredSize>(PropertyId::Width, u8"fit-content").IsFitContent());
-      CHECK(Convert<css::computed::PreferredSize>(PropertyId::Width, u8"10px")
+      CHECK(Convert<css::computed::PreferredSize, PropertyId::Width>(u8"auto").IsAuto());
+      CHECK(Convert<css::computed::PreferredSize, PropertyId::Width>(u8"min-content").IsMinContent());
+      CHECK(Convert<css::computed::PreferredSize, PropertyId::Width>(u8"fit-content").IsFitContent());
+      CHECK(Convert<css::computed::PreferredSize, PropertyId::Width>(u8"10px")
             == css::computed::PreferredSize {10_css_px});
-      CHECK(Convert<css::computed::PreferredSize>(PropertyId::Height, u8"50%")
+      CHECK(Convert<css::computed::PreferredSize, PropertyId::Height>(u8"50%")
             == css::computed::PreferredSize {50_css_percentage});
-      CHECK(Serialised(Convert<css::computed::PreferredSize>(PropertyId::Width, u8"max-content"))
+      CHECK(Serialised(Convert<css::computed::PreferredSize, PropertyId::Width>(u8"max-content"))
             == "max-content");
     }
 
     SECTION("Minimum and maximum sizes")
     {
-      CHECK(Convert<css::computed::MinimumSize>(PropertyId::MinWidth, u8"auto").IsAuto());
-      CHECK(Convert<css::computed::MinimumSize>(PropertyId::MinWidth, u8"1px")
+      CHECK(Convert<css::computed::MinimumSize, PropertyId::MinWidth>(u8"auto").IsAuto());
+      CHECK(Convert<css::computed::MinimumSize, PropertyId::MinWidth>(u8"1px")
             == css::computed::MinimumSize {1_css_px});
-      CHECK(Convert<css::computed::MaximumSize>(PropertyId::MaxWidth, u8"none").IsNone());
-      CHECK(Convert<css::computed::MaximumSize>(PropertyId::MaxHeight, u8"max-content").IsMaxContent());
+      CHECK(Convert<css::computed::MaximumSize, PropertyId::MaxWidth>(u8"none").IsNone());
+      CHECK(Convert<css::computed::MaximumSize, PropertyId::MaxHeight>(u8"max-content").IsMaxContent());
     }
 
     SECTION("Conversions between the size types")
     {
-      auto size = Convert<css::computed::PreferredSize>(PropertyId::Width, u8"20px");
+      auto size = Convert<css::computed::PreferredSize, PropertyId::Width>(u8"20px");
       CHECK(size.AsMinimumSize() == css::computed::MinimumSize {20_css_px});
       CHECK(size.AsFlexBasis() == css::computed::FlexBasis {20_css_px});
       CHECK(css::computed::PreferredSize {css::keywords::Auto {}}.AsMinimumSize().IsAuto());
@@ -56,20 +56,20 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Style AspectRatio", "[Style][Values][Sizing]")
   {
-    CHECK(Convert<css::computed::AspectRatio>(PropertyId::AspectRatio, u8"auto").IsAuto());
+    CHECK(Convert<css::computed::AspectRatio, PropertyId::AspectRatio>(u8"auto").IsAuto());
 
-    auto ratio = Convert<css::computed::AspectRatio>(PropertyId::AspectRatio, u8"16 / 9");
+    auto ratio = Convert<css::computed::AspectRatio, PropertyId::AspectRatio>(u8"16 / 9");
     REQUIRE(ratio.IsRatio());
     CHECK(ratio.Width() == 16);
     CHECK(ratio.Height() == 9);
     CHECK(Serialised(ratio) == "16 / 9");
 
-    auto autoAndRatio = Convert<css::computed::AspectRatio>(PropertyId::AspectRatio, u8"auto 2 / 1");
+    auto autoAndRatio = Convert<css::computed::AspectRatio, PropertyId::AspectRatio>(u8"auto 2 / 1");
     CHECK(autoAndRatio.IsAutoAndRatio());
     CHECK(autoAndRatio.HasRatio());
     CHECK(Serialised(autoAndRatio) == "auto 2 / 1");
 
-    CHECK(Convert<css::computed::AspectRatio>(PropertyId::AspectRatio, u8"0 / 1").IsAutoZero());
+    CHECK(Convert<css::computed::AspectRatio, PropertyId::AspectRatio>(u8"0 / 1").IsAutoZero());
     CHECK_FALSE(IsInvalid());
 
     SECTION("Blending interpolates the logical ratio")
@@ -100,21 +100,21 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Style ContainIntrinsicSize", "[Style][Values][Sizing]")
   {
-    CHECK(Convert<css::computed::ContainIntrinsicSize>(PropertyId::ContainIntrinsicWidth, u8"none").IsNone());
+    CHECK(Convert<css::computed::ContainIntrinsicSize, PropertyId::ContainIntrinsicWidth>(u8"none").IsNone());
 
-    auto length = Convert<css::computed::ContainIntrinsicSize>(PropertyId::ContainIntrinsicWidth, u8"10px");
+    auto length = Convert<css::computed::ContainIntrinsicSize, PropertyId::ContainIntrinsicWidth>(u8"10px");
     CHECK(length.HasLength());
     CHECK(length.TryLength() == css::computed::ContainIntrinsicSize::Length {10});
     CHECK(Serialised(length) == "10px");
 
     auto autoLength =
-      Convert<css::computed::ContainIntrinsicSize>(PropertyId::ContainIntrinsicWidth, u8"auto 20px");
+      Convert<css::computed::ContainIntrinsicSize, PropertyId::ContainIntrinsicWidth>(u8"auto 20px");
     CHECK(autoLength.HasAuto());
     CHECK(autoLength.HasLength());
     CHECK(Serialised(autoLength) == "auto 20px");
 
     auto autoNone =
-      Convert<css::computed::ContainIntrinsicSize>(PropertyId::ContainIntrinsicWidth, u8"auto none");
+      Convert<css::computed::ContainIntrinsicSize, PropertyId::ContainIntrinsicWidth>(u8"auto none");
     CHECK(autoNone.IsAutoAndNone());
     CHECK(Serialised(autoNone) == "auto none");
     CHECK(length.AddingAuto()
@@ -131,7 +131,7 @@ namespace krys::web::style::tests
   {
     using css::computed::BoxSizing;
 
-    CHECK(Convert<BoxSizing>(PropertyId::BoxSizing, u8"border-box") == BoxSizing::BorderBox);
+    CHECK(Convert<BoxSizing, PropertyId::BoxSizing>(u8"border-box") == BoxSizing::BorderBox);
     CHECK(FromValueId<BoxSizing>(ToValueId(BoxSizing::ContentBox)) == BoxSizing::ContentBox);
     CHECK(Serialised(BoxSizing::BorderBox) == "border-box");
   }

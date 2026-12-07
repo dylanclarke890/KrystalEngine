@@ -80,9 +80,9 @@ namespace krys::web::style
   };
 
   template <>
-  struct CSSValueConversion<css::computed::Url>
+  struct SpecifiedConversion<css::computed::Url>
   {
-    KRYS_NODISCARD css::computed::Url operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::Url operator()(BuilderState &, const css::specified::Url &) noexcept;
   };
 }
 

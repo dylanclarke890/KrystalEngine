@@ -6,9 +6,9 @@
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
-#include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
+#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
 namespace krys::web::style::tests
 {
@@ -29,9 +29,9 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Style shape-outside", "[Style][Values][Shapes]")
   {
-    CHECK(Convert<css::computed::ShapeOutside>(PropertyId::ShapeOutside, u8"none").IsNone());
+    CHECK(Convert<css::computed::ShapeOutside, PropertyId::ShapeOutside>(u8"none").IsNone());
 
-    auto box = Convert<css::computed::ShapeOutside>(PropertyId::ShapeOutside, u8"margin-box");
+    auto box = Convert<css::computed::ShapeOutside, PropertyId::ShapeOutside>(u8"margin-box");
     CHECK(Serialised(box) == "margin-box");
     CHECK(box.GetShape() == nullptr);
     CHECK(box.EffectiveCSSBox() == CSSBoxType::MarginBox);
@@ -41,16 +41,16 @@ namespace krys::web::style::tests
       for (utf8_stringview specified : {u8"none", u8"margin-box", u8"circle(50px at 50px 100px)",
                                         u8"circle(50px at 50px 100px) content-box"})
       {
-        auto computed = Convert<css::computed::ShapeOutside>(PropertyId::ShapeOutside, specified);
+        auto computed = Convert<css::computed::ShapeOutside, PropertyId::ShapeOutside>(specified);
         auto text = Serialise(css::DefaultSerialisationContext(), Style, computed);
-        CHECK(Convert<css::computed::ShapeOutside>(PropertyId::ShapeOutside, text) == computed);
+        CHECK(Convert<css::computed::ShapeOutside, PropertyId::ShapeOutside>(text) == computed);
       }
     }
 
     SECTION("circle")
     {
-      auto circle = Convert<css::computed::ShapeOutside>(PropertyId::ShapeOutside,
-                                                         u8"circle(50px at 50px 100px) content-box");
+      auto circle = Convert<css::computed::ShapeOutside, PropertyId::ShapeOutside>(
+        u8"circle(50px at 50px 100px) content-box");
       CHECK(Serialised(circle) == "circle(50px at 50px 100px) content-box");
       CHECK(circle.EffectiveCSSBox() == CSSBoxType::ContentBox);
       CHECK(ShapePath(circle).BoundingRect() == RectF {0, 50, 100, 100});
@@ -59,56 +59,56 @@ namespace krys::web::style::tests
     SECTION("ellipse")
     {
       auto ellipse =
-        Convert<css::computed::ShapeOutside>(PropertyId::ShapeOutside, u8"ellipse(50% 25% at center)");
+        Convert<css::computed::ShapeOutside, PropertyId::ShapeOutside>(u8"ellipse(50% 25% at center)");
       CHECK(Serialised(ellipse) == "ellipse(50% 25% at 50% 50%)");
       CHECK(ShapePath(ellipse).BoundingRect() == RectF {0, 50, 100, 100});
     }
 
     SECTION("inset and its aliases")
     {
-      auto inset = Convert<css::computed::ShapeOutside>(PropertyId::ShapeOutside, u8"inset(10px 20px)");
+      auto inset = Convert<css::computed::ShapeOutside, PropertyId::ShapeOutside>(u8"inset(10px 20px)");
       CHECK(Serialised(inset) == "inset(10px 20px)");
       CHECK(ShapePath(inset).BoundingRect() == RectF {20, 10, 60, 180});
 
       // rect() and xywh() become insets.
       auto rect =
-        Convert<css::computed::ShapeOutside>(PropertyId::ShapeOutside, u8"rect(10px 80px 190px 20px)");
+        Convert<css::computed::ShapeOutside, PropertyId::ShapeOutside>(u8"rect(10px 80px 190px 20px)");
       CHECK(ShapePath(rect).BoundingRect() == RectF {20, 10, 60, 180});
       auto xywh =
-        Convert<css::computed::ShapeOutside>(PropertyId::ShapeOutside, u8"xywh(20px 10px 60px 180px)");
+        Convert<css::computed::ShapeOutside, PropertyId::ShapeOutside>(u8"xywh(20px 10px 60px 180px)");
       CHECK(ShapePath(xywh).BoundingRect() == RectF {20, 10, 60, 180});
     }
 
     SECTION("polygon")
     {
-      auto polygon = Convert<css::computed::ShapeOutside>(PropertyId::ShapeOutside,
-                                                          u8"polygon(evenodd, 0 0, 100% 0, 0 100%)");
+      auto polygon = Convert<css::computed::ShapeOutside, PropertyId::ShapeOutside>(
+        u8"polygon(evenodd, 0 0, 100% 0, 0 100%)");
       CHECK(Serialised(polygon) == "polygon(evenodd, 0px 0px, 100% 0px, 0px 100%)");
       CHECK(ShapePath(polygon).BoundingRect() == RectF {0, 0, 100, 200});
       CHECK(ComputeWindRule(*polygon.GetShape()) == WindRule::EvenOdd);
 
       auto nonzero =
-        Convert<css::computed::ShapeOutside>(PropertyId::ShapeOutside, u8"polygon(0 0, 10px 0, 0 10px)");
+        Convert<css::computed::ShapeOutside, PropertyId::ShapeOutside>(u8"polygon(0 0, 10px 0, 0 10px)");
       CHECK(ComputeWindRule(*nonzero.GetShape()) == WindRule::NonZero);
     }
 
     SECTION("shape()")
     {
-      auto shape = Convert<css::computed::ShapeOutside>(
-        PropertyId::ShapeOutside, u8"shape(from 10px 10px, line to 50px 10px, vline by 30px, close)");
+      auto shape = Convert<css::computed::ShapeOutside, PropertyId::ShapeOutside>(
+        u8"shape(from 10px 10px, line to 50px 10px, vline by 30px, close)");
       CHECK(ShapePath(shape).BoundingRect() == RectF {10, 10, 40, 30});
     }
 
     SECTION("blending")
     {
-      auto from = Convert<css::computed::ShapeOutside>(PropertyId::ShapeOutside, u8"circle(10px at 0px 0px)");
-      auto to = Convert<css::computed::ShapeOutside>(PropertyId::ShapeOutside, u8"circle(30px at 20px 40px)");
+      auto from = Convert<css::computed::ShapeOutside, PropertyId::ShapeOutside>(u8"circle(10px at 0px 0px)");
+      auto to = Convert<css::computed::ShapeOutside, PropertyId::ShapeOutside>(u8"circle(30px at 20px 40px)");
       CHECK(Blending<css::computed::ShapeOutside> {}.CanBlend(from, to));
       CHECK(Serialised(Blending<css::computed::ShapeOutside> {}.Blend(from, to, BlendingContext {0.5}))
             == "circle(20px at 10px 20px)");
 
       // Different shape kinds don't blend.
-      auto inset = Convert<css::computed::ShapeOutside>(PropertyId::ShapeOutside, u8"inset(10px)");
+      auto inset = Convert<css::computed::ShapeOutside, PropertyId::ShapeOutside>(u8"inset(10px)");
       CHECK_FALSE(Blending<css::computed::ShapeOutside> {}.CanBlend(from, inset));
     }
   }

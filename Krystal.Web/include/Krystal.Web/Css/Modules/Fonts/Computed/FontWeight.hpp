@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontWeight.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelectionAlgorithm.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
@@ -101,9 +102,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::FontWeight>
+  struct SpecifiedConversion<css::computed::FontWeight>
   {
-    KRYS_NODISCARD css::computed::FontWeight operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::FontWeight operator()(BuilderState &,
+                                                        const css::specified::FontWeight &) noexcept;
   };
 
   // MARK: - Blending

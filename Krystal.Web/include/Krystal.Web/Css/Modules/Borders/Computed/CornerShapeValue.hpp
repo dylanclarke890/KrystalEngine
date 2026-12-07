@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Borders/Specified/CornerShapeValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 
 namespace krys::web::css
@@ -119,9 +120,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::CornerShapeValue>
+  struct SpecifiedConversion<css::computed::CornerShapeValue>
   {
-    KRYS_NODISCARD css::computed::CornerShapeValue operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::CornerShapeValue
+      operator()(BuilderState &, const css::specified::CornerShapeValue &) noexcept;
   };
 
   // MARK: - Blending

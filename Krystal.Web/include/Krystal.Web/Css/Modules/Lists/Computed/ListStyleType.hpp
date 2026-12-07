@@ -29,6 +29,11 @@
 #include "Krystal.Web/Css/Modules/CounterStyles/Computed/CounterStyle.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct ListStyleType;
+}
+
 namespace krys::web::css::computed
 {
   // <'list-style-type'> = <counter-style> | <string> | none
@@ -148,9 +153,10 @@ namespace krys::web::css::computed
 namespace krys::web::style
 {
   template <>
-  struct CSSValueConversion<css::computed::ListStyleType>
+  struct SpecifiedConversion<css::computed::ListStyleType>
   {
-    KRYS_NODISCARD css::computed::ListStyleType operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::ListStyleType operator()(BuilderState &,
+                                                           const css::specified::ListStyleType &) noexcept;
   };
 }
 

@@ -28,6 +28,11 @@
 #include "Krystal.Web/Style/Values/Types.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 
+namespace krys::web::css::specified
+{
+  struct FontVariantEastAsian;
+}
+
 namespace krys::web::css::computed
 {
   // <'font-variant-east-asian'> = normal | [ <east-asian-variant-values> || <east-asian-width-values> ||
@@ -123,10 +128,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::FontVariantEastAsian>
+  struct SpecifiedConversion<css::computed::FontVariantEastAsian>
   {
-    KRYS_NODISCARD css::computed::FontVariantEastAsian operator()(BuilderState &,
-                                                                  const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::FontVariantEastAsian
+      operator()(BuilderState &, const css::specified::FontVariantEastAsian &) noexcept;
   };
 }
 

@@ -27,13 +27,11 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/FillStroke/Specified/StrokeLength.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
+#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 #include <ranges>
 
 namespace krys::web::style
@@ -56,42 +54,18 @@ namespace krys::web::style
       });
   }
 
-  css::computed::SVGStrokeDasharrayValue
-    CSSValueConversion<css::computed::SVGStrokeDasharrayValue>::operator()(BuilderState &state,
-                                                                           const css::Value &value) noexcept
+  css::computed::SVGStrokeDasharray SpecifiedConversion<css::computed::SVGStrokeDasharray>::operator()(
+    BuilderState &state, const css::specified::StrokeDasharray &value) noexcept
   {
-    auto specified = css::SpecifiedFrom<css::specified::StrokeWidth>(value);
-    if (!specified)
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return 0_css_px;
-    }
-
-    return ConvertDash(state, *specified);
-  }
-
-  css::computed::SVGStrokeDasharray
-    CSSValueConversion<css::computed::SVGStrokeDasharray>::operator()(BuilderState &state,
-                                                                      const css::Value &value) noexcept
-  {
-    if (const auto *typed = DynamicDowncast<css::TypedValue<css::specified::StrokeDasharray>>(value))
-    {
-      using Dashes = css::CommaSeparatedList<css::specified::StrokeLength<css::NonNegative>>;
-      if (const auto *dashes = std::get_if<Dashes>(&typed->Get()))
-      {
-        return css::computed::SVGStrokeDasharrayList {
-          std::from_range,
-          dashes->Value | std::views::transform([&](const auto &dash) { return ConvertDash(state, dash); })};
-      }
-      return css::keywords::None {};
-    }
-
-    // Computed values are still made as lists.
-    if (value.ValueId() == css::ValueId::None)
+    using Dashes = css::CommaSeparatedList<css::specified::StrokeLength<css::NonNegative>>;
+    const auto *dashes = std::get_if<Dashes>(&value);
+    if (!dashes)
     {
       return css::keywords::None {};
     }
-    return ConvertCSSValueToStyle<css::computed::SVGStrokeDasharrayList>(state, value);
+    return css::computed::SVGStrokeDasharrayList {
+      std::from_range,
+      dashes->Value | std::views::transform([&](const auto &dash) { return ConvertDash(state, dash); })};
   }
 
   // MARK: - Blending

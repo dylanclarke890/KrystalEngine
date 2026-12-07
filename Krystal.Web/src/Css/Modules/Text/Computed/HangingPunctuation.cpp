@@ -26,22 +26,15 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Text/Specified/HangingPunctuation.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
-  css::computed::HangingPunctuation
-    CSSValueConversion<css::computed::HangingPunctuation>::operator()(BuilderState &state,
-                                                                      const css::Value &value) noexcept
+  css::computed::HangingPunctuation SpecifiedConversion<css::computed::HangingPunctuation>::operator()(
+    BuilderState &, const css::specified::HangingPunctuation &value) noexcept
   {
     using css::computed::HangingPunctuationValue;
-    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::HangingPunctuation>>(state, value);
-    if (!typed)
-    {
-      return css::keywords::None {};
-    }
     return krys::SwitchOn(
-      typed->Get().Value,
+      value.Value,
       [](css::keywords::None) -> css::computed::HangingPunctuation { return css::keywords::None {}; },
       [](const css::specified::HangingPunctuationKeywords &combination) -> css::computed::HangingPunctuation
       {

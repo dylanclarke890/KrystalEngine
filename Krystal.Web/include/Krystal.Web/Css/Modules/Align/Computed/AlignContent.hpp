@@ -30,6 +30,11 @@
 #include "Krystal.Web/Rendering/Style/StyleContentAlignmentData.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct AlignContent;
+}
+
 namespace krys::web::css::computed
 {
   // <'align-content'> = normal | <baseline-position> | <content-distribution> | <overflow-position>?
@@ -319,9 +324,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::AlignContent>
+  struct SpecifiedConversion<css::computed::AlignContent>
   {
-    KRYS_NODISCARD css::computed::AlignContent operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::AlignContent operator()(BuilderState &,
+                                                          const css::specified::AlignContent &) noexcept;
   };
 }
 

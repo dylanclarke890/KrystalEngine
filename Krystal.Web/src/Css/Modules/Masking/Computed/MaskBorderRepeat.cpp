@@ -28,16 +28,14 @@
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderImageRepeat.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::MaskBorderRepeat
-    CSSValueConversion<css::computed::MaskBorderRepeat>::operator()(BuilderState &,
-                                                                    const css::Value &value) noexcept
+  css::computed::MaskBorderRepeat SpecifiedConversion<css::computed::MaskBorderRepeat>::operator()(
+    BuilderState &, const css::specified::BorderImageRepeat &repeat) noexcept
   {
-    auto &repeat = Downcast<css::TypedValue<css::specified::BorderImageRepeat>>(value).Get();
     auto convert = [](const css::specified::BorderImageRepeatRule &rule)
     {
       return krys::SwitchOn(

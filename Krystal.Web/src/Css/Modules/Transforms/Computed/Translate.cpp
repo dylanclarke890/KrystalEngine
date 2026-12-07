@@ -27,13 +27,11 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/Specified/Translate.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Values/ValueIdMappings.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::css::computed
 {
@@ -62,16 +60,9 @@ namespace krys::web::style
 
   // MARK: - Conversion
   css::computed::Translate
-    CSSValueConversion<css::computed::Translate>::operator()(BuilderState &state,
-                                                             const css::Value &value) noexcept
+    SpecifiedConversion<css::computed::Translate>::operator()(BuilderState &state,
+                                                              const css::specified::Translate &value) noexcept
   {
-    auto translate = css::SpecifiedFrom<css::specified::Translate>(value);
-    if (!translate)
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::None {};
-    }
-
     using css::computed::Translate;
     using css::computed::TranslateLengthPercentage;
     using LengthPercentage = css::specified::LengthPercentage<>;
@@ -87,7 +78,7 @@ namespace krys::web::style
       return TranslateLengthPercentage {ConvertToStyle(length, state)};
     };
     return krys::SwitchOn(
-      *translate, [](css::keywords::None keyword) -> Translate { return keyword; },
+      value, [](css::keywords::None keyword) -> Translate { return keyword; },
       [&](const LengthPercentage &x) { return translation(toStyle(x), 0_css_px, 0_css_px, Type::Translate); },
       [&](const css::SpaceSeparatedTuple<LengthPercentage, LengthPercentage> &lengths)
       { return translation(toStyle(get<0>(lengths)), toStyle(get<1>(lengths)), 0_css_px, Type::Translate); },

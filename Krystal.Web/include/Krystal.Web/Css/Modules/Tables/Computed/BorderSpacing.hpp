@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Tables/Specified/BorderSpacing.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/PrimitiveNumeric.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
 
@@ -44,8 +45,9 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::BorderSpacing>
+  struct SpecifiedConversion<css::computed::BorderSpacing>
   {
-    KRYS_NODISCARD css::computed::BorderSpacing operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::BorderSpacing operator()(BuilderState &,
+                                                           const css::specified::BorderSpacing &) noexcept;
   };
 }

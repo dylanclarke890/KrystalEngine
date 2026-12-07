@@ -4,7 +4,6 @@
 #include "Krystal.Web/Css/Modules/Align/Computed/LegacyPosition.hpp"
 #include "Krystal.Web/Css/Modules/Align/Computed/OverflowPosition.hpp"
 #include "Krystal.Web/Css/Modules/Align/Specified/Alignment.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
@@ -23,10 +22,9 @@ namespace krys::web::style
     constexpr inline bool IsSpaceSeparatedTuple<css::SpaceSeparatedTuple<Ts...>> = true;
   }
 
-  /// @brief The computed alignment @p value specifies, its position passed through @p resolvePosition (which
-  /// flips self positions for position-try fallbacks).
-  template <typename Computed, typename Specified, typename F>
-  KRYS_NODISCARD Computed ComputedAlignment(const Specified &value, F &&resolvePosition) noexcept
+  /// @brief The computed alignment @p value specifies.
+  template <typename Computed, typename Specified>
+  KRYS_NODISCARD Computed ComputedAlignment(const Specified &value) noexcept
   {
     return krys::SwitchOn(value.Value,
                           [&](const auto &alternative) -> Computed
@@ -48,8 +46,7 @@ namespace krys::web::style
                             }
                             else if constexpr (detail::IsPositionWithOverflow<A>)
                             {
-                              auto position = resolvePosition(alternative.Position);
-                              return krys::SwitchOn(position, [&](auto keyword) -> Computed
+                              return krys::SwitchOn(alternative.Position, [&](auto keyword) -> Computed
                                                     { return {keyword, alternative.Overflow}; });
                             }
                             else if constexpr (css::IsKeywordVariant<A>)
@@ -62,48 +59,6 @@ namespace krys::web::style
                               return alternative;
                             }
                           });
-  }
-
-  /// @brief The computed alignment @p value is, or @p fallback when it isn't the typed value.
-  template <typename Computed, typename Specified, typename F>
-  KRYS_NODISCARD Computed ConvertAlignment(BuilderState &state, const css::Value &value, Computed fallback,
-                                           F &&resolvePosition) noexcept
-  {
-    const auto *typed = RequiredDowncast<css::TypedValue<Specified>>(state, value);
-    if (!typed)
-    {
-      return fallback;
-    }
-    return ComputedAlignment<Computed>(typed->Get(), std::forward<F>(resolvePosition));
-  }
-
-  /// @brief @p value as the other self-alignment's specified value (position-try's `flip-start` applies
-  /// `justify-self` to `align-self` and back), its position through @p flip; null when that position has no
-  /// counterpart.
-  template <typename To, typename From, typename F>
-  KRYS_NODISCARD Maybe<To> RetypedSelfAlignment(const From &value, F &&flip) noexcept
-  {
-    using Positioned = typename To::Positioned;
-    using Position = typename Positioned::PositionType;
-    return krys::SwitchOn(
-      value.Value,
-      [&](const auto &alternative) -> Maybe<To>
-      {
-        using A = remove_cvref_t<decltype(alternative)>;
-        if constexpr (detail::IsPositionWithOverflow<A>)
-        {
-          auto position = css::KeywordAlternative<Position>(flip(css::KeywordOf(alternative.Position)));
-          if (!position)
-          {
-            return null;
-          }
-          return To {Positioned {.Overflow = alternative.Overflow, .Position = *position}};
-        }
-        else
-        {
-          return To {alternative};
-        }
-      });
   }
 
   /// @brief The specified value of the computed alignment @p value.

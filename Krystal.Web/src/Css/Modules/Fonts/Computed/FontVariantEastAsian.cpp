@@ -28,23 +28,16 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/Specified/FontVariantEastAsian.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::FontVariantEastAsian
-    CSSValueConversion<css::computed::FontVariantEastAsian>::operator()(BuilderState &state,
-                                                                        const css::Value &value) noexcept
+  css::computed::FontVariantEastAsian SpecifiedConversion<css::computed::FontVariantEastAsian>::operator()(
+    BuilderState &, const css::specified::FontVariantEastAsian &value) noexcept
   {
     using Computed = css::computed::FontVariantEastAsian;
-    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::FontVariantEastAsian>>(state, value);
-    if (!typed)
-    {
-      return css::keywords::Normal {};
-    }
     return krys::SwitchOn(
-      typed->Get().Value, [](css::keywords::Normal) -> Computed { return css::keywords::Normal {}; },
+      value.Value, [](css::keywords::Normal) -> Computed { return css::keywords::Normal {}; },
       [](const css::specified::FontVariantEastAsianKeywords &eastAsian) -> Computed
       {
         auto variant = FontVariantEastAsianVariant::Normal;

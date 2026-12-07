@@ -10,9 +10,9 @@
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
-#include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
+#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
 namespace krys::web::style::tests
 {
@@ -20,26 +20,26 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Style clip", "[Style][Values][Masking]")
   {
-    CHECK(Convert<css::computed::Clip>(PropertyId::Clip, u8"auto").IsAuto());
+    CHECK(Convert<css::computed::Clip, PropertyId::Clip>(u8"auto").IsAuto());
 
-    auto rect = Convert<css::computed::Clip>(PropertyId::Clip, u8"rect(1px, auto, 3px, 4px)");
+    auto rect = Convert<css::computed::Clip, PropertyId::Clip>(u8"rect(1px, auto, 3px, 4px)");
     REQUIRE(rect.IsRect());
     CHECK(Serialised(rect) == "rect(1px, auto, 3px, 4px)");
 
     // A rect whose edges are all `auto` is `auto`.
-    CHECK(Serialised(Convert<css::computed::Clip>(PropertyId::Clip, u8"rect(auto, auto, auto, auto)"))
+    CHECK(Serialised(Convert<css::computed::Clip, PropertyId::Clip>(u8"rect(auto, auto, auto, auto)"))
           == "auto");
 
     SECTION("blending")
     {
-      auto from = Convert<css::computed::Clip>(PropertyId::Clip, u8"rect(0px, 10px, 20px, 0px)");
-      auto to = Convert<css::computed::Clip>(PropertyId::Clip, u8"rect(10px, 30px, 40px, 20px)");
+      auto from = Convert<css::computed::Clip, PropertyId::Clip>(u8"rect(0px, 10px, 20px, 0px)");
+      auto to = Convert<css::computed::Clip, PropertyId::Clip>(u8"rect(10px, 30px, 40px, 20px)");
       CHECK(Blending<css::computed::Clip> {}.CanBlend(from, to));
       CHECK(Serialised(Blending<css::computed::Clip> {}.Blend(from, to, BlendingContext {0.5}))
             == "rect(5px, 20px, 30px, 10px)");
 
       // An `auto` edge on one side blends discretely.
-      auto withAuto = Convert<css::computed::Clip>(PropertyId::Clip, u8"rect(auto, 30px, 40px, 20px)");
+      auto withAuto = Convert<css::computed::Clip, PropertyId::Clip>(u8"rect(auto, 30px, 40px, 20px)");
       CHECK_FALSE(Blending<css::computed::Clip> {}.CanBlend(from, withAuto));
       CHECK(Blending<css::computed::Clip> {}.RequiresInterpolationForAccumulativeIteration(from, withAuto)
             == false);
@@ -50,27 +50,27 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Style clip-path", "[Style][Values][Masking]")
   {
-    CHECK(Convert<css::computed::ClipPath>(PropertyId::ClipPath, u8"none").IsNone());
+    CHECK(Convert<css::computed::ClipPath, PropertyId::ClipPath>(u8"none").IsNone());
 
     SECTION("The text of the computed value parses into the same value")
     {
       for (utf8_stringview specified : {u8"none", u8"url(#a)", u8"padding-box", u8"circle(10px)",
                                         u8"circle(10px) content-box", u8"inset(1px) view-box"})
       {
-        auto computed = Convert<css::computed::ClipPath>(PropertyId::ClipPath, specified);
+        auto computed = Convert<css::computed::ClipPath, PropertyId::ClipPath>(specified);
         auto text = Serialise(css::DefaultSerialisationContext(), Style, computed);
-        CHECK(Convert<css::computed::ClipPath>(PropertyId::ClipPath, text) == computed);
+        CHECK(Convert<css::computed::ClipPath, PropertyId::ClipPath>(text) == computed);
       }
     }
 
-    auto box = Convert<css::computed::ClipPath>(PropertyId::ClipPath, u8"padding-box");
+    auto box = Convert<css::computed::ClipPath, PropertyId::ClipPath>(u8"padding-box");
     CHECK(box.IsBox());
     CHECK(Serialised(box) == "padding-box");
     REQUIRE(box.TryBox());
     CHECK(box.TryBox()->ReferenceBox() == CSSBoxType::PaddingBox);
 
     auto shape =
-      Convert<css::computed::ClipPath>(PropertyId::ClipPath, u8"circle(10px at 20px 30px) content-box");
+      Convert<css::computed::ClipPath, PropertyId::ClipPath>(u8"circle(10px at 20px 30px) content-box");
     REQUIRE(shape.IsBasicShape());
     CHECK(Serialised(shape) == "circle(10px at 20px 30px) content-box");
     CHECK(shape.HoldsAlternative<css::computed::BasicShapePath>());
@@ -82,13 +82,13 @@ namespace krys::web::style::tests
     CHECK(path->BoundingRect() == RectF {10, 20, 20, 20});
 
     // `path()` is allowed here, unlike `shape-outside`.
-    auto svgPath = Convert<css::computed::ClipPath>(PropertyId::ClipPath, u8"path('M 10 10 h 30 v 40 Z')");
+    auto svgPath = Convert<css::computed::ClipPath, PropertyId::ClipPath>(u8"path('M 10 10 h 30 v 40 Z')");
     REQUIRE(svgPath.IsBasicShape());
     CHECK(Serialised(svgPath) == "path(\"M 10 10 h 30 v 40 Z\")");
     CHECK(TryPath(svgPath, TransformOperationData {RectF {0, 0, 100, 100}}).value().BoundingRect()
           == RectF {10, 10, 30, 40});
 
-    auto reference = Convert<css::computed::ClipPath>(PropertyId::ClipPath, u8"url(#clip)");
+    auto reference = Convert<css::computed::ClipPath, PropertyId::ClipPath>(u8"url(#clip)");
     REQUIRE(reference.IsReference());
     CHECK(reference.TryReference().value().Fragment().View() == u8"clip");
     // Without SVG geometry the reference has no path yet.
@@ -97,14 +97,14 @@ namespace krys::web::style::tests
     // Copies share the operation; equality compares the operations.
     auto copy = shape;
     CHECK(copy == shape);
-    CHECK(Convert<css::computed::ClipPath>(PropertyId::ClipPath, u8"circle(10px at 20px 30px) content-box")
+    CHECK(Convert<css::computed::ClipPath, PropertyId::ClipPath>(u8"circle(10px at 20px 30px) content-box")
           == shape);
     CHECK_FALSE(shape == box);
 
     SECTION("blending")
     {
-      auto from = Convert<css::computed::ClipPath>(PropertyId::ClipPath, u8"inset(0px)");
-      auto to = Convert<css::computed::ClipPath>(PropertyId::ClipPath, u8"inset(20px)");
+      auto from = Convert<css::computed::ClipPath, PropertyId::ClipPath>(u8"inset(0px)");
+      auto to = Convert<css::computed::ClipPath, PropertyId::ClipPath>(u8"inset(20px)");
       CHECK(Blending<css::computed::ClipPath> {}.CanBlend(from, to));
       CHECK(Serialised(Blending<css::computed::ClipPath> {}.Blend(from, to, BlendingContext {0.5}))
             == "inset(10px)");
@@ -124,24 +124,24 @@ namespace krys::web::style::tests
     CHECK(Serialised(initial.Repeat) == "stretch");
     CHECK(Serialised(initial) == "none");
 
-    CHECK(Serialised(Convert<css::computed::MaskBorderSlice>(PropertyId::MaskBorderSlice, u8"10 20% fill"))
+    CHECK(Serialised(Convert<css::computed::MaskBorderSlice, PropertyId::MaskBorderSlice>(u8"10 20% fill"))
           == "10 20% fill");
-    CHECK(Serialised(Convert<css::computed::MaskBorderWidth>(PropertyId::MaskBorderWidth, u8"1px 2"))
+    CHECK(Serialised(Convert<css::computed::MaskBorderWidth, PropertyId::MaskBorderWidth>(u8"1px 2"))
           == "1px 2");
-    CHECK(Serialised(Convert<css::computed::MaskBorderOutset>(PropertyId::MaskBorderOutset, u8"1px 2"))
+    CHECK(Serialised(Convert<css::computed::MaskBorderOutset, PropertyId::MaskBorderOutset>(u8"1px 2"))
           == "1px 2");
-    CHECK(Serialised(Convert<css::computed::MaskBorderRepeat>(PropertyId::MaskBorderRepeat, u8"round space"))
+    CHECK(Serialised(Convert<css::computed::MaskBorderRepeat, PropertyId::MaskBorderRepeat>(u8"round space"))
           == "round space");
 
-    auto slice = Convert<css::computed::MaskBorderSlice>(PropertyId::MaskBorderSlice, u8"10");
+    auto slice = Convert<css::computed::MaskBorderSlice, PropertyId::MaskBorderSlice>(u8"10");
     CHECK(Serialised(slice) == "10");
-    auto width = Convert<css::computed::MaskBorderWidth>(PropertyId::MaskBorderWidth, u8"auto");
+    auto width = Convert<css::computed::MaskBorderWidth, PropertyId::MaskBorderWidth>(u8"auto");
     CHECK(Serialised(width) == "auto");
 
     SECTION("blending")
     {
-      auto from = Convert<css::computed::MaskBorderWidth>(PropertyId::MaskBorderWidth, u8"0px");
-      auto to = Convert<css::computed::MaskBorderWidth>(PropertyId::MaskBorderWidth, u8"10px");
+      auto from = Convert<css::computed::MaskBorderWidth, PropertyId::MaskBorderWidth>(u8"0px");
+      auto to = Convert<css::computed::MaskBorderWidth, PropertyId::MaskBorderWidth>(u8"10px");
       CHECK(Blending<css::computed::MaskBorderWidth> {}.CanBlend(from, to));
       CHECK(Serialised(Blending<css::computed::MaskBorderWidth> {}.Blend(from, to, BlendingContext {0.5}))
             == "5px");

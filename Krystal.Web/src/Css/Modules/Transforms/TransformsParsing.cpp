@@ -47,6 +47,7 @@
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 namespace krys::web::css::parse_property
@@ -489,7 +490,7 @@ namespace krys::web::css::parse_property
     range.DiscardWhitespace();
 
     auto state = PropertyParserState {.Context = context};
-    auto parsedValue = ToValue(ConsumeTransform(range, state));
+    auto parsedValue = ConsumeTransform(range, state);
     if (!parsedValue)
     {
       return null;
@@ -506,12 +507,13 @@ namespace krys::web::css::parse_property
     auto dummyStyle = RenderStyle::Create();
     auto dummyState = CreateUnique<style::BuilderState>(dummyStyle);
 
-    if (!parsedValue->CanResolveDependenciesWith(dummyState->CssToLengthConversionData()))
+    if (!CollectComputedStyleDependencies(*parsedValue)
+           .CanResolveDependenciesWithConversionData(dummyState->CssToLengthConversionData()))
     {
       return null;
     }
 
-    return style::ConvertCSSValueToStyle<css::computed::Transform>(*dummyState, *parsedValue);
+    return style::ConvertSpecified<css::computed::Transform>(*dummyState, *parsedValue);
   }
 
   bool ConsumeTransformOriginShorthand(TokenRange &tokens, PropertyParserState &state,

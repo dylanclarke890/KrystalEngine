@@ -26,6 +26,11 @@
 
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct TextTransform;
+}
+
 namespace krys::web::css::computed
 {
   // <'text-transform'> = none | [ capitalize | uppercase | lowercase ] || full-width || full-size-kana |
@@ -129,9 +134,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::TextTransform>
+  struct SpecifiedConversion<css::computed::TextTransform>
   {
-    KRYS_NODISCARD css::computed::TextTransform operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::TextTransform operator()(BuilderState &,
+                                                           const css::specified::TextTransform &) noexcept;
   };
 }
 

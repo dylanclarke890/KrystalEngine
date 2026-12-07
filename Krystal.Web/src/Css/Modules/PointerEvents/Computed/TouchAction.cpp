@@ -26,22 +26,15 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/PointerEvents/Specified/TouchAction.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
-  css::computed::TouchAction
-    CSSValueConversion<css::computed::TouchAction>::operator()(BuilderState &state,
-                                                               const css::Value &value) noexcept
+  css::computed::TouchAction SpecifiedConversion<css::computed::TouchAction>::operator()(
+    BuilderState &, const css::specified::TouchAction &value) noexcept
   {
     using css::computed::TouchActionValue;
-    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::TouchAction>>(state, value);
-    if (!typed)
-    {
-      return css::keywords::Auto {};
-    }
     return krys::SwitchOn(
-      typed->Get().Value,
+      value.Value,
       [](const css::specified::TouchActionKeywords &combination) -> css::computed::TouchAction
       {
         css::computed::TouchActionValueEnumSet result;

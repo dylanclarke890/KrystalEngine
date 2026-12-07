@@ -28,7 +28,6 @@
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Grid/Specified/GridTrackSizes.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::css::computed
 {
@@ -43,17 +42,11 @@ namespace krys::web::style
 {
   // MARK: - Conversion
 
-  css::computed::GridTrackSizes
-    CSSValueConversion<css::computed::GridTrackSizes>::operator()(BuilderState &state,
-                                                                  const css::Value &value) noexcept
+  css::computed::GridTrackSizes SpecifiedConversion<css::computed::GridTrackSizes>::operator()(
+    BuilderState &state, const css::specified::GridTrackSizes &value) noexcept
   {
-    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::GridTrackSizes>>(state, value);
-    if (!typed)
-    {
-      return css::keywords::Auto {};
-    }
     return css::computed::GridTrackSizeList(
-      std::from_range, typed->Get()
+      std::from_range, value
                          | std::views::transform([&](const css::specified::GridTrackSize &size)
                                                  { return ConvertToStyle(size, state); }));
   }

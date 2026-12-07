@@ -29,6 +29,11 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct SingleAnimationRange;
+}
+
 namespace krys::web::css::computed
 {
   // <single-animation-range-[start|end]> = [ normal | <length-percentage> | <timeline-range-name>
@@ -210,17 +215,17 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::SingleAnimationRangeStart>
+  struct SpecifiedConversion<css::computed::SingleAnimationRangeStart>
   {
-    KRYS_NODISCARD css::computed::SingleAnimationRangeStart operator()(BuilderState &,
-                                                                       const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::SingleAnimationRangeStart
+      operator()(BuilderState &, const css::specified::SingleAnimationRange &) noexcept;
   };
 
   template <>
-  struct CSSValueConversion<css::computed::SingleAnimationRangeEnd>
+  struct SpecifiedConversion<css::computed::SingleAnimationRangeEnd>
   {
-    KRYS_NODISCARD css::computed::SingleAnimationRangeEnd operator()(BuilderState &,
-                                                                     const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::SingleAnimationRangeEnd
+      operator()(BuilderState &, const css::specified::SingleAnimationRange &) noexcept;
   };
 }
 

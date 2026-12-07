@@ -24,7 +24,6 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Content/Specified/Quotes.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::css::computed
 {
@@ -77,16 +76,11 @@ namespace krys::web::css::computed
 namespace krys::web::style
 {
   css::computed::Quotes
-    CSSValueConversion<css::computed::Quotes>::operator()(BuilderState &state,
-                                                          const css::Value &value) noexcept
+    SpecifiedConversion<css::computed::Quotes>::operator()(BuilderState &,
+                                                           const css::specified::Quotes &value) noexcept
   {
-    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::Quotes>>(state, value);
-    if (!typed)
-    {
-      return css::keywords::Auto {};
-    }
     return krys::SwitchOn(
-      typed->Get().Value,
+      value.Value,
       [](const css::SpaceSeparatedList<css::specified::QuotePair> &pairs) -> css::computed::Quotes
       {
         List<CSSOMString> strings;

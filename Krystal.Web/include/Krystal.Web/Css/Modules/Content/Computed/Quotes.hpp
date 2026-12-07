@@ -24,6 +24,11 @@
 
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct Quotes;
+}
+
 namespace krys::web::css::computed
 {
   // <'quote'> = auto | none | [ <string> <string> ]+
@@ -81,9 +86,9 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::Quotes>
+  struct SpecifiedConversion<css::computed::Quotes>
   {
-    KRYS_NODISCARD css::computed::Quotes operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::Quotes operator()(BuilderState &, const css::specified::Quotes &) noexcept;
   };
 }
 

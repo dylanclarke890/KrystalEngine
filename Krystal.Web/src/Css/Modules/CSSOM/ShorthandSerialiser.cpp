@@ -1320,7 +1320,7 @@ namespace krys::web::css
       {
         return value.ValueId() == ValueId::Auto;
       }
-      return sizes->Get().size() == 1uz && css::detail::TypedKeyword(*sizes->Get().begin()) == ValueId::Auto;
+      return sizes->Get().size() == 1uz && css::SpecifiedKeyword(*sizes->Get().begin()) == ValueId::Auto;
     }
 
     /// @brief @p autoFlow's direction and density, or null for `normal`.
@@ -1526,7 +1526,7 @@ namespace krys::web::css
         result.Append(u8'"');
         result.Append(areasValue->Get().StringForRow(row));
         result.Append(u8'"');
-        if (css::detail::TypedKeyword(item) != ValueId::Auto)
+        if (css::SpecifiedKeyword(item) != ValueId::Auto)
         {
           result.Append(u8' ');
           css::Serialise(result, _serialisationContext, item);

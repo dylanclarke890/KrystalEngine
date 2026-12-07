@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Inline/Specified/VerticalAlign.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp"
 
 namespace krys::web::css::computed
@@ -169,9 +170,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::VerticalAlign>
+  struct SpecifiedConversion<css::computed::VerticalAlign>
   {
-    KRYS_NODISCARD css::computed::VerticalAlign operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::VerticalAlign operator()(BuilderState &,
+                                                           const css::specified::VerticalAlign &) noexcept;
   };
 
   // MARK: - Blending

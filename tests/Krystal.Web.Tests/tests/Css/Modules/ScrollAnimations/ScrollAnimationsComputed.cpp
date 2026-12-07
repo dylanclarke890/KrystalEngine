@@ -5,12 +5,12 @@
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRangeName.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/ViewTimelineInsets.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
+#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
 namespace krys::web::style::tests
 {
@@ -19,20 +19,20 @@ namespace krys::web::style::tests
   TEST_CASE_METHOD(BuilderFixture, "Style scroll timelines", "[Style][Values][ScrollAnimations]")
   {
     auto name =
-      ConvertFirstItem<css::computed::ProgressTimelineName>(PropertyId::ScrollTimelineName, u8"--a");
+      ConvertFirstItem<css::computed::ProgressTimelineName, PropertyId::ScrollTimelineName>(u8"--a");
     CHECK(name.Value.Value == u8"--a");
     CHECK(Serialised(name) == "--a");
 
-    auto single = Convert<css::computed::ViewTimelineInsets>(PropertyId::ViewTimelineInset, u8"10px 20%");
+    auto single = Convert<css::computed::ViewTimelineInsets, PropertyId::ViewTimelineInset>(u8"10px 20%");
     const auto &inset = *single.begin();
     CHECK(inset.Start() != inset.End());
     CHECK(Serialised(single) == "10px 20%");
     // The pair serialises minimally.
-    CHECK(Serialised(Convert<css::computed::ViewTimelineInsets>(PropertyId::ViewTimelineInset, u8"auto auto"))
+    CHECK(Serialised(Convert<css::computed::ViewTimelineInsets, PropertyId::ViewTimelineInset>(u8"auto auto"))
           == "auto");
 
     auto insets =
-      Convert<css::computed::ViewTimelineInsets>(PropertyId::ViewTimelineInset, u8"auto, 5px 10px");
+      Convert<css::computed::ViewTimelineInsets, PropertyId::ViewTimelineInset>(u8"auto, 5px 10px");
     CHECK(Serialised(insets) == "auto, 5px 10px");
     CHECK(Serialised(css::computed::ViewTimelineInsets {css::keywords::Auto {}}) == "auto");
     CHECK(Serialised(css::computed::ProgressTimelineAxes {css::keywords::Block {}}) == "block");
@@ -40,24 +40,26 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Style animation-range", "[Style][Values][ScrollAnimations]")
   {
-    auto cover = ConvertFirstItem<css::computed::SingleAnimationRangeStart>(PropertyId::AnimationRangeStart,
-                                                                            u8"cover 10%");
+    auto cover = ConvertFirstItem<css::computed::SingleAnimationRangeStart, PropertyId::AnimationRangeStart>(
+      u8"cover 10%");
     CHECK(cover.GetName() == css::computed::SingleAnimationRangeName::Cover);
     CHECK(Serialised(cover) == "cover 10%");
     // The default offset (0% for a start, 100% for an end) is omitted.
-    CHECK(Serialised(ConvertFirstItem<css::computed::SingleAnimationRangeStart>(
-            PropertyId::AnimationRangeStart, u8"entry 0%"))
-          == "entry");
-    CHECK(Serialised(ConvertFirstItem<css::computed::SingleAnimationRangeEnd>(PropertyId::AnimationRangeEnd,
-                                                                              u8"exit 100%"))
+    CHECK(
+      Serialised(ConvertFirstItem<css::computed::SingleAnimationRangeStart, PropertyId::AnimationRangeStart>(
+        u8"entry 0%"))
+      == "entry");
+    CHECK(Serialised(ConvertFirstItem<css::computed::SingleAnimationRangeEnd, PropertyId::AnimationRangeEnd>(
+            u8"exit 100%"))
           == "exit");
-    CHECK(Serialised(ConvertFirstItem<css::computed::SingleAnimationRangeEnd>(PropertyId::AnimationRangeEnd,
-                                                                              u8"exit 0%"))
+    CHECK(Serialised(ConvertFirstItem<css::computed::SingleAnimationRangeEnd, PropertyId::AnimationRangeEnd>(
+            u8"exit 0%"))
           == "exit 0%");
-    CHECK(Serialised(ConvertFirstItem<css::computed::SingleAnimationRangeStart>(
-            PropertyId::AnimationRangeStart, u8"20px"))
-          == "20px");
-    CHECK(ConvertFirstItem<css::computed::SingleAnimationRangeEnd>(PropertyId::AnimationRangeEnd, u8"normal")
+    CHECK(
+      Serialised(
+        ConvertFirstItem<css::computed::SingleAnimationRangeStart, PropertyId::AnimationRangeStart>(u8"20px"))
+      == "20px");
+    CHECK(ConvertFirstItem<css::computed::SingleAnimationRangeEnd, PropertyId::AnimationRangeEnd>(u8"normal")
             .IsNormal());
 
     auto viewDefault = css::computed::SingleAnimationRange::DefaultForViewTimeline();

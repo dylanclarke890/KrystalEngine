@@ -11,9 +11,8 @@ namespace krys::web::style::tests
     SECTION("An unresolved URL is completed against the document")
     {
       Document->SetUrl(net::Url {u8"https://example.com/dir/page.html"});
-      auto url = ConvertCSSValueToStyle<css::computed::Url>(
-        *State, *css::TypedValue<css::specified::Url>::Create(
-                  css::specified::Url {.Specified = u8"image.png", .Resolved = {}, .Modifiers = {}}));
+      auto url = ConvertSpecified<css::computed::Url>(
+        *State, css::specified::Url {.Specified = u8"image.png", .Resolved = {}, .Modifiers = {}});
       CHECK(url.Resolved.String() == u8"https://example.com/dir/image.png");
       CHECK_FALSE(IsInvalid());
     }
@@ -21,9 +20,8 @@ namespace krys::web::style::tests
     SECTION("A resolved URL is kept")
     {
       auto resolved = net::Url {u8"https://example.org/sheet/image.png"};
-      auto url = ConvertCSSValueToStyle<css::computed::Url>(
-        *State, *css::TypedValue<css::specified::Url>::Create(
-                  css::specified::Url {.Specified = u8"image.png", .Resolved = resolved, .Modifiers = {}}));
+      auto url = ConvertSpecified<css::computed::Url>(
+        *State, css::specified::Url {.Specified = u8"image.png", .Resolved = resolved, .Modifiers = {}});
       CHECK(url.Resolved == resolved);
     }
 

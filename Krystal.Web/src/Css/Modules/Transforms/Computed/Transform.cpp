@@ -26,29 +26,20 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/Specified/Transform.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
   css::computed::Transform
-    CSSValueConversion<css::computed::Transform>::operator()(BuilderState &state,
-                                                             const css::Value &value) noexcept
+    SpecifiedConversion<css::computed::Transform>::operator()(BuilderState &state,
+                                                              const css::specified::Transform &value) noexcept
   {
-    auto transform = css::SpecifiedFrom<css::specified::Transform>(value);
-    if (!transform)
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::None {};
-    }
-
     return krys::SwitchOn(
-      *transform, [](css::keywords::None keyword) -> css::computed::Transform { return keyword; },
+      value, [](css::keywords::None keyword) -> css::computed::Transform { return keyword; },
       [&](const css::specified::TransformList &list) -> css::computed::Transform
       {
         return css::computed::TransformList {css::computed::TransformList::Container(

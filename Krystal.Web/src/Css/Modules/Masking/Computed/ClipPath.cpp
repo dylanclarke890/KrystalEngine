@@ -33,16 +33,14 @@
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::ClipPath
-    CSSValueConversion<css::computed::ClipPath>::operator()(BuilderState &state,
-                                                            const css::Value &value) noexcept
+  css::computed::ClipPath SpecifiedConversion<css::computed::ClipPath>::operator()(
+    BuilderState &state, const css::specified::ClipPath &clipPath) noexcept
   {
     auto clipPathOf = [](RefPtr<PathOperation> operation)
     {
       return css::computed::ClipPath {krys::move(operation)};
     };
 
-    const auto &clipPath = Downcast<css::TypedValue<css::specified::ClipPath>>(value).Get();
     return krys::SwitchOn(
       clipPath.Value, [](css::keywords::None) -> css::computed::ClipPath { return css::keywords::None {}; },
       [&](const css::specified::Url &url) -> css::computed::ClipPath

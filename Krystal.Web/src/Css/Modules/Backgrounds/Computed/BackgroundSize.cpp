@@ -29,12 +29,11 @@
 #include "Krystal.Web/Css/Modules/Backgrounds/Specified/BackgroundSize.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style
@@ -65,17 +64,11 @@ namespace krys::web::style
   }
 
   // MARK: - Conversion
-  css::computed::BackgroundSize
-    CSSValueConversion<css::computed::BackgroundSize>::operator()(BuilderState &state,
-                                                                  const css::Value &value) noexcept
+  css::computed::BackgroundSize SpecifiedConversion<css::computed::BackgroundSize>::operator()(
+    BuilderState &state, const css::specified::BackgroundSize &value) noexcept
   {
-    const auto *size = RequiredDowncast<css::TypedValue<css::specified::BackgroundSize>>(state, value);
-    if (!size)
-    {
-      return css::keywords::Auto {};
-    }
     return krys::SwitchOn(
-      size->Get().Value,
+      value.Value,
       [](css::keywords::Cover) -> css::computed::BackgroundSize { return css::keywords::Cover {}; },
       [](css::keywords::Contain) -> css::computed::BackgroundSize { return css::keywords::Contain {}; },
       [&](const css::specified::BackgroundSizeLengths &lengths) -> css::computed::BackgroundSize

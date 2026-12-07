@@ -26,6 +26,11 @@
 
 #include "Krystal.Web/Css/Modules/Inline/Computed/TextEdge.hpp"
 
+namespace krys::web::css::specified
+{
+  struct LineFitEdge;
+}
+
 namespace krys::web::css::computed
 {
   // <'line-fit-edge'> = leading | <text-edge>
@@ -44,9 +49,10 @@ namespace krys::web::css::computed
 namespace krys::web::style
 {
   template <>
-  struct CSSValueConversion<css::computed::LineFitEdge>
+  struct SpecifiedConversion<css::computed::LineFitEdge>
   {
-    KRYS_NODISCARD css::computed::LineFitEdge operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::LineFitEdge operator()(BuilderState &,
+                                                         const css::specified::LineFitEdge &) noexcept;
   };
 }
 

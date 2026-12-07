@@ -26,6 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontFeatureSettings.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontTaggedSettings.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
@@ -73,9 +74,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::FontFeatureSettings>
+  struct SpecifiedConversion<css::computed::FontFeatureSettings>
   {
-    KRYS_NODISCARD css::computed::FontFeatureSettings operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::FontFeatureSettings
+      operator()(BuilderState &, const css::specified::FontFeatureSettings &) noexcept;
   };
 
   // MARK: - Serialization

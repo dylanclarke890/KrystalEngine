@@ -706,57 +706,25 @@ namespace krys::web::style
 
 #pragma endregion
 
-#pragma region CSSValueConversion
+#pragma region SpecifiedConversion
 
-  /// @brief Conversion directly from "Ref<css::Value>" to style
-  /// All leaf types must implement the following:
+  /// @brief Conversion of a property's specified value to its computed value, as the builder applies it.
+  /// All leaf types must implement the following, with the specified type the property parses into:
   ///
   /// template<>
-  /// struct krys::web::style::CSSValueConversion<StyleType>
+  /// struct krys::web::style::SpecifiedConversion<StyleType>
   /// {
-  ///   StyleType operator()(BuilderState&, const css::Value&) noexcept;
-  ///   [optional] StyleType operator()(BuilderState&, [DerivedFrom<css::Value>]) noexcept;
-  ///   [optional] StyleType operator()(const css::ToLengthConversionData&, [DerivedFrom<css::Value>])
-  ///   noexcept;
+  ///   StyleType operator()(BuilderState &, const SpecifiedType &) noexcept;
   /// };
   template <typename StyleType>
-  struct CSSValueConversion;
+  struct SpecifiedConversion;
 
-  template <typename StyleType>
-  struct CSSValueConversionInvoker
+  /// @brief The @p StyleType that @p value computes to.
+  template <typename StyleType, typename Specified>
+  KRYS_NODISCARD StyleType ConvertSpecified(BuilderState &builderState, const Specified &value) noexcept
   {
-    template <typename... Rest>
-    KRYS_NODISCARD StyleType operator()(BuilderState &builderState, const css::Value &value,
-                                        Rest &&...rest) const noexcept
-    {
-      return CSSValueConversion<StyleType> {}(builderState, value, std::forward<Rest>(rest)...);
-    }
-
-    template <typename... Rest>
-    KRYS_NODISCARD StyleType operator()(BuilderState &builderState, const DerivedFrom<css::Value> auto &value,
-                                        Rest &&...rest) const noexcept
-    {
-      return CSSValueConversion<StyleType> {}(builderState, value, std::forward<Rest>(rest)...);
-    }
-
-    template <typename... Rest>
-    KRYS_NODISCARD StyleType operator()(const css::ToLengthConversionData &conversionData,
-                                        const css::Value &value, Rest &&...rest) const noexcept
-    {
-      return CSSValueConversion<StyleType> {}(conversionData, value, std::forward<Rest>(rest)...);
-    }
-
-    template <typename... Rest>
-    KRYS_NODISCARD StyleType operator()(const css::ToLengthConversionData &conversionData,
-                                        const DerivedFrom<css::Value> auto &value,
-                                        Rest &&...rest) const noexcept
-    {
-      return CSSValueConversion<StyleType> {}(conversionData, value, std::forward<Rest>(rest)...);
-    }
-  };
-
-  template <typename StyleType>
-  constexpr CSSValueConversionInvoker<StyleType> ConvertCSSValueToStyle {};
+    return SpecifiedConversion<StyleType> {}(builderState, value);
+  }
 
 #pragma endregion
 

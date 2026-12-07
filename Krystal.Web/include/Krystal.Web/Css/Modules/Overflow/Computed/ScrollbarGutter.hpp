@@ -28,6 +28,11 @@
 
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct ScrollbarGutter;
+}
+
 namespace krys::web::css::computed
 {
   // <'scrollbar-gutter'> = auto | stable && both-edges?
@@ -96,9 +101,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::ScrollbarGutter>
+  struct SpecifiedConversion<css::computed::ScrollbarGutter>
   {
-    KRYS_NODISCARD css::computed::ScrollbarGutter operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::ScrollbarGutter
+      operator()(BuilderState &, const css::specified::ScrollbarGutter &) noexcept;
   };
 }
 

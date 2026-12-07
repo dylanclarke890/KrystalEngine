@@ -30,23 +30,16 @@
 #include "Krystal.Web/Css/Modules/Scrollbars/Specified/ScrollbarColor.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
 
-  css::computed::ScrollbarColor
-    CSSValueConversion<css::computed::ScrollbarColor>::operator()(BuilderState &state,
-                                                                  const css::Value &value) noexcept
+  css::computed::ScrollbarColor SpecifiedConversion<css::computed::ScrollbarColor>::operator()(
+    BuilderState &state, const css::specified::ScrollbarColor &value) noexcept
   {
-    const auto *color = RequiredDowncast<css::TypedValue<css::specified::ScrollbarColor>>(state, value);
-    if (!color)
-    {
-      return css::keywords::Auto {};
-    }
     return krys::SwitchOn(
-      color->Get().Value,
+      value.Value,
       [](css::keywords::Auto) -> css::computed::ScrollbarColor { return css::keywords::Auto {}; },
       [&](const css::specified::ScrollbarColorParts &parts) -> css::computed::ScrollbarColor
       {

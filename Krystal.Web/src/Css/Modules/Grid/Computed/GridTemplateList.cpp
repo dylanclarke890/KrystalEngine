@@ -30,9 +30,7 @@
 #include "Krystal.Web/Css/Modules/Grid/Specified/GridTemplateList.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 
 namespace krys::web::css::computed
 {
@@ -138,17 +136,10 @@ namespace krys::web::css::computed
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::GridTemplateList
-    CSSValueConversion<css::computed::GridTemplateList>::operator()(BuilderState &state,
-                                                                    const css::Value &value) noexcept
+  css::computed::GridTemplateList SpecifiedConversion<css::computed::GridTemplateList>::operator()(
+    BuilderState &state, const css::specified::GridTemplateList &value) noexcept
   {
     using css::computed::GridTrackList;
-    auto specified = css::SpecifiedFrom<css::specified::GridTemplateList>(value);
-    if (!specified)
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::None {};
-    }
 
     auto toNames = [](const css::specified::GridLineNames &lineNames)
     {
@@ -238,7 +229,7 @@ namespace krys::web::style
     };
 
     return krys::SwitchOn(
-      *specified, [](css::keywords::None keyword) -> css::computed::GridTemplateList { return keyword; },
+      value, [](css::keywords::None keyword) -> css::computed::GridTemplateList { return keyword; },
       [&](css::keywords::Subgrid) -> css::computed::GridTemplateList { return {toTrackList({}, true)}; },
       [&](const css::specified::GridSubgrid &subgrid) -> css::computed::GridTemplateList
       { return {toTrackList(get<1>(subgrid), true)}; },

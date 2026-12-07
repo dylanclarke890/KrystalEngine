@@ -29,20 +29,17 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
   using namespace css::literals;
 
   // MARK: - Conversion
-  css::computed::BorderImageOutset
-    CSSValueConversion<css::computed::BorderImageOutset>::operator()(BuilderState &state,
-                                                                     const css::Value &value) noexcept
+  css::computed::BorderImageOutset SpecifiedConversion<css::computed::BorderImageOutset>::operator()(
+    BuilderState &state, const css::specified::BorderImageOutset &outset) noexcept
   {
-    auto &outset = Downcast<css::TypedValue<css::specified::BorderImageOutset>>(value).Get();
     auto convert =
       [&](const css::specified::BorderImageOutsetValue &edge) -> css::computed::BorderImageOutsetValue
     {

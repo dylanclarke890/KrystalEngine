@@ -27,26 +27,17 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Specified/BlockEllipsis.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
 
-  css::computed::BlockEllipsis
-    CSSValueConversion<css::computed::BlockEllipsis>::operator()(BuilderState &state,
-                                                                 const css::Value &value) noexcept
+  css::computed::BlockEllipsis SpecifiedConversion<css::computed::BlockEllipsis>::operator()(
+    BuilderState &, const css::specified::BlockEllipsis &value) noexcept
   {
     using Computed = css::computed::BlockEllipsis;
-    auto ellipsis = css::SpecifiedFrom<css::specified::BlockEllipsis>(value);
-    if (!ellipsis)
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::None {};
-    }
     return krys::SwitchOn(
-      *ellipsis, [](css::keywords::None keyword) -> Computed { return keyword; },
+      value, [](css::keywords::None keyword) -> Computed { return keyword; },
       [](css::keywords::Auto keyword) -> Computed { return keyword; },
       [](const CSSOMStringAtom &string) -> Computed { return CSSOMStringAtom {string}; });
   }

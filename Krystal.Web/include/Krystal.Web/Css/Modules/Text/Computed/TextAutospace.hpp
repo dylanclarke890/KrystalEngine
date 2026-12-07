@@ -27,6 +27,11 @@
 #include "Krystal.Web/Style/Values/Types.hpp"
 #include "Krystal.Web/Text/TextSpacing.hpp"
 
+namespace krys::web::css::specified
+{
+  struct TextAutospace;
+}
+
 namespace krys::web::css::computed
 {
   // <'text-autospace'> = normal | auto | no-autospace | [ ideograph-alpha || ideograph-numeric ]
@@ -149,9 +154,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::TextAutospace>
+  struct SpecifiedConversion<css::computed::TextAutospace>
   {
-    KRYS_NODISCARD css::computed::TextAutospace operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::TextAutospace operator()(BuilderState &,
+                                                           const css::specified::TextAutospace &) noexcept;
   };
 
   // MARK: - Platform

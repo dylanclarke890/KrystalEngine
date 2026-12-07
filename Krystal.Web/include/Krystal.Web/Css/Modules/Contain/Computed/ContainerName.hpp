@@ -27,6 +27,11 @@
 #include "Krystal.Web/Css/Modules/Scoping/ScopedName.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct ContainerNames;
+}
+
 namespace krys::web::css::computed
 {
   // <single-container-name> = <custom-ident excluding=none,and,or,not>
@@ -47,9 +52,10 @@ namespace krys::web::css::computed
 namespace krys::web::style
 {
   template <>
-  struct CSSValueConversion<css::computed::ContainerNames>
+  struct SpecifiedConversion<css::computed::ContainerNames>
   {
-    KRYS_NODISCARD css::computed::ContainerNames operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::ContainerNames operator()(BuilderState &,
+                                                            const css::specified::ContainerNames &) noexcept;
   };
 }
 

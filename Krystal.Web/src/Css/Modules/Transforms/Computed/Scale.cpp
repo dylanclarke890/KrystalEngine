@@ -28,9 +28,7 @@
 #include "Krystal.Web/Css/Modules/Transforms/Specified/Scale.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 
 namespace krys::web::css::computed
 {
@@ -48,16 +46,10 @@ namespace krys::web::style
   using namespace css::literals;
 
   // MARK: - Conversion
-  css::computed::Scale CSSValueConversion<css::computed::Scale>::operator()(BuilderState &state,
-                                                                            const css::Value &value) noexcept
+  css::computed::Scale
+    SpecifiedConversion<css::computed::Scale>::operator()(BuilderState &state,
+                                                          const css::specified::Scale &value) noexcept
   {
-    auto scale = css::SpecifiedFrom<css::specified::Scale>(value);
-    if (!scale)
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::None {};
-    }
-
     using css::computed::Scale;
     using css::specified::ScaleFactor;
     auto scaling = [&](const ScaleFactor &x, const ScaleFactor &y, const ScaleFactor *z) -> Scale
@@ -69,7 +61,7 @@ namespace krys::web::style
         css::computed::TransformFunctionType::Scale);
     };
     return krys::SwitchOn(
-      *scale, [](css::keywords::None keyword) -> Scale { return keyword; },
+      value, [](css::keywords::None keyword) -> Scale { return keyword; },
       [&](const ScaleFactor &factor) { return scaling(factor, factor, nullptr); },
       [&](const css::SpaceSeparatedTuple<ScaleFactor, ScaleFactor> &factors)
       { return scaling(get<0>(factors), get<1>(factors), nullptr); },

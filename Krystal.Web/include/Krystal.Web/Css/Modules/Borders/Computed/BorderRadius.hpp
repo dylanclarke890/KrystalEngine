@@ -100,9 +100,10 @@ namespace krys::web::style
   };
 
   template <>
-  struct CSSValueConversion<css::computed::BorderRadiusValue>
+  struct SpecifiedConversion<css::computed::BorderRadiusValue>
   {
-    KRYS_NODISCARD css::computed::BorderRadiusValue operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::BorderRadiusValue
+      operator()(BuilderState &, const css::specified::BorderRadius::Corner &) noexcept;
   };
 
   // MARK: - Evaluation

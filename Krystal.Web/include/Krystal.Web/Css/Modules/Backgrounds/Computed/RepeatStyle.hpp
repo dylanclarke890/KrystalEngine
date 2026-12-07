@@ -28,6 +28,11 @@
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct RepeatStyle;
+}
+
 namespace krys::web::css::computed
 {
   // <repeat-style> = repeat-x@(alias=[repeat no-repeat]) | repeat-y@(alias=[no-repeat repeat]) | [repeat |
@@ -80,9 +85,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::RepeatStyle>
+  struct SpecifiedConversion<css::computed::RepeatStyle>
   {
-    KRYS_NODISCARD css::computed::RepeatStyle operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::RepeatStyle operator()(BuilderState &,
+                                                         const css::specified::RepeatStyle &) noexcept;
   };
 }
 

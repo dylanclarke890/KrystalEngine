@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontPalette.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontPalette.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -92,9 +93,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::FontPalette>
+  struct SpecifiedConversion<css::computed::FontPalette>
   {
-    KRYS_NODISCARD css::computed::FontPalette operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::FontPalette operator()(BuilderState &,
+                                                         const css::specified::FontPalette &) noexcept;
   };
 }
 

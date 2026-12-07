@@ -27,30 +27,25 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Properties/KeywordValues.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedKeyword.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
 
 namespace krys::web::style
 {
-  css::computed::TextAlign
-    CSSValueConversion<css::computed::TextAlign>::operator()(BuilderState &state,
-                                                             const css::Value &value) noexcept
+  css::computed::TextAlign SpecifiedConversion<css::computed::TextAlign>::operator()(
+    BuilderState &state, const css::specified::TextAlignKeyword &value) noexcept
   {
-    if (!value.IsValueId())
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::computed::TextAlign::Start;
-    }
-
+    auto keyword = css::SpecifiedKeyword(value);
     auto &parentStyle = state.ParentStyle();
 
     // User agents are expected to have a rule in their user agent stylesheet that matches 'th' elements that
     // have a parent node whose computed value for the 'text-align' property is its initial value, whose
     // declaration block consists of just a single declaration that sets the 'text-align' property to the
     // value 'center'. https://html.spec.whatwg.org/multipage/rendering.html#rendering
-    if (value.ValueId() == css::ValueId::InternalThCenter)
+    if (keyword == css::ValueId::InternalThCenter)
     {
       if (parentStyle.TextAlign() == css::computed::TextAlign::Start)
       {
@@ -59,7 +54,7 @@ namespace krys::web::style
       return parentStyle.TextAlign();
     }
 
-    if (value.ValueId() == css::ValueId::MatchParent)
+    if (keyword == css::ValueId::MatchParent)
     {
       const auto *element = state.GetElement();
 
@@ -81,6 +76,6 @@ namespace krys::web::style
       return parentStyle.TextAlign();
     }
 
-    return FromCSSValue<css::computed::TextAlign>(value);
+    return FromValueId<css::computed::TextAlign>(keyword);
   }
 }

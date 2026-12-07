@@ -25,18 +25,17 @@
 #include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollMargin.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::ScrollMarginEdge
-    CSSValueConversion<css::computed::ScrollMarginEdge>::operator()(BuilderState &state,
-                                                                    const css::Value &value) noexcept
+  css::computed::ScrollMarginEdge SpecifiedConversion<css::computed::ScrollMarginEdge>::operator()(
+    BuilderState &state, const css::specified::PrimitiveLength<> &value) noexcept
   {
-    return css::computed::ScrollMarginEdge {ConvertCSSValueToStyle<css::computed::Length<>>(state, value)};
+    return css::computed::ScrollMarginEdge {ConvertSpecified<css::computed::Length<>>(state, value)};
   }
 
   // MARK: - Evaluation

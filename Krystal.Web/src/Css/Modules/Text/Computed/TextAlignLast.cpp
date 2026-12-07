@@ -27,22 +27,17 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Properties/KeywordValues.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedKeyword.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
 
 namespace krys::web::style
 {
-  css::computed::TextAlignLast
-    CSSValueConversion<css::computed::TextAlignLast>::operator()(BuilderState &state,
-                                                                 const css::Value &value) noexcept
+  css::computed::TextAlignLast SpecifiedConversion<css::computed::TextAlignLast>::operator()(
+    BuilderState &state, const css::specified::TextAlignLastKeyword &value) noexcept
   {
-    if (!value.IsValueId())
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::computed::TextAlignLast::Auto;
-    }
-
-    if (value.ValueId() == css::ValueId::MatchParent)
+    auto keyword = css::SpecifiedKeyword(value);
+    if (keyword == css::ValueId::MatchParent)
     {
       auto &parentStyle = state.ParentStyle();
 
@@ -59,6 +54,6 @@ namespace krys::web::style
       return parentStyle.TextAlignLast();
     }
 
-    return FromCSSValue<css::computed::TextAlignLast>(value);
+    return FromValueId<css::computed::TextAlignLast>(keyword);
   }
 }

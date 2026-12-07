@@ -2,12 +2,12 @@
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/Animations/Computed/Animations.hpp"
 #include "Krystal.Web/Css/Modules/Easing/Computed/EasingFunction.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
+#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
 namespace krys::web::style::tests
 {
@@ -37,46 +37,50 @@ namespace krys::web::style::tests
     CHECK(Serialised(keywordString) == "\"none\"");
 
     auto duration =
-      ConvertFirstItem<css::computed::SingleAnimationDuration>(PropertyId::AnimationDuration, u8"2s");
+      ConvertFirstItem<css::computed::SingleAnimationDuration, PropertyId::AnimationDuration>(u8"2s");
     CHECK(duration.TryTime().value().Value == 2);
-    CHECK(ConvertFirstItem<css::computed::SingleAnimationDuration>(PropertyId::AnimationDuration, u8"auto")
+    CHECK(ConvertFirstItem<css::computed::SingleAnimationDuration, PropertyId::AnimationDuration>(u8"auto")
             .IsAuto());
-    CHECK(ConvertFirstItem<css::computed::SingleAnimationIterationCount>(PropertyId::AnimationIterationCount,
-                                                                         u8"infinite")
+    CHECK(ConvertFirstItem<css::computed::SingleAnimationIterationCount, PropertyId::AnimationIterationCount>(
+            u8"infinite")
             .IsInfinite());
-    CHECK(Serialised(ConvertFirstItem<css::computed::SingleAnimationIterationCount>(
-            PropertyId::AnimationIterationCount, u8"2.5"))
-          == "2.5");
+    CHECK(
+      Serialised(
+        ConvertFirstItem<css::computed::SingleAnimationIterationCount, PropertyId::AnimationIterationCount>(
+          u8"2.5"))
+      == "2.5");
 
     SECTION("timeline")
     {
-      CHECK(ConvertFirstItem<css::computed::SingleAnimationTimeline>(PropertyId::AnimationTimeline, u8"auto")
+      CHECK(ConvertFirstItem<css::computed::SingleAnimationTimeline, PropertyId::AnimationTimeline>(u8"auto")
               .IsAuto());
-      CHECK(ConvertFirstItem<css::computed::SingleAnimationTimeline>(PropertyId::AnimationTimeline, u8"none")
+      CHECK(ConvertFirstItem<css::computed::SingleAnimationTimeline, PropertyId::AnimationTimeline>(u8"none")
               .IsNone());
-      auto named = ConvertFirstItem<css::computed::SingleAnimationTimeline>(PropertyId::AnimationTimeline,
-                                                                            u8"--scroller");
+      auto named = ConvertFirstItem<css::computed::SingleAnimationTimeline, PropertyId::AnimationTimeline>(
+        u8"--scroller");
       CHECK(named.TryCustomIdentifier().value().Value == u8"--scroller");
 
-      auto scroll = ConvertFirstItem<css::computed::SingleAnimationTimeline>(PropertyId::AnimationTimeline,
-                                                                             u8"scroll(root inline)");
+      auto scroll = ConvertFirstItem<css::computed::SingleAnimationTimeline, PropertyId::AnimationTimeline>(
+        u8"scroll(root inline)");
       REQUIRE(scroll.TryScrollFunction());
       CHECK(scroll.TryScrollFunction()->Parameters.Scroller == Scroller::Root);
       CHECK(scroll.TryScrollFunction()->Parameters.Axis == ScrollAxis::Inline);
       CHECK(Serialised(scroll) == "scroll(root inline)");
-      CHECK(Serialised(ConvertFirstItem<css::computed::SingleAnimationTimeline>(PropertyId::AnimationTimeline,
-                                                                                u8"scroll()"))
-            == "scroll()");
+      CHECK(
+        Serialised(ConvertFirstItem<css::computed::SingleAnimationTimeline, PropertyId::AnimationTimeline>(
+          u8"scroll()"))
+        == "scroll()");
 
-      auto view = ConvertFirstItem<css::computed::SingleAnimationTimeline>(PropertyId::AnimationTimeline,
-                                                                           u8"view(x 10px auto)");
+      auto view = ConvertFirstItem<css::computed::SingleAnimationTimeline, PropertyId::AnimationTimeline>(
+        u8"view(x 10px auto)");
       REQUIRE(view.TryViewFunction());
       CHECK(view.TryViewFunction()->Parameters.Axis == ScrollAxis::X);
       CHECK(view.TryViewFunction()->Parameters.Insets.End().IsAuto());
       CHECK(Serialised(view) == "view(x 10px auto)");
-      CHECK(Serialised(ConvertFirstItem<css::computed::SingleAnimationTimeline>(PropertyId::AnimationTimeline,
-                                                                                u8"view(20%)"))
-            == "view(20%)");
+      CHECK(
+        Serialised(ConvertFirstItem<css::computed::SingleAnimationTimeline, PropertyId::AnimationTimeline>(
+          u8"view(20%)"))
+        == "view(20%)");
     }
   }
 

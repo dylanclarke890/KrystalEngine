@@ -28,23 +28,20 @@
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderImageWidth.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
   using namespace css::literals;
 
   // MARK: - Conversion
-  css::computed::MaskBorderWidth
-    CSSValueConversion<css::computed::MaskBorderWidth>::operator()(BuilderState &state,
-                                                                   const css::Value &value) noexcept
+  css::computed::MaskBorderWidth SpecifiedConversion<css::computed::MaskBorderWidth>::operator()(
+    BuilderState &state, const css::specified::BorderImageWidth &width) noexcept
   {
-    auto &width = Downcast<css::TypedValue<css::specified::BorderImageWidth>>(value).Get();
     auto convert =
       [&](const css::specified::BorderImageWidthValue &edge) -> css::computed::MaskBorderWidthValue
     {

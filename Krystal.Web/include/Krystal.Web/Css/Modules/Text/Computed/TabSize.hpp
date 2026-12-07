@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Modules/Text/Specified/TabSize.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -109,9 +110,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::TabSize>
+  struct SpecifiedConversion<css::computed::TabSize>
   {
-    KRYS_NODISCARD css::computed::TabSize operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::TabSize operator()(BuilderState &,
+                                                     const css::specified::TabSize &) noexcept;
   };
 
   // MARK: - Blending

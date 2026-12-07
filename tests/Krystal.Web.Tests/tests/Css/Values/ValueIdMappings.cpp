@@ -98,12 +98,5 @@ namespace krys::web::css::tests
       CHECK(FromValueId<css::FontTechnology>(ValueId::Palettes) == css::FontTechnology::Palettes);
       CHECK(FromValueId<css::FontTechnology>(ValueId::Auto) == css::FontTechnology::Invalid);
     }
-
-    SECTION("FromCSSValue")
-    {
-      CHECK(FromCSSValue<css::computed::Visibility>(*PropertyParser::ParseStylePropertyLonghand(
-              PropertyId::Visibility, u8"hidden", StrictParserContext()))
-            == css::computed::Visibility::Hidden);
-    }
   }
 }

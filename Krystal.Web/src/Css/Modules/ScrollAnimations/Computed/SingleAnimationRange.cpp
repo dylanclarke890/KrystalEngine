@@ -29,9 +29,8 @@
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperConversionWithoutElement.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
@@ -84,31 +83,27 @@ namespace krys::web::style
   }
 
   template <typename Edge>
-  KRYS_NODISCARD static Edge ConvertSingleAnimationRangeEdge(BuilderState &state,
-                                                             const css::Value &value) noexcept
+  KRYS_NODISCARD static Edge
+    ConvertSingleAnimationRangeEdge(BuilderState &state,
+                                    const css::specified::SingleAnimationRange &value) noexcept
   {
-    const auto *range = RequiredDowncast<css::TypedValue<css::specified::SingleAnimationRange>>(state, value);
-    if (!range)
-    {
-      return css::keywords::Normal {};
-    }
     return *ComputedSingleAnimationRangeEdge<Edge>(
-      range->Get(),
+      value,
       [&](
         const css::specified::LengthPercentage<> &offset) -> Maybe<css::computed::SingleAnimationRangeLength>
       { return css::computed::SingleAnimationRangeLength {ConvertToStyle(offset, state)}; });
   }
 
   css::computed::SingleAnimationRangeStart
-    CSSValueConversion<css::computed::SingleAnimationRangeStart>::operator()(BuilderState &state,
-                                                                             const css::Value &value) noexcept
+    SpecifiedConversion<css::computed::SingleAnimationRangeStart>::operator()(
+      BuilderState &state, const css::specified::SingleAnimationRange &value) noexcept
   {
     return ConvertSingleAnimationRangeEdge<css::computed::SingleAnimationRangeStart>(state, value);
   }
 
   css::computed::SingleAnimationRangeEnd
-    CSSValueConversion<css::computed::SingleAnimationRangeEnd>::operator()(BuilderState &state,
-                                                                           const css::Value &value) noexcept
+    SpecifiedConversion<css::computed::SingleAnimationRangeEnd>::operator()(
+      BuilderState &state, const css::specified::SingleAnimationRange &value) noexcept
   {
     return ConvertSingleAnimationRangeEdge<css::computed::SingleAnimationRangeEnd>(state, value);
   }

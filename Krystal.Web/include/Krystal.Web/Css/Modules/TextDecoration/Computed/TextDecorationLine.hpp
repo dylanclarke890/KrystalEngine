@@ -30,6 +30,11 @@
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct TextDecorationLine;
+}
+
 namespace krys::web::css::computed
 {
   // text-decoration-line = none | [ underline || overline || line-through || blink ] | spelling-error |
@@ -339,9 +344,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::TextDecorationLine>
+  struct SpecifiedConversion<css::computed::TextDecorationLine>
   {
-    KRYS_NODISCARD css::computed::TextDecorationLine operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::TextDecorationLine
+      operator()(BuilderState &, const css::specified::TextDecorationLine &) noexcept;
   };
 
   // MARK: Serialization

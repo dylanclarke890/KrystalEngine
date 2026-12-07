@@ -7,9 +7,9 @@
 #include "Krystal.Web/Css/Modules/Tables/Computed/TableLayout.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
+#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 #include <algorithm>
 
 namespace krys::web::style::tests
@@ -19,11 +19,11 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Style border-spacing", "[Style][Values][Tables]")
   {
-    auto single = Convert<css::computed::BorderSpacing>(PropertyId::BorderSpacing, u8"4px");
+    auto single = Convert<css::computed::BorderSpacing, PropertyId::BorderSpacing>(u8"4px");
     CHECK(single == css::computed::BorderSpacing {4_css_px, 4_css_px});
     CHECK(Serialised(single) == "4px");
 
-    auto pair = Convert<css::computed::BorderSpacing>(PropertyId::BorderSpacing, u8"4px 2px");
+    auto pair = Convert<css::computed::BorderSpacing, PropertyId::BorderSpacing>(u8"4px 2px");
     CHECK(pair.Width() == 4_css_px);
     CHECK(pair.Height() == 2_css_px);
     CHECK(Serialised(pair) == "4px 2px");
@@ -42,7 +42,7 @@ namespace krys::web::style::tests
 
     SECTION("border-collapse")
     {
-      CHECK(Convert<computed::BorderCollapse>(PropertyId::BorderCollapse, u8"collapse")
+      CHECK(Convert<computed::BorderCollapse, PropertyId::BorderCollapse>(u8"collapse")
             == computed::BorderCollapse::Collapse);
       CHECK(roundTrips({computed::BorderCollapse::Separate, computed::BorderCollapse::Collapse}));
       CHECK(Serialised(computed::BorderCollapse::Separate) == "separate");
@@ -50,7 +50,7 @@ namespace krys::web::style::tests
 
     SECTION("caption-side")
     {
-      CHECK(Convert<computed::CaptionSide>(PropertyId::CaptionSide, u8"bottom")
+      CHECK(Convert<computed::CaptionSide, PropertyId::CaptionSide>(u8"bottom")
             == computed::CaptionSide::Bottom);
       CHECK(roundTrips({computed::CaptionSide::Top, computed::CaptionSide::Bottom}));
       CHECK(Serialised(computed::CaptionSide::Top) == "top");
@@ -58,14 +58,14 @@ namespace krys::web::style::tests
 
     SECTION("empty-cells")
     {
-      CHECK(Convert<computed::EmptyCells>(PropertyId::EmptyCells, u8"hide") == computed::EmptyCells::Hide);
+      CHECK(Convert<computed::EmptyCells, PropertyId::EmptyCells>(u8"hide") == computed::EmptyCells::Hide);
       CHECK(roundTrips({computed::EmptyCells::Show, computed::EmptyCells::Hide}));
       CHECK(Serialised(computed::EmptyCells::Hide) == "hide");
     }
 
     SECTION("table-layout")
     {
-      CHECK(Convert<computed::TableLayout>(PropertyId::TableLayout, u8"fixed")
+      CHECK(Convert<computed::TableLayout, PropertyId::TableLayout>(u8"fixed")
             == computed::TableLayout::Fixed);
       CHECK(roundTrips({computed::TableLayout::Auto, computed::TableLayout::Fixed}));
       CHECK(Serialised(computed::TableLayout::Auto) == "auto");

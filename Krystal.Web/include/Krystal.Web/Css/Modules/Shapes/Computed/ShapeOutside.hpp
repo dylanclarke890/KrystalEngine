@@ -29,6 +29,11 @@
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct ShapeOutside;
+}
+
 namespace krys::web::css::computed
 {
   // <'shape-outside'> = none | [ <basic-shape> || <shape-box> ] | <image>
@@ -210,9 +215,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::ShapeOutside>
+  struct SpecifiedConversion<css::computed::ShapeOutside>
   {
-    KRYS_NODISCARD css::computed::ShapeOutside operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::ShapeOutside operator()(BuilderState &,
+                                                          const css::specified::ShapeOutside &) noexcept;
   };
 
   // MARK: - Blending

@@ -31,37 +31,19 @@
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/Specified/FontWeight.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeDescription.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::FontWeight
-    CSSValueConversion<css::computed::FontWeight>::operator()(BuilderState &state,
-                                                              const css::Value &value) noexcept
+  css::computed::FontWeight SpecifiedConversion<css::computed::FontWeight>::operator()(
+    BuilderState &state, const css::specified::FontWeight &value) noexcept
   {
-    auto valueId = value.ValueId();
-    if (css::parse_property::IsSystemFontShorthand(valueId))
-    {
-      return state.GetDocument()
-        .GetSettings()
-        .Values.SystemFonts[css::parse_property::LowerFontShorthand(valueId)]
-        .Weight;
-    }
-    auto weight = css::SpecifiedFrom<css::specified::FontWeight>(value);
-    if (!weight)
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::Normal {};
-    }
-
     return krys::SwitchOn(
-      *weight, [](css::keywords::Normal keyword) -> css::computed::FontWeight { return keyword; },
+      value, [](css::keywords::Normal keyword) -> css::computed::FontWeight { return keyword; },
       [](css::keywords::Bold keyword) -> css::computed::FontWeight { return keyword; },
       [&](css::keywords::Bolder) -> css::computed::FontWeight
       {

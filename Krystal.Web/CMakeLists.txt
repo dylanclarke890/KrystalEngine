@@ -83,6 +83,7 @@ set(KRYSTAL_WEB_GENERATED_HEADERS
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Properties/InitialValues.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Properties/KeywordValues.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Properties/PropertyParsing.hpp
+  ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Properties/PropertySpecified.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Properties/PropertyQueries.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyleProperties.hpp
@@ -1143,13 +1144,13 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp
   include/Krystal.Web/Css/Modules/Values/Computed/LengthWrapperBlending.hpp
   include/Krystal.Web/Css/Modules/Values/Computed/LengthWrapperConversionWithoutElement.hpp
-  include/Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp
+  include/Krystal.Web/Css/Modules/Values/Computed/LengthWrapperSpecifiedConversion.hpp
   include/Krystal.Web/Css/Modules/Values/Computed/LengthWrapperData.hpp
   include/Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp
   include/Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp
   include/Krystal.Web/Css/Modules/Values/Computed/NumericTypesCalc.hpp
   include/Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp
-  include/Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp
+  include/Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp
   include/Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp
   include/Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp
   include/Krystal.Web/Css/Modules/Values/Computed/Position.hpp
@@ -1262,6 +1263,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Indirect.hpp
   include/Krystal.Web/Css/Values/KeywordVariant.hpp
   include/Krystal.Web/Css/Values/SpecifiedFrom.hpp
+  include/Krystal.Web/Css/Values/SpecifiedKeyword.hpp
   include/Krystal.Web/Geometry/DOMMatrix.hpp
   include/Krystal.Web/Geometry/DOMMatrix2DInit.hpp
   include/Krystal.Web/Geometry/DOMMatrixInit.hpp
@@ -3906,7 +3908,6 @@ set(KRYSTAL_WEB_SELECTIONAPI_SOURCES
 
 set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Adjuster.hpp
-  include/Krystal.Web/Style/Builder/BuilderChecking.hpp
   include/Krystal.Web/Style/Builder/BuilderCustom.hpp
   include/Krystal.Web/Style/Extractor/ExtractorCustom.hpp
   include/Krystal.Web/Style/InlineTextBoxStyle.hpp
@@ -3914,10 +3915,10 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/TouchAction.hpp
   include/Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.hpp
   include/Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRangeName.hpp
-  include/Krystal.Web/Style/Values/CSSValueConversion.hpp
+  include/Krystal.Web/Style/Values/SpecifiedConversion.hpp
   include/Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp
   include/Krystal.Web/Style/Values/NonStandard/WebKitLocale.hpp
-  include/Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp
+  include/Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp
   include/Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp
   include/Krystal.Web/Style/Values/Primitives/KeywordValueRepresentationNeeded.hpp
   include/Krystal.Web/Style/Values/Types.hpp
@@ -4314,7 +4315,6 @@ target_precompile_headers(Krystal.Web
     include/Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp
     include/Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp
 
-    include/Krystal.Web/Style/Builder/BuilderChecking.hpp
     include/Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp
     include/Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp
     include/Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyleBase+GettersInlines.hpp

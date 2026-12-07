@@ -27,9 +27,8 @@
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::css::computed
 {
@@ -92,32 +91,17 @@ namespace krys::web::style
     return specified;
   }
 
-  css::computed::ViewTimelineInsetItem
-    CSSValueConversion<css::computed::ViewTimelineInsetItem>::operator()(BuilderState &state,
-                                                                         const css::Value &value) noexcept
+  css::computed::ViewTimelineInsetItem SpecifiedConversion<css::computed::ViewTimelineInsetItem>::operator()(
+    BuilderState &state, const css::specified::ViewTimelineInsetItem &value) noexcept
   {
-    const auto *item = RequiredDowncast<css::TypedValue<css::specified::ViewTimelineInsetItem>>(state, value);
-    if (!item)
-    {
-      return css::keywords::Auto {};
-    }
-    return ToComputedInsetItem(item->Get(), state);
+    return ToComputedInsetItem(value, state);
   }
 
-  css::computed::ViewTimelineInsets
-    CSSValueConversion<css::computed::ViewTimelineInsets>::operator()(BuilderState &state,
-                                                                      const css::Value &value) noexcept
+  css::computed::ViewTimelineInsets SpecifiedConversion<css::computed::ViewTimelineInsets>::operator()(
+    BuilderState &state, const css::CommaSeparatedList<css::specified::ViewTimelineInsetItem> &value) noexcept
   {
-    using List = css::CommaSeparatedList<css::specified::ViewTimelineInsetItem>;
-    const auto *list = RequiredDowncast<css::TypedValue<List>>(state, value);
-    if (!list)
-    {
-      return css::keywords::Auto {};
-    }
-
     return css::computed::ViewTimelineInsetList(
       std::from_range,
-      list->Get()
-        | std::views::transform([&](const auto &item) { return ToComputedInsetItem(item, state); }));
+      value | std::views::transform([&](const auto &item) { return ToComputedInsetItem(item, state); }));
   }
 }

@@ -26,7 +26,6 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/SVG/Specified/SVGPaintOrder.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::css::computed
 {
@@ -56,18 +55,12 @@ namespace krys::web::css::computed
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::SVGPaintOrder
-    CSSValueConversion<css::computed::SVGPaintOrder>::operator()(BuilderState &state,
-                                                                 const css::Value &value) noexcept
+  css::computed::SVGPaintOrder SpecifiedConversion<css::computed::SVGPaintOrder>::operator()(
+    BuilderState &, const css::specified::SVGPaintOrder &value) noexcept
   {
     using Computed = css::computed::SVGPaintOrder;
-    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::SVGPaintOrder>>(state, value);
-    if (!typed)
-    {
-      return css::keywords::Normal {};
-    }
     return krys::SwitchOn(
-      typed->Get().Value, [](css::keywords::Normal) -> Computed { return css::keywords::Normal {}; },
+      value.Value, [](css::keywords::Normal) -> Computed { return css::keywords::Normal {}; },
       [](const css::specified::SVGPaintOrderKeywords &order) -> Computed
       {
         if (!order.Second)

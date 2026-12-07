@@ -29,29 +29,14 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/Specified/FontVariantAlternates.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::FontVariantAlternates
-    CSSValueConversion<css::computed::FontVariantAlternates>::operator()(BuilderState &state,
-                                                                         const css::Value &value) noexcept
+  css::computed::FontVariantAlternates SpecifiedConversion<css::computed::FontVariantAlternates>::operator()(
+    BuilderState &, const css::specified::FontVariantAlternates &value) noexcept
   {
-    // The `font` shorthand's system fonts are the keyword until now.
-    if (css::parse_property::IsSystemFontShorthand(value.ValueId()))
-    {
-      return css::keywords::Normal {};
-    }
-    auto alternates = css::SpecifiedFrom<css::specified::FontVariantAlternates>(value);
-    if (!alternates)
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::Normal {};
-    }
-
-    const auto *features = std::get_if<css::specified::FontVariantAlternatesFeatures>(&*alternates);
+    const auto *features = std::get_if<css::specified::FontVariantAlternatesFeatures>(&value);
     if (!features)
     {
       return css::keywords::Normal {};

@@ -2,14 +2,14 @@
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/Multicol/Computed/ColumnCount.hpp"
 #include "Krystal.Web/Css/Modules/Multicol/Computed/ColumnWidth.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
+#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
 namespace krys::web::style::tests
 {
@@ -19,8 +19,8 @@ namespace krys::web::style::tests
   {
     SECTION("column-count")
     {
-      CHECK(Convert<css::computed::ColumnCount>(PropertyId::ColumnCount, u8"auto").IsAuto());
-      CHECK(Convert<css::computed::ColumnCount>(PropertyId::ColumnCount, u8"3")
+      CHECK(Convert<css::computed::ColumnCount, PropertyId::ColumnCount>(u8"auto").IsAuto());
+      CHECK(Convert<css::computed::ColumnCount, PropertyId::ColumnCount>(u8"3")
             == css::computed::ColumnCount {css::computed::ColumnCount::Value {3}});
       CHECK(Blending<css::computed::ColumnCount> {}.Blend(
               css::computed::ColumnCount {css::computed::ColumnCount::Value {2}},
@@ -33,8 +33,8 @@ namespace krys::web::style::tests
   {
     SECTION("column-width")
     {
-      CHECK(Convert<css::computed::ColumnWidth>(PropertyId::ColumnWidth, u8"auto").IsAuto());
-      CHECK(Convert<css::computed::ColumnWidth>(PropertyId::ColumnWidth, u8"2em").TryLength()
+      CHECK(Convert<css::computed::ColumnWidth, PropertyId::ColumnWidth>(u8"auto").IsAuto());
+      CHECK(Convert<css::computed::ColumnWidth, PropertyId::ColumnWidth>(u8"2em").TryLength()
             == css::computed::ColumnWidth::Length {32});
     }
   }

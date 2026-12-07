@@ -29,6 +29,11 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct OffsetRotate;
+}
+
 namespace krys::web::css::computed
 {
   // <'offset-rotate'> = [ auto | reverse ] || <angle>
@@ -86,9 +91,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::OffsetRotate>
+  struct SpecifiedConversion<css::computed::OffsetRotate>
   {
-    KRYS_NODISCARD css::computed::OffsetRotate operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::OffsetRotate operator()(BuilderState &,
+                                                          const css::specified::OffsetRotate &) noexcept;
   };
 
   // MARK: - Blending

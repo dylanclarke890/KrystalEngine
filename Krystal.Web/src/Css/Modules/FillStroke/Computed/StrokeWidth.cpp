@@ -27,27 +27,17 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/FillStroke/Specified/StrokeLength.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::StrokeWidth
-    CSSValueConversion<css::computed::StrokeWidth>::operator()(BuilderState &state,
-                                                               const css::Value &value) noexcept
+  css::computed::StrokeWidth SpecifiedConversion<css::computed::StrokeWidth>::operator()(
+    BuilderState &state, const css::specified::StrokeWidth &value) noexcept
   {
-    auto specified = css::SpecifiedFrom<css::specified::StrokeWidth>(value);
-    if (!specified)
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return 0_css_px;
-    }
-
     return krys::SwitchOn(
-      *specified,
+      value,
       [&](const css::specified::LengthPercentage<css::NonNegative> &length) -> css::computed::StrokeWidth
       { return css::computed::StrokeWidthLength {ConvertToStyle(length, state)}; },
       // A number is in pixels.

@@ -27,6 +27,11 @@
 #include "Krystal.Web/Css/Modules/Scoping/ScopedName.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct SingleAnimationName;
+}
+
 namespace krys::web::css::computed
 {
   // <single-animation-name> = none | <keyframes-name>
@@ -80,9 +85,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::SingleAnimationName>
+  struct SpecifiedConversion<css::computed::SingleAnimationName>
   {
-    KRYS_NODISCARD css::computed::SingleAnimationName operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::SingleAnimationName
+      operator()(BuilderState &, const css::specified::SingleAnimationName &) noexcept;
   };
 }
 

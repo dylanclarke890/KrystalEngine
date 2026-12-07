@@ -26,21 +26,16 @@
 #include "Krystal.Web/Css/Modules/AnchorPosition/Computed/NameScope.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/Specified/NameScope.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
 
-  NameScope CSSValueConversion<NameScope>::operator()(BuilderState &state, const css::Value &value) noexcept
+  NameScope SpecifiedConversion<NameScope>::operator()(BuilderState &state,
+                                                       const css::specified::NameScope &value) noexcept
   {
-    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::NameScope>>(state, value);
-    if (!typed)
-    {
-      return css::keywords::None {};
-    }
     return krys::SwitchOn(
-      typed->Get().Value, [](css::keywords::None) -> NameScope { return css::keywords::None {}; },
+      value.Value, [](css::keywords::None) -> NameScope { return css::keywords::None {}; },
       [&](css::keywords::All) -> NameScope { return {css::keywords::All {}, state.StyleScopeOrdinal()}; },
       [&](const css::CommaSeparatedList<css::CustomIdentifier> &names) -> NameScope
       {

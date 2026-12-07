@@ -26,10 +26,9 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Units.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
@@ -68,17 +67,10 @@ namespace krys::web::style
     };
   }
 
-  css::computed::BorderRadiusValue
-    CSSValueConversion<css::computed::BorderRadiusValue>::operator()(BuilderState &state,
-                                                                     const css::Value &value) noexcept
+  css::computed::BorderRadiusValue SpecifiedConversion<css::computed::BorderRadiusValue>::operator()(
+    BuilderState &state, const css::specified::BorderRadius::Corner &value) noexcept
   {
-    const auto *corner =
-      RequiredDowncast<css::TypedValue<css::specified::BorderRadius::Corner>>(state, value);
-    if (!corner)
-    {
-      return {0_css_px, 0_css_px};
-    }
-    return {ConvertToStyle(corner->Get().Width(), state), ConvertToStyle(corner->Get().Height(), state)};
+    return {ConvertToStyle(value.Width(), state), ConvertToStyle(value.Height(), state)};
   }
 
   // MARK: - Evaluation

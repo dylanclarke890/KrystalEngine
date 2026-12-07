@@ -28,25 +28,18 @@
 #include "Krystal.Web/Css/Modules/Animations/Specified/SingleAnimationTimeline.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/ValueIdMappings.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
+#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
   css::computed::SingleAnimationTimeline
-    CSSValueConversion<css::computed::SingleAnimationTimeline>::operator()(BuilderState &state,
-                                                                           const css::Value &value) noexcept
+    SpecifiedConversion<css::computed::SingleAnimationTimeline>::operator()(
+      BuilderState &state, const css::specified::SingleAnimationTimeline &value) noexcept
   {
     using Computed = css::computed::SingleAnimationTimeline;
-    const auto *typed =
-      RequiredDowncast<css::TypedValue<css::specified::SingleAnimationTimeline>>(state, value);
-    if (!typed)
-    {
-      return css::keywords::Auto {};
-    }
     return krys::SwitchOn(
-      typed->Get().Value, [](css::keywords::Auto keyword) -> Computed { return keyword; },
+      value.Value, [](css::keywords::Auto keyword) -> Computed { return keyword; },
       [](css::keywords::None keyword) -> Computed { return keyword; },
       [](const css::CustomIdentifier &name) -> Computed { return css::CustomIdentifier {name}; },
       [](const css::specified::ScrollFunction &scroll) -> Computed

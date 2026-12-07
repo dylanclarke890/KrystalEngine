@@ -28,26 +28,17 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::CornerShapeValue
-    CSSValueConversion<css::computed::CornerShapeValue>::operator()(BuilderState &state,
-                                                                    const css::Value &value) noexcept
+  css::computed::CornerShapeValue SpecifiedConversion<css::computed::CornerShapeValue>::operator()(
+    BuilderState &state, const css::specified::CornerShapeValue &value) noexcept
   {
     using Computed = css::computed::CornerShapeValue;
-    auto shape = css::SpecifiedFrom<css::specified::CornerShapeValue>(value);
-    if (!shape)
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::Round {};
-    }
 
     return krys::SwitchOn(
-      *shape,
+      value,
       [&](const css::specified::SuperellipseFunction &superellipse) -> Computed
       {
         using Number = css::computed::Number<css::NonNegative>;

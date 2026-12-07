@@ -27,6 +27,11 @@
 
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp"
 
+namespace krys::web::css::specified
+{
+  struct BorderImageWidth;
+}
+
 namespace krys::web::css::computed
 {
   struct MaskBorderWidthValueLength
@@ -187,9 +192,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::MaskBorderWidth>
+  struct SpecifiedConversion<css::computed::MaskBorderWidth>
   {
-    KRYS_NODISCARD css::computed::MaskBorderWidth operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::MaskBorderWidth
+      operator()(BuilderState &, const css::specified::BorderImageWidth &) noexcept;
   };
 
   // MARK: - Blending

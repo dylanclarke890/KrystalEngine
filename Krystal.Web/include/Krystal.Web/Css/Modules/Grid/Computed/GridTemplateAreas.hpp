@@ -91,9 +91,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::GridTemplateAreas>
+  struct SpecifiedConversion<css::computed::GridTemplateAreas>
   {
-    KRYS_NODISCARD css::computed::GridTemplateAreas operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::GridTemplateAreas
+      operator()(BuilderState &, const css::specified::GridTemplateAreas &) noexcept;
   };
 
   // MARK: - Serialization

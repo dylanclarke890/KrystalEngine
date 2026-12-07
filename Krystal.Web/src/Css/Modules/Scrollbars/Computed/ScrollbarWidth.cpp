@@ -26,17 +26,17 @@
 #include "Krystal.Web/Css/Modules/Scrollbars/Computed/ScrollbarWidth.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
+#include "Krystal.Web/Css/Properties/KeywordValues.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedKeyword.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
 
-  css::computed::ScrollbarWidth
-    CSSValueConversion<css::computed::ScrollbarWidth>::operator()(BuilderState &state,
-                                                                  const css::Value &value) noexcept
+  css::computed::ScrollbarWidth SpecifiedConversion<css::computed::ScrollbarWidth>::operator()(
+    BuilderState &state, const css::specified::ScrollbarWidthKeyword &value) noexcept
   {
-    switch (value.ValueId())
+    switch (css::SpecifiedKeyword(value))
     {
       case css::ValueId::Auto: return css::computed::ScrollbarWidth::Auto;
       case css::ValueId::Thin: return css::computed::ScrollbarWidth::Thin;

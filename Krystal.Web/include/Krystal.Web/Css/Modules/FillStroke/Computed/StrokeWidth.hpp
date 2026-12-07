@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/FillStroke/Specified/StrokeLength.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp"
 
 namespace krys::web::css::computed
@@ -79,9 +80,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::StrokeWidth>
+  struct SpecifiedConversion<css::computed::StrokeWidth>
   {
-    KRYS_NODISCARD css::computed::StrokeWidth operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::StrokeWidth operator()(BuilderState &,
+                                                         const css::specified::StrokeWidth &) noexcept;
   };
 }
 

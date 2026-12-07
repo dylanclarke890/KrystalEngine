@@ -26,6 +26,11 @@
 
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct GridAutoFlow;
+}
+
 namespace krys::web::css::computed
 {
   // <'grid-auto-flow'> = normal | [ row | column ] || dense
@@ -153,9 +158,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::GridAutoFlow>
+  struct SpecifiedConversion<css::computed::GridAutoFlow>
   {
-    KRYS_NODISCARD css::computed::GridAutoFlow operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::GridAutoFlow operator()(BuilderState &,
+                                                          const css::specified::GridAutoFlow &) noexcept;
   };
 }
 

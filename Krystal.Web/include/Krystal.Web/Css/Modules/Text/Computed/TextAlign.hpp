@@ -26,6 +26,11 @@
 
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct TextAlignKeyword;
+}
+
 namespace krys::web::css::computed
 {
   // <'text-align'> = start | end | left | right | center | justify | match-parent | justify-all |
@@ -55,8 +60,9 @@ namespace krys::web::style
 
   // NOTE: Custom conversion is required to resolve `match-parent` and `-internal-th-center`.
   template <>
-  struct CSSValueConversion<css::computed::TextAlign>
+  struct SpecifiedConversion<css::computed::TextAlign>
   {
-    KRYS_NODISCARD css::computed::TextAlign operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::TextAlign operator()(BuilderState &,
+                                                       const css::specified::TextAlignKeyword &) noexcept;
   };
 }

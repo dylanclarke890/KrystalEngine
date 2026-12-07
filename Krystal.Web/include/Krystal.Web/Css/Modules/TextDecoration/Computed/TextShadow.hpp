@@ -29,6 +29,7 @@
 #include "Krystal.Web/Css/Modules/Borders/Shadow.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextShadow.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextShadowProperty.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 
 namespace krys::web::css::computed
@@ -103,9 +104,10 @@ namespace krys::web::style
   };
 
   template <>
-  struct CSSValueConversion<css::computed::TextShadows>
+  struct SpecifiedConversion<css::computed::TextShadows>
   {
-    KRYS_NODISCARD css::computed::TextShadows operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::TextShadows operator()(BuilderState &,
+                                                         const css::specified::TextShadowProperty &) noexcept;
   };
 
   // MARK: - Serialization

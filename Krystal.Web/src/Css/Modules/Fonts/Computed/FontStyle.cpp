@@ -30,31 +30,17 @@
 #include "Krystal.Web/Css/Modules/Fonts/Specified/FontStyle.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
   css::computed::FontStyle
-    CSSValueConversion<css::computed::FontStyle>::operator()(BuilderState &state,
-                                                             const css::Value &value) noexcept
+    SpecifiedConversion<css::computed::FontStyle>::operator()(BuilderState &state,
+                                                              const css::specified::FontStyle &value) noexcept
   {
-    // The `font` shorthand's system fonts are the keyword until now.
-    if (css::parse_property::IsSystemFontShorthand(value.ValueId()))
-    {
-      return css::keywords::Normal {};
-    }
-    auto fontStyle = css::SpecifiedFrom<css::specified::FontStyle>(value);
-    if (!fontStyle)
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::Normal {};
-    }
-
     return krys::SwitchOn(
-      *fontStyle, [&](const css::specified::FontObliqueWithAngle &oblique) -> css::computed::FontStyle
+      value, [&](const css::specified::FontObliqueWithAngle &oblique) -> css::computed::FontStyle
       { return ConvertToStyle(get<1>(oblique), state); },
       [](css::specified::PrimitiveKeyword auto keyword) -> css::computed::FontStyle { return keyword; });
   }

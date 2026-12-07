@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Modules/Transforms/Computed/TransformFunctions.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Specified/Rotate.hpp"
 
 namespace krys::web::css::computed
 {
@@ -162,9 +163,9 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::Rotate>
+  struct SpecifiedConversion<css::computed::Rotate>
   {
-    KRYS_NODISCARD css::computed::Rotate operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::Rotate operator()(BuilderState &, const css::specified::Rotate &) noexcept;
   };
 
   // MARK: - Blending

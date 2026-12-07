@@ -8,9 +8,9 @@
 #include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionTryFallbacks.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/Computed/PositionVisibility.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
+#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
 namespace krys::web::style::tests
 {
@@ -40,25 +40,25 @@ namespace krys::web::style::tests
     CHECK(anchor.IsName());
     CHECK(Serialised(anchor) == "--a");
 
-    CHECK(Convert<css::computed::PositionVisibility>(PropertyId::PositionVisibility, u8"always").IsAlways());
-    CHECK(Serialised(Convert<css::computed::PositionVisibility>(PropertyId::PositionVisibility,
-                                                                u8"anchors-visible no-overflow"))
+    CHECK(Convert<css::computed::PositionVisibility, PropertyId::PositionVisibility>(u8"always").IsAlways());
+    CHECK(Serialised(Convert<css::computed::PositionVisibility, PropertyId::PositionVisibility>(
+            u8"anchors-visible no-overflow"))
           == "anchors-visible no-overflow");
   }
 
   TEST_CASE_METHOD(BuilderFixture, "Style PositionArea", "[Style][Values][AnchorPosition]")
   {
-    CHECK(Convert<css::computed::PositionArea>(PropertyId::PositionArea, u8"none").IsNone());
+    CHECK(Convert<css::computed::PositionArea, PropertyId::PositionArea>(u8"none").IsNone());
 
-    auto area = Convert<css::computed::PositionArea>(PropertyId::PositionArea, u8"top left");
+    auto area = Convert<css::computed::PositionArea, PropertyId::PositionArea>(u8"top left");
     REQUIRE(area.IsValue());
     CHECK(area.TryValue().value().BlockOrXAxis().Track() == css::computed::PositionAreaTrack::Start);
     // The computed value puts the x axis first.
     CHECK(Serialised(area) == "left top");
 
-    CHECK(Serialised(Convert<css::computed::PositionArea>(PropertyId::PositionArea, u8"span-all center"))
+    CHECK(Serialised(Convert<css::computed::PositionArea, PropertyId::PositionArea>(u8"span-all center"))
           == "span-all center");
-    CHECK(Serialised(Convert<css::computed::PositionArea>(PropertyId::PositionArea, u8"start")) == "start");
+    CHECK(Serialised(Convert<css::computed::PositionArea, PropertyId::PositionArea>(u8"start")) == "start");
   }
 
   TEST_CASE_METHOD(BuilderFixture, "Style PositionTryFallbacks", "[Style][Values][AnchorPosition]")

@@ -3,10 +3,10 @@
 #include "Krystal.Web/Css/Modules/Display/Computed/Display.hpp"
 #include "Krystal.Web/Css/Modules/Display/Computed/Order.hpp"
 #include "Krystal.Web/Css/Modules/Display/Computed/Visibility.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
+#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
 namespace krys::web::style::tests
 {
@@ -18,7 +18,7 @@ namespace krys::web::style::tests
 
     SECTION("display")
     {
-      CHECK(Convert<computed::Display>(PropertyId::Display, u8"inline-flex")
+      CHECK(Convert<computed::Display, PropertyId::Display>(u8"inline-flex")
             == computed::Display::InlineFlex);
       CHECK(FromValueId<computed::Display>(ToValueId(computed::Display::FlowRoot))
             == computed::Display::FlowRoot);
@@ -27,14 +27,14 @@ namespace krys::web::style::tests
 
     SECTION("visibility")
     {
-      CHECK(Convert<computed::Visibility>(PropertyId::Visibility, u8"collapse")
+      CHECK(Convert<computed::Visibility, PropertyId::Visibility>(u8"collapse")
             == computed::Visibility::Collapse);
       CHECK(Serialised(computed::Visibility::Hidden) == "hidden");
     }
 
     SECTION("order")
     {
-      CHECK(Convert<computed::Order>(PropertyId::Order, u8"-2").Value == -2);
+      CHECK(Convert<computed::Order, PropertyId::Order>(u8"-2").Value == -2);
     }
   }
 }

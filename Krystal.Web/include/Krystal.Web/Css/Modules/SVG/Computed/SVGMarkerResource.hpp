@@ -26,6 +26,11 @@
 
 #include "Krystal.Web/Css/Modules/Values/Computed/Url.hpp"
 
+namespace krys::web::css::specified
+{
+  struct SVGMarkerResource;
+}
+
 namespace krys::web::css::computed
 {
   // <paint> = none | <url>
@@ -55,9 +60,10 @@ namespace krys::web::css::computed
 namespace krys::web::style
 {
   template <>
-  struct CSSValueConversion<css::computed::SVGMarkerResource>
+  struct SpecifiedConversion<css::computed::SVGMarkerResource>
   {
-    KRYS_NODISCARD css::computed::SVGMarkerResource operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::SVGMarkerResource
+      operator()(BuilderState &, const css::specified::SVGMarkerResource &) noexcept;
   };
 }
 

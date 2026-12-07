@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Borders/Specified/LineWidth.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/PrimitiveNumeric.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include <cmath>
@@ -83,9 +84,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::LineWidth>
+  struct SpecifiedConversion<css::computed::LineWidth>
   {
-    KRYS_NODISCARD css::computed::LineWidth operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::LineWidth operator()(BuilderState &,
+                                                       const css::specified::LineWidth &) noexcept;
   };
 
   // MARK: - Evaluate

@@ -30,35 +30,19 @@
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/Specified/FontVariationSettings.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::FontVariationSettings
-    CSSValueConversion<css::computed::FontVariationSettings>::operator()(BuilderState &state,
-                                                                         const css::Value &value) noexcept
+  css::computed::FontVariationSettings SpecifiedConversion<css::computed::FontVariationSettings>::operator()(
+    BuilderState &state, const css::specified::FontVariationSettings &value) noexcept
   {
-    // The `font` shorthand's system fonts are the keyword until now.
-    if (css::parse_property::IsSystemFontShorthand(value.ValueId()))
-    {
-      return css::keywords::Normal {};
-    }
-    auto settings = css::SpecifiedFrom<css::specified::FontVariationSettings>(value);
-    if (!settings)
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::Normal {};
-    }
-
     return krys::SwitchOn(
-      *settings,
-      [](css::keywords::Normal keyword) -> css::computed::FontVariationSettings { return keyword; },
+      value, [](css::keywords::Normal keyword) -> css::computed::FontVariationSettings { return keyword; },
       [&](const auto &variations) -> css::computed::FontVariationSettings
       {
         web::FontVariationSettings platformSettings;

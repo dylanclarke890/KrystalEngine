@@ -30,6 +30,11 @@
 #include "Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct JustifyItems;
+}
+
 namespace krys::web::css::computed
 {
   // <'justify-items'> = normal | stretch | <baseline-position> | <overflow-position>? [ <self-position> |
@@ -416,9 +421,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::JustifyItems>
+  struct SpecifiedConversion<css::computed::JustifyItems>
   {
-    KRYS_NODISCARD css::computed::JustifyItems operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::JustifyItems operator()(BuilderState &,
+                                                          const css::specified::JustifyItems &) noexcept;
   };
 }
 

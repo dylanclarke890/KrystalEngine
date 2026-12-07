@@ -10,20 +10,20 @@ namespace krys::web::style::tests
 {
   using css::PropertyId;
 
-  TEST_CASE_METHOD(BuilderFixture, "CSSValueConversion: colours", "[Style][CSSValueConversion][Color]")
+  TEST_CASE_METHOD(BuilderFixture, "SpecifiedConversion: colours", "[Style][SpecifiedConversion][Color]")
   {
     SECTION("Colours")
     {
-      CHECK(Convert<css::computed::Color>(PropertyId::Color, u8"red") == css::computed::Color {Colour::red});
-      CHECK(Convert<css::computed::Color>(PropertyId::Color, u8"#00ff00")
+      CHECK(Convert<css::computed::Color, PropertyId::Color>(u8"red") == css::computed::Color {Colour::red});
+      CHECK(Convert<css::computed::Color, PropertyId::Color>(u8"#00ff00")
             == css::computed::Color {SRGBA<uint8> {0, 255, 0}});
-      CHECK(Convert<css::computed::Color>(PropertyId::Color, u8"currentcolor").IsCurrentColor());
+      CHECK(Convert<css::computed::Color, PropertyId::Color>(u8"currentcolor").IsCurrentColor());
       CHECK_FALSE(IsInvalid());
     }
 
     SECTION("Keywords")
     {
-      CHECK(Convert<css::computed::Color>(PropertyId::BackgroundColor, u8"transparent")
+      CHECK(Convert<css::computed::Color, PropertyId::BackgroundColor>(u8"transparent")
             == css::computed::Color {Colour::transparentBlack});
     }
 
@@ -35,34 +35,27 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(BuilderFixture, "CSSValueConversion: dynamic range limits", "[Style][CSSValueConversion]")
+  TEST_CASE_METHOD(BuilderFixture, "SpecifiedConversion: dynamic range limits",
+                   "[Style][SpecifiedConversion]")
   {
     // `dynamic-range-limit` is behind a setting that's off without settings, so the values are built
     // directly.
-    using TypedDynamicRangeLimit = css::TypedValue<css::specified::DynamicRangeLimit>;
-    CHECK(ConvertCSSValueToStyle<css::computed::DynamicRangeLimit>(
-            *State,
-            *TypedDynamicRangeLimit::Create(css::specified::DynamicRangeLimit {css::keywords::Standard {}}))
+    CHECK(ConvertSpecified<css::computed::DynamicRangeLimit>(
+            *State, css::specified::DynamicRangeLimit {css::keywords::Standard {}})
           == css::computed::DynamicRangeLimit {css::keywords::Standard {}});
-    CHECK(ConvertCSSValueToStyle<css::computed::DynamicRangeLimit>(
-            *State, *TypedDynamicRangeLimit::Create(
-                      css::specified::DynamicRangeLimit {css::keywords::Constrained {}}))
+    CHECK(ConvertSpecified<css::computed::DynamicRangeLimit>(
+            *State, css::specified::DynamicRangeLimit {css::keywords::Constrained {}})
           == css::computed::DynamicRangeLimit {css::keywords::Constrained {}});
     CHECK(Serialised(css::computed::DynamicRangeLimit {css::keywords::NoLimit {}}) == "no-limit");
     CHECK_FALSE(IsInvalid());
   }
 
-  TEST_CASE_METHOD(BuilderFixture, "CSSValueConversion: opacity", "[Style][CSSValueConversion]")
+  TEST_CASE_METHOD(BuilderFixture, "SpecifiedConversion: opacity", "[Style][SpecifiedConversion]")
   {
-    CHECK(Convert<css::computed::Opacity>(PropertyId::Opacity, u8"0.25") == css::computed::Opacity {0.25f});
-    CHECK(Convert<css::computed::Opacity>(PropertyId::Opacity, u8"50%") == css::computed::Opacity {0.5f});
-    CHECK(Convert<css::computed::Opacity>(PropertyId::Opacity, u8"2") == css::computed::Opacity {1.f});
-    CHECK(Convert<css::computed::Opacity>(PropertyId::Opacity, u8"-1") == css::computed::Opacity {0.f});
+    CHECK(Convert<css::computed::Opacity, PropertyId::Opacity>(u8"0.25") == css::computed::Opacity {0.25f});
+    CHECK(Convert<css::computed::Opacity, PropertyId::Opacity>(u8"50%") == css::computed::Opacity {0.5f});
+    CHECK(Convert<css::computed::Opacity, PropertyId::Opacity>(u8"2") == css::computed::Opacity {1.f});
+    CHECK(Convert<css::computed::Opacity, PropertyId::Opacity>(u8"-1") == css::computed::Opacity {0.f});
     CHECK_FALSE(IsInvalid());
-
-    CHECK(ConvertCSSValueToStyle<css::computed::Opacity>(*State,
-                                                         *css::TypedValue<css::specified::Url>::Create({}))
-          == css::computed::Opacity {1.f});
-    CHECK(IsInvalid());
   }
 }

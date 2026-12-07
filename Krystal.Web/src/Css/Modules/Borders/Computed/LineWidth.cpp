@@ -29,26 +29,17 @@
 
 #include "Krystal.Web/Css/Modules/Borders/Specified/LineWidth.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
   css::computed::LineWidth
-    CSSValueConversion<css::computed::LineWidth>::operator()(BuilderState &state,
-                                                             const css::Value &value) noexcept
+    SpecifiedConversion<css::computed::LineWidth>::operator()(BuilderState &state,
+                                                              const css::specified::LineWidth &value) noexcept
   {
-    auto specified = css::SpecifiedFrom<css::specified::LineWidth>(value);
-    if (!specified)
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::computed::LineWidth::Length {3.0f};
-    }
-
     auto zoom = state.Style().UsedZoom();
     auto deviceScaleFactor = state.Style().DeviceScaleFactor();
     auto fromKeyword = [&](float width) -> css::computed::LineWidth
@@ -57,7 +48,7 @@ namespace krys::web::style
     };
 
     return krys::SwitchOn(
-      *specified, [&](css::keywords::Thin) { return fromKeyword(1.0f); }, [&](css::keywords::Medium)
+      value, [&](css::keywords::Thin) { return fromKeyword(1.0f); }, [&](css::keywords::Medium)
       { return fromKeyword(3.0f); }, [&](css::keywords::Thick) { return fromKeyword(5.0f); },
       [&](const auto &number) -> css::computed::LineWidth
       {

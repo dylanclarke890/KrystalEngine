@@ -28,6 +28,11 @@
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct BorderImageRepeat;
+}
+
 namespace krys::web::css::computed
 {
   // <'mask-border-repeat'> = [ stretch | repeat | round | space ]{1,2}
@@ -90,9 +95,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::MaskBorderRepeat>
+  struct SpecifiedConversion<css::computed::MaskBorderRepeat>
   {
-    KRYS_NODISCARD css::computed::MaskBorderRepeat operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::MaskBorderRepeat
+      operator()(BuilderState &, const css::specified::BorderImageRepeat &) noexcept;
   };
 }
 

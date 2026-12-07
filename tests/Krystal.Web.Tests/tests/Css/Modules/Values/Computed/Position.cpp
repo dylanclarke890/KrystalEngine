@@ -13,7 +13,7 @@ namespace krys::web::style::tests
   {
     SECTION("Two components")
     {
-      auto position = Convert<css::computed::Position>(PropertyId::ObjectPosition, u8"left 10px top 20%");
+      auto position = Convert<css::computed::Position, PropertyId::ObjectPosition>(u8"left 10px top 20%");
       CHECK(Serialised(position) == "10px 20%");
       CHECK(position
             == css::computed::Position {css::computed::PositionX {10_css_px},
@@ -22,18 +22,18 @@ namespace krys::web::style::tests
 
     SECTION("Keywords resolve to percentages")
     {
-      CHECK(Serialised(Convert<css::computed::Position>(PropertyId::ObjectPosition, u8"center"))
+      CHECK(Serialised(Convert<css::computed::Position, PropertyId::ObjectPosition>(u8"center"))
             == "50% 50%");
-      CHECK(Serialised(Convert<css::computed::Position>(PropertyId::ObjectPosition, u8"right bottom"))
+      CHECK(Serialised(Convert<css::computed::Position, PropertyId::ObjectPosition>(u8"right bottom"))
             == "100% 100%");
-      CHECK(Serialised(Convert<css::computed::Position>(PropertyId::ObjectPosition, u8"left top"))
+      CHECK(Serialised(Convert<css::computed::Position, PropertyId::ObjectPosition>(u8"left top"))
             == "0% 0%");
     }
 
     SECTION("Offsets from the right and bottom are reflected")
     {
       CHECK(
-        Serialised(Convert<css::computed::Position>(PropertyId::ObjectPosition, u8"right 10px bottom 20%"))
+        Serialised(Convert<css::computed::Position, PropertyId::ObjectPosition>(u8"right 10px bottom 20%"))
         == "calc(100% - 10px) 80%");
     }
 
@@ -58,12 +58,12 @@ namespace krys::web::style::tests
     SECTION("Single axes")
     {
       CHECK(Serialised(
-              ConvertFirstItem<css::computed::PositionX>(PropertyId::BackgroundPositionX, u8"right 20px"))
+              ConvertFirstItem<css::computed::PositionX, PropertyId::BackgroundPositionX>(u8"right 20px"))
             == "calc(100% - 20px)");
-      CHECK(Serialised(ConvertFirstItem<css::computed::PositionY>(PropertyId::BackgroundPositionY, u8"30%"))
+      CHECK(Serialised(ConvertFirstItem<css::computed::PositionY, PropertyId::BackgroundPositionY>(u8"30%"))
             == "30%");
       CHECK(
-        Serialised(ConvertFirstItem<css::computed::PositionY>(PropertyId::BackgroundPositionY, u8"bottom"))
+        Serialised(ConvertFirstItem<css::computed::PositionY, PropertyId::BackgroundPositionY>(u8"bottom"))
         == "100%");
     }
 

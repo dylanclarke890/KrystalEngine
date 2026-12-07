@@ -27,6 +27,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Modules/Overflow/Specified/BlockEllipsis.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
@@ -96,9 +97,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::BlockEllipsis>
+  struct SpecifiedConversion<css::computed::BlockEllipsis>
   {
-    KRYS_NODISCARD css::computed::BlockEllipsis operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::BlockEllipsis operator()(BuilderState &,
+                                                           const css::specified::BlockEllipsis &) noexcept;
   };
 }
 

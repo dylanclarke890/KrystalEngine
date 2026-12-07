@@ -29,6 +29,7 @@
 #include "Krystal.Web/Css/Modules/Grid/Computed/GridNamedLinesMap.hpp"
 #include "Krystal.Web/Css/Modules/Grid/Computed/GridOrderedNamedLinesMap.hpp"
 #include "Krystal.Web/Css/Modules/Grid/Computed/GridTrackSize.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridTemplateList.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web::css::computed
@@ -106,9 +107,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::GridTemplateList>
+  struct SpecifiedConversion<css::computed::GridTemplateList>
   {
-    KRYS_NODISCARD css::computed::GridTemplateList operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::GridTemplateList
+      operator()(BuilderState &, const css::specified::GridTemplateList &) noexcept;
   };
 
   // MARK: - Blending

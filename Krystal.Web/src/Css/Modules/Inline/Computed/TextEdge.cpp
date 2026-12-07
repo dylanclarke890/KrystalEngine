@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Css/Modules/Inline/Specified/TextEdge.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Inline/Computed/LineFitEdge.hpp"
 #include "Krystal.Web/Css/Modules/Inline/Computed/TextBoxEdge.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
@@ -42,16 +42,11 @@ namespace krys::web::style
     }
 
     template <typename Computed, typename Specified>
-    KRYS_NODISCARD Computed ConvertTextEdge(BuilderState &state, const css::Value &value) noexcept
+    KRYS_NODISCARD Computed ConvertTextEdge(const Specified &value) noexcept
     {
       using Keyword = typename Computed::Keyword;
-      const auto *edge = RequiredDowncast<css::TypedValue<Specified>>(state, value);
-      if (!edge)
-      {
-        return Keyword {};
-      }
       return krys::SwitchOn(
-        edge->Get().Value, [](Keyword) -> Computed { return Keyword {}; },
+        value.Value, [](Keyword) -> Computed { return Keyword {}; },
         [](const css::specified::TextEdge &specified) -> Computed
         {
           auto pair = ComputedTextEdge(specified);
@@ -60,17 +55,15 @@ namespace krys::web::style
     }
   }
 
-  css::computed::TextBoxEdge
-    CSSValueConversion<css::computed::TextBoxEdge>::operator()(BuilderState &state,
-                                                               const css::Value &value) noexcept
+  css::computed::TextBoxEdge SpecifiedConversion<css::computed::TextBoxEdge>::operator()(
+    BuilderState &, const css::specified::TextBoxEdge &value) noexcept
   {
-    return ConvertTextEdge<css::computed::TextBoxEdge, css::specified::TextBoxEdge>(state, value);
+    return ConvertTextEdge<css::computed::TextBoxEdge>(value);
   }
 
-  css::computed::LineFitEdge
-    CSSValueConversion<css::computed::LineFitEdge>::operator()(BuilderState &state,
-                                                               const css::Value &value) noexcept
+  css::computed::LineFitEdge SpecifiedConversion<css::computed::LineFitEdge>::operator()(
+    BuilderState &, const css::specified::LineFitEdge &value) noexcept
   {
-    return ConvertTextEdge<css::computed::LineFitEdge, css::specified::LineFitEdge>(state, value);
+    return ConvertTextEdge<css::computed::LineFitEdge>(value);
   }
 }

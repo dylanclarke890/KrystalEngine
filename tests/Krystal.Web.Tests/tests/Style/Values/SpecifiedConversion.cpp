@@ -1,15 +1,15 @@
-﻿#include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
+﻿#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperConversionWithoutElement.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/Ratio.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
 
 namespace krys::web::style::tests
 {
@@ -34,15 +34,15 @@ namespace krys::web::style::tests
   using css::ValueId;
   using namespace css::literals;
 
-  TEST_CASE_METHOD(BuilderFixture, "CSSValueConversion: keywords", "[Style][CSSValueConversion]")
+  TEST_CASE_METHOD(BuilderFixture, "SpecifiedConversion: keywords", "[Style][SpecifiedConversion]")
   {
     SECTION("Enums convert from their keyword")
     {
-      CHECK(Convert<css::computed::Visibility>(PropertyId::Visibility, u8"hidden")
+      CHECK(Convert<css::computed::Visibility, PropertyId::Visibility>(u8"hidden")
             == css::computed::Visibility::Hidden);
-      CHECK(Convert<css::computed::BorderStyle>(PropertyId::BorderTopStyle, u8"dashed")
+      CHECK(Convert<css::computed::BorderStyle, PropertyId::BorderTopStyle>(u8"dashed")
             == css::computed::BorderStyle::Dashed);
-      CHECK(Convert<css::computed::Display>(PropertyId::Display, u8"inline-block")
+      CHECK(Convert<css::computed::Display, PropertyId::Display>(u8"inline-block")
             == css::computed::Display::InlineBlock);
     }
 
@@ -52,62 +52,44 @@ namespace krys::web::style::tests
       CHECK(Serialised(css::computed::BorderStyle::Groove) == "groove");
       CHECK(Serialised(css::computed::Appearance::MenulistButton) == "menulist-button");
     }
-
-    SECTION("A value that isn't a list is a list of one")
-    {
-      auto single = ConvertCSSValueToStyle<css::CommaSeparatedFixedList<css::computed::Visibility>>(
-        *State, *Parse(PropertyId::Visibility, u8"collapse"));
-      REQUIRE(single.size() == 1);
-      CHECK(single[0] == css::computed::Visibility::Collapse);
-    }
   }
 
-  TEST_CASE_METHOD(BuilderFixture, "CSSValueConversion: numbers", "[Style][CSSValueConversion]")
+  TEST_CASE_METHOD(BuilderFixture, "SpecifiedConversion: numbers", "[Style][SpecifiedConversion]")
   {
     SECTION("Integers")
     {
-      CHECK(Convert<css::computed::Integer<>>(PropertyId::Order, u8"7").Value == 7);
-      CHECK(Convert<css::computed::Integer<>>(PropertyId::Order, u8"-2").Value == -2);
-      CHECK(Convert<css::computed::Integer<>>(PropertyId::Order, u8"calc(2 * 3)").Value == 6);
+      CHECK(Convert<css::computed::Integer<>, PropertyId::Order>(u8"7").Value == 7);
+      CHECK(Convert<css::computed::Integer<>, PropertyId::Order>(u8"-2").Value == -2);
+      CHECK(Convert<css::computed::Integer<>, PropertyId::Order>(u8"calc(2 * 3)").Value == 6);
     }
 
     SECTION("Numbers, clamped to their range")
     {
-      CHECK(Convert<css::computed::Number<>>(PropertyId::ShapeImageThreshold, u8"1.5").Value == 1.5);
-      CHECK(Convert<css::computed::Number<css::ClosedUnitRangeClampBoth>>(PropertyId::ShapeImageThreshold,
-                                                                          u8"1.5")
+      CHECK(Convert<css::computed::Number<>, PropertyId::ShapeImageThreshold>(u8"1.5").Value == 1.5);
+      CHECK(Convert<css::computed::Number<css::ClosedUnitRangeClampBoth>, PropertyId::ShapeImageThreshold>(
+              u8"1.5")
               .Value
             == 1);
     }
 
     SECTION("Lengths resolve against the style's font")
     {
-      CHECK(Convert<css::computed::Length<>>(PropertyId::OutlineOffset, u8"2em").UnresolvedValue() == 32);
-      CHECK(Convert<css::computed::Length<>>(PropertyId::OutlineOffset, u8"1in").UnresolvedValue() == 96);
+      CHECK(Convert<css::computed::Length<>, PropertyId::OutlineOffset>(u8"2em").UnresolvedValue() == 32);
+      CHECK(Convert<css::computed::Length<>, PropertyId::OutlineOffset>(u8"1in").UnresolvedValue() == 96);
     }
 
     SECTION("Viewport units mark the style")
     {
       CHECK_FALSE(Style.UsesViewportUnits());
-      std::ignore = Convert<css::computed::Length<>>(PropertyId::OutlineOffset, u8"10vw");
+      std::ignore = Convert<css::computed::Length<>, PropertyId::OutlineOffset>(u8"10vw");
       CHECK(Style.UsesViewportUnits());
     }
 
     SECTION("Times")
     {
-      CHECK(ConvertCSSValueToStyle<css::computed::Time<>>(
-              *State, *css::TypedValue<css::specified::Time<>>::Create({css::TimeUnit::Ms, 500.0}))
+      CHECK(ConvertSpecified<css::computed::Time<>>(*State, css::specified::Time<> {css::TimeUnit::Ms, 500.0})
               .Value
             == 0.5);
-    }
-
-    SECTION("Another type of value is invalid at computed-value time")
-    {
-      CHECK(ConvertCSSValueToStyle<css::computed::Length<>>(*State,
-                                                            *css::TypedValue<css::specified::Url>::Create({}))
-              .UnresolvedValue()
-            == 0);
-      CHECK(IsInvalid());
     }
 
     SECTION("Creation")
@@ -119,14 +101,14 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(BuilderFixture, "CSSValueConversion: length wrappers", "[Style][CSSValueConversion]")
+  TEST_CASE_METHOD(BuilderFixture, "SpecifiedConversion: length wrappers", "[Style][SpecifiedConversion]")
   {
     using css::computed::PreferredSize;
 
     auto convert = [&](utf8_stringview text)
     {
       ResetState();
-      return Convert<PreferredSize>(PropertyId::Width, text);
+      return Convert<PreferredSize, PropertyId::Width>(text);
     };
 
     SECTION("Keywords")
@@ -134,12 +116,6 @@ namespace krys::web::style::tests
       CHECK(convert(u8"auto").HoldsAlternative<css::keywords::Auto>());
       CHECK(convert(u8"min-content").HoldsAlternative<css::keywords::MinContent>());
       CHECK_FALSE(IsInvalid());
-    }
-
-    SECTION("Another type of value is invalid at computed-value time")
-    {
-      CHECK(ConvertCSSValueToStyle<PreferredSize>(*State, *css::tests::Px(10)) == PreferredSize {0_css_px});
-      CHECK(IsInvalid());
     }
 
     SECTION("Lengths, percentages and calc")

@@ -28,6 +28,11 @@
 #include "Krystal.Web/Style/Values/Types.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 
+namespace krys::web::css::specified
+{
+  struct FontVariantLigatures;
+}
+
 namespace krys::web::css::computed
 {
   // <'font-variant-ligatures'> = normal | none | [ <common-lig-values> || <discretionary-lig-values> ||
@@ -120,10 +125,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::FontVariantLigatures>
+  struct SpecifiedConversion<css::computed::FontVariantLigatures>
   {
-    KRYS_NODISCARD css::computed::FontVariantLigatures operator()(BuilderState &,
-                                                                  const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::FontVariantLigatures
+      operator()(BuilderState &, const css::specified::FontVariantLigatures &) noexcept;
   };
 }
 

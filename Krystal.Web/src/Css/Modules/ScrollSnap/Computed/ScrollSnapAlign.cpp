@@ -26,7 +26,6 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/ScrollSnap/Specified/ScrollSnapAlign.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
@@ -56,15 +55,9 @@ namespace krys::web::style
     }
   }
 
-  css::computed::ScrollSnapAlign
-    CSSValueConversion<css::computed::ScrollSnapAlign>::operator()(BuilderState &state,
-                                                                   const css::Value &value) noexcept
+  css::computed::ScrollSnapAlign SpecifiedConversion<css::computed::ScrollSnapAlign>::operator()(
+    BuilderState &, const css::specified::ScrollSnapAlign &value) noexcept
   {
-    const auto *align = RequiredDowncast<css::TypedValue<css::specified::ScrollSnapAlign>>(state, value);
-    if (!align)
-    {
-      return css::keywords::None {};
-    }
-    return {ScrollSnapAxisAlignOf(align->Get().first()), ScrollSnapAxisAlignOf(align->Get().second())};
+    return {ScrollSnapAxisAlignOf(value.first()), ScrollSnapAxisAlignOf(value.second())};
   }
 }

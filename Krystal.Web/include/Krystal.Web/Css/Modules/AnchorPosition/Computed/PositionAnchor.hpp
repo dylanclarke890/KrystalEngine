@@ -27,6 +27,11 @@
 #include "Krystal.Web/Css/Modules/AnchorPosition/Computed/AnchorName.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct PositionAnchor;
+}
+
 namespace krys::web::css::computed
 {
   // <'position-anchor'> = auto | <anchor-name>
@@ -57,9 +62,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::PositionAnchor>
+  struct SpecifiedConversion<css::computed::PositionAnchor>
   {
-    KRYS_NODISCARD css::computed::PositionAnchor operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::PositionAnchor operator()(BuilderState &,
+                                                            const css::specified::PositionAnchor &) noexcept;
   };
 }
 

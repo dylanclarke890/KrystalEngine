@@ -27,6 +27,11 @@
 #include "Krystal.Web/Css/Values/KeywordMappings.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct ResizeKeyword;
+}
+
 namespace krys::web::css::computed
 {
   /// @brief Which of a scroll container's dimensions the user can resize.
@@ -54,9 +59,10 @@ namespace krys::web::style
 
   // NOTE: Custom conversion is required to resolve `-internal-textarea-auto`.
   template <>
-  struct CSSValueConversion<css::computed::Resize>
+  struct SpecifiedConversion<css::computed::Resize>
   {
-    KRYS_NODISCARD css::computed::Resize operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::Resize operator()(BuilderState &,
+                                                    const css::specified::ResizeKeyword &) noexcept;
   };
 }
 

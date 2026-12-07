@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/FillStroke/Specified/StrokeLength.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp"
 
 namespace krys::web::css::computed
@@ -84,16 +85,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::SVGStrokeDasharrayValue>
+  struct SpecifiedConversion<css::computed::SVGStrokeDasharray>
   {
-    KRYS_NODISCARD css::computed::SVGStrokeDasharrayValue operator()(BuilderState &,
-                                                                     const css::Value &) noexcept;
-  };
-
-  template <>
-  struct CSSValueConversion<css::computed::SVGStrokeDasharray>
-  {
-    KRYS_NODISCARD css::computed::SVGStrokeDasharray operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::SVGStrokeDasharray
+      operator()(BuilderState &, const css::specified::StrokeDasharray &) noexcept;
   };
 
   // MARK: - Blending

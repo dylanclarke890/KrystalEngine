@@ -33,6 +33,11 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/Computed/PathFunction.hpp"
 
+namespace krys::web::css::specified
+{
+  struct SVGPathData;
+}
+
 namespace krys::web::css::computed
 {
   // <'d'> = none | <path()>
@@ -87,9 +92,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::SVGPathData>
+  struct SpecifiedConversion<css::computed::SVGPathData>
   {
-    KRYS_NODISCARD css::computed::SVGPathData operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::SVGPathData operator()(BuilderState &,
+                                                         const css::specified::SVGPathData &) noexcept;
   };
 
   // MARK: - Serialization

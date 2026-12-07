@@ -303,7 +303,7 @@ namespace krys::web::css
     }
     if (auto display = Descriptor<specified::FontDisplay>(properties, PropertyId::FontDisplay))
     {
-      fontFace->SetDisplay(FromValueId<FontLoadingBehavior>(detail::TypedKeyword(display->Get())));
+      fontFace->SetDisplay(FromValueId<FontLoadingBehavior>(css::SpecifiedKeyword(display->Get())));
     }
     if (auto sizeAdjust = Descriptor<specified::FontSizeAdjustPercentage>(properties, PropertyId::SizeAdjust))
     {

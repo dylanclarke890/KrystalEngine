@@ -26,6 +26,11 @@
 
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct HangingPunctuation;
+}
+
 namespace krys::web::css::computed
 {
   // <'hanging-punctuation'> = none | [ first || [ force-end | allow-end ] || last ]
@@ -122,9 +127,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::HangingPunctuation>
+  struct SpecifiedConversion<css::computed::HangingPunctuation>
   {
-    KRYS_NODISCARD css::computed::HangingPunctuation operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::HangingPunctuation
+      operator()(BuilderState &, const css::specified::HangingPunctuation &) noexcept;
   };
 }
 

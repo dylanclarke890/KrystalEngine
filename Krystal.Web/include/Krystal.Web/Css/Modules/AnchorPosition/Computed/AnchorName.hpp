@@ -27,6 +27,11 @@
 #include "Krystal.Web/Css/Modules/Scoping/ScopedName.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct AnchorNames;
+}
+
 namespace krys::web::css::computed
 {
   // <single-anchor-name> = <custom-ident excluding=none>
@@ -49,9 +54,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::AnchorNames>
+  struct SpecifiedConversion<css::computed::AnchorNames>
   {
-    KRYS_NODISCARD css::computed::AnchorNames operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::AnchorNames operator()(BuilderState &,
+                                                         const css::specified::AnchorNames &) noexcept;
   };
 }
 

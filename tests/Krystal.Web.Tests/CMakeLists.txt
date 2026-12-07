@@ -884,7 +884,7 @@ set(KRYSTAL_WEB_TESTS_SELECTIONAPI_SOURCES
 
 set(KRYSTAL_WEB_TESTS_STYLE_SOURCES
   tests/Style/Builder/BuilderCustom.cpp
-  tests/Style/Values/CSSValueConversion.cpp
+  tests/Style/Values/SpecifiedConversion.cpp
   tests/Style/Values/Types.cpp
   tests/Style/Adjuster.cpp
 )

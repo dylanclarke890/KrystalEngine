@@ -25,15 +25,16 @@
 #include "Krystal.Web/Css/Modules/Masking/Computed/MaskMode.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
+#include "Krystal.Web/Css/Modules/Masking/Specified/MaskLayerKeywords.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedKeyword.hpp"
 
 namespace krys::web::style
 {
   css::computed::MaskMode
-    CSSValueConversion<css::computed::MaskMode>::operator()(BuilderState &state,
-                                                            const css::Value &value) noexcept
+    SpecifiedConversion<css::computed::MaskMode>::operator()(BuilderState &state,
+                                                             const css::specified::MaskMode &value) noexcept
   {
-    switch (value.ValueId())
+    switch (css::SpecifiedKeyword(value))
     {
       case css::ValueId::Alpha:       return css::computed::MaskMode::Alpha;
       case css::ValueId::Luminance:   return css::computed::MaskMode::Luminance;

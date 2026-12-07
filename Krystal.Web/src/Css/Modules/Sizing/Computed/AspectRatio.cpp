@@ -29,15 +29,12 @@
 #include "Krystal.Web/Css/Modules/Sizing/Specified/AspectRatio.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
-  css::computed::AspectRatio
-    CSSValueConversion<css::computed::AspectRatio>::operator()(BuilderState &state,
-                                                               const css::Value &value) noexcept
+  css::computed::AspectRatio SpecifiedConversion<css::computed::AspectRatio>::operator()(
+    BuilderState &state, const css::specified::AspectRatio &aspectRatio) noexcept
   {
-    const auto &aspectRatio = Downcast<css::TypedValue<css::specified::AspectRatio>>(value).Get();
     if (!aspectRatio.Ratio)
     {
       return css::keywords::Auto {};

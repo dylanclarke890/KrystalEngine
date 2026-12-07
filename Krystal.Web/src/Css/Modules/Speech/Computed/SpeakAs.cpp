@@ -26,23 +26,16 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Speech/Specified/SpeakAs.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
   css::computed::SpeakAs
-    CSSValueConversion<css::computed::SpeakAs>::operator()(BuilderState &state,
-                                                           const css::Value &value) noexcept
+    SpecifiedConversion<css::computed::SpeakAs>::operator()(BuilderState &,
+                                                            const css::specified::SpeakAs &value) noexcept
   {
     using css::computed::SpeakAsValue;
-    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::SpeakAs>>(state, value);
-    if (!typed)
-    {
-      return css::keywords::Normal {};
-    }
     return krys::SwitchOn(
-      typed->Get().Value,
-      [](css::keywords::Normal) -> css::computed::SpeakAs { return css::keywords::Normal {}; },
+      value.Value, [](css::keywords::Normal) -> css::computed::SpeakAs { return css::keywords::Normal {}; },
       [](const css::specified::SpeakAsKeywords &combination) -> css::computed::SpeakAs
       {
         css::computed::SpeakAsValueEnumSet result;

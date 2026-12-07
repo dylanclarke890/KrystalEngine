@@ -29,10 +29,9 @@
 #include "Krystal.Web/Css/Modules/Box/Specified/MarginEdge.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
@@ -58,20 +57,14 @@ namespace krys::web::style
       usedZoom, css::computed::MarginEdge::Fixed::Range.ZoomOptions);
   }
 
-  css::computed::MarginEdge
-    CSSValueConversion<css::computed::MarginEdge>::operator()(BuilderState &state,
-                                                              const css::Value &value) noexcept
+  css::computed::MarginEdge SpecifiedConversion<css::computed::MarginEdge>::operator()(
+    BuilderState &state, const css::specified::MarginEdge &value) noexcept
   {
     using css::computed::MarginEdge;
     using Specified = css::specified::MarginEdge;
     using SpecifiedNumeric = MarginEdge::Specified::CSS;
-    const auto *typed = RequiredDowncast<css::TypedValue<Specified>>(state, value);
-    if (!typed)
-    {
-      return css::keywords::Auto {};
-    }
     return krys::SwitchOn(
-      typed->Get(),
+      value,
       [&](const Specified::Raw &raw) -> MarginEdge
       {
         auto conversionData =

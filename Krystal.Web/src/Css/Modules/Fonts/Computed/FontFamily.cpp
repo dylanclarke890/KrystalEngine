@@ -29,42 +29,19 @@
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/Specified/FontFamilies.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::FontFamilies
-    CSSValueConversion<css::computed::FontFamilies>::operator()(BuilderState &state,
-                                                                const css::Value &value) noexcept
+  css::computed::FontFamilies SpecifiedConversion<css::computed::FontFamilies>::operator()(
+    BuilderState &, const css::specified::FontFamilies &value) noexcept
   {
-    auto valueId = value.ValueId();
-    if (css::parse_property::IsSystemFontShorthand(valueId))
-    {
-      // The host's family for the keyword, or else the standard family.
-      const auto &font = state.GetDocument()
-                           .GetSettings()
-                           .Values.SystemFonts[css::parse_property::LowerFontShorthand(valueId)];
-      if (font.Family == null || font.Family.View().empty())
-      {
-        return {css::generic_font_family_names::StandardFamily(), css::computed::FontFamilyKind::Generic};
-      }
-      return {font.Family, css::computed::FontFamilyKind::Specified};
-    }
-
-    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::FontFamilies>>(state, value);
-    if (!typed)
-    {
-      return {null, css::computed::FontFamilyKind::Generic};
-    }
-
     using Kind = css::computed::FontFamilyKind;
     Maybe<Kind> firstFontKind;
     List<CSSOMStringAtom> families;
-    for (const auto &item : typed->Get())
+    for (const auto &item : value)
     {
       auto kind = krys::SwitchOn(
         item,

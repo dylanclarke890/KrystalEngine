@@ -26,6 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontVariantAlternates.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 
@@ -79,10 +80,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::FontVariantAlternates>
+  struct SpecifiedConversion<css::computed::FontVariantAlternates>
   {
-    KRYS_NODISCARD css::computed::FontVariantAlternates operator()(BuilderState &,
-                                                                   const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::FontVariantAlternates
+      operator()(BuilderState &, const css::specified::FontVariantAlternates &) noexcept;
   };
 
   // MARK: - Serialization

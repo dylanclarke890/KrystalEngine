@@ -27,6 +27,11 @@
 #include "Krystal.Web/Css/Values/KeywordMappings.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct Contain;
+}
+
 namespace krys::web::css::computed
 {
   // <'contain'> = none | strict@(aliased-to=[size layout paint style]) | content@(aliased-to=[layout paint
@@ -172,9 +177,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::Contain>
+  struct SpecifiedConversion<css::computed::Contain>
   {
-    KRYS_NODISCARD css::computed::Contain operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::Contain operator()(BuilderState &,
+                                                     const css::specified::Contain &) noexcept;
   };
 }
 

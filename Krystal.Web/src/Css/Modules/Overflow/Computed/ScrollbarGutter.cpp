@@ -28,23 +28,16 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Specified/ScrollbarGutter.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
 
-  css::computed::ScrollbarGutter
-    CSSValueConversion<css::computed::ScrollbarGutter>::operator()(BuilderState &state,
-                                                                   const css::Value &value) noexcept
+  css::computed::ScrollbarGutter SpecifiedConversion<css::computed::ScrollbarGutter>::operator()(
+    BuilderState &, const css::specified::ScrollbarGutter &value) noexcept
   {
-    const auto *gutter = RequiredDowncast<css::TypedValue<css::specified::ScrollbarGutter>>(state, value);
-    if (!gutter)
-    {
-      return css::keywords::Auto {};
-    }
     return krys::SwitchOn(
-      gutter->Get().Value, [](css::keywords::Auto) -> css::computed::ScrollbarGutter
+      value.Value, [](css::keywords::Auto) -> css::computed::ScrollbarGutter
       { return css::keywords::Auto {}; }, [](css::keywords::Stable) -> css::computed::ScrollbarGutter
       { return css::keywords::Stable {}; }, [](const auto &) -> css::computed::ScrollbarGutter
       { return {css::keywords::Stable {}, css::keywords::BothEdges {}}; });

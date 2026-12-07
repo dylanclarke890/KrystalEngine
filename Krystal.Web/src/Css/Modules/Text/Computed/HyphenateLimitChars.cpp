@@ -2,23 +2,15 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Text/Specified/HyphenateLimits.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::HyphenateLimitChars
-    CSSValueConversion<css::computed::HyphenateLimitChars>::operator()(BuilderState &state,
-                                                                       const css::Value &value) noexcept
+  css::computed::HyphenateLimitChars SpecifiedConversion<css::computed::HyphenateLimitChars>::operator()(
+    BuilderState &state, const css::specified::HyphenateLimitChars &value) noexcept
   {
-    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::HyphenateLimitChars>>(state, value);
-    if (!typed)
-    {
-      return css::keywords::Auto {};
-    }
-
     using Edge = css::computed::HyphenateLimitEdge;
     auto convert = [&](const css::specified::HyphenateLimitEdge &edge)
     {
@@ -27,7 +19,7 @@ namespace krys::web::style
         { return ConvertToStyle(css::specified::Integer<css::NonNegative, short> {integer}, state); });
     };
     return krys::SwitchOn(
-      typed->Get(), [&](const css::specified::HyphenateLimitEdge &word) -> css::computed::HyphenateLimitChars
+      value, [&](const css::specified::HyphenateLimitEdge &word) -> css::computed::HyphenateLimitChars
       { return {convert(word), css::keywords::Auto {}, css::keywords::Auto {}}; },
       [&](const auto &limits) -> css::computed::HyphenateLimitChars
       {

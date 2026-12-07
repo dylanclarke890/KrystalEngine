@@ -26,6 +26,11 @@
 
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 
+namespace krys::web::css::specified
+{
+  struct InitialLetter;
+}
+
 namespace krys::web::css::computed
 {
   // <'-webkit-initial-letter'> = normal | <number [0,∞]>{1,2}@(default=previous)
@@ -87,9 +92,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::WebkitInitialLetter>
+  struct SpecifiedConversion<css::computed::WebkitInitialLetter>
   {
-    KRYS_NODISCARD css::computed::WebkitInitialLetter operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::WebkitInitialLetter
+      operator()(BuilderState &, const css::specified::InitialLetter &) noexcept;
   };
 }
 

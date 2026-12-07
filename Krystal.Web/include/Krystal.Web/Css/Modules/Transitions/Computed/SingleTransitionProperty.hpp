@@ -29,6 +29,11 @@
 #include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct SingleTransitionProperty;
+}
+
 namespace krys::web::css::computed
 {
   // <single-transition-property> = all | <custom-ident>
@@ -125,10 +130,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::SingleTransitionProperty>
+  struct SpecifiedConversion<css::computed::SingleTransitionProperty>
   {
-    KRYS_NODISCARD css::computed::SingleTransitionProperty operator()(BuilderState &,
-                                                                      const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::SingleTransitionProperty
+      operator()(BuilderState &, const css::specified::SingleTransitionProperty &) noexcept;
   };
 }
 

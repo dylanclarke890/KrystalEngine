@@ -29,6 +29,11 @@
 #include "Krystal.Maths/TimingFunction.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct EasingFunction;
+}
+
 namespace krys::web::css::computed
 {
   /// @brief A keyword naming a cubic Bézier easing.
@@ -80,9 +85,10 @@ namespace krys::web
     // MARK: - Conversion
 
     template <>
-    struct CSSValueConversion<css::computed::EasingFunction>
+    struct SpecifiedConversion<css::computed::EasingFunction>
     {
-      KRYS_NODISCARD css::computed::EasingFunction operator()(BuilderState &, const css::Value &) noexcept;
+      KRYS_NODISCARD css::computed::EasingFunction
+        operator()(BuilderState &, const css::specified::EasingFunction &) noexcept;
     };
 
     // MARK: - Serialization

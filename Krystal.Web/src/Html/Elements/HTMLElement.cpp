@@ -5,6 +5,7 @@
 #include "Krystal.Web/Css/Modules/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/ImageOrNone.hpp"
 #include "Krystal.Web/Css/Modules/Selectors/SelectorEnums.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Specified/AspectRatio.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Ratio.hpp"
@@ -1527,6 +1528,21 @@ namespace krys::web
       style.SetProperty(property, css::TypedValue<css::specified::Color>::Create(
                                     css::specified::Color {css::specified::ResolvedColor {Colour(*color)}}));
     }
+  }
+
+  void HTMLElement::AddBackgroundImageToStyle(css::MutableStyleProperties &style,
+                                              DOMStringView attributeValue,
+                                              CSSOMStringAtom initiatorType) const noexcept
+  {
+    auto url = infra::StringAlgorithms::StripLeadingAndTrailingWhitespace(attributeValue);
+    if (url.empty())
+    {
+      return;
+    }
+    css::CommaSeparatedList<css::specified::ImageOrNone> images;
+    images.Value.push_back(css::specified::ImageOrNone {
+      css::specified::ImageAtUrl(NodeDocument().CompleteUrl(url), krys::move(initiatorType))});
+    style.SetProperty(css::PropertyId::BackgroundImage, css::ToValue(krys::move(images)));
   }
 
   DOMString HTMLElement::AttributeOrEmpty(DOMStringView localName) const noexcept

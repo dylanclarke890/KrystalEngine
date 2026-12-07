@@ -27,28 +27,19 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Text/Specified/TabSize.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TabSize.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
   using namespace css::literals;
 
   css::computed::TabSize
-    CSSValueConversion<css::computed::TabSize>::operator()(BuilderState &state,
-                                                           const css::Value &value) noexcept
+    SpecifiedConversion<css::computed::TabSize>::operator()(BuilderState &state,
+                                                            const css::specified::TabSize &value) noexcept
   {
-    auto specified = css::SpecifiedFrom<css::specified::TabSize>(value);
-    if (!specified)
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return 8_css_number;
-    }
-
-    return krys::SwitchOn(*specified, [&](const auto &size) -> css::computed::TabSize
+    return krys::SwitchOn(value, [&](const auto &size) -> css::computed::TabSize
                           { return ConvertToStyle(size, state); });
   }
 

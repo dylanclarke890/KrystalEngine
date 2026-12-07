@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Modules/Grid/Computed/GridTrackSize.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridTrackSizes.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
@@ -58,9 +59,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::GridTrackSizes>
+  struct SpecifiedConversion<css::computed::GridTrackSizes>
   {
-    KRYS_NODISCARD css::computed::GridTrackSizes operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::GridTrackSizes operator()(BuilderState &,
+                                                            const css::specified::GridTrackSizes &) noexcept;
   };
 }
 

@@ -30,6 +30,11 @@
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct Content;
+}
+
 namespace krys::web::css::computed
 {
   // <leader()>            = leader( <leader-type> )
@@ -195,9 +200,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::Content>
+  struct SpecifiedConversion<css::computed::Content>
   {
-    KRYS_NODISCARD css::computed::Content operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::Content operator()(BuilderState &,
+                                                     const css::specified::Content &) noexcept;
   };
 }
 

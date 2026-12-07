@@ -358,10 +358,11 @@ namespace krys::web::style
     return ToStyleColor(value, builderState);
   }
 
-  css::computed::Color CSSValueConversion<css::computed::Color>::operator()(BuilderState &builderState,
-                                                                            const css::Value &value) noexcept
+  css::computed::Color
+    SpecifiedConversion<css::computed::Color>::operator()(BuilderState &builderState,
+                                                          const css::specified::Color &value) noexcept
   {
-    return ConvertToStyle(Downcast<css::TypedValue<css::specified::Color>>(value).Get(), builderState);
+    return ConvertToStyle(value, builderState);
   }
 
   // MARK: - Blending

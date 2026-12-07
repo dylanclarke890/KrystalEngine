@@ -34,7 +34,6 @@
 #include "Krystal.Web/Css/Values/ValueIdMappings.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleInvalidImage.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
@@ -52,10 +51,9 @@ namespace krys::web::style
 
   // MARK: - Conversion
   css::computed::Cursor
-    CSSValueConversion<css::computed::Cursor>::operator()(BuilderState &state,
-                                                          const css::Value &value) noexcept
+    SpecifiedConversion<css::computed::Cursor>::operator()(BuilderState &state,
+                                                           const css::specified::Cursor &cursor) noexcept
   {
-    const auto &cursor = Downcast<css::TypedValue<css::specified::Cursor>>(value).Get();
     auto predefined = web::FromValueId<css::computed::CursorType>(cursor.Predefined.Value);
     if (cursor.Images.Value.empty())
     {

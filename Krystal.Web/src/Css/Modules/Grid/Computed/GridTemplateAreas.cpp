@@ -26,7 +26,6 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 #include <algorithm>
 
 namespace krys::web::style
@@ -59,11 +58,9 @@ namespace krys::web::style
   }
 
   // MARK: - Conversion
-  css::computed::GridTemplateAreas
-    CSSValueConversion<css::computed::GridTemplateAreas>::operator()(BuilderState &,
-                                                                     const css::Value &value) noexcept
+  css::computed::GridTemplateAreas SpecifiedConversion<css::computed::GridTemplateAreas>::operator()(
+    BuilderState &, const css::specified::GridTemplateAreas &areas) noexcept
   {
-    const auto &areas = Downcast<css::TypedValue<css::specified::GridTemplateAreas>>(value).Get();
     if (areas.IsNone())
     {
       return css::keywords::None {};

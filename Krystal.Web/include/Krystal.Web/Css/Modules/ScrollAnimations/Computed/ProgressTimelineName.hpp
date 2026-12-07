@@ -26,6 +26,11 @@
 
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct SingleScrollTimelineName;
+}
+
 namespace krys::web::css::computed
 {
   // <single-progress-timeline-name> = none | <dashed-ident>
@@ -58,10 +63,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::ProgressTimelineName>
+  struct SpecifiedConversion<css::computed::ProgressTimelineName>
   {
-    KRYS_NODISCARD css::computed::ProgressTimelineName operator()(BuilderState &,
-                                                                  const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::ProgressTimelineName
+      operator()(BuilderState &, const css::specified::SingleScrollTimelineName &) noexcept;
   };
 }
 

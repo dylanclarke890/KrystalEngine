@@ -1,6 +1,5 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/Html/Microsyntaxes/Colors.hpp"
@@ -101,13 +100,7 @@ namespace krys::web
     }
     if (localName == u8"background")
     {
-      auto url = infra::StringAlgorithms::StripLeadingAndTrailingWhitespace(value);
-      if (!url.empty())
-      {
-        style.SetProperty(css::PropertyId::BackgroundImage,
-                          css::TypedValue<css::specified::Image>::Create(css::specified::ImageAtUrl(
-                            NodeDocument().CompleteUrl(url), CSSOMStringAtom(LocalName().View()))));
-      }
+      AddBackgroundImageToStyle(style, value, CSSOMStringAtom(LocalName().View()));
       return;
     }
     if (localName == u8"marginwidth" || localName == u8"leftmargin")

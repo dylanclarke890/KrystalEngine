@@ -28,21 +28,14 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/Specified/FontVariantLigatures.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::FontVariantLigatures
-    CSSValueConversion<css::computed::FontVariantLigatures>::operator()(BuilderState &state,
-                                                                        const css::Value &value) noexcept
+  css::computed::FontVariantLigatures SpecifiedConversion<css::computed::FontVariantLigatures>::operator()(
+    BuilderState &, const css::specified::FontVariantLigatures &value) noexcept
   {
     using Computed = css::computed::FontVariantLigatures;
-    const auto *typed = RequiredDowncast<css::TypedValue<css::specified::FontVariantLigatures>>(state, value);
-    if (!typed)
-    {
-      return css::keywords::Normal {};
-    }
     // Each component's first alternative is `yes`, its second `no`.
     auto platform = [](const auto &component)
     {
@@ -50,7 +43,7 @@ namespace krys::web::style
       return !component ? Normal : component->index() == 0 ? Yes : No;
     };
     return krys::SwitchOn(
-      typed->Get().Value,
+      value.Value,
       [&](const css::specified::FontVariantLigaturesKeywords &ligatures) -> Computed
       {
         return Computed::Platform {platform(ligatures.Common), platform(ligatures.Discretionary),

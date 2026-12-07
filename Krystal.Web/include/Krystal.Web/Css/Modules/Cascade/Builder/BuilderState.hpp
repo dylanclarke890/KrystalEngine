@@ -39,6 +39,11 @@
 #include "Krystal.Web/Text/TextFlags.hpp"
 #include <bitset>
 
+namespace krys::web::css
+{
+  struct ComputedStyleDependencies;
+}
+
 namespace krys::web
 {
   struct FontCascadeDescription;
@@ -79,7 +84,8 @@ namespace krys::web::style
   class BuilderState;
   struct WebkitLocale;
 
-  void MaybeUpdateFontForLetterSpacingOrWordSpacing(BuilderState &, css::Value &) noexcept;
+  void MaybeUpdateFontForLetterSpacingOrWordSpacing(BuilderState &,
+                                                    const css::ComputedStyleDependencies &) noexcept;
 
   enum class ApplyValueType : uint8
   {
@@ -107,7 +113,8 @@ namespace krys::web::style
   class BuilderState : public CanMakeCheckedPtr<BuilderState>
   {
     // See the comment in maybeUpdateFontForLetterSpacingOrWordSpacing() about why this needs to be a friend.
-    friend void MaybeUpdateFontForLetterSpacingOrWordSpacing(BuilderState &, css::Value &) noexcept;
+    friend void MaybeUpdateFontForLetterSpacingOrWordSpacing(BuilderState &,
+                                                             const css::ComputedStyleDependencies &) noexcept;
 
     friend class Builder;
     KRYS_NON_COPY_MOVABLE(BuilderState);
@@ -201,8 +208,6 @@ namespace krys::web::style
     {
       return _currentProperty->StyleScopeOrdinal;
     }
-
-    KRYS_NODISCARD RefPtr<StyleImage> CreateStyleImage(const css::Value &) const noexcept;
 
     KRYS_NODISCARD RefPtr<StyleImage> CreateStyleImage(const css::specified::Image &) const noexcept;
 

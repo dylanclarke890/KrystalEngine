@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/SVG/Specified/SVGGlyphOrientation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 
 namespace krys::web::css::computed
@@ -69,9 +70,9 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::SVGGlyphOrientationHorizontal>
+  struct SpecifiedConversion<css::computed::SVGGlyphOrientationHorizontal>
   {
-    KRYS_NODISCARD css::computed::SVGGlyphOrientationHorizontal operator()(BuilderState &,
-                                                                           const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::SVGGlyphOrientationHorizontal
+      operator()(BuilderState &, const css::specified::SVGGlyphOrientationHorizontal &) noexcept;
   };
 }

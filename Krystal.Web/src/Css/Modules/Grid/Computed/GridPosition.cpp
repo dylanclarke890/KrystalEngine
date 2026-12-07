@@ -35,8 +35,6 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Grid/Specified/GridLine.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
@@ -52,24 +50,17 @@ namespace krys::web::style
   }
 
   // MARK: - Conversion
-  css::computed::GridPosition
-    CSSValueConversion<css::computed::GridPosition>::operator()(BuilderState &state,
-                                                                const css::Value &value) noexcept
+  css::computed::GridPosition SpecifiedConversion<css::computed::GridPosition>::operator()(
+    BuilderState &state, const css::specified::GridLine &value) noexcept
   {
     using css::computed::GridPosition;
-    auto line = css::SpecifiedFrom<css::specified::GridLine>(value);
-    if (!line)
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::Auto {};
-    }
 
     auto nameOrNull = [](const Maybe<css::CustomIdentifier> &name)
     {
       return name ? *name : css::CustomIdentifier {null};
     };
     return krys::SwitchOn(
-      *line, [](css::keywords::Auto keyword) -> GridPosition { return keyword; },
+      value, [](css::keywords::Auto keyword) -> GridPosition { return keyword; },
       [](const css::CustomIdentifier &name) -> GridPosition { return name; },
       [&](const css::specified::GridLineNumber &number) -> GridPosition
       {

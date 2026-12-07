@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Modules/Transforms/Computed/TransformFunctions.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Specified/Scale.hpp"
 
 namespace krys::web::css::computed
 {
@@ -152,9 +153,9 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::Scale>
+  struct SpecifiedConversion<css::computed::Scale>
   {
-    KRYS_NODISCARD css::computed::Scale operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::Scale operator()(BuilderState &, const css::specified::Scale &) noexcept;
   };
 
   // MARK: - Blending

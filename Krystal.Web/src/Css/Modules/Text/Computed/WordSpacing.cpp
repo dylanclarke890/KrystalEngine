@@ -27,23 +27,13 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Text/Specified/TextSpacing.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
 
 namespace krys::web::style
 {
-  css::computed::WordSpacing
-    CSSValueConversion<css::computed::WordSpacing>::operator()(BuilderState &state,
-                                                               const css::Value &value) noexcept
+  css::computed::WordSpacing SpecifiedConversion<css::computed::WordSpacing>::operator()(
+    BuilderState &state, const css::specified::TextSpacing &value) noexcept
   {
-    auto specified = css::SpecifiedFrom<css::specified::TextSpacing>(value);
-    if (!specified)
-    {
-      state.SetCurrentPropertyInvalidAtComputedValueTime();
-      return css::keywords::Normal {};
-    }
-
     auto conversionData = [&]() -> css::ToLengthConversionData
     {
       const auto &data = state.CssToLengthConversionData();
@@ -60,7 +50,7 @@ namespace krys::web::style
     }();
 
     return krys::SwitchOn(
-      *specified, [](css::keywords::Normal keyword) -> css::computed::WordSpacing { return keyword; },
+      value, [](css::keywords::Normal keyword) -> css::computed::WordSpacing { return keyword; },
       [&](const auto &length) -> css::computed::WordSpacing
       {
         return css::computed::WordSpacing {

@@ -28,7 +28,6 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Position.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
@@ -295,24 +294,24 @@ namespace krys::web::style
   }
 
   css::computed::Position
-    CSSValueConversion<css::computed::Position>::operator()(BuilderState &state,
-                                                            const css::Value &value) noexcept
+    SpecifiedConversion<css::computed::Position>::operator()(BuilderState &state,
+                                                             const css::specified::Position &value) noexcept
   {
-    return ConvertToStyle(Downcast<css::TypedValue<css::specified::Position>>(value).Get(), state);
+    return ConvertToStyle(value, state);
   }
 
   css::computed::PositionX
-    CSSValueConversion<css::computed::PositionX>::operator()(BuilderState &state,
-                                                             const css::Value &value) noexcept
+    SpecifiedConversion<css::computed::PositionX>::operator()(BuilderState &state,
+                                                              const css::specified::PositionX &value) noexcept
   {
-    return ConvertToStyle(Downcast<css::TypedValue<css::specified::PositionX>>(value).Get(), state);
+    return ConvertToStyle(value, state);
   }
 
   css::computed::PositionY
-    CSSValueConversion<css::computed::PositionY>::operator()(BuilderState &state,
-                                                             const css::Value &value) noexcept
+    SpecifiedConversion<css::computed::PositionY>::operator()(BuilderState &state,
+                                                              const css::specified::PositionY &value) noexcept
   {
-    return ConvertToStyle(Downcast<css::TypedValue<css::specified::PositionY>>(value).Get(), state);
+    return ConvertToStyle(value, state);
   }
 
   // MARK: - Evaluation

@@ -27,6 +27,11 @@
 
 #include "Krystal.Web/Css/Modules/Images/Computed/ImageWrapper.hpp"
 
+namespace krys::web::css::specified
+{
+  struct ImageOrNone;
+}
+
 namespace krys::web::css::computed
 {
   // <'mask-border-source'> = none | <image>
@@ -89,9 +94,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::MaskBorderSource>
+  struct SpecifiedConversion<css::computed::MaskBorderSource>
   {
-    KRYS_NODISCARD css::computed::MaskBorderSource operator()(BuilderState &, const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::MaskBorderSource operator()(BuilderState &,
+                                                              const css::specified::ImageOrNone &) noexcept;
   };
 
   // MARK: - Blending

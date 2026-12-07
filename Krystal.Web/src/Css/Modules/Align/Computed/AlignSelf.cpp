@@ -30,8 +30,7 @@
 
 #include "Krystal.Web/Css/Modules/Align/Computed/AlignmentConversion.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 
 namespace krys::web::css::computed
 {
@@ -81,36 +80,9 @@ namespace krys::web::style
   // MARK: - Conversion
 
   css::computed::AlignSelf
-    CSSValueConversion<css::computed::AlignSelf>::operator()(BuilderState &state,
-                                                             const css::Value &value) noexcept
+    SpecifiedConversion<css::computed::AlignSelf>::operator()(BuilderState &,
+                                                              const css::specified::AlignSelf &value) noexcept
   {
-    // Flip the position according to position-try fallback, if specified.
-    auto flip = [&](css::ValueId position)
-    {
-      const auto &positionTryFallback = state.GetPositionTryFallback();
-      if (!positionTryFallback)
-      {
-        return position;
-      }
-      return AnchorPositionEvaluator::ResolvePositionTryFallbackValueForSelfPosition(
-        state.CssPropertyId(), position, state.Style().GetWritingMode(), *positionTryFallback);
-    };
-
-    // `flip-start` applies the other axis's self-alignment.
-    if (const auto *other = DynamicDowncast<css::TypedValue<css::specified::JustifySelf>>(value))
-    {
-      auto retyped = RetypedSelfAlignment<css::specified::AlignSelf>(other->Get(), flip);
-      if (!retyped)
-      {
-        state.SetCurrentPropertyInvalidAtComputedValueTime();
-        return css::keywords::Auto {};
-      }
-      return ComputedAlignment<css::computed::AlignSelf>(*retyped,
-                                                         [](const auto &position) { return position; });
-    }
-
-    return ConvertAlignment<css::computed::AlignSelf, css::specified::AlignSelf>(
-      state, value, css::keywords::Auto {}, [&]<typename P>(const P &position) -> P
-      { return css::KeywordAlternative<P>(flip(css::KeywordOf(position))).value_or(position); });
+    return ComputedAlignment<css::computed::AlignSelf>(value);
   }
 }

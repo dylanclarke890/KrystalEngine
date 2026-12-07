@@ -712,10 +712,11 @@ namespace krys::web::css
           return css::computed::Number<> {
             static_cast<double>(convert.template operator()<css::specified::Integer<>>(value).Value)};
         case CustomPropertySyntax::Type::Color:
-          return style::ConvertCSSValueToStyle<css::computed::Color>(builderState, value);
+          return convert.template operator()<css::specified::Color>(value);
         case CustomPropertySyntax::Type::Image:
         {
-          auto styleImage = builderState.CreateStyleImage(value);
+          auto styleImage =
+            builderState.CreateStyleImage(Downcast<TypedValue<css::specified::Image>>(value).Get());
           if (!styleImage)
           {
             return std::nullopt;

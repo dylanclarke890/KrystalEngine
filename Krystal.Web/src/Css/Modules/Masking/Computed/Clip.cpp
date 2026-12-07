@@ -28,16 +28,16 @@
 #include "Krystal.Web/Css/Modules/Masking/Specified/Clip.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
+#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::Clip CSSValueConversion<css::computed::Clip>::operator()(BuilderState &state,
-                                                                          const css::Value &value) noexcept
+  css::computed::Clip
+    SpecifiedConversion<css::computed::Clip>::operator()(BuilderState &state,
+                                                         const css::specified::Clip &value) noexcept
   {
     auto convertEdge = [&](const css::specified::ClipEdge &edge) -> css::computed::ClipEdge
     {
@@ -48,8 +48,7 @@ namespace krys::web::style
     };
 
     return krys::SwitchOn(
-      Downcast<css::TypedValue<css::specified::Clip>>(value).Get().Value,
-      [](const css::keywords::Auto &keyword) -> css::computed::Clip { return keyword; },
+      value.Value, [](const css::keywords::Auto &keyword) -> css::computed::Clip { return keyword; },
       [&](const css::specified::ClipRect &rect) -> css::computed::Clip
       {
         return css::computed::ClipRect {convertEdge(rect->Top()), convertEdge(rect->Right()),

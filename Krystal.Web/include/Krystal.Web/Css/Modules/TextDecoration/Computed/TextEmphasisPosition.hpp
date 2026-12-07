@@ -26,6 +26,11 @@
 
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct TextEmphasisPosition;
+}
+
 namespace krys::web::css::computed
 {
   // <'text-emphasis-position'> = [ over | under ] && [ right | left ]?@(default=right)
@@ -123,10 +128,10 @@ namespace krys::web::style
   // MARK: - Conversion
 
   template <>
-  struct CSSValueConversion<css::computed::TextEmphasisPosition>
+  struct SpecifiedConversion<css::computed::TextEmphasisPosition>
   {
-    KRYS_NODISCARD css::computed::TextEmphasisPosition operator()(BuilderState &,
-                                                                  const css::Value &) noexcept;
+    KRYS_NODISCARD css::computed::TextEmphasisPosition
+      operator()(BuilderState &, const css::specified::TextEmphasisPosition &) noexcept;
   };
 }
 

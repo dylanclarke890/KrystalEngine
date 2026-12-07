@@ -35,18 +35,15 @@
 #include "Krystal.Web/Css/Modules/SVG/Specified/SVGPathData.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
 {
   // MARK: - Conversion
-  css::computed::SVGPathData
-    CSSValueConversion<css::computed::SVGPathData>::operator()(BuilderState &state,
-                                                               const css::Value &value) noexcept
+  css::computed::SVGPathData SpecifiedConversion<css::computed::SVGPathData>::operator()(
+    BuilderState &state, const css::specified::SVGPathData &value) noexcept
   {
     return krys::SwitchOn(
-      Downcast<css::TypedValue<css::specified::SVGPathData>>(value).Get().Value,
-      [](const css::keywords::None &keyword) -> css::computed::SVGPathData { return keyword; },
+      value.Value, [](const css::keywords::None &keyword) -> css::computed::SVGPathData { return keyword; },
       [&](const css::specified::PathFunction &path) -> css::computed::SVGPathData
       { return ConvertToStyle(path, state); });
   }
