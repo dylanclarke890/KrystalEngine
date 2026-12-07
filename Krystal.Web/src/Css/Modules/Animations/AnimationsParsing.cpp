@@ -26,6 +26,7 @@
 #include "Krystal.Web/Css/Modules/Animations/AnimationsParsing.hpp"
 #include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Modules/Animations/Specified/SingleAnimationName.hpp"
+#include "Krystal.Web/Css/Modules/Animations/Specified/SingleAnimationTiming.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Modules/Easing/EasingParsing.hpp"
@@ -39,8 +40,10 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/TimeDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumbers.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
@@ -217,7 +220,7 @@ namespace krys::web::css::parse_property
       {
         case PropertyId::AnimationDelay:
         {
-          return PrimitiveValueResolver<css::specified::Time<>>::ConsumeAndResolve(tokens, state);
+          return ConsumeTypedValue<css::specified::Time<>>(tokens, state);
         }
         case PropertyId::AnimationDirection:
         {
@@ -225,7 +228,7 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::AnimationDuration:
         {
-          return PropertyParsing::ConsumeSingleAnimationDuration(tokens, state);
+          return ConsumeTypedValue<css::specified::SingleAnimationDuration>(tokens, state);
         }
         case PropertyId::AnimationFillMode:
         {
@@ -233,7 +236,7 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::AnimationIterationCount:
         {
-          return PropertyParsing::ConsumeSingleAnimationIterationCount(tokens, state);
+          return ConsumeTypedValue<css::specified::SingleAnimationIterationCount>(tokens, state);
         }
         case PropertyId::AnimationName:
         {

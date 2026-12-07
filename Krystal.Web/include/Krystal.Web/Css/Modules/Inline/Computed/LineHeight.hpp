@@ -62,9 +62,6 @@ namespace krys::web::style
   {
     KRYS_NODISCARD css::computed::LineHeight operator()(BuilderState &, const css::Value &,
                                                         float multiplier = 1.0f) noexcept;
-
-    KRYS_NODISCARD css::computed::LineHeight operator()(BuilderState &, const css::PrimitiveValue &,
-                                                        float multiplier = 1.0f) noexcept;
   };
 
   // MARK: - Blending

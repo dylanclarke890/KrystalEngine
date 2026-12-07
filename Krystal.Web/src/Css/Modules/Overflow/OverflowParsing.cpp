@@ -26,9 +26,11 @@
 
 #include "Krystal.Web/Css/Modules/Overflow/OverflowParsing.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Modules/Overflow/Specified/MaximumLines.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/Specified/ScrollbarGutter.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
@@ -68,8 +70,10 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::OverflowX, PrimitiveValue::Create(xValueId));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::OverflowY, PrimitiveValue::Create(yValueId));
+    result.AddPropertyForCurrentShorthand(
+      state, PropertyId::OverflowX, PropertyParsing::CreateKeywordValue(PropertyId::OverflowX, xValueId));
+    result.AddPropertyForCurrentShorthand(
+      state, PropertyId::OverflowY, PropertyParsing::CreateKeywordValue(PropertyId::OverflowY, yValueId));
 
     return true;
   }
@@ -80,10 +84,12 @@ namespace krys::web::css::parse_property
     if (tokens.Peek().ValueId() == ValueId::None)
     {
       // Sets max-lines to none, continue to auto, and block-ellipsis to none.
-      result.AddPropertyForCurrentShorthand(state, PropertyId::MaxLines,
-                                            PrimitiveValue::Create(ValueId::None));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::Continue,
-                                            PrimitiveValue::Create(ValueId::Auto));
+      result.AddPropertyForCurrentShorthand(
+        state, PropertyId::MaxLines,
+        TypedValue<css::specified::MaximumLines>::Create(css::specified::MaximumLines {keywords::None {}}));
+      result.AddPropertyForCurrentShorthand(
+        state, PropertyId::Continue,
+        PropertyParsing::CreateKeywordValue(PropertyId::Continue, ValueId::Auto));
       result.AddPropertyForCurrentShorthand(state, PropertyId::BlockEllipsis,
                                             PrimitiveValue::Create(ValueId::None));
 
@@ -97,7 +103,7 @@ namespace krys::web::css::parse_property
 
     for (size_t propertiesParsed = 0uz; propertiesParsed < 2uz && !tokens.IsAtEnd(); ++propertiesParsed)
     {
-      if (!maxLines && (maxLines = PropertyParsing::ConsumeMaxLines(tokens, state)))
+      if (!maxLines && (maxLines = ConsumeTypedValue<css::specified::MaximumLines>(tokens, state)))
       {
         continue;
       }
@@ -118,12 +124,14 @@ namespace krys::web::css::parse_property
 
     if (!maxLines)
     {
-      maxLines = PrimitiveValue::Create(ValueId::None);
+      maxLines =
+        TypedValue<css::specified::MaximumLines>::Create(css::specified::MaximumLines {keywords::None {}});
     }
 
     result.AddPropertyForCurrentShorthand(state, PropertyId::MaxLines, krys::move(maxLines));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::Continue,
-                                          PrimitiveValue::Create(ValueId::Discard));
+    result.AddPropertyForCurrentShorthand(
+      state, PropertyId::Continue,
+      PropertyParsing::CreateKeywordValue(PropertyId::Continue, ValueId::Discard));
     result.AddPropertyForCurrentShorthand(state, PropertyId::BlockEllipsis, krys::move(blockEllipsis));
     return tokens.IsAtEnd();
   }

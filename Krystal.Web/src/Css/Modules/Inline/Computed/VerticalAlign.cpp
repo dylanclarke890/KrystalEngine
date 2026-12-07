@@ -26,11 +26,13 @@
 #include "Krystal.Web/Css/Modules/Inline/Computed/VerticalAlign.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Inline/Specified/VerticalAlign.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
@@ -40,33 +42,26 @@ namespace krys::web::style
     CSSValueConversion<css::computed::VerticalAlign>::operator()(BuilderState &state,
                                                                  const css::Value &value) noexcept
   {
-    auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
+    auto specified = css::SpecifiedFrom<css::specified::VerticalAlign>(value);
+    if (!specified)
     {
-      return css::keywords::Baseline {};
-    }
-
-    if (primitiveValue->IsValueId())
-    {
-      switch (primitiveValue->ValueId())
-      {
-        case css::ValueId::Baseline:               return css::keywords::Baseline {};
-        case css::ValueId::Sub:                    return css::keywords::Sub {};
-        case css::ValueId::Super:                  return css::keywords::Super {};
-        case css::ValueId::Top:                    return css::keywords::Top {};
-        case css::ValueId::TextTop:                return css::keywords::TextTop {};
-        case css::ValueId::Middle:                 return css::keywords::Middle {};
-        case css::ValueId::Bottom:                 return css::keywords::Bottom {};
-        case css::ValueId::TextBottom:             return css::keywords::TextBottom {};
-        case css::ValueId::InternalBaselineMiddle: return css::keywords::InternalBaselineMiddle {};
-        default:                                   break;
-      }
-
       state.SetCurrentPropertyInvalidAtComputedValueTime();
       return css::keywords::Baseline {};
     }
 
-    return ConvertCSSValueToStyle<css::computed::VerticalAlignLength>(state, *primitiveValue);
+    return krys::SwitchOn(*specified,
+                          [&](const auto &value) -> css::computed::VerticalAlign
+                          {
+                            if constexpr (css::specified::PrimitiveKeyword<remove_cvref_t<decltype(value)>>)
+                            {
+                              return value;
+                            }
+                            else
+                            {
+                              return css::computed::VerticalAlignLength {
+                                ConvertToStyle(css::specified::LengthPercentage<> {value}, state)};
+                            }
+                          });
   }
 
   // MARK: - Blending

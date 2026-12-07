@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumbers.hpp"
 
 namespace krys::web::css::computed
 {
@@ -34,6 +35,7 @@ namespace krys::web::css::computed
                                            css::keywords::Auto>
   {
     using Base::Base;
+    using Specified = css::specified::CountOrAuto;
 
     KRYS_NODISCARD bool IsAuto() const noexcept
     {

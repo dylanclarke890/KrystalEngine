@@ -27,6 +27,8 @@
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/Inline/Specified/InitialLetter.hpp"
 #include "Krystal.Web/Css/Modules/Inline/Specified/TextEdge.hpp"
+#include "Krystal.Web/Css/Modules/Inline/Specified/VerticalAlign.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/ParserMode.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp"
@@ -34,6 +36,7 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Pairs.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
@@ -181,5 +184,17 @@ namespace krys::web::css::parse_property
       return nullptr;
     }
     return TypedValue<InitialLetter>::Create(InitialLetter {krys::move(*sizeAndSink)});
+  }
+}
+
+namespace krys::web::css::parse_property
+{
+  RefPtr<Value> ConsumeVerticalAlign(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    if (tokens.Peek().ValueId() == ValueId::InternalBaselineMiddle && !IsUASheetBehavior(state.Context.Mode))
+    {
+      return nullptr;
+    }
+    return ConsumeTypedValue<css::specified::VerticalAlign>(tokens, state);
   }
 }

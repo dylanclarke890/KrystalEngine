@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Grid/Specified/ItemTolerance.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
@@ -49,18 +50,13 @@ namespace krys::web::css::computed
       return HoldsAlternative<css::keywords::Infinite>();
     }
   };
+
+  template <>
+  constexpr bool LengthWrapperParsesTyped<ItemTolerance> = true;
 }
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
-  template <>
-  struct CSSValueConversion<css::computed::ItemTolerance>
-  {
-    KRYS_NODISCARD css::computed::ItemTolerance operator()(BuilderState &, const css::Value &) noexcept;
-  };
-
   // MARK: - Blending
 
   template <>

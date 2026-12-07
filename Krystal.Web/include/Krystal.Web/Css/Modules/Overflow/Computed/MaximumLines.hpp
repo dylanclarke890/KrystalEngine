@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Overflow/Specified/MaximumLines.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
@@ -35,6 +36,7 @@ namespace krys::web::css::computed
       : css::ValueOrKeyword<css::computed::Integer<css::Range {1, css::Range::Inf}>, css::keywords::None>
   {
     using Base::Base;
+    using Specified = css::specified::MaximumLines;
 
     KRYS_NODISCARD constexpr bool IsNone() const noexcept
     {

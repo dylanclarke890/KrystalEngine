@@ -90,6 +90,12 @@ namespace krys::web::style
                                                                      const css::Value &) noexcept;
   };
 
+  template <>
+  struct CSSValueConversion<css::computed::SVGStrokeDasharray>
+  {
+    KRYS_NODISCARD css::computed::SVGStrokeDasharray operator()(BuilderState &, const css::Value &) noexcept;
+  };
+
   // MARK: - Blending
 
   template <>

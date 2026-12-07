@@ -41,6 +41,7 @@
 #include "Krystal.Web/Css/Modules/Color/Specified/HexColor.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/KeywordColor.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/LightDarkColor.hpp"
+#include "Krystal.Web/Css/Modules/Color/Specified/OpacityValue.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/RelativeColor.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/ResolvedColor.hpp"
 #include "Krystal.Web/Css/Modules/ColorHDR/Specified/DynamicRangeLimit.hpp"
@@ -58,6 +59,7 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/PercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/SymbolDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/AllowedSymbols.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/SymbolTable.hpp"
@@ -1313,5 +1315,27 @@ namespace krys::web::css::parse_property
       return {};
     }
     return TypedValue<css::specified::DynamicRangeLimit>::Create(krys::move(*dynamicRangeLimit));
+  }
+}
+
+namespace krys::web::css::parse_property
+{
+  RefPtr<Value> ConsumeOpacity(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::Number;
+    using css::specified::OpacityValue;
+    using css::specified::Percentage;
+    auto opacity = MetaConsumer<Number<>, Percentage<>>::Consume(
+      tokens, state, {}, {}, [](Number<> number) -> RefPtr<Value>
+      { return TypedValue<OpacityValue>::Create(OpacityValue {krys::move(number)}); },
+      [](Percentage<> percentage) -> RefPtr<Value>
+      {
+        if (auto raw = percentage.GetRaw())
+        {
+          return TypedValue<OpacityValue>::Create(OpacityValue {Number<> {raw->Value / 100.0}});
+        }
+        return TypedValue<OpacityValue>::Create(OpacityValue {krys::move(percentage)});
+      });
+    return opacity ? *opacity : nullptr;
   }
 }

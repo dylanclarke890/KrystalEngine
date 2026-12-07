@@ -25,9 +25,11 @@
 #include "Krystal.Web/Css/Modules/FillStroke/Computed/SVGStrokeDashoffset.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/FillStroke/Specified/StrokeLength.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
@@ -39,17 +41,22 @@ namespace krys::web::style
     CSSValueConversion<css::computed::SVGStrokeDashoffset>::operator()(BuilderState &state,
                                                                        const css::Value &value) noexcept
   {
-    auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
+    auto specified = css::SpecifiedFrom<css::specified::StrokeDashoffset>(value);
+    if (!specified)
     {
+      state.SetCurrentPropertyInvalidAtComputedValueTime();
       return 0_css_px;
     }
 
-    if (primitiveValue->IsNumberOrInteger())
-    {
-      return css::computed::SVGStrokeDashoffsetLength {css::computed::SVGStrokeDashoffsetLength::Fixed {
-        ConvertCSSValueToStyle<css::computed::Number<css::All, float>>(state, *primitiveValue).Value}};
-    }
-    return ConvertCSSValueToStyle<css::computed::SVGStrokeDashoffsetLength>(state, *primitiveValue);
+    return krys::SwitchOn(
+      *specified,
+      [&](const css::specified::LengthPercentage<css::All> &length) -> css::computed::SVGStrokeDashoffset
+      { return css::computed::SVGStrokeDashoffsetLength {ConvertToStyle(length, state)}; },
+      // A number is in pixels.
+      [&](const css::specified::Number<css::All> &number) -> css::computed::SVGStrokeDashoffset
+      {
+        return css::computed::SVGStrokeDashoffsetLength {css::computed::SVGStrokeDashoffsetLength::Fixed {
+          static_cast<float>(ConvertToStyle(number, state).Value)}};
+      });
   }
 }

@@ -33,12 +33,11 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserOptions.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumbers.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -70,14 +69,20 @@ namespace krys::web::css::parse_property
     using css::specified::FlexBasis;
     using BasisLength = css::specified::LengthPercentage<NonNegativeUnzoomed>;
 
-    RefPtr<PrimitiveValue> flexGrow;
-    RefPtr<PrimitiveValue> flexShrink;
+    using Factor = css::specified::NonNegativeNumber;
+    auto createFactor = [](double factor)
+    {
+      return TypedValue<Factor>::Create(Factor {factor});
+    };
+
+    RefPtr<Value> flexGrow;
+    RefPtr<Value> flexShrink;
     RefPtr<Value> flexBasis;
 
     if (tokens.Peek().ValueId() == ValueId::None)
     {
-      flexGrow = PrimitiveValue::Create(0);
-      flexShrink = PrimitiveValue::Create(0);
+      flexGrow = createFactor(0);
+      flexShrink = createFactor(0);
       flexBasis = TypedValue<FlexBasis>::Create(FlexBasis {keywords::Auto {}});
 
       tokens.Discard();
@@ -88,19 +93,18 @@ namespace krys::web::css::parse_property
       size_t index = 0uz;
       while (!tokens.IsAtEnd() && index++ < 3uz)
       {
-        if (auto number =
-              PrimitiveValueResolver<css::specified::Number<NonNegative>>::ConsumeAndResolve(tokens, state))
+        if (auto number = MetaConsumer<Factor>::Consume(tokens, state))
         {
           if (!flexGrow)
           {
-            flexGrow = krys::move(number);
+            flexGrow = TypedValue<Factor>::Create(krys::move(*number));
           }
           else if (!flexShrink)
           {
-            flexShrink = krys::move(number);
+            flexShrink = TypedValue<Factor>::Create(krys::move(*number));
           }
-          else if (number->IsZero() == true) // flex only allows a basis of 0 (sans units) if flex-grow and
-                                             // flex-shrink values have already been set.
+          else if (number->IsKnownZero()) // flex only allows a basis of 0 (sans units) if flex-grow and
+                                          // flex-shrink values have already been set.
           {
             flexBasis = TypedValue<FlexBasis>::Create(FlexBasis {BasisLength {0_css_px}});
           }
@@ -126,12 +130,12 @@ namespace krys::web::css::parse_property
 
       if (!flexGrow)
       {
-        flexGrow = PrimitiveValue::Create(1);
+        flexGrow = createFactor(1);
       }
 
       if (!flexShrink)
       {
-        flexShrink = PrimitiveValue::Create(1);
+        flexShrink = createFactor(1);
       }
 
       // FIXME: Using % here is a hack to work around intrinsic sizing implementation being

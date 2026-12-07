@@ -26,13 +26,16 @@
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Text/Specified/HangingPunctuation.hpp"
+#include "Krystal.Web/Css/Modules/Text/Specified/HyphenateLimits.hpp"
 #include "Krystal.Web/Css/Modules/Text/Specified/TextAutospace.hpp"
+#include "Krystal.Web/Css/Modules/Text/Specified/TextIndent.hpp"
 #include "Krystal.Web/Css/Modules/Text/Specified/TextTransform.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
@@ -221,5 +224,82 @@ namespace krys::web::css::parse_property
       return nullptr;
     }
     return TypedValue<TextAutospace>::Create(TextAutospace {krys::move(combination)});
+  }
+}
+
+namespace krys::web::css::parse_property
+{
+  RefPtr<Value> ConsumeTextIndent(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::TextIndent;
+    using css::specified::TextIndentLength;
+
+    Maybe<TextIndentLength> length;
+    Maybe<keywords::Hanging> hanging;
+    Maybe<keywords::EachLine> eachLine;
+    while (!tokens.IsAtEnd())
+    {
+      if (!hanging && ConsumeIdentRaw<ValueId::Hanging>(tokens))
+      {
+        hanging = keywords::Hanging {};
+        continue;
+      }
+      if (!eachLine && ConsumeIdentRaw<ValueId::EachLine>(tokens))
+      {
+        eachLine = keywords::EachLine {};
+        continue;
+      }
+      if (!length)
+      {
+        length = MetaConsumer<TextIndentLength>::Consume(tokens, state);
+        if (length)
+        {
+          continue;
+        }
+      }
+      break;
+    }
+
+    if (!length)
+    {
+      return nullptr;
+    }
+    if (!hanging && !eachLine)
+    {
+      return TypedValue<TextIndent>::Create(TextIndent {krys::move(*length)});
+    }
+    return TypedValue<TextIndent>::Create(
+      TextIndent {SpaceSeparatedTuple {krys::move(*length), hanging, eachLine}});
+  }
+
+  RefPtr<Value> ConsumeHyphenateLimitChars(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::HyphenateLimitChars;
+    using Edge = css::specified::HyphenateLimitEdge;
+
+    auto consumeEdge = [&]() -> Maybe<Edge>
+    {
+      return MetaConsumer<keywords::Auto, css::specified::Integer<NonNegative, short>>::Consume(
+        tokens, state, {}, {}, [](auto value) { return Edge {krys::move(value)}; });
+    };
+
+    auto word = consumeEdge();
+    if (!word)
+    {
+      return nullptr;
+    }
+    auto before = consumeEdge();
+    if (!before)
+    {
+      return TypedValue<HyphenateLimitChars>::Create(HyphenateLimitChars {krys::move(*word)});
+    }
+    auto after = consumeEdge();
+    if (!after)
+    {
+      return TypedValue<HyphenateLimitChars>::Create(
+        HyphenateLimitChars {SpaceSeparatedTuple {krys::move(*word), krys::move(*before)}});
+    }
+    return TypedValue<HyphenateLimitChars>::Create(
+      HyphenateLimitChars {SpaceSeparatedTuple {krys::move(*word), krys::move(*before), krys::move(*after)}});
   }
 }

@@ -39,6 +39,7 @@
 #include "Krystal.Web/Css/Modules/Color/Convert/ToColor.hpp"
 #include "Krystal.Web/Css/Modules/Color/Convert/ToTypedColor.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/KeywordColor.hpp"
+#include "Krystal.Web/Css/Modules/Color/Specified/OpacityValue.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/Position/Specified/InsetEdge.hpp"
@@ -1370,7 +1371,8 @@ namespace krys::web::css
         return nullptr;
       }
 
-      return PrimitiveValue::Create(number, UnitType::Number);
+      using css::specified::OpacityValue;
+      return TypedValue<OpacityValue>::Create(OpacityValue {css::specified::Number<> {number}});
     }
 
     KRYS_NODISCARD RefPtr<Value> ParseColorWithAuto(CSSOMStringView string,

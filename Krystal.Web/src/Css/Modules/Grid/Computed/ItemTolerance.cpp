@@ -35,29 +35,6 @@ namespace krys::web::style
 {
   using namespace css::literals;
 
-  // MARK: - Conversion
-  css::computed::ItemTolerance
-    CSSValueConversion<css::computed::ItemTolerance>::operator()(BuilderState &state,
-                                                                 const css::Value &value) noexcept
-  {
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
-    {
-      switch (primitiveValue->ValueId())
-      {
-        case css::ValueId::Normal:   return css::keywords::Normal {};
-        case css::ValueId::Infinite: return css::keywords::Infinite {};
-        default:                     break;
-      }
-
-      // If not a keyword, it must be a <length-percentage [0,∞]>
-      return ConvertCSSValueToStyle<css::computed::LengthPercentage<css::NonNegativeUnzoomed>>(
-        state, *primitiveValue);
-    }
-
-    state.SetCurrentPropertyInvalidAtComputedValueTime();
-    return css::keywords::Normal {};
-  }
-
   // MARK: - Blending
   bool Blending<css::computed::ItemTolerance>::CanBlend(const css::computed::ItemTolerance &a,
                                                         const css::computed::ItemTolerance &b) noexcept

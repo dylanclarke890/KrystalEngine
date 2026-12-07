@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Text/Specified/HyphenateLimits.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
@@ -35,6 +36,7 @@ namespace krys::web::css::computed
       : css::ValueOrKeyword<css::computed::Integer<css::NonNegative, short>, css::keywords::NoLimit>
   {
     using Base::Base;
+    using Specified = css::specified::HyphenateLimitLines;
 
     KRYS_NODISCARD constexpr bool IsNoLimit() const noexcept
     {

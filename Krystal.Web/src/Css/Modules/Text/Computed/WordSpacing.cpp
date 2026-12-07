@@ -25,8 +25,10 @@
 #include "Krystal.Web/Css/Modules/Text/Computed/WordSpacing.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Text/Specified/TextSpacing.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
@@ -35,57 +37,34 @@ namespace krys::web::style
     CSSValueConversion<css::computed::WordSpacing>::operator()(BuilderState &state,
                                                                const css::Value &value) noexcept
   {
-    auto cssToLengthConversionDataWithTextZoomFactor = [](BuilderState &state) -> css::ToLengthConversionData
+    auto specified = css::SpecifiedFrom<css::specified::TextSpacing>(value);
+    if (!specified)
     {
-      auto zoom = state.ZoomWithTextZoomFactor();
-      if (zoom == state.CssToLengthConversionData().Zoom())
+      state.SetCurrentPropertyInvalidAtComputedValueTime();
+      return css::keywords::Normal {};
+    }
+
+    auto conversionData = [&]() -> css::ToLengthConversionData
+    {
+      const auto &data = state.CssToLengthConversionData();
+      if (state.UseSVGZoomRulesForLength())
       {
-        return state.CssToLengthConversionData();
+        return data.CopyWithAdjustedZoom(1.0f);
       }
-      return state.CssToLengthConversionData().CopyWithAdjustedZoom(
-        zoom, css::computed::WordSpacing::Fixed::Range.ZoomOptions);
-    };
+      auto zoom = state.ZoomWithTextZoomFactor();
+      if (zoom == data.Zoom())
+      {
+        return data;
+      }
+      return data.CopyWithAdjustedZoom(zoom, css::computed::WordSpacing::Fixed::Range.ZoomOptions);
+    }();
 
-    auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
-    {
-      return css::keywords::Normal {};
-    }
-
-    if (primitiveValue->ValueId() == css::ValueId::Normal)
-    {
-      return css::keywords::Normal {};
-    }
-
-    auto conversionData = state.UseSVGZoomRulesForLength()
-                            ? state.CssToLengthConversionData().CopyWithAdjustedZoom(1.0f)
-                            : cssToLengthConversionDataWithTextZoomFactor(state);
-
-    if (primitiveValue->IsLength())
-    {
-      return css::computed::WordSpacing {typename css::computed::WordSpacing::Fixed {
-                                           css::ClampToRange<css::computed::WordSpacing::Fixed::Range, float>(
-                                             primitiveValue->ResolveAsLength(conversionData),
-                                             style::MinValueForCssLength, style::MaxValueForCssLength),
-                                         },
-                                         primitiveValue->Unit() == css::UnitType::QuirkyEm};
-    }
-
-    if (primitiveValue->IsPercentage())
-    {
-      return css::computed::WordSpacing {typename css::computed::WordSpacing::Percentage {
-        css::ClampToRange<css::computed::WordSpacing::Percentage::Range, float>(
-          primitiveValue->ResolveAsPercentage(conversionData)),
-      }};
-    }
-
-    if (primitiveValue->IsCalcPercentageWithLength())
-    {
-      return css::computed::WordSpacing {typename css::computed::WordSpacing::Calc {
-        primitiveValue->CalcValue()->CreateCalculationValue(conversionData, css::SymbolTable {})}};
-    }
-
-    state.SetCurrentPropertyInvalidAtComputedValueTime();
-    return css::keywords::Normal {};
+    return krys::SwitchOn(
+      *specified, [](css::keywords::Normal keyword) -> css::computed::WordSpacing { return keyword; },
+      [&](const auto &length) -> css::computed::WordSpacing
+      {
+        return css::computed::WordSpacing {
+          ConvertToStyle(css::specified::LengthPercentage<css::AllUnzoomed> {length}, conversionData)};
+      });
   }
 }

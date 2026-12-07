@@ -406,6 +406,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Values/Specified/RatioTypedValue.cpp
   tests/Css/Modules/Values/Specified/Url.cpp
   tests/Css/Modules/Values/Specified/UrlTypedValue.cpp
+  tests/Css/Modules/Values/TypedProperties.cpp
   tests/Css/Modules/Values/Units.cpp
   tests/Css/Modules/Values/UnitType.cpp
   tests/Css/Modules/Variables/Computed/CustomProperty.cpp

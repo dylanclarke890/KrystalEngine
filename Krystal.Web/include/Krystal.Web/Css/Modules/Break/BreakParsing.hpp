@@ -55,3 +55,10 @@ namespace krys::web::css
                                                         PropertyParserResult &result) noexcept;
   }
 }
+
+namespace krys::web::css::parse_property
+{
+  // <'orphans'>, <'widows'> = <integer [1,∞]>
+  // https://drafts.csswg.org/css-break-4/#widows-orphans
+  KRYS_NODISCARD RefPtr<Value> ConsumeCount(TokenRange &tokens, PropertyParserState &state) noexcept;
+}

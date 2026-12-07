@@ -74,7 +74,8 @@ namespace krys::web::css::tests
     {
       for (utf8_stringview property :
            {u8"top", u8"padding-left", u8"shape-margin", u8"margin-left", u8"width", u8"flex-basis",
-            u8"scroll-padding-top", u8"rx", u8"text-underline-offset"})
+            u8"scroll-padding-top", u8"rx", u8"letter-spacing", u8"text-indent", u8"vertical-align",
+            u8"line-height", u8"row-gap", u8"text-underline-offset"})
       {
         for (utf8_stringview text : {u8"10px", u8"2em", u8"50%"})
         {
@@ -95,8 +96,9 @@ namespace krys::web::css::tests
 
     SECTION("typed lengths without percentages are unit and math values")
     {
-      for (utf8_stringview property : {u8"scroll-margin-top", u8"scroll-margin-inline-start",
-                                       u8"outline-offset", u8"column-width", u8"perspective"})
+      for (utf8_stringview property :
+           {u8"scroll-margin-top", u8"scroll-margin-inline-start", u8"outline-offset", u8"column-width",
+            u8"perspective", u8"border-top-width", u8"tab-size"})
       {
         for (utf8_stringview text : {u8"10px", u8"2em"})
         {

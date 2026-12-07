@@ -25,11 +25,13 @@
 #include "Krystal.Web/Css/Modules/Inline/Computed/SVGBaselineShift.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Inline/Specified/BaselineShift.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
@@ -39,27 +41,26 @@ namespace krys::web::style
     CSSValueConversion<css::computed::SVGBaselineShift>::operator()(BuilderState &state,
                                                                     const css::Value &value) noexcept
   {
-    auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
+    auto specified = css::SpecifiedFrom<css::specified::BaselineShift>(value);
+    if (!specified)
     {
-      return css::keywords::Baseline {};
-    }
-
-    if (primitiveValue->IsValueId())
-    {
-      switch (primitiveValue->ValueId())
-      {
-        case css::ValueId::Baseline: return css::keywords::Baseline {};
-        case css::ValueId::Sub:      return css::keywords::Sub {};
-        case css::ValueId::Super:    return css::keywords::Super {};
-        default:                     break;
-      }
-
       state.SetCurrentPropertyInvalidAtComputedValueTime();
       return css::keywords::Baseline {};
     }
 
-    return ConvertCSSValueToStyle<css::computed::SVGBaselineShiftLength>(state, *primitiveValue);
+    return krys::SwitchOn(*specified,
+                          [&](const auto &value) -> css::computed::SVGBaselineShift
+                          {
+                            if constexpr (css::specified::PrimitiveKeyword<remove_cvref_t<decltype(value)>>)
+                            {
+                              return value;
+                            }
+                            else
+                            {
+                              return css::computed::SVGBaselineShiftLength {
+                                ConvertToStyle(css::specified::LengthPercentage<> {value}, state)};
+                            }
+                          });
   }
 
   // MARK: - Blending

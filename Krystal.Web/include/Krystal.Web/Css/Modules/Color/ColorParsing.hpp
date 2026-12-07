@@ -108,3 +108,10 @@ namespace krys::web::css
                                                           PropertyParserState &state) noexcept;
   }
 }
+
+namespace krys::web::css::parse_property
+{
+  // <opacity-value> = <number> | <percentage>
+  // https://drafts.csswg.org/css-color-4/#typedef-opacity-opacity-value
+  KRYS_NODISCARD RefPtr<Value> ConsumeOpacity(TokenRange &tokens, PropertyParserState &state) noexcept;
+}

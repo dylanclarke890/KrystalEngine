@@ -25,6 +25,7 @@
 #include "Krystal.Web/Css/Modules/Text/Computed/TextIndent.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Text/Specified/TextIndent.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
@@ -36,6 +37,19 @@ namespace krys::web::style
     CSSValueConversion<css::computed::TextIndent>::operator()(BuilderState &state,
                                                               const css::Value &value) noexcept
   {
+    if (const auto *typed = DynamicDowncast<css::TypedValue<css::specified::TextIndent>>(value))
+    {
+      using css::computed::TextIndentLength;
+      return krys::SwitchOn(
+        typed->Get(), [&](const css::specified::TextIndentLength &length) -> css::computed::TextIndent
+        { return TextIndentLength {ConvertToStyle(length, state)}; },
+        [&](const auto &indent) -> css::computed::TextIndent
+        {
+          return {TextIndentLength {ConvertToStyle(get<0>(indent), state)}, get<1>(indent), get<2>(indent)};
+        });
+    }
+
+    // Computed values are still made as primitive values and lists.
     if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
     {
       return ConvertCSSValueToStyle<css::computed::TextIndentLength>(state, *primitiveValue);

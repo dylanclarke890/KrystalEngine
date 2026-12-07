@@ -29,9 +29,11 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextDecorationThickness.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
@@ -45,26 +47,26 @@ namespace krys::web::style
     CSSValueConversion<css::computed::TextDecorationThickness>::operator()(BuilderState &state,
                                                                            const css::Value &value) noexcept
   {
-    auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
+    auto specified = css::SpecifiedFrom<css::specified::TextDecorationThickness>(value);
+    if (!specified)
     {
-      return css::keywords::Auto {};
-    }
-
-    if (primitiveValue->IsValueId())
-    {
-      switch (primitiveValue->ValueId())
-      {
-        case css::ValueId::Auto:     return css::keywords::Auto {};
-        case css::ValueId::FromFont: return css::keywords::FromFont {};
-        default:                     break;
-      }
-
       state.SetCurrentPropertyInvalidAtComputedValueTime();
       return css::keywords::Auto {};
     }
 
-    return ConvertCSSValueToStyle<css::computed::TextDecorationThicknessLength>(state, *primitiveValue);
+    return krys::SwitchOn(*specified,
+                          [&](const auto &value) -> css::computed::TextDecorationThickness
+                          {
+                            if constexpr (css::specified::PrimitiveKeyword<remove_cvref_t<decltype(value)>>)
+                            {
+                              return value;
+                            }
+                            else
+                            {
+                              return css::computed::TextDecorationThicknessLength {ConvertToStyle(
+                                css::specified::LengthPercentage<css::AllUnzoomed> {value}, state)};
+                            }
+                          });
   }
 
   // MARK: - Blending

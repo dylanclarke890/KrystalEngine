@@ -65,3 +65,15 @@ namespace krys::web::css
                                                       PropertyParserState &state) noexcept;
   }
 }
+
+namespace krys::web::css::parse_property
+{
+  // <'text-indent'> = <length-percentage> && hanging? && each-line?
+  // https://drafts.csswg.org/css-text-3/#propdef-text-indent
+  KRYS_NODISCARD RefPtr<Value> ConsumeTextIndent(TokenRange &tokens, PropertyParserState &state) noexcept;
+
+  // <'hyphenate-limit-chars'> = [ auto | <integer [0,∞]> ]{1,3}
+  // https://drafts.csswg.org/css-text-4/#propdef-hyphenate-limit-chars
+  KRYS_NODISCARD RefPtr<Value> ConsumeHyphenateLimitChars(TokenRange &tokens,
+                                                          PropertyParserState &state) noexcept;
+}

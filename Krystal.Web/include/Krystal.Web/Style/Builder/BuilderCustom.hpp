@@ -37,7 +37,9 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Modules/Viewport/Specified/Zoom.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -1030,28 +1032,24 @@ namespace krys::web::style
 
   inline void BuilderCustom::ApplyValueZoom(BuilderState &builderState, css::Value &value) noexcept
   {
-    auto primitiveValue = RequiredDowncast<css::PrimitiveValue>(builderState, value);
-    if (!primitiveValue)
+    auto specified = css::SpecifiedFrom<css::specified::Zoom>(value);
+    if (!specified)
     {
+      builderState.SetCurrentPropertyInvalidAtComputedValueTime();
       return;
     }
 
-    if (primitiveValue->ValueId() == css::ValueId::Normal)
-    {
-      ResetUsedZoom(builderState);
-      builderState.SetZoom(style::ComputedStyle::InitialZoom());
-    }
-    else
-    {
-      ResetUsedZoom(builderState);
+    ResetUsedZoom(builderState);
 
-      auto zoom = ConvertCSSValueToStyle<css::computed::Zoom>(builderState, *primitiveValue);
-      // FIXME: The spec says that zoom values of 0 should be treated as 1, not ignored entirely.
-      // https://drafts.csswg.org/css-viewport/#valdef-zoom-number
-      if (!IsValueZero(zoom))
-      {
-        builderState.SetZoom(zoom);
-      }
+    auto zoom = krys::SwitchOn(
+      *specified,
+      [](css::keywords::Normal) -> css::computed::Zoom { return style::ComputedStyle::InitialZoom(); },
+      [&](const auto &number) -> css::computed::Zoom { return ConvertToStyle(number, builderState); });
+    // FIXME: The spec says that zoom values of 0 should be treated as 1, not ignored entirely.
+    // https://drafts.csswg.org/css-viewport/#valdef-zoom-number
+    if (!IsValueZero(zoom))
+    {
+      builderState.SetZoom(zoom);
     }
   }
 
@@ -1077,12 +1075,11 @@ namespace krys::web::style
     // actually a font-relative unit passed to letter-spacing or word-spacing, and 2. updateFont() internally
     // has logic to only do work if the font is actually dirty.
 
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
+    // Only font-relative units add properties.
+    auto dependencies = value.ComputedStyleDependencies();
+    if (!dependencies.Properties.empty() || !dependencies.RootProperties.empty())
     {
-      if (primitiveValue->IsFontRelativeLength() || primitiveValue->IsCalc())
-      {
-        builderState.UpdateFont();
-      }
+      builderState.UpdateFont();
     }
   }
 

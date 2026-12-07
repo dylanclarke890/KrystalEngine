@@ -25,9 +25,11 @@
 #include "Krystal.Web/Css/Modules/Text/Computed/TabSize.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Text/Specified/TabSize.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TabSize.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
@@ -39,17 +41,15 @@ namespace krys::web::style
     CSSValueConversion<css::computed::TabSize>::operator()(BuilderState &state,
                                                            const css::Value &value) noexcept
   {
-    auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
+    auto specified = css::SpecifiedFrom<css::specified::TabSize>(value);
+    if (!specified)
     {
+      state.SetCurrentPropertyInvalidAtComputedValueTime();
       return 8_css_number;
     }
 
-    if (primitiveValue->IsNumber())
-    {
-      return ConvertCSSValueToStyle<css::computed::TabSize::Spaces>(state, *primitiveValue);
-    }
-    return ConvertCSSValueToStyle<css::computed::TabSize::Length>(state, *primitiveValue);
+    return krys::SwitchOn(*specified, [&](const auto &size) -> css::computed::TabSize
+                          { return ConvertToStyle(size, state); });
   }
 
   // MARK: - Blending

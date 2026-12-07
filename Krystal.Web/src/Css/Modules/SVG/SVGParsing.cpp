@@ -27,6 +27,7 @@
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/ShapesParsing.hpp"
+#include "Krystal.Web/Css/Modules/SVG/Specified/SVGGlyphOrientation.hpp"
 #include "Krystal.Web/Css/Modules/SVG/Specified/SVGMarkerResource.hpp"
 #include "Krystal.Web/Css/Modules/SVG/Specified/SVGPaint.hpp"
 #include "Krystal.Web/Css/Modules/SVG/Specified/SVGPaintOrder.hpp"
@@ -37,6 +38,7 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
@@ -185,5 +187,20 @@ namespace krys::web::css::parse_property
     result.AddPropertyForCurrentShorthand(state, PropertyId::MarkerEnd, krys::move(markerRef));
 
     return true;
+  }
+}
+
+namespace krys::web::css::parse_property
+{
+  RefPtr<Value> ConsumeGlyphOrientationHorizontal(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    return ConsumeTypedValueWithOptions<css::specified::SVGGlyphOrientationHorizontal>(
+      tokens, state, {.UnitlessZeroAngle = AllowUnitlessZero::Yes});
+  }
+
+  RefPtr<Value> ConsumeGlyphOrientationVertical(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    return ConsumeTypedValueWithOptions<css::specified::SVGGlyphOrientationVertical>(
+      tokens, state, {.UnitlessZeroAngle = AllowUnitlessZero::Yes});
   }
 }

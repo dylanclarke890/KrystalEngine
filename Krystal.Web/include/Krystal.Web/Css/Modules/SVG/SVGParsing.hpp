@@ -62,3 +62,16 @@ namespace krys::web::css
                                                PropertyParserResult &result) noexcept;
   }
 }
+
+namespace krys::web::css::parse_property
+{
+  // <'glyph-orientation-horizontal'> = <angle>
+  // https://www.w3.org/TR/SVG11/text.html#GlyphOrientationHorizontalProperty
+  KRYS_NODISCARD RefPtr<Value> ConsumeGlyphOrientationHorizontal(TokenRange &tokens,
+                                                                 PropertyParserState &state) noexcept;
+
+  // <'glyph-orientation-vertical'> = auto | <angle>
+  // https://www.w3.org/TR/SVG11/text.html#GlyphOrientationVerticalProperty
+  KRYS_NODISCARD RefPtr<Value> ConsumeGlyphOrientationVertical(TokenRange &tokens,
+                                                               PropertyParserState &state) noexcept;
+}

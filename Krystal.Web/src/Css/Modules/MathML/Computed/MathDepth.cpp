@@ -26,7 +26,9 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/MathML/Specified/MathDepth.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 
 namespace krys::web::style
 {
@@ -35,21 +37,20 @@ namespace krys::web::style
     CSSValueConversion<css::computed::MathDepth>::operator()(BuilderState &state,
                                                              const css::Value &value) noexcept
   {
-    if (value.ValueId() == css::ValueId::AutoAdd)
+    auto specified = css::SpecifiedFrom<css::specified::MathDepth>(value);
+    if (!specified)
     {
-      return {state.ParentStyle().MathDepth().Value
-              + (state.ParentStyle().MathStyle() == css::computed::MathStyle::Compact)};
+      state.SetCurrentPropertyInvalidAtComputedValueTime();
+      return {state.ParentStyle().MathDepth().Value};
     }
-    if (auto *function = DynamicDowncast<css::FunctionValue>(value);
-        function && function->Name() == css::ValueId::Add)
-    {
-      if (auto addFunction = RequiredListDowncast<css::FunctionValue, css::PrimitiveValue>(state, value))
-      {
-        const auto &first = (*addFunction)[0];
-        auto addend = ConvertCSSValueToStyle<css::computed::MathDepth::Base>(state, first);
-        return {state.ParentStyle().MathDepth().Value + addend.Value};
-      }
-    }
-    return {ConvertCSSValueToStyle<css::computed::MathDepth::Base>(state, value).Value};
+
+    auto parentDepth = state.ParentStyle().MathDepth().Value;
+    return krys::SwitchOn(
+      *specified, [&](css::keywords::AutoAdd) -> css::computed::MathDepth
+      { return {parentDepth + (state.ParentStyle().MathStyle() == css::computed::MathStyle::Compact)}; },
+      [&](const css::specified::Integer<> &depth) -> css::computed::MathDepth
+      { return {ConvertToStyle(depth, state).Value}; },
+      [&](const css::FunctionNotation<css::ValueId::Add, css::specified::Integer<>> &add)
+        -> css::computed::MathDepth { return {parentDepth + ConvertToStyle(*add, state).Value}; });
   }
 }

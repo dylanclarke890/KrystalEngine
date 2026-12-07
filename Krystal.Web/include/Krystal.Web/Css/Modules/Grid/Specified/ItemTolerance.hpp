@@ -1,0 +1,24 @@
+﻿#pragma once
+
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/Modules/Values/Range.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumericOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Aggregates.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/ValueId.hpp"
+
+namespace krys::web::css::specified
+{
+  // <'item-tolerance'> = normal | <length-percentage [0,∞]> | infinite
+  // https://drafts.csswg.org/css-grid-3/#item-tolerance
+  using ItemTolerance =
+    PrimitiveNumericOrKeyword<LengthPercentage<NonNegativeUnzoomed>, keywords::Normal, keywords::Infinite>;
+}
+
+namespace krys::web::css
+{
+  // Instantiated in ItemTolerance.cpp.
+  extern template class TypedValue<specified::ItemTolerance>;
+}

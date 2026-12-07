@@ -31,10 +31,12 @@
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Inline/Specified/LineHeight.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapperCSSValueConversion.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
 
 namespace krys::web::style
@@ -43,65 +45,28 @@ namespace krys::web::style
     CSSValueConversion<css::computed::LineHeight>::operator()(BuilderState &state, const css::Value &value,
                                                               float multiplier) noexcept
   {
-    auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
-    if (!primitiveValue)
+    // The `font` shorthand's system fonts.
+    if (css::parse_property::IsSystemFontShorthand(value.ValueId()))
     {
       return css::keywords::Normal {};
     }
 
-    return operator()(state, *primitiveValue, multiplier);
-  }
-
-  css::computed::LineHeight CSSValueConversion<css::computed::LineHeight>::operator()(
-    BuilderState &state, const css::PrimitiveValue &primitiveValue, float multiplier) noexcept
-  {
-    auto valueID = primitiveValue.ValueId();
-    if (valueID == css::ValueId::Normal || css::parse_property::IsSystemFontShorthand(valueID))
+    auto specified = css::SpecifiedFrom<css::specified::LineHeight>(value);
+    if (!specified)
     {
+      state.SetCurrentPropertyInvalidAtComputedValueTime();
       return css::keywords::Normal {};
     }
 
     auto conversionData = state.CssToLengthConversionData().CopyForLineHeight(state.ZoomWithTextZoomFactor());
-
-    // If EvaluationTimeZoom is not enabled then we will scale the lengths in the
-    // calc values when we create the CalculationValue below by using the zoom from conversionData.
-    // To avoid double zooming when we evaluate the calc expression we need to make sure
-    // we have a ZoomFactor of 1.0. Otherwise, we defer to whatever is on the conversionData
-    // since EvaluationTimeZoom will set the appropriate value.
-    auto zoomFactor = [&]
+    auto fontSize =
+      state.Style().GetFontDescription().ComputedSizeForRangeZoomOption(conversionData.RangeZoomOption());
+    auto fixed = [](double length) -> css::computed::LineHeight
     {
-      if (!state.Style().EvaluationTimeZoomEnabled())
-      {
-        return style::ZoomFactor {1.0f, state.Style().DeviceScaleFactor()};
-      }
-      return style::ZoomFactor {conversionData.Zoom(), state.Style().DeviceScaleFactor()};
-    };
-
-    if (primitiveValue.IsLength() || primitiveValue.IsCalcPercentageWithLength())
-    {
-      double fixedValue = 0;
-      if (primitiveValue.IsLength())
-      {
-        fixedValue = primitiveValue.ResolveAsLength(conversionData);
-      }
-      else
-      {
-        fixedValue = primitiveValue.CalcValue()
-                       ->CreateCalculationValue(conversionData, css::SymbolTable {})
-                       ->Evaluate(state.Style().GetFontDescription().ComputedSizeForRangeZoomOption(
-                                    conversionData.RangeZoomOption()),
-                                  zoomFactor());
-      }
-
-      if (multiplier != 1.0f)
-      {
-        fixedValue *= multiplier;
-      }
-
       return css::computed::LineHeight::Fixed {
-        css::ClampToRange<css::computed::LineHeight::Fixed::Range, float>(
-          fixedValue, style::MinValueForCssLength, style::MaxValueForCssLength)};
-    }
+        css::ClampToRange<css::computed::LineHeight::Fixed::Range, float>(length, style::MinValueForCssLength,
+                                                                          style::MaxValueForCssLength)};
+    };
 
     // Line-height percentages need to inherit as if they were Fixed pixel values. In the example:
     // <div style="font-size: 10px; line-height: 150%;"><div style="font-size: 100px;"></div></div>
@@ -109,27 +74,37 @@ namespace krys::web::style
     // <div style="font-size: 10px; line-height: 1.5;"><div style="font-size: 100px;"></div></div>
     // the inner element should have a line-height of 150px. Therefore, we map percentages to Fixed
     // values and raw numbers to percentages.
-    if (primitiveValue.IsPercentage())
-    {
-      // FIXME: percentage should not be restricted to an integer here.
-      auto textZoom = EvaluationTimeZoomEnabled(state) ? conversionData.Zoom() : 1.0f;
-      return css::computed::LineHeight::Fixed {
-        css::ClampToRange<css::computed::LineHeight::Fixed::Range, float>(
-          (state.Style().GetFontDescription().ComputedSizeForRangeZoomOption(conversionData.RangeZoomOption())
-           * primitiveValue.ResolveAsPercentage<int>(conversionData) * textZoom)
-            / 100.0,
-          style::MinValueForCssLength, style::MaxValueForCssLength)};
-    }
-
-    if (primitiveValue.IsNumber())
-    {
-      return css::computed::LineHeight::Percentage {
-        css::ClampToRange<css::computed::LineHeight::Percentage::Range, float>(
-          primitiveValue.ResolveAsNumber(conversionData) * 100.0)};
-    }
-
-    state.SetCurrentPropertyInvalidAtComputedValueTime();
-    return css::keywords::Normal {};
+    return krys::SwitchOn(
+      *specified, [](css::keywords::Normal keyword) -> css::computed::LineHeight { return keyword; },
+      [&](const css::specified::Number<css::NonNegative> &number) -> css::computed::LineHeight
+      {
+        return css::computed::LineHeight::Percentage {
+          css::ClampToRange<css::computed::LineHeight::Percentage::Range, float>(
+            ConvertToStyle(number, conversionData).Value * 100.0)};
+      },
+      [&](
+        const css::specified::LengthPercentage<css::NonNegativeUnzoomed> &length) -> css::computed::LineHeight
+      {
+        auto computed = css::computed::LineHeight {ConvertToStyle(length, conversionData)};
+        return computed.SwitchOn(
+          [](css::keywords::Normal keyword) -> css::computed::LineHeight { return keyword; },
+          [&](const css::computed::LineHeight::Fixed &value) -> css::computed::LineHeight
+          { return fixed(value.UnresolvedValue() * multiplier); },
+          [&](const css::computed::LineHeight::Percentage &percentage) -> css::computed::LineHeight
+          {
+            // FIXME: percentage should not be restricted to an integer here.
+            auto textZoom = EvaluationTimeZoomEnabled(state) ? conversionData.Zoom() : 1.0f;
+            return fixed((fontSize * static_cast<int>(percentage.Value) * textZoom) / 100.0);
+          },
+          [&](const css::computed::LineHeight::Calc &calc) -> css::computed::LineHeight
+          {
+            // Without evaluation-time zoom the calc()'s lengths are already zoomed.
+            auto zoom = state.Style().EvaluationTimeZoomEnabled() ? conversionData.Zoom() : 1.0f;
+            return fixed(calc.Calculation().Evaluate(
+                           fontSize, style::ZoomFactor {zoom, state.Style().DeviceScaleFactor()})
+                         * multiplier);
+          });
+      });
   }
 
   // MARK: - Blending

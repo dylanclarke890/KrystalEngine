@@ -24,12 +24,14 @@
  */
 
 #include "Krystal.Web/Css/Modules/FillStroke/FillStrokeParsing.hpp"
+#include "Krystal.Web/Css/Modules/FillStroke/Specified/StrokeLength.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/LengthPercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
@@ -42,27 +44,30 @@ namespace krys::web::css::parse_property
     // <'stroke-dasharray'> = none | [ [ <length-percentage> | <number> ]+ ]#
     // https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-dasharray
 
-    ValueId id = tokens.Peek().ValueId();
-    if (id == ValueId::None)
+    using css::specified::StrokeDasharray;
+    using Dash = css::specified::StrokeLength<NonNegative>;
+
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return ConsumeIdent(tokens);
+      return TypedValue<StrokeDasharray>::Create(StrokeDasharray {keywords::None {}});
     }
 
-    ValueListBuilder dashes;
+    CommaSeparatedList<Dash> dashes;
     do
     {
       // FIXME: Figure out and document why overrideParserMode is explicitly set to HTMLStandardMode here or
       // remove the special case.
-      auto dash = PrimitiveValueResolver<css::specified::LengthPercentage<NonNegative>>::ConsumeAndResolve(
-        tokens, state,
+      Maybe<Dash> dash = MetaConsumer<css::specified::LengthPercentage<NonNegative>>::Consume(
+        tokens, state, {},
         {
           .UnitlessZeroLength = AllowUnitlessZero::No,
           .OverrideParserMode = ParserMode::HTMLStandard,
-        });
-
+        },
+        [](auto value) { return Dash {krys::move(value)}; });
       if (!dash)
       {
-        dash = PrimitiveValueResolver<css::specified::Number<NonNegative>>::ConsumeAndResolve(tokens, state);
+        dash = MetaConsumer<css::specified::Number<NonNegative>>::Consume(
+          tokens, state, {}, {}, [](auto value) { return Dash {krys::move(value)}; });
       }
 
       if (!dash || (ConsumeComma(tokens) && tokens.IsAtEnd()))
@@ -70,9 +75,9 @@ namespace krys::web::css::parse_property
         return nullptr;
       }
 
-      dashes.push_back(krys::move(dash));
+      dashes.Value.push_back(krys::move(*dash));
     } while (!tokens.IsAtEnd());
 
-    return ValueList::CreateCommaSeparated(krys::move(dashes));
+    return TypedValue<StrokeDasharray>::Create(StrokeDasharray {krys::move(dashes)});
   }
 }

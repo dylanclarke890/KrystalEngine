@@ -34,8 +34,10 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/TimeDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumbers.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
@@ -159,11 +161,11 @@ namespace krys::web::css::parse_property
       {
         case PropertyId::TransitionDelay:
         {
-          return PrimitiveValueResolver<css::specified::Time<>>::ConsumeAndResolve(tokens, state);
+          return ConsumeTypedValue<css::specified::Time<>>(tokens, state);
         }
         case PropertyId::TransitionDuration:
         {
-          return PrimitiveValueResolver<css::specified::Time<NonNegative>>::ConsumeAndResolve(tokens, state);
+          return ConsumeTypedValue<css::specified::Time<NonNegative>>(tokens, state);
         }
         case PropertyId::TransitionProperty:
         {

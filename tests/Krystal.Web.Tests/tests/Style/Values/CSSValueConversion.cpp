@@ -141,14 +141,14 @@ namespace krys::web::style::tests
   {
     SECTION("Integers")
     {
-      CHECK(Convert<css::computed::Integer<>>(PropertyId::ZIndex, u8"7").Value == 7);
+      CHECK(Convert<css::computed::Integer<>>(PropertyId::Order, u8"7").Value == 7);
       CHECK(Convert<css::computed::Integer<>>(PropertyId::Order, u8"-2").Value == -2);
-      CHECK(Convert<css::computed::Integer<>>(PropertyId::ZIndex, u8"calc(2 * 3)").Value == 6);
+      CHECK(Convert<css::computed::Integer<>>(PropertyId::Order, u8"calc(2 * 3)").Value == 6);
     }
 
     SECTION("Numbers, clamped to their range")
     {
-      CHECK(Convert<css::computed::Number<>>(PropertyId::LineHeight, u8"1.5").Value == 1.5);
+      CHECK(Convert<css::computed::Number<>>(PropertyId::ShapeImageThreshold, u8"1.5").Value == 1.5);
       CHECK(ConvertCSSValueToStyle<css::computed::Number<css::NonNegative>>(*State,
                                                                             *css::PrimitiveValue::Create(-3))
               .Value
@@ -202,15 +202,22 @@ namespace krys::web::style::tests
 
     SECTION("Length-percentages")
     {
-      auto length = Convert<css::computed::LengthPercentage<>>(PropertyId::TextIndent, u8"3px");
+      // `text-indent` parses into typed values, and this is the conversion from primitive ones.
+      auto convert = [&](utf8_stringview text)
+      {
+        Ref<css::PrimitiveValue> primitive = Parse(PropertyId::TextIndent, text)->AsPrimitive();
+        return ConvertCSSValueToStyle<css::computed::LengthPercentage<>>(*State, *primitive);
+      };
+
+      auto length = convert(u8"3px");
       REQUIRE(length.HoldsAlternative<css::computed::LengthPercentage<>::Dimension>());
       CHECK(Serialised(length) == "3px");
 
-      auto percentage = Convert<css::computed::LengthPercentage<>>(PropertyId::TextIndent, u8"25%");
+      auto percentage = convert(u8"25%");
       REQUIRE(percentage.HoldsAlternative<css::computed::LengthPercentage<>::Percentage>());
       CHECK(Serialised(percentage) == "25%");
 
-      auto calc = Convert<css::computed::LengthPercentage<>>(PropertyId::TextIndent, u8"calc(10px + 5%)");
+      auto calc = convert(u8"calc(10px + 5%)");
       REQUIRE(calc.HoldsAlternative<css::computed::LengthPercentage<>::Calc>());
       CHECK(Serialised(calc) == "calc(5% + 10px)");
     }

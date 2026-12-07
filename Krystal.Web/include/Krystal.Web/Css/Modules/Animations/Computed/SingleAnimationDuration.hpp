@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Animations/Specified/SingleAnimationTiming.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 
 namespace krys::web::css::computed
@@ -34,6 +35,7 @@ namespace krys::web::css::computed
       : css::ValueOrKeyword<css::computed::Time<css::NonNegative>, css::keywords::Auto>
   {
     using Base::Base;
+    using Specified = css::specified::SingleAnimationDuration;
     using Time = Base::Value;
 
     SingleAnimationDuration(css::ValueLiteral<css::TimeUnit::S> literal) noexcept

@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Animations/Specified/SingleAnimationTiming.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 
 namespace krys::web::css::computed
@@ -34,6 +35,7 @@ namespace krys::web::css::computed
       : css::ValueOrKeyword<css::computed::Number<css::NonNegative>, css::keywords::Infinite>
   {
     using Base::Base;
+    using Specified = css::specified::SingleAnimationIterationCount;
     using Number = Base::Value;
 
     SingleAnimationIterationCount(double count) noexcept : Base {Number {count}}

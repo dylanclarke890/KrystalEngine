@@ -25,8 +25,10 @@
 #include "Krystal.Web/Css/Modules/CSS2/Computed/ZIndex.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/CSS2/Specified/ZIndex.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesCSSValueConversion.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::style
@@ -37,11 +39,17 @@ namespace krys::web::style
     CSSValueConversion<css::computed::ZIndex>::operator()(BuilderState &state,
                                                           const css::Value &value) noexcept
   {
-    if (value.ValueId() == css::ValueId::Auto)
+    auto specified = css::SpecifiedFrom<css::specified::ZIndex>(value);
+    if (!specified)
     {
+      state.SetCurrentPropertyInvalidAtComputedValueTime();
       return css::keywords::Auto {};
     }
-    return ConvertCSSValueToStyle<css::computed::ZIndex::Value>(state, value);
+
+    return krys::SwitchOn(
+      *specified, [](css::keywords::Auto keyword) -> css::computed::ZIndex { return keyword; },
+      [&](const auto &integer) -> css::computed::ZIndex
+      { return ConvertToStyle(css::specified::Integer<> {integer}, state); });
   }
 
   // MARK: - Blending

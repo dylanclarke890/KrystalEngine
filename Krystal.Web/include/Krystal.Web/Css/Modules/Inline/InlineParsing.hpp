@@ -57,3 +57,10 @@ namespace krys::web::css
                                                       PropertyParserState &state) noexcept;
   }
 }
+
+namespace krys::web::css::parse_property
+{
+  // <'vertical-align'>
+  // https://drafts.csswg.org/css2/#propdef-vertical-align
+  KRYS_NODISCARD RefPtr<Value> ConsumeVerticalAlign(TokenRange &tokens, PropertyParserState &state) noexcept;
+}

@@ -29,6 +29,7 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveLength.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumbers.hpp"
 #include "Krystal.Web/Css/Modules/Values/Units.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
@@ -50,6 +51,14 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::Integer<R, V> operator()(BuilderState &builderState,
                                                            const css::Value &value) noexcept
     {
+      if constexpr (css::IsLonePropertyValue<css::specified::Integer<R, V>>)
+      {
+        if (const auto *typed = DynamicDowncast<css::TypedValue<css::specified::Integer<R, V>>>(value))
+        {
+          return ConvertToStyle(typed->Get(), builderState);
+        }
+      }
+
       auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(builderState, value);
       if (!primitiveValue)
       {
@@ -71,6 +80,22 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::Number<R, V> operator()(BuilderState &builderState,
                                                           const css::Value &value) noexcept
     {
+      if constexpr (css::IsLonePropertyValue<css::specified::Number<R, V>>)
+      {
+        if (const auto *typed = DynamicDowncast<css::TypedValue<css::specified::Number<R, V>>>(value))
+        {
+          return ConvertToStyle(typed->Get(), builderState);
+        }
+      }
+      // A property whose computed number is clamped takes any number.
+      if constexpr (R.ClampOptions == css::RangeClampOptions::ClampBoth)
+      {
+        if (const auto *typed = DynamicDowncast<css::TypedValue<css::specified::Number<>>>(value))
+        {
+          return {css::ClampToRange<R, V>(ConvertToStyle(typed->Get(), builderState).Value)};
+        }
+      }
+
       auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(builderState, value);
       if (!primitiveValue)
       {
@@ -190,6 +215,14 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::Time<R, V> operator()(BuilderState &builderState,
                                                         const css::Value &value) noexcept
     {
+      if constexpr (css::IsLonePropertyValue<css::specified::Time<R, V>>)
+      {
+        if (const auto *typed = DynamicDowncast<css::TypedValue<css::specified::Time<R, V>>>(value))
+        {
+          return ConvertToStyle(typed->Get(), builderState);
+        }
+      }
+
       auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(builderState, value);
       if (!primitiveValue)
       {

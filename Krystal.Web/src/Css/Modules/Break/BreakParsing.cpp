@@ -26,7 +26,9 @@
 #include "Krystal.Web/Css/Modules/Break/BreakParsing.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumbers.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
@@ -119,5 +121,19 @@ namespace krys::web::css::parse_property
     result.AddPropertyForCurrentShorthand(state, PropertyId::BreakInside, PrimitiveValue::Create(value));
 
     return true;
+  }
+}
+
+namespace krys::web::css::parse_property
+{
+  RefPtr<Value> ConsumeCount(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::CountOrAuto;
+    auto count = MetaConsumer<css::specified::Integer<Positive, uint16>>::Consume(tokens, state);
+    if (!count)
+    {
+      return nullptr;
+    }
+    return TypedValue<CountOrAuto>::Create(CountOrAuto {krys::move(*count)});
   }
 }
