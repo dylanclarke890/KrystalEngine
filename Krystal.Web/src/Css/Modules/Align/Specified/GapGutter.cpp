@@ -3,7 +3,7 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::GapGutter>;
+  template struct SpecifiedType<specified::GapGutter>;
 }
 
 namespace krys::web::css::parse_property

@@ -12,21 +12,10 @@ namespace krys::web::css::parse_property::tests
 
   namespace
   {
-    /// @brief Wraps a consumer of part of a value as one of a whole one.
-    constexpr auto ConsumeOneTrackSize = [](TokenRange &tokens, PropertyParserState &state) -> RefPtr<Value>
-    {
-      auto size = ConsumeGridTrackSize(tokens, state);
-      return size ? TypedValue<css::specified::GridTrackSizes>::Create({krys::move(*size)})
-                  : RefPtr<Value> {};
-    };
-
     template <AllowEmpty Allow>
-    constexpr auto ConsumeLineNames = [](TokenRange &tokens, PropertyParserState &state) -> RefPtr<Value>
+    constexpr auto ConsumeLineNames = [](TokenRange &tokens, PropertyParserState &state)
     {
-      auto names = ConsumeGridLineNames(tokens, state, Allow);
-      return names ? TypedValue<css::specified::GridTemplateList>::Create(
-                       css::specified::GridTrackList {krys::move(*names)})
-                   : RefPtr<Value> {};
+      return ConsumeGridLineNames(tokens, state, Allow);
     };
 
     Maybe<css::specified::GridNamedAreaMapRow> ConsumeRow(utf8_stringview css)
@@ -66,22 +55,22 @@ namespace krys::web::css::parse_property::tests
 
   TEST_CASE("parse_property(ConsumeGridTrackSize)", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"auto", ConsumeOneTrackSize) == "auto");
-    CHECK(ConsumeToText(u8"min-content", ConsumeOneTrackSize) == "min-content");
-    CHECK(ConsumeToText(u8"10px", ConsumeOneTrackSize) == "10px");
-    CHECK(ConsumeToText(u8"25%", ConsumeOneTrackSize) == "25%");
-    CHECK(ConsumeToText(u8"1fr", ConsumeOneTrackSize) == "1fr");
-    CHECK(ConsumeToText(u8"2FR", ConsumeOneTrackSize) == "2fr");
-    CHECK(ConsumeToText(u8"minmax(10px, 1fr)", ConsumeOneTrackSize) == "minmax(10px, 1fr)");
-    CHECK(ConsumeToText(u8"minmax(auto, max-content)", ConsumeOneTrackSize) == "minmax(auto, max-content)");
-    CHECK(ConsumeToText(u8"fit-content(100px)", ConsumeOneTrackSize) == "fit-content(100px)");
+    CHECK(ConsumeToText(u8"auto", ConsumeGridTrackSize) == "auto");
+    CHECK(ConsumeToText(u8"min-content", ConsumeGridTrackSize) == "min-content");
+    CHECK(ConsumeToText(u8"10px", ConsumeGridTrackSize) == "10px");
+    CHECK(ConsumeToText(u8"25%", ConsumeGridTrackSize) == "25%");
+    CHECK(ConsumeToText(u8"1fr", ConsumeGridTrackSize) == "1fr");
+    CHECK(ConsumeToText(u8"2FR", ConsumeGridTrackSize) == "2fr");
+    CHECK(ConsumeToText(u8"minmax(10px, 1fr)", ConsumeGridTrackSize) == "minmax(10px, 1fr)");
+    CHECK(ConsumeToText(u8"minmax(auto, max-content)", ConsumeGridTrackSize) == "minmax(auto, max-content)");
+    CHECK(ConsumeToText(u8"fit-content(100px)", ConsumeGridTrackSize) == "fit-content(100px)");
 
-    CHECK(ConsumeToText(u8"-1fr", ConsumeOneTrackSize) == "<null>");
-    CHECK(ConsumeToText(u8"-1px", ConsumeOneTrackSize) == "<null>");
-    CHECK(ConsumeToText(u8"minmax(1fr, 10px)", ConsumeOneTrackSize) == "<null>");
-    CHECK(ConsumeToText(u8"minmax(10px)", ConsumeOneTrackSize) == "<null>");
-    CHECK(ConsumeToText(u8"fit-content(auto)", ConsumeOneTrackSize) == "<null>");
-    CHECK(ConsumeToText(u8"none", ConsumeOneTrackSize) == "<null>");
+    CHECK(ConsumeToText(u8"-1fr", ConsumeGridTrackSize) == "<null>");
+    CHECK(ConsumeToText(u8"-1px", ConsumeGridTrackSize) == "<null>");
+    CHECK(ConsumeToText(u8"minmax(1fr, 10px)", ConsumeGridTrackSize) == "<null>");
+    CHECK(ConsumeToText(u8"minmax(10px)", ConsumeGridTrackSize) == "<null>");
+    CHECK(ConsumeToText(u8"fit-content(auto)", ConsumeGridTrackSize) == "<null>");
+    CHECK(ConsumeToText(u8"none", ConsumeGridTrackSize) == "<null>");
   }
 
   TEST_CASE("parse_property(ConsumeGridLineNames)", "[CSS][Properties][Consumers]")

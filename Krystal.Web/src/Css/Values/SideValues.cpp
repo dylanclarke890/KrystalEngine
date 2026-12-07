@@ -1,20 +1,8 @@
 ﻿#include "Krystal.Web/Css/Values/SideValues.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web::css
 {
-  bool SideValues::operator==(const SideValues &other) const noexcept
-  {
-    return Top->Equals(*other.Top) && Right->Equals(*other.Right) && Bottom->Equals(*other.Bottom)
-           && Left->Equals(*other.Left);
-  }
-
-  bool SideValues::AreAllEqual() const noexcept
-  {
-    return Top->Equals(*Right) && Top->Equals(*Bottom) && Top->Equals(*Left);
-  }
-
   CSSOMString SerialiseSides(const CSSOMString &top, const CSSOMString &right, const CSSOMString &bottom,
                              const CSSOMString &left) noexcept
   {
@@ -45,20 +33,6 @@ namespace krys::web::css
       }
       builder.Append(*sides[index]);
     }
-    return krys::move(builder).ToString();
-  }
-
-  CSSOMString SerialiseSides(const SideValues &sides, const SerialisationContext &context) noexcept
-  {
-    return SerialiseSides(sides.Top->CssText(context), sides.Right->CssText(context),
-                          sides.Bottom->CssText(context), sides.Left->CssText(context));
-  }
-
-  CSSOMString SerialiseRect(const SideValues &sides, const SerialisationContext &context) noexcept
-  {
-    StringBuilder builder;
-    builder.Append(u8"rect(", sides.Top->CssText(context), u8", ", sides.Right->CssText(context), u8", ",
-                   sides.Bottom->CssText(context), u8", ", sides.Left->CssText(context), u8')');
     return krys::move(builder).ToString();
   }
 }

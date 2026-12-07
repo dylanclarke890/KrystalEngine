@@ -50,9 +50,9 @@ namespace krys::web::style::tests
         u8"margin-top: 1__qem; margin-bottom: 1em; margin-left: auto", css::ParserMode::UASheet);
       auto convert = [&](PropertyId property)
       {
-        auto value = declarations->GetPropertyCSSValue(property);
+        auto value = declarations->GetProperty(property);
         REQUIRE(value);
-        CHECK(value->Type() == css::ValueType::Typed);
+        CHECK(value->HasSpecified());
         return ConvertSpecified<css::computed::MarginEdge>(
           *State, css::SpecifiedValue<PropertyId::MarginTop>(*value));
       };

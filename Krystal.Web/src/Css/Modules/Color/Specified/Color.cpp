@@ -34,7 +34,6 @@
 #include "Krystal.Web/Css/Modules/Color/Specified/RelativeColor.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 
 namespace krys::web::css::specified
 {
@@ -374,11 +373,5 @@ namespace krys::web::css
                                                                      const specified::Color &value) noexcept
   {
     krys::SwitchOn(value, [&](const auto &color) { CollectComputedStyleDependencies(dependencies, color); });
-  }
-
-  IterationStatus ValueChildrenVisitor<specified::Color>::operator()(
-    KRYS_NOESCAPE const Func<IterationStatus(Value &)> &func, const specified::Color &value) noexcept
-  {
-    return krys::SwitchOn(value, [&](const auto &color) { return VisitValueChildren(func, color); });
   }
 }

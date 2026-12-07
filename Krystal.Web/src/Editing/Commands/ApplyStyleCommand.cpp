@@ -105,8 +105,8 @@ namespace krys::web
 
     KRYS_NODISCARD ValueId ComputedUnicodeBidi(web::Node *node) noexcept
     {
-      auto value = style::Extractor(node).PropertyValue(PropertyId::UnicodeBidi);
-      return value ? css::LonghandValueId(PropertyId::UnicodeBidi, *value) : ValueId::Invalid;
+      auto unicodeBidi = style::Extractor(node).GetProperty(PropertyId::UnicodeBidi);
+      return unicodeBidi ? unicodeBidi->SerialisedValueId() : ValueId::Invalid;
     }
 
     KRYS_NODISCARD ContainerNode *DummySpanAncestorForNode(web::Node *node) noexcept

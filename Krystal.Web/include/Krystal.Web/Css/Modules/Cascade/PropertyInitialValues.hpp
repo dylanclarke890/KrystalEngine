@@ -31,14 +31,14 @@
 
 namespace krys::web::css
 {
-  class Value;
+  class Property;
 
   enum class PropertyId : uint16;
   enum class ValueId : uint16;
 
-  /// @brief Whether `value` is the initial value of `longhand`, including implicit initial values and the
+  /// @brief Whether `property` declares its initial value, including implicit initial values and the
   /// multi-part initial values of the border-image, mask-border, background-size and offset-rotate longhands.
-  KRYS_NODISCARD bool IsInitialValueForLonghand(PropertyId longhand, const Value &value) noexcept;
+  KRYS_NODISCARD bool HasInitialValue(const Property &property) noexcept;
 
   /// @brief The serialisation of the initial value of `longhand`.
   KRYS_NODISCARD CSSOMStringView InitialValueTextForLonghand(PropertyId longhand) noexcept;

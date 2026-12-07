@@ -4,7 +4,7 @@
 #include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
@@ -94,16 +94,6 @@ namespace krys::web::css
     }
   };
 
-  template <>
-  struct ValueChildrenVisitor<specified::CursorPredefined>
-  {
-    IterationStatus operator()(KRYS_NOESCAPE const Func<IterationStatus(Value &)> &,
-                               const specified::CursorPredefined &) noexcept
-    {
-      return IterationStatus::Continue;
-    }
-  };
-
   /// @brief Each image followed by a comma, then the keyword.
   template <>
   struct Serialiser<specified::Cursor>
@@ -113,7 +103,7 @@ namespace krys::web::css
   };
 
   // Instantiated in Cursor.cpp, with the serialisation and visitation of the types it holds.
-  extern template class TypedValue<specified::Cursor>;
+  extern template struct SpecifiedType<specified::Cursor>;
 }
 
 KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::CursorImage, 2)

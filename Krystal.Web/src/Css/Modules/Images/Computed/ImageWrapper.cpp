@@ -26,7 +26,8 @@
 
 #include "Krystal.Web/Css/Modules/Images/Computed/ImageWrapper.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Value.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCachedImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCrossfadeImage.hpp"
@@ -40,7 +41,7 @@ namespace krys::web::style
                                                            const RenderStyle &style,
                                                            const css::computed::ImageWrapper &value) noexcept
   {
-    builder.Append(value.Value->ComputedStyleValue(style)->CssText(context));
+    css::Serialise(builder, context, value.Value->ToSpecified(style));
   }
 
   // MARK: - Blending

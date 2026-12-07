@@ -204,6 +204,37 @@ namespace krys::web::css::tests
     CHECK(Get(map, u8"width") == "20px");
   }
 
+  TEST_CASE("StylePropertyMap: registered custom properties in computed style",
+            "[CSS][TypedOM][css-typed-om:computed-stylepropertymapreadonly-objects]")
+  {
+    style::tests::ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
+      @property --length { syntax: "<length>"; inherits: false; initial-value: 0px }
+      @property --lengths { syntax: "<length>#"; inherits: false; initial-value: 0px }
+      @property --ident { syntax: "<custom-ident>"; inherits: false; initial-value: a }
+      @property --image { syntax: "<image>"; inherits: false; initial-value: linear-gradient(red, blue) }
+      #a { font-size: 10px; --length: 2em; --lengths: 1px, 2em; --ident: b; --tokens: 1px solid }
+    </style><div id=a></div>)"};
+    auto &map = fixture.ById(u8"a").ComputedStyleMap();
+    auto typeOf = [&](utf8_stringview property)
+    {
+      auto value = map.Get(property);
+      REQUIRE(value.HasValue());
+      REQUIRE(value.Value());
+      return value.Value()->StyleValueType();
+    };
+
+    CHECK(Get(map, u8"--length") == "20px");
+    CHECK(typeOf(u8"--length") == CSSStyleValueType::CSSUnitValue);
+    CHECK(Get(map, u8"--lengths") == "1px, 20px");
+    CHECK(typeOf(u8"--lengths") == CSSStyleValueType::CSSStyleValue);
+    CHECK(Get(map, u8"--ident") == "b");
+    CHECK(typeOf(u8"--ident") == CSSStyleValueType::CSSKeywordValue);
+    CHECK(typeOf(u8"--image") == CSSStyleValueType::CSSImageValue);
+    CHECK(Get(map, u8"--tokens") == "1px solid");
+    CHECK(typeOf(u8"--tokens") == CSSStyleValueType::CSSUnparsedValue);
+    CHECK(Get(map, u8"--undeclared") == "undefined");
+  }
+
   TEST_CASE("StylePropertyMap: style rule (styleMap)",
             "[CSS][TypedOM][css-typed-om:declared-stylepropertymap-objects]")
   {

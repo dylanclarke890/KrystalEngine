@@ -35,9 +35,9 @@
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Variables/Computed/CustomProperty.hpp"
+#include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableData.hpp"
-#include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
-#include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
+#include "Krystal.Web/Css/Modules/Variables/VariableReference.hpp"
 
 namespace krys::web::css
 {
@@ -330,28 +330,29 @@ namespace krys::web::css
            && !type->ClassifyBlockResult.HasTopLevelBraceBlockMixedWithOtherValues;
   }
 
-  RefPtr<CustomPropertyValue>
+  Maybe<specified::CustomProperty>
     VariableParser::ParseDeclarationValue(const CSSOMStringAtom &variableName, TokenRange range,
                                           const ParserContext &parserContext) noexcept
   {
     auto type = ClassifyVariableRange(range, parserContext);
     if (!type)
     {
-      return nullptr;
+      return null;
     }
 
     if (type->Keyword)
     {
-      return CustomPropertyValue::CreateWithGlobalKeyword(variableName, *type->Keyword);
+      return specified::CustomProperty {.Name = variableName, .Value = *type->Keyword};
     }
 
     if (type->ClassifyBlockResult.HasReferences)
     {
-      return CustomPropertyValue::CreateUnresolved(variableName,
-                                                   VariableReferenceValue::Create(range, parserContext));
+      return specified::CustomProperty {.Name = variableName,
+                                        .Value = VariableReference::Create(range, parserContext)};
     }
 
-    return CustomPropertyValue::CreateSyntaxAll(variableName, VariableData::Create(range, parserContext));
+    return specified::CustomProperty {.Name = variableName,
+                                      .Value = VariableData::Create(range, parserContext)};
   }
 
   RefPtr<const style::CustomProperty>

@@ -3,7 +3,7 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::BlockEllipsis>;
+  template struct SpecifiedType<specified::BlockEllipsis>;
 }
 
 namespace krys::web::css::parse_property

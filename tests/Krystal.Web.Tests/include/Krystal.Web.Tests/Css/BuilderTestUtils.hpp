@@ -67,17 +67,16 @@ namespace krys::web::style::tests
     }
 
     /// @brief Parses `value` as the value of `property`.
-    KRYS_NODISCARD static Ref<css::Value> Parse(css::PropertyId property, utf8_stringview value) noexcept
+    KRYS_NODISCARD static css::Property Parse(css::PropertyId property, utf8_stringview value) noexcept
     {
       utf8_string declaration {css::ToString(property)};
       declaration += u8": ";
       declaration += value;
       auto properties = css::MutableStyleProperties::Create(css::ParserMode::HTMLStandard);
       css::tests::AddDeclaration(*properties, declaration, ParseContext());
-      auto parsed = properties->GetPropertyCSSValue(property);
+      auto parsed = properties->GetProperty(property);
       krys_assert_msg(parsed, "The value doesn't parse");
-      Ref<css::Value> result = krys::move(parsed);
-      return result;
+      return *parsed;
     }
 
     /// @brief Builds the style from `property: value`, declared by the author in `scope`, as the resolver
@@ -110,7 +109,7 @@ namespace krys::web::style::tests
     {
       auto parsed = Parse(Property, value);
       ResetState();
-      return ConvertSpecified<T>(*State, css::SpecifiedValue<Property>(*parsed));
+      return ConvertSpecified<T>(*State, css::SpecifiedValue<Property>(parsed));
     }
 
     /// @brief Converts the first item of the parsed `value` of `Property`, which takes a list, to `T`.
@@ -119,7 +118,7 @@ namespace krys::web::style::tests
     {
       auto parsed = Parse(Property, value);
       ResetState();
-      return ConvertSpecified<T>(*State, css::SpecifiedValue<Property>(*parsed)[0]);
+      return ConvertSpecified<T>(*State, css::SpecifiedValue<Property>(parsed)[0]);
     }
 
     /// @brief Whether the last conversion made the current property invalid at computed-value time.

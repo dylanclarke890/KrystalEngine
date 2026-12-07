@@ -65,11 +65,4 @@ namespace krys::web::css
   {
     void operator()(ComputedStyleDependencies &dependencies, const specified::ColorLayers &value) noexcept;
   };
-
-  template <>
-  struct ValueChildrenVisitor<specified::ColorLayers>
-  {
-    IterationStatus operator()(KRYS_NOESCAPE const Func<IterationStatus(Value &)> &func,
-                               const specified::ColorLayers &value) noexcept;
-  };
 }

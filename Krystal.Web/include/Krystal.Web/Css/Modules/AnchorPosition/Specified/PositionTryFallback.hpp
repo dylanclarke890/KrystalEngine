@@ -4,7 +4,7 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Modules/AnchorPosition/Specified/PositionArea.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
@@ -56,8 +56,8 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::PositionTryFallback> = true;
 
   // Instantiated in PositionTryFallback.cpp.
-  extern template class TypedValue<specified::PositionTryFallback>;
-  extern template class TypedValue<CommaSeparatedList<specified::PositionTryFallback>>;
+  extern template struct SpecifiedType<specified::PositionTryFallback>;
+  extern template struct SpecifiedType<CommaSeparatedList<specified::PositionTryFallback>>;
 }
 
 KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TryRuleAndTactics, 2)

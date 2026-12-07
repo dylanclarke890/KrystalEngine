@@ -6,6 +6,7 @@
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/IsImportant.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/ParsedPropertyList.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 
 namespace krys::web::style
@@ -17,7 +18,6 @@ namespace krys::web::style
 namespace krys::web::css
 {
   class TokenRange;
-  class Value;
 
   struct ComputedStyleDependencies;
   struct CustomPropertySyntax;
@@ -37,14 +37,14 @@ namespace krys::web::css
                                           RuleType ruleType) noexcept;
 
     /// @brief Parses @p str as the value of longhand style property @p id, or a CSS-wide keyword.
-    /// @return The value, or null if @p str isn't one.
-    KRYS_NODISCARD static RefPtr<Value> ParseStylePropertyLonghand(PropertyId id, const CSSOMString &str,
-                                                                   const ParserContext &context) noexcept;
+    /// @return The declaration of it, or null if @p str isn't one.
+    KRYS_NODISCARD static Maybe<Property> ParseStylePropertyLonghand(PropertyId id, const CSSOMString &str,
+                                                                     const ParserContext &context) noexcept;
 
     /// @brief Parses @p tokens as the value of longhand style property @p id, or a CSS-wide keyword.
-    /// @return The value, or null if @p tokens aren't one.
-    KRYS_NODISCARD static RefPtr<Value> ParseStylePropertyLonghand(PropertyId id, TokenRange tokens,
-                                                                   const ParserContext &context) noexcept;
+    /// @return The declaration of it, or null if @p tokens aren't one.
+    KRYS_NODISCARD static Maybe<Property> ParseStylePropertyLonghand(PropertyId id, TokenRange tokens,
+                                                                     const ParserContext &context) noexcept;
 
     /// @brief Parses @p tokens as the `initial-value` of registered custom property @p name.
     /// @return The computed initial value, or null if @p tokens don't match the syntax or are a CSS-wide

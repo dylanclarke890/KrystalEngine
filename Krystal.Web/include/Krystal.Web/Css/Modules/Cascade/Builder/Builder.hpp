@@ -39,9 +39,12 @@
 
 namespace krys::web::css
 {
-  class CustomPropertyValue;
   enum class GlobalKeyword : uint8;
-  class Value;
+
+  namespace specified
+  {
+    struct CustomProperty;
+  }
 }
 
 namespace krys::web::style
@@ -111,7 +114,7 @@ namespace krys::web::style
     void ApplyCustomProperty(const CSSOMStringAtom &name) noexcept;
 
     KRYS_NODISCARD RefPtr<const CustomProperty>
-      ResolveCustomPropertyForContainerQueries(const css::CustomPropertyValue &) noexcept;
+      ResolveCustomPropertyForContainerQueries(const css::specified::CustomProperty &) noexcept;
 
     KRYS_NODISCARD BuilderState &State() noexcept
     {
@@ -142,16 +145,21 @@ namespace krys::web::style
     KRYS_NODISCARD bool ApplyRollbackCascadeCustomProperty(const PropertyCascade &,
                                                            const CSSOMStringAtom &) noexcept;
 
-    void ApplyProperty(css::PropertyId, css::Value &, PropertyCascade::Origin) noexcept;
+    /// @brief Applies @p declaration's value to @p id, which may be a property it maps to, such as the
+    /// physical one of a logical property.
+    void ApplyProperty(css::PropertyId id, const css::Property &declaration,
+                       PropertyCascade::Origin) noexcept;
 
     void ApplyCustomProperty(const CSSOMStringAtom &name, ResolvedCustomProperty &&) noexcept;
 
-    KRYS_NODISCARD Ref<css::Value> ResolveInternalAutoBaseFunction(css::Value &) noexcept;
+    KRYS_NODISCARD const css::Property &ResolveInternalAutoBase(const css::Property &) noexcept;
 
-    KRYS_NODISCARD Ref<css::Value> ResolveVariableReferences(css::PropertyId, css::Value &) noexcept;
+    /// @brief The declaration of @p id that substituting the references of @p declaration gives.
+    KRYS_NODISCARD css::Property ResolveVariableReferences(css::PropertyId id,
+                                                           const css::Property &declaration) noexcept;
 
     KRYS_NODISCARD Maybe<ResolvedCustomProperty>
-      ResolveCustomPropertyValue(css::CustomPropertyValue &) noexcept;
+      ResolveCustomPropertyValue(const css::specified::CustomProperty &) noexcept;
 
     KRYS_NODISCARD const PropertyCascade *EnsureRollbackCascadeForRevert() noexcept;
 

@@ -30,7 +30,7 @@
 
 namespace krys::web::css
 {
-  class VariableReferenceValue;
+  class VariableReference;
 }
 
 namespace krys::web
@@ -73,11 +73,11 @@ namespace krys::web
     /// @return False if @p value doesn't parse as @p property's value.
     virtual bool SetShorthandProperty(css::PropertyId property, const CSSOMString &value) noexcept = 0;
 
-    /// @return False if @p value isn't a valid value of @p property.
-    virtual bool SetProperty(css::PropertyId property, Ref<css::Value> value) noexcept = 0;
+    /// @return False if @p property isn't a valid declaration.
+    virtual bool SetProperty(const css::Property &property) noexcept = 0;
 
     virtual bool SetCustomProperty(const CSSOMStringAtom &property,
-                                   Ref<css::VariableReferenceValue> value) noexcept = 0;
+                                   Ref<css::VariableReference> value) noexcept = 0;
   };
 }
 

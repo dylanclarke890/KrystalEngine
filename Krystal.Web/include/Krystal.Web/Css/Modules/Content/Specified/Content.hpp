@@ -5,7 +5,7 @@
 #include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Attr.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
@@ -69,7 +69,7 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   // Instantiated in Content.cpp.
-  extern template class TypedValue<specified::Content>;
+  extern template struct SpecifiedType<specified::Content>;
 }
 
 KRYS_DEFINE_SLASH_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ContentList, 2)

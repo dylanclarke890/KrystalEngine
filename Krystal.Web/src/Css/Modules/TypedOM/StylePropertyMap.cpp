@@ -30,9 +30,9 @@
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnparsedValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
+#include "Krystal.Web/Css/Modules/Variables/VariableReference.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Values/ValueSeparator.hpp"
-#include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
 
 namespace krys::web
 {
@@ -88,17 +88,12 @@ namespace krys::web
         return styleValues.ReleaseException();
       }
       const auto &list = styleValues.Value();
-      if (list.size() != 1 || !Is<CSSUnparsedValue>(*list[0]))
+      const auto *value = list.size() == 1uz ? DynamicDowncast<CSSUnparsedValue>(*list[0]) : nullptr;
+      if (!value)
       {
         return Exception {ExceptionCode::TypeError};
       }
-      auto value = list[0]->ToCSSValue();
-      auto *reference = value ? DynamicDowncast<css::VariableReferenceValue>(*value) : nullptr;
-      if (!reference)
-      {
-        return Exception {ExceptionCode::TypeError};
-      }
-      std::ignore = SetCustomProperty(CSSOMStringAtom(property), ShareRef(*reference));
+      std::ignore = SetCustomProperty(CSSOMStringAtom(property), value->ToVariableReference());
       return {};
     }
 
@@ -170,10 +165,10 @@ namespace krys::web
     }
 
     // Parsed again from its serialisation, so a property whose values are typed gets its typed value.
-    // FIXME: Convert Typed OM values to typed values directly once css::Value is gone, not via text.
+    // FIXME: Convert Typed OM values to typed values directly, not via text.
     auto parsed = css::PropertyParser::ParseStylePropertyLonghand(
       propertyId, items.size() == 1 ? items[0] : ListText(propertyId, items), css::StrictParserContext());
-    if (!parsed || !SetProperty(propertyId, Ref<css::Value>(krys::move(parsed))))
+    if (!parsed || !SetProperty(*parsed))
     {
       return Exception {ExceptionCode::TypeError};
     }
@@ -205,7 +200,7 @@ namespace krys::web
       return Exception {ExceptionCode::TypeError};
     }
 
-    auto currentValue = PropertyValue(propertyId);
+    auto currentValue = GetProperty(propertyId);
     List<CSSOMString> items;
     if (currentValue)
     {
@@ -224,10 +219,6 @@ namespace krys::web
       {
         return Exception {ExceptionCode::TypeError};
       }
-      if (auto cssValue = styleValue->ToCSSValue(); cssValue && Is<css::VariableReferenceValue>(*cssValue))
-      {
-        return Exception {ExceptionCode::TypeError};
-      }
       if (auto text = styleValue->PropertyText(propertyId))
       {
         items.push_back(krys::move(*text));
@@ -235,10 +226,10 @@ namespace krys::web
     }
 
     // Parsed again from its serialisation, so a property whose values are typed gets its typed values.
-    // FIXME: Convert Typed OM values to typed values directly once css::Value is gone, not via text.
+    // FIXME: Convert Typed OM values to typed values directly, not via text.
     auto parsed = css::PropertyParser::ParseStylePropertyLonghand(propertyId, ListText(propertyId, items),
                                                                   css::StrictParserContext());
-    if (!parsed || !SetProperty(propertyId, Ref<css::Value>(krys::move(parsed))))
+    if (!parsed || !SetProperty(*parsed))
     {
       return Exception {ExceptionCode::TypeError};
     }

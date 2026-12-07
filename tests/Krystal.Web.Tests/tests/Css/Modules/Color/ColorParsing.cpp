@@ -13,10 +13,11 @@
 #include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
+#include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include <string>
 
 namespace krys::web::css::tests
@@ -503,90 +504,47 @@ namespace krys::web::css::tests
     CHECK_FALSE(ParseDynamicRangeLimit(u8"dynamic-range-limit-mix(standard 101%, no-limit 50%)", enabled));
   }
 
-  namespace
+  TEST_CASE("Colour parsing(Declarations)", "[CSS][Properties][Consumers][Color]")
   {
-    /// @brief Tokenizes `css` and consumes it with `consume`; null unless every token was consumed.
-    template <typename TConsume>
-    RefPtr<Value> ConsumeValue(utf8_stringview css, const ParserContext &context, TConsume consume)
+    auto parse = [](utf8_stringview css)
     {
-      InputStream input {css};
-      Tokenizer tokenizer {input};
-      tokenizer.PumpTokenizer();
-      auto tokens = tokenizer.Tokens();
-
-      PropertyParserState state {.Context = context};
-      auto result = ToValue(consume(tokens, state));
-      if (!tokens.IsAtEnd())
-      {
-        return nullptr;
-      }
-      return result;
-    }
-
-    RefPtr<Value> ConsumeColorValue(utf8_stringview css, const ParserContext &context)
-    {
-      return ConsumeValue(css, context, [](TokenRange &tokens, PropertyParserState &state)
-                          { return ConsumeColor(tokens, state); });
-    }
-  }
-
-  TEST_CASE("Colour parsing(Value entry point)", "[CSS][Properties][Consumers][Color]")
-  {
-    ParserContext context {ParserMode::HTMLStandard};
-
-    using TypedColor = TypedValue<specified::Color>;
+      return PropertyParser::ParseStylePropertyLonghand(PropertyId::Color, CSSOMString {css},
+                                                        StrictParserContext());
+    };
 
     SECTION("Keywords are typed colours, still read as keywords")
     {
-      auto value = ConsumeColorValue(u8"currentcolor", context);
+      auto value = parse(u8"currentcolor");
       REQUIRE(value);
-      REQUIRE(Is<TypedColor>(*value));
-      CHECK(Downcast<TypedColor>(*value).Get().Keyword() == specified::KeywordColor {ValueId::Currentcolor});
-      CHECK(value->IsValueId());
+      REQUIRE(value->TryGet<specified::Color>());
+      CHECK(value->Get<specified::Color>().Keyword() == specified::KeywordColor {ValueId::Currentcolor});
       CHECK(value->ValueId() == ValueId::Currentcolor);
       CHECK(CssText(*value) == "currentcolor");
     }
 
     SECTION("Hex and absolute colours are resolved, serialised as rgb()")
     {
-      auto hex = ConsumeColorValue(u8"#ff8000", context);
+      auto hex = parse(u8"#ff8000");
       REQUIRE(hex);
-      REQUIRE(Is<TypedColor>(*hex));
-      CHECK(Downcast<TypedColor>(*hex).Get().IsResolved());
+      CHECK(hex->Get<specified::Color>().IsResolved());
       CHECK_FALSE(hex->IsValueId());
       CHECK(CssText(*hex) == "rgb(255, 128, 0)");
-      CHECK(CssText(*ConsumeColorValue(u8"rgb(0 128 255)", context)) == "rgb(0, 128, 255)");
+      CHECK(CssText(*parse(u8"rgb(0 128 255)")) == "rgb(0, 128, 255)");
     }
 
     SECTION("Unresolved colours")
     {
-      auto value = ConsumeColorValue(u8"light-dark(red, blue)", context);
+      auto value = parse(u8"light-dark(red, blue)");
       REQUIRE(value);
       CHECK(CssText(*value) == "light-dark(red, blue)");
-      CHECK(value->Equals(*ConsumeColorValue(u8"light-dark(red, blue)", context)));
-      CHECK_FALSE(value->Equals(*ConsumeColorValue(u8"light-dark(red, green)", context)));
+      CHECK(*value == *parse(u8"light-dark(red, blue)"));
+      CHECK_FALSE(*value == *parse(u8"light-dark(red, green)"));
     }
 
     SECTION("Invalid colours")
     {
-      CHECK_FALSE(ConsumeColorValue(u8"not-a-colour", context));
-      CHECK_FALSE(ConsumeColorValue(u8"#ff", context));
+      CHECK_FALSE(parse(u8"not-a-colour"));
+      CHECK_FALSE(parse(u8"#ff"));
     }
-  }
-
-  TEST_CASE("Colour parsing(<'dynamic-range-limit'> Value)", "[CSS][Properties][Consumers][Color]")
-  {
-    ParserContext context {ParserMode::HTMLStandard};
-    auto consume = [](TokenRange &tokens, PropertyParserState &state)
-    {
-      return ConsumeDynamicRangeLimit(tokens, state);
-    };
-
-    auto value = ConsumeValue(u8"no-limit", context, consume);
-    REQUIRE(value);
-    CHECK(Is<TypedValue<specified::DynamicRangeLimit>>(*value));
-    CHECK(CssText(*value) == "no-limit");
-
-    CHECK_FALSE(ConsumeValue(u8"high", context, consume));
   }
 }

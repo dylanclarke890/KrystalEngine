@@ -2337,8 +2337,9 @@ namespace krys::web
       return;
     }
 
-    auto rangeStart = ConvertToCSSValue(krys::move(rangeStartValue), ShareRefPtr(keyframeEffect->Target()),
-                                        css::computed::SingleAnimationRangeType::Start);
+    auto rangeStart =
+      ParseTimelineRangeValue(krys::move(rangeStartValue), ShareRefPtr(keyframeEffect->Target()),
+                              css::computed::SingleAnimationRangeType::Start);
     if (_specifiedRangeStart == rangeStart)
     {
       return;
@@ -2359,8 +2360,8 @@ namespace krys::web
       return;
     }
 
-    auto rangeEnd = ConvertToCSSValue(krys::move(rangeEndValue), ShareRefPtr(keyframeEffect->Target()),
-                                      css::computed::SingleAnimationRangeType::End);
+    auto rangeEnd = ParseTimelineRangeValue(krys::move(rangeEndValue), ShareRefPtr(keyframeEffect->Target()),
+                                            css::computed::SingleAnimationRangeType::End);
     if (_specifiedRangeEnd == rangeEnd)
     {
       return;

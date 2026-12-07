@@ -15,7 +15,7 @@ namespace krys::web::css::parse_property
 {
   /// @brief A property's specified value @p T: a number, or one of several numbers and keywords, tried in the
   /// order @p T lists them.
-  /// @note Defined in SpecifiedDefinitions.hpp, and instantiated with each @p T's `TypedValue`.
+  /// @note Defined in SpecifiedDefinitions.hpp, and instantiated with each @p T's `SpecifiedType`.
   template <typename T>
   KRYS_NODISCARD Maybe<T> ConsumeSpecified(TokenRange &tokens, PropertyParserState &state) noexcept;
 

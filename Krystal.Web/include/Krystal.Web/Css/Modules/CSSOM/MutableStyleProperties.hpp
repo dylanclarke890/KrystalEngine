@@ -27,6 +27,7 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/ParsedPropertyList.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/Values/UnitType.hpp"
@@ -96,20 +97,19 @@ namespace krys::web::css
       return !size();
     }
 
-    KRYS_NODISCARD PropertyReference PropertyAt(uint32 index) const noexcept KRYS_LIFETIME_BOUND
+    KRYS_NODISCARD const Property &PropertyAt(uint32 index) const noexcept KRYS_LIFETIME_BOUND
     {
-      auto &property = _propertyVector[index];
-      return PropertyReference(property.Metadata(), &property.Value());
+      return _propertyVector[index];
     }
 
-    KRYS_NODISCARD Iterator<MutableStyleProperties> begin() const noexcept KRYS_LIFETIME_BOUND
+    KRYS_NODISCARD const Property *begin() const noexcept KRYS_LIFETIME_BOUND
     {
-      return Iterator<MutableStyleProperties>(*this);
+      return _propertyVector.data();
     }
 
-    KRYS_NODISCARD constexpr static std::nullptr_t end() noexcept
+    KRYS_NODISCARD const Property *end() const noexcept KRYS_LIFETIME_BOUND
     {
-      return nullptr;
+      return begin() + size();
     }
 
     bool AddParsedProperties(const ParsedPropertyList &properties) noexcept;
@@ -123,8 +123,22 @@ namespace krys::web::css
     bool SetProperty(PropertyId property, CSSOMStringView value, IsImportant important = IsImportant::No,
                      bool *didFailParsing = nullptr) noexcept;
 
-    void SetProperty(PropertyId property, Ref<css::Value> &&value,
-                     IsImportant important = IsImportant::No) noexcept;
+    /// @brief Sets @p property, or each longhand if it's a shorthand, to @p value.
+    /// @pre @p value is of the specified type of @p property, or of each longhand.
+    template <typename T>
+    void SetSpecifiedProperty(PropertyId property, const T &value,
+                              IsImportant important = IsImportant::No) noexcept
+    {
+      if (IsLonghand(property))
+      {
+        (void)SetProperty(Property(property, value, important));
+        return;
+      }
+      for (auto longhand : ShorthandForProperty(property))
+      {
+        (void)SetProperty(Property(longhand, value, important));
+      }
+    }
 
     /// @brief Sets @p property to @p identifier as a UA sheet would, so it may be one authors can't write.
     bool SetProperty(PropertyId property, ValueId identifier,

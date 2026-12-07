@@ -30,11 +30,11 @@
 #pragma once
 
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Modules/Variables/VariableReference.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Values/Value.hpp"
-#include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
 
 namespace krys::web::style
 {
@@ -45,29 +45,27 @@ namespace krys::web::css
 {
   /// @brief The value set on each longhand of a shorthand whose value contains `var()` or `env()` references.
   /// The shorthand is parsed again, and the longhand's value picked out, once the references are resolved.
-  class PendingSubstitutionValue final : public Value
+  class PendingSubstitution final : public RefCounted<PendingSubstitution>
   {
   private:
     const PropertyId _shorthandPropertyId;
-    const Ref<VariableReferenceValue> _shorthandValue;
+    const Ref<VariableReference> _shorthandValue;
 
-    mutable List<Property> _cachedPropertyValues;
+    mutable List<Property> _cachedProperties;
 
-    PendingSubstitutionValue(PropertyId shorthandPropertyId,
-                             Ref<VariableReferenceValue> &&shorthandValue) noexcept
-        : Value(ValueType::PendingSubstitution), _shorthandPropertyId(shorthandPropertyId),
-          _shorthandValue(krys::move(shorthandValue))
+    PendingSubstitution(PropertyId shorthandPropertyId, Ref<VariableReference> &&shorthandValue) noexcept
+        : _shorthandPropertyId(shorthandPropertyId), _shorthandValue(krys::move(shorthandValue))
     {
     }
 
   public:
-    KRYS_NODISCARD static Ref<PendingSubstitutionValue>
-      Create(PropertyId shorthandPropertyId, Ref<VariableReferenceValue> &&shorthandValue) noexcept
+    KRYS_NODISCARD static Ref<PendingSubstitution> Create(PropertyId shorthandPropertyId,
+                                                          Ref<VariableReference> &&shorthandValue) noexcept
     {
-      return AdoptRef(*new PendingSubstitutionValue(shorthandPropertyId, krys::move(shorthandValue)));
+      return AdoptRef(*new PendingSubstitution(shorthandPropertyId, krys::move(shorthandValue)));
     }
 
-    KRYS_NODISCARD VariableReferenceValue &ShorthandValue() const noexcept
+    KRYS_NODISCARD const VariableReference &ShorthandValue() const noexcept
     {
       return *_shorthandValue;
     }
@@ -77,33 +75,14 @@ namespace krys::web::css
       return _shorthandPropertyId;
     }
 
-    KRYS_NODISCARD bool Equals(const PendingSubstitutionValue &other) const noexcept
+    KRYS_NODISCARD bool operator==(const PendingSubstitution &other) const noexcept
     {
       return _shorthandValue.get() == other._shorthandValue.get();
     }
 
-    KRYS_NODISCARD static CSSOMString CustomCSSText(const SerialisationContext &) noexcept
-    {
-      return {};
-    }
-
-    KRYS_NODISCARD RefPtr<Value> ResolveValue(style::Builder &builder, PropertyId propertyId) const noexcept;
-
-    KRYS_NODISCARD IterationStatus
-      CustomVisitChildren(KRYS_NOESCAPE const Func<IterationStatus(Value &)> &func) const noexcept
-    {
-      if (func(*_shorthandValue) == IterationStatus::Done)
-      {
-        return IterationStatus::Done;
-      }
-      return IterationStatus::Continue;
-    }
+    /// @brief The declaration of longhand @p propertyId that substituting the shorthand's references gives,
+    /// or null if it's invalid. It's valid until the references are next resolved.
+    KRYS_NODISCARD const Property *ResolveProperty(style::Builder &builder,
+                                                   PropertyId propertyId) const noexcept;
   };
 }
-
-KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::css::PendingSubstitutionValue)
-  KRYS_NODISCARD static bool IsType(const krys::web::css::Value &value) noexcept
-  {
-    return value.Type() == krys::web::css::ValueType::PendingSubstitution;
-  }
-KRYS_SPECIALIZE_TYPE_CAST_TRAITS_END()

@@ -3,5 +3,5 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::TextIndent>;
+  template struct SpecifiedType<specified::TextIndent>;
 }

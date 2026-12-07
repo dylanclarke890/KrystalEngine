@@ -2,7 +2,7 @@
 
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
@@ -42,12 +42,12 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::SingleAnimationPlayState> = true;
 
   // Instantiated in SingleAnimationKeywords.cpp.
-  extern template class TypedValue<specified::SingleAnimationComposition>;
-  extern template class TypedValue<CommaSeparatedList<specified::SingleAnimationComposition>>;
-  extern template class TypedValue<specified::SingleAnimationDirection>;
-  extern template class TypedValue<CommaSeparatedList<specified::SingleAnimationDirection>>;
-  extern template class TypedValue<specified::SingleAnimationFillMode>;
-  extern template class TypedValue<CommaSeparatedList<specified::SingleAnimationFillMode>>;
-  extern template class TypedValue<specified::SingleAnimationPlayState>;
-  extern template class TypedValue<CommaSeparatedList<specified::SingleAnimationPlayState>>;
+  extern template struct SpecifiedType<specified::SingleAnimationComposition>;
+  extern template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationComposition>>;
+  extern template struct SpecifiedType<specified::SingleAnimationDirection>;
+  extern template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationDirection>>;
+  extern template struct SpecifiedType<specified::SingleAnimationFillMode>;
+  extern template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationFillMode>>;
+  extern template struct SpecifiedType<specified::SingleAnimationPlayState>;
+  extern template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationPlayState>>;
 }

@@ -6,7 +6,7 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumericOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
 namespace krys::web::css::specified
@@ -31,7 +31,7 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   // Instantiated in StrokeLength.cpp.
-  extern template class TypedValue<specified::StrokeWidth>;
-  extern template class TypedValue<specified::StrokeDashoffset>;
-  extern template class TypedValue<specified::StrokeDasharray>;
+  extern template struct SpecifiedType<specified::StrokeWidth>;
+  extern template struct SpecifiedType<specified::StrokeDashoffset>;
+  extern template struct SpecifiedType<specified::StrokeDasharray>;
 }

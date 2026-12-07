@@ -34,14 +34,20 @@
 
 namespace krys::web::css
 {
-  class Value;
+  class Property;
   struct ValueNumber;
+}
+
+namespace krys::web::style
+{
+  class CustomProperty;
 }
 
 namespace krys::web
 {
   class CSSNumericValue;
   class Document;
+  class RenderStyle;
 
   /// @brief A style value, or a string to parse as one or more.
   using CSSStyleValueOrString = Variant<RefPtr<CSSStyleValue>, CSSOMString>;
@@ -53,10 +59,16 @@ namespace krys::web
     KRYS_NODISCARD static ExceptionOr<RefPtr<CSSNumericValue>>
       ReifyNumber(const css::ValueNumber &number) noexcept;
 
-    /// @brief Reifies @p value, a value of @p property (or of no particular property).
+    /// @brief Reifies the value @p property declares, or its first item if it's a list-valued property's.
     /// @see https://drafts.css-houdini.org/css-typed-om/#reify-as-a-cssstylevalue
-    KRYS_NODISCARD static ExceptionOr<Ref<CSSStyleValue>>
-      ReifyValue(Document &document, const css::Value &value, Maybe<css::PropertyId> property) noexcept;
+    KRYS_NODISCARD static ExceptionOr<Ref<CSSStyleValue>> ReifyValue(Document &document,
+                                                                     const css::Property &property) noexcept;
+
+    /// @brief Reifies @p property's computed value in @p style, or gives null if it's the guaranteed-invalid
+    /// value.
+    KRYS_NODISCARD static RefPtr<CSSStyleValue> ReifyCustomProperty(Document &document,
+                                                                    const style::CustomProperty &property,
+                                                                    const RenderStyle &style) noexcept;
 
     /// @brief Parses @p cssText as a value of @p property, then reifies its first iteration, or each of them
     /// if
@@ -71,8 +83,7 @@ namespace krys::web
     /// @brief A shorthand's value, from its serialisation: an unparsed value if it references variables,
     /// otherwise a generic style value. Null if @p serialisation is.
     KRYS_NODISCARD static RefPtr<CSSStyleValue>
-      ConstructStyleValueForShorthandSerialisation(Document &document,
-                                                   const CSSOMString &serialisation) noexcept;
+      ConstructStyleValueForShorthandSerialisation(const CSSOMString &serialisation) noexcept;
 
     /// @brief @p values as style values for @p property, the strings among them parsed as each of their
     /// iterations.

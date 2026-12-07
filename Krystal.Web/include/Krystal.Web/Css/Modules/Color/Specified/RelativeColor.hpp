@@ -35,7 +35,6 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesEvaluateCalc.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 
 namespace krys::web::css::specified
 {
@@ -160,36 +159,6 @@ namespace krys::web::css
       CollectComputedStyleDependencies(dependencies, std::get<1>(value.Components));
       CollectComputedStyleDependencies(dependencies, std::get<2>(value.Components));
       CollectComputedStyleDependencies(dependencies, std::get<3>(value.Components));
-    }
-  };
-
-  template <typename D>
-  struct ValueChildrenVisitor<specified::RelativeColor<D>>
-  {
-    IterationStatus operator()(KRYS_NOESCAPE const Func<IterationStatus(Value &)> &func,
-                               const specified::RelativeColor<D> &value) noexcept
-    {
-      if (VisitValueChildren(func, value.Origin) == IterationStatus::Done)
-      {
-        return IterationStatus::Done;
-      }
-      if (VisitValueChildren(func, std::get<0>(value.Components)) == IterationStatus::Done)
-      {
-        return IterationStatus::Done;
-      }
-      if (VisitValueChildren(func, std::get<1>(value.Components)) == IterationStatus::Done)
-      {
-        return IterationStatus::Done;
-      }
-      if (VisitValueChildren(func, std::get<2>(value.Components)) == IterationStatus::Done)
-      {
-        return IterationStatus::Done;
-      }
-      if (VisitValueChildren(func, std::get<3>(value.Components)) == IterationStatus::Done)
-      {
-        return IterationStatus::Done;
-      }
-      return IterationStatus::Continue;
     }
   };
 }

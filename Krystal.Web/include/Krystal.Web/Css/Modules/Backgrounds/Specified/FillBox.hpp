@@ -2,7 +2,7 @@
 
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
@@ -21,6 +21,6 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::FillBox> = true;
 
   // Instantiated in FillBox.cpp.
-  extern template class TypedValue<specified::FillBox>;
-  extern template class TypedValue<CommaSeparatedList<specified::FillBox>>;
+  extern template struct SpecifiedType<specified::FillBox>;
+  extern template struct SpecifiedType<CommaSeparatedList<specified::FillBox>>;
 }

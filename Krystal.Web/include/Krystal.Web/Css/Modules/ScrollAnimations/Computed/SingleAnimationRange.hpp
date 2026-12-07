@@ -204,13 +204,16 @@ namespace krys::web::style
   /// @brief Converts the range edge @p value where there's no element to resolve it against; null if it needs
   /// one.
   template <typename Edge>
-  KRYS_NODISCARD Maybe<Edge> ConvertRangeEdgeWithoutElement(const css::Value &value) noexcept;
+  KRYS_NODISCARD Maybe<Edge>
+    ConvertRangeEdgeWithoutElement(const css::specified::SingleAnimationRange &value) noexcept;
 
   extern template Maybe<css::computed::SingleAnimationRangeStart>
-    ConvertRangeEdgeWithoutElement<css::computed::SingleAnimationRangeStart>(const css::Value &) noexcept;
+    ConvertRangeEdgeWithoutElement<css::computed::SingleAnimationRangeStart>(
+      const css::specified::SingleAnimationRange &) noexcept;
 
   extern template Maybe<css::computed::SingleAnimationRangeEnd>
-    ConvertRangeEdgeWithoutElement<css::computed::SingleAnimationRangeEnd>(const css::Value &) noexcept;
+    ConvertRangeEdgeWithoutElement<css::computed::SingleAnimationRangeEnd>(
+      const css::specified::SingleAnimationRange &) noexcept;
 
   // MARK: - Conversion
 

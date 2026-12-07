@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextShadow.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 
 namespace krys::web::css::specified
 {
@@ -37,5 +37,5 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   // Instantiated in TextShadowProperty.cpp, with the serialisation and visitation of the types it holds.
-  extern template class TypedValue<specified::TextShadowProperty>;
+  extern template struct SpecifiedType<specified::TextShadowProperty>;
 }

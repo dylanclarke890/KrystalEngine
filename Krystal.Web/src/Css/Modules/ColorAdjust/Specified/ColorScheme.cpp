@@ -47,5 +47,5 @@ namespace krys::web::css
     }
   }
 
-  template class TypedValue<specified::ColorScheme>;
+  template struct SpecifiedType<specified::ColorScheme>;
 }

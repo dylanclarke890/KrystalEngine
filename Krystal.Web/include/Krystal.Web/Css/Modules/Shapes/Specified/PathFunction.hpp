@@ -78,13 +78,6 @@ namespace krys::web::css
   {
     void operator()(ComputedStyleDependencies &dependencies, const specified::Path::PathData &data) noexcept;
   };
-
-  template <>
-  struct ValueChildrenVisitor<specified::Path::PathData>
-  {
-    KRYS_NODISCARD IterationStatus operator()(KRYS_NOESCAPE const Func<IterationStatus(Value &)> &func,
-                                              const specified::Path::PathData &data) noexcept;
-  };
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Path, 2)

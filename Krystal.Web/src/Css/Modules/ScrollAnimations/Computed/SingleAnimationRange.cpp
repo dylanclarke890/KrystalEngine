@@ -109,23 +109,20 @@ namespace krys::web::style
   }
 
   template <typename Edge>
-  Maybe<Edge> ConvertRangeEdgeWithoutElement(const css::Value &value) noexcept
+  Maybe<Edge> ConvertRangeEdgeWithoutElement(const css::specified::SingleAnimationRange &value) noexcept
   {
-    const auto *range = DynamicDowncast<css::TypedValue<css::specified::SingleAnimationRange>>(value);
-    if (!range)
-    {
-      return null;
-    }
     return ComputedSingleAnimationRangeEdge<Edge>(
-      range->Get(), [](const css::specified::LengthPercentage<> &offset)
+      value, [](const css::specified::LengthPercentage<> &offset)
       { return ConvertToStyleWithoutElement<css::computed::SingleAnimationRangeLength>(offset); });
   }
 
   template Maybe<css::computed::SingleAnimationRangeStart>
-    ConvertRangeEdgeWithoutElement<css::computed::SingleAnimationRangeStart>(const css::Value &) noexcept;
+    ConvertRangeEdgeWithoutElement<css::computed::SingleAnimationRangeStart>(
+      const css::specified::SingleAnimationRange &) noexcept;
 
   template Maybe<css::computed::SingleAnimationRangeEnd>
-    ConvertRangeEdgeWithoutElement<css::computed::SingleAnimationRangeEnd>(const css::Value &) noexcept;
+    ConvertRangeEdgeWithoutElement<css::computed::SingleAnimationRangeEnd>(
+      const css::specified::SingleAnimationRange &) noexcept;
 }
 
 namespace krys::web::css::computed

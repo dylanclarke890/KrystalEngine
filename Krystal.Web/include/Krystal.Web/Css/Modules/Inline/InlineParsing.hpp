@@ -27,8 +27,8 @@
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/Inline/Specified/VerticalAlign.hpp"
-#include "Krystal.Web/Css/Values/Value.hpp"
 
 namespace krys::web::css::specified
 {

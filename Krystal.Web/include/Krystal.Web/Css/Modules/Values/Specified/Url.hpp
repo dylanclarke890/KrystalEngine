@@ -27,7 +27,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Net/Url.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/UrlModifiers.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 
 namespace krys::web::css
@@ -115,7 +115,7 @@ namespace krys::web::css
 namespace krys::web::css
 {
   // Instantiated in Url.cpp.
-  extern template class TypedValue<specified::Url>;
+  extern template struct SpecifiedType<specified::Url>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Url, 3)

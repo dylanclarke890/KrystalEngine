@@ -3,7 +3,7 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::BaselineShift>;
+  template struct SpecifiedType<specified::BaselineShift>;
 }
 
 namespace krys::web::css::parse_property

@@ -3,5 +3,5 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::Scale>;
+  template struct SpecifiedType<specified::Scale>;
 }

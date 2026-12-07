@@ -43,7 +43,7 @@ namespace krys::web
   uint32 PropertySetCSSDescriptors::Length() const noexcept
   {
     auto exposed = 0u;
-    for (auto property : *_propertySet)
+    for (const auto &property : *_propertySet)
     {
       if (IsExposed(property.Id()))
       {

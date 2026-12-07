@@ -110,18 +110,17 @@ namespace krys::web::css::tests
     CHECK(CSSColor::Create(CSSOMString(u8"srgb"), {CSSOMString(u8"auto")}).HasException());
   }
 
-  TEST_CASE("CSSColorValue: colour values serialise, and become CSS values, as their functions",
+  TEST_CASE("CSSColorValue: colour values serialise as their functions",
             "[CSS][TypedOM][css-typed-om:csscolorvalue]")
   {
     auto rgb = RequireValue(
       CSSRGB::Create(1.0, AsColorPercent(Factory::Number(0)), AsColorPercent(Factory::Number(0)), 0.5));
     CHECK(ToNarrow(rgb->ToString()) == "rgba(255, 0, 0, 0.5)");
-    CHECK(rgb->ToCSSValue());
     auto lab = RequireValue(CSSLab::Create(0.5, 20.0, CSSOMString(u8"none")));
     CHECK(ToNarrow(lab->ToString()) == "lab(50 20 none)");
-    // Components that don't make a colour make no CSS value.
+    // Components that don't make a colour have no text.
     auto color = RequireValue(CSSColor::Create(CSSOMString(u8"not-a-space"), {0.1, 0.2, 0.3}));
-    CHECK_FALSE(color->ToCSSValue());
+    CHECK_FALSE(color->PropertyText(css::PropertyId::Color));
     CHECK(color->ToString().empty());
   }
 

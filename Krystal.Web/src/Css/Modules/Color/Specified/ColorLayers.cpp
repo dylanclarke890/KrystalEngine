@@ -96,10 +96,4 @@ namespace krys::web::css
   {
     CollectComputedStyleDependenciesOnRangeLike(dependencies, value.Colors);
   }
-
-  IterationStatus ValueChildrenVisitor<specified::ColorLayers>::operator()(
-    KRYS_NOESCAPE const Func<IterationStatus(Value &)> &func, const specified::ColorLayers &value) noexcept
-  {
-    return VisitValueChildrenOnRangeLike(func, value.Colors);
-  }
 }

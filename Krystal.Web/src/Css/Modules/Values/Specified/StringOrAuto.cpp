@@ -3,7 +3,7 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::StringOrAuto>;
+  template struct SpecifiedType<specified::StringOrAuto>;
 }
 
 namespace krys::web::css::parse_property

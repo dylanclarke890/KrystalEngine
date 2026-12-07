@@ -3,7 +3,7 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::TabSize>;
+  template struct SpecifiedType<specified::TabSize>;
 }
 
 namespace krys::web::css::parse_property

@@ -6,7 +6,7 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumericOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
 namespace krys::web::css::specified
@@ -29,8 +29,8 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::SingleAnimationIterationCount> = true;
 
   // Instantiated in SingleAnimationTiming.cpp.
-  extern template class TypedValue<specified::SingleAnimationDuration>;
-  extern template class TypedValue<CommaSeparatedList<specified::SingleAnimationDuration>>;
-  extern template class TypedValue<specified::SingleAnimationIterationCount>;
-  extern template class TypedValue<CommaSeparatedList<specified::SingleAnimationIterationCount>>;
+  extern template struct SpecifiedType<specified::SingleAnimationDuration>;
+  extern template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationDuration>>;
+  extern template struct SpecifiedType<specified::SingleAnimationIterationCount>;
+  extern template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationIterationCount>>;
 }

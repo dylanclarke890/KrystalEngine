@@ -207,95 +207,97 @@ namespace krys::web::css::parse_property
   {
     krys_debug_assert(shorthand.Id() == state.CurrentProperty);
 
-    auto ConsumeBackgroundComponent = [&](PropertyId property) -> RefPtr<Value>
+    auto ConsumeBackgroundComponent = [&](PropertyId property) -> Maybe<Property>
     {
       switch (property)
       {
         // background-*
         case PropertyId::BackgroundClip:
         {
-          return ToValue(ConsumeSingleBackgroundClip(tokens, state));
+          return CreateItemProperty(property, ConsumeSingleBackgroundClip(tokens, state));
         }
         case PropertyId::BackgroundBlendMode:
         {
-          return ToValue(ConsumeSpecified<css::specified::BackgroundBlendMode>(tokens, state));
+          return CreateItemProperty(property,
+                                    ConsumeSpecified<css::specified::BackgroundBlendMode>(tokens, state));
         }
         case PropertyId::BackgroundAttachment:
         {
-          return ToValue(ConsumeSpecified<css::specified::BackgroundAttachment>(tokens, state));
+          return CreateItemProperty(property,
+                                    ConsumeSpecified<css::specified::BackgroundAttachment>(tokens, state));
         }
         case PropertyId::BackgroundOrigin:
         {
-          return ToValue(ConsumeFillBoxOrigin(tokens, state));
+          return CreateItemProperty(property, ConsumeFillBoxOrigin(tokens, state));
         }
         case PropertyId::BackgroundImage:
         {
-          return ToValue(ConsumeImageOrNone(tokens, state));
+          return CreateItemProperty(property, ConsumeImageOrNone(tokens, state));
         }
         case PropertyId::BackgroundRepeat:
         {
-          return ToValue(ConsumeRepeatStyle(tokens, state));
+          return CreateItemProperty(property, ConsumeRepeatStyle(tokens, state));
         }
         case PropertyId::BackgroundPositionX:
         {
-          return ToValue(ConsumePositionX(tokens, state));
+          return CreateItemProperty(property, ConsumePositionX(tokens, state));
         }
         case PropertyId::BackgroundPositionY:
         {
-          return ToValue(ConsumePositionY(tokens, state));
+          return CreateItemProperty(property, ConsumePositionY(tokens, state));
         }
         case PropertyId::BackgroundSize:
         {
-          return ToValue(ConsumeSingleBackgroundSize(tokens, state));
+          return CreateItemProperty(property, ConsumeSingleBackgroundSize(tokens, state));
         }
         case PropertyId::BackgroundColor:
         {
-          return ToValue(ConsumeColor(tokens, state));
+          return Property::Create(property, ConsumeColor(tokens, state));
         }
 
         // mask-*
         case PropertyId::MaskComposite:
         {
-          return ToValue(ConsumeSpecified<css::specified::MaskComposite>(tokens, state));
+          return CreateItemProperty(property, ConsumeSpecified<css::specified::MaskComposite>(tokens, state));
         }
         case PropertyId::MaskOrigin:
         {
-          return ToValue(ConsumeFillBoxOrigin(tokens, state));
+          return CreateItemProperty(property, ConsumeFillBoxOrigin(tokens, state));
         }
         case PropertyId::MaskClip:
         {
-          return ToValue(ConsumeSingleMaskClip(tokens, state));
+          return CreateItemProperty(property, ConsumeSingleMaskClip(tokens, state));
         }
         case PropertyId::MaskImage:
         {
-          return ToValue(ConsumeImageOrNone(tokens, state));
+          return CreateItemProperty(property, ConsumeImageOrNone(tokens, state));
         }
         case PropertyId::MaskMode:
         {
-          return ToValue(ConsumeSpecified<css::specified::MaskMode>(tokens, state));
+          return CreateItemProperty(property, ConsumeSpecified<css::specified::MaskMode>(tokens, state));
         }
         case PropertyId::MaskRepeat:
         {
-          return ToValue(ConsumeRepeatStyle(tokens, state));
+          return CreateItemProperty(property, ConsumeRepeatStyle(tokens, state));
         }
         case PropertyId::MaskSize:
         {
-          return ToValue(ConsumeSingleMaskSize(tokens, state));
+          return CreateItemProperty(property, ConsumeSingleMaskSize(tokens, state));
         }
 
         // -webkit-mask-*
         case PropertyId::InternalMaskPositionX:
         {
-          return ToValue(ConsumePositionX(tokens, state));
+          return CreateItemProperty(property, ConsumePositionX(tokens, state));
         }
         case PropertyId::InternalMaskPositionY:
         {
-          return ToValue(ConsumePositionY(tokens, state));
+          return CreateItemProperty(property, ConsumePositionY(tokens, state));
         }
 
         default:
         {
-          return nullptr;
+          return null;
         }
       };
     };
@@ -309,7 +311,7 @@ namespace krys::web::css::parse_property
       longhandCount -= MaskBorderShorthand().Size();
     }
 
-    Array<SmallList<Ref<Value>>, 10uz> longhands;
+    Array<Maybe<Property>, 10uz> longhands;
     krys_debug_assert(longhandCount <= 10uz);
 
     do
@@ -318,7 +320,7 @@ namespace krys::web::css::parse_property
       bool clipIsBorderArea = false;
 
       Array<bool, 10uz> parsedLonghand = {};
-      RefPtr<Value> originValue;
+      Maybe<Property> origin;
       do
       {
         bool foundProperty = false;
@@ -329,8 +331,8 @@ namespace krys::web::css::parse_property
             continue;
           }
 
-          RefPtr<Value> value;
-          RefPtr<Value> valueY;
+          Maybe<Property> value;
+          Maybe<Property> valueY;
           PropertyId property = shorthandProperties[i];
 
           if (property == PropertyId::BackgroundPositionX || property == PropertyId::InternalMaskPositionX)
@@ -344,8 +346,8 @@ namespace krys::web::css::parse_property
             }
 
             auto [positionX, positionY] = Split(krys::move(*position));
-            value = TypedValue<css::specified::PositionX>::Create(krys::move(positionX));
-            valueY = TypedValue<css::specified::PositionY>::Create(krys::move(positionY));
+            value = CreateItemProperty(property, Maybe {krys::move(positionX)});
+            valueY = CreateItemProperty(shorthandProperties[i + 1uz], Maybe {krys::move(positionY)});
           }
           else if (property == PropertyId::BackgroundSize)
           {
@@ -359,7 +361,7 @@ namespace krys::web::css::parse_property
               return false;
             }
 
-            value = ToValue(ConsumeSingleBackgroundSize(tokens, state));
+            value = CreateItemProperty(property, ConsumeSingleBackgroundSize(tokens, state));
             if (!value)
             {
               return false;
@@ -377,7 +379,7 @@ namespace krys::web::css::parse_property
               return false;
             }
 
-            value = ToValue(ConsumeSingleMaskSize(tokens, state));
+            value = CreateItemProperty(property, ConsumeSingleMaskSize(tokens, state));
             if (!value)
             {
               return false;
@@ -396,7 +398,7 @@ namespace krys::web::css::parse_property
           {
             if (property == PropertyId::BackgroundOrigin || property == PropertyId::MaskOrigin)
             {
-              originValue = value;
+              origin = value;
             }
             else if (property == PropertyId::BackgroundClip)
             {
@@ -406,12 +408,12 @@ namespace krys::web::css::parse_property
             parsedLonghand[i] = true;
             foundProperty = true;
 
-            longhands[i].push_back(krys::move(value));
-            lastParsedWasPosition = valueY != nullptr;
+            AppendItems(longhands[i], krys::move(*value));
+            lastParsedWasPosition = valueY.has_value();
             if (valueY)
             {
               parsedLonghand[i + 1uz] = true;
-              longhands[i + 1uz].push_back(krys::move(valueY));
+              AppendItems(longhands[i + 1uz], krys::move(*valueY));
             }
           }
         }
@@ -435,22 +437,23 @@ namespace krys::web::css::parse_property
         }
 
         if ((property == PropertyId::BackgroundClip || property == PropertyId::MaskClip) && !parsedLonghand[i]
-            && originValue)
+            && origin)
         {
-          longhands[i].push_back(krys::move(originValue));
+          AppendItems(longhands[i], origin->WithId(property));
           continue;
         }
 
         if (clipIsBorderArea && (property == PropertyId::BackgroundOrigin) && !parsedLonghand[i])
         {
-          longhands[i].push_back(TypedValue<css::specified::FillBox>::Create(keywords::BorderBox {}));
+          AppendItems(longhands[i], *CreateItemProperty(
+                                      property, Maybe {css::specified::FillBox {keywords::BorderBox {}}}));
           continue;
         }
 
         // The colour isn't a list, and gets its initial value below.
         if (!parsedLonghand[i] && property != PropertyId::BackgroundColor)
         {
-          longhands[i].push_back(InitialListItem(property));
+          AppendItems(longhands[i], CreateInitialItemProperty(property));
         }
       }
     } while (ConsumeComma(tokens));
@@ -462,14 +465,7 @@ namespace krys::web::css::parse_property
 
     for (size_t i = 0uz; i < longhandCount; ++i)
     {
-      auto property = shorthandProperties[i];
-      if (property == PropertyId::BackgroundColor)
-      {
-        result.AddPropertyForCurrentShorthand(
-          state, property, longhands[i].empty() ? nullptr : RefPtr<Value> {krys::move(longhands[i][0])});
-        continue;
-      }
-      result.AddPropertyForCurrentShorthand(state, property, TypedValueBase::CreateList(longhands[i]));
+      result.AddPropertyForCurrentShorthand(state, shorthandProperties[i], krys::move(longhands[i]));
     }
 
     return true;
@@ -481,8 +477,8 @@ namespace krys::web::css::parse_property
   {
     krys_debug_assert(shorthand.Id() == state.CurrentProperty);
 
-    SmallList<Ref<Value>> x;
-    SmallList<Ref<Value>> y;
+    CommaSeparatedList<css::specified::PositionX> x;
+    CommaSeparatedList<css::specified::PositionY> y;
     do
     {
       auto position = ConsumeBackgroundPositionUnresolved(tokens, state);
@@ -492,8 +488,8 @@ namespace krys::web::css::parse_property
       }
 
       auto [positionX, positionY] = Split(krys::move(*position));
-      x.push_back(TypedValue<css::specified::PositionX>::Create(krys::move(positionX)));
-      y.push_back(TypedValue<css::specified::PositionY>::Create(krys::move(positionY)));
+      x.Value.push_back(krys::move(positionX));
+      y.Value.push_back(krys::move(positionY));
     } while (ConsumeComma(tokens));
 
     if (!tokens.IsAtEnd())
@@ -502,8 +498,8 @@ namespace krys::web::css::parse_property
     }
 
     auto longhands = shorthand.Properties();
-    result.AddPropertyForCurrentShorthand(state, longhands[0], TypedValueBase::CreateList(x));
-    result.AddPropertyForCurrentShorthand(state, longhands[1], TypedValueBase::CreateList(y));
+    result.AddPropertyForCurrentShorthand(state, longhands[0], krys::move(x));
+    result.AddPropertyForCurrentShorthand(state, longhands[1], krys::move(y));
 
     return true;
   }

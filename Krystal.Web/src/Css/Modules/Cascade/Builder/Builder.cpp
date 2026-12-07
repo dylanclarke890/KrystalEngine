@@ -40,17 +40,16 @@
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/PropertiesValuesApi/CustomPropertyRegistry.hpp"
 #include "Krystal.Web/Css/Modules/PropertiesValuesApi/RegisteredCustomProperty.hpp"
-#include "Krystal.Web/Css/Modules/UI/Specified/InternalAutoBase.hpp"
+#include "Krystal.Web/Css/Modules/UI/InternalAutoBase.hpp"
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Web/Css/Modules/Variables/Computed/CustomProperty.hpp"
+#include "Krystal.Web/Css/Modules/Variables/PendingSubstitution.hpp"
+#include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
+#include "Krystal.Web/Css/Modules/Variables/VariableReference.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
-#include "Krystal.Web/Css/Values/KeywordValue.hpp"
-#include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
-#include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
@@ -229,13 +228,12 @@ namespace krys::web::style
   void Builder::ApplyCustomPropertyImpl(const CSSOMStringAtom &name,
                                         const PropertyCascade::Property &property) noexcept
   {
-    if (!property.CssValue)
+    if (!property.Declaration)
     {
       return;
     }
 
-    Ref customPropertyValue = ShareRef(
-      const_cast<css::CustomPropertyValue &>(Downcast<css::CustomPropertyValue>(*property.CssValue)));
+    const auto &customProperty = property.Declaration->Get<css::specified::CustomProperty>();
 
     bool inCycle = !_state->_inProgressCustomProperties.insert(name).second;
     if (inCycle)
@@ -244,7 +242,7 @@ namespace krys::web::style
       if (isNewCycle)
       {
         // Continue resolving dependencies so we detect cycles for them as well.
-        std::ignore = ResolveCustomPropertyValue(*customPropertyValue);
+        std::ignore = ResolveCustomPropertyValue(customProperty);
       }
       return;
     }
@@ -269,7 +267,7 @@ namespace krys::web::style
       return css::GlobalKeyword::Unset;
     };
 
-    auto resolvedValue = ResolveCustomPropertyValue(*customPropertyValue);
+    auto resolvedValue = ResolveCustomPropertyValue(customProperty);
 
     if (!resolvedValue || _state->_inCycleCustomProperties.contains(name))
     {
@@ -289,9 +287,9 @@ namespace krys::web::style
   void Builder::ApplyCascadeProperty(const PropertyCascade::Property &property) noexcept
   {
     SetForScope levelScope(_state->_currentProperty, &property);
-    if (property.CssValue)
+    if (property.Declaration)
     {
-      ApplyProperty(property.Id, const_cast<css::Value &>(*property.CssValue), property.Origin);
+      ApplyProperty(property.Id, *property.Declaration, property.Origin);
     }
   }
 
@@ -319,10 +317,10 @@ namespace krys::web::style
       return false;
     }
 
-    if (const auto *value = rollbackProperty->CssValue)
+    if (const auto *declaration = rollbackProperty->Declaration)
     {
       SetForScope levelScope(_state->_currentProperty, rollbackProperty);
-      ApplyProperty(propertyId, const_cast<css::Value &>(*value), rollbackProperty->Origin);
+      ApplyProperty(propertyId, *declaration, rollbackProperty->Origin);
     }
     return true;
   }
@@ -337,13 +335,12 @@ namespace krys::web::style
     }
 
     const auto &rollbackProperty = iterator->second;
-    if (const auto *value = rollbackProperty.CssValue)
+    if (const auto *declaration = rollbackProperty.Declaration)
     {
-      Ref customPropertyValue =
-        ShareRef(const_cast<css::CustomPropertyValue &>(Downcast<css::CustomPropertyValue>(*value)));
+      const auto &customProperty = declaration->Get<css::specified::CustomProperty>();
 
       SetForScope levelScope(_state->_currentProperty, &rollbackProperty);
-      auto resolvedValue = ResolveCustomPropertyValue(*customPropertyValue);
+      auto resolvedValue = ResolveCustomPropertyValue(customProperty);
       if (!resolvedValue)
       {
         resolvedValue = CustomProperty::CreateForGuaranteedInvalid(name);
@@ -354,22 +351,28 @@ namespace krys::web::style
     return true;
   }
 
-  void Builder::ApplyProperty(css::PropertyId id, css::Value &value,
+  void Builder::ApplyProperty(css::PropertyId id, const css::Property &declaration,
                               PropertyCascade::Origin cascadeOrigin) noexcept
   {
     krys_debug_assert_msg(!css::IsShorthand(id), "A shorthand property wasn't expanded at parsing time");
     krys_debug_assert_msg(id != css::PropertyId::Custom,
                           "Custom properties are applied by ApplyCustomProperty");
 
-    auto valueToApply = ResolveInternalAutoBaseFunction(value);
-    valueToApply = ResolveVariableReferences(id, *valueToApply);
+    const auto *toApply = &ResolveInternalAutoBase(declaration);
+    // Holds what's applied when it isn't what was declared.
+    Maybe<css::Property> resolved;
+    if (toApply->HasVariableReferences())
+    {
+      resolved = ResolveVariableReferences(id, *toApply);
+      toApply = &*resolved;
+    }
     auto &style = _state->Style();
 
     if (css::IsLogicalPropertyGroupLogicalProperty(id))
     {
       auto newId = css::ResolveDirectionAwareProperty(id, style.GetWritingMode());
       krys_debug_assert(newId != id);
-      return ApplyProperty(newId, *valueToApply, cascadeOrigin);
+      return ApplyProperty(newId, *toApply, cascadeOrigin);
     }
 
     if (_state->GetPositionTryFallback())
@@ -377,17 +380,16 @@ namespace krys::web::style
       const auto &fallback = *_state->GetPositionTryFallback();
       auto declaredId = id;
       id = AnchorPositionEvaluator::ResolvePositionTryFallbackProperty(id, style.GetWritingMode(), fallback);
-      if ((id == css::PropertyId::AlignSelf || id == css::PropertyId::JustifySelf)
-          && Is<css::TypedValueBase>(*valueToApply))
+      if ((id == css::PropertyId::AlignSelf || id == css::PropertyId::JustifySelf) && toApply->HasSpecified())
       {
         auto flipped = AnchorPositionEvaluator::ResolvePositionTryFallbackSelfAlignment(
-          declaredId, id, *valueToApply, style.GetWritingMode(), fallback);
-        valueToApply = flipped ? Ref<css::Value> {krys::move(flipped)}
-                               : Ref<css::Value> {css::KeywordValue::Create(css::ValueId::Unset)};
+          declaredId, id, *toApply, style.GetWritingMode(), fallback);
+        resolved = flipped ? krys::move(*flipped) : css::Property(id, css::GlobalKeyword::Unset);
+        toApply = &*resolved;
       }
     }
 
-    auto valueId = valueToApply->ValueId();
+    auto valueId = toApply->IsGlobalKeyword() ? toApply->ValueId() : css::ValueId::Invalid;
     auto valueType = [&]
     {
       if (valueId == css::ValueId::Inherit)
@@ -455,7 +457,7 @@ namespace krys::web::style
     // FIXME: Watch the input properties of a `paint()` image's paint worklet (`addCustomPaintWatchProperty`)
     // once paint worklets are ported.
 
-    BuilderGenerated::ApplyProperty(id, *_state, *valueToApply, valueType);
+    BuilderGenerated::ApplyProperty(id, *_state, *toApply, valueType);
 
     if (!isRevertOrRevertLayer)
     {
@@ -470,7 +472,7 @@ namespace krys::web::style
       // Otherwise: Either the property’s inherited value or its initial value depending on whether the
       // property is inherited or not, respectively, as if the property’s value had been specified as the
       // unset keyword
-      BuilderGenerated::ApplyProperty(id, *_state, *valueToApply, unsetValueType());
+      BuilderGenerated::ApplyProperty(id, *_state, *toApply, unsetValueType());
     }
   }
 
@@ -589,63 +591,53 @@ namespace krys::web::style
       [&](Ref<const CustomProperty> &&resolved) { applyValue(krys::move(resolved)); });
   }
 
-  Ref<css::Value> Builder::ResolveInternalAutoBaseFunction(css::Value &value) noexcept
+  const css::Property &Builder::ResolveInternalAutoBase(const css::Property &declaration) noexcept
   {
-    const auto *autoBase = DynamicDowncast<css::TypedValue<css::specified::InternalAutoBase>>(value);
+    const auto *autoBase = declaration.TryInternalAutoBase();
     if (!autoBase)
     {
-      return ShareRef(value);
+      return declaration;
     }
 
     auto appearance = _state->Style().Appearance();
     return appearance == css::computed::Appearance::Base
                || appearance == css::computed::Appearance::BaseSelect
-             ? autoBase->Get().Base
-             : autoBase->Get().Auto;
+             ? autoBase->Base()
+             : autoBase->Auto();
   }
 
-  Ref<css::Value> Builder::ResolveVariableReferences(css::PropertyId propertyId, css::Value &value) noexcept
+  css::Property Builder::ResolveVariableReferences(css::PropertyId propertyId,
+                                                   const css::Property &declaration) noexcept
   {
-    if (!value.HasVariableReferences())
-    {
-      return ShareRef(value);
-    }
-
-    auto variableValue = [&]() -> RefPtr<css::Value>
-    {
-      if (const auto *substitution = DynamicDowncast<css::PendingSubstitutionValue>(value))
-      {
-        return substitution->ResolveValue(*this, propertyId);
-      }
-
-      const auto &variableReferenceValue = Downcast<css::VariableReferenceValue>(value);
-      return variableReferenceValue.ResolveSingleValue(*this, propertyId);
-    }();
+    const auto *substitution = declaration.TryPendingSubstitution();
+    const auto *resolved = substitution
+                             ? substitution->ResolveProperty(*this, declaration.Id())
+                             : declaration.TryVariableReference()->ResolveProperty(*this, declaration.Id());
 
     // https://drafts.csswg.org/css-variables-2/#invalid-variables
     // ...as if the property’s value had been specified as the unset keyword.
-    if (!variableValue || _state->_invalidAtComputedValueTimeProperties.test(ToUnderlying(propertyId)))
+    if (!resolved || _state->_invalidAtComputedValueTimeProperties.test(ToUnderlying(propertyId)))
     {
-      return css::KeywordValue::Create(css::ValueId::Unset);
+      return css::Property(propertyId, css::GlobalKeyword::Unset);
     }
 
-    return krys::move(variableValue);
+    return *resolved;
   }
 
   RefPtr<const CustomProperty>
-    Builder::ResolveCustomPropertyForContainerQueries(const css::CustomPropertyValue &value) noexcept
+    Builder::ResolveCustomPropertyForContainerQueries(const css::specified::CustomProperty &value) noexcept
   {
-    auto resolvedValue = ResolveCustomPropertyValue(const_cast<css::CustomPropertyValue &>(value));
+    auto resolvedValue = ResolveCustomPropertyValue(value);
     if (!resolvedValue)
     {
-      return CustomProperty::CreateForGuaranteedInvalid(value.Name());
+      return CustomProperty::CreateForGuaranteedInvalid(value.Name);
     }
 
     return krys::SwitchOn(
       *resolvedValue,
       [&](css::GlobalKeyword keyword) -> RefPtr<const CustomProperty>
       {
-        const auto &name = value.Name();
+        const auto &name = value.Name;
         const auto *registered = Registry(*_state).Get(name);
         bool isInherited = !registered || registered->Inherits;
 
@@ -689,10 +681,10 @@ namespace krys::web::style
       { return resolvedValue; });
   }
 
-  auto Builder::ResolveCustomPropertyValue(css::CustomPropertyValue &value) noexcept
+  auto Builder::ResolveCustomPropertyValue(const css::specified::CustomProperty &value) noexcept
     -> Maybe<ResolvedCustomProperty>
   {
-    const auto &name = value.Name();
+    const auto &name = value.Name;
 
     if (auto keyword = value.TryGlobalKeyword())
     {
@@ -702,8 +694,8 @@ namespace krys::web::style
     const auto *registered = Registry(*_state).Get(name);
 
     auto preResolved = krys::SwitchOn(
-      value.Value(),
-      [&](const Ref<css::VariableReferenceValue> &) -> Maybe<ResolvedCustomProperty> { return std::nullopt; },
+      value.Value,
+      [&](const Ref<css::VariableReference> &) -> Maybe<ResolvedCustomProperty> { return std::nullopt; },
       [&](const Ref<css::VariableData> &data) -> Maybe<ResolvedCustomProperty>
       {
         if (!registered)
@@ -726,8 +718,7 @@ namespace krys::web::style
     }
 
     auto resolvedData = krys::SwitchOn(
-      value.Value(),
-      [&](const Ref<css::VariableReferenceValue> &variableReferenceValue) -> RefPtr<css::VariableData>
+      value.Value, [&](const Ref<css::VariableReference> &variableReferenceValue) -> RefPtr<css::VariableData>
       { return variableReferenceValue->ResolveVariableReferences(*this); },
       [&](const Ref<css::VariableData> &data) -> RefPtr<css::VariableData> { return data; },
       [&](css::GlobalKeyword) -> RefPtr<css::VariableData> { return nullptr; });

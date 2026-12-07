@@ -34,12 +34,11 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 
 namespace krys::web::css
 {
-  class Value;
-
   struct ParserContext;
   struct PropertyParserState;
   struct Range;
@@ -49,8 +48,8 @@ namespace krys::web::css
   public:
     /// @brief Parses simple values like '10px' or 'green', but makes no guarantees about handling any
     /// property completely.
-    KRYS_NODISCARD static RefPtr<Value> MaybeParseValue(PropertyId property, CSSOMStringView string,
-                                                        PropertyParserState &state) noexcept;
+    KRYS_NODISCARD static Maybe<Property> MaybeParseValue(PropertyId property, CSSOMStringView string,
+                                                          PropertyParserState &state) noexcept;
 
     /// @brief Returns the allowed numeric value range for a length value if the property supports a single
     /// length value.

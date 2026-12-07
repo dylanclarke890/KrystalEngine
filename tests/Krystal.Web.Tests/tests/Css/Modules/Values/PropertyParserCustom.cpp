@@ -34,7 +34,7 @@ namespace krys::web::css::tests
         }
 
         text += ToNarrow(ToString(property.Id())) + ": ";
-        text += property.Value().IsImplicitInitialValue() ? "-" : CssText(property.Value());
+        text += property.IsImplicitInitial() ? "-" : CssText(property);
       }
 
       return text;

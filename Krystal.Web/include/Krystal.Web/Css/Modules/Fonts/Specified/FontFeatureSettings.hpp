@@ -5,7 +5,7 @@
 #include "Krystal.Web/Css/Modules/Fonts/Specified/FontOpentypeTag.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
@@ -45,5 +45,5 @@ KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Fo
 namespace krys::web::css
 {
   // Instantiated in FontFeatureSettings.cpp.
-  extern template class TypedValue<specified::FontFeatureSettings>;
+  extern template struct SpecifiedType<specified::FontFeatureSettings>;
 }

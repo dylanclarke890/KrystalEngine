@@ -30,14 +30,15 @@
 #pragma once
 
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableData.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Values/Value.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
 namespace krys::web::style
@@ -49,7 +50,7 @@ namespace krys::web::css
 {
   /// @brief A value containing `var()` or `env()` references, kept as tokens until it's resolved against a
   /// style.
-  class VariableReferenceValue final : public Value
+  class VariableReference final : public RefCounted<VariableReference>
   {
   private:
     /// @brief A value that is only `var(--name)` or `env(name)`, without a fallback.
@@ -73,33 +74,32 @@ namespace krys::web::css
     Maybe<SimpleReference> _simpleReference;
 
     mutable RefPtr<VariableData> _cacheDependencyData;
-    mutable RefPtr<Value> _cachedValue;
-#if KRYS_DEBUG
-    mutable css::PropertyId _cachePropertyId {css::PropertyId::Invalid};
-#endif
+    mutable Maybe<Property> _cachedProperty;
 
-    explicit VariableReferenceValue(Ref<VariableData> &&data) noexcept;
+    explicit VariableReference(Ref<VariableData> &&data) noexcept;
 
   public:
     /// @brief The maximum number of tokens that may be produced by a var() reference or var() fallback value.
     /// @note https://drafts.csswg.org/css-variables/#long-variables
     constexpr static size_t MaxSubstitutionTokens = 65'536uz;
 
-    KRYS_NODISCARD static Ref<VariableReferenceValue> Create(const css::TokenRange &range,
-                                                             const ParserContext &context) noexcept;
+    KRYS_NODISCARD static Ref<VariableReference> Create(const css::TokenRange &range,
+                                                        const ParserContext &context) noexcept;
 
-    KRYS_NODISCARD static Ref<VariableReferenceValue> Create(Ref<VariableData> &&data) noexcept;
+    KRYS_NODISCARD static Ref<VariableReference> Create(Ref<VariableData> &&data) noexcept;
 
-    KRYS_NODISCARD bool Equals(const VariableReferenceValue &other) const noexcept;
+    KRYS_NODISCARD bool operator==(const VariableReference &other) const noexcept;
 
-    KRYS_NODISCARD CSSOMString CustomCSSText(const SerialisationContext &context) const noexcept;
+    KRYS_NODISCARD CSSOMString CssText(const SerialisationContext &context) const noexcept;
 
     KRYS_NODISCARD RefPtr<VariableData> ResolveVariableReferences(style::Builder &builder) const noexcept;
 
     KRYS_NODISCARD const ParserContext &Context() const noexcept;
 
-    KRYS_NODISCARD RefPtr<Value> ResolveSingleValue(style::Builder &builder,
-                                                    css::PropertyId propertyId) const noexcept;
+    /// @brief The declaration of @p propertyId that substituting the references gives, or null if it's
+    /// invalid. It's valid until the references are next resolved.
+    KRYS_NODISCARD const Property *ResolveProperty(style::Builder &builder,
+                                                   css::PropertyId propertyId) const noexcept;
 
     KRYS_NODISCARD const VariableData &Data() const noexcept
     {
@@ -128,8 +128,9 @@ namespace krys::web::css
   };
 
   template <typename TCacheFunction>
-  bool VariableReferenceValue::ResolveAndCacheValue(
-    style::Builder &builder, KRYS_NOESCAPE const TCacheFunction &cacheFunction) const noexcept
+  bool
+    VariableReference::ResolveAndCacheValue(style::Builder &builder,
+                                            KRYS_NOESCAPE const TCacheFunction &cacheFunction) const noexcept
   {
     if (auto data = TryResolveSimpleReference(builder))
     {
@@ -157,10 +158,3 @@ namespace krys::web::css
     return true;
   }
 }
-
-KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::css::VariableReferenceValue)
-  KRYS_NODISCARD static bool IsType(const krys::web::css::Value &value) noexcept
-  {
-    return value.Type() == krys::web::css::ValueType::VariableReference;
-  }
-KRYS_SPECIALIZE_TYPE_CAST_TRAITS_END()

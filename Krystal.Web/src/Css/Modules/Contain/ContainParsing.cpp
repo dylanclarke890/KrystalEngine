@@ -31,6 +31,7 @@
 #include "Krystal.Web/Css/Modules/Contain/ContainParsing.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Specified/Contain.hpp"
 #include "Krystal.Web/Css/Modules/Contain/Specified/ContainerNames.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
@@ -40,30 +41,29 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Values/Value.hpp"
 
 namespace krys::web::css::parse_property
 {
   bool ConsumeContainerShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                                  PropertyParserResult &result) noexcept
   {
-    RefPtr name = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::ContainerName, state);
+    auto name = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::ContainerName, state);
     if (!name)
     {
       return false;
     }
 
     bool sawSlash = false;
-    auto ConsumeSlashType = [&]() -> RefPtr<Value>
+    auto ConsumeSlashType = [&]() -> Maybe<Property>
     {
       if (tokens.IsAtEnd())
       {
-        return nullptr;
+        return null;
       }
 
       if (!ConsumeSlash(tokens))
       {
-        return nullptr;
+        return null;
       }
 
       sawSlash = true;

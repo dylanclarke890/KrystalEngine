@@ -36,7 +36,7 @@
 #include "Krystal.Web/Css/Modules/FilterEffects/Specified/SaturateFunction.hpp"
 #include "Krystal.Web/Css/Modules/FilterEffects/Specified/SepiaFunction.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -79,7 +79,7 @@ KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::FilterData)
 namespace krys::web::css
 {
   // Instantiated in Filter.cpp, with the serialisation and visitation of the types it holds.
-  extern template class TypedValue<specified::Filter>;
+  extern template struct SpecifiedType<specified::Filter>;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::Filter)

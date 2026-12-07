@@ -33,6 +33,7 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
 
 namespace krys::web::style
 {
@@ -41,7 +42,6 @@ namespace krys::web::style
 
 namespace krys::web::css
 {
-  class CustomPropertyValue;
   class Token;
 
   struct ParserContext;
@@ -53,7 +53,7 @@ namespace krys::web::css
     KRYS_NODISCARD static bool ContainsValidVariableReferences(TokenRange tokens,
                                                                const ParserContext &context) noexcept;
 
-    KRYS_NODISCARD static RefPtr<CustomPropertyValue>
+    KRYS_NODISCARD static Maybe<specified::CustomProperty>
       ParseDeclarationValue(const CSSOMStringAtom &variableName, TokenRange tokens,
                             const ParserContext &context) noexcept;
 

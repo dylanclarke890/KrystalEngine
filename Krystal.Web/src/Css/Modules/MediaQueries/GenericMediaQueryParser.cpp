@@ -38,8 +38,8 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/ResolutionDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Ratio.hpp"
+#include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableParser.hpp"
-#include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 
 namespace krys::web::css::mq
@@ -70,7 +70,7 @@ namespace krys::web::css::mq
     return ConsumeRangeFeature(tokens, context);
   }
 
-  KRYS_NODISCARD static RefPtr<CustomPropertyValue>
+  KRYS_NODISCARD static Maybe<specified::CustomProperty>
     ConsumeCustomPropertyValue(const CSSOMStringAtom &propertyName, TokenRange &tokens,
                                const ParserContext &context) noexcept
   {
@@ -82,7 +82,7 @@ namespace krys::web::css::mq
 
     if (valueRange.IsAtEnd())
     {
-      return CustomPropertyValue::CreateEmpty(propertyName);
+      return specified::CustomProperty::CreateEmpty(propertyName);
     }
 
     return VariableParser::ParseDeclarationValue(propertyName, valueRange, context);
@@ -147,7 +147,7 @@ namespace krys::web::css::mq
     }
     else if (auto customValue = ConsumeCustomPropertyValue(featureName, tokens, context))
     {
-      value = Ref<CustomPropertyValue> {krys::move(customValue)};
+      value = krys::move(*customValue);
     }
 
     if (!value)
@@ -383,7 +383,7 @@ namespace krys::web::css::mq
           return std::holds_alternative<specified::Ratio>(value);
 
         case FeatureSchema::ValueType::CustomProperty:
-          return std::holds_alternative<Ref<CustomPropertyValue>>(value);
+          return std::holds_alternative<specified::CustomProperty>(value);
       }
       krys_debug_assert_msg(false, "Unknown feature value type");
       return false;

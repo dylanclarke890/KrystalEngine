@@ -35,8 +35,8 @@ namespace krys::web::css::parse_property
   bool ConsumeColumnsShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                                PropertyParserResult &result) noexcept
   {
-    RefPtr<Value> columnWidth;
-    RefPtr<Value> columnCount;
+    Maybe<Property> columnWidth;
+    Maybe<Property> columnCount;
 
     for (size_t propertiesParsed = 0uz; propertiesParsed < 2uz && !tokens.IsAtEnd(); ++propertiesParsed)
     {

@@ -3,8 +3,8 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::BackgroundBlendMode>;
-  template class TypedValue<CommaSeparatedList<specified::BackgroundBlendMode>>;
+  template struct SpecifiedType<specified::BackgroundBlendMode>;
+  template struct SpecifiedType<CommaSeparatedList<specified::BackgroundBlendMode>>;
 }
 
 namespace krys::web::css::parse_property

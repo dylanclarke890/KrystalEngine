@@ -9,7 +9,7 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
 #include "Krystal.Web/Css/Values/Indirect.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -167,9 +167,6 @@ namespace krys::web::css::specified
   /// @brief The image at @p url, which is already resolved and is also its text.
   /// @param initiatorType As `ImageUrl::InitiatorType`.
   KRYS_NODISCARD Image ImageAtUrl(net::Url url, CSSOMStringAtom initiatorType = null) noexcept;
-
-  /// @brief Whether @p value is an image.
-  KRYS_NODISCARD bool IsImage(const css::Value &value) noexcept;
 }
 
 namespace krys::web::css
@@ -191,16 +188,6 @@ namespace krys::web::css
   };
 
   template <>
-  struct ValueChildrenVisitor<specified::ImageUrl>
-  {
-    IterationStatus operator()(KRYS_NOESCAPE const Func<IterationStatus(Value &)> &,
-                               const specified::ImageUrl &) noexcept
-    {
-      return IterationStatus::Continue;
-    }
-  };
-
-  template <>
   struct BaseUrlDependency<specified::ImageUrl>
   {
     KRYS_NODISCARD bool operator()(const specified::ImageUrl &value) const noexcept
@@ -210,7 +197,7 @@ namespace krys::web::css
   };
 
   // Instantiated in Image.cpp, with the serialisation and visitation of the types it holds.
-  extern template class TypedValue<specified::Image>;
+  extern template struct SpecifiedType<specified::Image>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::Image);

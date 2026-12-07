@@ -75,14 +75,4 @@ namespace krys::web::css
     {
     }
   };
-
-  template <>
-  struct ValueChildrenVisitor<specified::GridNamedAreaMap>
-  {
-    KRYS_NODISCARD constexpr IterationStatus operator()(KRYS_NOESCAPE const Func<IterationStatus(Value &)> &,
-                                                        const specified::GridNamedAreaMap &) noexcept
-    {
-      return IterationStatus::Continue;
-    }
-  };
 }

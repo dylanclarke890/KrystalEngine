@@ -3,7 +3,7 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::TextSpacing>;
+  template struct SpecifiedType<specified::TextSpacing>;
 }
 
 namespace krys::web::css::parse_property

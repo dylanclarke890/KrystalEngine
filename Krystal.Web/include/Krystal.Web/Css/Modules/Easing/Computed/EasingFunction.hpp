@@ -76,7 +76,7 @@ namespace krys::web
       CreateTimingFunctionDeprecated(const css::specified::EasingFunction &) noexcept;
 
     /// @brief The timing function @p value gives; empty if it isn't an easing function.
-    KRYS_NODISCARD Maybe<TimingFunction> CreateTimingFunctionDeprecated(const css::Value &) noexcept;
+    KRYS_NODISCARD Maybe<TimingFunction> CreateTimingFunctionDeprecated(const css::Property &) noexcept;
 
     /// @brief @p function as an `<easing-function>`, for the Web Animations API: a cubic Bézier curve with a
     /// keyword's control points as the keyword, and `steps()` jumping at the end without its position.

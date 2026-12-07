@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
+﻿#include "Krystal.Web/Css/Modules/Variables/VariableReference.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/VariableTestUtils.hpp"
@@ -8,15 +8,13 @@
 // Only the Builder-free half: resolution needs `style::Builder`.
 namespace krys::web::css::tests
 {
-  TEST_CASE("VariableReferenceValue::Create", "[CSS][Values][VariableReferenceValue]")
+  TEST_CASE("VariableReference::Create", "[CSS][Variables][VariableReference]")
   {
     SECTION("From data")
     {
       auto data = MakeVariableData(u8"var(--x, 1px) solid");
       auto *dataPointer = data.get();
-      auto value = VariableReferenceValue::Create(krys::move(data));
-      CHECK(Is<VariableReferenceValue>(*value));
-      CHECK(value->HasVariableReferences());
+      auto value = VariableReference::Create(krys::move(data));
       CHECK(&value->Data() == dataPointer);
       CHECK(&value->Context() == &value->Data().Context());
     }
@@ -28,14 +26,14 @@ namespace krys::web::css::tests
       Tokenizer tokenizer {input};
       REQUIRE(tokenizer.PumpTokenizer());
 
-      auto value = VariableReferenceValue::Create(css::TokenRange(tokenizer.Tokens()), context);
+      auto value = VariableReference::Create(css::TokenRange(tokenizer.Tokens()), context);
       CHECK(value->Context() == context);
       CHECK(value->Data().Tokens().size() == tokenizer.Tokens().Size());
-      CHECK(CssText(*value) == "env(safe-area-inset-top)");
+      CHECK(ToNarrow(value->CssText(DefaultSerialisationContext())) == "env(safe-area-inset-top)");
     }
   }
 
-  TEST_CASE("VariableReferenceValue serialisation", "[CSS][Values][VariableReferenceValue]")
+  TEST_CASE("VariableReference serialisation", "[CSS][Variables][VariableReference]")
   {
     for (auto css :
          {u8"var(--x)", u8"var(--x, 1px) solid", u8"env(safe-area-inset-top)", u8"calc(var(--a) * 2)"})
@@ -43,13 +41,13 @@ namespace krys::web::css::tests
       auto narrow = ToNarrow(css);
       INFO(narrow);
       auto value = MakeVariableReference(css);
-      CHECK(CssText(*value) == narrow);
+      CHECK(ToNarrow(value->CssText(DefaultSerialisationContext())) == narrow);
       // The text is cached; serialising again gives the same result.
-      CHECK(CssText(*value) == narrow);
+      CHECK(ToNarrow(value->CssText(DefaultSerialisationContext())) == narrow);
     }
   }
 
-  TEST_CASE("VariableReferenceValue equality and hashing", "[CSS][Values][VariableReferenceValue]")
+  TEST_CASE("VariableReference equality", "[CSS][Variables][VariableReference]")
   {
     auto a = MakeVariableReference(u8"var(--x)");
     auto b = MakeVariableReference(u8"var(--x)");
@@ -60,17 +58,8 @@ namespace krys::web::css::tests
 
     // Values sharing their data are equal.
     auto data = MakeVariableData(u8"var(--z)");
-    auto shared1 = VariableReferenceValue::Create(Ref<VariableData> {data});
-    auto shared2 = VariableReferenceValue::Create(Ref<VariableData> {data});
+    auto shared1 = VariableReference::Create(Ref<VariableData> {data});
+    auto shared2 = VariableReference::Create(Ref<VariableData> {data});
     CHECK(*shared1 == *shared2);
-
-    // `VariableReferenceValue` has no hash of its own.
-    size_t seed = 0uz;
-    CHECK_FALSE(a->AddHash(seed));
-  }
-
-  TEST_CASE("VariableReferenceValue visitation", "[CSS][Values][VariableReferenceValue]")
-  {
-    CHECK(Children(*MakeVariableReference(u8"var(--x, 1px)")).empty());
   }
 }

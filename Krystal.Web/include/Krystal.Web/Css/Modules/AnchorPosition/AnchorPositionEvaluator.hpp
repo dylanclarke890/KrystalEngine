@@ -298,9 +298,9 @@ namespace krys::web::style
 
     /// @brief @p value, declared for @p declared (`align-self` or `justify-self`), as @p applied's value once
     /// @p fallback's tactics are applied; null if its position has no counterpart there.
-    KRYS_NODISCARD static RefPtr<css::Value>
+    KRYS_NODISCARD static Maybe<css::Property>
       ResolvePositionTryFallbackSelfAlignment(css::PropertyId declared, css::PropertyId applied,
-                                              const css::Value &value, WritingMode writingMode,
+                                              const css::Property &property, WritingMode writingMode,
                                               const BuilderPositionTryFallback &fallback) noexcept;
 
     KRYS_NODISCARD static bool OverflowsInsetModifiedContainingBlock(const RenderBox &anchoredBox) noexcept;

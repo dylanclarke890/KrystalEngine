@@ -3,7 +3,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
@@ -72,18 +72,8 @@ namespace krys::web::css
     }
   };
 
-  template <>
-  struct ValueChildrenVisitor<specified::PositionAreaKeyword>
-  {
-    IterationStatus operator()(KRYS_NOESCAPE const Func<IterationStatus(Value &)> &,
-                               const specified::PositionAreaKeyword &) noexcept
-    {
-      return IterationStatus::Continue;
-    }
-  };
-
   // Instantiated in PositionArea.cpp, with the serialisation and visitation of the types it holds.
-  extern template class TypedValue<specified::PositionArea>;
+  extern template struct SpecifiedType<specified::PositionArea>;
 }
 
 KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::PositionAreaKeywords, 2)

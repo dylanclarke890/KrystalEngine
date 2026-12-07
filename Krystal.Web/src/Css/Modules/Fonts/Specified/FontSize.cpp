@@ -3,7 +3,7 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::FontSize>;
+  template struct SpecifiedType<specified::FontSize>;
 }
 
 namespace krys::web::css::parse_property

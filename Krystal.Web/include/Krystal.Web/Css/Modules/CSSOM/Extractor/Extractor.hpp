@@ -46,7 +46,7 @@ namespace krys::web::css
 {
   class MutableStyleProperties;
   struct SerialisationContext;
-  class Value;
+  class Property;
 }
 
 namespace krys::web::style
@@ -73,8 +73,8 @@ namespace krys::web::style
       Yes,
     };
 
-    /// @brief The value of the specified longhand, as a declaration of it holds it, or null if it has none.
-    KRYS_NODISCARD RefPtr<css::Value> PropertyValue(
+    /// @brief The value of the specified longhand, as a declaration of it, or null if it has none.
+    KRYS_NODISCARD Maybe<css::Property> GetProperty(
       css::PropertyId, UpdateLayout = UpdateLayout::Yes,
       ExtractorState::PropertyValueType = ExtractorState::PropertyValueType::Resolved) const noexcept;
 
@@ -90,8 +90,10 @@ namespace krys::web::style
       const RenderElement * = nullptr,
       ExtractorState::PropertyValueType = ExtractorState::PropertyValueType::Resolved) const noexcept;
 
-    /// @brief Extract a css::Value for the specified custom property.
-    KRYS_NODISCARD RefPtr<css::Value> CustomPropertyValue(const CSSOMStringAtom &propertyName) const noexcept;
+    /// @brief The style that has the element's custom properties, which @p ownedStyle may be made to hold, or
+    /// null if there isn't one.
+    KRYS_NODISCARD const RenderStyle *
+      ComputeStyleForCustomProperty(UniquePtr<RenderStyle> &ownedStyle) const noexcept;
 
     /// @brief Extract a serialised value for the specified custom property.
     KRYS_NODISCARD CSSOMString CustomPropertyValueSerialisation(
@@ -112,7 +114,8 @@ namespace krys::web::style
 
     KRYS_NODISCARD bool UseFixedFontDefaultSize() const noexcept;
 
-    KRYS_NODISCARD bool PropertyMatches(css::PropertyId, const css::Value *) const noexcept;
+    /// @brief Whether the computed value of @p property's longhand is the one it declares.
+    KRYS_NODISCARD bool HasSameValue(const css::Property &property) const noexcept;
 
     static bool UpdateStyleIfNeededForProperty(Element &, css::PropertyId) noexcept;
 
@@ -123,8 +126,5 @@ namespace krys::web::style
     /// @brief The RenderStyle we should use for resolving non-layout-dependent properties.
     KRYS_NODISCARD const RenderStyle *ComputeStyle(css::PropertyId, UpdateLayout,
                                                    UniquePtr<RenderStyle> &) const noexcept;
-
-    /// @brief The RenderStyle we should use for resolving custom properties.
-    KRYS_NODISCARD const RenderStyle *ComputeStyleForCustomProperty(UniquePtr<RenderStyle> &) const noexcept;
   };
 }

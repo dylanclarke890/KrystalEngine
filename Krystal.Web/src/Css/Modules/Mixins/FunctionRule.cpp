@@ -27,9 +27,9 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
 #include "Krystal.Web/Css/Properties/DescriptorId.hpp"
-#include "Krystal.Web/Css/Values/Value.hpp"
 
 namespace krys::web::css
 {
@@ -109,8 +109,8 @@ namespace krys::web::css
       }
       else
       {
-        auto property = _customProperties->PropertyAt(_result && i > _resultPosition ? i - 1u : i);
-        builder.Append(property.Value()->CssText(context));
+        const auto &property = _customProperties->PropertyAt(_result && i > _resultPosition ? i - 1u : i);
+        builder.Append(property.CssText(context));
       }
       builder.Append(u8';');
     }

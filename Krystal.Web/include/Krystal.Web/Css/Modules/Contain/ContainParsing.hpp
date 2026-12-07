@@ -47,7 +47,6 @@ namespace krys::web::css
   struct PropertyParserState;
   class PropertyShorthand;
   class TokenRange;
-  class Value;
 
   namespace parse_property
   {

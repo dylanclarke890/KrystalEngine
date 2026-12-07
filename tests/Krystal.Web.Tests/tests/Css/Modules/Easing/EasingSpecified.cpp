@@ -3,7 +3,6 @@
 #include "Krystal.Web/Css/Modules/Easing/Specified/EasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web::css::tests
@@ -132,20 +131,8 @@ namespace krys::web::css::tests
     CHECK_FALSE(isSteps(Spring()));
   }
 
-  TEST_CASE("EasingFunction(Visitation)", "[CSS][Easing][EasingFunction]")
+  TEST_CASE("EasingFunction(Dependencies)", "[CSS][Easing][EasingFunction]")
   {
-    size_t visited = 0;
-    Func<IterationStatus(Value &)> visitor = [&](Value &)
-    {
-      ++visited;
-      return IterationStatus::Continue;
-    };
-
-    // Raw numbers have no child values.
-    CHECK(VisitValueChildren(visitor, Linear()) == IterationStatus::Continue);
-    CHECK(VisitValueChildren(visitor, Spring()) == IterationStatus::Continue);
-    CHECK(visited == 0);
-
     CHECK(CollectComputedStyleDependencies(Linear()).Properties.empty());
   }
 }

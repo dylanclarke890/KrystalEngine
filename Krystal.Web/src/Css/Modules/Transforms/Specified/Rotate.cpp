@@ -3,5 +3,5 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::Rotate>;
+  template struct SpecifiedType<specified::Rotate>;
 }

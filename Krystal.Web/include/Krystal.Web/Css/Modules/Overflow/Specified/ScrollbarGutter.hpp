@@ -2,7 +2,7 @@
 
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
@@ -24,7 +24,7 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   // Instantiated in ScrollbarGutter.cpp, with the serialisation and visitation of the types it holds.
-  extern template class TypedValue<specified::ScrollbarGutter>;
+  extern template struct SpecifiedType<specified::ScrollbarGutter>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::ScrollbarGutter);

@@ -5,7 +5,7 @@
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableData.hpp"
-#include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
+#include "Krystal.Web/Css/Modules/Variables/VariableReference.hpp"
 
 namespace krys::web::css::tests
 {
@@ -24,8 +24,8 @@ namespace krys::web::css::tests
   }
 
   /// @brief A value referencing variables, from @p css.
-  KRYS_NODISCARD inline Ref<VariableReferenceValue> MakeVariableReference(utf8_stringview css)
+  KRYS_NODISCARD inline Ref<VariableReference> MakeVariableReference(utf8_stringview css)
   {
-    return VariableReferenceValue::Create(MakeVariableData(css));
+    return VariableReference::Create(MakeVariableData(css));
   }
 }

@@ -5,7 +5,7 @@
 #include "Krystal.Web/Css/Modules/Conditional/ContainerQueryFeatures.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
+#include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
 
 namespace krys::web::css::tests
 {
@@ -293,7 +293,7 @@ namespace krys::web::css::tests
     CHECK(feature->Schema == &cq::features::Style());
     CHECK(feature->FunctionId == ValueId::Style);
     REQUIRE(feature->RightComparison);
-    CHECK(std::holds_alternative<Ref<CustomPropertyValue>>(feature->RightComparison->Value));
+    CHECK(std::holds_alternative<specified::CustomProperty>(feature->RightComparison->Value));
   }
 
   // Cases from WPT at-container-style-parsing.html.

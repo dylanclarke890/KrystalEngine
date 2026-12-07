@@ -61,7 +61,7 @@ namespace krys::web::style::tests
       {
         return {};
       }
-      auto *value = Get(cascade, id).CssValue;
+      const auto *value = Get(cascade, id).Declaration;
       return value ? CssText(*value) : std::string {};
     }
 
@@ -71,7 +71,7 @@ namespace krys::web::style::tests
       {
         return {};
       }
-      return CssText(*cascade.LogicalGroupProperty(id).CssValue);
+      return CssText(*cascade.LogicalGroupProperty(id).Declaration);
     }
 
     KRYS_NODISCARD std::string CustomWinner(const PropertyCascade &cascade, utf8_stringview name)
@@ -81,7 +81,7 @@ namespace krys::web::style::tests
       {
         return {};
       }
-      return CssText(*cascade.GetCustomProperty(atom).CssValue);
+      return CssText(*cascade.GetCustomProperty(atom).Declaration);
     }
   }
 
@@ -510,6 +510,6 @@ namespace krys::web::style::tests
     auto *margin = cascade.LastPropertyResolvingLogicalPropertyPair(PropertyId::MarginLeft, WritingMode());
     REQUIRE(margin);
     CHECK(margin->Id == PropertyId::MarginInlineStart);
-    CHECK(CssText(*margin->CssValue) == "2px");
+    CHECK(CssText(*margin->Declaration) == "2px");
   }
 }

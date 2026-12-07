@@ -3,7 +3,7 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::LineWidth>;
+  template struct SpecifiedType<specified::LineWidth>;
 }
 
 namespace krys::web::css::parse_property

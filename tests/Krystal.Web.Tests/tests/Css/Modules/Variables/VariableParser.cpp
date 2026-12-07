@@ -4,7 +4,7 @@
 #include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
+#include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
 
 namespace krys::web::css::tests
 {
@@ -34,7 +34,7 @@ namespace krys::web::css::tests
       return VariableParser::ContainsValidVariableReferences(tokens.Range(), context);
     }
 
-    RefPtr<CustomPropertyValue> ParseDeclarationValue(utf8_stringview css)
+    Maybe<specified::CustomProperty> ParseDeclarationValue(utf8_stringview css)
     {
       TokenSource tokens(css);
       return VariableParser::ParseDeclarationValue(u8"--x", tokens.Range(), StrictParserContext());
@@ -134,7 +134,7 @@ namespace krys::web::css::tests
     {
       auto value = ParseDeclarationValue(u8" inherit ");
       REQUIRE(value);
-      CHECK(value->Name() == u8"--x");
+      CHECK(value->Name == u8"--x");
       CHECK(value->TryGlobalKeyword() == GlobalKeyword::Inherit);
     }
 
@@ -142,8 +142,8 @@ namespace krys::web::css::tests
     {
       auto value = ParseDeclarationValue(u8"inherit 1px");
       REQUIRE(value);
-      CHECK_FALSE(value->IsGlobalKeyword());
-      CHECK(value->IsVariableData());
+      CHECK_FALSE(value->TryGlobalKeyword());
+      CHECK(std::holds_alternative<Ref<VariableData>>(value->Value));
     }
 
     SECTION("References")
@@ -151,26 +151,26 @@ namespace krys::web::css::tests
       auto value = ParseDeclarationValue(u8"var(--y) 1px");
       REQUIRE(value);
       CHECK(value->IsVariableReference());
-      CHECK(CssText(*value) == "var(--y) 1px");
+      CHECK(SerialiseForTest(*value) == u8"var(--y) 1px");
     }
 
     SECTION("Data")
     {
       auto value = ParseDeclarationValue(u8"1px red");
       REQUIRE(value);
-      CHECK(value->IsVariableData());
-      CHECK(CssText(*value) == "1px red");
+      CHECK(std::holds_alternative<Ref<VariableData>>(value->Value));
+      CHECK(SerialiseForTest(*value) == u8"1px red");
 
       auto empty = ParseDeclarationValue(u8"");
       REQUIRE(empty);
-      CHECK(empty->IsVariableData());
+      CHECK(std::holds_alternative<Ref<VariableData>>(empty->Value));
     }
 
     SECTION("A brace block mixed with other values is still data")
     {
       auto value = ParseDeclarationValue(u8"{a} b");
       REQUIRE(value);
-      CHECK(value->IsVariableData());
+      CHECK(std::holds_alternative<Ref<VariableData>>(value->Value));
     }
 
     SECTION("Invalid")

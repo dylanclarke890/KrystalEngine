@@ -33,7 +33,7 @@
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSVariableReferenceValue.hpp"
-#include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
+#include "Krystal.Web/Css/Modules/Variables/VariableReference.hpp"
 
 namespace krys::web
 {
@@ -195,11 +195,11 @@ namespace krys::web
     return CSSUnparsedSegment {_segments[index]};
   }
 
-  RefPtr<css::Value> CSSUnparsedValue::ToCSSValue() const noexcept
+  Ref<css::VariableReference> CSSUnparsedValue::ToVariableReference() const noexcept
   {
     css::InputStream input {ToString()};
     css::Tokenizer tokenizer(input);
     std::ignore = tokenizer.PumpTokenizer();
-    return css::VariableReferenceValue::Create(tokenizer.Tokens(), css::StrictParserContext());
+    return css::VariableReference::Create(tokenizer.Tokens(), css::StrictParserContext());
   }
 }

@@ -2,7 +2,7 @@
 
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
@@ -27,8 +27,8 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::SingleTransitionProperty> = true;
 
   // Instantiated in SingleTransitionProperty.cpp.
-  extern template class TypedValue<specified::SingleTransitionProperty>;
-  extern template class TypedValue<CommaSeparatedList<specified::SingleTransitionProperty>>;
+  extern template struct SpecifiedType<specified::SingleTransitionProperty>;
+  extern template struct SpecifiedType<CommaSeparatedList<specified::SingleTransitionProperty>>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::SingleTransitionProperty);

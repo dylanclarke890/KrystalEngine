@@ -29,6 +29,7 @@
 
 #include "Krystal.Web/Css/Modules/TypedOM/CSSImageValue.hpp"
 #include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
@@ -37,15 +38,13 @@
 
 namespace krys::web
 {
-  Ref<CSSImageValue> CSSImageValue::Create(Ref<css::TypedValue<css::specified::Image>> cssValue,
-                                           web::Document &document) noexcept
+  Ref<CSSImageValue> CSSImageValue::Create(css::specified::Image image, web::Document &document) noexcept
   {
-    return AdoptRef(*new CSSImageValue(krys::move(cssValue), document));
+    return AdoptRef(*new CSSImageValue(krys::move(image), document));
   }
 
-  CSSImageValue::CSSImageValue(Ref<css::TypedValue<css::specified::Image>> cssValue,
-                               web::Document &document) noexcept
-      : _cssValue(krys::move(cssValue)), _document(CreateWeakPtr(&document))
+  CSSImageValue::CSSImageValue(css::specified::Image image, web::Document &document) noexcept
+      : _image(krys::move(image)), _document(CreateWeakPtr(&document))
   {
   }
 
@@ -53,12 +52,12 @@ namespace krys::web
 
   void CSSImageValue::Serialise(StringBuilder &builder, EnumSet<SerialisationArguments>) const noexcept
   {
-    builder.Append(_cssValue->CssText(css::DefaultSerialisationContext()));
+    css::Serialise(builder, css::DefaultSerialisationContext(), _image);
   }
 
   CachedImage *CSSImageValue::Image() const noexcept
   {
-    const auto *imageUrl = std::get_if<css::specified::ImageUrl>(&_cssValue->Get().Value);
+    const auto *imageUrl = std::get_if<css::specified::ImageUrl>(&_image.Value);
     if (!imageUrl || imageUrl->IsInvalid() || !_document)
     {
       return nullptr;
@@ -70,10 +69,5 @@ namespace krys::web
   web::Document *CSSImageValue::Document() const noexcept
   {
     return _document.get();
-  }
-
-  RefPtr<css::Value> CSSImageValue::ToCSSValue() const noexcept
-  {
-    return _cssValue;
   }
 }

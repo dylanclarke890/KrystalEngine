@@ -26,8 +26,8 @@
 #include "Krystal.Web/Css/Modules/Borders/Computed/BorderImageSource.hpp"
 
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/Images/Specified/ImageOrNone.hpp"
-#include "Krystal.Web/Css/Values/Value.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::style

@@ -85,14 +85,4 @@ namespace krys::web::css
     {
     }
   };
-
-  template <>
-  struct ValueChildrenVisitor<specified::KeywordColor>
-  {
-    constexpr IterationStatus operator()(KRYS_NOESCAPE const Func<IterationStatus(Value &)> &,
-                                         const specified::KeywordColor &) noexcept
-    {
-      return IterationStatus::Continue;
-    }
-  };
 }

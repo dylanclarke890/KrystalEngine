@@ -3,5 +3,5 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::TextEmphasisStyle>;
+  template struct SpecifiedType<specified::TextEmphasisStyle>;
 }

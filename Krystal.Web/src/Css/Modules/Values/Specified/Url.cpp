@@ -115,5 +115,5 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::Url>;
+  template struct SpecifiedType<specified::Url>;
 }

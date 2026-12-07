@@ -2,7 +2,7 @@
 
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 #include <utility>
@@ -257,12 +257,12 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   // Instantiated in Alignment.cpp, with the serialisation and visitation of the types they hold.
-  extern template class TypedValue<specified::AlignContent>;
-  extern template class TypedValue<specified::JustifyContent>;
-  extern template class TypedValue<specified::AlignSelf>;
-  extern template class TypedValue<specified::JustifySelf>;
-  extern template class TypedValue<specified::AlignItems>;
-  extern template class TypedValue<specified::JustifyItems>;
+  extern template struct SpecifiedType<specified::AlignContent>;
+  extern template struct SpecifiedType<specified::JustifyContent>;
+  extern template struct SpecifiedType<specified::AlignSelf>;
+  extern template struct SpecifiedType<specified::JustifySelf>;
+  extern template struct SpecifiedType<specified::AlignItems>;
+  extern template struct SpecifiedType<specified::JustifyItems>;
 }
 
 KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::BaselinePosition, 2)

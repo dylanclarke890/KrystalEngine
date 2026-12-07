@@ -27,35 +27,23 @@
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StylePropertiesInlines.hpp"
-#include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
+#include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
+#include <algorithm>
+#include <memory>
 #include <new>
 
 namespace krys::web::css
 {
-  static_assert(sizeof(PropertyMetadata) == sizeof(uint32), "property metadata should stay small");
-
   ImmutableStyleProperties::ImmutableStyleProperties(Span<const Property> properties,
                                                      css::ParserMode mode) noexcept
       : StyleProperties(mode, static_cast<uint32>(properties.size()))
   {
-    auto *metadata = const_cast<PropertyMetadata *>(MetadataSpan().data());
-    auto *values = ValueSpan().data();
-    for (auto i = 0uz; i < properties.size(); ++i)
-    {
-      auto &property = properties[i];
-      new (metadata + i) PropertyMetadata(property.Metadata());
-      auto &value = property.Value();
-      new (values + i) PackedPtr<const css::Value>(&value);
-      value.AddRef();
-    }
+    std::ranges::uninitialized_copy(properties, Span<Property> {const_cast<Property *>(begin()), size()});
   }
 
   ImmutableStyleProperties::~ImmutableStyleProperties() noexcept
   {
-    for (auto &value : ValueSpan())
-    {
-      value->SubRef();
-    }
+    std::destroy_n(const_cast<Property *>(begin()), size());
   }
 
   Ref<ImmutableStyleProperties> ImmutableStyleProperties::Create(Span<const Property> properties,
@@ -86,12 +74,10 @@ namespace krys::web::css
       auto seed = CombineFastHashes(mode);
       for (auto &property : properties)
       {
-        if (!property.Value().AddHash(seed))
+        if (!property.AddHash(seed))
         {
           return 0uz;
         }
-
-        seed = CombineFastHashes(seed, property.Id(), static_cast<bool>(property.Important()));
       }
 
       return seed;
@@ -121,15 +107,7 @@ namespace krys::web::css
         return false;
       }
 
-      for (auto i = 0u; i < properties.size(); ++i)
-      {
-        if (!(existingValue.PropertyAt(i).ToProperty() == properties[i]))
-        {
-          return false;
-        }
-      }
-
-      return true;
+      return std::ranges::equal(existingValue, properties);
     };
 
     if (!isEqual(*iterator->second))
@@ -147,10 +125,9 @@ namespace krys::web::css
 
   Maybe<uint32> ImmutableStyleProperties::FindPropertyIndex(PropertyId property) const noexcept
   {
-    auto metadataSpan = MetadataSpan();
-    for (auto n = static_cast<uint32>(metadataSpan.size()); n--;)
+    for (auto n = size(); n--;)
     {
-      if (metadataSpan[n].Id == property)
+      if (begin()[n].Id() == property)
       {
         return n;
       }
@@ -161,23 +138,13 @@ namespace krys::web::css
 
   Maybe<uint32> ImmutableStyleProperties::FindCustomPropertyIndex(CSSOMStringView propertyName) const noexcept
   {
-    auto metadataSpan = MetadataSpan();
-    auto valueSpan = ValueSpan();
-    for (auto n = static_cast<uint32>(metadataSpan.size()); n--;)
+    for (auto n = size(); n--;)
     {
-      if (metadataSpan[n].Id == PropertyId::Custom)
+      const auto &property = begin()[n];
+      if (property.Id() == PropertyId::Custom
+          && property.Get<specified::CustomProperty>().Name.View() == propertyName)
       {
-        // We found a custom property. See if the name matches.
-        auto *value = valueSpan[n].get();
-        if (!value)
-        {
-          continue;
-        }
-
-        if (Downcast<CustomPropertyValue>(*value).Name().View() == propertyName)
-        {
-          return n;
-        }
+        return n;
       }
     }
 

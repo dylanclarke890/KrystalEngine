@@ -3,7 +3,7 @@
 #include "Krystal.Web/Css/Modules/Values/Range.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumericOrKeyword.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
 namespace krys::web::css::specified
@@ -20,8 +20,8 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   // Instantiated in PrimitiveLength.cpp.
-  extern template class TypedValue<specified::PrimitiveLength<All>>;
-  extern template class TypedValue<specified::PrimitiveLength<NonNegative>>;
-  extern template class TypedValue<specified::PrimitiveLengthOrKeyword<NonNegative, keywords::Auto>>;
-  extern template class TypedValue<specified::PrimitiveLengthOrKeyword<NonNegative, keywords::None>>;
+  extern template struct SpecifiedType<specified::PrimitiveLength<All>>;
+  extern template struct SpecifiedType<specified::PrimitiveLength<NonNegative>>;
+  extern template struct SpecifiedType<specified::PrimitiveLengthOrKeyword<NonNegative, keywords::Auto>>;
+  extern template struct SpecifiedType<specified::PrimitiveLengthOrKeyword<NonNegative, keywords::None>>;
 }

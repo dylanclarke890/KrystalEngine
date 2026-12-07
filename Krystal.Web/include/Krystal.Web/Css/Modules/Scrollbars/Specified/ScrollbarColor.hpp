@@ -2,7 +2,7 @@
 
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/Color.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
@@ -45,7 +45,7 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   // Instantiated in ScrollbarColor.cpp, with the serialisation and visitation of the types it holds.
-  extern template class TypedValue<specified::ScrollbarColor>;
+  extern template struct SpecifiedType<specified::ScrollbarColor>;
 }
 
 KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ScrollbarColorParts, 2)

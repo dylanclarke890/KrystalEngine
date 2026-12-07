@@ -2,7 +2,7 @@
 
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
@@ -36,7 +36,7 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   // Instantiated in TextEmphasisPosition.cpp.
-  extern template class TypedValue<specified::TextEmphasisPosition>;
+  extern template struct SpecifiedType<specified::TextEmphasisPosition>;
 }
 
 KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TextEmphasisPosition, 2)

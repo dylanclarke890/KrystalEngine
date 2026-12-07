@@ -3,5 +3,5 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::GridTrackSizes>;
+  template struct SpecifiedType<specified::GridTrackSizes>;
 }

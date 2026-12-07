@@ -26,9 +26,9 @@
 #include "Krystal.Web/Css/Modules/Syntax/Parsing/Syntax.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableData.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableParser.hpp"
-#include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 
 namespace krys::web::css::parse_property
 {

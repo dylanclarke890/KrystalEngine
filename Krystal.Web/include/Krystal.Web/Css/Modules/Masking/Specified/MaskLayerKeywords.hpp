@@ -2,7 +2,7 @@
 
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
@@ -26,8 +26,8 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::MaskMode> = true;
 
   // Instantiated in MaskLayerKeywords.cpp.
-  extern template class TypedValue<specified::MaskComposite>;
-  extern template class TypedValue<CommaSeparatedList<specified::MaskComposite>>;
-  extern template class TypedValue<specified::MaskMode>;
-  extern template class TypedValue<CommaSeparatedList<specified::MaskMode>>;
+  extern template struct SpecifiedType<specified::MaskComposite>;
+  extern template struct SpecifiedType<CommaSeparatedList<specified::MaskComposite>>;
+  extern template struct SpecifiedType<specified::MaskMode>;
+  extern template struct SpecifiedType<CommaSeparatedList<specified::MaskMode>>;
 }

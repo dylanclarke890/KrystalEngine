@@ -4,7 +4,7 @@
 
 namespace krys::web::css
 {
-  class Value;
+  class Property;
 }
 
 namespace krys::web::style
@@ -16,6 +16,7 @@ namespace krys::web::style
   class BuilderGenerated
   {
   public:
-    static void ApplyProperty(css::PropertyId, BuilderState &, css::Value &, ApplyValueType) noexcept;
+    static void ApplyProperty(css::PropertyId, BuilderState &, const css::Property &,
+                              ApplyValueType) noexcept;
   };
 }

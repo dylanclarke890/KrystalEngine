@@ -31,24 +31,4 @@ namespace krys::web::css::tests
       CHECK(SerialiseSides(u8"1px", u8"2px", u8"1px", u8"3px") == u8"1px 2px 1px 3px");
     }
   }
-
-  TEST_CASE("SideValues: values", "[CSS][Values][SideValues]")
-  {
-    SideValues sides {Px(1.0), Px(2.0), Px(1.0), Px(2.0)};
-    auto &context = DefaultSerialisationContext();
-
-    CHECK(SerialiseSides(sides, context) == u8"1px 2px");
-    CHECK(SerialiseRect(sides, context) == u8"rect(1px, 2px, 1px, 2px)");
-
-    CHECK(sides == SideValues {Px(1.0), Px(2.0), Px(1.0), Px(2.0)});
-    CHECK_FALSE(sides == SideValues {Px(1.0), Px(2.0), Px(1.0), Px(3.0)});
-    CHECK_FALSE(sides.AreAllEqual());
-
-    auto uniform = SideValues::Uniform(Px(5.0));
-    CHECK(uniform.AreAllEqual());
-    CHECK(uniform.Top.get() == uniform.Left.get());
-    CHECK(SerialiseSides(uniform, context) == u8"5px");
-    // rect() always lists all four sides.
-    CHECK(SerialiseRect(uniform, context) == u8"rect(5px, 5px, 5px, 5px)");
-  }
 }

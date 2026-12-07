@@ -47,13 +47,12 @@
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Modules/Variables/PendingSubstitution.hpp"
+#include "Krystal.Web/Css/Modules/Variables/VariableReference.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/SideValues.hpp"
-#include "Krystal.Web/Css/Values/SpecifiedFrom.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
-#include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
 #include <algorithm>
 
 namespace krys::web::css
@@ -63,67 +62,9 @@ namespace krys::web::css
     class ShorthandSerialiser
     {
     private:
-      struct Longhand
-      {
-        PropertyId Property;
-        css::Value &Value;
-      };
-
-      struct LonghandIteratorBase
-      {
-        const ShorthandSerialiser &Serialiser;
-        size_t Index {0uz};
-
-        void operator++() noexcept
-        {
-          ++Index;
-        }
-
-        KRYS_NODISCARD bool operator==(std::nullptr_t) const noexcept
-        {
-          return Index >= Serialiser.Length();
-        }
-      };
-
-      struct LonghandIterator : LonghandIteratorBase
-      {
-        KRYS_NODISCARD Longhand operator*() const noexcept
-        {
-          return Serialiser.GetLonghand(Index);
-        }
-      };
-
-      struct LonghandValueIterator : LonghandIteratorBase
-      {
-        KRYS_NODISCARD Value &operator*() const noexcept
-        {
-          return Serialiser.LonghandValue(Index);
-        }
-      };
-
-      template <typename TIterator>
-      struct LonghandRange
-      {
-        const ShorthandSerialiser &Serialiser;
-
-        KRYS_NODISCARD TIterator begin() const noexcept
-        {
-          return {{Serialiser}};
-        }
-
-        KRYS_NODISCARD constexpr static std::nullptr_t end() noexcept
-        {
-          return nullptr;
-        }
-
-        KRYS_NODISCARD size_t size() const noexcept
-        {
-          return Serialiser.Length();
-        }
-      };
-
       PropertyShorthand _shorthand;
-      Array<RefPtr<Value>, MaxShorthandLength> _longhandValues;
+      /// @brief The shorthand's longhands, unless it's `all`.
+      SmallList<Property, MaxShorthandLength> _longhands;
       Maybe<CSSOMString> _result;
       bool _commonSerialisationChecksSuppliedResult {false};
       const SerialisationContext &_serialisationContext;
@@ -140,24 +81,9 @@ namespace krys::web::css
       KRYS_NODISCARD Maybe<CSSOMString> Serialise() noexcept;
 
     private:
-      KRYS_NODISCARD static bool IsInitialValue(Longhand longhand) noexcept
-      {
-        return IsInitialValueForLonghand(longhand.Property, longhand.Value);
-      }
-
-      KRYS_NODISCARD CSSOMString SerialiseValue(Longhand longhand) const noexcept
-      {
-        return css::SerialiseLonghandValue(_serialisationContext, longhand.Property, longhand.Value);
-      }
-
       KRYS_NODISCARD size_t Length() const noexcept
       {
         return _shorthand.Size();
-      }
-
-      KRYS_NODISCARD Longhand GetLonghand(size_t index) const noexcept
-      {
-        return {LonghandProperty(index), LonghandValue(index)};
       }
 
       KRYS_NODISCARD PropertyId LonghandProperty(size_t index) const noexcept
@@ -165,9 +91,9 @@ namespace krys::web::css
         return _shorthand.Properties()[index];
       }
 
-      KRYS_NODISCARD Value &LonghandValue(size_t index) const noexcept
+      KRYS_NODISCARD const Property &GetLonghand(size_t index) const noexcept
       {
-        return *_longhandValues[index];
+        return _longhands[index];
       }
 
       KRYS_NODISCARD size_t LonghandIndex(size_t index, KRYS_MAYBE_UNUSED PropertyId longhand) const noexcept
@@ -176,19 +102,9 @@ namespace krys::web::css
         return index;
       }
 
-      KRYS_NODISCARD LonghandRange<LonghandIterator> Longhands() const noexcept
-      {
-        return {*this};
-      }
-
-      KRYS_NODISCARD LonghandRange<LonghandValueIterator> LonghandValues() const noexcept
-      {
-        return {*this};
-      }
-
       KRYS_NODISCARD ValueId LonghandValueId(size_t index) const noexcept
       {
-        return css::LonghandValueId(LonghandProperty(index), LonghandValue(index));
+        return GetLonghand(index).SerialisedValueId();
       }
 
       KRYS_NODISCARD bool IsLonghandValueId(size_t index, ValueId valueId) const noexcept
@@ -203,12 +119,12 @@ namespace krys::web::css
 
       KRYS_NODISCARD bool IsLonghandInitialValue(size_t index) const noexcept
       {
-        return IsInitialValue(GetLonghand(index));
+        return HasInitialValue(GetLonghand(index));
       }
 
       KRYS_NODISCARD CSSOMString SerialiseLonghandValue(size_t index) const noexcept
       {
-        return SerialiseValue(GetLonghand(index));
+        return GetLonghand(index).CssText(_serialisationContext);
       }
 
       KRYS_NODISCARD bool SubsequentLonghandsHaveInitialValues(size_t index) const noexcept;
@@ -277,9 +193,9 @@ namespace krys::web::css
 
       KRYS_NODISCARD Maybe<CSSOMString> SerialiseAnimationRange() const noexcept;
 
-      KRYS_NODISCARD CSSOMString
-        SerialiseSingleAnimationRange(const Value &value, css::computed::SingleAnimationRangeType type,
-                                      ValueId startValueId = ValueId::Invalid) const noexcept;
+      KRYS_NODISCARD CSSOMString SerialiseSingleAnimationRange(
+        const css::specified::SingleAnimationRange &range, css::computed::SingleAnimationRangeType type,
+        ValueId startValueId = ValueId::Invalid) const noexcept;
     };
 
     KRYS_NODISCARD CSSOMString NameString(ValueId valueId) noexcept
@@ -308,13 +224,13 @@ namespace krys::web::css
 
       for (auto i = 0uz; i < Length(); ++i)
       {
-        auto longhandValue = properties.PropertyValue(LonghandProperty(i));
-        if (!longhandValue)
+        auto longhand = properties.GetProperty(LonghandProperty(i));
+        if (!longhand)
         {
           _result = CSSOMString {};
           return true;
         }
-        _longhandValues[i] = longhandValue;
+        _longhands.push_back(krys::move(*longhand));
       }
 
       return false;
@@ -328,7 +244,7 @@ namespace krys::web::css
       Maybe<ValueId> specialKeyword;
       bool allSpecialKeywords = true;
       Maybe<bool> importance;
-      Maybe<const PendingSubstitutionValue *> firstValueFromShorthand;
+      Maybe<const PendingSubstitution *> firstValueFromShorthand;
       for (auto i = 0uz; i < Length(); ++i)
       {
         auto longhand = LonghandProperty(i);
@@ -339,7 +255,7 @@ namespace krys::web::css
           return true;
         }
 
-        auto property = properties.PropertyAt(*propertyIndex);
+        const auto &property = properties.PropertyAt(*propertyIndex);
 
         // Don't serialize if longhands have different importance.
         bool isImportant = property.IsImportant();
@@ -350,10 +266,8 @@ namespace krys::web::css
 
         importance = isImportant;
 
-        auto *value = property.Value();
-
         // Don't serialize if longhands have different CSS-wide keywords.
-        if (!IsGlobalKeyword(value->ValueId()) || value->IsImplicitInitialValue())
+        if (!property.IsGlobalKeyword() || property.IsImplicitInitial())
         {
           if (specialKeyword)
           {
@@ -369,7 +283,7 @@ namespace krys::web::css
             return true;
           }
 
-          auto keyword = value->ValueId();
+          auto keyword = property.ValueId();
           if (specialKeyword.value_or(keyword) != keyword)
           {
             return true;
@@ -380,13 +294,13 @@ namespace krys::web::css
         }
 
         // Don't serialize if any longhand was set to a variable.
-        if (Is<VariableReferenceValue>(*value))
+        if (property.TryVariableReference())
         {
           return true;
         }
 
         // Don't serialize if any longhand was set by a different shorthand.
-        auto *valueFromShorthand = DynamicDowncast<PendingSubstitutionValue>(*value);
+        const auto *valueFromShorthand = property.TryPendingSubstitution();
         if (valueFromShorthand && valueFromShorthand->ShorthandPropertyId() != _shorthand.Id())
         {
           return true;
@@ -409,7 +323,7 @@ namespace krys::web::css
 
         if (_shorthand.Id() != PropertyId::All)
         {
-          _longhandValues[i] = ShareRefPtr(const_cast<Value *>(value));
+          _longhands.push_back(property);
         }
       }
 
@@ -558,12 +472,12 @@ namespace krys::web::css
     {
       StringBuilder result;
       CSSOMStringView prefix = u8"";
-      for (auto longhand : Longhands())
+      for (const auto &longhand : _longhands)
       {
-        if (!IsInitialValue(longhand))
+        if (!HasInitialValue(longhand))
         {
           result.Append(std::exchange(prefix, u8" "));
-          result.Append(SerialiseValue(longhand));
+          result.Append(longhand.CssText(_serialisationContext));
         }
       }
 
@@ -631,7 +545,7 @@ namespace krys::web::css
     private:
       const PropertyShorthand &_shorthand;
       Array<bool, MaxShorthandLength> _skipSerialising {};
-      Array<RefPtr<const Value>, MaxShorthandLength> _values;
+      Array<Maybe<Property>, MaxShorthandLength> _values;
 
     public:
       explicit LayerValues(const PropertyShorthand &shorthand) noexcept : _shorthand(shorthand)
@@ -639,12 +553,11 @@ namespace krys::web::css
         krys_debug_assert(_shorthand.Size() <= MaxShorthandLength);
       }
 
-      void Set(size_t index, const Value *value, bool skipSerialising = false) noexcept
+      void Set(size_t index, const Property *value, bool skipSerialising = false) noexcept
       {
         krys_debug_assert(index < _shorthand.Size());
-        _skipSerialising[index] =
-          skipSerialising || !value || IsInitialValueForLonghand(_shorthand.Properties()[index], *value);
-        _values[index] = ShareRefPtr(value);
+        _skipSerialising[index] = skipSerialising || !value || HasInitialValue(*value);
+        _values[index] = value ? Maybe<Property> {*value} : null;
       }
 
       KRYS_NODISCARD bool &Skip(size_t index) noexcept
@@ -655,15 +568,15 @@ namespace krys::web::css
 
       KRYS_NODISCARD Maybe<ValueId> GetValueId(size_t index) const noexcept
       {
-        return LonghandValueId(_shorthand.Properties()[index], _values[index].get());
+        return _values[index] ? Maybe<ValueId> {_values[index]->SerialisedValueId()} : null;
       }
 
       KRYS_NODISCARD ValueId ValueIdIncludingCustomIdent(size_t index) const noexcept
       {
-        if (const auto *name =
-              DynamicDowncast<TypedValue<css::specified::SingleAnimationName>>(_values[index].get()))
+        using Names = CommaSeparatedList<css::specified::SingleAnimationName>;
+        if (const auto *names = _values[index] ? _values[index]->TryGet<Names>() : nullptr)
         {
-          if (const auto *identifier = std::get_if<CustomIdentifier>(&name->Get().Value))
+          if (const auto *identifier = std::get_if<CustomIdentifier>(&(*names)[0].Value))
           {
             return ValueIdFromName(identifier->Value.View());
           }
@@ -709,7 +622,7 @@ namespace krys::web::css
           builder.Append(separator);
           if (auto &value = _values[j])
           {
-            builder.Append(SerialiseLonghandValue(context, longhand, *value));
+            builder.Append(value->CssText(context));
           }
           else
           {
@@ -727,10 +640,10 @@ namespace krys::web::css
 
       // https://drafts.csswg.org/css-values-4/#linked-properties
 
-      SmallList<SmallList<Ref<Value>>, 4> longhandItems;
+      SmallList<SmallList<Property, 2uz>, 4> longhandItems;
       for (auto longhandIndex = 0uz; longhandIndex < Length(); ++longhandIndex)
       {
-        longhandItems.push_back(ListItems(LonghandValue(longhandIndex)));
+        longhandItems.push_back(GetLonghand(longhandIndex).Items());
       }
 
       // The first longhand, the base property, gives the number of items, and the others' are trimmed or
@@ -742,7 +655,7 @@ namespace krys::web::css
         for (auto longhandIndex = 0uz; longhandIndex < Length(); ++longhandIndex)
         {
           const auto &items = longhandItems[longhandIndex];
-          layerValues.Set(longhandIndex, items[listItemIndex % items.size()].get());
+          layerValues.Set(longhandIndex, &items[listItemIndex % items.size()]);
         }
 
         // The coordinating list base property must never be skipped.
@@ -756,10 +669,10 @@ namespace krys::web::css
     Maybe<CSSOMString> ShorthandSerialiser::SerialiseLayered() const noexcept
     {
       auto numLayers = 1uz;
-      SmallList<SmallList<Ref<Value>>, MaxShorthandLength> longhandItems;
-      for (auto &value : LonghandValues())
+      SmallList<SmallList<Property, 2uz>, MaxShorthandLength> longhandItems;
+      for (const auto &longhand : _longhands)
       {
-        longhandItems.push_back(ListItems(value));
+        longhandItems.push_back(longhand.Items());
         numLayers = std::max(longhandItems.back().size(), numLayers);
       }
 
@@ -774,11 +687,11 @@ namespace krys::web::css
           if (LonghandProperty(j) == PropertyId::BackgroundColor)
           {
             // The colour is only in the last layer.
-            layerValues.Set(j, items[0].get(), i != numLayers - 1);
+            layerValues.Set(j, &items[0], i != numLayers - 1);
           }
           else
           {
-            layerValues.Set(j, i < items.size() ? items[i].get() : nullptr);
+            layerValues.Set(j, i < items.size() ? &items[i] : nullptr);
           }
         }
 
@@ -1009,17 +922,16 @@ namespace krys::web::css
       bool omittedSlice = false;
       bool omittedWidth = false;
       CSSOMStringView separator = u8"";
-      for (auto longhand : Longhands())
+      for (const auto &longhand : _longhands)
       {
-        if (IsInitialValue(longhand))
+        if (HasInitialValue(longhand))
         {
-          if (longhand.Property == PropertyId::BorderImageSlice
-              || longhand.Property == PropertyId::MaskBorderSlice)
+          if (longhand.Id() == PropertyId::BorderImageSlice || longhand.Id() == PropertyId::MaskBorderSlice)
           {
             omittedSlice = true;
           }
-          else if (longhand.Property == PropertyId::BorderImageWidth
-                   || longhand.Property == PropertyId::MaskBorderWidth)
+          else if (longhand.Id() == PropertyId::BorderImageWidth
+                   || longhand.Id() == PropertyId::MaskBorderWidth)
           {
             omittedWidth = true;
           }
@@ -1028,24 +940,23 @@ namespace krys::web::css
         }
 
         if (omittedSlice
-            && (longhand.Property == PropertyId::BorderImageWidth
-                || longhand.Property == PropertyId::BorderImageOutset
-                || longhand.Property == PropertyId::MaskBorderWidth
-                || longhand.Property == PropertyId::MaskBorderOutset))
+            && (longhand.Id() == PropertyId::BorderImageWidth
+                || longhand.Id() == PropertyId::BorderImageOutset
+                || longhand.Id() == PropertyId::MaskBorderWidth
+                || longhand.Id() == PropertyId::MaskBorderOutset))
         {
           return null;
         }
 
-        CSSOMString valueText = SerialiseValue(longhand);
+        CSSOMString valueText = longhand.CssText(_serialisationContext);
 
         // Append separator and text.
-        if (longhand.Property == PropertyId::BorderImageWidth
-            || longhand.Property == PropertyId::MaskBorderWidth)
+        if (longhand.Id() == PropertyId::BorderImageWidth || longhand.Id() == PropertyId::MaskBorderWidth)
         {
           separator = u8" / ";
         }
-        else if (longhand.Property == PropertyId::BorderImageOutset
-                 || longhand.Property == PropertyId::MaskBorderOutset)
+        else if (longhand.Id() == PropertyId::BorderImageOutset
+                 || longhand.Id() == PropertyId::MaskBorderOutset)
         {
           separator = omittedWidth ? u8" / / " : u8" / ";
         }
@@ -1069,7 +980,7 @@ namespace krys::web::css
       using Corner = specified::BorderRadius::Corner;
       auto corner = [&](size_t i) -> const Corner &
       {
-        return Downcast<TypedValue<Corner>>(LonghandValue(i)).Get();
+        return GetLonghand(i).Get<Corner>();
       };
       // The longhands are top-left, top-right, bottom-right and bottom-left, as the axes' quads.
       auto &topLeft = corner(0uz);
@@ -1148,10 +1059,10 @@ namespace krys::web::css
       // string.
       Maybe<ValueId> specialKeyword;
       bool allSpecialKeywords = true;
-      for (auto &longhandValue : LonghandValues())
+      for (const auto &longhand : _longhands)
       {
-        auto keyword = longhandValue.ValueId();
-        if (!parse_property::IsSystemFontShorthand(keyword))
+        auto keyword = longhand.ValueId();
+        if (!longhand.IsSystemFont())
         {
           allSpecialKeywords = false;
         }
@@ -1199,9 +1110,9 @@ namespace krys::web::css
       auto widthKeyword = LonghandValueId(widthIndex);
       if (widthKeyword == ValueId::Invalid)
       {
-        auto width = SpecifiedFrom<css::specified::FontWidth>(LonghandValue(widthIndex));
+        const auto *width = GetLonghand(widthIndex).TryGet<css::specified::FontWidth>();
         const auto *percentage =
-          width ? std::get_if<css::specified::Percentage<NonNegative>>(&*width) : nullptr;
+          width ? std::get_if<css::specified::Percentage<NonNegative>>(width) : nullptr;
         auto raw = percentage ? percentage->GetRaw() : null;
         if (!raw)
         {
@@ -1288,21 +1199,18 @@ namespace krys::web::css
 
     Maybe<CSSOMString> ShorthandSerialiser::SerialiseFontVariant() const noexcept
     {
-      for (auto &value : LonghandValues())
+      if (std::ranges::any_of(_longhands, &Property::IsSystemFont))
       {
-        if (parse_property::IsSystemFontShorthand(value.ValueId()))
-        {
-          return null;
-        }
+        return null;
       }
 
       if (IsLonghandValueNone(LonghandIndex(0, PropertyId::FontVariantLigatures)))
       {
-        for (auto longhand : Longhands())
+        for (const auto &longhand : _longhands)
         {
           // font-variant cannot represent "font-variant-ligatures: none" along with any other non-normal
           // longhands.
-          if (longhand.Property != PropertyId::FontVariantLigatures && !IsInitialValue(longhand))
+          if (longhand.Id() != PropertyId::FontVariantLigatures && !HasInitialValue(longhand))
           {
             return null;
           }
@@ -1313,25 +1221,21 @@ namespace krys::web::css
     }
 
     /// @brief Whether @p value, a `grid-auto-columns` or `grid-auto-rows`, is `auto`.
-    KRYS_NODISCARD bool IsGridAutoTracksAuto(const Value &value) noexcept
+    KRYS_NODISCARD bool IsGridAutoTracksAuto(const Property &value) noexcept
     {
-      const auto *sizes = DynamicDowncast<TypedValue<css::specified::GridTrackSizes>>(value);
-      if (!sizes)
-      {
-        return value.ValueId() == ValueId::Auto;
-      }
-      return sizes->Get().size() == 1uz && css::SpecifiedKeyword(*sizes->Get().begin()) == ValueId::Auto;
+      const auto *sizes = value.TryGet<css::specified::GridTrackSizes>();
+      return sizes && sizes->size() == 1uz && css::SpecifiedKeyword(*sizes->begin()) == ValueId::Auto;
     }
 
     /// @brief @p autoFlow's direction and density, or null for `normal`.
     KRYS_NODISCARD const css::specified::GridAutoFlowKeywords *
-      GridAutoFlowKeywordsOf(const Value &autoFlow) noexcept
+      GridAutoFlowKeywordsOf(const Property &autoFlow) noexcept
     {
-      const auto *typed = DynamicDowncast<TypedValue<css::specified::GridAutoFlow>>(autoFlow);
-      return typed ? std::get_if<css::specified::GridAutoFlowKeywords>(&typed->Get().Value) : nullptr;
+      const auto *flow = autoFlow.TryGet<css::specified::GridAutoFlow>();
+      return flow ? std::get_if<css::specified::GridAutoFlowKeywords>(&flow->Value) : nullptr;
     }
 
-    KRYS_NODISCARD bool GridAutoFlowContains(const Value &autoFlow, ValueId id) noexcept
+    KRYS_NODISCARD bool GridAutoFlowContains(const Property &autoFlow, ValueId id) noexcept
     {
       const auto *flow = GridAutoFlowKeywordsOf(autoFlow);
       if (!flow)
@@ -1349,7 +1253,7 @@ namespace krys::web::css
     }
 
     /// @brief Whether @p autoFlow is `row` alone.
-    KRYS_NODISCARD bool IsGridAutoFlowRow(const Value &autoFlow) noexcept
+    KRYS_NODISCARD bool IsGridAutoFlowRow(const Property &autoFlow) noexcept
     {
       return GridAutoFlowContains(autoFlow, ValueId::Row) && !GridAutoFlowContains(autoFlow, ValueId::Dense);
     }
@@ -1365,9 +1269,9 @@ namespace krys::web::css
       auto autoRowsIndex = LonghandIndex(4, PropertyId::GridAutoRows);
       auto autoColumnsIndex = LonghandIndex(5, PropertyId::GridAutoColumns);
 
-      auto &autoColumns = LonghandValue(autoColumnsIndex);
-      auto &autoRows = LonghandValue(autoRowsIndex);
-      auto &autoFlow = LonghandValue(autoFlowIndex);
+      auto &autoColumns = GetLonghand(autoColumnsIndex);
+      auto &autoRows = GetLonghand(autoRowsIndex);
+      auto &autoFlow = GetLonghand(autoFlowIndex);
 
       if (IsGridAutoTracksAuto(autoColumns) && IsGridAutoTracksAuto(autoRows) && IsGridAutoFlowRow(autoFlow))
       {
@@ -1379,8 +1283,8 @@ namespace krys::web::css
         return null;
       }
 
-      auto &rows = LonghandValue(rowsIndex);
-      auto &columns = LonghandValue(columnsIndex);
+      auto &rows = GetLonghand(rowsIndex);
+      auto &columns = GetLonghand(columnsIndex);
 
       bool autoFlowContainsDense = GridAutoFlowContains(autoFlow, ValueId::Dense);
       CSSOMStringView dense = autoFlowContainsDense ? u8" dense" : u8"";
@@ -1427,11 +1331,11 @@ namespace krys::web::css
       return krys::move(result).ToString();
     }
 
-    KRYS_NODISCARD bool CanOmitTrailingGridAreaValue(const Value &value, const Value &trailing,
+    KRYS_NODISCARD bool CanOmitTrailingGridAreaValue(const Property &value, const Property &trailing,
                                                      const SerialisationContext &context) noexcept
     {
-      const auto *line = DynamicDowncast<TypedValue<css::specified::GridLine>>(value);
-      if (line && krys::HoldsAlternative<CustomIdentifier>(line->Get()))
+      const auto *line = value.TryGet<css::specified::GridLine>();
+      if (line && krys::HoldsAlternative<CustomIdentifier>(*line))
       {
         return value.CssText(context) == trailing.CssText(context);
       }
@@ -1443,13 +1347,13 @@ namespace krys::web::css
     {
       krys_debug_assert(Length() == 4);
       auto longhandsToSerialise = 4uz;
-      if (CanOmitTrailingGridAreaValue(LonghandValue(1), LonghandValue(3), _serialisationContext))
+      if (CanOmitTrailingGridAreaValue(GetLonghand(1), GetLonghand(3), _serialisationContext))
       {
         --longhandsToSerialise;
-        if (CanOmitTrailingGridAreaValue(LonghandValue(0), LonghandValue(2), _serialisationContext))
+        if (CanOmitTrailingGridAreaValue(GetLonghand(0), GetLonghand(2), _serialisationContext))
         {
           --longhandsToSerialise;
-          if (CanOmitTrailingGridAreaValue(LonghandValue(0), LonghandValue(1), _serialisationContext))
+          if (CanOmitTrailingGridAreaValue(GetLonghand(0), GetLonghand(1), _serialisationContext))
           {
             --longhandsToSerialise;
           }
@@ -1463,8 +1367,7 @@ namespace krys::web::css
     {
       krys_debug_assert(Length() == 2);
       return SerialiseLonghands(
-        CanOmitTrailingGridAreaValue(LonghandValue(0), LonghandValue(1), _serialisationContext) ? 1 : 2,
-        u8" / ");
+        CanOmitTrailingGridAreaValue(GetLonghand(0), GetLonghand(1), _serialisationContext) ? 1 : 2, u8" / ");
     }
 
     Maybe<CSSOMString> ShorthandSerialiser::SerialiseGridTemplate() const noexcept
@@ -1475,9 +1378,8 @@ namespace krys::web::css
       auto columnsIndex = LonghandIndex(1, PropertyId::GridTemplateColumns);
       auto areasIndex = LonghandIndex(2, PropertyId::GridTemplateAreas);
 
-      auto *areasValue =
-        DynamicDowncast<TypedValue<css::specified::GridTemplateAreas>>(LonghandValue(areasIndex));
-      if (!areasValue || areasValue->Get().IsNone())
+      const auto *areas = GetLonghand(areasIndex).TryGet<css::specified::GridTemplateAreas>();
+      if (!areas || areas->IsNone())
       {
         if (IsLonghandValueNone(rowsIndex) && IsLonghandValueNone(columnsIndex))
         {
@@ -1492,9 +1394,8 @@ namespace krys::web::css
       // sizes and lines' names, not repeat() or subgrid.
       auto explicitTracksOf = [&](size_t index) -> const css::specified::GridTrackList *
       {
-        const auto *typed =
-          DynamicDowncast<TypedValue<css::specified::GridTemplateList>>(LonghandValue(index));
-        const auto *tracks = typed ? std::get_if<css::specified::GridTrackList>(&typed->Get()) : nullptr;
+        const auto *list = GetLonghand(index).TryGet<css::specified::GridTemplateList>();
+        const auto *tracks = list ? std::get_if<css::specified::GridTrackList>(list) : nullptr;
         bool isExplicit = tracks
                           && std::ranges::none_of(
                             *tracks, [](const css::specified::GridTrackListItem &item)
@@ -1524,7 +1425,7 @@ namespace krys::web::css
         }
 
         result.Append(u8'"');
-        result.Append(areasValue->Get().StringForRow(row));
+        result.Append(areas->StringForRow(row));
         result.Append(u8'"');
         if (css::SpecifiedKeyword(item) != ValueId::Auto)
         {
@@ -1662,7 +1563,7 @@ namespace krys::web::css
     CSSOMString ShorthandSerialiser::SerialiseTextBox() const noexcept
     {
       auto textBoxTrim = LonghandValueId(0);
-      auto &textBoxEdge = LonghandValue(LonghandIndex(1, PropertyId::TextBoxEdge));
+      auto &textBoxEdge = GetLonghand(LonghandIndex(1, PropertyId::TextBoxEdge));
       bool textBoxEdgeIsAuto = textBoxEdge.ValueId() == ValueId::Auto;
 
       if (textBoxTrim == ValueId::None && textBoxEdgeIsAuto)
@@ -1701,12 +1602,12 @@ namespace krys::web::css
       return NameString(mode) + u8' ' + NameString(style);
     }
 
-    CSSOMString ShorthandSerialiser::SerialiseSingleAnimationRange(
-      const Value &value, css::computed::SingleAnimationRangeType type, ValueId startValueId) const noexcept
+    CSSOMString
+      ShorthandSerialiser::SerialiseSingleAnimationRange(const css::specified::SingleAnimationRange &range,
+                                                         css::computed::SingleAnimationRangeType type,
+                                                         ValueId startValueId) const noexcept
     {
       using css::specified::NamedAnimationRange;
-      using css::specified::SingleAnimationRange;
-      const auto &range = Downcast<TypedValue<SingleAnimationRange>>(value).Get();
       bool isStartValue = type == css::computed::SingleAnimationRangeType::Start;
       bool isSameNameAsStart = range.NameKeyword() == startValueId;
       if (const auto *named = std::get_if<NamedAnimationRange>(&range.Value))
@@ -1726,12 +1627,12 @@ namespace krys::web::css
         {
           return NameString(range.NameKeyword());
         }
-        return value.CssText(_serialisationContext);
+        return css::Serialise(_serialisationContext, range);
       }
 
       if (std::holds_alternative<css::specified::LengthPercentage<>>(range.Value))
       {
-        return value.CssText(_serialisationContext);
+        return css::Serialise(_serialisationContext, range);
       }
 
       // normal
@@ -1744,8 +1645,9 @@ namespace krys::web::css
 
     Maybe<CSSOMString> ShorthandSerialiser::SerialiseAnimationRange() const noexcept
     {
-      auto starts = ListItems(LonghandValue(0));
-      auto ends = ListItems(LonghandValue(1));
+      using Ranges = CommaSeparatedList<css::specified::SingleAnimationRange>;
+      const auto &starts = GetLonghand(0).Get<Ranges>();
+      const auto &ends = GetLonghand(1).Get<Ranges>();
       // Lists of different lengths can't be represented by the shorthand.
       if (starts.size() != ends.size())
       {
@@ -1759,12 +1661,11 @@ namespace krys::web::css
         {
           result.Append(u8", ");
         }
-        auto startId =
-          Downcast<TypedValue<css::specified::SingleAnimationRange>>(*starts[i]).Get().NameKeyword();
+        auto startId = starts[i].NameKeyword();
         result.Append(
-          SerialiseSingleAnimationRange(*starts[i], css::computed::SingleAnimationRangeType::Start));
+          SerialiseSingleAnimationRange(starts[i], css::computed::SingleAnimationRangeType::Start));
         auto end =
-          SerialiseSingleAnimationRange(*ends[i], css::computed::SingleAnimationRangeType::End, startId);
+          SerialiseSingleAnimationRange(ends[i], css::computed::SingleAnimationRangeType::End, startId);
         if (!end.empty())
         {
           result.Append(u8' ', end);

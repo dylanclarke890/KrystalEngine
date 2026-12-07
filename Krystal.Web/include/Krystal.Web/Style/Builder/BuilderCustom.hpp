@@ -840,7 +840,7 @@ namespace krys::web::style
     return copy;
   }
 
-  // Note that we assume the CSS parser only allows valid css::Value types.
+  // Note that we assume the CSS parser only allows valid values.
   class BuilderCustom
   {
   public:

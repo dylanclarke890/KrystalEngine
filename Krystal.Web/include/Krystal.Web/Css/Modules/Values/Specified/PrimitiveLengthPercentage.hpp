@@ -3,7 +3,7 @@
 #include "Krystal.Web/Css/Modules/Values/Range.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumericOrKeyword.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
 namespace krys::web::css::specified
@@ -20,9 +20,9 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   // Instantiated in PrimitiveLengthPercentage.cpp.
-  extern template class TypedValue<specified::PrimitiveLengthPercentage<All>>;
-  extern template class TypedValue<specified::PrimitiveLengthPercentage<NonNegative>>;
-  extern template class TypedValue<specified::PrimitiveLengthPercentage<NonNegativeUnzoomed>>;
-  extern template class TypedValue<specified::PrimitiveLengthPercentageOrAuto<AllUnzoomed>>;
-  extern template class TypedValue<specified::PrimitiveLengthPercentageOrAuto<NonNegative>>;
+  extern template struct SpecifiedType<specified::PrimitiveLengthPercentage<All>>;
+  extern template struct SpecifiedType<specified::PrimitiveLengthPercentage<NonNegative>>;
+  extern template struct SpecifiedType<specified::PrimitiveLengthPercentage<NonNegativeUnzoomed>>;
+  extern template struct SpecifiedType<specified::PrimitiveLengthPercentageOrAuto<AllUnzoomed>>;
+  extern template struct SpecifiedType<specified::PrimitiveLengthPercentageOrAuto<NonNegative>>;
 }

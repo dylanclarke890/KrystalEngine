@@ -217,60 +217,67 @@ namespace krys::web::css::parse_property
   bool ConsumeAnimationShorthand(TokenRange &tokens, PropertyParserState &state,
                                  const PropertyShorthand &shorthand, PropertyParserResult &result) noexcept
   {
-    auto ConsumeAnimationValueForShorthand = [&](PropertyId property) -> RefPtr<Value>
+    auto ConsumeAnimationValueForShorthand = [&](PropertyId property) -> Maybe<Property>
     {
       switch (property)
       {
         case PropertyId::AnimationDelay:
         {
-          return ToValue(ConsumeSpecified<css::specified::Time<>>(tokens, state));
+          return CreateItemProperty(property, ConsumeSpecified<css::specified::Time<>>(tokens, state));
         }
         case PropertyId::AnimationDirection:
         {
-          return ToValue(ConsumeSpecified<css::specified::SingleAnimationDirection>(tokens, state));
+          return CreateItemProperty(
+            property, ConsumeSpecified<css::specified::SingleAnimationDirection>(tokens, state));
         }
         case PropertyId::AnimationDuration:
         {
-          return ToValue(ConsumeSpecified<css::specified::SingleAnimationDuration>(tokens, state));
+          return CreateItemProperty(property,
+                                    ConsumeSpecified<css::specified::SingleAnimationDuration>(tokens, state));
         }
         case PropertyId::AnimationFillMode:
         {
-          return ToValue(ConsumeSpecified<css::specified::SingleAnimationFillMode>(tokens, state));
+          return CreateItemProperty(property,
+                                    ConsumeSpecified<css::specified::SingleAnimationFillMode>(tokens, state));
         }
         case PropertyId::AnimationIterationCount:
         {
-          return ToValue(ConsumeSpecified<css::specified::SingleAnimationIterationCount>(tokens, state));
+          return CreateItemProperty(
+            property, ConsumeSpecified<css::specified::SingleAnimationIterationCount>(tokens, state));
         }
         case PropertyId::AnimationName:
         {
-          return ToValue(ConsumeSingleAnimationName(tokens, state));
+          return CreateItemProperty(property, ConsumeSingleAnimationName(tokens, state));
         }
         case PropertyId::AnimationPlayState:
         {
-          return ToValue(ConsumeSpecified<css::specified::SingleAnimationPlayState>(tokens, state));
+          return CreateItemProperty(
+            property, ConsumeSpecified<css::specified::SingleAnimationPlayState>(tokens, state));
         }
         case PropertyId::AnimationComposition:
         {
-          return ToValue(ConsumeSpecified<css::specified::SingleAnimationComposition>(tokens, state));
+          return CreateItemProperty(
+            property, ConsumeSpecified<css::specified::SingleAnimationComposition>(tokens, state));
         }
         case PropertyId::AnimationTimeline:
         case PropertyId::AnimationRangeStart:
         case PropertyId::AnimationRangeEnd:
         {
-          return nullptr; // reset-only longhands
+          return null; // reset-only longhands
         }
         case PropertyId::AnimationTimingFunction:
         {
-          return ToValue(ConsumeEasingFunction(tokens, state));
+          return CreateItemProperty(property, ConsumeEasingFunction(tokens, state));
         }
         case PropertyId::TransitionBehavior:
         {
-          return ToValue(ConsumeSpecified<css::specified::TransitionBehavior>(tokens, state));
+          return CreateItemProperty(property,
+                                    ConsumeSpecified<css::specified::TransitionBehavior>(tokens, state));
         }
         default:
         {
           krys_debug_assert(false);
-          return nullptr;
+          return null;
         }
       }
     };
@@ -280,7 +287,7 @@ namespace krys::web::css::parse_property
     krys_debug_assert(longhandCount <= maxLonghandCount);
 
     auto shorthandProperties = shorthand.Properties();
-    Array<SmallList<Ref<Value>>, maxLonghandCount> longhands;
+    Array<Maybe<Property>, maxLonghandCount> longhands;
 
     auto IsResetOnlyLonghand = [](PropertyId longhand)
     {
@@ -316,7 +323,7 @@ namespace krys::web::css::parse_property
           {
             parsedLonghand[i] = true;
             foundProperty = true;
-            longhands[i].push_back(ShareRef(*value));
+            AppendItems(longhands[i], krys::move(*value));
             break;
           }
         }
@@ -331,7 +338,7 @@ namespace krys::web::css::parse_property
       {
         if (!parsedLonghand[i] && !IsResetOnlyLonghand(shorthandProperties[i]))
         {
-          longhands[i].push_back(InitialListItem(shorthandProperties[i]));
+          AppendItems(longhands[i], CreateInitialItemProperty(shorthandProperties[i]));
         }
 
         parsedLonghand[i] = false;
@@ -340,16 +347,8 @@ namespace krys::web::css::parse_property
 
     for (size_t i = 0uz; i < longhandCount; ++i)
     {
-      auto &list = longhands[i];
-      if (list.empty()) // reset-only property
-      {
-        result.AddPropertyForCurrentShorthand(state, shorthandProperties[i], nullptr);
-      }
-      else
-      {
-        result.AddPropertyForCurrentShorthand(state, shorthandProperties[i],
-                                              TypedValueBase::CreateList(list));
-      }
+      // A reset-only longhand has no items, and gets its initial value.
+      result.AddPropertyForCurrentShorthand(state, shorthandProperties[i], krys::move(longhands[i]));
     }
 
     return tokens.IsAtEnd();

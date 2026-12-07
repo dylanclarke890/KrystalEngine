@@ -3,7 +3,6 @@
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web::css::tests
@@ -126,18 +125,9 @@ namespace krys::web::css::tests
           == u8"top 1em");
   }
 
-  TEST_CASE("Position(dependencies and visitation)", "[CSS][Primitives][Position]")
+  TEST_CASE("Position(dependencies)", "[CSS][Primitives][Position]")
   {
     auto position = TwoComponent({css::specified::LengthPercentage<> {1_css_em}}, {keywords::Center {}});
     CHECK(CollectComputedStyleDependencies(position).Properties == List<PropertyId> {PropertyId::FontSize});
-
-    size_t visited = 0;
-    Func<IterationStatus(Value &)> visitor = [&](Value &)
-    {
-      ++visited;
-      return IterationStatus::Continue;
-    };
-    CHECK(VisitValueChildren(visitor, position) == IterationStatus::Continue);
-    CHECK(visited == 0);
   }
 }

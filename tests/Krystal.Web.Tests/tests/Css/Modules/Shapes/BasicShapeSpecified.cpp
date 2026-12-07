@@ -4,7 +4,6 @@
 #include "Krystal.Web/Css/Modules/Shapes/Specified/BasicShape.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web::css::tests
@@ -185,7 +184,7 @@ namespace krys::web::css::tests
           != css::specified::Inset {.Insets = {LP {10_css_px}}, .Radii = Radii(NLP {1_css_px})});
   }
 
-  TEST_CASE("BasicShape(Dependencies and visitation)", "[CSS][Shapes][BasicShape]")
+  TEST_CASE("BasicShape(Dependencies)", "[CSS][Shapes][BasicShape]")
   {
     CHECK(CollectComputedStyleDependencies(css::specified::BasicShape {css::specified::CircleFunction {
                                              css::specified::Circle {.Radius = NLP {1_css_px}}}})
@@ -200,17 +199,5 @@ namespace krys::web::css::tests
                                                                    .Radii = Radii(NLP {1_css_em})}}})
             .Properties
           == List<PropertyId> {PropertyId::FontSize});
-
-    size_t visited = 0;
-    Func<IterationStatus(Value &)> visitor = [&](Value &)
-    {
-      ++visited;
-      return IterationStatus::Continue;
-    };
-    CHECK(
-      VisitValueChildren(visitor, css::specified::BasicShape {css::specified::PolygonFunction {
-                                    css::specified::Polygon {.Vertices = {{LP {0_css_px}, LP {0_css_px}}}}}})
-      == IterationStatus::Continue);
-    CHECK(visited == 0);
   }
 }

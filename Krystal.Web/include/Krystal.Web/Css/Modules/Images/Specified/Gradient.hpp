@@ -298,17 +298,6 @@ namespace krys::web::css
   };
 
   template <>
-  struct ValueChildrenVisitor<specified::GradientColorInterpolationMethod>
-  {
-    KRYS_NODISCARD constexpr IterationStatus
-      operator()(KRYS_NOESCAPE const Func<IterationStatus(Value &)> &,
-                 const specified::GradientColorInterpolationMethod &) noexcept
-    {
-      return IterationStatus::Continue;
-    }
-  };
-
-  template <>
   struct Serialiser<specified::GradientAngularColorStop>
   {
     void operator()(StringBuilder &builder, const SerialisationContext &context,

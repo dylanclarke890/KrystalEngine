@@ -4,7 +4,6 @@
 #include "Krystal.Web/Css/Modules/Borders/Specified/BoxShadowProperty.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web::css::tests
@@ -76,7 +75,7 @@ namespace krys::web::css::tests
           != css::specified::BoxShadowProperty {css::specified::BoxShadowProperty::List {Full()}});
   }
 
-  TEST_CASE("BoxShadow(Dependencies and visitation)", "[CSS][Borders][BoxShadow]")
+  TEST_CASE("BoxShadow(Dependencies)", "[CSS][Borders][BoxShadow]")
   {
     CHECK(CollectComputedStyleDependencies(Full()).Properties.empty());
     CHECK(CollectComputedStyleDependencies(css::specified::BoxShadowProperty {keywords::None {}})
@@ -88,18 +87,5 @@ namespace krys::web::css::tests
               css::specified::BoxShadowProperty::List {Full(), Offset(L {1_css_px}, L {2_css_em})}})
             .Properties
           == List<PropertyId> {PropertyId::FontSize});
-
-    size_t visited = 0;
-    Func<IterationStatus(Value &)> visitor = [&](Value &)
-    {
-      ++visited;
-      return IterationStatus::Continue;
-    };
-
-    // Raw lengths and keyword colours have no child values.
-    CHECK(VisitValueChildren(
-            visitor, css::specified::BoxShadowProperty {css::specified::BoxShadowProperty::List {Full()}})
-          == IterationStatus::Continue);
-    CHECK(visited == 0);
   }
 }

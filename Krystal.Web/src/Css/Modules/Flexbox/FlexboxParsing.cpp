@@ -69,20 +69,16 @@ namespace krys::web::css::parse_property
     using BasisLength = css::specified::LengthPercentage<NonNegativeUnzoomed>;
 
     using Factor = css::specified::NonNegativeNumber;
-    auto createFactor = [](double factor)
-    {
-      return TypedValue<Factor>::Create(Factor {factor});
-    };
 
-    RefPtr<Value> flexGrow;
-    RefPtr<Value> flexShrink;
-    RefPtr<Value> flexBasis;
+    Maybe<Factor> flexGrow;
+    Maybe<Factor> flexShrink;
+    Maybe<FlexBasis> flexBasis;
 
     if (tokens.Peek().ValueId() == ValueId::None)
     {
-      flexGrow = createFactor(0);
-      flexShrink = createFactor(0);
-      flexBasis = TypedValue<FlexBasis>::Create(FlexBasis {keywords::Auto {}});
+      flexGrow = Factor {0.0};
+      flexShrink = Factor {0.0};
+      flexBasis = FlexBasis {keywords::Auto {}};
 
       tokens.Discard();
       tokens.DiscardWhitespace();
@@ -96,16 +92,16 @@ namespace krys::web::css::parse_property
         {
           if (!flexGrow)
           {
-            flexGrow = TypedValue<Factor>::Create(krys::move(*number));
+            flexGrow = krys::move(*number);
           }
           else if (!flexShrink)
           {
-            flexShrink = TypedValue<Factor>::Create(krys::move(*number));
+            flexShrink = krys::move(*number);
           }
           else if (number->IsKnownZero()) // flex only allows a basis of 0 (sans units) if flex-grow and
                                           // flex-shrink values have already been set.
           {
-            flexBasis = TypedValue<FlexBasis>::Create(FlexBasis {BasisLength {0_css_px}});
+            flexBasis = FlexBasis {BasisLength {0_css_px}};
           }
           else
           {
@@ -114,7 +110,7 @@ namespace krys::web::css::parse_property
         }
         else if (!flexBasis)
         {
-          flexBasis = ToValue(ConsumeFlexBasis(tokens, state));
+          flexBasis = ConsumeFlexBasis(tokens, state);
 
           if (index == 2uz && !tokens.IsAtEnd())
           {
@@ -129,12 +125,12 @@ namespace krys::web::css::parse_property
 
       if (!flexGrow)
       {
-        flexGrow = createFactor(1);
+        flexGrow = Factor {1.0};
       }
 
       if (!flexShrink)
       {
-        flexShrink = createFactor(1);
+        flexShrink = Factor {1.0};
       }
 
       // FIXME: Using % here is a hack to work around intrinsic sizing implementation being
@@ -143,7 +139,7 @@ namespace krys::web::css::parse_property
       // scenarios.
       if (!flexBasis)
       {
-        flexBasis = TypedValue<FlexBasis>::Create(FlexBasis {BasisLength {0_css_percentage}});
+        flexBasis = FlexBasis {BasisLength {0_css_percentage}};
       }
     }
 

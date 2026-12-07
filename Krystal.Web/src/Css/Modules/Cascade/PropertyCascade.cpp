@@ -27,9 +27,9 @@
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StylePropertiesInlines.hpp"
 #include "Krystal.Web/Css/Modules/Pseudo/PropertyAllowlist.hpp"
+#include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include <algorithm>
 
 namespace krys::web::style
@@ -119,7 +119,7 @@ namespace krys::web::style
   }
 
   void PropertyCascade::SetPropertyInternal(Property &property, css::PropertyId id,
-                                            const css::Value &cssValue,
+                                            const css::Property &declaration,
                                             const MatchedProperties &matchedProperties,
                                             Origin origin) noexcept
   {
@@ -128,10 +128,10 @@ namespace krys::web::style
     property.StyleScopeOrdinal = matchedProperties.StyleScopeOrdinal;
     property.CascadeLayerPriority = matchedProperties.CascadeLayerPriority;
     property.FromStyleAttribute = matchedProperties.FromStyleAttribute;
-    property.CssValue = &cssValue;
+    property.Declaration = &declaration;
   }
 
-  void PropertyCascade::Set(css::PropertyId id, const css::Value &cssValue,
+  void PropertyCascade::Set(css::PropertyId id, const css::Property &declaration,
                             const MatchedProperties &matchedProperties, Origin origin) noexcept
   {
     krys_debug_assert(!css::IsInLogicalPropertyGroup(id));
@@ -141,9 +141,9 @@ namespace krys::web::style
     if (id == css::PropertyId::Custom)
     {
       _propertyIsPresent.set(ToUnderlying(id));
-      const auto &customValue = Downcast<css::CustomPropertyValue>(cssValue);
-      auto [iterator, isNewEntry] = _customProperties.try_emplace(customValue.Name());
-      SetPropertyInternal(iterator->second, id, cssValue, matchedProperties, origin);
+      auto [iterator, isNewEntry] =
+        _customProperties.try_emplace(declaration.Get<css::specified::CustomProperty>().Name);
+      SetPropertyInternal(iterator->second, id, declaration, matchedProperties, origin);
       return;
     }
 
@@ -151,12 +151,12 @@ namespace krys::web::style
     if (!_propertyIsPresent.test(ToUnderlying(id)))
     {
       _propertyIsPresent.set(ToUnderlying(id));
-      property.CssValue = {};
+      property.Declaration = nullptr;
     }
-    SetPropertyInternal(property, id, cssValue, matchedProperties, origin);
+    SetPropertyInternal(property, id, declaration, matchedProperties, origin);
   }
 
-  void PropertyCascade::SetLogicalGroupProperty(css::PropertyId id, const css::Value &cssValue,
+  void PropertyCascade::SetLogicalGroupProperty(css::PropertyId id, const css::Property &declaration,
                                                 const MatchedProperties &matchedProperties,
                                                 Origin origin) noexcept
   {
@@ -166,30 +166,31 @@ namespace krys::web::style
     auto &property = _properties[ToUnderlying(id)];
     if (!HasLogicalGroupProperty(id))
     {
-      property.CssValue = {};
+      property.Declaration = nullptr;
       _lowestSeenLogicalGroupProperty = std::min(_lowestSeenLogicalGroupProperty, id);
       _highestSeenLogicalGroupProperty = std::max(_highestSeenLogicalGroupProperty, id);
     }
     SetLogicalGroupPropertyIndex(id, ++_lastIndexForLogicalGroup);
-    SetPropertyInternal(property, id, cssValue, matchedProperties, origin);
+    SetPropertyInternal(property, id, declaration, matchedProperties, origin);
   }
 
-  bool PropertyCascade::HasProperty(css::PropertyId propertyId, const css::Value &value) const noexcept
+  bool PropertyCascade::HasProperty(css::PropertyId propertyId,
+                                    const css::Property &declaration) const noexcept
   {
     if (propertyId == css::PropertyId::Custom)
     {
-      return HasCustomProperty(Downcast<css::CustomPropertyValue>(value).Name());
+      return HasCustomProperty(declaration.Get<css::specified::CustomProperty>().Name);
     }
     return propertyId < css::FirstLogicalGroupProperty ? HasNormalProperty(propertyId)
                                                        : HasLogicalGroupProperty(propertyId);
   }
 
   bool PropertyCascade::MayOverrideExistingProperty(css::PropertyId propertyId,
-                                                    const css::Value &value) const noexcept
+                                                    const css::Property &declaration) const noexcept
   {
     if (propertyId == css::PropertyId::Custom)
     {
-      return HasCustomProperty(Downcast<css::CustomPropertyValue>(value).Name());
+      return HasCustomProperty(declaration.Get<css::specified::CustomProperty>().Name);
     }
     if (propertyId < css::FirstLogicalGroupProperty)
     {
@@ -266,7 +267,7 @@ namespace krys::web::style
     auto propertyAllowlist = matchedProperties.AllowlistType;
     bool hasImportantProperties = false;
 
-    for (auto current : *matchedProperties.Properties)
+    for (const auto &current : *matchedProperties.Properties)
     {
       if (current.IsImportant())
       {
@@ -318,7 +319,7 @@ namespace krys::web::style
         }
 
         // If we have applied this property for some reason already we must apply anything that overrides it.
-        if (MayOverrideExistingProperty(propertyId, *current.Value()))
+        if (MayOverrideExistingProperty(propertyId, current))
         {
           return true;
         }
@@ -339,7 +340,7 @@ namespace krys::web::style
           return true;
         }
         if (_includedProperties.Types.contains(PropertyType::ExplicitlyInherited)
-            && current.Value()->ValueId() == css::ValueId::Inherit)
+            && current.ValueId() == css::ValueId::Inherit)
         {
           return true;
         }
@@ -358,30 +359,29 @@ namespace krys::web::style
 
       if (propertyId < css::FirstLogicalGroupProperty)
       {
-        Set(propertyId, *current.Value(), matchedProperties, origin);
+        Set(propertyId, current, matchedProperties, origin);
       }
       else
       {
-        SetLogicalGroupProperty(propertyId, *current.Value(), matchedProperties, origin);
+        SetLogicalGroupProperty(propertyId, current, matchedProperties, origin);
       }
     }
 
     return hasImportantProperties;
   }
 
-  bool PropertyCascade::ShouldApplyAfterAnimation(
-    const css::StyleProperties::PropertyReference &property) noexcept
+  bool PropertyCascade::ShouldApplyAfterAnimation(const css::Property &property) noexcept
   {
     krys_debug_assert(_animationLayer);
 
     auto id = property.Id();
-    auto *customProperty = DynamicDowncast<css::CustomPropertyValue>(*property.Value());
+    const auto *customProperty = property.TryGet<css::specified::CustomProperty>();
 
     auto isAnimatedProperty = [&]
     {
       if (customProperty)
       {
-        return _animationLayer->Properties.contains(customProperty->Name());
+        return _animationLayer->Properties.contains(customProperty->Name);
       }
       return _animationLayer->Properties.contains(id);
     }();
@@ -393,7 +393,7 @@ namespace krys::web::style
       if (_animationLayer->TransitioningProperties)
       {
         auto &transitioning = *_animationLayer->TransitioningProperties;
-        if (customProperty ? transitioning.contains(customProperty->Name()) : transitioning.contains(id))
+        if (customProperty ? transitioning.contains(customProperty->Name) : transitioning.contains(id))
         {
           return false;
         }
@@ -413,7 +413,7 @@ namespace krys::web::style
       {
         return true;
       }
-      if (property.Value()->HasVariableReferences())
+      if (property.HasVariableReferences())
       {
         return true;
       }
@@ -422,7 +422,8 @@ namespace krys::web::style
     // Check for 'em' units and similar property dependencies.
     if (_animationLayer->HasFontSize || _animationLayer->HasLineHeight)
     {
-      auto dependencies = property.Value()->ComputedStyleDependencies();
+      css::ComputedStyleDependencies dependencies;
+      property.CollectComputedStyleDependencies(dependencies);
       if (_animationLayer->HasFontSize
           && std::ranges::contains(dependencies.Properties, css::PropertyId::FontSize))
       {

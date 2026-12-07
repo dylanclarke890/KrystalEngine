@@ -28,7 +28,7 @@
 #include "Krystal.Web/Css/Modules/Masking/Specified/ClipPath.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/Url.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 
 namespace krys::web::style
 {

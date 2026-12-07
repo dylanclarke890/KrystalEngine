@@ -6,9 +6,9 @@
 #include "Krystal.Web/Css/Modules/CSSOM/StylePropertiesInlines.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
+#include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableParser.hpp"
 #include "Krystal.Web/Css/Rules/RuleType.hpp"
-#include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include <string>
 
@@ -57,7 +57,7 @@ namespace krys::web::css::tests
       auto customValue = VariableParser::ParseDeclarationValue(CSSOMStringAtom(CSSOMString(name)),
                                                                tokens.Tokenizer.Tokens(), context);
       REQUIRE(customValue);
-      parsed.push_back(Property(PropertyId::Custom, krys::move(customValue), important));
+      parsed.push_back(Property(PropertyId::Custom, krys::move(*customValue), important));
     }
     else
     {

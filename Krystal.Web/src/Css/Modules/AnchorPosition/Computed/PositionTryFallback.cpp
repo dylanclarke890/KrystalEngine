@@ -46,12 +46,12 @@ namespace krys::web::css::computed
         return true;
       }
 
-      auto lhsPositionArea = Properties->GetPropertyCSSValue(css::PropertyId::PositionArea);
+      auto lhsPositionArea = Properties->GetProperty(css::PropertyId::PositionArea);
       krys_debug_assert(lhsPositionArea);
-      auto rhsPositionArea = other.Properties->GetPropertyCSSValue(css::PropertyId::PositionArea);
+      auto rhsPositionArea = other.Properties->GetProperty(css::PropertyId::PositionArea);
       krys_debug_assert(rhsPositionArea);
 
-      return *lhsPositionArea == *rhsPositionArea;
+      return lhsPositionArea->HasSameValueAs(*rhsPositionArea);
     }
 
     return !Properties && !other.Properties;
@@ -110,9 +110,7 @@ namespace krys::web::style
       {
         // Turn the inlined position-area fallback into properties object that can be applied similarly to
         // @position-try declarations.
-        css::Property property {
-          css::PropertyId::PositionArea,
-          css::TypedValue<css::specified::PositionArea>::Create(css::specified::PositionArea {keywords})};
+        css::Property property {css::PropertyId::PositionArea, css::specified::PositionArea {keywords}};
         css::computed::PositionTryFallback result;
         result.PositionAreaFallback.Properties = css::ImmutableStyleProperties::CreateDeduplicating(
           Span<const css::Property> {&property, 1}, css::ParserMode::HTMLStandard);
@@ -125,6 +123,6 @@ namespace krys::web::style
     StringBuilder &builder, const css::SerialisationContext &context, const RenderStyle &,
     const css::computed::PositionTryFallback::PositionArea &value) noexcept
   {
-    builder.Append(value.Properties->GetPropertyCSSValue(css::PropertyId::PositionArea)->CssText(context));
+    builder.Append(value.Properties->GetProperty(css::PropertyId::PositionArea)->CssText(context));
   }
 }

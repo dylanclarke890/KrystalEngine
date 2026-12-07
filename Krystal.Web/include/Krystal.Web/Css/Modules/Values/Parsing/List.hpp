@@ -28,9 +28,10 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include <limits>
 
 namespace krys::web::css
@@ -42,84 +43,6 @@ namespace krys::web::css
 
   namespace parse_property
   {
-    struct ListBounds
-    {
-      size_t Min;
-      size_t Max;
-
-      KRYS_NODISCARD constexpr static ListBounds MinimumOf(size_t min) noexcept
-      {
-        return ListBounds {min, std::numeric_limits<size_t>::max()};
-      }
-
-      KRYS_NODISCARD constexpr static ListBounds Exactly(size_t value) noexcept
-      {
-        return ListBounds {value, value};
-      }
-    };
-
-    constexpr auto ZeroOrMore = ListBounds::MinimumOf(0);
-    constexpr auto OneOrMore = ListBounds::MinimumOf(1);
-
-    template <char Separator, ListBounds Bounds, typename SubConsumer, typename... Args>
-    KRYS_NODISCARD auto ConsumeListSeparatedByIntoBuilder(
-      TokenRange &tokens, SubConsumer subConsumer,
-      // NOLINTNEXTLINE(cppcoreguidelines-missing-std-forward): context, passed to each item.
-      Args &&...args) noexcept -> Maybe<SmallList<Ref<Value>>>
-    {
-      auto consumeSeparator = [](auto &tokens)
-      {
-        if constexpr (Separator == ',')
-        {
-          return ConsumeComma(tokens);
-        }
-        else if constexpr (Separator == '/')
-        {
-          return ConsumeSlash(tokens);
-        }
-        else if constexpr (Separator == ' ')
-        {
-          return !tokens.IsAtEnd();
-        }
-      };
-
-      SmallList<Ref<Value>> list;
-      do
-      {
-        auto value = std::invoke(subConsumer, tokens, args...);
-        if (!value)
-        {
-          if constexpr (Separator == ',' || Separator == '/')
-          {
-            return {};
-          }
-          else if constexpr (Separator == ' ')
-          {
-            break;
-          }
-        }
-
-        list.push_back(krys::move(value));
-      } while (consumeSeparator(tokens));
-
-      if constexpr (Bounds.Min > 0)
-      {
-        if (list.size() < Bounds.Min)
-        {
-          return {};
-        }
-      }
-      if constexpr (Bounds.Max < std::numeric_limits<size_t>::max())
-      {
-        if (list.size() > Bounds.Max)
-        {
-          return {};
-        }
-      }
-
-      return {krys::move(list)};
-    }
-
     /// @brief The comma-separated list of what @p consumer gives, a `Maybe` of each item, or null if it's not
     /// one.
     template <typename TConsumer, typename... Args>
@@ -149,7 +72,25 @@ namespace krys::web::css
       return ConsumeCommaSeparatedList(tokens, Consumer, state);
     }
 
-    /// @brief The item a list of @p property, a list-valued longhand, has for a layer that leaves it out.
-    KRYS_NODISCARD Ref<Value> InitialListItem(PropertyId property) noexcept;
+    /// @brief A declaration of list-valued longhand @p property with the one item, or null if there isn't
+    /// one.
+    template <typename T>
+    KRYS_NODISCARD Maybe<Property> CreateItemProperty(PropertyId property, Maybe<T> item) noexcept
+    {
+      if (!item)
+      {
+        return null;
+      }
+      CommaSeparatedList<T> list;
+      list.Value.push_back(krys::move(*item));
+      return Property(property, krys::move(list));
+    }
+
+    /// @brief The declaration of list-valued longhand @p property for a layer that leaves it out: its initial
+    /// value, as one item.
+    KRYS_NODISCARD Property CreateInitialItemProperty(PropertyId property) noexcept;
+
+    /// @brief Adds the items of @p item to @p list, or starts it with them.
+    void AppendItems(Maybe<Property> &list, Property item) noexcept;
   }
 }

@@ -86,10 +86,10 @@ namespace krys::web::style::tests
     CHECK_FALSE(easeIn == custom);
 
     auto deprecated =
-      CreateTimingFunctionDeprecated(*Parse(PropertyId::AnimationTimingFunction, u8"steps(4)"));
+      CreateTimingFunctionDeprecated(Parse(PropertyId::AnimationTimingFunction, u8"steps(4)"));
     REQUIRE(deprecated);
     CHECK(*deprecated == TimingFunction {StepsTimingFunction {4, StepPosition::End}});
-    CHECK_FALSE(CreateTimingFunctionDeprecated(*Parse(PropertyId::AnimationName, u8"spin")));
+    CHECK_FALSE(CreateTimingFunctionDeprecated(Parse(PropertyId::AnimationName, u8"spin")));
   }
 
   TEST_CASE("Style easing CSS text", "[Style][Values][Easing]")

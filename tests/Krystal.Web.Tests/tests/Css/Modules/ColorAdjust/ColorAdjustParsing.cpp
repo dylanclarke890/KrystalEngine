@@ -59,31 +59,4 @@ namespace krys::web::css::tests
     CHECK(SerialisedColorScheme(u8"light inherit") == "<invalid>");
     CHECK(SerialisedColorScheme(u8"") == "<invalid>");
   }
-
-  TEST_CASE("Colour scheme parsing(Value entry point)", "[CSS][Properties][Consumers][ColorScheme]")
-  {
-    ParserContext context {ParserMode::HTMLStandard};
-    auto consume = [&](utf8_stringview css) -> RefPtr<Value>
-    {
-      InputStream input {css};
-      Tokenizer tokenizer {input};
-      tokenizer.PumpTokenizer();
-      auto tokens = tokenizer.Tokens();
-
-      PropertyParserState state {.Context = context};
-      auto result = ToValue(ConsumeColorScheme(tokens, state));
-      if (!tokens.IsAtEnd())
-      {
-        return nullptr;
-      }
-      return result;
-    };
-
-    auto value = consume(u8"only light dark");
-    REQUIRE(value);
-    CHECK(Is<TypedValue<specified::ColorScheme>>(*value));
-    CHECK(CssText(*value) == "light dark only");
-
-    CHECK_FALSE(consume(u8"normal light"));
-  }
 }

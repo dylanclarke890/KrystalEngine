@@ -41,6 +41,7 @@
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumbers.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
+#include <algorithm>
 
 namespace krys::web::css::parse_property
 {
@@ -135,54 +136,45 @@ namespace krys::web::css::parse_property
   bool ConsumeTransitionShorthand(TokenRange &tokens, PropertyParserState &state,
                                   const PropertyShorthand &shorthand, PropertyParserResult &result) noexcept
   {
-    auto IsValidTransitionPropertyList = [](PropertyId property, const SmallList<Ref<Value>> &valueList)
+    // If there is more than one <single-transition> in the shorthand, and any of the transitions
+    // has none as the <single-transition-property>, then the declaration is invalid.
+    auto IsValidTransitionPropertyList = [](const Property &properties)
     {
-      // If there is more than one <single-transition> in the shorthand, and any of the transitions
-      // has none as the <single-transition-property>, then the declaration is invalid.
-      if (property != PropertyId::TransitionProperty || valueList.size() < 2)
-      {
-        return true;
-      }
-
-      for (auto &value : valueList)
-      {
-        if (value->ValueId() == ValueId::None)
-        {
-          return false;
-        }
-      }
-
-      return true;
+      return properties.Id() != PropertyId::TransitionProperty || properties.ItemCount() < 2uz
+             || std::ranges::none_of(
+               properties.Items(), [](const Property &item) { return item.ValueId() == ValueId::None; });
     };
 
-    auto ConsumeTransitionValueForShorthand = [&](PropertyId property) -> RefPtr<Value>
+    auto ConsumeTransitionValueForShorthand = [&](PropertyId property) -> Maybe<Property>
     {
       switch (property)
       {
         case PropertyId::TransitionDelay:
         {
-          return ToValue(ConsumeSpecified<css::specified::Time<>>(tokens, state));
+          return CreateItemProperty(property, ConsumeSpecified<css::specified::Time<>>(tokens, state));
         }
         case PropertyId::TransitionDuration:
         {
-          return ToValue(ConsumeSpecified<css::specified::Time<NonNegative>>(tokens, state));
+          return CreateItemProperty(property,
+                                    ConsumeSpecified<css::specified::Time<NonNegative>>(tokens, state));
         }
         case PropertyId::TransitionProperty:
         {
-          return ToValue(ConsumeSingleTransitionPropertyOrNone(tokens, state));
+          return CreateItemProperty(property, ConsumeSingleTransitionPropertyOrNone(tokens, state));
         }
         case PropertyId::TransitionTimingFunction:
         {
-          return ToValue(ConsumeEasingFunction(tokens, state));
+          return CreateItemProperty(property, ConsumeEasingFunction(tokens, state));
         }
         case PropertyId::TransitionBehavior:
         {
-          return ToValue(ConsumeSpecified<css::specified::TransitionBehavior>(tokens, state));
+          return CreateItemProperty(property,
+                                    ConsumeSpecified<css::specified::TransitionBehavior>(tokens, state));
         }
         default:
         {
           krys_debug_assert(false);
-          return nullptr;
+          return null;
         }
       }
     };
@@ -191,7 +183,7 @@ namespace krys::web::css::parse_property
     const size_t maxLonghandCount = 11uz;
     krys_debug_assert(longhandCount <= maxLonghandCount);
 
-    Array<SmallList<Ref<Value>>, maxLonghandCount> longhands;
+    Array<Maybe<Property>, maxLonghandCount> longhands;
     auto shorthandProperties = shorthand.Properties();
 
     do
@@ -211,7 +203,7 @@ namespace krys::web::css::parse_property
           {
             parsedLonghand[i] = true;
             foundProperty = true;
-            longhands[i].push_back(ShareRef(*value));
+            AppendItems(longhands[i], krys::move(*value));
             break;
           }
         }
@@ -226,7 +218,7 @@ namespace krys::web::css::parse_property
       {
         if (!parsedLonghand[i])
         {
-          longhands[i].push_back(InitialListItem(shorthandProperties[i]));
+          AppendItems(longhands[i], CreateInitialItemProperty(shorthandProperties[i]));
         }
         parsedLonghand[i] = false;
       }
@@ -234,7 +226,7 @@ namespace krys::web::css::parse_property
 
     for (size_t i = 0uz; i < longhandCount; ++i)
     {
-      if (!IsValidTransitionPropertyList(shorthandProperties[i], longhands[i]))
+      if (!IsValidTransitionPropertyList(*longhands[i]))
       {
         return false;
       }
@@ -242,8 +234,7 @@ namespace krys::web::css::parse_property
 
     for (size_t i = 0uz; i < longhandCount; ++i)
     {
-      result.AddPropertyForCurrentShorthand(state, shorthandProperties[i],
-                                            TypedValueBase::CreateList(longhands[i]));
+      result.AddPropertyForCurrentShorthand(state, shorthandProperties[i], krys::move(longhands[i]));
     }
 
     return tokens.IsAtEnd();

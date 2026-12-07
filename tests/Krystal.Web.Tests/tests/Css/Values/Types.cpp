@@ -98,25 +98,4 @@ namespace krys::web::css::tests
     withViewport.ViewportDimensions = true;
     CHECK(withViewport.IsComputationallyIndependent());
   }
-
-  TEST_CASE("Types(value children visitation)", "[CSS][Types]")
-  {
-    size_t visited = 0uz;
-    Func<IterationStatus(Value &)> visitor = [&](Value &)
-    {
-      ++visited;
-      return IterationStatus::Continue;
-    };
-
-    using Tuple =
-      SpaceSeparatedTuple<keywords::Auto, CustomIdentifier, css::specified::Symbol, Maybe<CustomIdentifier>>;
-    CHECK(VisitValueChildren(visitor, Tuple {keywords::Auto {}, Ident(u8"a"),
-                                             css::specified::Symbol {SymbolRaw {ValueId::Pi}}, null})
-          == IterationStatus::Continue);
-    CHECK(VisitValueChildren(visitor, CommaSeparatedList<CustomIdentifier> {Ident(u8"a"), Ident(u8"b")})
-          == IterationStatus::Continue);
-    CHECK(VisitValueChildren(visitor, Variant<keywords::Auto, CSSOMString> {CSSOMString {u8"s"}})
-          == IterationStatus::Continue);
-    CHECK(visited == 0uz);
-  }
 }

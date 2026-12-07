@@ -32,8 +32,9 @@
 
 namespace krys::web
 {
-  RefPtr<css::Value> ConvertToCSSValue(TimelineRangeValue value, const RefPtr<web::Element> &element,
-                                       css::computed::SingleAnimationRangeType type) noexcept
+  Maybe<css::specified::SingleAnimationRange>
+    ParseTimelineRangeValue(TimelineRangeValue value, const RefPtr<web::Element> &element,
+                            css::computed::SingleAnimationRangeType type) noexcept
   {
     if (!element)
     {
@@ -45,13 +46,14 @@ namespace krys::web
     {
       return css::parse_property::ParseSingleAnimationRange(text, document->CssParserContext(), type);
     };
-    auto parseStyleValue = [&](const auto &value) -> RefPtr<css::Value>
+    auto parseStyleValue = [&](const auto &value) -> Maybe<css::specified::SingleAnimationRange>
     {
-      return value ? parse(value->ToString()) : nullptr;
+      return value ? parse(value->ToString()) : null;
     };
     return krys::SwitchOn(
-      value, [&](DOMString &rangeString) -> RefPtr<css::Value> { return parse(rangeString); },
-      [&](TimelineRangeOffset &rangeOffset) -> RefPtr<css::Value>
+      value, [&](DOMString &rangeString) -> Maybe<css::specified::SingleAnimationRange>
+      { return parse(rangeString); },
+      [&](TimelineRangeOffset &rangeOffset) -> Maybe<css::specified::SingleAnimationRange>
       {
         auto range = parse(rangeOffset.RangeName);
         if (!range)
@@ -62,8 +64,9 @@ namespace krys::web
         return rangeOffset.Offset ? parse(rangeOffset.RangeName + u8' ' + rangeOffset.Offset->ToString())
                                   : range;
       },
-      [&](RefPtr<CSSKeywordValue> &rangeKeyword) -> RefPtr<css::Value>
+      [&](RefPtr<CSSKeywordValue> &rangeKeyword) -> Maybe<css::specified::SingleAnimationRange>
       { return parseStyleValue(rangeKeyword); },
-      [&](RefPtr<CSSNumericValue> &rangeValue) -> RefPtr<css::Value> { return parseStyleValue(rangeValue); });
+      [&](RefPtr<CSSNumericValue> &rangeValue) -> Maybe<css::specified::SingleAnimationRange>
+      { return parseStyleValue(rangeValue); });
   }
 }

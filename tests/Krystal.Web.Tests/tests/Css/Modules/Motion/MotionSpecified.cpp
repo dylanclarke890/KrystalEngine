@@ -4,7 +4,6 @@
 #include "Krystal.Web/Css/Modules/Motion/Specified/RayFunction.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web::css::tests
@@ -54,23 +53,12 @@ namespace krys::web::css::tests
                      PositionAt({keywords::Center {}}, {keywords::Center {}})));
   }
 
-  TEST_CASE("RayFunction(Dependencies and visitation)", "[CSS][Motion][RayFunction]")
+  TEST_CASE("RayFunction(Dependencies)", "[CSS][Motion][RayFunction]")
   {
     CHECK(CollectComputedStyleDependencies(MakeRay(45_css_deg)).Properties.empty());
     CHECK(CollectComputedStyleDependencies(MakeRay(45_css_deg, keywords::ClosestSide {}, {},
                                                    PositionAt({LP {1_css_em}}, {keywords::Center {}})))
             .Properties
           == List<PropertyId> {PropertyId::FontSize});
-
-    size_t visited = 0;
-    Func<IterationStatus(Value &)> visitor = [&](Value &)
-    {
-      ++visited;
-      return IterationStatus::Continue;
-    };
-    CHECK(VisitValueChildren(visitor, MakeRay(45_css_deg, keywords::Sides {}, keywords::Contain {},
-                                              PositionAt({keywords::Center {}}, {keywords::Center {}})))
-          == IterationStatus::Continue);
-    CHECK(visited == 0);
   }
 }

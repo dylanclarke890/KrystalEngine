@@ -2,7 +2,7 @@
 
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
@@ -50,7 +50,7 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   // Instantiated in TouchAction.cpp.
-  extern template class TypedValue<specified::TouchAction>;
+  extern template struct SpecifiedType<specified::TouchAction>;
 }
 
 KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TouchActionKeywords, 3)

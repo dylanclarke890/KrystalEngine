@@ -75,18 +75,4 @@ namespace krys::web::css
     CollectComputedStyleDependencies(dependencies, value.LightColor);
     CollectComputedStyleDependencies(dependencies, value.DarkColor);
   }
-
-  IterationStatus ValueChildrenVisitor<specified::LightDarkColor>::operator()(
-    KRYS_NOESCAPE const Func<IterationStatus(Value &)> &func, const specified::LightDarkColor &value) noexcept
-  {
-    if (VisitValueChildren(func, value.LightColor) == IterationStatus::Done)
-    {
-      return IterationStatus::Done;
-    }
-    if (VisitValueChildren(func, value.DarkColor) == IterationStatus::Done)
-    {
-      return IterationStatus::Done;
-    }
-    return IterationStatus::Continue;
-  }
 }

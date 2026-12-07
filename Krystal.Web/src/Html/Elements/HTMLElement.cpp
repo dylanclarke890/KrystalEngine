@@ -9,7 +9,7 @@
 #include "Krystal.Web/Css/Modules/Selectors/SelectorEnums.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Specified/AspectRatio.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Ratio.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Algorithms/ElementAlgorithms.hpp"
@@ -1366,9 +1366,9 @@ namespace krys::web
   void HTMLElement::AddParsedWidthAndHeightToAspectRatioList(double width, double height,
                                                              css::MutableStyleProperties &style) noexcept
   {
-    style.SetProperty(css::PropertyId::AspectRatio,
-                      css::TypedValue<css::specified::AspectRatio>::Create(css::specified::AspectRatio {
-                        .Auto = css::keywords::Auto {}, .Ratio = css::specified::Ratio {width, height}}));
+    style.SetSpecifiedProperty(css::PropertyId::AspectRatio,
+                               css::specified::AspectRatio {.Auto = css::keywords::Auto {},
+                                                            .Ratio = css::specified::Ratio {width, height}});
   }
 
   void HTMLElement::ApplyAlignmentAttributeToStyle(DOMStringView alignment,
@@ -1525,8 +1525,8 @@ namespace krys::web
   {
     if (auto color = html::Colors::ParseLegacyColorValue(attributeValue))
     {
-      style.SetProperty(property, css::TypedValue<css::specified::Color>::Create(
-                                    css::specified::Color {css::specified::ResolvedColor {Colour(*color)}}));
+      style.SetSpecifiedProperty(property,
+                                 css::specified::Color {css::specified::ResolvedColor {Colour(*color)}});
     }
   }
 
@@ -1542,7 +1542,7 @@ namespace krys::web
     css::CommaSeparatedList<css::specified::ImageOrNone> images;
     images.Value.push_back(css::specified::ImageOrNone {
       css::specified::ImageAtUrl(NodeDocument().CompleteUrl(url), krys::move(initiatorType))});
-    style.SetProperty(css::PropertyId::BackgroundImage, css::ToValue(krys::move(images)));
+    style.SetSpecifiedProperty(css::PropertyId::BackgroundImage, images);
   }
 
   DOMString HTMLElement::AttributeOrEmpty(DOMStringView localName) const noexcept

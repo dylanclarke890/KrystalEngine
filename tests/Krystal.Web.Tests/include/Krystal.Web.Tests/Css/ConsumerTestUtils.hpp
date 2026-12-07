@@ -9,7 +9,7 @@
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include <string>
 
 namespace krys::web::css::tests
@@ -28,7 +28,7 @@ namespace krys::web::css::tests
 
   /// @brief Runs a value consumer over `css` and serialises the result.
   /// @param consumer Called as `consumer(TokenRange &, PropertyParserState &)`, returning a `Maybe` of
-  /// a specified value, or a `RefPtr` to a `Value`.
+  /// a specified value or a `Property`.
   /// @param context The parser context; settings the consumer checks are read from here.
   /// @param property The property being parsed, for consumers that depend on it.
   /// @return The serialised value, "<null>" if the consumer failed, or "<partial>" if it succeeded without
@@ -51,7 +51,7 @@ namespace krys::web::css::tests
       return "<partial>";
     }
 
-    if constexpr (ConvertibleTo<decltype(*value), const Value &>)
+    if constexpr (ConvertibleTo<decltype(*value), const Property &>)
     {
       return CssText(*value);
     }

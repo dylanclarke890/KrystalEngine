@@ -3,7 +3,6 @@
 #include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextShadowProperty.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web::css::tests
@@ -56,25 +55,12 @@ namespace krys::web::css::tests
       != css::specified::TextShadowProperty {css::specified::TextShadowProperty::List {FullTextShadow()}});
   }
 
-  TEST_CASE("TextShadow(Dependencies and visitation)", "[CSS][TextDecoration][TextShadow]")
+  TEST_CASE("TextShadow(Dependencies)", "[CSS][TextDecoration][TextShadow]")
   {
     CHECK(CollectComputedStyleDependencies(FullTextShadow()).Properties.empty());
     CHECK(CollectComputedStyleDependencies(
             css::specified::TextShadow {.Location = {L {0_css_px}, L {0_css_px}}, .Blur = NL {1_css_em}})
             .Properties
           == List<PropertyId> {PropertyId::FontSize});
-
-    size_t visited = 0;
-    Func<IterationStatus(Value &)> visitor = [&](Value &)
-    {
-      ++visited;
-      return IterationStatus::Continue;
-    };
-
-    CHECK(VisitValueChildren(
-            visitor,
-            css::specified::TextShadowProperty {css::specified::TextShadowProperty::List {FullTextShadow()}})
-          == IterationStatus::Continue);
-    CHECK(visited == 0);
   }
 }

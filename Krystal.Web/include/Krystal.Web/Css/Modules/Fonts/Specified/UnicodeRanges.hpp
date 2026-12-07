@@ -63,14 +63,4 @@ namespace krys::web::css
     {
     }
   };
-
-  template <>
-  struct ValueChildrenVisitor<specified::UnicodeRange>
-  {
-    KRYS_NODISCARD constexpr IterationStatus operator()(KRYS_NOESCAPE const Func<IterationStatus(Value &)> &,
-                                                        const specified::UnicodeRange &) noexcept
-    {
-      return IterationStatus::Continue;
-    }
-  };
 }

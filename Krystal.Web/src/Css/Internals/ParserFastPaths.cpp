@@ -58,8 +58,7 @@
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Rules/RuleType.hpp"
-#include "Krystal.Web/Css/Values/KeywordValue.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include <array>
 #include <charconv>
 #include <cmath>
@@ -874,14 +873,14 @@ namespace krys::web::css
   namespace
   {
     /// @brief A length in pixels or a percentage, as the value @p property's parser makes.
-    KRYS_NODISCARD RefPtr<Value> CreateSimpleLengthValue(PropertyId property, double number,
-                                                         UnitType unit) noexcept
+    KRYS_NODISCARD Maybe<Property> CreateSimpleLengthValue(PropertyId property, double number,
+                                                           UnitType unit) noexcept
     {
-      auto create = [&]<typename T>(std::type_identity<T>) -> Ref<Value>
+      auto create = [&]<typename T>(std::type_identity<T>)
       {
         auto typedUnit =
           unit == UnitType::Percentage ? LengthPercentageUnit::Percentage : LengthPercentageUnit::Px;
-        return TypedValue<T>::Create(T {typedUnit, number});
+        return Property(property, T {typedUnit, number});
       };
 
       switch (property)
@@ -952,19 +951,19 @@ namespace krys::web::css
         {
           auto typedUnit =
             unit == UnitType::Percentage ? LengthPercentageUnit::Percentage : LengthPercentageUnit::Px;
-          return TypedValue<css::specified::FontSize>::Create(
-            css::specified::FontSize {css::specified::LengthPercentage<NonNegative> {typedUnit, number}});
+          return Property(property, css::specified::FontSize {
+                                      css::specified::LengthPercentage<NonNegative> {typedUnit, number}});
         }
         default:
         {
           krys_debug_assert(false);
-          return nullptr;
+          return null;
         }
       }
     }
 
-    KRYS_NODISCARD RefPtr<Value> ParseSimpleLengthValue(PropertyId property, CSSOMStringView string,
-                                                        ParserMode parserMode, Range valueRange) noexcept
+    KRYS_NODISCARD Maybe<Property> ParseSimpleLengthValue(PropertyId property, CSSOMStringView string,
+                                                          ParserMode parserMode, Range valueRange) noexcept
     {
       krys_debug_assert(!string.empty());
 
@@ -972,14 +971,14 @@ namespace krys::web::css
       auto unit = UnitType::Number;
       if (!ParseSimpleLength(string, unit, number))
       {
-        return nullptr;
+        return null;
       }
 
       if (unit == UnitType::Number)
       {
         if (number && parserMode != ParserMode::SVGAttribute)
         {
-          return nullptr;
+          return null;
         }
 
         unit = UnitType::px;
@@ -987,12 +986,12 @@ namespace krys::web::css
 
       if (number < valueRange.Min || number > valueRange.Max)
       {
-        return nullptr;
+        return null;
       }
 
       if (std::isinf(number))
       {
-        return nullptr;
+        return null;
       }
 
       return CreateSimpleLengthValue(property, number, unit);
@@ -1022,13 +1021,14 @@ namespace krys::web::css
       return null;
     }
 
-    KRYS_NODISCARD RefPtr<Value> ParseColor(CSSOMStringView string, const ParserContext &context) noexcept
+    KRYS_NODISCARD Maybe<Property> ParseColor(PropertyId property, CSSOMStringView string,
+                                              const ParserContext &context) noexcept
     {
       if (auto color = ParseColorRaw(string, context))
       {
-        return TypedValue<css::specified::Color>::Create(krys::move(*color));
+        return Property(property, krys::move(*color));
       }
-      return nullptr;
+      return null;
     }
 
     KRYS_NODISCARD bool IsUniversalKeyword(CSSOMStringView string) noexcept
@@ -1041,8 +1041,8 @@ namespace krys::web::css
              || text::IsASCIICaselessEqual(string, CSSOMStringView {u8"revert-layer"});
     }
 
-    KRYS_NODISCARD RefPtr<Value> ParseKeywordValue(PropertyId property, CSSOMStringView string,
-                                                   PropertyParserState &state) noexcept
+    KRYS_NODISCARD Maybe<Property> ParseKeywordValue(PropertyId property, CSSOMStringView string,
+                                                     PropertyParserState &state) noexcept
     {
       krys_debug_assert(!string.empty());
 
@@ -1051,34 +1051,34 @@ namespace krys::web::css
         // All properties, including non-keyword properties, accept the CSS-wide keywords.
         if (!IsUniversalKeyword(string))
         {
-          return nullptr;
+          return null;
         }
 
         // Leave shorthands to parse CSS-wide keywords using PropertyParser.
         if (ShorthandForProperty(property).Size())
         {
-          return nullptr;
+          return null;
         }
       }
 
       auto valueId = ValueIdFromName(string);
       if (valueId == ValueId::Invalid)
       {
-        return nullptr;
+        return null;
       }
 
-      if (IsGlobalKeyword(valueId))
+      if (auto keyword = ParseGlobalKeyword(valueId))
       {
-        return KeywordValue::Create(valueId);
+        return Property(property, *keyword);
       }
 
       if (PropertyParsing::IsKeywordValidForStyleProperty(property, valueId, state))
       {
         // Null for a property whose keywords mix with other values, which is left to its parser.
-        return PropertyParsing::CreateKeywordValue(property, valueId);
+        return PropertyParsing::CreateKeywordProperty(property, valueId);
       }
 
-      return nullptr;
+      return null;
     }
 
     /// @brief Takes the text of an argument from the start of @p buffer, up to the delimiter that @p isLast
@@ -1290,7 +1290,7 @@ namespace krys::web::css
       return null;
     }
 
-    KRYS_NODISCARD RefPtr<Value> ParseSimpleTransform(CSSOMStringView buffer) noexcept
+    KRYS_NODISCARD Maybe<Property> ParseSimpleTransform(CSSOMStringView buffer) noexcept
     {
       krys_debug_assert(!buffer.empty());
 
@@ -1306,7 +1306,7 @@ namespace krys::web::css
         auto function = ParseSimpleTransformFunction(buffer);
         if (!function)
         {
-          return nullptr;
+          return null;
         }
 
         list.Value.push_back(krys::move(*function));
@@ -1314,13 +1314,13 @@ namespace krys::web::css
 
       if (list.empty())
       {
-        return nullptr;
+        return null;
       }
 
-      return TypedValue<css::specified::Transform>::Create(krys::move(list));
+      return Property(PropertyId::Transform, css::specified::Transform {krys::move(list)});
     }
 
-    KRYS_NODISCARD RefPtr<Value> ParseDisplay(CSSOMStringView string) noexcept
+    KRYS_NODISCARD Maybe<Property> ParseDisplay(CSSOMStringView string) noexcept
     {
       krys_debug_assert(!string.empty());
 
@@ -1353,59 +1353,59 @@ namespace krys::web::css
         // No layout support for the full <display-listitem> syntax, so treat it as <display-legacy>
         case ValueId::ListItem:
         {
-          return ToValue(parse_property::CreateDisplayValue(valueId));
+          return Property::Create(PropertyId::Display, parse_property::CreateDisplayValue(valueId));
         }
         default:
         {
-          if (IsGlobalKeyword(valueId))
+          if (auto keyword = ParseGlobalKeyword(valueId))
           {
-            return KeywordValue::Create(valueId);
+            return Property(PropertyId::Display, *keyword);
           }
 
-          return nullptr;
+          return null;
         }
       }
     }
 
-    KRYS_NODISCARD RefPtr<Value> ParseOpacity(CSSOMStringView string) noexcept
+    KRYS_NODISCARD Maybe<Property> ParseOpacity(CSSOMStringView string) noexcept
     {
       double number;
       if (!ParseSimpleNumberOrPercentageDividedBy100(string, number))
       {
-        return nullptr;
+        return null;
       }
 
       using css::specified::OpacityValue;
-      return TypedValue<OpacityValue>::Create(OpacityValue {css::specified::Number<> {number}});
+      return Property(PropertyId::Opacity, OpacityValue {css::specified::Number<> {number}});
     }
 
-    KRYS_NODISCARD RefPtr<Value> ParseColorWithAuto(CSSOMStringView string,
-                                                    const ParserContext &context) noexcept
+    KRYS_NODISCARD Maybe<Property> ParseColorWithAuto(PropertyId property, CSSOMStringView string,
+                                                      const ParserContext &context) noexcept
     {
       krys_debug_assert(!string.empty());
 
       if (ValueIdFromName(string) == ValueId::Auto)
       {
-        return TypedValue<css::specified::ColorOrAuto>::Create(keywords::Auto {});
+        return Property(property, css::specified::ColorOrAuto {keywords::Auto {}});
       }
 
       if (auto color = ParseColorRaw(string, context))
       {
-        return TypedValue<css::specified::ColorOrAuto>::Create(krys::move(*color));
+        return Property(property, css::specified::ColorOrAuto {krys::move(*color)});
       }
-      return nullptr;
+      return null;
     }
   }
 
-  RefPtr<Value> ParserFastPaths::MaybeParseValue(PropertyId property, CSSOMStringView string,
-                                                 PropertyParserState &state) noexcept
+  Maybe<Property> ParserFastPaths::MaybeParseValue(PropertyId property, CSSOMStringView string,
+                                                   PropertyParserState &state) noexcept
   {
     // Some at-rules like @keyframes, @position-try restrict which properties
     // are allowed inside the rule. Fallback to slow path for at-rules since
     // the restriction logic is in the slow-path parser (PropertyParser).
     if (state.CurrentRule != RuleType::Style)
     {
-      return nullptr;
+      return null;
     }
 
     switch (property)
@@ -1427,7 +1427,7 @@ namespace krys::web::css
       {
         if (IsExposed(property, &state.Context.PropertySettings))
         {
-          return ParseColorWithAuto(string, state.Context);
+          return ParseColorWithAuto(property, string, state.Context);
         }
 
         break;
@@ -1451,12 +1451,12 @@ namespace krys::web::css
       {
         if (auto color = ParseColorRaw(string, context))
         {
-          return TypedValue<css::specified::SVGPaint>::Create(css::specified::SVGPaint {krys::move(*color)});
+          return Property(property, css::specified::SVGPaint {krys::move(*color)});
         }
-        return nullptr;
+        return null;
       }
 
-      return ParseColor(string, context);
+      return ParseColor(property, string, context);
     }
 
     if (auto valueRange = LengthValueRangeForPropertiesSupportingSimpleLengths(property))

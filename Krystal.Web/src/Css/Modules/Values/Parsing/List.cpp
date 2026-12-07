@@ -6,17 +6,29 @@
 
 namespace krys::web::css::parse_property
 {
-  Ref<Value> InitialListItem(PropertyId property) noexcept
+  Property CreateInitialItemProperty(PropertyId property) noexcept
   {
     // A value's references aren't counted atomically, so each thread has its own.
-    thread_local HashMap<PropertyId, Ref<Value>> items;
-    if (auto it = items.find(property); it != items.end())
+    thread_local HashMap<PropertyId, Property> initialProperties;
+    if (auto it = initialProperties.find(property); it != initialProperties.end())
     {
       return it->second;
     }
-    auto value = PropertyParser::ParseStylePropertyLonghand(
+    auto initialProperty = PropertyParser::ParseStylePropertyLonghand(
       property, CSSOMString {InitialValueTextForLonghand(property)}, UASheetParserContext());
-    krys_assert(value);
-    return items.emplace(property, ListItems(*value)[0]).first->second;
+    krys_assert(initialProperty && initialProperty->IsList() && initialProperty->ItemCount() == 1uz);
+    return initialProperties.emplace(property, krys::move(*initialProperty)).first->second;
+  }
+
+  void AppendItems(Maybe<Property> &list, Property item) noexcept
+  {
+    if (list)
+    {
+      list->AppendItems(item);
+    }
+    else
+    {
+      list = krys::move(item);
+    }
   }
 }

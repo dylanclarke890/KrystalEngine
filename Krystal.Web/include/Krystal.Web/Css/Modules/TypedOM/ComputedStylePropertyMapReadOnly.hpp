@@ -60,12 +60,12 @@ namespace krys::web
 
     KRYS_NODISCARD web::Document *Document() const noexcept final;
 
-    KRYS_NODISCARD RefPtr<css::Value> PropertyValue(css::PropertyId property) const noexcept final;
+    KRYS_NODISCARD Maybe<css::Property> GetProperty(css::PropertyId property) const noexcept final;
 
     KRYS_NODISCARD CSSOMString ShorthandPropertySerialisation(css::PropertyId property) const noexcept final;
 
-    KRYS_NODISCARD RefPtr<css::Value>
-      CustomPropertyValue(const CSSOMStringAtom &property) const noexcept final;
+    KRYS_NODISCARD RefPtr<CSSStyleValue>
+      CustomPropertyValue(web::Document &document, const CSSOMStringAtom &property) const noexcept final;
   };
 }
 

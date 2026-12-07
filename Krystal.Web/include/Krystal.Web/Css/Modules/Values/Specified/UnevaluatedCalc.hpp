@@ -28,7 +28,6 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Func.hpp"
-#include "Krystal.Core/Types/IterationStatus.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Concepts.hpp"
@@ -282,13 +281,4 @@ namespace krys::web::css
 namespace krys::web::css
 {
   // MARK: - Value Visitation
-
-  template <css::specified::Calc T>
-  struct ValueChildrenVisitor<T>
-  {
-    IterationStatus operator()(KRYS_NOESCAPE const Func<IterationStatus(Value &)> &, const T &) noexcept
-    {
-      return IterationStatus::Continue;
-    }
-  };
 }

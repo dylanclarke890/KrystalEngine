@@ -3,5 +3,5 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::PositionVisibility>;
+  template struct SpecifiedType<specified::PositionVisibility>;
 }

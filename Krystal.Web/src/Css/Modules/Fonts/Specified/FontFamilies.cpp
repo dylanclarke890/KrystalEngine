@@ -10,5 +10,5 @@ namespace krys::web::css
     builder.Append(SerialiseFontFamily(value.Value.ToString()));
   }
 
-  template class TypedValue<specified::FontFamilies>;
+  template struct SpecifiedType<specified::FontFamilies>;
 }

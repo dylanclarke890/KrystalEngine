@@ -213,8 +213,7 @@ namespace krys::web::css::tests
           auto full =
             PropertyParser::ParseStylePropertyLonghand(property, CSSOMString(text) + u8"/**/", context);
           REQUIRE(full);
-          CHECK(fast->Type() == full->Type());
-          CHECK(fast->Equals(*full));
+          CHECK(*fast == *full);
           CHECK(CssText(*fast) == CssText(*full));
         }
       }

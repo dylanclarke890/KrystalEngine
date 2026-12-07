@@ -3,6 +3,6 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::SVGGlyphOrientationHorizontal>;
-  template class TypedValue<specified::SVGGlyphOrientationVertical>;
+  template struct SpecifiedType<specified::SVGGlyphOrientationHorizontal>;
+  template struct SpecifiedType<specified::SVGGlyphOrientationVertical>;
 }

@@ -64,10 +64,4 @@ namespace krys::web::css
   {
     CollectComputedStyleDependencies(dependencies, value.Color);
   }
-
-  IterationStatus ValueChildrenVisitor<specified::ContrastColor>::operator()(
-    KRYS_NOESCAPE const Func<IterationStatus(Value &)> &func, const specified::ContrastColor &value) noexcept
-  {
-    return VisitValueChildren(func, value.Color);
-  }
 }

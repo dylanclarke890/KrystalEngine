@@ -29,10 +29,10 @@
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StylePropertiesInlines.hpp"
+#include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
+#include "Krystal.Web/Css/Modules/Variables/VariableReference.hpp"
 #include "Krystal.Web/Css/Rules/Rule.hpp"
-#include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
 
 namespace krys::web
 {
@@ -74,19 +74,17 @@ namespace krys::web
     {
       return entries;
     }
-    for (auto property : styleRule->Properties())
+    for (const auto &property : styleRule->Properties())
     {
-      entries.push_back(Entry {
-        property.CssName(),
-        ReifyValueToList(*document, ShareRefPtr(const_cast<css::Value *>(property.Value())), property.Id())});
+      entries.push_back(Entry {property.CssName(), ReifyValueToList(*document, property)});
     }
     return entries;
   }
 
-  RefPtr<css::Value> DeclaredStylePropertyMap::PropertyValue(css::PropertyId property) const noexcept
+  Maybe<css::Property> DeclaredStylePropertyMap::GetProperty(css::PropertyId property) const noexcept
   {
     auto *styleRule = GetStyleRule();
-    return styleRule ? styleRule->Properties().GetPropertyCSSValue(property) : nullptr;
+    return styleRule ? styleRule->Properties().GetProperty(property) : null;
   }
 
   CSSOMString
@@ -96,11 +94,13 @@ namespace krys::web
     return styleRule ? styleRule->Properties().GetPropertyValue(property) : CSSOMString();
   }
 
-  RefPtr<css::Value>
-    DeclaredStylePropertyMap::CustomPropertyValue(const CSSOMStringAtom &property) const noexcept
+  RefPtr<CSSStyleValue>
+    DeclaredStylePropertyMap::CustomPropertyValue(web::Document &document,
+                                                  const CSSOMStringAtom &property) const noexcept
   {
     auto *styleRule = GetStyleRule();
-    return styleRule ? styleRule->Properties().GetCustomPropertyCSSValue(property.View()) : nullptr;
+    return styleRule ? ReifyValue(document, styleRule->Properties().GetCustomProperty(property.View()))
+                     : nullptr;
   }
 
   bool DeclaredStylePropertyMap::SetShorthandProperty(css::PropertyId property,
@@ -119,7 +119,7 @@ namespace krys::web
     return !didFailParsing;
   }
 
-  bool DeclaredStylePropertyMap::SetProperty(css::PropertyId property, Ref<css::Value> value) noexcept
+  bool DeclaredStylePropertyMap::SetProperty(const css::Property &property) noexcept
   {
     if (!_ownerRule)
     {
@@ -130,12 +130,13 @@ namespace krys::web
     auto *styleRule = GetStyleRule();
     bool didFailParsing = false;
     std::ignore = styleRule->MutableProperties().SetProperty(
-      property, value->CssText(css::DefaultSerialisationContext()), css::IsImportant::No, &didFailParsing);
+      property.Id(), property.CssText(css::DefaultSerialisationContext()), css::IsImportant::No,
+      &didFailParsing);
     return !didFailParsing;
   }
 
   bool DeclaredStylePropertyMap::SetCustomProperty(const CSSOMStringAtom &property,
-                                                   Ref<css::VariableReferenceValue> value) noexcept
+                                                   Ref<css::VariableReference> value) noexcept
   {
     if (!_ownerRule)
     {
@@ -144,8 +145,9 @@ namespace krys::web
     // The scope may copy the sheet's contents before they change, so the rule is found after it.
     CSSStyleSheet::RuleMutationScope mutationScope(_ownerRule.get());
     auto *styleRule = GetStyleRule();
-    std::ignore = styleRule->MutableProperties().AddParsedProperty(css::Property(
-      css::PropertyId::Custom, css::CustomPropertyValue::CreateUnresolved(property, krys::move(value))));
+    std::ignore = styleRule->MutableProperties().AddParsedProperty(
+      css::Property(css::PropertyId::Custom,
+                    css::specified::CustomProperty {.Name = property, .Value = krys::move(value)}));
     return true;
   }
 

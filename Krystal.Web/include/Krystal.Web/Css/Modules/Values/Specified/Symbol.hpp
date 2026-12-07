@@ -89,24 +89,4 @@ namespace krys::web::css
     {
     }
   };
-
-  template <>
-  struct ValueChildrenVisitor<SymbolRaw>
-  {
-    KRYS_NODISCARD constexpr IterationStatus operator()(const Func<IterationStatus(css::Value &)> &,
-                                                        const SymbolRaw &) noexcept
-    {
-      return IterationStatus::Continue;
-    }
-  };
-
-  template <>
-  struct ValueChildrenVisitor<css::specified::Symbol>
-  {
-    KRYS_NODISCARD constexpr IterationStatus operator()(const Func<IterationStatus(css::Value &)> &,
-                                                        const css::specified::Symbol &) noexcept
-    {
-      return IterationStatus::Continue;
-    }
-  };
 }

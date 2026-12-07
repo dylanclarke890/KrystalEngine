@@ -192,7 +192,7 @@ namespace krys::web::css::parse_property
         {
           result.AddPropertyForCurrentShorthand(
             state, PropertyId::TextDecorationSkipInk,
-            PropertyParsing::CreateKeywordValue(PropertyId::TextDecorationSkipInk, ValueId::None));
+            PropertyParsing::CreateKeywordProperty(PropertyId::TextDecorationSkipInk, ValueId::None));
           return tokens.IsAtEnd();
         }
         case ValueId::Auto:
@@ -200,7 +200,7 @@ namespace krys::web::css::parse_property
         {
           result.AddPropertyForCurrentShorthand(
             state, PropertyId::TextDecorationSkipInk,
-            PropertyParsing::CreateKeywordValue(PropertyId::TextDecorationSkipInk, ValueId::Auto));
+            PropertyParsing::CreateKeywordProperty(PropertyId::TextDecorationSkipInk, ValueId::Auto));
           return tokens.IsAtEnd();
         }
         default:

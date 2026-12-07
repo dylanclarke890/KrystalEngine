@@ -4,7 +4,6 @@
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
-#include "Krystal.Web/Css/Values/KeywordValue.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
 
 namespace krys::web
@@ -235,9 +234,9 @@ namespace krys::web
       auto family = css::PropertyParser::ParseStylePropertyLonghand(
         css::PropertyId::FontFamily, CSSOMString(value), css::StrictParserContext());
       // A CSS-wide keyword isn't a font family here.
-      if (family && !Is<css::KeywordValue>(*family))
+      if (family && !family->IsGlobalKeyword())
       {
-        style.SetProperty(css::PropertyId::FontFamily, krys::move(family));
+        style.SetProperty(*family);
       }
       return;
     }

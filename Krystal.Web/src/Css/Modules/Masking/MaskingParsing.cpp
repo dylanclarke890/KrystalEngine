@@ -43,7 +43,7 @@
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -190,7 +190,7 @@ namespace krys::web::css::parse_property
 
     for (auto longhand : MaskBorderShorthand())
     {
-      result.AddPropertyForCurrentShorthand(state, longhand, nullptr);
+      result.AddPropertyForCurrentShorthand(state, longhand, null);
     }
 
     return true;
@@ -199,8 +199,8 @@ namespace krys::web::css::parse_property
   bool ConsumeMaskPositionShorthand(TokenRange &tokens, PropertyParserState &state,
                                     const PropertyShorthand &shorthand, PropertyParserResult &result) noexcept
   {
-    SmallList<Ref<Value>> x;
-    SmallList<Ref<Value>> y;
+    CommaSeparatedList<css::specified::PositionX> x;
+    CommaSeparatedList<css::specified::PositionY> y;
     do
     {
       auto position = ConsumePositionUnresolved(tokens, state);
@@ -210,8 +210,8 @@ namespace krys::web::css::parse_property
       }
 
       auto [positionX, positionY] = Split(krys::move(*position));
-      x.push_back(TypedValue<css::specified::PositionX>::Create(krys::move(positionX)));
-      y.push_back(TypedValue<css::specified::PositionY>::Create(krys::move(positionY)));
+      x.Value.push_back(krys::move(positionX));
+      y.Value.push_back(krys::move(positionY));
     } while (ConsumeComma(tokens));
 
     if (!tokens.IsAtEnd())
@@ -220,8 +220,8 @@ namespace krys::web::css::parse_property
     }
 
     auto longhands = shorthand.Properties();
-    result.AddPropertyForCurrentShorthand(state, longhands[0], TypedValueBase::CreateList(x));
-    result.AddPropertyForCurrentShorthand(state, longhands[1], TypedValueBase::CreateList(y));
+    result.AddPropertyForCurrentShorthand(state, longhands[0], krys::move(x));
+    result.AddPropertyForCurrentShorthand(state, longhands[1], krys::move(y));
 
     return true;
   }

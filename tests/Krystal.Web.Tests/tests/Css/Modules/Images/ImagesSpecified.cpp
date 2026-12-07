@@ -5,7 +5,6 @@
 #include "Krystal.Web/Css/Modules/Images/Specified/Gradient.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web::css::tests
@@ -212,7 +211,7 @@ namespace krys::web::css::tests
     CHECK(Conic({.Position = LeftTop()}) != Conic({.Position = CentrePosition()}));
   }
 
-  TEST_CASE("Gradient(Dependencies and visitation)", "[CSS][Images][Gradient]")
+  TEST_CASE("Gradient(Dependencies)", "[CSS][Images][Gradient]")
   {
     CHECK(CollectComputedStyleDependencies(Linear(css::specified::Angle<> {90_css_deg})).Properties.empty());
     CHECK(CollectComputedStyleDependencies(
@@ -228,18 +227,5 @@ namespace krys::web::css::tests
                                          .Size = css::specified::RadialGradient::Circle::Length {2_css_em}}))
         .Properties
       == List<PropertyId> {PropertyId::FontSize});
-
-    size_t visited = 0;
-    Func<IterationStatus(Value &)> visitor = [&](Value &)
-    {
-      ++visited;
-      return IterationStatus::Continue;
-    };
-
-    // Raw numerics and keyword colours have no child values.
-    CHECK(VisitValueChildren(visitor, Linear(css::specified::Angle<> {90_css_deg}))
-          == IterationStatus::Continue);
-    CHECK(VisitValueChildren(visitor, Conic({.Position = LeftTop()})) == IterationStatus::Continue);
-    CHECK(visited == 0);
   }
 }

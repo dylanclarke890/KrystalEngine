@@ -3,7 +3,6 @@
 #include "Krystal.Web/Css/Modules/Shapes/Specified/PathFunction.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web::css::tests
@@ -43,19 +42,10 @@ namespace krys::web::css::tests
     CHECK(MakePath(u8"M 0 0 L 10 10") != MakePath(u8"M 0 0 l 10 10"));
   }
 
-  TEST_CASE("PathFunction(Dependencies and visitation)", "[CSS][Shapes][PathFunction]")
+  TEST_CASE("PathFunction(Dependencies)", "[CSS][Shapes][PathFunction]")
   {
     CHECK(
       CollectComputedStyleDependencies(MakePath(u8"M 0 0", css::specified::FillRule {keywords::Evenodd {}}))
         .Properties.empty());
-
-    size_t visited = 0;
-    Func<IterationStatus(Value &)> visitor = [&](Value &)
-    {
-      ++visited;
-      return IterationStatus::Continue;
-    };
-    CHECK(VisitValueChildren(visitor, MakePath(u8"M 0 0 L 1 1")) == IterationStatus::Continue);
-    CHECK(visited == 0);
   }
 }

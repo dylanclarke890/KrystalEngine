@@ -38,14 +38,14 @@ namespace krys::web::css::parse_property
                                  PropertyParserResult &result) noexcept
   {
     // https://drafts.csswg.org/css-rhythm/#block-step
-    RefPtr<Value> size;
-    RefPtr<Value> insert;
-    RefPtr<Value> align;
-    RefPtr<Value> round;
+    Maybe<css::specified::PrimitiveLengthOrKeyword<NonNegative, keywords::None>> size;
+    Maybe<Property> insert;
+    Maybe<Property> align;
+    Maybe<Property> round;
 
     for (size_t propertiesParsed = 0uz; propertiesParsed < 4uz && !tokens.IsAtEnd(); ++propertiesParsed)
     {
-      if (!size && (size = ToValue(ConsumePrimitiveLengthOrKeyword<keywords::None>(tokens, state))))
+      if (!size && (size = ConsumePrimitiveLengthOrKeyword<keywords::None>(tokens, state)))
       {
         continue;
       }
@@ -77,23 +77,22 @@ namespace krys::web::css::parse_property
     // Fill in default values if one was missing.
     if (!size)
     {
-      using Size = css::specified::PrimitiveLengthOrKeyword<NonNegative, keywords::None>;
-      size = TypedValue<Size>::Create(keywords::None {});
+      size = keywords::None {};
     }
 
     if (!insert)
     {
-      insert = PropertyParsing::CreateKeywordValue(PropertyId::BlockStepInsert, ValueId::MarginBox);
+      insert = PropertyParsing::CreateKeywordProperty(PropertyId::BlockStepInsert, ValueId::MarginBox);
     }
 
     if (!align)
     {
-      align = PropertyParsing::CreateKeywordValue(PropertyId::BlockStepAlign, ValueId::Auto);
+      align = PropertyParsing::CreateKeywordProperty(PropertyId::BlockStepAlign, ValueId::Auto);
     }
 
     if (!round)
     {
-      round = PropertyParsing::CreateKeywordValue(PropertyId::BlockStepRound, ValueId::Up);
+      round = PropertyParsing::CreateKeywordProperty(PropertyId::BlockStepRound, ValueId::Up);
     }
 
     result.AddPropertyForCurrentShorthand(state, PropertyId::BlockStepSize, krys::move(size));

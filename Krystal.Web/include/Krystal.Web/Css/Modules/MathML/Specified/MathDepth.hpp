@@ -6,7 +6,7 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumericOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
 namespace krys::web::css::specified
@@ -19,5 +19,5 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   // Instantiated in MathDepth.cpp.
-  extern template class TypedValue<specified::MathDepth>;
+  extern template struct SpecifiedType<specified::MathDepth>;
 }

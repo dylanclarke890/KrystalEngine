@@ -126,16 +126,6 @@ namespace krys::web::css
   };
 
   template <>
-  struct ValueChildrenVisitor<specified::FontFaceSrcUrl>
-  {
-    KRYS_NODISCARD constexpr IterationStatus operator()(KRYS_NOESCAPE const Func<IterationStatus(Value &)> &,
-                                                        const specified::FontFaceSrcUrl &) noexcept
-    {
-      return IterationStatus::Continue;
-    }
-  };
-
-  template <>
   struct BaseUrlDependency<specified::FontFaceSrcUrl>
   {
     KRYS_NODISCARD bool operator()(const specified::FontFaceSrcUrl &value) const noexcept

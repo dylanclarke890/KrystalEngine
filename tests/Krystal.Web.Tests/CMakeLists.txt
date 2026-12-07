@@ -198,7 +198,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Borders/BorderRadiusSpecified.cpp
   tests/Css/Modules/Borders/BordersComputed.cpp
   tests/Css/Modules/Borders/BordersParsing.cpp
-  tests/Css/Modules/Borders/BoxShadowPropertyTypedValue.cpp
   tests/Css/Modules/Borders/BoxShadowSpecified.cpp
   tests/Css/Modules/Box/BoxComputed.cpp
   tests/Css/Modules/Box/BoxParsing.cpp
@@ -261,7 +260,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Display/DisplayComputed.cpp
   tests/Css/Modules/Display/DisplayParsing.cpp
   tests/Css/Modules/Easing/EasingComputed.cpp
-  tests/Css/Modules/Easing/EasingFunctionTypedValue.cpp
   tests/Css/Modules/Easing/EasingParsing.cpp
   tests/Css/Modules/Easing/EasingSpecified.cpp
   tests/Css/Modules/FillStroke/FillStrokeComputed.cpp
@@ -269,7 +267,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/FilterEffects/FilterEffectsComputed.cpp
   tests/Css/Modules/FilterEffects/FilterEffectsParsing.cpp
   tests/Css/Modules/FilterEffects/FilterEffectsSpecified.cpp
-  tests/Css/Modules/FilterEffects/FilterTypedValue.cpp
   tests/Css/Modules/Flexbox/FlexboxComputed.cpp
   tests/Css/Modules/Fonts/CSSFontFaceRule.cpp
   tests/Css/Modules/Fonts/CSSFontFeatureValuesRule.cpp
@@ -283,11 +280,10 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Grid/GridParsing.cpp
   tests/Css/Modules/Grid/GridPositionComputed.cpp
   tests/Css/Modules/Grid/GridSpecified.cpp
-  tests/Css/Modules/Grid/GridTemplateAreasTypedValue.cpp
   tests/Css/Modules/Grid/GridTemplateComputed.cpp
   tests/Css/Modules/HighlightApi/Highlight.cpp
-  tests/Css/Modules/Images/ImageTypedValue.cpp
   tests/Css/Modules/Images/ImagesComputed.cpp
+  tests/Css/Modules/Images/ImageSpecified.cpp
   tests/Css/Modules/Images/ImagesParsing.cpp
   tests/Css/Modules/Images/ImagesSpecified.cpp
   tests/Css/Modules/Inline/InlineComputed.cpp
@@ -336,7 +332,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Speech/SpeechComputed.cpp
   tests/Css/Modules/SVG/SVGComputed.cpp
   tests/Css/Modules/SVG/SVGParsing.cpp
-  tests/Css/Modules/SVG/SVGPathDataTypedValue.cpp
   tests/Css/Modules/Syntax/AtRuleId.cpp
   tests/Css/Modules/Syntax/Parser.cpp
   tests/Css/Modules/Syntax/ParserContext.cpp
@@ -349,7 +344,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/TextDecoration/TextDecorationComputed.cpp
   tests/Css/Modules/TextDecoration/TextDecorationParsing.cpp
   tests/Css/Modules/TextDecoration/TextDecorationSpecified.cpp
-  tests/Css/Modules/TextDecoration/TextShadowPropertyTypedValue.cpp
   tests/Css/Modules/Transforms/TransformsComputed.cpp
   tests/Css/Modules/Transforms/TransformsParsing.cpp
   tests/Css/Modules/Transitions/CSSStartingStyleRule.cpp
@@ -398,18 +392,17 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Values/Specified/Calc/Value.cpp
   tests/Css/Modules/Values/Specified/NumericTypesSerialisation.cpp
   tests/Css/Modules/Values/Specified/Position.cpp
-  tests/Css/Modules/Values/Specified/PositionTypedValue.cpp
   tests/Css/Modules/Values/Specified/PrimitiveNumeric.cpp
   tests/Css/Modules/Values/Specified/Ratio.cpp
-  tests/Css/Modules/Values/Specified/RatioTypedValue.cpp
   tests/Css/Modules/Values/Specified/Url.cpp
-  tests/Css/Modules/Values/Specified/UrlTypedValue.cpp
   tests/Css/Modules/Values/TypedProperties.cpp
   tests/Css/Modules/Values/Units.cpp
   tests/Css/Modules/Values/UnitType.cpp
   tests/Css/Modules/Variables/Computed/CustomProperty.cpp
   tests/Css/Modules/Variables/VariableData.cpp
   tests/Css/Modules/Variables/VariableParser.cpp
+  tests/Css/Modules/Variables/VariableReference.cpp
+  tests/Css/Modules/Variables/Specified/CustomProperty.cpp
   tests/Css/Modules/Viewport/ViewportComputed.cpp
   tests/Css/Modules/WillChange/WillChangeComputed.cpp
   tests/Css/Modules/WillChange/WillChangeParsing.cpp
@@ -421,14 +414,11 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Rules/DescriptorRules.cpp
   tests/Css/Rules/Rule.cpp
   tests/Css/Values/Aggregates.cpp
-  tests/Css/Values/CustomPropertyValue.cpp
   tests/Css/Values/Indirect.cpp
-  tests/Css/Values/KeywordValue.cpp
   tests/Css/Values/ValueIdMappings.cpp
   tests/Css/Values/SideValues.cpp
-  tests/Css/Values/TypedValue.cpp
+  tests/Css/Values/SpecifiedType.cpp
   tests/Css/Values/Types.cpp
-  tests/Css/Values/VariableReferenceValue.cpp
   tests/ResizeObserver/ResizeObserver.cpp
 )
 

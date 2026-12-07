@@ -12,5 +12,5 @@ namespace krys::web::css
     builder.Append(u8']');
   }
 
-  template class TypedValue<specified::GridTemplateList>;
+  template struct SpecifiedType<specified::GridTemplateList>;
 }

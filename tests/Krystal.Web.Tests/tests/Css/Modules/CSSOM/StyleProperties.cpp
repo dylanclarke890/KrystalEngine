@@ -2,7 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Web.Tests/Css/StylePropertiesTestUtils.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
 namespace krys::web::css::tests
@@ -131,7 +131,7 @@ namespace krys::web::css::tests
     {
       auto font = ParseDeclarations(u8"font: caption");
       CHECK(ValueOf(font, PropertyId::Font) == "caption");
-      CHECK_FALSE(font->GetPropertyCSSValue(PropertyId::FontSize));
+      CHECK_FALSE(font->GetProperty(PropertyId::FontSize));
       CHECK(ValueOf(font, PropertyId::FontSize).empty());
     }
   }
@@ -161,9 +161,9 @@ namespace krys::web::css::tests
       };
       CHECK(declaration(PropertyId::MarginTop).ShorthandId() == PropertyId::Margin);
       CHECK(declaration(PropertyId::Color).ShorthandId() == PropertyId::Invalid);
-      CHECK(declaration(PropertyId::MarginTop).ToProperty().Implicit() == IsImplicit::No);
-      CHECK(declaration(PropertyId::MarginRight).ToProperty().Implicit() == IsImplicit::Yes);
-      CHECK(declaration(PropertyId::BackgroundColor).ToProperty().Implicit() == IsImplicit::No);
+      CHECK_FALSE(declaration(PropertyId::MarginTop).IsImplicit());
+      CHECK(declaration(PropertyId::MarginRight).IsImplicit());
+      CHECK_FALSE(declaration(PropertyId::BackgroundColor).IsImplicit());
     }
 
     SECTION("Values")
@@ -175,20 +175,19 @@ namespace krys::web::css::tests
       CHECK(properties->PropertyAsColor(PropertyId::BackgroundColor) == Colour(Colour::blue));
       CHECK_FALSE(properties->PropertyAsColor(PropertyId::Width));
 
-      auto block = ParseDeclarations(u8"display: block")->GetPropertyCSSValue(PropertyId::Display);
-      auto inlineValue = ParseDeclarations(u8"display: inline")->GetPropertyCSSValue(PropertyId::Display);
-      CHECK(properties->PropertyMatches(PropertyId::Display, block.get()));
-      CHECK_FALSE(properties->PropertyMatches(PropertyId::Display, inlineValue.get()));
-      CHECK_FALSE(properties->PropertyMatches(PropertyId::Width, block.get()));
+      auto block = ParseDeclarations(u8"display: block")->GetProperty(PropertyId::Display);
+      auto inlineValue = ParseDeclarations(u8"display: inline")->GetProperty(PropertyId::Display);
+      CHECK(properties->HasSameValue(*block));
+      CHECK_FALSE(properties->HasSameValue(*inlineValue));
     }
 
-    SECTION("Property references")
+    SECTION("Declarations by index")
     {
       auto index = properties->FindPropertyIndex(PropertyId::Color);
       REQUIRE(index);
-      auto reference = properties->PropertyAt(*index);
-      CHECK(ToNarrow(reference.CssName()) == "color");
-      CHECK(reference.ToProperty().Id() == PropertyId::Color);
+      const auto &property = properties->PropertyAt(*index);
+      CHECK(ToNarrow(property.CssName()) == "color");
+      CHECK(property.Id() == PropertyId::Color);
 
       auto custom = properties->FindCustomPropertyIndex(u8"--foo");
       REQUIRE(custom);
@@ -198,9 +197,9 @@ namespace krys::web::css::tests
     SECTION("Iteration")
     {
       auto count = 0u;
-      for (auto property : *properties)
+      for (const auto &property : *properties)
       {
-        CHECK(property.Value());
+        CHECK_FALSE(property.CssName().empty());
         ++count;
       }
 
@@ -216,8 +215,7 @@ namespace krys::web::css::tests
                                         u8"overscroll-behavior: contain; contain-intrinsic-size: 10px");
     auto isImplicit = [&](PropertyId id)
     {
-      return properties->PropertyAt(*properties->FindPropertyIndex(id)).ToProperty().Implicit()
-             == IsImplicit::Yes;
+      return properties->PropertyAt(*properties->FindPropertyIndex(id)).IsImplicit();
     };
     CHECK_FALSE(isImplicit(PropertyId::MarginBlockStart));
     CHECK(isImplicit(PropertyId::MarginBlockEnd));
@@ -250,8 +248,8 @@ namespace krys::web::css::tests
       auto properties = MutableStyleProperties::Create();
       auto isTyped = [&](PropertyId property)
       {
-        auto value = properties->GetPropertyCSSValue(property);
-        return value && Is<TypedValueBase>(*value);
+        auto value = properties->GetProperty(property);
+        return value && value->HasSpecified();
       };
 
       CHECK(properties->SetProperty(PropertyId::Width, 12.5, UnitType::px));

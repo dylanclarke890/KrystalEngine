@@ -28,6 +28,7 @@
 #include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorParsingInlines.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/KeywordColor.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
@@ -42,7 +43,6 @@
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnitValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Css/Values/Value.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 
 namespace krys::web
@@ -449,7 +449,7 @@ namespace krys::web
     }
     // A colour the colour values can't hold (`color-mix()`, a relative colour, or a component of another
     // type) is a plain style value.
-    return CSSStyleValue::Create(css::ToValue(krys::move(result)));
+    return CSSStyleValue::Create(css::Serialise(css::DefaultSerialisationContext(), *result));
   }
 
   CSSOMString CSSColorValue::FunctionText(utf8_stringview name, Span<const CSSColorPercent> components,
@@ -522,25 +522,20 @@ namespace krys::web
       [](const RefPtr<CSSNumericValue> &value) { return CSSColorPercent {value}; });
   }
 
-  RefPtr<css::Value> CSSColorValue::ToCSSValue() const noexcept
+  void CSSColorValue::Serialise(StringBuilder &builder, EnumSet<SerialisationArguments>) const noexcept
   {
-    // The colour function its components make, parsed as a `<color>`; null if they don't make one.
+    // The colour function its components make, parsed as a `<color>`; empty if they don't make one.
     css::InputStream inputStream {ColorFunctionText()};
     css::Tokenizer tokenizer(inputStream);
     std::ignore = tokenizer.PumpTokenizer();
     auto tokens = tokenizer.Tokens();
     auto parserContext = css::ParserContext {css::ParserMode::HTMLStandard};
     auto parserState = css::PropertyParserState {.Context = parserContext};
-    auto value = css::parse_property::ConsumeColor(tokens, parserState);
+    auto color = css::parse_property::ConsumeColor(tokens, parserState);
     tokens.DiscardWhitespace();
-    return tokens.IsAtEnd() ? css::ToValue(krys::move(value)) : nullptr;
-  }
-
-  void CSSColorValue::Serialise(StringBuilder &builder, EnumSet<SerialisationArguments>) const noexcept
-  {
-    if (auto value = ToCSSValue())
+    if (color && tokens.IsAtEnd())
     {
-      builder.Append(value->CssText(css::DefaultSerialisationContext()));
+      css::Serialise(builder, css::DefaultSerialisationContext(), *color);
     }
   }
 }

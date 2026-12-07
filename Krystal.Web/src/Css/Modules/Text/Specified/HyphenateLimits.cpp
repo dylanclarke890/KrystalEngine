@@ -3,8 +3,8 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::HyphenateLimitChars>;
-  template class TypedValue<specified::HyphenateLimitLines>;
+  template struct SpecifiedType<specified::HyphenateLimitChars>;
+  template struct SpecifiedType<specified::HyphenateLimitLines>;
 }
 
 namespace krys::web::css::parse_property

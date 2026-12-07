@@ -40,7 +40,7 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/TimeDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Variables/Computed/CustomProperty.hpp"
-#include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
+#include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
@@ -280,8 +280,8 @@ namespace krys::web::css::cq
           return mq::ToEvaluationResult(customPropertyValue && !customPropertyValue->IsGuaranteedInvalid());
         }
 
-        const auto &featureValue = std::get<Ref<CustomPropertyValue>>(feature.RightComparison->Value);
-        auto resolvedFeatureValue = ResolveQueriedValue(*featureValue, context);
+        const auto &featureValue = std::get<specified::CustomProperty>(feature.RightComparison->Value);
+        auto resolvedFeatureValue = ResolveQueriedValue(featureValue, context);
 
         if (!resolvedFeatureValue)
         {
@@ -403,7 +403,7 @@ namespace krys::web::css::cq
 
       /// @brief Resolves a queried value for var() references, CSS-wide keywords and registered properties.
       KRYS_NODISCARD static RefPtr<const style::CustomProperty>
-        ResolveQueriedValue(const CustomPropertyValue &value,
+        ResolveQueriedValue(const specified::CustomProperty &value,
                             const mq::FeatureEvaluationContext &context) noexcept
       {
         auto builderContext =

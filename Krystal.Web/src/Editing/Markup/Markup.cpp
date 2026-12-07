@@ -1217,7 +1217,7 @@ namespace krys::web
             // a div appears to have no effect.
             DOMStringAtom backgroundAttr(u8"background");
             if ((!fullySelectedRootStyle || !fullySelectedRootStyle->Style()
-                 || !fullySelectedRootStyle->Style()->GetPropertyCSSValue(PropertyId::BackgroundImage))
+                 || !fullySelectedRootStyle->Style()->GetProperty(PropertyId::BackgroundImage))
                 && fullySelectedRoot->HasAttribute(backgroundAttr))
             {
               utf8_string backgroundImage(u8"url('");

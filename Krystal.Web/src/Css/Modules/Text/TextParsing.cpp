@@ -45,8 +45,8 @@ namespace krys::web::css::parse_property
   bool ConsumeTextWrapShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                                 PropertyParserResult &result) noexcept
   {
-    RefPtr<Value> mode;
-    RefPtr<Value> style;
+    Maybe<Property> mode;
+    Maybe<Property> style;
 
     for (size_t propertiesParsed = 0uz; propertiesParsed < 2uz && !tokens.IsAtEnd(); ++propertiesParsed)
     {
@@ -72,12 +72,12 @@ namespace krys::web::css::parse_property
     // Fill in default values if one was missing from the multi-value syntax.
     if (!mode)
     {
-      mode = PropertyParsing::CreateKeywordValue(PropertyId::TextWrapMode, ValueId::Wrap);
+      mode = PropertyParsing::CreateKeywordProperty(PropertyId::TextWrapMode, ValueId::Wrap);
     }
 
     if (!style)
     {
-      style = PropertyParsing::CreateKeywordValue(PropertyId::TextWrapStyle, ValueId::Auto);
+      style = PropertyParsing::CreateKeywordProperty(PropertyId::TextWrapStyle, ValueId::Auto);
     }
 
     result.AddPropertyForCurrentShorthand(state, PropertyId::TextWrapMode, krys::move(mode));
@@ -89,8 +89,8 @@ namespace krys::web::css::parse_property
   bool ConsumeWhiteSpaceShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                                   PropertyParserResult &result) noexcept
   {
-    RefPtr<Value> whiteSpaceCollapse;
-    RefPtr<Value> textWrapMode;
+    Maybe<Property> whiteSpaceCollapse;
+    Maybe<Property> textWrapMode;
 
     // Single value syntax.
     auto singleValueKeyword =
@@ -103,29 +103,29 @@ namespace krys::web::css::parse_property
         case ValueId::Normal:
         {
           whiteSpaceCollapse =
-            PropertyParsing::CreateKeywordValue(PropertyId::WhiteSpaceCollapse, ValueId::Collapse);
-          textWrapMode = PropertyParsing::CreateKeywordValue(PropertyId::TextWrapMode, ValueId::Wrap);
+            PropertyParsing::CreateKeywordProperty(PropertyId::WhiteSpaceCollapse, ValueId::Collapse);
+          textWrapMode = PropertyParsing::CreateKeywordProperty(PropertyId::TextWrapMode, ValueId::Wrap);
           break;
         }
         case ValueId::Pre:
         {
           whiteSpaceCollapse =
-            PropertyParsing::CreateKeywordValue(PropertyId::WhiteSpaceCollapse, ValueId::Preserve);
-          textWrapMode = PropertyParsing::CreateKeywordValue(PropertyId::TextWrapMode, ValueId::Nowrap);
+            PropertyParsing::CreateKeywordProperty(PropertyId::WhiteSpaceCollapse, ValueId::Preserve);
+          textWrapMode = PropertyParsing::CreateKeywordProperty(PropertyId::TextWrapMode, ValueId::Nowrap);
           break;
         }
         case ValueId::PreLine:
         {
           whiteSpaceCollapse =
-            PropertyParsing::CreateKeywordValue(PropertyId::WhiteSpaceCollapse, ValueId::PreserveBreaks);
-          textWrapMode = PropertyParsing::CreateKeywordValue(PropertyId::TextWrapMode, ValueId::Wrap);
+            PropertyParsing::CreateKeywordProperty(PropertyId::WhiteSpaceCollapse, ValueId::PreserveBreaks);
+          textWrapMode = PropertyParsing::CreateKeywordProperty(PropertyId::TextWrapMode, ValueId::Wrap);
           break;
         }
         case ValueId::PreWrap:
         {
           whiteSpaceCollapse =
-            PropertyParsing::CreateKeywordValue(PropertyId::WhiteSpaceCollapse, ValueId::Preserve);
-          textWrapMode = PropertyParsing::CreateKeywordValue(PropertyId::TextWrapMode, ValueId::Wrap);
+            PropertyParsing::CreateKeywordProperty(PropertyId::WhiteSpaceCollapse, ValueId::Preserve);
+          textWrapMode = PropertyParsing::CreateKeywordProperty(PropertyId::TextWrapMode, ValueId::Wrap);
           break;
         }
         default:
@@ -164,12 +164,12 @@ namespace krys::web::css::parse_property
     if (!whiteSpaceCollapse)
     {
       whiteSpaceCollapse =
-        PropertyParsing::CreateKeywordValue(PropertyId::WhiteSpaceCollapse, ValueId::Collapse);
+        PropertyParsing::CreateKeywordProperty(PropertyId::WhiteSpaceCollapse, ValueId::Collapse);
     }
 
     if (!textWrapMode)
     {
-      textWrapMode = PropertyParsing::CreateKeywordValue(PropertyId::TextWrapMode, ValueId::Wrap);
+      textWrapMode = PropertyParsing::CreateKeywordProperty(PropertyId::TextWrapMode, ValueId::Wrap);
     }
 
     result.AddPropertyForCurrentShorthand(state, PropertyId::WhiteSpaceCollapse,

@@ -3,7 +3,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
@@ -51,7 +51,7 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   // Instantiated in FontSizeAdjust.cpp, with the serialisation and visitation of the types it holds.
-  extern template class TypedValue<specified::FontSizeAdjust>;
+  extern template struct SpecifiedType<specified::FontSizeAdjust>;
 }
 
 KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FontSizeAdjustValue, 2)

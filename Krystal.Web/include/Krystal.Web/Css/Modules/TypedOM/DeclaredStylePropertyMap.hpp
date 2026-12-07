@@ -67,12 +67,12 @@ namespace krys::web
 
     KRYS_NODISCARD web::Document *Document() const noexcept final;
 
-    KRYS_NODISCARD RefPtr<css::Value> PropertyValue(css::PropertyId property) const noexcept final;
+    KRYS_NODISCARD Maybe<css::Property> GetProperty(css::PropertyId property) const noexcept final;
 
     KRYS_NODISCARD CSSOMString ShorthandPropertySerialisation(css::PropertyId property) const noexcept final;
 
-    KRYS_NODISCARD RefPtr<css::Value>
-      CustomPropertyValue(const CSSOMStringAtom &property) const noexcept final;
+    KRYS_NODISCARD RefPtr<CSSStyleValue>
+      CustomPropertyValue(web::Document &document, const CSSOMStringAtom &property) const noexcept final;
 
     void RemoveProperty(css::PropertyId property) noexcept final;
 
@@ -80,10 +80,9 @@ namespace krys::web
 
     bool SetShorthandProperty(css::PropertyId property, const CSSOMString &value) noexcept final;
 
-    bool SetProperty(css::PropertyId property, Ref<css::Value> value) noexcept final;
+    bool SetProperty(const css::Property &property) noexcept final;
 
-    bool SetCustomProperty(const CSSOMStringAtom &property,
-                           Ref<css::VariableReferenceValue> value) noexcept final;
+    bool SetCustomProperty(const CSSOMStringAtom &property, Ref<css::VariableReference> value) noexcept final;
   };
 }
 

@@ -3,7 +3,6 @@
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include <string>
 
@@ -114,7 +113,7 @@ namespace krys::web::css::tests
              "referrer-policy(no-referrer))");
   }
 
-  TEST_CASE("CSSURL(equality, dependencies and visitation)", "[CSS][Primitives][URL]")
+  TEST_CASE("CSSURL(equality and dependencies)", "[CSS][Primitives][URL]")
   {
     auto context = ContextWithBase(u8"https://example.com/");
     auto a = *specified::CompleteUrl(u8"a.png", context);
@@ -127,14 +126,5 @@ namespace krys::web::css::tests
     CHECK_FALSE(a == withModifier);
 
     CHECK(CollectComputedStyleDependencies(a).Properties.empty());
-
-    size_t visited = 0;
-    Func<IterationStatus(Value &)> visitor = [&](Value &)
-    {
-      ++visited;
-      return IterationStatus::Continue;
-    };
-    CHECK(VisitValueChildren(visitor, a) == IterationStatus::Continue);
-    CHECK(visited == 0);
   }
 }

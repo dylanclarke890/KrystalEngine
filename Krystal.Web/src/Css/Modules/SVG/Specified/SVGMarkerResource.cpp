@@ -2,5 +2,5 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::SVGMarkerResource>;
+  template struct SpecifiedType<specified::SVGMarkerResource>;
 }

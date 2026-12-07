@@ -29,7 +29,7 @@
 #include "Krystal.Web/Css/Modules/Easing/Specified/LinearEasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Easing/Specified/SpringEasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Easing/Specified/StepsEasingFunction.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 
 namespace krys::web::css::specified
 {
@@ -70,8 +70,8 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::EasingFunction> = true;
 
   // Instantiated in EasingFunction.cpp, with the serialisation and visitation of the types it holds.
-  extern template class TypedValue<specified::EasingFunction>;
-  extern template class TypedValue<CommaSeparatedList<specified::EasingFunction>>;
+  extern template struct SpecifiedType<specified::EasingFunction>;
+  extern template struct SpecifiedType<CommaSeparatedList<specified::EasingFunction>>;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::EasingFunction)

@@ -10,7 +10,6 @@ namespace krys::web::css
 {
   struct PropertyParserState;
   class TokenRange;
-  class Value;
 }
 
 namespace krys::web::css::parse_property

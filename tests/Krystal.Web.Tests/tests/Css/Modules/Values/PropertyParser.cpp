@@ -7,7 +7,6 @@
 #include "Krystal.Web/Css/Modules/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Css/Rules/RuleType.hpp"
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/KeywordValue.hpp"
 #include <string>
 
 namespace krys::web::css::tests
@@ -25,8 +24,8 @@ namespace krys::web::css::tests
           text += "; ";
         }
 
-        text += ToNarrow(ToString(property.Id())) + ": " + CssText(property.Value());
-        if (property.Important() == IsImportant::Yes)
+        text += ToNarrow(ToString(property.Id())) + ": " + CssText(property);
+        if (property.IsImportant())
         {
           text += " !important";
         }
@@ -108,7 +107,7 @@ namespace krys::web::css::tests
     {
       Tokens tokens {u8"1px 2px nonsense"};
       ParsedPropertyList properties;
-      properties.push_back(Property(PropertyId::Color, KeywordValue::Create(ValueId::Inherit)));
+      properties.push_back(Property(PropertyId::Color, GlobalKeyword::Inherit));
 
       ParserContext context {ParserMode::HTMLStandard};
       CHECK_FALSE(PropertyParser::ParseValue(PropertyId::Margin, IsImportant::No, tokens.Tokenizer.Tokens(),

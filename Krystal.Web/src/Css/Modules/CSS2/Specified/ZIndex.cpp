@@ -3,7 +3,7 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::ZIndex>;
+  template struct SpecifiedType<specified::ZIndex>;
 }
 
 namespace krys::web::css::parse_property

@@ -3,5 +3,5 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::MathDepth>;
+  template struct SpecifiedType<specified::MathDepth>;
 }

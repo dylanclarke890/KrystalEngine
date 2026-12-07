@@ -23,15 +23,16 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
+#include "Krystal.Web/Css/Modules/Variables/PendingSubstitution.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/Builder.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/ParsedPropertyList.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Web/Css/Rules/RuleType.hpp"
+#include <algorithm>
 
 namespace krys::web::css
 {
-  RefPtr<Value> PendingSubstitutionValue::ResolveValue(style::Builder &builder,
+  const Property *PendingSubstitution::ResolveProperty(style::Builder &builder,
                                                        PropertyId propertyId) const noexcept
   {
     if (!_shorthandValue->ResolveAndCacheValue(
@@ -42,24 +43,17 @@ namespace krys::web::css
             if (!PropertyParser::ParseValue(_shorthandPropertyId, IsImportant::No, data->TokenRange(),
                                             data->Context(), parsedProperties, RuleType::Style))
             {
-              _cachedPropertyValues = {};
+              _cachedProperties = {};
               return;
             }
 
-            _cachedPropertyValues.assign(parsedProperties.begin(), parsedProperties.end());
+            _cachedProperties.assign(parsedProperties.begin(), parsedProperties.end());
           }))
     {
       return nullptr;
     }
 
-    for (auto &property : _cachedPropertyValues)
-    {
-      if (property.Id() == propertyId)
-      {
-        return ShareRefPtr(&property.Value());
-      }
-    }
-
-    return nullptr;
+    auto property = std::ranges::find(_cachedProperties, propertyId, &Property::Id);
+    return property != _cachedProperties.end() ? &*property : nullptr;
   }
 }

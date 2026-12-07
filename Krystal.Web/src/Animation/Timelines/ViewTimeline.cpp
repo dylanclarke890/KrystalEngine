@@ -110,7 +110,7 @@ namespace krys::web
         return Exception {ExceptionCode::TypeError};
       }
 
-      return Downcast<css::TypedValue<css::specified::ViewTimelineInsetItem>>(*consumedInset).Get();
+      return krys::move(*consumedInset);
     }
 
     using Inset = css::specified::ViewTimelineInset;

@@ -27,7 +27,6 @@
 #include "Krystal.Web/Css/Modules/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathUtilities.hpp"
 
 namespace krys::web::css
@@ -53,11 +52,5 @@ namespace krys::web::css
   void ComputedStyleDependenciesCollector<specified::Path::PathData>::operator()(
     ComputedStyleDependencies &, const specified::Path::PathData &) noexcept
   {
-  }
-
-  IterationStatus ValueChildrenVisitor<specified::Path::PathData>::operator()(
-    KRYS_NOESCAPE const Func<IterationStatus(Value &)> &, const specified::Path::PathData &) noexcept
-  {
-    return IterationStatus::Continue;
   }
 }

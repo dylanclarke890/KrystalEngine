@@ -85,5 +85,9 @@ namespace krys::web::css::tests
     auto isNone = areas.SwitchOn([](keywords::None) { return true; },
                                  [](const css::specified::GridNamedAreaMap &) { return false; });
     CHECK_FALSE(isNone);
+
+    // Unnamed cells are written as `.`.
+    CHECK(areas.StringForRow(0uz) == u8"head head");
+    CHECK(areas.StringForRow(1uz) == u8"nav .");
   }
 }

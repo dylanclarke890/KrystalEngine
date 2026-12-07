@@ -236,7 +236,7 @@ namespace krys::web
     }
   }
 
-  RefPtr<css::Value> CSSTransformValue::ToCSSValue() const noexcept
+  Maybe<CSSOMString> CSSTransformValue::PropertyText(css::PropertyId) const noexcept
   {
     css::specified::TransformList list;
     for (const auto &component : _components)
@@ -246,6 +246,6 @@ namespace krys::web
         list.Value.push_back(krys::move(*function));
       }
     }
-    return css::TypedValue<css::specified::Transform>::Create(krys::move(list));
+    return css::Serialise(css::DefaultSerialisationContext(), list);
   }
 }

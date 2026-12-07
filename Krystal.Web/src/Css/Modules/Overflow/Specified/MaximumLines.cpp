@@ -3,7 +3,7 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::MaximumLines>;
+  template struct SpecifiedType<specified::MaximumLines>;
 }
 
 namespace krys::web::css::parse_property

@@ -61,9 +61,9 @@ namespace krys::web::css::parse_property
   {
     struct BorderShorthandComponents
     {
-      RefPtr<Value> Width;
-      RefPtr<Value> Style;
-      RefPtr<Value> Color;
+      Maybe<Property> Width;
+      Maybe<Property> Style;
+      Maybe<Property> Color;
     };
 
     KRYS_NODISCARD inline Maybe<BorderShorthandComponents>
@@ -449,20 +449,11 @@ namespace krys::web::css::parse_property
                                const css::specified::BorderImage &components,
                                const Array<PropertyId, 5uz> &longhands) noexcept
   {
-    auto add = [&]<typename T>(PropertyId longhand, const Maybe<T> &part)
-    {
-      RefPtr<Value> value;
-      if (part)
-      {
-        value = TypedValue<T>::Create(*part);
-      }
-      result.AddPropertyForCurrentShorthand(state, longhand, krys::move(value));
-    };
-    add(longhands[0uz], components.Source);
-    add(longhands[1uz], components.Slice);
-    add(longhands[2uz], components.Width);
-    add(longhands[3uz], components.Outset);
-    add(longhands[4uz], components.Repeat);
+    result.AddPropertyForCurrentShorthand(state, longhands[0uz], components.Source);
+    result.AddPropertyForCurrentShorthand(state, longhands[1uz], components.Slice);
+    result.AddPropertyForCurrentShorthand(state, longhands[2uz], components.Width);
+    result.AddPropertyForCurrentShorthand(state, longhands[3uz], components.Outset);
+    result.AddPropertyForCurrentShorthand(state, longhands[4uz], components.Repeat);
   }
 
   // MARK: - Box Shadows
@@ -655,7 +646,7 @@ namespace krys::web::css::parse_property
 
     for (auto longhand : BorderImageShorthand())
     {
-      result.AddPropertyForCurrentShorthand(state, longhand, nullptr);
+      result.AddPropertyForCurrentShorthand(state, longhand, null);
     }
 
     return true;
@@ -724,18 +715,12 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    result.AddPropertyForCurrentShorthand(
-      state, PropertyId::BorderTopLeftRadius,
-      TypedValue<css::specified::BorderRadius::Corner>::Create(borderRadius->TopLeft()));
-    result.AddPropertyForCurrentShorthand(
-      state, PropertyId::BorderTopRightRadius,
-      TypedValue<css::specified::BorderRadius::Corner>::Create(borderRadius->TopRight()));
-    result.AddPropertyForCurrentShorthand(
-      state, PropertyId::BorderBottomRightRadius,
-      TypedValue<css::specified::BorderRadius::Corner>::Create(borderRadius->BottomRight()));
-    result.AddPropertyForCurrentShorthand(
-      state, PropertyId::BorderBottomLeftRadius,
-      TypedValue<css::specified::BorderRadius::Corner>::Create(borderRadius->BottomLeft()));
+    result.AddPropertyForCurrentShorthand(state, PropertyId::BorderTopLeftRadius, borderRadius->TopLeft());
+    result.AddPropertyForCurrentShorthand(state, PropertyId::BorderTopRightRadius, borderRadius->TopRight());
+    result.AddPropertyForCurrentShorthand(state, PropertyId::BorderBottomRightRadius,
+                                          borderRadius->BottomRight());
+    result.AddPropertyForCurrentShorthand(state, PropertyId::BorderBottomLeftRadius,
+                                          borderRadius->BottomLeft());
 
     return true;
   }

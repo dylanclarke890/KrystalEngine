@@ -275,7 +275,7 @@ namespace krys::web::css
       krys_debug_assert(state.CurrentProperty == shorthand.Id());
       krys_debug_assert(shorthand.Size() <= 6); // Existing shorthands have at most 6 longhands.
 
-      Array<RefPtr<Value>, 6> longhands;
+      Array<Maybe<Property>, 6> longhands;
       auto shorthandProperties = shorthand.Properties();
 
       do
@@ -351,9 +351,9 @@ namespace krys::web::css
         return false;
       }
 
-      RefPtr right = PropertyParsing::ParseStylePropertyLonghand(tokens, longhands[1], state);
-      RefPtr<Value> bottom;
-      RefPtr<Value> left;
+      auto right = PropertyParsing::ParseStylePropertyLonghand(tokens, longhands[1], state);
+      Maybe<Property> bottom;
+      Maybe<Property> left;
       if (right)
       {
         bottom = PropertyParsing::ParseStylePropertyLonghand(tokens, longhands[2], state);

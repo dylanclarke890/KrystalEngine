@@ -3,5 +3,5 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::GridLine>;
+  template struct SpecifiedType<specified::GridLine>;
 }

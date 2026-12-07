@@ -1,17 +1,16 @@
 ﻿#include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
 #include "Krystal.Colour/Colour.hpp"
-#include "Krystal.Core/Types/IterationStatus.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyInitialValues.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/ShorthandSerialiser.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StylePropertiesInlines.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Variables/PendingSubstitution.hpp"
+#include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
-#include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 #include <algorithm>
 #include <bitset>
@@ -43,11 +42,11 @@ namespace krys::web::css
 
     /// @brief The shorthands `AsText` tries for @p property's declaration, preferred first.
     KRYS_NODISCARD SmallList<PropertyId, MaxShorthandsForLonghand>
-      ShorthandsToTry(const StyleProperties::PropertyReference &property) noexcept
+      ShorthandsToTry(const Property &property) noexcept
     {
       SmallList<PropertyId, MaxShorthandsForLonghand> shorthands;
       // A shorthand with a var() keeps its text until substitution, and only it can be written.
-      if (const auto *pending = DynamicDowncast<PendingSubstitutionValue>(property.Value()))
+      if (const auto *pending = property.TryPendingSubstitution())
       {
         shorthands.push_back(pending->ShorthandPropertyId());
         return shorthands;
@@ -63,77 +62,55 @@ namespace krys::web::css
     }
   }
 
-  CSSOMString SerialiseLonghandValue(const SerialisationContext &context, PropertyId property,
-                                     const Value &value) noexcept
-  {
-    if (value.IsImplicitInitialValue())
-    {
-      return CSSOMString(InitialValueTextForLonghand(property));
-    }
-    return value.CssText(context);
-  }
-
-  CSSOMString StyleProperties::SerialiseLonghandValue(const SerialisationContext &context,
-                                                      PropertyId property) const noexcept
-  {
-    return css::SerialiseLonghandValue(context, property, GetPropertyCSSValue(property).get());
-  }
-
-  Maybe<CSSOMString> StyleProperties::SerialiseShorthandValue(const SerialisationContext &context,
-                                                              PropertyId property) const noexcept
-  {
-    return css::SerialiseShorthandValue(context, *this, property);
-  }
-
-  RefPtr<Value> StyleProperties::GetPropertyCSSValue(PropertyId property) const noexcept
+  Maybe<Property> StyleProperties::GetProperty(PropertyId property) const noexcept
   {
     auto index = FindPropertyIndex(property);
     if (!index)
     {
-      return nullptr;
+      return null;
     }
-    auto declaration = PropertyAt(*index);
-    const auto *value = declaration.Value();
+    const auto &declaration = PropertyAt(*index);
     // A system font (`font: menu`) sets its longhands to its keyword, which they mustn't serialise as.
-    if (declaration.ShorthandId() == PropertyId::Font && value
-        && parse_property::IsSystemFontShorthand(value->ValueId()))
+    if (declaration.IsSystemFont())
     {
-      return nullptr;
+      return null;
     }
-    return ShareRefPtr(const_cast<Value *>(value));
+    return declaration;
   }
 
   CSSOMString StyleProperties::GetPropertyValue(PropertyId property) const noexcept
   {
     if (IsLonghand(property))
     {
-      return SerialiseLonghandValue(DefaultSerialisationContext(), property);
+      auto declaration = GetProperty(property);
+      return declaration ? declaration->CssText(DefaultSerialisationContext()) : CSSOMString();
     }
-    return SerialiseShorthandValue(DefaultSerialisationContext(), property).value_or(CSSOMString());
+    return SerialiseShorthandValue(DefaultSerialisationContext(), *this, property).value_or(CSSOMString());
   }
 
   Maybe<Colour> StyleProperties::PropertyAsColor(PropertyId property) const noexcept
   {
-    auto value = GetPropertyCSSValue(property);
-    if (!value)
+    auto declaration = GetProperty(property);
+    if (!declaration)
     {
       return null;
     }
-    if (auto *color = DynamicDowncast<TypedValue<css::specified::Color>>(*value))
+    if (const auto *color = declaration->TryGet<css::specified::Color>())
     {
-      if (auto absolute = color->Get().GetAbsoluteColor(); absolute.IsValid())
+      if (auto absolute = color->GetAbsoluteColor(); absolute.IsValid())
       {
         return absolute;
       }
     }
     // Other colours, such as named ones, are parsed from their text.
     return parse_property::DeprecatedParseColorRawWithoutContext(
-      css::SerialiseLonghandValue(DefaultSerialisationContext(), property, *value));
+      declaration->CssText(DefaultSerialisationContext()));
   }
 
   Maybe<ValueId> StyleProperties::PropertyAsValueId(PropertyId property) const noexcept
   {
-    return LonghandValueId(property, GetPropertyCSSValue(property).get());
+    auto declaration = GetProperty(property);
+    return declaration ? Maybe<ValueId> {declaration->SerialisedValueId()} : null;
   }
 
   bool StyleProperties::PropertyIsImportant(PropertyId property) const noexcept
@@ -148,20 +125,16 @@ namespace krys::web::css
     return std::ranges::all_of(shorthand, [&](PropertyId longhand) { return PropertyIsImportant(longhand); });
   }
 
-  RefPtr<Value> StyleProperties::GetCustomPropertyCSSValue(CSSOMStringView propertyName) const noexcept
+  Maybe<Property> StyleProperties::GetCustomProperty(CSSOMStringView propertyName) const noexcept
   {
     auto index = FindCustomPropertyIndex(propertyName);
-    if (!index)
-    {
-      return nullptr;
-    }
-    return ShareRefPtr(const_cast<Value *>(PropertyAt(*index).Value()));
+    return index ? Maybe<Property> {PropertyAt(*index)} : null;
   }
 
   CSSOMString StyleProperties::GetCustomPropertyValue(CSSOMStringView propertyName) const noexcept
   {
-    auto value = GetCustomPropertyCSSValue(propertyName);
-    return value ? value->CssText(DefaultSerialisationContext()) : CSSOMString();
+    auto index = FindCustomPropertyIndex(propertyName);
+    return index ? PropertyAt(*index).CssText(DefaultSerialisationContext()) : CSSOMString();
   }
 
   bool StyleProperties::CustomPropertyIsImportant(CSSOMStringView propertyName) const noexcept
@@ -190,9 +163,9 @@ namespace krys::web::css
     List<Property> copied;
     for (auto property : properties)
     {
-      if (auto value = GetPropertyCSSValue(property))
+      if (auto declaration = GetProperty(property))
       {
-        copied.emplace_back(property, krys::move(value));
+        copied.push_back(declaration->WithId(property));
       }
     }
     return MutableStyleProperties::Create(krys::move(copied));
@@ -212,7 +185,7 @@ namespace krys::web::css
     std::bitset<shorthandCount> tried;
 
     CSSOMString result;
-    for (auto property : *this)
+    for (const auto &property : *this)
     {
       krys_debug_assert(IsLonghand(property.Id()) || property.Id() == PropertyId::Custom);
 
@@ -233,7 +206,7 @@ namespace krys::web::css
         }
         tried.set(index);
         // Null when the longhands can't be written as this shorthand, such as when some aren't declared.
-        value = SerialiseShorthandValue(context, shorthand);
+        value = SerialiseShorthandValue(context, *this, shorthand);
         if (value)
         {
           name = shorthand;
@@ -250,16 +223,9 @@ namespace krys::web::css
       {
         result.push_back(u8' ');
       }
-      if (name == PropertyId::Custom)
-      {
-        result.append(Downcast<CustomPropertyValue>(*property.Value()).Name().View());
-      }
-      else
-      {
-        result.append(ToString(name));
-      }
+      result.append(value ? CSSOMString(ToString(name)) : property.CssName());
       result.append(u8": ");
-      result.append(value ? *value : css::SerialiseLonghandValue(context, name, *property.Value()));
+      result.append(value ? *value : property.CssText(context));
       if (property.IsImportant())
       {
         result.append(u8" !important");
@@ -277,41 +243,19 @@ namespace krys::web::css
   bool StyleProperties::TraverseSubresources(
     KRYS_NOESCAPE const Func<bool(const CachedResource &)> &handler) const noexcept
   {
-    for (auto property : *this)
-    {
-      if (property.Value()->TraverseSubresources(handler))
-      {
-        return true;
-      }
-    }
-    return false;
+    return std::ranges::any_of(*this, [&](const Property &property)
+                               { return property.TraverseSubresources(handler); });
   }
 
   bool StyleProperties::MayDependOnBaseUrl() const noexcept
   {
-    Func<IterationStatus(Value &)> visit = [&](Value &value) -> IterationStatus
-    {
-      if (value.MayDependOnBaseUrl())
-      {
-        return IterationStatus::Done;
-      }
-      return value.VisitChildren(visit);
-    };
-    for (auto property : *this)
-    {
-      const auto &value = *property.Value();
-      if (value.MayDependOnBaseUrl() || value.VisitChildren(visit) == IterationStatus::Done)
-      {
-        return true;
-      }
-    }
-    return false;
+    return std::ranges::any_of(*this, &Property::MayDependOnBaseUrl);
   }
 
-  bool StyleProperties::PropertyMatches(PropertyId property, const Value *value) const noexcept
+  bool StyleProperties::HasSameValue(const Property &property) const noexcept
   {
-    auto index = FindPropertyIndex(property);
-    return index && PropertyAt(*index).Value()->Equals(*value);
+    auto index = FindPropertyIndex(property.Id());
+    return index && PropertyAt(*index).HasSameValueAs(property);
   }
 
   size_t StyleProperties::AverageSizeInBytes() noexcept
@@ -328,13 +272,4 @@ namespace krys::web::css
 
   static_assert(sizeof(StyleProperties) == sizeof(SameSizeAsStyleProperties),
                 "StyleProperties should stay small");
-
-  CSSOMString StyleProperties::PropertyReference::CssName() const noexcept
-  {
-    if (Id() == PropertyId::Custom)
-    {
-      return Downcast<CustomPropertyValue>(*Value()).Name().ToString();
-    }
-    return CSSOMString(ToString(Id()));
-  }
 }

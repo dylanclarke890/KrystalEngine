@@ -121,15 +121,11 @@ namespace krys::web::style
       .Value;
   }
 
-  Maybe<TimingFunction> CreateTimingFunctionDeprecated(const css::Value &value) noexcept
+  Maybe<TimingFunction> CreateTimingFunctionDeprecated(const css::Property &property) noexcept
   {
     // A keyframe's animation-timing-function is a list, of which it uses the first.
-    auto item = css::ListItems(value)[0];
-    if (const auto *easing = DynamicDowncast<css::TypedValue<css::specified::EasingFunction>>(*item))
-    {
-      return CreateTimingFunctionDeprecated(easing->Get());
-    }
-    return null;
+    const auto *functions = property.TryGet<css::CommaSeparatedList<css::specified::EasingFunction>>();
+    return functions ? Maybe<TimingFunction> {CreateTimingFunctionDeprecated((*functions)[0])} : null;
   }
 
   /// @brief The keyword whose curve @p function is, if it's one.

@@ -27,8 +27,8 @@
 
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSStyleValue.hpp"
+#include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 
 namespace krys::web
@@ -81,15 +81,13 @@ namespace krys::web
     /// @see https://drafts.css-houdini.org/css-typed-om/#the-stylepropertymap
     KRYS_NODISCARD virtual List<Entry> Entries() const noexcept = 0;
 
-    /// @brief @p value reified for @p property, or null if there's no value or it can't be.
+    /// @brief @p property's value reified, or null if it isn't declared or can't be.
     KRYS_NODISCARD static RefPtr<CSSStyleValue> ReifyValue(web::Document &document,
-                                                           const RefPtr<css::Value> &value,
-                                                           Maybe<css::PropertyId> property) noexcept;
+                                                           const Maybe<css::Property> &property) noexcept;
 
-    /// @brief @p value reified for @p property, its items each reified if it's a list-valued property's list.
-    KRYS_NODISCARD static List<Ref<CSSStyleValue>> ReifyValueToList(web::Document &document,
-                                                                    RefPtr<css::Value> value,
-                                                                    Maybe<css::PropertyId> property) noexcept;
+    /// @brief @p property's value reified, each of its items if it's a list-valued property.
+    KRYS_NODISCARD static List<Ref<CSSStyleValue>>
+      ReifyValueToList(web::Document &document, const Maybe<css::Property> &property) noexcept;
 
     KRYS_NODISCARD virtual bool IsStylePropertyMap() const noexcept
     {
@@ -103,12 +101,14 @@ namespace krys::web
     /// destroyed).
     KRYS_NODISCARD virtual web::Document *Document() const noexcept = 0;
 
-    KRYS_NODISCARD virtual RefPtr<css::Value> PropertyValue(css::PropertyId property) const noexcept = 0;
+    /// @brief The declaration of longhand @p property, or null if it has no value.
+    KRYS_NODISCARD virtual Maybe<css::Property> GetProperty(css::PropertyId property) const noexcept = 0;
 
     KRYS_NODISCARD virtual CSSOMString
       ShorthandPropertySerialisation(css::PropertyId property) const noexcept = 0;
 
-    KRYS_NODISCARD virtual RefPtr<css::Value>
-      CustomPropertyValue(const CSSOMStringAtom &property) const noexcept = 0;
+    /// @brief The value of custom property @p property, reified in @p document, or null if it has none.
+    KRYS_NODISCARD virtual RefPtr<CSSStyleValue>
+      CustomPropertyValue(web::Document &document, const CSSOMStringAtom &property) const noexcept = 0;
   };
 }

@@ -224,7 +224,7 @@ namespace krys::web::css::parse_property
 
     auto rangeCopy = tokens;
 
-    RefPtr prop1 = PropertyParsing::ParseStylePropertyLonghand(tokens, longhands[0], state);
+    auto prop1 = PropertyParsing::ParseStylePropertyLonghand(tokens, longhands[0], state);
     if (!prop1)
     {
       return false;
@@ -237,7 +237,7 @@ namespace krys::web::css::parse_property
       tokens = rangeCopy;
     }
 
-    RefPtr prop2 = PropertyParsing::ParseStylePropertyLonghand(tokens, longhands[1], state);
+    auto prop2 = PropertyParsing::ParseStylePropertyLonghand(tokens, longhands[1], state);
     if (!prop2 || !tokens.IsAtEnd())
     {
       return false;

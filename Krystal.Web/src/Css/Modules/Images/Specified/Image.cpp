@@ -1,7 +1,6 @@
 ﻿#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 
 namespace krys::web::css::specified
 {
@@ -11,11 +10,6 @@ namespace krys::web::css::specified
     return Image {
       ImageUrl {.Location = Url {.Specified = krys::move(text), .Resolved = krys::move(url), .Modifiers = {}},
                 .InitiatorType = krys::move(initiatorType)}};
-  }
-
-  bool IsImage(const css::Value &value) noexcept
-  {
-    return Is<TypedValue<Image>>(value);
   }
 }
 
@@ -31,5 +25,5 @@ namespace krys::web::css
     }
   }
 
-  template class TypedValue<specified::Image>;
+  template struct SpecifiedType<specified::Image>;
 }

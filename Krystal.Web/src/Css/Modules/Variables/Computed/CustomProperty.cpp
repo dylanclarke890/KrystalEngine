@@ -35,25 +35,14 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
+#include "Krystal.Web/Css/Modules/Variables/VariableReference.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style
 {
-  namespace
-  {
-    /// @brief An item of a registered custom property's list.
-    using SpecifiedItem =
-      Variant<css::specified::LengthPercentage<>, css::specified::Length<>, css::specified::Number<>,
-              css::specified::Percentage<>, css::specified::Angle<>, css::specified::Time<>,
-              css::specified::Resolution<>, css::specified::Image, css::specified::Color, css::specified::Url,
-              css::CustomIdentifier, CSSOMString, css::specified::TransformFunction>;
-  }
-
   bool CustomProperty::operator==(const CustomProperty &other) const noexcept
   {
     if (_name != other._name || _value.index() != other._value.index())
@@ -66,58 +55,6 @@ namespace krys::web::style
       { return ArePointingToEqualData(value, std::get<Ref<css::VariableData>>(other._value)); },
       [&](const Value &value) { return value == std::get<Value>(other._value); },
       [&](const ValueList &value) { return value == std::get<ValueList>(other._value); });
-  }
-
-  RefPtr<css::Value> CustomProperty::PropertyValue(const RenderStyle &style) const noexcept
-  {
-    auto visit = [&](const Value &value, auto create)
-    {
-      return krys::SwitchOn(
-        value,
-        [&](const css::computed::ImageWrapper &image)
-        {
-          auto computed = image.Value->ComputedStyleValue(style);
-          return create(Downcast<css::TypedValue<css::specified::Image>>(*computed).Get());
-        },
-        [&](const css::computed::Color &colour)
-        {
-          return create(
-            css::specified::Color {css::specified::ResolvedColor {style.ColorResolvingCurrentColor(colour)}});
-        },
-        [&](const css::CustomIdentifier &identifier) { return create(identifier); },
-        [&](const CSSOMString &string) { return create(string); },
-        [&](const auto &alternative) { return create(ConvertToCSS(alternative, style)); });
-    };
-    auto toValue = [&](const Value &value) -> RefPtr<css::Value>
-    {
-      return visit(value, []<typename T>(T specified) -> RefPtr<css::Value>
-                   { return css::TypedValue<T>::Create(krys::move(specified)); });
-    };
-
-    return krys::SwitchOn(
-      _value, [&](const GuaranteedInvalid &) -> RefPtr<css::Value> { return nullptr; },
-      [&](const Ref<css::VariableData> &variableData) -> RefPtr<css::Value>
-      { return css::VariableReferenceValue::Create(Ref<css::VariableData> {variableData}); },
-      [&](const Value &value) { return toValue(value); },
-      [&](const ValueList &valueList) -> RefPtr<css::Value>
-      {
-        if (valueList.Values.size() == 1)
-        {
-          return toValue(valueList.Values[0]);
-        }
-        auto toList = [&]<typename TList>(TList list) -> RefPtr<css::Value>
-        {
-          for (const auto &value : valueList.Values)
-          {
-            list.Value.push_back(
-              visit(value, [](auto specified) { return SpecifiedItem {krys::move(specified)}; }));
-          }
-          return css::TypedValue<TList>::Create(krys::move(list));
-        };
-        return valueList.Separator == css::ValueSeparator::Comma
-                 ? toList(css::CommaSeparatedList<SpecifiedItem> {})
-                 : toList(css::SpaceSeparatedList<SpecifiedItem> {});
-      });
   }
 
   CSSOMString CustomProperty::PropertyValueSerialisation(const css::SerialisationContext &context,

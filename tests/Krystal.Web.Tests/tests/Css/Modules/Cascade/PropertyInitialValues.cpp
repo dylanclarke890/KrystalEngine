@@ -11,9 +11,9 @@ namespace krys::web::css::tests
     KRYS_NODISCARD bool IsInitial(utf8_stringview css, PropertyId longhand)
     {
       auto properties = ParseDeclarations(css);
-      auto value = properties->GetPropertyCSSValue(longhand);
+      auto value = properties->GetProperty(longhand);
       REQUIRE(value);
-      return IsInitialValueForLonghand(longhand, *value);
+      return HasInitialValue(*value);
     }
   }
 
@@ -37,7 +37,7 @@ namespace krys::web::css::tests
     CHECK(InitialValueIdForLonghand(PropertyId::Opacity) == ValueId::Invalid);
   }
 
-  TEST_CASE("IsInitialValueForLonghand", "[CSS][Properties][PropertyInitialValues]")
+  TEST_CASE("HasInitialValue", "[CSS][Properties][PropertyInitialValues]")
   {
     SECTION("Keywords and numbers")
     {

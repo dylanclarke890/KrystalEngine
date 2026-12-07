@@ -25,8 +25,8 @@
 #include "Krystal.Web/Css/Modules/Conditional/ContainerQueryParser.hpp"
 #include "Krystal.Web/Css/Modules/Conditional/ContainerQueryFeatures.hpp"
 #include "Krystal.Web/Css/Modules/Contain/ContainParsing.hpp"
+#include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableParser.hpp"
-#include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 
 namespace krys::web::css::cq
 {

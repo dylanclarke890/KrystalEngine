@@ -3,5 +3,5 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::ColorOrAuto>;
+  template struct SpecifiedType<specified::ColorOrAuto>;
 }

@@ -49,7 +49,7 @@ namespace krys::web::style
     struct OriginalInlineProperty
     {
       css::PropertyId PropertyId;
-      RefPtr<const css::Value> ValueIfUnchanged;
+      Maybe<css::Property> PropertyIfUnchanged;
     };
 
     KRYS_NODISCARD UnadjustedStyle Copy(const UnadjustedStyle &other) noexcept
@@ -76,10 +76,9 @@ namespace krys::web::style
           InlineStyle(ShareRef(inlineStyle))
     {
       OriginalInlineProperties.reserve(inlineStyle.size());
-      for (auto property : inlineStyle)
+      for (const auto &property : inlineStyle)
       {
-        OriginalInlineProperties.push_back(
-          {.PropertyId = property.Id(), .ValueIfUnchanged = ShareRefPtr(property.Value())});
+        OriginalInlineProperties.push_back({.PropertyId = property.Id(), .PropertyIfUnchanged = property});
       }
     }
   };
@@ -131,18 +130,18 @@ namespace krys::web::style
     auto size = originalProperties.size();
     for (size_t index = 0; index < size; ++index)
     {
-      auto currentProperty = inlineStyle.PropertyAt(static_cast<uint32>(index));
+      const auto &currentProperty = inlineStyle.PropertyAt(static_cast<uint32>(index));
       auto propertyId = currentProperty.Id();
 
       krys_debug_assert(originalProperties[index].PropertyId == propertyId);
 
-      if (originalProperties[index].ValueIfUnchanged.get() == currentProperty.Value())
+      if (originalProperties[index].PropertyIfUnchanged == currentProperty)
       {
         continue;
       }
 
       // Assume that if a value changes ones then it will change more. Don't track changes anymore.
-      originalProperties[index].ValueIfUnchanged = nullptr;
+      originalProperties[index].PropertyIfUnchanged = null;
 
       // FIXME: Support custom properties.
       if (propertyId == css::PropertyId::Custom)

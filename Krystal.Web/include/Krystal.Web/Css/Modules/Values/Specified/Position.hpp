@@ -30,7 +30,7 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
 #include "Krystal.Web/Css/Values/Concepts.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
 namespace krys::web::css::specified
@@ -197,11 +197,11 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::PositionY> = true;
 
   // Instantiated in Position.cpp, with the serialisation and visitation of the types they hold.
-  extern template class TypedValue<specified::Position>;
-  extern template class TypedValue<specified::PositionX>;
-  extern template class TypedValue<CommaSeparatedList<specified::PositionX>>;
-  extern template class TypedValue<specified::PositionY>;
-  extern template class TypedValue<CommaSeparatedList<specified::PositionY>>;
+  extern template struct SpecifiedType<specified::Position>;
+  extern template struct SpecifiedType<specified::PositionX>;
+  extern template struct SpecifiedType<CommaSeparatedList<specified::PositionX>>;
+  extern template struct SpecifiedType<specified::PositionY>;
+  extern template struct SpecifiedType<CommaSeparatedList<specified::PositionY>>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TwoComponentPositionHorizontal, 1)

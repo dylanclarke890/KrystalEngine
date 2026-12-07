@@ -9,8 +9,8 @@
 #include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StylePropertiesInlines.hpp"
 #include "Krystal.Web/Css/Modules/Values/Interpolation/Interpolation.hpp"
+#include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
@@ -57,12 +57,12 @@ namespace krys::web
 
   Maybe<CompositeOperation> KeyframeRuleCompositeOperation(const css::KeyframeRule &keyframe) noexcept
   {
-    auto value = keyframe.Properties().GetPropertyCSSValue(css::PropertyId::AnimationComposition);
-    if (!value)
+    auto composition = keyframe.Properties().GetProperty(css::PropertyId::AnimationComposition);
+    if (!composition)
     {
       return null;
     }
-    switch (value->ValueId())
+    switch (composition->ValueId())
     {
       case css::ValueId::Add:        return CompositeOperation::Add;
       case css::ValueId::Accumulate: return CompositeOperation::Accumulate;
@@ -401,34 +401,28 @@ namespace krys::web
 
   void BlendingKeyframes::UpdatePropertiesMetadata(const css::StyleProperties &properties) noexcept
   {
-    for (auto propertyReference : properties)
+    for (const auto &property : properties)
     {
-      const auto *cssValue = propertyReference.Value();
-      if (!cssValue)
-      {
-        continue;
-      }
-
-      if (!_containsCSSVariableReferences && cssValue->HasVariableReferences())
+      if (!_containsCSSVariableReferences && property.HasVariableReferences())
       {
         _containsCSSVariableReferences = true;
       }
 
-      if (const auto *customPropertyValue = DynamicDowncast<css::CustomPropertyValue>(*cssValue))
+      if (const auto *customProperty = property.TryGet<css::specified::CustomProperty>())
       {
-        if (customPropertyValue->TryGlobalKeyword() == css::GlobalKeyword::Inherit)
+        if (customProperty->TryGlobalKeyword() == css::GlobalKeyword::Inherit)
         {
-          _propertiesSetToInherit.insert(customPropertyValue->Name());
+          _propertiesSetToInherit.insert(customProperty->Name);
         }
-        else if (customPropertyValue->IsCurrentColor())
+        else if (customProperty->IsCurrentColor())
         {
-          _propertiesSetToCurrentColor.insert(customPropertyValue->Name());
+          _propertiesSetToCurrentColor.insert(customProperty->Name);
         }
       }
       else
       {
-        auto propertyId = propertyReference.Id();
-        auto valueId = cssValue->ValueId();
+        auto propertyId = property.Id();
+        auto valueId = property.ValueId();
         if (valueId == css::ValueId::Inherit)
         {
           _propertiesSetToInherit.insert(propertyId);
@@ -443,11 +437,15 @@ namespace krys::web
           _usesRelativeFontWeight = true;
         }
 
-        if ((style::AnchorPositionEvaluator::PropertyAllowsAnchorFunction(propertyId)
-             || style::AnchorPositionEvaluator::PropertyAllowsAnchorSizeFunction(propertyId))
-            && cssValue->ComputedStyleDependencies().Anchors)
+        if (style::AnchorPositionEvaluator::PropertyAllowsAnchorFunction(propertyId)
+            || style::AnchorPositionEvaluator::PropertyAllowsAnchorSizeFunction(propertyId))
         {
-          _usesAnchorFunctions = true;
+          css::ComputedStyleDependencies dependencies;
+          property.CollectComputedStyleDependencies(dependencies);
+          if (dependencies.Anchors)
+          {
+            _usesAnchorFunctions = true;
+          }
         }
       }
     }

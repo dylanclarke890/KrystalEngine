@@ -2,7 +2,7 @@
 
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
@@ -19,6 +19,6 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::BackgroundAttachment> = true;
 
   // Instantiated in BackgroundAttachment.cpp.
-  extern template class TypedValue<specified::BackgroundAttachment>;
-  extern template class TypedValue<CommaSeparatedList<specified::BackgroundAttachment>>;
+  extern template struct SpecifiedType<specified::BackgroundAttachment>;
+  extern template struct SpecifiedType<CommaSeparatedList<specified::BackgroundAttachment>>;
 }

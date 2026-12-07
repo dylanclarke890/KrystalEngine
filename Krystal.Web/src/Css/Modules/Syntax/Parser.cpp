@@ -66,12 +66,12 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableData.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableParser.hpp"
 #include "Krystal.Web/Css/Properties/Descriptors.hpp"
-#include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include <bitset>
@@ -113,9 +113,8 @@ namespace krys::web::css
     };
     if (auto value = ParserFastPaths::MaybeParseValue(property, string, state))
     {
-      return declaration.AddParsedProperty(Property(property, ShareRef(*value), important))
-               ? ParseResult::Changed
-               : ParseResult::Unchanged;
+      value->SetImportant(important);
+      return declaration.AddParsedProperty(*value) ? ParseResult::Changed : ParseResult::Unchanged;
     }
 
     Parser parser(context, string);
@@ -162,14 +161,14 @@ namespace krys::web::css
       for (size_t i = input.size(); i--;)
       {
         const Property &property = input[i];
-        if (property.Important() != important)
+        if (property.IsImportant() != (important == IsImportant::Yes))
         {
           continue;
         }
 
         if (property.Id() == PropertyId::Custom)
         {
-          auto &name = Downcast<CustomPropertyValue>(property.Value()).Name();
+          const auto &name = property.Get<specified::CustomProperty>().Name;
           if (!seenCustomProperties.insert(name).second)
           {
             continue;
@@ -1790,7 +1789,7 @@ namespace krys::web::css
     HashSet<CSSOMStringAtom> namesAfterResult;
     for (auto i = context.FunctionResultPosition; result && i < context.ParsedProperties.size(); ++i)
     {
-      namesAfterResult.insert(Downcast<CustomPropertyValue>(context.ParsedProperties[i].Value()).Name());
+      namesAfterResult.insert(context.ParsedProperties[i].Get<specified::CustomProperty>().Name);
     }
     context.FunctionResultPosition = 0;
 
@@ -1939,11 +1938,11 @@ namespace krys::web::css
     if (tokens.IsAtEnd())
     {
       TopContext().ParsedProperties.push_back(
-        Property(PropertyId::Custom, CustomPropertyValue::CreateEmpty(propertyName), important));
+        Property(PropertyId::Custom, specified::CustomProperty::CreateEmpty(propertyName), important));
     }
     else if (auto value = VariableParser::ParseDeclarationValue(propertyName, tokens, _context))
     {
-      TopContext().ParsedProperties.push_back(Property(PropertyId::Custom, ShareRef(*value), important));
+      TopContext().ParsedProperties.push_back(Property(PropertyId::Custom, krys::move(*value), important));
     }
   }
 

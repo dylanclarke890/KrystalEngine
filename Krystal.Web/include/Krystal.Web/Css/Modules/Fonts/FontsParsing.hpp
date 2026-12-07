@@ -68,7 +68,6 @@ namespace krys::web::css
   struct PropertyParserResult;
   enum class ParserMode : uint8;
   class TokenRange;
-  class Value;
 
   enum class FontTechnology : uint8;
 

@@ -1,7 +1,6 @@
 ﻿#include "Krystal.Web/Css/Modules/Values/Specified/Ratio.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web::css::tests
@@ -31,19 +30,5 @@ namespace krys::web::css::tests
     CHECK(Serialise(context, css::specified::Ratio {1.5_css_number, 0.5_css_number}) == u8"1.5 / 0.5");
     // The denominator is always serialised, even when it was omitted.
     CHECK(Serialise(context, css::specified::Ratio {2_css_number}) == u8"2 / 1");
-  }
-
-  TEST_CASE("Ratio(VisitValueChildren)", "[CSS][Primitives][Ratio]")
-  {
-    size_t visited = 0;
-    Func<IterationStatus(Value &)> visitor = [&](Value &)
-    {
-      ++visited;
-      return IterationStatus::Continue;
-    };
-
-    CHECK(VisitValueChildren(visitor, css::specified::Ratio {16_css_number, 9_css_number})
-          == IterationStatus::Continue);
-    CHECK(visited == 0);
   }
 }

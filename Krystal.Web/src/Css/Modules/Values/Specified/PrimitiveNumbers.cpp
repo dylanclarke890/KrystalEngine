@@ -3,14 +3,14 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::Number<>>;
-  template class TypedValue<specified::Number<NonNegative, float>>;
-  template class TypedValue<specified::Integer<>>;
-  template class TypedValue<specified::Time<>>;
-  template class TypedValue<CommaSeparatedList<specified::Time<>>>;
-  template class TypedValue<specified::Time<NonNegative>>;
-  template class TypedValue<CommaSeparatedList<specified::Time<NonNegative>>>;
-  template class TypedValue<specified::CountOrAuto>;
+  template struct SpecifiedType<specified::Number<>>;
+  template struct SpecifiedType<specified::Number<NonNegative, float>>;
+  template struct SpecifiedType<specified::Integer<>>;
+  template struct SpecifiedType<specified::Time<>>;
+  template struct SpecifiedType<CommaSeparatedList<specified::Time<>>>;
+  template struct SpecifiedType<specified::Time<NonNegative>>;
+  template struct SpecifiedType<CommaSeparatedList<specified::Time<NonNegative>>>;
+  template struct SpecifiedType<specified::CountOrAuto>;
 }
 
 namespace krys::web::css::parse_property

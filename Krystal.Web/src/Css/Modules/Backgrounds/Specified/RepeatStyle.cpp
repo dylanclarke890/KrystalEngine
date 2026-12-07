@@ -2,6 +2,6 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::RepeatStyle>;
-  template class TypedValue<CommaSeparatedList<specified::RepeatStyle>>;
+  template struct SpecifiedType<specified::RepeatStyle>;
+  template struct SpecifiedType<CommaSeparatedList<specified::RepeatStyle>>;
 }

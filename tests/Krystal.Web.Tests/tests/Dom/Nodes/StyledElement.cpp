@@ -8,8 +8,8 @@
 #include "Krystal.Web/Css/Modules/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Modules/Values/UnitType.hpp"
+#include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 #include "Krystal.Web/Dom/Collections/NamedNodeMap.hpp"
@@ -329,9 +329,10 @@ namespace krys::web::dom::tests
     REQUIRE(element->SetInlineStyleProperty(css::PropertyId::Display, css::ValueId::None));
     REQUIRE(element->SetInlineStyleProperty(css::PropertyId::Width, 10.0, css::UnitType::px));
     REQUIRE(element->SetInlineStyleProperty(css::PropertyId::Color, CSSOMString(u8"red")));
-    REQUIRE(element->SetInlineStyleCustomProperty(
-      css::CustomPropertyValue::CreateWithGlobalKeyword(u8"--x", css::GlobalKeyword::Initial),
-      css::IsImportant::Yes));
+    REQUIRE(element->SetInlineStyleProperty(
+      css::Property(css::PropertyId::Custom,
+                    css::specified::CustomProperty {.Name = u8"--x", .Value = css::GlobalKeyword::Initial},
+                    css::IsImportant::Yes)));
     REQUIRE(StyleAttribute(*element) == "display: none; width: 10px; color: red; --x: initial !important;");
 
     bool didFailParsing = false;

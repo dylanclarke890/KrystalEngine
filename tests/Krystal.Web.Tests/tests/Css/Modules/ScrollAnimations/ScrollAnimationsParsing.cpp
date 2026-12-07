@@ -9,7 +9,6 @@
 namespace krys::web::css::parse_property::tests
 {
   using css::tests::ConsumeToText;
-  using css::tests::CssText;
 
   TEST_CASE("parse_property(ConsumeSingleAnimationTimeline) scroll()", "[CSS][Properties][Consumers]")
   {
@@ -52,7 +51,7 @@ namespace krys::web::css::parse_property::tests
     ParserContext context {ParserMode::HTMLStandard};
     auto value = ParseSingleViewTimelineInsetItem(CSSOMString(u8" 10px 20% "), context);
     REQUIRE(value);
-    CHECK(CssText(*value) == "10px 20%");
+    CHECK(css::tests::SerialiseForTest(*value) == u8"10px 20%");
     CHECK_FALSE(ParseSingleViewTimelineInsetItem(CSSOMString(u8"10px red"), context));
   }
 
@@ -77,7 +76,7 @@ namespace krys::web::css::parse_property::tests
     auto value = ParseSingleAnimationRange(CSSOMString(u8" cover 10% "), context,
                                            css::computed::SingleAnimationRangeType::Start);
     REQUIRE(value);
-    CHECK(CssText(*value) == "cover 10%");
+    CHECK(css::tests::SerialiseForTest(*value) == u8"cover 10%");
     CHECK_FALSE(ParseSingleAnimationRange(CSSOMString(u8"cover red"), context,
                                           css::computed::SingleAnimationRangeType::End));
   }

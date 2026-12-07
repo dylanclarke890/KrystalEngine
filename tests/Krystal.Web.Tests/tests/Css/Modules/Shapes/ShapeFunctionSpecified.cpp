@@ -4,7 +4,6 @@
 #include "Krystal.Web/Css/Modules/Shapes/Specified/ShapeFunction.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web::css::tests
@@ -172,7 +171,7 @@ namespace krys::web::css::tests
           != Arc(css::specified::ArcCommand::To {CentrePosition()}, {LP {10_css_px}}, keywords::Cw {}));
   }
 
-  TEST_CASE("ShapeFunction(Dependencies and visitation)", "[CSS][Shapes][ShapeFunction]")
+  TEST_CASE("ShapeFunction(Dependencies)", "[CSS][Shapes][ShapeFunction]")
   {
     CHECK(CollectComputedStyleDependencies(
             MakeShape({css::specified::MoveCommand {css::specified::ToPosition {CentrePosition()}},
@@ -189,17 +188,5 @@ namespace krys::web::css::tests
             MakeShape({Arc(css::specified::ArcCommand::To {CentrePosition()}, {LP {1_css_em}})}))
             .Properties
           == List<PropertyId> {PropertyId::FontSize});
-
-    size_t visited = 0;
-    Func<IterationStatus(Value &)> visitor = [&](Value &)
-    {
-      ++visited;
-      return IterationStatus::Continue;
-    };
-    CHECK(VisitValueChildren(
-            visitor, MakeShape({css::specified::MoveCommand {css::specified::ToPosition {CentrePosition()}},
-                                css::specified::CloseCommand {}}))
-          == IterationStatus::Continue);
-    CHECK(visited == 0);
   }
 }

@@ -35,15 +35,10 @@ namespace krys::web::css::specified
   struct EasingFunction;
 }
 
-namespace krys::web
-{
-}
-
 namespace krys::web::css
 {
   struct ParserContext;
   class TokenRange;
-  class Value;
 
   struct EasingFunction;
   struct PropertyParserState;

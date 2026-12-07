@@ -34,8 +34,8 @@
 #include "Krystal.Web/Css/Modules/Syntax/Token.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
+#include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
-#include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Dom/Nodes/StyledElement.hpp"
 #include <algorithm>
@@ -66,10 +66,7 @@ namespace krys::web::css
     }
     else
     {
-      for (auto property : Downcast<ImmutableStyleProperties>(other))
-      {
-        _propertyVector.push_back(property.ToProperty());
-      }
+      _propertyVector.assign(other.begin(), other.end());
     }
   }
 
@@ -158,9 +155,7 @@ namespace krys::web::css
 
     if (returnText)
     {
-      auto property = PropertyAt(*index);
-      *returnText =
-        css::SerialiseLonghandValue(DefaultSerialisationContext(), property.Id(), *property.Value());
+      *returnText = PropertyAt(*index).CssText(DefaultSerialisationContext());
     }
 
     // A more efficient removal strategy would involve marking entries as empty
@@ -237,23 +232,6 @@ namespace krys::web::css
            == Parser::ParseResult::Changed;
   }
 
-  void MutableStyleProperties::SetProperty(PropertyId property, Ref<css::Value> &&value,
-                                           IsImportant important) noexcept
-  {
-    if (IsLonghand(property))
-    {
-      SetProperty(Property(property, krys::move(value), important));
-      return;
-    }
-
-    auto shorthand = ShorthandForProperty(property);
-    RemoveProperties(shorthand.Properties());
-    for (auto longhand : shorthand)
-    {
-      _propertyVector.push_back(Property(longhand, Ref<css::Value>(value), important));
-    }
-  }
-
   bool MutableStyleProperties::CanUpdateInPlace(const Property &property,
                                                 const Property *toReplace) const noexcept
   {
@@ -285,8 +263,7 @@ namespace krys::web::css
     {
       if (property.Id() == PropertyId::Custom)
       {
-        toReplace =
-          FindCustomCSSPropertyWithName(Downcast<CustomPropertyValue>(property.Value()).Name().View());
+        toReplace = FindCustomCSSPropertyWithName(property.Get<specified::CustomProperty>().Name.View());
       }
       else
       {
@@ -325,10 +302,15 @@ namespace krys::web::css
       return result == Parser::ParseResult::Changed;
     }
 
-    auto value = PropertyParser::ParseStylePropertyLonghand(property, CSSOMString(ToString(identifier)),
-                                                            UASheetParserContext());
-    krys_debug_assert(value);
-    return value && SetProperty(Property(property, Ref<Value> {krys::move(value)}, important));
+    auto declaration = PropertyParser::ParseStylePropertyLonghand(property, CSSOMString(ToString(identifier)),
+                                                                  UASheetParserContext());
+    krys_debug_assert(declaration);
+    if (!declaration)
+    {
+      return false;
+    }
+    declaration->SetImportant(important);
+    return SetProperty(*declaration);
   }
 
   bool MutableStyleProperties::SetProperty(PropertyId property, double value, UnitType unit,
@@ -388,8 +370,8 @@ namespace krys::web::css
   {
     if (property.Id() == PropertyId::Custom)
     {
-      if (!CustomPropertyIsImportant(Downcast<CustomPropertyValue>(property.Value()).Name().View())
-          || property.Important() == IsImportant::Yes)
+      if (!CustomPropertyIsImportant(property.Get<specified::CustomProperty>().Name.View())
+          || property.IsImportant())
       {
         return SetProperty(property);
       }
@@ -403,9 +385,9 @@ namespace krys::web::css
   bool MutableStyleProperties::MergeAndOverrideOnConflict(const StyleProperties &other) noexcept
   {
     bool changed = false;
-    for (auto property : other)
+    for (const auto &property : other)
     {
-      changed |= AddParsedProperty(property.ToProperty());
+      changed |= AddParsedProperty(property);
     }
 
     return changed;
@@ -456,7 +438,7 @@ namespace krys::web::css
       if (property.Id() == PropertyId::Custom)
       {
         // We found a custom property. See if the name matches.
-        if (Downcast<CustomPropertyValue>(property.Value()).Name().View() == propertyName)
+        if (property.Get<specified::CustomProperty>().Name.View() == propertyName)
         {
           return n;
         }

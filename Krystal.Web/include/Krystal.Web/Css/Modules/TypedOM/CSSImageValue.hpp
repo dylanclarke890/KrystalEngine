@@ -26,18 +26,8 @@
 #pragma once
 
 #include "Krystal.Core/Memory/WeakPtr.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSStyleValue.hpp"
-
-namespace krys::web::css
-{
-  template <typename T>
-  class TypedValue;
-}
-
-namespace krys::web::css::specified
-{
-  struct Image;
-}
 
 namespace krys::web
 {
@@ -49,11 +39,11 @@ namespace krys::web
   class CSSImageValue final : public CSSStyleValue
   {
   private:
-    const Ref<css::TypedValue<css::specified::Image>> _cssValue;
+    const css::specified::Image _image;
     WeakPtr<web::Document> _document;
 
   public:
-    KRYS_NODISCARD static Ref<CSSImageValue> Create(Ref<css::TypedValue<css::specified::Image>> cssValue,
+    KRYS_NODISCARD static Ref<CSSImageValue> Create(css::specified::Image image,
                                                     web::Document &document) noexcept;
 
     ~CSSImageValue() noexcept override;
@@ -70,10 +60,8 @@ namespace krys::web
       return CSSStyleValueType::CSSImageValue;
     }
 
-    KRYS_NODISCARD RefPtr<css::Value> ToCSSValue() const noexcept final;
-
   private:
-    CSSImageValue(Ref<css::TypedValue<css::specified::Image>> cssValue, web::Document &document) noexcept;
+    CSSImageValue(css::specified::Image image, web::Document &document) noexcept;
   };
 }
 

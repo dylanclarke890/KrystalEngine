@@ -3,7 +3,6 @@
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderRadius.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web::css::tests
@@ -107,7 +106,7 @@ namespace krys::web::css::tests
     CHECK(radius != css::specified::BorderRadius::DefaultValue());
   }
 
-  TEST_CASE("BorderRadius(Dependencies and visitation)", "[CSS][Borders][BorderRadius]")
+  TEST_CASE("BorderRadius(Dependencies)", "[CSS][Borders][BorderRadius]")
   {
     CHECK(CollectComputedStyleDependencies(css::specified::BorderRadius::DefaultValue()).Properties.empty());
     CHECK(CollectComputedStyleDependencies(
@@ -115,15 +114,5 @@ namespace krys::web::css::tests
                                           .Vertical = Axis(NonNegativeLP {0_css_px})})
             .Properties
           == List<PropertyId> {PropertyId::FontSize});
-
-    size_t visited = 0;
-    Func<IterationStatus(Value &)> visitor = [&](Value &)
-    {
-      ++visited;
-      return IterationStatus::Continue;
-    };
-    CHECK(VisitValueChildren(visitor, css::specified::BorderRadius::DefaultValue())
-          == IterationStatus::Continue);
-    CHECK(visited == 0);
   }
 }

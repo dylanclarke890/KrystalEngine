@@ -50,14 +50,15 @@
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnitValue.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnparsedValue.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/Transform/CSSTransformValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Value.hpp"
+#include "Krystal.Web/Css/Modules/Variables/PendingSubstitution.hpp"
+#include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableData.hpp"
+#include "Krystal.Web/Css/Modules/Variables/VariableReference.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
-#include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
-#include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
-#include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 
 namespace krys::web
 {
@@ -77,20 +78,20 @@ namespace krys::web
       return tokens.Consume().Type() == css::TokenType::Ident && tokens.IsAtEnd();
     }
 
-    /// @brief @p value, the value of a list or none property, as `none` if it's that, or a generic style
-    /// value.
-    template <typename T>
-    KRYS_NODISCARD Ref<CSSStyleValue> ReifyListOrNone(const T &list, const css::Value &value) noexcept
+    /// @brief The image that is @p property's only value, or null.
+    KRYS_NODISCARD const css::specified::Image *ImageOf(const css::Property &property) noexcept
     {
-      if (list.IsNone())
+      const auto *image = property.TryGet<css::specified::ImageOrNone>();
+      const auto *images = property.TryGet<css::CommaSeparatedList<css::specified::ImageOrNone>>();
+      if (images && images->size() == 1uz)
       {
-        return ReifyKeyword(css::ValueId::None);
+        image = &(*images)[0];
       }
-      return CSSStyleValue::Create(ShareRefPtr(const_cast<css::Value *>(&value)));
+      return image ? std::get_if<css::specified::Image>(&image->Value) : nullptr;
     }
 
-    KRYS_NODISCARD ExceptionOr<RefPtr<css::Value>> ExtractValue(Document &document, css::PropertyId property,
-                                                                CSSOMStringView cssText) noexcept
+    KRYS_NODISCARD ExceptionOr<Maybe<css::Property>>
+      ExtractValue(Document &document, css::PropertyId property, CSSOMStringView cssText) noexcept
     {
       auto declaration = css::MutableStyleProperties::Create();
       if (css::Parser::ParseValue(*declaration, property, cssText, css::IsImportant::Yes,
@@ -99,7 +100,7 @@ namespace krys::web
       {
         return Exception {ExceptionCode::TypeError};
       }
-      return declaration->GetPropertyCSSValue(property);
+      return declaration->GetProperty(property);
     }
 
     KRYS_NODISCARD ExceptionOr<RefPtr<CSSStyleValue>>
@@ -113,7 +114,7 @@ namespace krys::web
         return Exception {ExceptionCode::TypeError};
       }
       return CSSStyleValueFactory::ConstructStyleValueForShorthandSerialisation(
-        document, declaration->GetPropertyValue(property));
+        declaration->GetPropertyValue(property));
     }
 
     KRYS_NODISCARD Ref<CSSUnparsedValue> ExtractCustomValues(CSSOMStringView cssText) noexcept
@@ -126,22 +127,18 @@ namespace krys::web
   }
 
   RefPtr<CSSStyleValue> CSSStyleValueFactory::ConstructStyleValueForShorthandSerialisation(
-    Document &document, const CSSOMString &serialisation) noexcept
+    const CSSOMString &serialisation) noexcept
   {
     if (serialisation.empty())
     {
       return nullptr;
     }
 
-    css::InputStream input {serialisation};
-    css::Tokenizer tokenizer(input);
-    std::ignore = tokenizer.PumpTokenizer();
     if (serialisation.contains(u8"var("))
     {
-      return CSSUnparsedValue::Create(tokenizer.Tokens());
+      return ExtractCustomValues(serialisation);
     }
-    return CSSStyleValue::Create(
-      css::VariableReferenceValue::Create(tokenizer.Tokens(), css::ParserContext(document)));
+    return CSSStyleValue::Create(serialisation);
   }
 
   ExceptionOr<List<Ref<CSSStyleValue>>> CSSStyleValueFactory::ParseStyleValue(Document &document,
@@ -196,25 +193,25 @@ namespace krys::web
 
     // 4. Subdivide into iterations whatToReturn, and set whatToReturn to the result.
     // https://drafts.css-houdini.org/css-typed-om/#subdivide-into-iterations
-    SmallList<Ref<css::Value>> values;
+    SmallList<css::Property, 2uz> values;
     if (auto value = result.ReleaseValue())
     {
       if (css::IsListValuedProperty(propertyId))
       {
-        values = css::ListItems(*value);
+        values = value->Items();
       }
       else
       {
-        values.emplace_back(krys::move(value));
+        values.push_back(krys::move(*value));
       }
     }
 
     // 5. For each value in whatToReturn, reify it as a CSSStyleValue.
     // 6. If parseMultiple is false, return whatToReturn[0]. Otherwise, return whatToReturn.
     List<Ref<CSSStyleValue>> results;
-    for (auto &value : values)
+    for (const auto &value : values)
     {
-      auto reified = ReifyValue(document, *value, propertyId);
+      auto reified = ReifyValue(document, value);
       if (reified.HasException())
       {
         return reified.ReleaseException();
@@ -272,24 +269,46 @@ namespace krys::web
   }
 
   ExceptionOr<Ref<CSSStyleValue>> CSSStyleValueFactory::ReifyValue(Document &document,
-                                                                   const css::Value &value,
-                                                                   Maybe<css::PropertyId> property) noexcept
+                                                                   const css::Property &property) noexcept
   {
     // https://drafts.css-houdini.org/css-typed-om/#reify-as-a-cssstylevalue
+    // A list-valued property's list is its first item.
+    if (property.IsList() && property.ItemCount() > 1uz && css::IsListValuedProperty(property.Id()))
+    {
+      return ReifyValue(document, property.Item(0uz));
+    }
+
+    auto text = property.CssText(css::DefaultSerialisationContext());
+
     // https://drafts.css-houdini.org/css-typed-om/#reify-ident
-    const auto *typedValue = DynamicDowncast<css::TypedValueBase>(value);
-    // A list of one item is that item, and a list-valued property's list is its first item.
-    if (typedValue && typedValue->IsList()
-        && (typedValue->ItemCount() == 1 || (property && css::IsListValuedProperty(*property))))
+    if (property.IsValueId())
     {
-      return ReifyValue(document, *typedValue->Item(0), property);
+      return Ref<CSSStyleValue>(CSSKeywordValue::RectifyKeywordish(krys::move(text)));
     }
-    if (value.IsValueId())
+
+    // https://drafts.css-houdini.org/css-typed-om/#reify-a-list-of-component-values
+    auto unparsed = [](const css::VariableData &data)
     {
-      return Ref<CSSStyleValue>(
-        CSSKeywordValue::RectifyKeywordish(value.CssText(css::DefaultSerialisationContext())));
+      return Ref<CSSStyleValue>(CSSUnparsedValue::Create(data.TokenRange()));
+    };
+    if (const auto *reference = property.TryVariableReference())
+    {
+      return unparsed(reference->Data());
     }
-    if (auto number = value.Number())
+    if (const auto *substitution = property.TryPendingSubstitution())
+    {
+      return unparsed(substitution->ShorthandValue().Data());
+    }
+    if (const auto *customProperty = property.TryGet<css::specified::CustomProperty>())
+    {
+      return krys::SwitchOn(
+        customProperty->Value,
+        [&](const Ref<css::VariableReference> &reference) { return unparsed(reference->Data()); },
+        [&](const Ref<css::VariableData> &data) { return unparsed(*data); },
+        [](css::GlobalKeyword keyword) { return ReifyKeyword(css::ToValueId(keyword)); });
+    }
+
+    if (auto number = property.Number())
     {
       auto numeric = ReifyNumber(*number);
       if (numeric.HasException())
@@ -301,78 +320,67 @@ namespace krys::web
         return Ref<CSSStyleValue>(ShareRef(*numericValue));
       }
     }
-    else if (const auto *imageValue = DynamicDowncast<css::TypedValue<css::specified::Image>>(value))
+    if (const auto *image = ImageOf(property))
     {
-      return Ref<CSSStyleValue>(CSSImageValue::Create(
-        ShareRef(const_cast<css::TypedValue<css::specified::Image> &>(*imageValue)), document));
+      return Ref<CSSStyleValue>(CSSImageValue::Create(*image, document));
     }
-    else if (const auto *imageOrNone = DynamicDowncast<css::TypedValue<css::specified::ImageOrNone>>(value))
-    {
-      if (const auto *image = std::get_if<css::specified::Image>(&imageOrNone->Get().Value))
-      {
-        return Ref<CSSStyleValue>(
-          CSSImageValue::Create(css::TypedValue<css::specified::Image>::Create(*image), document));
-      }
-    }
-    else if (const auto *referenceValue = DynamicDowncast<css::VariableReferenceValue>(value))
-    {
-      // https://drafts.css-houdini.org/css-typed-om/#reify-a-list-of-component-values
-      return Ref<CSSStyleValue>(CSSUnparsedValue::Create(referenceValue->Data().TokenRange()));
-    }
-    else if (const auto *substitutionValue = DynamicDowncast<css::PendingSubstitutionValue>(value))
-    {
-      return Ref<CSSStyleValue>(
-        CSSUnparsedValue::Create(substitutionValue->ShorthandValue().Data().TokenRange()));
-    }
-    else if (const auto *customPropertyValue = DynamicDowncast<css::CustomPropertyValue>(value))
-    {
-      return krys::SwitchOn(
-        customPropertyValue->Value(), [&](const Ref<css::VariableReferenceValue> &reference)
-        { return ReifyValue(document, *reference, property); },
-        [&](const Ref<css::VariableData> &data)
-        {
-          return ReifyValue(document, *css::VariableReferenceValue::Create(Ref<css::VariableData>(data)),
-                            property);
-        },
-        [&](css::GlobalKeyword keyword) -> ExceptionOr<Ref<CSSStyleValue>>
-        { return ReifyKeyword(css::ToValueId(keyword)); });
-    }
-    else if (const auto *transform = DynamicDowncast<css::TypedValue<css::specified::Transform>>(value))
+    if (const auto *transform = property.TryGet<css::specified::Transform>())
     {
       // `none` was reified as a keyword.
-      auto transformValue =
-        CSSTransformValue::Create(std::get<css::specified::TransformList>(transform->Get()));
+      auto transformValue = CSSTransformValue::Create(std::get<css::specified::TransformList>(*transform));
       if (transformValue.HasException())
       {
         return transformValue.ReleaseException();
       }
       return Ref<CSSStyleValue>(transformValue.ReleaseValue());
     }
-    else if (const auto *filterValue = DynamicDowncast<css::TypedValue<css::specified::Filter>>(value))
-    {
-      return ReifyListOrNone(filterValue->Get(), value);
-    }
-    else if (const auto *boxShadowValue =
-               DynamicDowncast<css::TypedValue<css::specified::BoxShadowProperty>>(value))
-    {
-      return ReifyListOrNone(boxShadowValue->Get(), value);
-    }
-    else if (const auto *textShadowValue =
-               DynamicDowncast<css::TypedValue<css::specified::TextShadowProperty>>(value))
-    {
-      return ReifyListOrNone(textShadowValue->Get(), value);
-    }
 
     // https://drafts.css-houdini.org/css-typed-om/#reify-ident
-    if (typedValue && !Is<css::TypedValue<css::specified::Color>>(value))
+    if (property.HasSpecified() && !property.TryGet<css::specified::Color>() && IsIdentifier(text))
     {
-      if (auto text = value.CssText(css::DefaultSerialisationContext()); IsIdentifier(text))
-      {
-        return Ref<CSSStyleValue>(CSSKeywordValue::RectifyKeywordish(krys::move(text)));
-      }
+      return Ref<CSSStyleValue>(CSSKeywordValue::RectifyKeywordish(krys::move(text)));
     }
 
-    return CSSStyleValue::Create(ShareRefPtr(const_cast<css::Value *>(&value)));
+    return CSSStyleValue::Create(krys::move(text));
+  }
+
+  RefPtr<CSSStyleValue> CSSStyleValueFactory::ReifyCustomProperty(Document &document,
+                                                                  const style::CustomProperty &property,
+                                                                  const RenderStyle &style) noexcept
+  {
+    auto textOf = [&]
+    {
+      return property.PropertyValueSerialisation(css::DefaultSerialisationContext(), style);
+    };
+    auto reify = [&](const style::CustomProperty::Value &value) -> RefPtr<CSSStyleValue>
+    {
+      return krys::SwitchOn(
+        value,
+        [&]<css::computed::Numeric TNumeric>(const TNumeric &numeric) -> RefPtr<CSSStyleValue>
+        {
+          auto number = css::detail::TypedNumber(style::ConvertToCSS(numeric, style));
+          auto reified = number ? ReifyNumber(*number) : RefPtr<CSSNumericValue> {};
+          auto numericValue = reified.HasException() ? nullptr : reified.ReleaseValue();
+          return numericValue ? RefPtr<CSSStyleValue> {krys::move(numericValue)}
+                              : RefPtr<CSSStyleValue> {CSSStyleValue::Create(textOf())};
+        },
+        [&](const css::computed::ImageWrapper &image) -> RefPtr<CSSStyleValue>
+        { return CSSImageValue::Create(image.Value->ToSpecified(style), document); },
+        [&](const css::CustomIdentifier &) -> RefPtr<CSSStyleValue>
+        { return CSSKeywordValue::RectifyKeywordish(textOf()); },
+        [&](const auto &) -> RefPtr<CSSStyleValue> { return CSSStyleValue::Create(textOf()); });
+    };
+
+    return krys::SwitchOn(
+      property.GetValue(), [](const style::CustomProperty::GuaranteedInvalid &) -> RefPtr<CSSStyleValue>
+      { return nullptr; }, [](const Ref<css::VariableData> &data) -> RefPtr<CSSStyleValue>
+      { return CSSUnparsedValue::Create(data->TokenRange()); },
+      [&](const style::CustomProperty::Value &value) { return reify(value); },
+      [&](const style::CustomProperty::ValueList &list) -> RefPtr<CSSStyleValue>
+      {
+        return list.Values.size() == 1uz ? reify(list.Values[0])
+                                         : RefPtr<CSSStyleValue> {CSSStyleValue::Create(textOf())};
+      });
   }
 
   ExceptionOr<List<Ref<CSSStyleValue>>>

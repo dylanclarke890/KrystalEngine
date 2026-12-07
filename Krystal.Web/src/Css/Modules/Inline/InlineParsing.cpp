@@ -122,17 +122,16 @@ namespace krys::web::css::parse_property
       // if the single keyword normal is specified, it sets text-box-trim to none and text-box-edge to auto.
       result.AddPropertyForCurrentShorthand(
         state, PropertyId::TextBoxTrim,
-        PropertyParsing::CreateKeywordValue(PropertyId::TextBoxTrim, ValueId::None));
-      result.AddPropertyForCurrentShorthand(
-        state, PropertyId::TextBoxEdge,
-        TypedValue<css::specified::TextBoxEdge>::Create(css::specified::TextBoxEdge {keywords::Auto {}}));
+        PropertyParsing::CreateKeywordProperty(PropertyId::TextBoxTrim, ValueId::None));
+      result.AddPropertyForCurrentShorthand(state, PropertyId::TextBoxEdge,
+                                            css::specified::TextBoxEdge {keywords::Auto {}});
 
       DiscardIdent(tokens);
       return tokens.IsAtEnd();
     }
 
-    RefPtr<Value> textBoxTrim;
-    RefPtr<Value> textBoxEdge;
+    Maybe<Property> textBoxTrim;
+    Maybe<css::specified::TextBoxEdge> textBoxEdge;
 
     for (size_t propertiesParsed = 0uz; propertiesParsed < 2uz && !tokens.IsAtEnd(); ++propertiesParsed)
     {
@@ -141,7 +140,7 @@ namespace krys::web::css::parse_property
         continue;
       }
 
-      if (!textBoxEdge && (textBoxEdge = ToValue(ConsumeTextBoxEdge(tokens, state))))
+      if (!textBoxEdge && (textBoxEdge = ConsumeTextBoxEdge(tokens, state)))
       {
         continue;
       }
@@ -158,14 +157,13 @@ namespace krys::web::css::parse_property
     // Omitting the text-box-edge value sets it to auto (the initial value)
     if (!textBoxEdge)
     {
-      textBoxEdge =
-        TypedValue<css::specified::TextBoxEdge>::Create(css::specified::TextBoxEdge {keywords::Auto {}});
+      textBoxEdge = css::specified::TextBoxEdge {keywords::Auto {}};
     }
 
     // Omitting the text-box-trim value sets it to both (not the initial value)
     if (!textBoxTrim)
     {
-      textBoxTrim = PropertyParsing::CreateKeywordValue(PropertyId::TextBoxTrim, ValueId::TrimBoth);
+      textBoxTrim = PropertyParsing::CreateKeywordProperty(PropertyId::TextBoxTrim, ValueId::TrimBoth);
     }
 
     result.AddPropertyForCurrentShorthand(state, PropertyId::TextBoxTrim, krys::move(textBoxTrim));

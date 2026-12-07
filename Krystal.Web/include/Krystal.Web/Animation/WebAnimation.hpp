@@ -124,8 +124,8 @@ namespace krys::web
     Maybe<WebAnimationTime> _pendingStartTime;
     Maybe<WebAnimationTime> _holdTime;
     Maybe<double> _pendingPlaybackRate;
-    RefPtr<css::Value> _specifiedRangeStart;
-    RefPtr<css::Value> _specifiedRangeEnd;
+    Maybe<css::specified::SingleAnimationRange> _specifiedRangeStart;
+    Maybe<css::specified::SingleAnimationRange> _specifiedRangeEnd;
     double _playbackRate {1};
     DOMString _id;
     int32 _suspendCount {0};

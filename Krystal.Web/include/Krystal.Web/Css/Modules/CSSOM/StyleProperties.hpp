@@ -6,7 +6,6 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
-#include <iterator>
 
 namespace krys
 {
@@ -48,106 +47,19 @@ namespace krys::web::css
     /// @brief Releases a reference, deleting the object as its subclass when it was the last.
     inline void SubRef() const noexcept;
 
-    /// @brief A view of one declaration in the block.
-    class PropertyReference
-    {
-    private:
-      const PropertyMetadata &_metadata;
-      const css::Value *_value;
-
-    public:
-      PropertyReference(const PropertyMetadata &metadata, const css::Value *value) noexcept
-          : _metadata(metadata), _value(value)
-      {
-      }
-
-      /// @brief The property, or `PropertyId::Custom` for a custom property.
-      KRYS_NODISCARD PropertyId Id() const noexcept
-      {
-        return _metadata.Id;
-      }
-
-      /// @brief The shorthand that set the declaration, or `PropertyId::Invalid` if it was set directly.
-      KRYS_NODISCARD PropertyId ShorthandId() const noexcept
-      {
-        return _metadata.ShorthandId();
-      }
-
-      KRYS_NODISCARD bool IsImportant() const noexcept
-      {
-        return _metadata.Flags.contains(PropertyFlag::Important);
-      }
-
-      /// @brief The property's name, a custom property's included.
-      KRYS_NODISCARD CSSOMString CssName() const noexcept;
-
-      KRYS_NODISCARD const css::Value *Value() const noexcept
-      {
-        return _value;
-      }
-
-      // FIXME: Remove this.
-      KRYS_NODISCARD Property ToProperty() const noexcept
-      {
-        return Property(_metadata, ShareRef(const_cast<css::Value &>(*_value)));
-      }
-    };
-
-    /// @brief Walks a block's declarations, ending at the `nullptr` sentinel `end()` returns.
-    template <typename T>
-    struct Iterator
-    {
-    private:
-      const T &_properties;
-      uint32 _index {0u};
-
-    public:
-      using iterator_category = std::forward_iterator_tag;
-      using value_type = PropertyReference;
-      using difference_type = ptrdiff_t;
-      using pointer = PropertyReference;
-      using reference = PropertyReference;
-
-      explicit Iterator(const T &properties) noexcept : _properties {properties}
-      {
-      }
-
-      KRYS_NODISCARD PropertyReference operator*() const noexcept
-      {
-        return _properties.PropertyAt(_index);
-      }
-
-      Iterator &operator++() noexcept
-      {
-        ++_index;
-        return *this;
-      }
-
-      KRYS_NODISCARD bool operator==(std::nullptr_t) const noexcept
-      {
-        return _index >= _properties.size();
-      }
-    };
-
     /// @brief The number of declarations.
     KRYS_NODISCARD inline uint32 size() const noexcept;
 
     KRYS_NODISCARD inline bool empty() const noexcept;
 
-    KRYS_NODISCARD inline PropertyReference PropertyAt(uint32 index) const noexcept KRYS_LIFETIME_BOUND;
+    KRYS_NODISCARD inline const Property &PropertyAt(uint32 index) const noexcept KRYS_LIFETIME_BOUND;
 
-    KRYS_NODISCARD Iterator<StyleProperties> begin() const noexcept KRYS_LIFETIME_BOUND
-    {
-      return Iterator<StyleProperties>(*this);
-    }
+    KRYS_NODISCARD inline const Property *begin() const noexcept KRYS_LIFETIME_BOUND;
 
-    KRYS_NODISCARD constexpr static std::nullptr_t end() noexcept
-    {
-      return nullptr;
-    }
+    KRYS_NODISCARD inline const Property *end() const noexcept KRYS_LIFETIME_BOUND;
 
-    /// @brief Longhand @p property's value, or null if it isn't declared or is part of a system font.
-    KRYS_NODISCARD RefPtr<css::Value> GetPropertyCSSValue(PropertyId property) const noexcept;
+    /// @brief Longhand @p property's declaration, or null if it isn't declared or is part of a system font.
+    KRYS_NODISCARD Maybe<Property> GetProperty(PropertyId property) const noexcept;
 
     /// @brief @p property's value serialised, a shorthand's from its longhands; empty if it isn't declared.
     /// @see https://drafts.csswg.org/cssom-1/#dom-cssstyledeclaration-getpropertyvalue
@@ -162,8 +74,8 @@ namespace krys::web::css
     /// @brief Whether @p property is declared `!important`; a shorthand is when all its longhands are.
     KRYS_NODISCARD bool PropertyIsImportant(PropertyId property) const noexcept;
 
-    /// @brief Custom property @p propertyName's value, or null if it isn't declared.
-    KRYS_NODISCARD RefPtr<css::Value> GetCustomPropertyCSSValue(CSSOMStringView propertyName) const noexcept;
+    /// @brief Custom property @p propertyName's declaration, or null if it isn't declared.
+    KRYS_NODISCARD Maybe<Property> GetCustomProperty(CSSOMStringView propertyName) const noexcept;
 
     /// @brief Custom property @p propertyName's value serialised; empty if it isn't declared.
     KRYS_NODISCARD CSSOMString GetCustomPropertyValue(CSSOMStringView propertyName) const noexcept;
@@ -207,32 +119,11 @@ namespace krys::web::css
     /// @brief A typical immutable block's size, for estimating a style sheet's memory use.
     KRYS_NODISCARD static size_t AverageSizeInBytes() noexcept;
 
-    /// @brief Whether longhand @p property is declared with a value equal to @p value.
-    KRYS_NODISCARD bool PropertyMatches(PropertyId property, const css::Value *value) const noexcept;
+    /// @brief Whether @p property's longhand is declared here with an equal value.
+    KRYS_NODISCARD bool HasSameValue(const Property &property) const noexcept;
 
     KRYS_NODISCARD inline Maybe<uint32> FindPropertyIndex(PropertyId property) const noexcept;
 
     KRYS_NODISCARD inline Maybe<uint32> FindCustomPropertyIndex(CSSOMStringView propertyName) const noexcept;
-
-  private:
-    KRYS_NODISCARD CSSOMString SerialiseLonghandValue(const SerialisationContext &context,
-                                                      PropertyId property) const noexcept;
-
-    KRYS_NODISCARD Maybe<CSSOMString> SerialiseShorthandValue(const SerialisationContext &context,
-                                                              PropertyId property) const noexcept;
   };
-
-  /// @brief Serialises @p value as @p property's, writing an implicit initial value, a list's items'
-  /// included, as the property's initial value rather than `initial`.
-  KRYS_NODISCARD CSSOMString SerialiseLonghandValue(const SerialisationContext &context, PropertyId property,
-                                                    const Value &value) noexcept;
-
-  /// @brief Serialises @p value as @p property's, or gives an empty string if it's null.
-  KRYS_NODISCARD inline CSSOMString SerialiseLonghandValue(const SerialisationContext &context,
-                                                           PropertyId property, const Value *value) noexcept;
-
-  /// @brief @p value's keyword, or @p property's initial keyword if @p value is an implicit initial value.
-  KRYS_NODISCARD inline ValueId LonghandValueId(PropertyId property, const Value &value) noexcept;
-
-  KRYS_NODISCARD inline Maybe<ValueId> LonghandValueId(PropertyId property, const Value *value) noexcept;
 }

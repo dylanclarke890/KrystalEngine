@@ -78,7 +78,8 @@ namespace krys::web::style::tests
           == u8"exit-crossing");
 
     auto withoutElement = ConvertRangeEdgeWithoutElement<css::computed::SingleAnimationRangeStart>(
-      *css::ListItems(*Parse(PropertyId::AnimationRangeStart, u8"contain 25%"))[0]);
+      css::SpecifiedValue<PropertyId::AnimationRangeStart>(
+        Parse(PropertyId::AnimationRangeStart, u8"contain 25%"))[0]);
     REQUIRE(withoutElement);
     CHECK(withoutElement->GetName() == css::computed::SingleAnimationRangeName::Contain);
   }

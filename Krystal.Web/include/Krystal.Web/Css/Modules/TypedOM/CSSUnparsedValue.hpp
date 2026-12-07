@@ -92,7 +92,8 @@ namespace krys::web
       return CSSStyleValueType::CSSUnparsedValue;
     }
 
-    KRYS_NODISCARD RefPtr<css::Value> ToCSSValue() const noexcept final;
+    /// @brief The value as a custom property is declared with it.
+    KRYS_NODISCARD Ref<css::VariableReference> ToVariableReference() const noexcept;
 
   private:
     explicit CSSUnparsedValue(List<CSSUnparsedSegment> segments) noexcept;

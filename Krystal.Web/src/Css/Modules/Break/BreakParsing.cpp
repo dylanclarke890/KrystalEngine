@@ -78,8 +78,8 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::BreakAfter,
-                                          PropertyParsing::CreateKeywordValue(PropertyId::BreakAfter, value));
+    result.AddPropertyForCurrentShorthand(
+      state, PropertyId::BreakAfter, PropertyParsing::CreateKeywordProperty(PropertyId::BreakAfter, value));
 
     return true;
   }
@@ -100,7 +100,7 @@ namespace krys::web::css::parse_property
     }
 
     result.AddPropertyForCurrentShorthand(
-      state, PropertyId::BreakBefore, PropertyParsing::CreateKeywordValue(PropertyId::BreakBefore, value));
+      state, PropertyId::BreakBefore, PropertyParsing::CreateKeywordProperty(PropertyId::BreakBefore, value));
 
     return true;
   }
@@ -121,7 +121,7 @@ namespace krys::web::css::parse_property
     }
 
     result.AddPropertyForCurrentShorthand(
-      state, PropertyId::BreakInside, PropertyParsing::CreateKeywordValue(PropertyId::BreakInside, value));
+      state, PropertyId::BreakInside, PropertyParsing::CreateKeywordProperty(PropertyId::BreakInside, value));
 
     return true;
   }

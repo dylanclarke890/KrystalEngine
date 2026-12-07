@@ -27,6 +27,6 @@ Krystal.Web is the engine's web engine: the DOM, HTML and CSS for declaring, cha
 
 - Every header and source is listed in `CMakeLists.txt`; a file that isn't listed isn't built. After a trial compile (temporarily adding a file), re-run `cmake --preset windows-x64` once it's reverted, or the generated project keeps the file.
 - Krystal.Web is a unity build: file-local helpers share a batch, so make them unique or shared, and include what each file uses (see *The build* in `docs/OVERVIEW.md`).
-- Helpers for tests with `Value`s (`CssText`, `ToNarrow`, `Children`, `Px`) are in `Krystal.Web.Tests/Css/ValueTestUtils.hpp`.
+- Helpers for tests with values (`CssText` for a declaration, `SerialiseForTest` for a specified value, `ToNarrow`) are in `Krystal.Web.Tests/Css/ValueTestUtils.hpp`.
 - Catch2 prints UTF-8 strings through `tests/Krystal.TestSupport`'s printers, which every test target gets in its precompiled header.
 - Inside the calc trees (`css::specified::calc`, `css::computed::calc`), `Number`/`Percentage` are calc nodes; the primitives are `css::specified::Number<...>` and `css::computed::Number<...>`.

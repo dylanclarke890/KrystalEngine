@@ -1912,25 +1912,27 @@ namespace krys::web::style
       });
   }
 
-  RefPtr<css::Value> AnchorPositionEvaluator::ResolvePositionTryFallbackSelfAlignment(
-    css::PropertyId declared, css::PropertyId applied, const css::Value &value, WritingMode writingMode,
+  Maybe<css::Property> AnchorPositionEvaluator::ResolvePositionTryFallbackSelfAlignment(
+    css::PropertyId declared, css::PropertyId applied, const css::Property &property, WritingMode writingMode,
     const BuilderPositionTryFallback &fallback) noexcept
   {
     auto flip = [&](css::ValueId position)
     {
       return ResolvePositionTryFallbackValueForSelfPosition(declared, position, writingMode, fallback);
     };
-    auto retype = [&](const auto &alignment) -> RefPtr<css::Value>
+    auto retype = [&](const auto &alignment)
     {
       return applied == css::PropertyId::AlignSelf
-               ? css::ToValue(RetypedSelfAlignment<css::specified::AlignSelf>(alignment, flip))
-               : css::ToValue(RetypedSelfAlignment<css::specified::JustifySelf>(alignment, flip));
+               ? css::Property::Create(applied,
+                                       RetypedSelfAlignment<css::specified::AlignSelf>(alignment, flip))
+               : css::Property::Create(applied,
+                                       RetypedSelfAlignment<css::specified::JustifySelf>(alignment, flip));
     };
-    if (const auto *align = DynamicDowncast<css::TypedValue<css::specified::AlignSelf>>(value))
+    if (const auto *align = property.TryGet<css::specified::AlignSelf>())
     {
-      return retype(align->Get());
+      return retype(*align);
     }
-    return retype(Downcast<css::TypedValue<css::specified::JustifySelf>>(value).Get());
+    return retype(property.Get<css::specified::JustifySelf>());
   }
 
   bool AnchorPositionEvaluator::OverflowsInsetModifiedContainingBlock(const RenderBox &anchoredBox) noexcept

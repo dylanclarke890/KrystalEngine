@@ -91,7 +91,7 @@ namespace krys::web
       return CSSStyleValueType::CSSTransformValue;
     }
 
-    KRYS_NODISCARD RefPtr<css::Value> ToCSSValue() const noexcept final;
+    KRYS_NODISCARD Maybe<CSSOMString> PropertyText(css::PropertyId property) const noexcept final;
 
     void Serialise(StringBuilder &builder, EnumSet<SerialisationArguments> arguments) const noexcept final;
 

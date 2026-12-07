@@ -8,7 +8,6 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesEvaluateCalc.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSymbolReplacement.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 #include "Krystal.Web/Css/Modules/Values/UnitType.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
@@ -163,23 +162,6 @@ namespace krys::web::css::tests
     auto calc = CollectComputedStyleDependencies(
       css::specified::Length<> {css::specified::Length<>::Calc {CreateEmLengthCalc()}});
     CHECK(calc.Properties == List<PropertyId> {PropertyId::FontSize});
-  }
-
-  TEST_CASE("PrimitiveNumeric(value visitation)", "[CSS][Primitives][PrimitiveNumeric]")
-  {
-    size_t visited = 0;
-    Func<IterationStatus(Value &)> visitor = [&](Value &)
-    {
-      ++visited;
-      return IterationStatus::Continue;
-    };
-
-    CHECK(VisitValueChildren(visitor, LengthRaw<> {LengthUnit::Px, 1.0}) == IterationStatus::Continue);
-    CHECK(VisitValueChildren(visitor, css::specified::Length<> {1_css_px}) == IterationStatus::Continue);
-    CHECK(VisitValueChildren(visitor,
-                             css::specified::Length<> {css::specified::Length<>::Calc {CreateEmLengthCalc()}})
-          == IterationStatus::Continue);
-    CHECK(visited == 0);
   }
 
   TEST_CASE("PrimitiveNumeric(canonicalisation)", "[CSS][Primitives][PrimitiveNumeric]")

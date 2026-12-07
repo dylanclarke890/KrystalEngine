@@ -196,19 +196,9 @@ namespace krys::web
     return changed;
   }
 
-  bool StyledElement::SetInlineStyleProperty(css::PropertyId property, Ref<css::Value> &&value,
-                                             css::IsImportant important) noexcept
+  bool StyledElement::SetInlineStyleProperty(const css::Property &property) noexcept
   {
-    EnsureMutableInlineStyle()->SetProperty(property, krys::move(value), important);
-    InvalidateStyleAttribute();
-    return true;
-  }
-
-  bool StyledElement::SetInlineStyleCustomProperty(Ref<css::Value> &&customPropertyValue,
-                                                   css::IsImportant important) noexcept
-  {
-    EnsureMutableInlineStyle()->AddParsedProperty(
-      css::Property(css::PropertyId::Custom, krys::move(customPropertyValue), important));
+    EnsureMutableInlineStyle()->AddParsedProperty(property);
     InvalidateStyleAttribute();
     return true;
   }
@@ -297,7 +287,7 @@ namespace krys::web
       }
       for (auto property : {css::PropertyId::X, css::PropertyId::Y, css::PropertyId::Cx, css::PropertyId::Cy})
       {
-        auto value = style->GetPropertyCSSValue(property);
+        auto value = style->GetProperty(property);
         auto number = value ? value->Number() : null;
         if (number && (number->Calc || number->Value != 0.0))
         {
@@ -329,13 +319,6 @@ namespace krys::web
                                                            CSSOMStringView value) noexcept
   {
     style.SetProperty(property, value, NodeDocument().CssParserContext());
-  }
-
-  void StyledElement::AddPropertyToPresentationalHintStyle(css::MutableStyleProperties &style,
-                                                           css::PropertyId property,
-                                                           Ref<css::Value> &&value) noexcept
-  {
-    style.SetProperty(property, krys::move(value));
   }
 
   void StyledElement::InvalidatePresentationalHintStyle() noexcept

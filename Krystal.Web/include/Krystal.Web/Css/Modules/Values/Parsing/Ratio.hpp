@@ -27,7 +27,7 @@
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Values/Value.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 
 namespace krys::web::css
 {

@@ -444,10 +444,9 @@ namespace krys::web::css::parse_property
   }
 
   /// @brief Whether @p line is only a name, which a shorthand's omitted lines copy.
-  KRYS_NODISCARD static bool IsGridLineOnlyName(const Value &line) noexcept
+  KRYS_NODISCARD static bool IsGridLineOnlyName(const css::specified::GridLine &line) noexcept
   {
-    const auto *typed = DynamicDowncast<TypedValue<css::specified::GridLine>>(line);
-    return typed && krys::HoldsAlternative<CustomIdentifier>(typed->Get());
+    return krys::HoldsAlternative<CustomIdentifier>(line);
   }
 
   Maybe<css::specified::GridTrackSizes> ConsumeGridAutoTracks(TokenRange &tokens,
@@ -582,16 +581,16 @@ namespace krys::web::css::parse_property
     krys_debug_assert(shorthand.Id() == state.CurrentProperty);
     krys_debug_assert(shorthand.Size() == 2uz);
 
-    RefPtr<Value> startValue = ToValue(ConsumeGridLine(tokens, state));
+    auto startValue = ConsumeGridLine(tokens, state);
     if (!startValue)
     {
       return false;
     }
 
-    RefPtr<Value> endValue;
+    Maybe<css::specified::GridLine> endValue;
     if (ConsumeSlash(tokens))
     {
-      endValue = ToValue(ConsumeGridLine(tokens, state));
+      endValue = ConsumeGridLine(tokens, state);
       if (!endValue)
       {
         return false;
@@ -605,7 +604,7 @@ namespace krys::web::css::parse_property
       }
       else
       {
-        endValue = ToValue(CreateGridLineAuto());
+        endValue = CreateGridLineAuto();
       }
     }
 
@@ -626,18 +625,17 @@ namespace krys::web::css::parse_property
   {
     TokenRange rangeCopy = tokens;
     bool rowsAreNone = tokens.Peek().ValueId() == ValueId::None;
-    RefPtr<Value> rowsValue = ToValue(ConsumeGridTemplatesRowsOrColumns(tokens, state));
+    auto rowsValue = ConsumeGridTemplatesRowsOrColumns(tokens, state);
 
     // 1- 'none' case.
     if (rowsAreNone && tokens.IsAtEnd())
     {
       result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateRows,
-                                            ToValue(CreateGridTemplateValue(keywords::None {})));
+                                            CreateGridTemplateValue(keywords::None {}));
       result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateColumns,
-                                            ToValue(CreateGridTemplateValue(keywords::None {})));
+                                            CreateGridTemplateValue(keywords::None {}));
       result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateAreas,
-                                            TypedValue<css::specified::GridTemplateAreas>::Create(
-                                              css::specified::GridTemplateAreas {keywords::None {}}));
+                                            css::specified::GridTemplateAreas {keywords::None {}});
 
       return true;
     }
@@ -650,7 +648,7 @@ namespace krys::web::css::parse_property
         return false;
       }
 
-      RefPtr columnsValue = ToValue(ConsumeGridTemplatesRowsOrColumns(tokens, state));
+      auto columnsValue = ConsumeGridTemplatesRowsOrColumns(tokens, state);
       if (!columnsValue || !tokens.IsAtEnd())
       {
         return false;
@@ -659,8 +657,7 @@ namespace krys::web::css::parse_property
       result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateRows, krys::move(rowsValue));
       result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateColumns, krys::move(columnsValue));
       result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateAreas,
-                                            TypedValue<css::specified::GridTemplateAreas>::Create(
-                                              css::specified::GridTemplateAreas {keywords::None {}}));
+                                            css::specified::GridTemplateAreas {keywords::None {}});
 
       return true;
     }
@@ -715,7 +712,7 @@ namespace krys::web::css::parse_property
     } while (!tokens.IsAtEnd()
              && !(tokens.Peek().Type() == TokenType::Delim && tokens.Peek().Delimiter() == U'/'));
 
-    RefPtr<Value> columnsValue;
+    Maybe<css::specified::GridTemplateList> columnsValue;
     if (!tokens.IsAtEnd())
     {
       if (!ConsumeSlash(tokens))
@@ -728,19 +725,18 @@ namespace krys::web::css::parse_property
       {
         return false;
       }
-      columnsValue = ToValue(CreateGridTemplateValue(krys::move(*columns)));
+      columnsValue = CreateGridTemplateValue(krys::move(*columns));
     }
     else
     {
-      columnsValue = ToValue(CreateGridTemplateValue(keywords::None {}));
+      columnsValue = CreateGridTemplateValue(keywords::None {});
     }
 
     result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateRows,
-                                          ToValue(CreateGridTemplateValue(krys::move(templateRows))));
+                                          CreateGridTemplateValue(krys::move(templateRows)));
     result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateColumns, krys::move(columnsValue));
     result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateAreas,
-                                          TypedValue<css::specified::GridTemplateAreas>::Create(
-                                            css::specified::GridTemplateAreas {krys::move(gridAreaMap)}));
+                                          css::specified::GridTemplateAreas {krys::move(gridAreaMap)});
 
     return true;
   }
@@ -750,17 +746,18 @@ namespace krys::web::css::parse_property
   {
     krys_debug_assert(shorthand.Size() == 6);
 
-    auto ConsumeImplicitGridAutoFlow = [](TokenRange &tokens, ValueId flowDirection) -> RefPtr<Value>
+    auto ConsumeImplicitGridAutoFlow = [](TokenRange &tokens,
+                                          ValueId flowDirection) -> Maybe<css::specified::GridAutoFlow>
     {
       // [ auto-flow && dense? ]
       bool autoFlow = ConsumeIdentRaw<ValueId::AutoFlow>(tokens).has_value();
       bool dense = ConsumeIdentRaw<ValueId::Dense>(tokens).has_value();
       if (!autoFlow && (!dense || !ConsumeIdentRaw<ValueId::AutoFlow>(tokens)))
       {
-        return nullptr;
+        return null;
       }
 
-      return ToValue(CreateGridShorthandAutoFlow(flowDirection, dense));
+      return CreateGridShorthandAutoFlow(flowDirection, dense);
     };
 
     TokenRange rangeCopy = tokens;
@@ -772,22 +769,20 @@ namespace krys::web::css::parse_property
       // declaration .
       // The sub-properties not specified are set to their initial value, as normal for shorthands.
       result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoFlow,
-                                            ToValue(CreateGridShorthandAutoFlow(ValueId::Row, false)));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoColumns,
-                                            ToValue(CreateGridAutoTracksAuto()));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoRows,
-                                            ToValue(CreateGridAutoTracksAuto()));
+                                            CreateGridShorthandAutoFlow(ValueId::Row, false));
+      result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoColumns, CreateGridAutoTracksAuto());
+      result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoRows, CreateGridAutoTracksAuto());
 
       return true;
     }
 
     tokens = rangeCopy;
 
-    RefPtr<Value> autoColumnsValue;
-    RefPtr<Value> autoRowsValue;
-    RefPtr<Value> templateRows;
-    RefPtr<Value> templateColumns;
-    RefPtr<Value> gridAutoFlow;
+    Maybe<css::specified::GridTrackSizes> autoColumnsValue;
+    Maybe<css::specified::GridTrackSizes> autoRowsValue;
+    Maybe<css::specified::GridTemplateList> templateRows;
+    Maybe<css::specified::GridTemplateList> templateColumns;
+    Maybe<css::specified::GridAutoFlow> gridAutoFlow;
 
     if (tokens.Peek().ValueId() == ValueId::AutoFlow || tokens.Peek().ValueId() == ValueId::Dense)
     {
@@ -800,11 +795,11 @@ namespace krys::web::css::parse_property
 
       if (ConsumeSlash(tokens))
       {
-        autoRowsValue = ToValue(CreateGridAutoTracksAuto());
+        autoRowsValue = CreateGridAutoTracksAuto();
       }
       else
       {
-        autoRowsValue = ToValue(ConsumeGridAutoTracks(tokens, state));
+        autoRowsValue = ConsumeGridAutoTracks(tokens, state);
         if (!autoRowsValue)
         {
           return false;
@@ -821,19 +816,19 @@ namespace krys::web::css::parse_property
         return false;
       }
 
-      templateColumns = ToValue(ConsumeGridTemplatesRowsOrColumns(tokens, state));
+      templateColumns = ConsumeGridTemplatesRowsOrColumns(tokens, state);
       if (!templateColumns)
       {
         return false;
       }
 
-      templateRows = ToValue(CreateGridTemplateValue(keywords::None {}));
-      autoColumnsValue = ToValue(CreateGridAutoTracksAuto());
+      templateRows = CreateGridTemplateValue(keywords::None {});
+      autoColumnsValue = CreateGridAutoTracksAuto();
     }
     else
     {
       // 3- <grid-template-rows> / [ auto-flow && dense? ] <grid-auto-columns>?
-      templateRows = ToValue(ConsumeGridTemplatesRowsOrColumns(tokens, state));
+      templateRows = ConsumeGridTemplatesRowsOrColumns(tokens, state);
       if (!templateRows)
       {
         return false;
@@ -852,19 +847,19 @@ namespace krys::web::css::parse_property
 
       if (tokens.IsAtEnd())
       {
-        autoColumnsValue = ToValue(CreateGridAutoTracksAuto());
+        autoColumnsValue = CreateGridAutoTracksAuto();
       }
       else
       {
-        autoColumnsValue = ToValue(ConsumeGridAutoTracks(tokens, state));
+        autoColumnsValue = ConsumeGridAutoTracks(tokens, state);
         if (!autoColumnsValue)
         {
           return false;
         }
       }
 
-      templateColumns = ToValue(CreateGridTemplateValue(keywords::None {}));
-      autoRowsValue = ToValue(CreateGridAutoTracksAuto());
+      templateColumns = CreateGridTemplateValue(keywords::None {});
+      autoRowsValue = CreateGridAutoTracksAuto();
     }
 
     if (!tokens.IsAtEnd())
@@ -878,8 +873,7 @@ namespace krys::web::css::parse_property
                                           krys::move(templateColumns));
     result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateRows, krys::move(templateRows));
     result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateAreas,
-                                          TypedValue<css::specified::GridTemplateAreas>::Create(
-                                            css::specified::GridTemplateAreas {keywords::None {}}));
+                                          css::specified::GridTemplateAreas {keywords::None {}});
     result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoFlow, krys::move(gridAutoFlow));
     result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoColumns, krys::move(autoColumnsValue));
     result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoRows, krys::move(autoRowsValue));
@@ -890,19 +884,19 @@ namespace krys::web::css::parse_property
   bool ConsumeGridAreaShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                                 PropertyParserResult &result) noexcept
   {
-    RefPtr rowStartValue = ToValue(ConsumeGridLine(tokens, state));
+    auto rowStartValue = ConsumeGridLine(tokens, state);
     if (!rowStartValue)
     {
       return false;
     }
 
-    RefPtr<Value> columnStartValue;
-    RefPtr<Value> rowEndValue;
-    RefPtr<Value> columnEndValue;
+    Maybe<css::specified::GridLine> columnStartValue;
+    Maybe<css::specified::GridLine> rowEndValue;
+    Maybe<css::specified::GridLine> columnEndValue;
 
     if (ConsumeSlash(tokens))
     {
-      columnStartValue = ToValue(ConsumeGridLine(tokens, state));
+      columnStartValue = ConsumeGridLine(tokens, state);
       if (!columnStartValue)
       {
         return false;
@@ -910,7 +904,7 @@ namespace krys::web::css::parse_property
 
       if (ConsumeSlash(tokens))
       {
-        rowEndValue = ToValue(ConsumeGridLine(tokens, state));
+        rowEndValue = ConsumeGridLine(tokens, state);
         if (!rowEndValue)
         {
           return false;
@@ -918,7 +912,7 @@ namespace krys::web::css::parse_property
 
         if (ConsumeSlash(tokens))
         {
-          columnEndValue = ToValue(ConsumeGridLine(tokens, state));
+          columnEndValue = ConsumeGridLine(tokens, state);
           if (!columnEndValue)
           {
             return false;
@@ -941,7 +935,7 @@ namespace krys::web::css::parse_property
       }
       else
       {
-        columnStartValue = ToValue(CreateGridLineAuto());
+        columnStartValue = CreateGridLineAuto();
       }
     }
 
@@ -953,7 +947,7 @@ namespace krys::web::css::parse_property
       }
       else
       {
-        rowEndValue = ToValue(CreateGridLineAuto());
+        rowEndValue = CreateGridLineAuto();
       }
     }
 
@@ -965,7 +959,7 @@ namespace krys::web::css::parse_property
       }
       else
       {
-        columnEndValue = ToValue(CreateGridLineAuto());
+        columnEndValue = CreateGridLineAuto();
       }
     }
 

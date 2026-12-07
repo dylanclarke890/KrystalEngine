@@ -44,5 +44,5 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::GridTemplateAreas>;
+  template struct SpecifiedType<specified::GridTemplateAreas>;
 }

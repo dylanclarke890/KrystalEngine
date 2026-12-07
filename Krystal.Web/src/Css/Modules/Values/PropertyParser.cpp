@@ -50,7 +50,7 @@
 #include "Krystal.Web/Css/Modules/Transforms/Computed/TransformFunction.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Css/Modules/Transforms/TransformsParsing.hpp"
-#include "Krystal.Web/Css/Modules/UI/Specified/InternalAutoBase.hpp"
+#include "Krystal.Web/Css/Modules/UI/InternalAutoBase.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/Url.hpp"
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
@@ -72,15 +72,14 @@
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Modules/Variables/Computed/CustomProperty.hpp"
+#include "Krystal.Web/Css/Modules/Variables/PendingSubstitution.hpp"
+#include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableParser.hpp"
+#include "Krystal.Web/Css/Modules/Variables/VariableReference.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Rules/RuleType.hpp"
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
-#include "Krystal.Web/Css/Values/KeywordValue.hpp"
-#include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
-#include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
 
 namespace krys::web::css
 {
@@ -88,10 +87,18 @@ namespace krys::web::css
 
   namespace
   {
+    /// @brief A value of one of the types a registered custom property's syntax can name.
+    using CustomPropertyComponent =
+      Variant<css::specified::LengthPercentage<>, css::specified::Length<>, css::specified::Number<>,
+              css::specified::Integer<>, css::specified::Percentage<>, css::specified::Angle<>,
+              css::specified::Time<>, css::specified::Resolution<>, css::specified::Image,
+              css::specified::Color, css::specified::Url, CustomIdentifier, CSSOMString,
+              css::specified::TransformFunction, css::specified::TransformList>;
+
     /// @brief The values of a registered custom property: one, or a list of them.
     struct CustomPropertyComponents
     {
-      SmallList<Ref<Value>> Values;
+      SmallList<CustomPropertyComponent, 1uz> Values;
       CustomPropertySyntax::Type Type {CustomPropertySyntax::Type::Unknown};
       CustomPropertySyntax::Multiplier Multiplier {CustomPropertySyntax::Multiplier::Single};
     };
@@ -130,25 +137,6 @@ namespace krys::web::css
 #pragma endregion
 
 #pragma region GlobalKeyword Consumer
-
-  KRYS_NODISCARD static RefPtr<KeywordValue> ConsumeGlobalKeywordValue(TokenRange &range) noexcept
-  {
-    auto rangeCopy = range;
-    auto valueId = rangeCopy.ConsumeIncludingWhitespace().ValueId();
-
-    if (!rangeCopy.IsAtEnd())
-    {
-      return nullptr;
-    }
-
-    if (!IsGlobalKeyword(valueId))
-    {
-      return nullptr;
-    }
-
-    range = rangeCopy;
-    return KeywordValue::Create(valueId);
-  }
 
   KRYS_NODISCARD static Maybe<GlobalKeyword> ConsumeGlobalKeyword(TokenRange &range) noexcept
   {
@@ -230,12 +218,8 @@ namespace krys::web::css
 
     for (size_t index = 0uz; index < autoProperties.size(); ++index)
     {
-      Property &autoProperty = autoProperties[index];
-      Property &baseProperty = baseProperties[index];
-
-      auto value = TypedValue<css::specified::InternalAutoBase>::Create(
-        {.Auto = ShareRef(autoProperty.Value()), .Base = ShareRef(baseProperty.Value())});
-      result.AddProperty(Property(autoProperty.Metadata(), krys::move(value)));
+      result.AddProperty(autoProperties[index].WithValue(
+        InternalAutoBase::Create(autoProperties[index], baseProperties[index])));
     }
 
     return true;
@@ -283,14 +267,14 @@ namespace krys::web::css
     return parseSuccess;
   }
 
-  RefPtr<Value> PropertyParser::ParseStylePropertyLonghand(PropertyId property, const CSSOMString &string,
-                                                           const ParserContext &context) noexcept
+  Maybe<Property> PropertyParser::ParseStylePropertyLonghand(PropertyId property, const CSSOMString &string,
+                                                             const ParserContext &context) noexcept
   {
     krys_debug_assert(!IsShorthand(property));
 
     if (string.empty())
     {
-      return nullptr;
+      return null;
     }
 
     auto state = PropertyParserState {
@@ -311,16 +295,16 @@ namespace krys::web::css
     return ParseStylePropertyLonghand(property, tokenizer.Tokens(), context);
   }
 
-  RefPtr<Value> PropertyParser::ParseStylePropertyLonghand(PropertyId property, TokenRange range,
-                                                           const ParserContext &context) noexcept
+  Maybe<Property> PropertyParser::ParseStylePropertyLonghand(PropertyId property, TokenRange range,
+                                                             const ParserContext &context) noexcept
   {
     krys_debug_assert(!IsShorthand(property));
 
     range.DiscardWhitespace();
 
-    if (auto value = ConsumeGlobalKeywordValue(range))
+    if (auto keyword = ConsumeGlobalKeyword(range))
     {
-      return value;
+      return Property(property, *keyword);
     }
 
     auto state = PropertyParserState {
@@ -333,7 +317,7 @@ namespace krys::web::css
     auto value = PropertyParsing::ParseStylePropertyLonghand(range, property, state);
     if (!value || !range.IsAtEnd())
     {
-      return nullptr;
+      return null;
     }
 
     return value;
@@ -418,7 +402,7 @@ namespace krys::web::css
     ComputedStyleDependencies dependencies;
     for (const auto &value : components->Values)
     {
-      value->CollectComputedStyleDependencies(dependencies);
+      CollectComputedStyleDependencies(dependencies, value);
     }
     return dependencies;
   }
@@ -457,17 +441,23 @@ namespace krys::web::css
 
     auto rangeCopy = range;
 
-    auto ConsumeSingleValue = [&](auto &range, auto &component) -> RefPtr<Value>
+    auto toComponent = [](auto value) -> Maybe<CustomPropertyComponent>
+    {
+      return value ? Maybe<CustomPropertyComponent> {krys::move(*value)} : null;
+    };
+
+    auto ConsumeSingleValue = [&](auto &range, auto &component) -> Maybe<CustomPropertyComponent>
     {
       switch (component.Type)
       {
         case CustomPropertySyntax::Type::Length:
         {
-          return ToValue(parse_property::ConsumeSpecified<css::specified::Length<>>(range, state));
+          return toComponent(parse_property::ConsumeSpecified<css::specified::Length<>>(range, state));
         }
         case CustomPropertySyntax::Type::LengthPercentage:
         {
-          return ToValue(parse_property::ConsumeSpecified<css::specified::LengthPercentage<>>(range, state));
+          return toComponent(
+            parse_property::ConsumeSpecified<css::specified::LengthPercentage<>>(range, state));
         }
         case CustomPropertySyntax::Type::CustomIdent:
         {
@@ -475,100 +465,70 @@ namespace krys::web::css
           {
             if (component.Ident == null || *identifier == component.Ident.View())
             {
-              return TypedValue<CustomIdentifier>::Create({.Value = CSSOMStringAtom {*identifier}});
+              return CustomIdentifier {.Value = CSSOMStringAtom {*identifier}};
             }
           }
 
-          return nullptr;
+          return null;
         }
         case CustomPropertySyntax::Type::Percentage:
         {
-          return ToValue(parse_property::ConsumeSpecified<css::specified::Percentage<>>(range, state));
+          return toComponent(parse_property::ConsumeSpecified<css::specified::Percentage<>>(range, state));
         }
         case CustomPropertySyntax::Type::Integer:
         {
-          return ToValue(parse_property::ConsumeSpecified<css::specified::Integer<>>(range, state));
+          return toComponent(parse_property::ConsumeSpecified<css::specified::Integer<>>(range, state));
         }
         case CustomPropertySyntax::Type::Number:
         {
-          return ToValue(parse_property::ConsumeSpecified<css::specified::Number<>>(range, state));
+          return toComponent(parse_property::ConsumeSpecified<css::specified::Number<>>(range, state));
         }
         case CustomPropertySyntax::Type::Angle:
         {
-          return ToValue(parse_property::ConsumeSpecified<css::specified::Angle<>>(range, state));
+          return toComponent(parse_property::ConsumeSpecified<css::specified::Angle<>>(range, state));
         }
         case CustomPropertySyntax::Type::Time:
         {
-          return ToValue(parse_property::ConsumeSpecified<css::specified::Time<>>(range, state));
+          return toComponent(parse_property::ConsumeSpecified<css::specified::Time<>>(range, state));
         }
         case CustomPropertySyntax::Type::Resolution:
         {
-          return ToValue(parse_property::ConsumeSpecified<css::specified::Resolution<>>(range, state));
+          return toComponent(parse_property::ConsumeSpecified<css::specified::Resolution<>>(range, state));
         }
         case CustomPropertySyntax::Type::Color:
         {
-          return ToValue(parse_property::ConsumeColor(range, state));
+          return toComponent(parse_property::ConsumeColor(range, state));
         }
         case CustomPropertySyntax::Type::Image:
         {
-          return ToValue(parse_property::ConsumeImage(
+          return toComponent(parse_property::ConsumeImage(
             range, state,
             EnumSet<parse_property::AllowedImageType> {parse_property::AllowedImageType::UrlFunction,
                                                        parse_property::AllowedImageType::GeneratedImage}));
         }
         case CustomPropertySyntax::Type::Url:
         {
-          return ToValue(parse_property::ConsumeUrl(range, state, {}));
+          return toComponent(parse_property::ConsumeUrl(range, state, {}));
         }
         case CustomPropertySyntax::Type::String:
         {
           if (range.Peek().Type() != TokenType::String)
           {
-            return nullptr;
+            return null;
           }
-          return TypedValue<CSSOMString>::Create(CSSOMString(parse_property::ConsumeStringRaw(range)));
+          return CustomPropertyComponent {CSSOMString(parse_property::ConsumeStringRaw(range))};
         }
         case CustomPropertySyntax::Type::TransformFunction:
         {
-          return ToValue(parse_property::ConsumeTransformFunction(range, state));
+          return toComponent(parse_property::ConsumeTransformFunction(range, state));
         }
         case CustomPropertySyntax::Type::TransformList:
         {
-          return ToValue(parse_property::ConsumeTransformList(range, state));
+          return toComponent(parse_property::ConsumeTransformList(range, state));
         }
         case CustomPropertySyntax::Type::Unknown:
         {
-          return nullptr;
-        }
-      }
-
-      krys_debug_assert(false);
-      return nullptr;
-    };
-
-    auto ConsumeComponent = [&](auto &range, const auto &component) -> Maybe<SmallList<Ref<Value>>>
-    {
-      auto ConsumeItem = [&](auto &range)
-      {
-        return ConsumeSingleValue(range, component);
-      };
-      switch (component.Multiplier)
-      {
-        case CustomPropertySyntax::Multiplier::Single:
-        {
-          auto value = ConsumeItem(range);
-          return value ? Maybe<SmallList<Ref<Value>>> {SmallList<Ref<Value>> {Ref<Value> {krys::move(value)}}}
-                       : null;
-        }
-        case CustomPropertySyntax::Multiplier::CommaList:
-        {
-          return parse_property::ConsumeListSeparatedByIntoBuilder<',', parse_property::OneOrMore>(
-            range, ConsumeItem);
-        }
-        case CustomPropertySyntax::Multiplier::SpaceList:
-        {
-          return parse_property::ConsumeListSeparatedByIntoBuilder<' ', parse_property::OneOrMore>(
-            range, ConsumeItem);
+          return null;
         }
       }
 
@@ -576,14 +536,29 @@ namespace krys::web::css
       return null;
     };
 
+    auto ConsumeComponent = [&](auto &range, const auto &component) -> Maybe<CustomPropertyComponents>
+    {
+      using Multiplier = CustomPropertySyntax::Multiplier;
+      CustomPropertyComponents components {{}, component.Type, component.Multiplier};
+      do
+      {
+        auto value = ConsumeSingleValue(range, component);
+        if (!value)
+        {
+          return null;
+        }
+        components.Values.push_back(krys::move(*value));
+      } while (component.Multiplier == Multiplier::CommaList   ? parse_property::ConsumeComma(range)
+               : component.Multiplier == Multiplier::SpaceList ? !range.IsAtEnd()
+                                                               : false);
+      return components;
+    };
+
     for (auto &component : syntax.Definition)
     {
-      if (auto values = ConsumeComponent(range, component))
+      if (auto components = ConsumeComponent(range, component); components && range.IsAtEnd())
       {
-        if (range.IsAtEnd())
-        {
-          return CustomPropertyComponents {krys::move(*values), component.Type, component.Multiplier};
-        }
+        return components;
       }
 
       range = rangeCopy;
@@ -615,63 +590,36 @@ namespace krys::web::css
       return std::nullopt;
     }
 
-    auto convert = [&]<typename T>(const Value &value)
+    auto resolveSyntaxValue = [&](const CustomPropertyComponent &value) -> Maybe<style::CustomProperty::Value>
     {
-      return style::ConvertToStyle(Downcast<TypedValue<T>>(value).Get(), builderState);
-    };
-
-    auto resolveSyntaxValue = [&](const Value &value) -> Maybe<style::CustomProperty::Value>
-    {
-      switch (components->Type)
-      {
-        case CustomPropertySyntax::Type::LengthPercentage:
-          return convert.template operator()<css::specified::LengthPercentage<>>(value);
-        case CustomPropertySyntax::Type::Length:
-          return convert.template operator()<css::specified::Length<>>(value);
-        case CustomPropertySyntax::Type::Percentage:
-          return convert.template operator()<css::specified::Percentage<>>(value);
-        case CustomPropertySyntax::Type::Angle:
-          return convert.template operator()<css::specified::Angle<>>(value);
-        case CustomPropertySyntax::Type::Time:
-          return convert.template operator()<css::specified::Time<>>(value);
-        case CustomPropertySyntax::Type::Resolution:
-          return convert.template operator()<css::specified::Resolution<>>(value);
-        case CustomPropertySyntax::Type::Number:
-          return convert.template operator()<css::specified::Number<>>(value);
-        case CustomPropertySyntax::Type::Integer:
-          return css::computed::Number<> {
-            static_cast<double>(convert.template operator()<css::specified::Integer<>>(value).Value)};
-        case CustomPropertySyntax::Type::Color:
-          return convert.template operator()<css::specified::Color>(value);
-        case CustomPropertySyntax::Type::Image:
+      return krys::SwitchOn(
+        value,
+        [](const CustomIdentifier &identifier) -> Maybe<style::CustomProperty::Value> { return identifier; },
+        [](const CSSOMString &string) -> Maybe<style::CustomProperty::Value> { return string; },
+        [&](const css::specified::Integer<> &integer) -> Maybe<style::CustomProperty::Value>
         {
-          auto styleImage =
-            builderState.CreateStyleImage(Downcast<TypedValue<css::specified::Image>>(value).Get());
+          return css::computed::Number<> {
+            static_cast<double>(style::ConvertToStyle(integer, builderState).Value)};
+        },
+        [&](const css::specified::Image &image) -> Maybe<style::CustomProperty::Value>
+        {
+          auto styleImage = builderState.CreateStyleImage(image);
           if (!styleImage)
           {
-            return std::nullopt;
+            return null;
           }
-          Ref<StyleImage> image = krys::move(styleImage);
-          return css::computed::ImageWrapper {krys::move(image)};
-        }
-        case CustomPropertySyntax::Type::Url: return convert.template operator()<css::specified::Url>(value);
-        case CustomPropertySyntax::Type::CustomIdent:
-          return Downcast<TypedValue<CustomIdentifier>>(value).Get();
-        case CustomPropertySyntax::Type::String: return Downcast<TypedValue<CSSOMString>>(value).Get();
-        case CustomPropertySyntax::Type::TransformFunction:
-          return convert.template operator()<css::specified::TransformFunction>(value);
-        case CustomPropertySyntax::Type::TransformList:
-        case CustomPropertySyntax::Type::Unknown:       return std::nullopt;
-      }
-      krys_debug_assert(false);
-      return std::nullopt;
+          Ref<StyleImage> created = krys::move(styleImage);
+          return css::computed::ImageWrapper {krys::move(created)};
+        },
+        [](const css::specified::TransformList &) -> Maybe<style::CustomProperty::Value> { return null; },
+        [&](const auto &typed) -> Maybe<style::CustomProperty::Value>
+        { return style::ConvertToStyle(typed, builderState); });
     };
 
-    if (const auto *transformList =
-          DynamicDowncast<TypedValue<css::specified::TransformList>>(*components->Values[0]))
+    if (const auto *transformList = std::get_if<css::specified::TransformList>(&components->Values[0]))
     {
       auto syntaxValueList = style::CustomProperty::ValueList {{}, ValueSeparator::Space};
-      for (const auto &function : transformList->Get())
+      for (const auto &function : *transformList)
       {
         syntaxValueList.Values.push_back(style::ConvertToStyle(function, builderState));
       }
@@ -686,7 +634,7 @@ namespace krys::web::css
                                                                               : ValueSeparator::Space};
       for (const auto &listValue : components->Values)
       {
-        auto syntaxValue = resolveSyntaxValue(*listValue);
+        auto syntaxValue = resolveSyntaxValue(listValue);
         if (!syntaxValue)
         {
           return std::nullopt;
@@ -696,7 +644,7 @@ namespace krys::web::css
       return style::CustomProperty::CreateForValueList(name, krys::move(syntaxValueList));
     }
 
-    auto syntaxValue = resolveSyntaxValue(*components->Values[0]);
+    auto syntaxValue = resolveSyntaxValue(components->Values[0]);
     if (!syntaxValue)
     {
       return std::nullopt;
@@ -727,9 +675,9 @@ namespace krys::web::css
     if (IsShorthand(property))
     {
       auto rangeCopy = range;
-      if (RefPtr keywordValue = ConsumeGlobalKeywordValue(rangeCopy))
+      if (auto keyword = ConsumeGlobalKeyword(rangeCopy))
       {
-        result.AddPropertyForAllLonghandsOfCurrentShorthand(state, krys::move(keywordValue));
+        result.AddPropertyForAllLonghandsOfCurrentShorthand(state, *keyword);
         range = rangeCopy;
         return true;
       }
@@ -744,34 +692,33 @@ namespace krys::web::css
       if (VariableParser::ContainsValidVariableReferences(originalRange, context))
       {
         result.AddPropertyForAllLonghandsOfCurrentShorthand(
-          state,
-          PendingSubstitutionValue::Create(property, VariableReferenceValue::Create(originalRange, context)));
+          state, PendingSubstitution::Create(property, VariableReference::Create(originalRange, context)));
         return true;
       }
     }
     else
     {
       auto rangeCopy = range;
-      if (RefPtr keywordValue = ConsumeGlobalKeywordValue(rangeCopy))
+      if (auto keyword = ConsumeGlobalKeyword(rangeCopy))
       {
-        result.AddProperty(state, property, PropertyId::Invalid, krys::move(keywordValue), important);
+        result.AddProperty(Property(property, *keyword, important));
         range = rangeCopy;
         return true;
       }
 
       auto originalRange = range;
 
-      RefPtr parsedValue = PropertyParsing::ParseStylePropertyLonghand(range, property, state);
-      if (parsedValue && range.IsAtEnd())
+      auto parsedProperty = PropertyParsing::ParseStylePropertyLonghand(range, property, state);
+      if (parsedProperty && range.IsAtEnd())
       {
-        result.AddProperty(state, property, PropertyId::Invalid, krys::move(parsedValue), important);
+        parsedProperty->SetImportant(important);
+        result.AddProperty(krys::move(*parsedProperty));
         return true;
       }
 
       if (VariableParser::ContainsValidVariableReferences(originalRange, context))
       {
-        result.AddProperty(state, property, PropertyId::Invalid,
-                           VariableReferenceValue::Create(originalRange, context), important);
+        result.AddProperty(Property(property, VariableReference::Create(originalRange, context), important));
         return true;
       }
     }

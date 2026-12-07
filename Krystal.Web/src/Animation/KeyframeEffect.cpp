@@ -1079,9 +1079,9 @@ namespace krys::web
           {
             continue;
           }
-          if (auto cssValue = parsedKeyframe.Style->GetPropertyCSSValue(cssPropertyId))
+          if (auto property = parsedKeyframe.Style->GetProperty(cssPropertyId))
           {
-            stringValue = cssValue->CssText(css::DefaultSerialisationContext());
+            stringValue = property->CssText(css::DefaultSerialisationContext());
           }
         }
         computedKeyframe.Easing = style::CssText(*TimingFunctionForKeyframeAtIndex(i));
@@ -1153,10 +1153,10 @@ namespace krys::web
       auto timingFunctionForStyleRuleKeyframe =
         [&](const Ref<css::KeyframeRule> &styleRuleKeyframe) -> krys::TimingFunction
       {
-        if (auto timingFunctionCSSValue =
-              styleRuleKeyframe->Properties().GetPropertyCSSValue(css::PropertyId::AnimationTimingFunction))
+        if (auto timingFunctionProperty =
+              styleRuleKeyframe->Properties().GetProperty(css::PropertyId::AnimationTimingFunction))
         {
-          if (auto styleRuleTimingFunction = style::CreateTimingFunctionDeprecated(*timingFunctionCSSValue))
+          if (auto styleRuleTimingFunction = style::CreateTimingFunctionDeprecated(*timingFunctionProperty))
           {
             return krys::move(*styleRuleTimingFunction);
           }
@@ -1255,9 +1255,9 @@ namespace krys::web
         DOMString styleString;
         if (keyframeRule)
         {
-          if (auto cssValue = keyframeRule->Properties().GetPropertyCSSValue(cssPropertyId))
+          if (auto property = keyframeRule->Properties().GetProperty(cssPropertyId))
           {
-            if (!cssValue->HasVariableReferences())
+            if (!property->HasVariableReferences())
             {
               styleString = keyframeRule->Properties().GetPropertyValue(cssPropertyId);
             }
@@ -1265,9 +1265,9 @@ namespace krys::web
         }
         if (styleString.empty())
         {
-          if (auto cssValue = styleProperties->GetPropertyCSSValue(cssPropertyId))
+          if (auto property = styleProperties->GetProperty(cssPropertyId))
           {
-            if (!cssValue->HasVariableReferences())
+            if (!property->HasVariableReferences())
             {
               styleString = styleProperties->GetPropertyValue(cssPropertyId);
             }
@@ -1287,9 +1287,9 @@ namespace krys::web
         DOMString styleString;
         if (keyframeRule)
         {
-          if (auto cssValue = keyframeRule->Properties().GetCustomPropertyCSSValue(customProperty.View()))
+          if (auto property = keyframeRule->Properties().GetCustomProperty(customProperty.View()))
           {
-            if (!cssValue->HasVariableReferences())
+            if (!property->HasVariableReferences())
             {
               styleString = keyframeRule->Properties().GetCustomPropertyValue(customProperty.View());
             }
@@ -1297,9 +1297,9 @@ namespace krys::web
         }
         if (styleString.empty())
         {
-          if (auto cssValue = styleProperties->GetCustomPropertyCSSValue(customProperty.View()))
+          if (auto property = styleProperties->GetCustomProperty(customProperty.View()))
           {
-            if (!cssValue->HasVariableReferences())
+            if (!property->HasVariableReferences())
             {
               styleString = styleProperties->GetCustomPropertyValue(customProperty.View());
             }

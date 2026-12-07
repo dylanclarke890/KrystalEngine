@@ -54,11 +54,11 @@ namespace krys::web
     return _element ? &_element->NodeDocument() : nullptr;
   }
 
-  RefPtr<css::Value> ComputedStylePropertyMapReadOnly::PropertyValue(css::PropertyId property) const noexcept
+  Maybe<css::Property> ComputedStylePropertyMapReadOnly::GetProperty(css::PropertyId property) const noexcept
   {
     return style::Extractor(_element.get())
-      .PropertyValue(property, style::Extractor::UpdateLayout::Yes,
-                     style::ExtractorState::PropertyValueType::Computed);
+      .GetProperty(property, style::Extractor::UpdateLayout::Yes,
+                   style::ExtractorState::PropertyValueType::Computed);
   }
 
   CSSOMString
@@ -70,10 +70,14 @@ namespace krys::web
                                   style::ExtractorState::PropertyValueType::Computed);
   }
 
-  RefPtr<css::Value>
-    ComputedStylePropertyMapReadOnly::CustomPropertyValue(const CSSOMStringAtom &property) const noexcept
+  RefPtr<CSSStyleValue>
+    ComputedStylePropertyMapReadOnly::CustomPropertyValue(web::Document &document,
+                                                          const CSSOMStringAtom &property) const noexcept
   {
-    return style::Extractor(_element.get()).CustomPropertyValue(property);
+    UniquePtr<RenderStyle> ownedStyle;
+    const auto *style = style::Extractor(_element.get()).ComputeStyleForCustomProperty(ownedStyle);
+    const auto *value = style ? style->CustomPropertyValue(property) : nullptr;
+    return value ? CSSStyleValueFactory::ReifyCustomProperty(document, *value, *style) : nullptr;
   }
 
   size_t ComputedStylePropertyMapReadOnly::Size() const noexcept
@@ -120,35 +124,37 @@ namespace krys::web
                     + nonInheritedCustomProperties.Size());
 
     style::Extractor extractor(element.get());
-    for (auto property : exposedProperties)
+    for (const auto &property : exposedProperties)
     {
       if (IsShorthand(property))
       {
         // A shorthand's value is its serialisation.
         List<Ref<CSSStyleValue>> values;
         if (auto value = CSSStyleValueFactory::ConstructStyleValueForShorthandSerialisation(
-              document, extractor.PropertyValueSerialisation(
-                          property, css::DefaultSerialisationContext(), style::Extractor::UpdateLayout::No,
-                          style::ExtractorState::PropertyValueType::Computed)))
+              extractor.PropertyValueSerialisation(property, css::DefaultSerialisationContext(),
+                                                   style::Extractor::UpdateLayout::No,
+                                                   style::ExtractorState::PropertyValueType::Computed)))
         {
           values.emplace_back(krys::move(value));
         }
         entries.push_back(Entry {CSSOMString(ToString(property)), krys::move(values)});
         continue;
       }
-      auto value = extractor.PropertyValue(property, style::Extractor::UpdateLayout::No,
-                                           style::ExtractorState::PropertyValueType::Computed);
-      entries.push_back(
-        Entry {CSSOMString(ToString(property)), ReifyValueToList(document, krys::move(value), property)});
+      auto value = extractor.GetProperty(property, style::Extractor::UpdateLayout::No,
+                                         style::ExtractorState::PropertyValueType::Computed);
+      entries.push_back(Entry {CSSOMString(ToString(property)), ReifyValueToList(document, value)});
     }
     for (const auto *customProperties : {&nonInheritedCustomProperties, &inheritedCustomProperties})
     {
       customProperties->ForEach(
         [&](const auto &entry)
         {
-          entries.push_back(
-            Entry {entry.first.ToString(),
-                   ReifyValueToList(document, extractor.CustomPropertyValue(entry.first), {})});
+          List<Ref<CSSStyleValue>> values;
+          if (auto value = CSSStyleValueFactory::ReifyCustomProperty(document, *entry.second, *style))
+          {
+            values.emplace_back(krys::move(value));
+          }
+          entries.push_back(Entry {entry.first.ToString(), krys::move(values)});
           return IterationStatus::Continue;
         });
     }

@@ -6,7 +6,7 @@
 #include "Krystal.Web/Css/Modules/Masking/Computed/MaskLayers.hpp"
 #include "Krystal.Web/Css/Modules/Masking/Specified/ClipPath.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"

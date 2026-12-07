@@ -33,7 +33,7 @@ namespace krys::web::css::parse_property::tests
     {
       auto keywords = MinimalPositionAreaKeywords(dimension1, dimension2, context);
       REQUIRE(keywords);
-      return CssText(*TypedValue<specified::PositionArea>::Create(specified::PositionArea {*keywords}));
+      return CssText(Property(PropertyId::PositionArea, specified::PositionArea {*keywords}));
     };
 
     CHECK(text(ValueId::BlockStart, ValueId::InlineEnd, PositionAreaValueType::Specified)

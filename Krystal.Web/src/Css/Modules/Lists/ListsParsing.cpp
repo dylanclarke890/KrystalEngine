@@ -100,9 +100,9 @@ namespace krys::web::css::parse_property
   bool ConsumeListStyleShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                                  PropertyParserResult &result) noexcept
   {
-    RefPtr<Value> position;
-    RefPtr<Value> image;
-    RefPtr<Value> type;
+    Maybe<Property> position;
+    Maybe<Property> image;
+    Maybe<Property> type;
     unsigned noneCount = 0;
 
     while (!tokens.IsAtEnd())
@@ -144,17 +144,15 @@ namespace krys::web::css::parse_property
     if (noneCount == 2uz)
     {
       // Using implicit none for list-style-image is how we serialize "none" instead of "none none".
-      image = nullptr;
-      type =
-        TypedValue<css::specified::ListStyleType>::Create(css::specified::ListStyleType {keywords::None {}});
+      image = null;
+      type = Property(PropertyId::ListStyleType, css::specified::ListStyleType {keywords::None {}});
     }
     else if (noneCount == 1uz)
     {
       // Use implicit none for list-style-image, but non-implicit for type.
       if (!type)
       {
-        type = TypedValue<css::specified::ListStyleType>::Create(
-          css::specified::ListStyleType {keywords::None {}});
+        type = Property(PropertyId::ListStyleType, css::specified::ListStyleType {keywords::None {}});
       }
     }
 

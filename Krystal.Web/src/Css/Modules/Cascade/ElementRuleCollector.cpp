@@ -1125,7 +1125,7 @@ namespace krys::web::style
 
     if (matchedProperties.IsCacheable == IsCacheable::Partially && !_result->IsCompletelyNonCacheable)
     {
-      for (auto property : *matchedProperties.Properties)
+      for (const auto &property : *matchedProperties.Properties)
       {
         _result->NonCacheablePropertyIds.push_back(property.Id());
       }

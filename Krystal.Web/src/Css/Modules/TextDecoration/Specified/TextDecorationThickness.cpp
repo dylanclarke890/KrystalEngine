@@ -3,7 +3,7 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::TextDecorationThickness>;
+  template struct SpecifiedType<specified::TextDecorationThickness>;
 }
 
 namespace krys::web::css::parse_property

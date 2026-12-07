@@ -2,11 +2,11 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
-#include "Krystal.Web/Css/Values/Value.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 
 namespace krys::web::style::tests
@@ -21,7 +21,7 @@ namespace krys::web::style::tests
 
     KRYS_NODISCARD std::string ComputedValue(const Extractor &extractor, css::PropertyId property)
     {
-      auto value = extractor.PropertyValue(property);
+      auto value = extractor.GetProperty(property);
       REQUIRE(value);
       return css::tests::ToNarrow(value->CssText(css::DefaultSerialisationContext()));
     }
@@ -67,8 +67,8 @@ namespace krys::web::style::tests
     // Out-of-flow boxes don't float, and a resolved transform needs a renderer.
     CHECK(Computed(ea, css::PropertyId::Float) == "none");
     CHECK(Computed(ea, css::PropertyId::Transform) == "none");
-    CHECK(css::tests::ToNarrow(ea.PropertyValue(css::PropertyId::Transform, Extractor::UpdateLayout::Yes,
-                                                ExtractorState::PropertyValueType::Computed)
+    CHECK(css::tests::ToNarrow(ea.GetProperty(css::PropertyId::Transform, Extractor::UpdateLayout::Yes,
+                                              ExtractorState::PropertyValueType::Computed)
                                  ->CssText(css::DefaultSerialisationContext()))
           == "rotate(45deg)");
 
@@ -215,15 +215,14 @@ namespace krys::web::style::tests
       css::tests::ToNarrow(eb.CustomPropertyValueSerialisation(u8"--x", css::DefaultSerialisationContext()))
       == "1px  2px");
     CHECK(ea.CustomPropertyValueSerialisation(u8"--y", css::DefaultSerialisationContext()).empty());
-    CHECK_FALSE(ea.CustomPropertyValue(u8"--y"));
-    REQUIRE(ea.CustomPropertyValue(u8"--x"));
 
     auto copy = ea.CopyProperties();
     CHECK(css::tests::ToNarrow(copy->GetPropertyValue(css::PropertyId::Color)) == "rgb(1, 2, 3)");
 
-    auto value = ea.PropertyValue(css::PropertyId::Color);
-    CHECK(ea.PropertyMatches(css::PropertyId::Color, value.get()));
-    CHECK_FALSE(eb.PropertyMatches(css::PropertyId::Display, value.get()));
+    auto value = ea.GetProperty(css::PropertyId::Color);
+    REQUIRE(value);
+    CHECK(ea.HasSameValue(*value));
+    CHECK_FALSE(eb.HasSameValue(value->WithId(css::PropertyId::BackgroundColor)));
 
     // Whether a declaration is redundant: its value is compared with the computed one, and a font size
     // keyword with the keyword the size came from.
@@ -235,7 +234,7 @@ namespace krys::web::style::tests
       auto parsed = css::PropertyParser::ParseStylePropertyLonghand(property, CSSOMString {text},
                                                                     css::StrictParserContext());
       REQUIRE(parsed);
-      return es.PropertyMatches(property, parsed.get());
+      return es.HasSameValue(*parsed);
     };
     CHECK(matches(css::PropertyId::FontSize, u8"large"));
     CHECK(matches(css::PropertyId::FontSize, u8"18px"));
@@ -251,9 +250,9 @@ namespace krys::web::style::tests
                           css::PropertyId::Display, css::PropertyId::Opacity, css::PropertyId::MarginTop})
     {
       INFO(css::tests::ToNarrow(css::ToString(property)));
-      auto declared = declarations->GetPropertyCSSValue(property);
+      auto declared = declarations->GetProperty(property);
       REQUIRE(declared);
-      CHECK(Is<css::TypedValueBase>(*declared));
+      CHECK(declared->HasSpecified());
     }
 
     // An extractor for a text node uses its parent element.
@@ -307,7 +306,7 @@ namespace krys::web::style::tests
       {
         continue;
       }
-      auto value = ea.PropertyValue(property);
+      auto value = ea.GetProperty(property);
       if (!value)
       {
         CHECK(direct.empty());

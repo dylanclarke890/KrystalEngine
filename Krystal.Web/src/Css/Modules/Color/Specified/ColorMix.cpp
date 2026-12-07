@@ -32,7 +32,6 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 
 namespace krys::web::css
 {
@@ -208,27 +207,5 @@ namespace krys::web::css
     CollectComputedStyleDependencies(dependencies, value.MixComponents1.Percentage);
     CollectComputedStyleDependencies(dependencies, value.MixComponents2.Color);
     CollectComputedStyleDependencies(dependencies, value.MixComponents2.Percentage);
-  }
-
-  IterationStatus ValueChildrenVisitor<specified::ColorMix>::operator()(
-    KRYS_NOESCAPE const Func<IterationStatus(Value &)> &func, const specified::ColorMix &value) noexcept
-  {
-    if (VisitValueChildren(func, value.MixComponents1.Color) == IterationStatus::Done)
-    {
-      return IterationStatus::Done;
-    }
-    if (VisitValueChildren(func, value.MixComponents1.Percentage) == IterationStatus::Done)
-    {
-      return IterationStatus::Done;
-    }
-    if (VisitValueChildren(func, value.MixComponents2.Color) == IterationStatus::Done)
-    {
-      return IterationStatus::Done;
-    }
-    if (VisitValueChildren(func, value.MixComponents2.Percentage) == IterationStatus::Done)
-    {
-      return IterationStatus::Done;
-    }
-    return IterationStatus::Continue;
   }
 }

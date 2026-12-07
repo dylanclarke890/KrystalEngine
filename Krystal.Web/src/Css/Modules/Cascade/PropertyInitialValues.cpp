@@ -40,34 +40,29 @@ namespace krys::web::css
 {
   namespace
   {
-    KRYS_NODISCARD bool IsNumber(const Value &value, double expected, UnitType unit) noexcept
+    KRYS_NODISCARD bool IsNumber(const Property &property, double expected, UnitType unit) noexcept
     {
-      auto number = value.Number();
+      auto number = property.Number();
       return number && !number->Calc && number->Unit == unit && number->Value == expected;
     }
 
-    /// @brief Whether @p value is a typed value holding @p expected.
+    /// @brief Whether @p property declares @p expected.
     template <typename T>
-    KRYS_NODISCARD bool IsTypedValueEqualTo(const Value &value, const T &expected) noexcept
+    KRYS_NODISCARD bool IsEqualTo(const Property &property, const T &expected) noexcept
     {
-      auto *typedValue = DynamicDowncast<TypedValue<T>>(value);
-      return typedValue && typedValue->Get() == expected;
+      const auto *value = property.TryGet<T>();
+      return value && *value == expected;
     }
   }
 
-  bool IsInitialValueForLonghand(PropertyId longhand, const Value &value) noexcept
+  bool HasInitialValue(const Property &property) noexcept
   {
-    if (value.IsImplicitInitialValue())
+    if (property.IsImplicitInitial())
     {
       return true;
     }
 
-    // A list is initial if its only item is.
-    if (const auto *typed = DynamicDowncast<TypedValueBase>(value); typed && typed->IsList())
-    {
-      return typed->ItemCount() == 1 && IsInitialValueForLonghand(longhand, *typed->Item(0));
-    }
-
+    auto longhand = property.Id();
     switch (longhand)
     {
       case PropertyId::BackgroundPositionX:
@@ -75,11 +70,12 @@ namespace krys::web::css
       case PropertyId::InternalMaskPositionX:
       case PropertyId::InternalMaskPositionY:
       {
-        return value.CssText(DefaultSerialisationContext()) == InitialValueTextForLonghand(longhand);
+        return property.CssText(DefaultSerialisationContext()) == InitialValueTextForLonghand(longhand);
       }
       case PropertyId::ViewTimelineInset:
       {
-        if (IsTypedValueEqualTo(value, css::specified::ViewTimelineInsetItem {.Start = keywords::Auto {}}))
+        if (IsEqualTo(property, CommaSeparatedList<css::specified::ViewTimelineInsetItem> {
+                                  css::specified::ViewTimelineInsetItem {.Start = keywords::Auto {}}}))
         {
           return true;
         }
@@ -88,8 +84,8 @@ namespace krys::web::css
       case PropertyId::GridAutoColumns:
       case PropertyId::GridAutoRows:
       {
-        if (IsTypedValueEqualTo(value, css::specified::GridTrackSizes {css::specified::GridTrackSize {
-                                         css::specified::GridTrackBreadth {keywords::Auto {}}}}))
+        if (IsEqualTo(property, css::specified::GridTrackSizes {css::specified::GridTrackSize {
+                                  css::specified::GridTrackBreadth {keywords::Auto {}}}}))
         {
           return true;
         }
@@ -98,8 +94,9 @@ namespace krys::web::css
       case PropertyId::BackgroundSize:
       case PropertyId::MaskSize:
       {
-        if (IsTypedValueEqualTo(value, css::specified::BackgroundSize {css::specified::BackgroundSizeLengths {
-                                         .Width = css::specified::BackgroundSizeLength {keywords::Auto {}}}}))
+        if (IsEqualTo(property, CommaSeparatedList<css::specified::BackgroundSize> {
+                                  css::specified::BackgroundSize {css::specified::BackgroundSizeLengths {
+                                    .Width = css::specified::BackgroundSizeLength {keywords::Auto {}}}}}))
         {
           return true;
         }
@@ -108,8 +105,8 @@ namespace krys::web::css
       case PropertyId::BorderImageOutset:
       case PropertyId::MaskBorderOutset:
       {
-        if (IsTypedValueEqualTo(value, css::specified::BorderImageOutset {
-                                         {css::specified::Number<NonNegative, float> {0_css_number}}}))
+        if (IsEqualTo(property, css::specified::BorderImageOutset {
+                                  {css::specified::Number<NonNegative, float> {0_css_number}}}))
         {
           return true;
         }
@@ -118,7 +115,7 @@ namespace krys::web::css
       case PropertyId::BorderImageRepeat:
       case PropertyId::MaskBorderRepeat:
       {
-        if (IsTypedValueEqualTo(value, css::specified::BorderImageRepeat {{keywords::Stretch {}}}))
+        if (IsEqualTo(property, css::specified::BorderImageRepeat {{keywords::Stretch {}}}))
         {
           return true;
         }
@@ -126,8 +123,7 @@ namespace krys::web::css
       }
       case PropertyId::BorderImageSlice:
       {
-        if (IsTypedValueEqualTo(value,
-                                css::specified::BorderImageSlice {
+        if (IsEqualTo(property, css::specified::BorderImageSlice {
                                   {css::specified::Percentage<NonNegative, float> {100_css_percentage}}}))
         {
           return true;
@@ -136,8 +132,8 @@ namespace krys::web::css
       }
       case PropertyId::BorderImageWidth:
       {
-        if (IsTypedValueEqualTo(value, css::specified::BorderImageWidth {
-                                         {css::specified::Number<NonNegative, float> {1_css_number}}}))
+        if (IsEqualTo(property, css::specified::BorderImageWidth {
+                                  {css::specified::Number<NonNegative, float> {1_css_number}}}))
         {
           return true;
         }
@@ -145,19 +141,17 @@ namespace krys::web::css
       }
       case PropertyId::OffsetRotate:
       {
-        if (auto *rotateValue = DynamicDowncast<TypedValue<css::specified::OffsetRotate>>(value))
+        if (const auto *rotate = property.TryGet<css::specified::OffsetRotate>();
+            rotate && rotate->IsInitial())
         {
-          if (rotateValue->Get().IsInitial())
-          {
-            return true;
-          }
+          return true;
         }
         break;
       }
       case PropertyId::MaskBorderSlice:
       {
-        if (IsTypedValueEqualTo(value, css::specified::BorderImageSlice {
-                                         {css::specified::Number<NonNegative, float> {0_css_number}}}))
+        if (IsEqualTo(property, css::specified::BorderImageSlice {
+                                  {css::specified::Number<NonNegative, float> {0_css_number}}}))
         {
           return true;
         }
@@ -165,7 +159,7 @@ namespace krys::web::css
       }
       case PropertyId::MaskBorderWidth:
       {
-        if (IsTypedValueEqualTo(value, css::specified::BorderImageWidth {{keywords::Auto {}}}))
+        if (IsEqualTo(property, css::specified::BorderImageWidth {{keywords::Auto {}}}))
         {
           return true;
         }
@@ -176,8 +170,8 @@ namespace krys::web::css
 
     return SwitchOn(
       InitialValueForLonghand(longhand), [&](ValueId initialValue)
-      { return value.ValueId() == initialValue; }, [&](InitialNumericValue initialValue)
-      { return IsNumber(value, initialValue.Number, initialValue.Type); });
+      { return property.ValueId() == initialValue; }, [&](InitialNumericValue initialValue)
+      { return IsNumber(property, initialValue.Number, initialValue.Type); });
   }
 
   CSSOMStringView InitialValueTextForLonghand(PropertyId longhand) noexcept

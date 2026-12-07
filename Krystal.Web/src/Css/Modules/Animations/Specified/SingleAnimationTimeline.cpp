@@ -3,6 +3,6 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::SingleAnimationTimeline>;
-  template class TypedValue<CommaSeparatedList<specified::SingleAnimationTimeline>>;
+  template struct SpecifiedType<specified::SingleAnimationTimeline>;
+  template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationTimeline>>;
 }

@@ -280,6 +280,9 @@ namespace krys::web::css::specified
     using UnitType = typename N::UnitType;
     using UnitTraits = typename N::UnitTraits;
 
+    /// @brief The bytes used; the rest is padding, which a declaration puts to use.
+    constexpr static size_t UsedSize = sizeof(Payload) + sizeof(Index);
+
   private:
     Payload _payload;
     Index _index;

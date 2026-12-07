@@ -88,8 +88,6 @@ namespace krys::web
     /// @brief @p numberish as a percentage component, a number being a fraction.
     KRYS_NODISCARD static CSSColorPercent ToCSSColorPercent(const CSSNumberish &numberish) noexcept;
 
-    KRYS_NODISCARD RefPtr<css::Value> ToCSSValue() const noexcept final;
-
     void Serialise(StringBuilder &builder,
                    EnumSet<SerialisationArguments> arguments = {}) const noexcept final;
 

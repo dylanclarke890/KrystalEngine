@@ -27,7 +27,7 @@
 // (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-#include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
+#include "Krystal.Web/Css/Modules/Variables/VariableReference.hpp"
 #include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/Builder/Builder.hpp"
 #include "Krystal.Web/Css/Modules/PropertiesValuesApi/CustomPropertyRegistry.hpp"
@@ -39,29 +39,28 @@
 
 namespace krys::web::css
 {
-  VariableReferenceValue::VariableReferenceValue(Ref<VariableData> &&data) noexcept
-      : Value(ValueType::VariableReference), _data(krys::move(data))
+  VariableReference::VariableReference(Ref<VariableData> &&data) noexcept : _data(krys::move(data))
   {
     CacheSimpleReference();
   }
 
-  Ref<VariableReferenceValue> VariableReferenceValue::Create(const css::TokenRange &range,
-                                                             const ParserContext &context) noexcept
+  Ref<VariableReference> VariableReference::Create(const css::TokenRange &range,
+                                                   const ParserContext &context) noexcept
   {
-    return AdoptRef(*new VariableReferenceValue(VariableData::Create(range, context)));
+    return AdoptRef(*new VariableReference(VariableData::Create(range, context)));
   }
 
-  Ref<VariableReferenceValue> VariableReferenceValue::Create(Ref<VariableData> &&data) noexcept
+  Ref<VariableReference> VariableReference::Create(Ref<VariableData> &&data) noexcept
   {
-    return AdoptRef(*new VariableReferenceValue(krys::move(data)));
+    return AdoptRef(*new VariableReference(krys::move(data)));
   }
 
-  bool VariableReferenceValue::Equals(const VariableReferenceValue &other) const noexcept
+  bool VariableReference::operator==(const VariableReference &other) const noexcept
   {
     return _data.get() == other._data.get() || *_data == *other._data;
   }
 
-  CSSOMString VariableReferenceValue::CustomCSSText(const SerialisationContext &) const noexcept
+  CSSOMString VariableReference::CssText(const SerialisationContext &) const noexcept
   {
     if (_stringValue.empty())
     {
@@ -70,14 +69,14 @@ namespace krys::web::css
     return _stringValue;
   }
 
-  const ParserContext &VariableReferenceValue::Context() const noexcept
+  const ParserContext &VariableReference::Context() const noexcept
   {
     return _data->Context();
   }
 
-  auto VariableReferenceValue::ResolveVariableFallback(const CSSOMStringAtom &variableName,
-                                                       css::TokenRange range, css::ValueId functionId,
-                                                       style::Builder &builder) const noexcept
+  auto VariableReference::ResolveVariableFallback(const CSSOMStringAtom &variableName, css::TokenRange range,
+                                                  css::ValueId functionId,
+                                                  style::Builder &builder) const noexcept
     -> Pair<FallbackResult, List<Token>>
   {
     krys_debug_assert(range.IsAtEnd() || range.Peek().Type() == TokenType::Comma);
@@ -139,9 +138,9 @@ namespace krys::web::css
     }
   }
 
-  bool VariableReferenceValue::ResolveVariableReference(css::TokenRange range, css::ValueId functionId,
-                                                        List<Token> &tokens,
-                                                        style::Builder &builder) const noexcept
+  bool VariableReference::ResolveVariableReference(css::TokenRange range, css::ValueId functionId,
+                                                   List<Token> &tokens,
+                                                   style::Builder &builder) const noexcept
   {
     krys_debug_assert(functionId == css::ValueId::Var || functionId == css::ValueId::Env);
 
@@ -183,8 +182,8 @@ namespace krys::web::css
     return true;
   }
 
-  Maybe<List<Token>> VariableReferenceValue::ResolveTokenRange(css::TokenRange range,
-                                                               style::Builder &builder) const noexcept
+  Maybe<List<Token>> VariableReference::ResolveTokenRange(css::TokenRange range,
+                                                          style::Builder &builder) const noexcept
   {
     List<Token> tokens;
     bool success = true;
@@ -209,7 +208,7 @@ namespace krys::web::css
     return tokens;
   }
 
-  void VariableReferenceValue::CacheSimpleReference() noexcept
+  void VariableReference::CacheSimpleReference() noexcept
   {
     krys_debug_assert(!_simpleReference);
 
@@ -246,8 +245,7 @@ namespace krys::web::css
     _simpleReference = SimpleReference {variableName, functionId};
   }
 
-  RefPtr<VariableData>
-    VariableReferenceValue::TryResolveSimpleReference(style::Builder &builder) const noexcept
+  RefPtr<VariableData> VariableReference::TryResolveSimpleReference(style::Builder &builder) const noexcept
   {
     if (!_simpleReference)
     {
@@ -266,8 +264,7 @@ namespace krys::web::css
     return std::get<Ref<VariableData>>(property->GetValue());
   }
 
-  RefPtr<VariableData>
-    VariableReferenceValue::ResolveVariableReferences(style::Builder &builder) const noexcept
+  RefPtr<VariableData> VariableReference::ResolveVariableReferences(style::Builder &builder) const noexcept
   {
     if (auto data = TryResolveSimpleReference(builder))
     {
@@ -283,25 +280,20 @@ namespace krys::web::css
     return VariableData::Create(css::TokenRange(*resolvedTokens), Context());
   }
 
-  RefPtr<Value> VariableReferenceValue::ResolveSingleValue(style::Builder &builder,
-                                                           css::PropertyId propertyId) const noexcept
+  const Property *VariableReference::ResolveProperty(style::Builder &builder,
+                                                     css::PropertyId propertyId) const noexcept
   {
     if (!ResolveAndCacheValue(builder,
                               [this, propertyId](const auto &data)
                               {
-                                _cachedValue = PropertyParser::ParseStylePropertyLonghand(
+                                _cachedProperty = PropertyParser::ParseStylePropertyLonghand(
                                   propertyId, data->TokenRange(), Context());
-#if KRYS_DEBUG
-                                _cachePropertyId = propertyId;
-#endif
                               }))
     {
       return nullptr;
     }
 
-#if KRYS_DEBUG
-    krys_debug_assert(_cachePropertyId == propertyId);
-#endif
-    return _cachedValue;
+    krys_debug_assert(!_cachedProperty || _cachedProperty->Id() == propertyId);
+    return _cachedProperty ? &*_cachedProperty : nullptr;
   }
 }

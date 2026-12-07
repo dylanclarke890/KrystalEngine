@@ -41,7 +41,7 @@ namespace krys::web::css
   {
   }
 
-  inline StyleProperties::PropertyReference StyleProperties::PropertyAt(uint32 index) const noexcept
+  inline const Property &StyleProperties::PropertyAt(uint32 index) const noexcept
   {
     if (_isMutable)
     {
@@ -107,24 +107,14 @@ namespace krys::web::css
     return !size();
   }
 
-  inline CSSOMString SerialiseLonghandValue(const SerialisationContext &context, PropertyId property,
-                                            const Value *value) noexcept
+  inline const Property *StyleProperties::begin() const noexcept
   {
-    return value ? SerialiseLonghandValue(context, property, *value) : CSSOMString();
+    return _isMutable ? Downcast<MutableStyleProperties>(*this).begin()
+                      : Downcast<ImmutableStyleProperties>(*this).begin();
   }
 
-  inline ValueId LonghandValueId(PropertyId property, const Value &value) noexcept
+  inline const Property *StyleProperties::end() const noexcept
   {
-    return value.IsImplicitInitialValue() ? InitialValueIdForLonghand(property) : value.ValueId();
-  }
-
-  inline Maybe<ValueId> LonghandValueId(PropertyId property, const Value *value) noexcept
-  {
-    if (!value)
-    {
-      return null;
-    }
-
-    return LonghandValueId(property, *value);
+    return begin() + size();
   }
 }

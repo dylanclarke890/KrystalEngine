@@ -3,5 +3,5 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::OpacityValue>;
+  template struct SpecifiedType<specified::OpacityValue>;
 }

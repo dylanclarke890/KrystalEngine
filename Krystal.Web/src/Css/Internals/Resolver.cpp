@@ -54,9 +54,9 @@
 #include "Krystal.Web/Css/Modules/Selectors/MutableSelector.hpp"
 #include "Krystal.Web/Css/Modules/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Css/Modules/Selectors/SelectorList.hpp"
+#include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Rules/Rule.hpp"
-#include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
@@ -396,9 +396,9 @@ namespace krys::web::style
   {
     // Add all the animating properties to the keyframe.
     bool hasRevert = false;
-    for (auto propertyReference : keyframe.Properties())
+    for (const auto &property : keyframe.Properties())
     {
-      auto unresolvedProperty = propertyReference.Id();
+      auto unresolvedProperty = property.Id();
       // The animation-composition and animation-timing-function within keyframes are special
       // because they are not animated; they just describe the composite operation and timing
       // function between this keyframe and the next.
@@ -406,26 +406,23 @@ namespace krys::web::style
       {
         blendingKeyframe.SetContainsDirectionAwareProperty(true);
       }
-      if (const auto *value = propertyReference.Value())
+      auto resolvedProperty =
+        css::ResolveDirectionAwareProperty(unresolvedProperty, elementStyle.GetWritingMode());
+      if (resolvedProperty != css::PropertyId::AnimationTimingFunction
+          && resolvedProperty != css::PropertyId::AnimationComposition)
       {
-        auto resolvedProperty =
-          css::ResolveDirectionAwareProperty(unresolvedProperty, elementStyle.GetWritingMode());
-        if (resolvedProperty != css::PropertyId::AnimationTimingFunction
-            && resolvedProperty != css::PropertyId::AnimationComposition)
+        if (const auto *customProperty = property.TryGet<css::specified::CustomProperty>())
         {
-          if (const auto *customValue = DynamicDowncast<css::CustomPropertyValue>(*value))
-          {
-            blendingKeyframe.AddProperty(customValue->Name());
-          }
-          else
-          {
-            blendingKeyframe.AddProperty(resolvedProperty);
-          }
+          blendingKeyframe.AddProperty(customProperty->Name);
         }
-        if (value->ValueId() == css::ValueId::Revert)
+        else
         {
-          hasRevert = true;
+          blendingKeyframe.AddProperty(resolvedProperty);
         }
+      }
+      if (property.ValueId() == css::ValueId::Revert)
+      {
+        hasRevert = true;
       }
     }
 
@@ -496,10 +493,10 @@ namespace krys::web::style
 
     auto timingFunctionForKeyframe = [&](const css::KeyframeRule &keyframe) -> TimingFunction
     {
-      if (auto timingFunctionCSSValue =
-            keyframe.Properties().GetPropertyCSSValue(css::PropertyId::AnimationTimingFunction))
+      if (auto timingFunctionProperty =
+            keyframe.Properties().GetProperty(css::PropertyId::AnimationTimingFunction))
       {
-        if (auto timingFunction = CreateTimingFunctionDeprecated(*timingFunctionCSSValue))
+        if (auto timingFunction = CreateTimingFunctionDeprecated(*timingFunctionProperty))
         {
           return krys::move(*timingFunction);
         }
@@ -609,10 +606,10 @@ namespace krys::web::style
           {ConvertValueIdToSingleAnimationRangeName(key.RangeName), key.Offset}, nullptr);
         blendingKeyframe.SetStyle(
           StyleForKeyframe(element, elementStyle, context, *keyframeRule, blendingKeyframe));
-        if (auto timingFunctionCSSValue =
-              keyframeRule->Properties().GetPropertyCSSValue(css::PropertyId::AnimationTimingFunction))
+        if (auto timingFunctionProperty =
+              keyframeRule->Properties().GetProperty(css::PropertyId::AnimationTimingFunction))
         {
-          blendingKeyframe.SetTimingFunction(CreateTimingFunctionDeprecated(*timingFunctionCSSValue));
+          blendingKeyframe.SetTimingFunction(CreateTimingFunctionDeprecated(*timingFunctionProperty));
         }
         if (auto compositeOperation = KeyframeRuleCompositeOperation(*keyframeRule))
         {

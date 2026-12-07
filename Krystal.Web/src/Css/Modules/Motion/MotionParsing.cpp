@@ -44,7 +44,7 @@
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -318,8 +318,8 @@ namespace krys::web::css::parse_property
     }
 
     // Only parse offset-distance and offset-rotate if offset-path is specified.
-    RefPtr<Value> offsetDistance;
-    RefPtr<Value> offsetRotate;
+    Maybe<Property> offsetDistance;
+    Maybe<Property> offsetRotate;
     if (offsetPath)
     {
       // Try to parse offset-distance first. If successful, parse the following offset-rotate.
@@ -338,7 +338,7 @@ namespace krys::web::css::parse_property
     }
 
     // Parse out offset-anchor. Only parse if the prefix slash is present.
-    RefPtr<Value> offsetAnchor;
+    Maybe<Property> offsetAnchor;
     if (ConsumeSlash(tokens))
     {
       // offset-anchor must follow the slash.

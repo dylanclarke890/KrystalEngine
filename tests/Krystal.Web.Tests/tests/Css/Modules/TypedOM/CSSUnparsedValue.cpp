@@ -2,7 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSVariableReferenceValue.hpp"
-#include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
+#include "Krystal.Web/Css/Modules/Variables/VariableReference.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 
 namespace krys::web::css::tests
@@ -43,10 +43,9 @@ namespace krys::web::css::tests
     REQUIRE(outOfRange.HasException());
     CHECK(outOfRange.GetException().Code() == ExceptionCode::RangeError);
 
-    // Its CSS value is a variable reference.
-    auto cssValue = value->ToCSSValue();
-    REQUIRE(cssValue);
-    CHECK(Is<VariableReferenceValue>(*cssValue));
+    // A custom property is declared with it as a variable reference.
+    CHECK(ToNarrow(value->ToVariableReference()->CssText(DefaultSerialisationContext()))
+          == ToNarrow(value->ToString()));
   }
 
   TEST_CASE("CSSUnparsedValue: reifying tokens",

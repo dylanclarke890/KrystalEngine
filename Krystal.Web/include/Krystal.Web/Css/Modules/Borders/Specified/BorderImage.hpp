@@ -6,7 +6,7 @@
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderImageSlice.hpp"
 #include "Krystal.Web/Css/Modules/Borders/Specified/BorderImageWidth.hpp"
 #include "Krystal.Web/Css/Modules/Images/Specified/ImageOrNone.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -65,7 +65,7 @@ namespace krys::web::css
   };
 
   // Instantiated in BorderImage.cpp, with the serialisation and visitation of the types it holds.
-  extern template class TypedValue<specified::BorderImage>;
+  extern template struct SpecifiedType<specified::BorderImage>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::BorderImage, 5)

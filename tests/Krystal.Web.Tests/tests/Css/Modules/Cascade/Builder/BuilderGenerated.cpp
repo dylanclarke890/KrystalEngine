@@ -6,7 +6,6 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderStateInlines.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/KeywordValue.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
@@ -22,25 +21,22 @@ namespace krys::web::style::tests
     {
       void Apply(PropertyId property, utf8_stringview value) noexcept
       {
-        auto parsed = Parse(property, value);
-        Apply(property, *parsed, ApplyValueType::Value);
+        Apply(Parse(property, value), ApplyValueType::Value);
       }
 
-      void Apply(PropertyId property, css::Value &value, ApplyValueType valueType) noexcept
+      void Apply(const css::Property &property, ApplyValueType valueType) noexcept
       {
-        BuilderGenerated::ApplyProperty(property, *State, value, valueType);
+        BuilderGenerated::ApplyProperty(property.Id(), *State, property, valueType);
       }
 
       void ApplyInitial(PropertyId property) noexcept
       {
-        auto value = css::KeywordValue::Create(css::ValueId::Initial);
-        Apply(property, *value, ApplyValueType::Initial);
+        Apply(css::Property(property, css::GlobalKeyword::Initial), ApplyValueType::Initial);
       }
 
       void ApplyInherit(PropertyId property) noexcept
       {
-        auto value = css::KeywordValue::Create(css::ValueId::Inherit);
-        Apply(property, *value, ApplyValueType::Inherit);
+        Apply(css::Property(property, css::GlobalKeyword::Inherit), ApplyValueType::Inherit);
       }
     };
   }
@@ -86,8 +82,9 @@ namespace krys::web::style::tests
 
     SECTION("The invalid id is ignored")
     {
-      auto value = css::KeywordValue::Create(css::ValueId::Initial);
-      Apply(PropertyId::Invalid, *value, ApplyValueType::Initial);
+      BuilderGenerated::ApplyProperty(PropertyId::Invalid, *State,
+                                      css::Property(PropertyId::Opacity, css::GlobalKeyword::Initial),
+                                      ApplyValueType::Initial);
       CHECK(Style.Opacity() == ComputedStyle::InitialOpacity());
     }
   }
@@ -112,8 +109,8 @@ namespace krys::web::style::tests
     SECTION("A system font keyword applies the initial value")
     {
       Apply(PropertyId::FontWeight, u8"bold");
-      auto caption = css::KeywordValue::Create(css::ValueId::Caption);
-      Apply(PropertyId::FontWeight, *caption, ApplyValueType::Value);
+      Apply(css::Property::CreateSystemFont(PropertyId::FontWeight, css::ValueId::Caption),
+            ApplyValueType::Value);
       CHECK(Style.FontWeight() == ComputedStyle::InitialFontWeight());
     }
   }
@@ -155,7 +152,7 @@ namespace krys::web::style::tests
       auto parentState =
         CreateUnique<BuilderState>(ParentStyle, BuilderContext {.Document = Document, .ParentStyle = &Style});
       auto parsed = Parse(PropertyId::AnimationDuration, u8"4s, 5s");
-      BuilderGenerated::ApplyProperty(PropertyId::AnimationDuration, *parentState, *parsed,
+      BuilderGenerated::ApplyProperty(PropertyId::AnimationDuration, *parentState, parsed,
                                       ApplyValueType::Value);
 
       ApplyInherit(PropertyId::AnimationDuration);

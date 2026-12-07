@@ -45,7 +45,7 @@
 
 namespace krys::web::css
 {
-  class Value;
+  class Property;
 }
 
 namespace krys::web::style
@@ -110,7 +110,8 @@ namespace krys::web::style
       ScopeOrdinal StyleScopeOrdinal {ScopeOrdinal::Element};
       style::CascadeLayerPriority CascadeLayerPriority {0};
       style::FromStyleAttribute FromStyleAttribute {style::FromStyleAttribute::No};
-      const css::Value *CssValue {nullptr};
+      /// @brief The declaration that won, which the matched properties own.
+      const css::Property *Declaration {nullptr};
     };
 
   private:
@@ -229,24 +230,24 @@ namespace krys::web::style
     bool AddMatch(const MatchedProperties &matchedProperties, Origin origin,
                   css::IsImportant important) noexcept;
 
-    KRYS_NODISCARD bool
-      ShouldApplyAfterAnimation(const css::StyleProperties::PropertyReference &property) noexcept;
+    KRYS_NODISCARD bool ShouldApplyAfterAnimation(const css::Property &property) noexcept;
 
     void AddPositionTryFallbackProperties() noexcept;
 
-    void Set(css::PropertyId id, const css::Value &cssValue, const MatchedProperties &matchedProperties,
+    void Set(css::PropertyId id, const css::Property &declaration, const MatchedProperties &matchedProperties,
              Origin origin) noexcept;
 
-    void SetLogicalGroupProperty(css::PropertyId id, const css::Value &cssValue,
+    void SetLogicalGroupProperty(css::PropertyId id, const css::Property &declaration,
                                  const MatchedProperties &matchedProperties, Origin origin) noexcept;
 
-    static void SetPropertyInternal(Property &property, css::PropertyId id, const css::Value &cssValue,
+    static void SetPropertyInternal(Property &property, css::PropertyId id, const css::Property &declaration,
                                     const MatchedProperties &matchedProperties, Origin origin) noexcept;
 
-    KRYS_NODISCARD bool HasProperty(css::PropertyId propertyId, const css::Value &value) const noexcept;
+    KRYS_NODISCARD bool HasProperty(css::PropertyId propertyId,
+                                    const css::Property &declaration) const noexcept;
 
     KRYS_NODISCARD bool MayOverrideExistingProperty(css::PropertyId propertyId,
-                                                    const css::Value &value) const noexcept;
+                                                    const css::Property &declaration) const noexcept;
 
     KRYS_NODISCARD uint32 LogicalGroupPropertyIndex(css::PropertyId id) const noexcept;
 

@@ -524,19 +524,15 @@ namespace krys::web::css::parse_property
       tokens.DiscardWhitespace();
 
       bool atEnd = tokens.IsAtEnd();
-      auto resultZ = ToValue(ConsumePrimitiveLength(tokens, state));
+      auto resultZ = ConsumePrimitiveLength(tokens, state);
       if ((!resultZ && !atEnd) || !tokens.IsAtEnd())
       {
         return false;
       }
 
       auto [positionX, positionY] = Split(krys::move(*position));
-      result.AddPropertyForCurrentShorthand(
-        state, PropertyId::TransformOriginX,
-        TypedValue<css::specified::PositionX>::Create(krys::move(positionX)));
-      result.AddPropertyForCurrentShorthand(
-        state, PropertyId::TransformOriginY,
-        TypedValue<css::specified::PositionY>::Create(krys::move(positionY)));
+      result.AddPropertyForCurrentShorthand(state, PropertyId::TransformOriginX, krys::move(positionX));
+      result.AddPropertyForCurrentShorthand(state, PropertyId::TransformOriginY, krys::move(positionY));
       result.AddPropertyForCurrentShorthand(state, PropertyId::TransformOriginZ, resultZ);
 
       return true;
@@ -551,12 +547,8 @@ namespace krys::web::css::parse_property
     if (auto position = ConsumePositionUnresolved(tokens, state))
     {
       auto [positionX, positionY] = Split(krys::move(*position));
-      result.AddPropertyForCurrentShorthand(
-        state, PropertyId::PerspectiveOriginX,
-        TypedValue<css::specified::PositionX>::Create(krys::move(positionX)));
-      result.AddPropertyForCurrentShorthand(
-        state, PropertyId::PerspectiveOriginY,
-        TypedValue<css::specified::PositionY>::Create(krys::move(positionY)));
+      result.AddPropertyForCurrentShorthand(state, PropertyId::PerspectiveOriginX, krys::move(positionX));
+      result.AddPropertyForCurrentShorthand(state, PropertyId::PerspectiveOriginY, krys::move(positionY));
       return true;
     }
 

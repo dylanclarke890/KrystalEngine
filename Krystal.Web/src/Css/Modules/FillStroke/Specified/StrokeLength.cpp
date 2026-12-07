@@ -3,9 +3,9 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::StrokeWidth>;
-  template class TypedValue<specified::StrokeDashoffset>;
-  template class TypedValue<specified::StrokeDasharray>;
+  template struct SpecifiedType<specified::StrokeWidth>;
+  template struct SpecifiedType<specified::StrokeDashoffset>;
+  template struct SpecifiedType<specified::StrokeDasharray>;
 }
 
 namespace krys::web::css::parse_property

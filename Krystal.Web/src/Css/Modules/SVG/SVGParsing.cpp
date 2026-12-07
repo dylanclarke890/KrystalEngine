@@ -177,11 +177,9 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    Ref<Value> markerRef = krys::move(marker);
-
-    result.AddPropertyForCurrentShorthand(state, PropertyId::MarkerStart, markerRef);
-    result.AddPropertyForCurrentShorthand(state, PropertyId::MarkerMid, markerRef);
-    result.AddPropertyForCurrentShorthand(state, PropertyId::MarkerEnd, krys::move(markerRef));
+    result.AddPropertyForCurrentShorthand(state, PropertyId::MarkerStart, marker);
+    result.AddPropertyForCurrentShorthand(state, PropertyId::MarkerMid, marker);
+    result.AddPropertyForCurrentShorthand(state, PropertyId::MarkerEnd, marker);
 
     return true;
   }

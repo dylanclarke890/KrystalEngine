@@ -2,6 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/TypedOMTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnitValue.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/Transform/CSSMatrixComponent.hpp"
@@ -12,7 +13,6 @@
 #include "Krystal.Web/Css/Modules/TypedOM/Transform/CSSSkewX.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/Transform/CSSSkewY.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/Transform/CSSTranslate.hpp"
-#include "Krystal.Web/Css/Values/Value.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Geometry/DOMMatrix.hpp"
 
@@ -174,9 +174,9 @@ namespace krys::web::css::tests
           == ExceptionCode::RangeError);
 
     // It converts back to a transform list.
-    auto cssValue = value->ToCSSValue();
-    REQUIRE(cssValue);
-    CHECK(CssText(*cssValue) == "translate(10px, 20px) scale(2, 2) rotate3d(1, 0, 0, 10deg)");
+    auto text = value->PropertyText(css::PropertyId::Transform);
+    REQUIRE(text);
+    CHECK(ToNarrow(*text) == "translate(10px, 20px) scale(2, 2) rotate3d(1, 0, 0, 10deg)");
 
     SECTION("reified")
     {

@@ -3,7 +3,7 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::ItemTolerance>;
+  template struct SpecifiedType<specified::ItemTolerance>;
 }
 
 namespace krys::web::css::parse_property

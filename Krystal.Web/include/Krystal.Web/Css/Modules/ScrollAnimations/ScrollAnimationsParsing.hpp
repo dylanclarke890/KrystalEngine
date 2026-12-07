@@ -49,7 +49,6 @@ namespace krys::web::css
   struct ParserContext;
   struct PropertyParserState;
   class TokenRange;
-  class Value;
 
   enum class ValueId : uint16;
 
@@ -69,8 +68,8 @@ namespace krys::web::css
     KRYS_NODISCARD Maybe<css::specified::ViewTimelineInsetItem>
       ConsumeSingleViewTimelineInsetItem(TokenRange &tokens, PropertyParserState &state) noexcept;
 
-    KRYS_NODISCARD RefPtr<Value> ParseSingleViewTimelineInsetItem(const CSSOMString &input,
-                                                                  const ParserContext &context) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::ViewTimelineInsetItem>
+      ParseSingleViewTimelineInsetItem(const CSSOMString &input, const ParserContext &context) noexcept;
 
     // <single-animation-range> = normal | <length-percentage> | <timeline-range-name> <length-percentage>?
     // https://drafts.csswg.org/scroll-animations-1/#propdef-animation-range-start
@@ -84,7 +83,7 @@ namespace krys::web::css
     KRYS_NODISCARD Maybe<css::specified::SingleAnimationRange>
       ConsumeSingleAnimationRangeEnd(TokenRange &tokens, PropertyParserState &state) noexcept;
 
-    KRYS_NODISCARD RefPtr<Value>
+    KRYS_NODISCARD Maybe<css::specified::SingleAnimationRange>
       ParseSingleAnimationRange(const CSSOMString &input, const ParserContext &context,
                                 css::computed::SingleAnimationRangeType type) noexcept;
 

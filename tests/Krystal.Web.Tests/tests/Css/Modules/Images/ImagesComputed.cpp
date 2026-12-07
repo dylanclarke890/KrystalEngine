@@ -147,7 +147,7 @@ namespace krys::web::style::tests
       // Each style resolution makes its own style image of a gradient, equal to the others.
       auto value = Parse(PropertyId::ListStyleImage, u8"linear-gradient(red, blue)");
       const auto &image =
-        std::get<css::specified::Image>(css::SpecifiedValue<PropertyId::ListStyleImage>(*value).Value);
+        std::get<css::specified::Image>(css::SpecifiedValue<PropertyId::ListStyleImage>(value).Value);
       auto a = State->CreateStyleImage(image);
       auto b = State->CreateStyleImage(image);
       REQUIRE(a);

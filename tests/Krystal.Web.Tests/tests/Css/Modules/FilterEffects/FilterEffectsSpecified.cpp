@@ -4,7 +4,6 @@
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web::css::tests
@@ -139,7 +138,7 @@ namespace krys::web::css::tests
     CHECK(isReference);
   }
 
-  TEST_CASE("Filter(Dependencies and visitation)", "[CSS][FilterEffects][Filter]")
+  TEST_CASE("Filter(Dependencies)", "[CSS][FilterEffects][Filter]")
   {
     CHECK(CollectComputedStyleDependencies(css::specified::Filter {keywords::None {}}).Properties.empty());
     CHECK(CollectComputedStyleDependencies(Filters({Shadow(), UrlReference(u8"#a")})).Properties.empty());
@@ -153,18 +152,5 @@ namespace krys::web::css::tests
             css::specified::DropShadowFunction {.Parameters = {.Location = {L {1_css_px}, L {2_css_em}}}})
             .Properties
           == List<PropertyId> {PropertyId::FontSize});
-
-    size_t visited = 0;
-    Func<IterationStatus(Value &)> visitor = [&](Value &)
-    {
-      ++visited;
-      return IterationStatus::Continue;
-    };
-
-    // Raw numerics, keyword colours and URLs have no child values.
-    CHECK(
-      VisitValueChildren(visitor, Filters({Shadow(), UrlReference(u8"#a"), css::specified::BlurFunction {}}))
-      == IterationStatus::Continue);
-    CHECK(visited == 0);
   }
 }

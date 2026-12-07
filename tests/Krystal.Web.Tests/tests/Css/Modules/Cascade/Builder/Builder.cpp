@@ -9,7 +9,7 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Modules/Variables/Computed/CustomProperty.hpp"
-#include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
+#include "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style::tests
@@ -310,8 +310,8 @@ namespace krys::web::style::tests
 
     auto resolve = [&](utf8_stringview name, css::GlobalKeyword keyword)
     {
-      auto value = css::CustomPropertyValue::CreateWithGlobalKeyword(CSSOMStringAtom {name}, keyword);
-      return builder.ResolveCustomPropertyForContainerQueries(*value);
+      return builder.ResolveCustomPropertyForContainerQueries(
+        css::specified::CustomProperty {.Name = CSSOMStringAtom {name}, .Value = keyword});
     };
 
     auto initial = resolve(u8"--len", css::GlobalKeyword::Initial);

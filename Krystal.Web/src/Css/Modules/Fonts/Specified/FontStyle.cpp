@@ -3,5 +3,5 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::FontStyle>;
+  template struct SpecifiedType<specified::FontStyle>;
 }

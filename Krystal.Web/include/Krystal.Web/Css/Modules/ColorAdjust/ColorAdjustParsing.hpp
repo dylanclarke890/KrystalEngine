@@ -37,7 +37,6 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   class TokenRange;
-  class Value;
 
   struct ParserContext;
   struct PropertyParserState;

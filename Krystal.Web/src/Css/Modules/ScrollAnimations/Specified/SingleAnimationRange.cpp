@@ -1,7 +1,6 @@
 ﻿#include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 
 namespace krys::web::css::specified
 {
@@ -16,6 +15,6 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::SingleAnimationRange>;
-  template class TypedValue<CommaSeparatedList<specified::SingleAnimationRange>>;
+  template struct SpecifiedType<specified::SingleAnimationRange>;
+  template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationRange>>;
 }

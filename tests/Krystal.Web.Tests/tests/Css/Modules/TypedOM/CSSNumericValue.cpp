@@ -3,6 +3,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/TypedOMTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSKeywordValue.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/CSSUnitValue.hpp"
@@ -13,7 +14,6 @@
 #include "Krystal.Web/Css/Modules/TypedOM/Numeric/CSSMathNegate.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/Numeric/CSSMathProduct.hpp"
 #include "Krystal.Web/Css/Modules/TypedOM/Numeric/CSSMathSum.hpp"
-#include "Krystal.Web/Css/Values/Value.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 
 namespace krys::web::css::tests

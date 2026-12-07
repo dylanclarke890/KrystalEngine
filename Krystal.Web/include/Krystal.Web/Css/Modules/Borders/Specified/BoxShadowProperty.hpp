@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Modules/Borders/Specified/BoxShadow.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 
 namespace krys::web::css::specified
 {
@@ -37,5 +37,5 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   // Instantiated in BoxShadowProperty.cpp, with the serialisation and visitation of the types it holds.
-  extern template class TypedValue<specified::BoxShadowProperty>;
+  extern template struct SpecifiedType<specified::BoxShadowProperty>;
 }

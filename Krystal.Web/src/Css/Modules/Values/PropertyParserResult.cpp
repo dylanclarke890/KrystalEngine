@@ -1,101 +1,51 @@
-﻿/*
- * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions
- * are met:
- * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright
- *    notice, this list of conditions and the following disclaimer in the
- *    documentation and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY APPLE INC. ``AS IS'' AND ANY
- * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
- * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
- * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
- * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
- * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
- * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
- * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
- * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
-#include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
-#include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
-#include "Krystal.Web/Css/Values/KeywordValue.hpp"
+﻿#include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 
 namespace krys::web::css
 {
-  void PropertyParserResult::AddProperty(Property &&property) noexcept
+  void PropertyParserResult::AddProperty(Property property) noexcept
   {
     ParsedProperties.emplace_back(krys::move(property));
   }
 
-  void PropertyParserResult::AddProperty(KRYS_MAYBE_UNUSED PropertyParserState &state, PropertyId property,
-                                         PropertyId currentShorthand, RefPtr<Value> value,
+  void PropertyParserResult::AddProperty(KRYS_MAYBE_UNUSED PropertyParserState &state, PropertyId longhand,
+                                         PropertyId currentShorthand, Maybe<Property> property,
                                          IsImportant important, IsImplicit implicit) noexcept
   {
-    uint8 shorthandIndex = 0u;
-    IsSetFromShorthand setFromShorthand = IsSetFromShorthand::No;
-
-    if (currentShorthand != PropertyId::Invalid)
-    {
-      auto shorthands = MatchingShorthandsForLonghand(property);
-      setFromShorthand = IsSetFromShorthand::Yes;
-      if (shorthands.size() > 1uz)
-      {
-        shorthandIndex = IndexOfShorthandForLonghand(currentShorthand, shorthands);
-      }
-    }
-
     // Allow anything to be set from a shorthand (e.g. the CSS all property always sets everything,
     // regardless of whether the longhands are enabled), and allow internal properties as we use
     // them to handle certain DOM-exposed values.
-    krys_debug_assert(IsExposed(property, state.Context.PropertySettings)
-                      || setFromShorthand == IsSetFromShorthand::Yes || IsInternal(property));
+    krys_debug_assert(IsExposed(longhand, state.Context.PropertySettings)
+                      || currentShorthand != PropertyId::Invalid || IsInternal(longhand));
+    krys_debug_assert(property || currentShorthand != PropertyId::Invalid);
 
-    if (value && !value->IsImplicitInitialValue())
+    auto added = property ? property->WithId(longhand) : Property::CreateImplicitInitial(longhand);
+    added.SetImportant(important);
+    added.SetImplicit(added.IsImplicitInitial() ? IsImplicit::Yes : implicit);
+    if (currentShorthand != PropertyId::Invalid)
     {
-      AddProperty(
-        Property(property, krys::move(value), important, implicit, setFromShorthand, shorthandIndex));
+      auto shorthands = MatchingShorthandsForLonghand(longhand);
+      added.SetShorthandIndex(
+        shorthands.size() > 1uz ? IndexOfShorthandForLonghand(currentShorthand, shorthands) : uint8 {0u});
     }
-    else
-    {
-      krys_debug_assert(setFromShorthand == IsSetFromShorthand::Yes);
-      AddProperty(Property(property, KeywordValue::ImplicitInitialValue(), important, IsImplicit::Yes,
-                           setFromShorthand, shorthandIndex));
-    }
-  }
-
-#pragma region Utils
-
-  void PropertyParserResult::AddPropertyForCurrentShorthand(PropertyParserState &state, PropertyId longhand,
-                                                            RefPtr<Value> value, IsImplicit implicit) noexcept
-  {
-    AddProperty(state, longhand, state.CurrentProperty, krys::move(value), state.Important, implicit);
+    AddProperty(krys::move(added));
   }
 
   void PropertyParserResult::AddPropertyForAllLonghandsOfShorthand(PropertyParserState &state,
                                                                    PropertyId shorthand,
-                                                                   const RefPtr<Value> &value,
+                                                                   const Maybe<Property> &property,
                                                                    IsImportant important,
                                                                    IsImplicit implicit) noexcept
   {
     for (auto longhand : ShorthandForProperty(shorthand))
     {
-      AddProperty(state, longhand, shorthand, RefPtr<Value>(value), important, implicit);
+      AddProperty(state, longhand, shorthand, property, important, implicit);
     }
   }
 
-  void PropertyParserResult::AddPropertyForAllLonghandsOfCurrentShorthand(PropertyParserState &state,
-                                                                          RefPtr<Value> value,
-                                                                          IsImplicit implicit) noexcept
+  void PropertyParserResult::AddPropertyForCurrentShorthand(PropertyParserState &state, PropertyId longhand,
+                                                            Maybe<Property> property,
+                                                            IsImplicit implicit) noexcept
   {
-    AddPropertyForAllLonghandsOfShorthand(state, state.CurrentProperty, krys::move(value), state.Important,
-                                          implicit);
+    AddProperty(state, longhand, state.CurrentProperty, krys::move(property), state.Important, implicit);
   }
-
-#pragma endregion
 }

@@ -3,5 +3,5 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::LineBoxContain>;
+  template struct SpecifiedType<specified::LineBoxContain>;
 }

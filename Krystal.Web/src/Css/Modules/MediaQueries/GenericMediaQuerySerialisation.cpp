@@ -97,7 +97,7 @@ namespace krys::web::css::mq
       auto &value = range.Values[i];
       if (value.Value)
       {
-        builder.Append(value.Value->CssText(DefaultSerialisationContext()));
+        css::Serialise(builder, DefaultSerialisationContext(), *value.Value);
       }
       else
       {
@@ -111,7 +111,6 @@ namespace krys::web::css::mq
     const auto &context = DefaultSerialisationContext();
     krys::SwitchOn(
       value, [&](ValueId keyword) { builder.Append(ToString(keyword)); },
-      [&](const Ref<CustomPropertyValue> &customValue) { builder.Append(customValue->CssText(context)); },
       [&](const auto &other) { css::Serialise(builder, context, other); });
   }
 

@@ -27,11 +27,6 @@
 #include "Krystal.Web/Css/Modules/Borders/Specified/CornerShapeValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypes.hpp"
 
-namespace krys::web::css
-{
-  class Value;
-}
-
 namespace krys::web
 {
   class RenderStyle;

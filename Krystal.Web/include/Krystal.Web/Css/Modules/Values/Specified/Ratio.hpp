@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -59,7 +59,7 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   // Instantiated in Ratio.cpp, with the serialisation and visitation of the types it holds.
-  extern template class TypedValue<specified::Ratio>;
+  extern template struct SpecifiedType<specified::Ratio>;
 }
 
 KRYS_DEFINE_SLASH_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Ratio, 2)

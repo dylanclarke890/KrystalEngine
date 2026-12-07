@@ -521,7 +521,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("Computed style dependencies and child visitation", "[CSS][Color]")
+  TEST_CASE("Computed style dependencies", "[CSS][Color]")
   {
     css::specified::Color color {
       ModernRGB {{css::specified::Number<> {CreateEmNumberCalc()}, css::specified::Number<> {0.0},
@@ -531,17 +531,6 @@ namespace krys::web::css::tests
     CHECK(std::ranges::find(dependencies.Properties, PropertyId::FontSize) != dependencies.Properties.end());
 
     CHECK(CollectComputedStyleDependencies(ColorKeyword(ValueId::Red)).IsComputationallyIndependent());
-
-    auto calls = 0;
-    auto status = VisitValueChildren(
-      [&](Value &)
-      {
-        ++calls;
-        return IterationStatus::Continue;
-      },
-      color);
-    CHECK(status == IterationStatus::Continue);
-    CHECK(calls == 0);
   }
 
   TEST_CASE("DynamicRangeLimit", "[CSS][Color][DynamicRangeLimit]")

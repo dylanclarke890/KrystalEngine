@@ -1,7 +1,6 @@
 ﻿#include "Krystal.Web/Css/Modules/UI/Specified/Cursor.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 
 namespace krys::web::css
 {
@@ -16,5 +15,5 @@ namespace krys::web::css
     Serialise(builder, context, value.Predefined);
   }
 
-  template class TypedValue<specified::Cursor>;
+  template struct SpecifiedType<specified::Cursor>;
 }

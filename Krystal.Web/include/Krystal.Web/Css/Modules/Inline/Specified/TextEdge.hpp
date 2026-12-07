@@ -2,7 +2,7 @@
 
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
@@ -68,8 +68,8 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   // Instantiated in TextEdge.cpp, with the serialisation and visitation of the types they hold.
-  extern template class TypedValue<specified::TextBoxEdge>;
-  extern template class TypedValue<specified::LineFitEdge>;
+  extern template struct SpecifiedType<specified::TextBoxEdge>;
+  extern template struct SpecifiedType<specified::LineFitEdge>;
 }
 
 KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TextEdge, 2)

@@ -3,7 +3,7 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
@@ -17,5 +17,5 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   // Instantiated in ColorOrAuto.cpp.
-  extern template class TypedValue<specified::ColorOrAuto>;
+  extern template struct SpecifiedType<specified::ColorOrAuto>;
 }

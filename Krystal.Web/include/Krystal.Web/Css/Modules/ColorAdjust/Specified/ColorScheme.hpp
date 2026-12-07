@@ -27,7 +27,7 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -73,7 +73,7 @@ namespace krys::web::css
   };
 
   // Instantiated in ColorScheme.cpp.
-  extern template class TypedValue<specified::ColorScheme>;
+  extern template struct SpecifiedType<specified::ColorScheme>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ColorScheme, 2uz)

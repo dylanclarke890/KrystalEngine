@@ -25,20 +25,16 @@
 #pragma once
 
 #include "Krystal.Core/Containers/Span.hpp"
-#include "Krystal.Core/Memory/Packed.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
-#include <bit>
+#include <new>
 
 namespace krys::web::css
 {
-  /// @brief A declaration block that can't be changed, stored inline after the object: the property metadata,
-  /// then the values.
+  /// @brief A declaration block that can't be changed, whose declarations follow the object in memory.
   class ImmutableStyleProperties final : public StyleProperties
   {
   private:
-    void *_storage;
-
     ImmutableStyleProperties(Span<const Property> properties, css::ParserMode mode) noexcept;
 
   public:
@@ -74,19 +70,20 @@ namespace krys::web::css
       return !size();
     }
 
-    KRYS_NODISCARD PropertyReference PropertyAt(uint32 index) const noexcept KRYS_LIFETIME_BOUND
+    KRYS_NODISCARD const Property &PropertyAt(uint32 index) const noexcept KRYS_LIFETIME_BOUND
     {
-      return PropertyReference(MetadataSpan()[index], ValueSpan()[index].get());
+      krys_debug_assert(index < size());
+      return begin()[index];
     }
 
-    KRYS_NODISCARD Iterator<ImmutableStyleProperties> begin() const noexcept KRYS_LIFETIME_BOUND
+    KRYS_NODISCARD const Property *begin() const noexcept KRYS_LIFETIME_BOUND
     {
-      return Iterator<ImmutableStyleProperties>(*this);
+      return std::launder(reinterpret_cast<const Property *>(this + 1));
     }
 
-    KRYS_NODISCARD constexpr static std::nullptr_t end() noexcept
+    KRYS_NODISCARD const Property *end() const noexcept KRYS_LIFETIME_BOUND
     {
-      return nullptr;
+      return begin() + size();
     }
 
     KRYS_NODISCARD Maybe<uint32> FindPropertyIndex(PropertyId property) const noexcept;
@@ -96,26 +93,13 @@ namespace krys::web::css
     KRYS_NODISCARD constexpr static size_t ObjectSize(uint32 propertyCount) noexcept;
 
     static void ClearDeduplicationMap() noexcept;
-
-  private:
-    KRYS_NODISCARD Span<PackedPtr<const css::Value>> ValueSpan() const noexcept
-    {
-      return Span<PackedPtr<const css::Value>>(
-        std::bit_cast<PackedPtr<const css::Value> *>(std::bit_cast<const uint8 *>(MetadataSpan().data())
-                                                     + (_arraySize * sizeof(PropertyMetadata))),
-        size());
-    }
-
-    KRYS_NODISCARD Span<const PropertyMetadata> MetadataSpan() const noexcept
-    {
-      return Span<const PropertyMetadata>(reinterpret_cast<const PropertyMetadata *>(&_storage), size());
-    }
   };
 
   constexpr size_t ImmutableStyleProperties::ObjectSize(uint32 count) noexcept
   {
-    return sizeof(ImmutableStyleProperties) - sizeof(void *) + sizeof(PropertyMetadata) * count
-           + sizeof(PackedPtr<const css::Value>) * count;
+    static_assert(sizeof(ImmutableStyleProperties) % alignof(Property) == 0uz,
+                  "the declarations follow the object");
+    return sizeof(ImmutableStyleProperties) + sizeof(Property) * count;
   }
 }
 

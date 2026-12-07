@@ -3,5 +3,5 @@
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::CornerShapeValue>;
+  template struct SpecifiedType<specified::CornerShapeValue>;
 }

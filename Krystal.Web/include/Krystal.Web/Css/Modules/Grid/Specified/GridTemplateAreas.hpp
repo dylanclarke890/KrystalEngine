@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Modules/Grid/Specified/GridNamedAreaMap.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
@@ -78,7 +78,7 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   // Instantiated in GridTemplateAreas.cpp.
-  extern template class TypedValue<specified::GridTemplateAreas>;
+  extern template struct SpecifiedType<specified::GridTemplateAreas>;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::GridTemplateAreas)

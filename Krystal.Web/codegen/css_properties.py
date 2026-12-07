@@ -3804,7 +3804,7 @@ class CustomPropertyConsumer(PropertyConsumer):
         return self.__str__()
 
     def generate_call_string(self, *, range_string, state_string):
-        return f"ToValue({self.property.codegen_properties.parser_function}({range_string}, {state_string}))"
+        return f"Property::Create(id, {self.property.codegen_properties.parser_function}({range_string}, {state_string}))"
 
     def generate_export_declaration(self, *, to):
         pass
@@ -3855,7 +3855,7 @@ class FastPathKeywordOnlyPropertyConsumer(PropertyConsumer):
     @staticmethod
     def _build_signature(property, keyword_fast_path_generator):
         return FunctionSignature(
-            result_type="RefPtr<Value>",
+            result_type="Maybe<Property>",
             scope=FastPathKeywordOnlyPropertyConsumer._build_scope(property),
             name=f"Consume{property.name_for_parsing_methods}",
             parameters=FastPathKeywordOnlyPropertyConsumer._build_parameters(keyword_fast_path_generator),
@@ -3867,7 +3867,7 @@ class FastPathKeywordOnlyPropertyConsumer(PropertyConsumer):
         parameters = [range_string, self.keyword_fast_path_generator.generate_reference_string()]
         if self.keyword_fast_path_generator.requires_state:
             parameters.append(state_string)
-        return f"PropertyParsing::CreateKeywordValue({self.property.id}, ConsumeIdentRaw({', '.join(parameters)}))"
+        return f"PropertyParsing::CreateKeywordProperty({self.property.id}, ConsumeIdentRaw({', '.join(parameters)}))"
 
     # For "direct" and "fast-path keyword only" consumers, we only generate the property specific
     # definition if the property has been marked as exported.
@@ -6807,6 +6807,7 @@ class GeneratePropertyParsing:
         self._generate_keyword_values_hpp()
         self._generate_keyword_values_cpp()
         self._generate_property_specified_hpp()
+        self._generate_property_specified_cpp()
 
     @property
     def keyword_only_style_property_consumers(self):
@@ -6846,7 +6847,7 @@ class GeneratePropertyParsing:
                 generator_name=GENERATOR_NAME,
                 headers=[
                     "Krystal.Core/Types/Variant.hpp",
-                    "Krystal.Web/Css/Values/TypedValue.hpp",
+                    "Krystal.Web/Css/Values/SpecifiedType.hpp",
                     "Krystal.Web/Css/Values/Types.hpp",
                     "Krystal.Web/Css/Values/ValueId.hpp",
                 ],
@@ -6878,7 +6879,7 @@ class GeneratePropertyParsing:
                 writer.write("// Instantiated in KeywordValues.cpp.")
                 for consumer in consumers:
                     writer.write(
-                        f"extern template class TypedValue<specified::{self._keyword_value_type_name(consumer.property)}>;"
+                        f"extern template struct SpecifiedType<specified::{self._keyword_value_type_name(consumer.property)}>;"
                     )
             writer.newline()
 
@@ -6897,7 +6898,6 @@ class GeneratePropertyParsing:
                     "Krystal.Web/Css/Properties/PropertyParsing.hpp",
                     "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp",
                     "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp",
-                    "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp",
                 ],
             )
 
@@ -6905,16 +6905,16 @@ class GeneratePropertyParsing:
             with writer.namespace(namespace="krys::web::css"):
                 for consumer in self.keyword_value_type_consumers:
                     writer.write(
-                        f"template class TypedValue<specified::{self._keyword_value_type_name(consumer.property)}>;"
+                        f"template struct SpecifiedType<specified::{self._keyword_value_type_name(consumer.property)}>;"
                     )
                 writer.newline()
 
                 with writer.function_block(
-                    signature="RefPtr<Value> PropertyParsing::CreateKeywordValue(PropertyId id, Maybe<ValueId> keyword) noexcept"
+                    signature="Maybe<Property> PropertyParsing::CreateKeywordProperty(PropertyId id, Maybe<ValueId> keyword) noexcept"
                 ):
                     writer.write("if (!keyword)")
                     writer.write("{")
-                    writer.write("  return nullptr;")
+                    writer.write("  return null;")
                     writer.write("}")
                     with writer.switch_block(expr="id"):
                         for consumer in consumers:
@@ -6924,12 +6924,12 @@ class GeneratePropertyParsing:
                                     for term in consumer.keyword_fast_path_generator.keyword_terms:
                                         with writer.multi_case_block(cases=[term.value.id]):
                                             writer.write(
-                                                f"return TypedValue<specified::{name}>::Create(specified::{name} {{keywords::{term.value.id_without_prefix} {{}}}});"
+                                                f"return Property(id, specified::{name} {{keywords::{term.value.id_without_prefix} {{}}}});"
                                             )
                                     with writer.default_case_block():
-                                        writer.write("return nullptr;")
+                                        writer.write("return null;")
                         with writer.default_case_block():
-                            writer.write("return nullptr;")
+                            writer.write("return null;")
 
     def _generate_property_specified_hpp(self):
         with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/PropertySpecified.hpp"), "w") as output_file:
@@ -6937,7 +6937,9 @@ class GeneratePropertyParsing:
             writer.hpp_prelude(
                 generator_name=GENERATOR_NAME,
                 headers=[
+                    "Krystal.Web/Css/Modules/CSSOM/Property.hpp",
                     "Krystal.Web/Css/Modules/Values/PropertyParserCustom.hpp",
+                    "Krystal.Web/Css/Modules/Variables/Specified/CustomProperty.hpp",
                     "Krystal.Web/Css/Properties/KeywordValues.hpp",
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
                 ],
@@ -6949,6 +6951,10 @@ class GeneratePropertyParsing:
                     writer.newline()
                     writer.write("template <PropertyId>")
                     writer.write("struct PropertySpecifiedType;")
+                    writer.newline()
+                    writer.write("template <>")
+                    with writer.struct_block(name="PropertySpecifiedType<PropertyId::Custom>"):
+                        writer.write("using type = specified::CustomProperty;")
                     writer.newline()
                     for consumer in self.all_property_consumers:
                         property = consumer.property
@@ -6967,12 +6973,40 @@ class GeneratePropertyParsing:
                 writer.write("template <PropertyId Id>")
                 writer.write("using PropertySpecified = typename detail::PropertySpecifiedType<Id>::type;")
                 writer.newline()
-                writer.write("/// @brief The specified value of the longhand @p Id that @p value holds.")
-                writer.write("/// @pre @p value was parsed for @p Id, and isn't a CSS-wide keyword or an unresolved `var()`.")
+                writer.write("/// @brief The specified value that @p property declares, as longhand @p Id's.")
+                writer.write("/// @pre @p property has a specified value, and is @p Id or one of the same type.")
                 writer.write("template <PropertyId Id>")
-                writer.write("KRYS_NODISCARD const PropertySpecified<Id> &SpecifiedValue(const Value &value) noexcept")
+                writer.write("KRYS_NODISCARD const PropertySpecified<Id> &SpecifiedValue(const Property &property) noexcept")
                 with writer.block():
-                    writer.write("return Downcast<TypedValue<PropertySpecified<Id>>>(value).Get();")
+                    writer.write("return property.Get<PropertySpecified<Id>>();")
+
+    def _generate_property_specified_cpp(self):
+        with open(self.generation_context.output_cpp_path("Css/Properties/PropertySpecified.cpp"), "w") as output_file:
+            writer = Writer(output_file)
+            writer.cpp_prelude(
+                generator_name=GENERATOR_NAME,
+                for_header="Krystal.Web/Css/Properties/PropertySpecified.hpp",
+                headers=["Krystal.Core/Containers/Array.hpp"],
+            )
+
+            with writer.namespace(namespace="krys::web::css"):
+                with writer.function_block(
+                    signature="const SpecifiedOperations &OperationsOfProperty(PropertyId id) noexcept"
+                ):
+                    writer.write("// Indexed by id.")
+                    writer.write("constexpr static Array<const SpecifiedOperations *, ToUnderlying(LastLogicalGroupProperty) + 1> operations = []")
+                    writer.write("{")
+                    with writer.indent():
+                        writer.write("Array<const SpecifiedOperations *, ToUnderlying(LastLogicalGroupProperty) + 1> table {};")
+                        writer.write("table[ToUnderlying(PropertyId::Custom)] = &SpecifiedType<PropertySpecified<PropertyId::Custom>>::Operations;")
+                        for consumer in self.all_property_consumers:
+                            if isinstance(consumer, (FastPathKeywordOnlyPropertyConsumer, CustomPropertyConsumer)):
+                                id = consumer.property.id
+                                writer.write(f"table[ToUnderlying({id})] = &SpecifiedType<PropertySpecified<{id}>>::Operations;")
+                        writer.write("return table;")
+                    writer.write("}();")
+                    writer.write("krys_debug_assert(operations[ToUnderlying(id)]);")
+                    writer.write("return *operations[ToUnderlying(id)];")
 
     def _generate_property_parsing_hpp(self):
         with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/PropertyParsing.hpp"), "w") as output_file:
@@ -6981,8 +7015,8 @@ class GeneratePropertyParsing:
                 generator_name=GENERATOR_NAME,
                 headers=[
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
+                    "Krystal.Web/Css/Modules/CSSOM/Property.hpp",
                     "Krystal.Web/Css/Values/ValueId.hpp",
-                    "Krystal.Core/Memory/RefPtr.hpp",
                     "Krystal.Core/Types/Maybe.hpp",
                 ],
             )
@@ -6991,7 +7025,6 @@ class GeneratePropertyParsing:
                 writer.forward_declarations(
                     classes=[
                         "TokenRange",
-                        "Value",
                     ],
                     structs=[
                         "PropertyParserResult",
@@ -7006,7 +7039,7 @@ class GeneratePropertyParsing:
                         )
                         func_name = f"Parse{parsing_collection.id}{'Longhand' if parsing_collection.supports_shorthands else ''}"
                         writer.write(
-                            f"KRYS_NODISCARD static RefPtr<Value> {func_name}(TokenRange &tokens, PropertyId id, PropertyParserState &state) noexcept;"
+                            f"KRYS_NODISCARD static Maybe<Property> {func_name}(TokenRange &tokens, PropertyId id, PropertyParserState &state) noexcept;"
                         )
                         writer.newline()
 
@@ -7029,9 +7062,9 @@ class GeneratePropertyParsing:
                         )
                         writer.newline()
 
-                    writer.write(f"/// @brief The typed value of a keyword-only style property's keyword, or null for none.")
+                    writer.write(f"/// @brief The declaration of a keyword-only style property with @p keyword, or null for none.")
                     writer.write(
-                        f"KRYS_NODISCARD static RefPtr<Value> CreateKeywordValue(PropertyId id, Maybe<ValueId> keyword) noexcept;"
+                        f"KRYS_NODISCARD static Maybe<Property> CreateKeywordProperty(PropertyId id, Maybe<ValueId> keyword) noexcept;"
                     )
                     writer.newline()
 
@@ -7164,7 +7197,7 @@ class GeneratePropertyParsing:
 
     def _generate_property_parsing_cpp_parse_longhand_property(self, *, to: Writer, parsing_collection):
         with to.function_block(
-            signature=f"RefPtr<Value> PropertyParsing::Parse{parsing_collection.id}{'Longhand' if parsing_collection.supports_shorthands else ''}(TokenRange &range, PropertyId id, PropertyParserState &state) noexcept"
+            signature=f"Maybe<Property> PropertyParsing::Parse{parsing_collection.id}{'Longhand' if parsing_collection.supports_shorthands else ''}(TokenRange &range, PropertyId id, PropertyParserState &state) noexcept"
         ):
             to.write(f"if (!IsExposed(id, state.Context.PropertySettings) && !IsInternal(id))")
             with to.block():
@@ -7748,15 +7781,14 @@ class GenerateStyleBuilderGenerated:
 
     def _generate_style_builder_generated_cpp_builder_generated_apply(self, *, to: Writer):
         to.write(
-            "void BuilderGenerated::ApplyProperty(css::PropertyId id, BuilderState &builderState, css::Value &value, ApplyValueType valueType) noexcept"
+            "void BuilderGenerated::ApplyProperty(css::PropertyId id, BuilderState &builderState, const css::Property &property, ApplyValueType valueType) noexcept"
         )
         to.write("{")
 
         with to.indent():
-            to.write("if (valueType == ApplyValueType::Value && Is<css::KeywordValue>(value))")
+            to.write("if (valueType == ApplyValueType::Value && property.IsSystemFont())")
             with to.block():
-                to.write("// The `font` shorthand's system fonts.")
-                to.write("if (BuilderCustom::ApplySystemFont(id, builderState, value.ValueId()))")
+                to.write("if (BuilderCustom::ApplySystemFont(id, builderState, property.ValueId()))")
                 with to.block():
                     to.write("return;")
                 to.write("valueType = ApplyValueType::Initial;")
@@ -7803,7 +7835,7 @@ class GenerateStyleBuilderGenerated:
                                 to.write("case ApplyValueType::Value:")
                                 with to.indent():
                                     to.write(
-                                        f"{scope_for_function(property, 'Value')}::ApplyValue{property.id_without_prefix}(builderState, css::SpecifiedValue<css::{property.id}>(value));"
+                                        f"{scope_for_function(property, 'Value')}::ApplyValue{property.id_without_prefix}(builderState, css::SpecifiedValue<css::{property.id}>(property));"
                                     )
                                     to.write("break;")
                             to.write("}")
@@ -7821,7 +7853,6 @@ class GenerateStyleBuilderGenerated:
                 headers=[
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
                     "Krystal.Web/Css/Properties/PropertySpecified.hpp",
-                    "Krystal.Web/Css/Values/KeywordValue.hpp",
                     "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp",
                     "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp",
                     "Krystal.Web/Style/Builder/BuilderCustom.hpp",

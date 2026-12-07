@@ -25,7 +25,6 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 
 namespace krys::web::css::specified
 {
@@ -97,9 +96,9 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
-  template class TypedValue<specified::Position>;
-  template class TypedValue<specified::PositionX>;
-  template class TypedValue<CommaSeparatedList<specified::PositionX>>;
-  template class TypedValue<specified::PositionY>;
-  template class TypedValue<CommaSeparatedList<specified::PositionY>>;
+  template struct SpecifiedType<specified::Position>;
+  template struct SpecifiedType<specified::PositionX>;
+  template struct SpecifiedType<CommaSeparatedList<specified::PositionX>>;
+  template struct SpecifiedType<specified::PositionY>;
+  template struct SpecifiedType<CommaSeparatedList<specified::PositionY>>;
 }
