@@ -1204,7 +1204,6 @@ namespace krys::web
       {u8"font-style", css::PropertyId::FontStyle},
       {u8"font-variant", css::PropertyId::FontVariant},
       {u8"font-weight", css::PropertyId::FontWeight},
-      {u8"glyph-orientation-horizontal", css::PropertyId::GlyphOrientationHorizontal},
       {u8"glyph-orientation-vertical", css::PropertyId::GlyphOrientationVertical},
       {u8"image-rendering", css::PropertyId::ImageRendering},
       {u8"height", css::PropertyId::Height},

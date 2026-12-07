@@ -44,6 +44,7 @@
 #include "Krystal.Web/Css/Modules/Fonts/Computed/FontWeight.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/Computed/FontWidth.hpp"
 #include "Krystal.Web/Css/Modules/Grid/GridTrackSizingDirection.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/ContentLanguage.hpp"
 #include "Krystal.Web/Css/Modules/Text/Computed/TextAlign.hpp"
 #include "Krystal.Web/Css/Modules/Text/Computed/TextAutospace.hpp"
 #include "Krystal.Web/Css/Modules/Text/Computed/TextSpacingTrim.hpp"
@@ -71,7 +72,6 @@
 #include "Krystal.Web/Rendering/Style/StyleSurroundData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleTransformData.hpp"
 #include "Krystal.Web/Rendering/Style/SVGRenderStyle.hpp"
-#include "Krystal.Web/Style/Values/NonStandard/WebKitLocale.hpp"
 #include "Krystal.Web/Text/UnicodeBidi.hpp"
 
 namespace krys::web::style
@@ -256,7 +256,7 @@ namespace krys::web::style
     return GetFontDescription().SpacingTrim;
   }
 
-  inline WebkitLocale ComputedStyleProperties::Locale() const noexcept
+  inline css::computed::ContentLanguage ComputedStyleProperties::Locale() const noexcept
   {
     return GetFontDescription().Locale.Specified();
   }

@@ -76,7 +76,7 @@ namespace krys::web
         // can't rely on font-size, since font().height() doesn't necessarily match. For reliability, the best
         // approach is simply to compare the final measured cap-heights of the two fonts in order to get to
         // the closest possible value.
-        firstLetterStyle.SetLineBoxContain({style::WebkitLineBoxContainValue::InitialLetter});
+        firstLetterStyle.SetLineBoxSizing(LineBoxSizing::InitialLetter);
         auto lineHeight = static_cast<int32>(paragraph->Style().ComputedLineHeight());
 
         // Set the font to be one line too big and then ratchet back to get to a precise fit. We can't just

@@ -37,7 +37,6 @@ namespace krys::web
       case ControlStyleState::Focused:                  ts << "focused"; break;
       case ControlStyleState::Enabled:                  ts << "enabled"; break;
       case ControlStyleState::Checked:                  ts << "checked"; break;
-      case ControlStyleState::Default:                  ts << "default"; break;
       case ControlStyleState::WindowActive:             ts << "window-active"; break;
       case ControlStyleState::Indeterminate:            ts << "indeterminate"; break;
       case ControlStyleState::SpinUp:                   ts << "spin-up"; break;

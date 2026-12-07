@@ -179,6 +179,8 @@ namespace krys::web::css
 
       KRYS_NODISCARD CSSOMString SerialiseOffset() const noexcept;
 
+      KRYS_NODISCARD Maybe<CSSOMString> SerialiseGlyphOrientationVertical() const noexcept;
+
       KRYS_NODISCARD Maybe<CSSOMString> SerialisePageBreak() const noexcept;
 
       KRYS_NODISCARD CSSOMString SerialisePositionTry() const noexcept;
@@ -351,16 +353,16 @@ namespace krys::web::css
 
       switch (_shorthand.Id())
       {
-        case PropertyId::All:                  return null;
+        case PropertyId::All:                      return null;
         case PropertyId::Animation:
         case PropertyId::Background:
         case PropertyId::BackgroundPosition:
         case PropertyId::Mask:
         case PropertyId::MaskPosition:
-        case PropertyId::Transition:           return SerialiseLayered();
-        case PropertyId::Border:               return SerialiseBorder(4);
+        case PropertyId::Transition:               return SerialiseLayered();
+        case PropertyId::Border:                   return SerialiseBorder(4);
         case PropertyId::BorderBlock:
-        case PropertyId::BorderInline:         return SerialiseBorder(2);
+        case PropertyId::BorderInline:             return SerialiseBorder(2);
         case PropertyId::BorderBlockColor:
         case PropertyId::BorderBlockStyle:
         case PropertyId::BorderBlockWidth:
@@ -384,7 +386,7 @@ namespace krys::web::css
         case PropertyId::ScrollMarginBlock:
         case PropertyId::ScrollMarginInline:
         case PropertyId::ScrollPaddingBlock:
-        case PropertyId::ScrollPaddingInline:  return SerialisePair();
+        case PropertyId::ScrollPaddingInline:      return SerialisePair();
         case PropertyId::BlockStep:
         case PropertyId::BorderBlockEnd:
         case PropertyId::BorderBlockStart:
@@ -400,7 +402,7 @@ namespace krys::web::css
         case PropertyId::ListStyle:
         case PropertyId::Outline:
         case PropertyId::TextEmphasis:
-        case PropertyId::TextDecoration:       return SerialiseLonghandsOmittingInitialValues();
+        case PropertyId::TextDecoration:           return SerialiseLonghandsOmittingInitialValues();
         case PropertyId::BorderColor:
         case PropertyId::BorderStyle:
         case PropertyId::BorderWidth:
@@ -409,36 +411,37 @@ namespace krys::web::css
         case PropertyId::Margin:
         case PropertyId::Padding:
         case PropertyId::ScrollMargin:
-        case PropertyId::ScrollPadding:        return SerialiseQuad();
+        case PropertyId::ScrollPadding:            return SerialiseQuad();
         case PropertyId::BorderImage:
-        case PropertyId::MaskBorder:           return SerialiseBorderImage();
-        case PropertyId::BorderRadius:         return SerialiseBorderRadius();
-        case PropertyId::Container:            return SerialiseLonghandsOmittingTrailingInitialValue(u8" / ");
+        case PropertyId::MaskBorder:               return SerialiseBorderImage();
+        case PropertyId::BorderRadius:             return SerialiseBorderRadius();
+        case PropertyId::Container:                return SerialiseLonghandsOmittingTrailingInitialValue(u8" / ");
         case PropertyId::Flex:
-        case PropertyId::PerspectiveOrigin:    return SerialiseLonghands();
-        case PropertyId::Font:                 return SerialiseFont();
-        case PropertyId::FontVariant:          return SerialiseFontVariant();
-        case PropertyId::FontSynthesis:        return SerialiseFontSynthesis();
-        case PropertyId::Grid:                 return SerialiseGrid();
-        case PropertyId::GridArea:             return SerialiseGridArea();
+        case PropertyId::PerspectiveOrigin:        return SerialiseLonghands();
+        case PropertyId::Font:                     return SerialiseFont();
+        case PropertyId::FontVariant:              return SerialiseFontVariant();
+        case PropertyId::FontSynthesis:            return SerialiseFontSynthesis();
+        case PropertyId::GlyphOrientationVertical: return SerialiseGlyphOrientationVertical();
+        case PropertyId::Grid:                     return SerialiseGrid();
+        case PropertyId::GridArea:                 return SerialiseGridArea();
         case PropertyId::GridColumn:
-        case PropertyId::GridRow:              return SerialiseGridRowColumn();
-        case PropertyId::GridTemplate:         return SerialiseGridTemplate();
-        case PropertyId::LineClamp:            return SerialiseLineClamp();
-        case PropertyId::Marker:               return SerialiseCommonValue();
-        case PropertyId::Offset:               return SerialiseOffset();
+        case PropertyId::GridRow:                  return SerialiseGridRowColumn();
+        case PropertyId::GridTemplate:             return SerialiseGridTemplate();
+        case PropertyId::LineClamp:                return SerialiseLineClamp();
+        case PropertyId::Marker:                   return SerialiseCommonValue();
+        case PropertyId::Offset:                   return SerialiseOffset();
         case PropertyId::PageBreakAfter:
-        case PropertyId::PageBreakBefore:      return SerialisePageBreak();
-        case PropertyId::PageBreakInside:      return SerialiseBreakInside();
-        case PropertyId::PositionTry:          return SerialisePositionTry();
-        case PropertyId::TextDecorationSkip:   return SerialiseLonghandValue(0);
-        case PropertyId::TransformOrigin:      return SerialiseLonghandsOmittingTrailingInitialValue();
-        case PropertyId::TextWrap:             return SerialiseTextWrap();
-        case PropertyId::TextBox:              return SerialiseTextBox();
-        case PropertyId::WhiteSpace:           return SerialiseWhiteSpace();
+        case PropertyId::PageBreakBefore:          return SerialisePageBreak();
+        case PropertyId::PageBreakInside:          return SerialiseBreakInside();
+        case PropertyId::PositionTry:              return SerialisePositionTry();
+        case PropertyId::TextDecorationSkip:       return SerialiseLonghandValue(0);
+        case PropertyId::TransformOrigin:          return SerialiseLonghandsOmittingTrailingInitialValue();
+        case PropertyId::TextWrap:                 return SerialiseTextWrap();
+        case PropertyId::TextBox:                  return SerialiseTextBox();
+        case PropertyId::WhiteSpace:               return SerialiseWhiteSpace();
         case PropertyId::ScrollTimeline:
-        case PropertyId::ViewTimeline:         return SerialiseCoordinatingListPropertyGroup();
-        case PropertyId::AnimationRange:       return SerialiseAnimationRange();
+        case PropertyId::ViewTimeline:             return SerialiseCoordinatingListPropertyGroup();
+        case PropertyId::AnimationRange:           return SerialiseAnimationRange();
         default:
         {
           krys_debug_assert_msg(false, "unexpected shorthand");
@@ -1505,6 +1508,17 @@ namespace krys::web::css
       }
 
       return krys::move(result).ToString();
+    }
+
+    Maybe<CSSOMString> ShorthandSerialiser::SerialiseGlyphOrientationVertical() const noexcept
+    {
+      switch (LonghandValueId(0))
+      {
+        case ValueId::Mixed:    return NameString(ValueId::Auto);
+        case ValueId::Upright:  return CSSOMString(u8"0deg");
+        case ValueId::Sideways: return CSSOMString(u8"90deg");
+        default:                return null;
+      }
     }
 
     Maybe<CSSOMString> ShorthandSerialiser::SerialisePageBreak() const noexcept

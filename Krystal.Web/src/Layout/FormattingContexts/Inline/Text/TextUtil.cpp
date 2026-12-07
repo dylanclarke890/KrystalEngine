@@ -623,11 +623,11 @@ namespace krys::web::layout
     switch (lineBreak)
     {
       case css::computed::LineBreak::Auto:
-      case css::computed::LineBreak::AfterWhiteSpace:
-      case css::computed::LineBreak::Anywhere:        return text::TextBreakLineBehavior::Default;
-      case css::computed::LineBreak::Loose:           return text::TextBreakLineBehavior::Loose;
-      case css::computed::LineBreak::Normal:          return text::TextBreakLineBehavior::Normal;
-      case css::computed::LineBreak::Strict:          return text::TextBreakLineBehavior::Strict;
+      case css::computed::LineBreak::InternalAfterWhiteSpace:
+      case css::computed::LineBreak::Anywhere:                return text::TextBreakLineBehavior::Default;
+      case css::computed::LineBreak::Loose:                   return text::TextBreakLineBehavior::Loose;
+      case css::computed::LineBreak::Normal:                  return text::TextBreakLineBehavior::Normal;
+      case css::computed::LineBreak::Strict:                  return text::TextBreakLineBehavior::Strict;
     }
     krys_debug_assert(false);
     return text::TextBreakLineBehavior::Default;

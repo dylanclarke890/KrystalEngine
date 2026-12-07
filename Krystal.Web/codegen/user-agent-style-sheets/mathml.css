@@ -61,14 +61,6 @@ math {
     math-depth: 0;
 
     /*
-    We use the exact bounding boxes of glyphs to avoid excessive gaps in mathematical formulas.
-    FIXME: Should we replace this with a more general handling of ink/logical ascent/descent?
-    See http://webkit.org/b/130326, http://webkit.org/b/156841 and
-    http://www.mathml-association.org/MathMLinHTML5/S3.html#SS1.SSS1
-    */
-    -internal-line-box-contain: glyphs replaced;
-
-    /*
     Inheriting the font-family is likely to make MathML use text fonts that are not designed for
     math layout and thus would cause very poor mathematical rendering. Consequently, the default
     font-family on the <math> tag is set to the generic math font

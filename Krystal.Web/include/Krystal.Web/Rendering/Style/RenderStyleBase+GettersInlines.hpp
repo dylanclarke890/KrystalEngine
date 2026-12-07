@@ -86,9 +86,9 @@ namespace krys::web
     return _computedStyle.IsEffectivelyTransparent();
   }
 
-  inline bool RenderStyleBase::InsideDefaultButton() const noexcept
+  inline web::LineBoxSizing RenderStyleBase::LineBoxSizing() const noexcept
   {
-    return _computedStyle.InsideDefaultButton();
+    return _computedStyle.LineBoxSizing();
   }
 
   inline bool RenderStyleBase::InsideSubmitButton() const noexcept
@@ -335,7 +335,7 @@ namespace krys::web
     return _computedStyle.FontAndGlyphOrientation();
   }
 
-  inline style::WebkitLocale RenderStyleBase::ComputedLocale() const noexcept
+  inline css::computed::ContentLanguage RenderStyleBase::ComputedLocale() const noexcept
   {
     return _computedStyle.ComputedLocale();
   }

@@ -62,7 +62,7 @@ namespace krys::web::layout
 
     void SetLayoutBoundsForInlineBox(InlineLevelBox &inlineBox, FontBaseline fontBaseline) const noexcept;
 
-    void AdjustInlineBoxHeightsForLineBoxContainIfApplicable(LineBox &lineBox) noexcept;
+    void AdjustInlineBoxHeightsForLineBoxSizing(LineBox &lineBox) noexcept;
 
     void ComputeLineBoxGeometry(LineBox &lineBox) const noexcept;
 

@@ -27,7 +27,6 @@
 #include "Krystal.Web/Css/Modules/Color/Specified/Color.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/AbsoluteColor.hpp"
-#include "Krystal.Web/Css/Modules/Color/Specified/ColorLayers.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/ColorMix.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/ContrastColor.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/LightDarkColor.hpp"
@@ -54,10 +53,6 @@ namespace krys::web::css::specified
   }
 
   Color::Color(HexColor &&color) noexcept : _value {krys::move(color)}
-  {
-  }
-
-  Color::Color(ColorLayers &&color) noexcept : _value {CreateIndirectColor(krys::move(color))}
   {
   }
 

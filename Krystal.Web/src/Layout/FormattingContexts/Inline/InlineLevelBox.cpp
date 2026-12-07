@@ -61,7 +61,7 @@ namespace krys::web::layout
         _isFirstWithinLayoutBox(positionWithinLayoutBox.contains(PositionWithinLayoutBox::First)),
         _isLastWithinLayoutBox(positionWithinLayoutBox.contains(PositionWithinLayoutBox::Last)), _type(type),
         _style({&style.GetFontCascade().MetricsOfPrimaryFont(), &style.LineHeight(), style.TextBoxTrim(),
-                style.TextBoxEdge(), style.LineFitEdge(), style.UsedZoomForLength(), style.LineBoxContain(),
+                style.TextBoxEdge(), style.LineFitEdge(), style.UsedZoomForLength(), style.LineBoxSizing(),
                 InlineLayoutUnit(style.GetFontCascade().GetFontDescription().ComputedSize),
                 css::keywords::Baseline {}})
   {
@@ -126,33 +126,12 @@ namespace krys::web::layout
 
   bool InlineLevelBox::MayStretchLineBox() const noexcept
   {
-    using Value = style::WebkitLineBoxContainValue;
-    auto &lineBoxContain = _style.LineBoxContain;
-    if (IsRootInlineBox())
+    switch (_style.LineBoxSizing)
     {
-      return lineBoxContain.ContainsAny({Value::Block, Value::Inline})
-             || (HasContent()
-                 && lineBoxContain.ContainsAny({Value::InitialLetter, Value::Font, Value::Glyphs}));
+      case LineBoxSizing::Normal:        return true;
+      case LineBoxSizing::Math:          return IsAtomicInlineBox() || HasContent();
+      case LineBoxSizing::InitialLetter: return IsRootInlineBox() && HasContent();
     }
-
-    if (IsAtomicInlineBox())
-    {
-      return lineBoxContain.contains(Value::Replaced);
-    }
-
-    if (IsInlineBox())
-    {
-      // Either the inline box itself is included or its text content through Glyph and Font.
-      return lineBoxContain.ContainsAny({Value::Inline, Value::InlineBox})
-             || (HasContent() && lineBoxContain.ContainsAny({Value::Font, Value::Glyphs}));
-    }
-
-    if (IsLineBreakBox())
-    {
-      return lineBoxContain.ContainsAny({Value::Inline, Value::InlineBox})
-             || (HasContent() && lineBoxContain.ContainsAny({Value::Font, Value::Glyphs}));
-    }
-
-    return true;
+    krys_unreachable();
   }
 }

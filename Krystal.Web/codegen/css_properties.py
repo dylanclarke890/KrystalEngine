@@ -495,7 +495,6 @@ class StylePropertyCodeGenProperties:
         Schema.Entry("skip-render-style-setter", allowed_types=[bool], default_value=False),
         Schema.Entry("skip-style-builder", allowed_types=[bool], default_value=False),
         Schema.Entry("skip-style-extractor", allowed_types=[bool], default_value=False),
-        Schema.Entry("accepts-quirky-angle", allowed_types=[bool], default_value=False),
         Schema.Entry("accepts-quirky-color", allowed_types=[bool], default_value=False),
         Schema.Entry("accepts-quirky-length", allowed_types=[bool], default_value=False),
         Schema.Entry("coordinated-value-list-property-getter", allowed_types=[str]),
@@ -629,7 +628,6 @@ class StylePropertyCodeGenProperties:
     skip_style_builder: bool
     skip_style_extractor: bool
 
-    accepts_quirky_angle: bool
     accepts_quirky_color: bool
     accepts_quirky_length: bool
 
@@ -1563,7 +1561,6 @@ class DescriptorCodeGenProperties:
         Schema.Entry("parser-exported", allowed_types=[bool]),
         Schema.Entry("skip-codegen", allowed_types=[bool], default_value=False),
         Schema.Entry("skip-parser", allowed_types=[bool], default_value=False),
-        Schema.Entry("accepts-quirky-angle", allowed_types=[bool], default_value=False),
         Schema.Entry("accepts-quirky-color", allowed_types=[bool], default_value=False),
         Schema.Entry("accepts-quirky-length", allowed_types=[bool], default_value=False),
     )
@@ -1586,7 +1583,6 @@ class DescriptorCodeGenProperties:
     skip_codegen: bool
     skip_parser: bool
 
-    accepts_quirky_angle: bool
     accepts_quirky_color: bool
     accepts_quirky_length: bool
 
@@ -5678,7 +5674,6 @@ class GeneratePropertyId:
                     KRYS_NODISCARD bool AcceptsQuirkyLength(PropertyId id) noexcept;
 
                     /// @brief Whether @p id takes an angle without its unit in quirks mode.
-                    KRYS_NODISCARD bool AcceptsQuirkyAngle(PropertyId id) noexcept;
 
                     /// @brief Whether @p id interpolates without additive or accumulative composition.
                     KRYS_NODISCARD bool AnimationUsesNonAdditiveOrCumulativeInterpolation(PropertyId id) noexcept;
@@ -5690,13 +5685,7 @@ class GeneratePropertyId:
                     KRYS_NODISCARD bool AnimationIsAccelerated(PropertyId id, const Settings &settings) noexcept;
 
                     /// @brief The physical properties logical properties resolve to, which depend on the writing mode.
-                    KRYS_NODISCARD Span<const PropertyId> PhysicalProperties() noexcept;
-
-                    /// @brief The keywords @p id's grammar lists.
-                    KRYS_NODISCARD Span<const ValueId> ValidKeywordsForProperty(PropertyId id) noexcept;
-
-                    /// @brief Whether @p keyword is one of @p id's keywords and enabled in @p context.
-                    KRYS_NODISCARD bool IsKeywordValidForPropertyValues(PropertyId id, ValueId keyword, const ParserContext &context) noexcept;""")
+                    KRYS_NODISCARD Span<const PropertyId> PhysicalProperties() noexcept;""")
 
     def _generate_property_queries_cpp(self):
         with open(self.generation_context.output_cpp_path("Css/Properties/PropertyQueries.cpp"), "w") as output_file:
@@ -5824,19 +5813,8 @@ class GeneratePropertyId:
                     ),
                 )
 
-                self.generation_context.generate_property_id_switch_function_bool(
-                    to=writer,
-                    signature="bool AcceptsQuirkyAngle(PropertyId id) noexcept",
-                    iterable=(
-                        p
-                        for p in self.properties_and_descriptors.style_properties.all
-                        if p.codegen_properties.accepts_quirky_angle
-                    ),
-                )
-
                 self._generate_animation_property_functions(to=writer)
                 self._generate_property_lists(to=writer)
-                self._generate_valid_keywords_for_property(to=writer)
 
     # endregion
 
@@ -6565,129 +6543,6 @@ class GeneratePropertyId:
                         to.write(f"| {expression}" + (";" if i == len(rest) - 1 else ""))
                 to.write(f"return FastHash<uint64> {{}}(bits);")
         to.newline()
-
-    def _generate_valid_keywords_for_property(self, *, to: Writer):
-        # Generate static arrays of valid keyword CSSValueIDs for each property
-        # that has a 'values' array in CSSProperties.json. This is used by the
-        # Inspector to provide completions for properties that aren't keyword-fast-path
-        # eligible but still have enumerated values.
-
-        # First, collect all properties with values and generate static arrays for them
-        properties_with_values = []
-        seen_array_names: set[str] = set()
-        for prop in self.properties_and_descriptors.style_properties.all:
-            if hasattr(prop, "values") and prop.values:
-                # Filter to only include values that have a valid keyword_term (actual keywords)
-                keyword_values = [
-                    value for value in prop.values if hasattr(value, "value_keyword_name") and value.value_keyword_name
-                ]
-                if keyword_values:
-                    array_name = f"ValidKeywordsFor{prop.property_name.name_for_methods}"
-                    # Skip if we've already generated an array with this name (handles aliases)
-                    if array_name not in seen_array_names:
-                        seen_array_names.add(array_name)
-                        properties_with_values.append((prop, keyword_values, array_name))
-
-        # Generate static arrays for each property with values
-        for prop, keywordValues, array_name in properties_with_values:
-            value_ids = [value.value_keyword_name.id for value in keywordValues]
-            to.write(f"constexpr static Array<ValueId, {len(value_ids)}uz> {array_name} {{")
-            with to.indent():
-                for value_id in value_ids:
-                    to.write(f"{value_id},")
-            to.write("};")
-            to.newline()
-
-        # Generate the switch function - include all properties, even those with duplicate array names
-        all_properties_with_values = []
-        for prop in self.properties_and_descriptors.style_properties.all:
-            if hasattr(prop, "values") and prop.values:
-                keyword_values = [
-                    value for value in prop.values if hasattr(value, "value_keyword_name") and value.value_keyword_name
-                ]
-                if keyword_values:
-                    array_name = f"ValidKeywordsFor{prop.property_name.name_for_methods}"
-                    all_properties_with_values.append((prop, keyword_values, array_name))
-
-        with to.function_block(
-            signature="Span<const ValueId> ValidKeywordsForProperty(PropertyId id) noexcept"
-        ):
-            with to.switch_block(expr="id"):
-                for prop, keyword_values, array_name in all_properties_with_values:
-                    with to.case_block(case=prop.id):
-                        to.write(f"return Span<const ValueId> {{{array_name}}};")
-
-                with to.default_case_block():
-                    to.write("return {};")
-        to.newline()
-
-        # Generate isKeywordValidForPropertyValues function to check settings flags.
-        # This is used by the Inspector to filter keywords based on enabled settings.
-
-        # Collect properties that have any keywords with settings-flags
-        properties_with_settings_flags = []
-        for prop, keyword_values, array_name in all_properties_with_values:
-            # Check if any keyword has a settings_flag
-            keywords_with_flags = [(value, value.settings_flag) for value in keyword_values if value.settings_flag]
-            if keywords_with_flags:
-                properties_with_settings_flags.append((prop, keyword_values))
-
-        # Generate helper functions for properties with settings-flagged keywords
-        with to.namespace(namespace=""):
-            for prop, keyword_values in properties_with_settings_flags:
-                func_name = f"IsKeywordValidFor{prop.property_name.name_for_methods}Values"
-                with to.function_block(
-                    signature=f"KRYS_NODISCARD bool {func_name}(ValueId keyword, const ParserContext &context) noexcept",
-                ):
-                    with to.switch_block(expr="keyword"):
-                        # Group keywords by their settings_flag (or lack thereof)
-                        # Keywords without settings_flag always return true
-                        keywords_without_flag = [value for value in keyword_values if not value.settings_flag]
-                        keywords_with_flag = [value for value in keyword_values if value.settings_flag]
-
-                        if keywords_without_flag:
-                            with to.multi_case_block(
-                                cases=[value.value_keyword_name.id for value in keywords_without_flag]
-                            ):
-                                to.write("return true;")
-
-                        # Group keywords by their settings_flag for efficient switch generation
-                        flag_to_keywords = collections.defaultdict(list)
-                        for value in keywords_with_flag:
-                            flag_to_keywords[value.settings_flag].append(value)
-
-                        for flag, keywordValues in flag_to_keywords.items():
-                            with to.multi_case_block(cases=[value.value_keyword_name.id for value in keywordValues]):
-                                # Check if this is a function call (e.g., DeprecatedGlobalSettings::attachmentElementEnabled())
-                                if "::" in flag or "(" in flag:
-                                    to.write(f"return {flag};")
-                                else:
-                                    to.write(f"return context.{flag};")
-
-                        with to.default_case_block():
-                            to.write("return false;")
-                to.newline()
-        to.newline()
-
-        # Generate the main IsKeywordValidForPropertyValues switch function
-        with to.function_block(
-            signature="bool IsKeywordValidForPropertyValues(PropertyId id, ValueId keyword, const ParserContext &context) noexcept",
-        ):
-            with to.switch_block(expr="id"):
-                for prop, keyword_values, array_name in all_properties_with_values:
-                    with to.case_block(case=prop.id):
-                        # Check if this property has any keywords with settings flags
-                        has_settings_flags = any(value.settings_flag for value in keyword_values)
-                        if has_settings_flags:
-                            to.write(
-                                f"return IsKeywordValidFor{prop.property_name.name_for_methods}Values(keyword, context);"
-                            )
-                        else:
-                            # No settings flags, just check if keyword is in the valid set
-                            to.write(f"return std::ranges::find({array_name}, keyword) != {array_name}.end();")
-
-                with to.default_case_block():
-                    to.write("return false;")
 
     def _term_matches_number_or_integer(self, term):
         if isinstance(term, MatchOneTerm):

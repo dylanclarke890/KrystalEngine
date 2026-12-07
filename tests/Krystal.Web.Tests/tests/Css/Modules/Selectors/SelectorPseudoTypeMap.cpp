@@ -105,8 +105,6 @@ namespace krys::web::css::tests
     CHECK(FindPseudoElementName(u8"PLACEHOLDER") == SelectorPseudoElement::UserAgentPart);
     CHECK(FindPseudoElementName(u8"file-selector-button") == SelectorPseudoElement::UserAgentPart);
     CHECK(FindPseudoElementName(u8"details-content") == SelectorPseudoElement::UserAgentPart);
-    CHECK(FindPseudoElementName(u8"thumb") == SelectorPseudoElement::UserAgentPart);
-    CHECK(FindPseudoElementName(u8"track") == SelectorPseudoElement::UserAgentPart);
     // The controls' internal parts, which parse only in user agent sheets.
     CHECK(FindPseudoElementName(u8"-webkit-slider-thumb") == SelectorPseudoElement::UserAgentPart);
     CHECK(FindPseudoElementName(u8"-webkit-progress-value") == SelectorPseudoElement::UserAgentPart);

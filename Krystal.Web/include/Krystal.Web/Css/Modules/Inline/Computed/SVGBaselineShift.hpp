@@ -34,17 +34,12 @@ namespace krys::web::css::computed
     using Base::Base;
   };
 
-  // <'baseline-shift'> = baseline | sub | super | <length-percentage>
+  // <'baseline-shift'> = <length-percentage> | sub | super | top | center | bottom
   // https://drafts.csswg.org/css-inline-3/#propdef-baseline-shift
-  // FIXME: css-inline-3's grammar, <length-percentage> | sub | super | top | center | bottom, with 0 as
-  // initial.
+  // FIXME: Support `top`, `center` and `bottom`.
   struct SVGBaselineShift
   {
     using Length = SVGBaselineShiftLength;
-
-    SVGBaselineShift(css::keywords::Baseline keyword) noexcept : _value {keyword}
-    {
-    }
 
     SVGBaselineShift(css::keywords::Sub keyword) noexcept : _value {keyword}
     {
@@ -58,9 +53,8 @@ namespace krys::web::css::computed
     {
     }
 
-    KRYS_NODISCARD bool IsBaseline() const noexcept
+    SVGBaselineShift(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept : _value {Length {literal}}
     {
-      return krys::HoldsAlternative<css::keywords::Baseline>(_value);
     }
 
     KRYS_NODISCARD bool IsSub() const noexcept
@@ -94,7 +88,7 @@ namespace krys::web::css::computed
   private:
     friend struct style::Blending<SVGBaselineShift>;
 
-    Variant<css::keywords::Baseline, css::keywords::Sub, css::keywords::Super, SVGBaselineShiftLength> _value;
+    Variant<css::keywords::Sub, css::keywords::Super, SVGBaselineShiftLength> _value;
   };
 }
 

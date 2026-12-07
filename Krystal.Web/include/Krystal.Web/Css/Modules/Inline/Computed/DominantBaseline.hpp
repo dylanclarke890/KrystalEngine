@@ -36,22 +36,19 @@ namespace krys::web::css::computed
   enum class DominantBaseline : uint8
   {
     Auto,
-    UseScript,
-    NoChange,
-    ResetSize,
     Ideographic,
     Alphabetic,
     Hanging,
     Mathematical,
     Central,
     Middle,
-    TextAfterEdge,
-    TextBeforeEdge,
+    TextBottom,
+    TextTop,
   };
 
   consteval DominantBaseline MaxEnumValue(DominantBaseline) noexcept
   {
-    return DominantBaseline::TextBeforeEdge;
+    return DominantBaseline::TextTop;
   }
 }
 
@@ -60,12 +57,9 @@ namespace krys::web
 #define KRYS_MAPPING_TYPE css::computed::DominantBaseline
 #define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
   CASE(Auto)                                                                                                 \
-  CASE(UseScript)                                                                                            \
-  CASE(NoChange)                                                                                             \
-  CASE(ResetSize)                                                                                            \
   CASE(Central)                                                                                              \
   CASE(Middle)                                                                                               \
-  CASE(TextBeforeEdge) CASE(TextAfterEdge) CASE(Ideographic) CASE(Alphabetic) CASE(Hanging) CASE(Mathematical)
+  CASE(TextTop) CASE(TextBottom) CASE(Ideographic) CASE(Alphabetic) CASE(Hanging) CASE(Mathematical)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH

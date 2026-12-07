@@ -35,7 +35,6 @@
 #include "Krystal.Web/Css/Modules/Color/Specified/AbsoluteColor.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/AbsoluteColorResolver.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/Color.hpp"
-#include "Krystal.Web/Css/Modules/Color/Specified/ColorLayers.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/ColorMix.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/ColorOrAuto.hpp"
 #include "Krystal.Web/Css/Modules/Color/Specified/ContrastColor.hpp"
@@ -618,71 +617,6 @@ namespace krys::web::css::parse_property
                                { return ConsumeAbsoluteFunctionParameters<Descriptor>(args, state); });
     }
 
-    // MARK: - color-layers()
-
-    KRYS_NODISCARD Maybe<css::specified::Color> ConsumeColorLayersFunction(TokenRange &tokens,
-                                                                           ColorParserState &state) noexcept
-    {
-      // color-layers() = color-layers([ <blend-mode>, ]? <color># )
-
-      krys_debug_assert(tokens.Peek().FunctionId() == ValueId::ColorLayers);
-
-      if (!state.PropertyParserState.Context.colorLayersEnabled)
-      {
-        return null;
-      }
-
-      auto args = ConsumeFunction(tokens);
-
-      auto blendMode = BlendMode::Normal;
-      switch (args.Peek().ValueId())
-      {
-        case ValueId::Normal:
-        case ValueId::Multiply:
-        case ValueId::Screen:
-        case ValueId::Overlay:
-        case ValueId::Darken:
-        case ValueId::Lighten:
-        case ValueId::ColorDodge:
-        case ValueId::ColorBurn:
-        case ValueId::HardLight:
-        case ValueId::SoftLight:
-        case ValueId::Difference:
-        case ValueId::Exclusion:
-        case ValueId::Hue:
-        case ValueId::Saturation:
-        case ValueId::Color:
-        case ValueId::Luminosity:
-          blendMode = web::FromValueId<BlendMode>(args.ConsumeIncludingWhitespace().ValueId());
-          if (!ConsumeComma(args))
-          {
-            return null;
-          }
-          break;
-        default: break;
-      }
-
-      CommaSeparatedList<css::specified::Color>::Container colors;
-      do
-      {
-        auto color = ConsumeColor(args, state);
-        if (!color)
-        {
-          return null;
-        }
-
-        colors.push_back(krys::move(*color));
-      } while (ConsumeComma(args));
-
-      if (!args.IsAtEnd())
-      {
-        return null;
-      }
-
-      return css::specified::Color {
-        css::specified::ColorLayers {.BlendMode = blendMode, .Colors = {krys::move(colors)}}};
-    }
-
     // MARK: - color-mix()
 
     KRYS_NODISCARD Maybe<css::specified::ColorMix::Component>
@@ -908,11 +842,6 @@ namespace krys::web::css::parse_property
         case ValueId::Color:
         {
           color = ConsumeColorFunction(colorRange, state);
-          break;
-        }
-        case ValueId::ColorLayers:
-        {
-          color = ConsumeColorLayersFunction(colorRange, state);
           break;
         }
         case ValueId::ColorMix:

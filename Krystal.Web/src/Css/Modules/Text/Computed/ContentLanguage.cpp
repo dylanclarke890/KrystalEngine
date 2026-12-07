@@ -1,5 +1,5 @@
 ﻿/*
- * Copyright (C) 2024 Apple Inc. All rights reserved.
+ * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,21 +23,20 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#pragma once
+#include "Krystal.Web/Css/Modules/Text/Computed/ContentLanguage.hpp"
 
-#include "Krystal.Colour/Colour.hpp"
-#include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Web/Graphics/GraphicsTypes.hpp"
+#include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/StringOrAuto.hpp"
 
-namespace krys::web::css::specified
+namespace krys::web::style
 {
-  struct ColorLayersResolver
-  {
-    krys::BlendMode BlendMode;
-    List<Colour> Colors;
-  };
+  // MARK: - Conversion
 
-  /// @brief Composites the layers, the first on top.
-  /// @attention `colorLayers` must have at least one colour.
-  KRYS_NODISCARD Colour BlendSourceOver(const ColorLayersResolver &colorLayers) noexcept;
+  css::computed::ContentLanguage SpecifiedConversion<css::computed::ContentLanguage>::operator()(
+    BuilderState &, const css::specified::StringOrAuto &value) noexcept
+  {
+    return krys::SwitchOn(
+      value, [](css::keywords::Auto keyword) -> css::computed::ContentLanguage { return keyword; },
+      [](const CSSOMStringAtom &string) -> css::computed::ContentLanguage { return string; });
+  }
 }

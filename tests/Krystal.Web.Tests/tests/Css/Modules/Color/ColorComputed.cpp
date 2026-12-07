@@ -4,7 +4,6 @@
 #include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorResolutionState.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
-#include "Krystal.Web/Css/Modules/Color/Computed/ColorLayers.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/ColorMix.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/ContrastColor.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/RelativeColor.hpp"
@@ -26,16 +25,9 @@ namespace krys::web::style::tests
 {
   namespace
   {
-    const auto ColorFunctionsEnabled = []
-    {
-      css::ParserContext context {css::ParserMode::HTMLStandard};
-      context.colorLayersEnabled = true;
-      return context;
-    }();
-
     /// @brief Tokenizes `text` and consumes a colour from it; fails the test unless every token was consumed.
     css::specified::Color ParseCSS(utf8_stringview text,
-                                   const css::ParserContext &context = ColorFunctionsEnabled)
+                                   const css::ParserContext &context = css::StrictParserContext())
     {
       css::InputStream input {text};
       css::Tokenizer tokenizer {input};
@@ -179,11 +171,6 @@ namespace krys::web::style::tests
       auto relative = resolution.Convert(u8"rgb(from red b g r)");
       REQUIRE(relative.IsResolvedColor());
       CHECK(Bytes(relative.GetResolvedColor()) == SRGBBlue);
-
-      // Every layer is resolved, so the layers are blended now.
-      auto layers = resolution.Convert(u8"color-layers(rgb(0 0 255 / 0.5), red)");
-      REQUIRE(layers.IsResolvedColor());
-      CHECK(Serialised(layers.GetResolvedColor()) == "rgb(127, 0, 128)");
     }
 
     SECTION("the nesting level is restored")
@@ -309,23 +296,6 @@ namespace krys::web::style::tests
       CHECK(Tokenised(colorFunction) == "color(from currentcolor display-p3 r g b)");
     }
 
-    SECTION("color-layers()")
-    {
-      // A layer depends on currentcolor, so the blend waits until use time.
-      auto layers = resolution.Convert(u8"color-layers(rgb(0 0 255 / 0.5), red)").GetResolvedColor();
-      auto color = resolution.Convert(u8"color-layers(rgb(0 0 255 / 0.5), currentcolor)");
-      CHECK_FALSE(color.IsResolvedColor());
-      CHECK(color.ContainsCurrentColor());
-      CHECK(Serialised(color.ResolveColor(Colour {SRGBRed})) == Serialised(layers));
-      CHECK(Tokenised(color) == "color-layers(rgba(0, 0, 255, 0.5), currentcolor)");
-
-      // The parser doesn't take a blend mode yet.
-      auto multiply = css::computed::Color {
-        css::computed::ColorLayers {.BlendMode = BlendMode::Multiply,
-                                    .Colors = {css::computed::Color {}, css::computed::Color {SRGBRed}}}};
-      CHECK(Tokenised(multiply) == "color-layers(multiply, currentcolor, rgb(255, 0, 0))");
-    }
-
     SECTION("nested")
     {
       auto color = resolution.Convert(u8"color-mix(in srgb, contrast-color(currentcolor), red)");
@@ -340,7 +310,7 @@ namespace krys::web::style::tests
     ColorResolution resolution;
 
     for (auto text : {u8"color-mix(in srgb, currentcolor 25%, blue)", u8"contrast-color(currentcolor)",
-                      u8"rgb(from currentcolor r g b)", u8"color-layers(currentcolor, red)"})
+                      u8"rgb(from currentcolor r g b)"})
     {
       INFO(ToString(CSSOMString(text)));
       auto original = resolution.Convert(text);

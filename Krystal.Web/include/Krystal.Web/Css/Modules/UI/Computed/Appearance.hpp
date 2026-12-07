@@ -48,17 +48,12 @@ namespace krys::web::css::computed
     BaseSelect,
     Checkbox,
     Radio,
-    PushButton,
-    SquareButton,
     Button,
-    DefaultButton,
     Listbox,
     Menulist,
     MenulistButton,
     Meter,
     ProgressBar,
-    SliderHorizontal,
-    SliderVertical,
     SearchField,
     TextArea,
     TextField,
@@ -73,6 +68,8 @@ namespace krys::web::css::computed
     SearchFieldResultsDecoration,
     SearchFieldResultsButton,
     SearchFieldCancelButton,
+    SliderHorizontal,
+    SliderVertical,
     SliderThumbHorizontal,
     SliderThumbVertical,
     Switch,
@@ -92,26 +89,21 @@ namespace krys::web
   {
     switch (e)
     {
-      case css::computed::Appearance::None:             return css::ValueId::None;
-      case css::computed::Appearance::Auto:             return css::ValueId::Auto;
-      case css::computed::Appearance::Base:             return css::ValueId::Base;
-      case css::computed::Appearance::BaseSelect:       return css::ValueId::BaseSelect;
-      case css::computed::Appearance::Checkbox:         return css::ValueId::Checkbox;
-      case css::computed::Appearance::Radio:            return css::ValueId::Radio;
-      case css::computed::Appearance::PushButton:       return css::ValueId::PushButton;
-      case css::computed::Appearance::SquareButton:     return css::ValueId::SquareButton;
-      case css::computed::Appearance::Button:           return css::ValueId::Button;
-      case css::computed::Appearance::DefaultButton:    return css::ValueId::DefaultButton;
-      case css::computed::Appearance::Listbox:          return css::ValueId::Listbox;
-      case css::computed::Appearance::Menulist:         return css::ValueId::Menulist;
-      case css::computed::Appearance::MenulistButton:   return css::ValueId::MenulistButton;
-      case css::computed::Appearance::Meter:            return css::ValueId::Meter;
-      case css::computed::Appearance::ProgressBar:      return css::ValueId::ProgressBar;
-      case css::computed::Appearance::SliderHorizontal: return css::ValueId::SliderHorizontal;
-      case css::computed::Appearance::SliderVertical:   return css::ValueId::SliderVertical;
-      case css::computed::Appearance::SearchField:      return css::ValueId::Searchfield;
-      case css::computed::Appearance::TextField:        return css::ValueId::Textfield;
-      case css::computed::Appearance::TextArea:         return css::ValueId::Textarea;
+      case css::computed::Appearance::None:           return css::ValueId::None;
+      case css::computed::Appearance::Auto:           return css::ValueId::Auto;
+      case css::computed::Appearance::Base:           return css::ValueId::Base;
+      case css::computed::Appearance::BaseSelect:     return css::ValueId::BaseSelect;
+      case css::computed::Appearance::Checkbox:       return css::ValueId::Checkbox;
+      case css::computed::Appearance::Radio:          return css::ValueId::Radio;
+      case css::computed::Appearance::Button:         return css::ValueId::Button;
+      case css::computed::Appearance::Listbox:        return css::ValueId::Listbox;
+      case css::computed::Appearance::Menulist:       return css::ValueId::Menulist;
+      case css::computed::Appearance::MenulistButton: return css::ValueId::MenulistButton;
+      case css::computed::Appearance::Meter:          return css::ValueId::Meter;
+      case css::computed::Appearance::ProgressBar:    return css::ValueId::ProgressBar;
+      case css::computed::Appearance::SearchField:    return css::ValueId::Searchfield;
+      case css::computed::Appearance::TextField:      return css::ValueId::Textfield;
+      case css::computed::Appearance::TextArea:       return css::ValueId::Textarea;
       case css::computed::Appearance::ColorWell:
       case css::computed::Appearance::ColorWellSwatch:
       case css::computed::Appearance::ColorWellSwatchOverlay:
@@ -122,6 +114,8 @@ namespace krys::web
       case css::computed::Appearance::SearchFieldResultsDecoration:
       case css::computed::Appearance::SearchFieldResultsButton:
       case css::computed::Appearance::SearchFieldCancelButton:
+      case css::computed::Appearance::SliderHorizontal:
+      case css::computed::Appearance::SliderVertical:
       case css::computed::Appearance::SliderThumbHorizontal:
       case css::computed::Appearance::SliderThumbVertical:
       case css::computed::Appearance::Switch:

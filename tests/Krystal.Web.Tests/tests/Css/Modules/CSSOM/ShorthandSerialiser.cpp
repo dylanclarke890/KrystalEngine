@@ -219,6 +219,8 @@ namespace krys::web::css::tests
   TEST_CASE("SerialiseShorthandValue: keywords", "[CSS][Properties][ShorthandSerialiser]")
   {
     CheckShorthands({
+      {u8"glyph-orientation-vertical: 90", PropertyId::GlyphOrientationVertical, "90deg"},
+      {u8"text-orientation: mixed", PropertyId::GlyphOrientationVertical, "auto"},
       {u8"page-break-after: always", PropertyId::PageBreakAfter, "always"},
       {u8"page-break-after: left", PropertyId::PageBreakAfter, "left"},
       {u8"break-after: column", PropertyId::PageBreakAfter, ""},

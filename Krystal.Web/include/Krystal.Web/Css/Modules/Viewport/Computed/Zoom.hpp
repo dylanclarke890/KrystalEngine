@@ -28,8 +28,7 @@
 
 namespace krys::web::css::computed
 {
-  // <'zoom'> = <number [0,∞]> | <percentage [0,∞]> | normal
-  // NOTE: `normal` is non-standard and gets resolved to `1` at style building time.
+  // <'zoom'> = <number [0,∞]> | <percentage [0,∞]>
   // https://drafts.csswg.org/css-viewport/#propdef-zoom
   struct Zoom
   {

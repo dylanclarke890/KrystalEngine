@@ -141,18 +141,6 @@ namespace krys::web
       return paintStyle;
     }
 
-    if (lineStyle.InsideDefaultButton())
-    {
-      if (renderer.GetDocument().IsFocusedAndActive())
-      {
-        auto options = renderer.GetDocument().GetSettings().UseSystemAppearance
-                         ? style::ColorOption::UseSystemAppearance
-                         : style::ColorOptions {};
-        paintStyle.FillColor = RenderTheme::Singleton().DefaultButtonTextColor(options);
-        return paintStyle;
-      }
-    }
-
     if (lineStyle.InsideSubmitButton())
     {
       paintStyle.FillColor = RenderTheme::Singleton().SubmitButtonTextColor(renderer);

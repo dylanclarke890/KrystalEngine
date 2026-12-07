@@ -42,7 +42,6 @@ namespace krys::web::css::specified
 {
   // The following color kinds are forward declared and stored in UniquePtrs to
   // avoid unnecessarily growing the size of Color for the uncommon cases.
-  struct ColorLayers;
   struct ColorMix;
   struct ContrastColor;
   struct LightDarkColor;
@@ -66,9 +65,8 @@ namespace krys::web::css::specified
     // FIXME: Replace Variant with a generic CompactPointerVariant type.
     using ColorKind = Variant<
       // EmptyToken is a special value used by Markable to represent empty state.
-      EmptyToken, ResolvedColor, KeywordColor, HexColor, UniquePtr<ColorLayers>, UniquePtr<ColorMix>,
-      UniquePtr<ContrastColor>, UniquePtr<LightDarkColor>,
-      UniquePtr<AbsoluteColor<RGBFunctionLegacy<Number<>>>>,
+      EmptyToken, ResolvedColor, KeywordColor, HexColor, UniquePtr<ColorMix>, UniquePtr<ContrastColor>,
+      UniquePtr<LightDarkColor>, UniquePtr<AbsoluteColor<RGBFunctionLegacy<Number<>>>>,
       UniquePtr<AbsoluteColor<RGBFunctionLegacy<Percentage<>>>>,
       UniquePtr<AbsoluteColor<RGBFunctionModernAbsolute>>, UniquePtr<AbsoluteColor<HSLFunctionLegacy>>,
       UniquePtr<AbsoluteColor<HSLFunctionModern>>, UniquePtr<AbsoluteColor<HWBFunction>>,
@@ -111,8 +109,6 @@ namespace krys::web::css::specified
     explicit Color(KeywordColor &&color) noexcept;
 
     explicit Color(HexColor &&color) noexcept;
-
-    explicit Color(ColorLayers &&color) noexcept;
 
     explicit Color(ColorMix &&color) noexcept;
 

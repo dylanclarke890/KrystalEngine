@@ -111,10 +111,7 @@ namespace krys::web::css::tests
 
     CHECK(consume(u8"90deg", ParserMode::HTMLStandard, PropertyId::Width));
     CHECK_FALSE(consume(u8"0", ParserMode::HTMLStandard, PropertyId::Width));
-    CHECK_FALSE(consume(u8"90", ParserMode::HTMLStandard, PropertyId::GlyphOrientationVertical));
     CHECK_FALSE(consume(u8"90", ParserMode::HTMLQuirks, PropertyId::Width));
-    CHECK(consume(u8"90", ParserMode::HTMLQuirks, PropertyId::GlyphOrientationVertical));
-    CHECK(consume(u8"90", ParserMode::HTMLQuirks, PropertyId::GlyphOrientationHorizontal));
     CHECK(consume(u8"90", ParserMode::SVGAttribute, PropertyId::Width));
   }
 

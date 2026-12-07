@@ -44,6 +44,7 @@
 #include "Krystal.Web/Css/Modules/Fonts/Computed/FontWeight.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/Computed/FontWidth.hpp"
 #include "Krystal.Web/Css/Modules/Grid/GridTrackSizingDirection.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/ContentLanguage.hpp"
 #include "Krystal.Web/Css/Modules/Text/Computed/TextAlign.hpp"
 #include "Krystal.Web/Css/Modules/Text/Computed/TextAutospace.hpp"
 #include "Krystal.Web/Css/Modules/Text/Computed/TextSpacingTrim.hpp"
@@ -69,17 +70,10 @@
 #include "Krystal.Web/Rendering/Style/StyleSurroundData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleTransformData.hpp"
 #include "Krystal.Web/Rendering/Style/SVGRenderStyle.hpp"
-#include "Krystal.Web/Style/Values/NonStandard/WebKitLocale.hpp"
 #include "Krystal.Web/Text/UnicodeBidi.hpp"
 
 namespace krys::web::style
 {
-  constexpr css::computed::SVGGlyphOrientationHorizontal
-    ComputedStyleProperties::InitialGlyphOrientationHorizontal() noexcept
-  {
-    return css::computed::SVGGlyphOrientationHorizontal::Degrees0;
-  }
-
   inline Colour ComputedStyleProperties::InitialColor() noexcept
   {
     return Colour::black;
@@ -113,12 +107,6 @@ namespace krys::web::style
   constexpr css::computed::LineWidth ComputedStyleProperties::InitialOutlineWidth() noexcept
   {
     return css::computed::LineWidth {3.0f};
-  }
-
-  constexpr WebkitLineBoxContain ComputedStyleProperties::InitialLineBoxContain() noexcept
-  {
-    return {WebkitLineBoxContainValue::Block, WebkitLineBoxContainValue::Inline,
-            WebkitLineBoxContainValue::Replaced};
   }
 
   constexpr css::computed::TextEmphasisPosition

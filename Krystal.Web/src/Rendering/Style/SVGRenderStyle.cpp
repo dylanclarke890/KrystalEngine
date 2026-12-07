@@ -93,10 +93,6 @@ namespace krys::web
       static_cast<unsigned>(style::ComputedStyle::InitialColorInterpolation());
     InheritedFlags.ColorInterpolationFilters =
       static_cast<unsigned>(style::ComputedStyle::InitialColorInterpolationFilters());
-    InheritedFlags.GlyphOrientationHorizontal =
-      static_cast<unsigned>(style::ComputedStyle::InitialGlyphOrientationHorizontal());
-    InheritedFlags.GlyphOrientationVertical =
-      static_cast<unsigned>(style::ComputedStyle::InitialGlyphOrientationVertical());
 
     NonInheritedFlags.AlignmentBaseline =
       static_cast<unsigned>(style::ComputedStyle::InitialAlignmentBaseline());

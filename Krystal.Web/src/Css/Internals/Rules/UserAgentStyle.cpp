@@ -217,7 +217,7 @@ namespace krys::web::style
         AddToDefaultStyle(*PopoverStyleSheet);
       }
 
-      // Vertical form controls are off by default (the VerticalFormControlsEnabled setting).
+      // FIXME: Support vertical writing modes in the other form controls; only sliders have them.
       if (IsFormControlMeterOrProgress(element))
       {
         if (!HorizontalFormControlsStyleSheet)

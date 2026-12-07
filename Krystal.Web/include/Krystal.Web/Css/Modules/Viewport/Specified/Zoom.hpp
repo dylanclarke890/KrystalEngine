@@ -12,9 +12,9 @@
 
 namespace krys::web::css::specified
 {
-  // <'zoom'> = normal | <percentage [0,∞]> | <number [0,∞]>
+  // <'zoom'> = <percentage [0,∞]> | <number [0,∞]>
   // https://drafts.csswg.org/css-viewport/#propdef-zoom
-  using Zoom = NumericVariant<keywords::Normal, Percentage<NonNegative, float>, Number<NonNegative, float>>;
+  using Zoom = NumericVariant<Percentage<NonNegative, float>, Number<NonNegative, float>>;
 }
 
 namespace krys::web::css

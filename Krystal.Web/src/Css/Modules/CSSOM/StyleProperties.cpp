@@ -29,14 +29,15 @@ namespace krys::web::css
       {
         // Legacy shorthands are for parsing only.
         // https://drafts.csswg.org/css-cascade-5/#legacy-shorthand
+        case PropertyId::GlyphOrientationVertical:
         case PropertyId::PageBreakAfter:
         case PropertyId::PageBreakBefore:
-        case PropertyId::PageBreakInside:    return false;
+        case PropertyId::PageBreakInside:          return false;
 
         // text-decoration-skip-ink, its only longhand, is better supported on its own.
-        case PropertyId::TextDecorationSkip: return false;
+        case PropertyId::TextDecorationSkip:       return false;
 
-        default:                             return true;
+        default:                                   return true;
       }
     }
 

@@ -128,7 +128,6 @@
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 #include "Krystal.Web/Text/TextSpacing.hpp"
@@ -153,52 +152,16 @@ namespace krys::web
     return css::ValueId::Invalid;
   }
 
-  KRYS_NODISCARD constexpr css::ValueId ToValueIdForWebkitMaskComposite(CompositeOperator e) noexcept
-  {
-    switch (e)
-    {
-      case CompositeOperator::Clear:           return css::ValueId::Clear;
-      case CompositeOperator::Copy:            return css::ValueId::Copy;
-      case CompositeOperator::SourceOver:      return css::ValueId::SourceOver;
-      case CompositeOperator::SourceIn:        return css::ValueId::SourceIn;
-      case CompositeOperator::SourceOut:       return css::ValueId::SourceOut;
-      case CompositeOperator::SourceAtop:      return css::ValueId::SourceAtop;
-      case CompositeOperator::DestinationOver: return css::ValueId::DestinationOver;
-      case CompositeOperator::DestinationIn:   return css::ValueId::DestinationIn;
-      case CompositeOperator::DestinationOut:  return css::ValueId::DestinationOut;
-      case CompositeOperator::DestinationAtop: return css::ValueId::DestinationAtop;
-      case CompositeOperator::Xor:             return css::ValueId::Xor;
-      case CompositeOperator::PlusDarker:      return css::ValueId::PlusDarker;
-      case CompositeOperator::PlusLighter:     return css::ValueId::PlusLighter;
-      case CompositeOperator::Difference:      break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
   template <>
   KRYS_NODISCARD constexpr CompositeOperator FromValueId(css::ValueId valueID) noexcept
   {
     switch (valueID)
     {
-      case css::ValueId::Clear:           return CompositeOperator::Clear;
-      case css::ValueId::Copy:            return CompositeOperator::Copy;
-      case css::ValueId::SourceOver:
-      case css::ValueId::Add:             return CompositeOperator::SourceOver;
-      case css::ValueId::SourceIn:
-      case css::ValueId::Intersect:       return CompositeOperator::SourceIn;
-      case css::ValueId::SourceOut:
-      case css::ValueId::Subtract:        return CompositeOperator::SourceOut;
-      case css::ValueId::SourceAtop:      return CompositeOperator::SourceAtop;
-      case css::ValueId::DestinationOver: return CompositeOperator::DestinationOver;
-      case css::ValueId::DestinationIn:   return CompositeOperator::DestinationIn;
-      case css::ValueId::DestinationOut:  return CompositeOperator::DestinationOut;
-      case css::ValueId::DestinationAtop: return CompositeOperator::DestinationAtop;
-      case css::ValueId::Xor:
-      case css::ValueId::Exclude:         return CompositeOperator::Xor;
-      case css::ValueId::PlusDarker:      return CompositeOperator::PlusDarker;
-      case css::ValueId::PlusLighter:     return CompositeOperator::PlusLighter;
-      default:                            break;
+      case css::ValueId::Add:       return CompositeOperator::SourceOver;
+      case css::ValueId::Intersect: return CompositeOperator::SourceIn;
+      case css::ValueId::Subtract:  return CompositeOperator::SourceOut;
+      case css::ValueId::Exclude:   return CompositeOperator::Xor;
+      default:                      break;
     }
     krys_debug_assert_msg(false, "Unexpected value");
     return CompositeOperator::Clear;
@@ -947,13 +910,6 @@ namespace krys::web
 
 #define KRYS_MAPPING_TYPE css::computed::TextUnderlinePositionValue
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(FromFont) CASE(Under) CASE(Left) CASE(Right)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE style::WebkitLineBoxContainValue
-#define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
-  CASE(Block) CASE(Inline) CASE(Font) CASE(Glyphs) CASE(Replaced) CASE(InlineBox) CASE(InitialLetter)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH

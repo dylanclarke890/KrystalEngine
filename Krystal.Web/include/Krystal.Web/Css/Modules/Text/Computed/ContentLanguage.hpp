@@ -29,21 +29,21 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/StringOrAuto.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
-  // <'-webkit-locale'> = auto | <string>
-  // NOTE: There is no standard associated with this property.
-  struct WebkitLocale
+  /// @brief The language of an element's content, from its `lang` attribute; `auto` if it isn't known.
+  // https://drafts.csswg.org/css-text-3/#content-language
+  struct ContentLanguage
   {
-    WebkitLocale(css::keywords::Auto) noexcept : _platform {null}
+    ContentLanguage(css::keywords::Auto) noexcept : _platform {null}
     {
     }
 
-    WebkitLocale(const CSSOMStringAtom &value) noexcept : _platform {value}
+    ContentLanguage(const CSSOMStringAtom &value) noexcept : _platform {value}
     {
     }
 
-    WebkitLocale(CSSOMStringAtom &&value) noexcept : _platform {krys::move(value)}
+    ContentLanguage(CSSOMStringAtom &&value) noexcept : _platform {krys::move(value)}
     {
     }
 
@@ -77,30 +77,35 @@ namespace krys::web::style
       return visitor(css::CustomIdentifier {_platform});
     }
 
-    KRYS_NODISCARD bool operator==(const WebkitLocale &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const ContentLanguage &) const noexcept = default;
 
   private:
     CSSOMStringAtom _platform;
   };
+}
 
+namespace krys::web::style
+{
   // MARK: - Conversion
 
   template <>
-  struct SpecifiedConversion<WebkitLocale>
+  struct SpecifiedConversion<css::computed::ContentLanguage>
   {
-    KRYS_NODISCARD WebkitLocale operator()(BuilderState &, const css::specified::StringOrAuto &) noexcept;
+    KRYS_NODISCARD css::computed::ContentLanguage operator()(BuilderState &,
+                                                             const css::specified::StringOrAuto &) noexcept;
   };
 
   // MARK: - Platform
 
   template <>
-  struct ToPlatform<WebkitLocale>
+  struct ToPlatform<css::computed::ContentLanguage>
   {
-    const CSSOMStringAtom &operator()(const WebkitLocale &value KRYS_LIFETIME_BOUND) noexcept
+    const CSSOMStringAtom &operator()(const css::computed::ContentLanguage &value
+                                      KRYS_LIFETIME_BOUND) noexcept
     {
       return value.GetPlatform();
     }
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::WebkitLocale)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ContentLanguage)

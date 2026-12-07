@@ -339,7 +339,7 @@ namespace krys::web::style
     SetFontDescription(krys::move(description));
   }
 
-  inline void ComputedStyleProperties::SetLocale(WebkitLocale value) noexcept
+  inline void ComputedStyleProperties::SetLocale(css::computed::ContentLanguage value) noexcept
   {
     auto description = GetFontDescription();
     description.Locale = FontLocale {value.TakePlatform()};

@@ -27,7 +27,7 @@ namespace krys::web::css::tests
     CHECK(ToNarrow(InitialValueTextForLonghand(PropertyId::StrokeWidth)) == "1px");
     CHECK(ToNarrow(InitialValueTextForLonghand(PropertyId::TransitionDuration)) == "0s");
     CHECK(ToNarrow(InitialValueTextForLonghand(PropertyId::TabSize)) == "8");
-    CHECK(ToNarrow(InitialValueTextForLonghand(PropertyId::GlyphOrientationHorizontal)) == "0deg");
+    CHECK(ToNarrow(InitialValueTextForLonghand(PropertyId::BaselineShift)) == "0px");
   }
 
   TEST_CASE("InitialValueIdForLonghand", "[CSS][Properties][PropertyInitialValues]")

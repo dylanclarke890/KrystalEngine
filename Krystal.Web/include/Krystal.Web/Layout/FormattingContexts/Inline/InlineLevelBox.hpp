@@ -38,8 +38,8 @@
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineRect.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBox.hpp"
 #include "Krystal.Web/Layout/LayoutUnits.hpp"
+#include "Krystal.Web/Rendering/Style/LineBoxSizing.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp"
 
 namespace krys::web::layout
 {
@@ -130,7 +130,7 @@ namespace krys::web::layout
       css::computed::TextBoxEdge TextBoxEdge;
       css::computed::LineFitEdge LineFitEdge;
       style::ZoomFactor ZoomFactor {1.0f, 1.0f};
-      style::WebkitLineBoxContain LineBoxContain;
+      web::LineBoxSizing LineBoxSizing;
       InlineLayoutUnit PrimaryFontSize {0};
       VerticalAlignment VerticalAlignmentValue;
     };

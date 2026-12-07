@@ -33,7 +33,6 @@
 namespace krys::web::css::specified
 {
   struct InitialLetter;
-  struct LineBoxContain;
   struct LineFitEdge;
   struct TextBoxEdge;
 }
@@ -80,8 +79,4 @@ namespace krys::web::css::parse_property
 
 namespace krys::web::css::parse_property
 {
-  // <'-internal-line-box-contain'> = none | [ block || inline || font || glyphs || replaced || inline-box ||
-  //                                   initial-letter ]
-  KRYS_NODISCARD Maybe<css::specified::LineBoxContain>
-    ConsumeLineBoxContain(TokenRange &tokens, PropertyParserState &state) noexcept;
 }

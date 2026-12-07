@@ -168,8 +168,6 @@ namespace krys::web::style
 
     // All text related properties influence layout.
     if (a.InheritedFlags.TextAnchor != b.InheritedFlags.TextAnchor
-        || a.InheritedFlags.GlyphOrientationHorizontal != b.InheritedFlags.GlyphOrientationHorizontal
-        || a.InheritedFlags.GlyphOrientationVertical != b.InheritedFlags.GlyphOrientationVertical
         || a.NonInheritedFlags.AlignmentBaseline != b.NonInheritedFlags.AlignmentBaseline
         || a.NonInheritedFlags.DominantBaseline != b.NonInheritedFlags.DominantBaseline)
     {
@@ -443,7 +441,7 @@ namespace krys::web::style
         || a.RubyPosition != b.RubyPosition || a.RubyAlign != b.RubyAlign || a.RubyOverhang != b.RubyOverhang
         || a.TextCombine != b.TextCombine || a.TextEmphasisStyle != b.TextEmphasisStyle
         || a.TextEmphasisPosition != b.TextEmphasisPosition || a.TabSize != b.TabSize
-        || a.LineBoxContain != b.LineBoxContain || a.ImageOrientation != b.ImageOrientation
+        || a.LineBoxSizing != b.LineBoxSizing || a.ImageOrientation != b.ImageOrientation
         || a.HangingPunctuation != b.HangingPunctuation || a.UsedContentVisibility != b.UsedContentVisibility
         || a.ListStyleType != b.ListStyleType || a.ListStyleImage != b.ListStyleImage
         || a.BlockEllipsis != b.BlockEllipsis)
@@ -1022,8 +1020,7 @@ namespace krys::web::style
     return a.EffectiveInert != b.EffectiveInert || a.UserModify != b.UserModify
            || a.UserSelect != b.UserSelect || a.ImageRendering != b.ImageRendering
            || a.AccentColor != b.AccentColor || a.ScrollbarColor != b.ScrollbarColor
-           || a.InsideDefaultButton != b.InsideDefaultButton || a.InsideSubmitButton != b.InsideSubmitButton
-           || a.ColorScheme != b.ColorScheme;
+           || a.InsideSubmitButton != b.InsideSubmitButton || a.ColorScheme != b.ColorScheme;
   }
 
   static bool ChangedCustomPaintWatchedProperty(const RenderStyle &a, const StyleRareNonInheritedData &aData,

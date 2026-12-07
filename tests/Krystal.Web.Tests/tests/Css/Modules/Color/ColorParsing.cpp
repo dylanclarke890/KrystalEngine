@@ -355,26 +355,10 @@ namespace krys::web::css::tests
       CHECK_FALSE(Parse(u8"light-dark(red blue)"));
     }
 
-    SECTION("contrast-color(), and color-layers() behind its setting")
+    SECTION("contrast-color()")
     {
-      CHECK_FALSE(Parse(u8"color-layers(red, blue)"));
-
-      auto enabled = ParseOptions {};
-      enabled.Context.colorLayersEnabled = true;
-      CHECK(SerialisedColor(u8"contrast-color(red)", enabled) == "contrast-color(red)");
-      CHECK(SerialisedColor(u8"color-layers(red, blue)", enabled) == "color-layers(red, blue)");
-      CHECK_FALSE(Parse(u8"contrast-color(red, blue)", enabled));
-      CHECK_FALSE(Parse(u8"color-layers(red blue)", enabled));
-      CHECK(SerialisedColor(u8"color-layers(multiply, red, blue)", enabled)
-            == "color-layers(multiply, red, blue)");
-      CHECK(SerialisedColor(u8"color-layers(HUE, red)", enabled) == "color-layers(hue, red)");
-      CHECK(SerialisedColor(u8"color-layers(color, red)", enabled) == "color-layers(color, red)");
-      CHECK(SerialisedColor(u8"color-layers(normal, red)", enabled) == "color-layers(red)");
-      CHECK_FALSE(Parse(u8"color-layers(multiply)", enabled));
-      CHECK_FALSE(Parse(u8"color-layers(multiply red)", enabled));
-      CHECK_FALSE(Parse(u8"color-layers(red, multiply)", enabled));
-      CHECK_FALSE(Parse(u8"color-layers(plus-lighter, red)", enabled));
-      CHECK_FALSE(Parse(u8"color-layers(plus-darker, red)", enabled));
+      CHECK(SerialisedColor(u8"contrast-color(red)") == "contrast-color(red)");
+      CHECK_FALSE(Parse(u8"contrast-color(red, blue)"));
     }
 
     SECTION("A failed function doesn't consume anything")

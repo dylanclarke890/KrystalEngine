@@ -1,5 +1,6 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/ContentLanguage.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationLine.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationThickness.hpp"
 #include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextEmphasisPosition.hpp"
@@ -11,8 +12,6 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp"
-#include "Krystal.Web/Style/Values/NonStandard/WebKitLocale.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
 #include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
@@ -138,17 +137,13 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(BuilderFixture, "Style non-standard values", "[Style][Values][NonStandard]")
+  TEST_CASE_METHOD(BuilderFixture, "Style content language", "[Style][Values][Text]")
   {
-    CHECK(Convert<WebkitLocale, PropertyId::InternalLocale>(u8"auto").IsAuto());
-    auto locale = Convert<WebkitLocale, PropertyId::InternalLocale>(u8"\"en-GB\"");
+    CHECK(Convert<css::computed::ContentLanguage, PropertyId::InternalLocale>(u8"auto").IsAuto());
+    auto locale = Convert<css::computed::ContentLanguage, PropertyId::InternalLocale>(u8"\"en-GB\"");
     CHECK_FALSE(locale.IsAuto());
     CHECK(ConvertToPlatform(locale) == u8"en-GB");
     // Serialised as a custom ident, although it parses as a string.
     CHECK(Serialised(locale) == "en-GB");
-
-    CHECK(Convert<WebkitLineBoxContain, PropertyId::InternalLineBoxContain>(u8"none").IsNone());
-    CHECK(Serialised(Convert<WebkitLineBoxContain, PropertyId::InternalLineBoxContain>(u8"block inline"))
-          == "block inline");
   }
 }

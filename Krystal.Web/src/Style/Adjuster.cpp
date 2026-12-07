@@ -44,7 +44,9 @@
 #include "Krystal.Web/Html/Elements/HTMLTextAreaElement.hpp"
 #include "Krystal.Web/Html/Window.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLElement.hpp"
+#include "Krystal.Web/MathML/Elements/MathMLMathElement.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
+#include "Krystal.Web/Rendering/Style/LineBoxSizing.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+ContainmentInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
@@ -449,6 +451,11 @@ namespace krys::web::style
 
   void Adjuster::AdjustInternal(RenderStyle &style) const noexcept
   {
+    if (_element && Is<MathMLMathElement>(*_element))
+    {
+      style.SetLineBoxSizing(LineBoxSizing::Math);
+    }
+
     if (style.Display() == css::computed::Display::Contents)
     {
       AdjustDisplayContentsStyle(style);

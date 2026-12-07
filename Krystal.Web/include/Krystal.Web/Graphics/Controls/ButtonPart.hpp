@@ -41,9 +41,7 @@ namespace krys::web
   private:
     explicit ButtonPart(krys::web::css::computed::Appearance type) noexcept : ControlPart(type)
     {
-      krys_debug_assert(
-        type == krys::web::css::computed::Appearance::PushButton || type == krys::web::css::computed::Appearance::SquareButton
-        || type == krys::web::css::computed::Appearance::Button || type == krys::web::css::computed::Appearance::DefaultButton);
+      krys_debug_assert(type == krys::web::css::computed::Appearance::Button);
     }
 
     KRYS_NODISCARD UniquePtr<PlatformControl> CreatePlatformControl() noexcept final
@@ -56,9 +54,6 @@ namespace krys::web
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::ButtonPart)
   KRYS_NODISCARD static bool IsType(const krys::web::ControlPart &part) noexcept
   {
-    return part.GetType() == krys::web::css::computed::Appearance::PushButton
-           || part.GetType() == krys::web::css::computed::Appearance::SquareButton
-           || part.GetType() == krys::web::css::computed::Appearance::Button
-           || part.GetType() == krys::web::css::computed::Appearance::DefaultButton;
+    return part.GetType() == krys::web::css::computed::Appearance::Button;
   }
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_END()

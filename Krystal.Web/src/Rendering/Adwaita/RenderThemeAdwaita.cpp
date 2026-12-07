@@ -57,18 +57,15 @@ namespace krys::web
       case css::computed::Appearance::Button:
       case css::computed::Appearance::Checkbox:
       case css::computed::Appearance::ColorWell:
-      case css::computed::Appearance::DefaultButton:
       case css::computed::Appearance::InnerSpinButton:
       case css::computed::Appearance::Menulist:
       case css::computed::Appearance::ProgressBar:
-      case css::computed::Appearance::PushButton:
       case css::computed::Appearance::Radio:
       case css::computed::Appearance::SearchField:
       case css::computed::Appearance::SliderThumbHorizontal:
       case css::computed::Appearance::SliderThumbVertical:
       case css::computed::Appearance::SliderHorizontal:
-      case css::computed::Appearance::SliderVertical:
-      case css::computed::Appearance::SquareButton:          return true;
+      case css::computed::Appearance::SliderVertical:        return true;
       default:                                               break;
     }
     return false;
@@ -95,7 +92,6 @@ namespace krys::web
   {
     switch (style.UsedAppearance())
     {
-      case css::computed::Appearance::PushButton:
       case css::computed::Appearance::Button:
       case css::computed::Appearance::TextField:
       case css::computed::Appearance::TextArea:
@@ -435,11 +431,8 @@ namespace krys::web
   {
     switch (appearance)
     {
-      case css::computed::Appearance::PushButton:
-      case css::computed::Appearance::DefaultButton:
-      case css::computed::Appearance::Button:
-      case css::computed::Appearance::SquareButton:  return zoomedBox;
-      default:                                       break;
+      case css::computed::Appearance::Button: return zoomedBox;
+      default:                                break;
     }
 
     return RenderTheme::ControlBorder(appearance, font, zoomedBox, zoomFactor, element);

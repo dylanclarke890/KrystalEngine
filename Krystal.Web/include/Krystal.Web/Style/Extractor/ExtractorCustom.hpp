@@ -138,6 +138,7 @@ namespace krys::web::style
     KRYS_DECLARE_EXTRACTOR_CUSTOM(MaskBorderShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(MaskPositionShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(OffsetShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(GlyphOrientationVerticalShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(PageBreakAfterShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(PageBreakBeforeShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(PageBreakInsideShorthand);
@@ -2225,6 +2226,17 @@ namespace krys::web::style
   KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED_SHORTHAND(WhiteSpace)
 
 #undef KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED_SHORTHAND
+
+  inline void ExtractorCustom::ExtractGlyphOrientationVerticalShorthandSerialisation(
+    ExtractorState &state, StringBuilder &builder, const css::SerialisationContext &) noexcept
+  {
+    switch (state.Style.GetWritingMode().ComputedTextOrientation())
+    {
+      case TextOrientation::Mixed:    builder.Append(u8"auto"); return;
+      case TextOrientation::Upright:  builder.Append(u8"0deg"); return;
+      case TextOrientation::Sideways: builder.Append(u8"90deg"); return;
+    }
+  }
 
 #define KRYS_DEFINE_EXTRACTOR_CUSTOM_PAGE_BREAK_SHORTHAND(name, getter)                                      \
   inline void ExtractorCustom::Extract##name##ShorthandSerialisation(                                        \

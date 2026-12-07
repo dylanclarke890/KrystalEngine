@@ -16,8 +16,7 @@ namespace krys::web::css::tests
       CHECK(context.Charset.empty());
       CHECK_FALSE(context.EnclosingRuleType);
       CHECK_FALSE(context.IsHTMLDocument);
-      CHECK_FALSE(context.springTimingFunctionEnabled);
-      CHECK_FALSE(context.thumbAndTrackPseudoElementsEnabled);
+      CHECK_FALSE(context.cssInternalAutoBaseParsingEnabled);
       CHECK(context.PropertySettings == PropertySettings {});
     }
 
@@ -31,9 +30,7 @@ namespace krys::web::css::tests
     SECTION("UA sheets enable the features they rely on")
     {
       ParserContext context {ParserMode::UASheet};
-      CHECK(context.thumbAndTrackPseudoElementsEnabled);
       CHECK(context.cssInternalAutoBaseParsingEnabled);
-      CHECK_FALSE(context.springTimingFunctionEnabled);
     }
   }
 
@@ -76,7 +73,7 @@ namespace krys::web::css::tests
 
     SECTION("Settings")
     {
-      b.springTimingFunctionEnabled = true;
+      b.cssInternalAutoBaseParsingEnabled = true;
       CHECK(a != b);
       CHECK(a.Hash() != b.Hash());
     }

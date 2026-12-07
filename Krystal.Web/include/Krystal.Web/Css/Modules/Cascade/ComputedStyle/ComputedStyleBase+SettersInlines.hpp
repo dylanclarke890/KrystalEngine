@@ -202,9 +202,9 @@ namespace krys::web::style
     KRYS_SET(_rareInheritedData, AutoRevealsWhenFound, true);
   }
 
-  inline void ComputedStyleBase::SetInsideDefaultButton(bool value) noexcept
+  inline void ComputedStyleBase::SetLineBoxSizing(web::LineBoxSizing value) noexcept
   {
-    KRYS_SET(_rareInheritedData, InsideDefaultButton, value);
+    KRYS_SET(_rareInheritedData, LineBoxSizing, static_cast<unsigned>(value));
   }
 
   inline void ComputedStyleBase::SetInsideSubmitButton(bool value) noexcept

@@ -1213,16 +1213,17 @@ namespace krys::web::layout
 
     auto &overflowingInlineItem = runs[overflowingRunIndex].Item;
     // In some cases we just can't break before certain overflowing runs due to content specific CSS rules,
-    // e.g. line-break: after-white-space. This is in addition to having soft wrap opportunties only after the
-    // whitespace. This is about not breaking at all before the whitespace content e.g. <div
-    // style="line-break: after-white-space; word-wrap: break-word">before<span style="white-space: pre">
+    // e.g. line-break: -internal-after-white-space. This is in addition to having soft wrap opportunties only
+    // after the whitespace. This is about not breaking at all before the whitespace content e.g. <div
+    // style="line-break: -internal-after-white-space; word-wrap: break-word">before<span style="white-space:
+    // pre">
     // </span>after</div> "before" content is not breakable sine it is _before_ the overflowing whitespace
     // content.
     auto isBreakingAllowedBeforeOverflowingRun = [&]
     {
       auto *textItem = DynamicDowncast<InlineTextItem>(overflowingInlineItem);
       return !textItem || !textItem->IsWhitespace()
-             || textItem->Style().LineBreak() != css::computed::LineBreak::AfterWhiteSpace;
+             || textItem->Style().LineBreak() != css::computed::LineBreak::InternalAfterWhiteSpace;
     }();
     if (isBreakingAllowedBeforeOverflowingRun)
     {

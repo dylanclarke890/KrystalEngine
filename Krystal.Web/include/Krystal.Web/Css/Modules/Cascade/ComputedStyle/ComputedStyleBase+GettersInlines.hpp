@@ -43,6 +43,7 @@
 #include "Krystal.Web/Css/Modules/Fonts/Computed/FontWidth.hpp"
 #include "Krystal.Web/Css/Modules/Grid/GridTrackSizingDirection.hpp"
 #include "Krystal.Web/Css/Modules/Masking/Computed/MaskBorder.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/ContentLanguage.hpp"
 #include "Krystal.Web/Css/Modules/Text/Computed/TextAlign.hpp"
 #include "Krystal.Web/Css/Modules/Text/Computed/TextAutospace.hpp"
 #include "Krystal.Web/Css/Modules/Text/Computed/TextSpacingTrim.hpp"
@@ -66,7 +67,6 @@
 #include "Krystal.Web/Rendering/Style/StyleRareNonInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleSurroundData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleTransformData.hpp"
-#include "Krystal.Web/Style/Values/NonStandard/WebKitLocale.hpp"
 
 namespace krys::web::style
 {
@@ -141,9 +141,9 @@ namespace krys::web::style
     return _rareInheritedData->EffectivelyTransparent;
   }
 
-  inline bool ComputedStyleBase::InsideDefaultButton() const noexcept
+  inline web::LineBoxSizing ComputedStyleBase::LineBoxSizing() const noexcept
   {
-    return _rareInheritedData->InsideDefaultButton;
+    return static_cast<web::LineBoxSizing>(_rareInheritedData->LineBoxSizing);
   }
 
   inline bool ComputedStyleBase::InsideSubmitButton() const noexcept
@@ -319,7 +319,7 @@ namespace krys::web::style
     return _inheritedData->FontData->FontCascade;
   }
 
-  inline WebkitLocale ComputedStyleBase::ComputedLocale() const noexcept
+  inline css::computed::ContentLanguage ComputedStyleBase::ComputedLocale() const noexcept
   {
     return GetFontDescription().Locale.Computed();
   }

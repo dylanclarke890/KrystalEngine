@@ -58,9 +58,8 @@ layer at (0,0) size 800x66
 
   TEST_CASE("RenderSlider: vertical sliders", "[Rendering][RenderSlider]")
   {
-    // `appearance: slider-vertical` lays the track out vertically, the default track length tall, with the
-    // minimum at the bottom.
-    ResolverFixture fixture {AhemDocument(u8"input{margin:0;appearance:slider-vertical;width:20px}",
+    // A vertical writing mode lays the track out vertically, and `rtl` puts the minimum at the bottom.
+    ResolverFixture fixture {AhemDocument(u8"input{margin:0;writing-mode:vertical-lr;direction:rtl}",
                                           u8"<input type=range id=range value=100>")};
     auto &input = Downcast<HTMLInputElement>(fixture.ById(u8"range"));
     CHECK(input.Renderer()->Style().UsedAppearance() == css::computed::Appearance::SliderVertical);

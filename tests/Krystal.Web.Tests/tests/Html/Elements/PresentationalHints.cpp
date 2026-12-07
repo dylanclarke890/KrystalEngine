@@ -59,9 +59,10 @@ namespace krys::web::html::tests
     CHECK(Hints(u8"<span id=e draggable=true></span>") == "-internal-user-drag: element;");
     CHECK(Hints(u8"<span id=e draggable=false></span>") == "-internal-user-drag: none;");
     CHECK(Hints(u8"<span id=e contenteditable></span>")
-          == "overflow-wrap: break-word; line-break: after-white-space; -internal-user-modify: read-write;");
+          == "overflow-wrap: break-word; line-break: -internal-after-white-space; -internal-user-modify: "
+             "read-write;");
     CHECK(Hints(u8"<span id=e contenteditable=plaintext-only></span>")
-          == "overflow-wrap: break-word; line-break: after-white-space; -internal-user-modify: "
+          == "overflow-wrap: break-word; line-break: -internal-after-white-space; -internal-user-modify: "
              "read-write-plaintext-only;");
     CHECK(Hints(u8"<span id=e contenteditable=false></span>") == "-internal-user-modify: read-only;");
     CHECK(Hints(u8"<span id=e contenteditable=maybe></span>").empty());

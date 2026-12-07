@@ -264,7 +264,7 @@ namespace krys::web::style::tests
       CHECK(Style.UsedZoom() == 3);
       CHECK(State->FontDirty());
 
-      Apply(PropertyId::Zoom, u8"normal");
+      Apply(PropertyId::Zoom, u8"1");
       CHECK(Style.UsedZoom() == 1.5f);
       CHECK(Style.Zoom() == ComputedStyle::InitialZoom());
     }

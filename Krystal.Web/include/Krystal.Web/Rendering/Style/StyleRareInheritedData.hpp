@@ -63,9 +63,9 @@
 #include "Krystal.Web/Css/Modules/UI/Computed/Cursor.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp"
-#include "Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp"
 
 #include "Krystal.Web/Css/Modules/ColorAdjust/Computed/ColorScheme.hpp"
+#include "Krystal.Web/Rendering/Style/LineBoxSizing.hpp"
 
 namespace krys::web
 {
@@ -148,7 +148,7 @@ namespace krys::web
     unsigned TextCombine : 1;
     unsigned TextEmphasisPosition : 4;
     unsigned TextUnderlinePosition : 4;
-    unsigned LineBoxContain : 7;
+    unsigned LineBoxSizing : EnumBitWidth<web::LineBoxSizing>;
     unsigned ImageOrientation : 1;
     unsigned ImageRendering : 3;
     unsigned TextAlignLast : 3;
@@ -172,7 +172,6 @@ namespace krys::web
     unsigned IsForceHidden : 1 {false};
     unsigned UsedContentVisibility : 2 {static_cast<unsigned>(css::computed::ContentVisibility::Visible)};
     unsigned AutoRevealsWhenFound : 1 {false};
-    unsigned InsideDefaultButton : 1 {false};
     unsigned InsideSubmitButton : 1 {false};
     unsigned EvaluationTimeZoomEnabled : 1 {false};
 

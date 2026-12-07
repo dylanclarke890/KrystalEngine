@@ -30,7 +30,6 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Easing/Computed/CubicBezierEasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Easing/Computed/LinearEasingFunction.hpp"
-#include "Krystal.Web/Css/Modules/Easing/Computed/SpringEasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Easing/Computed/StepsEasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Easing/Specified/EasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesSerialisation.hpp"
@@ -80,8 +79,8 @@ namespace krys::web::style
       { return {ToCSSCubicBezierEasingFunction(cubicBezier, style)}; },
       [&](const StepsTimingFunction &steps) -> css::specified::EasingFunction
       { return {ToCSSStepsEasingFunction(steps, style)}; },
-      [&](const SpringTimingFunction &spring) -> css::specified::EasingFunction
-      { return {ToCSSSpringEasingFunction(spring, style)}; });
+      // CSS has no springs.
+      [](const SpringTimingFunction &) -> css::specified::EasingFunction { krys_unreachable(); });
   }
 
   /// @brief The easing @p function gives, its numbers resolved by @p resolve, which takes the function of
@@ -219,18 +218,8 @@ namespace krys::web::style
         }
         text.Append(u8')');
       },
-      [&](const SpringTimingFunction &spring)
-      {
-        text.Append(u8"spring(");
-        FormatCssNumber(text, spring.Mass);
-        text.Append(u8' ');
-        FormatCssNumber(text, spring.Stiffness);
-        text.Append(u8' ');
-        FormatCssNumber(text, spring.Damping);
-        text.Append(u8' ');
-        FormatCssNumber(text, spring.InitialVelocity);
-        text.Append(u8')');
-      });
+      // CSS has no springs.
+      [](const SpringTimingFunction &) { krys_unreachable(); });
     return krys::move(text).ToString();
   }
 

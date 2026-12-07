@@ -45,7 +45,6 @@ namespace krys::web
     Focused,
     Enabled,
     Checked,
-    Default,
     WindowActive,
     Indeterminate,
     SpinUp, // Sub-state for HoverState and PressedState.

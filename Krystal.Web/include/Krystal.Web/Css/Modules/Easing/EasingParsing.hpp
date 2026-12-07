@@ -46,7 +46,7 @@ namespace krys::web::css
   namespace parse_property
   {
     // <easing-function> = linear | ease | ease-in | ease-out | ease-in-out | step-start | step-end |
-    // <linear()> | <cubic-bezier()> | <steps()> NOTE: also includes non-standard <spring()>.
+    // <linear()> | <cubic-bezier()> | <steps()>
     // https://drafts.csswg.org/css-easing/#typedef-easing-function
 
     // MARK: <easing-function> consuming (unresolved)

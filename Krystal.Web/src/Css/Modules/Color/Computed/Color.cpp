@@ -37,7 +37,6 @@
 #include "Krystal.Web/Css/Modules/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorResolutionState.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/AbsoluteColor.hpp"
-#include "Krystal.Web/Css/Modules/Color/Computed/ColorLayers.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/ColorMix.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/ContrastColor.hpp"
 #include "Krystal.Web/Css/Modules/Color/Computed/HexColor.hpp"
@@ -96,10 +95,6 @@ namespace krys::web::css::computed
   }
 
   Color::Color(CurrentColor &&color) noexcept : _value {krys::move(color)}
-  {
-  }
-
-  Color::Color(ColorLayers &&color) noexcept : _value {CreateIndirectColor(krys::move(color))}
   {
   }
 

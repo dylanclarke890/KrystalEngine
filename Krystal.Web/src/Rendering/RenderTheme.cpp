@@ -135,9 +135,7 @@ namespace krys::web
         || appearance == css::computed::Appearance::Checkbox || appearance == css::computed::Appearance::Radio
         || appearance == css::computed::Appearance::Listbox || appearance == css::computed::Appearance::Meter
         || appearance == css::computed::Appearance::ProgressBar
-        || appearance == css::computed::Appearance::SquareButton
-        || appearance == css::computed::Appearance::PushButton
-        || appearance == css::computed::Appearance::SliderHorizontal
+        || appearance == css::computed::Appearance::Button
         || appearance == css::computed::Appearance::Menulist)
     {
       style.SetUsedAppearance(autoAppearance);
@@ -146,17 +144,6 @@ namespace krys::web
 
     // The following keywords should work well for some element types
     // even if their default appearances are different from the keywords.
-    if (appearance == css::computed::Appearance::Button)
-    {
-      if (autoAppearance == css::computed::Appearance::PushButton
-          || autoAppearance == css::computed::Appearance::SquareButton)
-      {
-        return appearance;
-      }
-      style.SetUsedAppearance(autoAppearance);
-      return autoAppearance;
-    }
-
     if (appearance == css::computed::Appearance::MenulistButton)
     {
       if (autoAppearance == css::computed::Appearance::Menulist)
@@ -172,16 +159,6 @@ namespace krys::web
     if (appearance == css::computed::Appearance::TextField)
     {
       if (inputElement && inputElement->IsSearchField())
-      {
-        return appearance;
-      }
-      style.SetUsedAppearance(autoAppearance);
-      return autoAppearance;
-    }
-
-    if (appearance == css::computed::Appearance::SliderVertical)
-    {
-      if (inputElement && inputElement->IsRangeControl())
       {
         return appearance;
       }
@@ -294,9 +271,6 @@ namespace krys::web
         return AdjustColorWellSwatchOverlayStyle(style, element);
       case css::computed::Appearance::ColorWellSwatchWrapper:
         return AdjustColorWellSwatchWrapperStyle(style, element);
-      case css::computed::Appearance::PushButton:
-      case css::computed::Appearance::SquareButton:
-      case css::computed::Appearance::DefaultButton:
       case css::computed::Appearance::Button:                return AdjustButtonStyle(style, element);
       case css::computed::Appearance::InnerSpinButton:       return AdjustInnerSpinButtonStyle(style, element);
       case css::computed::Appearance::TextField:             return AdjustTextFieldStyle(style, element);
@@ -565,10 +539,7 @@ namespace krys::web
       case css::computed::Appearance::Checkbox:
       case css::computed::Appearance::Radio:                        return ToggleButtonPart::Create(appearance);
 
-      case css::computed::Appearance::PushButton:
-      case css::computed::Appearance::SquareButton:
-      case css::computed::Appearance::Button:
-      case css::computed::Appearance::DefaultButton:                return ButtonPart::Create(appearance);
+      case css::computed::Appearance::Button:                       return ButtonPart::Create(appearance);
 
       case css::computed::Appearance::Menulist:                     return MenuListPart::Create();
 
@@ -671,10 +642,6 @@ namespace krys::web
     if (IsChecked(renderer))
     {
       states.Add(ControlStyle::State::Checked);
-    }
-    if (IsDefault(renderer))
-    {
-      states.Add(ControlStyle::State::Default);
     }
     if (IsWindowActive(renderer))
     {
@@ -850,11 +817,8 @@ namespace krys::web
         return PaintColorWell(box, paintInfo, devicePixelSnappedRect);
       case css::computed::Appearance::ColorWellSwatch:
         return PaintColorWellSwatch(box, paintInfo, devicePixelSnappedRect);
-      case css::computed::Appearance::PushButton:
-      case css::computed::Appearance::SquareButton:
-      case css::computed::Appearance::DefaultButton:
-      case css::computed::Appearance::Button:        return PaintButton(box, paintInfo, devicePixelSnappedRect);
-      case css::computed::Appearance::Menulist:      return PaintMenuList(box, paintInfo, devicePixelSnappedRect);
+      case css::computed::Appearance::Button:   return PaintButton(box, paintInfo, devicePixelSnappedRect);
+      case css::computed::Appearance::Menulist: return PaintMenuList(box, paintInfo, devicePixelSnappedRect);
       case css::computed::Appearance::MenulistButton:
         return PaintMenuListButton(box, paintInfo, devicePixelSnappedRect);
       case css::computed::Appearance::Meter: return PaintMeter(box, paintInfo, devicePixelSnappedRect);
@@ -1159,10 +1123,7 @@ namespace krys::web
   {
     switch (style.UsedAppearance())
     {
-      case css::computed::Appearance::PushButton:
-      case css::computed::Appearance::SquareButton:
       case css::computed::Appearance::ColorWell:
-      case css::computed::Appearance::DefaultButton:
       case css::computed::Appearance::Button:
       case css::computed::Appearance::Listbox:
       case css::computed::Appearance::Menulist:
@@ -1282,17 +1243,6 @@ namespace krys::web
     return false;
   }
 
-  bool RenderTheme::IsDefault(const RenderElement &renderer) const noexcept
-  {
-    // A button should only have the default appearance if the page is active
-    if (!IsWindowActive(renderer))
-    {
-      return false;
-    }
-
-    return renderer.Style().UsedAppearance() == css::computed::Appearance::DefaultButton;
-  }
-
   bool RenderTheme::HasListButton(const RenderElement &renderer) noexcept
   {
     auto *input = DynamicDowncast<web::HTMLInputElement>(renderer.GeneratingElement());
@@ -1380,7 +1330,6 @@ namespace krys::web
   {
     switch (appearance)
     {
-      case css::computed::Appearance::PushButton:
       case css::computed::Appearance::Menulist:
       case css::computed::Appearance::SearchField:
       case css::computed::Appearance::Checkbox:
@@ -1447,10 +1396,7 @@ namespace krys::web
     auto supportsVerticalWritingMode = [](css::computed::Appearance appearance)
     {
       return appearance == css::computed::Appearance::Button
-             || appearance == css::computed::Appearance::ColorWell
-             || appearance == css::computed::Appearance::DefaultButton
-             || appearance == css::computed::Appearance::SquareButton
-             || appearance == css::computed::Appearance::PushButton;
+             || appearance == css::computed::Appearance::ColorWell;
     };
     // Transpose for vertical writing mode:
     if (!style.GetWritingMode().IsHorizontal() && supportsVerticalWritingMode(appearance))
@@ -1562,12 +1508,6 @@ namespace krys::web
       style.SetLineHeight(style::ComputedStyle::InitialLineHeight());
       style.SetFontDescription(krys::move(controlFont.value()));
     }
-
-    // Special style that tells enabled default buttons in active windows to use the ActiveButtonText color.
-    // The active window part of the test has to be done at paint time since it's not triggered by a style
-    // change.
-    style.SetInsideDefaultButton(appearance == css::computed::Appearance::DefaultButton && element
-                                 && !element->IsDisabledFormControl());
   }
 
   void RenderTheme::AdjustCheckboxStyle(RenderStyle &style, const web::Element *element) const noexcept
@@ -1970,21 +1910,6 @@ namespace krys::web
         css::specified::ContrastColorResolver {AnnotationHighlightBackgroundColor(options)});
     }
     return cache.AnnotationHighlightForegroundColor;
-  }
-
-  Colour RenderTheme::DefaultButtonTextColor(style::ColorOptions options) const noexcept
-  {
-    auto &cache = GetColorCache(options);
-    if (!cache.DefaultButtonTextColor.IsValid())
-    {
-      cache.DefaultButtonTextColor = PlatformDefaultButtonTextColor(options);
-    }
-    return cache.DefaultButtonTextColor;
-  }
-
-  Colour RenderTheme::PlatformDefaultButtonTextColor(style::ColorOptions options) const noexcept
-  {
-    return SystemColor(ValueId::Activebuttontext, options);
   }
 
   // Value chosen to return dark gray for both white on black and black on white.

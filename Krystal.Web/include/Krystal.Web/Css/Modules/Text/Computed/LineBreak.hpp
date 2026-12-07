@@ -38,7 +38,8 @@ namespace krys::web::css::computed
     Loose,
     Normal,
     Strict,
-    AfterWhiteSpace,
+    /// @brief An editing host's: lines break only after white space, and keep it at their ends.
+    InternalAfterWhiteSpace,
     Anywhere,
   };
 
@@ -52,7 +53,7 @@ namespace krys::web
 {
 #define KRYS_MAPPING_TYPE css::computed::LineBreak
 #define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
-  CASE(Auto) CASE(Loose) CASE(Normal) CASE(Strict) CASE(AfterWhiteSpace) CASE(Anywhere)
+  CASE(Auto) CASE(Loose) CASE(Normal) CASE(Strict) CASE(InternalAfterWhiteSpace) CASE(Anywhere)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH

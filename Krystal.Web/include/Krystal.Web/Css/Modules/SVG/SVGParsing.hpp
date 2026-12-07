@@ -27,7 +27,6 @@
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Modules/SVG/Specified/SVGGlyphOrientation.hpp"
 
 namespace krys::web::css::specified
 {
@@ -73,17 +72,4 @@ namespace krys::web::css
                                                const PropertyShorthand &shorthand,
                                                PropertyParserResult &result) noexcept;
   }
-}
-
-namespace krys::web::css::parse_property
-{
-  // <'glyph-orientation-horizontal'> = <angle>
-  // https://www.w3.org/TR/SVG11/text.html#GlyphOrientationHorizontalProperty
-  KRYS_NODISCARD Maybe<css::specified::SVGGlyphOrientationHorizontal>
-    ConsumeGlyphOrientationHorizontal(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-  // <'glyph-orientation-vertical'> = auto | <angle>
-  // https://www.w3.org/TR/SVG11/text.html#GlyphOrientationVerticalProperty
-  KRYS_NODISCARD Maybe<css::specified::SVGGlyphOrientationVertical>
-    ConsumeGlyphOrientationVertical(TokenRange &tokens, PropertyParserState &state) noexcept;
 }

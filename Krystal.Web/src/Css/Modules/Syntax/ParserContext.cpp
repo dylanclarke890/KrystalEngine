@@ -35,7 +35,6 @@ namespace krys::web::css
   {
     void ApplyUASheetBehaviorsToContext(ParserContext &context) noexcept
     {
-      context.thumbAndTrackPseudoElementsEnabled = true;
       context.cssInternalAutoBaseParsingEnabled = true;
     }
   }
@@ -74,13 +73,7 @@ namespace krys::web::css
     Mode = document.InQuirksMode() ? ParserMode::HTMLQuirks : ParserMode::HTMLStandard;
     IsHTMLDocument = Is<HTMLDocument>(document);
 
-    auto &settings = document.GetSettings();
-    useSystemAppearance = settings.UseSystemAppearance;
-    springTimingFunctionEnabled = settings.SpringTimingFunctionEnabled;
-    cssTransformStyleSeparatedEnabled = settings.CSSTransformStyleSeparatedEnabled;
-    thumbAndTrackPseudoElementsEnabled = settings.ThumbAndTrackPseudoElementsEnabled;
-    colorLayersEnabled = settings.CSSColorLayersEnabled;
-    PropertySettings = css::PropertySettings(settings);
+    PropertySettings = css::PropertySettings(document.GetSettings());
     // FIXME: The media text track display quirk, once documents have quirks.
   }
 
@@ -92,13 +85,9 @@ namespace krys::web::css
 
   size_t ParserContext::Hash() const noexcept
   {
-    uint32 bits = static_cast<uint32>(IsHTMLDocument) << 0 | static_cast<uint32>(useSystemAppearance) << 1
-                  | static_cast<uint32>(springTimingFunctionEnabled) << 2
-                  | static_cast<uint32>(cssTransformStyleSeparatedEnabled) << 3
-                  | static_cast<uint32>(thumbAndTrackPseudoElementsEnabled) << 4
-                  | static_cast<uint32>(colorLayersEnabled) << 5
-                  | static_cast<uint32>(cssInternalAutoBaseParsingEnabled) << 6
-                  | static_cast<uint32>(webkitMediaTextTrackDisplayQuirkEnabled) << 7;
+    uint32 bits = static_cast<uint32>(IsHTMLDocument) << 0
+                  | static_cast<uint32>(cssInternalAutoBaseParsingEnabled) << 1
+                  | static_cast<uint32>(webkitMediaTextTrackDisplayQuirkEnabled) << 2;
     return krys::CombineFastHashes(BaseUrl, Charset, PropertySettings, Mode, bits);
   }
 }

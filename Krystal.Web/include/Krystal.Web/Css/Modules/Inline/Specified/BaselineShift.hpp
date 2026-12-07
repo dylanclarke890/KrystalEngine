@@ -11,10 +11,9 @@
 
 namespace krys::web::css::specified
 {
-  // <'baseline-shift'> = baseline | sub | super | <length-percentage>
+  // <'baseline-shift'> = sub | super | <length-percentage>
   // https://drafts.csswg.org/css-inline-3/#propdef-baseline-shift
-  using BaselineShift =
-    PrimitiveNumericOrKeyword<LengthPercentage<>, keywords::Baseline, keywords::Sub, keywords::Super>;
+  using BaselineShift = PrimitiveNumericOrKeyword<LengthPercentage<>, keywords::Sub, keywords::Super>;
 }
 
 namespace krys::web::css

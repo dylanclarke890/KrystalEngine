@@ -94,7 +94,6 @@ namespace krys::web
       Colour AnnotationHighlightBackgroundColor;
       Colour AnnotationHighlightForegroundColor;
 
-      Colour DefaultButtonTextColor;
       Colour DefaultSubmitButtonTextColor;
 
       Colour SpellingMarkerColor;
@@ -275,8 +274,6 @@ namespace krys::web
     KRYS_NODISCARD Colour AnnotationHighlightBackgroundColor(style::ColorOptions) const noexcept;
 
     KRYS_NODISCARD Colour AnnotationHighlightForegroundColor(style::ColorOptions) const noexcept;
-
-    KRYS_NODISCARD Colour DefaultButtonTextColor(style::ColorOptions) const noexcept;
 
     KRYS_NODISCARD static Colour DatePlaceholderTextColor(const Colour &textColor,
                                                           const Colour &backgroundColor) noexcept;
@@ -487,8 +484,6 @@ namespace krys::web
 
     KRYS_NODISCARD static bool IsReadOnlyControl(const RenderElement &) noexcept;
 
-    KRYS_NODISCARD bool IsDefault(const RenderElement &) const noexcept;
-
     KRYS_NODISCARD static bool HasListButton(const RenderElement &) noexcept;
 
     KRYS_NODISCARD static bool HasListButtonPressed(const RenderElement &) noexcept;
@@ -529,8 +524,6 @@ namespace krys::web
 
     KRYS_NODISCARD virtual Colour
       PlatformAnnotationHighlightBackgroundColor(style::ColorOptions) const noexcept;
-
-    KRYS_NODISCARD virtual Colour PlatformDefaultButtonTextColor(style::ColorOptions) const noexcept;
 
     KRYS_NODISCARD virtual Colour PlatformSpellingMarkerColor(style::ColorOptions) const noexcept;
 

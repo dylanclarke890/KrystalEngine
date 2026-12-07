@@ -1266,7 +1266,7 @@ namespace krys::web
           }
           AddPropertyToPresentationalHintStyle(style, css::PropertyId::OverflowWrap, css::ValueId::BreakWord);
           AddPropertyToPresentationalHintStyle(style, css::PropertyId::LineBreak,
-                                               css::ValueId::AfterWhiteSpace);
+                                               css::ValueId::InternalAfterWhiteSpace);
           break;
         }
       }

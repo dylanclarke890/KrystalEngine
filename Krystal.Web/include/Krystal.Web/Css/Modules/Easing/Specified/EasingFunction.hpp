@@ -27,7 +27,6 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Modules/Easing/Specified/CubicBezierEasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Easing/Specified/LinearEasingFunction.hpp"
-#include "Krystal.Web/Css/Modules/Easing/Specified/SpringEasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Easing/Specified/StepsEasingFunction.hpp"
 #include "Krystal.Web/Css/Values/SpecifiedType.hpp"
 
@@ -49,9 +48,7 @@ namespace krys::web::css::specified
       // <steps()>
       keywords::StepStart, // Equivalent to steps(1, start)
       keywords::StepEnd,   // Equivalent to steps(1, end)
-      StepsEasingFunction,
-      // <spring()>
-      SpringEasingFunction>
+      StepsEasingFunction>
       Value;
 
     template <typename... F>

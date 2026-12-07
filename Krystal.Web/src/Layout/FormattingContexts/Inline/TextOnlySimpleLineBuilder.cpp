@@ -258,7 +258,7 @@ namespace krys::web::layout
   {
     auto hasWrapOpportunityBeforeWhitespace =
       rootStyle.WhiteSpaceCollapse() != css::computed::WhiteSpaceCollapse::BreakSpaces
-      && rootStyle.LineBreak() != css::computed::LineBreak::AfterWhiteSpace;
+      && rootStyle.LineBreak() != css::computed::LineBreak::InternalAfterWhiteSpace;
     size_t placedInlineItemCount = 0;
 
     auto result = TextOnlyLineBreakResult {};
@@ -590,7 +590,7 @@ namespace krys::web::layout
     auto isLastInlineContent = IsLastLineWithInlineContent(placedContentEnd, layoutRangeEndIndex);
     auto shouldPreserveTrailingWhitespace = [&]
     {
-      return rootStyle.LineBreak() == css::computed::LineBreak::AfterWhiteSpace
+      return rootStyle.LineBreak() == css::computed::LineBreak::InternalAfterWhiteSpace
              && GetIntrinsicWidthMode() != IntrinsicWidthMode::Minimum
              && (!isLastInlineContent || horizontalAvailableSpace < _line.ContentLogicalWidth());
     };

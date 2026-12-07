@@ -139,9 +139,9 @@ namespace krys::web
     _computedStyle.SetAutoRevealsWhenFound();
   }
 
-  inline void RenderStyleBase::SetInsideDefaultButton(bool value) noexcept
+  inline void RenderStyleBase::SetLineBoxSizing(web::LineBoxSizing value) noexcept
   {
-    _computedStyle.SetInsideDefaultButton(value);
+    _computedStyle.SetLineBoxSizing(value);
   }
 
   inline void RenderStyleBase::SetInsideSubmitButton(bool value) noexcept

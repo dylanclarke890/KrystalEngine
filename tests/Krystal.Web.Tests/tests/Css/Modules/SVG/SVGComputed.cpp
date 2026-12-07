@@ -1,7 +1,5 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
-#include "Krystal.Web/Css/Modules/SVG/Computed/SVGGlyphOrientationHorizontal.hpp"
-#include "Krystal.Web/Css/Modules/SVG/Computed/SVGGlyphOrientationVertical.hpp"
 #include "Krystal.Web/Css/Modules/SVG/Computed/SVGPaint.hpp"
 #include "Krystal.Web/Css/Modules/SVG/Computed/SVGPaintOrder.hpp"
 #include "Krystal.Web/Css/Modules/SVG/Computed/SVGPathData.hpp"
@@ -64,16 +62,8 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(BuilderFixture, "Style SVG glyph orientation and paint order", "[Style][Values][SVG]")
+  TEST_CASE_METHOD(BuilderFixture, "Style SVG paint order", "[Style][Values][SVG]")
   {
-    CHECK(Convert<css::computed::SVGGlyphOrientationVertical, PropertyId::GlyphOrientationVertical>(u8"auto")
-          == css::computed::SVGGlyphOrientationVertical::Auto);
-    CHECK(Convert<css::computed::SVGGlyphOrientationVertical, PropertyId::GlyphOrientationVertical>(u8"90deg")
-          == css::computed::SVGGlyphOrientationVertical::Degrees90);
-    CHECK(Convert<css::computed::SVGGlyphOrientationHorizontal, PropertyId::GlyphOrientationHorizontal>(
-            u8"180deg")
-          == css::computed::SVGGlyphOrientationHorizontal::Degrees180);
-
     CHECK(Convert<css::computed::SVGPaintOrder, PropertyId::PaintOrder>(u8"normal").IsNormal());
     auto order = Convert<css::computed::SVGPaintOrder, PropertyId::PaintOrder>(u8"markers stroke");
     CHECK(Serialised(order) == "markers stroke");

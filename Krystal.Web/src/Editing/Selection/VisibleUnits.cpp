@@ -1227,8 +1227,8 @@ namespace krys::web
       // position to obtain end of line. This condition happens when the input position is before the space
       // character at the end of a soft-wrapped non-editable line. In this scenario, endPositionForLine would
       // incorrectly hand back a position in the next line instead. This fix is to account for the discrepancy
-      // between lines with webkit-line-break:after-white-space style versus lines without that style, which
-      // would break before a space by default.
+      // between lines with line-break: -internal-after-white-space style versus lines without that style,
+      // which would break before a space by default.
       if (!InSameLine(c, visPos))
       {
         visPos = c.Previous();

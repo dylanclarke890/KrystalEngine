@@ -212,7 +212,7 @@ namespace krys::web
     return WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::Preserve
            || WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::PreserveBreaks
            || WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::BreakSpaces
-           || LineBreak() == css::computed::LineBreak::AfterWhiteSpace;
+           || LineBreak() == css::computed::LineBreak::InternalAfterWhiteSpace;
   }
 
   inline bool RenderStyle::BreakWords() const noexcept

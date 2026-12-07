@@ -118,7 +118,7 @@ namespace krys::web::layout
                                                                const RenderStyle &lineBoxStyle) const noexcept
   {
     krys_debug_assert(floatBox.IsFloatingPositioned());
-    if (!floatBox.Style().LineBoxContain().contains(style::WebkitLineBoxContainValue::InitialLetter))
+    if (floatBox.Style().LineBoxSizing() != LineBoxSizing::InitialLetter)
     {
       return {};
     }

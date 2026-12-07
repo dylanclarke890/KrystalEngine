@@ -62,6 +62,7 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Style baseline-shift", "[Style][Values][Inline]")
   {
+    CHECK(Serialised(style::ComputedStyle::InitialBaselineShift()) == "0px");
     CHECK(Convert<css::computed::SVGBaselineShift, PropertyId::BaselineShift>(u8"sub").IsSub());
     CHECK(Convert<css::computed::SVGBaselineShift, PropertyId::BaselineShift>(u8"super").IsSuper());
     CHECK(Serialised(Convert<css::computed::SVGBaselineShift, PropertyId::BaselineShift>(u8"10px"))

@@ -38,10 +38,7 @@ namespace krys::web::css::computed
       case Appearance::BaseSelect:                   ts << "base-select"; break;
       case Appearance::Checkbox:                     ts << "checkbox"; break;
       case Appearance::Radio:                        ts << "radio"; break;
-      case Appearance::PushButton:                   ts << "push-button"; break;
-      case Appearance::SquareButton:                 ts << "square-button"; break;
       case Appearance::Button:                       ts << "button"; break;
-      case Appearance::DefaultButton:                ts << "default-button"; break;
       case Appearance::Listbox:                      ts << "listbox"; break;
       case Appearance::Menulist:                     ts << "menulist"; break;
       case Appearance::MenulistButton:               ts << "menulist-button"; break;

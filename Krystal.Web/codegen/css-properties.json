@@ -178,11 +178,6 @@
     "Indicates the property is listed as support quirky lengths in quirks mode",
     "in https://drafts.csswg.org/css-values-4/#deprecated-quirky-length.",
     "",
-    "* accepts-quirky-angle:",
-    "Indicates the property requires support for unitless angles. Only used for",
-    "two properties, glyph-orientation-horizontal and glyph-orientation-vertical,",
-    "though nothing in any standard requires this.",
-    "",
     "2. Lesser known capabilities of this file format",
     "",
     "Conditional CSS keyword value:",
@@ -1410,7 +1405,7 @@
           "FontCascade"
         ],
         "render-style-storage-kind": "value",
-        "render-style-type": "style::WebkitLocale",
+        "render-style-type": "css::computed::ContentLanguage",
         "parser-function": "ConsumeSpecified<css::specified::StringOrAuto>",
         "parser-grammar": "auto | <string>",
         "parser-grammar-unused": true,
@@ -1592,12 +1587,6 @@
     "zoom": {
       "animation-type": "not animatable",
       "initial": "1",
-      "values": [
-        {
-          "value": "normal",
-          "status": "non-standard"
-        }
-      ],
       "codegen-properties": {
         "style-builder-custom": "All",
         "high-priority": true,
@@ -1608,10 +1597,9 @@
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::Zoom",
         "parser-function": "ConsumeSpecified<css::specified::Zoom>",
-        "parser-grammar": "normal | <percentage [0,inf]> | <number [0,inf]>",
+        "parser-grammar": "<percentage [0,inf]> | <number [0,inf]>",
         "parser-grammar-unused": true,
-        "parser-grammar-unused-reason": "Parses into the strongly typed value.",
-        "parser-grammar-comment": "Current spec grammar is '<number [0,inf]> | <percentage [0,inf]>'"
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-viewport",
@@ -1651,41 +1639,14 @@
       "initial": "baseline",
       "values": [
         "baseline",
-        {
-          "value": "text-bottom",
-          "status": "unimplemented"
-        },
+        "text-bottom",
         "alphabetic",
         "ideographic",
         "middle",
         "central",
         "mathematical",
-        {
-          "value": "text-top",
-          "status": "unimplemented"
-        },
-        {
-          "value": "after-edge",
-          "status": "deprecated"
-        },
-        {
-          "value": "text-after-edge",
-          "status": "deprecated",
-          "comment": "Should alias to 'text-bottom' once it is implemented."
-        },
-        {
-          "value": "hanging",
-          "status": "deprecated"
-        },
-        {
-          "value": "before-edge",
-          "status": "deprecated"
-        },
-        {
-          "value": "text-before-edge",
-          "status": "deprecated",
-          "comment": "Should alias to 'text-top' once it is implemented."
-        }
+        "hanging",
+        "text-top"
       ],
       "codegen-properties": {
         "render-style-storage-path": ["_svgStyle", "NonInheritedFlags"],
@@ -2413,14 +2374,14 @@
     },
     "baseline-shift": {
       "animation-type": "by computed value",
-      "initial": "baseline",
-      "values": ["baseline", "sub", "super"],
+      "initial": "0px",
+      "values": ["sub", "super"],
       "codegen-properties": {
         "render-style-storage-path": ["_svgStyle", "MiscData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGBaselineShift",
         "parser-function": "ConsumeSpecified<css::specified::BaselineShift>",
-        "parser-grammar": "baseline | sub | super | <length-percentage>",
+        "parser-grammar": "sub | super | <length-percentage>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
@@ -4668,17 +4629,14 @@
       "initial": "auto",
       "values": [
         "auto",
-        "use-script",
-        "no-change",
-        "reset-size",
         "ideographic",
         "alphabetic",
         "hanging",
         "mathematical",
         "central",
         "middle",
-        "text-before-edge",
-        "text-after-edge"
+        "text-top",
+        "text-bottom"
       ],
       "codegen-properties": {
         "render-style-storage-path": ["_svgStyle", "NonInheritedFlags"],
@@ -4870,46 +4828,18 @@
         "url": "https://drafts.csswg.org/filter-effects-1/#propdef-flood-opacity"
       }
     },
-    "glyph-orientation-horizontal": {
-      "animation-type": "not animatable",
-      "inherited": true,
-      "initial": "0deg",
-      "codegen-properties": {
-        "accepts-quirky-angle": true,
-        "render-style-initial-custom": true,
-        "render-style-storage-path": ["_svgStyle", "InheritedFlags"],
-        "render-style-storage-container": "struct",
-        "render-style-storage-kind": "enum",
-        "render-style-type": "css::computed::SVGGlyphOrientationHorizontal",
-        "parser-function": "ConsumeGlyphOrientationHorizontal",
-        "parser-grammar": "<angle unitless-zero=allowed>",
-        "parser-grammar-unused": true,
-        "parser-grammar-unused-reason": "Parses into the strongly typed value."
-      },
-      "specification": {
-        "module": "svg",
-        "url": "https://www.w3.org/TR/SVG11/text.html#GlyphOrientationHorizontalProperty"
-      }
-    },
     "glyph-orientation-vertical": {
-      "animation-type": "not animatable",
-      "inherited": true,
-      "initial": "auto",
-      "values": ["auto"],
       "codegen-properties": {
-        "accepts-quirky-angle": true,
-        "render-style-storage-path": ["_svgStyle", "InheritedFlags"],
-        "render-style-storage-container": "struct",
-        "render-style-storage-kind": "enum",
-        "render-style-type": "css::computed::SVGGlyphOrientationVertical",
-        "parser-function": "ConsumeGlyphOrientationVertical",
-        "parser-grammar": "auto | <angle unitless-zero=allowed>",
+        "longhands": ["text-orientation"],
+        "parser-function": "parse_property::ConsumeGlyphOrientationVerticalShorthand",
+        "parser-grammar": "auto | <angle>",
         "parser-grammar-unused": true,
-        "parser-grammar-unused-reason": "Parses into the strongly typed value."
+        "parser-grammar-comment": "The grammar is 'auto | 0deg | 90deg | 0 | 90'.",
+        "parser-grammar-unused-reason": "Needs support for shorthand grammars."
       },
       "specification": {
-        "module": "svg",
-        "url": "https://www.w3.org/TR/SVG11/text.html#GlyphOrientationVerticalProperty"
+        "module": "css-writing-modes",
+        "url": "https://drafts.csswg.org/css-writing-modes-3/#glyph-orientation"
       }
     },
     "hanging-punctuation": {
@@ -8780,44 +8710,19 @@
       "values": [
         "checkbox",
         "radio",
-        "push-button",
-        "square-button",
         "button",
         "listbox",
         "menulist",
         "menulist-button",
         "meter",
         "progress-bar",
-        "slider-horizontal",
-        "slider-vertical",
         "searchfield",
         "textfield",
         "textarea",
         "base",
         "base-select",
         "auto",
-        "none",
-        {
-          "value": "-apple-pay-button",
-          "status": "non-standard",
-          "enable-if": "ENABLE_APPLE_PAY"
-        },
-        {
-          "value": "default-button",
-          "status": "non-standard",
-          "settings-flag": "useSystemAppearance"
-        },
-        {
-          "value": "attachment",
-          "status": "non-standard",
-          "settings-flag": "DeprecatedGlobalSettings::attachmentElementEnabled()",
-          "enable-if": "ENABLE_ATTACHMENT_ELEMENT"
-        },
-        {
-          "value": "borderless-attachment",
-          "settings-flag": "DeprecatedGlobalSettings::attachmentElementEnabled()",
-          "enable-if": "ENABLE_ATTACHMENT_ELEMENT"
-        }
+        "none"
       ],
       "codegen-properties": {
         "high-priority": true,
@@ -10174,36 +10079,6 @@
         "url": "https://drafts.csswg.org/css-inline-3/#propdef-initial-letter"
       }
     },
-    "-internal-line-box-contain": {
-      "animation-type": "not animatable (legacy)",
-      "inherited": true,
-      "initial": "block inline replaced",
-      "values": [
-        "none",
-        "block",
-        "inline",
-        "font",
-        "glyphs",
-        "replaced",
-        "inline-box",
-        "initial-letter"
-      ],
-      "codegen-properties": {
-        "internal-only": true,
-        "render-style-initial-custom": true,
-        "render-style-storage-path": ["_rareInheritedData"],
-        "render-style-storage-kind": "raw",
-        "render-style-type": "style::WebkitLineBoxContain",
-        "parser-function": "ConsumeLineBoxContain",
-        "parser-grammar": "none | [ block || inline || font || glyphs || replaced || inline-box || initial-letter ]",
-        "parser-grammar-unused": true,
-        "parser-grammar-unused-reason": "Parses into the strongly typed value."
-      },
-      "status": {
-        "status": "obsolete",
-        "comment": "Added in https://trac.webkit.org/changeset/81684"
-      }
-    },
     "line-break": {
       "animation-type": "discrete",
       "inherited": true,
@@ -10214,9 +10089,8 @@
         "normal",
         "strict",
         {
-          "value": "after-white-space",
-          "status": "non-standard",
-          "comment": "Added in https://trac.webkit.org/changeset/7763"
+          "value": "-internal-after-white-space",
+          "status": "internal"
         },
         "anywhere"
       ],
@@ -10823,13 +10697,7 @@
       "initial": "flat",
       "values": [
         "flat",
-        "preserve-3d",
-        {
-          "value": "separated",
-          "status": "non-standard",
-          "settings-flag": "cssTransformStyleSeparatedEnabled",
-          "enable-if": "HAVE_CORE_ANIMATION_SEPARATED_LAYERS"
-        }
+        "preserve-3d"
       ],
       "codegen-properties": {
         "render-style-name-for-methods": "TransformStyle3D",

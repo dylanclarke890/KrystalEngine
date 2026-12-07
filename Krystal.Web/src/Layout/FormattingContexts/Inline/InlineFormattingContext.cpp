@@ -635,9 +635,9 @@ namespace krys::web::layout
     auto &lineContent = *inlineContentCache.MaximumIntrinsicWidthLineContent();
     auto restoreTrimmedTrailingWhitespaceIfApplicable = [&]() -> Maybe<bool>
     {
-      // Special 'line-break: after-white-space' behavior where min/max width trims trailing whitespace, while
-      // layout should preserve _overflowing_ trailing whitespace.
-      if (Root().Style().LineBreak() != css::computed::LineBreak::AfterWhiteSpace
+      // Special 'line-break: -internal-after-white-space' behavior where min/max width trims trailing
+      // whitespace, while layout should preserve _overflowing_ trailing whitespace.
+      if (Root().Style().LineBreak() != css::computed::LineBreak::InternalAfterWhiteSpace
           || !lineContent.TrimmedTrailingWhitespaceWidth)
       {
         return null;

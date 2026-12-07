@@ -868,7 +868,7 @@ namespace krys::web::layout
         };
         auto isLineBreakAfterWhitespace = [&]
         {
-          return rootStyle.LineBreak() == css::computed::LineBreak::AfterWhiteSpace
+          return rootStyle.LineBreak() == css::computed::LineBreak::InternalAfterWhiteSpace
                  && GetIntrinsicWidthMode() != IntrinsicWidthMode::Minimum
                  && (!isLastInlineContent || lineHasOverflow());
         };
@@ -1708,7 +1708,7 @@ namespace krys::web::layout
     }
     // FIXME: Use InlineFormattingUtils::inlineLevelBoxAffectsLineBox instead.
     auto candidateContentHeight = InlineLayoutUnit {};
-    auto lineBoxContain = RootStyle().LineBoxContain();
+    auto atomicInlinesStretchLine = RootStyle().LineBoxSizing() != LineBoxSizing::InitialLetter;
     for (auto &run : inlineContent.GetContinuousContent().Runs())
     {
       auto &inlineItem = run.Item;
@@ -1718,8 +1718,7 @@ namespace krys::web::layout
         candidateContentHeight =
           std::max<InlineLayoutUnit>(candidateContentHeight, styleToUse.ComputedLineHeight());
       }
-      else if (inlineItem.IsAtomicInlineBox()
-               && lineBoxContain.contains(style::WebkitLineBoxContainValue::Replaced))
+      else if (inlineItem.IsAtomicInlineBox() && atomicInlinesStretchLine)
       {
         candidateContentHeight =
           std::max(candidateContentHeight,

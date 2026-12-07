@@ -26,19 +26,17 @@
 #include "Krystal.Web/Css/Modules/Selectors/SelectorParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Page/Settings.hpp"
 
 namespace krys::web::css
 {
   SelectorParserContext::SelectorParserContext(const ParserContext &context) noexcept
-      : Mode(context.Mode), thumbAndTrackPseudoElementsEnabled(context.thumbAndTrackPseudoElementsEnabled),
+      : Mode(context.Mode),
         webkitMediaTextTrackDisplayQuirkEnabled(context.webkitMediaTextTrackDisplayQuirkEnabled)
   {
   }
 
   SelectorParserContext::SelectorParserContext(const Document &document) noexcept
-      : Mode(document.InQuirksMode() ? ParserMode::HTMLQuirks : ParserMode::HTMLStandard),
-        thumbAndTrackPseudoElementsEnabled(document.GetSettings().ThumbAndTrackPseudoElementsEnabled)
+      : Mode(document.InQuirksMode() ? ParserMode::HTMLQuirks : ParserMode::HTMLStandard)
   {
     // FIXME: The media text track display quirk, once documents have quirks.
   }

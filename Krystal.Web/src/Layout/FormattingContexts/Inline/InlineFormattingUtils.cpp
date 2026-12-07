@@ -553,11 +553,11 @@ namespace krys::web::layout
         {
           return false;
         }
-        // 'white-space: break-spaces' and '-webkit-line-break: after-white-space': line breaking opportunity
-        // exists after every preserved white space character, but not before.
+        // 'white-space: break-spaces' and 'line-break: -internal-after-white-space': line breaking
+        // opportunity exists after every preserved white space character, but not before.
         auto &style = nextInlineTextItem.Style();
         return style.WhiteSpaceCollapse() != css::computed::WhiteSpaceCollapse::BreakSpaces
-               && style.LineBreak() != css::computed::LineBreak::AfterWhiteSpace;
+               && style.LineBreak() != css::computed::LineBreak::InternalAfterWhiteSpace;
       }
       if (previous.Style().LineBreak() == css::computed::LineBreak::Anywhere
           || next.Style().LineBreak() == css::computed::LineBreak::Anywhere)

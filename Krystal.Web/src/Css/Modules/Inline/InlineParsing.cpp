@@ -26,7 +26,6 @@
 #include "Krystal.Web/Css/Modules/Inline/InlineParsing.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/Inline/Specified/InitialLetter.hpp"
-#include "Krystal.Web/Css/Modules/Inline/Specified/LineBoxContain.hpp"
 #include "Krystal.Web/Css/Modules/Inline/Specified/TextEdge.hpp"
 #include "Krystal.Web/Css/Modules/Inline/Specified/VerticalAlign.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserMode.hpp"
@@ -205,22 +204,4 @@ namespace krys::web::css::parse_property
 
 namespace krys::web::css::parse_property
 {
-  Maybe<css::specified::LineBoxContain> ConsumeLineBoxContain(TokenRange &tokens,
-                                                              PropertyParserState &state) noexcept
-  {
-    using css::specified::LineBoxContain;
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
-    {
-      return LineBoxContain {keywords::None {}};
-    }
-
-    css::specified::LineBoxContainKeywords combination;
-    if (!ConsumeAnyOrder(tokens, state, combination.Block, combination.Inline, combination.Font,
-                         combination.Glyphs, combination.Replaced, combination.InlineBox,
-                         combination.InitialLetter))
-    {
-      return null;
-    }
-    return LineBoxContain {krys::move(combination)};
-  }
 }

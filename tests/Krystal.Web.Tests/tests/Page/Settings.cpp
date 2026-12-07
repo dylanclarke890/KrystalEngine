@@ -22,28 +22,9 @@ namespace krys::web::tests
     {
       CHECK(&document.GetSettings() == &Settings::Default());
       auto &settings = Settings::Default();
-      CHECK_FALSE(settings.CSSColorLayersEnabled);
-      CHECK_FALSE(settings.SpringTimingFunctionEnabled);
+      CHECK_FALSE(settings.UseSystemAppearance);
       CHECK(settings.Values.DefaultFontSize == 16);
       CHECK(settings.Values.DefaultFixedFontSize == 13);
-    }
-
-    SECTION("Parser contexts take the document's settings")
-    {
-      auto settings = Settings::Create();
-      settings->SpringTimingFunctionEnabled = true;
-      settings->CSSColorLayersEnabled = true;
-      settings->ThumbAndTrackPseudoElementsEnabled = true;
-      document.SetSettings(Ref<Settings>(settings));
-
-      auto &context = document.CssParserContext();
-      CHECK(context.springTimingFunctionEnabled);
-      CHECK(context.colorLayersEnabled);
-      CHECK(context.thumbAndTrackPseudoElementsEnabled);
-      CHECK(css::SelectorParserContext(document).thumbAndTrackPseudoElementsEnabled);
-
-      document.SetSettings(Settings::Create());
-      CHECK_FALSE(document.CssParserContext().springTimingFunctionEnabled);
     }
 
     SECTION("Style resolution reads the settings values")

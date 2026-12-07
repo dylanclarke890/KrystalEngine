@@ -40,11 +40,11 @@
 #include "Krystal.Web/Css/Modules/Fonts/Computed/FontWeight.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/Computed/FontWidth.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontSizeFunctions.hpp"
+#include "Krystal.Web/Css/Modules/Text/Computed/ContentLanguage.hpp"
 #include "Krystal.Web/Css/Modules/Text/Computed/TextAutospace.hpp"
 #include "Krystal.Web/Css/Modules/Text/Computed/TextSpacingTrim.hpp"
 #include "Krystal.Web/Css/Modules/Viewport/Computed/Zoom.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
-#include "Krystal.Web/Style/Values/NonStandard/WebKitLocale.hpp"
 
 namespace krys::web::style
 {
@@ -252,7 +252,8 @@ namespace krys::web::style
     _style.MutableFontDescriptionWithoutUpdate().OpticalSizing = opticalSizing;
   }
 
-  inline void BuilderState::SetFontDescriptionSpecifiedLocale(WebkitLocale specifiedLocale) noexcept
+  inline void
+    BuilderState::SetFontDescriptionSpecifiedLocale(css::computed::ContentLanguage specifiedLocale) noexcept
   {
     if (_style.GetFontDescription().Locale.Specified() == specifiedLocale.GetPlatform())
     {

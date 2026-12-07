@@ -31,17 +31,15 @@ namespace krys::web::css::computed
 {
   /// @brief Which of its parent's baselines an inline-level box aligns to.
   // <'alignment-baseline'> = baseline | text-bottom | alphabetic | ideographic | middle | central |
-  // mathematical | text-top
+  // mathematical | hanging | text-top
   // https://drafts.csswg.org/css-inline-3/#propdef-alignment-baseline
   enum class AlignmentBaseline : uint8
   {
     Baseline,
-    BeforeEdge,
-    TextBeforeEdge,
+    TextTop,
     Middle,
     Central,
-    AfterEdge,
-    TextAfterEdge,
+    TextBottom,
     Ideographic,
     Alphabetic,
     Hanging,
@@ -58,12 +56,10 @@ namespace krys::web
 {
 #define KRYS_MAPPING_TYPE css::computed::AlignmentBaseline
 #define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
-  CASE(AfterEdge)                                                                                            \
   CASE(Alphabetic)                                                                                           \
   CASE(Baseline)                                                                                             \
-  CASE(BeforeEdge)                                                                                           \
   CASE(Central)                                                                                              \
-  CASE(Hanging) CASE(Ideographic) CASE(Mathematical) CASE(Middle) CASE(TextAfterEdge) CASE(TextBeforeEdge)
+  CASE(Hanging) CASE(Ideographic) CASE(Mathematical) CASE(Middle) CASE(TextBottom) CASE(TextTop)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH

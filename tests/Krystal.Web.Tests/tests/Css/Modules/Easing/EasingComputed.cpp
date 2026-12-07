@@ -75,11 +75,6 @@ namespace krys::web::style::tests
             ConvertFirstItem<css::computed::EasingFunction, PropertyId::AnimationTimingFunction>(u8"linear"))
           == "linear");
 
-    auto spring = ConvertFirstItem<css::computed::EasingFunction, PropertyId::AnimationTimingFunction>(
-      u8"spring(1 100 10 0)");
-    CHECK(spring.Value == TimingFunction {SpringTimingFunction {1, 100, 10, 0}});
-    CHECK(Serialised(spring) == "spring(1 100 10 0)");
-
     CHECK(
       easeIn
       == ConvertFirstItem<css::computed::EasingFunction, PropertyId::AnimationTimingFunction>(u8"ease-in"));
@@ -112,6 +107,5 @@ namespace krys::web::style::tests
     CHECK(text(StepsTimingFunction {3, StepPosition::JumpEnd}) == "steps(3)");
     CHECK(text(StepsTimingFunction {3, StepPosition::JumpStart}) == "steps(3, jump-start)");
     CHECK(text(StepsTimingFunction {3, StepPosition::Start}) == "steps(3, start)");
-    CHECK(text(SpringTimingFunction {1, 100, 10, 0}) == "spring(1 100 10 0)");
   }
 }

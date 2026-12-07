@@ -40,7 +40,6 @@ namespace krys::web::css
   struct SelectorParserContext
   {
     ParserMode Mode {ParserMode::HTMLStandard};
-    bool thumbAndTrackPseudoElementsEnabled : 1 {false};
     bool webkitMediaTextTrackDisplayQuirkEnabled : 1 {false};
 
     SelectorParserContext() noexcept = default;

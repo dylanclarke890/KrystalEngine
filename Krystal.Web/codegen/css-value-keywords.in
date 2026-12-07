@@ -265,17 +265,7 @@ no-repeat
 //
 // CSS_PROP__WEBKIT_BACKGROUND_COMPOSITE:
 //
-clear
 copy
-source-over
-source-in
-source-out
-source-atop
-destination-over
-destination-in
-destination-out
-destination-atop
-xor
 plus-darker
 // highlight
 plus-lighter
@@ -554,7 +544,6 @@ crop
 cross
 embed
 fixed
-hand
 hide
 higher
 invert
@@ -803,7 +792,7 @@ space
 loose
 // normal
 strict
-after-white-space
+-internal-after-white-space
 anywhere
 
 // -webkit-appearance
@@ -813,20 +802,13 @@ base
 base-select
 checkbox
 radio
-push-button
-square-button
 button
-default-button
 listbox
 menulist
 menulist-button
 meter
 progress-bar
-slider-horizontal
-slider-vertical
 searchfield
-attachment enable-if=ENABLE_ATTACHMENT_ELEMENT
-borderless-attachment enable-if=ENABLE_ATTACHMENT_ELEMENT
 textarea
 textfield
 -internal-auto-base
@@ -942,7 +924,6 @@ paused
 //
 flat
 preserve-3d
-separated enable-if=HAVE_CORE_ANIMATION_SEPARATED_LAYERS
 
 //
 // CSS_PROP__WEBKIT_TRANSITION_TIMING_FUNCTION
@@ -1100,13 +1081,6 @@ sideways-right
 upright
 vertical-right
 mixed
-
-// -webkit-line-box-contain
-font
-glyphs
-inline-box
-initial-letter
-replaced
 
 // font-feature-settings
 on
@@ -1294,7 +1268,6 @@ blur
 drop-shadow
 url
 cubic-bezier
-spring
 steps
 
 // colors
@@ -1469,8 +1442,6 @@ xyz
 xyz-d50
 xyz-d65
 
-// color-layers()
-color-layers
 
 // color-mix()
 color-mix

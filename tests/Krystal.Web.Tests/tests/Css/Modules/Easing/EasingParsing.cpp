@@ -73,22 +73,6 @@ namespace krys::web::css::parse_property::tests
     CHECK(ConsumeToText(u8"linear(0, 1,)", ConsumeEasingFunction) == "<null>");
   }
 
-  TEST_CASE("parse_property(ConsumeEasingFunction spring)", "[CSS][Properties][Consumers]")
-  {
-    ParserContext context {ParserMode::HTMLStandard};
-    CHECK(ConsumeToText(u8"spring(1 100 10 0)", ConsumeEasingFunction, context) == "<null>");
-
-    context.springTimingFunctionEnabled = true;
-    CHECK(ConsumeToText(u8"spring(1 100 10 0)", ConsumeEasingFunction, context) == "spring(1 100 10 0)");
-    CHECK(ConsumeToText(u8"spring(1 100 0 -5)", ConsumeEasingFunction, context) == "spring(1 100 0 -5)");
-
-    // Mass and stiffness must be positive; damping non-negative.
-    CHECK(ConsumeToText(u8"spring(0 100 10 0)", ConsumeEasingFunction, context) == "<null>");
-    CHECK(ConsumeToText(u8"spring(1 0 10 0)", ConsumeEasingFunction, context) == "<null>");
-    CHECK(ConsumeToText(u8"spring(1 100 -1 0)", ConsumeEasingFunction, context) == "<null>");
-    CHECK(ConsumeToText(u8"spring(1 100 10)", ConsumeEasingFunction, context) == "<null>");
-  }
-
   TEST_CASE("parse_property(ConsumeUnresolvedEasingFunction)", "[CSS][Properties][Consumers]")
   {
     ParserContext context {ParserMode::HTMLStandard};

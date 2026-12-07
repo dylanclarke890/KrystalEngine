@@ -4,22 +4,6 @@ Known bugs and missing features in Krystal.Web, by area. A bug with a `[!shouldf
 
 What's out of scope by choice (scripting, the network, frames, workers and the rest), and what's planned for later (video, accessibility and the rest), is in `OVERVIEW.md` and isn't repeated here. Where Krystal.Web deliberately differs from a specification or Chrome, it's in `DIFFERENCES.md`. Issues in Render2D and Krystal.Booey are in `Krystal.Gfx/docs/OVERVIEW.md` and `Krystal.Booey/docs/OVERVIEW.md`.
 
-## Non-standard features
-
-Non-standard features still in the code, to remove.
-
-- `spring()` easing function: `Css/Modules/Easing/Specified/SpringEasingFunction.hpp`, parsed in `Css/Modules/Easing/EasingParsing.cpp`.
-- `zoom: normal` (resolved to `1`): `zoom`'s grammar in `codegen/css-properties.json` and `Css/Modules/Viewport/Computed/Zoom.hpp`.
-- `appearance` values `-apple-pay-button`, `default-button`, `attachment` and `borderless-attachment`, and `push-button`, `square-button`, `slider-horizontal` and `slider-vertical`, which css-ui-4's `<compat-auto>` doesn't list: `appearance`'s values in `codegen/css-properties.json` and `Css/Modules/UI/Computed/Appearance.hpp`.
-- `cursor: hand` as `pointer` in quirks mode: `ConsumeCursor` in `Css/Modules/UI/UIParsing.cpp`.
-- `-webkit-mask-composite`'s keyword mapping (unused): `ToValueIdForWebkitMaskComposite` in `Css/Values/ValueIdMappings.hpp`.
-- `-webkit-line-box-contain`'s value, still used internally by inline layout though the property is gone: `Style/Values/NonStandard/WebKitLineBoxContain.hpp`, with its mapping in `Css/Values/ValueIdMappings.hpp`.
-- `-webkit-locale`'s value: `Style/Values/NonStandard/WebKitLocale.hpp`.
-- `line-break: after-white-space`: `LineBreak::AfterWhiteSpace` in `Css/Modules/Text/Computed/LineBreak.hpp`, used by inline layout.
-- SVG 1.1's baseline keywords: `before-edge`, `text-before-edge`, `after-edge` and `text-after-edge` in `AlignmentBaseline`, and `use-script`, `no-change`, `reset-size`, `text-before-edge` and `text-after-edge` in `DominantBaseline` (`Css/Modules/Inline/Computed/`); css-inline-3 has `text-top` and `text-bottom` instead.
-- SVG 1.1's `glyph-orientation-horizontal` and `glyph-orientation-vertical` properties (SVG 2 dropped them; css-writing-modes-3 keeps `glyph-orientation-vertical` only as a parse-time alias of `text-orientation` taking `auto | 0deg | 90deg | 0 | 90`): `Css/Modules/SVG/Computed/SVGGlyphOrientationHorizontal.hpp` and `SVGGlyphOrientationVertical.hpp`, in `codegen/css-properties.json`.
-- SVG 1.1's `baseline` keyword for `baseline-shift`, and its use as the initial value (css-inline-3's initial value is `0`): `Css/Modules/Inline/Computed/SVGBaselineShift.hpp` and `baseline-shift` in `codegen/css-properties.json`.
-
 ## Threads
 
 ### Missing

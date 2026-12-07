@@ -30,7 +30,7 @@ namespace krys::web::css::parse_property::tests
 
     // `hand` is a quirks-mode alias for `pointer`.
     CHECK(ConsumeToText(u8"hand", Cursor) == "<null>");
-    CHECK(ConsumeToText(u8"hand", Cursor, ContextWithBaseUrl(ParserMode::HTMLQuirks)) == "pointer");
+    CHECK(ConsumeToText(u8"hand", Cursor, ContextWithBaseUrl(ParserMode::HTMLQuirks)) == "<null>");
   }
 
   TEST_CASE("parse_property(ConsumeCursor images)", "[CSS][Properties][Consumers]")

@@ -65,7 +65,7 @@ namespace krys::web::layout
         return true;
       }
 
-      if (RootBox().Style().LineBoxContain() != style::ComputedStyle::InitialLineBoxContain())
+      if (RootBox().Style().LineBoxSizing() != LineBoxSizing::Normal)
       {
         return false;
       }

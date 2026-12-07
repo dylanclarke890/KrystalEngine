@@ -53,17 +53,6 @@ namespace krys::web::css::tests
                                                                        }},
                                                              }}}};
     }
-
-    css::specified::EasingFunction Spring()
-    {
-      return css::specified::EasingFunction {
-        css::specified::SpringEasingFunction {.Parameters = {
-                                                .Mass = 1_css_number,
-                                                .Stiffness = 100_css_number,
-                                                .Damping = 10_css_number,
-                                                .InitialVelocity = 0_css_number,
-                                              }}};
-    }
   }
 
   TEST_CASE("EasingFunction(Serialise keywords)", "[CSS][Easing][EasingFunction]")
@@ -82,7 +71,6 @@ namespace krys::web::css::tests
     CHECK(SerialiseEasing(CubicBezier(0.25_css_number, 0.1_css_number, 0.25_css_number, 1_css_number))
           == u8"cubic-bezier(0.25, 0.1, 0.25, 1)");
     CHECK(SerialiseEasing(Linear()) == u8"linear(0, 0.5 50%, 1 80% 90%)");
-    CHECK(SerialiseEasing(Spring()) == u8"spring(1 100 10 0)");
   }
 
   TEST_CASE("EasingFunction(Serialise steps)", "[CSS][Easing][EasingFunction]")
@@ -104,7 +92,6 @@ namespace krys::web::css::tests
     using P = css::specified::StepsEasingParameters;
 
     CHECK(Linear() == Linear());
-    CHECK(Spring() == Spring());
     CHECK(css::specified::EasingFunction {keywords::Ease {}}
           == css::specified::EasingFunction {keywords::Ease {}});
     CHECK(css::specified::EasingFunction {keywords::Ease {}}
@@ -128,7 +115,6 @@ namespace krys::web::css::tests
 
     CHECK(isSteps(Steps({css::specified::StepsEasingParameters::Start {1_css_integer}})));
     CHECK_FALSE(isSteps({keywords::StepStart {}}));
-    CHECK_FALSE(isSteps(Spring()));
   }
 
   TEST_CASE("EasingFunction(Dependencies)", "[CSS][Easing][EasingFunction]")

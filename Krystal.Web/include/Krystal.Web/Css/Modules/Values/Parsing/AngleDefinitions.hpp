@@ -60,12 +60,7 @@ namespace krys::web::css
       }
 
       auto mode = options.OverrideParserMode.value_or(state.Context.Mode);
-      if (IsUnitlessValueParsingForcedForMode(mode))
-      {
-        return true;
-      }
-
-      return mode == ParserMode::HTMLQuirks && AcceptsQuirkyAngle(state.CurrentProperty);
+      return IsUnitlessValueParsingForcedForMode(mode);
     }
   };
 

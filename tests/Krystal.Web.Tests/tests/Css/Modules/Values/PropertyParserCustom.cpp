@@ -170,6 +170,14 @@ namespace krys::web::css::tests
     SECTION("page-break-*")
     {
       // The legacy shorthands map onto break-*: always is page, and the other values are the same.
+      CHECK(ShorthandToText(u8"auto", PropertyId::GlyphOrientationVertical) == "text-orientation: mixed");
+      CHECK(ShorthandToText(u8"0", PropertyId::GlyphOrientationVertical) == "text-orientation: upright");
+      CHECK(ShorthandToText(u8"0deg", PropertyId::GlyphOrientationVertical) == "text-orientation: upright");
+      CHECK(ShorthandToText(u8"90", PropertyId::GlyphOrientationVertical) == "text-orientation: sideways");
+      CHECK(ShorthandToText(u8"90deg", PropertyId::GlyphOrientationVertical) == "text-orientation: sideways");
+      CHECK(ShorthandToText(u8"180deg", PropertyId::GlyphOrientationVertical) == "<null>");
+      CHECK(ShorthandToText(u8"100grad", PropertyId::GlyphOrientationVertical) == "<null>");
+      CHECK(ShorthandToText(u8"90deg auto", PropertyId::GlyphOrientationVertical) == "<null>");
       CHECK(ShorthandToText(u8"always", PropertyId::PageBreakAfter) == "break-after: page");
       CHECK(ShorthandToText(u8"auto", PropertyId::PageBreakAfter) == "break-after: auto");
       CHECK(ShorthandToText(u8"avoid", PropertyId::PageBreakAfter) == "break-after: avoid");

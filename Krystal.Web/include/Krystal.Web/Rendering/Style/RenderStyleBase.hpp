@@ -95,9 +95,9 @@ namespace krys::web
 
     inline void SetNativeAppearanceDisabled(bool) noexcept;
 
-    KRYS_NODISCARD inline bool InsideDefaultButton() const noexcept;
+    KRYS_NODISCARD inline web::LineBoxSizing LineBoxSizing() const noexcept;
 
-    inline void SetInsideDefaultButton(bool) noexcept;
+    inline void SetLineBoxSizing(web::LineBoxSizing) noexcept;
 
     KRYS_NODISCARD inline bool InsideSubmitButton() const noexcept;
 
@@ -259,7 +259,7 @@ namespace krys::web
 
     KRYS_NODISCARD inline float ComputedFontSize() const noexcept;
 
-    KRYS_NODISCARD inline style::WebkitLocale ComputedLocale() const noexcept;
+    KRYS_NODISCARD inline css::computed::ContentLanguage ComputedLocale() const noexcept;
 
     KRYS_NODISCARD inline const css::computed::LineHeight &SpecifiedLineHeight() const noexcept;
 

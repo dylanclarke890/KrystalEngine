@@ -62,7 +62,6 @@ namespace krys::web::css::computed
   // The following style color kinds are forward declared and stored in
   // UniquePtrs to avoid unnecessarily growing the size of Color for the
   // uncommon case of un-resolvability due to currentColor.
-  struct ColorLayers;
   struct ColorMix;
   struct ContrastColor;
 
@@ -83,8 +82,8 @@ namespace krys::web::css::computed
 
     // FIXME: Replace Variant with a generic CompactPointerVariant type.
     using ColorKind =
-      Variant<EmptyToken, ResolvedColor, CurrentColor, UniquePtr<ColorLayers>, UniquePtr<ColorMix>,
-              UniquePtr<ContrastColor>, UniquePtr<RelativeColor<css::RGBFunctionModernRelative>>,
+      Variant<EmptyToken, ResolvedColor, CurrentColor, UniquePtr<ColorMix>, UniquePtr<ContrastColor>,
+              UniquePtr<RelativeColor<css::RGBFunctionModernRelative>>,
               UniquePtr<RelativeColor<css::HSLFunctionModern>>, UniquePtr<RelativeColor<css::HWBFunction>>,
               UniquePtr<RelativeColor<css::LabFunction>>, UniquePtr<RelativeColor<css::LCHFunction>>,
               UniquePtr<RelativeColor<css::OKLabFunction>>, UniquePtr<RelativeColor<css::OKLCHFunction>>,
@@ -126,8 +125,6 @@ namespace krys::web::css::computed
     Color(ResolvedColor &&color) noexcept;
 
     Color(CurrentColor &&color) noexcept;
-
-    explicit Color(ColorLayers &&color) noexcept;
 
     explicit Color(ColorMix &&color) noexcept;
 

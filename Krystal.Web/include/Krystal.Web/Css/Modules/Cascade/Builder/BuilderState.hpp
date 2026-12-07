@@ -62,6 +62,7 @@ namespace krys::web::css::specified::calc
 
 namespace krys::web::css::computed
 {
+  struct ContentLanguage;
   struct FontFamilies;
   struct FontFeatureSettings;
   struct FontPalette;
@@ -82,7 +83,6 @@ namespace krys::web::css::computed
 namespace krys::web::style
 {
   class BuilderState;
-  struct WebkitLocale;
 
   void MaybeUpdateFontForLetterSpacingOrWordSpacing(BuilderState &,
                                                     const css::ComputedStyleDependencies &) noexcept;
@@ -293,7 +293,7 @@ namespace krys::web::style
 
     inline void SetFontDescriptionOpticalSizing(FontOpticalSizing) noexcept;
 
-    inline void SetFontDescriptionSpecifiedLocale(WebkitLocale) noexcept;
+    inline void SetFontDescriptionSpecifiedLocale(css::computed::ContentLanguage) noexcept;
 
     inline void SetFontDescriptionTextAutospace(css::computed::TextAutospace) noexcept;
 

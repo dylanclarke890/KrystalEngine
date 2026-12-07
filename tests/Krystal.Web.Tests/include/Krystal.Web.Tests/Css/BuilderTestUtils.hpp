@@ -62,7 +62,6 @@ namespace krys::web::style::tests
     KRYS_NODISCARD static css::ParserContext ParseContext() noexcept
     {
       auto context = css::tests::DeclarationTestContext();
-      context.springTimingFunctionEnabled = true;
       return context;
     }
 

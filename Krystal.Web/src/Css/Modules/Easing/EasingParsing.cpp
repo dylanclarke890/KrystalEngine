@@ -286,75 +286,13 @@ namespace krys::web::css::parse_property
         }}}};
   }
 
-  // MARK: - <spring()>
-
-  KRYS_NODISCARD static Maybe<css::specified::EasingFunction>
-    ConsumeUnresolvedSpringEasingFunction(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    // <spring()> = spring( <number [>0,∞]> <number [>0,∞]> <number [0,∞]> <number> )
-    // Non-standard
-
-    krys_debug_assert(tokens.Peek().FunctionId() == ValueId::Spring);
-
-    if (!state.Context.springTimingFunctionEnabled)
-    {
-      return {};
-    }
-
-    auto rangeCopy = tokens;
-    auto args = ConsumeFunction(rangeCopy);
-
-    auto mass =
-      MetaConsumer<css::specified::Number<css::specified::SpringEasingParameters::Positive>>::Consume(args,
-                                                                                                      state);
-    if (!mass)
-    {
-      return {};
-    }
-
-    auto stiffness =
-      MetaConsumer<css::specified::Number<css::specified::SpringEasingParameters::Positive>>::Consume(args,
-                                                                                                      state);
-    if (!stiffness)
-    {
-      return {};
-    }
-
-    auto damping = MetaConsumer<css::specified::Number<NonNegative>>::Consume(args, state);
-    if (!damping)
-    {
-      return {};
-    }
-
-    auto initialVelocity = MetaConsumer<css::specified::Number<>>::Consume(args, state);
-    if (!initialVelocity)
-    {
-      return {};
-    }
-
-    if (!args.IsAtEnd())
-    {
-      return {};
-    }
-
-    tokens = rangeCopy;
-
-    return css::specified::EasingFunction {
-      css::specified::SpringEasingFunction {.Parameters = {
-                                              .Mass = krys::move(*mass),
-                                              .Stiffness = krys::move(*stiffness),
-                                              .Damping = krys::move(*damping),
-                                              .InitialVelocity = krys::move(*initialVelocity),
-                                            }}};
-  }
-
   // MARK: - <easing-function>
 
   Maybe<css::specified::EasingFunction> ConsumeUnresolvedEasingFunction(TokenRange &tokens,
                                                                         PropertyParserState &state) noexcept
   {
     // <easing-function> = linear | ease | ease-in | ease-out | ease-in-out | step-start | step-end |
-    // <linear()> | <cubic-bezier()> | <steps()> NOTE: also includes non-standard <spring()>.
+    // <linear()> | <cubic-bezier()> | <steps()>
     // https://drafts.csswg.org/css-easing/#typedef-easing-function
 
     switch (tokens.Peek().ValueId())
@@ -424,10 +362,6 @@ namespace krys::web::css::parse_property
       case ValueId::Steps:
       {
         return ConsumeUnresolvedStepsEasingFunction(tokens, state);
-      }
-      case ValueId::Spring:
-      {
-        return ConsumeUnresolvedSpringEasingFunction(tokens, state);
       }
       default:
       {

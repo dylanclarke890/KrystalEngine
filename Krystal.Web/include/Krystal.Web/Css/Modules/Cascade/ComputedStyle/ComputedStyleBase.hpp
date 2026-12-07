@@ -122,6 +122,8 @@ namespace krys
 
 namespace krys::web
 {
+  enum class LineBoxSizing : uint8;
+
   class Element;
   class FontCascade;
   struct FontCascadeDescription;
@@ -190,6 +192,7 @@ namespace krys::web
     struct ColumnCount;
     struct ColumnWidth;
     struct Contain;
+    struct ContentLanguage;
     struct ContainIntrinsicSize;
     struct ContainerNames;
     struct Content;
@@ -320,8 +323,6 @@ namespace krys::web
     enum class ImageOrientation : bool;
     enum class PositionTryOrder : uint8;
     enum class Resize : uint8;
-    enum class SVGGlyphOrientationHorizontal : uint8;
-    enum class SVGGlyphOrientationVertical : uint8;
     enum class ScrollbarWidth : uint8;
     enum class TextAlign : uint8;
     enum class TextAlignLast : uint8;
@@ -366,8 +367,6 @@ namespace krys::web
     struct NameScope;
     struct ScopedName;
     struct TextSizeAdjust;
-    struct WebkitLineBoxContain;
-    struct WebkitLocale;
     struct ZoomFactor;
 
     enum class Change : uint8;
@@ -476,9 +475,9 @@ namespace krys::web
 
       inline void SetNativeAppearanceDisabled(bool) noexcept;
 
-      KRYS_NODISCARD inline bool InsideDefaultButton() const noexcept;
+      KRYS_NODISCARD inline web::LineBoxSizing LineBoxSizing() const noexcept;
 
-      inline void SetInsideDefaultButton(bool) noexcept;
+      inline void SetLineBoxSizing(web::LineBoxSizing) noexcept;
 
       KRYS_NODISCARD inline bool InsideSubmitButton() const noexcept;
 
@@ -639,7 +638,7 @@ namespace krys::web
 
       KRYS_NODISCARD float ComputedFontSize() const noexcept;
 
-      KRYS_NODISCARD inline WebkitLocale ComputedLocale() const noexcept;
+      KRYS_NODISCARD inline css::computed::ContentLanguage ComputedLocale() const noexcept;
 
       KRYS_NODISCARD const css::computed::LineHeight &SpecifiedLineHeight() const noexcept;
 

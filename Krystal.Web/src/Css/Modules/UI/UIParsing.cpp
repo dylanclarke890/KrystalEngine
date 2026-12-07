@@ -69,18 +69,8 @@ namespace krys::web::css::parse_property
     }
 
     ValueId id = tokens.Peek().ValueId();
-    if (id == ValueId::Hand)
-    {
-      if (state.Context.Mode != ParserMode::HTMLQuirks) // Non-standard behavior
-      {
-        return null;
-      }
-
-      id = ValueId::Pointer;
-    }
-    else if (tokens.Peek().Type() != TokenType::Ident
-             || !((id >= ValueId::Auto && id <= ValueId::ZoomOut) || id == ValueId::Copy
-                  || id == ValueId::None))
+    if (tokens.Peek().Type() != TokenType::Ident
+        || !((id >= ValueId::Auto && id <= ValueId::ZoomOut) || id == ValueId::Copy || id == ValueId::None))
     {
       return null;
     }

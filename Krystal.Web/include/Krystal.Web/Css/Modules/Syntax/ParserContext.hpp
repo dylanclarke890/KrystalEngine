@@ -52,14 +52,8 @@ namespace krys::web::css
     Maybe<RuleType> EnclosingRuleType;
     bool IsHTMLDocument : 1 {false};
 
-    bool useSystemAppearance : 1 {false};
     bool shouldIgnoreImportRules : 1 {false};
 
-    // Settings (`web::Settings`), excluding those affecting properties. Standard features are always on.
-    bool springTimingFunctionEnabled : 1 {false};
-    bool cssTransformStyleSeparatedEnabled : 1 {false};
-    bool thumbAndTrackPseudoElementsEnabled : 1 {false};
-    bool colorLayersEnabled : 1 {false};
     // User agent sheets only.
     bool cssInternalAutoBaseParsingEnabled : 1 {false};
     // A document quirk.
