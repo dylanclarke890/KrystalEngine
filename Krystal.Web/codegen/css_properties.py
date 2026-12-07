@@ -7745,7 +7745,7 @@ class GenerateStyleExtractorGenerated:
 
     @staticmethod
     def wrap_in_serialiser(property, value):
-        return f"Serialise(builder, extractorState.Style, {value})"
+        return f"css::Serialise(builder, {value}, extractorState.Style)"
 
     def _write_function(self, to: Writer, signature: str, write_body):
         to.write(signature)

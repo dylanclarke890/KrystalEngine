@@ -29,7 +29,7 @@
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 
 namespace krys::web::css::computed
 {
@@ -50,27 +50,27 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  // MARK: - Serialization
-  void Serialiser<css::computed::BorderImage>::operator()(StringBuilder &builder, const RenderStyle &style,
-                                                          const css::computed::BorderImage &value) noexcept
+  void Serialiser<computed::BorderImage>::operator()(StringBuilder &builder,
+                                                     const computed::BorderImage &value,
+                                                     const RenderStyle &style) noexcept
   {
     if (value.Source.IsNone())
     {
-      Serialise(builder, style, value.Source);
+      Serialise(builder, value.Source, style);
       return;
     }
 
     // FIXME: Omit values that have their initial value.
-    Serialise(builder, style, value.Source);
+    Serialise(builder, value.Source, style);
     builder.Append(u8' ');
-    Serialise(builder, style, value.Slice);
+    Serialise(builder, value.Slice, style);
     builder.Append(u8" / ");
-    Serialise(builder, style, value.Width);
+    Serialise(builder, value.Width, style);
     builder.Append(u8" / ");
-    Serialise(builder, style, value.Outset);
+    Serialise(builder, value.Outset, style);
     builder.Append(u8' ');
-    Serialise(builder, style, value.Repeat);
+    Serialise(builder, value.Repeat, style);
   }
 }

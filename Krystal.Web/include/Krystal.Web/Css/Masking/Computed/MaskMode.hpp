@@ -42,8 +42,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   // NOTE: Custom conversion is required to resolve `auto` value when aliased to `-webkit-mask-source-type`.
   template <>
   struct SpecifiedConversion<css::computed::MaskMode>

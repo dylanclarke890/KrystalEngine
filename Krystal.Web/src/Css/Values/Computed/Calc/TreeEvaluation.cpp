@@ -82,8 +82,6 @@ namespace krys::web::css::computed::calc
     return css::specified::calc::ExecuteOperation<Op::Op>(std::forward<Args>(args)...);
   }
 
-  // MARK: Evaluation.
-
   css::keywords::None Evaluate(const css::keywords::None &root, double, const style::ZoomFactor &) noexcept
   {
     return root;

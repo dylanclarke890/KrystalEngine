@@ -107,8 +107,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   KRYS_NODISCARD css::computed::ViewTimelineInsetItem
     ToComputedInsetItem(const css::specified::ViewTimelineInsetItem &item,
                         const BuilderState &state) noexcept;

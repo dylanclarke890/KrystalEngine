@@ -68,27 +68,23 @@ namespace krys::web::css::computed
   };
 }
 
+namespace krys::web::css
+{
+  template <>
+  struct Serialiser<computed::FontVariationSettings>
+  {
+    void operator()(StringBuilder &, const computed::FontVariationSettings &) noexcept;
+  };
+}
+
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::FontVariationSettings>
   {
     KRYS_NODISCARD css::computed::FontVariationSettings
       operator()(BuilderState &, const css::specified::FontVariationSettings &) noexcept;
   };
-
-  // MARK: - Serialization
-
-  template <>
-  struct Serialiser<css::computed::FontVariationSettings>
-  {
-    void operator()(StringBuilder &, const RenderStyle &,
-                    const css::computed::FontVariationSettings &) noexcept;
-  };
-
-  // MARK: - Blending
 
   template <>
   struct Blending<css::computed::FontVariationSettings>

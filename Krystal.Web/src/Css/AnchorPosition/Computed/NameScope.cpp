@@ -29,8 +29,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   NameScope SpecifiedConversion<NameScope>::operator()(BuilderState &state,
                                                        const css::specified::NameScope &value) noexcept
   {

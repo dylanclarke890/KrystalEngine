@@ -160,15 +160,11 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::Rotate>
   {
     KRYS_NODISCARD css::computed::Rotate operator()(BuilderState &, const css::specified::Rotate &) noexcept;
   };
-
-  // MARK: - Blending
 
   template <>
   struct Blending<css::computed::Rotate>
@@ -176,8 +172,6 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::Rotate Blend(const css::computed::Rotate &, const css::computed::Rotate &,
                                                const BlendingContext &) noexcept;
   };
-
-  // MARK: - Platform
 
   template <>
   struct ToPlatform<css::computed::Rotate>

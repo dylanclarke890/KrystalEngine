@@ -31,21 +31,26 @@
 
 namespace krys::web::css
 {
-  void Serialiser<specified::Path>::operator()(StringBuilder &builder, const specified::Path &value) noexcept
+  void SerialisePath(StringBuilder &builder, bool isEvenOdd, const SVGPathByteStream &data) noexcept
   {
     // <path()> = path( <'fill-rule'>? , <string> )
 
-    if (value.FillRule && !std::holds_alternative<keywords::Nonzero>(*value.FillRule))
+    if (isEvenOdd)
     {
-      Serialise(builder, *value.FillRule);
+      Serialise(builder, keywords::Evenodd {});
       builder.Append(u8", ");
     }
 
     // FIXME: Add version of `buildStringFromByteStream` that takes a `StringBuilder`.
     CSSOMString pathString;
-    (void)svg::BuildStringFromByteStream(value.Data.ByteStream, pathString,
-                                         svg::PathParsingMode::UnalteredParsing);
+    (void)svg::BuildStringFromByteStream(data, pathString, svg::PathParsingMode::UnalteredParsing);
     SerialiseString(pathString, builder);
+  }
+
+  void Serialiser<specified::Path>::operator()(StringBuilder &builder, const specified::Path &value) noexcept
+  {
+    SerialisePath(builder, value.FillRule && std::holds_alternative<keywords::Evenodd>(*value.FillRule),
+                  value.Data.ByteStream);
   }
 
   void ComputedStyleDependenciesCollector<specified::Path::PathData>::operator()(

@@ -91,7 +91,6 @@ namespace krys::web::style
       });
   }
 
-  // MARK: - Blending
   bool Blending<css::computed::LineHeight>::CanBlend(const css::computed::LineHeight &a,
                                                      const css::computed::LineHeight &b) noexcept
   {

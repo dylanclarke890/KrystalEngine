@@ -28,6 +28,7 @@
 #include "Krystal.Web/Css/ColorHDR/Computed/DynamicRangeLimit.hpp"
 #include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimitMix.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
 
 namespace krys::web::css::computed
 {
@@ -71,30 +72,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
-  css::specified::DynamicRangeLimitMixFunction ToCSS<css::computed::DynamicRangeLimitMixFunction>::operator()(
-    const css::computed::DynamicRangeLimitMixFunction &mix, const RenderStyle &style) noexcept
-  {
-    css::specified::DynamicRangeLimitMixFunction result;
-    if (!mix.Parameters.Standard.IsZero())
-    {
-      result->Parameters.Value.emplace_back(css::specified::DynamicRangeLimit {css::keywords::Standard {}},
-                                            ConvertToCSS(mix.Parameters.Standard, style));
-    }
-    if (!mix.Parameters.Constrained.IsZero())
-    {
-      result->Parameters.Value.emplace_back(css::specified::DynamicRangeLimit {css::keywords::Constrained {}},
-                                            ConvertToCSS(mix.Parameters.Constrained, style));
-    }
-    if (!mix.Parameters.NoLimit.IsZero())
-    {
-      result->Parameters.Value.emplace_back(css::specified::DynamicRangeLimit {css::keywords::NoLimit {}},
-                                            ConvertToCSS(mix.Parameters.NoLimit, style));
-    }
-    return result;
-  }
-
   css::computed::DynamicRangeLimitMixFunction
     ToStyle<css::specified::DynamicRangeLimitMixFunction>::operator()(
       const css::specified::DynamicRangeLimitMixFunction &mix, const BuilderState &state) noexcept
@@ -168,5 +145,27 @@ namespace krys::web::style
     //    parameters with a percentage equal to 0%.
 
     return function;
+  }
+}
+
+namespace krys::web::css
+{
+  void Serialiser<computed::DynamicRangeLimitMixParameters>::operator()(
+    StringBuilder &builder, const computed::DynamicRangeLimitMixParameters &value) noexcept
+  {
+    CSSOMStringView separator = u8"";
+    auto append = [&](const auto &keyword, const computed::DynamicRangeLimitMixPercentage &percentage)
+    {
+      if (!percentage.IsZero())
+      {
+        builder.Append(std::exchange(separator, u8", "));
+        Serialise(builder, keyword);
+        builder.Append(u8" ");
+        Serialise(builder, percentage);
+      }
+    };
+    append(keywords::Standard {}, value.Standard);
+    append(keywords::Constrained {}, value.Constrained);
+    append(keywords::NoLimit {}, value.NoLimit);
   }
 }

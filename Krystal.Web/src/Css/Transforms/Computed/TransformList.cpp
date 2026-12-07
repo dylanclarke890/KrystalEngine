@@ -93,7 +93,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Blending
   KRYS_NODISCARD static bool ShouldFallBackToDiscreteInterpolation(const css::computed::TransformList &from,
                                                                    const css::computed::TransformList &to,
                                                                    const LayoutSize &boxSize) noexcept

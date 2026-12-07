@@ -112,16 +112,12 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::TouchAction>
   {
     KRYS_NODISCARD css::computed::TouchAction operator()(BuilderState &,
                                                          const css::specified::TouchAction &) noexcept;
   };
-
-  // MARK: - Platform
 
   template <>
   struct ToPlatform<css::computed::TouchAction>

@@ -44,7 +44,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::SVGPaint
     SpecifiedConversion<css::computed::SVGPaint>::operator()(BuilderState &state,
                                                              const css::specified::SVGPaint &value) noexcept
@@ -77,7 +76,6 @@ namespace krys::web::style
       });
   }
 
-  // MARK: - Blending
   bool Blending<css::computed::SVGPaint>::Equals(const css::computed::SVGPaint &a,
                                                  const css::computed::SVGPaint &b, const RenderStyle &aStyle,
                                                  const RenderStyle &bStyle) noexcept

@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
+#include "Krystal.Web/Css/Borders/BorderRadiusSerialisation.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
@@ -83,15 +84,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
-  template <>
-  struct ToCSS<css::computed::BorderRadius>
-  {
-    KRYS_NODISCARD css::specified::BorderRadius operator()(const css::computed::BorderRadius &,
-                                                           const RenderStyle &) noexcept;
-  };
-
   template <>
   struct ToStyle<css::specified::BorderRadius>
   {
@@ -105,8 +97,6 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::BorderRadiusValue
       operator()(BuilderState &, const css::specified::BorderRadius::Corner &) noexcept;
   };
-
-  // MARK: - Evaluation
 
   template <>
   struct Evaluation<css::computed::BorderRadius, RoundedRect::Radii>

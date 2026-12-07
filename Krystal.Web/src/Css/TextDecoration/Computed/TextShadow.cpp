@@ -40,18 +40,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-  css::specified::TextShadow
-    ToCSS<css::computed::TextShadow>::operator()(const css::computed::TextShadow &value,
-                                                 const RenderStyle &style) noexcept
-  {
-    return {
-      .Color = ConvertToCSS(value.Color, style),
-      .Location = ConvertToCSS(value.Location, style),
-      .Blur = ConvertToCSS(value.Blur, style),
-    };
-  }
-
   css::computed::TextShadow
     ToStyle<css::specified::TextShadow>::operator()(const css::specified::TextShadow &value,
                                                     const BuilderState &state) noexcept
@@ -79,16 +67,6 @@ namespace krys::web::style
       });
   }
 
-  // MARK: - Serialization
-  void
-    Serialiser<css::computed::TextShadowList>::operator()(StringBuilder &builder, const RenderStyle &style,
-                                                          const css::computed::TextShadowList &value) noexcept
-  {
-    SerialisationForCSSOnRangeLike(builder, style, value | std::views::reverse,
-                                   css::SerialisationSeparatorString<css::computed::TextShadowList>);
-  }
-
-  // MARK: - Blending
   css::computed::TextShadow Blending<css::computed::TextShadow>::Blend(
     const css::computed::TextShadow &a, const css::computed::TextShadow &b, const RenderStyle &aStyle,
     const RenderStyle &bStyle, const BlendingContext &context) noexcept
@@ -128,5 +106,16 @@ namespace krys::web::style
   {
     return ShadowInterpolation<css::computed::TextShadows, MatchingTextShadows>::Interpolate(
       from, to, fromStyle, toStyle, context);
+  }
+}
+
+namespace krys::web::css
+{
+  void Serialiser<computed::TextShadowList>::operator()(StringBuilder &builder,
+                                                        const computed::TextShadowList &value,
+                                                        const RenderStyle &style) noexcept
+  {
+    SerialiseOnRangeLike(builder, value | std::views::reverse,
+                         SerialisationSeparatorString<computed::TextShadowList>, style);
   }
 }

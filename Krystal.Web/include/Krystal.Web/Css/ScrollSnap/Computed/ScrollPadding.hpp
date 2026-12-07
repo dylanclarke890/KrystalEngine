@@ -47,8 +47,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Evaluation
-
   template <>
   struct Evaluation<css::computed::ScrollPaddingEdge, LayoutUnit>
   {

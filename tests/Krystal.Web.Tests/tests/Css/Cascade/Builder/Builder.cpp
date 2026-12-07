@@ -8,9 +8,9 @@
 #include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyRegistry.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/GlobalKeyword.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style::tests
 {

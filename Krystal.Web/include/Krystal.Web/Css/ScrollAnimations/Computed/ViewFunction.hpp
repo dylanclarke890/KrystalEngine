@@ -45,19 +45,17 @@ namespace krys::web::css::computed
   using ViewFunction = css::FunctionNotation<css::ValueId::View, ViewFunctionParameters>;
 }
 
+namespace krys::web::css
+{
+  template <>
+  struct Serialiser<computed::ViewFunctionParameters>
+  {
+    void operator()(StringBuilder &, const computed::ViewFunctionParameters &, const RenderStyle &) noexcept;
+  };
+}
+
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   KRYS_NODISCARD css::computed::ViewFunction ToComputedViewFunction(const css::specified::ViewFunction &value,
                                                                     const BuilderState &state) noexcept;
-
-  // MARK: - Serialization
-
-  template <>
-  struct Serialiser<css::computed::ViewFunctionParameters>
-  {
-    void operator()(StringBuilder &, const RenderStyle &,
-                    const css::computed::ViewFunctionParameters &) noexcept;
-  };
 }

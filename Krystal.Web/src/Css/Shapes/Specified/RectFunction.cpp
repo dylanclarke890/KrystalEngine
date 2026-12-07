@@ -34,13 +34,6 @@ namespace krys::web::css
     // <rect()> = rect( [ <length-percentage> | auto ]{4} [ round <'border-radius'> ]? )
 
     Serialise(builder, value.Edges);
-
-    if (!HasDefaultValue(value.Radii))
-    {
-      builder.Append(u8" ");
-      builder.Append(ToLower(ValueId::Round));
-      builder.Append(u8" ");
-      Serialise(builder, value.Radii);
-    }
+    SerialiseRound(builder, value.Radii);
   }
 }

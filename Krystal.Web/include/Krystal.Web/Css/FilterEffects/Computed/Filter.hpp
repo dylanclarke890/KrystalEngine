@@ -167,16 +167,21 @@ namespace krys::web::css::computed
   };
 }
 
+namespace krys::web::css
+{
+  template <>
+  struct Serialiser<computed::Filter>
+  {
+    void operator()(StringBuilder &, const computed::Filter &, const RenderStyle &) noexcept;
+  };
+}
+
 namespace krys::web::style
 {
-  // MARK: - Platform
-
   /// @brief The filter functions @p filter applies, its shadows' colours resolved in @p style; none when it
   /// refers to an SVG filter, which only painting applies.
   KRYS_NODISCARD Maybe<List<krys::FilterFunction>> ToFilterFunctions(const css::computed::Filter &filter,
                                                                      const RenderStyle &style) noexcept;
-
-  // MARK: - Conversion
 
   template <>
   struct ToCSS<css::computed::FilterValue>
@@ -211,16 +216,6 @@ namespace krys::web::style
   {
     KRYS_NODISCARD css::computed::Filter operator()(BuilderState &, const css::specified::Filter &) noexcept;
   };
-
-  // MARK: - Serialization
-
-  template <>
-  struct Serialiser<css::computed::Filter>
-  {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::Filter &) noexcept;
-  };
-
-  // MARK: - Blending
 
   template <>
   struct Blending<css::computed::Filter>

@@ -31,7 +31,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::CornerShapeValue SpecifiedConversion<css::computed::CornerShapeValue>::operator()(
     BuilderState &state, const css::specified::CornerShapeValue &value) noexcept
   {
@@ -55,7 +54,6 @@ namespace krys::web::style
       [](css::keywords::Squircle keyword) -> Computed { return keyword; });
   }
 
-  // MARK: - Blending
   // https://drafts.csswg.org/css-borders-4/#corner-shape-interpolation
   KRYS_NODISCARD static css::computed::Number<css::NonNegative>
     ConvertExponentToInterpolationValue(const css::computed::CornerShapeValue &cornerShape) noexcept

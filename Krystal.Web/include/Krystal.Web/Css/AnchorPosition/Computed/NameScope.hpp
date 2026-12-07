@@ -105,8 +105,6 @@ namespace krys::web::style
     }
   };
 
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<NameScope>
   {

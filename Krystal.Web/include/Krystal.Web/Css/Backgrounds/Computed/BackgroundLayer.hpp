@@ -319,8 +319,6 @@ namespace krys::web::style
 #undef KRYS_FOR_EACH_BACKGROUND_LAYER_SHORTHAND
 #undef KRYS_FOR_EACH_BACKGROUND_LAYER_PROPERTY
 
-  // MARK: - Blending
-
   template <>
   struct Blending<css::computed::BackgroundLayer>
   {

@@ -39,8 +39,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   css::computed::OffsetRotate SpecifiedConversion<css::computed::OffsetRotate>::operator()(
     BuilderState &state, const css::specified::OffsetRotate &rotate) noexcept
   {
@@ -63,8 +61,6 @@ namespace krys::web::style
 
     return css::computed::OffsetRotate {autoKeyword, css::computed::OffsetRotate::Angle {angleInDegrees}};
   }
-
-  // MARK: - Blending
 
   bool Blending<css::computed::OffsetRotate>::CanBlend(const css::computed::OffsetRotate &from,
                                                        const css::computed::OffsetRotate &to) noexcept

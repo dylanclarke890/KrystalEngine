@@ -54,16 +54,12 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::ScrollbarWidth>
   {
     KRYS_NODISCARD css::computed::ScrollbarWidth
       operator()(BuilderState &, const css::specified::ScrollbarWidthKeyword &) noexcept;
   };
-
-  // MARK: - Platform
 
   template <>
   struct ToPlatform<css::computed::ScrollbarWidth>

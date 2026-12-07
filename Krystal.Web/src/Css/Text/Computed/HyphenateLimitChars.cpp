@@ -7,7 +7,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::HyphenateLimitChars SpecifiedConversion<css::computed::HyphenateLimitChars>::operator()(
     BuilderState &state, const css::specified::HyphenateLimitChars &value) noexcept
   {

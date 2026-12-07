@@ -48,10 +48,16 @@ namespace krys::web::css::computed
   template <typename T>
   concept ShapeWithCenterCoordinate =
     std::same_as<T, css::computed::CircleFunction> || std::same_as<T, css::computed::EllipseFunction>;
+}
 
-  // MARK: - Path
-
-  // MARK: - Winding
+namespace krys::web::css
+{
+  template <>
+  struct Serialiser<computed::BasicShape>
+  {
+    void operator()(StringBuilder &, const computed::BasicShape &, const RenderStyle &,
+                    computed::PathConversion = computed::PathConversion::None) noexcept;
+  };
 }
 
 namespace krys::web::style
@@ -68,33 +74,12 @@ namespace krys::web::style
     KRYS_NODISCARD WindRule operator()(const css::computed::BasicShape &) noexcept;
   };
 
-  // MARK: - Conversion
-
-  template <>
-  struct ToCSS<css::computed::BasicShape>
-  {
-    KRYS_NODISCARD css::specified::BasicShape
-      operator()(const css::computed::BasicShape &, const RenderStyle &,
-                 css::computed::PathConversion = css::computed::PathConversion::None) noexcept;
-  };
-
   template <>
   struct ToStyle<css::specified::BasicShape>
   {
     KRYS_NODISCARD css::computed::BasicShape
       operator()(const css::specified::BasicShape &, const BuilderState &, Maybe<float> zoom = 1.0f) noexcept;
   };
-
-  // MARK: - Serialization
-
-  template <>
-  struct Serialiser<css::computed::BasicShape>
-  {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::BasicShape &,
-                    css::computed::PathConversion = css::computed::PathConversion::None) noexcept;
-  };
-
-  // MARK: - Blending
 
   template <>
   struct Blending<css::computed::BasicShape>

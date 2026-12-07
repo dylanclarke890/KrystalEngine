@@ -61,42 +61,33 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web
+namespace krys::web::css
 {
-  namespace css::specified
+  template <>
+  struct Serialiser<computed::EasingFunction>
   {
-    struct EasingFunction;
-  }
+    void operator()(StringBuilder &, const computed::EasingFunction &) noexcept;
+  };
+}
 
-  namespace style
+namespace krys::web::style
+{
+  // MARK: - Deprecated Conversions
+
+  KRYS_NODISCARD TimingFunction
+    CreateTimingFunctionDeprecated(const css::specified::EasingFunction &) noexcept;
+
+  /// @brief The timing function @p value gives; empty if it isn't an easing function.
+  KRYS_NODISCARD Maybe<TimingFunction> CreateTimingFunctionDeprecated(const css::Property &) noexcept;
+
+  /// @brief @p function as an `<easing-function>`, for the Web Animations API: a cubic Bézier curve with a
+  /// keyword's control points as the keyword, and `steps()` jumping at the end without its position.
+  KRYS_NODISCARD utf8_string CssText(const TimingFunction &function) noexcept;
+
+  template <>
+  struct SpecifiedConversion<css::computed::EasingFunction>
   {
-    // MARK: - Deprecated Conversions
-
-    KRYS_NODISCARD TimingFunction
-      CreateTimingFunctionDeprecated(const css::specified::EasingFunction &) noexcept;
-
-    /// @brief The timing function @p value gives; empty if it isn't an easing function.
-    KRYS_NODISCARD Maybe<TimingFunction> CreateTimingFunctionDeprecated(const css::Property &) noexcept;
-
-    /// @brief @p function as an `<easing-function>`, for the Web Animations API: a cubic Bézier curve with a
-    /// keyword's control points as the keyword, and `steps()` jumping at the end without its position.
-    KRYS_NODISCARD utf8_string CssText(const TimingFunction &function) noexcept;
-
-    // MARK: - Conversion
-
-    template <>
-    struct SpecifiedConversion<css::computed::EasingFunction>
-    {
-      KRYS_NODISCARD css::computed::EasingFunction
-        operator()(BuilderState &, const css::specified::EasingFunction &) noexcept;
-    };
-
-    // MARK: - Serialization
-
-    template <>
-    struct Serialiser<css::computed::EasingFunction>
-    {
-      void operator()(StringBuilder &, const RenderStyle &, const css::computed::EasingFunction &) noexcept;
-    };
-  }
+    KRYS_NODISCARD css::computed::EasingFunction operator()(BuilderState &,
+                                                            const css::specified::EasingFunction &) noexcept;
+  };
 }

@@ -98,10 +98,17 @@ namespace krys::web::css::computed
   };
 }
 
+namespace krys::web::css
+{
+  template <>
+  struct Serialiser<computed::FontSizeAdjust>
+  {
+    void operator()(StringBuilder &, const computed::FontSizeAdjust &, const RenderStyle &) noexcept;
+  };
+}
+
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::FontSizeAdjust>
   {
@@ -109,16 +116,7 @@ namespace krys::web::style
                                                             const css::specified::FontSizeAdjust &) noexcept;
   };
 
-  // MARK: - Serialization
-
   // NOTE: `FontSizeAdjust` is special-cased to allow resolution of `from-font`.
-  template <>
-  struct Serialiser<css::computed::FontSizeAdjust>
-  {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::FontSizeAdjust &) noexcept;
-  };
-
-  // MARK: - Blending
 
   template <>
   struct Blending<css::computed::FontSizeAdjust>

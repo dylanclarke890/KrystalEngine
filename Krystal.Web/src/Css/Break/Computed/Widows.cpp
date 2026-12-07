@@ -29,8 +29,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Blending
-
   css::computed::Widows Blending<css::computed::Widows>::Blend(const css::computed::Widows &a,
                                                                const css::computed::Widows &b,
                                                                const BlendingContext &context) noexcept

@@ -32,8 +32,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   css::computed::ZIndex
     SpecifiedConversion<css::computed::ZIndex>::operator()(BuilderState &state,
                                                            const css::specified::ZIndex &value) noexcept
@@ -43,8 +41,6 @@ namespace krys::web::style
       [&](const auto &integer) -> css::computed::ZIndex
       { return ConvertToStyle(css::specified::Integer<> {integer}, state); });
   }
-
-  // MARK: - Blending
 
   bool Blending<css::computed::ZIndex>::CanBlend(const css::computed::ZIndex &a,
                                                  const css::computed::ZIndex &b) noexcept

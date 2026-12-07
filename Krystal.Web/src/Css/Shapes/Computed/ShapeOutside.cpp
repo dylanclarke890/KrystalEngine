@@ -48,7 +48,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::ShapeOutside SpecifiedConversion<css::computed::ShapeOutside>::operator()(
     BuilderState &state, const css::specified::ShapeOutside &shapeOutside) noexcept
   {
@@ -84,7 +83,6 @@ namespace krys::web::style
       });
   }
 
-  // MARK: - Blending
   bool Blending<css::computed::ShapeOutside>::CanBlend(const css::computed::ShapeOutside &a,
                                                        const css::computed::ShapeOutside &b) noexcept
   {

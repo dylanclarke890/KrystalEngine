@@ -55,8 +55,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   // NOTE: Custom conversion is required to resolve `-internal-textarea-auto`.
   template <>
   struct SpecifiedConversion<css::computed::Resize>

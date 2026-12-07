@@ -49,7 +49,6 @@ namespace krys::web::style
     }
   }
 
-  // MARK: - Conversion
   css::computed::GridPosition SpecifiedConversion<css::computed::GridPosition>::operator()(
     BuilderState &state, const css::specified::GridLine &value) noexcept
   {

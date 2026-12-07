@@ -32,7 +32,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::FontVariantAlternates SpecifiedConversion<css::computed::FontVariantAlternates>::operator()(
     BuilderState &, const css::specified::FontVariantAlternates &value) noexcept
   {
@@ -115,11 +114,13 @@ namespace krys::web::style
       return features;
     }
   }
+}
 
-  void Serialiser<css::computed::FontVariantAlternates>::operator()(
-    StringBuilder &builder, const RenderStyle &,
-    const css::computed::FontVariantAlternates &alternates) noexcept
+namespace krys::web::css
+{
+  void Serialiser<computed::FontVariantAlternates>::operator()(
+    StringBuilder &builder, const computed::FontVariantAlternates &alternates) noexcept
   {
-    css::Serialise(builder, SpecifiedFontVariantAlternates(alternates));
+    Serialise(builder, style::SpecifiedFontVariantAlternates(alternates));
   }
 }

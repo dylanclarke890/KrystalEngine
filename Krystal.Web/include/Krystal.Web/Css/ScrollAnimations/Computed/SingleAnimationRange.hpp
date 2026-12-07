@@ -215,8 +215,6 @@ namespace krys::web::style
     ConvertRangeEdgeWithoutElement<css::computed::SingleAnimationRangeEnd>(
       const css::specified::SingleAnimationRange &) noexcept;
 
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::SingleAnimationRangeStart>
   {

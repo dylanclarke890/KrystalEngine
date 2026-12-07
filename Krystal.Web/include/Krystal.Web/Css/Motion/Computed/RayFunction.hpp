@@ -73,17 +73,18 @@ namespace krys::web::css::computed
   }
 }
 
+namespace krys::web::css
+{
+  template <>
+  struct Serialiser<computed::Ray>
+  {
+    void operator()(StringBuilder &, const computed::Ray &, const RenderStyle &) noexcept;
+  };
+}
+
 namespace krys::web::style
 {
   KRYS_DEFINE_TYPE_MAPPING(css::specified::Ray, css::computed::Ray)
-
-  // MARK: Serialization
-
-  template <>
-  struct Serialiser<css::computed::Ray>
-  {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::Ray &) noexcept;
-  };
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Ray, 4)

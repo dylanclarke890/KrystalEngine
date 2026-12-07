@@ -31,7 +31,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::RepeatStyle SpecifiedConversion<css::computed::RepeatStyle>::operator()(
     BuilderState &, const css::specified::RepeatStyle &repeatStyle) noexcept
   {

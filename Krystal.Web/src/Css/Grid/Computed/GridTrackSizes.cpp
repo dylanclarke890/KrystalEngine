@@ -40,8 +40,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   css::computed::GridTrackSizes SpecifiedConversion<css::computed::GridTrackSizes>::operator()(
     BuilderState &state, const css::specified::GridTrackSizes &value) noexcept
   {

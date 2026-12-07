@@ -32,13 +32,13 @@
 #include "Krystal.Web/Css/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Variables/VariableReference.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style
 {
@@ -68,7 +68,7 @@ namespace krys::web::style
   {
     auto serialiseValue = [&](const Value &value)
     {
-      krys::SwitchOn(value, [&](const auto &alternative) { style::Serialise(builder, style, alternative); });
+      krys::SwitchOn(value, [&](const auto &alternative) { css::Serialise(builder, alternative, style); });
     };
 
     krys::SwitchOn(
@@ -118,7 +118,7 @@ namespace krys::web::style
       krys::SwitchOn(
         value, [&](const css::computed::Color &color)
         { css::computed::SerialisationForCSSTokenization(builder, color); },
-        [&](const auto &alternative) { style::Serialise(builder, style, alternative); });
+        [&](const auto &alternative) { css::Serialise(builder, alternative, style); });
     };
 
     krys::SwitchOn(

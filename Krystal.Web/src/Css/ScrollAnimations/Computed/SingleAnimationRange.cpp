@@ -49,7 +49,6 @@ namespace krys::web::style
              : RefPtr<CSSNumericValue> {CSSNumericFactory::Px(offset.TryFixed()->ResolveZoom(ZoomNeeded {}))};
   }
 
-  // MARK: - Conversion
   /// @brief The edge @p range names, its offset through @p offsetOf.
   template <typename Edge, typename F>
   KRYS_NODISCARD static Maybe<Edge>

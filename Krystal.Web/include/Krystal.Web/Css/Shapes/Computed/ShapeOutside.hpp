@@ -212,16 +212,12 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::ShapeOutside>
   {
     KRYS_NODISCARD css::computed::ShapeOutside operator()(BuilderState &,
                                                           const css::specified::ShapeOutside &) noexcept;
   };
-
-  // MARK: - Blending
 
   template <>
   struct Blending<css::computed::ShapeOutside>

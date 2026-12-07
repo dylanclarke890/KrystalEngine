@@ -125,23 +125,22 @@ namespace krys::web::css::computed
   };
 }
 
+namespace krys::web::css
+{
+  template <>
+  struct Serialiser<computed::PositionAreaValue>
+  {
+    void operator()(StringBuilder &, const computed::PositionAreaValue &) noexcept;
+  };
+}
+
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::PositionArea>
   {
     KRYS_NODISCARD css::computed::PositionArea operator()(BuilderState &,
                                                           const css::specified::PositionArea &) noexcept;
-  };
-
-  // MARK: - Serialization
-
-  template <>
-  struct Serialiser<css::computed::PositionAreaValue>
-  {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::PositionAreaValue &) noexcept;
   };
 }
 

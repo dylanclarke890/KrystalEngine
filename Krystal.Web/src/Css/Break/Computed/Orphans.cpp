@@ -29,8 +29,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Blending
-
   css::computed::Orphans Blending<css::computed::Orphans>::Blend(const css::computed::Orphans &a,
                                                                  const css::computed::Orphans &b,
                                                                  const BlendingContext &context) noexcept

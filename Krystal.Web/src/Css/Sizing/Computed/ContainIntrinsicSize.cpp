@@ -60,8 +60,6 @@ namespace krys::web::style
       });
   }
 
-  // MARK: - Blending
-
   bool Blending<css::computed::ContainIntrinsicSize>::CanBlend(
     const css::computed::ContainIntrinsicSize &a, const css::computed::ContainIntrinsicSize &b) noexcept
   {

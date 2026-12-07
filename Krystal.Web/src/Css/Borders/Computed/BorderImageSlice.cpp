@@ -36,7 +36,6 @@ namespace krys::web::style
 {
   using namespace css::literals;
 
-  // MARK: - Conversion
   css::computed::BorderImageSlice SpecifiedConversion<css::computed::BorderImageSlice>::operator()(
     BuilderState &state, const css::specified::BorderImageSlice &slice) noexcept
   {
@@ -51,7 +50,6 @@ namespace krys::web::style
                                             slice.Fill};
   }
 
-  // MARK: - Blending
   inline bool Blending<css::computed::BorderImageSliceValue>::CanBlend(
     const css::computed::BorderImageSliceValue &a, const css::computed::BorderImageSliceValue &b) noexcept
   {

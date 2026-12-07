@@ -229,15 +229,17 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct Serialiser<css::computed::Color>
+  struct Serialiser<computed::Color>
   {
-    void operator()(StringBuilder &builder, const RenderStyle &style,
-                    const css::computed::Color &value) noexcept;
+    void operator()(StringBuilder &builder, const computed::Color &value, const RenderStyle &style) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   KRYS_NODISCARD css::computed::Color ToStyleColor(const css::specified::Color &value,
                                                    ColorResolutionState &state) noexcept;
 
@@ -268,8 +270,6 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::Color operator()(BuilderState &builderState,
                                                    const css::specified::Color &value) noexcept;
   };
-
-  // MARK: - Blending
 
   template <>
   struct Blending<css::computed::Color>

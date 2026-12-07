@@ -54,7 +54,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::SVGPaintOrder SpecifiedConversion<css::computed::SVGPaintOrder>::operator()(
     BuilderState &, const css::specified::SVGPaintOrder &value) noexcept
   {

@@ -43,7 +43,6 @@ namespace krys::web::style
                           { return ConvertToStyle(size, state); });
   }
 
-  // MARK: - Blending
   bool Blending<css::computed::TabSize>::CanBlend(const css::computed::TabSize &a,
                                                   const css::computed::TabSize &b) noexcept
   {
@@ -74,7 +73,6 @@ namespace krys::web::style
                         std::get<css::computed::TabSize::Length>(b._value), context);
   }
 
-  // MARK: - Platform
   web::TabSize ToPlatform<css::computed::TabSize>::operator()(const css::computed::TabSize &value) noexcept
   {
     return krys::SwitchOn(

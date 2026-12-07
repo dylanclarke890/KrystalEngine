@@ -94,16 +94,12 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::ScrollbarColor>
   {
     KRYS_NODISCARD css::computed::ScrollbarColor operator()(BuilderState &,
                                                             const css::specified::ScrollbarColor &) noexcept;
   };
-
-  // MARK: - Blending
 
   template <>
   struct Blending<css::computed::ScrollbarColor>

@@ -46,7 +46,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::TextDecorationLine SpecifiedConversion<css::computed::TextDecorationLine>::operator()(
     BuilderState &, const css::specified::TextDecorationLine &value) noexcept
   {
@@ -76,15 +75,17 @@ namespace krys::web::style
       },
       [](auto keyword) -> css::computed::TextDecorationLine { return keyword; });
   }
+}
 
-  void Serialiser<EnumSet<css::computed::TextDecorationLine::Flag>>::operator()(
-    StringBuilder &builder, const RenderStyle &,
-    const EnumSet<css::computed::TextDecorationLine::Flag> &value) noexcept
+namespace krys::web::css
+{
+  void Serialiser<EnumSet<computed::TextDecorationLine::Flag>>::operator()(
+    StringBuilder &builder, const EnumSet<computed::TextDecorationLine::Flag> &value) noexcept
   {
     krys_debug_assert(!value.empty());
 
     bool needsSpace = false;
-    auto appendOption = [&](css::computed::TextDecorationLine::Flag option, css::ValueId valueID)
+    auto appendOption = [&](computed::TextDecorationLine::Flag option, ValueId valueID)
     {
       if (value.contains(option))
       {
@@ -92,14 +93,14 @@ namespace krys::web::style
         {
           builder.Append(u8' ');
         }
-        builder.Append(css::ToLower(valueID));
+        builder.Append(ToLower(valueID));
         needsSpace = true;
       }
     };
-    appendOption(css::computed::TextDecorationLine::Flag::Underline, css::ValueId::Underline);
-    appendOption(css::computed::TextDecorationLine::Flag::Overline, css::ValueId::Overline);
-    appendOption(css::computed::TextDecorationLine::Flag::LineThrough, css::ValueId::LineThrough);
+    appendOption(computed::TextDecorationLine::Flag::Underline, ValueId::Underline);
+    appendOption(computed::TextDecorationLine::Flag::Overline, ValueId::Overline);
+    appendOption(computed::TextDecorationLine::Flag::LineThrough, ValueId::LineThrough);
     // Blink value is ignored for rendering but not for the computed value.
-    appendOption(css::computed::TextDecorationLine::Flag::Blink, css::ValueId::Blink);
+    appendOption(computed::TextDecorationLine::Flag::Blink, ValueId::Blink);
   }
 }

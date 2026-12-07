@@ -7,13 +7,13 @@
 #include "Krystal.Web/Css/Internals/Resolver.hpp"
 #include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Html/Parser/DocumentParser.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 #include <string>
 
@@ -93,7 +93,7 @@ namespace krys::web::style::tests
     template <typename T>
     KRYS_NODISCARD static std::string Serialised(const RenderStyle &style, const T &value) noexcept
     {
-      return css::tests::ToNarrow(Serialise(style, value));
+      return css::tests::ToNarrow(css::Serialise(value, style));
     }
   };
 }

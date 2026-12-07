@@ -31,7 +31,7 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Syntax/ParserMode.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
 
 namespace krys::web::css::computed
@@ -77,7 +77,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::PositionTryFallback SpecifiedConversion<css::computed::PositionTryFallback>::operator()(
     BuilderState &state, const css::specified::PositionTryFallback &value) noexcept
   {
@@ -117,12 +116,13 @@ namespace krys::web::style
         return result;
       });
   }
+}
 
-  // MARK: - Serialization
-  void Serialiser<css::computed::PositionTryFallback::PositionArea>::operator()(
-    StringBuilder &builder, const RenderStyle &,
-    const css::computed::PositionTryFallback::PositionArea &value) noexcept
+namespace krys::web::css
+{
+  void Serialiser<computed::PositionTryFallback::PositionArea>::operator()(
+    StringBuilder &builder, const computed::PositionTryFallback::PositionArea &value) noexcept
   {
-    builder.Append(value.Properties->GetProperty(css::PropertyId::PositionArea)->CssText());
+    builder.Append(value.Properties->GetProperty(PropertyId::PositionArea)->CssText());
   }
 }

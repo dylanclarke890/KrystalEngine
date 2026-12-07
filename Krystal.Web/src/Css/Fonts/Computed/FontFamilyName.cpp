@@ -28,13 +28,11 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  // MARK: - Serialization
-  void
-    Serialiser<css::computed::FontFamilyName>::operator()(StringBuilder &builder, const RenderStyle &,
-                                                          const css::computed::FontFamilyName &value) noexcept
+  void Serialiser<computed::FontFamilyName>::operator()(StringBuilder &builder,
+                                                        const computed::FontFamilyName &value) noexcept
   {
-    builder.Append(css::SerialiseFontFamily(value.Value.ToString()));
+    builder.Append(SerialiseFontFamily(value.Value.ToString()));
   }
 }

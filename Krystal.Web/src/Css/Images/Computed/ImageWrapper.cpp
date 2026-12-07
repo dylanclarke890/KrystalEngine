@@ -35,14 +35,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Serialization
-  void Serialiser<css::computed::ImageWrapper>::operator()(StringBuilder &builder, const RenderStyle &style,
-                                                           const css::computed::ImageWrapper &value) noexcept
-  {
-    css::Serialise(builder, value.Value->ToSpecified(style));
-  }
-
-  // MARK: - Blending
   namespace
   {
     KRYS_NODISCARD css::computed::ImageWrapper CrossfadeBlend(Ref<StyleCachedImage> &&fromStyleImage,
@@ -172,5 +164,15 @@ namespace krys::web::style
     // https://bugs.webkit.org/show_bug.cgi?id=78293
 
     return css::computed::ImageWrapper {krys::move(bSelected)};
+  }
+}
+
+namespace krys::web::css
+{
+  void Serialiser<computed::ImageWrapper>::operator()(StringBuilder &builder,
+                                                      const computed::ImageWrapper &value,
+                                                      const RenderStyle &style) noexcept
+  {
+    Serialise(builder, value.Value->ToSpecified(style));
   }
 }

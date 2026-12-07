@@ -85,17 +85,17 @@ namespace krys::web::css::computed
   }
 }
 
+namespace krys::web::css
+{
+  template <>
+  struct Serialiser<computed::TextShadowList>
+  {
+    void operator()(StringBuilder &, const computed::TextShadowList &, const RenderStyle &) noexcept;
+  };
+}
+
 namespace krys::web::style
 {
-  // MARK: - Conversions
-
-  template <>
-  struct ToCSS<css::computed::TextShadow>
-  {
-    KRYS_NODISCARD css::specified::TextShadow operator()(const css::computed::TextShadow &,
-                                                         const RenderStyle &) noexcept;
-  };
-
   template <>
   struct ToStyle<css::specified::TextShadow>
   {
@@ -109,16 +109,6 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::TextShadows operator()(BuilderState &,
                                                          const css::specified::TextShadowProperty &) noexcept;
   };
-
-  // MARK: - Serialization
-
-  template <>
-  struct Serialiser<css::computed::TextShadowList>
-  {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::TextShadowList &) noexcept;
-  };
-
-  // MARK: - Blending
 
   template <>
   struct Blending<css::computed::TextShadow>

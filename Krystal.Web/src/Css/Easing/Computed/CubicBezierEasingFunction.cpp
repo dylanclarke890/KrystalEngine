@@ -30,20 +30,6 @@
 
 namespace krys::web::style
 {
-  css::specified::CubicBezierEasingFunction
-    ToCSSCubicBezierEasingFunction(const CubicBezierTimingFunction &function,
-                                   const RenderStyle &style) noexcept
-  {
-    return css::specified::CubicBezierEasingFunction {{{
-      css::specified::CubicBezierEasingParameters::Coordinate {
-        ConvertToCSS(css::computed::Number<css::ClosedUnitRange> {function.X1}, style),
-        ConvertToCSS(css::computed::Number<> {function.Y1}, style)},
-      css::specified::CubicBezierEasingParameters::Coordinate {
-        ConvertToCSS(css::computed::Number<css::ClosedUnitRange> {function.X2}, style),
-        ConvertToCSS(css::computed::Number<> {function.Y2}, style)},
-    }}};
-  }
-
   TimingFunction CreateTimingFunction(const BuilderState &state,
                                       const css::specified::CubicBezierEasingFunction &function) noexcept
   {

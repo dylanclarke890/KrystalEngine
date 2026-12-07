@@ -27,7 +27,7 @@
 #include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
 
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
@@ -36,7 +36,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::ViewFunction ToComputedViewFunction(const css::specified::ViewFunction &value,
                                                      const BuilderState &state) noexcept
   {
@@ -48,16 +47,18 @@ namespace krys::web::style
                        : css::computed::ViewTimelineInsetItem {css::keywords::Auto {}},
     }};
   }
+}
 
-  // MARK: - Serialization
-  void Serialiser<css::computed::ViewFunctionParameters>::operator()(
-    StringBuilder &builder, const RenderStyle &style,
-    const css::computed::ViewFunctionParameters &value) noexcept
+namespace krys::web::css
+{
+  void Serialiser<computed::ViewFunctionParameters>::operator()(StringBuilder &builder,
+                                                                const computed::ViewFunctionParameters &value,
+                                                                const RenderStyle &style) noexcept
   {
     bool needsSpace = false;
     if (value.Axis != ScrollAxis::Block)
     {
-      Serialise(builder, style, value.Axis);
+      Serialise(builder, value.Axis, style);
       needsSpace = true;
     }
 
@@ -72,7 +73,7 @@ namespace krys::web::style
       {
         builder.Append(u8' ');
       }
-      Serialise(builder, style, value.Insets.Start());
+      Serialise(builder, value.Insets.Start(), style);
     }
     else
     {
@@ -81,9 +82,9 @@ namespace krys::web::style
         builder.Append(u8' ');
       }
 
-      Serialise(builder, style, value.Insets.Start());
+      Serialise(builder, value.Insets.Start(), style);
       builder.Append(u8' ');
-      Serialise(builder, style, value.Insets.End());
+      Serialise(builder, value.Insets.End(), style);
     }
   }
 }

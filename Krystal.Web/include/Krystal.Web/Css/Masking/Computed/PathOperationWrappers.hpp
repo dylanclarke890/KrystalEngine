@@ -255,10 +255,18 @@ namespace krys::web::css::computed
   }
 }
 
+namespace krys::web::css
+{
+  template <>
+  struct Serialiser<computed::BasicShapePath>
+  {
+    void operator()(StringBuilder &, const computed::BasicShapePath &, const RenderStyle &,
+                    computed::PathConversion = computed::PathConversion::None) noexcept;
+  };
+}
+
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   /// @brief The reference box a `<geometry-box>` names.
   KRYS_NODISCARD CSSBoxType ToCSSBoxType(const css::specified::GeometryBox &box) noexcept;
 
@@ -270,15 +278,7 @@ namespace krys::web::style
   KRYS_NODISCARD Ref<PathOperation> ReferencePathOperationFor(BuilderState &state,
                                                               const css::specified::Url &url) noexcept;
 
-  // MARK: - Serialization
-
   // `BasicShapePath` is special-cased to handle non-standard `PathConversion` argument.
-  template <>
-  struct Serialiser<css::computed::BasicShapePath>
-  {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::BasicShapePath &,
-                    css::computed::PathConversion = css::computed::PathConversion::None) noexcept;
-  };
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::RayPath)

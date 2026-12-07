@@ -36,9 +36,6 @@ namespace krys::web
   {
     class BuilderState;
 
-    KRYS_NODISCARD css::specified::StepsEasingFunction ToCSSStepsEasingFunction(const StepsTimingFunction &,
-                                                                                const RenderStyle &) noexcept;
-
     KRYS_NODISCARD TimingFunction CreateTimingFunction(const BuilderState &,
                                                        const css::specified::StepsEasingFunction &) noexcept;
 

@@ -4,8 +4,8 @@
 #include "Krystal.Web/Css/SVG/Computed/SVGPaintOrder.hpp"
 #include "Krystal.Web/Css/SVG/Computed/SVGPathData.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
 #include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 

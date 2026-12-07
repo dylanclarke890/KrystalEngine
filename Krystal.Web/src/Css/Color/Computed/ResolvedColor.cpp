@@ -32,8 +32,6 @@
 
 namespace krys::web::css::computed
 {
-  // MARK: - Serialisation
-
   void SerialisationForCSSTokenization(StringBuilder &builder, const ResolvedColor &value) noexcept
   {
     builder.Append(SerialisationForCss(value.Value));
@@ -47,8 +45,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion.
-
   css::computed::Color ToStyleColor(const css::specified::ResolvedColor &unresolved,
                                     ColorResolutionState &) noexcept
   {

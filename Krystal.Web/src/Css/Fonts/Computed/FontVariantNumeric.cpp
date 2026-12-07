@@ -31,7 +31,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::FontVariantNumeric SpecifiedConversion<css::computed::FontVariantNumeric>::operator()(
     BuilderState &, const css::specified::FontVariantNumeric &value) noexcept
   {

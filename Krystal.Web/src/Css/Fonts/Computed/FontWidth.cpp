@@ -33,7 +33,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::FontWidth
     SpecifiedConversion<css::computed::FontWidth>::operator()(BuilderState &state,
                                                               const css::specified::FontWidth &value) noexcept
@@ -44,7 +43,6 @@ namespace krys::web::style
       [](css::specified::PrimitiveKeyword auto keyword) -> css::computed::FontWidth { return keyword; });
   }
 
-  // MARK: Blending
   css::computed::FontWidth Blending<css::computed::FontWidth>::Blend(const css::computed::FontWidth &a,
                                                                      const css::computed::FontWidth &b,
                                                                      const BlendingContext &context) noexcept

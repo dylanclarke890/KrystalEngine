@@ -111,16 +111,12 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::Transform>
   {
     KRYS_NODISCARD css::computed::Transform operator()(BuilderState &,
                                                        const css::specified::Transform &) noexcept;
   };
-
-  // MARK: - Blending
 
   template <>
   struct Blending<css::computed::Transform>
@@ -143,8 +139,6 @@ namespace krys::web::style
                                                          const css::computed::Transform &,
                                                          const interpolation::Context &) noexcept;
   };
-
-  // MARK: - Platform
 
   template <>
   struct ToPlatform<css::computed::Transform>

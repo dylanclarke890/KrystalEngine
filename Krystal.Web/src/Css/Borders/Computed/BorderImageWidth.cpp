@@ -38,7 +38,6 @@ namespace krys::web::style
 {
   using namespace css::literals;
 
-  // MARK: - Conversion
   css::computed::BorderImageWidth SpecifiedConversion<css::computed::BorderImageWidth>::operator()(
     BuilderState &state, const css::specified::BorderImageWidth &width) noexcept
   {
@@ -58,7 +57,6 @@ namespace krys::web::style
                                             convert(width.Values.Bottom()), convert(width.Values.Left())};
   }
 
-  // MARK: - Blending
   inline bool Blending<css::computed::BorderImageWidthValue>::CanBlend(
     const css::computed::BorderImageWidthValue &a, const css::computed::BorderImageWidthValue &b) noexcept
   {

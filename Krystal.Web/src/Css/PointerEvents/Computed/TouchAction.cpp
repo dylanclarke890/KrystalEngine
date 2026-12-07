@@ -55,7 +55,6 @@ namespace krys::web::style
       [](auto keyword) -> css::computed::TouchAction { return keyword; });
   }
 
-  // MARK: - Platform
   EnumSet<web::TouchAction>
     ToPlatform<css::computed::TouchAction>::operator()(const css::computed::TouchAction &value) noexcept
   {

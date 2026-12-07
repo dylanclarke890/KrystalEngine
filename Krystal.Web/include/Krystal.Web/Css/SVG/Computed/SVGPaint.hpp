@@ -237,16 +237,12 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::SVGPaint>
   {
     KRYS_NODISCARD css::computed::SVGPaint operator()(BuilderState &,
                                                       const css::specified::SVGPaint &) noexcept;
   };
-
-  // MARK: - Blending
 
   template <>
   struct Blending<css::computed::SVGPaint>

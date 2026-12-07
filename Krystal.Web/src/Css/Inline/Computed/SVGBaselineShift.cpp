@@ -52,7 +52,6 @@ namespace krys::web::style
                           });
   }
 
-  // MARK: - Blending
   bool Blending<css::computed::SVGBaselineShift>::CanBlend(const css::computed::SVGBaselineShift &a,
                                                            const css::computed::SVGBaselineShift &b) noexcept
   {

@@ -26,13 +26,12 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordVariant.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::ScrollFunction ToComputedScrollFunction(const css::specified::ScrollFunction &value) noexcept
   {
     const auto &scroller = get<0>(value.Parameters);
@@ -41,11 +40,12 @@ namespace krys::web::style
       scroller ? FromValueId<Scroller>(css::SpecifiedKeyword(*scroller)) : Scroller::Nearest,
       axis ? FromValueId<ScrollAxis>(css::SpecifiedKeyword(*axis)) : ScrollAxis::Block}};
   }
+}
 
-  // MARK: - Serialization
-  void Serialiser<css::computed::ScrollFunctionParameters>::operator()(
-    StringBuilder &builder, const RenderStyle &style,
-    const css::computed::ScrollFunctionParameters &value) noexcept
+namespace krys::web::css
+{
+  void Serialiser<computed::ScrollFunctionParameters>::operator()(
+    StringBuilder &builder, const computed::ScrollFunctionParameters &value) noexcept
   {
     auto hasScroller = value.Scroller != Scroller::Nearest;
     auto hasAxis = value.Axis != ScrollAxis::Block;
@@ -53,7 +53,7 @@ namespace krys::web::style
     bool needsSpace = false;
     if (hasScroller)
     {
-      Serialise(builder, style, value.Scroller);
+      Serialise(builder, value.Scroller);
       needsSpace = true;
     }
 
@@ -63,7 +63,7 @@ namespace krys::web::style
       {
         builder.Append(u8' ');
       }
-      Serialise(builder, style, value.Axis);
+      Serialise(builder, value.Axis);
     }
   }
 }

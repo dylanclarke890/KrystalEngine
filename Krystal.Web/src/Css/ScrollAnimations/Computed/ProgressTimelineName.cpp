@@ -29,7 +29,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::ProgressTimelineName SpecifiedConversion<css::computed::ProgressTimelineName>::operator()(
     BuilderState &, const css::specified::SingleScrollTimelineName &value) noexcept
   {

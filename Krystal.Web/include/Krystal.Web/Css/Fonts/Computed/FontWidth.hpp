@@ -111,16 +111,12 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::FontWidth>
   {
     KRYS_NODISCARD css::computed::FontWidth operator()(BuilderState &,
                                                        const css::specified::FontWidth &) noexcept;
   };
-
-  // MARK: - Blending
 
   template <>
   struct Blending<css::computed::FontWidth>

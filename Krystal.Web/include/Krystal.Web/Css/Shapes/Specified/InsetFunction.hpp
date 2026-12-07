@@ -26,6 +26,7 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
+#include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
 
 namespace krys::web::css::specified
@@ -56,15 +57,6 @@ namespace krys::web::css::specified
       return value.Radii;
     }
   }
-}
-
-namespace krys::web::css
-{
-  template <>
-  struct Serialiser<specified::Inset>
-  {
-    void operator()(StringBuilder &builder, const specified::Inset &value) noexcept;
-  };
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Inset, 2)

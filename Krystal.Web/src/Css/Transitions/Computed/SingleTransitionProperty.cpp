@@ -30,7 +30,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::SingleTransitionProperty
     SpecifiedConversion<css::computed::SingleTransitionProperty>::operator()(
       BuilderState &, const css::specified::SingleTransitionProperty &value) noexcept

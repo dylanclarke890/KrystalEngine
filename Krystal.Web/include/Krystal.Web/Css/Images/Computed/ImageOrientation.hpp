@@ -46,8 +46,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Platform
-
   template <>
   struct ToPlatform<css::computed::ImageOrientation>
   {

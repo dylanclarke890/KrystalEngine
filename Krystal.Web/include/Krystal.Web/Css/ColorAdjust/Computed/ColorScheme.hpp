@@ -77,25 +77,24 @@ namespace krys::web::css::computed
   }
 }
 
+namespace krys::web::css
+{
+  template <>
+  struct Serialiser<computed::ColorScheme>
+  {
+    void operator()(StringBuilder &, const computed::ColorScheme &) noexcept;
+  };
+}
+
 namespace krys::web::style
 {
   KRYS_DEFINE_TYPE_MAPPING(css::specified::ColorScheme, css::computed::ColorScheme)
-
-  // MARK: - Conversion
 
   template <>
   struct SpecifiedConversion<css::computed::ColorScheme>
   {
     KRYS_NODISCARD css::computed::ColorScheme operator()(BuilderState &,
                                                          const css::specified::ColorScheme &) noexcept;
-  };
-
-  // MARK: - Serialisation
-
-  template <>
-  struct Serialiser<css::computed::ColorScheme>
-  {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::ColorScheme &) noexcept;
   };
 }
 

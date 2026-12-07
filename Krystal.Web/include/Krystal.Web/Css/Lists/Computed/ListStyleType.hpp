@@ -146,8 +146,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const ListStyleType &) const noexcept = default;
   };
-
-  // MARK: - Conversion
 }
 
 namespace krys::web::style

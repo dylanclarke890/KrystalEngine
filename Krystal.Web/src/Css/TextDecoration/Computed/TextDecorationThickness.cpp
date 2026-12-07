@@ -39,7 +39,6 @@ namespace krys::web::style
 {
   constexpr static float textDecorationBaseFontSize = 16;
 
-  // MARK: - Conversion
   css::computed::TextDecorationThickness
     SpecifiedConversion<css::computed::TextDecorationThickness>::operator()(
       BuilderState &state, const css::specified::TextDecorationThickness &value) noexcept
@@ -59,7 +58,6 @@ namespace krys::web::style
                           });
   }
 
-  // MARK: - Blending
   bool Blending<css::computed::TextDecorationThickness>::CanBlend(
     const css::computed::TextDecorationThickness &a, const css::computed::TextDecorationThickness &b,
     const RenderStyle &aStyle, const RenderStyle &bStyle) noexcept

@@ -29,8 +29,6 @@
 
 namespace krys::web::css::computed
 {
-  // MARK: - Serialisation
-
   void SerialisationForCSSTokenization(StringBuilder &builder, const CurrentColor &) noexcept
   {
     builder.Append(u8"currentcolor");

@@ -38,7 +38,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::SVGPathData SpecifiedConversion<css::computed::SVGPathData>::operator()(
     BuilderState &state, const css::specified::SVGPathData &value) noexcept
   {
@@ -48,19 +47,6 @@ namespace krys::web::style
       { return ConvertToStyle(path, state); });
   }
 
-  // MARK: - Serialization
-  void Serialiser<css::computed::SVGPathData>::operator()(StringBuilder &builder, const RenderStyle &style,
-                                                          const css::computed::SVGPathData &value) noexcept
-  {
-    if (value.IsNone())
-    {
-      Serialise(builder, style, css::keywords::None {});
-      return;
-    }
-    Serialise(builder, style, *value.TryPath(), css::computed::PathConversion::ForceAbsolute);
-  }
-
-  // MARK: - Blending
   bool Blending<css::computed::SVGPathData>::CanBlend(const css::computed::SVGPathData &a,
                                                       const css::computed::SVGPathData &b) noexcept
   {
@@ -81,5 +67,20 @@ namespace krys::web::style
 
     krys_debug_assert(style::CanBlend(a, b));
     return style::Blend(*a.TryPath(), *b.TryPath(), context);
+  }
+}
+
+namespace krys::web::css
+{
+  void Serialiser<computed::SVGPathData>::operator()(StringBuilder &builder,
+                                                     const computed::SVGPathData &value,
+                                                     const RenderStyle &style) noexcept
+  {
+    if (value.IsNone())
+    {
+      Serialise(builder, keywords::None {}, style);
+      return;
+    }
+    Serialise(builder, *value.TryPath(), style, computed::PathConversion::ForceAbsolute);
   }
 }

@@ -31,8 +31,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   css::computed::OffsetAnchor SpecifiedConversion<css::computed::OffsetAnchor>::operator()(
     BuilderState &state, const css::specified::OffsetAnchor &value) noexcept
   {
@@ -42,8 +40,6 @@ namespace krys::web::style
       [](const auto &keyword) -> css::computed::OffsetAnchor
       { return css::computed::OffsetAnchor {keyword}; });
   }
-
-  // MARK: - Blending
 
   bool Blending<css::computed::OffsetAnchor>::CanBlend(const css::computed::OffsetAnchor &a,
                                                        const css::computed::OffsetAnchor &b) noexcept

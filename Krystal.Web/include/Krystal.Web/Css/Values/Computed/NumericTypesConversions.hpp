@@ -382,26 +382,28 @@ namespace krys::web::style
 
 #pragma region Conversion from Style to CSS
 
-  // Length requires a specialized implementation due to zoom adjustment.
+  /// @brief @p value without the zoom of the @p style it's from.
+  template <auto R, typename V>
+  KRYS_NODISCARD float UnzoomedLength(const css::computed::Length<R, V> &value,
+                                      const RenderStyle &style) noexcept
+  {
+    if constexpr (R.ZoomOptions == css::RangeZoomOptions::Unzoomed)
+    {
+      if (EvaluationTimeZoomEnabled(style))
+      {
+        return value.UnresolvedValue();
+      }
+    }
+    return AdjustForZoom(value.UnresolvedValue(), style);
+  }
+
   template <auto R, typename V>
   struct ToCSS<css::computed::Length<R, V>>
   {
     KRYS_NODISCARD css::specified::Length<R, V> operator()(const css::computed::Length<R, V> &value,
                                                            const RenderStyle &style) noexcept
     {
-      if constexpr (R.ZoomOptions == css::RangeZoomOptions::Default)
-      {
-        return css::LengthRaw<R, V> {value.Unit, AdjustForZoom(value.UnresolvedValue(), style)};
-      }
-      else if constexpr (R.ZoomOptions == css::RangeZoomOptions::Unzoomed)
-      {
-        if (EvaluationTimeZoomEnabled(style))
-        {
-          return css::LengthRaw<R, V> {value.Unit, value.UnresolvedValue()};
-        }
-
-        return css::LengthRaw<R, V> {value.Unit, AdjustForZoom(value.UnresolvedValue(), style)};
-      }
+      return css::LengthRaw<R, V> {value.Unit, UnzoomedLength(value, style)};
     }
   };
 
@@ -461,16 +463,8 @@ namespace krys::web::style
         [&](const typename css::computed::LengthPercentage<R, V>::Dimension &length)
           -> css::specified::LengthPercentage<R, V>
         {
-          if constexpr (R.ZoomOptions == css::RangeZoomOptions::Default)
-          {
-            return typename css::specified::LengthPercentage<R, V>::Raw {
-              length.Unit, AdjustForZoom(length.UnresolvedValue(), style)};
-          }
-          else if constexpr (R.ZoomOptions == css::RangeZoomOptions::Unzoomed)
-          {
-            return
-              typename css::specified::LengthPercentage<R, V>::Raw {length.Unit, length.UnresolvedValue()};
-          }
+          return
+            typename css::specified::LengthPercentage<R, V>::Raw {length.Unit, UnzoomedLength(length, style)};
         },
         [&](const typename css::computed::LengthPercentage<R, V>::Percentage &percentage)
           -> css::specified::LengthPercentage<R, V>

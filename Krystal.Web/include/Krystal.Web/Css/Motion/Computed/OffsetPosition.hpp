@@ -101,16 +101,12 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::OffsetPosition>
   {
     KRYS_NODISCARD css::computed::OffsetPosition operator()(BuilderState &,
                                                             const css::specified::OffsetPosition &) noexcept;
   };
-
-  // MARK: - Blending
 
   template <>
   struct Blending<css::computed::OffsetPosition>

@@ -112,16 +112,12 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::CornerShapeValue>
   {
     KRYS_NODISCARD css::computed::CornerShapeValue
       operator()(BuilderState &, const css::specified::CornerShapeValue &) noexcept;
   };
-
-  // MARK: - Blending
 
   template <>
   struct Blending<css::computed::CornerShapeValue>

@@ -28,21 +28,10 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-  css::specified::BasicShape
-    ToCSS<css::computed::BasicShape>::operator()(const css::computed::BasicShape &value,
-                                                 const RenderStyle &style,
-                                                 css::computed::PathConversion conversion) noexcept
-  {
-    return krys::SwitchOn(
-      value, [&](const auto &shape) { return css::specified::BasicShape {ConvertToCSS(shape, style)}; },
-      [&](const css::computed::PathFunction &path)
-      { return css::specified::BasicShape {ConvertToCSS(path, style, conversion)}; });
-  }
-
   css::computed::BasicShape ToStyle<css::specified::BasicShape>::operator()(
     const css::specified::BasicShape &value, const BuilderState &builderState, Maybe<float> zoom) noexcept
   {
@@ -53,15 +42,6 @@ namespace krys::web::style
       { return css::computed::BasicShape {ConvertToStyle(path, builderState, zoom)}; });
   }
 
-  // MARK: - Serialization
-  void Serialiser<css::computed::BasicShape>::operator()(StringBuilder &builder, const RenderStyle &style,
-                                                         const css::computed::BasicShape &value,
-                                                         css::computed::PathConversion conversion) noexcept
-  {
-    css::Serialise(builder, ConvertToCSS(value, style, conversion));
-  }
-
-  // MARK: - Blending
   bool Blending<css::computed::BasicShape>::CanBlend(const css::computed::BasicShape &a,
                                                      const css::computed::BasicShape &b) noexcept
   {
@@ -98,7 +78,6 @@ namespace krys::web::style
       a, b);
   }
 
-  // MARK: - Path
   web::Path PathComputation<css::computed::BasicShape>::operator()(const css::computed::BasicShape &shape,
                                                                    const RectF &rect) noexcept
   {
@@ -106,7 +85,6 @@ namespace krys::web::style
                           [&](const auto &shape) { return krys::web::style::ComputePath(shape, rect); });
   }
 
-  // MARK: - Winding
   WindRule WindRuleComputation<css::computed::BasicShape>::operator()(
     const css::computed::BasicShape &shape) noexcept
   {
@@ -115,5 +93,17 @@ namespace krys::web::style
       [&](const css::computed::PolygonFunction &polygon)
       { return krys::web::style::ComputeWindRule(polygon); }, [&](const css::computed::ShapeFunction &shape)
       { return krys::web::style::ComputeWindRule(shape); }, [&](const auto &) { return WindRule::NonZero; });
+  }
+}
+
+namespace krys::web::css
+{
+  void Serialiser<computed::BasicShape>::operator()(StringBuilder &builder, const computed::BasicShape &value,
+                                                    const RenderStyle &style,
+                                                    computed::PathConversion conversion) noexcept
+  {
+    krys::SwitchOn(
+      value, [&](const computed::PathFunction &path) { Serialise(builder, path, style, conversion); },
+      [&](const auto &shape) { Serialise(builder, shape, style); });
   }
 }

@@ -41,15 +41,33 @@ namespace krys::web::css
 {
 #pragma region Serialisation
 
-  template <typename CSSType>
+  /// @brief Appends a value's CSS text. Types that aren't built from others specialise it:
+  ///
+  /// template <>
+  /// struct Serialiser<T>
+  /// {
+  ///   void operator()(StringBuilder &, const T &) noexcept;
+  /// };
+  ///
+  /// A computed type that needs the style it's from takes a `const RenderStyle &` after the value.
+  template <typename T>
   struct Serialiser;
 
   struct SerialiseInvoker
   {
-    template <typename CSSType, typename... Rest>
-    void operator()(StringBuilder &builder, const CSSType &value, Rest &&...rest) const noexcept
+    /// @param context What @p value or the values in it may need, such as the `RenderStyle` of a computed
+    /// value. Types whose `Serialiser` doesn't take it are serialised without it.
+    template <typename T, typename... TContext>
+    void operator()(StringBuilder &builder, const T &value, TContext &&...context) const noexcept
     {
-      Serialiser<CSSType> {}(builder, value, std::forward<Rest>(rest)...);
+      if constexpr (requires { Serialiser<T> {}(builder, value, std::forward<TContext>(context)...); })
+      {
+        Serialiser<T> {}(builder, value, std::forward<TContext>(context)...);
+      }
+      else
+      {
+        Serialiser<T> {}(builder, value);
+      }
     }
 
     template <typename CSSType, typename... Rest>

@@ -92,16 +92,12 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::OffsetAnchor>
   {
     KRYS_NODISCARD css::computed::OffsetAnchor operator()(BuilderState &,
                                                           const css::specified::OffsetAnchor &) noexcept;
   };
-
-  // MARK: - Blending
 
   template <>
   struct Blending<css::computed::OffsetAnchor>

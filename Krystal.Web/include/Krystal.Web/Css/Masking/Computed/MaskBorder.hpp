@@ -54,13 +54,11 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  // MARK: - Serialization
-
   template <>
-  struct Serialiser<css::computed::MaskBorder>
+  struct Serialiser<computed::MaskBorder>
   {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::MaskBorder &) noexcept;
+    void operator()(StringBuilder &, const computed::MaskBorder &, const RenderStyle &) noexcept;
   };
 }

@@ -56,7 +56,6 @@ namespace krys::web::style
     return cache->Get(rect);
   }
 
-  // MARK: - Path
   web::Path PathComputation<css::computed::Inset>::operator()(const css::computed::Inset &value,
                                                               const RectF &boundingBox) noexcept
   {

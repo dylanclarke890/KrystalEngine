@@ -153,16 +153,12 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::MaskBorderSlice>
   {
     KRYS_NODISCARD css::computed::MaskBorderSlice
       operator()(BuilderState &, const css::specified::BorderImageSlice &) noexcept;
   };
-
-  // MARK: - Blending
 
   template <>
   struct Blending<css::computed::MaskBorderSliceValue>

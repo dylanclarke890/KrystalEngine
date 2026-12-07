@@ -7,8 +7,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   css::computed::BorderSpacing SpecifiedConversion<css::computed::BorderSpacing>::operator()(
     BuilderState &state, const css::specified::BorderSpacing &value) noexcept
   {

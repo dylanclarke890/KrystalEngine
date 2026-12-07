@@ -23,82 +23,10 @@
  */
 
 #include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
-#include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
 
 namespace krys::web::css
 {
-  namespace
-  {
-    using Radii = SpaceSeparatedList<css::specified::LengthPercentage<NonNegative>, 4>;
-
-    KRYS_NODISCARD bool HasDefaultValueForAxis(const specified::BorderRadius::Axis &values) noexcept
-    {
-      return values.Value[3] == values.Value[1] && values.Value[2] == values.Value[0]
-             && values.Value[1] == values.Value[0] && values.Value[0] == 0_css_px;
-    }
-
-    KRYS_NODISCARD Pair<Radii, bool>
-      GatherSerialisableRadiiForAxis(const specified::BorderRadius::Axis &values) noexcept
-    {
-      bool isDefaultValue = false;
-
-      Radii::Container result;
-      result.push_back(values.Value[0]);
-
-      if (values.Value[3] != values.Value[1])
-      {
-        result.push_back(values.Value[1]);
-        result.push_back(values.Value[2]);
-        result.push_back(values.Value[3]);
-      }
-      else if (values.Value[2] != values.Value[0])
-      {
-        result.push_back(values.Value[1]);
-        result.push_back(values.Value[2]);
-      }
-      else if (values.Value[1] != values.Value[0])
-      {
-        result.push_back(values.Value[1]);
-      }
-      else
-      {
-        isDefaultValue = result[0] == 0_css_px;
-      }
-
-      return {Radii {krys::move(result)}, isDefaultValue};
-    }
-  }
-}
-
-namespace krys::web::css::specified
-{
-  bool HasDefaultValue(const BorderRadius &borderRadius) noexcept
-  {
-    return HasDefaultValueForAxis(borderRadius.Horizontal) && HasDefaultValueForAxis(borderRadius.Vertical);
-  }
-}
-
-namespace krys::web::css
-{
-  void Serialiser<specified::BorderRadius>::operator()(StringBuilder &builder,
-                                                       const specified::BorderRadius &value) noexcept
-  {
-    // <'border-radius'> = <length-percentage [0,∞]>{1,4} [ / <length-percentage [0,∞]>{1,4} ]?
-
-    // The shapes' `round` leaves out default radii before serialising them (HasDefaultValue).
-    auto horizontal = GatherSerialisableRadiiForAxis(value.Horizontal).first;
-    auto vertical = GatherSerialisableRadiiForAxis(value.Vertical).first;
-
-    Serialise(builder, horizontal);
-    if (horizontal != vertical)
-    {
-      builder.Append(u8" / ");
-      Serialise(builder, vertical);
-    }
-  }
-
   template struct SpecifiedType<specified::BorderRadius::Corner>;
 }

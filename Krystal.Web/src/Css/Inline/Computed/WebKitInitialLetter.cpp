@@ -32,7 +32,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::WebkitInitialLetter SpecifiedConversion<css::computed::WebkitInitialLetter>::operator()(
     BuilderState &state, const css::specified::InitialLetter &value) noexcept
   {

@@ -36,7 +36,6 @@ namespace krys::web::style
 {
   using namespace css::literals;
 
-  // MARK: - Conversion
   css::computed::MaskBorderSlice SpecifiedConversion<css::computed::MaskBorderSlice>::operator()(
     BuilderState &state, const css::specified::BorderImageSlice &slice) noexcept
   {
@@ -51,7 +50,6 @@ namespace krys::web::style
                                            slice.Fill};
   }
 
-  // MARK: - Blending
   inline bool Blending<css::computed::MaskBorderSliceValue>::CanBlend(
     const css::computed::MaskBorderSliceValue &a, const css::computed::MaskBorderSliceValue &b) noexcept
   {

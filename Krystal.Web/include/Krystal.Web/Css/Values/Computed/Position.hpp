@@ -114,8 +114,6 @@ namespace krys::web::css::computed
       return position.Y;
     }
   }
-
-  // MARK: - Conversion
 }
 
 namespace krys::web::style
@@ -214,8 +212,6 @@ namespace krys::web::style
 
 namespace krys::web::style
 {
-  // MARK: - Evaluation
-
   template <>
   struct Evaluation<css::computed::Position, PointF>
   {

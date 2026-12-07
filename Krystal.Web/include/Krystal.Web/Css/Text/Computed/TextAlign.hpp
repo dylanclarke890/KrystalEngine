@@ -56,8 +56,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   // NOTE: Custom conversion is required to resolve `match-parent` and `-internal-th-center`.
   template <>
   struct SpecifiedConversion<css::computed::TextAlign>

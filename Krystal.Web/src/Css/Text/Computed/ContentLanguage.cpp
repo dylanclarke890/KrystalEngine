@@ -30,8 +30,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   css::computed::ContentLanguage SpecifiedConversion<css::computed::ContentLanguage>::operator()(
     BuilderState &, const css::specified::StringOrAuto &value) noexcept
   {

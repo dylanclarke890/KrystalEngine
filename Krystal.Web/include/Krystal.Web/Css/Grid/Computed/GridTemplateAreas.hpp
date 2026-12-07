@@ -86,23 +86,22 @@ namespace krys::web::css::computed
   };
 }
 
+namespace krys::web::css
+{
+  template <>
+  struct Serialiser<computed::GridTemplateAreas>
+  {
+    void operator()(StringBuilder &, const computed::GridTemplateAreas &) noexcept;
+  };
+}
+
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::GridTemplateAreas>
   {
     KRYS_NODISCARD css::computed::GridTemplateAreas
       operator()(BuilderState &, const css::specified::GridTemplateAreas &) noexcept;
-  };
-
-  // MARK: - Serialization
-
-  template <>
-  struct Serialiser<css::computed::GridTemplateAreas>
-  {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::GridTemplateAreas &) noexcept;
   };
 }
 

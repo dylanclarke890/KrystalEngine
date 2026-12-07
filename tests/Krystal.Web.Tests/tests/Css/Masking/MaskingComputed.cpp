@@ -6,11 +6,11 @@
 #include "Krystal.Web/Css/Masking/Computed/MaskLayers.hpp"
 #include "Krystal.Web/Css/Masking/Specified/ClipPath.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
 #include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
@@ -58,7 +58,7 @@ namespace krys::web::style::tests
                                         u8"circle(10px) content-box", u8"inset(1px) view-box"})
       {
         auto computed = Convert<css::computed::ClipPath, PropertyId::ClipPath>(specified);
-        auto text = Serialise(Style, computed);
+        auto text = css::Serialise(computed, Style);
         CHECK(Convert<css::computed::ClipPath, PropertyId::ClipPath>(text) == computed);
       }
     }

@@ -38,7 +38,6 @@ namespace krys::web::style
 {
   using namespace css::literals;
 
-  // MARK: - Conversion
   css::computed::MaskBorderWidth SpecifiedConversion<css::computed::MaskBorderWidth>::operator()(
     BuilderState &state, const css::specified::BorderImageWidth &width) noexcept
   {
@@ -58,7 +57,6 @@ namespace krys::web::style
                                            convert(width.Values.Bottom()), convert(width.Values.Left())};
   }
 
-  // MARK: - Blending
   inline bool Blending<css::computed::MaskBorderWidthValue>::CanBlend(
     const css::computed::MaskBorderWidthValue &a, const css::computed::MaskBorderWidthValue &b) noexcept
   {

@@ -43,7 +43,6 @@ namespace krys::web::style
       { return {TextIndentLength {ConvertToStyle(get<0>(indent), state)}, get<1>(indent), get<2>(indent)}; });
   }
 
-  // MARK: - Blending
   bool Blending<css::computed::TextIndent>::CanBlend(const css::computed::TextIndent &a,
                                                      const css::computed::TextIndent &b) noexcept
   {

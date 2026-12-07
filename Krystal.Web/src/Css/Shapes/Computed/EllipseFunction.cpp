@@ -109,7 +109,6 @@ namespace krys::web::style
     return PathForCenterCoordinate(value, boundingBox, ResolvePosition(value, boundingBox.Size()));
   }
 
-  // MARK: - Blending
   bool Blending<css::computed::Ellipse>::CanBlend(const css::computed::Ellipse &a,
                                                   const css::computed::Ellipse &b) noexcept
   {

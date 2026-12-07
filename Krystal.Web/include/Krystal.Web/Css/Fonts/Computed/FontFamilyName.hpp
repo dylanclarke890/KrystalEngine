@@ -42,15 +42,11 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  // MARK: - Conversion
-
-  // MARK: - Serialization
-
   template <>
-  struct Serialiser<css::computed::FontFamilyName>
+  struct Serialiser<computed::FontFamilyName>
   {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::FontFamilyName &) noexcept;
+    void operator()(StringBuilder &, const computed::FontFamilyName &) noexcept;
   };
 }

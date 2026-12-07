@@ -32,7 +32,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::ClipPath SpecifiedConversion<css::computed::ClipPath>::operator()(
     BuilderState &state, const css::specified::ClipPath &clipPath) noexcept
   {
@@ -57,7 +56,6 @@ namespace krys::web::style
       });
   }
 
-  // MARK: - Blending
   bool Blending<css::computed::ClipPath>::CanBlend(const css::computed::ClipPath &a,
                                                    const css::computed::ClipPath &b) noexcept
   {

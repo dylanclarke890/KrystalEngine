@@ -32,12 +32,11 @@
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::FontVariationSettings SpecifiedConversion<css::computed::FontVariationSettings>::operator()(
     BuilderState &state, const css::specified::FontVariationSettings &value) noexcept
   {
@@ -54,32 +53,6 @@ namespace krys::web::style
       });
   }
 
-  // MARK: - Serialization
-  void Serialiser<css::computed::FontVariationSettings>::operator()(
-    StringBuilder &builder, const RenderStyle &style,
-    const css::computed::FontVariationSettings &value) noexcept
-  {
-    if (value.Platform().empty())
-    {
-      Serialise(builder, style, css::keywords::Normal {});
-      return;
-    }
-
-    bool first = true;
-    for (const auto &setting : value.Platform())
-    {
-      if (!first)
-      {
-        builder.Append(u8", ");
-      }
-      first = false;
-      Serialise(builder, style, css::computed::FontOpentypeTag {setting.Tag()});
-      builder.Append(u8' ');
-      Serialise(builder, style, css::computed::FontVariationSettings::Value {setting.Value()});
-    }
-  }
-
-  // MARK: - Blending
   bool Blending<css::computed::FontVariationSettings>::CanBlend(
     const css::computed::FontVariationSettings &a, const css::computed::FontVariationSettings &b) noexcept
   {
@@ -127,5 +100,31 @@ namespace krys::web::style
     }
 
     return {krys::move(platformSettingsResult)};
+  }
+}
+
+namespace krys::web::css
+{
+  void Serialiser<computed::FontVariationSettings>::operator()(
+    StringBuilder &builder, const computed::FontVariationSettings &value) noexcept
+  {
+    if (value.Platform().empty())
+    {
+      Serialise(builder, keywords::Normal {});
+      return;
+    }
+
+    bool first = true;
+    for (const auto &setting : value.Platform())
+    {
+      if (!first)
+      {
+        builder.Append(u8", ");
+      }
+      first = false;
+      Serialise(builder, computed::FontOpentypeTag {setting.Tag()});
+      builder.Append(u8' ');
+      Serialise(builder, computed::FontVariationSettings::Value {setting.Value()});
+    }
   }
 }

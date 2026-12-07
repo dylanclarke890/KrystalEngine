@@ -45,7 +45,6 @@ namespace krys::web::style
 {
   using namespace css::literals;
 
-  // MARK: - Conversion
   css::computed::Rotate
     SpecifiedConversion<css::computed::Rotate>::operator()(BuilderState &state,
                                                            const css::specified::Rotate &value) noexcept
@@ -73,7 +72,6 @@ namespace krys::web::style
       });
   }
 
-  // MARK: - Blending
   css::computed::Rotate Blending<css::computed::Rotate>::Blend(const css::computed::Rotate &from,
                                                                const css::computed::Rotate &to,
                                                                const BlendingContext &context) noexcept
@@ -110,7 +108,6 @@ namespace krys::web::style
     return BlendTransformFunctions(&fromFunction, toFunction, context);
   }
 
-  // MARK: - Platform
   Maybe<TransformOperation> ToPlatform<css::computed::Rotate>::operator()(const css::computed::Rotate &value,
                                                                           const SizeF &size) noexcept
   {

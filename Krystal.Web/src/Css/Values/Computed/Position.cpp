@@ -314,8 +314,6 @@ namespace krys::web::style
     return ConvertToStyle(value, state);
   }
 
-  // MARK: - Evaluation
-
   PointF Evaluation<css::computed::Position, PointF>::operator()(const css::computed::Position &position,
                                                                  SizeF referenceBox,
                                                                  ZoomNeeded token) noexcept

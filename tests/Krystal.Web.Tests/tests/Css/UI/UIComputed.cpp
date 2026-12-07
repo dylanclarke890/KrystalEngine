@@ -3,9 +3,9 @@
 #include "Krystal.Web/Css/UI/Computed/AccentColor.hpp"
 #include "Krystal.Web/Css/UI/Computed/Cursor.hpp"
 #include "Krystal.Web/Css/UI/Computed/Resize.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
 #include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 

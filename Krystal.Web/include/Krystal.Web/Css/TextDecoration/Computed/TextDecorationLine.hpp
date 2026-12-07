@@ -339,24 +339,22 @@ namespace krys::web::css::computed
   };
 }
 
+namespace krys::web::css
+{
+  template <>
+  struct Serialiser<EnumSet<computed::TextDecorationLine::Flag>>
+  {
+    void operator()(StringBuilder &, const EnumSet<computed::TextDecorationLine::Flag> &) noexcept;
+  };
+}
+
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::TextDecorationLine>
   {
     KRYS_NODISCARD css::computed::TextDecorationLine
       operator()(BuilderState &, const css::specified::TextDecorationLine &) noexcept;
-  };
-
-  // MARK: Serialization
-
-  template <>
-  struct Serialiser<EnumSet<css::computed::TextDecorationLine::Flag>>
-  {
-    void operator()(StringBuilder &, const RenderStyle &,
-                    const EnumSet<css::computed::TextDecorationLine::Flag> &) noexcept;
   };
 }
 

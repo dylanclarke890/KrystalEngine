@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/FillRule.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
 
@@ -58,15 +59,6 @@ namespace krys::web::css::specified
       return value.Vertices;
     }
   }
-}
-
-namespace krys::web::css
-{
-  template <>
-  struct Serialiser<specified::Polygon>
-  {
-    void operator()(StringBuilder &builder, const specified::Polygon &value) noexcept;
-  };
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Polygon, 2)

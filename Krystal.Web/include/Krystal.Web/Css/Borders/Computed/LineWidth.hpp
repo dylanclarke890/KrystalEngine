@@ -81,16 +81,12 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::LineWidth>
   {
     KRYS_NODISCARD css::computed::LineWidth operator()(BuilderState &,
                                                        const css::specified::LineWidth &) noexcept;
   };
-
-  // MARK: - Evaluate
 
   template <typename Result>
   struct Evaluation<css::computed::LineWidth, Result>

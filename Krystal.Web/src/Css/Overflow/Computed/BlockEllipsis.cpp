@@ -30,8 +30,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   css::computed::BlockEllipsis SpecifiedConversion<css::computed::BlockEllipsis>::operator()(
     BuilderState &, const css::specified::BlockEllipsis &value) noexcept
   {

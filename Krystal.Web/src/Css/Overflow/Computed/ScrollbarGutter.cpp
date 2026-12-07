@@ -31,8 +31,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   css::computed::ScrollbarGutter SpecifiedConversion<css::computed::ScrollbarGutter>::operator()(
     BuilderState &, const css::specified::ScrollbarGutter &value) noexcept
   {

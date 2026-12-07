@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/FillRule.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
@@ -448,129 +449,6 @@ namespace krys::web::css::specified
       return value.Commands;
     }
   }
-}
-
-namespace krys::web::css
-{
-  template <>
-  struct Serialiser<specified::ToPosition>
-  {
-    void operator()(StringBuilder &builder, const specified::ToPosition &) noexcept;
-  };
-
-  template <>
-  struct Serialiser<specified::ByCoordinatePair>
-  {
-    void operator()(StringBuilder &builder, const specified::ByCoordinatePair &) noexcept;
-  };
-
-  template <>
-  struct Serialiser<specified::RelativeControlPoint>
-  {
-    void operator()(StringBuilder &builder, const specified::RelativeControlPoint &) noexcept;
-  };
-
-  template <>
-  struct Serialiser<specified::AbsoluteControlPoint>
-  {
-    void operator()(StringBuilder &builder, const specified::AbsoluteControlPoint &) noexcept;
-  };
-
-  template <>
-  struct Serialiser<specified::MoveCommand>
-  {
-    void operator()(StringBuilder &builder, const specified::MoveCommand &) noexcept;
-  };
-
-  template <>
-  struct Serialiser<specified::LineCommand>
-  {
-    void operator()(StringBuilder &builder, const specified::LineCommand &) noexcept;
-  };
-
-  template <>
-  struct Serialiser<specified::HLineCommand::To>
-  {
-    void operator()(StringBuilder &builder, const specified::HLineCommand::To &) noexcept;
-  };
-
-  template <>
-  struct Serialiser<specified::HLineCommand::By>
-  {
-    void operator()(StringBuilder &builder, const specified::HLineCommand::By &) noexcept;
-  };
-
-  template <>
-  struct Serialiser<specified::HLineCommand>
-  {
-    void operator()(StringBuilder &builder, const specified::HLineCommand &) noexcept;
-  };
-
-  template <>
-  struct Serialiser<specified::VLineCommand::To>
-  {
-    void operator()(StringBuilder &builder, const specified::VLineCommand::To &) noexcept;
-  };
-
-  template <>
-  struct Serialiser<specified::VLineCommand::By>
-  {
-    void operator()(StringBuilder &builder, const specified::VLineCommand::By &) noexcept;
-  };
-
-  template <>
-  struct Serialiser<specified::VLineCommand>
-  {
-    void operator()(StringBuilder &builder, const specified::VLineCommand &) noexcept;
-  };
-
-  template <>
-  struct Serialiser<specified::CurveCommand::To>
-  {
-    void operator()(StringBuilder &builder, const specified::CurveCommand::To &) noexcept;
-  };
-
-  template <>
-  struct Serialiser<specified::CurveCommand::By>
-  {
-    void operator()(StringBuilder &builder, const specified::CurveCommand::By &) noexcept;
-  };
-
-  template <>
-  struct Serialiser<specified::CurveCommand>
-  {
-    void operator()(StringBuilder &builder, const specified::CurveCommand &) noexcept;
-  };
-
-  template <>
-  struct Serialiser<specified::SmoothCommand::To>
-  {
-    void operator()(StringBuilder &builder, const specified::SmoothCommand::To &) noexcept;
-  };
-
-  template <>
-  struct Serialiser<specified::SmoothCommand::By>
-  {
-    void operator()(StringBuilder &builder, const specified::SmoothCommand::By &) noexcept;
-  };
-
-  template <>
-  struct Serialiser<specified::SmoothCommand>
-  {
-    void operator()(StringBuilder &builder, const specified::SmoothCommand &) noexcept;
-  };
-
-  template <>
-  struct Serialiser<specified::ArcCommand>
-  {
-    void operator()(StringBuilder &builder, const specified::ArcCommand &) noexcept;
-  };
-
-  template <>
-  struct Serialiser<specified::Shape>
-  {
-    void operator()(StringBuilder &builder, const specified::Shape &) noexcept;
-  };
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ToPosition, 1)

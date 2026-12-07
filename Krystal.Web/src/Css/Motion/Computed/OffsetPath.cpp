@@ -30,13 +30,11 @@
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   css::computed::OffsetPath SpecifiedConversion<css::computed::OffsetPath>::operator()(
     BuilderState &state, const css::specified::OffsetPath &offsetPath) noexcept
   {
@@ -67,19 +65,6 @@ namespace krys::web::style
       });
   }
 
-  // MARK: - Serialization
-
-  void Serialiser<css::computed::OffsetPath>::operator()(StringBuilder &builder, const RenderStyle &style,
-                                                         const css::computed::OffsetPath &value) noexcept
-  {
-    return krys::SwitchOn(
-      value, [&](const css::computed::BasicShapePath &path)
-      { Serialise(builder, style, path, css::computed::PathConversion::ForceAbsolute); },
-      [&](const auto &path) { Serialise(builder, style, path); });
-  }
-
-  // MARK: - Blending
-
   bool Blending<css::computed::OffsetPath>::CanBlend(const css::computed::OffsetPath &a,
                                                      const css::computed::OffsetPath &b) noexcept
   {
@@ -106,11 +91,21 @@ namespace krys::web::style
     return css::computed::OffsetPath {a._operation->Blend(b._operation.get(), context)};
   }
 
-  // MARK: - Platform
-
   RefPtr<PathOperation>
     ToPlatform<css::computed::OffsetPath>::operator()(const css::computed::OffsetPath &value) noexcept
   {
     return value._operation;
+  }
+}
+
+namespace krys::web::css
+{
+  void Serialiser<computed::OffsetPath>::operator()(StringBuilder &builder, const computed::OffsetPath &value,
+                                                    const RenderStyle &style) noexcept
+  {
+    return krys::SwitchOn(
+      value, [&](const computed::BasicShapePath &path)
+      { Serialise(builder, path, style, computed::PathConversion::ForceAbsolute); },
+      [&](const auto &path) { Serialise(builder, path, style); });
   }
 }

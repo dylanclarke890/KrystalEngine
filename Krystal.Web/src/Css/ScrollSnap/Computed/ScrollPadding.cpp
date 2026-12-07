@@ -29,7 +29,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Evaluation
   LayoutUnit Evaluation<css::computed::ScrollPaddingEdge, LayoutUnit>::operator()(
     const css::computed::ScrollPaddingEdge &edge, LayoutUnit referenceLength, ZoomNeeded token) noexcept
   {

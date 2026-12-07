@@ -108,10 +108,17 @@ namespace krys::web::css::computed
   }
 }
 
+namespace krys::web::css
+{
+  template <>
+  struct Serialiser<computed::PositionTryFallback::PositionArea>
+  {
+    void operator()(StringBuilder &, const computed::PositionTryFallback::PositionArea &) noexcept;
+  };
+}
+
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::PositionTryFallback>
   {
@@ -119,15 +126,7 @@ namespace krys::web::style
       operator()(BuilderState &, const css::specified::PositionTryFallback &) noexcept;
   };
 
-  // MARK: - Serialization
-
   // `PositionTryFallback::PositionArea` is special-cased to handle `ImmutableStyleProperties`.
-  template <>
-  struct Serialiser<css::computed::PositionTryFallback::PositionArea>
-  {
-    void operator()(StringBuilder &, const RenderStyle &,
-                    const css::computed::PositionTryFallback::PositionArea &) noexcept;
-  };
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::PositionTryFallback)

@@ -36,7 +36,6 @@ namespace krys::web::style
 {
   using namespace css::literals;
 
-  // MARK: - Conversion
   css::computed::BorderImageOutset SpecifiedConversion<css::computed::BorderImageOutset>::operator()(
     BuilderState &state, const css::specified::BorderImageOutset &outset) noexcept
   {
@@ -50,7 +49,6 @@ namespace krys::web::style
                                              convert(outset.Values.Bottom()), convert(outset.Values.Left())};
   }
 
-  // MARK: - Blending
   inline bool Blending<css::computed::BorderImageOutsetValue>::CanBlend(
     const css::computed::BorderImageOutsetValue &a, const css::computed::BorderImageOutsetValue &b) noexcept
   {

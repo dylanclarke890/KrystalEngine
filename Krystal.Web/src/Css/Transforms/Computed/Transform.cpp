@@ -33,7 +33,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::Transform
     SpecifiedConversion<css::computed::Transform>::operator()(BuilderState &state,
                                                               const css::specified::Transform &value) noexcept
@@ -49,7 +48,6 @@ namespace krys::web::style
       });
   }
 
-  // MARK: - Blending
   bool Blending<css::computed::Transform>::CanBlend(const css::computed::Transform &from,
                                                     const css::computed::Transform &to,
                                                     CompositeOperation compositeOperation) noexcept
@@ -87,7 +85,6 @@ namespace krys::web::style
       Blending<css::computed::TransformList> {}.Blend(from._value, to._value, context));
   }
 
-  // MARK: - Platform
   TransformOperations ToPlatform<css::computed::Transform>::operator()(const css::computed::Transform &value,
                                                                        const SizeF &size) noexcept
   {

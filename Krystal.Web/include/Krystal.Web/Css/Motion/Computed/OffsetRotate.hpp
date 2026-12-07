@@ -88,16 +88,12 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::OffsetRotate>
   {
     KRYS_NODISCARD css::computed::OffsetRotate operator()(BuilderState &,
                                                           const css::specified::OffsetRotate &) noexcept;
   };
-
-  // MARK: - Blending
 
   template <>
   struct Blending<css::computed::OffsetRotate>

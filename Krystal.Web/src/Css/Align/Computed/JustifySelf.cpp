@@ -80,8 +80,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   css::computed::JustifySelf SpecifiedConversion<css::computed::JustifySelf>::operator()(
     BuilderState &, const css::specified::JustifySelf &value) noexcept
   {

@@ -39,19 +39,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-  css::specified::BoxShadow ToCSS<css::computed::BoxShadow>::operator()(const css::computed::BoxShadow &value,
-                                                                        const RenderStyle &style) noexcept
-  {
-    return {
-      .Color = ConvertToCSS(value.Color, style),
-      .Location = ConvertToCSS(value.Location, style),
-      .Blur = ConvertToCSS(value.Blur, style),
-      .Spread = ConvertToCSS(value.Spread, style),
-      .Inset = ConvertToCSS(value.Inset, style),
-    };
-  }
-
   css::computed::BoxShadow
     ToStyle<css::specified::BoxShadow>::operator()(const css::specified::BoxShadow &value,
                                                    const BuilderState &state) noexcept
@@ -79,16 +66,6 @@ namespace krys::web::style
       });
   }
 
-  // MARK: - Serialization
-  void
-    Serialiser<css::computed::BoxShadowList>::operator()(StringBuilder &builder, const RenderStyle &style,
-                                                         const css::computed::BoxShadowList &value) noexcept
-  {
-    SerialisationForCSSOnRangeLike(builder, style, value | std::views::reverse,
-                                   css::SerialisationSeparatorString<css::computed::BoxShadowList>);
-  }
-
-  // MARK: - Blending
   KRYS_NODISCARD static inline Maybe<css::keywords::Inset> BlendInset(Maybe<css::keywords::Inset> a,
                                                                       Maybe<css::keywords::Inset> b,
                                                                       const BlendingContext &context) noexcept
@@ -155,5 +132,16 @@ namespace krys::web::style
   {
     return ShadowInterpolation<css::computed::BoxShadows, MatchingBoxShadows>::Interpolate(
       from, to, fromStyle, toStyle, context);
+  }
+}
+
+namespace krys::web::css
+{
+  void Serialiser<computed::BoxShadowList>::operator()(StringBuilder &builder,
+                                                       const computed::BoxShadowList &value,
+                                                       const RenderStyle &style) noexcept
+  {
+    SerialiseOnRangeLike(builder, value | std::views::reverse,
+                         SerialisationSeparatorString<computed::BoxShadowList>, style);
   }
 }

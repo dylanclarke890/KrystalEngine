@@ -38,7 +38,6 @@ namespace krys::web::style
 {
   using namespace css::literals;
 
-  // MARK: - Conversion
   KRYS_NODISCARD static css::computed::SVGStrokeDasharrayValue
     ConvertDash(BuilderState &state, const css::specified::StrokeLength<css::NonNegative> &dash) noexcept
   {
@@ -68,7 +67,6 @@ namespace krys::web::style
       dashes->Value | std::views::transform([&](const auto &dash) { return ConvertDash(state, dash); })};
   }
 
-  // MARK: - Blending
   css::computed::SVGStrokeDasharray
     Blending<css::computed::SVGStrokeDasharray>::Blend(const css::computed::SVGStrokeDasharray &a,
                                                        const css::computed::SVGStrokeDasharray &b,

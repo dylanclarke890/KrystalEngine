@@ -72,8 +72,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   css::computed::AlignContent SpecifiedConversion<css::computed::AlignContent>::operator()(
     BuilderState &, const css::specified::AlignContent &value) noexcept
   {

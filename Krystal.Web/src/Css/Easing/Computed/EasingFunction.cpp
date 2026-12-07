@@ -33,6 +33,7 @@
 #include "Krystal.Web/Css/Easing/Computed/StepsEasingFunction.hpp"
 #include "Krystal.Web/Css/Easing/Specified/EasingFunction.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
 
 namespace krys::web::css::computed
 {
@@ -51,38 +52,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  KRYS_NODISCARD static css::specified::EasingFunction
-    ToCSSEasingFunction(const css::computed::EasingFunction &function, const RenderStyle &style) noexcept
-  {
-    if (function.Keyword)
-    {
-      switch (*function.Keyword)
-      {
-        case css::computed::CubicBezierKeyword::Ease:      return {css::keywords::Ease {}};
-        case css::computed::CubicBezierKeyword::EaseIn:    return {css::keywords::EaseIn {}};
-        case css::computed::CubicBezierKeyword::EaseOut:   return {css::keywords::EaseOut {}};
-        case css::computed::CubicBezierKeyword::EaseInOut: return {css::keywords::EaseInOut {}};
-      }
-    }
-
-    return krys::SwitchOn(
-      function.Value.Function(),
-      [&](const LinearTimingFunction &linear) -> css::specified::EasingFunction
-      {
-        if (linear.Points.empty())
-        {
-          return {css::keywords::Linear {}};
-        }
-        return {ToCSSLinearEasingFunction(linear, style)};
-      },
-      [&](const CubicBezierTimingFunction &cubicBezier) -> css::specified::EasingFunction
-      { return {ToCSSCubicBezierEasingFunction(cubicBezier, style)}; },
-      [&](const StepsTimingFunction &steps) -> css::specified::EasingFunction
-      { return {ToCSSStepsEasingFunction(steps, style)}; },
-      // CSS has no springs.
-      [](const SpringTimingFunction &) -> css::specified::EasingFunction { krys_unreachable(); });
-  }
-
   /// @brief The easing @p function gives, its numbers resolved by @p resolve, which takes the function of
   /// each kind and gives its timing function.
   template <typename Resolve>
@@ -164,9 +133,13 @@ namespace krys::web::style
     krys_unreachable();
   }
 
-  utf8_string CssText(const TimingFunction &function) noexcept
+  /// @brief Appends @p function, a cubic Bézier curve as its control points.
+  static void AppendTimingFunction(StringBuilder &text, const TimingFunction &function) noexcept
   {
-    StringBuilder text;
+    auto appendNumber = [&](double number, CSSOMStringView suffix = u8"")
+    {
+      css::FormatCSSNumberValue(text, {number, suffix});
+    };
     krys::SwitchOn(
       function.Function(),
       [&](const LinearTimingFunction &linear)
@@ -183,34 +156,28 @@ namespace krys::web::style
           {
             text.Append(u8", ");
           }
-          FormatCssNumber(text, linear.Points[i].Value);
+          appendNumber(linear.Points[i].Value);
           text.Append(u8' ');
-          FormatCssNumber(text, linear.Points[i].Progress * 100);
-          text.Append(u8'%');
+          appendNumber(linear.Points[i].Progress * 100, u8"%");
         }
         text.Append(u8')');
       },
       [&](const CubicBezierTimingFunction &cubicBezier)
       {
-        if (const auto *keyword = CubicBezierKeywordText(cubicBezier))
-        {
-          text.Append(keyword);
-          return;
-        }
         text.Append(u8"cubic-bezier(");
-        FormatCssNumber(text, cubicBezier.X1);
+        appendNumber(cubicBezier.X1);
         text.Append(u8", ");
-        FormatCssNumber(text, cubicBezier.Y1);
+        appendNumber(cubicBezier.Y1);
         text.Append(u8", ");
-        FormatCssNumber(text, cubicBezier.X2);
+        appendNumber(cubicBezier.X2);
         text.Append(u8", ");
-        FormatCssNumber(text, cubicBezier.Y2);
+        appendNumber(cubicBezier.Y2);
         text.Append(u8')');
       },
       [&](const StepsTimingFunction &steps)
       {
         text.Append(u8"steps(");
-        FormatCssNumber(text, steps.Steps);
+        appendNumber(steps.Steps);
         if (steps.Position != StepPosition::End && steps.Position != StepPosition::JumpEnd)
         {
           text.Append(u8", ");
@@ -220,24 +187,41 @@ namespace krys::web::style
       },
       // CSS has no springs.
       [](const SpringTimingFunction &) { krys_unreachable(); });
-    return krys::move(text).ToString();
   }
 
-  // MARK: - Conversion
+  utf8_string CssText(const TimingFunction &function) noexcept
+  {
+    StringBuilder text;
+    const auto *cubicBezier = std::get_if<CubicBezierTimingFunction>(&function.Function());
+    if (const auto *keyword = cubicBezier ? CubicBezierKeywordText(*cubicBezier) : nullptr)
+    {
+      text.Append(keyword);
+    }
+    else
+    {
+      AppendTimingFunction(text, function);
+    }
+    return krys::move(text).ToString();
+  }
 
   css::computed::EasingFunction SpecifiedConversion<css::computed::EasingFunction>::operator()(
     BuilderState &state, const css::specified::EasingFunction &value) noexcept
   {
     return CreateEasingFunction(state, value);
   }
+}
 
-  // MARK: - Serialization
-
-  void
-    Serialiser<css::computed::EasingFunction>::operator()(StringBuilder &builder, const RenderStyle &style,
-                                                          const css::computed::EasingFunction &value) noexcept
+namespace krys::web::css
+{
+  void Serialiser<computed::EasingFunction>::operator()(StringBuilder &builder,
+                                                        const computed::EasingFunction &value) noexcept
   {
-    // FIXME: Optimize by avoiding CSSEasingFunction conversion.
-    css::Serialise(builder, ToCSSEasingFunction(value, style));
+    if (value.Keyword)
+    {
+      builder.Append(
+        style::CubicBezierKeywordText(std::get<CubicBezierTimingFunction>(value.Value.Function())));
+      return;
+    }
+    style::AppendTimingFunction(builder, value.Value);
   }
 }

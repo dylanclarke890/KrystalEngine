@@ -31,7 +31,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::FontVariantEastAsian SpecifiedConversion<css::computed::FontVariantEastAsian>::operator()(
     BuilderState &, const css::specified::FontVariantEastAsian &value) noexcept
   {

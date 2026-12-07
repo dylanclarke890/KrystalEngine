@@ -101,7 +101,6 @@ namespace krys::web::style
     return PathForCenterCoordinate(value, boundingBox, ResolvePosition(value, boundingBox.Size()));
   }
 
-  // MARK: - Blending
   bool Blending<css::computed::Circle>::CanBlend(const css::computed::Circle &a,
                                                  const css::computed::Circle &b) noexcept
   {

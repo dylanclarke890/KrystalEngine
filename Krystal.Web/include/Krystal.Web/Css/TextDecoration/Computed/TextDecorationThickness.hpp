@@ -90,16 +90,12 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::TextDecorationThickness>
   {
     KRYS_NODISCARD css::computed::TextDecorationThickness
       operator()(BuilderState &, const css::specified::TextDecorationThickness &) noexcept;
   };
-
-  // MARK: - Blending
 
   template <>
   struct Blending<css::computed::TextDecorationThickness>

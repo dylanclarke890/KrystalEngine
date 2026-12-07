@@ -259,6 +259,41 @@ namespace krys::web::style::tests
     CHECK(Computed(none, css::PropertyId::Color).empty());
   }
 
+  TEST_CASE("Extractor: grid templates", "[Style][Extractor]")
+  {
+    ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
+      #a { grid-template-columns: [x y] minmax(10px, 1fr) repeat(3, [z] 5% auto) [w] fit-content(30px);
+           grid-template-rows: 20px repeat(auto-fit, [r] 5px) 30px }
+      #b { grid-template-columns: subgrid; grid-template-rows: subgrid [a] [] repeat(2, [b]) }
+    </style><div id=a></div><div id=b></div><div id=c></div>)"};
+    Extractor ea {&fixture.ById(u8"a")};
+    CHECK(Computed(ea, css::PropertyId::GridTemplateColumns)
+          == "[x y] minmax(10px, 1fr) repeat(3, [z] 5% auto) [w] fit-content(30px)");
+    CHECK(Computed(ea, css::PropertyId::GridTemplateRows) == "20px repeat(auto-fit, [r] 5px) 30px");
+    Extractor eb {&fixture.ById(u8"b")};
+    CHECK(Computed(eb, css::PropertyId::GridTemplateColumns) == "subgrid");
+    CHECK(Computed(eb, css::PropertyId::GridTemplateRows) == "subgrid [a] [] repeat(2, [b])");
+    Extractor ec {&fixture.ById(u8"c")};
+    CHECK(Computed(ec, css::PropertyId::GridTemplateColumns) == "none");
+  }
+
+  TEST_CASE("Extractor: computed lengths are without their zoom", "[Style][Extractor]")
+  {
+    ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
+      #a { zoom: 2; margin-top: 3px; border-radius: 4px 5px; column-gap: calc(10% + 6px);
+           grid-template-columns: 7px; clip-path: inset(1px round 2px); shape-outside: circle(8px);
+           transform: translate(9px) matrix(1, 0, 0, 1, 2, 3) }
+    </style><div id=a></div>)"};
+    Extractor ea {&fixture.ById(u8"a")};
+    CHECK(Computed(ea, css::PropertyId::MarginTop) == "3px");
+    CHECK(Computed(ea, css::PropertyId::BorderRadius) == "4px 5px");
+    CHECK(Computed(ea, css::PropertyId::ColumnGap) == "calc(10% + 6px)");
+    CHECK(Computed(ea, css::PropertyId::GridTemplateColumns) == "7px");
+    CHECK(Computed(ea, css::PropertyId::ClipPath) == "inset(1px round 2px)");
+    CHECK(Computed(ea, css::PropertyId::ShapeOutside) == "circle(8px)");
+    CHECK(Computed(ea, css::PropertyId::Transform) == "matrix(1, 0, 0, 1, 11, 3)");
+  }
+
   TEST_CASE("Extractor: the text of computed values parses back into them", "[Style][Extractor]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>

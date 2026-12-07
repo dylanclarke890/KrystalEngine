@@ -32,7 +32,6 @@ namespace krys::web::style
 {
   using namespace css::literals;
 
-  // MARK: - Conversion
   css::computed::Inset ToStyle<css::specified::RectShape>::operator()(const css::specified::RectShape &value,
                                                                       const BuilderState &state) noexcept
   {

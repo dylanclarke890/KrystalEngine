@@ -33,8 +33,8 @@
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
 namespace krys::web::style
 {
@@ -63,7 +63,6 @@ namespace krys::web::style
     }
   }
 
-  // MARK: - Conversion
   css::computed::BackgroundSize SpecifiedConversion<css::computed::BackgroundSize>::operator()(
     BuilderState &state, const css::specified::BackgroundSize &value) noexcept
   {
@@ -80,30 +79,6 @@ namespace krys::web::style
       });
   }
 
-  // MARK: - Serialization
-  void
-    Serialiser<css::computed::BackgroundSize>::operator()(StringBuilder &builder, const RenderStyle &style,
-                                                          const css::computed::BackgroundSize &value) noexcept
-  {
-    krys::SwitchOn(
-      value, [&](const css::keywords::Cover &keyword) { Serialise(builder, style, keyword); },
-      [&](const css::keywords::Contain &keyword) { Serialise(builder, style, keyword); },
-      [&](const css::computed::BackgroundSize::LengthSize &lengthSize)
-      {
-        // FIXME: This should probably serialize just the first value if the second is `auto` but this
-        // currently causes a WPT test to fail.
-        if (lengthSize.Width().IsAuto() && lengthSize.Height().IsAuto())
-        {
-          Serialise(builder, style, css::keywords::Auto {});
-        }
-        else
-        {
-          Serialise(builder, style, lengthSize);
-        }
-      });
-  }
-
-  // MARK: - Blending
   bool Blending<css::computed::BackgroundSize>::CanBlend(const css::computed::BackgroundSize &a,
                                                          const css::computed::BackgroundSize &b) noexcept
   {
@@ -143,5 +118,30 @@ namespace krys::web::style
       style::Blend(a.TryLengthSize()->Width(), b.TryLengthSize()->Width(), context),
       style::Blend(a.TryLengthSize()->Height(), b.TryLengthSize()->Height(), context),
     };
+  }
+}
+
+namespace krys::web::css
+{
+  void Serialiser<computed::BackgroundSize>::operator()(StringBuilder &builder,
+                                                        const computed::BackgroundSize &value,
+                                                        const RenderStyle &style) noexcept
+  {
+    krys::SwitchOn(
+      value, [&](const keywords::Cover &keyword) { Serialise(builder, keyword, style); },
+      [&](const keywords::Contain &keyword) { Serialise(builder, keyword, style); },
+      [&](const computed::BackgroundSize::LengthSize &lengthSize)
+      {
+        // FIXME: This should probably serialize just the first value if the second is `auto` but this
+        // currently causes a WPT test to fail.
+        if (lengthSize.Width().IsAuto() && lengthSize.Height().IsAuto())
+        {
+          Serialise(builder, keywords::Auto {}, style);
+        }
+        else
+        {
+          Serialise(builder, lengthSize, style);
+        }
+      });
   }
 }

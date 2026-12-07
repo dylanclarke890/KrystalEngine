@@ -30,59 +30,63 @@
 #include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  template <css::computed::Numeric StyleType>
-  struct Serialiser<StyleType>
+  template <computed::Numeric T>
+  struct Serialiser<T>
   {
-    void operator()(StringBuilder &builder, const RenderStyle &style, const StyleType &value) noexcept
+    void operator()(StringBuilder &builder, const T &value) noexcept
     {
-      // FIXME: Do this more efficiently without creating and destroying a css::Numeric object.
-      css::Serialise(builder, ConvertToCSS(value, style));
+      Serialise(builder, typename T::Raw {value.Unit, static_cast<double>(value.Value)});
     }
   };
 
-  template <css::computed::DimensionPercentageNumeric StyleType>
-  struct Serialiser<StyleType>
+  // A computed length is zoomed, and its text isn't.
+  template <auto R, typename V>
+  struct Serialiser<computed::Length<R, V>>
   {
-    void operator()(StringBuilder &builder, const RenderStyle &style, const StyleType &value) noexcept
+    void operator()(StringBuilder &builder, const computed::Length<R, V> &value,
+                    const RenderStyle &style) noexcept
     {
-      // FIXME: Do this more efficiently without creating and destroying a css::Numeric object.
-      css::Serialise(builder, ConvertToCSS(value, style));
+      Serialise(builder, LengthRaw<R, V> {value.Unit, style::UnzoomedLength(value, style)});
     }
   };
 
-  template <css::computed::Calc StyleType>
-  struct Serialiser<StyleType>
+  template <computed::DimensionPercentageNumeric T>
+  struct Serialiser<T>
   {
-    void operator()(StringBuilder &builder, const RenderStyle &style, const StyleType &value) noexcept
+    void operator()(StringBuilder &builder, const T &value, const RenderStyle &style) noexcept
     {
-      // FIXME: Do this more efficiently without creating and destroying a css::UnevaluatedCalc object.
-      css::Serialise(builder, ConvertToCSS(value, style));
+      SerialiseOnVariantLike(builder, value, style);
+    }
+  };
+
+  template <computed::Calc T>
+  struct Serialiser<T>
+  {
+    void operator()(StringBuilder &builder, const T &value, const RenderStyle &style) noexcept
+    {
+      // FIXME: Serialise the computed calculation without making a specified one of it.
+      Serialise(builder, style::ConvertToCSS(value, style));
     }
   };
 
   template <auto nR, auto pR, typename V>
-  struct Serialiser<css::computed::NumberOrPercentage<nR, pR, V>>
+  struct Serialiser<computed::NumberOrPercentage<nR, pR, V>>
   {
-    using StyleType = css::computed::NumberOrPercentage<nR, pR, V>;
-
-    void operator()(StringBuilder &builder, const RenderStyle &style, const StyleType &value) noexcept
+    void operator()(StringBuilder &builder, const computed::NumberOrPercentage<nR, pR, V> &value) noexcept
     {
-      // FIXME: Do this more efficiently without creating and destroying a css::UnevaluatedCalc object.
-      css::Serialise(builder, ConvertToCSS(value, style));
+      SerialiseOnVariantLike(builder, value);
     }
   };
 
   template <auto nR, auto pR, typename V>
-  struct Serialiser<css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V>>
+  struct Serialiser<computed::NumberOrPercentageResolvedToNumber<nR, pR, V>>
   {
-    using StyleType = css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V>;
-
-    void operator()(StringBuilder &builder, const RenderStyle &style, const StyleType &value) noexcept
+    void operator()(StringBuilder &builder,
+                    const computed::NumberOrPercentageResolvedToNumber<nR, pR, V> &value) noexcept
     {
-      // FIXME: Do this more efficiently without creating and destroying a css::UnevaluatedCalc object.
-      css::Serialise(builder, ConvertToCSS(value, style));
+      Serialise(builder, value.Value);
     }
   };
 }

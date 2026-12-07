@@ -34,7 +34,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Blending
   css::computed::GridTrackBreadth
     Blending<css::computed::GridTrackBreadth>::Blend(const css::computed::GridTrackBreadth &from,
                                                      const css::computed::GridTrackBreadth &to,

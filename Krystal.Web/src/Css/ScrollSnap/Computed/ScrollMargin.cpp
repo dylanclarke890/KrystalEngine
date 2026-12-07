@@ -31,14 +31,12 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::ScrollMarginEdge SpecifiedConversion<css::computed::ScrollMarginEdge>::operator()(
     BuilderState &state, const css::specified::PrimitiveLength<> &value) noexcept
   {
     return css::computed::ScrollMarginEdge {ConvertSpecified<css::computed::Length<>>(state, value)};
   }
 
-  // MARK: - Evaluation
   LayoutUnit Evaluation<css::computed::ScrollMarginEdge, LayoutUnit>::operator()(
     const css::computed::ScrollMarginEdge &edge, LayoutUnit, ZoomNeeded token) noexcept
   {

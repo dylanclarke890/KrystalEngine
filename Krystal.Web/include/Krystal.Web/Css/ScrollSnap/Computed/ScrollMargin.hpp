@@ -90,8 +90,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Evaluation
-
   template <>
   struct Evaluation<css::computed::ScrollMarginEdge, LayoutUnit>
   {
@@ -114,8 +112,6 @@ namespace krys::web::style
 
   KRYS_NODISCARD LayoutBoxExtent ExtentForRect(const css::computed::ScrollMarginBox &,
                                                const LayoutRect &) noexcept;
-
-  // MARK: - Conversion
 
   template <>
   struct SpecifiedConversion<css::computed::ScrollMarginEdge>

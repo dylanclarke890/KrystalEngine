@@ -57,8 +57,6 @@ namespace krys::web::css::computed
       return value.Modifiers;
     }
   }
-
-  // MARK: Conversion
 }
 
 namespace krys::web::style
@@ -86,14 +84,12 @@ namespace krys::web::style
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  // MARK: Serialisation
-
   template <>
-  struct Serialiser<css::computed::Url>
+  struct Serialiser<computed::Url>
   {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::Url &) noexcept;
+    void operator()(StringBuilder &, const computed::Url &, const RenderStyle &) noexcept;
   };
 }
 

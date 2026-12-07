@@ -30,25 +30,6 @@
 
 namespace krys::web::style
 {
-  css::specified::StepsEasingFunction ToCSSStepsEasingFunction(const StepsTimingFunction &function,
-                                                               const RenderStyle &) noexcept
-  {
-    switch (function.Position)
-    {
-      case StepPosition::JumpStart:
-        return {{css::specified::StepsEasingParameters::JumpStart {{function.Steps}}}};
-      case StepPosition::JumpEnd:
-        return {{css::specified::StepsEasingParameters::JumpEnd {{function.Steps}}}};
-      case StepPosition::JumpNone:
-        return {{css::specified::StepsEasingParameters::JumpNone {{function.Steps}}}};
-      case StepPosition::JumpBoth:
-        return {{css::specified::StepsEasingParameters::JumpBoth {{function.Steps}}}};
-      case StepPosition::Start: return {{css::specified::StepsEasingParameters::Start {{function.Steps}}}};
-      case StepPosition::End:   return {{css::specified::StepsEasingParameters::End {{function.Steps}}}};
-    }
-    krys_unreachable();
-  }
-
   KRYS_NODISCARD static StepPosition ToStepPosition(css::keywords::JumpStart) noexcept
   {
     return StepPosition::JumpStart;

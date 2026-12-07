@@ -33,7 +33,6 @@ namespace krys::web::style
 {
   using namespace css::literals;
 
-  // MARK: - Conversion
   css::computed::SVGStrokeDashoffset SpecifiedConversion<css::computed::SVGStrokeDashoffset>::operator()(
     BuilderState &state, const css::specified::StrokeDashoffset &value) noexcept
   {

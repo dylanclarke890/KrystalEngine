@@ -30,7 +30,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::GridAutoFlow SpecifiedConversion<css::computed::GridAutoFlow>::operator()(
     BuilderState &, const css::specified::GridAutoFlow &value) noexcept
   {

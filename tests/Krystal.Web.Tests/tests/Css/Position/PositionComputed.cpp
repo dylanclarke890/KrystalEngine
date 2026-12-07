@@ -3,7 +3,7 @@
 #include "Krystal.Web/Css/Position/Computed/Inset.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 
 namespace krys::web::style::tests
 {

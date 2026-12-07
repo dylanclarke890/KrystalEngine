@@ -152,26 +152,23 @@ namespace krys::web::css::computed
   };
 }
 
+namespace krys::web::css
+{
+  template <>
+  struct Serialiser<computed::BackgroundSize>
+  {
+    void operator()(StringBuilder &, const computed::BackgroundSize &, const RenderStyle &) noexcept;
+  };
+}
+
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::BackgroundSize>
   {
     KRYS_NODISCARD css::computed::BackgroundSize operator()(BuilderState &,
                                                             const css::specified::BackgroundSize &) noexcept;
   };
-
-  // MARK: - Serialization
-
-  template <>
-  struct Serialiser<css::computed::BackgroundSize>
-  {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::BackgroundSize &) noexcept;
-  };
-
-  // MARK: - Blending
 
   template <>
   struct Blending<css::computed::BackgroundSize>

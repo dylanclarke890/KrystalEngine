@@ -45,8 +45,6 @@ namespace krys::web::css::computed
     return css::computed::ContainsCurrentColor(contrastColor.Color);
   }
 
-  // MARK: - Serialisation
-
   void SerialisationForCSSTokenization(StringBuilder &builder, const ContrastColor &contrastColor) noexcept
   {
     builder.Append(u8"contrast-color(");
@@ -64,8 +62,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   css::computed::Color ToStyleColor(const css::specified::ContrastColor &unresolved,
                                     ColorResolutionState &state) noexcept
   {

@@ -448,6 +448,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Backgrounds/Specified/BackgroundSize.hpp
   include/Krystal.Web/Css/Backgrounds/Specified/FillBox.hpp
   include/Krystal.Web/Css/Backgrounds/Specified/RepeatStyle.hpp
+  include/Krystal.Web/Css/Borders/BorderRadiusSerialisation.hpp
   include/Krystal.Web/Css/Borders/BordersParsing.hpp
   include/Krystal.Web/Css/Borders/Computed/BorderImage.hpp
   include/Krystal.Web/Css/Borders/Computed/BorderImageOutset.hpp
@@ -921,6 +922,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Shapes/Computed/ShapeOutside.hpp
   include/Krystal.Web/Css/Shapes/Computed/XywhFunction.hpp
   include/Krystal.Web/Css/Shapes/PathComputation.hpp
+  include/Krystal.Web/Css/Shapes/ShapeSerialisation.hpp
   include/Krystal.Web/Css/Shapes/ShapesParsing.hpp
   include/Krystal.Web/Css/Shapes/Specified/BasicShape.hpp
   include/Krystal.Web/Css/Shapes/Specified/CircleFunction.hpp
@@ -1166,6 +1168,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Internals/Concepts.hpp
   include/Krystal.Web/Css/Values/Internals/Indirect.hpp
   include/Krystal.Web/Css/Values/Internals/KeywordMappings.hpp
+  include/Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp
   include/Krystal.Web/Css/Values/Internals/KeywordVariant.hpp
   include/Krystal.Web/Css/Values/Internals/NoConversionDataRequiredTag.hpp
   include/Krystal.Web/Css/Values/Internals/SideValues.hpp
@@ -1719,13 +1722,8 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Shapes/Computed/ShapeOutside.cpp
   src/Css/Shapes/Computed/XywhFunction.cpp
   src/Css/Shapes/ShapesParsing.cpp
-  src/Css/Shapes/Specified/CircleFunction.cpp
-  src/Css/Shapes/Specified/EllipseFunction.cpp
-  src/Css/Shapes/Specified/InsetFunction.cpp
   src/Css/Shapes/Specified/PathFunction.cpp
-  src/Css/Shapes/Specified/PolygonFunction.cpp
   src/Css/Shapes/Specified/RectFunction.cpp
-  src/Css/Shapes/Specified/ShapeFunction.cpp
   src/Css/Shapes/Specified/ShapeOutside.cpp
   src/Css/Shapes/Specified/XywhFunction.cpp
   src/Css/Sizing/Computed/AspectRatio.cpp
@@ -1875,7 +1873,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/Computed/LengthWrapperData.cpp
   src/Css/Values/Computed/NumericTypesConversions.cpp
   src/Css/Values/Computed/Position.cpp
-  src/Css/Values/Computed/Ratio.cpp
   src/Css/Values/Computed/UnevaluatedCalc.cpp
   src/Css/Values/Computed/Url.cpp
   src/Css/Values/Internals/ComputedStyleDependencies.cpp
@@ -3903,7 +3900,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRangeName.hpp
   include/Krystal.Web/Style/Values/SpecifiedConversion.hpp
   include/Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp
-  include/Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp
   include/Krystal.Web/Style/Values/Types.hpp
 )
 

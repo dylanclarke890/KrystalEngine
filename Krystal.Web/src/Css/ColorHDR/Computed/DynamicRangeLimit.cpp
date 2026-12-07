@@ -93,16 +93,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
-  css::specified::DynamicRangeLimit
-    ToCSS<css::computed::DynamicRangeLimit>::operator()(const css::computed::DynamicRangeLimit &limit,
-                                                        const RenderStyle &style) noexcept
-  {
-    return krys::SwitchOn(limit, [&](const auto &value) -> css::specified::DynamicRangeLimit
-                          { return css::specified::DynamicRangeLimit(ConvertToCSS(value, style)); });
-  }
-
   css::computed::DynamicRangeLimit
     ToStyle<css::specified::DynamicRangeLimit>::operator()(const css::specified::DynamicRangeLimit &limit,
                                                            const BuilderState &state) noexcept
@@ -127,16 +117,6 @@ namespace krys::web::style
   {
     return ConvertToStyle(value, state);
   }
-
-  // MARK: - Serialisation
-
-  void Serialiser<css::computed::DynamicRangeLimit>::operator()(
-    StringBuilder &builder, const RenderStyle &style, const css::computed::DynamicRangeLimit &value) noexcept
-  {
-    css::Serialise(builder, ConvertToCSS(value, style));
-  }
-
-  // MARK: - Blending
 
   css::computed::DynamicRangeLimit
     Blending<css::computed::DynamicRangeLimit>::Blend(const css::computed::DynamicRangeLimit &from,

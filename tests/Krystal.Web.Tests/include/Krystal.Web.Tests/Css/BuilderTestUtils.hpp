@@ -129,7 +129,7 @@ namespace krys::web::style::tests
     template <typename T>
     KRYS_NODISCARD std::string Serialised(const T &value) const noexcept
     {
-      return css::tests::ToNarrow(Serialise(Style, value));
+      return css::tests::ToNarrow(css::Serialise(value, Style));
     }
   };
 }

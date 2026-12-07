@@ -34,8 +34,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   css::computed::Content
     SpecifiedConversion<css::computed::Content>::operator()(BuilderState &state,
                                                             const css::specified::Content &value) noexcept

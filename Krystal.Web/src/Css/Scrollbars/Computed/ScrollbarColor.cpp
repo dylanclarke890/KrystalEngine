@@ -33,8 +33,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   css::computed::ScrollbarColor SpecifiedConversion<css::computed::ScrollbarColor>::operator()(
     BuilderState &state, const css::specified::ScrollbarColor &value) noexcept
   {
@@ -49,8 +47,6 @@ namespace krys::web::style
         };
       });
   }
-
-  // MARK: - Blending
 
   bool Blending<css::computed::ScrollbarColor>::Equals(const css::computed::ScrollbarColor &a,
                                                        const css::computed::ScrollbarColor &b,

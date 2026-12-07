@@ -36,7 +36,6 @@ namespace krys::web::style
 {
   using namespace css::literals;
 
-  // MARK: - Conversion
   css::computed::MaskBorderOutset SpecifiedConversion<css::computed::MaskBorderOutset>::operator()(
     BuilderState &state, const css::specified::BorderImageOutset &outset) noexcept
   {
@@ -50,7 +49,6 @@ namespace krys::web::style
                                             convert(outset.Values.Bottom()), convert(outset.Values.Left())};
   }
 
-  // MARK: - Blending
   inline bool Blending<css::computed::MaskBorderOutsetValue>::CanBlend(
     const css::computed::MaskBorderOutsetValue &a, const css::computed::MaskBorderOutsetValue &b) noexcept
   {

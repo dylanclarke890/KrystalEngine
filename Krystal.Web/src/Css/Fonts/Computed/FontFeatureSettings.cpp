@@ -31,11 +31,10 @@
 #include "Krystal.Web/Css/Fonts/Specified/FontFeatureSettings.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::FontFeatureSettings SpecifiedConversion<css::computed::FontFeatureSettings>::operator()(
     BuilderState &state, const css::specified::FontFeatureSettings &value) noexcept
   {
@@ -52,15 +51,17 @@ namespace krys::web::style
         return {krys::move(platformSettings)};
       });
   }
+}
 
-  // MARK: - Serialization
-  void Serialiser<css::computed::FontFeatureSettings>::operator()(
-    StringBuilder &builder, const RenderStyle &style,
-    const css::computed::FontFeatureSettings &value) noexcept
+namespace krys::web::css
+{
+  void
+    Serialiser<computed::FontFeatureSettings>::operator()(StringBuilder &builder,
+                                                          const computed::FontFeatureSettings &value) noexcept
   {
     if (value.Platform().empty())
     {
-      Serialise(builder, style, css::keywords::Normal {});
+      Serialise(builder, keywords::Normal {});
       return;
     }
 
@@ -72,11 +73,11 @@ namespace krys::web::style
         builder.Append(u8", ");
       }
       first = false;
-      Serialise(builder, style, css::computed::FontOpentypeTag {setting.Tag()});
+      Serialise(builder, computed::FontOpentypeTag {setting.Tag()});
       if (setting.Value() != 1)
       {
         builder.Append(u8' ');
-        Serialise(builder, style, css::computed::FontFeatureSettings::Value {setting.Value()});
+        Serialise(builder, computed::FontFeatureSettings::Value {setting.Value()});
       }
     }
   }

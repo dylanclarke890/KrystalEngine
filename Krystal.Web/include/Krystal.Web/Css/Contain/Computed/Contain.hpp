@@ -174,8 +174,6 @@ namespace krys::web
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::Contain>
   {

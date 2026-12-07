@@ -41,7 +41,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Blending
   bool Blending<css::computed::AccentColor>::Equals(const css::computed::AccentColor &a,
                                                     const css::computed::AccentColor &b,
                                                     const RenderStyle &aStyle,

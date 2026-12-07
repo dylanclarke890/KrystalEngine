@@ -68,8 +68,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   css::computed::JustifyContent SpecifiedConversion<css::computed::JustifyContent>::operator()(
     BuilderState &, const css::specified::JustifyContent &value) noexcept
   {

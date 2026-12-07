@@ -28,32 +28,32 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  void Serialiser<css::computed::Ray>::operator()(StringBuilder &builder, const RenderStyle &style,
-                                                  const css::computed::Ray &value) noexcept
+  void Serialiser<computed::Ray>::operator()(StringBuilder &builder, const computed::Ray &value,
+                                             const RenderStyle &style) noexcept
   {
     // ray() = ray( <angle> && <ray-size>? && contain? && [at <position>]? )
     // https://drafts.csswg.org/motion-1/#ray-function
 
-    Serialise(builder, style, value.Angle);
+    Serialise(builder, value.Angle, style);
 
-    if (!std::holds_alternative<css::keywords::ClosestSide>(value.Size))
+    if (!std::holds_alternative<keywords::ClosestSide>(value.Size))
     {
       builder.Append(u8' ');
-      Serialise(builder, style, value.Size);
+      Serialise(builder, value.Size, style);
     }
 
     if (value.Contain)
     {
       builder.Append(u8' ');
-      Serialise(builder, style, *value.Contain);
+      Serialise(builder, *value.Contain, style);
     }
 
     if (value.Position)
     {
       builder.Append(u8" at ");
-      Serialise(builder, style, *value.Position);
+      Serialise(builder, *value.Position, style);
     }
   }
 }

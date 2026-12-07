@@ -357,8 +357,6 @@ namespace krys::web::css::computed
   concept LengthWrapperBaseDerived =
     decltype(detail_length_wrapper::IsLengthWrapperBase(std::declval<const T *>()))::value
     && css::VariantLike<T>;
-
-  // MARK: - Evaluation
 }
 
 namespace krys::web::style

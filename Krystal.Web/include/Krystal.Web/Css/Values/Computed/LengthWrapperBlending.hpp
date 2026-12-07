@@ -34,8 +34,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Blending
-
   constexpr size_t MaximumBlendTreeDepth = 128;
 
   template <typename T>

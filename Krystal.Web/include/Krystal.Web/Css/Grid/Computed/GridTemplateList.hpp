@@ -104,16 +104,12 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::GridTemplateList>
   {
     KRYS_NODISCARD css::computed::GridTemplateList
       operator()(BuilderState &, const css::specified::GridTemplateList &) noexcept;
   };
-
-  // MARK: - Blending
 
   template <>
   struct Blending<css::computed::GridTemplateList>

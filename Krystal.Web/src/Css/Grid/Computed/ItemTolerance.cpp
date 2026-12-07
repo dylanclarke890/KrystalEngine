@@ -33,7 +33,6 @@ namespace krys::web::style
 {
   using namespace css::literals;
 
-  // MARK: - Blending
   bool Blending<css::computed::ItemTolerance>::CanBlend(const css::computed::ItemTolerance &a,
                                                         const css::computed::ItemTolerance &b) noexcept
   {

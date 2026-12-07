@@ -87,12 +87,13 @@ namespace krys::web::style
   {
     return ConvertToStyle(value, state);
   }
+}
 
-  // MARK: - Serialisation
-
-  void Serialiser<css::computed::Url>::operator()(StringBuilder &builder, const RenderStyle &style,
-                                                  const css::computed::Url &value) noexcept
+namespace krys::web::css
+{
+  void Serialiser<computed::Url>::operator()(StringBuilder &builder, const computed::Url &value,
+                                             const RenderStyle &style) noexcept
   {
-    css::Serialise(builder, ConvertToCSS(value, style));
+    Serialise(builder, style::ConvertToCSS(value, style));
   }
 }

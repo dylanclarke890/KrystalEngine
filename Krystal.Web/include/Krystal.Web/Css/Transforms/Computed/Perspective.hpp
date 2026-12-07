@@ -59,8 +59,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Blending
-
   template <>
   struct Blending<css::computed::Perspective>
   {

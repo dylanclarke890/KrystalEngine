@@ -31,7 +31,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::FontVariantLigatures SpecifiedConversion<css::computed::FontVariantLigatures>::operator()(
     BuilderState &, const css::specified::FontVariantLigatures &value) noexcept
   {

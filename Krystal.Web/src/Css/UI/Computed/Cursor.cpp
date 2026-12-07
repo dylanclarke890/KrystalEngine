@@ -49,7 +49,6 @@ namespace krys::web::style
     return css::specified::CursorImage {.Source = image.Image->ToSpecified(style), .HotSpot = {}};
   }
 
-  // MARK: - Conversion
   css::computed::Cursor
     SpecifiedConversion<css::computed::Cursor>::operator()(BuilderState &state,
                                                            const css::specified::Cursor &cursor) noexcept
@@ -100,11 +99,14 @@ namespace krys::web::style
 
     return {krys::move(images), predefined};
   }
+}
 
-  // MARK: - Serialization
-  void Serialiser<css::computed::CursorImage>::operator()(StringBuilder &builder, const RenderStyle &style,
-                                                          const css::computed::CursorImage &value) noexcept
+namespace krys::web::css
+{
+  void Serialiser<computed::CursorImage>::operator()(StringBuilder &builder,
+                                                     const computed::CursorImage &value,
+                                                     const RenderStyle &style) noexcept
   {
-    css::Serialise(builder, SpecifiedCursorImage(value, style));
+    Serialise(builder, style::SpecifiedCursorImage(value, style));
   }
 }

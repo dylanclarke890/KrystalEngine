@@ -34,27 +34,6 @@ namespace krys::web::style
 {
   using namespace css::literals;
 
-  // MARK: - Conversion
-  css::specified::BorderRadius
-    ToCSS<css::computed::BorderRadius>::operator()(const css::computed::BorderRadius &value,
-                                                   const RenderStyle &style) noexcept
-  {
-    return {
-      .Horizontal {
-        ConvertToCSS(value.TopLeft().Width(), style),
-        ConvertToCSS(value.TopRight().Width(), style),
-        ConvertToCSS(value.BottomRight().Width(), style),
-        ConvertToCSS(value.BottomLeft().Width(), style),
-      },
-      .Vertical {
-        ConvertToCSS(value.TopLeft().Height(), style),
-        ConvertToCSS(value.TopRight().Height(), style),
-        ConvertToCSS(value.BottomRight().Height(), style),
-        ConvertToCSS(value.BottomLeft().Height(), style),
-      },
-    };
-  }
-
   css::computed::BorderRadius
     ToStyle<css::specified::BorderRadius>::operator()(const css::specified::BorderRadius &value,
                                                       const BuilderState &state) noexcept
@@ -73,7 +52,6 @@ namespace krys::web::style
     return {ConvertToStyle(value.Width(), state), ConvertToStyle(value.Height(), state)};
   }
 
-  // MARK: - Evaluation
   RoundedRect::Radii Evaluation<css::computed::BorderRadius, RoundedRect::Radii>::operator()(
     const css::computed::BorderRadius &value, SizeF referenceSize, ZoomNeeded token) noexcept
   {

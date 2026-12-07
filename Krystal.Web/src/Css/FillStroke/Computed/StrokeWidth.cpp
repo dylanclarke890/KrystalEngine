@@ -32,7 +32,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::StrokeWidth SpecifiedConversion<css::computed::StrokeWidth>::operator()(
     BuilderState &state, const css::specified::StrokeWidth &value) noexcept
   {

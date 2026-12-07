@@ -53,7 +53,6 @@ namespace krys::web::style
                           });
   }
 
-  // MARK: - Blending
   bool Blending<css::computed::VerticalAlign>::CanBlend(const css::computed::VerticalAlign &a,
                                                         const css::computed::VerticalAlign &b) noexcept
   {

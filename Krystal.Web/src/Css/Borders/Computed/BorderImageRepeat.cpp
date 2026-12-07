@@ -32,7 +32,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::BorderImageRepeat SpecifiedConversion<css::computed::BorderImageRepeat>::operator()(
     BuilderState &, const css::specified::BorderImageRepeat &repeat) noexcept
   {

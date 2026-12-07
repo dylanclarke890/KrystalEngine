@@ -28,7 +28,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Blending
   bool Blending<css::computed::Perspective>::CanBlend(const css::computed::Perspective &from,
                                                       const css::computed::Perspective &to) noexcept
   {

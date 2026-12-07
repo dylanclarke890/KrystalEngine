@@ -29,7 +29,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::TextAutospace SpecifiedConversion<css::computed::TextAutospace>::operator()(
     BuilderState &, const css::specified::TextAutospace &value) noexcept
   {

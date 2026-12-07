@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Css/Borders/Computed/BorderRadius.hpp"
 #include "Krystal.Web/Css/Shapes/PathComputation.hpp"
+#include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/InsetFunction.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
 

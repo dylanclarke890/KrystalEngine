@@ -322,8 +322,6 @@ namespace krys::web::style
 #undef KRYS_FOR_EACH_MASK_LAYER_SHORTHAND
 #undef KRYS_FOR_EACH_MASK_LAYER_PROPERTY
 
-  // MARK: - Blending
-
   template <>
   struct Blending<css::computed::MaskLayer>
   {

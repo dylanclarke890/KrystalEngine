@@ -66,7 +66,6 @@ namespace krys::web::style
     return ItemPosition::Start == alignment ? ItemPosition::End : ItemPosition::Start;
   }
 
-  // MARK: - Conversion
   KRYS_NODISCARD static Maybe<css::computed::PositionAreaAxis>
     PositionAreaKeywordToAxis(css::ValueId keyword) noexcept
   {
@@ -528,19 +527,6 @@ namespace krys::web::style
     krys_debug_assert_msg(false, "Unreachable");
     return css::ValueId::Left;
   }
-
-  // MARK: - Serialization
-  void Serialiser<css::computed::PositionAreaValue>::operator()(
-    StringBuilder &builder, const RenderStyle &, const css::computed::PositionAreaValue &value) noexcept
-  {
-    auto blockOrXAxisKeyword = KeywordForPositionAreaSpan(value.BlockOrXAxis());
-    auto inlineOrYAxisKeyword = KeywordForPositionAreaSpan(value.InlineOrYAxis());
-
-    auto keywords = css::parse_property::MinimalPositionAreaKeywords(
-      blockOrXAxisKeyword, inlineOrYAxisKeyword, css::parse_property::PositionAreaValueType::Computed);
-    krys_debug_assert(keywords);
-    css::Serialise(builder, *keywords);
-  }
 }
 
 namespace krys::web::css::computed
@@ -663,5 +649,20 @@ namespace krys::web::css::computed
       return containerWritingMode.IsInlineFlipped() ? style::Flip(alignment) : alignment;
     }
     return containerWritingMode.IsBlockFlipped() ? style::Flip(alignment) : alignment;
+  }
+}
+
+namespace krys::web::css
+{
+  void Serialiser<computed::PositionAreaValue>::operator()(StringBuilder &builder,
+                                                           const computed::PositionAreaValue &value) noexcept
+  {
+    auto blockOrXAxisKeyword = style::KeywordForPositionAreaSpan(value.BlockOrXAxis());
+    auto inlineOrYAxisKeyword = style::KeywordForPositionAreaSpan(value.InlineOrYAxis());
+
+    auto keywords = parse_property::MinimalPositionAreaKeywords(
+      blockOrXAxisKeyword, inlineOrYAxisKeyword, parse_property::PositionAreaValueType::Computed);
+    krys_debug_assert(keywords);
+    Serialise(builder, *keywords);
   }
 }

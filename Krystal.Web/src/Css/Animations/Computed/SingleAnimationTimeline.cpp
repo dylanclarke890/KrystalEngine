@@ -32,7 +32,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::SingleAnimationTimeline
     SpecifiedConversion<css::computed::SingleAnimationTimeline>::operator()(
       BuilderState &state, const css::specified::SingleAnimationTimeline &value) noexcept

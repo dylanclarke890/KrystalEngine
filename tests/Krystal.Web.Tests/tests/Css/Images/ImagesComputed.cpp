@@ -7,6 +7,7 @@
 #include "Krystal.Web/Css/Images/Computed/ImageOrientation.hpp"
 #include "Krystal.Web/Css/Images/Computed/ImageOrNone.hpp"
 #include "Krystal.Web/Css/Images/Computed/ObjectPosition.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
@@ -18,7 +19,6 @@
 #include "Krystal.Web/Rendering/Style/StyleGradientImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImageSet.hpp"
 #include "Krystal.Web/Rendering/Style/StyleInvalidImage.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
 #include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 

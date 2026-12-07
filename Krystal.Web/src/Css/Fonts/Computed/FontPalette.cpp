@@ -32,7 +32,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::FontPalette SpecifiedConversion<css::computed::FontPalette>::operator()(
     BuilderState &, const css::specified::FontPalette &value) noexcept
   {

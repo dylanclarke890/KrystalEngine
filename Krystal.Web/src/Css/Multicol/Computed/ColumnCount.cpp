@@ -28,7 +28,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Blending
   bool Blending<css::computed::ColumnCount>::CanBlend(const css::computed::ColumnCount &a,
                                                       const css::computed::ColumnCount &b) noexcept
   {

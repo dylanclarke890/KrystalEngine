@@ -43,7 +43,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Blending
   bool Blending<css::computed::TextUnderlineOffset>::CanBlend(const css::computed::TextUnderlineOffset &a,
                                                               const css::computed::TextUnderlineOffset &b,
                                                               const RenderStyle &aStyle,

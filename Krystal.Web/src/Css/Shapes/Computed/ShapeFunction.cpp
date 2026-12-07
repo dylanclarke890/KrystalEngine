@@ -648,7 +648,6 @@ namespace krys::web::style
     return path;
   }
 
-  // MARK: - Wind Rule
   WindRule WindRuleComputation<css::computed::Shape>::operator()(const css::computed::Shape &value) noexcept
   {
     return (!value.FillRule || std::holds_alternative<css::keywords::Nonzero>(*value.FillRule))

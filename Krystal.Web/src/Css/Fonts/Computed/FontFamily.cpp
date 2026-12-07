@@ -34,7 +34,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::FontFamilies SpecifiedConversion<css::computed::FontFamilies>::operator()(
     BuilderState &, const css::specified::FontFamilies &value) noexcept
   {

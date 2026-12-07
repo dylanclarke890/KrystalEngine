@@ -29,9 +29,9 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
 #include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
@@ -39,8 +39,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   CSSBoxType ToCSSBoxType(const css::specified::GeometryBox &box) noexcept
   {
     return krys::SwitchOn(
@@ -85,21 +83,23 @@ namespace krys::web::style
     return ReferencePathOperation::Create(styleUrl, fragment,
                                           DynamicDowncast<SVGElement>(target.Element.get()));
   }
+}
 
-  // MARK: - Serialization
-  void
-    Serialiser<css::computed::BasicShapePath>::operator()(StringBuilder &builder, const RenderStyle &style,
-                                                          const css::computed::BasicShapePath &shape,
-                                                          css::computed::PathConversion conversion) noexcept
+namespace krys::web::css
+{
+  void Serialiser<computed::BasicShapePath>::operator()(StringBuilder &builder,
+                                                        const computed::BasicShapePath &shape,
+                                                        const RenderStyle &style,
+                                                        computed::PathConversion conversion) noexcept
   {
     if (shape.ReferenceBox() == CSSBoxType::BoxMissing)
     {
-      Serialise(builder, style, shape.GetShape(), conversion);
+      Serialise(builder, shape.GetShape(), style, conversion);
       return;
     }
 
-    Serialise(builder, style, shape.GetShape(), conversion);
+    Serialise(builder, shape.GetShape(), style, conversion);
     builder.Append(u8' ');
-    Serialise(builder, style, shape.ReferenceBox());
+    Serialise(builder, shape.ReferenceBox(), style);
   }
 }

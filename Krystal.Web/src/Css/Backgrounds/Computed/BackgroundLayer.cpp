@@ -83,7 +83,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Blending
   bool Blending<css::computed::BackgroundLayer>::CanBlend(const css::computed::BackgroundLayer &a,
                                                           const css::computed::BackgroundLayer &b) noexcept
   {

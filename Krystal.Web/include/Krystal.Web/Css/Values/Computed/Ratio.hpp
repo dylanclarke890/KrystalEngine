@@ -60,9 +60,4 @@ namespace krys::web::style
   KRYS_DEFINE_TYPE_MAPPING(css::specified::Ratio, css::computed::Ratio)
 }
 
-namespace krys::web::style
-{
-  // MARK: Conversion
-}
-
 KRYS_DEFINE_SLASH_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Ratio, 2)

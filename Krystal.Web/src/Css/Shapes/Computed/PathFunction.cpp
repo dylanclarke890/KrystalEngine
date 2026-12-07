@@ -89,42 +89,11 @@ namespace krys::web::style
     return cache->Get(SVGPathTransformedByteStream {stream, zoom, offset});
   }
 
-  // MARK: - Conversion
-  KRYS_NODISCARD static SVGPathByteStream
-    CopySVGPathByteStream(const SVGPathByteStream &source, css::computed::PathConversion conversion) noexcept
-  {
-    if (conversion == css::computed::PathConversion::ForceAbsolute)
-    {
-      // Only returns the resulting absolute path if the conversion succeeds.
-      if (auto result = svg::ConvertSVGPathByteStreamToAbsoluteCoordinates(source))
-      {
-        return *result;
-      }
-    }
-    return source;
-  }
-
-  css::specified::Path::PathData
-    ToCSS<css::computed::Path::PathData>::operator()(const css::computed::Path::PathData &value,
-                                                     const RenderStyle &,
-                                                     css::computed::PathConversion conversion) noexcept
-  {
-    return {CopySVGPathByteStream(value.ByteStream, conversion)};
-  }
-
   css::computed::Path::PathData
     ToStyle<css::specified::Path::PathData>::operator()(const css::specified::Path::PathData &value,
                                                         const BuilderState &) noexcept
   {
-    return {CopySVGPathByteStream(value.ByteStream, css::computed::PathConversion::None)};
-  }
-
-  css::specified::Path
-    ToCSS<css::computed::Path>::operator()(const css::computed::Path &value, const RenderStyle &style,
-                                           css::computed::PathConversion conversion) noexcept
-  {
-    return {.FillRule = ConvertToCSS(value.FillRule, style),
-            .Data = ConvertToCSS(value.Data, style, conversion)};
+    return {value.ByteStream};
   }
 
   css::computed::Path ToStyle<css::specified::Path>::operator()(const css::specified::Path &value,
@@ -136,22 +105,12 @@ namespace krys::web::style
             .Zoom = zoom.value_or(state.Style().UsedZoom())};
   }
 
-  // MARK: - Serialization
-  void Serialiser<css::computed::Path>::operator()(StringBuilder &builder, const RenderStyle &style,
-                                                   const css::computed::Path &value,
-                                                   css::computed::PathConversion conversion) noexcept
-  {
-    css::Serialise(builder, ConvertToCSS(value, style, conversion));
-  }
-
-  // MARK: - Path
   web::Path PathComputation<css::computed::Path>::operator()(const css::computed::Path &value,
                                                              const RectF &boundingBox) noexcept
   {
     return CachedTransformedByteStreamPath(value.Data.ByteStream, value.Zoom, boundingBox.Location());
   }
 
-  // MARK: - Wind Rule
   WindRule WindRuleComputation<css::computed::Path>::operator()(const css::computed::Path &value) noexcept
   {
     return (!value.FillRule || std::holds_alternative<css::keywords::Nonzero>(*value.FillRule))
@@ -159,7 +118,6 @@ namespace krys::web::style
              : WindRule::EvenOdd;
   }
 
-  // MARK: - Blending
   bool Blending<css::computed::Path>::CanBlend(const css::computed::Path &a,
                                                const css::computed::Path &b) noexcept
   {
@@ -176,5 +134,24 @@ namespace krys::web::style
                                               static_cast<float>(context.Progress));
 
     return {.FillRule = a.FillRule, .Data = {krys::move(resultingPathBytes)}, .Zoom = a.Zoom};
+  }
+}
+
+namespace krys::web::css
+{
+  void Serialiser<computed::Path>::operator()(StringBuilder &builder, const computed::Path &value,
+                                              const RenderStyle &,
+                                              computed::PathConversion conversion) noexcept
+  {
+    const bool isEvenOdd = style::ComputeWindRule(value) == WindRule::EvenOdd;
+    if (conversion == computed::PathConversion::ForceAbsolute)
+    {
+      if (auto absolute = svg::ConvertSVGPathByteStreamToAbsoluteCoordinates(value.Data.ByteStream))
+      {
+        SerialisePath(builder, isEvenOdd, *absolute);
+        return;
+      }
+    }
+    SerialisePath(builder, isEvenOdd, value.Data.ByteStream);
   }
 }

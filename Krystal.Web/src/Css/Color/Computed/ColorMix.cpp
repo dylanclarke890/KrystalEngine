@@ -35,8 +35,6 @@
 
 namespace krys::web::css::computed
 {
-  // MARK: - Serialisation
-
   namespace
   {
     KRYS_NODISCARD bool SumTo100Percent(const ColorMix::Component::PercentageType &a,
@@ -163,8 +161,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   css::computed::Color ToStyleColor(const css::specified::ColorMix &unresolved,
                                     ColorResolutionState &state) noexcept
   {

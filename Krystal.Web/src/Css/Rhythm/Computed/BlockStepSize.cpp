@@ -30,7 +30,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Blending
   bool Blending<css::computed::BlockStepSize>::CanBlend(const css::computed::BlockStepSize &a,
                                                         const css::computed::BlockStepSize &b) noexcept
   {

@@ -45,7 +45,6 @@ namespace krys::web::style
 {
   using namespace css::literals;
 
-  // MARK: - Conversion
   css::computed::Scale
     SpecifiedConversion<css::computed::Scale>::operator()(BuilderState &state,
                                                           const css::specified::Scale &value) noexcept
@@ -69,7 +68,6 @@ namespace krys::web::style
       { return scaling(get<0>(factors), get<1>(factors), &get<2>(factors)); });
   }
 
-  // MARK: - Blending
   css::computed::Scale Blending<css::computed::Scale>::Blend(const css::computed::Scale &from,
                                                              const css::computed::Scale &to,
                                                              const BlendingContext &context) noexcept
@@ -106,7 +104,6 @@ namespace krys::web::style
     return BlendTransformFunctions(&fromFunction, toFunction, context);
   }
 
-  // MARK: - Platform
   Maybe<TransformOperation> ToPlatform<css::computed::Scale>::operator()(const css::computed::Scale &value,
                                                                          const SizeF &size) noexcept
   {

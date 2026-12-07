@@ -51,8 +51,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <css::computed::LengthWrapperBaseDerived T>
   struct SpecifiedConversion<T>
   {

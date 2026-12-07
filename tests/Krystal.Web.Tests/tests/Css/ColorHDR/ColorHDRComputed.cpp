@@ -43,7 +43,7 @@ namespace krys::web::style::tests
     std::string Serialised(const css::computed::DynamicRangeLimit &limit)
     {
       RenderStyle style {RenderStyle::Create()};
-      auto serialised = Serialise(style, limit);
+      auto serialised = css::Serialise(limit, style);
       return std::string(serialised.begin(), serialised.end());
     }
 

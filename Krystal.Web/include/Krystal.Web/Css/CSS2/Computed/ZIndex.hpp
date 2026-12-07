@@ -116,15 +116,11 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::ZIndex>
   {
     KRYS_NODISCARD css::computed::ZIndex operator()(BuilderState &, const css::specified::ZIndex &) noexcept;
   };
-
-  // MARK: - Blending
 
   template <>
   struct Blending<css::computed::ZIndex>

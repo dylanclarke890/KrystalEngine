@@ -189,16 +189,12 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::MaskBorderWidth>
   {
     KRYS_NODISCARD css::computed::MaskBorderWidth
       operator()(BuilderState &, const css::specified::BorderImageWidth &) noexcept;
   };
-
-  // MARK: - Blending
 
   template <>
   struct Blending<css::computed::MaskBorderWidthValue>

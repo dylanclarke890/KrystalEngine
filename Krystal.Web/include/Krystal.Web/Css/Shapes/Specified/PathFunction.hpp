@@ -66,6 +66,9 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
+  /// @brief Appends the parameters of a `path()`.
+  void SerialisePath(StringBuilder &, bool isEvenOdd, const SVGPathByteStream &) noexcept;
+
   template <>
   struct Serialiser<specified::Path>
   {

@@ -107,16 +107,12 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::TabSize>
   {
     KRYS_NODISCARD css::computed::TabSize operator()(BuilderState &,
                                                      const css::specified::TabSize &) noexcept;
   };
-
-  // MARK: - Blending
 
   template <>
   struct Blending<css::computed::TabSize>
@@ -127,8 +123,6 @@ namespace krys::web::style
     KRYS_NODISCARD css::computed::TabSize
       Blend(const css::computed::TabSize &, const css::computed::TabSize &, const BlendingContext &) noexcept;
   };
-
-  // MARK: - Platform
 
   template <>
   struct ToPlatform<css::computed::TabSize>

@@ -12,9 +12,9 @@
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperationsSharedPrimitivesPrefix.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
 #include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
@@ -192,5 +192,45 @@ namespace krys::web::style::tests
       CHECK(Serialised(Convert<css::computed::Perspective, PropertyId::Perspective>(u8"calc(1px - 1em)"))
             == "0px");
     }
+  }
+
+  TEST_CASE_METHOD(BuilderFixture, "Style transform functions' text", "[Style][Values][Transforms]")
+  {
+    auto text = [&](utf8_stringview specified)
+    {
+      return Serialised(Convert<css::computed::Transform, PropertyId::Transform>(specified));
+    };
+
+    for (const char8_t *functions : {u8"translate(1px, 50%)",
+                                     u8"translate(1px)",
+                                     u8"translateX(10%)",
+                                     u8"translateY(2px)",
+                                     u8"translateZ(3px)",
+                                     u8"scale(2)",
+                                     u8"scale(2, 3)",
+                                     u8"scaleX(2)",
+                                     u8"scaleY(0.5)",
+                                     u8"scaleZ(4)",
+                                     u8"scale3d(1, 2, 3)",
+                                     u8"rotate(10deg)",
+                                     u8"rotateX(10deg)",
+                                     u8"rotateY(20deg)",
+                                     u8"rotateZ(30deg)",
+                                     u8"rotate3d(1, 2, 3, 40deg)",
+                                     u8"skew(10deg)",
+                                     u8"skew(10deg, 20deg)",
+                                     u8"skewX(10deg)",
+                                     u8"skewY(20deg)",
+                                     u8"perspective(100px)",
+                                     u8"perspective(none)",
+                                     u8"matrix(1, 2, 3, 4, 5, 6)",
+                                     u8"matrix3d(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16)"})
+    {
+      CHECK(text(functions) == reinterpret_cast<const char *>(functions));
+    }
+
+    // A zero percentage is a zero length, and a zero y is left out.
+    CHECK(text(u8"translate(0%, 0px)") == "translate(0px)");
+    CHECK(text(u8"translate(1px, 0%)") == "translate(1px)");
   }
 }

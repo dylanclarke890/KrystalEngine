@@ -346,8 +346,8 @@ namespace krys::web::style::tests
     // Computed values serialise the used colour.
     RenderStyle style {RenderStyle::Create()};
     style.SetColor(Colour {Green});
-    CHECK(ToString(Serialise(style, css::computed::Color {})) == "rgb(0, 128, 0)");
-    CHECK(ToString(Serialise(style, css::computed::Color {SRGBRed})) == "rgb(255, 0, 0)");
+    CHECK(ToString(css::Serialise(css::computed::Color {}, style)) == "rgb(0, 128, 0)");
+    CHECK(ToString(css::Serialise(css::computed::Color {SRGBRed}, style)) == "rgb(255, 0, 0)");
 
     auto cssColor = ConvertToCSS(css::computed::Color {}, style);
     REQUIRE(cssColor.Resolved());

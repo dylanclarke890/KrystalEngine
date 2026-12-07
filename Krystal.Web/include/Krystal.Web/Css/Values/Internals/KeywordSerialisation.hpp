@@ -25,17 +25,18 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <IsEnum T>
   struct Serialiser<T>
   {
-    void operator()(StringBuilder &builder, const RenderStyle &, T value) noexcept
+    void operator()(StringBuilder &builder, T value) noexcept
     {
-      builder.Append(css::ToLower(ToValueId(value)));
+      using web::ToValueId;
+      builder.Append(ToLower(ToValueId(value)));
     }
   };
 }

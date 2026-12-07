@@ -34,7 +34,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::Clip
     SpecifiedConversion<css::computed::Clip>::operator()(BuilderState &state,
                                                          const css::specified::Clip &value) noexcept
@@ -56,7 +55,6 @@ namespace krys::web::style
       });
   }
 
-  // MARK: - Blending
   template <>
   struct Blending<css::computed::ClipEdge>
   {

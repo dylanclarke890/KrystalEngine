@@ -55,7 +55,6 @@ namespace krys::web::style
     return cache->Get(points);
   }
 
-  // MARK: - Path
   web::Path PathComputation<css::computed::Polygon>::operator()(const css::computed::Polygon &value,
                                                                 const RectF &boundingBox) noexcept
   {
@@ -70,7 +69,6 @@ namespace krys::web::style
     return CachedPolygonPath(points);
   }
 
-  // MARK: - Wind Rule
   WindRule
     WindRuleComputation<css::computed::Polygon>::operator()(const css::computed::Polygon &value) noexcept
   {
@@ -79,7 +77,6 @@ namespace krys::web::style
              : WindRule::EvenOdd;
   }
 
-  // MARK: - Blending
   bool Blending<css::computed::Polygon>::CanBlend(const css::computed::Polygon &a,
                                                   const css::computed::Polygon &b) noexcept
   {

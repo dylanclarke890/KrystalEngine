@@ -347,23 +347,12 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct ToStyle<css::specified::GridTrackSize>
   {
     KRYS_NODISCARD css::computed::GridTrackSize operator()(const css::specified::GridTrackSize &,
                                                            const BuilderState &) noexcept;
   };
-
-  template <>
-  struct ToCSS<css::computed::GridTrackSize>
-  {
-    KRYS_NODISCARD css::specified::GridTrackSize operator()(const css::computed::GridTrackSize &,
-                                                            const RenderStyle &) noexcept;
-  };
-
-  // MARK: - Blending
 
   template <>
   struct Blending<css::computed::GridTrackSize>

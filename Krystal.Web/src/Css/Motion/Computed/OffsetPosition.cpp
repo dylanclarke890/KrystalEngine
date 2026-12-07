@@ -32,8 +32,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   css::computed::OffsetPosition SpecifiedConversion<css::computed::OffsetPosition>::operator()(
     BuilderState &state, const css::specified::OffsetPosition &value) noexcept
   {
@@ -43,8 +41,6 @@ namespace krys::web::style
       [](const auto &keyword) -> css::computed::OffsetPosition
       { return css::computed::OffsetPosition {keyword}; });
   }
-
-  // MARK: - Blending
 
   bool Blending<css::computed::OffsetPosition>::CanBlend(const css::computed::OffsetPosition &a,
                                                          const css::computed::OffsetPosition &b) noexcept

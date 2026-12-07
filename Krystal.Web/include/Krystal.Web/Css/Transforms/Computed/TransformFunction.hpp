@@ -36,10 +36,23 @@
 #include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css
+{
+  template <>
+  struct Serialiser<computed::TransformFunction>
+  {
+    void operator()(StringBuilder &, const computed::TransformFunction &, const RenderStyle &) noexcept;
+  };
+
+  template <>
+  struct Serialiser<TransformationMatrix>
+  {
+    void operator()(StringBuilder &, const TransformationMatrix &, const RenderStyle &) noexcept;
+  };
+}
+
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct ToStyle<css::specified::TransformFunction>
   {
@@ -47,37 +60,7 @@ namespace krys::web::style
                                                                const BuilderState &) noexcept;
   };
 
-  template <>
-  struct ToCSS<css::computed::TransformFunction>
-  {
-    KRYS_NODISCARD css::specified::TransformFunction operator()(const css::computed::TransformFunction &,
-                                                                const RenderStyle &) noexcept;
-  };
-
   /// @brief A `matrix()`, or a `matrix3d()` if it isn't affine.
-  template <>
-  struct ToCSS<TransformationMatrix>
-  {
-    KRYS_NODISCARD css::specified::TransformFunction operator()(const TransformationMatrix &,
-                                                                const RenderStyle &) noexcept;
-  };
-
-  // MARK: - Serialization
-
-  template <>
-  struct Serialiser<css::computed::TransformFunction>
-  {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::TransformFunction &) noexcept;
-  };
-
-  template <>
-  struct Serialiser<TransformationMatrix>
-  {
-    void operator()(StringBuilder &, const RenderStyle &, const TransformationMatrix &) noexcept;
-  };
-
-  // MARK: - Blending
-
   template <>
   struct Blending<css::computed::TransformFunction>
   {
@@ -85,8 +68,6 @@ namespace krys::web::style
                                                                  const css::computed::TransformFunction &,
                                                                  const BlendingContext &) noexcept;
   };
-
-  // MARK: - Platform
 
   template <>
   struct ToPlatform<css::computed::TransformFunction>

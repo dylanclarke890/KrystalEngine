@@ -57,7 +57,6 @@ namespace krys::web::style
     }
   }
 
-  // MARK: - Conversions
   // MARK: (FilterValue)
   css::specified::FilterData
     ToCSS<css::computed::FilterValue>::operator()(const css::computed::FilterValue &value,
@@ -154,14 +153,6 @@ namespace krys::web::style
     return ConvertToStyle(value, state);
   }
 
-  // MARK: - Serialization
-  void Serialiser<css::computed::Filter>::operator()(StringBuilder &builder, const RenderStyle &style,
-                                                     const css::computed::Filter &value) noexcept
-  {
-    css::Serialise(builder, ConvertToCSS(value, style));
-  }
-
-  // MARK: - Blending
   namespace
   {
     /// @brief @p from blended into @p to, either of which is missing (not both), which is the identity.
@@ -284,7 +275,6 @@ namespace krys::web::style
     return css::computed::Filter {krys::move(blendedFilterList)};
   }
 
-  // MARK: - Platform
   Maybe<List<krys::FilterFunction>> ToFilterFunctions(const css::computed::Filter &filter,
                                                       const RenderStyle &style) noexcept
   {
@@ -398,5 +388,14 @@ namespace krys::web::css::computed
       outsets += value.Outsets();
     }
     return outsets;
+  }
+}
+
+namespace krys::web::css
+{
+  void Serialiser<computed::Filter>::operator()(StringBuilder &builder, const computed::Filter &value,
+                                                const RenderStyle &style) noexcept
+  {
+    Serialise(builder, style::ConvertToCSS(value, style));
   }
 }

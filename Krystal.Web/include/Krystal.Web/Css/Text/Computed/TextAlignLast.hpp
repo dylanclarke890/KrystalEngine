@@ -50,8 +50,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   // NOTE: Custom conversion is required to resolve `match-parent`.
   template <>
   struct SpecifiedConversion<css::computed::TextAlignLast>

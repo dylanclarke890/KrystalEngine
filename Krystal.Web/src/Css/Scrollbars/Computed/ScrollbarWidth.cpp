@@ -31,8 +31,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   css::computed::ScrollbarWidth SpecifiedConversion<css::computed::ScrollbarWidth>::operator()(
     BuilderState &state, const css::specified::ScrollbarWidthKeyword &value) noexcept
   {

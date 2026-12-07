@@ -74,10 +74,16 @@ namespace krys::web::css::computed
       return value.Zoom;
     }
   }
+}
 
-  // MARK: - Path
-
-  // MARK: - Wind Rule
+namespace krys::web::css
+{
+  template <>
+  struct Serialiser<computed::Path>
+  {
+    void operator()(StringBuilder &, const computed::Path &, const RenderStyle &,
+                    computed::PathConversion = computed::PathConversion::None) noexcept;
+  };
 }
 
 namespace krys::web::style
@@ -94,19 +100,6 @@ namespace krys::web::style
     KRYS_NODISCARD WindRule operator()(const css::computed::Path &) noexcept;
   };
 
-  // MARK: - Conversion
-
-  // Non-standard parameters, `conversion` and `zoom`, are needed in some instances of Style <-> CSS
-  // conversions for Path.
-
-  template <>
-  struct ToCSS<css::computed::Path>
-  {
-    KRYS_NODISCARD css::specified::Path
-      operator()(const css::computed::Path &, const RenderStyle &,
-                 css::computed::PathConversion = css::computed::PathConversion::None) noexcept;
-  };
-
   template <>
   struct ToStyle<css::specified::Path>
   {
@@ -115,30 +108,11 @@ namespace krys::web::style
   };
 
   template <>
-  struct ToCSS<css::computed::Path::PathData>
-  {
-    KRYS_NODISCARD css::specified::Path::PathData
-      operator()(const css::computed::Path::PathData &, const RenderStyle &,
-                 css::computed::PathConversion = css::computed::PathConversion::None) noexcept;
-  };
-
-  template <>
   struct ToStyle<css::specified::Path::PathData>
   {
     KRYS_NODISCARD css::computed::Path::PathData operator()(const css::specified::Path::PathData &,
                                                             const BuilderState &) noexcept;
   };
-
-  // MARK: - Serialization
-
-  template <>
-  struct Serialiser<css::computed::Path>
-  {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::Path &,
-                    css::computed::PathConversion = css::computed::PathConversion::None) noexcept;
-  };
-
-  // MARK: - Blending
 
   template <>
   struct Blending<css::computed::Path>

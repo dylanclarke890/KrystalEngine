@@ -3,10 +3,10 @@
 #include "Krystal.Web/Css/Shapes/Computed/ShapeOutside.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/ShapeOutside.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
 #include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
@@ -42,7 +42,7 @@ namespace krys::web::style::tests
                                         u8"circle(50px at 50px 100px) content-box"})
       {
         auto computed = Convert<css::computed::ShapeOutside, PropertyId::ShapeOutside>(specified);
-        auto text = Serialise(Style, computed);
+        auto text = css::Serialise(computed, Style);
         CHECK(Convert<css::computed::ShapeOutside, PropertyId::ShapeOutside>(text) == computed);
       }
     }
@@ -97,6 +97,34 @@ namespace krys::web::style::tests
       auto shape = Convert<css::computed::ShapeOutside, PropertyId::ShapeOutside>(
         u8"shape(from 10px 10px, line to 50px 10px, vline by 30px, close)");
       CHECK(ShapePath(shape).BoundingRect() == RectF {10, 10, 40, 30});
+    }
+
+    SECTION("Text")
+    {
+      auto text = [&](utf8_stringview specified)
+      {
+        return Serialised(Convert<css::computed::ShapeOutside, PropertyId::ShapeOutside>(specified));
+      };
+
+      CHECK(text(u8"circle(closest-side)") == "circle()");
+      CHECK(text(u8"circle(closest-side at 10px 20px)") == "circle(at 10px 20px)");
+      CHECK(text(u8"ellipse(closest-side farthest-side)") == "ellipse(closest-side farthest-side)");
+      CHECK(text(u8"inset(1px round 0px)") == "inset(1px)");
+      CHECK(text(u8"inset(1px round 2px 3px)") == "inset(1px round 2px 3px)");
+      CHECK(text(u8"inset(1px round 2px / 3px 4px 5px 4px)") == "inset(1px round 2px / 3px 4px 5px)");
+
+      CHECK(text(u8"shape(evenodd from 1px 2px, move to 3px 4px, line by 5px 6px, hline to 7px, vline by 8%)")
+            == "shape(evenodd from 1px 2px, move to 3px 4px, line by 5px 6px, hline to 7px, vline by 8%)");
+      CHECK(text(u8"shape(from 0px 0px, curve to 1px 2px with 3px 4px from start / 5px 6px from end, "
+                 u8"curve by 1px 2px with 3px 4px, smooth to 1px 2px, smooth by 1px 2px with 3px 4px from "
+                 u8"origin, close)")
+            == "shape(from 0px 0px, curve to 1px 2px with 3px 4px from start / 5px 6px from end, "
+               "curve by 1px 2px with 3px 4px, smooth to 1px 2px, smooth by 1px 2px with 3px 4px from "
+               "origin, close)");
+      CHECK(text(u8"shape(from 0px 0px, arc to 1px 2px of 3px, arc by 1px 2px of 3px 4px cw large rotate "
+                 u8"0.5turn)")
+            == "shape(from 0px 0px, arc to 1px 2px of 3px, arc by 1px 2px of 3px 4px cw large rotate "
+               "180deg)");
     }
 
     SECTION("blending")

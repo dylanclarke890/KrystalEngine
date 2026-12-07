@@ -31,7 +31,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::MathDepth
     SpecifiedConversion<css::computed::MathDepth>::operator()(BuilderState &state,
                                                               const css::specified::MathDepth &value) noexcept

@@ -41,15 +41,12 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  // MARK: - Serialization
-
   template <>
-  struct Serialiser<css::computed::FontOpentypeTag>
+  struct Serialiser<computed::FontOpentypeTag>
   {
-    void operator()(StringBuilder &builder, const RenderStyle &,
-                    const css::computed::FontOpentypeTag &tag) noexcept
+    void operator()(StringBuilder &builder, const computed::FontOpentypeTag &tag) noexcept
     {
       builder.Append(u8'"');
       for (auto c : tag.Value)

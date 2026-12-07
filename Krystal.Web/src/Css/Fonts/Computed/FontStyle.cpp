@@ -34,7 +34,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::FontStyle
     SpecifiedConversion<css::computed::FontStyle>::operator()(BuilderState &state,
                                                               const css::specified::FontStyle &value) noexcept
@@ -45,7 +44,6 @@ namespace krys::web::style
       [](css::specified::PrimitiveKeyword auto keyword) -> css::computed::FontStyle { return keyword; });
   }
 
-  // MARK: - Blending
   bool Blending<css::computed::FontStyle>::CanBlend(const css::computed::FontStyle &a,
                                                     const css::computed::FontStyle &b) noexcept
   {

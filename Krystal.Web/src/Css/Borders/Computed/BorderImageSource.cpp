@@ -32,7 +32,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::BorderImageSource SpecifiedConversion<css::computed::BorderImageSource>::operator()(
     BuilderState &state, const css::specified::ImageOrNone &value) noexcept
   {
@@ -51,7 +50,6 @@ namespace krys::web::style
     return css::computed::ImageWrapper {Ref<StyleImage> {krys::move(image)}};
   }
 
-  // MARK: - Blending
   bool
     Blending<css::computed::BorderImageSource>::CanBlend(const css::computed::BorderImageSource &a,
                                                          const css::computed::BorderImageSource &b) noexcept

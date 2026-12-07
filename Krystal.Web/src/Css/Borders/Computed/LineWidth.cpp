@@ -35,7 +35,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::LineWidth
     SpecifiedConversion<css::computed::LineWidth>::operator()(BuilderState &state,
                                                               const css::specified::LineWidth &value) noexcept
@@ -73,7 +72,6 @@ namespace krys::web::style
       });
   }
 
-  // MARK: - Evaluate
   FloatBoxExtent Evaluation<css::computed::LineWidthBox, FloatBoxExtent>::operator()(
     const css::computed::LineWidthBox &value, ZoomNeeded zoom) noexcept
   {

@@ -30,7 +30,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Platform
   img::ImageOrientation
     ToPlatform<css::computed::ImageOrientation>::operator()(css::computed::ImageOrientation value) noexcept
   {

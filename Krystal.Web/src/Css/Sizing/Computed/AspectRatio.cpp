@@ -47,8 +47,6 @@ namespace krys::web::style
     return ratio;
   }
 
-  // MARK: - Blending
-
   bool Blending<css::computed::AspectRatio>::CanBlend(const css::computed::AspectRatio &a,
                                                       const css::computed::AspectRatio &b) noexcept
   {

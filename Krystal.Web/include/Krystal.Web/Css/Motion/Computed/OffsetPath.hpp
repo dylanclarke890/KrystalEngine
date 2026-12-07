@@ -242,26 +242,23 @@ namespace krys::web::css::computed
   }
 }
 
+namespace krys::web::css
+{
+  template <>
+  struct Serialiser<computed::OffsetPath>
+  {
+    void operator()(StringBuilder &, const computed::OffsetPath &, const RenderStyle &) noexcept;
+  };
+}
+
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::OffsetPath>
   {
     KRYS_NODISCARD css::computed::OffsetPath operator()(BuilderState &,
                                                         const css::specified::OffsetPath &) noexcept;
   };
-
-  // MARK: - Serialization
-
-  template <>
-  struct Serialiser<css::computed::OffsetPath>
-  {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::OffsetPath &) noexcept;
-  };
-
-  // MARK: - Blending
 
   template <>
   struct Blending<css::computed::OffsetPath>
@@ -273,8 +270,6 @@ namespace krys::web::style
                                                    const css::computed::OffsetPath &,
                                                    const BlendingContext &) noexcept;
   };
-
-  // MARK: - Platform
 
   template <>
   struct ToPlatform<css::computed::OffsetPath>

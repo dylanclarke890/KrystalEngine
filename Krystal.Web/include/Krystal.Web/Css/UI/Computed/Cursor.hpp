@@ -95,22 +95,21 @@ namespace krys::web::css::computed
   }
 }
 
+namespace krys::web::css
+{
+  template <>
+  struct Serialiser<computed::CursorImage>
+  {
+    void operator()(StringBuilder &, const computed::CursorImage &, const RenderStyle &) noexcept;
+  };
+}
+
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::Cursor>
   {
     KRYS_NODISCARD css::computed::Cursor operator()(BuilderState &, const css::specified::Cursor &) noexcept;
-  };
-
-  // MARK: - Serialization
-
-  template <>
-  struct Serialiser<css::computed::CursorImage>
-  {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::CursorImage &) noexcept;
   };
 }
 

@@ -58,7 +58,6 @@ namespace krys::web::style
 {
   using namespace css::literals;
 
-  // MARK: - Conversion
   css::computed::Translate
     SpecifiedConversion<css::computed::Translate>::operator()(BuilderState &state,
                                                               const css::specified::Translate &value) noexcept
@@ -90,7 +89,6 @@ namespace krys::web::style
       });
   }
 
-  // MARK: - Blending
   css::computed::Translate Blending<css::computed::Translate>::Blend(const css::computed::Translate &from,
                                                                      const css::computed::Translate &to,
                                                                      const BlendingContext &context) noexcept
@@ -129,7 +127,6 @@ namespace krys::web::style
     return BlendTransformFunctions(&fromFunction, toFunction, context);
   }
 
-  // MARK: - Platform
   Maybe<TransformOperation>
     ToPlatform<css::computed::Translate>::operator()(const css::computed::Translate &value,
                                                      const SizeF &size) noexcept

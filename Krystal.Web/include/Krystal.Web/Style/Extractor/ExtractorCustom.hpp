@@ -51,6 +51,7 @@
 #include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
@@ -58,7 +59,6 @@
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 #include <algorithm>
 
 namespace krys::web::style
@@ -1251,7 +1251,7 @@ namespace krys::web::style
   void ExtractSerialisation(ExtractorState &state, StringBuilder &builder) noexcept
   {
     PropertyExtractorAdaptor<propertyID> {}.ComputedValue(state, [&](auto &&value)
-                                                          { Serialise(builder, state.Style, value); });
+                                                          { css::Serialise(builder, value, state.Style); });
   }
 
   // MARK: - Utilities
@@ -1323,7 +1323,7 @@ namespace krys::web::style
     auto &map = state.Style.GetCounterDirectives().Map;
     if (map.empty())
     {
-      Serialise(builder, state.Style, css::keywords::None {});
+      css::Serialise(builder, css::keywords::None {}, state.Style);
       return;
     }
 
@@ -1338,9 +1338,9 @@ namespace krys::web::style
           builder.Append(u8' ');
         }
 
-        Serialise(builder, state.Style, css::CustomIdentifier {key});
+        css::Serialise(builder, css::CustomIdentifier {key}, state.Style);
         builder.Append(u8' ');
-        Serialise(builder, state.Style, css::computed::Integer<> {*number});
+        css::Serialise(builder, css::computed::Integer<> {*number}, state.Style);
 
         listEmpty = false;
       }
@@ -1348,13 +1348,20 @@ namespace krys::web::style
 
     if (listEmpty)
     {
-      Serialise(builder, state.Style, css::keywords::None {});
+      css::Serialise(builder, css::keywords::None {}, state.Style);
     }
   }
 
   template <GridTrackSizingDirection direction>
-  KRYS_NODISCARD css::specified::GridTemplateList ExtractGridTemplateList(ExtractorState &state) noexcept
+  void ExtractGridTemplateSerialisation(ExtractorState &state, StringBuilder &builder) noexcept
   {
+    CSSOMStringView separator = u8"";
+    auto append = [&](const auto &value)
+    {
+      builder.Append(std::exchange(separator, u8" "));
+      css::Serialise(builder, value, state.Style);
+    };
+
     auto toLineNames = [](const List<CSSOMString> &names)
     {
       css::specified::GridLineNames lineNames;
@@ -1365,7 +1372,7 @@ namespace krys::web::style
       return lineNames;
     };
 
-    auto addValuesForNamedGridLinesAtIndex = [&](auto &list, auto &collector, auto i, auto renderEmpty)
+    auto addValuesForNamedGridLinesAtIndex = [&](auto &collector, auto i, auto renderEmpty)
     {
       if (collector.IsEmpty() && !renderEmpty)
       {
@@ -1376,7 +1383,7 @@ namespace krys::web::style
       collector.CollectLineNamesForIndex(lineNames, static_cast<uint32>(i));
       if (!lineNames.empty() || renderEmpty)
       {
-        list.Value.push_back(toLineNames(lineNames));
+        append(toLineNames(lineNames));
       }
     };
 
@@ -1401,19 +1408,14 @@ namespace krys::web::style
 
     if (trackListIsEmpty && !isSubgrid)
     {
-      return css::keywords::None {};
+      append(css::keywords::None {});
+      return;
     }
 
-    auto createSubgrid = [&](css::specified::GridTrackList lines) -> css::specified::GridTemplateList
+    if (isSubgrid)
     {
-      if (lines.empty())
-      {
-        return css::keywords::Subgrid {};
-      }
-      return css::specified::GridSubgrid {css::keywords::Subgrid {}, krys::move(lines)};
-    };
-
-    css::specified::GridTrackList list;
+      append(css::keywords::Subgrid {});
+    }
 
     // If the element is a grid container, the resolved value is the used value,
     // specifying track sizes in pixels and expanding the repeat() notation.
@@ -1426,9 +1428,9 @@ namespace krys::web::style
         OrderedNamedLinesCollectorInSubgridLayout collector(state, tracks, renderGrid->NumTracks(direction));
         for (int32 i = 0; i < collector.NamedGridLineCount(); i++)
         {
-          addValuesForNamedGridLinesAtIndex(list, collector, i, true);
+          addValuesForNamedGridLinesAtIndex(collector, i, true);
         }
-        return createSubgrid(krys::move(list));
+        return;
       }
 
       OrderedNamedLinesCollectorInGridLayout collector(state, tracks,
@@ -1446,18 +1448,15 @@ namespace krys::web::style
       {
         if (i + offset >= 0)
         {
-          addValuesForNamedGridLinesAtIndex(list, collector, i + offset, false);
+          addValuesForNamedGridLinesAtIndex(collector, i + offset, false);
         }
-        list.Value.push_back(css::specified::GridTrackSize {css::specified::GridTrackBreadth {ConvertToCSS(
-          css::computed::LengthPercentage<css::NonNegative> {
-            css::computed::Length<css::NonNegative> {computedTrackSizes[i]}},
-          state.Style)}});
+        append(css::computed::Length<css::NonNegative> {computedTrackSizes[i]});
       }
       if (end + offset >= 0)
       {
-        addValuesForNamedGridLinesAtIndex(list, collector, end + offset, false);
+        addValuesForNamedGridLinesAtIndex(collector, end + offset, false);
       }
-      return list;
+      return;
     }
 
     // Otherwise, the resolved value is the computed value, preserving repeat().
@@ -1465,68 +1464,50 @@ namespace krys::web::style
 
     // Subgrids don't have track sizes specified, so empty line names sets need to be serialised, as they are
     // meaningful placeholders.
-    auto includeNames = [&](const List<CSSOMString> &names)
+    auto appendNames = [&](const List<CSSOMString> &names)
     {
-      return isSubgrid || !names.empty();
+      if (isSubgrid || !names.empty())
+      {
+        append(toLineNames(names));
+      }
     };
 
-    auto toRepeat = [&](css::specified::GridRepeatCount count, const css::computed::RepeatTrackList &tracks)
+    auto appendRepeat = [&](const auto &count, const css::computed::RepeatTrackList &tracks)
     {
-      css::SpaceSeparatedList<css::specified::GridRepeatItem> items;
+      builder.Append(std::exchange(separator, u8""));
+      builder.Append(u8"repeat(");
+      css::Serialise(builder, count, state.Style);
+      builder.Append(u8", ");
       for (const auto &entry : tracks)
       {
-        krys::SwitchOn(
-          entry, [&](const css::computed::GridTrackSize &size)
-          { items.Value.push_back(ConvertToCSS(size, state.Style)); },
-          [&](const List<CSSOMString> &names)
-          {
-            if (includeNames(names))
-            {
-              items.Value.push_back(toLineNames(names));
-            }
-          });
+        krys::SwitchOn(entry, [&](const css::computed::GridTrackSize &size) { append(size); }, appendNames);
       }
-      return css::specified::GridRepeatFunction {.Parameters = {krys::move(count), krys::move(items)}};
+      builder.Append(u8')');
+      separator = u8" ";
     };
 
     for (auto &entry : computedTracks)
     {
       krys::SwitchOn(
-        entry, [&](const css::computed::GridTrackSize &size)
-        { list.Value.push_back(ConvertToCSS(size, state.Style)); },
-        [&](const List<CSSOMString> &names)
-        {
-          if (includeNames(names))
-          {
-            list.Value.push_back(toLineNames(names));
-          }
-        },
+        entry, [&](const css::computed::GridTrackSize &size) { append(size); }, appendNames,
         [&](const css::computed::GridTrackEntryRepeat &repeat)
         {
-          using Count = css::specified::Integer<css::Range {1, css::Range::Inf}, uint32>;
-          list.Value.push_back(toRepeat(Count {Count::Raw {repeat.Repeats}}, repeat.Tracks));
+          appendRepeat(css::computed::Integer<css::Range {1, css::Range::Inf}, uint32> {repeat.Repeats},
+                       repeat.Tracks);
         },
         [&](const css::computed::GridTrackEntryAutoRepeat &repeat)
         {
-          auto count = repeat.Type == AutoRepeatType::Fill
-                         ? css::specified::GridRepeatCount {css::keywords::AutoFill {}}
-                         : css::specified::GridRepeatCount {css::keywords::AutoFit {}};
-          list.Value.push_back(toRepeat(krys::move(count), repeat.Tracks));
+          if (repeat.Type == AutoRepeatType::Fill)
+          {
+            appendRepeat(css::keywords::AutoFill {}, repeat.Tracks);
+          }
+          else
+          {
+            appendRepeat(css::keywords::AutoFit {}, repeat.Tracks);
+          }
         },
         [](const css::computed::GridTrackEntrySubgrid &) {});
     }
-
-    if (isSubgrid)
-    {
-      return createSubgrid(krys::move(list));
-    }
-    return list;
-  }
-
-  template <GridTrackSizingDirection direction>
-  void ExtractGridTemplateSerialisation(ExtractorState &state, StringBuilder &builder) noexcept
-  {
-    css::Serialise(builder, ExtractGridTemplateList<direction>(state));
   }
 
   // MARK: Shorthand Utilities
@@ -1585,7 +1566,7 @@ namespace krys::web::style
     void Append(const T &value) noexcept
     {
       AppendSeparator();
-      Serialise(_builder, _state.Style, value);
+      css::Serialise(_builder, value, _state.Style);
     }
   };
 
@@ -2030,7 +2011,7 @@ namespace krys::web::style
   inline void ExtractorCustom::ExtractBorderImageWidthSerialisation(ExtractorState &state,
                                                                     StringBuilder &builder) noexcept
   {
-    Serialise(builder, state.Style, state.Style.BorderImageWidth());
+    css::Serialise(builder, state.Style.BorderImageWidth(), state.Style);
   }
 
   inline void ExtractorCustom::ExtractTransformSerialisation(ExtractorState &state,
@@ -2038,18 +2019,18 @@ namespace krys::web::style
   {
     if (!state.Style.HasTransform())
     {
-      Serialise(builder, state.Style, css::keywords::None {});
+      css::Serialise(builder, css::keywords::None {}, state.Style);
       return;
     }
 
     if (state.Renderer)
     {
-      Serialise(
-        builder, state.Style,
+      css::Serialise(
+        builder,
         TransformResolver::ComputeTransform(
           state.Style,
-          TransformOperationData(state.Renderer->TransformReferenceBoxRect(state.Style), state.Renderer),
-          {}));
+          TransformOperationData(state.Renderer->TransformReferenceBoxRect(state.Style), state.Renderer), {}),
+        state.Style);
       return;
     }
 
@@ -2058,11 +2039,11 @@ namespace krys::web::style
     // resolved value (such as when calling getComputedStyle()).
     if (state.ValueType == ExtractorState::PropertyValueType::Resolved)
     {
-      Serialise(builder, state.Style, css::keywords::None {});
+      css::Serialise(builder, css::keywords::None {}, state.Style);
       return;
     }
 
-    Serialise(builder, state.Style, state.Style.Transform());
+    css::Serialise(builder, state.Style.Transform(), state.Style);
   }
 
   inline void ExtractorCustom::ExtractGridTemplateColumnsSerialisation(ExtractorState &state,
@@ -2083,7 +2064,7 @@ namespace krys::web::style
     auto mapper = [&](auto &state, auto &builder, const auto &value,
                       const Maybe<css::computed::Animation> &animation, const auto &animations)
     {
-      Serialise(builder, state.Style, ResolvedAnimationDuration(value, animation, animations));
+      css::Serialise(builder, ResolvedAnimationDuration(value, animation, animations), state.Style);
     };
     ExtractCoordinatedValueListSerialisation<css::PropertyId::AnimationDuration>(
       state, builder, state.Style.Animations(), mapper);
@@ -2103,7 +2084,7 @@ namespace krys::web::style
     auto &animations = state.Style.Animations();
     if (animations.IsInitial())
     {
-      Serialise(builder, state.Style, css::keywords::None {});
+      css::Serialise(builder, css::keywords::None {}, state.Style);
       return;
     }
 
@@ -2128,13 +2109,13 @@ namespace krys::web::style
                       const auto &)
     {
       auto start = builder.Length();
-      Serialise(builder, state.Style, value.Start);
+      css::Serialise(builder, value.Start, state.Style);
       if (value.End.IsNormal()
           || (value.Start.GetName() == value.End.GetName() && value.End.HasDefaultOffset()))
       {
         return;
       }
-      auto end = Serialise(state.Style, value.End);
+      auto end = css::Serialise(value.End, state.Style);
       if (CSSOMStringView {builder}.substr(start) != end)
       {
         builder.Append(u8' ', end);
@@ -2176,7 +2157,7 @@ namespace krys::web::style
     auto mapper = [](auto &state, auto &builder, const auto &value,
                      const Maybe<css::computed::BackgroundLayer> &, const auto &)
     {
-      Serialise(builder, state.Style, value);
+      css::Serialise(builder, value, state.Style);
     };
     ExtractCoordinatedValueListSerialisation<css::PropertyId::BackgroundPosition>(
       state, builder, state.Style.BackgroundLayers(), mapper);
@@ -2219,7 +2200,7 @@ namespace krys::web::style
                                                                      StringBuilder &builder) noexcept        \
   {                                                                                                          \
     (void)VisitPageBreakKeyword(state.Style.getter(),                                                        \
-                                [&](auto keyword) { Serialise(builder, state.Style, keyword); });            \
+                                [&](auto keyword) { css::Serialise(builder, keyword, state.Style); });       \
   }
 
   KRYS_DEFINE_EXTRACTOR_CUSTOM_PAGE_BREAK_SHORTHAND(PageBreakAfter, BreakAfter)
@@ -2255,10 +2236,10 @@ namespace krys::web::style
     auto &borderImage = state.Style.BorderImage();
     if (borderImage.Source.IsNone())
     {
-      Serialise(builder, state.Style, css::keywords::None {});
+      css::Serialise(builder, css::keywords::None {}, state.Style);
       return;
     }
-    Serialise(builder, state.Style, borderImage);
+    css::Serialise(builder, borderImage, state.Style);
   }
 
   inline void ExtractorCustom::ExtractBorderInlineShorthandSerialisation(ExtractorState &state,
@@ -2271,7 +2252,7 @@ namespace krys::web::style
   inline void ExtractorCustom::ExtractBorderRadiusShorthandSerialisation(ExtractorState &state,
                                                                          StringBuilder &builder) noexcept
   {
-    css::Serialise(builder, ConvertToCSS(state.Style.BorderRadii(), state.Style));
+    css::Serialise(builder, state.Style.BorderRadii(), state.Style);
   }
 
   inline void ExtractorCustom::ExtractColumnsShorthandSerialisation(ExtractorState &state,
@@ -2279,12 +2260,12 @@ namespace krys::web::style
   {
     if (state.Style.ColumnCount() == ComputedStyle::InitialColumnCount())
     {
-      Serialise(builder, state.Style, state.Style.ColumnWidth());
+      css::Serialise(builder, state.Style.ColumnWidth(), state.Style);
       return;
     }
     if (state.Style.ColumnWidth() == ComputedStyle::InitialColumnWidth())
     {
-      Serialise(builder, state.Style, state.Style.ColumnCount());
+      css::Serialise(builder, state.Style.ColumnCount(), state.Style);
       return;
     }
     ExtractStandardSpaceSeparatedShorthandSerialisation(state, builder, css::ColumnsShorthand());
@@ -2295,7 +2276,7 @@ namespace krys::web::style
   {
     if (state.Style.ContainerNames().IsNone())
     {
-      Serialise(builder, state.Style, css::keywords::None {});
+      css::Serialise(builder, css::keywords::None {}, state.Style);
     }
     else
     {
@@ -2316,12 +2297,12 @@ namespace krys::web::style
   {
     if (state.Style.FlexWrap() == ComputedStyle::InitialFlexWrap())
     {
-      Serialise(builder, state.Style, state.Style.FlexDirection());
+      css::Serialise(builder, state.Style.FlexDirection(), state.Style);
       return;
     }
     if (state.Style.FlexDirection() == ComputedStyle::InitialFlexDirection())
     {
-      Serialise(builder, state.Style, state.Style.FlexWrap());
+      css::Serialise(builder, state.Style.FlexWrap(), state.Style);
       return;
     }
     ExtractStandardSpaceSeparatedShorthandSerialisation(state, builder, css::FlexFlowShorthand());
@@ -2408,7 +2389,7 @@ namespace krys::web::style
     const auto &masks = state.Style.MaskLayers();
     if (masks.UsedLength() == 1 && !masks.UsedFirst().HasImage())
     {
-      Serialise(builder, state.Style, css::keywords::None {});
+      css::Serialise(builder, css::keywords::None {}, state.Style);
       return;
     }
 
@@ -2433,7 +2414,7 @@ namespace krys::web::style
     auto mapper =
       [](auto &state, auto &builder, const auto &value, const Maybe<css::computed::MaskLayer> &, const auto &)
     {
-      Serialise(builder, state.Style, value);
+      css::Serialise(builder, value, state.Style);
     };
     ExtractCoordinatedValueListSerialisation<css::PropertyId::MaskPosition>(state, builder,
                                                                             state.Style.MaskLayers(), mapper);
@@ -2472,7 +2453,7 @@ namespace krys::web::style
     if (const auto &anchor = state.Style.OffsetAnchor(); !anchor.IsAuto())
     {
       builder.Append(u8" / ");
-      Serialise(builder, state.Style, anchor);
+      css::Serialise(builder, anchor, state.Style);
     }
   }
 
@@ -2493,7 +2474,7 @@ namespace krys::web::style
     auto &timelines = state.Style.GetScrollTimelines();
     if (timelines.empty())
     {
-      Serialise(builder, state.Style, css::keywords::None {});
+      css::Serialise(builder, css::keywords::None {}, state.Style);
       return;
     }
 
@@ -2503,11 +2484,11 @@ namespace krys::web::style
       {
         krys_debug_assert(!timeline->GetName().View().empty());
 
-        Serialise(builder, state.Style, css::CustomIdentifier {timeline->GetName()});
+        css::Serialise(builder, css::CustomIdentifier {timeline->GetName()}, state.Style);
         if (auto axis = timeline->Axis(); axis != ScrollAxis::Block)
         {
           builder.Append(u8' ');
-          Serialise(builder, state.Style, axis);
+          css::Serialise(builder, axis, state.Style);
         }
       },
       u8", ");
@@ -2520,10 +2501,10 @@ namespace krys::web::style
     switch (state.Style.TextDecorationSkipInk())
     {
       case css::computed::TextDecorationSkipInk::None:
-        Serialise(builder, state.Style, css::keywords::None {});
+        css::Serialise(builder, css::keywords::None {}, state.Style);
         return;
       case css::computed::TextDecorationSkipInk::Auto:
-        Serialise(builder, state.Style, css::keywords::Auto {});
+        css::Serialise(builder, css::keywords::Auto {}, state.Style);
         return;
       case css::computed::TextDecorationSkipInk::All: return;
     }
@@ -2536,7 +2517,7 @@ namespace krys::web::style
     auto &transitions = state.Style.Transitions();
     if (transitions.IsInitial())
     {
-      Serialise(builder, state.Style, css::keywords::All {});
+      css::Serialise(builder, css::keywords::All {}, state.Style);
       return;
     }
 
@@ -2551,7 +2532,7 @@ namespace krys::web::style
     auto &timelines = state.Style.GetViewTimelines();
     if (timelines.empty())
     {
-      Serialise(builder, state.Style, css::keywords::None {});
+      css::Serialise(builder, css::keywords::None {}, state.Style);
       return;
     }
 
@@ -2590,7 +2571,7 @@ namespace krys::web::style
     auto markerEnd = state.Style.MarkerEnd();
     if (markerStart == markerMid && markerMid == markerEnd)
     {
-      Serialise(builder, state.Style, markerStart);
+      css::Serialise(builder, markerStart, state.Style);
     }
   }
 }

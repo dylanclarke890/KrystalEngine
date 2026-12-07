@@ -69,8 +69,6 @@ namespace krys::web::css::computed
       },
       [&](const auto &) -> const CSSOMString & { return EmptyString(); });
   }
-
-  // MARK: - Conversion
 }
 
 namespace krys::web::style

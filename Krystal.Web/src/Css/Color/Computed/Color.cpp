@@ -287,8 +287,6 @@ namespace krys::web::css::computed
     return value.ContainsCurrentColor();
   }
 
-  // MARK: - Serialisation
-
   CSSOMString SerialisationForCSSTokenization(const Color &value) noexcept
   {
     return krys::SwitchOn(value, [&](const auto &kind)
@@ -304,16 +302,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  void Serialiser<css::computed::Color>::operator()(StringBuilder &builder, const RenderStyle &style,
-                                                    const css::computed::Color &value) noexcept
-  {
-    // NOTE: The specialization of style::Serialiser is used for computed value serialization, so the resolved
-    // "used" value is used.
-    builder.Append(SerialisationForCss(style.ColorResolvingCurrentColor(value)));
-  }
-
-  // MARK: - Conversion
-
   css::computed::Color ToStyleColor(const css::specified::Color &value, ColorResolutionState &state) noexcept
   {
     return krys::SwitchOn(value, [&](const auto &color) { return ToStyleColor(color, state); });
@@ -357,8 +345,6 @@ namespace krys::web::style
     return ConvertToStyle(value, builderState);
   }
 
-  // MARK: - Blending
-
   bool Blending<css::computed::Color>::Equals(const css::computed::Color &a, const css::computed::Color &b,
                                               const RenderStyle &aStyle, const RenderStyle &bStyle) noexcept
   {
@@ -388,5 +374,15 @@ namespace krys::web::style
                                                              const BlendingContext &context) noexcept
   {
     return web::Blend(aStyle.ColorResolvingCurrentColor(a), bStyle.ColorResolvingCurrentColor(b), context);
+  }
+}
+
+namespace krys::web::css
+{
+  void Serialiser<computed::Color>::operator()(StringBuilder &builder, const computed::Color &value,
+                                               const RenderStyle &style) noexcept
+  {
+    // A computed colour serialises as its used value, with currentcolor resolved.
+    builder.Append(SerialisationForCss(style.ColorResolvingCurrentColor(value)));
   }
 }

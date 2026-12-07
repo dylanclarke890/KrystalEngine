@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Css/Shapes/Computed/FillRule.hpp"
 #include "Krystal.Web/Css/Shapes/PathComputation.hpp"
+#include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/PolygonFunction.hpp"
 #include "Krystal.Web/Css/Shapes/WindRuleComputation.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"

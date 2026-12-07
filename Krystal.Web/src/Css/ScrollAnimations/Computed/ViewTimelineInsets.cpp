@@ -67,7 +67,6 @@ namespace krys::web::style
     }
   }
 
-  // MARK: - Conversion
   css::computed::ViewTimelineInsetItem ToComputedInsetItem(const css::specified::ViewTimelineInsetItem &item,
                                                            const BuilderState &state) noexcept
   {

@@ -25,15 +25,15 @@ namespace krys::web::css::tests
 
   TEST_CASE("BorderRadius(HasDefaultValue)", "[CSS][Borders][BorderRadius]")
   {
-    CHECK(HasDefaultValue(css::specified::BorderRadius::DefaultValue()));
+    CHECK(HasDefaultRadii(css::specified::BorderRadius::DefaultValue()));
     // Only `0px` is the default, not other zeros.
-    CHECK_FALSE(HasDefaultValue(css::specified::BorderRadius {
+    CHECK_FALSE(HasDefaultRadii(css::specified::BorderRadius {
       .Horizontal = Axis(NonNegativeLP {0_css_percentage}), .Vertical = Axis(NonNegativeLP {0_css_px})}));
-    CHECK_FALSE(HasDefaultValue(
+    CHECK_FALSE(HasDefaultRadii(
       css::specified::BorderRadius {.Horizontal = Axis(NonNegativeLP {0_css_px}, NonNegativeLP {0_css_px},
                                                        NonNegativeLP {0_css_px}, NonNegativeLP {1_css_px}),
                                     .Vertical = Axis(NonNegativeLP {0_css_px})}));
-    CHECK_FALSE(HasDefaultValue(css::specified::BorderRadius {.Horizontal = Axis(NonNegativeLP {0_css_px}),
+    CHECK_FALSE(HasDefaultRadii(css::specified::BorderRadius {.Horizontal = Axis(NonNegativeLP {0_css_px}),
                                                               .Vertical = Axis(NonNegativeLP {1_css_px})}));
   }
 

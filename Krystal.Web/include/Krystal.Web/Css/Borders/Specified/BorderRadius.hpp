@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Borders/BorderRadiusSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
@@ -84,21 +85,10 @@ namespace krys::web::css::specified
       return value.Vertical;
     }
   }
-
-  // Returns true if the provided `BorderRadius` contains the default value. This
-  // is used to know ahead of time if serialization is needed.
-  KRYS_NODISCARD bool HasDefaultValue(const BorderRadius &borderRadius) noexcept;
 }
 
 namespace krys::web::css
 {
-  /// @brief The radii minimally: each axis as a quad, and the vertical one only when it differs.
-  template <>
-  struct Serialiser<specified::BorderRadius>
-  {
-    void operator()(StringBuilder &builder, const specified::BorderRadius &value) noexcept;
-  };
-
   // Instantiated in BorderRadius.cpp, with the serialisation and visitation of the types they hold.
   extern template struct SpecifiedType<specified::BorderRadius::Corner>;
 }

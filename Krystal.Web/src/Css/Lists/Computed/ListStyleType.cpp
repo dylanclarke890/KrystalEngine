@@ -53,8 +53,6 @@ namespace krys::web::css::computed
     return _type == Type::CounterStyle
            && _identifier == CSSOMStringAtom {css::ToString(css::ValueId::Square)};
   }
-
-  // MARK: - Conversion
 }
 
 namespace krys::web::style

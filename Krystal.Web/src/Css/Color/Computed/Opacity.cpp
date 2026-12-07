@@ -30,8 +30,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   css::computed::Opacity SpecifiedConversion<css::computed::Opacity>::operator()(
     BuilderState &state, const css::specified::OpacityValue &value) noexcept
   {

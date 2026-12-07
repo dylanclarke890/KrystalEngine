@@ -35,13 +35,6 @@ namespace krys::web::css
     Serialise(builder, value.Location);
     builder.Append(u8" ");
     Serialise(builder, value.Size);
-
-    if (!HasDefaultValue(value.Radii))
-    {
-      builder.Append(u8" ");
-      builder.Append(ToLower(ValueId::Round));
-      builder.Append(u8" ");
-      Serialise(builder, value.Radii);
-    }
+    SerialiseRound(builder, value.Radii);
   }
 }

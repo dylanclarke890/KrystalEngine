@@ -167,16 +167,12 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::VerticalAlign>
   {
     KRYS_NODISCARD css::computed::VerticalAlign operator()(BuilderState &,
                                                            const css::specified::VerticalAlign &) noexcept;
   };
-
-  // MARK: - Blending
 
   template <>
   struct Blending<css::computed::VerticalAlign>

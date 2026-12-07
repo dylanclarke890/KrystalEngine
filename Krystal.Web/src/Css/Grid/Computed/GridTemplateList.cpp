@@ -135,7 +135,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::GridTemplateList SpecifiedConversion<css::computed::GridTemplateList>::operator()(
     BuilderState &state, const css::specified::GridTemplateList &value) noexcept
   {
@@ -237,7 +236,6 @@ namespace krys::web::style
       { return {toTrackList(tracks, false)}; });
   }
 
-  // MARK: - Blending
   KRYS_NODISCARD static css::computed::RepeatTrackList
     BlendRepeatList(const css::computed::RepeatTrackList &from, const css::computed::RepeatTrackList &to,
                     const BlendingContext &context) noexcept

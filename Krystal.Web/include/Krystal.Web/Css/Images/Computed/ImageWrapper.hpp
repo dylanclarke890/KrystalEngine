@@ -43,20 +43,17 @@ namespace krys::web::css::computed
   };
 }
 
+namespace krys::web::css
+{
+  template <>
+  struct Serialiser<computed::ImageWrapper>
+  {
+    void operator()(StringBuilder &, const computed::ImageWrapper &, const RenderStyle &) noexcept;
+  };
+}
+
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
-  // MARK: - Serialization
-
-  template <>
-  struct Serialiser<css::computed::ImageWrapper>
-  {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::ImageWrapper &) noexcept;
-  };
-
-  // MARK: - Blending
-
   template <>
   struct Blending<css::computed::ImageWrapper>
   {

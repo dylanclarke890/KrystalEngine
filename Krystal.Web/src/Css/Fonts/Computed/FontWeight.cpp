@@ -38,7 +38,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::FontWeight SpecifiedConversion<css::computed::FontWeight>::operator()(
     BuilderState &state, const css::specified::FontWeight &value) noexcept
   {
@@ -59,7 +58,6 @@ namespace krys::web::style
       { return ConvertToStyle(number, state); });
   }
 
-  // MARK: Blending
   css::computed::FontWeight
     Blending<css::computed::FontWeight>::Blend(const css::computed::FontWeight &a,
                                                const css::computed::FontWeight &b,

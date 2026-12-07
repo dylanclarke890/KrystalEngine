@@ -151,16 +151,12 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
-
   template <>
   struct SpecifiedConversion<css::computed::TextAutospace>
   {
     KRYS_NODISCARD css::computed::TextAutospace operator()(BuilderState &,
                                                            const css::specified::TextAutospace &) noexcept;
   };
-
-  // MARK: - Platform
 
   template <>
   struct ToPlatform<css::computed::TextAutospace>

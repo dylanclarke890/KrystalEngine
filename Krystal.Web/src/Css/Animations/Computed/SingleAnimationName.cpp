@@ -30,7 +30,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - Conversion
   css::computed::SingleAnimationName SpecifiedConversion<css::computed::SingleAnimationName>::operator()(
     BuilderState &state, const css::specified::SingleAnimationName &value) noexcept
   {
