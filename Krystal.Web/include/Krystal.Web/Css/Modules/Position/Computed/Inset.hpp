@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Position/Specified/InsetEdge.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp"
 
 namespace krys::web::css::computed
@@ -40,6 +41,9 @@ namespace krys::web::css::computed
       return HoldsAlternative<css::keywords::Auto>();
     }
   };
+
+  template <>
+  constexpr bool LengthWrapperParsesTyped<InsetEdge> = true;
 
   // <'inset'> = <'top'>{1,4}
   // https://drafts.csswg.org/css-position/#propdef-inset

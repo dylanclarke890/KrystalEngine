@@ -29,8 +29,25 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Value.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumericOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
+
+namespace krys::web::css::computed
+{
+  namespace detail_length_wrapper
+  {
+    template <typename N, css::specified::PrimitiveKeyword... Ks>
+    css::specified::PrimitiveNumericOrKeyword<typename N::CSS, Ks...>
+      SpecifiedOf(const LengthWrapperBase<N, Ks...> *);
+  }
+
+  /// @brief The typed specified value a length wrapper's property parses into, where it does
+  /// (`LengthWrapperParsesTyped`).
+  template <LengthWrapperBaseDerived T>
+  using LengthWrapperSpecified = decltype(detail_length_wrapper::SpecifiedOf(std::declval<const T *>()));
+}
 
 namespace krys::web::style
 {
@@ -147,6 +164,21 @@ namespace krys::web::style
     KRYS_NODISCARD T operator()(BuilderState &state, const css::Value &value) noexcept
     {
       using namespace css::literals;
+      if constexpr (css::computed::LengthWrapperParsesTyped<T>)
+      {
+        using Specified = css::computed::LengthWrapperSpecified<T>;
+        using SpecifiedNumeric = typename T::Specified::CSS;
+        if (const auto *typed = DynamicDowncast<css::TypedValue<Specified>>(value))
+        {
+          return typed->Get().SwitchOn(
+            [&](const typename Specified::Raw &raw) -> T
+            { return T {ConvertToStyle(SpecifiedNumeric {raw}, state)}; },
+            [&](const typename Specified::Calc &calc) -> T
+            { return T {ConvertToStyle(SpecifiedNumeric {calc}, state)}; },
+            [](css::specified::ValidKeywordForList<typename Specified::Keywords> auto keyword) -> T
+            { return T {keyword}; });
+        }
+      }
 
       auto *primitiveValue = RequiredDowncast<css::PrimitiveValue>(state, value);
       if (!primitiveValue)

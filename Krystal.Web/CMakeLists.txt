@@ -806,6 +806,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/PointerEvents/Specified/TouchAction.hpp
   include/Krystal.Web/Css/Modules/Position/Computed/Inset.hpp
   include/Krystal.Web/Css/Modules/Position/Computed/PositionType.hpp
+  include/Krystal.Web/Css/Modules/Position/PositionParsing.hpp
+  include/Krystal.Web/Css/Modules/Position/Specified/InsetEdge.hpp
   include/Krystal.Web/Css/Modules/PropertiesValuesApi/CSSPropertyRule.hpp
   include/Krystal.Web/Css/Modules/PropertiesValuesApi/CustomPropertyRegistry.hpp
   include/Krystal.Web/Css/Modules/PropertiesValuesApi/CustomPropertySyntax.hpp
@@ -1584,6 +1586,8 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/PointerEvents/Computed/TouchAction.cpp
   src/Css/Modules/PointerEvents/PointerEventsParsing.cpp
   src/Css/Modules/PointerEvents/Specified/TouchAction.cpp
+  src/Css/Modules/Position/PositionParsing.cpp
+  src/Css/Modules/Position/Specified/InsetEdge.cpp
   src/Css/Modules/PropertiesValuesApi/CSSPropertyRule.cpp
   src/Css/Modules/PropertiesValuesApi/CustomPropertyRegistry.cpp
   src/Css/Modules/PropertiesValuesApi/CustomPropertySyntax.cpp

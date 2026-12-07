@@ -65,6 +65,7 @@
 #include "Krystal.Web/Css/Modules/Multicol/MulticolParsing.hpp"
 #include "Krystal.Web/Css/Modules/Overflow/OverflowParsing.hpp"
 #include "Krystal.Web/Css/Modules/PointerEvents/PointerEventsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Position/PositionParsing.hpp"
 #include "Krystal.Web/Css/Modules/Rhythm/RhythmParsing.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Scrollbars/ScrollbarsParsing.hpp"

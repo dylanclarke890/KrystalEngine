@@ -3780,7 +3780,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::InsetEdge",
-        "parser-grammar": "auto | <length-percentage anchor=allowed anchor-size=allowed>"
+        "parser-function": "ConsumeInsetEdge",
+        "parser-grammar": "auto | <length-percentage anchor=allowed anchor-size=allowed>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-position-3",
@@ -4891,7 +4894,10 @@
           "name": "inset",
           "resolver": "block-end"
         },
-        "parser-grammar": "auto | <length-percentage anchor=allowed anchor-size=allowed>"
+        "parser-function": "ConsumeInsetEdge",
+        "parser-grammar": "auto | <length-percentage anchor=allowed anchor-size=allowed>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-logical-props",
@@ -4906,7 +4912,10 @@
           "name": "inset",
           "resolver": "block-start"
         },
-        "parser-grammar": "auto | <length-percentage anchor=allowed anchor-size=allowed>"
+        "parser-function": "ConsumeInsetEdge",
+        "parser-grammar": "auto | <length-percentage anchor=allowed anchor-size=allowed>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-logical-props",
@@ -4934,7 +4943,10 @@
           "name": "inset",
           "resolver": "inline-end"
         },
-        "parser-grammar": "auto | <length-percentage anchor=allowed anchor-size=allowed>"
+        "parser-function": "ConsumeInsetEdge",
+        "parser-grammar": "auto | <length-percentage anchor=allowed anchor-size=allowed>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-logical-props",
@@ -4949,7 +4961,10 @@
           "name": "inset",
           "resolver": "inline-start"
         },
-        "parser-grammar": "auto | <length-percentage anchor=allowed anchor-size=allowed>"
+        "parser-function": "ConsumeInsetEdge",
+        "parser-grammar": "auto | <length-percentage anchor=allowed anchor-size=allowed>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-logical-props",
@@ -4990,7 +5005,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::InsetEdge",
-        "parser-grammar": "auto | <length-percentage anchor=allowed anchor-size=allowed>"
+        "parser-function": "ConsumeInsetEdge",
+        "parser-grammar": "auto | <length-percentage anchor=allowed anchor-size=allowed>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-position-3",
@@ -7228,7 +7246,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::InsetEdge",
-        "parser-grammar": "auto | <length-percentage anchor=allowed anchor-size=allowed>"
+        "parser-function": "ConsumeInsetEdge",
+        "parser-grammar": "auto | <length-percentage anchor=allowed anchor-size=allowed>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-position-3",
@@ -7893,7 +7914,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::InsetEdge",
-        "parser-grammar": "auto | <length-percentage anchor=allowed anchor-size=allowed>"
+        "parser-function": "ConsumeInsetEdge",
+        "parser-grammar": "auto | <length-percentage anchor=allowed anchor-size=allowed>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-position-3",
