@@ -1,0 +1,19 @@
+﻿<!doctype html>
+<!-- The "checkerboards" page golden; Krystal.Booey.Tests/tests/Golden.cpp paints it through Page. Each dark square is
+     two triangles of hard-stopped gradients, so the pixels where they meet are exactly on a stop. -->
+<html data-width="360" data-height="120">
+<head>
+<meta charset="utf-8">
+<style>
+  html { background: #ffffff; overflow: hidden; }
+  body { margin: 0; }
+  div { position: absolute; top: 12px; width: 96px; height: 96px; }
+</style>
+</head>
+<body>
+  <div style="left: 12px; background: linear-gradient(45deg, #118ab2 25%, transparent 25%, transparent 75%, #118ab2 75%) 0 0 / 24px 24px, linear-gradient(45deg, #118ab2 25%, transparent 25%, transparent 75%, #118ab2 75%) 12px 12px / 24px 24px, #e9f5fb"></div>
+  <div style="left: 132px; background: linear-gradient(45deg, #118ab2 25%, transparent 25%, transparent 75%, #118ab2 75%) 0 0 / 32px 32px, linear-gradient(45deg, #118ab2 25%, transparent 25%, transparent 75%, #118ab2 75%) 16px 16px / 32px 32px, #e9f5fb"></div>
+  <!-- One tile, painted without a tile buffer. -->
+  <div style="left: 252px; background: linear-gradient(45deg, #118ab2 25%, transparent 25%, transparent 75%, #118ab2 75%) 0 0 / 96px 96px, linear-gradient(45deg, #118ab2 25%, transparent 25%, transparent 75%, #118ab2 75%) 48px 48px / 96px 96px, #e9f5fb"></div>
+</body>
+</html>
