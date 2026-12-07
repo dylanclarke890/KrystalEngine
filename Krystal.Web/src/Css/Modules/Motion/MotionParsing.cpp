@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Css/Modules/Motion/MotionParsing.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Modules/Contain/Specified/Contain.hpp"
 #include "Krystal.Web/Css/Modules/Masking/MaskingParsing.hpp"
 #include "Krystal.Web/Css/Modules/Motion/Specified/OffsetAnchor.hpp"
 #include "Krystal.Web/Css/Modules/Motion/Specified/OffsetPath.hpp"
@@ -163,39 +164,42 @@ namespace krys::web::css::parse_property
                                          krys::move(contain), krys::move(position)}};
   }
 
-  RefPtr<Value> ConsumeOffsetAnchor(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::OffsetAnchor> ConsumeOffsetAnchor(TokenRange &tokens,
+                                                          PropertyParserState &state) noexcept
   {
     using css::specified::OffsetAnchor;
     if (ConsumeIdentRaw<ValueId::Auto>(tokens))
     {
-      return TypedValue<OffsetAnchor>::Create(OffsetAnchor {keywords::Auto {}});
+      return OffsetAnchor {keywords::Auto {}};
     }
     if (auto position = ConsumePositionUnresolved(tokens, state))
     {
-      return TypedValue<OffsetAnchor>::Create(OffsetAnchor {krys::move(*position)});
+      return OffsetAnchor {krys::move(*position)};
     }
-    return nullptr;
+    return null;
   }
 
-  RefPtr<Value> ConsumeOffsetPosition(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::OffsetPosition> ConsumeOffsetPosition(TokenRange &tokens,
+                                                              PropertyParserState &state) noexcept
   {
     using css::specified::OffsetPosition;
     if (ConsumeIdentRaw<ValueId::Normal>(tokens))
     {
-      return TypedValue<OffsetPosition>::Create(OffsetPosition {keywords::Normal {}});
+      return OffsetPosition {keywords::Normal {}};
     }
     if (ConsumeIdentRaw<ValueId::Auto>(tokens))
     {
-      return TypedValue<OffsetPosition>::Create(OffsetPosition {keywords::Auto {}});
+      return OffsetPosition {keywords::Auto {}};
     }
     if (auto position = ConsumePositionUnresolved(tokens, state))
     {
-      return TypedValue<OffsetPosition>::Create(OffsetPosition {krys::move(*position)});
+      return OffsetPosition {krys::move(*position)};
     }
-    return nullptr;
+    return null;
   }
 
-  RefPtr<Value> ConsumeOffsetRotate(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::OffsetRotate> ConsumeOffsetRotate(TokenRange &tokens,
+                                                          PropertyParserState &state) noexcept
   {
     css::specified::OffsetRotate rotate;
     while (!tokens.IsAtEnd())
@@ -226,28 +230,27 @@ namespace krys::web::css::parse_property
     }
     if (!rotate.Modifier && !rotate.Angle)
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<css::specified::OffsetRotate>::Create(krys::move(rotate));
+    return krys::move(rotate);
   }
 
-  RefPtr<Value> ConsumeOffsetPath(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::OffsetPath> ConsumeOffsetPath(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <'offset-path'> = none | <offset-path> || <coord-box>
     // <offset-path> = <ray()> | <url> | <basic-shape>
     // https://drafts.csswg.org/motion-1/#propdef-offset-path
-    using OffsetPathValue = TypedValue<css::specified::OffsetPath>;
     using PathAndBox = css::specified::OffsetPath::PathAndBox;
 
     if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return OffsetPathValue::Create({keywords::None {}});
+      return css::specified::OffsetPath {keywords::None {}};
     }
 
     // FIXME: It should be possible to consume both a <url> and <coord-box>.
-    if (auto url = ConsumeUrlRaw(tokens, state, {}))
+    if (auto url = ConsumeUrl(tokens, state, {}))
     {
-      return OffsetPathValue::Create({PathAndBox {.Path = PathAndBox::Kind {krys::move(*url)}}});
+      return css::specified::OffsetPath {PathAndBox {.Path = PathAndBox::Kind {krys::move(*url)}}};
     }
 
     Maybe<PathAndBox::Kind> path;
@@ -279,7 +282,7 @@ namespace krys::web::css::parse_property
     }
     if (!path && !box)
     {
-      return nullptr;
+      return null;
     }
 
     // border-box is the default beside a path.
@@ -287,7 +290,7 @@ namespace krys::web::css::parse_property
     {
       box = null;
     }
-    return OffsetPathValue::Create({PathAndBox {.Path = krys::move(path), .Box = krys::move(box)}});
+    return css::specified::OffsetPath {PathAndBox {.Path = krys::move(path), .Box = krys::move(box)}};
   }
 
   bool ConsumeOffsetShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,

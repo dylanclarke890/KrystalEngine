@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Css/Modules/Grid/Specified/ItemTolerance.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/SpecifiedDefinitions.hpp"
 
 namespace krys::web::css
 {
@@ -8,6 +8,6 @@ namespace krys::web::css
 
 namespace krys::web::css::parse_property
 {
-  template RefPtr<Value> ConsumeTypedValue<css::specified::ItemTolerance>(TokenRange &,
-                                                                          PropertyParserState &) noexcept;
+  template Maybe<css::specified::ItemTolerance>
+    ConsumeSpecified<css::specified::ItemTolerance>(TokenRange &, PropertyParserState &) noexcept;
 }

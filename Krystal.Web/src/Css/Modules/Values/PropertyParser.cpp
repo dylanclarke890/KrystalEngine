@@ -41,6 +41,7 @@
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/Images/Computed/ImageWrapper.hpp"
 #include "Krystal.Web/Css/Modules/Images/ImagesParsing.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Modules/PropertiesValuesApi/CustomPropertySyntax.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
@@ -63,9 +64,9 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/PercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/ResolutionDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/String.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/TimeDefinitions.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
@@ -532,11 +533,11 @@ namespace krys::web::css
       {
         case CustomPropertySyntax::Type::Length:
         {
-          return parse_property::ConsumeTypedValue<css::specified::Length<>>(range, state);
+          return ToValue(parse_property::ConsumeSpecified<css::specified::Length<>>(range, state));
         }
         case CustomPropertySyntax::Type::LengthPercentage:
         {
-          return parse_property::ConsumeTypedValue<css::specified::LengthPercentage<>>(range, state);
+          return ToValue(parse_property::ConsumeSpecified<css::specified::LengthPercentage<>>(range, state));
         }
         case CustomPropertySyntax::Type::CustomIdent:
         {
@@ -552,42 +553,42 @@ namespace krys::web::css
         }
         case CustomPropertySyntax::Type::Percentage:
         {
-          return parse_property::ConsumeTypedValue<css::specified::Percentage<>>(range, state);
+          return ToValue(parse_property::ConsumeSpecified<css::specified::Percentage<>>(range, state));
         }
         case CustomPropertySyntax::Type::Integer:
         {
-          return parse_property::ConsumeTypedValue<css::specified::Integer<>>(range, state);
+          return ToValue(parse_property::ConsumeSpecified<css::specified::Integer<>>(range, state));
         }
         case CustomPropertySyntax::Type::Number:
         {
-          return parse_property::ConsumeTypedValue<css::specified::Number<>>(range, state);
+          return ToValue(parse_property::ConsumeSpecified<css::specified::Number<>>(range, state));
         }
         case CustomPropertySyntax::Type::Angle:
         {
-          return parse_property::ConsumeTypedValue<css::specified::Angle<>>(range, state);
+          return ToValue(parse_property::ConsumeSpecified<css::specified::Angle<>>(range, state));
         }
         case CustomPropertySyntax::Type::Time:
         {
-          return parse_property::ConsumeTypedValue<css::specified::Time<>>(range, state);
+          return ToValue(parse_property::ConsumeSpecified<css::specified::Time<>>(range, state));
         }
         case CustomPropertySyntax::Type::Resolution:
         {
-          return parse_property::ConsumeTypedValue<css::specified::Resolution<>>(range, state);
+          return ToValue(parse_property::ConsumeSpecified<css::specified::Resolution<>>(range, state));
         }
         case CustomPropertySyntax::Type::Color:
         {
-          return parse_property::ConsumeColor(range, state);
+          return ToValue(parse_property::ConsumeColor(range, state));
         }
         case CustomPropertySyntax::Type::Image:
         {
-          return parse_property::ConsumeImage(
+          return ToValue(parse_property::ConsumeImage(
             range, state,
             EnumSet<parse_property::AllowedImageType> {parse_property::AllowedImageType::UrlFunction,
-                                                       parse_property::AllowedImageType::GeneratedImage});
+                                                       parse_property::AllowedImageType::GeneratedImage}));
         }
         case CustomPropertySyntax::Type::Url:
         {
-          return parse_property::ConsumeUrl(range, state, {});
+          return ToValue(parse_property::ConsumeUrl(range, state, {}));
         }
         case CustomPropertySyntax::Type::String:
         {
@@ -599,11 +600,11 @@ namespace krys::web::css
         }
         case CustomPropertySyntax::Type::TransformFunction:
         {
-          return parse_property::ConsumeTransformFunction(range, state);
+          return ToValue(parse_property::ConsumeTransformFunction(range, state));
         }
         case CustomPropertySyntax::Type::TransformList:
         {
-          return parse_property::ConsumeTransformList(range, state);
+          return ToValue(parse_property::ConsumeTransformList(range, state));
         }
         case CustomPropertySyntax::Type::Unknown:
         {

@@ -10,9 +10,9 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PercentageDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/Specified.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/StringDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/TimeDefinitions.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserOptions.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
@@ -28,46 +28,42 @@ namespace krys::web::css::parse_property
   {
     /// @brief The consumer of the types a @p T is one of.
     template <typename T>
-    struct TypedValueConsumer
+    struct SpecifiedConsumer
     {
       using type = MetaConsumer<T>;
     };
 
     template <typename N, typename... Ks>
-    struct TypedValueConsumer<css::specified::PrimitiveNumericOrKeyword<N, Ks...>>
+    struct SpecifiedConsumer<css::specified::PrimitiveNumericOrKeyword<N, Ks...>>
     {
       using type = MetaConsumer<Ks..., N>;
     };
 
     template <typename... Ts>
-    struct TypedValueConsumer<Variant<Ts...>>
+    struct SpecifiedConsumer<Variant<Ts...>>
     {
       using type = MetaConsumer<Ts...>;
     };
   }
 
-  /// @brief As `ConsumeTypedValue`, with @p options.
+  /// @brief As `ConsumeSpecified`, with @p options.
   template <typename T>
-  KRYS_NODISCARD RefPtr<Value> ConsumeTypedValueWithOptions(TokenRange &tokens, PropertyParserState &state,
-                                                            PropertyParserOptions options) noexcept
+  KRYS_NODISCARD Maybe<T> ConsumeSpecifiedWithOptions(TokenRange &tokens, PropertyParserState &state,
+                                                      PropertyParserOptions options) noexcept
   {
-    auto value = detail::TypedValueConsumer<T>::type::Consume(
-      tokens, state, AllowedSymbols {}, options,
-      [](auto value) -> RefPtr<Value> { return TypedValue<T>::Create(T {krys::move(value)}); });
-    return value ? *value : nullptr;
+    return detail::SpecifiedConsumer<T>::type::Consume(tokens, state, AllowedSymbols {}, options,
+                                                       [](auto value) -> T { return T {krys::move(value)}; });
   }
 
   template <typename T>
-  RefPtr<Value> ConsumeTypedValue(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<T> ConsumeSpecified(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    return ConsumeTypedValueWithOptions<T>(tokens, state, {});
+    return ConsumeSpecifiedWithOptions<T>(tokens, state, {});
   }
 
   template <typename T>
-  RefPtr<Value> ConsumeTypedValueList(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<CommaSeparatedList<T>> ConsumeSpecifiedList(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    return ConsumeCommaSeparatedList(
-      tokens, [](TokenRange &tokens, PropertyParserState &state)
-      { return ConsumeTypedValue<T>(tokens, state); }, state);
+    return ConsumeCommaSeparatedList(tokens, ConsumeSpecified<T>, state);
   }
 }

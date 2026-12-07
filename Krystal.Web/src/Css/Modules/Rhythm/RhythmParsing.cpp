@@ -45,7 +45,7 @@ namespace krys::web::css::parse_property
 
     for (size_t propertiesParsed = 0uz; propertiesParsed < 4uz && !tokens.IsAtEnd(); ++propertiesParsed)
     {
-      if (!size && (size = ConsumePrimitiveLengthOrKeyword<keywords::None>(tokens, state)))
+      if (!size && (size = ToValue(ConsumePrimitiveLengthOrKeyword<keywords::None>(tokens, state))))
       {
         continue;
       }

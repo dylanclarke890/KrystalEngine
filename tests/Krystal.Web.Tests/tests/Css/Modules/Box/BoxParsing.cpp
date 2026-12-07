@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Css/Modules/Box/BoxParsing.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/Box/Specified/MarginTrim.hpp"
 
 namespace krys::web::css::parse_property::tests
 {

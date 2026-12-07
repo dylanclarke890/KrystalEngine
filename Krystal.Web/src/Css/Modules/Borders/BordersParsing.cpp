@@ -204,15 +204,16 @@ namespace krys::web::css::parse_property
       .Vertical = CompleteQuadFromArray<css::specified::BorderRadius::Axis>(krys::move(verticalRadii))};
   }
 
-  RefPtr<Value> ConsumeBorderRadiusCorner(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::BorderRadius::Corner> ConsumeBorderRadiusCorner(TokenRange &tokens,
+                                                                        PropertyParserState &state) noexcept
   {
     using Corner = css::specified::BorderRadius::Corner;
     auto corner = ConsumeOneOrTwo<Corner, Corner::value_type>(tokens, state);
     if (!corner)
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<Corner>::Create(krys::move(*corner));
+    return krys::move(*corner);
   }
 
   // MARK: - Border Image
@@ -238,7 +239,8 @@ namespace krys::web::css::parse_property
     return CompleteQuadFromArray<MinimallySerialisingSpaceSeparatedRectEdges<T>>(krys::move(edges));
   }
 
-  RefPtr<Value> ConsumeBorderImageSlice(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::BorderImageSlice> ConsumeBorderImageSlice(TokenRange &tokens,
+                                                                  PropertyParserState &state) noexcept
   {
     // <'border-image-slice'> = [<number [0,∞]> | <percentage [0,∞]>]{1,4} && fill?
     // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-slice
@@ -266,23 +268,23 @@ namespace krys::web::css::parse_property
       });
     if (!slices)
     {
-      return nullptr;
+      return null;
     }
 
     if (ConsumeIdentRaw<ValueId::Fill>(tokens))
     {
       if (fill)
       {
-        return nullptr;
+        return null;
       }
       fill = keywords::Fill {};
     }
 
-    return TypedValue<css::specified::BorderImageSlice>::Create(
-      css::specified::BorderImageSlice {.Values = krys::move(*slices), .Fill = fill});
+    return css::specified::BorderImageSlice {.Values = krys::move(*slices), .Fill = fill};
   }
 
-  RefPtr<Value> ConsumeBorderImageWidth(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::BorderImageWidth> ConsumeBorderImageWidth(TokenRange &tokens,
+                                                                  PropertyParserState &state) noexcept
   {
     // <'border-image-width'> = [ <length-percentage [0,∞]> | <number [0,∞]> | auto ]{1,4}
     // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-width
@@ -310,13 +312,13 @@ namespace krys::web::css::parse_property
       });
     if (!widths)
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<css::specified::BorderImageWidth>::Create(
-      css::specified::BorderImageWidth {krys::move(*widths)});
+    return css::specified::BorderImageWidth {krys::move(*widths)};
   }
 
-  RefPtr<Value> ConsumeBorderImageOutset(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::BorderImageOutset> ConsumeBorderImageOutset(TokenRange &tokens,
+                                                                    PropertyParserState &state) noexcept
   {
     // <'border-image-outset'> = [ <length [0,∞]> | <number [0,∞]> ]{1,4}
     // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-outset
@@ -337,13 +339,13 @@ namespace krys::web::css::parse_property
       });
     if (!outsets)
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<css::specified::BorderImageOutset>::Create(
-      css::specified::BorderImageOutset {krys::move(*outsets)});
+    return css::specified::BorderImageOutset {krys::move(*outsets)};
   }
 
-  RefPtr<Value> ConsumeBorderImageRepeat(TokenRange &tokens, PropertyParserState &) noexcept
+  Maybe<css::specified::BorderImageRepeat> ConsumeBorderImageRepeat(TokenRange &tokens,
+                                                                    PropertyParserState &) noexcept
   {
     // <'border-image-repeat'> = [ stretch | repeat | round | space ]{1,2}
     // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-repeat
@@ -369,12 +371,11 @@ namespace krys::web::css::parse_property
     auto horizontal = consumeRule();
     if (!horizontal)
     {
-      return nullptr;
+      return null;
     }
     // A single rule is for both directions.
     auto vertical = consumeRule().value_or(*horizontal);
-    return TypedValue<css::specified::BorderImageRepeat>::Create(
-      css::specified::BorderImageRepeat {{krys::move(*horizontal), krys::move(vertical)}});
+    return css::specified::BorderImageRepeat {{krys::move(*horizontal), krys::move(vertical)}};
   }
 
   Maybe<css::specified::BorderImage> ConsumeBorderImageComponents(TokenRange &tokens,
@@ -386,23 +387,12 @@ namespace krys::web::css::parse_property
     //                 || <'border-image-repeat'>
     // https://drafts.csswg.org/css-backgrounds/#propdef-border-image
 
-    // The typed value the part's consumer made.
-    auto partOf = []<typename T>(RefPtr<Value> &&value) -> Maybe<T>
-    {
-      if (!value)
-      {
-        return null;
-      }
-      return Downcast<TypedValue<T>>(*value).Get();
-    };
-
     css::specified::BorderImage components;
     do
     {
       if (!components.Source)
       {
-        components.Source =
-          partOf.template operator()<css::specified::ImageOrNone>(ConsumeImageOrNone(tokens, state));
+        components.Source = ConsumeImageOrNone(tokens, state);
         if (components.Source)
         {
           continue;
@@ -410,8 +400,7 @@ namespace krys::web::css::parse_property
       }
       if (!components.Repeat)
       {
-        components.Repeat = partOf.template operator()<css::specified::BorderImageRepeat>(
-          ConsumeBorderImageRepeat(tokens, state));
+        components.Repeat = ConsumeBorderImageRepeat(tokens, state);
         if (components.Repeat)
         {
           continue;
@@ -419,19 +408,16 @@ namespace krys::web::css::parse_property
       }
       if (!components.Slice)
       {
-        components.Slice = partOf.template operator()<css::specified::BorderImageSlice>(
-          ConsumeBorderImageSlice(tokens, state));
+        components.Slice = ConsumeBorderImageSlice(tokens, state);
         if (components.Slice)
         {
           krys_debug_assert(!components.Width && !components.Outset);
           if (ConsumeSlash(tokens))
           {
-            components.Width = partOf.template operator()<css::specified::BorderImageWidth>(
-              ConsumeBorderImageWidth(tokens, state));
+            components.Width = ConsumeBorderImageWidth(tokens, state);
             if (ConsumeSlash(tokens))
             {
-              components.Outset = partOf.template operator()<css::specified::BorderImageOutset>(
-                ConsumeBorderImageOutset(tokens, state));
+              components.Outset = ConsumeBorderImageOutset(tokens, state);
               if (!components.Outset)
               {
                 return null;
@@ -635,17 +621,18 @@ namespace krys::web::css::parse_property
     return {};
   }
 
-  RefPtr<Value> ConsumeBoxShadow(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::BoxShadowProperty> ConsumeBoxShadow(TokenRange &tokens,
+                                                            PropertyParserState &state) noexcept
   {
     // <'box-shadow'> = none | <shadow>#
     // https://drafts.csswg.org/css-backgrounds/#propdef-box-shadow
 
     if (auto property = ConsumeUnresolvedBoxShadow(tokens, state))
     {
-      return TypedValue<css::specified::BoxShadowProperty>::Create(krys::move(*property));
+      return krys::move(*property);
     }
 
-    return nullptr;
+    return null;
   }
 
   // MARK: - Shorthands
@@ -756,7 +743,8 @@ namespace krys::web::css::parse_property
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumeCornerShapeValue(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::CornerShapeValue> ConsumeCornerShapeValue(TokenRange &tokens,
+                                                                  PropertyParserState &state) noexcept
   {
     using css::specified::CornerShapeValue;
     using css::specified::SuperellipseFunction;
@@ -767,17 +755,15 @@ namespace krys::web::css::parse_property
         MetaConsumer<keywords::Infinity, css::specified::Number<NonNegative>>::Consume(args, state);
       if (!parameter || !args.IsAtEnd())
       {
-        return nullptr;
+        return null;
       }
-      return krys::SwitchOn(
-        *parameter, [](const auto &value) -> RefPtr<Value>
-        { return TypedValue<CornerShapeValue>::Create(SuperellipseFunction {.Parameters = {value}}); });
+      return krys::SwitchOn(*parameter, [](const auto &value) -> Maybe<CornerShapeValue>
+                            { return SuperellipseFunction {.Parameters = {value}}; });
     }
 
     auto shape = MetaConsumer<keywords::Round, keywords::Scoop, keywords::Bevel, keywords::Notch,
                               keywords::Straight, keywords::Squircle>::Consume(tokens, state);
-    return shape ? krys::SwitchOn(*shape, [](auto keyword) -> RefPtr<Value>
-                                  { return TypedValue<CornerShapeValue>::Create(keyword); })
-                 : nullptr;
+    return shape ? krys::SwitchOn(*shape, [](auto keyword) -> Maybe<CornerShapeValue> { return keyword; })
+                 : null;
   }
 }

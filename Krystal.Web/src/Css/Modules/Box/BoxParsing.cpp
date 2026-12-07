@@ -38,18 +38,17 @@
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumeMarginEdge(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::MarginEdge> ConsumeMarginEdge(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using css::specified::MarginEdge;
     auto edge = MetaConsumer<keywords::Auto, css::specified::LengthPercentage<AllUnzoomed>>::Consume(
       tokens, state, {},
       {.AnchorSizePolicy = AllowAnchorSize(true), .UnitlessZeroLength = AllowUnitlessZero(true)},
-      [](auto value) -> RefPtr<Value>
-      { return TypedValue<MarginEdge>::Create(MarginEdge {krys::move(value)}); });
-    return edge ? *edge : nullptr;
+      [](auto value) -> MarginEdge { return MarginEdge {krys::move(value)}; });
+    return edge;
   }
 
-  RefPtr<Value> ConsumeMarginTrim(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::MarginTrim> ConsumeMarginTrim(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <'margin-trim'> = none | [ block || inline ] | [ block-start || inline-start || block-end || inline-end
     // ]
@@ -57,19 +56,19 @@ namespace krys::web::css::parse_property
     using css::specified::MarginTrim;
     if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return TypedValue<MarginTrim>::Create(MarginTrim {keywords::None {}});
+      return MarginTrim {keywords::None {}};
     }
 
     css::specified::MarginTrimAxes axes;
     if (ConsumeAnyOrder(tokens, state, axes.Block, axes.Inline))
     {
-      return TypedValue<MarginTrim>::Create(MarginTrim {krys::move(axes)});
+      return MarginTrim {krys::move(axes)};
     }
 
     css::specified::MarginTrimSides sides;
     if (!ConsumeAnyOrder(tokens, state, sides.BlockStart, sides.InlineStart, sides.BlockEnd, sides.InlineEnd))
     {
-      return nullptr;
+      return null;
     }
 
     // Both sides of an axis are the axis.
@@ -87,8 +86,8 @@ namespace krys::web::css::parse_property
       {
         axes.Inline = keywords::Inline {};
       }
-      return TypedValue<MarginTrim>::Create(MarginTrim {krys::move(axes)});
+      return MarginTrim {krys::move(axes)};
     }
-    return TypedValue<MarginTrim>::Create(MarginTrim {krys::move(sides)});
+    return MarginTrim {krys::move(sides)};
   }
 }

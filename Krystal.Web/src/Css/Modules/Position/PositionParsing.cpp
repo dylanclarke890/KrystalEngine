@@ -8,7 +8,7 @@
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumeInsetEdge(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::InsetEdge> ConsumeInsetEdge(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using css::specified::InsetEdge;
     auto edge = MetaConsumer<keywords::Auto, css::specified::LengthPercentage<AllUnzoomed>>::Consume(
@@ -16,8 +16,7 @@ namespace krys::web::css::parse_property
       {.AnchorPolicy = AllowAnchor(true),
        .AnchorSizePolicy = AllowAnchorSize(true),
        .UnitlessZeroLength = AllowUnitlessZero(true)},
-      [](auto value) -> RefPtr<Value>
-      { return TypedValue<InsetEdge>::Create(InsetEdge {krys::move(value)}); });
-    return edge ? *edge : nullptr;
+      [](auto value) -> InsetEdge { return InsetEdge {krys::move(value)}; });
+    return edge;
   }
 }

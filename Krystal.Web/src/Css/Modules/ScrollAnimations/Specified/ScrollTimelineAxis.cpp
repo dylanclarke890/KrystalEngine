@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Css/Modules/ScrollAnimations/Specified/ScrollTimelineAxis.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/SpecifiedDefinitions.hpp"
 
 namespace krys::web::css
 {
@@ -9,9 +9,9 @@ namespace krys::web::css
 
 namespace krys::web::css::parse_property
 {
-  template RefPtr<Value>
-    ConsumeTypedValue<css::specified::ScrollTimelineAxis>(TokenRange &, PropertyParserState &) noexcept;
+  template Maybe<css::specified::ScrollTimelineAxis>
+    ConsumeSpecified<css::specified::ScrollTimelineAxis>(TokenRange &, PropertyParserState &) noexcept;
 
-  template RefPtr<Value>
-    ConsumeTypedValueList<css::specified::ScrollTimelineAxis>(TokenRange &, PropertyParserState &) noexcept;
+  template Maybe<CommaSeparatedList<css::specified::ScrollTimelineAxis>>
+    ConsumeSpecifiedList<css::specified::ScrollTimelineAxis>(TokenRange &, PropertyParserState &) noexcept;
 }

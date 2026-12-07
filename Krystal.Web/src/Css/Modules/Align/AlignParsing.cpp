@@ -132,14 +132,14 @@ namespace krys::web::css::parse_property
     /// @brief An alignment property's value: its keywords, a baseline position, a position with an optional
     /// overflow position, and justify-items' legacy alignment.
     template <typename Specified>
-    KRYS_NODISCARD RefPtr<Value> ConsumeAlignment(TokenRange &tokens) noexcept
+    KRYS_NODISCARD Maybe<Specified> ConsumeAlignment(TokenRange &tokens) noexcept
     {
       using V = decltype(Specified::Value);
       using Positioned = typename Specified::Positioned;
       using Position = typename Positioned::PositionType;
-      auto create = [](V value) -> RefPtr<Value>
+      auto create = [](V value) -> Maybe<Specified>
       {
-        return TypedValue<Specified>::Create(Specified {krys::move(value)});
+        return Specified {krys::move(value)};
       };
 
       if constexpr (HasAlternative<V, css::specified::LegacyAlignment>)
@@ -167,43 +167,44 @@ namespace krys::web::css::parse_property
       }
       if (overflow)
       {
-        return nullptr;
+        return null;
       }
 
       if (auto keyword = ConsumeAlignmentKeyword<Specified>(tokens))
       {
         return create(krys::move(*keyword));
       }
-      return nullptr;
+      return null;
     }
   }
 
-  RefPtr<Value> ConsumeAlignContent(TokenRange &tokens, PropertyParserState &) noexcept
+  Maybe<css::specified::AlignContent> ConsumeAlignContent(TokenRange &tokens, PropertyParserState &) noexcept
   {
     return ConsumeAlignment<css::specified::AlignContent>(tokens);
   }
 
-  RefPtr<Value> ConsumeJustifyContent(TokenRange &tokens, PropertyParserState &) noexcept
+  Maybe<css::specified::JustifyContent> ConsumeJustifyContent(TokenRange &tokens,
+                                                              PropertyParserState &) noexcept
   {
     return ConsumeAlignment<css::specified::JustifyContent>(tokens);
   }
 
-  RefPtr<Value> ConsumeAlignSelf(TokenRange &tokens, PropertyParserState &) noexcept
+  Maybe<css::specified::AlignSelf> ConsumeAlignSelf(TokenRange &tokens, PropertyParserState &) noexcept
   {
     return ConsumeAlignment<css::specified::AlignSelf>(tokens);
   }
 
-  RefPtr<Value> ConsumeJustifySelf(TokenRange &tokens, PropertyParserState &) noexcept
+  Maybe<css::specified::JustifySelf> ConsumeJustifySelf(TokenRange &tokens, PropertyParserState &) noexcept
   {
     return ConsumeAlignment<css::specified::JustifySelf>(tokens);
   }
 
-  RefPtr<Value> ConsumeAlignItems(TokenRange &tokens, PropertyParserState &) noexcept
+  Maybe<css::specified::AlignItems> ConsumeAlignItems(TokenRange &tokens, PropertyParserState &) noexcept
   {
     return ConsumeAlignment<css::specified::AlignItems>(tokens);
   }
 
-  RefPtr<Value> ConsumeJustifyItems(TokenRange &tokens, PropertyParserState &) noexcept
+  Maybe<css::specified::JustifyItems> ConsumeJustifyItems(TokenRange &tokens, PropertyParserState &) noexcept
   {
     return ConsumeAlignment<css::specified::JustifyItems>(tokens);
   }

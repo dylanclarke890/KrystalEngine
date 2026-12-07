@@ -29,6 +29,13 @@
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Modules/Backgrounds/Specified/FillBox.hpp"
+
+namespace krys::web::css::specified
+{
+  struct BackgroundSize;
+  struct RepeatStyle;
+}
 
 namespace krys::web::css
 {
@@ -44,19 +51,20 @@ namespace krys::web::css
 
     // <bg-size> = [ <length-percentage [0,∞]> | auto ]{1,2} | cover | contain
     // https://drafts.csswg.org/css-backgrounds/#background-size
-    KRYS_NODISCARD RefPtr<Value> ConsumeSingleBackgroundSize(TokenRange &tokens,
-                                                             PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::BackgroundSize>
+      ConsumeSingleBackgroundSize(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // <single-mask-size> = <bg-size>
     // https://drafts.csswg.org/css-masking-1/#the-mask-size
-    KRYS_NODISCARD RefPtr<Value> ConsumeSingleMaskSize(TokenRange &tokens,
-                                                       PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::BackgroundSize>
+      ConsumeSingleMaskSize(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // MARK: - Background Repeat
 
     // <repeat-style> = repeat-x | repeat-y | [repeat | space | round | no-repeat]{1,2}
     // https://drafts.csswg.org/css-backgrounds/#typedef-repeat-style
-    KRYS_NODISCARD RefPtr<Value> ConsumeRepeatStyle(TokenRange &tokens, PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::RepeatStyle> ConsumeRepeatStyle(TokenRange &tokens,
+                                                                         PropertyParserState &state) noexcept;
 
     /// @brief Parses the `background` shorthand into its longhands.
     // https://drafts.csswg.org/css-backgrounds-4/#propdef-background
@@ -76,14 +84,16 @@ namespace krys::web::css::parse_property
 {
   // <single-background-origin>, <single-mask-origin> = <visual-box>
   // https://drafts.csswg.org/css-backgrounds-3/#background-origin
-  KRYS_NODISCARD RefPtr<Value> ConsumeFillBoxOrigin(TokenRange &tokens, PropertyParserState &state) noexcept;
+  KRYS_NODISCARD Maybe<css::specified::FillBox> ConsumeFillBoxOrigin(TokenRange &tokens,
+                                                                     PropertyParserState &state) noexcept;
 
   // <single-background-clip> = <visual-box> | border-area | text
   // https://drafts.csswg.org/css-backgrounds-4/#background-clip
-  KRYS_NODISCARD RefPtr<Value> ConsumeSingleBackgroundClip(TokenRange &tokens,
-                                                           PropertyParserState &state) noexcept;
+  KRYS_NODISCARD Maybe<css::specified::FillBox>
+    ConsumeSingleBackgroundClip(TokenRange &tokens, PropertyParserState &state) noexcept;
 
   // <single-mask-clip> = <visual-box> | no-clip
   // https://drafts.csswg.org/css-masking-1/#propdef-mask-clip
-  KRYS_NODISCARD RefPtr<Value> ConsumeSingleMaskClip(TokenRange &tokens, PropertyParserState &state) noexcept;
+  KRYS_NODISCARD Maybe<css::specified::FillBox> ConsumeSingleMaskClip(TokenRange &tokens,
+                                                                      PropertyParserState &state) noexcept;
 }

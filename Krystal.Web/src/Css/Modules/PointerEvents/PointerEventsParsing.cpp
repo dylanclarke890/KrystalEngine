@@ -8,21 +8,22 @@
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumeTouchAction(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::TouchAction> ConsumeTouchAction(TokenRange &tokens,
+                                                        PropertyParserState &state) noexcept
   {
     using css::specified::TouchAction;
     if (auto keyword =
           MetaConsumer<keywords::Auto, keywords::None, keywords::Manipulation>::Consume(tokens, state))
     {
-      return krys::SwitchOn(*keyword, [](auto keyword) -> RefPtr<Value>
-                            { return TypedValue<TouchAction>::Create(TouchAction {keyword}); });
+      return krys::SwitchOn(*keyword,
+                            [](auto keyword) -> Maybe<TouchAction> { return TouchAction {keyword}; });
     }
 
     css::specified::TouchActionKeywords combination;
     if (!ConsumeAnyOrder(tokens, state, combination.PanX, combination.PanY, combination.PinchZoom))
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<TouchAction>::Create(TouchAction {krys::move(combination)});
+    return TouchAction {krys::move(combination)};
   }
 }

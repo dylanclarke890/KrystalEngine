@@ -26,6 +26,8 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Modules/Flexbox/Specified/FlexBasis.hpp"
 
 namespace krys::web::css
 {
@@ -39,7 +41,8 @@ namespace krys::web::css
   {
     // <'flex-basis'> = content | <'width'>
     // https://drafts.csswg.org/css-flexbox-1/#propdef-flex-basis
-    KRYS_NODISCARD RefPtr<Value> ConsumeFlexBasis(TokenRange &tokens, PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::FlexBasis> ConsumeFlexBasis(TokenRange &tokens,
+                                                                     PropertyParserState &state) noexcept;
 
     /// @brief Parses the `flex` shorthand into its longhands.
     // https://drafts.csswg.org/css-flexbox-1/#propdef-flex

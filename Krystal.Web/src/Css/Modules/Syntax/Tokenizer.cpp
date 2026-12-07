@@ -31,6 +31,7 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/UnicodeRanges.hpp"
 #include <charconv>
 
 namespace krys::web::css

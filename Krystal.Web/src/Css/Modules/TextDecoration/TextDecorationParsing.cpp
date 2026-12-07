@@ -167,17 +167,18 @@ namespace krys::web::css::parse_property
     return {};
   }
 
-  RefPtr<Value> ConsumeTextShadow(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::TextShadowProperty> ConsumeTextShadow(TokenRange &tokens,
+                                                              PropertyParserState &state) noexcept
   {
     // <'text-shadow'> = none | [ <color>? && <length>{2,3} ]#
     // https://drafts.csswg.org/css-text-decor-3/#propdef-text-shadow
 
     if (auto property = ConsumeUnresolvedTextShadow(tokens, state))
     {
-      return TypedValue<css::specified::TextShadowProperty>::Create(krys::move(*property));
+      return krys::move(*property);
     }
 
-    return nullptr;
+    return null;
   }
 
   bool ConsumeTextDecorationSkipShorthand(TokenRange &tokens, PropertyParserState &state,
@@ -213,79 +214,82 @@ namespace krys::web::css::parse_property
     return false;
   }
 
-  RefPtr<Value> ConsumeTextDecorationLine(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::TextDecorationLine> ConsumeTextDecorationLine(TokenRange &tokens,
+                                                                      PropertyParserState &state) noexcept
   {
     using css::specified::TextDecorationLine;
     if (auto keyword = MetaConsumer<keywords::None, keywords::SpellingError, keywords::GrammarError>::Consume(
           tokens, state))
     {
-      return krys::SwitchOn(*keyword, [](auto keyword) -> RefPtr<Value>
-                            { return TypedValue<TextDecorationLine>::Create(TextDecorationLine {keyword}); });
+      return krys::SwitchOn(*keyword, [](auto keyword) -> Maybe<TextDecorationLine>
+                            { return TextDecorationLine {keyword}; });
     }
 
     css::specified::TextDecorationLineKeywords combination;
     if (!ConsumeAnyOrder(tokens, state, combination.Underline, combination.Overline, combination.LineThrough,
                          combination.Blink))
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<TextDecorationLine>::Create(TextDecorationLine {krys::move(combination)});
+    return TextDecorationLine {krys::move(combination)};
   }
 
-  RefPtr<Value> ConsumeTextEmphasisPosition(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::TextEmphasisPosition> ConsumeTextEmphasisPosition(TokenRange &tokens,
+                                                                          PropertyParserState &state) noexcept
   {
     Maybe<Variant<keywords::Over, keywords::Under>> vertical;
     Maybe<Variant<keywords::Right, keywords::Left>> horizontal;
     if (!ConsumeAnyOrder(tokens, state, vertical, horizontal) || !vertical)
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<css::specified::TextEmphasisPosition>::Create(css::specified::TextEmphasisPosition {
-      .Vertical = krys::move(*vertical), .Horizontal = krys::move(horizontal)});
+    return css::specified::TextEmphasisPosition {.Vertical = krys::move(*vertical),
+                                                 .Horizontal = krys::move(horizontal)};
   }
 
-  RefPtr<Value> ConsumeTextUnderlinePosition(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::TextUnderlinePosition>
+    ConsumeTextUnderlinePosition(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using css::specified::TextUnderlinePosition;
     if (ConsumeIdentRaw<ValueId::Auto>(tokens))
     {
-      return TypedValue<TextUnderlinePosition>::Create(TextUnderlinePosition {keywords::Auto {}});
+      return TextUnderlinePosition {keywords::Auto {}};
     }
 
     css::specified::TextUnderlinePositionKeywords combination;
     if (!ConsumeAnyOrder(tokens, state, combination.Vertical, combination.Side))
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<TextUnderlinePosition>::Create(TextUnderlinePosition {krys::move(combination)});
+    return TextUnderlinePosition {krys::move(combination)};
   }
 }
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumeTextEmphasisStyle(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::TextEmphasisStyle> ConsumeTextEmphasisStyle(TokenRange &tokens,
+                                                                    PropertyParserState &state) noexcept
   {
     using css::specified::TextEmphasisStyle;
     if (tokens.Peek().Type() == TokenType::String)
     {
-      return TypedValue<TextEmphasisStyle>::Create(CSSOMStringAtom {ConsumeStringRaw(tokens)});
+      return CSSOMStringAtom {ConsumeStringRaw(tokens)};
     }
     if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return TypedValue<TextEmphasisStyle>::Create(keywords::None {});
+      return keywords::None {};
     }
 
     Maybe<css::specified::TextEmphasisFill> fill;
     Maybe<css::specified::TextEmphasisMark> mark;
     if (!ConsumeAnyOrder(tokens, state, fill, mark))
     {
-      return nullptr;
+      return null;
     }
     if (fill && mark)
     {
-      return TypedValue<TextEmphasisStyle>::Create(SpaceSeparatedTuple {*fill, *mark});
+      return SpaceSeparatedTuple {*fill, *mark};
     }
-    return TypedValue<TextEmphasisStyle>::Create(fill ? TextEmphasisStyle {*fill}
-                                                      : TextEmphasisStyle {*mark});
+    return fill ? TextEmphasisStyle {*fill} : TextEmphasisStyle {*mark};
   }
 }

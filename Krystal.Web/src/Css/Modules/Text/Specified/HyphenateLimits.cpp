@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Css/Modules/Text/Specified/HyphenateLimits.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/SpecifiedDefinitions.hpp"
 
 namespace krys::web::css
 {
@@ -9,6 +9,6 @@ namespace krys::web::css
 
 namespace krys::web::css::parse_property
 {
-  template RefPtr<Value>
-    ConsumeTypedValue<css::specified::HyphenateLimitLines>(TokenRange &, PropertyParserState &) noexcept;
+  template Maybe<css::specified::HyphenateLimitLines>
+    ConsumeSpecified<css::specified::HyphenateLimitLines>(TokenRange &, PropertyParserState &) noexcept;
 }

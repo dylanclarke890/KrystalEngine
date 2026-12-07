@@ -28,6 +28,10 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Specified/Rotate.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Specified/Scale.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Specified/Transform.hpp"
+#include "Krystal.Web/Css/Modules/Transforms/Specified/Translate.hpp"
 
 namespace krys::web::style
 {
@@ -46,24 +50,28 @@ namespace krys::web::css
   namespace parse_property
   {
     // MARK: <transform-function> consuming (Value)
-    KRYS_NODISCARD RefPtr<Value> ConsumeTransformFunction(TokenRange &tokens,
-                                                          PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::TransformFunction>
+      ConsumeTransformFunction(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // MARK: <transform-list> consuming (Value)
-    KRYS_NODISCARD RefPtr<Value> ConsumeTransformList(TokenRange &tokens,
-                                                      PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::TransformList>
+      ConsumeTransformList(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // MARK: <'transform'> consuming (Value)
-    KRYS_NODISCARD RefPtr<Value> ConsumeTransform(TokenRange &tokens, PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::Transform> ConsumeTransform(TokenRange &tokens,
+                                                                     PropertyParserState &state) noexcept;
 
     // MARK: <'translate'> consuming (Value)
-    KRYS_NODISCARD RefPtr<Value> ConsumeTranslate(TokenRange &tokens, PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::Translate> ConsumeTranslate(TokenRange &tokens,
+                                                                     PropertyParserState &state) noexcept;
 
     // MARK: <'scale'> consuming (Value)
-    KRYS_NODISCARD RefPtr<Value> ConsumeScale(TokenRange &tokens, PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::Scale> ConsumeScale(TokenRange &tokens,
+                                                             PropertyParserState &state) noexcept;
 
     // MARK: <'rotate'> consuming (Value)
-    KRYS_NODISCARD RefPtr<Value> ConsumeRotate(TokenRange &tokens, PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::Rotate> ConsumeRotate(TokenRange &tokens,
+                                                               PropertyParserState &state) noexcept;
 
     // MARK: <'transform'> parsing (raw)
     /// @brief Parses @p string as a whole `transform` value into its style value, or nothing if it doesn't

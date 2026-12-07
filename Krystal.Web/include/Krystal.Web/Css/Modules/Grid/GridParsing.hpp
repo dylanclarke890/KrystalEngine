@@ -29,8 +29,16 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridLine.hpp"
 #include "Krystal.Web/Css/Modules/Grid/Specified/GridTemplateList.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridTrackSizes.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
+
+namespace krys::web::css::specified
+{
+  struct GridAutoFlow;
+  struct GridTemplateAreas;
+}
 
 namespace krys::web::css
 {
@@ -59,22 +67,24 @@ namespace krys::web::css
       ConsumeGridLineNames(TokenRange &tokens, PropertyParserState &state,
                            AllowEmpty allowEmpty = AllowEmpty::No) noexcept;
 
-    KRYS_NODISCARD RefPtr<Value> ConsumeGridLine(TokenRange &tokens, PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::GridLine> ConsumeGridLine(TokenRange &tokens,
+                                                                   PropertyParserState &state) noexcept;
 
     KRYS_NODISCARD Maybe<css::specified::GridTrackSize>
       ConsumeGridTrackSize(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     /// @brief Parses a `grid-auto-columns` or `grid-auto-rows` value.
-    KRYS_NODISCARD RefPtr<Value> ConsumeGridAutoTracks(TokenRange &tokens,
-                                                       PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::GridTrackSizes>
+      ConsumeGridAutoTracks(TokenRange &tokens, PropertyParserState &state) noexcept;
 
-    KRYS_NODISCARD RefPtr<Value> ConsumeGridTemplatesRowsOrColumns(TokenRange &tokens,
-                                                                   PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::GridTemplateList>
+      ConsumeGridTemplatesRowsOrColumns(TokenRange &tokens, PropertyParserState &state) noexcept;
 
-    KRYS_NODISCARD RefPtr<Value> ConsumeGridTemplateAreas(TokenRange &tokens,
-                                                          PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::GridTemplateAreas>
+      ConsumeGridTemplateAreas(TokenRange &tokens, PropertyParserState &state) noexcept;
 
-    KRYS_NODISCARD RefPtr<Value> ConsumeGridAutoFlow(TokenRange &tokens, PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::GridAutoFlow>
+      ConsumeGridAutoFlow(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     /// @brief Parses the `grid-row` or `grid-column` shorthand into its longhands.
     // https://drafts.csswg.org/css-grid-2/#propdef-grid-row

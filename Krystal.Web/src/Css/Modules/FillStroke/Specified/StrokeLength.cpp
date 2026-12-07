@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Css/Modules/FillStroke/Specified/StrokeLength.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/SpecifiedDefinitions.hpp"
 
 namespace krys::web::css
 {
@@ -10,9 +10,9 @@ namespace krys::web::css
 
 namespace krys::web::css::parse_property
 {
-  template RefPtr<Value> ConsumeTypedValue<css::specified::StrokeWidth>(TokenRange &,
-                                                                        PropertyParserState &) noexcept;
+  template Maybe<css::specified::StrokeWidth>
+    ConsumeSpecified<css::specified::StrokeWidth>(TokenRange &, PropertyParserState &) noexcept;
 
-  template RefPtr<Value> ConsumeTypedValue<css::specified::StrokeDashoffset>(TokenRange &,
-                                                                             PropertyParserState &) noexcept;
+  template Maybe<css::specified::StrokeDashoffset>
+    ConsumeSpecified<css::specified::StrokeDashoffset>(TokenRange &, PropertyParserState &) noexcept;
 }

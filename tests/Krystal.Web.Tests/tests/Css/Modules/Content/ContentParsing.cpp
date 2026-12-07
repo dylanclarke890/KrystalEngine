@@ -1,6 +1,8 @@
 ﻿#include "Krystal.Web/Css/Modules/Content/ContentParsing.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/Content/Specified/Content.hpp"
+#include "Krystal.Web/Css/Modules/Content/Specified/Quotes.hpp"
 
 namespace krys::web::css::parse_property::tests
 {

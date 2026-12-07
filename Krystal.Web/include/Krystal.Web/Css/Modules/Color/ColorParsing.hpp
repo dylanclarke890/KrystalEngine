@@ -29,6 +29,8 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Modules/Color/ColorType.hpp"
+#include "Krystal.Web/Css/Modules/Color/Specified/ColorOrAuto.hpp"
+#include "Krystal.Web/Css/Modules/Color/Specified/OpacityValue.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
@@ -69,9 +71,10 @@ namespace krys::web::css
       ConsumeUnresolvedColor(TokenRange &tokens, PropertyParserState &state,
                              const ColorParsingOptions &options = {}) noexcept;
 
-    // MARK: <color> consuming (Value)
-    KRYS_NODISCARD RefPtr<Value> ConsumeColor(TokenRange &tokens, PropertyParserState &state,
-                                              const ColorParsingOptions &options = {}) noexcept;
+    /// @brief A `<color>` as a property holds it, with a hex colour as the `rgb()` it serialises as.
+    KRYS_NODISCARD Maybe<css::specified::Color>
+      ConsumeColor(TokenRange &tokens, PropertyParserState &state,
+                   const ColorParsingOptions &options = {}) noexcept;
 
     // MARK: <color> consuming (raw)
     KRYS_NODISCARD Colour ConsumeColorRaw(TokenRange &tokens, PropertyParserState &state,
@@ -104,8 +107,8 @@ namespace krys::web::css
       ConsumeUnresolvedDynamicRangeLimit(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // MARK: <dynamic-range-limit> (Value)
-    KRYS_NODISCARD RefPtr<Value> ConsumeDynamicRangeLimit(TokenRange &tokens,
-                                                          PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::DynamicRangeLimit>
+      ConsumeDynamicRangeLimit(TokenRange &tokens, PropertyParserState &state) noexcept;
   }
 }
 
@@ -113,12 +116,14 @@ namespace krys::web::css::parse_property
 {
   // <opacity-value> = <number> | <percentage>
   // https://drafts.csswg.org/css-color-4/#typedef-opacity-opacity-value
-  KRYS_NODISCARD RefPtr<Value> ConsumeOpacity(TokenRange &tokens, PropertyParserState &state) noexcept;
+  KRYS_NODISCARD Maybe<css::specified::OpacityValue> ConsumeOpacity(TokenRange &tokens,
+                                                                    PropertyParserState &state) noexcept;
 }
 
 namespace krys::web::css::parse_property
 {
   // <'accent-color'>, <'caret-color'> = auto | <color>
   // https://drafts.csswg.org/css-ui-4/#widget-accent
-  KRYS_NODISCARD RefPtr<Value> ConsumeColorOrAuto(TokenRange &tokens, PropertyParserState &state) noexcept;
+  KRYS_NODISCARD Maybe<css::specified::ColorOrAuto> ConsumeColorOrAuto(TokenRange &tokens,
+                                                                       PropertyParserState &state) noexcept;
 }

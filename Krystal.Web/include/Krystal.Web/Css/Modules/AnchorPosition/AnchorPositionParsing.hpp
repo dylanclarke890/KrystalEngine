@@ -32,7 +32,12 @@
 
 namespace krys::web::css::specified
 {
+  struct AnchorNames;
+  struct NameScope;
+  struct PositionAnchor;
+  struct PositionArea;
   struct PositionAreaKeywords;
+  struct PositionVisibility;
 }
 
 namespace krys::web::css
@@ -71,7 +76,8 @@ namespace krys::web::css
 
     /// @grammar <'position-area'>
     /// @see https://drafts.csswg.org/css-anchor-position-1/#propdef-position-area
-    KRYS_NODISCARD RefPtr<Value> ConsumePositionArea(TokenRange &tokens, PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::PositionArea>
+      ConsumePositionArea(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     /// @brief Parses the `position-try` shorthand into its longhands.
     // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try
@@ -81,16 +87,18 @@ namespace krys::web::css
 
     // <'anchor-scope'> = <'timeline-scope'> = none | all | <dashed-ident>#
     // https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-scope
-    KRYS_NODISCARD RefPtr<Value> ConsumeNameScope(TokenRange &tokens, PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::NameScope> ConsumeNameScope(TokenRange &tokens,
+                                                                     PropertyParserState &state) noexcept;
 
     // <'anchor-name'> = none | <dashed-ident>#
     // https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-name
-    KRYS_NODISCARD RefPtr<Value> ConsumeAnchorName(TokenRange &tokens, PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::AnchorNames> ConsumeAnchorName(TokenRange &tokens,
+                                                                        PropertyParserState &state) noexcept;
 
     // <'position-anchor'> = auto | <dashed-ident>
     // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-anchor
-    KRYS_NODISCARD RefPtr<Value> ConsumePositionAnchor(TokenRange &tokens,
-                                                       PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::PositionAnchor>
+      ConsumePositionAnchor(TokenRange &tokens, PropertyParserState &state) noexcept;
   }
 }
 
@@ -98,6 +106,6 @@ namespace krys::web::css::parse_property
 {
   // <'position-visibility'> = always | [ anchors-valid || anchors-visible || no-overflow ]
   // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-visibility
-  KRYS_NODISCARD RefPtr<Value> ConsumePositionVisibility(TokenRange &tokens,
-                                                         PropertyParserState &state) noexcept;
+  KRYS_NODISCARD Maybe<css::specified::PositionVisibility>
+    ConsumePositionVisibility(TokenRange &tokens, PropertyParserState &state) noexcept;
 }

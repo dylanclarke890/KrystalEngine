@@ -35,6 +35,12 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct Contain;
+  struct ContainerNames;
+}
+
 namespace krys::web::css
 {
   struct PropertyParserResult;
@@ -54,7 +60,8 @@ namespace krys::web::css
 
     // <'contain'> = none | strict | content | [ [ size | inline-size ] || layout || style || paint ]
     // https://drafts.csswg.org/css-contain-3/#contain-property
-    KRYS_NODISCARD RefPtr<Value> ConsumeContain(TokenRange &tokens, PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::Contain> ConsumeContain(TokenRange &tokens,
+                                                                 PropertyParserState &state) noexcept;
   }
 }
 
@@ -66,5 +73,6 @@ namespace krys::web::css::parse_property
 
   // <'container-name'> = none | <single-container-name>+
   // https://drafts.csswg.org/css-conditional-5/#propdef-container-name
-  KRYS_NODISCARD RefPtr<Value> ConsumeContainerName(TokenRange &tokens, PropertyParserState &state) noexcept;
+  KRYS_NODISCARD Maybe<css::specified::ContainerNames>
+    ConsumeContainerName(TokenRange &tokens, PropertyParserState &state) noexcept;
 }

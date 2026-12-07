@@ -26,6 +26,12 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+
+namespace krys::web::css::specified
+{
+  struct Cursor;
+}
 
 namespace krys::web::css
 {
@@ -37,6 +43,7 @@ namespace krys::web::css
   {
     // MARK: <'cursor'> consuming
     // https://drafts.csswg.org/css-ui/#propdef-cursor
-    KRYS_NODISCARD RefPtr<Value> ConsumeCursor(TokenRange &tokens, PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::Cursor> ConsumeCursor(TokenRange &tokens,
+                                                               PropertyParserState &state) noexcept;
   }
 }

@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Css/Modules/Inline/InlineParsing.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/Inline/Specified/TextEdge.hpp"
 
 namespace krys::web::css::parse_property::tests
 {

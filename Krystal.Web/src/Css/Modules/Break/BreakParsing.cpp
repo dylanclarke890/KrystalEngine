@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/Modules/Break/BreakParsing.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumbers.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
@@ -129,14 +129,14 @@ namespace krys::web::css::parse_property
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumeCount(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::CountOrAuto> ConsumeCount(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using css::specified::CountOrAuto;
     auto count = MetaConsumer<css::specified::Integer<Positive, uint16>>::Consume(tokens, state);
     if (!count)
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<CountOrAuto>::Create(CountOrAuto {krys::move(*count)});
+    return CountOrAuto {krys::move(*count)};
   }
 }

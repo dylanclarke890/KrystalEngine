@@ -1353,7 +1353,7 @@ namespace krys::web::css
         // No layout support for the full <display-listitem> syntax, so treat it as <display-legacy>
         case ValueId::ListItem:
         {
-          return parse_property::CreateDisplayValue(valueId);
+          return ToValue(parse_property::CreateDisplayValue(valueId));
         }
         default:
         {

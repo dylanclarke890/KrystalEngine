@@ -31,7 +31,7 @@
 #include "Krystal.Web/Css/Modules/Overflow/Specified/ScrollbarGutter.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/Specified.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
@@ -104,12 +104,13 @@ namespace krys::web::css::parse_property
 
     for (size_t propertiesParsed = 0uz; propertiesParsed < 2uz && !tokens.IsAtEnd(); ++propertiesParsed)
     {
-      if (!maxLines && (maxLines = ConsumeTypedValue<css::specified::MaximumLines>(tokens, state)))
+      if (!maxLines && (maxLines = ToValue(ConsumeSpecified<css::specified::MaximumLines>(tokens, state))))
       {
         continue;
       }
 
-      if (!blockEllipsis && (blockEllipsis = ConsumeTypedValue<css::specified::BlockEllipsis>(tokens, state)))
+      if (!blockEllipsis
+          && (blockEllipsis = ToValue(ConsumeSpecified<css::specified::BlockEllipsis>(tokens, state))))
       {
         continue;
       }
@@ -137,12 +138,13 @@ namespace krys::web::css::parse_property
     return tokens.IsAtEnd();
   }
 
-  RefPtr<Value> ConsumeScrollbarGutter(TokenRange &tokens, PropertyParserState &) noexcept
+  Maybe<css::specified::ScrollbarGutter> ConsumeScrollbarGutter(TokenRange &tokens,
+                                                                PropertyParserState &) noexcept
   {
     using css::specified::ScrollbarGutter;
     if (ConsumeIdentRaw<ValueId::Auto>(tokens))
     {
-      return TypedValue<ScrollbarGutter>::Create(ScrollbarGutter {keywords::Auto {}});
+      return ScrollbarGutter {keywords::Auto {}};
     }
 
     // stable && both-edges?
@@ -165,13 +167,12 @@ namespace krys::web::css::parse_property
     }
     if (!stable)
     {
-      return nullptr;
+      return null;
     }
     if (!bothEdges)
     {
-      return TypedValue<ScrollbarGutter>::Create(ScrollbarGutter {keywords::Stable {}});
+      return ScrollbarGutter {keywords::Stable {}};
     }
-    return TypedValue<ScrollbarGutter>::Create(
-      ScrollbarGutter {SpaceSeparatedTuple {keywords::Stable {}, keywords::BothEdges {}}});
+    return ScrollbarGutter {SpaceSeparatedTuple {keywords::Stable {}, keywords::BothEdges {}}};
   }
 }

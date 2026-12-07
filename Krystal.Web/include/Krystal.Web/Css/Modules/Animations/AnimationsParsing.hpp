@@ -27,9 +27,15 @@
 
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
+
+namespace krys::web::css::specified
+{
+  struct SingleAnimationName;
+}
 
 namespace krys::web::css
 {
@@ -54,8 +60,8 @@ namespace krys::web::css
 
     /// @grammar <single-animation-name> = none | <keyframes-name>
     /// @see https://drafts.csswg.org/css-animations-1/#typedef-single-animation-name
-    KRYS_NODISCARD RefPtr<Value> ConsumeSingleAnimationName(TokenRange &tokens,
-                                                            PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::SingleAnimationName>
+      ConsumeSingleAnimationName(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     /// @brief Parses the `animation` shorthand into its longhands.
     // https://drafts.csswg.org/css-animations-1/#propdef-animation

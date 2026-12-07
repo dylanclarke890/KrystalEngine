@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Css/Modules/Fonts/Specified/FontFaceDescriptors.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/SpecifiedDefinitions.hpp"
 
 namespace krys::web::css
 {
@@ -15,12 +15,12 @@ namespace krys::web::css
 
 namespace krys::web::css::parse_property
 {
-  template RefPtr<Value> ConsumeTypedValue<css::specified::FontDisplay>(TokenRange &,
-                                                                        PropertyParserState &) noexcept;
+  template Maybe<css::specified::FontDisplay>
+    ConsumeSpecified<css::specified::FontDisplay>(TokenRange &, PropertyParserState &) noexcept;
 
-  template RefPtr<Value>
-    ConsumeTypedValue<css::specified::FontSizeAdjustPercentage>(TokenRange &, PropertyParserState &) noexcept;
+  template Maybe<css::specified::FontSizeAdjustPercentage>
+    ConsumeSpecified<css::specified::FontSizeAdjustPercentage>(TokenRange &, PropertyParserState &) noexcept;
 
-  template RefPtr<Value> ConsumeTypedValue<css::specified::BasePalette>(TokenRange &,
-                                                                        PropertyParserState &) noexcept;
+  template Maybe<css::specified::BasePalette>
+    ConsumeSpecified<css::specified::BasePalette>(TokenRange &, PropertyParserState &) noexcept;
 }

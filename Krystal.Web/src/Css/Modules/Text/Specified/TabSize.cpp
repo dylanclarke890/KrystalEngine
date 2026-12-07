@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Css/Modules/Text/Specified/TabSize.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/SpecifiedDefinitions.hpp"
 
 namespace krys::web::css
 {
@@ -8,6 +8,6 @@ namespace krys::web::css
 
 namespace krys::web::css::parse_property
 {
-  template RefPtr<Value> ConsumeTypedValue<css::specified::TabSize>(TokenRange &,
-                                                                    PropertyParserState &) noexcept;
+  template Maybe<css::specified::TabSize>
+    ConsumeSpecified<css::specified::TabSize>(TokenRange &, PropertyParserState &) noexcept;
 }

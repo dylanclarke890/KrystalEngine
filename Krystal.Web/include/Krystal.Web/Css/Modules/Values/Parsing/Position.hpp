@@ -42,13 +42,16 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-values/#position
 
     // MARK: <position> (Value)
-    KRYS_NODISCARD RefPtr<Value> ConsumePosition(TokenRange &tokens, PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::Position> ConsumePosition(TokenRange &tokens,
+                                                                   PropertyParserState &state) noexcept;
 
     // MARK: <position-x> (Value)
-    KRYS_NODISCARD RefPtr<Value> ConsumePositionX(TokenRange &tokens, PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::PositionX> ConsumePositionX(TokenRange &tokens,
+                                                                     PropertyParserState &state) noexcept;
 
     // MARK: <position-y> (Value)
-    KRYS_NODISCARD RefPtr<Value> ConsumePositionY(TokenRange &tokens, PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::PositionY> ConsumePositionY(TokenRange &tokens,
+                                                                     PropertyParserState &state) noexcept;
 
     // MARK: <position> (unresolved)
     KRYS_NODISCARD Maybe<css::specified::Position>

@@ -41,7 +41,7 @@
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumeQuotes(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::Quotes> ConsumeQuotes(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <'quotes'> = auto | none | match-parent | [ <string> <string> ]+
     // https://drafts.csswg.org/css-content-3/#propdef-quotes
@@ -50,8 +50,7 @@ namespace krys::web::css::parse_property
     using css::specified::Quotes;
     if (auto keyword = MetaConsumer<keywords::Auto, keywords::None>::Consume(tokens, state))
     {
-      return krys::SwitchOn(*keyword, [](auto keyword) -> RefPtr<Value>
-                            { return TypedValue<Quotes>::Create(Quotes {keyword}); });
+      return krys::SwitchOn(*keyword, [](auto keyword) -> Maybe<Quotes> { return Quotes {keyword}; });
     }
 
     auto consumeString = [&]() -> Maybe<CSSOMString>
@@ -70,15 +69,15 @@ namespace krys::web::css::parse_property
       auto close = consumeString();
       if (!open || !close)
       {
-        return nullptr;
+        return null;
       }
       pairs.Value.push_back({.Open = krys::move(*open), .Close = krys::move(*close)});
     }
     if (pairs.Value.empty())
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<Quotes>::Create(Quotes {krys::move(pairs)});
+    return Quotes {krys::move(pairs)};
   }
 
   namespace
@@ -176,21 +175,21 @@ namespace krys::web::css::parse_property
         auto counters = ConsumeCountersFunction(ConsumeFunction(tokens));
         return counters ? Maybe<ContentItem> {krys::move(*counters)} : null;
       }
-      auto image = ConsumeImageRaw(tokens, state);
+      auto image = ConsumeImage(tokens, state);
       return image ? Maybe<ContentItem> {krys::move(*image)} : null;
     }
   }
 
-  RefPtr<Value> ConsumeContent(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::Content> ConsumeContent(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using css::specified::Content;
     if (ConsumeIdentRaw<ValueId::Normal>(tokens))
     {
-      return TypedValue<Content>::Create({keywords::Normal {}});
+      return Content {keywords::Normal {}};
     }
     if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return TypedValue<Content>::Create({keywords::None {}});
+      return Content {keywords::None {}};
     }
 
     css::specified::ContentList content;
@@ -199,7 +198,7 @@ namespace krys::web::css::parse_property
       auto item = ConsumeContentItem(tokens, state);
       if (!item)
       {
-        return nullptr;
+        return null;
       }
       content.Items.Value.push_back(krys::move(*item));
     } while (!tokens.IsAtEnd()
@@ -213,12 +212,12 @@ namespace krys::web::css::parse_property
         auto item = ConsumeTextItem<css::specified::ContentAltTextItem>(tokens, state);
         if (!item)
         {
-          return nullptr;
+          return null;
         }
         altText.Value.push_back(krys::move(*item));
       } while (!tokens.IsAtEnd());
     }
 
-    return TypedValue<Content>::Create({krys::move(content)});
+    return Content {krys::move(content)};
   }
 }

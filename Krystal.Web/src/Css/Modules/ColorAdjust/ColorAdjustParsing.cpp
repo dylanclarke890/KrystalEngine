@@ -144,7 +144,8 @@ namespace krys::web::css::parse_property
     return result;
   }
 
-  RefPtr<Value> ConsumeColorScheme(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::ColorScheme> ConsumeColorScheme(TokenRange &tokens,
+                                                        PropertyParserState &state) noexcept
   {
     auto colorScheme = ConsumeUnresolvedColorScheme(tokens, state);
     if (!colorScheme)
@@ -152,6 +153,6 @@ namespace krys::web::css::parse_property
       return {};
     }
 
-    return TypedValue<css::specified::ColorScheme>::Create(krys::move(*colorScheme));
+    return krys::move(*colorScheme);
   }
 }

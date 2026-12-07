@@ -68,27 +68,16 @@ namespace krys::web::css::parse_property::tests
 
   TEST_CASE("parse_property(ConsumeBorderImageComponents)", "[CSS][Properties][Consumers]")
   {
-    auto components = [](TokenRange &tokens, PropertyParserState &state) -> RefPtr<Value>
-    {
-      auto result = ConsumeBorderImageComponents(tokens, state);
-      if (!result)
-      {
-        return nullptr;
-      }
-
-      return TypedValue<specified::BorderImage>::Create(krys::move(*result));
-    };
-
-    CHECK(ConsumeToText(u8"url(a.png) 10 round", components) == "url(\"a.png\") 10 round");
-    CHECK(ConsumeToText(u8"url(a.png) 10 / 2px / 1px stretch", components)
+    CHECK(ConsumeToText(u8"url(a.png) 10 round", ConsumeBorderImageComponents) == "url(\"a.png\") 10 round");
+    CHECK(ConsumeToText(u8"url(a.png) 10 / 2px / 1px stretch", ConsumeBorderImageComponents)
           == "url(\"a.png\") 10 / 2px / 1px stretch");
-    CHECK(ConsumeToText(u8"repeat space", components) == "repeat space");
-    CHECK(ConsumeToText(u8"10 10", components) == "10");
+    CHECK(ConsumeToText(u8"repeat space", ConsumeBorderImageComponents) == "repeat space");
+    CHECK(ConsumeToText(u8"10 10", ConsumeBorderImageComponents) == "10");
     // An outset without a width keeps the empty width between its slashes.
-    CHECK(ConsumeToText(u8"10 / / 2px", components) == "10 / / 2px");
-    CHECK(ConsumeToText(u8"none", components) == "none");
+    CHECK(ConsumeToText(u8"10 / / 2px", ConsumeBorderImageComponents) == "10 / / 2px");
+    CHECK(ConsumeToText(u8"none", ConsumeBorderImageComponents) == "none");
 
-    CHECK(ConsumeToText(u8"url(a.png) url(b.png)", components) == "<null>");
+    CHECK(ConsumeToText(u8"url(a.png) url(b.png)", ConsumeBorderImageComponents) == "<null>");
   }
 
   TEST_CASE("parse_property(ConsumeBoxShadow)", "[CSS][Properties][Consumers]")

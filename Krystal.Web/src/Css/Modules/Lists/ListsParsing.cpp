@@ -40,13 +40,13 @@
 
 namespace krys::web::css::parse_property
 {
-  KRYS_NODISCARD static RefPtr<Value> ConsumeCounter(TokenRange &range, PropertyParserState &state,
-                                                     int defaultValue) noexcept
+  KRYS_NODISCARD static Maybe<css::specified::CounterDirectives>
+    ConsumeCounter(TokenRange &range, PropertyParserState &state, int defaultValue) noexcept
   {
     using css::specified::CounterDirectives;
     if (ConsumeIdentRaw<ValueId::None>(range))
     {
-      return TypedValue<CounterDirectives>::Create(CounterDirectives {keywords::None {}});
+      return CounterDirectives {keywords::None {}};
     }
 
     SpaceSeparatedList<css::specified::CounterDirective> directives;
@@ -55,7 +55,7 @@ namespace krys::web::css::parse_property
       auto name = ConsumeCustomIdentRaw(range);
       if (!name)
       {
-        return nullptr;
+        return null;
       }
 
       auto value = MetaConsumer<css::specified::Integer<>>::Consume(range, state);
@@ -65,10 +65,11 @@ namespace krys::web::css::parse_property
       });
     } while (!range.IsAtEnd());
 
-    return TypedValue<CounterDirectives>::Create(CounterDirectives {krys::move(directives)});
+    return CounterDirectives {krys::move(directives)};
   }
 
-  RefPtr<Value> ConsumeCounterReset(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::CounterDirectives> ConsumeCounterReset(TokenRange &tokens,
+                                                               PropertyParserState &state) noexcept
   {
     // <'counter-reset'> = [ <counter-name> <integer>? | <reversed-counter-name> <integer>? ]+ | none
     // https://drafts.csswg.org/css-lists/#propdef-counter-reset
@@ -78,7 +79,8 @@ namespace krys::web::css::parse_property
     return ConsumeCounter(tokens, state, 0);
   }
 
-  RefPtr<Value> ConsumeCounterIncrement(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::CounterDirectives> ConsumeCounterIncrement(TokenRange &tokens,
+                                                                   PropertyParserState &state) noexcept
   {
     // <'counter-increment'> = [ <counter-name> <integer>? ]+ | none
     // https://drafts.csswg.org/css-lists/#propdef-counter-increment
@@ -86,7 +88,8 @@ namespace krys::web::css::parse_property
     return ConsumeCounter(tokens, state, 1);
   }
 
-  RefPtr<Value> ConsumeCounterSet(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::CounterDirectives> ConsumeCounterSet(TokenRange &tokens,
+                                                             PropertyParserState &state) noexcept
   {
     // <'counter-set'> = [ <counter-name> <integer>? ]+ | none
     // https://drafts.csswg.org/css-lists/#propdef-counter-set
@@ -162,21 +165,22 @@ namespace krys::web::css::parse_property
     return tokens.IsAtEnd();
   }
 
-  RefPtr<Value> ConsumeListStyleType(TokenRange &tokens, PropertyParserState &) noexcept
+  Maybe<css::specified::ListStyleType> ConsumeListStyleType(TokenRange &tokens,
+                                                            PropertyParserState &) noexcept
   {
     using css::specified::ListStyleType;
     if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return TypedValue<ListStyleType>::Create(ListStyleType {keywords::None {}});
+      return ListStyleType {keywords::None {}};
     }
     if (tokens.Peek().Type() == TokenType::String)
     {
-      return TypedValue<ListStyleType>::Create(ListStyleType {CSSOMStringAtom {ConsumeStringRaw(tokens)}});
+      return ListStyleType {CSSOMStringAtom {ConsumeStringRaw(tokens)}};
     }
     if (auto style = ConsumeCounterStyle(tokens))
     {
-      return TypedValue<ListStyleType>::Create(ListStyleType {krys::move(*style)});
+      return ListStyleType {krys::move(*style)};
     }
-    return nullptr;
+    return null;
   }
 }

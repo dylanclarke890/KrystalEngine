@@ -8,19 +8,19 @@
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumeSpeakAs(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::SpeakAs> ConsumeSpeakAs(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using css::specified::SpeakAs;
     if (ConsumeIdentRaw<ValueId::Normal>(tokens))
     {
-      return TypedValue<SpeakAs>::Create(SpeakAs {keywords::Normal {}});
+      return SpeakAs {keywords::Normal {}};
     }
 
     css::specified::SpeakAsKeywords combination;
     if (!ConsumeAnyOrder(tokens, state, combination.SpellOut, combination.Digits, combination.Punctuation))
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<SpeakAs>::Create(SpeakAs {krys::move(combination)});
+    return SpeakAs {krys::move(combination)};
   }
 }

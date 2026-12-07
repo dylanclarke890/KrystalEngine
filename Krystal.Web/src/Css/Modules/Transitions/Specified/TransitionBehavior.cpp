@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Css/Modules/Transitions/Specified/TransitionBehavior.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/SpecifiedDefinitions.hpp"
 
 namespace krys::web::css
 {
@@ -9,9 +9,9 @@ namespace krys::web::css
 
 namespace krys::web::css::parse_property
 {
-  template RefPtr<Value>
-    ConsumeTypedValue<css::specified::TransitionBehavior>(TokenRange &, PropertyParserState &) noexcept;
+  template Maybe<css::specified::TransitionBehavior>
+    ConsumeSpecified<css::specified::TransitionBehavior>(TokenRange &, PropertyParserState &) noexcept;
 
-  template RefPtr<Value>
-    ConsumeTypedValueList<css::specified::TransitionBehavior>(TokenRange &, PropertyParserState &) noexcept;
+  template Maybe<CommaSeparatedList<css::specified::TransitionBehavior>>
+    ConsumeSpecifiedList<css::specified::TransitionBehavior>(TokenRange &, PropertyParserState &) noexcept;
 }

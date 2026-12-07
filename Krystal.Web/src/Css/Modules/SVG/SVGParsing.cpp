@@ -37,7 +37,7 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/LengthPercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
@@ -60,14 +60,14 @@ namespace krys::web::css::parse_property
     return color;
   }
 
-  RefPtr<Value> ConsumeSVGPaint(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::SVGPaint> ConsumeSVGPaint(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using css::specified::SVGPaint;
     if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return TypedValue<SVGPaint>::Create(SVGPaint {keywords::None {}});
+      return SVGPaint {keywords::None {}};
     }
-    if (auto url = ConsumeUrlRaw(tokens, state, {}))
+    if (auto url = ConsumeUrl(tokens, state, {}))
     {
       SVGPaint::UrlAndFallback paint {.Location = krys::move(*url)};
       if (ConsumeIdentRaw<ValueId::None>(tokens))
@@ -78,50 +78,51 @@ namespace krys::web::css::parse_property
       {
         paint.Fallback = krys::move(*fallback);
       }
-      return TypedValue<SVGPaint>::Create(SVGPaint {krys::move(paint)});
+      return SVGPaint {krys::move(paint)};
     }
     if (auto color = ConsumePaintColor(tokens, state))
     {
-      return TypedValue<SVGPaint>::Create(SVGPaint {krys::move(*color)});
+      return SVGPaint {krys::move(*color)};
     }
-    return nullptr;
+    return null;
   }
 
-  RefPtr<Value> ConsumeSVGMarkerResource(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::SVGMarkerResource> ConsumeSVGMarkerResource(TokenRange &tokens,
+                                                                    PropertyParserState &state) noexcept
   {
     using css::specified::SVGMarkerResource;
     if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return TypedValue<SVGMarkerResource>::Create(SVGMarkerResource {keywords::None {}});
+      return SVGMarkerResource {keywords::None {}};
     }
-    if (auto url = ConsumeUrlRaw(tokens, state, {}))
+    if (auto url = ConsumeUrl(tokens, state, {}))
     {
-      return TypedValue<SVGMarkerResource>::Create(SVGMarkerResource {krys::move(*url)});
+      return SVGMarkerResource {krys::move(*url)};
     }
-    return nullptr;
+    return null;
   }
 
-  RefPtr<Value> ConsumeD(TokenRange &tokens, PropertyParserState &) noexcept
+  Maybe<css::specified::SVGPathData> ConsumeD(TokenRange &tokens, PropertyParserState &) noexcept
   {
     if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return TypedValue<css::specified::SVGPathData>::Create(css::specified::SVGPathData {keywords::None {}});
+      return css::specified::SVGPathData {keywords::None {}};
     }
     if (auto path = ConsumePathFunction(tokens))
     {
-      return TypedValue<css::specified::SVGPathData>::Create(css::specified::SVGPathData {krys::move(*path)});
+      return css::specified::SVGPathData {krys::move(*path)};
     }
-    return nullptr;
+    return null;
   }
 
-  RefPtr<Value> ConsumePaintOrder(TokenRange &tokens, PropertyParserState &) noexcept
+  Maybe<css::specified::SVGPaintOrder> ConsumePaintOrder(TokenRange &tokens, PropertyParserState &) noexcept
   {
     // <'paint-order'> = normal | [ fill || stroke || markers ]
     // https://svgwg.org/svg2-draft/painting.html#PaintOrderProperty
     using css::specified::SVGPaintOrder;
     if (ConsumeIdentRaw<ValueId::Normal>(tokens))
     {
-      return TypedValue<SVGPaintOrder>::Create(SVGPaintOrder {keywords::Normal {}});
+      return SVGPaintOrder {keywords::Normal {}};
     }
 
     // The order matters, so the keywords are kept as given.
@@ -131,20 +132,20 @@ namespace krys::web::css::parse_property
       auto id = ConsumeIdentRaw<ValueId::Fill, ValueId::Stroke, ValueId::Markers>(tokens);
       if (!id)
       {
-        return nullptr;
+        return null;
       }
       for (auto seen : order)
       {
         if (seen == *id)
         {
-          return nullptr;
+          return null;
         }
       }
       order.push_back(*id);
     }
     if (order.empty())
     {
-      return nullptr;
+      return null;
     }
 
     auto keyword = [](ValueId id) -> css::specified::PaintOrderKeyword
@@ -164,7 +165,7 @@ namespace krys::web::css::parse_property
     {
       paintOrder.Second = keyword(order[1]);
     }
-    return TypedValue<SVGPaintOrder>::Create(SVGPaintOrder {krys::move(paintOrder)});
+    return SVGPaintOrder {krys::move(paintOrder)};
   }
 
   bool ConsumeMarkerShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
@@ -188,15 +189,17 @@ namespace krys::web::css::parse_property
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumeGlyphOrientationHorizontal(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::SVGGlyphOrientationHorizontal>
+    ConsumeGlyphOrientationHorizontal(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    return ConsumeTypedValueWithOptions<css::specified::SVGGlyphOrientationHorizontal>(
+    return ConsumeSpecifiedWithOptions<css::specified::SVGGlyphOrientationHorizontal>(
       tokens, state, {.UnitlessZeroAngle = AllowUnitlessZero::Yes});
   }
 
-  RefPtr<Value> ConsumeGlyphOrientationVertical(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::SVGGlyphOrientationVertical>
+    ConsumeGlyphOrientationVertical(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    return ConsumeTypedValueWithOptions<css::specified::SVGGlyphOrientationVertical>(
+    return ConsumeSpecifiedWithOptions<css::specified::SVGGlyphOrientationVertical>(
       tokens, state, {.UnitlessZeroAngle = AllowUnitlessZero::Yes});
   }
 }

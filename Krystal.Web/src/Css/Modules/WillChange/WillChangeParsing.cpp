@@ -32,14 +32,15 @@
 
 namespace krys::web::css::parse_property
 {
-  KRYS_NODISCARD RefPtr<Value> ConsumeWillChange(TokenRange &tokens, PropertyParserState &state) noexcept
+  KRYS_NODISCARD Maybe<css::specified::WillChange> ConsumeWillChange(TokenRange &tokens,
+                                                                     PropertyParserState &state) noexcept
   {
     // <'will-change'> = auto | <animateable-feature>#
     // https://drafts.csswg.org/css-will-change/#propdef-will-change
     using css::specified::WillChange;
     if (ConsumeIdentRaw<ValueId::Auto>(tokens))
     {
-      return TypedValue<WillChange>::Create(WillChange {keywords::Auto {}});
+      return WillChange {keywords::Auto {}};
     }
 
     // Every comma-separated list of identifiers is a valid will-change value, unless the list includes an
@@ -67,19 +68,19 @@ namespace krys::web::css::parse_property
         case ValueId::All:
         case ValueId::Auto:
         {
-          return nullptr;
+          return null;
         }
         default:
         {
           if (tokens.Peek().Type() != TokenType::Ident)
           {
-            return nullptr;
+            return null;
           }
 
           PropertyId propertyId = PropertyIdFromName(tokens.Peek().IdentCodePoints());
           if (propertyId == PropertyId::WillChange)
           {
-            return nullptr;
+            return null;
           }
 
           if (propertyId != PropertyId::Invalid && IsExposed(propertyId, &state.Context.PropertySettings))
@@ -97,17 +98,17 @@ namespace krys::web::css::parse_property
             break;
           }
 
-          return nullptr;
+          return null;
         }
       }
 
       // This is a comma separated list
       if (!tokens.IsAtEnd() && !ConsumeComma(tokens))
       {
-        return nullptr;
+        return null;
       }
     }
 
-    return TypedValue<WillChange>::Create(WillChange {krys::move(features)});
+    return WillChange {krys::move(features)};
   }
 }

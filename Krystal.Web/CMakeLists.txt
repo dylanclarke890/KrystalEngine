@@ -1182,7 +1182,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Values/Parsing/List.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp
-  include/Krystal.Web/Css/Modules/Values/Parsing/MetaResolver.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/Pairs.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/PercentageDefinitions.hpp
@@ -1198,8 +1197,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Values/Parsing/StringDefinitions.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/SymbolDefinitions.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/TimeDefinitions.hpp
-  include/Krystal.Web/Css/Modules/Values/Parsing/TypedValue.hpp
-  include/Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/Specified.hpp
+  include/Krystal.Web/Css/Modules/Values/Parsing/SpecifiedDefinitions.hpp
   include/Krystal.Web/Css/Modules/Values/Parsing/Url.hpp
   include/Krystal.Web/Css/Modules/Values/PropertyParser.hpp
   include/Krystal.Web/Css/Modules/Values/PropertyParserCustom.hpp

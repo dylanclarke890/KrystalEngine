@@ -27,6 +27,7 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/Easing/EasingParsing.hpp"
+#include "Krystal.Web/Css/Modules/Easing/Specified/EasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Transitions/Specified/SingleTransitionProperty.hpp"
 #include "Krystal.Web/Css/Modules/Transitions/Specified/TransitionBehavior.hpp"
@@ -34,8 +35,8 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/List.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/Specified.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/TimeDefinitions.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumbers.hpp"
@@ -45,13 +46,13 @@ namespace krys::web::css::parse_property
 {
   namespace
   {
-    KRYS_NODISCARD RefPtr<Value> ConsumeSingleTransitionPropertyIdent(TokenRange &tokens,
-                                                                      const Token &token) noexcept
+    KRYS_NODISCARD Maybe<css::specified::SingleTransitionProperty>
+      ConsumeSingleTransitionPropertyIdent(TokenRange &tokens, const Token &token) noexcept
     {
       using css::specified::SingleTransitionProperty;
       if (ConsumeIdentRaw<ValueId::All>(tokens))
       {
-        return TypedValue<SingleTransitionProperty>::Create(SingleTransitionProperty {keywords::All {}});
+        return SingleTransitionProperty {keywords::All {}};
       }
 
       if (auto property = token.PropertyId(); property != PropertyId::Invalid)
@@ -59,20 +60,19 @@ namespace krys::web::css::parse_property
         tokens.Discard();
         tokens.DiscardWhitespace();
 
-        return TypedValue<SingleTransitionProperty>::Create(
-          SingleTransitionProperty {PropertyIdentifier {property}});
+        return SingleTransitionProperty {PropertyIdentifier {property}};
       }
 
       if (auto name = ConsumeCustomIdentRaw(tokens))
       {
-        return TypedValue<SingleTransitionProperty>::Create(
-          SingleTransitionProperty {CustomIdentifier {CSSOMStringAtom {*name}}});
+        return SingleTransitionProperty {CustomIdentifier {CSSOMStringAtom {*name}}};
       }
-      return nullptr;
+      return null;
     }
   }
 
-  RefPtr<Value> ConsumeSingleTransitionPropertyOrNone(TokenRange &tokens, PropertyParserState &) noexcept
+  Maybe<css::specified::SingleTransitionProperty>
+    ConsumeSingleTransitionPropertyOrNone(TokenRange &tokens, PropertyParserState &) noexcept
   {
     // This variant of ConsumeSingleTransitionProperty is used for the slightly different
     // parse rules used for the 'transition' shorthand which allows 'none':
@@ -83,19 +83,19 @@ namespace krys::web::css::parse_property
     auto &token = tokens.Peek();
     if (token.Type() != TokenType::Ident)
     {
-      return nullptr;
+      return null;
     }
 
     if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return TypedValue<css::specified::SingleTransitionProperty>::Create(
-        css::specified::SingleTransitionProperty {keywords::None {}});
+      return css::specified::SingleTransitionProperty {keywords::None {}};
     }
 
     return ConsumeSingleTransitionPropertyIdent(tokens, token);
   }
 
-  RefPtr<Value> ConsumeSingleTransitionProperty(TokenRange &tokens, PropertyParserState &) noexcept
+  Maybe<css::specified::SingleTransitionProperty>
+    ConsumeSingleTransitionProperty(TokenRange &tokens, PropertyParserState &) noexcept
   {
     // "The <custom-ident> production in <single-transition-property> also excludes the keyword
     // none, in addition to the keywords always excluded from <custom-ident>."
@@ -106,25 +106,26 @@ namespace krys::web::css::parse_property
     auto &token = tokens.Peek();
     if (token.Type() != TokenType::Ident)
     {
-      return nullptr;
+      return null;
     }
 
     if (token.ValueId() == ValueId::None)
     {
-      return nullptr;
+      return null;
     }
 
     return ConsumeSingleTransitionPropertyIdent(tokens, token);
   }
 
-  RefPtr<Value> ConsumeTransitionProperty(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<CommaSeparatedList<css::specified::SingleTransitionProperty>>
+    ConsumeTransitionProperty(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <'transition-property'> = none | <single-transition-property>#
     // https://drafts.csswg.org/css-transitions-1/#propdef-transition-property
     if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return TypedValue<css::specified::SingleTransitionProperty>::Create(
-        css::specified::SingleTransitionProperty {keywords::None {}});
+      return CommaSeparatedList<css::specified::SingleTransitionProperty> {
+        {css::specified::SingleTransitionProperty {keywords::None {}}}};
     }
     return ConsumeCommaSeparatedList(
       tokens, [](TokenRange &tokens, PropertyParserState &state)
@@ -160,23 +161,23 @@ namespace krys::web::css::parse_property
       {
         case PropertyId::TransitionDelay:
         {
-          return ConsumeTypedValue<css::specified::Time<>>(tokens, state);
+          return ToValue(ConsumeSpecified<css::specified::Time<>>(tokens, state));
         }
         case PropertyId::TransitionDuration:
         {
-          return ConsumeTypedValue<css::specified::Time<NonNegative>>(tokens, state);
+          return ToValue(ConsumeSpecified<css::specified::Time<NonNegative>>(tokens, state));
         }
         case PropertyId::TransitionProperty:
         {
-          return ConsumeSingleTransitionPropertyOrNone(tokens, state);
+          return ToValue(ConsumeSingleTransitionPropertyOrNone(tokens, state));
         }
         case PropertyId::TransitionTimingFunction:
         {
-          return ConsumeEasingFunction(tokens, state);
+          return ToValue(ConsumeEasingFunction(tokens, state));
         }
         case PropertyId::TransitionBehavior:
         {
-          return ConsumeTypedValue<css::specified::TransitionBehavior>(tokens, state);
+          return ToValue(ConsumeSpecified<css::specified::TransitionBehavior>(tokens, state));
         }
         default:
         {

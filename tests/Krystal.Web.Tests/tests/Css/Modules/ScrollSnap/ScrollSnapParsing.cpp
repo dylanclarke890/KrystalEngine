@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Css/Modules/ScrollSnap/ScrollSnapParsing.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/ScrollSnap/Specified/ScrollSnapType.hpp"
 
 namespace krys::web::css::parse_property::tests
 {

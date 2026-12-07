@@ -1,6 +1,8 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Modules/Tables/Specified/BorderSpacing.hpp"
 
 namespace krys::web::css
 {
@@ -13,5 +15,6 @@ namespace krys::web::css::parse_property
 {
   // <'border-spacing'> = <length [0,∞]>{1,2}
   // https://drafts.csswg.org/css-tables-3/#propdef-border-spacing
-  KRYS_NODISCARD RefPtr<Value> ConsumeBorderSpacing(TokenRange &tokens, PropertyParserState &state) noexcept;
+  KRYS_NODISCARD Maybe<css::specified::BorderSpacing>
+    ConsumeBorderSpacing(TokenRange &tokens, PropertyParserState &state) noexcept;
 }

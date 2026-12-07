@@ -16,31 +16,32 @@
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumePreferredSize(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::PreferredSize> ConsumePreferredSize(TokenRange &tokens,
+                                                            PropertyParserState &state) noexcept
   {
     using css::specified::PreferredSize;
     auto size = MetaConsumer<keywords::Auto, keywords::MinContent, keywords::MaxContent, keywords::FitContent,
                              keywords::Stretch, css::specified::LengthPercentage<NonNegativeUnzoomed>>::
       Consume(tokens, state, {},
               {.AnchorSizePolicy = AllowAnchorSize(true), .UnitlessZeroLength = AllowUnitlessZero(true)},
-              [](auto value) -> RefPtr<Value>
-              { return TypedValue<PreferredSize>::Create(PreferredSize {krys::move(value)}); });
-    return size ? *size : nullptr;
+              [](auto value) -> PreferredSize { return PreferredSize {krys::move(value)}; });
+    return size;
   }
 
-  RefPtr<Value> ConsumeMaximumSize(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::MaximumSize> ConsumeMaximumSize(TokenRange &tokens,
+                                                        PropertyParserState &state) noexcept
   {
     using css::specified::MaximumSize;
     auto size = MetaConsumer<keywords::None, keywords::MinContent, keywords::MaxContent, keywords::FitContent,
                              keywords::Stretch, css::specified::LengthPercentage<NonNegativeUnzoomed>>::
       Consume(tokens, state, {},
               {.AnchorSizePolicy = AllowAnchorSize(true), .UnitlessZeroLength = AllowUnitlessZero(true)},
-              [](auto value) -> RefPtr<Value>
-              { return TypedValue<MaximumSize>::Create(MaximumSize {krys::move(value)}); });
-    return size ? *size : nullptr;
+              [](auto value) -> MaximumSize { return MaximumSize {krys::move(value)}; });
+    return size;
   }
 
-  RefPtr<Value> ConsumeAspectRatio(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::AspectRatio> ConsumeAspectRatio(TokenRange &tokens,
+                                                        PropertyParserState &state) noexcept
   {
     css::specified::AspectRatio aspectRatio;
     while (!tokens.IsAtEnd())
@@ -58,12 +59,13 @@ namespace krys::web::css::parse_property
     }
     if (!aspectRatio.Auto && !aspectRatio.Ratio)
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<css::specified::AspectRatio>::Create(krys::move(aspectRatio));
+    return krys::move(aspectRatio);
   }
 
-  RefPtr<Value> ConsumeContainIntrinsicSize(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::ContainIntrinsicSize> ConsumeContainIntrinsicSize(TokenRange &tokens,
+                                                                          PropertyParserState &state) noexcept
   {
     using css::specified::ContainIntrinsicSize;
     Maybe<keywords::Auto> autoKeyword;
@@ -75,9 +77,8 @@ namespace krys::web::css::parse_property
       MetaConsumer<keywords::None, css::specified::Length<NonNegative, float>>::Consume(tokens, state);
     if (!size)
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<ContainIntrinsicSize>::Create(
-      ContainIntrinsicSize {.Auto = autoKeyword, .Size = krys::move(*size)});
+    return ContainIntrinsicSize {.Auto = autoKeyword, .Size = krys::move(*size)};
   }
 }

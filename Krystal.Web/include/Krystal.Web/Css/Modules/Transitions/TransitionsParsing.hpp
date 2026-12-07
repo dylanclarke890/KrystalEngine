@@ -26,6 +26,12 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+
+namespace krys::web::css::specified
+{
+  struct SingleTransitionProperty;
+}
 
 namespace krys::web::css
 {
@@ -39,18 +45,18 @@ namespace krys::web::css
   {
     // MARK: <single-transition-property-or-none> consuming
     // https://drafts.csswg.org/css-transitions/#single-transition-property
-    KRYS_NODISCARD RefPtr<Value> ConsumeSingleTransitionPropertyOrNone(TokenRange &tokens,
-                                                                       PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::SingleTransitionProperty>
+      ConsumeSingleTransitionPropertyOrNone(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // MARK: <single-transition-property> consuming
     // https://drafts.csswg.org/css-transitions/#single-transition-property
-    KRYS_NODISCARD RefPtr<Value> ConsumeSingleTransitionProperty(TokenRange &tokens,
-                                                                 PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::SingleTransitionProperty>
+      ConsumeSingleTransitionProperty(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // <'transition-property'> = none | <single-transition-property>#
     // https://drafts.csswg.org/css-transitions-1/#propdef-transition-property
-    KRYS_NODISCARD RefPtr<Value> ConsumeTransitionProperty(TokenRange &tokens,
-                                                           PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<CommaSeparatedList<css::specified::SingleTransitionProperty>>
+      ConsumeTransitionProperty(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     /// @brief Parses the `transition` shorthand into its longhands.
     // https://drafts.csswg.org/css-transitions-1/#propdef-transition

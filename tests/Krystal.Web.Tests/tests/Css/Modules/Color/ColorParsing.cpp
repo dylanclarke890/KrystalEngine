@@ -515,7 +515,7 @@ namespace krys::web::css::tests
       auto tokens = tokenizer.Tokens();
 
       PropertyParserState state {.Context = context};
-      auto result = consume(tokens, state);
+      auto result = ToValue(consume(tokens, state));
       if (!tokens.IsAtEnd())
       {
         return nullptr;

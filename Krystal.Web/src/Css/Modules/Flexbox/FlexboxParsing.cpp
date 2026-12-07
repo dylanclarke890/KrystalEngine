@@ -41,7 +41,7 @@
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumeFlexBasis(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::FlexBasis> ConsumeFlexBasis(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using css::specified::FlexBasis;
     auto size = MetaConsumer<keywords::Content, keywords::Auto, keywords::MinContent, keywords::MaxContent,
@@ -49,9 +49,8 @@ namespace krys::web::css::parse_property
                              css::specified::LengthPercentage<NonNegativeUnzoomed>>::
       Consume(tokens, state, {},
               {.AnchorSizePolicy = AllowAnchorSize(false), .UnitlessZeroLength = AllowUnitlessZero(true)},
-              [](auto value) -> RefPtr<Value>
-              { return TypedValue<FlexBasis>::Create(FlexBasis {krys::move(value)}); });
-    return size ? *size : nullptr;
+              [](auto value) -> FlexBasis { return FlexBasis {krys::move(value)}; });
+    return size;
   }
 
   bool ConsumeFlexShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
@@ -115,7 +114,7 @@ namespace krys::web::css::parse_property
         }
         else if (!flexBasis)
         {
-          flexBasis = ConsumeFlexBasis(tokens, state);
+          flexBasis = ToValue(ConsumeFlexBasis(tokens, state));
 
           if (index == 2uz && !tokens.IsAtEnd())
           {

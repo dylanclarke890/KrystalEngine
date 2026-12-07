@@ -30,12 +30,13 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/LengthPercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumeStrokeDasharray(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::StrokeDasharray> ConsumeStrokeDasharray(TokenRange &tokens,
+                                                                PropertyParserState &state) noexcept
   {
     // <'stroke-dasharray'> = none | [ [ <length-percentage> | <number> ]+ ]#
     // https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-dasharray
@@ -45,7 +46,7 @@ namespace krys::web::css::parse_property
 
     if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return TypedValue<StrokeDasharray>::Create(StrokeDasharray {keywords::None {}});
+      return StrokeDasharray {keywords::None {}};
     }
 
     CommaSeparatedList<Dash> dashes;
@@ -68,12 +69,12 @@ namespace krys::web::css::parse_property
 
       if (!dash || (ConsumeComma(tokens) && tokens.IsAtEnd()))
       {
-        return nullptr;
+        return null;
       }
 
       dashes.Value.push_back(krys::move(*dash));
     } while (!tokens.IsAtEnd());
 
-    return TypedValue<StrokeDasharray>::Create(StrokeDasharray {krys::move(dashes)});
+    return StrokeDasharray {krys::move(dashes)};
   }
 }

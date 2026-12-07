@@ -2707,7 +2707,6 @@ class ReferenceTerm:
         parameters: list,
         *,
         annotation=None,
-        override_function=None,
     ):
         # Store the first (and perhaps only) part as the reference's name (e.g. for <length-percentage [0,inf] unitless-allowed> store 'length-percentage').
         self.name = Name(name)
@@ -2725,7 +2724,6 @@ class ReferenceTerm:
         self.builtin = ReferenceTerm.builtins.validate_and_construct_if_builtin(self.name, self.parameters)
 
         # Store an explicit override function to call if provided.
-        self.override_function = override_function
 
         # Additional annotations defined on the reference.
         self.annotation = annotation
@@ -3534,320 +3532,7 @@ class FunctionTerm:
 
 # endregion
 
-# region TermGenerators
-
-
-# The `TermGenerator` classes generate parser functions by providing
-# generation of parsing text for a term or set of terms.
-class TermGenerator(object):
-    @staticmethod
-    def make(term, keyword_fast_path_generator=None):
-        if isinstance(term, MatchOneTerm):
-            return TermGeneratorMatchOneTerm(term, keyword_fast_path_generator)
-        elif isinstance(term, OptionalTerm):
-            return TermGeneratorOptionalTerm(term)
-        elif isinstance(term, UnboundedRepetitionTerm):
-            return TermGeneratorUnboundedRepetitionTerm(term)
-        elif isinstance(term, ReferenceTerm):
-            return TermGeneratorReferenceTerm(term)
-        elif isinstance(term, LiteralTerm):
-            return TermGeneratorLiteralTerm(term)
-        else:
-            raise Exception(f"'{term}' parses into a typed value, so its property needs a parser-function")
-
-
-# Generation support for a single `OptionalTerm`.
-class TermGeneratorOptionalTerm(TermGenerator):
-    def __init__(self, optional_term):
-        self.term = optional_term
-        self.subterm_generator = TermGenerator.make(optional_term.subterm, None)
-        self.requires_state = self.subterm_generator.requires_state
-
-    def __str__(self):
-        return str(self.term)
-
-    def __repr__(self):
-        return self.__str__()
-
-    def generate_conditional(self, *, to: Writer, range_string, state_string):
-        self.subterm_generator.generate_conditional(to=to, range_string=range_string, state_string=state_string)
-
-    def generate_unconditional(self, *, to: Writer, range_string, state_string):
-        self.subterm_generator.generate_unconditional(to=to, range_string=range_string, state_string=state_string)
-
-
-# Generation support for a single `LiteralTerm`.
-class TermGeneratorLiteralTerm(TermGenerator):
-    def __init__(self, term):
-        self.term = term
-        self.requires_state = self.term.requires_state
-
-    def __str__(self):
-        return str(self.term)
-
-    def __repr__(self):
-        return self.__str__()
-
-    def generate_conditional(self, *, to: Writer, range_string, state_string):
-        # FIXME: Implement generation.
-        pass
-
-    def generate_unconditional(self, *, to: Writer, range_string, state_string):
-        # FIXME: Implement generation.
-        pass
-
-
-# Generation support for a single `UnboundedRepetitionTerm`.
-class TermGeneratorUnboundedRepetitionTerm(TermGenerator):
-    def __init__(self, term):
-        self.term = term
-        self.repeated_term_generator = TermGenerator.make(term.repeated_term, None)
-        self.requires_state = self.repeated_term_generator.requires_state
-
-    def __str__(self):
-        return str(self.term)
-
-    def __repr__(self):
-        return self.__str__()
-
-    def generate_conditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda(to=to)
-        to.newline()
-        with to.block(
-            prologue=f"if (auto result = {self._generate_call_string(range_string=range_string, state_string=state_string)})"
-        ):
-            to.write(f"return result;")
-
-    def generate_unconditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda(to=to)
-        to.newline()
-        to.write(f"return {self._generate_call_string(range_string=range_string, state_string=state_string)};")
-
-    def _generate_consume_repeated_term_lambda(self, *, to: Writer):
-        lambda_declaration_parameters = ["TokenRange &tokens"]
-        if self.repeated_term_generator.requires_state:
-            lambda_declaration_parameters += ["PropertyParserState &state"]
-
-        with to.lambda_block(
-            signature=f"auto ConsumeRepeatedTerm = []({', '.join(lambda_declaration_parameters)}) -> RefPtr<Value>"
-        ):
-            self.repeated_term_generator.generate_unconditional(to=to, range_string="tokens", state_string="state")
-
-    def _generate_lambda(self, *, to: Writer):
-        lambda_declaration_parameters = ["TokenRange &tokens"]
-        if self.repeated_term_generator.requires_state:
-            lambda_declaration_parameters += ["PropertyParserState &state"]
-
-        with to.lambda_block(
-            signature=f"auto ConsumeUnboundedRepetition = []({', '.join(lambda_declaration_parameters)}) -> RefPtr<Value>"
-        ):
-            if self.term.settings_flag:
-                with to.block(prologue=f"if (!state.Context.{self.term.settings_flag})"):
-                    to.write("return {};")
-                to.newline()
-
-            self._generate_consume_repeated_term_lambda(to=to)
-            to.newline()
-
-            parameters = ["tokens", "ConsumeRepeatedTerm"]
-            if self.repeated_term_generator.requires_state:
-                parameters += ["state"]
-
-            if self.term.separator != "," or self.term.min > 1:
-                raise Exception(f"'{self.term}' parses into a typed value, so its property needs a parser-function")
-            to.write(f"return ConsumeCommaSeparatedList({', '.join(parameters)});")
-
-    def _generate_call_string(self, *, range_string, state_string):
-        parameters = [range_string]
-        if self.repeated_term_generator.requires_state:
-            parameters += [state_string]
-        return f"ConsumeUnboundedRepetition({', '.join(parameters)})"
-
-
-# Generation support for a single `MatchOneTerm`.
-class TermGeneratorMatchOneTerm(TermGenerator):
-    def __init__(self, term, keyword_fast_path_generator=None):
-        self.term = term
-        self.keyword_fast_path_generator = keyword_fast_path_generator
-        self.term_generators = TermGeneratorMatchOneTerm._build_term_generators(term, keyword_fast_path_generator)
-        self.requires_state = term.settings_flag is not None or any(
-            term_generator.requires_state for term_generator in self.term_generators
-        )
-
-    def __str__(self):
-        return str(self.term)
-
-    def __repr__(self):
-        return self.__str__()
-
-    @staticmethod
-    def _build_term_generators(term, keyword_fast_path_generator):
-        # Partition the sub-terms by type:
-        reference_terms = []
-        function_terms = []
-        repetition_terms = []
-        unbounded_repetition_terms = []
-        bounded_repetition_terms = []
-        match_one_or_more_any_order_terms = []
-        match_all_ordered_terms = []
-        match_all_any_order_terms = []
-
-        for sub_term in term.subterms:
-            if isinstance(sub_term, KeywordTerm):
-                raise Exception(f"'{term}' parses into a typed value, so its property needs a parser-function")
-            elif isinstance(sub_term, ReferenceTerm):
-                reference_terms.append(sub_term)
-            elif isinstance(sub_term, FunctionTerm):
-                function_terms.append(sub_term)
-            elif isinstance(sub_term, UnboundedRepetitionTerm):
-                unbounded_repetition_terms.append(sub_term)
-            elif isinstance(sub_term, BoundedRepetitionTerm):
-                bounded_repetition_terms.append(sub_term)
-            elif isinstance(sub_term, BoundedRepetitionTerm):
-                repetition_terms.append(sub_term)
-            elif isinstance(sub_term, MatchOneOrMoreAnyOrderTerm):
-                match_one_or_more_any_order_terms.append(sub_term)
-            elif isinstance(sub_term, MatchAllOrderedTerm):
-                match_all_ordered_terms.append(sub_term)
-            elif isinstance(sub_term, MatchAllAnyOrderTerm):
-                match_all_any_order_terms.append(sub_term)
-            else:
-                raise Exception(f"Unsupported term '{sub_term}' used inside MatchOneTerm '{term}'")
-
-        # Build a list of generators for the terms.
-        term_generators = []
-
-        if reference_terms:
-            term_generators += [TermGenerator.make(sub_term) for sub_term in reference_terms]
-        if function_terms:
-            term_generators += [TermGenerator.make(sub_term) for sub_term in function_terms]
-        if unbounded_repetition_terms:
-            term_generators += [TermGenerator.make(sub_term) for sub_term in unbounded_repetition_terms]
-        if bounded_repetition_terms:
-            term_generators += [TermGenerator.make(sub_term) for sub_term in bounded_repetition_terms]
-        if match_one_or_more_any_order_terms:
-            term_generators += [TermGenerator.make(sub_term) for sub_term in match_one_or_more_any_order_terms]
-        if match_all_ordered_terms:
-            term_generators += [TermGenerator.make(sub_term) for sub_term in match_all_ordered_terms]
-        if match_all_any_order_terms:
-            term_generators += [TermGenerator.make(sub_term) for sub_term in match_all_any_order_terms]
-
-        return term_generators
-
-    def generate_conditional(self, *, to: Writer, range_string, state_string):
-        if self.term.settings_flag:
-            with to.block(prologue=f"if (!{state_string}.Context.{self.term.settings_flag})"):
-                to.write("return {};")
-            to.newline()
-
-        for term_generator in self.term_generators:
-            term_generator.generate_conditional(to=to, range_string=range_string, state_string=state_string)
-            to.newline()
-
-    def generate_unconditional(self, *, to: Writer, range_string, state_string):
-        # Pop the last generator off, as that one will be the special, non-if case.
-        *remaining_term_generators, last_term_generator = self.term_generators
-
-        if self.term.settings_flag:
-            with to.block(prologue=f"if (!{state_string}.Context.{self.term.settings_flag})"):
-                to.write("return {};")
-            to.newline()
-
-        # For any remaining generators, call the consume function and return the result if non-null.
-        for term_generator in remaining_term_generators:
-            term_generator.generate_conditional(to=to, range_string=range_string, state_string=state_string)
-            to.newline()
-
-        # And finally call that last generator we popped of back.
-        last_term_generator.generate_unconditional(to=to, range_string=range_string, state_string=state_string)
-
-
-# Generation support for a single `ReferenceTerm`.
-class TermGeneratorReferenceTerm(TermGenerator):
-    def __init__(self, term):
-        self.term = term
-
-    def __str__(self):
-        return str(self.term)
-
-    def __repr__(self):
-        return self.__str__()
-
-    def generate_conditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        if self.term.settings_flag is not None:
-            self._generate_lambda(to=to)
-            to.newline()
-
-        with to.block(
-            prologue=f"if (auto result = {self.generate_call_string(range_string=range_string, state_string=state_string)})"
-        ):
-            to.write(f"return result;")
-
-    def generate_unconditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        if self.term.settings_flag is not None:
-            self._generate_lambda(to=to)
-            to.newline()
-
-        to.write(f"return {self.generate_call_string(range_string=range_string, state_string=state_string)};")
-
-    def generate_call_string(self, *, range_string: str, state_string: str):
-        if self.term.settings_flag is not None:
-            return f"Consume{self.term.name.id_without_prefix}Reference({range_string}, {state_string})"
-        return self._generate_call_reference_string(range_string=range_string, state_string=state_string)
-
-    def _generate_call_reference_string(self, *, range_string: str, state_string: str):
-        if self.term.override_function:
-            return f"{self.term.override_function}({range_string}, {state_string})"
-        elif self.term.is_builtin:
-            builtin = self.term.builtin
-            if isinstance(builtin, BuiltinPositionConsumer):  # type: ignore
-                return f"ConsumePosition({range_string}, {state_string})"
-            elif isinstance(builtin, BuiltinColorConsumer):  # type: ignore
-                if builtin.allowed_types:
-                    return f"ConsumeColor({range_string}, {state_string}, {{.AllowedColorTypes = {{{builtin.allowed_types}}}}})"
-                return f"ConsumeColor({range_string}, {state_string}, {{.AllowedColorTypes = {{}}}})"
-            elif isinstance(builtin, BuiltinImageConsumer):  # type: ignore
-                if builtin.allowed_types:
-                    return f"ConsumeImage({range_string}, {state_string}, {{{builtin.allowed_types}}})"
-                return f"ConsumeImage({range_string}, {state_string}, {{}})"
-            elif isinstance(builtin, BuiltinUrlConsumer):  # type: ignore
-                if builtin.allowed_modifiers:
-                    return f"ConsumeUrl({range_string}, {state_string}, {{{builtin.allowed_modifiers}}})"
-                return f"ConsumeUrl({range_string}, {state_string}, {{}})"
-            else:
-                raise Exception(f"'{self.term}' parses into a typed value, so its property needs a parser-function")
-        else:
-            return f"Consume{self.term.name.id_without_prefix}({range_string}, {state_string})"
-
-    def _generate_lambda(self, *, to: Writer):
-        lambda_declaration_parameters = ["TokenRange &tokens, PropertyParserState &state"]
-
-        with to.lambda_block(
-            signature=f"auto Consume{self.term.name.id_without_prefix}Reference = []({', '.join(lambda_declaration_parameters)}) -> RefPtr<Value>"
-        ):
-            if self.term.settings_flag:
-                with to.block(prologue=f"if (!state.Context.{self.term.settings_flag})"):
-                    to.write("return {};")
-                to.newline()
-            to.write(f"return {self._generate_call_reference_string(range_string='tokens', state_string='state')};")
-
-    @property
-    def requires_state(self):
-        if self.term.override_function:
-            return True
-        elif self.term.is_builtin:
-            return True
-        else:
-            return True
-
-
-# endregion
-
-# region SharedGrammarRuleConsumers
+# region Grammars
 
 
 # Container for the name and root term for a grammar. Used for both shared rules and property specific grammars.
@@ -3939,20 +3624,12 @@ class Grammar:
 # A shared grammar rule and metadata describing it. Part of the set of rules tracked by SharedGrammarRules.
 class SharedGrammarRule:
     schema = Schema(
-        Schema.Entry("exported", allowed_types=[bool], default_value=False),
         Schema.Entry("grammar", allowed_types=[str]),
-        Schema.Entry("grammar-unused", allowed_types=[bool], default_value=False),
-        Schema.Entry("grammar-unused-reason", allowed_types=[str]),
-        Schema.Entry("grammar-function", allowed_types=[str]),
         Schema.Entry("specification", allowed_types=[dict], convert_to=Specification),
         Schema.Entry("status", allowed_types=[dict, str], convert_to=Status),
     )
 
-    exported: bool
     grammar: Grammar | None
-    grammar_unused: bool
-    grammar_unused_reason: str | None
-    grammar_function: str | None
     specification: Specification | None
     status: Status | None
 
@@ -3978,34 +3655,8 @@ class SharedGrammarRule:
         )
 
         if "grammar" in json_value:
-            if "grammar-unused" not in json_value or not json_value["grammar-unused"]:
-                for entry_name in ["grammar-function"]:
-                    if entry_name in json_value:
-                        raise Exception(f"{key_path} can't have both 'grammar' and '{entry_name}'.")
             json_value["grammar"] = Grammar.from_string(
                 parsing_context, f"{key_path}.{name}", name, json_value["grammar"]
-            )
-
-        if "grammar-unused" in json_value:
-            if "grammar-unused-reason" not in json_value:
-                raise Exception(f"{key_path} must have 'grammar-unused-reason' set when using 'grammar-unused'.")
-
-        if "grammar-unused-reason" in json_value:
-            if "grammar-unused" not in json_value:
-                raise Exception(f"{key_path} must have 'grammar-unused' set when using 'grammar-unused-reason'.")
-
-        if "grammar-function" in json_value:
-            if "grammar-unused" not in json_value:
-                raise Exception(f"{key_path} must have 'grammar-unused' set when using 'grammar-function'.")
-            json_value["grammar"] = Grammar(
-                name,
-                ReferenceTerm(
-                    name[1:-1] + "-override-function",
-                    False,
-                    False,
-                    [],
-                    override_function=json_value["grammar-function"],
-                ),
             )
 
         return SharedGrammarRule(name, **json_value)
@@ -4052,108 +3703,6 @@ class SharedGrammarRules:
         if not self._all:
             self._all = sorted(self.rules, key=lambda rule: rule.name)
         return self._all
-
-
-# Each shared grammar rule has a corresponding `SharedGrammarRuleConsumer` which defines how
-# that rules parsing is exposed and if the parsing function for the rule should be exported in
-# the header for use in other areas of WebCore. Currently, all non-exported rules are 'skipped'
-# here. Note, that does not mean the rule isn't used, as a reference of that rule by a property
-# or another shared rule will still use the grammar, it will just be simplified into the parents
-# grammar with no explicit function being emitted. That leaves only exported rules actually
-# having functions emitted. The current set of kinds of `SharedGrammarRuleConsumer` are:
-#
-#   - `SkipSharedGrammarRuleConsumer`:
-#        Used when the shared property rule is not needed by other parts of WebCore, and therefore
-#        no explicit function needs to be emitted. Used for any shared rule that is not marked
-#        as 'exported`.
-#
-#   - `GeneratedSharedGrammarRuleConsumer`:
-#        Used for all exported rules. These generate a dedicated `consume` function which is exported
-#        in `PropertyParser` for use by other parts of WebCore.
-#
-# `SharedGrammarRuleConsumer` abstract interface:
-#
-#   def generate_export_declaration(self, *, to):
-#   def generate_definition(self, *, to):
-#   var is_exported
-#
-
-
-class SharedGrammarRuleConsumer(object):
-    @property
-    def is_exported(self) -> bool:
-        return False
-
-    @staticmethod
-    def make(shared_grammar_rule):
-        if not shared_grammar_rule.exported:
-            return SkipSharedGrammarRuleConsumer(shared_grammar_rule)
-        return GeneratedSharedGrammarRuleConsumer(shared_grammar_rule)
-
-    def generate_export_declaration(self, *, to):
-        pass
-
-
-class SkipSharedGrammarRuleConsumer(SharedGrammarRuleConsumer):
-    def __init__(self, shared_grammar_rule):
-        self.shared_grammar_rule = shared_grammar_rule
-
-    def __str__(self):
-        return "SkipSharedGrammarRuleConsumer"
-
-    def __repr__(self):
-        return self.__str__()
-
-    @property
-    def is_exported(self):
-        return False
-
-    def generate_export_declaration(self, *, to):
-        pass
-
-    def generate_definition(self, *, to):
-        pass
-
-
-class GeneratedSharedGrammarRuleConsumer(SharedGrammarRuleConsumer):
-    def __init__(self, shared_grammar_rule):
-        self.term_generator = TermGenerator.make(shared_grammar_rule.grammar.root_term)
-        self.requires_state = self.term_generator.requires_state
-        self.signature = GeneratedSharedGrammarRuleConsumer._build_signature(shared_grammar_rule, self.requires_state)
-
-    def __str__(self):
-        return "GeneratedSharedGrammarRuleConsumer"
-
-    def __repr__(self):
-        return self.__str__()
-
-    @staticmethod
-    def _build_parameters(requires_state):
-        parameters = [FunctionParameter("TokenRange &", "range")]
-        if requires_state:
-            parameters += [FunctionParameter("PropertyParserState &", "state")]
-        return parameters
-
-    @staticmethod
-    def _build_signature(shared_grammar_rule, requires_state):
-        return FunctionSignature(
-            result_type="RefPtr<Value>",
-            scope="PropertyParsing",
-            name=f"Consume{shared_grammar_rule.name_for_methods.id_without_prefix}",
-            parameters=GeneratedSharedGrammarRuleConsumer._build_parameters(requires_state),
-        )
-
-    @property
-    def is_exported(self):
-        return True
-
-    def generate_export_declaration(self, *, to: Writer):
-        to.write(f"KRYS_NODISCARD static {self.signature.declaration_string};")
-
-    def generate_definition(self, *, to: Writer):
-        with to.function_block(signature=self.signature.definition_string):
-            self.term_generator.generate_unconditional(to=to, range_string="range", state_string="state")
-        to.newline()
 
 
 # endregion
@@ -4299,9 +3848,9 @@ class PropertyConsumer(object):
         if property.codegen_properties.parser_grammar:
             if property.codegen_properties.parser_grammar.has_only_fast_path_keyword_terms:
                 return FastPathKeywordOnlyPropertyConsumer(property)
-            if isinstance(property.codegen_properties.parser_grammar.root_term, ReferenceTerm):
-                return DirectPropertyConsumer(property)
-            return GeneratedPropertyConsumer(property)
+            raise Exception(
+                f"'{property.id}' takes more than keywords, so it needs a 'parser-function' that gives its typed value."
+            )
 
         raise Exception(
             f"Invalid property definition for '{property.id}'. Style properties must either specify values or a custom parser."
@@ -4352,7 +3901,7 @@ class CustomPropertyConsumer(PropertyConsumer):
         return self.__str__()
 
     def generate_call_string(self, *, range_string, state_string):
-        return f"{self.property.codegen_properties.parser_function}({range_string}, {state_string})"
+        return f"ToValue({self.property.codegen_properties.parser_function}({range_string}, {state_string}))"
 
     def generate_export_declaration(self, *, to):
         pass
@@ -4436,144 +3985,6 @@ class FastPathKeywordOnlyPropertyConsumer(PropertyConsumer):
             with to.function_block(signature=self.signature.definition_string):
                 to.write(f"return {self.generate_call_string(range_string='range', state_string='state')};")
             to.newline()
-
-
-# Property consumer for a property that has a `parser-grammar` that consists of only a single non-simplifiable
-# reference term (e.g. [ <number> ] or [ <color> ])
-class DirectPropertyConsumer(PropertyConsumer):
-    def __init__(self, property: StyleProperty | Descriptor):
-        self.property = property
-
-        assert self.property.codegen_properties.parser_grammar is not None
-        self.term_generator = TermGeneratorReferenceTerm(self.property.codegen_properties.parser_grammar.root_term)
-
-        self.signature = DirectPropertyConsumer._build_signature(self.property, self.term_generator)
-
-    def __str__(self):
-        return f"DirectPropertyConsumer for {self.property}"
-
-    def __repr__(self):
-        return self.__str__()
-
-    @staticmethod
-    def _build_scope(property):
-        if property.codegen_properties.parser_exported:
-            return "PropertyParsing"
-        return None
-
-    @staticmethod
-    def _build_parameters(term_generator):
-        parameters = [FunctionParameter("TokenRange &", "range")]
-        if term_generator.requires_state:
-            parameters += [FunctionParameter("PropertyParserState &", "state")]
-        return parameters
-
-    @staticmethod
-    def _build_signature(property, term_generator):
-        return FunctionSignature(
-            result_type="RefPtr<Value>",
-            scope=DirectPropertyConsumer._build_scope(property),
-            name=f"Consume{property.name_for_parsing_methods}",
-            parameters=DirectPropertyConsumer._build_parameters(term_generator),
-        )
-
-    def generate_call_string(self, *, range_string, state_string):
-        # NOTE: Even in the case that we generate a `Consume` function for the case, we don't
-        # generate a call to it, but rather always generate the consume function for the reference,
-        # which is just as good and works in all cases.
-        return self.term_generator.generate_call_string(range_string=range_string, state_string=state_string)
-
-    # For "direct" and "fast-path keyword only" consumers, we only generate the property specific
-    # definition if the property has been marked as exported.
-
-    @property
-    def is_exported(self):  # type: ignore
-        return self.property.codegen_properties.parser_exported
-
-    def generate_export_declaration(self, *, to: Writer):
-        if self.is_exported:
-            to.write(f"KRYS_NODISCARD static {self.signature.declaration_string};")
-
-    def generate_definition(self, *, to: Writer):
-        if self.is_exported:
-            with to.function_block(signature=self.signature.definition_string):
-                self.term_generator.generate_unconditional(to=to, range_string="range", state_string="state")
-            to.newline()
-
-    @property
-    def keyword_fast_path_generator(self):
-        return None
-
-
-# Default property consumer. Uses `parser-grammar` to generate a `Consume*` function for the property.
-class GeneratedPropertyConsumer(PropertyConsumer):
-    def __init__(self, property):
-        self.property = property
-        self.keyword_fast_path_generator = GeneratedPropertyConsumer._build_keyword_fast_path_generator(property)
-        self.term_generator = TermGenerator.make(
-            property.codegen_properties.parser_grammar.root_term,
-            self.keyword_fast_path_generator,
-        )
-        self.requires_state = self.term_generator.requires_state
-        self.signature = GeneratedPropertyConsumer._build_signature(property, self.requires_state)
-
-    def __str__(self):
-        return f"GeneratedPropertyConsumer for {self.property}"
-
-    def __repr__(self):
-        return self.__str__()
-
-    @staticmethod
-    def _build_scope(property):
-        if property.codegen_properties.parser_exported:
-            return "PropertyParsing"
-        return None
-
-    @staticmethod
-    def _build_parameters(property, requires_state):
-        parameters = [FunctionParameter("TokenRange &", "range")]
-        if requires_state:
-            parameters += [FunctionParameter("PropertyParserState &", "state")]
-        return parameters
-
-    @staticmethod
-    def _build_signature(property, requires_state):
-        return FunctionSignature(
-            result_type="RefPtr<Value>",
-            scope=GeneratedPropertyConsumer._build_scope(property),
-            name=f"Consume{property.name_for_parsing_methods}",
-            parameters=GeneratedPropertyConsumer._build_parameters(property, requires_state),
-        )
-
-    @staticmethod
-    def _build_keyword_fast_path_generator(property):
-        if property.codegen_properties.parser_grammar.has_fast_path_keyword_terms:
-            return KeywordFastPathGenerator(
-                f"IsKeywordValidFor{property.name_for_parsing_methods}",
-                property.codegen_properties.parser_grammar.fast_path_keyword_terms_sorted_by_name,
-            )
-        return None
-
-    def generate_call_string(self, *, range_string, state_string):
-        parameters = [range_string]
-        if self.requires_state:
-            parameters += [state_string]
-        return self.signature.generate_call_string(parameters)
-
-    @property
-    def is_exported(self):
-        return self.property.codegen_properties.parser_exported
-
-    def generate_export_declaration(self, *, to: Writer):
-        if self.is_exported:
-            to.write(f"KRYS_NODISCARD static {self.signature.declaration_string};")
-
-    def generate_definition(self, *, to: Writer):
-        with to.function_block(
-            signature=("KRYS_NODISCARD static " if not self.is_exported else "") + self.signature.definition_string
-        ):
-            self.term_generator.generate_unconditional(to=to, range_string="range", state_string="state")
-        to.newline()
 
 
 # endregion
@@ -7453,31 +6864,16 @@ class GeneratePropertyParsing:
             property: PropertyConsumer.make(property)
             for property in generation_context.properties_and_descriptors.all_properties_and_descriptors
         }
-        self.shared_grammar_rule_consumers = {
-            shared_grammar_rule: SharedGrammarRuleConsumer.make(shared_grammar_rule)
-            for shared_grammar_rule in generation_context.shared_grammar_rules.all
-        }
 
     @property
     def properties_and_descriptors(self):
         return self.generation_context.properties_and_descriptors
 
     @property
-    def shared_grammar_rules(self):
-        return self.generation_context.shared_grammar_rules
-
-    @property
     def all_property_consumers(self):
         return (
             self.property_consumers[property]
             for property in self.properties_and_descriptors.all_properties_and_descriptors
-        )
-
-    @property
-    def all_shared_grammar_rule_consumers(self):
-        return (
-            self.shared_grammar_rule_consumers[shared_grammar_rule]
-            for shared_grammar_rule in self.shared_grammar_rules.all
         )
 
     @property
@@ -7504,7 +6900,7 @@ class GeneratePropertyParsing:
     def all_consumers_grouped_by_kind(self):
         class ConsumerCollection(NamedTuple):
             description: str
-            consumers: list[PropertyConsumer | SharedGrammarRuleConsumer]
+            consumers: list[PropertyConsumer]
 
         return [
             ConsumerCollection(
@@ -7512,7 +6908,7 @@ class GeneratePropertyParsing:
                 parsing_collection.consumers,
             )
             for parsing_collection in self.all_property_parsing_collections
-        ] + [ConsumerCollection(f"shared", list(self.all_shared_grammar_rule_consumers))]
+        ]
 
     def generate(self):
         self._generate_property_parsing_hpp()
@@ -7802,14 +7198,10 @@ class GeneratePropertyParsing:
             if not property_consumer.property.codegen_properties.parser_exported:
                 property_consumer.generate_definition(to=to)
 
-        # Then all the exported consume functions (these will be static members of the PropertyParsing struct).
+        # And finally all the exported consume functions (these will be static members of the PropertyParsing struct).
         for property_consumer in self.all_property_consumers:
             if property_consumer.property.codegen_properties.parser_exported:
                 property_consumer.generate_definition(to=to)
-
-        # And finally all the exported shared grammar rule consumers (these will be static members of the PropertyParsing struct).
-        for shared_grammar_rule_consumer in self.all_shared_grammar_rule_consumers:
-            shared_grammar_rule_consumer.generate_definition(to=to)
 
     def _generate_property_parsing_cpp_parse_longhand_property(self, *, to: Writer, parsing_collection):
         with to.function_block(

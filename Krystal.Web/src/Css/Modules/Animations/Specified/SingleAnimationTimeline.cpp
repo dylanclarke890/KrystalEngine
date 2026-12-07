@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Css/Modules/Animations/Specified/SingleAnimationTimeline.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/SpecifiedDefinitions.hpp"
 
 namespace krys::web::css
 {

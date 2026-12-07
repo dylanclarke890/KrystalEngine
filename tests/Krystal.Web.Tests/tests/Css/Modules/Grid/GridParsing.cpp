@@ -1,6 +1,9 @@
 ﻿#include "Krystal.Web/Css/Modules/Grid/GridParsing.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridAutoFlow.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridNamedAreaMap.hpp"
+#include "Krystal.Web/Css/Modules/Grid/Specified/GridTemplateAreas.hpp"
 
 namespace krys::web::css::parse_property::tests
 {

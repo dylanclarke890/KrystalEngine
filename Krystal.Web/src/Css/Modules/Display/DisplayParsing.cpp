@@ -32,15 +32,15 @@
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> CreateDisplayValue(ValueId keyword) noexcept
+  Maybe<css::specified::Display> CreateDisplayValue(ValueId keyword) noexcept
   {
     using css::specified::Display;
     auto display = KeywordVariantFromId<Display>(keyword);
-    return display ? RefPtr<Value> {TypedValue<Display>::Create(*display)} : nullptr;
+    return display ? Maybe<Display> {*display} : null;
   }
 
   // Keep in sync with the single keyword value fast path of CSSParserFastPaths's parseDisplay.
-  RefPtr<Value> ConsumeDisplay(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::Display> ConsumeDisplay(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <'display'>        = [ <display-outside> || <display-inside> ] | <display-listitem> |
     // <display-internal> | <display-box> | <display-legacy> <display-outside>  = block | inline | run-in
@@ -79,13 +79,13 @@ namespace krys::web::css::parse_property
 
     if (singleKeyword)
     {
-      return AllowsValue(*singleKeyword) ? CreateDisplayValue(*singleKeyword) : nullptr;
+      return AllowsValue(*singleKeyword) ? CreateDisplayValue(*singleKeyword) : null;
     }
 
     // Empty value, stop parsing
     if (tokens.IsAtEnd())
     {
-      return nullptr;
+      return null;
     }
 
     ValueId nextValueId = tokens.Peek().ValueId();
@@ -104,7 +104,7 @@ namespace krys::web::css::parse_property
         {
           if (parsedDisplayOutside)
           {
-            return nullptr;
+            return null;
           }
 
           parsedDisplayOutside = nextValueId;
@@ -124,7 +124,7 @@ namespace krys::web::css::parse_property
         {
           if (parsedDisplayInside)
           {
-            return nullptr;
+            return null;
           }
 
           parsedDisplayInside = nextValueId;
@@ -132,7 +132,7 @@ namespace krys::web::css::parse_property
         }
         default:
         {
-          return nullptr;
+          return null;
         }
       }
 
@@ -206,7 +206,7 @@ namespace krys::web::css::parse_property
     auto shortValue = SelectShortValue();
     if (!AllowsValue(shortValue))
     {
-      return nullptr;
+      return null;
     }
 
     return CreateDisplayValue(shortValue);

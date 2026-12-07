@@ -26,6 +26,12 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+
+namespace krys::web::css::specified
+{
+  struct WillChange;
+}
 
 namespace krys::web::css
 {
@@ -37,6 +43,7 @@ namespace krys::web::css
   {
     // MARK: <'will-change'> consuming
     // https://drafts.csswg.org/css-will-change/#propdef-will-change
-    KRYS_NODISCARD RefPtr<Value> ConsumeWillChange(TokenRange &tokens, PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::WillChange> ConsumeWillChange(TokenRange &tokens,
+                                                                       PropertyParserState &state) noexcept;
   }
 }

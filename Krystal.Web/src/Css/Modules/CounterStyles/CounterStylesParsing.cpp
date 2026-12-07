@@ -126,7 +126,7 @@ namespace krys::web::css::parse_property
       return CounterStyleSymbol {CSSOMStringAtom {ConsumeStringRaw(tokens)}};
     }
     if (auto image =
-          ConsumeImageRaw(tokens, state, {AllowedImageType::UrlFunction, AllowedImageType::GeneratedImage}))
+          ConsumeImage(tokens, state, {AllowedImageType::UrlFunction, AllowedImageType::GeneratedImage}))
     {
       return CounterStyleSymbol {krys::move(*image)};
     }
@@ -156,17 +156,19 @@ namespace krys::web::css::parse_property
     return Pair<Integer, css::specified::CounterStyleSymbol> {krys::move(*integer), krys::move(*symbol)};
   }
 
-  RefPtr<Value> ConsumeCounterStyleSymbol(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::CounterStyleSymbol> ConsumeCounterStyleSymbol(TokenRange &tokens,
+                                                                      PropertyParserState &state) noexcept
   {
     auto symbol = ConsumeCounterStyleSymbolRaw(tokens, state);
     if (!symbol)
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<css::specified::CounterStyleSymbol>::Create(krys::move(*symbol));
+    return krys::move(*symbol);
   }
 
-  RefPtr<Value> ConsumeCounterStyleSymbols(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::CounterStyleSymbols> ConsumeCounterStyleSymbols(TokenRange &tokens,
+                                                                        PropertyParserState &state) noexcept
   {
     css::specified::CounterStyleSymbols symbols;
     while (auto symbol = ConsumeCounterStyleSymbolRaw(tokens, state))
@@ -175,50 +177,53 @@ namespace krys::web::css::parse_property
     }
     if (symbols.Value.empty())
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<css::specified::CounterStyleSymbols>::Create(krys::move(symbols));
+    return krys::move(symbols);
   }
 
-  RefPtr<Value> ConsumeCounterStyleNegative(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::CounterStyleNegative> ConsumeCounterStyleNegative(TokenRange &tokens,
+                                                                          PropertyParserState &state) noexcept
   {
     auto prefix = ConsumeCounterStyleSymbolRaw(tokens, state);
     if (!prefix)
     {
-      return nullptr;
+      return null;
     }
     auto suffix = ConsumeCounterStyleSymbolRaw(tokens, state);
-    return TypedValue<css::specified::CounterStyleNegative>::Create(
-      {.Prefix = krys::move(*prefix), .Suffix = krys::move(suffix)});
+    return css::specified::CounterStyleNegative {.Prefix = krys::move(*prefix), .Suffix = krys::move(suffix)};
   }
 
-  RefPtr<Value> ConsumeCounterStylePad(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::CounterStylePad> ConsumeCounterStylePad(TokenRange &tokens,
+                                                                PropertyParserState &state) noexcept
   {
     auto pad = ConsumeIntegerAndSymbol(tokens, state);
     if (!pad)
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<css::specified::CounterStylePad>::Create(
-      {.MinimumLength = krys::move(pad->first), .Symbol = krys::move(pad->second)});
+    return css::specified::CounterStylePad {.MinimumLength = krys::move(pad->first),
+                                            .Symbol = krys::move(pad->second)};
   }
 
-  RefPtr<Value> ConsumeCounterStyleFallback(TokenRange &tokens, PropertyParserState &) noexcept
+  Maybe<css::specified::CounterStyleFallback> ConsumeCounterStyleFallback(TokenRange &tokens,
+                                                                          PropertyParserState &) noexcept
   {
     auto name = ConsumeCounterStyleName(tokens);
     if (!name)
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<css::specified::CounterStyleFallback>::Create(krys::move(*name));
+    return krys::move(*name);
   }
 
-  RefPtr<Value> ConsumeCounterStyleSpeakAs(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::CounterStyleSpeakAs> ConsumeCounterStyleSpeakAs(TokenRange &tokens,
+                                                                        PropertyParserState &state) noexcept
   {
     using css::specified::CounterStyleSpeakAs;
-    auto create = [](auto value) -> RefPtr<Value>
+    auto create = [](auto value) -> Maybe<CounterStyleSpeakAs>
     {
-      return TypedValue<CounterStyleSpeakAs>::Create(CounterStyleSpeakAs {krys::move(value)});
+      return CounterStyleSpeakAs {krys::move(value)};
     };
 
     if (auto keyword = MetaConsumer<keywords::Auto, keywords::Bullets, keywords::Numbers, keywords::Words,
@@ -227,19 +232,19 @@ namespace krys::web::css::parse_property
       return krys::SwitchOn(*keyword, create);
     }
     auto name = ConsumeCounterStyleName(tokens);
-    return name ? create(krys::move(*name)) : nullptr;
+    return name ? create(krys::move(*name)) : null;
   }
 
-  RefPtr<Value> ConsumeCounterStyleSystem(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::CounterStyleSystemDescriptor>
+    ConsumeCounterStyleSystem(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <'system'> = cyclic | numeric | alphabetic | symbolic | additive | [fixed <integer>?] | [ extends
     // <counter-style-name> ] https://drafts.csswg.org/css-counter-styles-3/#counter-style-system
 
     using css::specified::CounterStyleSystemDescriptor;
-    auto create = [](auto system) -> RefPtr<Value>
+    auto create = [](auto system) -> Maybe<CounterStyleSystemDescriptor>
     {
-      return TypedValue<CounterStyleSystemDescriptor>::Create(
-        CounterStyleSystemDescriptor {krys::move(system)});
+      return CounterStyleSystemDescriptor {krys::move(system)};
     };
 
     if (auto keyword = MetaConsumer<keywords::Cyclic, keywords::Numeric, keywords::Alphabetic,
@@ -273,7 +278,7 @@ namespace krys::web::css::parse_property
       fixed.FirstSymbolValue = MetaConsumer<css::specified::Integer<>>::Consume(tokens, state);
       if (!fixed.FirstSymbolValue)
       {
-        return nullptr;
+        return null;
       }
       return create(krys::move(fixed));
     }
@@ -285,21 +290,22 @@ namespace krys::web::css::parse_property
       auto name = ConsumeCounterStyleName(tokens);
       if (!name)
       {
-        return nullptr;
+        return null;
       }
       return create(css::specified::ExtendsCounterStyleSystem {.Name = krys::move(*name)});
     }
-    return nullptr;
+    return null;
   }
 
-  RefPtr<Value> ConsumeCounterStyleRange(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::CounterStyleRangeDescriptor>
+    ConsumeCounterStyleRange(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <'range'> = [ [ <integer> | infinite ]{2} ]# | auto
     // https://drafts.csswg.org/css-counter-styles-3/#counter-style-range
     using css::specified::CounterStyleRangeDescriptor;
     if (ConsumeIdentRaw<ValueId::Auto>(tokens))
     {
-      return TypedValue<CounterStyleRangeDescriptor>::Create(CounterStyleRangeDescriptor {keywords::Auto {}});
+      return CounterStyleRangeDescriptor {keywords::Auto {}};
     }
 
     using Bound = MetaConsumer<keywords::Infinite, css::specified::Integer<>>;
@@ -309,12 +315,12 @@ namespace krys::web::css::parse_property
       auto lower = Bound::Consume(tokens, state);
       if (!lower)
       {
-        return nullptr;
+        return null;
       }
       auto upper = Bound::Consume(tokens, state);
       if (!upper)
       {
-        return nullptr;
+        return null;
       }
 
       // If the lower bound of any range is higher than the upper bound, the entire descriptor is invalid
@@ -324,19 +330,20 @@ namespace krys::web::css::parse_property
       if (lowerInteger && upperInteger
           && ParsedCounterStyleInteger(*lowerInteger) > ParsedCounterStyleInteger(*upperInteger))
       {
-        return nullptr;
+        return null;
       }
       ranges.Value.push_back({.Lower = krys::move(*lower), .Upper = krys::move(*upper)});
     } while (ConsumeComma(tokens));
 
     if (!tokens.IsAtEnd())
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<CounterStyleRangeDescriptor>::Create(CounterStyleRangeDescriptor {krys::move(ranges)});
+    return CounterStyleRangeDescriptor {krys::move(ranges)};
   }
 
-  RefPtr<Value> ConsumeCounterStyleAdditiveSymbols(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::AdditiveSymbols>
+    ConsumeCounterStyleAdditiveSymbols(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <'additive-symbols'> = [ <integer [0,∞]> && <symbol> ]#
     // https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-additive-symbols
@@ -347,14 +354,14 @@ namespace krys::web::css::parse_property
       auto additiveSymbol = ConsumeIntegerAndSymbol(tokens, state);
       if (!additiveSymbol)
       {
-        return nullptr;
+        return null;
       }
 
       // Additive tuples must be specified in order of strictly descending weight.
       auto weightValue = ParsedCounterStyleInteger(additiveSymbol->first);
       if (lastWeight && !(weightValue < lastWeight))
       {
-        return nullptr;
+        return null;
       }
       lastWeight = weightValue;
 
@@ -364,9 +371,8 @@ namespace krys::web::css::parse_property
 
     if (!tokens.IsAtEnd())
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<css::specified::AdditiveSymbols>::Create(
-      css::specified::AdditiveSymbols {krys::move(symbols)});
+    return css::specified::AdditiveSymbols {krys::move(symbols)};
   }
 }

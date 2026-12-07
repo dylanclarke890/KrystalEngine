@@ -8,27 +8,29 @@
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumePrimitiveLength(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::PrimitiveLength<>> ConsumePrimitiveLength(TokenRange &tokens,
+                                                                  PropertyParserState &state) noexcept
   {
     using Specified = css::specified::PrimitiveLength<>;
-    auto value = MetaConsumer<Specified>::Consume(
-      tokens, state, {}, {.UnitlessZeroLength = AllowUnitlessZero(true)}, [](auto value) -> RefPtr<Value>
-      { return TypedValue<Specified>::Create(Specified {krys::move(value)}); });
-    return value ? *value : nullptr;
+    auto value =
+      MetaConsumer<Specified>::Consume(tokens, state, {}, {.UnitlessZeroLength = AllowUnitlessZero(true)},
+                                       [](auto value) -> Specified { return Specified {krys::move(value)}; });
+    return value;
   }
 
   template <typename K>
-  RefPtr<Value> ConsumePrimitiveLengthOrKeyword(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::PrimitiveLengthOrKeyword<NonNegative, K>>
+    ConsumePrimitiveLengthOrKeyword(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using Specified = css::specified::PrimitiveLengthOrKeyword<NonNegative, K>;
     auto value = MetaConsumer<K, css::specified::Length<NonNegative>>::Consume(
-      tokens, state, {}, {.UnitlessZeroLength = AllowUnitlessZero(true)}, [](auto value) -> RefPtr<Value>
-      { return TypedValue<Specified>::Create(Specified {krys::move(value)}); });
-    return value ? *value : nullptr;
+      tokens, state, {}, {.UnitlessZeroLength = AllowUnitlessZero(true)},
+      [](auto value) -> Specified { return Specified {krys::move(value)}; });
+    return value;
   }
 
-  template RefPtr<Value> ConsumePrimitiveLengthOrKeyword<keywords::Auto>(TokenRange &,
-                                                                         PropertyParserState &) noexcept;
-  template RefPtr<Value> ConsumePrimitiveLengthOrKeyword<keywords::None>(TokenRange &,
-                                                                         PropertyParserState &) noexcept;
+  template Maybe<css::specified::PrimitiveLengthOrKeyword<NonNegative, keywords::Auto>>
+    ConsumePrimitiveLengthOrKeyword<keywords::Auto>(TokenRange &, PropertyParserState &) noexcept;
+  template Maybe<css::specified::PrimitiveLengthOrKeyword<NonNegative, keywords::None>>
+    ConsumePrimitiveLengthOrKeyword<keywords::None>(TokenRange &, PropertyParserState &) noexcept;
 }

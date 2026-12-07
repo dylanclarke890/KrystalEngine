@@ -49,8 +49,8 @@ namespace krys::web::css::parse_property
   // <referrer-policy-modifier> = referrer-policy( no-referrer | no-referrer-when-downgrade | same-origin |
   // origin | strict-origin | origin-when-cross-origin | strict-origin-when-cross-origin | unsafe-url)
 
-  Maybe<css::specified::Url> ConsumeUrlRaw(TokenRange &tokens, PropertyParserState &state,
-                                           AllowedUrlModifiers allowedUrlModifiers) noexcept
+  Maybe<css::specified::Url> ConsumeUrl(TokenRange &tokens, PropertyParserState &state,
+                                        AllowedUrlModifiers allowedUrlModifiers) noexcept
   {
     auto &token = tokens.Peek();
     if (token.Type() == TokenType::Url)
@@ -193,16 +193,5 @@ namespace krys::web::css::parse_property
     }
 
     return {};
-  }
-
-  RefPtr<Value> ConsumeUrl(TokenRange &tokens, PropertyParserState &state,
-                           AllowedUrlModifiers allowedUrlModifiers) noexcept
-  {
-    if (auto rawUrl = ConsumeUrlRaw(tokens, state, allowedUrlModifiers))
-    {
-      return TypedValue<css::specified::Url>::Create(krys::move(*rawUrl));
-    }
-
-    return nullptr;
   }
 }

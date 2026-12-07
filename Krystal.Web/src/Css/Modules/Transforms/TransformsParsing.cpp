@@ -42,7 +42,7 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/Position.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveLength.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Position.hpp"
@@ -193,62 +193,49 @@ namespace krys::web::css::parse_property
       (void)(tryFunction(std::type_identity<TFunctions> {}) || ...);
       return result;
     }
-
-    KRYS_NODISCARD Maybe<css::specified::TransformFunction>
-      ConsumeTransformFunctionRaw(TokenRange &tokens, PropertyParserState &state) noexcept
-    {
-      if (tokens.Peek().Type() != TokenType::Function)
-      {
-        return null;
-      }
-      auto name = tokens.Peek().FunctionId();
-      auto rangeCopy = tokens;
-      auto args = ConsumeFunction(rangeCopy);
-      auto function = ConsumeTransformFunctionNamed(name, args, state,
-                                                    std::type_identity<css::specified::TransformFunction> {});
-      if (!function || !args.IsAtEnd())
-      {
-        return null;
-      }
-      // A second argument of 0 is the same as none.
-      if (auto *translate = std::get_if<css::specified::TranslateFunction>(&*function))
-      {
-        auto &y = std::get<1>(translate->Parameters.Value);
-        if (y && y->IsKnownZero())
-        {
-          y = null;
-        }
-      }
-      tokens = rangeCopy;
-      return function;
-    }
-
-    KRYS_NODISCARD Maybe<css::specified::TransformList>
-      ConsumeTransformListRaw(TokenRange &tokens, PropertyParserState &state) noexcept
-    {
-      css::specified::TransformList list;
-      while (auto function = ConsumeTransformFunctionRaw(tokens, state))
-      {
-        list.Value.push_back(krys::move(*function));
-      }
-      return list.empty() ? null : Maybe<css::specified::TransformList> {krys::move(list)};
-    }
   }
 
-  RefPtr<Value> ConsumeTransformFunction(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::TransformFunction> ConsumeTransformFunction(TokenRange &tokens,
+                                                                    PropertyParserState &state) noexcept
   {
-    auto function = ConsumeTransformFunctionRaw(tokens, state);
-    return function ? TypedValue<css::specified::TransformFunction>::Create(krys::move(*function))
-                    : RefPtr<Value> {};
+    if (tokens.Peek().Type() != TokenType::Function)
+    {
+      return null;
+    }
+    auto name = tokens.Peek().FunctionId();
+    auto rangeCopy = tokens;
+    auto args = ConsumeFunction(rangeCopy);
+    auto function = ConsumeTransformFunctionNamed(name, args, state,
+                                                  std::type_identity<css::specified::TransformFunction> {});
+    if (!function || !args.IsAtEnd())
+    {
+      return null;
+    }
+    // A second argument of 0 is the same as none.
+    if (auto *translate = std::get_if<css::specified::TranslateFunction>(&*function))
+    {
+      auto &y = std::get<1>(translate->Parameters.Value);
+      if (y && y->IsKnownZero())
+      {
+        y = null;
+      }
+    }
+    tokens = rangeCopy;
+    return function;
   }
 
-  RefPtr<Value> ConsumeTransformList(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::TransformList> ConsumeTransformList(TokenRange &tokens,
+                                                            PropertyParserState &state) noexcept
   {
-    auto list = ConsumeTransformListRaw(tokens, state);
-    return list ? TypedValue<css::specified::TransformList>::Create(krys::move(*list)) : RefPtr<Value> {};
+    css::specified::TransformList list;
+    while (auto function = ConsumeTransformFunction(tokens, state))
+    {
+      list.Value.push_back(krys::move(*function));
+    }
+    return list.empty() ? null : Maybe<css::specified::TransformList> {krys::move(list)};
   }
 
-  RefPtr<Value> ConsumeTransform(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::Transform> ConsumeTransform(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // none | <transform-list>
     // https://drafts.csswg.org/css-transforms-1/#propdef-transform
@@ -256,21 +243,21 @@ namespace krys::web::css::parse_property
     using css::specified::Transform;
     if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return TypedValue<Transform>::Create(Transform {keywords::None {}});
+      return Transform {keywords::None {}};
     }
-    auto list = ConsumeTransformListRaw(tokens, state);
-    return list ? TypedValue<Transform>::Create(Transform {krys::move(*list)}) : RefPtr<Value> {};
+    auto list = ConsumeTransformList(tokens, state);
+    return list ? Maybe<Transform> {Transform {krys::move(*list)}} : null;
   }
 
-  RefPtr<Value> ConsumeTranslate(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::Translate> ConsumeTranslate(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // https://drafts.csswg.org/css-transforms-2/#propdef-translate
     // none | <length-percentage> [ <length-percentage> <length>? ]?
 
     using css::specified::Translate;
-    auto create = [](Translate value) -> RefPtr<Value>
+    auto create = [](Translate value) -> Maybe<Translate>
     {
-      return TypedValue<Translate>::Create(krys::move(value));
+      return krys::move(value);
     };
     if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
@@ -286,7 +273,7 @@ namespace krys::web::css::parse_property
     auto x = MetaConsumer<LengthPercentage>::Consume(tokens, state);
     if (!x)
     {
-      return nullptr;
+      return null;
     }
     if (tokens.IsAtEnd())
     {
@@ -296,7 +283,7 @@ namespace krys::web::css::parse_property
     auto y = MetaConsumer<LengthPercentage>::Consume(tokens, state);
     if (!y)
     {
-      return nullptr;
+      return null;
     }
     // A zero z is left out, then a zero y, except for 0%, which the specification keeps.
     auto yRaw = y->GetRaw();
@@ -306,7 +293,7 @@ namespace krys::web::css::parse_property
       auto z = MetaConsumer<css::specified::Length<>>::Consume(tokens, state);
       if (!z)
       {
-        return nullptr;
+        return null;
       }
       if (!z->IsKnownZero())
       {
@@ -321,15 +308,15 @@ namespace krys::web::css::parse_property
     return create(SpaceSeparatedTuple<LengthPercentage, LengthPercentage> {krys::move(*x), krys::move(*y)});
   }
 
-  RefPtr<Value> ConsumeRotate(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::Rotate> ConsumeRotate(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // https://drafts.csswg.org/css-transforms-2/#propdef-rotate
     // none | <angle> | [ x | y | z | <number>{3} ] && <angle>
 
     using css::specified::Rotate;
-    auto create = [](Rotate value) -> RefPtr<Value>
+    auto create = [](Rotate value) -> Maybe<Rotate>
     {
-      return TypedValue<Rotate>::Create(krys::move(value));
+      return krys::move(value);
     };
     if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
@@ -371,16 +358,16 @@ namespace krys::web::css::parse_property
 
     if (!consumeAxis())
     {
-      return nullptr;
+      return null;
     }
     auto angle = MetaConsumer<Angle>::Consume(tokens, state);
     if (!angle)
     {
-      return nullptr;
+      return null;
     }
     if (!axis && vector.empty() && !tokens.IsAtEnd() && !consumeAxis())
     {
-      return nullptr;
+      return null;
     }
 
     // An axis vector along one axis is the same as its keyword, and one along z is the same as no axis.
@@ -422,15 +409,15 @@ namespace krys::web::css::parse_property
     return create(krys::move(*angle));
   }
 
-  RefPtr<Value> ConsumeScale(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::Scale> ConsumeScale(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // https://drafts.csswg.org/css-transforms-2/#propdef-scale
     // none | [ <number> | <percentage> ]{1,3}
 
     using css::specified::Scale;
-    auto create = [](Scale value) -> RefPtr<Value>
+    auto create = [](Scale value) -> Maybe<Scale>
     {
-      return TypedValue<Scale>::Create(krys::move(value));
+      return krys::move(value);
     };
     if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
@@ -447,7 +434,7 @@ namespace krys::web::css::parse_property
     auto x = ConsumeTransformArgument<ScaleFactor>(tokens, state);
     if (!x)
     {
-      return nullptr;
+      return null;
     }
     if (tokens.IsAtEnd())
     {
@@ -457,7 +444,7 @@ namespace krys::web::css::parse_property
     auto y = ConsumeTransformArgument<ScaleFactor>(tokens, state);
     if (!y)
     {
-      return nullptr;
+      return null;
     }
     auto knownNumber = [](const ScaleFactor &factor)
     {
@@ -475,7 +462,7 @@ namespace krys::web::css::parse_property
       auto z = ConsumeTransformArgument<ScaleFactor>(tokens, state);
       if (!z)
       {
-        return nullptr;
+        return null;
       }
       if (knownNumber(*z) != 1.0)
       {
@@ -502,7 +489,7 @@ namespace krys::web::css::parse_property
     range.DiscardWhitespace();
 
     auto state = PropertyParserState {.Context = context};
-    auto parsedValue = ConsumeTransform(range, state);
+    auto parsedValue = ToValue(ConsumeTransform(range, state));
     if (!parsedValue)
     {
       return null;
@@ -535,7 +522,7 @@ namespace krys::web::css::parse_property
       tokens.DiscardWhitespace();
 
       bool atEnd = tokens.IsAtEnd();
-      auto resultZ = ConsumePrimitiveLength(tokens, state);
+      auto resultZ = ToValue(ConsumePrimitiveLength(tokens, state));
       if ((!resultZ && !atEnd) || !tokens.IsAtEnd())
       {
         return false;

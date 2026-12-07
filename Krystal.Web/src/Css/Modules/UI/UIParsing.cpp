@@ -35,7 +35,7 @@
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumeCursor(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::Cursor> ConsumeCursor(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <cursor> = [ [ <url> | <url-set> ] [<x> <y>]? ]#? [ auto | default | none | context-menu | help |
     // pointer | progress | wait | cell | crosshair | text | vertical-text | alias | copy | move | no-drop |
@@ -46,7 +46,7 @@ namespace krys::web::css::parse_property
     using css::specified::Cursor;
     CommaSeparatedList<css::specified::CursorImage> images;
     while (auto image =
-             ConsumeImageRaw(tokens, state, {AllowedImageType::UrlFunction, AllowedImageType::ImageSet}))
+             ConsumeImage(tokens, state, {AllowedImageType::UrlFunction, AllowedImageType::ImageSet}))
     {
       Maybe<SpaceSeparatedPair<css::specified::Number<>>> hotSpot;
       if (auto x = MetaConsumer<css::specified::Number<>>::Consume(tokens, state))
@@ -54,7 +54,7 @@ namespace krys::web::css::parse_property
         auto y = MetaConsumer<css::specified::Number<>>::Consume(tokens, state);
         if (!y)
         {
-          return nullptr;
+          return null;
         }
 
         hotSpot = SpaceSeparatedPair<css::specified::Number<>> {krys::move(*x), krys::move(*y)};
@@ -64,7 +64,7 @@ namespace krys::web::css::parse_property
         css::specified::CursorImage {.Source = krys::move(*image), .HotSpot = krys::move(hotSpot)});
       if (!ConsumeComma(tokens))
       {
-        return nullptr;
+        return null;
       }
     }
 
@@ -73,7 +73,7 @@ namespace krys::web::css::parse_property
     {
       if (state.Context.Mode != ParserMode::HTMLQuirks) // Non-standard behavior
       {
-        return nullptr;
+        return null;
       }
 
       id = ValueId::Pointer;
@@ -82,11 +82,11 @@ namespace krys::web::css::parse_property
              || !((id >= ValueId::Auto && id <= ValueId::ZoomOut) || id == ValueId::Copy
                   || id == ValueId::None))
     {
-      return nullptr;
+      return null;
     }
 
     tokens.Discard();
     tokens.DiscardWhitespace();
-    return TypedValue<Cursor>::Create(Cursor {.Images = krys::move(images), .Predefined = {id}});
+    return Cursor {.Images = krys::move(images), .Predefined = {id}};
   }
 }

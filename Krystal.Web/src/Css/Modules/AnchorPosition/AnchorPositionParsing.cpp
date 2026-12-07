@@ -416,7 +416,7 @@ namespace krys::web::css::parse_property
                                                  .Second = css::specified::PositionAreaKeyword {dimension2}};
   }
 
-  RefPtr<Value> ConsumePositionArea(TokenRange &tokens, PropertyParserState &) noexcept
+  Maybe<css::specified::PositionArea> ConsumePositionArea(TokenRange &tokens, PropertyParserState &) noexcept
   {
     // <'position-area'> = none | <position-area>
     // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-area
@@ -424,14 +424,14 @@ namespace krys::web::css::parse_property
     auto maybeDim1 = ConsumeIdentRaw(tokens);
     if (!maybeDim1)
     {
-      return nullptr;
+      return null;
     }
 
     using css::specified::PositionArea;
     auto dim1 = *maybeDim1;
     if (dim1 == ValueId::None)
     {
-      return TypedValue<PositionArea>::Create(PositionArea {keywords::None {}});
+      return PositionArea {keywords::None {}};
     }
 
     auto maybeDim2 = ConsumeIdentRaw(tokens);
@@ -439,19 +439,18 @@ namespace krys::web::css::parse_property
     {
       if (!GetKeywordType(dim1))
       {
-        return nullptr;
+        return null;
       }
 
-      return TypedValue<PositionArea>::Create(
-        PositionArea {css::specified::PositionAreaKeywords {.First = {dim1}}});
+      return PositionArea {css::specified::PositionAreaKeywords {.First = {dim1}}};
     }
 
     auto area = MinimalPositionAreaKeywords(dim1, *maybeDim2, ValueType::Specified);
     if (!area)
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<PositionArea>::Create(PositionArea {krys::move(*area)});
+    return PositionArea {krys::move(*area)};
   }
 
   bool ConsumePositionTryShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
@@ -470,13 +469,12 @@ namespace krys::web::css::parse_property
     return tokens.IsAtEnd();
   }
 
-  RefPtr<Value> ConsumeNameScope(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::NameScope> ConsumeNameScope(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using css::specified::NameScope;
     if (auto keyword = MetaConsumer<keywords::None, keywords::All>::Consume(tokens, state))
     {
-      return krys::SwitchOn(*keyword, [](auto keyword) -> RefPtr<Value>
-                            { return TypedValue<NameScope>::Create(NameScope {keyword}); });
+      return krys::SwitchOn(*keyword, [](auto keyword) -> Maybe<NameScope> { return NameScope {keyword}; });
     }
 
     CommaSeparatedList<CustomIdentifier> names;
@@ -485,19 +483,19 @@ namespace krys::web::css::parse_property
       auto name = ConsumeDashedIdentRaw(tokens);
       if (!name)
       {
-        return nullptr;
+        return null;
       }
       names.Value.push_back(CustomIdentifier {CSSOMStringAtom {*name}});
     } while (ConsumeComma(tokens));
-    return TypedValue<NameScope>::Create(NameScope {krys::move(names)});
+    return NameScope {krys::move(names)};
   }
 
-  RefPtr<Value> ConsumeAnchorName(TokenRange &tokens, PropertyParserState &) noexcept
+  Maybe<css::specified::AnchorNames> ConsumeAnchorName(TokenRange &tokens, PropertyParserState &) noexcept
   {
     using css::specified::AnchorNames;
     if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return TypedValue<AnchorNames>::Create(AnchorNames {keywords::None {}});
+      return AnchorNames {keywords::None {}};
     }
 
     CommaSeparatedList<CustomIdentifier> names;
@@ -506,44 +504,46 @@ namespace krys::web::css::parse_property
       auto name = ConsumeDashedIdentRaw(tokens);
       if (!name)
       {
-        return nullptr;
+        return null;
       }
       names.Value.push_back(CustomIdentifier {CSSOMStringAtom {*name}});
     } while (ConsumeComma(tokens));
-    return TypedValue<AnchorNames>::Create(AnchorNames {krys::move(names)});
+    return AnchorNames {krys::move(names)};
   }
 
-  RefPtr<Value> ConsumePositionAnchor(TokenRange &tokens, PropertyParserState &) noexcept
+  Maybe<css::specified::PositionAnchor> ConsumePositionAnchor(TokenRange &tokens,
+                                                              PropertyParserState &) noexcept
   {
     using css::specified::PositionAnchor;
     if (ConsumeIdentRaw<ValueId::Auto>(tokens))
     {
-      return TypedValue<PositionAnchor>::Create(PositionAnchor {keywords::Auto {}});
+      return PositionAnchor {keywords::Auto {}};
     }
     if (auto name = ConsumeDashedIdentRaw(tokens))
     {
-      return TypedValue<PositionAnchor>::Create(PositionAnchor {CustomIdentifier {CSSOMStringAtom {*name}}});
+      return PositionAnchor {CustomIdentifier {CSSOMStringAtom {*name}}};
     }
-    return nullptr;
+    return null;
   }
 }
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumePositionVisibility(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::PositionVisibility> ConsumePositionVisibility(TokenRange &tokens,
+                                                                      PropertyParserState &state) noexcept
   {
     using css::specified::PositionVisibility;
     if (ConsumeIdentRaw<ValueId::Always>(tokens))
     {
-      return TypedValue<PositionVisibility>::Create(PositionVisibility {keywords::Always {}});
+      return PositionVisibility {keywords::Always {}};
     }
 
     css::specified::PositionVisibilityKeywords combination;
     if (!ConsumeAnyOrder(tokens, state, combination.AnchorsValid, combination.AnchorsVisible,
                          combination.NoOverflow))
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<PositionVisibility>::Create(PositionVisibility {krys::move(combination)});
+    return PositionVisibility {krys::move(combination)};
   }
 }

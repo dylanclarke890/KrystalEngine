@@ -27,6 +27,12 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+
+namespace krys::web::css::specified
+{
+  struct ScrollbarGutter;
+}
 
 namespace krys::web::css
 {
@@ -53,7 +59,7 @@ namespace krys::web::css
 
     // <'scrollbar-gutter'> = auto | stable && both-edges?
     // https://drafts.csswg.org/css-overflow-3/#propdef-scrollbar-gutter
-    KRYS_NODISCARD RefPtr<Value> ConsumeScrollbarGutter(TokenRange &tokens,
-                                                        PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::ScrollbarGutter>
+      ConsumeScrollbarGutter(TokenRange &tokens, PropertyParserState &state) noexcept;
   }
 }

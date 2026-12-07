@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/Modules/Fonts/Specified/FontFaceSources.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Markup.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/WebFonts/WebFontData.hpp"
 #include "Krystal.Web/Loader/Cache/CachedFont.hpp"

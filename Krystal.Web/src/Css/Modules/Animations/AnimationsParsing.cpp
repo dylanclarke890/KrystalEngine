@@ -32,6 +32,7 @@
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Modules/Easing/EasingParsing.hpp"
+#include "Krystal.Web/Css/Modules/Easing/Specified/EasingFunction.hpp"
 #include "Krystal.Web/Css/Modules/ScrollAnimations/ScrollAnimationsParsing.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
@@ -44,8 +45,8 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/Specified.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/TimeDefinitions.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumbers.hpp"
@@ -182,12 +183,13 @@ namespace krys::web::css::parse_property
     return result;
   }
 
-  RefPtr<Value> ConsumeSingleAnimationName(TokenRange &tokens, PropertyParserState &) noexcept
+  Maybe<css::specified::SingleAnimationName> ConsumeSingleAnimationName(TokenRange &tokens,
+                                                                        PropertyParserState &) noexcept
   {
     using css::specified::SingleAnimationName;
     if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return TypedValue<SingleAnimationName>::Create(SingleAnimationName {keywords::None {}});
+      return SingleAnimationName {keywords::None {}};
     }
 
     if (tokens.Peek().Type() == TokenType::String)
@@ -200,18 +202,16 @@ namespace krys::web::css::parse_property
       auto valueId = ValueIdFromName(token.IdentCodePoints());
       if (IsValidCustomIdentifier(valueId) && valueId != ValueId::None)
       {
-        return TypedValue<SingleAnimationName>::Create(
-          SingleAnimationName {CustomIdentifier {krys::move(name)}});
+        return SingleAnimationName {CustomIdentifier {krys::move(name)}};
       }
-      return TypedValue<SingleAnimationName>::Create(SingleAnimationName {krys::move(name)});
+      return SingleAnimationName {krys::move(name)};
     }
 
     if (auto name = ConsumeCustomIdentRaw(tokens))
     {
-      return TypedValue<SingleAnimationName>::Create(
-        SingleAnimationName {CustomIdentifier {CSSOMStringAtom {*name}}});
+      return SingleAnimationName {CustomIdentifier {CSSOMStringAtom {*name}}};
     }
-    return nullptr;
+    return null;
   }
 
   bool ConsumeAnimationShorthand(TokenRange &tokens, PropertyParserState &state,
@@ -223,35 +223,35 @@ namespace krys::web::css::parse_property
       {
         case PropertyId::AnimationDelay:
         {
-          return ConsumeTypedValue<css::specified::Time<>>(tokens, state);
+          return ToValue(ConsumeSpecified<css::specified::Time<>>(tokens, state));
         }
         case PropertyId::AnimationDirection:
         {
-          return ConsumeTypedValue<css::specified::SingleAnimationDirection>(tokens, state);
+          return ToValue(ConsumeSpecified<css::specified::SingleAnimationDirection>(tokens, state));
         }
         case PropertyId::AnimationDuration:
         {
-          return ConsumeTypedValue<css::specified::SingleAnimationDuration>(tokens, state);
+          return ToValue(ConsumeSpecified<css::specified::SingleAnimationDuration>(tokens, state));
         }
         case PropertyId::AnimationFillMode:
         {
-          return ConsumeTypedValue<css::specified::SingleAnimationFillMode>(tokens, state);
+          return ToValue(ConsumeSpecified<css::specified::SingleAnimationFillMode>(tokens, state));
         }
         case PropertyId::AnimationIterationCount:
         {
-          return ConsumeTypedValue<css::specified::SingleAnimationIterationCount>(tokens, state);
+          return ToValue(ConsumeSpecified<css::specified::SingleAnimationIterationCount>(tokens, state));
         }
         case PropertyId::AnimationName:
         {
-          return ConsumeSingleAnimationName(tokens, state);
+          return ToValue(ConsumeSingleAnimationName(tokens, state));
         }
         case PropertyId::AnimationPlayState:
         {
-          return ConsumeTypedValue<css::specified::SingleAnimationPlayState>(tokens, state);
+          return ToValue(ConsumeSpecified<css::specified::SingleAnimationPlayState>(tokens, state));
         }
         case PropertyId::AnimationComposition:
         {
-          return ConsumeTypedValue<css::specified::SingleAnimationComposition>(tokens, state);
+          return ToValue(ConsumeSpecified<css::specified::SingleAnimationComposition>(tokens, state));
         }
         case PropertyId::AnimationTimeline:
         case PropertyId::AnimationRangeStart:
@@ -261,11 +261,11 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::AnimationTimingFunction:
         {
-          return ConsumeEasingFunction(tokens, state);
+          return ToValue(ConsumeEasingFunction(tokens, state));
         }
         case PropertyId::TransitionBehavior:
         {
-          return ConsumeTypedValue<css::specified::TransitionBehavior>(tokens, state);
+          return ToValue(ConsumeSpecified<css::specified::TransitionBehavior>(tokens, state));
         }
         default:
         {

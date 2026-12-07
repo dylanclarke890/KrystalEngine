@@ -2,6 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/SizingParsing.hpp"
+#include "Krystal.Web/Css/Modules/Sizing/Specified/AspectRatio.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Ratio.hpp"
 
 namespace krys::web::css::parse_property::tests

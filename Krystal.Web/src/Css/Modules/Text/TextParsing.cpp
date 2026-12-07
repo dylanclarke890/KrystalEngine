@@ -35,7 +35,7 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
@@ -179,61 +179,64 @@ namespace krys::web::css::parse_property
     return true;
   }
 
-  RefPtr<Value> ConsumeTextTransform(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::TextTransform> ConsumeTextTransform(TokenRange &tokens,
+                                                            PropertyParserState &state) noexcept
   {
     using css::specified::TextTransform;
     if (auto keyword = MetaConsumer<keywords::None, keywords::MathAuto>::Consume(tokens, state))
     {
-      return krys::SwitchOn(*keyword, [](auto keyword) -> RefPtr<Value>
-                            { return TypedValue<TextTransform>::Create(TextTransform {keyword}); });
+      return krys::SwitchOn(*keyword,
+                            [](auto keyword) -> Maybe<TextTransform> { return TextTransform {keyword}; });
     }
 
     css::specified::TextTransformKeywords combination;
     if (!ConsumeAnyOrder(tokens, state, combination.Case, combination.FullWidth, combination.FullSizeKana))
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<TextTransform>::Create(TextTransform {krys::move(combination)});
+    return TextTransform {krys::move(combination)};
   }
 
-  RefPtr<Value> ConsumeHangingPunctuation(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::HangingPunctuation> ConsumeHangingPunctuation(TokenRange &tokens,
+                                                                      PropertyParserState &state) noexcept
   {
     using css::specified::HangingPunctuation;
     if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return TypedValue<HangingPunctuation>::Create(HangingPunctuation {keywords::None {}});
+      return HangingPunctuation {keywords::None {}};
     }
 
     css::specified::HangingPunctuationKeywords combination;
     if (!ConsumeAnyOrder(tokens, state, combination.First, combination.End, combination.Last))
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<HangingPunctuation>::Create(HangingPunctuation {krys::move(combination)});
+    return HangingPunctuation {krys::move(combination)};
   }
 
-  RefPtr<Value> ConsumeTextAutospace(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::TextAutospace> ConsumeTextAutospace(TokenRange &tokens,
+                                                            PropertyParserState &state) noexcept
   {
     using css::specified::TextAutospace;
     if (auto keyword =
           MetaConsumer<keywords::Normal, keywords::Auto, keywords::NoAutospace>::Consume(tokens, state))
     {
-      return krys::SwitchOn(*keyword, [](auto keyword) -> RefPtr<Value>
-                            { return TypedValue<TextAutospace>::Create(TextAutospace {keyword}); });
+      return krys::SwitchOn(*keyword,
+                            [](auto keyword) -> Maybe<TextAutospace> { return TextAutospace {keyword}; });
     }
 
     css::specified::TextAutospaceKeywords combination;
     if (!ConsumeAnyOrder(tokens, state, combination.IdeographAlpha, combination.IdeographNumeric))
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<TextAutospace>::Create(TextAutospace {krys::move(combination)});
+    return TextAutospace {krys::move(combination)};
   }
 }
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumeTextIndent(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::TextIndent> ConsumeTextIndent(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using css::specified::TextIndent;
     using css::specified::TextIndentLength;
@@ -266,17 +269,17 @@ namespace krys::web::css::parse_property
 
     if (!length)
     {
-      return nullptr;
+      return null;
     }
     if (!hanging && !eachLine)
     {
-      return TypedValue<TextIndent>::Create(TextIndent {krys::move(*length)});
+      return TextIndent {krys::move(*length)};
     }
-    return TypedValue<TextIndent>::Create(
-      TextIndent {SpaceSeparatedTuple {krys::move(*length), hanging, eachLine}});
+    return TextIndent {SpaceSeparatedTuple {krys::move(*length), hanging, eachLine}};
   }
 
-  RefPtr<Value> ConsumeHyphenateLimitChars(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::HyphenateLimitChars> ConsumeHyphenateLimitChars(TokenRange &tokens,
+                                                                        PropertyParserState &state) noexcept
   {
     using css::specified::HyphenateLimitChars;
     using Edge = css::specified::HyphenateLimitEdge;
@@ -290,20 +293,19 @@ namespace krys::web::css::parse_property
     auto word = consumeEdge();
     if (!word)
     {
-      return nullptr;
+      return null;
     }
     auto before = consumeEdge();
     if (!before)
     {
-      return TypedValue<HyphenateLimitChars>::Create(HyphenateLimitChars {krys::move(*word)});
+      return HyphenateLimitChars {krys::move(*word)};
     }
     auto after = consumeEdge();
     if (!after)
     {
-      return TypedValue<HyphenateLimitChars>::Create(
-        HyphenateLimitChars {SpaceSeparatedTuple {krys::move(*word), krys::move(*before)}});
+      return HyphenateLimitChars {SpaceSeparatedTuple {krys::move(*word), krys::move(*before)}};
     }
-    return TypedValue<HyphenateLimitChars>::Create(
-      HyphenateLimitChars {SpaceSeparatedTuple {krys::move(*word), krys::move(*before), krys::move(*after)}});
+    return HyphenateLimitChars {
+      SpaceSeparatedTuple {krys::move(*word), krys::move(*before), krys::move(*after)}};
   }
 }

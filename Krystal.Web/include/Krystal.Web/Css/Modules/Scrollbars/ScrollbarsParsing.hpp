@@ -26,6 +26,12 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+
+namespace krys::web::css::specified
+{
+  struct ScrollbarColor;
+}
 
 namespace krys::web::css
 {
@@ -37,7 +43,7 @@ namespace krys::web::css
   {
     // MARK: <'scrollbar-color'> consuming
     // https://drafts.csswg.org/css-scrollbars/#propdef-scrollbar-color
-    KRYS_NODISCARD RefPtr<Value> ConsumeScrollbarColor(TokenRange &tokens,
-                                                       PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::ScrollbarColor>
+      ConsumeScrollbarColor(TokenRange &tokens, PropertyParserState &state) noexcept;
   }
 }

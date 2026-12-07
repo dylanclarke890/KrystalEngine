@@ -31,6 +31,11 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Modules/Shapes/Specified/BasicShape.hpp"
 
+namespace krys::web::css::specified
+{
+  struct ShapeOutside;
+}
+
 namespace krys::web::css
 {
   struct PropertyParserState;
@@ -62,6 +67,7 @@ namespace krys::web::css
 
     // <'shape-outside'> = none | [ <basic-shape> || <shape-box> ] | <image>
     // https://drafts.csswg.org/css-shapes/#propdef-shape-outside
-    KRYS_NODISCARD RefPtr<Value> ConsumeShapeOutside(TokenRange &tokens, PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::ShapeOutside>
+      ConsumeShapeOutside(TokenRange &tokens, PropertyParserState &state) noexcept;
   }
 }

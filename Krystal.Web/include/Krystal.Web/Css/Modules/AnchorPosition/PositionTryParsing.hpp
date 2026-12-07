@@ -25,6 +25,12 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+
+namespace krys::web::css::specified
+{
+  struct PositionTryFallback;
+}
 
 namespace krys::web::css
 {
@@ -36,7 +42,7 @@ namespace krys::web::css
   {
     // MARK: <'position-try-fallbacks'>
     // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try-fallbacks
-    KRYS_NODISCARD RefPtr<Value> ConsumePositionTryFallbacks(TokenRange &tokens,
-                                                             PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<CommaSeparatedList<css::specified::PositionTryFallback>>
+      ConsumePositionTryFallbacks(TokenRange &tokens, PropertyParserState &state) noexcept;
   }
 }

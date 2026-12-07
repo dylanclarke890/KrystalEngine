@@ -28,10 +28,17 @@
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Specified/BorderRadius.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Specified/BoxShadowProperty.hpp"
+#include "Krystal.Web/Css/Modules/Borders/Specified/CornerShapeValue.hpp"
 
 namespace krys::web::css::specified
 {
   struct BorderImage;
+  struct BorderImageOutset;
+  struct BorderImageRepeat;
+  struct BorderImageSlice;
+  struct BorderImageWidth;
   struct BorderRadius;
 }
 
@@ -55,30 +62,30 @@ namespace krys::web::css
     // <'border-top-left-radius'> = <length-percentage [0,∞]>{1,2}
     // https://drafts.csswg.org/css-borders-4/#propdef-border-top-left-radius
     /// @brief A corner's radii (also the other physical and the logical corners').
-    KRYS_NODISCARD RefPtr<Value> ConsumeBorderRadiusCorner(TokenRange &tokens,
-                                                           PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::BorderRadius::Corner>
+      ConsumeBorderRadiusCorner(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // MARK: - Border Image
 
     // <'border-image-slice'> = [<number [0,∞]> | <percentage [0,∞]>]{1,4} && fill?
     // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-slice
-    KRYS_NODISCARD RefPtr<Value> ConsumeBorderImageSlice(TokenRange &tokens,
-                                                         PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::BorderImageSlice>
+      ConsumeBorderImageSlice(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // <'border-image-width'> = [ <length-percentage [0,∞]> | <number [0,∞]> | auto ]{1,4}
     // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-width
-    KRYS_NODISCARD RefPtr<Value> ConsumeBorderImageWidth(TokenRange &tokens,
-                                                         PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::BorderImageWidth>
+      ConsumeBorderImageWidth(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // <'border-image-outset'> = [ <length [0,∞]> | <number [0,∞]> ]{1,4}
     // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-outset
-    KRYS_NODISCARD RefPtr<Value> ConsumeBorderImageOutset(TokenRange &tokens,
-                                                          PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::BorderImageOutset>
+      ConsumeBorderImageOutset(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // <'border-image-repeat'> = [ stretch | repeat | round | space ]{1,2}
     // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-repeat
-    KRYS_NODISCARD RefPtr<Value> ConsumeBorderImageRepeat(TokenRange &tokens,
-                                                          PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::BorderImageRepeat>
+      ConsumeBorderImageRepeat(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // https://drafts.csswg.org/css-backgrounds/#border-image
     KRYS_NODISCARD Maybe<css::specified::BorderImage>
@@ -94,7 +101,8 @@ namespace krys::web::css
 
     // <'box-shadow'> = none | <shadow>#
     // https://drafts.csswg.org/css-backgrounds/#propdef-box-shadow
-    KRYS_NODISCARD RefPtr<Value> ConsumeBoxShadow(TokenRange &tokens, PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::BoxShadowProperty>
+      ConsumeBoxShadow(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // MARK: - Shorthands
 
@@ -134,6 +142,6 @@ namespace krys::web::css::parse_property
 {
   // <corner-shape-value> = round | scoop | bevel | notch | straight | squircle | <superellipse()>
   // https://drafts.csswg.org/css-borders-4/#typedef-corner-shape-value
-  KRYS_NODISCARD RefPtr<Value> ConsumeCornerShapeValue(TokenRange &tokens,
-                                                       PropertyParserState &state) noexcept;
+  KRYS_NODISCARD Maybe<css::specified::CornerShapeValue>
+    ConsumeCornerShapeValue(TokenRange &tokens, PropertyParserState &state) noexcept;
 }

@@ -56,6 +56,7 @@ namespace krys::web::css
       ParseUnresolvedColorScheme(CSSOMStringView string, const ParserContext &context) noexcept;
 
     // MARK: <'color-scheme'> consuming (Value)
-    KRYS_NODISCARD RefPtr<Value> ConsumeColorScheme(TokenRange &tokens, PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::ColorScheme> ConsumeColorScheme(TokenRange &tokens,
+                                                                         PropertyParserState &state) noexcept;
   }
 }

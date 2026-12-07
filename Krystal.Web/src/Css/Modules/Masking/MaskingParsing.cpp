@@ -47,12 +47,12 @@
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumeClip(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::Clip> ConsumeClip(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using css::specified::Clip;
     if (ConsumeIdentRaw<ValueId::Auto>(tokens))
     {
-      return TypedValue<Clip>::Create(Clip {keywords::Auto {}});
+      return Clip {keywords::Auto {}};
     }
 
     // rect() = rect( [ <length> | auto ]#{4} | [ <length> | auto ]{4} )
@@ -60,7 +60,7 @@ namespace krys::web::css::parse_property
     // https://drafts.csswg.org/css-masking-1/#funcdef-clip-rect
     if (tokens.Peek().FunctionId() != ValueId::Rect)
     {
-      return nullptr;
+      return null;
     }
 
     auto rangeCopy = tokens;
@@ -87,7 +87,7 @@ namespace krys::web::css::parse_property
     auto top = consumeEdge();
     if (!top)
     {
-      return nullptr;
+      return null;
     }
 
     bool needsComma = ConsumeComma(args);
@@ -95,25 +95,24 @@ namespace krys::web::css::parse_property
     auto right = consumeEdge();
     if (!right || (needsComma && !ConsumeComma(args)))
     {
-      return nullptr;
+      return null;
     }
 
     auto bottom = consumeEdge();
     if (!bottom || (needsComma && !ConsumeComma(args)))
     {
-      return nullptr;
+      return null;
     }
 
     auto left = consumeEdge();
     if (!left || !args.IsAtEnd())
     {
-      return nullptr;
+      return null;
     }
 
     tokens = rangeCopy;
-    return TypedValue<Clip>::Create(
-      Clip {css::specified::ClipRect {CommaSeparatedRectEdges<css::specified::ClipEdge> {
-        krys::move(*top), krys::move(*right), krys::move(*bottom), krys::move(*left)}}});
+    return Clip {css::specified::ClipRect {CommaSeparatedRectEdges<css::specified::ClipEdge> {
+      krys::move(*top), krys::move(*right), krys::move(*bottom), krys::move(*left)}}};
   }
 
   Maybe<css::specified::GeometryBox> ConsumeGeometryBox(TokenRange &tokens) noexcept
@@ -137,21 +136,20 @@ namespace krys::web::css::parse_property
     }
   }
 
-  RefPtr<Value> ConsumeClipPath(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::ClipPath> ConsumeClipPath(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <'clip-path'> = none | <clip-source> | [ <basic-shape> || <geometry-box> ]
     // <clip-source> = <url>
     // https://drafts.csswg.org/css-masking-1/#propdef-clip-path
-    using ClipPathValue = TypedValue<css::specified::ClipPath>;
 
     if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return ClipPathValue::Create({keywords::None {}});
+      return css::specified::ClipPath {keywords::None {}};
     }
 
-    if (auto url = ConsumeUrlRaw(tokens, state, {}))
+    if (auto url = ConsumeUrl(tokens, state, {}))
     {
-      return ClipPathValue::Create({krys::move(*url)});
+      return css::specified::ClipPath {krys::move(*url)};
     }
 
     Maybe<css::specified::BasicShape> shape;
@@ -170,7 +168,7 @@ namespace krys::web::css::parse_property
     }
     if (!shape && !box)
     {
-      return nullptr;
+      return null;
     }
 
     // border-box is the default beside a shape.
@@ -178,8 +176,8 @@ namespace krys::web::css::parse_property
     {
       box = null;
     }
-    return ClipPathValue::Create(
-      {css::specified::ClipPath::ShapeAndBox {.Shape = krys::move(shape), .Box = krys::move(box)}});
+    return css::specified::ClipPath {
+      css::specified::ClipPath::ShapeAndBox {.Shape = krys::move(shape), .Box = krys::move(box)}};
   }
 
   bool ConsumeMaskShorthand(TokenRange &tokens, PropertyParserState &state,

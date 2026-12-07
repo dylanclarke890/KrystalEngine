@@ -30,6 +30,11 @@
 #include "Krystal.Maths/TimingFunction.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
 
+namespace krys::web::css::specified
+{
+  struct EasingFunction;
+}
+
 namespace krys::web
 {
 }
@@ -54,8 +59,8 @@ namespace krys::web::css
       ConsumeUnresolvedEasingFunction(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // MARK: <easing-function> consuming (Value)
-    KRYS_NODISCARD RefPtr<Value> ConsumeEasingFunction(TokenRange &tokens,
-                                                       PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::EasingFunction>
+      ConsumeEasingFunction(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // MARK: <easing-function> parsing (TimingFunction)
     /// @brief Parses the whole of `string`, leading and trailing whitespace aside, as an easing function.

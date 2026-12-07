@@ -26,6 +26,13 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Modules/Box/Specified/MarginEdge.hpp"
+
+namespace krys::web::css::specified
+{
+  struct MarginTrim;
+}
 
 namespace krys::web::css
 {
@@ -37,11 +44,13 @@ namespace krys::web::css
   {
     // <'margin-top'> = <length-percentage> | auto, and anchor-size() in its calculations.
     // https://drafts.csswg.org/css-box/#margin-physical
-    KRYS_NODISCARD RefPtr<Value> ConsumeMarginEdge(TokenRange &tokens, PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::MarginEdge> ConsumeMarginEdge(TokenRange &tokens,
+                                                                       PropertyParserState &state) noexcept;
 
     /// @grammar <'margin-trim'>
     /// @see https://drafts.csswg.org/css-box/#margin-trim
     // https://drafts.csswg.org/css-box/#margin-trim
-    KRYS_NODISCARD RefPtr<Value> ConsumeMarginTrim(TokenRange &tokens, PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::MarginTrim> ConsumeMarginTrim(TokenRange &tokens,
+                                                                       PropertyParserState &state) noexcept;
   }
 }

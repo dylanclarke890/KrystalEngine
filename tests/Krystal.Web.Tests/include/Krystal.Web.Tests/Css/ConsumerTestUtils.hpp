@@ -6,6 +6,7 @@
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include <string>
 
 namespace krys::web::css::tests
@@ -36,7 +37,7 @@ namespace krys::web::css::tests
     PropertyParserState state {.Context = context, .CurrentProperty = property};
     Tokens tokens {css};
     auto range = tokens.Tokenizer.Tokens();
-    auto value = consumer(range, state);
+    auto value = ToValue(consumer(range, state));
     if (!value)
     {
       return "<null>";

@@ -382,7 +382,10 @@
         "render-style-storage-path": ["_inheritedData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "Colour",
-        "parser-grammar": "<color>"
+        "parser-function": "ConsumeColor",
+        "parser-grammar": "<color>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "status": {
         "comment": "All the values from CSS Color Level 3 are supported, as well as the 8- and 4-digit forms of hex color, and the color() function."
@@ -636,7 +639,7 @@
           "FontCascade"
         ],
         "render-style-type": "float",
-        "parser-function": "ConsumeTypedValue<css::specified::FontSize>",
+        "parser-function": "ConsumeSpecified<css::specified::FontSize>",
         "parser-grammar": "<absolute-size> | <relative-size> | <length-percentage [0,inf]> | math | -internal-ruby-text",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -726,7 +729,7 @@
         ],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::FontWeight",
-        "parser-function": "ConsumeTypedValue<css::specified::FontWeight>",
+        "parser-function": "ConsumeSpecified<css::specified::FontWeight>",
         "parser-grammar": "normal | bold | bolder | lighter | <number [1,1000]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -765,7 +768,7 @@
           ],
           "render-style-storage-kind": "value",
           "render-style-type": "css::computed::FontWidth",
-          "parser-function": "ConsumeTypedValue<css::specified::FontWidth>",
+          "parser-function": "ConsumeSpecified<css::specified::FontWidth>",
           "parser-grammar": "<font-width-absolute> | <percentage [0,inf]>",
           "parser-grammar-unused": true,
           "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -783,7 +786,7 @@
           ],
           "render-style-storage-kind": "value",
           "render-style-type": "css::computed::FontWidth",
-          "parser-function": "ConsumeTypedValue<css::specified::FontWidth>",
+          "parser-function": "ConsumeSpecified<css::specified::FontWidth>",
           "parser-grammar": "<font-width-absolute>",
           "parser-grammar-unused": true,
           "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -1413,7 +1416,7 @@
         ],
         "render-style-storage-kind": "value",
         "render-style-type": "style::WebkitLocale",
-        "parser-function": "ConsumeTypedValue<css::specified::StringOrAuto>",
+        "parser-function": "ConsumeSpecified<css::specified::StringOrAuto>",
         "parser-grammar": "auto | <string>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -1609,7 +1612,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::Zoom",
-        "parser-function": "ConsumeTypedValue<css::specified::Zoom>",
+        "parser-function": "ConsumeSpecified<css::specified::Zoom>",
         "parser-grammar": "normal | <percentage [0,inf]> | <number [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value.",
@@ -1751,7 +1754,7 @@
           "MiscData",
           "Animations"
         ],
-        "parser-function": "ConsumeTypedValueList<css::specified::SingleAnimationComposition>",
+        "parser-function": "ConsumeSpecifiedList<css::specified::SingleAnimationComposition>",
         "parser-grammar": "[ replace | add | accumulate ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -1775,7 +1778,7 @@
           "Animations"
         ],
         "separator": ",",
-        "parser-function": "ConsumeTypedValueList<css::specified::Time<>>",
+        "parser-function": "ConsumeSpecifiedList<css::specified::Time<>>",
         "parser-grammar": "<time>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -1800,7 +1803,7 @@
           "Animations"
         ],
         "separator": ",",
-        "parser-function": "ConsumeTypedValueList<css::specified::SingleAnimationDirection>",
+        "parser-function": "ConsumeSpecifiedList<css::specified::SingleAnimationDirection>",
         "parser-grammar": "[ normal | reverse | alternate | alternate-reverse ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -1825,7 +1828,7 @@
         ],
         "style-extractor-custom": true,
         "separator": ",",
-        "parser-function": "ConsumeTypedValueList<css::specified::SingleAnimationDuration>",
+        "parser-function": "ConsumeSpecifiedList<css::specified::SingleAnimationDuration>",
         "parser-grammar": "[ auto | <time [0,inf]> ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -1851,7 +1854,7 @@
           "Animations"
         ],
         "separator": ",",
-        "parser-function": "ConsumeTypedValueList<css::specified::SingleAnimationFillMode>",
+        "parser-function": "ConsumeSpecifiedList<css::specified::SingleAnimationFillMode>",
         "parser-grammar": "[ none | forwards | backwards | both ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -1875,7 +1878,7 @@
           "Animations"
         ],
         "separator": ",",
-        "parser-function": "ConsumeTypedValueList<css::specified::SingleAnimationIterationCount>",
+        "parser-function": "ConsumeSpecifiedList<css::specified::SingleAnimationIterationCount>",
         "parser-grammar": "[ infinite | <number [0,inf]> ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -1900,7 +1903,10 @@
           "Animations"
         ],
         "separator": ",",
-        "parser-grammar": "<single-animation-name>#"
+        "parser-function": "ConsumeListOf<ConsumeSingleAnimationName>",
+        "parser-grammar": "<single-animation-name>#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-animations",
@@ -1922,7 +1928,7 @@
           "Animations"
         ],
         "separator": ",",
-        "parser-function": "ConsumeTypedValueList<css::specified::SingleAnimationPlayState>",
+        "parser-function": "ConsumeSpecifiedList<css::specified::SingleAnimationPlayState>",
         "parser-grammar": "[ running | paused ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -1970,7 +1976,10 @@
           "Animations"
         ],
         "separator": ",",
-        "parser-grammar": "<single-animation-range-start>#"
+        "parser-function": "ConsumeListOf<ConsumeSingleAnimationRangeStart>",
+        "parser-grammar": "<single-animation-range-start>#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "scroll-animations",
@@ -2000,7 +2009,10 @@
           "Animations"
         ],
         "separator": ",",
-        "parser-grammar": "<single-animation-range-end>#"
+        "parser-function": "ConsumeListOf<ConsumeSingleAnimationRangeEnd>",
+        "parser-grammar": "<single-animation-range-end>#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "scroll-animations",
@@ -2021,7 +2033,10 @@
           "MiscData",
           "Animations"
         ],
-        "parser-grammar": "<single-animation-timeline>#"
+        "parser-function": "ConsumeListOf<ConsumeSingleAnimationTimeline>",
+        "parser-grammar": "<single-animation-timeline>#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-animations",
@@ -2051,7 +2066,10 @@
           "Animations"
         ],
         "separator": ",",
-        "parser-grammar": "<easing-function>#"
+        "parser-function": "ConsumeListOf<ConsumeEasingFunction>",
+        "parser-grammar": "<easing-function>#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-animations",
@@ -2097,7 +2115,7 @@
         ],
         "disables-native-appearance": true,
         "separator": ",",
-        "parser-function": "ConsumeTypedValueList<css::specified::BackgroundAttachment>",
+        "parser-function": "ConsumeSpecifiedList<css::specified::BackgroundAttachment>",
         "parser-grammar": "[ scroll | fixed | local ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -2147,7 +2165,7 @@
           "Background"
         ],
         "separator": ",",
-        "parser-function": "ConsumeTypedValueList<css::specified::BackgroundBlendMode>",
+        "parser-function": "ConsumeSpecifiedList<css::specified::BackgroundBlendMode>",
         "parser-grammar": "[ normal | multiply | screen | overlay | darken | lighten | color-dodge | color-burn | hard-light | soft-light | difference | exclusion | hue | saturation | color | luminosity ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -2191,7 +2209,10 @@
         ],
         "separator": " ",
         "disables-native-appearance": true,
-        "parser-grammar": "<single-background-clip>#"
+        "parser-function": "ConsumeListOf<ConsumeSingleBackgroundClip>",
+        "parser-grammar": "<single-background-clip>#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-backgrounds",
@@ -2208,7 +2229,10 @@
         "render-style-storage-path": ["_nonInheritedData", "BackgroundData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
-        "parser-grammar": "<color>"
+        "parser-function": "ConsumeColor",
+        "parser-grammar": "<color>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-backgrounds",
@@ -2234,7 +2258,10 @@
         "disables-native-appearance": true,
         "medium-priority": true,
         "separator": " ",
-        "parser-grammar": "<single-background-image>#"
+        "parser-function": "ConsumeListOf<ConsumeImageOrNone>",
+        "parser-grammar": "<single-background-image>#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-backgrounds",
@@ -2258,7 +2285,10 @@
         ],
         "disables-native-appearance": true,
         "separator": " ",
-        "parser-grammar": "<single-background-origin>#"
+        "parser-function": "ConsumeListOf<ConsumeFillBoxOrigin>",
+        "parser-grammar": "<single-background-origin>#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-backgrounds",
@@ -2295,7 +2325,10 @@
           "Background"
         ],
         "disables-native-appearance": true,
-        "parser-grammar": "<single-background-position-x>#"
+        "parser-function": "ConsumeListOf<ConsumePositionX>",
+        "parser-grammar": "<single-background-position-x>#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-backgrounds",
@@ -2316,7 +2349,10 @@
           "Background"
         ],
         "disables-native-appearance": true,
-        "parser-grammar": "<single-background-position-y>#"
+        "parser-function": "ConsumeListOf<ConsumePositionY>",
+        "parser-grammar": "<single-background-position-y>#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-backgrounds",
@@ -2344,7 +2380,10 @@
           "BackgroundData",
           "Background"
         ],
-        "parser-grammar": "<single-background-repeat>#"
+        "parser-function": "ConsumeListOf<ConsumeRepeatStyle>",
+        "parser-grammar": "<single-background-repeat>#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-backgrounds",
@@ -2367,7 +2406,10 @@
         ],
         "disables-native-appearance": true,
         "separator": " ",
-        "parser-grammar": "<single-background-size>#"
+        "parser-function": "ConsumeListOf<ConsumeSingleBackgroundSize>",
+        "parser-grammar": "<single-background-size>#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-backgrounds",
@@ -2382,7 +2424,7 @@
         "render-style-storage-path": ["_svgStyle", "MiscData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGBaselineShift",
-        "parser-function": "ConsumeTypedValue<css::specified::BaselineShift>",
+        "parser-function": "ConsumeSpecified<css::specified::BaselineShift>",
         "parser-grammar": "baseline | sub | super | <length-percentage>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -2401,7 +2443,7 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::BlockEllipsis",
-        "parser-function": "ConsumeTypedValue<css::specified::BlockEllipsis>",
+        "parser-function": "ConsumeSpecified<css::specified::BlockEllipsis>",
         "parser-grammar": "none | auto | <string>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -2534,7 +2576,10 @@
         "skip-style-builder": true,
         "color-property": true,
         "disables-native-appearance": true,
-        "parser-grammar": "<color>"
+        "parser-function": "ConsumeColor",
+        "parser-grammar": "<color>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-borders",
@@ -2581,7 +2626,7 @@
           "name": "border-width",
           "resolver": "block-end"
         },
-        "parser-function": "ConsumeTypedValue<css::specified::LineWidth>",
+        "parser-function": "ConsumeSpecified<css::specified::LineWidth>",
         "parser-grammar": "thin | medium | thick | <length [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -2619,7 +2664,10 @@
         "skip-style-builder": true,
         "color-property": true,
         "disables-native-appearance": true,
-        "parser-grammar": "<color>"
+        "parser-function": "ConsumeColor",
+        "parser-grammar": "<color>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-borders",
@@ -2666,7 +2714,7 @@
           "name": "border-width",
           "resolver": "block-start"
         },
-        "parser-function": "ConsumeTypedValue<css::specified::LineWidth>",
+        "parser-function": "ConsumeSpecified<css::specified::LineWidth>",
         "parser-grammar": "thin | medium | thick | <length [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -2738,7 +2786,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
-        "parser-grammar": "<color>"
+        "parser-function": "ConsumeColor",
+        "parser-grammar": "<color>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-borders",
@@ -2869,7 +2920,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::LineWidth",
-        "parser-function": "ConsumeTypedValue<css::specified::LineWidth>",
+        "parser-function": "ConsumeSpecified<css::specified::LineWidth>",
         "parser-grammar": "thin | medium | thick | <length [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -3168,7 +3219,10 @@
         "skip-style-builder": true,
         "color-property": true,
         "disables-native-appearance": true,
-        "parser-grammar": "<color>"
+        "parser-function": "ConsumeColor",
+        "parser-grammar": "<color>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-borders",
@@ -3215,7 +3269,7 @@
           "name": "border-width",
           "resolver": "inline-end"
         },
-        "parser-function": "ConsumeTypedValue<css::specified::LineWidth>",
+        "parser-function": "ConsumeSpecified<css::specified::LineWidth>",
         "parser-grammar": "thin | medium | thick | <length [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -3253,7 +3307,10 @@
         "skip-style-builder": true,
         "color-property": true,
         "disables-native-appearance": true,
-        "parser-grammar": "<color>"
+        "parser-function": "ConsumeColor",
+        "parser-grammar": "<color>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-borders",
@@ -3300,7 +3357,7 @@
           "name": "border-width",
           "resolver": "inline-start"
         },
-        "parser-function": "ConsumeTypedValue<css::specified::LineWidth>",
+        "parser-function": "ConsumeSpecified<css::specified::LineWidth>",
         "parser-grammar": "thin | medium | thick | <length [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -3372,7 +3429,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
-        "parser-grammar": "<color>"
+        "parser-function": "ConsumeColor",
+        "parser-grammar": "<color>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-borders",
@@ -3439,7 +3499,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::LineWidth",
-        "parser-function": "ConsumeTypedValue<css::specified::LineWidth>",
+        "parser-function": "ConsumeSpecified<css::specified::LineWidth>",
         "parser-grammar": "thin | medium | thick | <length [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -3503,7 +3563,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
-        "parser-grammar": "<color>"
+        "parser-function": "ConsumeColor",
+        "parser-grammar": "<color>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-borders",
@@ -3570,7 +3633,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::LineWidth",
-        "parser-function": "ConsumeTypedValue<css::specified::LineWidth>",
+        "parser-function": "ConsumeSpecified<css::specified::LineWidth>",
         "parser-grammar": "thin | medium | thick | <length [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -3694,7 +3757,10 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
-        "parser-grammar": "<color>"
+        "parser-function": "ConsumeColor",
+        "parser-grammar": "<color>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-borders",
@@ -3825,7 +3891,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::LineWidth",
-        "parser-function": "ConsumeTypedValue<css::specified::LineWidth>",
+        "parser-function": "ConsumeSpecified<css::specified::LineWidth>",
         "parser-grammar": "thin | medium | thick | <length [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -4781,7 +4847,10 @@
         "render-style-storage-path": ["_svgStyle", "MiscData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
-        "parser-grammar": "<color>"
+        "parser-function": "ConsumeColor",
+        "parser-grammar": "<color>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "svg",
@@ -5119,7 +5188,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ItemTolerance",
-        "parser-function": "ConsumeTypedValue<css::specified::ItemTolerance>",
+        "parser-function": "ConsumeSpecified<css::specified::ItemTolerance>",
         "parser-grammar": "normal | <length-percentage [0,inf]> | infinite",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -5177,7 +5246,7 @@
         "render-style-storage-path": ["_inheritedData", "FontData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::LetterSpacing",
-        "parser-function": "ConsumeTypedValue<css::specified::TextSpacing>",
+        "parser-function": "ConsumeSpecified<css::specified::TextSpacing>",
         "parser-grammar": "normal | <length-percentage>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -5195,7 +5264,10 @@
         "render-style-storage-path": ["_svgStyle", "MiscData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
-        "parser-grammar": "<color>"
+        "parser-function": "ConsumeColor",
+        "parser-grammar": "<color>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-filters",
@@ -5241,7 +5313,7 @@
         "render-style-storage-path": ["_inheritedData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::LineHeight",
-        "parser-function": "ConsumeTypedValue<css::specified::LineHeight>",
+        "parser-function": "ConsumeSpecified<css::specified::LineHeight>",
         "parser-grammar": "normal | <number [0,inf]> | <length-percentage [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -5957,7 +6029,10 @@
         "coordinated-value-list-property-item-type": "css::computed::FillBox",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
-        "parser-grammar": "<single-mask-clip>#"
+        "parser-function": "ConsumeListOf<ConsumeSingleMaskClip>",
+        "parser-grammar": "<single-mask-clip>#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-masking",
@@ -5974,7 +6049,7 @@
         "coordinated-value-list-property-item-type": "CompositeOperator",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
-        "parser-function": "ConsumeTypedValueList<css::specified::MaskComposite>",
+        "parser-function": "ConsumeSpecifiedList<css::specified::MaskComposite>",
         "parser-grammar": "[ add | subtract | intersect | exclude ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -5995,7 +6070,10 @@
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
         "medium-priority": true,
-        "parser-grammar": "<single-mask-image>#"
+        "parser-function": "ConsumeListOf<ConsumeImageOrNone>",
+        "parser-grammar": "<single-mask-image>#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-masking",
@@ -6012,7 +6090,7 @@
         "coordinated-value-list-property-item-type": "css::computed::MaskMode",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
-        "parser-function": "ConsumeTypedValueList<css::specified::MaskMode>",
+        "parser-function": "ConsumeSpecifiedList<css::specified::MaskMode>",
         "parser-grammar": "[ alpha | luminance | match-source ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -6048,7 +6126,10 @@
         "coordinated-value-list-property-item-type": "css::computed::FillBox",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
-        "parser-grammar": "<single-mask-origin>#"
+        "parser-function": "ConsumeListOf<ConsumeFillBoxOrigin>",
+        "parser-grammar": "<single-mask-origin>#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-masking",
@@ -6078,7 +6159,10 @@
         "coordinated-value-list-property-item-type": "css::computed::PositionX",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
-        "parser-grammar": "<single-webkit-mask-position-x>#"
+        "parser-function": "ConsumeListOf<ConsumePositionX>",
+        "parser-grammar": "<single-webkit-mask-position-x>#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "status": {
         "status": "non-standard",
@@ -6099,7 +6183,10 @@
         "coordinated-value-list-property-item-type": "css::computed::PositionY",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
-        "parser-grammar": "<single-webkit-mask-position-y>#"
+        "parser-function": "ConsumeListOf<ConsumePositionY>",
+        "parser-grammar": "<single-webkit-mask-position-y>#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "status": {
         "status": "non-standard",
@@ -6127,7 +6214,10 @@
         "coordinated-value-list-property-item-type": "css::computed::RepeatStyle",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
-        "parser-grammar": "<single-mask-repeat>#"
+        "parser-function": "ConsumeListOf<ConsumeRepeatStyle>",
+        "parser-grammar": "<single-mask-repeat>#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-masking",
@@ -6144,7 +6234,10 @@
         "coordinated-value-list-property-item-type": "css::computed::BackgroundSize",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
-        "parser-grammar": "<single-mask-size>#"
+        "parser-function": "ConsumeListOf<ConsumeSingleMaskSize>",
+        "parser-grammar": "<single-mask-size>#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-masking",
@@ -6325,7 +6418,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::MaximumLines",
-        "parser-function": "ConsumeTypedValue<css::specified::MaximumLines>",
+        "parser-function": "ConsumeSpecified<css::specified::MaximumLines>",
         "parser-grammar": "none | <integer [1,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -6520,7 +6613,10 @@
         "render-style-storage-path": ["_nonInheritedData", "MiscData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ObjectPosition",
-        "parser-grammar": "<position>"
+        "parser-function": "ConsumePosition",
+        "parser-grammar": "<position>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-images",
@@ -6711,7 +6807,10 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
+        "parser-function": "ConsumeColor",
         "parser-grammar": "<color>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value.",
         "parser-grammar-comment": "Current spec grammar is 'auto | <color> | <image-1D>'"
       },
       "specification": {
@@ -6794,7 +6893,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::LineWidth",
-        "parser-function": "ConsumeTypedValue<css::specified::LineWidth>",
+        "parser-function": "ConsumeSpecified<css::specified::LineWidth>",
         "parser-grammar": "thin | medium | thick | <length [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -7590,7 +7689,10 @@
         "render-style-storage-path": ["_svgStyle", "StopData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
-        "parser-grammar": "<color>"
+        "parser-function": "ConsumeColor",
+        "parser-grammar": "<color>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "svg",
@@ -7686,7 +7788,7 @@
         "render-style-storage-path": ["_svgStyle", "StrokeData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGStrokeDashoffset",
-        "parser-function": "ConsumeTypedValue<css::specified::StrokeDashoffset>",
+        "parser-function": "ConsumeSpecified<css::specified::StrokeDashoffset>",
         "parser-grammar": "<length-percentage> | <number>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -7743,7 +7845,7 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::StrokeMiterlimit",
-        "parser-function": "ConsumeTypedValue<css::specified::NonNegativeNumber>",
+        "parser-function": "ConsumeSpecified<css::specified::NonNegativeNumber>",
         "parser-grammar": "<number [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value.",
@@ -7791,7 +7893,10 @@
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
         "color-property": true,
-        "parser-grammar": "<color>"
+        "parser-function": "ConsumeColor",
+        "parser-grammar": "<color>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "status": "supported",
       "specification": {
@@ -7809,7 +7914,7 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::StrokeWidth",
-        "parser-function": "ConsumeTypedValue<css::specified::StrokeWidth>",
+        "parser-function": "ConsumeSpecified<css::specified::StrokeWidth>",
         "parser-grammar": "<length-percentage [0,inf]> | <number [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -7873,7 +7978,7 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::TabSize",
-        "parser-function": "ConsumeTypedValue<css::specified::TabSize>",
+        "parser-function": "ConsumeSpecified<css::specified::TabSize>",
         "parser-grammar": "<number [0,inf]> | <length [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -8223,7 +8328,7 @@
           "Transitions"
         ],
         "separator": ",",
-        "parser-function": "ConsumeTypedValueList<css::specified::TransitionBehavior>",
+        "parser-function": "ConsumeSpecifiedList<css::specified::TransitionBehavior>",
         "parser-grammar": "[ normal | allow-discrete ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -8247,7 +8352,7 @@
           "Transitions"
         ],
         "separator": ",",
-        "parser-function": "ConsumeTypedValueList<css::specified::Time<>>",
+        "parser-function": "ConsumeSpecifiedList<css::specified::Time<>>",
         "parser-grammar": "<time>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -8271,7 +8376,7 @@
           "Transitions"
         ],
         "separator": ",",
-        "parser-function": "ConsumeTypedValueList<css::specified::Time<NonNegative>>",
+        "parser-function": "ConsumeSpecifiedList<css::specified::Time<NonNegative>>",
         "parser-grammar": "<time [0,inf]>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -8327,7 +8432,10 @@
           "MiscData",
           "Transitions"
         ],
-        "parser-grammar": "<easing-function>#"
+        "parser-function": "ConsumeListOf<ConsumeEasingFunction>",
+        "parser-grammar": "<easing-function>#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-transitions",
@@ -8604,7 +8712,7 @@
         "render-style-storage-path": ["_inheritedData", "FontData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::WordSpacing",
-        "parser-function": "ConsumeTypedValue<css::specified::TextSpacing>",
+        "parser-function": "ConsumeSpecified<css::specified::TextSpacing>",
         "parser-grammar": "normal | <length-percentage>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -8661,7 +8769,7 @@
         "render-style-storage-path": ["_nonInheritedData", "BoxData"],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::ZIndex",
-        "parser-function": "ConsumeTypedValue<css::specified::ZIndex>",
+        "parser-function": "ConsumeSpecified<css::specified::ZIndex>",
         "parser-grammar": "auto | <integer>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -8775,8 +8883,7 @@
         "parser-function": "ConsumeContainIntrinsicSize",
         "parser-grammar": "[ auto? [ none | <length [0,inf]> ] ]",
         "parser-grammar-unused": true,
-        "parser-grammar-unused-reason": "Parses into the strongly typed value.",
-        "parser-exported": true
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-sizing",
@@ -8798,8 +8905,7 @@
         "parser-function": "ConsumeContainIntrinsicSize",
         "parser-grammar": "[ auto? [ none | <length [0,inf]> ] ]",
         "parser-grammar-unused": true,
-        "parser-grammar-unused-reason": "Parses into the strongly typed value.",
-        "parser-exported": true
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-sizing",
@@ -8975,7 +9081,7 @@
         ],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::ColumnCount",
-        "parser-function": "ConsumeTypedValue<css::specified::CountOrAuto>",
+        "parser-function": "ConsumeSpecified<css::specified::CountOrAuto>",
         "parser-grammar": "auto | <integer [1,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -9011,7 +9117,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::GapGutter",
-        "parser-function": "ConsumeTypedValue<css::specified::GapGutter>",
+        "parser-function": "ConsumeSpecified<css::specified::GapGutter>",
         "parser-grammar": "normal | <length-percentage [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -9028,7 +9134,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::GapGutter",
-        "parser-function": "ConsumeTypedValue<css::specified::GapGutter>",
+        "parser-function": "ConsumeSpecified<css::specified::GapGutter>",
         "parser-grammar": "normal | <length-percentage [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -9084,7 +9190,10 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
-        "parser-grammar": "<color>"
+        "parser-function": "ConsumeColor",
+        "parser-grammar": "<color>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-multicol",
@@ -9143,7 +9252,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::LineWidth",
-        "parser-function": "ConsumeTypedValue<css::specified::LineWidth>",
+        "parser-function": "ConsumeSpecified<css::specified::LineWidth>",
         "parser-grammar": "thin | medium | thick | <length [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -9499,7 +9608,7 @@
         ],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::FlexGrow",
-        "parser-function": "ConsumeTypedValue<css::specified::NonNegativeNumber>",
+        "parser-function": "ConsumeSpecified<css::specified::NonNegativeNumber>",
         "parser-grammar": "<number [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -9521,7 +9630,7 @@
         ],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::FlexShrink",
-        "parser-function": "ConsumeTypedValue<css::specified::NonNegativeNumber>",
+        "parser-function": "ConsumeSpecified<css::specified::NonNegativeNumber>",
         "parser-grammar": "<number [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -9982,7 +10091,7 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::HyphenateCharacter",
-        "parser-function": "ConsumeTypedValue<css::specified::StringOrAuto>",
+        "parser-function": "ConsumeSpecified<css::specified::StringOrAuto>",
         "parser-grammar": "auto | <string>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10024,7 +10133,7 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::HyphenateLimitLines",
-        "parser-function": "ConsumeTypedValue<css::specified::HyphenateLimitLines>",
+        "parser-function": "ConsumeSpecified<css::specified::HyphenateLimitLines>",
         "parser-grammar": "no-limit | <integer [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10178,7 +10287,7 @@
         "render-style-storage-path": ["_nonInheritedData", "MiscData"],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::Order",
-        "parser-function": "ConsumeTypedValue<css::specified::Integer<>>",
+        "parser-function": "ConsumeSpecified<css::specified::Integer<>>",
         "parser-grammar": "<integer>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10233,7 +10342,10 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::PerspectiveOriginX",
-        "parser-grammar": "<position-x>"
+        "parser-function": "ConsumePositionX",
+        "parser-grammar": "<position-x>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-transforms",
@@ -10254,7 +10366,10 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::PerspectiveOriginY",
-        "parser-grammar": "<position-y>"
+        "parser-function": "ConsumePositionY",
+        "parser-grammar": "<position-y>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-transforms",
@@ -10340,8 +10455,7 @@
         "parser-function": "ConsumeTextDecorationLine",
         "parser-grammar": "none | [ underline || overline || line-through || blink ] | spelling-error | grammar-error",
         "parser-grammar-unused": true,
-        "parser-grammar-unused-reason": "Parses into the strongly typed value.",
-        "parser-exported": true
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-text-decor",
@@ -10371,7 +10485,10 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
-        "parser-grammar": "<color>"
+        "parser-function": "ConsumeColor",
+        "parser-grammar": "<color>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-text-decor",
@@ -10453,7 +10570,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::TextDecorationThickness",
-        "parser-function": "ConsumeTypedValue<css::specified::TextDecorationThickness>",
+        "parser-function": "ConsumeSpecified<css::specified::TextDecorationThickness>",
         "parser-grammar": "auto | from-font | <length-percentage>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10505,7 +10622,10 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
-        "parser-grammar": "<color>"
+        "parser-function": "ConsumeColor",
+        "parser-grammar": "<color>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-text-decor",
@@ -10643,7 +10763,10 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::TransformOriginX",
-        "parser-grammar": "<position-x>"
+        "parser-function": "ConsumePositionX",
+        "parser-grammar": "<position-x>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-transforms",
@@ -10665,7 +10788,10 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::TransformOriginY",
-        "parser-grammar": "<position-y>"
+        "parser-function": "ConsumePositionY",
+        "parser-grammar": "<position-y>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-transforms",
@@ -11412,7 +11538,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ProgressTimelineAxes",
-        "parser-function": "ConsumeTypedValueList<css::specified::ScrollTimelineAxis>",
+        "parser-function": "ConsumeSpecifiedList<css::specified::ScrollTimelineAxis>",
         "parser-grammar": "[ block | inline | x | y ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -11431,8 +11557,10 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ProgressTimelineNames",
-        "parser-exported": true,
-        "parser-grammar": "<single-scroll-timeline-name>#"
+        "parser-function": "ConsumeListOf<ConsumeSingleScrollTimelineName>",
+        "parser-grammar": "<single-scroll-timeline-name>#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "scroll-animations",
@@ -11542,7 +11670,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::ShapeImageThreshold",
-        "parser-function": "ConsumeTypedValue<css::specified::Number<>>",
+        "parser-function": "ConsumeSpecified<css::specified::Number<>>",
         "parser-grammar": "<number>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value.",
@@ -11597,7 +11725,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ProgressTimelineAxes",
-        "parser-function": "ConsumeTypedValueList<css::specified::ScrollTimelineAxis>",
+        "parser-function": "ConsumeSpecifiedList<css::specified::ScrollTimelineAxis>",
         "parser-grammar": "[ block | inline | x | y ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -11617,7 +11745,10 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ViewTimelineInsets",
-        "parser-grammar": "<single-view-timeline-inset-item>#"
+        "parser-function": "ConsumeListOf<ConsumeSingleViewTimelineInsetItem>",
+        "parser-grammar": "<single-view-timeline-inset-item>#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "scroll-animations",
@@ -11633,8 +11764,10 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ProgressTimelineNames",
-        "parser-exported": true,
-        "parser-grammar": "<single-scroll-timeline-name>#"
+        "parser-function": "ConsumeListOf<ConsumeSingleScrollTimelineName>",
+        "parser-grammar": "<single-scroll-timeline-name>#",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "scroll-animations",
@@ -11976,7 +12109,7 @@
       "font-display": {
         "values": ["auto", "block", "swap", "fallback", "optional"],
         "codegen-properties": {
-          "parser-function": "ConsumeTypedValue<css::specified::FontDisplay>",
+          "parser-function": "ConsumeSpecified<css::specified::FontDisplay>",
           "parser-grammar": "auto | block | swap | fallback | optional",
           "parser-grammar-unused": true,
           "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -12084,7 +12217,7 @@
       },
       "size-adjust": {
         "codegen-properties": {
-          "parser-function": "ConsumeTypedValue<css::specified::FontSizeAdjustPercentage>",
+          "parser-function": "ConsumeSpecified<css::specified::FontSizeAdjustPercentage>",
           "parser-grammar": "<percentage [0,inf]>",
           "parser-grammar-unused": true,
           "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -12122,7 +12255,7 @@
       },
       "base-palette": {
         "codegen-properties": {
-          "parser-function": "ConsumeTypedValue<css::specified::BasePalette>",
+          "parser-function": "ConsumeSpecified<css::specified::BasePalette>",
           "parser-grammar": "light | dark | <integer [0,inf]>",
           "parser-grammar-unused": true,
           "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -12148,7 +12281,7 @@
     "@property": {
       "syntax": {
         "codegen-properties": {
-          "parser-function": "ConsumeTypedValue<css::specified::PropertySyntax>",
+          "parser-function": "ConsumeSpecified<css::specified::PropertySyntax>",
           "parser-grammar": "<string>",
           "parser-grammar-unused": true,
           "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -12160,7 +12293,7 @@
       },
       "inherits": {
         "codegen-properties": {
-          "parser-function": "ConsumeTypedValue<css::specified::PropertyInherits>",
+          "parser-function": "ConsumeSpecified<css::specified::PropertyInherits>",
           "parser-grammar": "true | false",
           "parser-grammar-unused": true,
           "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -12172,7 +12305,10 @@
       },
       "initial-value": {
         "codegen-properties": {
-          "parser-grammar": "<declaration-value>"
+          "parser-function": "ConsumeDeclarationValue",
+          "parser-grammar": "<declaration-value>",
+          "parser-grammar-unused": true,
+          "parser-grammar-unused-reason": "Parses into the strongly typed value."
         },
         "specification": {
           "module": "css-properties-and-values",
@@ -12183,7 +12319,10 @@
     "@function": {
       "result": {
         "codegen-properties": {
-          "parser-grammar": "<declaration-value>?"
+          "parser-function": "ConsumeDeclarationValue",
+          "parser-grammar": "<declaration-value>?",
+          "parser-grammar-unused": true,
+          "parser-grammar-unused-reason": "Parses into the strongly typed value."
         },
         "specification": {
           "module": "css-mixins",
@@ -12488,190 +12627,6 @@
         "module": "css-ui",
         "url": "https://drafts.csswg.org/css-ui-4/#typedef-outline-line-style",
         "comment": "Defined in prose as '<outline-line-style> accepts the same values as <line-style> (CSS Backgrounds 3 § 3.2 Line Patterns: the border-style properties) with the same meaning, except that hidden is not a legal outline style.'"
-      }
-    },
-    "<box>": {
-      "grammar": "border-box | padding-box | content-box",
-      "specification": {
-        "module": "css-backgrounds",
-        "url": "https://www.w3.org/TR/css-backgrounds-3/#typedef-box"
-      }
-    },
-    "<bg-image>": {
-      "grammar": "<image> | none",
-      "grammar-unused": true,
-      "grammar-unused-reason": "Parses into the strongly typed value.",
-      "grammar-function": "ConsumeImageOrNone",
-      "specification": {
-        "module": "css-backgrounds",
-        "url": "https://www.w3.org/TR/css-backgrounds-3/#typedef-bg-image"
-      }
-    },
-    "<mask-reference>": {
-      "grammar": "<image> | none",
-      "grammar-unused": true,
-      "grammar-unused-reason": "Parses into the strongly typed value.",
-      "grammar-function": "ConsumeImageOrNone",
-      "specification": {
-        "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking-1/#typedef-mask-reference"
-      }
-    },
-    "<single-background-clip>": {
-      "grammar": "border-box | padding-box | content-box | border-area | text",
-      "grammar-unused": true,
-      "grammar-unused-reason": "Parses into the strongly typed value.",
-      "grammar-function": "ConsumeSingleBackgroundClip",
-      "specification": {
-        "module": "css-backgrounds",
-        "url": "https://www.w3.org/TR/css-backgrounds-3/#background-clip"
-      },
-      "comment": "Out of spec. 'background-clip' is currently defined to '<box>#'."
-    },
-    "<single-background-origin>": {
-      "grammar": "border-box | padding-box | content-box",
-      "grammar-unused": true,
-      "grammar-unused-reason": "Parses into the strongly typed value.",
-      "grammar-function": "ConsumeFillBoxOrigin",
-      "specification": {
-        "module": "css-backgrounds",
-        "url": "https://www.w3.org/TR/css-backgrounds-3/#background-origin"
-      }
-    },
-    "<single-background-image>": {
-      "grammar": "<bg-image>",
-      "exported": true,
-      "specification": {
-        "module": "css-backgrounds",
-        "url": "https://www.w3.org/TR/css-backgrounds-3/#background-image"
-      }
-    },
-    "<single-background-repeat>": {
-      "grammar": "<repeat-style>",
-      "exported": true,
-      "specification": {
-        "module": "css-backgrounds",
-        "url": "https://www.w3.org/TR/css-backgrounds-3/#background-repeat"
-      }
-    },
-    "<single-background-position-x>": {
-      "grammar": "<position-x>",
-      "exported": true,
-      "status": "non-standard",
-      "comment": "Internally used to represent horizontal part of standard <bg-position>"
-    },
-    "<single-background-position-y>": {
-      "grammar": "<position-y>",
-      "exported": true,
-      "status": "non-standard",
-      "comment": "Internally used to represent vertical part of standard <bg-position>"
-    },
-    "<single-mask-clip>": {
-      "grammar": "border-box | padding-box | content-box | no-clip",
-      "grammar-unused": true,
-      "grammar-unused-reason": "Parses into the strongly typed value.",
-      "grammar-function": "ConsumeSingleMaskClip",
-      "specification": {
-        "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking-1/#propdef-mask-clip"
-      },
-      "comment": "Out of spec. 'mask-clip' is currently defined to '[ <coord-box> | no-clip ]#'."
-    },
-    "<single-mask-origin>": {
-      "grammar": "border-box | padding-box | content-box",
-      "grammar-unused": true,
-      "grammar-unused-reason": "Parses into the strongly typed value.",
-      "grammar-function": "ConsumeFillBoxOrigin",
-      "specification": {
-        "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking-1/#propdef-mask-origin"
-      },
-      "comment": "Out of spec. 'mask-origin' is currently defined to '<coord-box>#'."
-    },
-    "<single-mask-repeat>": {
-      "grammar": "<repeat-style>",
-      "exported": true,
-      "specification": {
-        "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking-1/#propdef-mask-repeat"
-      }
-    },
-    "<single-mask-image>": {
-      "grammar": "<mask-reference>",
-      "exported": true,
-      "specification": {
-        "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking-1/#propdef-mask-image"
-      }
-    },
-    "<single-webkit-mask-position-x>": {
-      "grammar": "<position-x>",
-      "exported": true,
-      "status": "non-standard"
-    },
-    "<single-webkit-mask-position-y>": {
-      "grammar": "<position-y>",
-      "exported": true,
-      "status": "non-standard"
-    },
-    "<single-animation-name>": {
-      "grammar": "none | <keyframes-name>",
-      "grammar-unused": true,
-      "grammar-unused-reason": "Parses into the strongly typed value.",
-      "grammar-function": "ConsumeSingleAnimationName",
-      "specification": {
-        "module": "css-animations",
-        "url": "https://www.w3.org/TR/css-animations-1/#animation-name"
-      }
-    },
-    "<single-scroll-timeline-name>": {
-      "grammar": "none | <dashed-ident>",
-      "grammar-unused": true,
-      "grammar-unused-reason": "Parses into the strongly typed value.",
-      "grammar-function": "ConsumeSingleScrollTimelineName",
-      "specification": {
-        "module": "scroll-animations",
-        "url": "https://drafts.csswg.org/scroll-animations-1/#scroll-timeline-name"
-      }
-    },
-    "<single-view-timeline-inset-item>": {
-      "grammar-function": "ConsumeSingleViewTimelineInsetItem",
-      "grammar": "[ auto | <length-percentage> ]{1,2}",
-      "grammar-unused": true,
-      "grammar-unused-reason": "Parses into the strongly typed value.",
-      "specification": {
-        "module": "scroll-animations",
-        "url": "https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-inset"
-      }
-    },
-    "<single-animation-range-start>": {
-      "grammar-function": "ConsumeSingleAnimationRangeStart",
-      "grammar": "[ normal | <length-percentage> | [ <timeline-range-name> <length-percentage>? ] ]",
-      "grammar-unused": true,
-      "grammar-unused-reason": "Needs support for default values on optionals.",
-      "specification": {
-        "module": "scroll-animations",
-        "url": "https://drafts.csswg.org/scroll-animations-1/#propdef-animation-range-start"
-      }
-    },
-    "<single-animation-range-end>": {
-      "grammar-function": "ConsumeSingleAnimationRangeEnd",
-      "grammar": "[ normal | <length-percentage> | [ <timeline-range-name> <length-percentage>? ] ]",
-      "grammar-unused": true,
-      "grammar-unused-reason": "Needs support for default values on optionals.",
-      "specification": {
-        "module": "scroll-animations",
-        "url": "https://drafts.csswg.org/scroll-animations-1/#propdef-animation-range-end"
-      }
-    },
-    "<single-animation-timeline>": {
-      "grammar": "auto | none | <dashed-ident> | scroll( [ [ root | nearest | self ] || [ block | inline | x | y ] ]? ) | view( [ [ block | inline | x | y ] || [ auto | <length-percentage> ]{1,2} ]? )",
-      "grammar-unused": true,
-      "grammar-unused-reason": "Parses into the strongly typed value.",
-      "grammar-function": "ConsumeSingleAnimationTimeline",
-      "specification": {
-        "module": "css-animations",
-        "url": "https://drafts.csswg.org/css-animations-2/#typedef-single-animation-timeline"
       }
     }
   }

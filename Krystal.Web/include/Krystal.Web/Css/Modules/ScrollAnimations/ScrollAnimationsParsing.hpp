@@ -26,7 +26,16 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
+
+namespace krys::web::css::specified
+{
+  struct SingleAnimationRange;
+  struct SingleAnimationTimeline;
+  struct SingleScrollTimelineName;
+  struct ViewTimelineInsetItem;
+}
 
 namespace krys::web::style
 {
@@ -52,28 +61,28 @@ namespace krys::web::css
 
     // <single-animation-timeline> = auto | none | <dashed-ident> | <scroll()> | <view()>
     // https://drafts.csswg.org/css-animations-2/#typedef-single-animation-timeline
-    KRYS_NODISCARD RefPtr<Value> ConsumeSingleAnimationTimeline(TokenRange &tokens,
-                                                                PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::SingleAnimationTimeline>
+      ConsumeSingleAnimationTimeline(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // <single-view-timeline-inset-item> = <single-view-timeline-inset>{1,2}
     // https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-inset
-    KRYS_NODISCARD RefPtr<Value> ConsumeSingleViewTimelineInsetItem(TokenRange &tokens,
-                                                                    PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::ViewTimelineInsetItem>
+      ConsumeSingleViewTimelineInsetItem(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     KRYS_NODISCARD RefPtr<Value> ParseSingleViewTimelineInsetItem(const CSSOMString &input,
                                                                   const ParserContext &context) noexcept;
 
     // <single-animation-range> = normal | <length-percentage> | <timeline-range-name> <length-percentage>?
     // https://drafts.csswg.org/scroll-animations-1/#propdef-animation-range-start
-    KRYS_NODISCARD RefPtr<Value>
+    KRYS_NODISCARD Maybe<css::specified::SingleAnimationRange>
       ConsumeSingleAnimationRange(TokenRange &tokens, PropertyParserState &state,
                                   css::computed::SingleAnimationRangeType type) noexcept;
 
-    KRYS_NODISCARD RefPtr<Value> ConsumeSingleAnimationRangeStart(TokenRange &tokens,
-                                                                  PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::SingleAnimationRange>
+      ConsumeSingleAnimationRangeStart(TokenRange &tokens, PropertyParserState &state) noexcept;
 
-    KRYS_NODISCARD RefPtr<Value> ConsumeSingleAnimationRangeEnd(TokenRange &tokens,
-                                                                PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::SingleAnimationRange>
+      ConsumeSingleAnimationRangeEnd(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     KRYS_NODISCARD RefPtr<Value>
       ParseSingleAnimationRange(const CSSOMString &input, const ParserContext &context,
@@ -99,7 +108,7 @@ namespace krys::web::css
 
     // <single-scroll-timeline-name> = none | <dashed-ident>
     // https://drafts.csswg.org/scroll-animations-1/#scroll-timeline-name
-    KRYS_NODISCARD RefPtr<Value> ConsumeSingleScrollTimelineName(TokenRange &tokens,
-                                                                 PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::SingleScrollTimelineName>
+      ConsumeSingleScrollTimelineName(TokenRange &tokens, PropertyParserState &state) noexcept;
   }
 }

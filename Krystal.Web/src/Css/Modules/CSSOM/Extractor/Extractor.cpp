@@ -36,7 +36,7 @@
 #include "Krystal.Web/Css/Modules/CSSOM/ShorthandSerialiser.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Interpolation/Interpolation.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/Specified.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Modules/Variables/Computed/CustomProperty.hpp"

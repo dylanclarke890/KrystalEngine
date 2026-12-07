@@ -26,6 +26,13 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Modules/ScrollSnap/Specified/ScrollSnapAlign.hpp"
+
+namespace krys::web::css::specified
+{
+  struct ScrollSnapType;
+}
 
 namespace krys::web::css
 {
@@ -37,12 +44,12 @@ namespace krys::web::css
   {
     // MARK: <'scroll-snap-type'> consuming
     // https://drafts.csswg.org/css-scroll-snap-1/#scroll-snap-type
-    KRYS_NODISCARD RefPtr<Value> ConsumeScrollSnapType(TokenRange &tokens,
-                                                       PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::ScrollSnapType>
+      ConsumeScrollSnapType(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // <'scroll-snap-align'> = [ none | start | end | center ]{1,2}
     // https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-snap-align
-    KRYS_NODISCARD RefPtr<Value> ConsumeScrollSnapAlign(TokenRange &tokens,
-                                                        PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::ScrollSnapAlign>
+      ConsumeScrollSnapAlign(TokenRange &tokens, PropertyParserState &state) noexcept;
   }
 }

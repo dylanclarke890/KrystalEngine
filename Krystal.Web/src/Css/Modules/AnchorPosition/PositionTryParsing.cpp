@@ -36,37 +36,36 @@
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumePositionTryFallbacks(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<CommaSeparatedList<css::specified::PositionTryFallback>>
+    ConsumePositionTryFallbacks(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <'position-try-fallbacks'> = none | [ [<dashed-ident> || <try-tactic>] | <'position-area'> ]#
     // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try-fallbacks
 
     if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return TypedValue<css::specified::PositionTryFallback>::Create(
-        css::specified::PositionTryFallback {keywords::None {}});
+      return CommaSeparatedList<css::specified::PositionTryFallback> {
+        {css::specified::PositionTryFallback {keywords::None {}}}};
     }
 
-    auto ConsumeFallback = [&](TokenRange &tokens) -> RefPtr<Value>
+    auto ConsumeFallback = [&](TokenRange &tokens) -> Maybe<css::specified::PositionTryFallback>
     {
       // Try to parse <'position-area'>
       auto rangeCopy = tokens;
       // consumePositionArea accepts 'none', so detect and reject it beforehand.
       if (tokens.Peek().ValueId() == ValueId::None)
       {
-        return nullptr;
+        return null;
       }
 
       if (auto positionArea = ConsumePositionArea(tokens, state))
       {
-        const auto &area = Downcast<TypedValue<css::specified::PositionArea>>(*positionArea).Get();
-        const auto *keywords = std::get_if<css::specified::PositionAreaKeywords>(&area.Value);
+        const auto *keywords = std::get_if<css::specified::PositionAreaKeywords>(&positionArea->Value);
         if (!keywords)
         {
-          return nullptr;
+          return null;
         }
-        return TypedValue<css::specified::PositionTryFallback>::Create(
-          css::specified::PositionTryFallback {*keywords});
+        return css::specified::PositionTryFallback {*keywords};
       }
 
       tokens = rangeCopy;
@@ -84,7 +83,7 @@ namespace krys::web::css::parse_property
         {
           if (seen.index() == tactic->index())
           {
-            return nullptr;
+            return null;
           }
         }
         tactics.Value.push_back(krys::move(*tactic));
@@ -98,7 +97,7 @@ namespace krys::web::css::parse_property
       // At least one @position-try rule ident or tactic must be present.
       if (!tryRuleIdent && tactics.Value.empty())
       {
-        return nullptr;
+        return null;
       }
 
       css::specified::TryRuleAndTactics fallback;
@@ -110,8 +109,7 @@ namespace krys::web::css::parse_property
       {
         fallback.Tactics = krys::move(tactics);
       }
-      return TypedValue<css::specified::PositionTryFallback>::Create(
-        css::specified::PositionTryFallback {krys::move(fallback)});
+      return css::specified::PositionTryFallback {krys::move(fallback)};
     };
 
     return ConsumeCommaSeparatedList(tokens, ConsumeFallback);

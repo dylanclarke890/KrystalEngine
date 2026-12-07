@@ -367,7 +367,7 @@ namespace krys::web::css::parse_property
 
     do
     {
-      if (auto url = ConsumeUrlRaw(rangeCopy, state, {}))
+      if (auto url = ConsumeUrl(rangeCopy, state, {}))
       {
         list.Value.push_back(css::specified::FilterReference {krys::move(*url)});
         continue;
@@ -495,14 +495,14 @@ namespace krys::web::css::parse_property
     return {};
   }
 
-  RefPtr<Value> ConsumeFilter(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::Filter> ConsumeFilter(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     if (auto property = ConsumeUnresolvedFilter(tokens, state))
     {
-      return TypedValue<css::specified::Filter>::Create(krys::move(*property));
+      return krys::move(*property);
     }
 
-    return nullptr;
+    return null;
   }
 
   // MARK: <'filter'> parsing (raw)

@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Css/Modules/Align/Specified/GapGutter.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/SpecifiedDefinitions.hpp"
 
 namespace krys::web::css
 {
@@ -8,6 +8,6 @@ namespace krys::web::css
 
 namespace krys::web::css::parse_property
 {
-  template RefPtr<Value> ConsumeTypedValue<css::specified::GapGutter>(TokenRange &,
-                                                                      PropertyParserState &) noexcept;
+  template Maybe<css::specified::GapGutter>
+    ConsumeSpecified<css::specified::GapGutter>(TokenRange &, PropertyParserState &) noexcept;
 }

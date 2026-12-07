@@ -8,30 +8,6 @@ namespace krys::web::css::parse_property::tests
   using css::tests::ConsumeToText;
   using css::tests::Tokens;
 
-  namespace
-  {
-    // `<bg-position>` has no value-returning consumer, so wrap the unresolved one.
-    constexpr auto ConsumeBackgroundPosition = [](TokenRange &tokens,
-                                                  PropertyParserState &state) -> RefPtr<Value>
-    {
-      if (auto position = ConsumeBackgroundPositionUnresolved(tokens, state))
-      {
-        return TypedValue<css::specified::Position>::Create(krys::move(*position));
-      }
-      return nullptr;
-    };
-
-    constexpr auto ConsumeOneOrTwoComponentPosition = [](TokenRange &tokens,
-                                                         PropertyParserState &state) -> RefPtr<Value>
-    {
-      if (auto position = ConsumeOneOrTwoComponentPositionUnresolved(tokens, state))
-      {
-        return TypedValue<css::specified::Position>::Create(krys::move(*position));
-      }
-      return nullptr;
-    };
-  }
-
   TEST_CASE("parse_property(ConsumePosition)", "[CSS][Properties][Consumers]")
   {
     // One component: the other axis is center.
@@ -64,30 +40,30 @@ namespace krys::web::css::parse_property::tests
 
   TEST_CASE("parse_property(ConsumeBackgroundPositionUnresolved)", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"right top", ConsumeBackgroundPosition) == "right top");
+    CHECK(ConsumeToText(u8"right top", ConsumeBackgroundPositionUnresolved) == "right top");
 
     // Three components are allowed for <bg-position>.
-    CHECK(ConsumeToText(u8"left 10px top", ConsumeBackgroundPosition) == "left 10px top");
-    CHECK(ConsumeToText(u8"left 10px center", ConsumeBackgroundPosition) == "left 10px center");
-    CHECK(ConsumeToText(u8"top left 10px", ConsumeBackgroundPosition) == "left 10px top");
-    CHECK(ConsumeToText(u8"center bottom 10px", ConsumeBackgroundPosition) == "center bottom 10px");
-    CHECK(ConsumeToText(u8"center right 10px", ConsumeBackgroundPosition) == "right 10px center");
-    CHECK(ConsumeToText(u8"bottom 10px center", ConsumeBackgroundPosition) == "center bottom 10px");
-    CHECK(ConsumeToText(u8"left 10px top 5px", ConsumeBackgroundPosition) == "left 10px top 5px");
+    CHECK(ConsumeToText(u8"left 10px top", ConsumeBackgroundPositionUnresolved) == "left 10px top");
+    CHECK(ConsumeToText(u8"left 10px center", ConsumeBackgroundPositionUnresolved) == "left 10px center");
+    CHECK(ConsumeToText(u8"top left 10px", ConsumeBackgroundPositionUnresolved) == "left 10px top");
+    CHECK(ConsumeToText(u8"center bottom 10px", ConsumeBackgroundPositionUnresolved) == "center bottom 10px");
+    CHECK(ConsumeToText(u8"center right 10px", ConsumeBackgroundPositionUnresolved) == "right 10px center");
+    CHECK(ConsumeToText(u8"bottom 10px center", ConsumeBackgroundPositionUnresolved) == "center bottom 10px");
+    CHECK(ConsumeToText(u8"left 10px top 5px", ConsumeBackgroundPositionUnresolved) == "left 10px top 5px");
 
-    CHECK(ConsumeToText(u8"10px left top", ConsumeBackgroundPosition) == "<null>");
-    CHECK(ConsumeToText(u8"left top 10px 10px", ConsumeBackgroundPosition) == "<null>");
-    CHECK(ConsumeToText(u8"center center 10px", ConsumeBackgroundPosition) == "<null>");
-    CHECK(ConsumeToText(u8"left 10px 20px", ConsumeBackgroundPosition) == "<null>");
+    CHECK(ConsumeToText(u8"10px left top", ConsumeBackgroundPositionUnresolved) == "<null>");
+    CHECK(ConsumeToText(u8"left top 10px 10px", ConsumeBackgroundPositionUnresolved) == "<null>");
+    CHECK(ConsumeToText(u8"center center 10px", ConsumeBackgroundPositionUnresolved) == "<null>");
+    CHECK(ConsumeToText(u8"left 10px 20px", ConsumeBackgroundPositionUnresolved) == "<null>");
   }
 
   TEST_CASE("parse_property(ConsumeOneOrTwoComponentPositionUnresolved)", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"right", ConsumeOneOrTwoComponentPosition) == "right center");
-    CHECK(ConsumeToText(u8"top right", ConsumeOneOrTwoComponentPosition) == "right top");
+    CHECK(ConsumeToText(u8"right", ConsumeOneOrTwoComponentPositionUnresolved) == "right center");
+    CHECK(ConsumeToText(u8"top right", ConsumeOneOrTwoComponentPositionUnresolved) == "right top");
 
     // Only up to two components are consumed.
-    CHECK(ConsumeToText(u8"left 10px top 20px", ConsumeOneOrTwoComponentPosition) == "<partial>");
+    CHECK(ConsumeToText(u8"left 10px top 20px", ConsumeOneOrTwoComponentPositionUnresolved) == "<partial>");
   }
 
   TEST_CASE("parse_property(ConsumePosition axis-relative keywords)", "[CSS][Properties][Consumers]")

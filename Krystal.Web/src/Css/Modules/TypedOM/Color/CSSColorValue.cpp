@@ -449,7 +449,7 @@ namespace krys::web
     }
     // A colour the colour values can't hold (`color-mix()`, a relative colour, or a component of another
     // type) is a plain style value.
-    return CSSStyleValue::Create(krys::move(result));
+    return CSSStyleValue::Create(css::ToValue(krys::move(result)));
   }
 
   CSSOMString CSSColorValue::FunctionText(utf8_stringview name, Span<const CSSColorPercent> components,
@@ -533,7 +533,7 @@ namespace krys::web
     auto parserState = css::PropertyParserState {.Context = parserContext};
     auto value = css::parse_property::ConsumeColor(tokens, parserState);
     tokens.DiscardWhitespace();
-    return tokens.IsAtEnd() ? value : nullptr;
+    return tokens.IsAtEnd() ? css::ToValue(krys::move(value)) : nullptr;
   }
 
   void CSSColorValue::Serialise(StringBuilder &builder, EnumSet<SerialisationArguments>) const noexcept

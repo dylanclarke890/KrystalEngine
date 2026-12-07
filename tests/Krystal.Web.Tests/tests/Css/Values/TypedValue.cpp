@@ -18,7 +18,7 @@ namespace krys::web::css::tests
       PropertyParserState state {.Context = context};
       Tokens tokens {css};
       auto range = tokens.Tokenizer.Tokens();
-      RefPtr<Value> value = parse_property::ConsumeShapeOutside(range, state);
+      auto value = ToValue(parse_property::ConsumeShapeOutside(range, state));
       REQUIRE(value);
       REQUIRE(range.IsAtEnd());
       Ref<Value> result = krys::move(value);

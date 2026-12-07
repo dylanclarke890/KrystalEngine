@@ -26,6 +26,8 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Modules/FillStroke/Specified/StrokeLength.hpp"
 
 namespace krys::web::css
 {
@@ -37,7 +39,7 @@ namespace krys::web::css
   {
     // MARK: <'stroke-dasharray'> consuming
     // https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-dasharray
-    KRYS_NODISCARD RefPtr<Value> ConsumeStrokeDasharray(TokenRange &tokens,
-                                                        PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::StrokeDasharray>
+      ConsumeStrokeDasharray(TokenRange &tokens, PropertyParserState &state) noexcept;
   }
 }

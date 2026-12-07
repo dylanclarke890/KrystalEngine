@@ -7,14 +7,15 @@
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumeBorderSpacing(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::BorderSpacing> ConsumeBorderSpacing(TokenRange &tokens,
+                                                            PropertyParserState &state) noexcept
   {
     auto spacing = ConsumeOneOrTwo<css::specified::BorderSpacing, css::specified::BorderSpacing::value_type>(
       tokens, state);
     if (!spacing)
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<css::specified::BorderSpacing>::Create(krys::move(*spacing));
+    return krys::move(*spacing);
   }
 }

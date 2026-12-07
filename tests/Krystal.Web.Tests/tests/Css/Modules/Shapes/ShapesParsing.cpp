@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Css/Modules/Shapes/ShapesParsing.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/Shapes/Specified/ShapeOutside.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesValueVisitation.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
@@ -11,19 +12,10 @@ namespace krys::web::css::parse_property::tests
 
   namespace
   {
-    /// @brief @p shape as a value, for `ConsumeToText`.
-    KRYS_NODISCARD RefPtr<Value> BasicShapeAsValue(Maybe<css::specified::BasicShape> shape) noexcept
+    KRYS_NODISCARD Maybe<css::specified::BasicShape> BasicShape(TokenRange &tokens,
+                                                                PropertyParserState &state) noexcept
     {
-      if (!shape)
-      {
-        return nullptr;
-      }
-      return TypedValue<css::specified::BasicShape>::Create(krys::move(*shape));
-    }
-
-    KRYS_NODISCARD RefPtr<Value> BasicShape(TokenRange &tokens, PropertyParserState &state) noexcept
-    {
-      return BasicShapeAsValue(ConsumeBasicShape(tokens, state, {}));
+      return ConsumeBasicShape(tokens, state, {});
     }
   }
 
@@ -66,11 +58,11 @@ namespace krys::web::css::parse_property::tests
 
       auto rejectFillRule = [](TokenRange &tokens, PropertyParserState &state)
       {
-        return BasicShapeAsValue(ConsumeBasicShape(tokens, state, PathParsingOption::RejectPathFillRule));
+        return ConsumeBasicShape(tokens, state, PathParsingOption::RejectPathFillRule);
       };
       auto rejectPath = [](TokenRange &tokens, PropertyParserState &state)
       {
-        return BasicShapeAsValue(ConsumeBasicShape(tokens, state, PathParsingOption::RejectPath));
+        return ConsumeBasicShape(tokens, state, PathParsingOption::RejectPath);
       };
 
       CHECK(ConsumeToText(u8"path(evenodd, \"M 0 0 L 1 1\")", rejectFillRule) == "<null>");

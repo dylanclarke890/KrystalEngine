@@ -26,6 +26,13 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+
+namespace krys::web::css::specified
+{
+  struct Content;
+  struct Quotes;
+}
 
 namespace krys::web::css
 {
@@ -37,10 +44,12 @@ namespace krys::web::css
   {
     /// @grammar <'quotes'>
     /// @see https://drafts.csswg.org/css-content-3/#propdef-quotes
-    KRYS_NODISCARD RefPtr<Value> ConsumeQuotes(TokenRange &tokens, PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::Quotes> ConsumeQuotes(TokenRange &tokens,
+                                                               PropertyParserState &state) noexcept;
 
     /// @grammar <'content'>
     /// @see https://drafts.csswg.org/css-content-3/#propdef-content
-    KRYS_NODISCARD RefPtr<Value> ConsumeContent(TokenRange &tokens, PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::Content> ConsumeContent(TokenRange &tokens,
+                                                                 PropertyParserState &state) noexcept;
   }
 }

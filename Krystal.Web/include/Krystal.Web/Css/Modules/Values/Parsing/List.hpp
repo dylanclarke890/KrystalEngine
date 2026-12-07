@@ -29,11 +29,13 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
+#include "Krystal.Web/Css/Values/Aggregates.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include <limits>
 
 namespace krys::web::css
 {
+  struct PropertyParserState;
   class TokenRange;
 
   enum class PropertyId : uint16;
@@ -118,14 +120,33 @@ namespace krys::web::css
       return {krys::move(list)};
     }
 
-    /// @brief The comma-separated list of what @p subConsumer gives, or null if it's not one.
-    template <typename SubConsumer, typename... Args>
-    KRYS_NODISCARD RefPtr<Value> ConsumeCommaSeparatedList(TokenRange &tokens, SubConsumer subConsumer,
-                                                           Args &&...args) noexcept
+    /// @brief The comma-separated list of what @p consumer gives, a `Maybe` of each item, or null if it's not
+    /// one.
+    template <typename TConsumer, typename... Args>
+    KRYS_NODISCARD auto ConsumeCommaSeparatedList(
+      TokenRange &tokens, TConsumer consumer,
+      // NOLINTNEXTLINE(cppcoreguidelines-missing-std-forward): context, passed to each item.
+      Args &&...args) noexcept
     {
-      auto items = ConsumeListSeparatedByIntoBuilder<',', OneOrMore>(
-        tokens, std::forward<SubConsumer>(subConsumer), std::forward<Args>(args)...);
-      return items ? RefPtr<Value> {TypedValueBase::CreateList(*items)} : nullptr;
+      using List = CommaSeparatedList<typename decltype(std::invoke(consumer, tokens, args...))::value_type>;
+      List list;
+      do
+      {
+        auto item = std::invoke(consumer, tokens, args...);
+        if (!item)
+        {
+          return Maybe<List> {};
+        }
+        list.Value.push_back(krys::move(*item));
+      } while (ConsumeComma(tokens));
+      return Maybe<List> {krys::move(list)};
+    }
+
+    /// @brief The comma-separated list of what the parser @p Consumer gives, for a list-valued property.
+    template <auto Consumer>
+    KRYS_NODISCARD auto ConsumeListOf(TokenRange &tokens, PropertyParserState &state) noexcept
+    {
+      return ConsumeCommaSeparatedList(tokens, Consumer, state);
     }
 
     /// @brief The item a list of @p property, a list-valued longhand, has for a layer that leaves it out.

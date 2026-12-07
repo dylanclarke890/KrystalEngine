@@ -37,14 +37,15 @@
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumeScrollSnapType(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::ScrollSnapType> ConsumeScrollSnapType(TokenRange &tokens,
+                                                              PropertyParserState &state) noexcept
   {
     // <'scroll-snap-type'> = none | [ x | y | block | inline | both ] [ mandatory | proximity ]?
     // https://drafts.csswg.org/css-scroll-snap-1/#scroll-snap-type
     using css::specified::ScrollSnapType;
     if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return TypedValue<ScrollSnapType>::Create(ScrollSnapType {keywords::None {}});
+      return ScrollSnapType {keywords::None {}};
     }
 
     auto axis =
@@ -52,7 +53,7 @@ namespace krys::web::css::parse_property
         tokens, state);
     if (!axis)
     {
-      return nullptr;
+      return null;
     }
 
     // The default strictness, proximity, is left out so that the value serialises canonically.
@@ -62,10 +63,11 @@ namespace krys::web::css::parse_property
     {
       type.Strictness = keywords::Mandatory {};
     }
-    return TypedValue<ScrollSnapType>::Create(ScrollSnapType {krys::move(type)});
+    return ScrollSnapType {krys::move(type)};
   }
 
-  RefPtr<Value> ConsumeScrollSnapAlign(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::ScrollSnapAlign> ConsumeScrollSnapAlign(TokenRange &tokens,
+                                                                PropertyParserState &state) noexcept
   {
     using css::specified::ScrollSnapAlign;
     auto align =
@@ -73,8 +75,8 @@ namespace krys::web::css::parse_property
         tokens, state);
     if (!align)
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<ScrollSnapAlign>::Create(krys::move(*align));
+    return krys::move(*align);
   }
 }

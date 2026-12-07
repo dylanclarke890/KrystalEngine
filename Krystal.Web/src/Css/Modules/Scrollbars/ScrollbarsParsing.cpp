@@ -32,7 +32,8 @@
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumeScrollbarColor(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::ScrollbarColor> ConsumeScrollbarColor(TokenRange &tokens,
+                                                              PropertyParserState &state) noexcept
   {
     // <'scrollbar-color'> = auto | <color>{2}
     // https://drafts.csswg.org/css-scrollbars/#propdef-scrollbar-color
@@ -40,20 +41,20 @@ namespace krys::web::css::parse_property
     using css::specified::ScrollbarColor;
     if (ConsumeIdentRaw<ValueId::Auto>(tokens))
     {
-      return TypedValue<ScrollbarColor>::Create(ScrollbarColor {keywords::Auto {}});
+      return ScrollbarColor {keywords::Auto {}};
     }
 
     auto thumb = ConsumeUnresolvedColor(tokens, state);
     if (!thumb)
     {
-      return nullptr;
+      return null;
     }
     auto track = ConsumeUnresolvedColor(tokens, state);
     if (!track)
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<ScrollbarColor>::Create(ScrollbarColor {
-      css::specified::ScrollbarColorParts {.Thumb = krys::move(*thumb), .Track = krys::move(*track)}});
+    return ScrollbarColor {
+      css::specified::ScrollbarColorParts {.Thumb = krys::move(*thumb), .Track = krys::move(*track)}};
   }
 }

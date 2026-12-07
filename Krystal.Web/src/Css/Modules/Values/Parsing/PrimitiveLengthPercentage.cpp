@@ -9,34 +9,36 @@
 namespace krys::web::css::parse_property
 {
   template <auto R>
-  RefPtr<Value> ConsumePrimitiveLengthPercentage(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::PrimitiveLengthPercentage<R>>
+    ConsumePrimitiveLengthPercentage(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using Specified = css::specified::PrimitiveLengthPercentage<R>;
     auto value = MetaConsumer<css::specified::LengthPercentage<R>>::Consume(
-      tokens, state, {}, {.UnitlessZeroLength = AllowUnitlessZero(true)}, [](auto value) -> RefPtr<Value>
-      { return TypedValue<Specified>::Create(Specified {krys::move(value)}); });
-    return value ? *value : nullptr;
+      tokens, state, {}, {.UnitlessZeroLength = AllowUnitlessZero(true)},
+      [](auto value) -> Specified { return Specified {krys::move(value)}; });
+    return value;
   }
 
-  template RefPtr<Value> ConsumePrimitiveLengthPercentage<All>(TokenRange &, PropertyParserState &) noexcept;
-  template RefPtr<Value> ConsumePrimitiveLengthPercentage<NonNegative>(TokenRange &,
-                                                                       PropertyParserState &) noexcept;
-  template RefPtr<Value>
+  template Maybe<css::specified::PrimitiveLengthPercentage<All>>
+    ConsumePrimitiveLengthPercentage<All>(TokenRange &, PropertyParserState &) noexcept;
+  template Maybe<css::specified::PrimitiveLengthPercentage<NonNegative>>
+    ConsumePrimitiveLengthPercentage<NonNegative>(TokenRange &, PropertyParserState &) noexcept;
+  template Maybe<css::specified::PrimitiveLengthPercentage<NonNegativeUnzoomed>>
     ConsumePrimitiveLengthPercentage<NonNegativeUnzoomed>(TokenRange &, PropertyParserState &) noexcept;
 
   template <auto R>
-  RefPtr<Value> ConsumePrimitiveLengthPercentageOrAuto(TokenRange &tokens,
-                                                       PropertyParserState &state) noexcept
+  Maybe<css::specified::PrimitiveLengthPercentageOrAuto<R>>
+    ConsumePrimitiveLengthPercentageOrAuto(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using Specified = css::specified::PrimitiveLengthPercentageOrAuto<R>;
     auto value = MetaConsumer<keywords::Auto, css::specified::LengthPercentage<R>>::Consume(
-      tokens, state, {}, {.UnitlessZeroLength = AllowUnitlessZero(true)}, [](auto value) -> RefPtr<Value>
-      { return TypedValue<Specified>::Create(Specified {krys::move(value)}); });
-    return value ? *value : nullptr;
+      tokens, state, {}, {.UnitlessZeroLength = AllowUnitlessZero(true)},
+      [](auto value) -> Specified { return Specified {krys::move(value)}; });
+    return value;
   }
 
-  template RefPtr<Value> ConsumePrimitiveLengthPercentageOrAuto<AllUnzoomed>(TokenRange &,
-                                                                             PropertyParserState &) noexcept;
-  template RefPtr<Value> ConsumePrimitiveLengthPercentageOrAuto<NonNegative>(TokenRange &,
-                                                                             PropertyParserState &) noexcept;
+  template Maybe<css::specified::PrimitiveLengthPercentageOrAuto<AllUnzoomed>>
+    ConsumePrimitiveLengthPercentageOrAuto<AllUnzoomed>(TokenRange &, PropertyParserState &) noexcept;
+  template Maybe<css::specified::PrimitiveLengthPercentageOrAuto<NonNegative>>
+    ConsumePrimitiveLengthPercentageOrAuto<NonNegative>(TokenRange &, PropertyParserState &) noexcept;
 }

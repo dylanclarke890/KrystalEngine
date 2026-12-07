@@ -59,8 +59,8 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/SymbolDefinitions.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/AllowedSymbols.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/SymbolTable.hpp"
@@ -1171,42 +1171,32 @@ namespace krys::web::css::parse_property
 
   // MARK: - Value consuming entry points
 
-  namespace
+  Maybe<css::specified::Color> ConsumeColor(TokenRange &tokens, PropertyParserState &state,
+                                            const ColorParsingOptions &options) noexcept
   {
-    KRYS_NODISCARD Maybe<css::specified::Color>
-      ConsumePropertyColor(TokenRange &tokens, PropertyParserState &state,
-                           const ColorParsingOptions &options) noexcept
+    auto color = ConsumeUnresolvedColor(tokens, state, options);
+    if (!color)
     {
-      auto color = ConsumeUnresolvedColor(tokens, state, options);
-      if (!color)
-      {
-        return null;
-      }
-      // A hex colour serialises as the colour it is, `rgb()`.
-      if (auto hex = color->Hex())
-      {
-        return css::specified::Color {css::specified::ResolvedColor {Colour {hex->Value}}};
-      }
-      return color;
+      return null;
     }
+    // A hex colour serialises as the colour it is, `rgb()`.
+    if (auto hex = color->Hex())
+    {
+      return css::specified::Color {css::specified::ResolvedColor {Colour {hex->Value}}};
+    }
+    return color;
   }
 
-  RefPtr<Value> ConsumeColor(TokenRange &tokens, PropertyParserState &state,
-                             const ColorParsingOptions &options) noexcept
-  {
-    auto color = ConsumePropertyColor(tokens, state, options);
-    return color ? RefPtr<Value> {TypedValue<css::specified::Color>::Create(krys::move(*color))} : nullptr;
-  }
-
-  RefPtr<Value> ConsumeColorOrAuto(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::ColorOrAuto> ConsumeColorOrAuto(TokenRange &tokens,
+                                                        PropertyParserState &state) noexcept
   {
     using css::specified::ColorOrAuto;
     if (ConsumeIdentRaw<ValueId::Auto>(tokens))
     {
-      return TypedValue<ColorOrAuto>::Create(keywords::Auto {});
+      return keywords::Auto {};
     }
-    auto color = ConsumePropertyColor(tokens, state, {});
-    return color ? RefPtr<Value> {TypedValue<ColorOrAuto>::Create(krys::move(*color))} : nullptr;
+    auto color = ConsumeColor(tokens, state);
+    return color ? Maybe<ColorOrAuto> {krys::move(*color)} : null;
   }
 
   // MARK: - Raw consuming entry points
@@ -1327,35 +1317,36 @@ namespace krys::web::css::parse_property
 
   // MARK: - <'dynamic-range-limit'> (Value)
 
-  RefPtr<Value> ConsumeDynamicRangeLimit(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::DynamicRangeLimit> ConsumeDynamicRangeLimit(TokenRange &tokens,
+                                                                    PropertyParserState &state) noexcept
   {
     auto dynamicRangeLimit = ConsumeUnresolvedDynamicRangeLimit(tokens, state);
     if (!dynamicRangeLimit)
     {
       return {};
     }
-    return TypedValue<css::specified::DynamicRangeLimit>::Create(krys::move(*dynamicRangeLimit));
+    return krys::move(*dynamicRangeLimit);
   }
 }
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumeOpacity(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::OpacityValue> ConsumeOpacity(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using css::specified::Number;
     using css::specified::OpacityValue;
     using css::specified::Percentage;
     auto opacity = MetaConsumer<Number<>, Percentage<>>::Consume(
-      tokens, state, {}, {}, [](Number<> number) -> RefPtr<Value>
-      { return TypedValue<OpacityValue>::Create(OpacityValue {krys::move(number)}); },
-      [](Percentage<> percentage) -> RefPtr<Value>
+      tokens, state, {}, {},
+      [](Number<> number) -> OpacityValue { return OpacityValue {krys::move(number)}; },
+      [](Percentage<> percentage) -> Maybe<OpacityValue>
       {
         if (auto raw = percentage.GetRaw())
         {
-          return TypedValue<OpacityValue>::Create(OpacityValue {Number<> {raw->Value / 100.0}});
+          return OpacityValue {Number<> {raw->Value / 100.0}};
         }
-        return TypedValue<OpacityValue>::Create(OpacityValue {krys::move(percentage)});
+        return OpacityValue {krys::move(percentage)};
       });
-    return opacity ? *opacity : nullptr;
+    return opacity;
   }
 }

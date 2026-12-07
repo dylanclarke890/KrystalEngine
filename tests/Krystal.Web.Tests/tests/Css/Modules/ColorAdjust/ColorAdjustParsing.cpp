@@ -71,7 +71,7 @@ namespace krys::web::css::tests
       auto tokens = tokenizer.Tokens();
 
       PropertyParserState state {.Context = context};
-      auto result = ConsumeColorScheme(tokens, state);
+      auto result = ToValue(ConsumeColorScheme(tokens, state));
       if (!tokens.IsAtEnd())
       {
         return nullptr;

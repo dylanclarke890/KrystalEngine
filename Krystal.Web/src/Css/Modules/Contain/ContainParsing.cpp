@@ -82,23 +82,22 @@ namespace krys::web::css::parse_property
     return true;
   }
 
-  RefPtr<Value> ConsumeContain(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::Contain> ConsumeContain(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using css::specified::Contain;
     if (auto keyword =
           MetaConsumer<keywords::None, keywords::Strict, keywords::Content>::Consume(tokens, state))
     {
-      return krys::SwitchOn(*keyword, [](auto keyword) -> RefPtr<Value>
-                            { return TypedValue<Contain>::Create(Contain {keyword}); });
+      return krys::SwitchOn(*keyword, [](auto keyword) -> Maybe<Contain> { return Contain {keyword}; });
     }
 
     css::specified::ContainKeywords combination;
     if (!ConsumeAnyOrder(tokens, state, combination.Size, combination.Layout, combination.Style,
                          combination.Paint))
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<Contain>::Create(Contain {krys::move(combination)});
+    return Contain {krys::move(combination)};
   }
 }
 
@@ -114,12 +113,13 @@ namespace krys::web::css::parse_property
     return name ? Maybe<CustomIdentifier> {CustomIdentifier {CSSOMStringAtom {*name}}} : null;
   }
 
-  RefPtr<Value> ConsumeContainerName(TokenRange &tokens, PropertyParserState &) noexcept
+  Maybe<css::specified::ContainerNames> ConsumeContainerName(TokenRange &tokens,
+                                                             PropertyParserState &) noexcept
   {
     using css::specified::ContainerNames;
     if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return TypedValue<ContainerNames>::Create(ContainerNames {keywords::None {}});
+      return ContainerNames {keywords::None {}};
     }
 
     SpaceSeparatedList<CustomIdentifier> names;
@@ -129,8 +129,8 @@ namespace krys::web::css::parse_property
     }
     if (names.Value.empty())
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<ContainerNames>::Create(ContainerNames {krys::move(names)});
+    return ContainerNames {krys::move(names)};
   }
 }

@@ -1335,19 +1335,19 @@ namespace krys::web::css::parse_property
     }
   }
 
-  RefPtr<Value> ConsumeShapeOutside(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::ShapeOutside> ConsumeShapeOutside(TokenRange &tokens,
+                                                          PropertyParserState &state) noexcept
   {
     // <'shape-outside'> = none | [ <basic-shape> || <shape-box> ] | <image>
     // https://drafts.csswg.org/css-shapes-1/#propdef-shape-outside
-    using ShapeOutsideValue = TypedValue<css::specified::ShapeOutside>;
 
     if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return ShapeOutsideValue::Create({keywords::None {}});
+      return css::specified::ShapeOutside {keywords::None {}};
     }
-    if (auto image = ConsumeImageRaw(tokens, state))
+    if (auto image = ConsumeImage(tokens, state))
     {
-      return ShapeOutsideValue::Create({krys::move(*image)});
+      return css::specified::ShapeOutside {krys::move(*image)};
     }
 
     auto box = ConsumeShapeBoxRaw(tokens);
@@ -1359,7 +1359,7 @@ namespace krys::web::css::parse_property
     }
     if (!shape && !box)
     {
-      return nullptr;
+      return null;
     }
 
     // margin-box is the default beside a shape.
@@ -1367,7 +1367,7 @@ namespace krys::web::css::parse_property
     {
       box = null;
     }
-    return ShapeOutsideValue::Create(
-      {css::specified::ShapeOutside::ShapeAndBox {.Shape = krys::move(shape), .Box = krys::move(box)}});
+    return css::specified::ShapeOutside {
+      css::specified::ShapeOutside::ShapeAndBox {.Shape = krys::move(shape), .Box = krys::move(box)}};
   }
 }

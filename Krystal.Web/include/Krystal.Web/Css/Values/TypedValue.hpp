@@ -427,6 +427,26 @@ namespace krys::web::css
     return _operations == &TypedValue<T>::TypeOperations;
   }
 
+  /// @brief @p value as the `Value` a declaration holds.
+  // FIXME: Remove once declarations hold typed values directly instead of `Value`s.
+  template <typename T>
+  KRYS_NODISCARD Ref<Value> ToValue(T value) noexcept
+  {
+    return TypedValue<T>::Create(krys::move(value));
+  }
+
+  /// @brief As above, or null if there's no value.
+  template <typename T>
+  KRYS_NODISCARD RefPtr<Value> ToValue(Maybe<T> value) noexcept
+  {
+    return value ? RefPtr<Value> {TypedValue<T>::Create(krys::move(*value))} : nullptr;
+  }
+
+  KRYS_NODISCARD inline RefPtr<Value> ToValue(RefPtr<Value> value) noexcept
+  {
+    return value;
+  }
+
   /// @brief The items of @p value if it's a list of them, otherwise @p value itself.
   KRYS_NODISCARD SmallList<Ref<Value>> ListItems(const Value &value) noexcept;
 }

@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Css/Modules/Animations/Specified/SingleAnimationTiming.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/SpecifiedDefinitions.hpp"
 
 namespace krys::web::css
 {
@@ -11,17 +11,17 @@ namespace krys::web::css
 
 namespace krys::web::css::parse_property
 {
-  template RefPtr<Value>
-    ConsumeTypedValue<css::specified::SingleAnimationDuration>(TokenRange &, PropertyParserState &) noexcept;
+  template Maybe<css::specified::SingleAnimationDuration>
+    ConsumeSpecified<css::specified::SingleAnimationDuration>(TokenRange &, PropertyParserState &) noexcept;
 
-  template RefPtr<Value>
-    ConsumeTypedValue<css::specified::SingleAnimationIterationCount>(TokenRange &,
-                                                                     PropertyParserState &) noexcept;
-  template RefPtr<Value>
-    ConsumeTypedValueList<css::specified::SingleAnimationDuration>(TokenRange &,
-                                                                   PropertyParserState &) noexcept;
+  template Maybe<css::specified::SingleAnimationIterationCount>
+    ConsumeSpecified<css::specified::SingleAnimationIterationCount>(TokenRange &,
+                                                                    PropertyParserState &) noexcept;
+  template Maybe<CommaSeparatedList<css::specified::SingleAnimationDuration>>
+    ConsumeSpecifiedList<css::specified::SingleAnimationDuration>(TokenRange &,
+                                                                  PropertyParserState &) noexcept;
 
-  template RefPtr<Value>
-    ConsumeTypedValueList<css::specified::SingleAnimationIterationCount>(TokenRange &,
-                                                                         PropertyParserState &) noexcept;
+  template Maybe<CommaSeparatedList<css::specified::SingleAnimationIterationCount>>
+    ConsumeSpecifiedList<css::specified::SingleAnimationIterationCount>(TokenRange &,
+                                                                        PropertyParserState &) noexcept;
 }

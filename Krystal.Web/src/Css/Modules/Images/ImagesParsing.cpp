@@ -830,7 +830,7 @@ namespace krys::web::css
         auto weight = MetaConsumer<Weight>::Consume(args, state);
 
         Maybe<Source> source;
-        if (auto image = ConsumeImageRaw(args, state, AllImageTypes - AllowedImageType::RawStringAsUrl))
+        if (auto image = ConsumeImage(args, state, AllImageTypes - AllowedImageType::RawStringAsUrl))
         {
           source = Source {krys::move(*image)};
         }
@@ -863,7 +863,7 @@ namespace krys::web::css
     {
       // filter() = filter( [ <image> | <string> ], <filter-value-list> )
       // https://drafts.csswg.org/filter-effects-1/#funcdef-filter
-      auto source = ConsumeImageRaw(args, state, AllImageTypes);
+      auto source = ConsumeImage(args, state, AllImageTypes);
       if (!source || !ConsumeComma(args))
       {
         return null;
@@ -938,7 +938,7 @@ namespace krys::web::css
                             EnumSet<AllowedImageType> allowedImageTypes) noexcept
     {
       // <image-set-option> = [ <image> | <string> ] [ <resolution> || type(<string>) ]?
-      auto source = ConsumeImageRaw(tokens, state, allowedImageTypes);
+      auto source = ConsumeImage(tokens, state, allowedImageTypes);
       if (!source)
       {
         return null;
@@ -1002,8 +1002,8 @@ namespace krys::web::css
     // MARK: <image>
     // https://drafts.csswg.org/css-images-4/#image-values
 
-    Maybe<css::specified::Image> ConsumeImageRaw(TokenRange &tokens, PropertyParserState &state,
-                                                 EnumSet<AllowedImageType> allowedImageTypes) noexcept
+    Maybe<css::specified::Image> ConsumeImage(TokenRange &tokens, PropertyParserState &state,
+                                              EnumSet<AllowedImageType> allowedImageTypes) noexcept
     {
       if (tokens.Peek().Type() == TokenType::String
           && allowedImageTypes.contains(AllowedImageType::RawStringAsUrl))
@@ -1109,7 +1109,7 @@ namespace krys::web::css
 
       if (allowedImageTypes.contains(AllowedImageType::UrlFunction))
       {
-        if (auto imageUrl = ConsumeUrlRaw(
+        if (auto imageUrl = ConsumeUrl(
               tokens, state,
               AllowedUrlModifiers {AllowedUrlModifier::CrossOrigin, AllowedUrlModifier::ReferrerPolicy}))
         {
@@ -1121,31 +1121,21 @@ namespace krys::web::css
       return null;
     }
 
-    RefPtr<Value> ConsumeImage(TokenRange &tokens, PropertyParserState &state,
-                               EnumSet<AllowedImageType> allowedImageTypes) noexcept
-    {
-      if (auto image = ConsumeImageRaw(tokens, state, allowedImageTypes))
-      {
-        return TypedValue<css::specified::Image>::Create(krys::move(*image));
-      }
-      return nullptr;
-    }
-
     // MARK: <image> | none
 
-    RefPtr<Value> ConsumeImageOrNone(TokenRange &tokens, PropertyParserState &state,
-                                     EnumSet<AllowedImageType> allowedImageTypes) noexcept
+    Maybe<css::specified::ImageOrNone> ConsumeImageOrNone(TokenRange &tokens,
+                                                          PropertyParserState &state) noexcept
     {
       using css::specified::ImageOrNone;
       if (ConsumeIdentRaw<ValueId::None>(tokens))
       {
-        return TypedValue<ImageOrNone>::Create(ImageOrNone {keywords::None {}});
+        return ImageOrNone {keywords::None {}};
       }
-      if (auto image = ConsumeImageRaw(tokens, state, allowedImageTypes))
+      if (auto image = ConsumeImage(tokens, state))
       {
-        return TypedValue<ImageOrNone>::Create(ImageOrNone {krys::move(*image)});
+        return ImageOrNone {krys::move(*image)};
       }
-      return nullptr;
+      return null;
     }
   }
 }

@@ -1,6 +1,8 @@
 ﻿#include "Krystal.Web/Css/Modules/Images/ImagesParsing.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
+#include "Krystal.Web/Css/Modules/Images/Specified/ImageOrNone.hpp"
 
 namespace krys::web::css::parse_property::tests
 {

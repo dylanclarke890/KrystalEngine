@@ -29,6 +29,11 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 
+namespace krys::web::css::specified
+{
+  struct Url;
+}
+
 namespace krys::web::css::parse_property
 {
   enum class AllowedUrlModifier
@@ -63,10 +68,7 @@ namespace krys::web::css
     // MARK: <url>
     // https://drafts.csswg.org/css-values/#urls
 
-    KRYS_NODISCARD Maybe<css::specified::Url> ConsumeUrlRaw(TokenRange &tokens, PropertyParserState &state,
-                                                            AllowedUrlModifiers allowed) noexcept;
-
-    KRYS_NODISCARD RefPtr<Value> ConsumeUrl(TokenRange &tokens, PropertyParserState &state,
-                                            AllowedUrlModifiers allowed) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::Url> ConsumeUrl(TokenRange &tokens, PropertyParserState &state,
+                                                         AllowedUrlModifiers allowed) noexcept;
   }
 }

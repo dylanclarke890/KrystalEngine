@@ -38,7 +38,7 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Pairs.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/Specified.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
@@ -80,36 +80,38 @@ namespace krys::web::css::parse_property
     return edge;
   }
 
-  RefPtr<Value> ConsumeLineFitEdge(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::LineFitEdge> ConsumeLineFitEdge(TokenRange &tokens,
+                                                        PropertyParserState &state) noexcept
   {
     // <'line-fit-edge'> = leading | <text-edge>
     // https://drafts.csswg.org/css-inline-3/#propdef-line-fit-edge
     using css::specified::LineFitEdge;
     if (ConsumeIdentRaw<ValueId::Leading>(tokens))
     {
-      return TypedValue<LineFitEdge>::Create(LineFitEdge {keywords::Leading {}});
+      return LineFitEdge {keywords::Leading {}};
     }
     if (auto edge = ConsumeTextEdge(tokens, state))
     {
-      return TypedValue<LineFitEdge>::Create(LineFitEdge {krys::move(*edge)});
+      return LineFitEdge {krys::move(*edge)};
     }
-    return nullptr;
+    return null;
   }
 
-  RefPtr<Value> ConsumeTextBoxEdge(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::TextBoxEdge> ConsumeTextBoxEdge(TokenRange &tokens,
+                                                        PropertyParserState &state) noexcept
   {
     // <'text-box-edge'> = auto | <text-edge>
     // https://drafts.csswg.org/css-inline-3/#propdef-text-box-edge
     using css::specified::TextBoxEdge;
     if (ConsumeIdentRaw<ValueId::Auto>(tokens))
     {
-      return TypedValue<TextBoxEdge>::Create(TextBoxEdge {keywords::Auto {}});
+      return TextBoxEdge {keywords::Auto {}};
     }
     if (auto edge = ConsumeTextEdge(tokens, state))
     {
-      return TypedValue<TextBoxEdge>::Create(TextBoxEdge {krys::move(*edge)});
+      return TextBoxEdge {krys::move(*edge)};
     }
-    return nullptr;
+    return null;
   }
 
   bool ConsumeTextBoxShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
@@ -139,7 +141,7 @@ namespace krys::web::css::parse_property
         continue;
       }
 
-      if (!textBoxEdge && (textBoxEdge = ConsumeTextBoxEdge(tokens, state)))
+      if (!textBoxEdge && (textBoxEdge = ToValue(ConsumeTextBoxEdge(tokens, state))))
       {
         continue;
       }
@@ -172,43 +174,46 @@ namespace krys::web::css::parse_property
     return true;
   }
 
-  RefPtr<Value> ConsumeInitialLetter(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::InitialLetter> ConsumeInitialLetter(TokenRange &tokens,
+                                                            PropertyParserState &state) noexcept
   {
     using css::specified::InitialLetter;
     if (ConsumeIdentRaw<ValueId::Normal>(tokens))
     {
-      return TypedValue<InitialLetter>::Create(InitialLetter {keywords::Normal {}});
+      return InitialLetter {keywords::Normal {}};
     }
     using Number = css::specified::Number<NonNegative, float>;
     auto sizeAndSink = ConsumeOneOrTwo<MinimallySerialisingSpaceSeparatedPair<Number>, Number>(tokens, state);
     if (!sizeAndSink)
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<InitialLetter>::Create(InitialLetter {krys::move(*sizeAndSink)});
+    return InitialLetter {krys::move(*sizeAndSink)};
   }
 }
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumeVerticalAlign(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::VerticalAlign> ConsumeVerticalAlign(TokenRange &tokens,
+                                                            PropertyParserState &state) noexcept
   {
     if (tokens.Peek().ValueId() == ValueId::InternalBaselineMiddle && !IsUASheetBehavior(state.Context.Mode))
     {
-      return nullptr;
+      return null;
     }
-    return ConsumeTypedValue<css::specified::VerticalAlign>(tokens, state);
+    return ConsumeSpecified<css::specified::VerticalAlign>(tokens, state);
   }
 }
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumeLineBoxContain(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::LineBoxContain> ConsumeLineBoxContain(TokenRange &tokens,
+                                                              PropertyParserState &state) noexcept
   {
     using css::specified::LineBoxContain;
     if (ConsumeIdentRaw<ValueId::None>(tokens))
     {
-      return TypedValue<LineBoxContain>::Create(LineBoxContain {keywords::None {}});
+      return LineBoxContain {keywords::None {}};
     }
 
     css::specified::LineBoxContainKeywords combination;
@@ -216,8 +221,8 @@ namespace krys::web::css::parse_property
                          combination.Glyphs, combination.Replaced, combination.InlineBox,
                          combination.InitialLetter))
     {
-      return nullptr;
+      return null;
     }
-    return TypedValue<LineBoxContain>::Create(LineBoxContain {krys::move(combination)});
+    return LineBoxContain {krys::move(combination)};
   }
 }

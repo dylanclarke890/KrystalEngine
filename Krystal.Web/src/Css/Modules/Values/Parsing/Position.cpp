@@ -901,33 +901,33 @@ namespace krys::web::css::parse_property
 
   // MARK: Value
 
-  RefPtr<Value> ConsumePosition(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::Position> ConsumePosition(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     if (auto position = ConsumePositionUnresolved(tokens, state))
     {
-      return TypedValue<css::specified::Position>::Create(krys::move(*position));
+      return krys::move(*position);
     }
 
-    return nullptr;
+    return null;
   }
 
-  RefPtr<Value> ConsumePositionX(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::PositionX> ConsumePositionX(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     if (auto positionX = ConsumePositionXUnresolved(tokens, state))
     {
-      return TypedValue<css::specified::PositionX>::Create(krys::move(*positionX));
+      return krys::move(*positionX);
     }
 
-    return nullptr;
+    return null;
   }
 
-  RefPtr<Value> ConsumePositionY(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::PositionY> ConsumePositionY(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     if (auto positionY = ConsumePositionYUnresolved(tokens, state))
     {
-      return TypedValue<css::specified::PositionY>::Create(krys::move(*positionY));
+      return krys::move(*positionY);
     }
 
-    return nullptr;
+    return null;
   }
 }

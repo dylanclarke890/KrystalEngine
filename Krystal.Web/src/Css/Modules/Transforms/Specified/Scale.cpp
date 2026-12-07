@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Css/Modules/Transforms/Specified/Scale.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/SpecifiedDefinitions.hpp"
 
 namespace krys::web::css
 {

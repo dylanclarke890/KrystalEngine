@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Css/Modules/Inline/Specified/LineHeight.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/SpecifiedDefinitions.hpp"
 
 namespace krys::web::css
 {
@@ -8,6 +8,6 @@ namespace krys::web::css
 
 namespace krys::web::css::parse_property
 {
-  template RefPtr<Value> ConsumeTypedValue<css::specified::LineHeight>(TokenRange &,
-                                                                       PropertyParserState &) noexcept;
+  template Maybe<css::specified::LineHeight>
+    ConsumeSpecified<css::specified::LineHeight>(TokenRange &, PropertyParserState &) noexcept;
 }

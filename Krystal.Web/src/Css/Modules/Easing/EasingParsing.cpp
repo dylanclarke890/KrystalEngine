@@ -438,11 +438,12 @@ namespace krys::web::css::parse_property
     return {};
   }
 
-  RefPtr<Value> ConsumeEasingFunction(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::EasingFunction> ConsumeEasingFunction(TokenRange &tokens,
+                                                              PropertyParserState &state) noexcept
   {
     if (auto value = ConsumeUnresolvedEasingFunction(tokens, state))
     {
-      return TypedValue<css::specified::EasingFunction>::Create(krys::move(*value));
+      return krys::move(*value);
     }
 
     return {};

@@ -26,6 +26,16 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextEmphasisStyle.hpp"
+#include "Krystal.Web/Css/Modules/TextDecoration/Specified/TextShadowProperty.hpp"
+
+namespace krys::web::css::specified
+{
+  struct TextDecorationLine;
+  struct TextEmphasisPosition;
+  struct TextUnderlinePosition;
+}
 
 namespace krys::web::css
 {
@@ -39,7 +49,8 @@ namespace krys::web::css
   {
     // MARK: <'text-shadow'> consuming
     // https://drafts.csswg.org/css-text-decor-3/#propdef-text-shadow
-    KRYS_NODISCARD RefPtr<Value> ConsumeTextShadow(TokenRange &tokens, PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::TextShadowProperty>
+      ConsumeTextShadow(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     /// @brief Parses the `text-decoration-skip` shorthand into its longhands.
     // https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-skip
@@ -50,18 +61,18 @@ namespace krys::web::css
     // <'text-decoration-line'> = none | [ underline || overline || line-through || blink ] | spelling-error |
     //                           grammar-error
     // https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-line
-    KRYS_NODISCARD RefPtr<Value> ConsumeTextDecorationLine(TokenRange &tokens,
-                                                           PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::TextDecorationLine>
+      ConsumeTextDecorationLine(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // <'text-emphasis-position'> = [ over | under ] && [ right | left ]?
     // https://drafts.csswg.org/css-text-decor-4/#propdef-text-emphasis-position
-    KRYS_NODISCARD RefPtr<Value> ConsumeTextEmphasisPosition(TokenRange &tokens,
-                                                             PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::TextEmphasisPosition>
+      ConsumeTextEmphasisPosition(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // <'text-underline-position'> = auto | [ [ under | from-font ] || [ left | right ] ]
     // https://drafts.csswg.org/css-text-decor-4/#propdef-text-underline-position
-    KRYS_NODISCARD RefPtr<Value> ConsumeTextUnderlinePosition(TokenRange &tokens,
-                                                              PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::TextUnderlinePosition>
+      ConsumeTextUnderlinePosition(TokenRange &tokens, PropertyParserState &state) noexcept;
   }
 }
 
@@ -70,6 +81,6 @@ namespace krys::web::css::parse_property
   // <'text-emphasis-style'> = none | [ [ filled | open ] || [ dot | circle | double-circle | triangle |
   //                           sesame ] ] | <string>
   // https://drafts.csswg.org/css-text-decor-4/#propdef-text-emphasis-style
-  KRYS_NODISCARD RefPtr<Value> ConsumeTextEmphasisStyle(TokenRange &tokens,
-                                                        PropertyParserState &state) noexcept;
+  KRYS_NODISCARD Maybe<css::specified::TextEmphasisStyle>
+    ConsumeTextEmphasisStyle(TokenRange &tokens, PropertyParserState &state) noexcept;
 }
