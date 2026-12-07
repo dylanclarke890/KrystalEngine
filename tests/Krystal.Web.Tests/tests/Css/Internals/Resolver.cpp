@@ -429,12 +429,39 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE("Resolver: rem on the root element", "[Style][Resolver][!shouldfail]")
+  TEST_CASE("Resolver: root-relative units on the root element", "[Style][Resolver]")
   {
-    // FIXME: Only its font-size uses the initial font size; its other properties use its own.
-    ResolverFixture fixture {u8"<!DOCTYPE html><html style='font-size: 20px; padding-left: 2rem'></html>"};
-    auto style = fixture.Resolve(*fixture.Document->DocumentElement()).Style;
-    CHECK(ResolverFixture::Serialised(*style, style->PaddingLeft()) == "40px");
+    SECTION("font-size uses the initial font size, and the rest its own")
+    {
+      ResolverFixture fixture {
+        u8"<!DOCTYPE html><html style='font-size: 2rem; padding-left: 2rem; line-height: 2rem'></html>"};
+      auto style = fixture.Resolve(*fixture.Document->DocumentElement()).Style;
+      CHECK(style->ComputedFontSize() == 32.0f);
+      CHECK(ResolverFixture::Serialised(*style, style->PaddingLeft()) == "64px");
+      CHECK(style->ComputedLineHeight() == 64.0f);
+    }
+
+    SECTION("rlh uses its own line height")
+    {
+      ResolverFixture fixture {
+        u8"<!DOCTYPE html><html style='font-size: 20px; line-height: 30px; padding-left: 2rlh'></html>"};
+      auto style = fixture.Resolve(*fixture.Document->DocumentElement()).Style;
+      CHECK(ResolverFixture::Serialised(*style, style->PaddingLeft()) == "60px");
+    }
+
+    SECTION("Its pseudo-elements use its font size, font-size included")
+    {
+      ResolverFixture fixture {u8"<!DOCTYPE html><style>html { font-size: 20px }"
+                               u8"html::before { content: ''; font-size: 2rem; padding-left: 3rem }</style>"};
+      auto &root = *fixture.Document->DocumentElement();
+      auto rootStyle = fixture.Resolve(root).Style;
+      auto before = fixture.GetResolver().StyleForPseudoElement(
+        root, PseudoElementRequest {PseudoElementType::Before},
+        {.ParentStyle = rootStyle.get(), .DocumentElementStyle = rootStyle.get()});
+      REQUIRE(before);
+      CHECK(before->Style->ComputedFontSize() == 40.0f);
+      CHECK(ResolverFixture::Serialised(*before->Style, before->Style->PaddingLeft()) == "60px");
+    }
   }
 
   TEST_CASE("Resolver: random() base values", "[Style][Resolver]")

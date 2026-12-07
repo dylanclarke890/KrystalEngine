@@ -406,10 +406,10 @@ namespace krys::web::style
       case Rex:
       case Ric:
       {
+        const auto *rootStyle = conversionData.RootStyleForFontUnits();
         value = ComputeUnzoomedNonCalcLengthDouble(value, lengthUnit, conversionData.PropertyToCompute(),
-                                                   conversionData.RootStyle()
-                                                     ? &conversionData.RootStyle()->GetFontCascade()
-                                                     : &conversionData.FontCascadeForFontUnits(),
+                                                   rootStyle ? &rootStyle->GetFontCascade()
+                                                             : &conversionData.FontCascadeForFontUnits(),
                                                    conversionData.RangeZoomOption());
         value = AdjustZoomStateForFontRelativeUnitsIfNeeded(value, conversionData);
         break;
@@ -417,16 +417,15 @@ namespace krys::web::style
 
       case Rlh:
       {
-        if (conversionData.RootStyle())
+        if (const auto *rootStyle = conversionData.RootStyleForLineHeightUnits())
         {
           if (conversionData.ComputingLineHeight() || conversionData.ComputingFontSize())
           {
-            value *= conversionData.RootStyle()->ComputeLineHeight(
-              conversionData.RootStyle()->SpecifiedLineHeight());
+            value *= rootStyle->ComputeLineHeight(rootStyle->SpecifiedLineHeight());
           }
           else
           {
-            value *= conversionData.RootStyle()->ComputedLineHeight();
+            value *= rootStyle->ComputedLineHeight();
           }
         }
         break;

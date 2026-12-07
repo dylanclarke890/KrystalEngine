@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Internals/TreeResolver.hpp"
+#include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
@@ -419,6 +420,10 @@ namespace krys::web::style
         descendantsToResolve = DescendantsToResolve::All;
       }
     }
+
+    // The root's pseudo-elements, resolved below, use its new style for root-relative units.
+    SetForScope newDocumentElementStyle(_newDocumentElementStyle,
+                                        isDocumentElement ? update.Style.get() : nullptr);
 
     // This is needed for resolving color:-webkit-text for subsequent elements.
     // FIXME: We shouldn't mutate document when resolving style.
@@ -896,6 +901,11 @@ namespace krys::web::style
 
   const RenderStyle *TreeResolver::DocumentElementStyle() const noexcept
   {
+    if (_newDocumentElementStyle)
+    {
+      return _newDocumentElementStyle;
+    }
+
     if (_computedDocumentElementStyle)
     {
       return _computedDocumentElementStyle.get();

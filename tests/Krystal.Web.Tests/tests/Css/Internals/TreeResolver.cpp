@@ -191,6 +191,25 @@ namespace krys::web::style::tests
           == "20px");
   }
 
+  TEST_CASE("TreeResolver: root-relative units of the document element's pseudo-elements",
+            "[Style][TreeResolver]")
+  {
+    ResolverFixture fixture {u8R"(<!DOCTYPE html><html style="font-size: 20px"><style>
+      html::before { content: "x"; padding-left: 2rem }</style></html>)"};
+    auto &root = *fixture.Document->DocumentElement();
+    auto padding = [&]
+    {
+      fixture.Document->UpdateStyleIfNeeded();
+      auto *before = Rendered(root).GetCachedPseudoStyle({PseudoElementType::Before});
+      REQUIRE(before);
+      return ResolverFixture::Serialised(*before, before->PaddingLeft());
+    };
+    CHECK(padding() == "40px");
+    // The new font size, not the one before the change.
+    REQUIRE_FALSE(root.SetAttribute(u8"style", u8"font-size: 10px").HasException());
+    CHECK(padding() == "20px");
+  }
+
   TEST_CASE("TreeResolver: style relations and pseudo-elements", "[Style][TreeResolver]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>

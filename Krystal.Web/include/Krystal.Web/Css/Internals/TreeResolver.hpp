@@ -171,6 +171,8 @@ namespace krys::web::style
   private:
     Ref<Document> _document;
     UniquePtr<RenderStyle> _computedDocumentElementStyle;
+    /// @brief The document element's new style while its pseudo-elements are resolved.
+    const RenderStyle *_newDocumentElementStyle {nullptr};
 
     List<Ref<Scope>> _scopeStack;
     List<Parent> _parentStack;

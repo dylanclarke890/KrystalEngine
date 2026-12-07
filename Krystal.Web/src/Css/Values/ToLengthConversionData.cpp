@@ -59,7 +59,9 @@ namespace krys::web::css
       : _style(&style), _rootStyle(builderState.RootElementStyle()),
         _parentStyle(&builderState.ParentStyle()), _renderView(builderState.GetDocument().GetRenderView()),
         _elementForContainerUnitResolution(ShareRefPtr(builderState.GetElement())),
-        _styleBuilderState(ShareCheckedPtr(&builderState))
+        _styleBuilderState(ShareCheckedPtr(&builderState)),
+        _isRootElement(builderState.GetElement() && !style.GetPseudoElementType()
+                       && builderState.GetElement() == builderState.GetDocument().DocumentElement().get())
   {
   }
 
@@ -127,6 +129,20 @@ namespace krys::web::css
     }
     krys_debug_assert(Style());
     return Style()->ComputedLineHeight();
+  }
+
+  const RenderStyle *ToLengthConversionData::RootStyleForFontUnits() const noexcept
+  {
+    if (!_isRootElement)
+    {
+      return _rootStyle;
+    }
+    return ComputingFontSize() ? _parentStyle : _style;
+  }
+
+  const RenderStyle *ToLengthConversionData::RootStyleForLineHeightUnits() const noexcept
+  {
+    return _isRootElement && ComputingLineHeight() ? _parentStyle : RootStyleForFontUnits();
   }
 
   float ToLengthConversionData::Zoom() const noexcept

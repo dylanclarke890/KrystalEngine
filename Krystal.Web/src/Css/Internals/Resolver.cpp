@@ -84,14 +84,14 @@ namespace krys::web::style
     State() noexcept = default;
 
     State(const Element &element, const RenderStyle *parentStyle, const RenderStyle *documentElementStyle,
-          style::TreeResolutionState *treeResolutionState) noexcept
+          style::TreeResolutionState *treeResolutionState, bool isPseudoElement = false) noexcept
         : _element(&element), _parentStyle(parentStyle), _treeResolutionState(treeResolutionState)
     {
       krys_debug_assert(element.IsConnected());
 
       auto &document = element.NodeDocument();
       auto documentElement = document.DocumentElement();
-      if (!documentElement || documentElement.get() == &element)
+      if (!documentElement || (documentElement.get() == &element && !isPseudoElement))
       // NOLINTNEXTLINE(bugprone-branch-clone): the fallbacks, in order.
       {
         _rootElementStyle = document.InitialContainingBlockStyle();
@@ -426,7 +426,8 @@ namespace krys::web::style
       }
     }
 
-    auto state = State(element, nullptr, context.DocumentElementStyle, context.TreeResolutionState);
+    auto state = State(element, nullptr, context.DocumentElementStyle, context.TreeResolutionState,
+                       elementStyle.GetPseudoElementIdentifier().has_value());
 
     state.SetStyle(RenderStyle::ClonePtr(elementStyle));
     state.SetParentStyle(RenderStyle::ClonePtr(context.ParentStyle ? *context.ParentStyle : elementStyle));
@@ -655,7 +656,7 @@ namespace krys::web::style
                                                        const ResolutionContext &context) noexcept
   {
     auto state =
-      State(element, context.ParentStyle, context.DocumentElementStyle, context.TreeResolutionState);
+      State(element, context.ParentStyle, context.DocumentElementStyle, context.TreeResolutionState, true);
 
     if (state.ParentStyle())
     {

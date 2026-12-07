@@ -63,7 +63,6 @@ Non-standard features still in the code, to remove.
 
 ### Bugs
 
-- `rem` (and the other root font units) in the root element's own properties uses the initial font size, not the root's: `html { font-size: 20px; padding: 2rem }` has 32px of padding, not 40px. Only `font-size` should use the initial one (the root's `Resolver::State` takes the initial containing block's style as its root style).
 
 ### Missing
 
