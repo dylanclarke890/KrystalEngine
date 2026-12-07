@@ -405,6 +405,19 @@ namespace krys::web::style::tests
       CHECK(Document->HasStyleWithViewportUnits());
     }
 
+    SECTION("Typed lengths resolve without a view or container")
+    {
+      auto &element = ById(u8"a");
+      REQUIRE_FALSE(
+        element.SetAttribute(u8"style", u8"width: 10vw; padding-left: 10vh; top: 10vmin; margin-left: 10cqw")
+          .HasException());
+      auto style = Resolve(element).Style;
+      CHECK(Serialised(*style, style->Width()) == "0px");
+      CHECK(Serialised(*style, style->PaddingLeft()) == "0px");
+      CHECK(Serialised(*style, style->Top()) == "0px");
+      CHECK(Serialised(*style, style->MarginLeft()) == "0px");
+    }
+
     SECTION("Content attributes of ::before and ::after are registered as rule features")
     {
       auto &anchor = ById(u8"anchor");
@@ -415,6 +428,15 @@ namespace krys::web::style::tests
       REQUIRE(before);
       CHECK(GetResolver().RuleSets().Features().ContentAttributeNamesInRules.contains(u8"data-x"));
     }
+  }
+
+  TEST_CASE_METHOD(css::tests::ValueFixture, "Resolver: rem on the root element",
+                   "[Style][Resolver][!shouldfail]")
+  {
+    // FIXME: Only its font-size uses the initial font size; its other properties use its own.
+    ResolverFixture fixture {u8"<!DOCTYPE html><html style='font-size: 20px; padding-left: 2rem'></html>"};
+    auto style = fixture.Resolve(*fixture.Document->DocumentElement()).Style;
+    CHECK(ResolverFixture::Serialised(*style, style->PaddingLeft()) == "40px");
   }
 
   TEST_CASE_METHOD(css::tests::ValueFixture, "Resolver: random() base values", "[Style][Resolver]")

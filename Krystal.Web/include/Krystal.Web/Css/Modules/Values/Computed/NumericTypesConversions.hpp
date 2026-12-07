@@ -266,7 +266,9 @@ namespace krys::web::style
 #if KRYS_DEBUG
     css::ComputedStyleDependencies dependencies;
     css::CollectComputedStyleDependencies(dependencies, raw);
-    krys_debug_assert(dependencies.CanResolveDependenciesWithConversionData(conversionData));
+    // Only the element's own style is needed: without a root style (as for the root itself), a view or a
+    // container, the units that use them resolve to fallbacks.
+    krys_debug_assert(dependencies.Properties.empty() || conversionData.Style());
 #endif
 
     return {CanonicalizeAndClampLength(raw.Value, raw.Unit, conversionData)};
