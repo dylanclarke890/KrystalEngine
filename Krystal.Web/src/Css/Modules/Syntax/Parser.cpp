@@ -49,10 +49,12 @@
 #include "Krystal.Web/Css/Modules/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StyleSheetContents.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontFaceDescriptors.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/Specified/OverrideColors.hpp"
 #include "Krystal.Web/Css/Modules/MediaQueries/MediaQueryParser.hpp"
 #include "Krystal.Web/Css/Modules/Mixins/FunctionRule.hpp"
 #include "Krystal.Web/Css/Modules/PropertiesValuesApi/CustomPropertySyntax.hpp"
+#include "Krystal.Web/Css/Modules/PropertiesValuesApi/Specified/PropertyDescriptors.hpp"
 #include "Krystal.Web/Css/Modules/Selectors/MutableSelector.hpp"
 #include "Krystal.Web/Css/Modules/Selectors/SelectorParser.hpp"
 #include "Krystal.Web/Css/Modules/Selectors/SelectorParserContext.hpp"
@@ -61,17 +63,16 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/IntegerDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParser.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableData.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableParser.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include <bitset>
@@ -898,16 +899,13 @@ namespace krys::web::css
       List<uint32> values;
       while (!tokens.IsAtEnd())
       {
-        auto value =
-          PrimitiveValueResolver<css::specified::Integer<NonNegative>>::ConsumeAndResolve(tokens, state);
+        auto value = MetaConsumer<css::specified::Integer<NonNegative>>::Consume(tokens, state);
         if (!value)
         {
           return null;
         }
-        krys_debug_assert(value->IsInteger());
-        auto tagInteger = value->ResolveAsInteger(css::ToLengthConversionData::WithoutElement());
-        krys_debug_assert(tagInteger >= 0);
-        values.push_back(static_cast<uint32>(tagInteger));
+        values.push_back(static_cast<uint32>(
+          style::ConvertToStyle(*value, css::ToLengthConversionData::WithoutElement()).Value));
         if (maxValues && values.size() > *maxValues)
         {
           return null;
@@ -988,7 +986,7 @@ namespace krys::web::css
   RefPtr<FontPaletteValuesRule> Parser::ConsumeFontPaletteValuesRule(TokenRange prelude,
                                                                      TokenRange block) noexcept
   {
-    auto name = parse_property::ConsumeDashedIdent(prelude);
+    auto name = parse_property::ConsumeDashedIdentRaw(prelude);
     if (!name || !prelude.IsAtEnd())
     {
       return nullptr; // Parse error; expected custom ident in @font-palette-values header
@@ -997,53 +995,28 @@ namespace krys::web::css
     auto declarations = ConsumeDeclarationListInNewNestingContext(block, RuleType::FontPaletteValues);
     auto properties = CreateStyleProperties(declarations, _context.Mode);
 
-    auto fontFamilies = [&]
+    List<CSSOMStringAtom> fontFamilies;
+    if (auto familiesValue = properties->GetPropertyCSSValue(PropertyId::FontFamily))
     {
-      List<CSSOMStringAtom> fontFamilies;
-      auto append = [&](const PrimitiveValue &value)
+      for (const auto &family :
+           Downcast<TypedValue<css::specified::FontPaletteFamilies>>(*familiesValue).Get())
       {
-        if (value.IsFontFamily())
-        {
-          fontFamilies.emplace_back(value.StringValue());
-        }
-      };
-      auto cssFontFamily = properties->GetPropertyCSSValue(PropertyId::FontFamily);
-      if (!cssFontFamily)
-      {
-        return fontFamilies;
+        fontFamilies.push_back(family.Value);
       }
-      if (auto *families = DynamicDowncast<ValueList>(*cssFontFamily))
-      {
-        for (auto &item : *families)
-        {
-          append(Downcast<PrimitiveValue>(item));
-        }
-        return fontFamilies;
-      }
-      if (auto *family = DynamicDowncast<PrimitiveValue>(*cssFontFamily))
-      {
-        append(*family);
-      }
-      return fontFamilies;
-    }();
+    }
 
     Maybe<FontPaletteIndex> basePalette;
     if (auto basePaletteValue = properties->GetPropertyCSSValue(PropertyId::BasePalette))
     {
-      const auto &primitiveValue = Downcast<PrimitiveValue>(*basePaletteValue);
-      if (primitiveValue.IsInteger())
-      {
-        basePalette = FontPaletteIndex(
-          primitiveValue.ResolveAsInteger<uint32>(css::ToLengthConversionData::WithoutElement()));
-      }
-      else if (primitiveValue.ValueId() == ValueId::Light)
-      {
-        basePalette = FontPaletteIndex(FontPaletteIndex::Type::Light);
-      }
-      else if (primitiveValue.ValueId() == ValueId::Dark)
-      {
-        basePalette = FontPaletteIndex(FontPaletteIndex::Type::Dark);
-      }
+      basePalette = krys::SwitchOn(
+        Downcast<TypedValue<css::specified::BasePalette>>(*basePaletteValue).Get(),
+        [](keywords::Light) { return FontPaletteIndex(FontPaletteIndex::Type::Light); },
+        [](keywords::Dark) { return FontPaletteIndex(FontPaletteIndex::Type::Dark); },
+        [](const css::specified::Integer<NonNegative> &index)
+        {
+          return FontPaletteIndex(static_cast<uint32>(
+            style::ConvertToStyle(index, css::ToLengthConversionData::WithoutElement()).Value));
+        });
     }
 
     List<FontPaletteValues::OverriddenColor> overrideColors;
@@ -1064,7 +1037,7 @@ namespace krys::web::css
       }
     }
 
-    return FontPaletteValuesRule::Create(CSSOMStringAtom(name->StringValue()), krys::move(fontFamilies),
+    return FontPaletteValuesRule::Create(CSSOMStringAtom(*name), krys::move(fontFamilies),
                                          krys::move(basePalette), krys::move(overrideColors));
   }
 
@@ -1464,10 +1437,14 @@ namespace krys::web::css
       switch (property.Id())
       {
         case PropertyId::Syntax:
-          descriptor.Syntax = Downcast<PrimitiveValue>(property.Value()).StringValue();
+          descriptor.Syntax =
+            Downcast<TypedValue<css::specified::PropertySyntax>>(property.Value()).Get().ToString();
           hasSyntax = true;
           continue;
-        case PropertyId::Inherits: descriptor.Inherits = property.Value().ValueId() == ValueId::True; break;
+        case PropertyId::Inherits:
+          descriptor.Inherits = std::holds_alternative<keywords::True>(
+            Downcast<TypedValue<css::specified::PropertyInherits>>(property.Value()).Get());
+          break;
         case PropertyId::InitialValue:
           descriptor.InitialValue = Downcast<CustomPropertyValue>(property.Value()).AsVariableData();
           break;

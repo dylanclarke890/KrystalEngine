@@ -32,8 +32,6 @@
 #include "Krystal.Text/Encodings/UTF.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/UnicodeRangeValue.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -132,16 +130,10 @@ namespace krys::web::css::parse_property
 
       return krys::move(builder).ToString();
     }
-
-    struct UnicodeRange
-    {
-      char32 start;
-      char32 end;
-    };
   }
 
   // MARK: <unicode-tokens-token> consuming (unresolved)
-  static Maybe<UnicodeRange> ConsumeUnicodeRangeTokenUnresolved(TokenRange &tokens) noexcept
+  static Maybe<css::specified::UnicodeRange> ConsumeUnicodeRangeTokenUnresolved(TokenRange &tokens) noexcept
   {
     auto unicodeRangeString = ConsumeUnicodeRangeString(tokens);
     if (unicodeRangeString.empty())
@@ -227,23 +219,23 @@ namespace krys::web::css::parse_property
       return null;
     }
 
-    return UnicodeRange {start, end};
+    return css::specified::UnicodeRange {start, end};
   }
 
-  RefPtr<Value> ConsumeUnicodeRangeToken(TokenRange &tokens) noexcept
+  Maybe<css::specified::UnicodeRange> ConsumeUnicodeRangeToken(TokenRange &tokens) noexcept
   {
     auto rangeCopy = tokens;
 
     auto unicodeRange = ConsumeUnicodeRangeTokenUnresolved(rangeCopy);
     rangeCopy.DiscardWhitespace();
 
-    if (!unicodeRange || unicodeRange->end > krys::text::MaxUnicodeChar
-        || unicodeRange->start > unicodeRange->end)
+    if (!unicodeRange || unicodeRange->To > krys::text::MaxUnicodeChar
+        || unicodeRange->From > unicodeRange->To)
     {
-      return nullptr;
+      return null;
     }
 
     tokens = rangeCopy;
-    return UnicodeRangeValue::Create(unicodeRange->start, unicodeRange->end);
+    return unicodeRange;
   }
 }

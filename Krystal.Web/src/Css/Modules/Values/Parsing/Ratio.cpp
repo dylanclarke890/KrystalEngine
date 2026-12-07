@@ -92,15 +92,4 @@ namespace krys::web::css::parse_property
     tokens = rangeCopy;
     return css::specified::Ratio {krys::move(*numerator), krys::move(*denominator)};
   }
-
-  RefPtr<Value> ConsumeRatioWithBothNumeratorAndDenominator(TokenRange &tokens,
-                                                            PropertyParserState &state) noexcept
-  {
-    if (auto ratio = ConsumeUnresolvedRatioWithBothNumeratorAndDenominator(tokens, state))
-    {
-      return TypedValue<css::specified::Ratio>::Create(krys::move(*ratio));
-    }
-
-    return nullptr;
-  }
 }

@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/FontTechnology.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp"
-#include "Krystal.Web/Css/Values/FontFaceSrcValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 
 namespace krys::web::css::parse_property::tests
@@ -50,11 +50,6 @@ namespace krys::web::css::parse_property::tests
       auto range = tokens.Tokenizer.Tokens();
       return ConsumeFontFeatureValuesPreludeFamilyNameList(range, context);
     }
-
-    constexpr auto FontFaceSrc = [](TokenRange &tokens, PropertyParserState &state) -> RefPtr<Value>
-    {
-      return ConsumeFontFaceSrc(tokens, state);
-    };
   }
 
   TEST_CASE("parse_property(ConsumeFontStyle)", "[CSS][Properties][Consumers]")
@@ -90,21 +85,21 @@ namespace krys::web::css::parse_property::tests
           == u8"-internal-standard");
   }
 
-  TEST_CASE("parse_property(ConsumeFamilyName)", "[CSS][Properties][Consumers]")
+  TEST_CASE("parse_property(ConsumeFontFaceFontFamily)", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"Arial", ConsumeFamilyName) == "Arial");
-    CHECK(ConsumeToText(u8"\"Times New Roman\"", ConsumeFamilyName) == "\"Times New Roman\"");
-    CHECK(ConsumeToText(u8"Times   New Roman", ConsumeFamilyName) == "\"Times New Roman\"");
+    CHECK(ConsumeToText(u8"Arial", ConsumeFontFaceFontFamily) == "Arial");
+    CHECK(ConsumeToText(u8"\"Times New Roman\"", ConsumeFontFaceFontFamily) == "\"Times New Roman\"");
+    CHECK(ConsumeToText(u8"Times   New Roman", ConsumeFontFaceFontFamily) == "\"Times New Roman\"");
 
     // An unquoted generic family or CSS-wide keyword isn't a <family-name> on its own...
-    CHECK(ConsumeToText(u8"serif", ConsumeFamilyName) == "<null>");
-    CHECK(ConsumeToText(u8"inherit", ConsumeFamilyName) == "<null>");
+    CHECK(ConsumeToText(u8"serif", ConsumeFontFaceFontFamily) == "<null>");
+    CHECK(ConsumeToText(u8"inherit", ConsumeFontFaceFontFamily) == "<null>");
     // ...but can be part of a longer one, or quoted.
-    CHECK(ConsumeToText(u8"serif x", ConsumeFamilyName) == "\"serif x\"");
+    CHECK(ConsumeToText(u8"serif x", ConsumeFontFaceFontFamily) == "\"serif x\"");
     // A family name is only quoted when it isn't an identifier, so a quoted generic family loses its quotes.
-    CHECK(ConsumeToText(u8"\"serif\"", ConsumeFamilyName) == "serif");
+    CHECK(ConsumeToText(u8"\"serif\"", ConsumeFontFaceFontFamily) == "serif");
 
-    CHECK(ConsumeToText(u8"10px", ConsumeFamilyName) == "<null>");
+    CHECK(ConsumeToText(u8"10px", ConsumeFontFaceFontFamily) == "<null>");
   }
 
   TEST_CASE("parse_property(ConsumeFontFamily)", "[CSS][Properties][Consumers]")
@@ -239,19 +234,21 @@ namespace krys::web::css::parse_property::tests
   {
     auto context = ContextWithBaseUrl();
 
-    CHECK(ConsumeToText(u8"url(a.woff2)", FontFaceSrc, context) == "url(\"a.woff2\")");
-    CHECK(ConsumeToText(u8"url(a.woff2) format(woff2)", FontFaceSrc, context)
+    CHECK(ConsumeToText(u8"url(a.woff2)", ConsumeFontFaceSrc, context) == "url(\"a.woff2\")");
+    CHECK(ConsumeToText(u8"url(a.woff2) format(woff2)", ConsumeFontFaceSrc, context)
           == "url(\"a.woff2\") format(\"woff2\")");
-    CHECK(ConsumeToText(u8"url(a.otf) format(\"opentype\") tech(variations, color-svg)", FontFaceSrc, context)
+    CHECK(ConsumeToText(u8"url(a.otf) format(\"opentype\") tech(variations, color-svg)", ConsumeFontFaceSrc,
+                        context)
           == "url(\"a.otf\") format(\"opentype\") tech(variations, color-svg)");
-    CHECK(ConsumeToText(u8"local(Foo  Bar), local(\"Baz\")", FontFaceSrc, context)
+    CHECK(ConsumeToText(u8"local(Foo  Bar), local(\"Baz\")", ConsumeFontFaceSrc, context)
           == "local(\"Foo Bar\"), local(\"Baz\")");
 
     // Invalid components are dropped from the list.
-    CHECK(ConsumeToText(u8"foo, url(a.woff) format(foo), local(serif), url(b.woff)", FontFaceSrc, context)
-          == "url(\"b.woff\")");
-    CHECK(ConsumeToText(u8"url(a.woff) tech(), url(b.woff) bar", FontFaceSrc, context) == "<null>");
-    CHECK(ConsumeToText(u8"local(a, b)", FontFaceSrc, context) == "<null>");
+    CHECK(
+      ConsumeToText(u8"foo, url(a.woff) format(foo), local(serif), url(b.woff)", ConsumeFontFaceSrc, context)
+      == "url(\"b.woff\")");
+    CHECK(ConsumeToText(u8"url(a.woff) tech(), url(b.woff) bar", ConsumeFontFaceSrc, context) == "<null>");
+    CHECK(ConsumeToText(u8"local(a, b)", ConsumeFontFaceSrc, context) == "<null>");
   }
 
   TEST_CASE("parse_property(ConsumeFontFaceFontStyle)", "[CSS][Properties][Consumers]")
@@ -266,6 +263,47 @@ namespace krys::web::css::parse_property::tests
     CHECK(ConsumeToText(u8"oblique 10deg 100deg", ConsumeFontFaceFontStyle) == "<null>");
     CHECK(ConsumeToText(u8"oblique 10deg 20deg 30deg", ConsumeFontFaceFontStyle) == "<partial>");
     CHECK(ConsumeToText(u8"auto", ConsumeFontFaceFontStyle) == "<null>");
+  }
+
+  TEST_CASE("parse_property(ConsumeFontFaceFontWeight)", "[CSS][Properties][Consumers]")
+  {
+    CHECK(ConsumeToText(u8"normal", ConsumeFontFaceFontWeight) == "normal");
+    CHECK(ConsumeToText(u8"bold", ConsumeFontFaceFontWeight) == "bold");
+    CHECK(ConsumeToText(u8"350", ConsumeFontFaceFontWeight) == "350");
+    CHECK(ConsumeToText(u8"100 900", ConsumeFontFaceFontWeight) == "100 900");
+    CHECK(ConsumeToText(u8"400 400", ConsumeFontFaceFontWeight) == "400 400");
+
+    CHECK(ConsumeToText(u8"0", ConsumeFontFaceFontWeight) == "<null>");
+    CHECK(ConsumeToText(u8"lighter", ConsumeFontFaceFontWeight) == "<null>");
+    CHECK(ConsumeToText(u8"100 200 300", ConsumeFontFaceFontWeight) == "<partial>");
+  }
+
+  TEST_CASE("parse_property(ConsumeFontFaceFontWidth)", "[CSS][Properties][Consumers]")
+  {
+    CHECK(ConsumeToText(u8"semi-condensed", ConsumeFontFaceFontWidth) == "semi-condensed");
+    CHECK(ConsumeToText(u8"75%", ConsumeFontFaceFontWidth) == "75%");
+    CHECK(ConsumeToText(u8"50% 200%", ConsumeFontFaceFontWidth) == "50% 200%");
+
+    CHECK(ConsumeToText(u8"-5%", ConsumeFontFaceFontWidth) == "<null>");
+    CHECK(ConsumeToText(u8"50% condensed", ConsumeFontFaceFontWidth) == "<partial>");
+  }
+
+  TEST_CASE("parse_property(ConsumeFontFaceUnicodeRange)", "[CSS][Properties][Consumers]")
+  {
+    CHECK(ConsumeToText(u8"U+25", ConsumeFontFaceUnicodeRange) == "U+25");
+    CHECK(ConsumeToText(u8"U+0025-00FF, u+4??", ConsumeFontFaceUnicodeRange) == "U+25-ff, U+400-4ff");
+    CHECK(ConsumeToText(u8"U+0-10FFFF", ConsumeFontFaceUnicodeRange) == "U+0-10ffff");
+
+    CHECK(ConsumeToText(u8"U+25,", ConsumeFontFaceUnicodeRange) == "<null>");
+    CHECK(ConsumeToText(u8"25", ConsumeFontFaceUnicodeRange) == "<null>");
+  }
+
+  TEST_CASE("parse_property(ConsumeFontPaletteValuesFontFamily)", "[CSS][Properties][Consumers]")
+  {
+    CHECK(ConsumeToText(u8"Arial, \"Times New Roman\"", ConsumeFontPaletteValuesFontFamily)
+          == "Arial, \"Times New Roman\"");
+    // Generic families have no palettes.
+    CHECK(ConsumeToText(u8"Arial, serif", ConsumeFontPaletteValuesFontFamily) == "<null>");
   }
 
   TEST_CASE("parse_property(ConsumeFontFeatureSettings)", "[CSS][Properties][Consumers]")

@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Graphics/Fonts/WebFonts/WebFontData.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Css/Values/FontFaceSrcValue.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/FontTechnology.hpp"
 
 namespace krys::web::tests
 {

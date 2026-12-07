@@ -29,9 +29,8 @@
 #include "Krystal.Web/Css/Modules/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include <algorithm>
 #include <limits>
 #include <string>
@@ -61,29 +60,17 @@ namespace krys::web::css
       {
         return {};
       }
-      return RangeFromValue(krys::move(ranges));
+      return RangeFromValue(*ranges);
     }
 
-    KRYS_NODISCARD CounterStyleSymbol SymbolFromValue(const Value *value) noexcept
+    // FIXME: Support <image> symbols, which are empty.
+    KRYS_NODISCARD CounterStyleSymbol
+      SymbolFromSpecified(const specified::CounterStyleSymbol &symbol) noexcept
     {
-      auto *primitiveValue = DynamicDowncast<PrimitiveValue>(value);
-      if (!primitiveValue)
-      {
-        return {};
-      }
-
-      return {primitiveValue->IsCustomIdent(), primitiveValue->StringValue()};
-    }
-
-    KRYS_NODISCARD CounterStyleName NameFromValue(const Ref<Value> &value) noexcept
-    {
-      auto *primitiveValue = DynamicDowncast<PrimitiveValue>(*value);
-      if (!primitiveValue)
-      {
-        return null;
-      }
-
-      return CounterStyleName(primitiveValue->StringValue());
+      return krys::SwitchOn(
+        symbol, [](const CSSOMStringAtom &string) { return CounterStyleSymbol {false, string.ToString()}; },
+        [](const specified::Image &) { return CounterStyleSymbol {}; }, [](const CustomIdentifier &identifier)
+        { return CounterStyleSymbol {true, identifier.Value.ToString()}; });
     }
 
     KRYS_NODISCARD CounterStyleAdditiveSymbols
@@ -94,7 +81,7 @@ namespace krys::web::css
       {
         return {};
       }
-      return AdditiveSymbolsFromValue(krys::move(value));
+      return AdditiveSymbolsFromValue(*value);
     }
 
     KRYS_NODISCARD CounterStylePad PadFromStyleProperties(const StyleProperties &properties) noexcept
@@ -104,7 +91,7 @@ namespace krys::web::css
       {
         return {};
       }
-      return PadFromValue(krys::move(value));
+      return PadFromValue(*value);
     }
 
     KRYS_NODISCARD CounterStyleNegativeSymbols
@@ -115,7 +102,7 @@ namespace krys::web::css
       {
         return {};
       }
-      return NegativeSymbolsFromValue(krys::move(negative));
+      return NegativeSymbolsFromValue(*negative);
     }
 
     KRYS_NODISCARD List<CounterStyleSymbol>
@@ -126,7 +113,7 @@ namespace krys::web::css
       {
         return {};
       }
-      return SymbolsFromValue(krys::move(symbolsValues));
+      return SymbolsFromValue(*symbolsValues);
     }
 
     KRYS_NODISCARD CounterStyleName
@@ -137,7 +124,7 @@ namespace krys::web::css
       {
         return CounterStyleName(u8"decimal"sv);
       }
-      return FallbackNameFromValue(fallback);
+      return FallbackNameFromValue(*fallback);
     }
 
     KRYS_NODISCARD CounterStyleSymbol PrefixFromStyleProperties(const StyleProperties &properties) noexcept
@@ -147,7 +134,7 @@ namespace krys::web::css
       {
         return {};
       }
-      return SymbolFromValue(prefix.get());
+      return SymbolFromValue(*prefix);
     }
 
     KRYS_NODISCARD CounterStyleSymbol SuffixFromStyleProperties(const StyleProperties &properties) noexcept
@@ -159,7 +146,7 @@ namespace krys::web::css
       {
         return {false, u8". "};
       }
-      return SymbolFromValue(suffix.get());
+      return SymbolFromValue(*suffix);
     }
 
     KRYS_NODISCARD CounterStyleSystemData ExtractSystemDataFromStyleProperties(
@@ -255,10 +242,10 @@ namespace krys::web::css
     }
   }
 
-  CounterStyleRanges RangeFromValue(const Ref<Value> &value) noexcept
+  CounterStyleRanges RangeFromValue(const Value &value) noexcept
   {
     const auto *ranges = std::get_if<CommaSeparatedList<specified::CounterStyleRange>>(
-      &Downcast<TypedValue<specified::CounterStyleRangeDescriptor>>(*value).Get().Value);
+      &Downcast<TypedValue<specified::CounterStyleRangeDescriptor>>(value).Get().Value);
     if (!ranges)
     {
       return {};
@@ -277,66 +264,59 @@ namespace krys::web::css
     return result;
   }
 
-  CounterStyleSymbol SymbolFromValue(const RefPtr<Value> &value) noexcept
+  CounterStyleSymbol SymbolFromValue(const Value &value) noexcept
   {
-    return SymbolFromValue(value.get());
+    return SymbolFromSpecified(Downcast<TypedValue<specified::CounterStyleSymbol>>(value).Get());
   }
 
-  CounterStyleAdditiveSymbols AdditiveSymbolsFromValue(const Ref<Value> &value) noexcept
+  CounterStyleAdditiveSymbols AdditiveSymbolsFromValue(const Value &value) noexcept
   {
     CounterStyleAdditiveSymbols result;
-    for (const auto &additiveSymbol : Downcast<TypedValue<specified::AdditiveSymbols>>(*value).Get().Value)
+    for (const auto &additiveSymbol : Downcast<TypedValue<specified::AdditiveSymbols>>(value).Get().Value)
     {
       auto weight = static_cast<uint32>(CounterStyleDescriptorInteger(additiveSymbol.Weight));
-      result.emplace_back(SymbolFromValue(additiveSymbol.Symbol.get()), weight);
+      result.emplace_back(SymbolFromSpecified(additiveSymbol.Symbol), weight);
     }
     return result;
   }
 
-  CounterStylePad PadFromValue(const Ref<Value> &value) noexcept
+  CounterStylePad PadFromValue(const Value &value) noexcept
   {
-    auto &list = Downcast<ValueList>(*value);
-    krys_debug_assert(list.size() == 2);
-    auto length = Downcast<PrimitiveValue>(list[0]).ResolveAsInteger<int32>(
-      css::ToLengthConversionData::WithoutElement());
-    krys_debug_assert(length >= 0);
-    return {static_cast<uint32>(std::max(0, length)), SymbolFromValue(&list[1])};
+    const auto &pad = Downcast<TypedValue<specified::CounterStylePad>>(value).Get();
+    return {static_cast<uint32>(CounterStyleDescriptorInteger(pad.MinimumLength)),
+            SymbolFromSpecified(pad.Symbol)};
   }
 
-  CounterStyleNegativeSymbols NegativeSymbolsFromValue(const Ref<Value> &value) noexcept
+  CounterStyleNegativeSymbols NegativeSymbolsFromValue(const Value &value) noexcept
   {
+    const auto &negative = Downcast<TypedValue<specified::CounterStyleNegative>>(value).Get();
     CounterStyleNegativeSymbols result;
-    if (auto *list = DynamicDowncast<ValueList>(*value))
+    result.Prefix = SymbolFromSpecified(negative.Prefix);
+    if (negative.Suffix)
     {
-      krys_debug_assert(list->size() == 2);
-      result.Prefix = SymbolFromValue(&(*list)[0]);
-      result.Suffix = SymbolFromValue(&(*list)[1]);
+      result.Suffix = SymbolFromSpecified(*negative.Suffix);
       result.HasSuffix = true;
     }
-    else
-    {
-      result.Prefix = SymbolFromValue(value.get());
-    }
     return result;
   }
 
-  List<CounterStyleSymbol> SymbolsFromValue(const Ref<Value> &value) noexcept
+  List<CounterStyleSymbol> SymbolsFromValue(const Value &value) noexcept
   {
     List<CounterStyleSymbol> result;
-    for (const auto &symbolValue : Downcast<ValueList>(*value))
+    for (const auto &symbol : Downcast<TypedValue<specified::CounterStyleSymbols>>(value).Get())
     {
-      // Only primitive values give a (non-null) symbol.
-      if (Is<PrimitiveValue>(symbolValue))
+      // FIXME: Support <image> symbols, which are skipped.
+      if (!std::holds_alternative<specified::Image>(symbol))
       {
-        result.push_back(SymbolFromValue(&symbolValue));
+        result.push_back(SymbolFromSpecified(symbol));
       }
     }
     return result;
   }
 
-  CounterStyleName FallbackNameFromValue(const Ref<Value> &value) noexcept
+  CounterStyleName FallbackNameFromValue(const Value &value) noexcept
   {
-    return NameFromValue(value);
+    return CounterStyleName(Downcast<TypedValue<specified::CounterStyleFallback>>(value).Get().Value);
   }
 
   CounterStyleSystemData ExtractSystemDataFromValue(const RefPtr<Value> &systemValue,

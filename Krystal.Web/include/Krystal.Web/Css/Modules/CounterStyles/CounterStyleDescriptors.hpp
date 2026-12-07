@@ -213,19 +213,19 @@ namespace krys::web::css
   /// @brief The system named by a `system` descriptor value (`symbolic` if there is none).
   KRYS_NODISCARD CounterStyleSystem ToCounterStyleSystemEnum(const Value *system) noexcept;
 
-  KRYS_NODISCARD CounterStyleRanges RangeFromValue(const Ref<Value> &value) noexcept;
+  KRYS_NODISCARD CounterStyleRanges RangeFromValue(const Value &value) noexcept;
 
-  KRYS_NODISCARD CounterStyleAdditiveSymbols AdditiveSymbolsFromValue(const Ref<Value> &value) noexcept;
+  KRYS_NODISCARD CounterStyleAdditiveSymbols AdditiveSymbolsFromValue(const Value &value) noexcept;
 
-  KRYS_NODISCARD CounterStylePad PadFromValue(const Ref<Value> &value) noexcept;
+  KRYS_NODISCARD CounterStylePad PadFromValue(const Value &value) noexcept;
 
-  KRYS_NODISCARD CounterStyleNegativeSymbols NegativeSymbolsFromValue(const Ref<Value> &value) noexcept;
+  KRYS_NODISCARD CounterStyleNegativeSymbols NegativeSymbolsFromValue(const Value &value) noexcept;
 
-  KRYS_NODISCARD CounterStyleSymbol SymbolFromValue(const RefPtr<Value> &value) noexcept;
+  KRYS_NODISCARD CounterStyleSymbol SymbolFromValue(const Value &value) noexcept;
 
-  KRYS_NODISCARD List<CounterStyleSymbol> SymbolsFromValue(const Ref<Value> &value) noexcept;
+  KRYS_NODISCARD List<CounterStyleSymbol> SymbolsFromValue(const Value &value) noexcept;
 
-  KRYS_NODISCARD CounterStyleName FallbackNameFromValue(const Ref<Value> &value) noexcept;
+  KRYS_NODISCARD CounterStyleName FallbackNameFromValue(const Value &value) noexcept;
 
   KRYS_NODISCARD CounterStyleSystemData ExtractSystemDataFromValue(const RefPtr<Value> &systemValue,
                                                                    CounterStyleSystem system) noexcept;

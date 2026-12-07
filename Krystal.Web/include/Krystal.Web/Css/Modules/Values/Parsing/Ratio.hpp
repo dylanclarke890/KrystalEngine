@@ -51,8 +51,5 @@ namespace krys::web::css
     KRYS_NODISCARD Maybe<css::specified::Ratio>
       ConsumeUnresolvedRatioWithBothNumeratorAndDenominator(TokenRange &tokens,
                                                             PropertyParserState &state) noexcept;
-
-    KRYS_NODISCARD RefPtr<Value>
-      ConsumeRatioWithBothNumeratorAndDenominator(TokenRange &tokens, PropertyParserState &state) noexcept;
   }
 }

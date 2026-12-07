@@ -8,14 +8,10 @@ namespace krys::web::css
   enum class ValueType : uint8
   {
     CustomProperty,
-    FontFaceSrcLocal,
-    FontFaceSrcResource,
-    FontStyleRange,
     Function,
     PendingSubstitution,
     Primitive,
     Typed,
-    UnicodeRange,
     ValueList,
     VariableReference,
   };

@@ -51,7 +51,6 @@ namespace krys::web::css
   class PrimitiveValue;
   class TokenRange;
   class Value;
-  class ValueList;
 
   enum class FontTechnology : uint8;
 
@@ -125,10 +124,6 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-fonts-4/#font-family-prop
     KRYS_NODISCARD RefPtr<Value> ConsumeFontFamily(TokenRange &tokens, PropertyParserState &state) noexcept;
 
-    // Sub-production of 'font-family': <family-name>
-    // https://drafts.csswg.org/css-fonts-4/#family-name-syntax
-    KRYS_NODISCARD RefPtr<Value> ConsumeFamilyName(TokenRange &tokens, PropertyParserState &state) noexcept;
-
     // Sub-production of 'font-family': <generic-family>
     // https://drafts.csswg.org/css-fonts-4/#generic-family-name-syntax
     KRYS_NODISCARD CSSOMStringAtom GenericFontFamily(ValueId ident) noexcept;
@@ -147,8 +142,7 @@ namespace krys::web::css
 
     // MARK: @font-face 'src'
     // https://drafts.csswg.org/css-fonts-4/#src-desc
-    KRYS_NODISCARD RefPtr<ValueList> ConsumeFontFaceSrc(TokenRange &tokens,
-                                                        PropertyParserState &state) noexcept;
+    KRYS_NODISCARD RefPtr<Value> ConsumeFontFaceSrc(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // Sub-production of 'src: <font-tech>
     // https://drafts.csswg.org/css-fonts-4/#font-tech-values
@@ -159,6 +153,31 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-fonts-4/#font-format-values
     KRYS_NODISCARD Maybe<CSSOMString> ConsumeFontFormat(TokenRange &tokens, PropertyParserState &state,
                                                         bool rejectStringValues = false) noexcept;
+
+    // MARK: @font-face 'font-family'
+    // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-family
+    KRYS_NODISCARD RefPtr<Value> ConsumeFontFaceFontFamily(TokenRange &tokens,
+                                                           PropertyParserState &state) noexcept;
+
+    // MARK: @font-face 'font-weight'
+    // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-weight
+    KRYS_NODISCARD RefPtr<Value> ConsumeFontFaceFontWeight(TokenRange &tokens,
+                                                           PropertyParserState &state) noexcept;
+
+    // MARK: @font-face 'font-width'
+    // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-width
+    KRYS_NODISCARD RefPtr<Value> ConsumeFontFaceFontWidth(TokenRange &tokens,
+                                                          PropertyParserState &state) noexcept;
+
+    // MARK: @font-face 'unicode-range'
+    // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-unicode-range
+    KRYS_NODISCARD RefPtr<Value> ConsumeFontFaceUnicodeRange(TokenRange &tokens,
+                                                             PropertyParserState &state) noexcept;
+
+    // MARK: @font-palette-values 'font-family'
+    // https://drafts.csswg.org/css-fonts-4/#descdef-font-palette-values-font-family
+    KRYS_NODISCARD RefPtr<Value> ConsumeFontPaletteValuesFontFamily(TokenRange &tokens,
+                                                                    PropertyParserState &state) noexcept;
 
     // MARK: @font-face 'font-style'
     // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-style

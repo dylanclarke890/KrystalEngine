@@ -11844,7 +11844,7 @@
           "parser-function": "ConsumeCounterStyleAdditiveSymbols",
           "parser-grammar": "[ <integer [0,inf]> && <symbol> ]#",
           "parser-grammar-unused": true,
-          "parser-grammar-unused-reason": "Needs support for custom validation of lists."
+          "parser-grammar-unused-reason": "Parses into the strongly typed value."
         },
         "specification": {
           "module": "css-counter-styles",
@@ -11853,10 +11853,10 @@
       },
       "fallback": {
         "codegen-properties": {
-          "parser-function": "ConsumeCounterStyleName",
+          "parser-function": "ConsumeCounterStyleFallback",
           "parser-grammar": "<counter-style-name>",
           "parser-grammar-unused": true,
-          "parser-grammar-unused-reason": "Needs support for excluding a class of names from a <custom-ident>."
+          "parser-grammar-unused-reason": "Parses into the strongly typed value."
         },
         "specification": {
           "module": "css-counter-styles",
@@ -11865,7 +11865,10 @@
       },
       "negative": {
         "codegen-properties": {
-          "parser-grammar": "<symbol> <symbol>?"
+          "parser-function": "ConsumeCounterStyleNegative",
+          "parser-grammar": "<symbol> <symbol>?",
+          "parser-grammar-unused": true,
+          "parser-grammar-unused-reason": "Parses into the strongly typed value."
         },
         "specification": {
           "module": "css-counter-styles",
@@ -11874,7 +11877,10 @@
       },
       "pad": {
         "codegen-properties": {
-          "parser-grammar": "<integer [0,inf]> && <symbol>"
+          "parser-function": "ConsumeCounterStylePad",
+          "parser-grammar": "<integer [0,inf]> && <symbol>",
+          "parser-grammar-unused": true,
+          "parser-grammar-unused-reason": "Parses into the strongly typed value."
         },
         "specification": {
           "module": "css-counter-styles",
@@ -11883,7 +11889,10 @@
       },
       "prefix": {
         "codegen-properties": {
-          "parser-grammar": "<symbol>"
+          "parser-function": "ConsumeCounterStyleSymbol",
+          "parser-grammar": "<symbol>",
+          "parser-grammar-unused": true,
+          "parser-grammar-unused-reason": "Parses into the strongly typed value."
         },
         "specification": {
           "module": "css-counter-styles",
@@ -11904,7 +11913,10 @@
       },
       "suffix": {
         "codegen-properties": {
-          "parser-grammar": "<symbol>"
+          "parser-function": "ConsumeCounterStyleSymbol",
+          "parser-grammar": "<symbol>",
+          "parser-grammar-unused": true,
+          "parser-grammar-unused-reason": "Parses into the strongly typed value."
         },
         "specification": {
           "module": "css-counter-styles",
@@ -11925,7 +11937,10 @@
       },
       "speak-as": {
         "codegen-properties": {
-          "parser-grammar": "auto | bullets | numbers | words | spell-out | <counter-style-name>"
+          "parser-function": "ConsumeCounterStyleSpeakAs",
+          "parser-grammar": "auto | bullets | numbers | words | spell-out | <counter-style-name>",
+          "parser-grammar-unused": true,
+          "parser-grammar-unused-reason": "Parses into the strongly typed value."
         },
         "specification": {
           "module": "css-counter-styles",
@@ -11934,7 +11949,10 @@
       },
       "symbols": {
         "codegen-properties": {
-          "parser-grammar": "<symbol>+@(no-single-item-opt)"
+          "parser-function": "ConsumeCounterStyleSymbols",
+          "parser-grammar": "<symbol>+",
+          "parser-grammar-unused": true,
+          "parser-grammar-unused-reason": "Parses into the strongly typed value."
         },
         "specification": {
           "module": "css-counter-styles",
@@ -11945,8 +11963,10 @@
     "@font-face": {
       "font-family": {
         "codegen-properties": {
+          "parser-function": "ConsumeFontFaceFontFamily",
           "parser-grammar": "<family-name>",
-          "parser-exported": true
+          "parser-grammar-unused": true,
+          "parser-grammar-unused-reason": "Parses into the strongly typed value."
         },
         "specification": {
           "module": "css-fonts-4",
@@ -11956,8 +11976,10 @@
       "font-display": {
         "values": ["auto", "block", "swap", "fallback", "optional"],
         "codegen-properties": {
-          "parser-grammar": "<<values>>",
-          "parser-exported": true
+          "parser-function": "ConsumeTypedValue<css::specified::FontDisplay>",
+          "parser-grammar": "auto | block | swap | fallback | optional",
+          "parser-grammar-unused": true,
+          "parser-grammar-unused-reason": "Parses into the strongly typed value."
         },
         "specification": {
           "module": "css-fonts-4",
@@ -11994,19 +12016,12 @@
           "extra-expanded",
           "ultra-expanded"
         ],
-        "codegen-properties": [
-          {
-            "enable-if": "ENABLE_VARIATION_FONTS",
-            "parser-grammar": "<font-width-absolute> | <percentage [0,inf]>{1,2}",
-            "parser-grammar-comment": "Current spec grammar is 'auto | <'font-width'>{1,2}'",
-            "parser-exported": true
-          },
-          {
-            "enable-if": "!ENABLE_VARIATION_FONTS",
-            "parser-grammar": "<font-width-absolute> | <percentage [0,inf]>",
-            "parser-exported": true
-          }
-        ],
+        "codegen-properties": {
+          "parser-function": "ConsumeFontFaceFontWidth",
+          "parser-grammar": "auto | <'font-width'>{1,2}",
+          "parser-grammar-unused": true,
+          "parser-grammar-unused-reason": "Parses into the strongly typed value."
+        },
         "specification": {
           "module": "css-fonts-4",
           "url": "https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-width"
@@ -12023,19 +12038,12 @@
           "italic",
           "oblique"
         ],
-        "codegen-properties": [
-          {
-            "enable-if": "ENABLE_VARIATION_FONTS",
-            "parser-function": "ConsumeFontFaceFontStyle",
-            "parser-grammar": "auto | normal | italic | [ oblique [ <angle>{1,2} ]? ]",
-            "parser-grammar-unused": true,
-            "parser-grammar-unused-reason": "Needs support for ordered groups with a keyword/literal first term differentiator."
-          },
-          {
-            "enable-if": "!ENABLE_VARIATION_FONTS",
-            "parser-grammar": "normal | italic | oblique"
-          }
-        ],
+        "codegen-properties": {
+          "parser-function": "ConsumeFontFaceFontStyle",
+          "parser-grammar": "auto | normal | italic | [ oblique [ <angle [-90,90]>{1,2} ]? ]",
+          "parser-grammar-unused": true,
+          "parser-grammar-unused-reason": "Parses into the strongly typed value."
+        },
         "specification": {
           "module": "css-fonts-4",
           "url": "https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-style"
@@ -12051,19 +12059,12 @@
           "normal",
           "bold"
         ],
-        "codegen-properties": [
-          {
-            "enable-if": "ENABLE_VARIATION_FONTS",
-            "parser-grammar": "normal | bold | <number [1,1000]>{1,2}",
-            "parser-grammar-comment": "Current spec grammar is 'auto | <font-weight-absolute>{1,2}'",
-            "parser-exported": true
-          },
-          {
-            "enable-if": "!ENABLE_VARIATION_FONTS",
-            "parser-grammar": "<font-weight-absolute>",
-            "parser-exported": true
-          }
-        ],
+        "codegen-properties": {
+          "parser-function": "ConsumeFontFaceFontWeight",
+          "parser-grammar": "auto | <font-weight-absolute>{1,2}",
+          "parser-grammar-unused": true,
+          "parser-grammar-unused-reason": "Parses into the strongly typed value."
+        },
         "specification": {
           "module": "css-fonts-4",
           "url": "https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-weight"
@@ -12074,7 +12075,7 @@
           "parser-function": "ConsumeFontFaceSrc",
           "parser-grammar": "<font-src-list>",
           "parser-grammar-unused": true,
-          "parser-grammar-unused-reason": "Needs support for primitive <family-name>."
+          "parser-grammar-unused-reason": "Parses into the strongly typed value."
         },
         "specification": {
           "module": "css-fonts-4",
@@ -12083,8 +12084,10 @@
       },
       "size-adjust": {
         "codegen-properties": {
+          "parser-function": "ConsumeTypedValue<css::specified::FontSizeAdjustPercentage>",
           "parser-grammar": "<percentage [0,inf]>",
-          "parser-exported": true
+          "parser-grammar-unused": true,
+          "parser-grammar-unused-reason": "Parses into the strongly typed value."
         },
         "specification": {
           "module": "css-fonts-5",
@@ -12093,8 +12096,10 @@
       },
       "unicode-range": {
         "codegen-properties": {
-          "parser-grammar": "<unicode-range-token>#@(no-single-item-opt)",
-          "parser-exported": true
+          "parser-function": "ConsumeFontFaceUnicodeRange",
+          "parser-grammar": "<urange>#",
+          "parser-grammar-unused": true,
+          "parser-grammar-unused-reason": "Parses into the strongly typed value."
         },
         "specification": {
           "module": "css-fonts",
@@ -12105,7 +12110,10 @@
     "@font-palette-values": {
       "font-family": {
         "codegen-properties": {
-          "parser-grammar": "<family-name>#@(no-single-item-opt)"
+          "parser-function": "ConsumeFontPaletteValuesFontFamily",
+          "parser-grammar": "<family-name>#",
+          "parser-grammar-unused": true,
+          "parser-grammar-unused-reason": "Parses into the strongly typed value."
         },
         "specification": {
           "module": "css-fonts-4",
@@ -12114,7 +12122,10 @@
       },
       "base-palette": {
         "codegen-properties": {
-          "parser-grammar": "light | dark | <integer [0,inf]>"
+          "parser-function": "ConsumeTypedValue<css::specified::BasePalette>",
+          "parser-grammar": "light | dark | <integer [0,inf]>",
+          "parser-grammar-unused": true,
+          "parser-grammar-unused-reason": "Parses into the strongly typed value."
         },
         "specification": {
           "module": "css-fonts-4",
@@ -12137,7 +12148,10 @@
     "@property": {
       "syntax": {
         "codegen-properties": {
-          "parser-grammar": "<string>"
+          "parser-function": "ConsumeTypedValue<css::specified::PropertySyntax>",
+          "parser-grammar": "<string>",
+          "parser-grammar-unused": true,
+          "parser-grammar-unused-reason": "Parses into the strongly typed value."
         },
         "specification": {
           "module": "css-properties-and-values",
@@ -12146,7 +12160,10 @@
       },
       "inherits": {
         "codegen-properties": {
-          "parser-grammar": "true | false"
+          "parser-function": "ConsumeTypedValue<css::specified::PropertyInherits>",
+          "parser-grammar": "true | false",
+          "parser-grammar-unused": true,
+          "parser-grammar-unused-reason": "Parses into the strongly typed value."
         },
         "specification": {
           "module": "css-properties-and-values",
@@ -12458,100 +12475,6 @@
     }
   },
   "shared-grammar-rules": {
-    "<marker-ref>": {
-      "grammar": "<url>",
-      "specification": {
-        "module": "svg",
-        "url": "https://www.w3.org/TR/SVG/painting.html#DataTypeMarkerRef"
-      }
-    },
-    "<font-weight-absolute>": {
-      "grammar": "normal | bold | <number [1,1000]>",
-      "specification": {
-        "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#font-weight-absolute-values"
-      }
-    },
-    "<font-width-absolute>": {
-      "grammar": "normal | ultra-condensed | extra-condensed | condensed | semi-condensed | semi-expanded | expanded | extra-expanded | ultra-expanded",
-      "specification": {
-        "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#stretchmappings"
-      }
-    },
-    "<common-lig-values>": {
-      "grammar": "common-ligatures | no-common-ligatures",
-      "specification": {
-        "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#common-lig-values"
-      }
-    },
-    "<discretionary-lig-values>": {
-      "grammar": "discretionary-ligatures | no-discretionary-ligatures",
-      "specification": {
-        "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#discretionary-lig-values"
-      }
-    },
-    "<historical-lig-values>": {
-      "grammar": "historical-ligatures | no-historical-ligatures",
-      "specification": {
-        "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#historical-lig-values"
-      }
-    },
-    "<contextual-alt-values>": {
-      "grammar": "contextual | no-contextual",
-      "specification": {
-        "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#contextual-alt-values"
-      }
-    },
-    "<numeric-figure-values>": {
-      "grammar": "lining-nums | oldstyle-nums",
-      "specification": {
-        "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#numeric-figure-values"
-      }
-    },
-    "<numeric-spacing-values>": {
-      "grammar": "proportional-nums | tabular-nums",
-      "specification": {
-        "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#numeric-spacing-values"
-      }
-    },
-    "<numeric-fraction-values>": {
-      "grammar": "diagonal-fractions | stacked-fractions",
-      "specification": {
-        "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#numeric-fraction-values"
-      }
-    },
-    "<east-asian-variant-values>": {
-      "grammar": "jis78 | jis83 | jis90 | jis04 | simplified | traditional",
-      "specification": {
-        "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#east-asian-variant-values"
-      }
-    },
-    "<east-asian-width-values>": {
-      "grammar": "full-width | proportional-width",
-      "specification": {
-        "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#east-asian-width-values"
-      }
-    },
-    "<generic-family>": {
-      "grammar": "serif | sans-serif | cursive | fantasy | monospace | system-ui | emoji | math | fangsong | ui-serif | ui-sans-serif | ui-monospace | ui-rounded",
-      "specification": {
-        "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#generic-font-families"
-      }
-    },
-    "<width-or-height-keyword>": {
-      "grammar": "min-content | max-content | stretch | fit-content"
-    },
     "<line-style>": {
       "grammar": "none | hidden | dotted | dashed | solid | double | groove | ridge | inset | outset",
       "specification": {
@@ -12565,20 +12488,6 @@
         "module": "css-ui",
         "url": "https://drafts.csswg.org/css-ui-4/#typedef-outline-line-style",
         "comment": "Defined in prose as '<outline-line-style> accepts the same values as <line-style> (CSS Backgrounds 3 § 3.2 Line Patterns: the border-style properties) with the same meaning, except that hidden is not a legal outline style.'"
-      }
-    },
-    "<palette-identifier>": {
-      "grammar": "<dashed-ident>",
-      "specification": {
-        "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#typedef-font-palette-palette-identifier"
-      }
-    },
-    "<shape-radius>": {
-      "grammar": "<length-percentage [0,inf]> | closest-side | farthest-side",
-      "specification": {
-        "module": "css-shapes",
-        "url": "https://www.w3.org/TR/css-shapes-1/#typedef-shape-radius"
       }
     },
     "<box>": {
@@ -12604,13 +12513,6 @@
         "url": "https://drafts.fxtf.org/css-masking-1/#typedef-geometry-box"
       }
     },
-    "<clip-source>": {
-      "grammar": "<url>",
-      "specification": {
-        "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking/#typedef-clip-source"
-      }
-    },
     "<bg-image>": {
       "grammar": "<image> | none",
       "grammar-unused": true,
@@ -12621,13 +12523,6 @@
         "url": "https://www.w3.org/TR/css-backgrounds-3/#typedef-bg-image"
       }
     },
-    "<shadow>": {
-      "grammar": "<color>? && [<length>{2} <length [0,inf]>? <length>?] && inset?",
-      "specification": {
-        "module": "css-backgrounds",
-        "url": "https://www.w3.org/TR/css-backgrounds-3/#typedef-shadow"
-      }
-    },
     "<mask-reference>": {
       "grammar": "<image> | none",
       "grammar-unused": true,
@@ -12636,15 +12531,6 @@
       "specification": {
         "module": "css-masking",
         "url": "https://drafts.fxtf.org/css-masking-1/#typedef-mask-reference"
-      }
-    },
-    "<rect()>": {
-      "grammar": "rect( [ <length> | auto ]#{4} | [ <length> | auto ]{4} )",
-      "grammar-unused": true,
-      "grammar-unused-reason": "Parsed by ConsumeClip, into clip's strongly typed value.",
-      "specification": {
-        "module": "css-masking",
-        "url": "https://drafts.fxtf.org/css-masking-1/#funcdef-clip-rect"
       }
     },
     "<single-background-clip>": {
@@ -12754,214 +12640,6 @@
         "url": "https://www.w3.org/TR/css-animations-1/#animation-name"
       }
     },
-    "<filter-value-list>": {
-      "grammar": "[ <filter-function> | <url> ]+",
-      "specification": {
-        "module": "css-filters",
-        "url": "https://drafts.csswg.org/filter-effects-1/#typedef-filter-value-list"
-      }
-    },
-    "<filter-function>": {
-      "grammar": "<blur()> | <brightness()> | <contrast()> | <drop-shadow()> | <grayscale()> | <hue-rotate()> | <invert()> | <opacity()> | <sepia()> | <saturate()>",
-      "specification": {
-        "module": "css-filters",
-        "url": "https://drafts.csswg.org/filter-effects-1/#typedef-filter-function"
-      }
-    },
-    "<blur()>": {
-      "grammar": "blur( <length [0,inf]>? )",
-      "specification": {
-        "module": "css-filters",
-        "url": "https://drafts.csswg.org/filter-effects-1/#funcdef-filter-blur"
-      }
-    },
-    "<brightness()>": {
-      "grammar": "brightness( [ <number [0,inf]> | <percentage [0,inf]> ]? )",
-      "specification": {
-        "module": "css-filters",
-        "url": "https://drafts.csswg.org/filter-effects-1/#funcdef-filter-brightness"
-      }
-    },
-    "<contrast()>": {
-      "grammar": "contrast( [ <number [0,inf]> |  <percentage [0,inf]> ]? )",
-      "specification": {
-        "module": "css-filters",
-        "url": "https://drafts.csswg.org/filter-effects-1/#funcdef-filter-contrast"
-      }
-    },
-    "<drop-shadow()>": {
-      "grammar": "drop-shadow( <color>? && <length>{2,3} )",
-      "specification": {
-        "module": "css-filters",
-        "url": "https://drafts.csswg.org/filter-effects-1/#funcdef-filter-drop-shadow"
-      }
-    },
-    "<grayscale()>": {
-      "grammar": "grayscale( [ <number [0,inf]> |  <percentage [0,inf]> ]? )",
-      "specification": {
-        "module": "css-filters",
-        "url": "https://drafts.csswg.org/filter-effects-1/#funcdef-filter-grayscale"
-      }
-    },
-    "<hue-rotate()>": {
-      "grammar": "hue-rotate( <angle unitless-zero=allowed>? )",
-      "specification": {
-        "module": "css-filters",
-        "url": "https://drafts.csswg.org/filter-effects-1/#funcdef-filter-hue-rotate"
-      }
-    },
-    "<invert()>": {
-      "grammar": "invert( [ <number [0,inf]> |  <percentage [0,inf]> ]? )",
-      "specification": {
-        "module": "css-filters",
-        "url": "https://drafts.csswg.org/filter-effects-1/#funcdef-filter-invert"
-      }
-    },
-    "<opacity()>": {
-      "grammar": "opacity( [ <number [0,inf]> |  <percentage [0,inf]> ]? )",
-      "specification": {
-        "module": "css-filters",
-        "url": "https://drafts.csswg.org/filter-effects-1/#funcdef-filter-opacity"
-      }
-    },
-    "<saturate()>": {
-      "grammar": "saturate( [ <number [0,inf]> |  <percentage [0,inf]> ]? )",
-      "specification": {
-        "module": "css-filters",
-        "url": "https://drafts.csswg.org/filter-effects-1/#funcdef-filter-saturate"
-      }
-    },
-    "<sepia()>": {
-      "grammar": "sepia( [ <number [0,inf]> |  <percentage [0,inf]> ]? )",
-      "specification": {
-        "module": "css-filters",
-        "url": "https://drafts.csswg.org/filter-effects-1/#funcdef-filter-sepia"
-      }
-    },
-    "<baseline-position>": {
-      "grammar": "[ first | last ]? && baseline",
-      "specification": {
-        "module": "css-align",
-        "url": "https://www.w3.org/TR/css-align-3/#typedef-baseline-position"
-      }
-    },
-    "<overflow-position>": {
-      "grammar": "unsafe | safe",
-      "specification": {
-        "module": "css-align",
-        "url": "https://www.w3.org/TR/css-align-3/#typedef-overflow-position"
-      }
-    },
-    "<self-position>": {
-      "grammar": "center | start | end | self-start | self-end | flex-start | flex-end | anchor-center",
-      "specification": {
-        "module": "css-align",
-        "url": "https://www.w3.org/TR/css-align-3/#typedef-self-position"
-      }
-    },
-    "<content-position>": {
-      "grammar": "center | start | end | flex-start | flex-end",
-      "specification": {
-        "module": "css-align",
-        "url": "https://www.w3.org/TR/css-align-3/#typedef-content-position"
-      }
-    },
-    "<content-distribution>": {
-      "grammar": "space-between | space-around | space-evenly | stretch",
-      "specification": {
-        "module": "css-align",
-        "url": "https://www.w3.org/TR/css-align-3/#typedef-content-distribution"
-      }
-    },
-    "<inflexible-breadth>": {
-      "grammar": "<length-percentage> | min-content | max-content | auto",
-      "specification": {
-        "module": "css-grid",
-        "url": "https://www.w3.org/TR/css-grid-1/#typedef-inflexible-breadth"
-      }
-    },
-    "<fixed-breadth>": {
-      "grammar": "<length-percentage>",
-      "specification": {
-        "module": "css-grid",
-        "url": "https://www.w3.org/TR/css-grid-1/#typedef-fixed-breadth"
-      }
-    },
-    "<symbol>": {
-      "grammar": "<string> | <image allowed-types=url,generated> | <custom-ident>",
-      "grammar-comment": "There are inherent difficulties in supporting <image> symbols in @counter-styles, so gate them behind a flag for now - https://bugs.webkit.org/show_bug.cgi?id=167645.",
-      "exported": true,
-      "specification": {
-        "module": "css-counter-styles",
-        "url": "https://www.w3.org/TR/css-counter-styles-3/#counter-style-symbols"
-      }
-    },
-    "<counter-style-name>": {
-      "grammar": "<custom-ident excluding=none>",
-      "grammar-unused": true,
-      "grammar-unused-reason": "Needs support for excluding a class of names from a <custom-ident>.",
-      "grammar-function": "ConsumeCounterStyleName",
-      "specification": {
-        "module": "css-counter-styles",
-        "url": "https://drafts.csswg.org/css-counter-styles/#typedef-counter-style-name"
-      }
-    },
-    "<symbols()>": {
-      "grammar": "symbols( <symbols-type>? [ <string> | <image> ]+ )",
-      "specification": {
-        "module": "css-counter-styles",
-        "url": "https://drafts.csswg.org/css-counter-styles/#funcdef-symbols"
-      }
-    },
-    "<symbols-type>": {
-      "grammar": "cyclic | numeric | alphabetic | symbolic | fixed",
-      "specification": {
-        "module": "css-counter-styles",
-        "url": "https://drafts.csswg.org/css-counter-styles/#typedef-symbols-type"
-      }
-    },
-    "<display-outside>": {
-      "grammar": "block | inline | run-in",
-      "specification": {
-        "module": "css-display",
-        "url": "https://www.w3.org/TR/css-display-3/#typedef-display-outside"
-      }
-    },
-    "<display-inside>": {
-      "grammar": "flow | flow-root | table | flex | grid | grid-lanes | ruby",
-      "specification": {
-        "module": "css-display",
-        "url": "https://www.w3.org/TR/css-display-3/#typedef-display-inside"
-      }
-    },
-    "<display-listitem>": {
-      "grammar": "<display-outside>? && [ flow | flow-root ]? && list-item",
-      "specification": {
-        "module": "css-display",
-        "url": "https://www.w3.org/TR/css-display-3/#typedef-display-listitem"
-      }
-    },
-    "<display-internal>": {
-      "grammar": "table-row-group | table-header-group | table-footer-group | table-row | table-cell | table-column-group | table-column | table-caption | ruby-base | ruby-text | ruby-base-container | ruby-text-container",
-      "specification": {
-        "module": "css-display",
-        "url": "https://www.w3.org/TR/css-display-3/#typedef-display-internal"
-      }
-    },
-    "<display-box>": {
-      "grammar": "contents | none",
-      "specification": {
-        "module": "css-display",
-        "url": "https://www.w3.org/TR/css-display-3/#typedef-display-box"
-      }
-    },
-    "<display-legacy>": {
-      "grammar": "inline-block | inline-table | inline-flex | inline-grid | inline-grid-lanes",
-      "specification": {
-        "module": "css-display",
-        "url": "https://www.w3.org/TR/css-display-3/#typedef-display-legacy"
-      }
-    },
     "<single-scroll-timeline-name>": {
       "grammar": "none | <dashed-ident>",
       "grammar-unused": true,
@@ -13018,70 +12696,6 @@
       "specification": {
         "module": "css-animations",
         "url": "https://drafts.csswg.org/css-animations-2/#typedef-single-animation-timeline"
-      }
-    },
-    "<counter-name>": {
-      "grammar": "<custom-ident excluding=none>",
-      "specification": {
-        "module": "css-lists",
-        "url": "https://drafts.csswg.org/css-lists/#typedef-counter-name"
-      }
-    },
-    "<reversed-counter-name>": {
-      "grammar": "reversed( <counter-name> )",
-      "specification": {
-        "module": "css-lists",
-        "url": "https://drafts.csswg.org/css-lists/#typedef-reversed-counter-name"
-      }
-    },
-    "<font-src-list>": {
-      "grammar": "<font-src>#",
-      "specification": {
-        "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#typedef-font-src-list"
-      }
-    },
-    "<font-src>": {
-      "grammar": "[ <url> [ format( <font-format> ) ]? [ tech( <font-tech># ) ]? ] | local( <family-name> )",
-      "specification": {
-        "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#typedef-font-src"
-      }
-    },
-    "<font-format>": {
-      "grammar": "[ <string> | collection | embedded-opentype | opentype | svg | truetype | woff | woff2 ]",
-      "specification": {
-        "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#font-format-values"
-      }
-    },
-    "<font-tech>": {
-      "grammar": "[ <font-features-tech> | <color-font-tech> | variations | palettes | incremental ]",
-      "specification": {
-        "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#font-tech-values"
-      }
-    },
-    "<font-features-tech>": {
-      "grammar": "[ features-opentype | features-aat | features-graphite ]",
-      "specification": {
-        "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#font-features-tech-values"
-      }
-    },
-    "<color-font-tech>": {
-      "grammar": "[ color-COLRv0 | color-COLRv1 | color-SVG | color-sbix | color-CBDT ]",
-      "specification": {
-        "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#color-font-tech-values"
-      }
-    },
-    "<feature-value-name>": {
-      "grammar": "<custom-ident>",
-      "grammar-comment": "Current spec grammar is '<ident>'",
-      "specification": {
-        "module": "css-fonts-4",
-        "url": "https://drafts.csswg.org/css-fonts-4/#feature-value-name-value"
       }
     }
   }

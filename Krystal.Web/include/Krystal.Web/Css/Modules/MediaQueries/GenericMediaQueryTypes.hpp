@@ -35,8 +35,10 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/Ratio.hpp"
+#include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
-#include "Krystal.Web/Css/Values/Value.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 
@@ -74,11 +76,17 @@ namespace krys::web::css::mq
   struct Condition;
   struct FeatureSchema;
 
+  // <mf-value> = <number> | <dimension> | <ident> | <ratio>
+  // https://drafts.csswg.org/mediaqueries-5/#typedef-mf-value
+  /// @brief What a feature is compared with. A `style()` feature's is a custom property value.
+  using FeatureValue = Variant<ValueId, specified::Integer<>, specified::Number<>, specified::Length<>,
+                               specified::Resolution<>, specified::Ratio, Ref<CustomPropertyValue>>;
+
   /// @brief One side of a feature comparison: an operator and the value it compares against.
   struct Comparison
   {
     ComparisonOperator Op;
-    RefPtr<css::Value> Value;
+    FeatureValue Value;
   };
 
   /// @brief A media or container feature, in boolean, plain (`name: value`) or range syntax.
@@ -105,8 +113,8 @@ namespace krys::web::css::mq
   struct StyleRangeValue
   {
     CSSOMStringAtom CustomPropertyName {null};
-    /// @brief The value, as a `CustomPropertyValue`, when this isn't a custom property name.
-    RefPtr<css::Value> Value;
+    /// @brief The value, when this isn't a custom property name.
+    RefPtr<CustomPropertyValue> Value;
   };
 
   /// @brief A `<style-range>` in a container `style()` query: two or three values joined by comparisons, like

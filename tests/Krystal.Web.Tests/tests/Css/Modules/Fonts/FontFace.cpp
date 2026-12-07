@@ -3,11 +3,14 @@
 #include "catch2/generators/catch_generators.hpp"
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
 #include "Krystal.Web.Tests/Loader/TestLoader.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontFaceSet.hpp"
+#include "Krystal.Web/Css/Rules/Rule.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
+#include "Krystal.Web/Loader/Cache/CachedResource.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include <filesystem>
 #include <string>
@@ -144,9 +147,20 @@ namespace krys::web::css::tests
       Page(u8"@font-face { font-family: Web; src: url(file:///fonts/" + file + u8") }"));
     LoadFonts(fixture);
 
-    CHECK(fixture.Document->GetFontSelector().GetCSSFontFaceSet()[0].GetStatus()
-          == CSSFontFace::Status::Success);
+    auto &face = fixture.Document->GetFontSelector().GetCSSFontFaceSet()[0];
+    CHECK(face.GetStatus() == CSSFontFace::Status::Success);
     CHECK(Width(fixture, u8"t") == 40);
+
+    // The rule keeps the loaded font, and gives it as its subresource.
+    utf8_string url;
+    REQUIRE(face.CssConnection());
+    CHECK(face.CssConnection()->Properties().TraverseSubresources(
+      [&](const CachedResource &resource)
+      {
+        url = resource.Url().String();
+        return true;
+      }));
+    CHECK(url == u8"file:///fonts/" + file);
   }
 
   TEST_CASE("CSSFontFace: sources are tried in order", "[CSS][CSSFontFace]")

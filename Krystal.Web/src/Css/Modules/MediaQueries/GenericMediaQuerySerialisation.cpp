@@ -25,6 +25,7 @@
 #include "Krystal.Web/Css/Modules/MediaQueries/GenericMediaQuerySerialisation.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Markup.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web::css::mq
@@ -105,6 +106,15 @@ namespace krys::web::css::mq
     }
   }
 
+  static void SerialiseFeatureValue(StringBuilder &builder, const FeatureValue &value) noexcept
+  {
+    const auto &context = DefaultSerialisationContext();
+    krys::SwitchOn(
+      value, [&](ValueId keyword) { builder.Append(ToString(keyword)); },
+      [&](const Ref<CustomPropertyValue> &customValue) { builder.Append(customValue->CssText(context)); },
+      [&](const auto &other) { css::Serialise(builder, context, other); });
+  }
+
   void Serialise(StringBuilder &builder, const Feature &feature) noexcept
   {
     auto serialiseRangeComparisonOperator = [&](ComparisonOperator op)
@@ -132,13 +142,13 @@ namespace krys::web::css::mq
         SerialiseIdentifier(name, builder);
 
         builder.Append(u8": ");
-        builder.Append(feature.RightComparison->Value->CssText(DefaultSerialisationContext()));
+        SerialiseFeatureValue(builder, feature.RightComparison->Value);
         break;
 
       case Syntax::Range:
         if (feature.LeftComparison)
         {
-          builder.Append(feature.LeftComparison->Value->CssText(DefaultSerialisationContext()));
+          SerialiseFeatureValue(builder, feature.LeftComparison->Value);
           serialiseRangeComparisonOperator(feature.LeftComparison->Op);
         }
 
@@ -147,7 +157,7 @@ namespace krys::web::css::mq
         if (feature.RightComparison)
         {
           serialiseRangeComparisonOperator(feature.RightComparison->Op);
-          builder.Append(feature.RightComparison->Value->CssText(DefaultSerialisationContext()));
+          SerialiseFeatureValue(builder, feature.RightComparison->Value);
         }
         break;
     }

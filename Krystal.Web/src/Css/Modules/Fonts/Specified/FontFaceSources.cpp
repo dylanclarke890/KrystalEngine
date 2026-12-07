@@ -23,63 +23,36 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Values/FontFaceSrcValue.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontFaceSources.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
-#include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Markup.hpp"
-#include "Krystal.Web/Css/Values/Types.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/WebFonts/WebFontData.hpp"
 #include "Krystal.Web/Loader/Cache/CachedFont.hpp"
 #include "Krystal.Web/Loader/Cache/CachedFontLoadRequest.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::specified
 {
-  FontFaceSrcLocalValue::FontFaceSrcLocalValue(CSSOMStringAtom &&fontFaceName) noexcept
-      : Value(ValueType::FontFaceSrcLocal), _fontFaceName(krys::move(fontFaceName))
+  FontFaceSrcUrl::FontFaceSrcUrl(Url location, CSSOMString format, List<FontTechnology> technologies) noexcept
+      : _location(Resolve(krys::move(location))), _format(krys::move(format)),
+        _technologies(krys::move(technologies))
   {
   }
 
-  Ref<FontFaceSrcLocalValue> FontFaceSrcLocalValue::Create(CSSOMStringAtom fontFaceName) noexcept
-  {
-    return AdoptRef(*new FontFaceSrcLocalValue(krys::move(fontFaceName)));
-  }
+  FontFaceSrcUrl::FontFaceSrcUrl(const FontFaceSrcUrl &other) noexcept = default;
 
-  /// @see https://drafts.csswg.org/cssom/#serialize-a-local
-  CSSOMString FontFaceSrcLocalValue::CustomCSSText(const SerialisationContext &) const noexcept
-  {
-    StringBuilder result;
-    result.Append(u8"local(");
-    SerialiseString(_fontFaceName.ToString(), result);
-    result.Append(u8')');
-    return krys::move(result).ToString();
-  }
+  FontFaceSrcUrl::FontFaceSrcUrl(FontFaceSrcUrl &&other) noexcept = default;
 
-  bool FontFaceSrcLocalValue::Equals(const FontFaceSrcLocalValue &other) const noexcept
-  {
-    return _fontFaceName == other._fontFaceName;
-  }
+  FontFaceSrcUrl &FontFaceSrcUrl::operator=(const FontFaceSrcUrl &other) noexcept = default;
 
-  FontFaceSrcResourceValue::FontFaceSrcResourceValue(css::specified::Url &&location, CSSOMString &&format,
-                                                     List<FontTechnology> &&technologies) noexcept
-      : Value(ValueType::FontFaceSrcResource), _location(Resolve(krys::move(location))),
-        _format(krys::move(format)), _technologies(krys::move(technologies))
-  {
-  }
+  FontFaceSrcUrl &FontFaceSrcUrl::operator=(FontFaceSrcUrl &&other) noexcept = default;
 
-  FontFaceSrcResourceValue::~FontFaceSrcResourceValue() noexcept = default;
-
-  Ref<FontFaceSrcResourceValue> FontFaceSrcResourceValue::Create(css::specified::Url location,
-                                                                 CSSOMString format,
-                                                                 List<FontTechnology> &&technologies) noexcept
-  {
-    return AdoptRef(
-      *new FontFaceSrcResourceValue(krys::move(location), krys::move(format), krys::move(technologies)));
-  }
+  FontFaceSrcUrl::~FontFaceSrcUrl() noexcept = default;
 
   RefPtr<FontLoadRequest>
-    FontFaceSrcResourceValue::GetFontLoadRequest(web::Document &context,
-                                                 bool isInitiatingElementInUserAgentShadowTree) noexcept
+    FontFaceSrcUrl::GetFontLoadRequest(web::Document &context,
+                                       bool isInitiatingElementInUserAgentShadowTree) const noexcept
   {
     if (_cachedFont)
     {
@@ -125,48 +98,48 @@ namespace krys::web::css
     return request;
   }
 
-  bool FontFaceSrcResourceValue::CustomTraverseSubresources(
-    KRYS_NOESCAPE const Func<bool(const CachedResource &)> &handler) const noexcept
+  bool FontFaceSrcUrl::operator==(const FontFaceSrcUrl &other) const noexcept
   {
-    return _cachedFont && handler(*_cachedFont);
+    return _location == other._location && _format == other._format && _technologies == other._technologies;
   }
+}
 
-  bool FontFaceSrcResourceValue::CustomMayDependOnBaseUrl() const noexcept
+namespace krys::web::css
+{
+  void Serialiser<specified::FontFaceSrcUrl>::operator()(StringBuilder &builder,
+                                                         const SerialisationContext &context,
+                                                         const specified::FontFaceSrcUrl &value) noexcept
   {
-    return css::specified::MayDependOnBaseUrl(_location);
-  }
+    Serialise(builder, context, value.Location());
 
-  CSSOMString FontFaceSrcResourceValue::CustomCSSText(const SerialisationContext &context) const noexcept
-  {
-    StringBuilder builder;
-
-    Serialise(builder, context, _location);
-
-    if (!_format.empty())
+    if (!value.Format().empty())
     {
       builder.Append(u8" format(");
-      SerialiseString(_format, builder);
+      SerialiseString(value.Format(), builder);
       builder.Append(u8')');
     }
-    if (!_technologies.empty())
+    const auto &technologies = value.Technologies();
+    if (!technologies.empty())
     {
       builder.Append(u8" tech(");
-      for (size_t i = 0uz; i < _technologies.size(); ++i)
+      for (size_t i = 0uz; i < technologies.size(); ++i)
       {
         if (i)
         {
           builder.Append(u8", ");
         }
-        builder.Append(CssTextFromFontTech(_technologies[i]));
+        builder.Append(CssTextFromFontTech(technologies[i]));
       }
       builder.Append(u8')');
     }
-
-    return krys::move(builder).ToString();
   }
 
-  bool FontFaceSrcResourceValue::Equals(const FontFaceSrcResourceValue &other) const noexcept
+  bool SubresourceTraversal<specified::FontFaceSrcUrl>::operator()(
+    const Func<bool(const CachedResource &)> &handler, const specified::FontFaceSrcUrl &value) const noexcept
   {
-    return _location == other._location && _format == other._format && _technologies == other._technologies;
+    const auto *font = value.LoadedFont();
+    return font && handler(*font);
   }
+
+  template class TypedValue<specified::FontFaceSources>;
 }

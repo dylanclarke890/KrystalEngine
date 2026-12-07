@@ -24,19 +24,18 @@
 
 #pragma once
 
-#include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/UnicodeRanges.hpp"
 
 namespace krys::web::css
 {
   struct PropertyParserState;
   class TokenRange;
-  class Value;
 
   namespace parse_property
   {
     // https://drafts.csswg.org/css-syntax-3/#typedef-unicode-range-token
 
-    // MARK: <unicode-range-token> consuming (value)
-    KRYS_NODISCARD RefPtr<Value> ConsumeUnicodeRangeToken(TokenRange &tokens) noexcept;
+    KRYS_NODISCARD Maybe<css::specified::UnicodeRange> ConsumeUnicodeRangeToken(TokenRange &tokens) noexcept;
   }
 }

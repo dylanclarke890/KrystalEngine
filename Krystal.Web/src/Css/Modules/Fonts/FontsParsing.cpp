@@ -32,6 +32,8 @@
 #include "Krystal.Web/Css/Modules/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontFaceDescriptors.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontFaceSources.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/Specified/FontFamilies.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/Specified/FontFeatureSettings.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/Specified/FontPalette.hpp"
@@ -49,6 +51,7 @@
 #include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserMode.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/Parsing/UnicodeRange.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Token.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
@@ -72,24 +75,14 @@
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Values/FontFaceSrcValue.hpp"
-#include "Krystal.Web/Css/Values/FontStyleRangeValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
-#include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontTaggedSettings.hpp"
 
 namespace krys::web::css::parse_property
 {
-  KRYS_NODISCARD static Ref<PrimitiveValue>
-    ResolveToPrimitiveValue(css::specified::Numeric auto &&primitive) noexcept
-  {
-    return PrimitiveValueResolverBase::Resolve(krys::move(primitive));
-  }
-
   // MARK: - 'font-width'
 
   KRYS_NODISCARD static Maybe<UnresolvedFontWidth> ConsumeFontWidthUnresolved(TokenRange &tokens,
@@ -357,18 +350,6 @@ namespace krys::web::css::parse_property
       }
     } while (ConsumeComma(tokens));
     return list;
-  }
-
-  RefPtr<Value> ConsumeFamilyName(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    // https://drafts.csswg.org/css-fonts-4/#family-name-syntax
-
-    auto familyName = ConsumeFamilyNameUnresolved(tokens);
-    if (!familyName)
-    {
-      return nullptr;
-    }
-    return state.Pool.CreateFontFamilyValue(*familyName);
   }
 
   RefPtr<Value> ConsumeFontFamily(TokenRange &tokens, PropertyParserState &state) noexcept
@@ -657,8 +638,8 @@ namespace krys::web::css::parse_property
     return null;
   }
 
-  KRYS_NODISCARD static RefPtr<FontFaceSrcResourceValue>
-    ConsumeFontFaceSrcURI(TokenRange &tokens, PropertyParserState &state) noexcept
+  KRYS_NODISCARD static Maybe<css::specified::FontFaceSrcUrl>
+    ConsumeFontFaceSrcUrl(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <font-src-uri>       = <url> [ format( <font-format> ) ]? [ tech( <font-tech># ) ]?
 
@@ -673,7 +654,7 @@ namespace krys::web::css::parse_property
     auto location = ConsumeUrlRaw(tokens, state, {});
     if (!location)
     {
-      return nullptr;
+      return null;
     }
 
     CSSOMString format;
@@ -683,7 +664,7 @@ namespace krys::web::css::parse_property
       auto consumedFormat = ConsumeFontFormat(tokens, state);
       if (!consumedFormat)
       {
-        return nullptr;
+        return null;
       }
       format = krys::move(*consumedFormat);
     }
@@ -692,47 +673,34 @@ namespace krys::web::css::parse_property
       technologies = ConsumeFontTech(tokens, state);
       if (technologies.empty())
       {
-        return nullptr;
+        return null;
       }
     }
     if (!tokens.IsAtEnd())
     {
-      return nullptr;
+      return null;
     }
 
-    return FontFaceSrcResourceValue::Create(krys::move(*location), krys::move(format),
-                                            krys::move(technologies));
+    return css::specified::FontFaceSrcUrl {krys::move(*location), krys::move(format),
+                                           krys::move(technologies)};
   }
 
-  KRYS_NODISCARD static RefPtr<Value> ConsumeFontFaceSrcLocal(TokenRange &tokens,
-                                                              PropertyParserState &) noexcept
+  KRYS_NODISCARD static Maybe<css::specified::FontFaceSrcLocal>
+    ConsumeFontFaceSrcLocal(TokenRange &tokens) noexcept
   {
     // <font-src-local>     = local( <family-name> )
     // https://drafts.csswg.org/css-fonts-4/#typedef-font-src
 
     TokenRange args = ConsumeFunction(tokens);
-    if (args.Peek().Type() == TokenType::String)
+    auto familyName = ConsumeFamilyNameUnresolved(args);
+    if (!familyName || !args.IsAtEnd() || !tokens.IsAtEnd())
     {
-      auto &arg = args.ConsumeIncludingWhitespace();
-      if (!args.IsAtEnd() || !tokens.IsAtEnd())
-      {
-        return nullptr;
-      }
-      return FontFaceSrcLocalValue::Create(CSSOMStringAtom {arg.IdentCodePoints()});
+      return null;
     }
-    if (args.Peek().Type() == TokenType::Ident)
-    {
-      auto familyName = ConcatenateFamilyName(args);
-      if (!familyName || !args.IsAtEnd() || !tokens.IsAtEnd())
-      {
-        return nullptr;
-      }
-      return FontFaceSrcLocalValue::Create(krys::move(*familyName));
-    }
-    return nullptr;
+    return css::specified::FontFaceSrcLocal {krys::move(*familyName)};
   }
 
-  RefPtr<ValueList> ConsumeFontFaceSrc(TokenRange &tokens, PropertyParserState &state) noexcept
+  RefPtr<Value> ConsumeFontFaceSrc(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <font-src-list>      = <font-src>#
 
@@ -748,19 +716,25 @@ namespace krys::web::css::parse_property
 
     // https://drafts.csswg.org/css-fonts-4/#typedef-font-src
 
-    ValueListBuilder values;
-    auto ConsumeSrcListComponent = [&](TokenRange &tokens) -> RefPtr<Value>
+    css::specified::FontFaceSources sources;
+    // Unsupported and invalid sources are dropped.
+    auto consumeSource = [&](TokenRange &tokens)
     {
       const Token &token = tokens.Peek();
       if (token.Type() == TokenType::Url || token.FunctionId() == ValueId::Url)
       {
-        return ConsumeFontFaceSrcURI(tokens, state);
+        if (auto url = ConsumeFontFaceSrcUrl(tokens, state))
+        {
+          sources.Value.push_back(krys::move(*url));
+        }
       }
-      if (token.FunctionId() == ValueId::Local)
+      else if (token.FunctionId() == ValueId::Local)
       {
-        return ConsumeFontFaceSrcLocal(tokens, state);
+        if (auto local = ConsumeFontFaceSrcLocal(tokens))
+        {
+          sources.Value.push_back(krys::move(*local));
+        }
       }
-      return nullptr;
     };
     while (!tokens.IsAtEnd())
     {
@@ -770,70 +744,159 @@ namespace krys::web::css::parse_property
         tokens.DiscardComponentValue();
       }
       auto subrange = begin.RangeUntil(tokens);
-      if (auto parsedValue = ConsumeSrcListComponent(subrange))
-      {
-        values.push_back(krys::move(parsedValue));
-      }
+      consumeSource(subrange);
       if (!tokens.IsAtEnd())
       {
         tokens.Discard();
         tokens.DiscardWhitespace();
       }
     }
-    if (values.empty())
+    if (sources.Value.empty())
     {
       return nullptr;
     }
-    return ValueList::CreateCommaSeparated(krys::move(values));
+    return TypedValue<css::specified::FontFaceSources>::Create(krys::move(sources));
+  }
+
+  // MARK: @font-face 'font-family'
+
+  RefPtr<Value> ConsumeFontFaceFontFamily(TokenRange &tokens, PropertyParserState &) noexcept
+  {
+    // <'font-family'> = <family-name>
+    // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-family
+    auto familyName = ConsumeFamilyNameUnresolved(tokens);
+    if (!familyName)
+    {
+      return nullptr;
+    }
+    return TypedValue<css::specified::FontFamilyName>::Create({krys::move(*familyName)});
   }
 
   // MARK: @font-face 'font-style'
 
   RefPtr<Value> ConsumeFontFaceFontStyle(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    // <'font-style'> auto | normal | italic | oblique [ <angle [-90deg,90deg]>{1,2} ]?
+    // <'font-style'> = auto | normal | italic | oblique [ <angle [-90deg,90deg]>{1,2} ]?
     // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-style
+    using css::specified::FontFaceStyle;
+    auto create = [](auto style) -> RefPtr<Value>
+    {
+      return TypedValue<FontFaceStyle>::Create(FontFaceStyle {krys::move(style)});
+    };
 
-    // FIXME: Missing support for "auto" identifier.
-
-    auto keyword = ConsumeIdentRaw<ValueId::Normal, ValueId::Italic, ValueId::Oblique>(tokens);
-    if (!keyword)
+    if (auto keyword = MetaConsumer<keywords::Normal, keywords::Italic>::Consume(tokens, state))
+    {
+      return krys::SwitchOn(*keyword, create);
+    }
+    if (!ConsumeIdentRaw<ValueId::Oblique>(tokens))
     {
       return nullptr;
     }
-
-    if (*keyword != ValueId::Oblique || tokens.IsAtEnd())
+    if (tokens.IsAtEnd())
     {
-      return FontStyleRangeValue::Create(PrimitiveValue::Create(*keyword));
+      return create(keywords::Oblique {});
     }
 
-    auto tokensAfterAngles = tokens;
-
-    auto firstAngle = ConsumeFontStyleAngleUnresolved(tokensAfterAngles, state);
+    auto firstAngle = ConsumeFontStyleAngleUnresolved(tokens, state);
     if (!firstAngle)
     {
       return nullptr;
     }
-
-    if (tokensAfterAngles.IsAtEnd())
+    if (tokens.IsAtEnd())
     {
-      tokens = tokensAfterAngles;
-      return FontStyleRangeValue::Create(
-        PrimitiveValue::Create(*keyword),
-        ValueList::CreateSpaceSeparated({ResolveToPrimitiveValue(krys::move(*firstAngle))}));
+      return create(css::specified::FontObliqueWithAngle {keywords::Oblique {}, krys::move(*firstAngle)});
     }
 
-    auto secondAngle = ConsumeFontStyleAngleUnresolved(tokensAfterAngles, state);
+    auto secondAngle = ConsumeFontStyleAngleUnresolved(tokens, state);
     if (!secondAngle)
     {
       return nullptr;
     }
+    return create(
+      SpaceSeparatedTuple {keywords::Oblique {}, krys::move(*firstAngle), krys::move(*secondAngle)});
+  }
 
-    tokens = tokensAfterAngles;
-    return FontStyleRangeValue::Create(
-      PrimitiveValue::Create(*keyword),
-      ValueList::CreateSpaceSeparated(ResolveToPrimitiveValue(krys::move(*firstAngle)),
-                                      ResolveToPrimitiveValue(krys::move(*secondAngle))));
+  // MARK: @font-face 'font-weight' and 'font-width'
+
+  /// @brief One of the keywords @p Ks, or one or two @p TNumeric.
+  template <typename T, typename TNumeric, typename... Ks>
+  KRYS_NODISCARD static RefPtr<Value> ConsumeKeywordOrRange(TokenRange &tokens,
+                                                            PropertyParserState &state) noexcept
+  {
+    auto create = [](auto value) -> RefPtr<Value>
+    {
+      return TypedValue<T>::Create(T {krys::move(value)});
+    };
+
+    if (auto keyword = MetaConsumer<Ks...>::Consume(tokens, state))
+    {
+      return krys::SwitchOn(*keyword, create);
+    }
+    auto first = MetaConsumer<TNumeric>::Consume(tokens, state);
+    if (!first)
+    {
+      return nullptr;
+    }
+    if (auto second = MetaConsumer<TNumeric>::Consume(tokens, state))
+    {
+      return create(SpaceSeparatedPair<TNumeric> {krys::move(*first), krys::move(*second)});
+    }
+    return create(krys::move(*first));
+  }
+
+  RefPtr<Value> ConsumeFontFaceFontWeight(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-weight
+    return ConsumeKeywordOrRange<css::specified::FontFaceWeight, css::specified::FontWeightNumber,
+                                 keywords::Normal, keywords::Bold>(tokens, state);
+  }
+
+  RefPtr<Value> ConsumeFontFaceFontWidth(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-width
+    return ConsumeKeywordOrRange<css::specified::FontFaceWidth, css::specified::Percentage<NonNegative>,
+                                 keywords::Normal, keywords::UltraCondensed, keywords::ExtraCondensed,
+                                 keywords::Condensed, keywords::SemiCondensed, keywords::SemiExpanded,
+                                 keywords::Expanded, keywords::ExtraExpanded, keywords::UltraExpanded>(tokens,
+                                                                                                       state);
+  }
+
+  // MARK: @font-face 'unicode-range'
+
+  RefPtr<Value> ConsumeFontFaceUnicodeRange(TokenRange &tokens, PropertyParserState &) noexcept
+  {
+    // <'unicode-range'> = <urange>#
+    // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-unicode-range
+    css::specified::UnicodeRanges ranges;
+    do
+    {
+      auto range = ConsumeUnicodeRangeToken(tokens);
+      if (!range)
+      {
+        return nullptr;
+      }
+      ranges.Value.push_back(*range);
+    } while (ConsumeComma(tokens));
+    return TypedValue<css::specified::UnicodeRanges>::Create(krys::move(ranges));
+  }
+
+  // MARK: @font-palette-values 'font-family'
+
+  RefPtr<Value> ConsumeFontPaletteValuesFontFamily(TokenRange &tokens, PropertyParserState &) noexcept
+  {
+    // <'font-family'> = <family-name>#
+    // https://drafts.csswg.org/css-fonts-4/#descdef-font-palette-values-font-family
+    css::specified::FontPaletteFamilies families;
+    do
+    {
+      auto familyName = ConsumeFamilyNameUnresolved(tokens);
+      if (!familyName)
+      {
+        return nullptr;
+      }
+      families.Value.push_back({krys::move(*familyName)});
+    } while (ConsumeComma(tokens));
+    return TypedValue<css::specified::FontPaletteFamilies>::Create(krys::move(families));
   }
 
   // MARK: @font-face 'font-feature-settings'

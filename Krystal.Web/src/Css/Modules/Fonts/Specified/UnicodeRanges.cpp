@@ -23,49 +23,21 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#pragma once
-
-#include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/Values/Value.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/UnicodeRanges.hpp"
+#include "Krystal.Core/Strings/HexNumber.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/TypedValueDefinitions.hpp"
 
 namespace krys::web::css
 {
-  /// @brief A `unicode-range` descriptor value: an inclusive range of code points, e.g. `U+0-7f`.
-  class UnicodeRangeValue final : public Value
+  void Serialiser<specified::UnicodeRange>::operator()(StringBuilder &builder, const SerialisationContext &,
+                                                       const specified::UnicodeRange &value) noexcept
   {
-  private:
-    char32 _from;
-    char32 _to;
-
-    UnicodeRangeValue(char32 from, char32 to) noexcept : Value(ValueType::UnicodeRange), _from(from), _to(to)
+    builder.Append(u8"U+", Hex(value.From, HexConversionMode::Lowercase));
+    if (value.From != value.To)
     {
+      builder.Append(u8'-', Hex(value.To, HexConversionMode::Lowercase));
     }
-
-  public:
-    KRYS_NODISCARD static Ref<UnicodeRangeValue> Create(char32 from, char32 to) noexcept
-    {
-      return AdoptRef(*new UnicodeRangeValue(from, to));
-    }
-
-    KRYS_NODISCARD char32 From() const noexcept
-    {
-      return _from;
-    }
-
-    KRYS_NODISCARD char32 To() const noexcept
-    {
-      return _to;
-    }
-
-    KRYS_NODISCARD CSSOMString CustomCSSText(const SerialisationContext &context) const noexcept;
-
-    KRYS_NODISCARD bool Equals(const UnicodeRangeValue &other) const noexcept;
-  };
-}
-
-KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::css::UnicodeRangeValue)
-  KRYS_NODISCARD static bool IsType(const krys::web::css::Value &value) noexcept
-  {
-    return value.Type() == krys::web::css::ValueType::UnicodeRange;
   }
-KRYS_SPECIALIZE_TYPE_CAST_TRAITS_END()
+
+  template class TypedValue<specified::UnicodeRanges>;
+}

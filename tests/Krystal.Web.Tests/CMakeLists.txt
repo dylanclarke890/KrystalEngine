@@ -1,4 +1,4 @@
-﻿add_executable(Krystal.Web.Tests)
+add_executable(Krystal.Web.Tests)
 
 target_link_libraries(Krystal.Web.Tests
   PRIVATE
@@ -277,6 +277,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/Fonts/CSSFontPaletteValuesRule.cpp
   tests/Css/Modules/Fonts/CSSFontSelector.cpp
   tests/Css/Modules/Fonts/FontFace.cpp
+  tests/Css/Modules/Fonts/FontFaceSources.cpp
   tests/Css/Modules/Fonts/FontsComputed.cpp
   tests/Css/Modules/Fonts/FontSizeFunctions.cpp
   tests/Css/Modules/Fonts/FontsParsing.cpp
@@ -424,8 +425,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Rules/Rule.cpp
   tests/Css/Values/Aggregates.cpp
   tests/Css/Values/CustomPropertyValue.cpp
-  tests/Css/Values/FontFaceSrcValue.cpp
-  tests/Css/Values/FontStyleRangeValue.cpp
   tests/Css/Values/FunctionValue.cpp
   tests/Css/Values/Indirect.cpp
   tests/Css/Values/PrimitiveValue.cpp
@@ -433,7 +432,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/SideValues.cpp
   tests/Css/Values/TypedValue.cpp
   tests/Css/Values/Types.cpp
-  tests/Css/Values/UnicodeRangeValue.cpp
   tests/Css/Values/ValueList.cpp
   tests/Css/Values/VariableReferenceValue.cpp
   tests/ResizeObserver/ResizeObserver.cpp

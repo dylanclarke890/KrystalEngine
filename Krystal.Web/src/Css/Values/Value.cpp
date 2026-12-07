@@ -33,8 +33,6 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/Css/Values/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
-#include "Krystal.Web/Css/Values/FontFaceSrcValue.hpp"
-#include "Krystal.Web/Css/Values/FontStyleRangeValue.hpp"
 #include "Krystal.Web/Css/Values/FunctionValue.hpp"
 #include "Krystal.Web/Css/Values/PendingSubstitutionValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
@@ -42,7 +40,6 @@
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
-#include "Krystal.Web/Css/Values/UnicodeRangeValue.hpp"
 #include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
 #include "Krystal.Web/Dom/Events/EventTarget.hpp"
@@ -61,18 +58,6 @@ namespace krys::web::css
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<CustomPropertyValue>(*this));
       }
-      case ValueType::FontFaceSrcLocal:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<FontFaceSrcLocalValue>(*this));
-      }
-      case ValueType::FontFaceSrcResource:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<FontFaceSrcResourceValue>(*this));
-      }
-      case ValueType::FontStyleRange:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<FontStyleRangeValue>(*this));
-      }
       case ValueType::Function:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<FunctionValue>(*this));
@@ -88,10 +73,6 @@ namespace krys::web::css
       case ValueType::Typed:
       {
         return std::invoke(std::forward<Visitor>(visitor), Downcast<TypedValueBase>(*this));
-      }
-      case ValueType::UnicodeRange:
-      {
-        return std::invoke(std::forward<Visitor>(visitor), Downcast<UnicodeRangeValue>(*this));
       }
       case ValueType::ValueList:
       {

@@ -123,6 +123,8 @@ namespace krys::web::css
       css::ValueId (*Keyword)(const TypedValueBase &) noexcept;
       RefPtr<PrimitiveValue> (*Number)(const TypedValueBase &) noexcept;
       bool (*MayDependOnBaseUrl)(const TypedValueBase &) noexcept;
+      bool (*TraverseSubresources)(const TypedValueBase &,
+                                   const Func<bool(const CachedResource &)> &) noexcept;
       void (*CollectComputedStyleDependencies)(const TypedValueBase &,
                                                css::ComputedStyleDependencies &) noexcept;
       void (*Destroy)(TypedValueBase &) noexcept;
@@ -184,10 +186,15 @@ namespace krys::web::css
       return mayDepend;
     }
 
-    /// @brief Calls @p handler with the loaded resources of the values the held one contains.
+    /// @brief Calls @p handler with the resources loaded for the held value and the values it contains.
     KRYS_NODISCARD bool
       CustomTraverseSubresources(const Func<bool(const CachedResource &)> &handler) const noexcept
     {
+      if (_operations->TraverseSubresources(*this, handler))
+      {
+        return true;
+      }
+
       bool handled = false;
       std::ignore = CustomVisitChildren(
         [&](Value &child)
@@ -288,6 +295,13 @@ namespace krys::web::css
       return MayDependOnBaseUrlIn(Of(value)._value);
     }
 
+    KRYS_NODISCARD static bool
+      TraverseSubresourcesOf(const TypedValueBase &value,
+                             const Func<bool(const CachedResource &)> &handler) noexcept
+    {
+      return TraverseSubresourcesIn(handler, Of(value)._value);
+    }
+
     static void CollectComputedStyleDependenciesOf(const TypedValueBase &value,
                                                    css::ComputedStyleDependencies &dependencies) noexcept
     {
@@ -310,6 +324,7 @@ namespace krys::web::css
     .Keyword = &TypedValue::KeywordOf,
     .Number = &TypedValue::NumberOf,
     .MayDependOnBaseUrl = &TypedValue::MayDependOnBaseUrlOf,
+    .TraverseSubresources = &TypedValue::TraverseSubresourcesOf,
     .CollectComputedStyleDependencies = &TypedValue::CollectComputedStyleDependenciesOf,
     .Destroy = &TypedValue::DestroyOf,
   };

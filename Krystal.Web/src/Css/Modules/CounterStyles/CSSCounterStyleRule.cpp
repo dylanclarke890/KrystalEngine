@@ -203,7 +203,7 @@ namespace krys::web
     }
 
     CSSStyleSheet::RuleMutationScope mutationScope(this);
-    MutableDescriptors().SetNegative(css::NegativeSymbolsFromValue(krys::move(newValue)));
+    MutableDescriptors().SetNegative(css::NegativeSymbolsFromValue(*newValue));
   }
 
   void CSSCounterStyleRule::SetPrefix(const CSSOMString &text) noexcept
@@ -215,7 +215,7 @@ namespace krys::web
     }
 
     CSSStyleSheet::RuleMutationScope mutationScope(this);
-    MutableDescriptors().SetPrefix(SymbolFromValue(krys::move(newValue)));
+    MutableDescriptors().SetPrefix(SymbolFromValue(*newValue));
   }
 
   void CSSCounterStyleRule::SetSuffix(const CSSOMString &text) noexcept
@@ -227,7 +227,7 @@ namespace krys::web
     }
 
     CSSStyleSheet::RuleMutationScope mutationScope(this);
-    MutableDescriptors().SetSuffix(SymbolFromValue(krys::move(newValue)));
+    MutableDescriptors().SetSuffix(SymbolFromValue(*newValue));
   }
 
   void CSSCounterStyleRule::SetRange(const CSSOMString &text) noexcept
@@ -239,7 +239,7 @@ namespace krys::web
     }
 
     CSSStyleSheet::RuleMutationScope mutationScope(this);
-    MutableDescriptors().SetRanges(css::RangeFromValue(krys::move(newValue)));
+    MutableDescriptors().SetRanges(css::RangeFromValue(*newValue));
   }
 
   void CSSCounterStyleRule::SetPad(const CSSOMString &text) noexcept
@@ -251,7 +251,7 @@ namespace krys::web
     }
 
     CSSStyleSheet::RuleMutationScope mutationScope(this);
-    MutableDescriptors().SetPad(css::PadFromValue(krys::move(newValue)));
+    MutableDescriptors().SetPad(css::PadFromValue(*newValue));
   }
 
   void CSSCounterStyleRule::SetFallback(const CSSOMString &text) noexcept
@@ -263,7 +263,7 @@ namespace krys::web
     }
 
     CSSStyleSheet::RuleMutationScope mutationScope(this);
-    MutableDescriptors().SetFallbackName(css::FallbackNameFromValue(newValue));
+    MutableDescriptors().SetFallbackName(css::FallbackNameFromValue(*newValue));
   }
 
   void CSSCounterStyleRule::SetSymbols(const CSSOMString &text) noexcept
@@ -275,7 +275,7 @@ namespace krys::web
     }
 
     CSSStyleSheet::RuleMutationScope mutationScope(this);
-    MutableDescriptors().SetSymbols(css::SymbolsFromValue(krys::move(newValue)));
+    MutableDescriptors().SetSymbols(css::SymbolsFromValue(*newValue));
   }
 
   void CSSCounterStyleRule::SetAdditiveSymbols(const CSSOMString &text) noexcept
@@ -287,7 +287,7 @@ namespace krys::web
     }
 
     CSSStyleSheet::RuleMutationScope mutationScope(this);
-    MutableDescriptors().SetAdditiveSymbols(css::AdditiveSymbolsFromValue(krys::move(newValue)));
+    MutableDescriptors().SetAdditiveSymbols(css::AdditiveSymbolsFromValue(*newValue));
   }
 
   void CSSCounterStyleRule::SetSpeakAs(const CSSOMString &) noexcept

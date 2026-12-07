@@ -24,20 +24,9 @@
  */
 
 #include "Krystal.Web/Css/Modules/Fonts/FontFace.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontFaceSource.hpp"
-#include "Krystal.Web/Css/Modules/Fonts/ResolveForFont.hpp"
-#include "Krystal.Web/Css/Modules/Fonts/Specified/FontFeatureSettings.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Rules/Rule.hpp"
-#include "Krystal.Web/Css/Values/FontFaceSrcValue.hpp"
-#include "Krystal.Web/Css/Values/FontStyleRangeValue.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
-#include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
-#include "Krystal.Web/Css/Values/UnicodeRangeValue.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontRanges.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
@@ -67,37 +56,6 @@ namespace krys::web::css
     }
   }
 
-  void CSSFontFace::AppendSources(CSSFontFace &fontFace, ValueList &srcList, web::Document *context,
-                                  bool isInitiatingElementInUserAgentShadowTree) noexcept
-  {
-    // FIXME: A setting for the trusted types of downloadable fonts, once there's a safe font parser.
-    bool allowDownloading = context;
-    for (auto &src : srcList)
-    {
-      // An item in the list either specifies a string (local font name) or a URL (remote font to download).
-      if (const auto *local = DynamicDowncast<FontFaceSrcLocalValue>(src))
-      {
-        fontFace.AdoptSource(
-          UniquePtr<CSSFontFaceSource>(new CSSFontFaceSource(fontFace, local->FontFaceName())));
-      }
-      else
-      {
-        if (allowDownloading)
-        {
-          if (RefPtr<FontLoadRequest> request =
-                Downcast<FontFaceSrcResourceValue>(const_cast<Value &>(src))
-                  .GetFontLoadRequest(*context, isInitiatingElementInUserAgentShadowTree))
-          {
-            Ref<FontLoadRequest> fontRequest = krys::move(request);
-            fontFace.AdoptSource(UniquePtr<CSSFontFaceSource>(
-              new CSSFontFaceSource(fontFace, context->GetFontSelector(), krys::move(fontRequest))));
-          }
-        }
-      }
-    }
-    fontFace.SourcesPopulated();
-  }
-
   Ref<CSSFontFace> CSSFontFace::Create(CSSFontSelector &fontSelector, FontFaceRule *cssConnection,
                                        bool isLocalFallback) noexcept
   {
@@ -107,180 +65,64 @@ namespace krys::web::css
   }
 
   CSSFontFace::CSSFontFace(FontFaceRule *connection, bool isLocalFallback) noexcept
-      : _cssConnection(ShareRefPtr(connection)),
-        _properties(connection ? nullptr : RefPtr<MutableStyleProperties>(MutableStyleProperties::Create())),
-        _isLocalFallback(isLocalFallback), _timeoutTimer(*this, &CSSFontFace::TimeoutFired)
+      : _cssConnection(ShareRefPtr(connection)), _isLocalFallback(isLocalFallback),
+        _timeoutTimer(*this, &CSSFontFace::TimeoutFired)
   {
   }
 
   CSSFontFace::~CSSFontFace() noexcept = default;
-
-  const StyleProperties &CSSFontFace::Properties() const noexcept
-  {
-    if (_cssConnection)
-    {
-      return _cssConnection->Properties();
-    }
-    return *_properties;
-  }
-
-  MutableStyleProperties &CSSFontFace::MutableProperties() noexcept
-  {
-    if (_cssConnection)
-    {
-      return _cssConnection->MutableProperties();
-    }
-    return *_properties;
-  }
 
   FontFaceRule *CSSFontFace::CssConnection() const noexcept
   {
     return _cssConnection.get();
   }
 
-  void CSSFontFace::SetFamily(Value &family) noexcept
+  void CSSFontFace::SetFamily(StringAtom family) noexcept
   {
-    auto oldFamily = std::exchange(_family, ShareRefPtr(&family));
-    MutableProperties().SetProperty(PropertyId::FontFamily, ShareRef(family));
+    auto oldFamily = std::exchange(_family, krys::move(family));
 
-    IterateClients([&](CSSFontFaceClient &client) { client.FontPropertyChanged(*this, oldFamily.get()); });
+    IterateClients([&](CSSFontFaceClient &client) { client.FontFamilyChanged(*this, oldFamily); });
   }
 
-  namespace
+  void CSSFontFace::SetWeight(FontSelectionRange weight) noexcept
   {
-    KRYS_NODISCARD FontSelectionRange CalculateWeightRange(const Value &value) noexcept
-    {
-      if (const auto *valueList = DynamicDowncast<ValueList>(value))
-      {
-        krys_debug_assert(valueList->size() == 2);
-        if (valueList->size() != 2)
-        {
-          return {NormalWeightValue(), NormalWeightValue()};
-        }
-        krys_debug_assert(Is<PrimitiveValue>((*valueList)[0]));
-        krys_debug_assert(Is<PrimitiveValue>((*valueList)[1]));
-        auto result0 = style::FontWeightFromCSSValueDeprecated((*valueList)[0]);
-        auto result1 = style::FontWeightFromCSSValueDeprecated((*valueList)[1]);
-        return {result0, result1};
-      }
-
-      FontSelectionValue result = style::FontWeightFromCSSValueDeprecated(value);
-      return {result, result};
-    }
-
-    KRYS_NODISCARD FontSelectionRange CalculateWidthRange(const Value &value) noexcept
-    {
-      if (const auto *valueList = DynamicDowncast<ValueList>(value))
-      {
-        krys_debug_assert(valueList->size() == 2);
-        if (valueList->size() != 2)
-        {
-          return {NormalWidthValue(), NormalWidthValue()};
-        }
-        krys_debug_assert(Is<PrimitiveValue>((*valueList)[0]));
-        krys_debug_assert(Is<PrimitiveValue>((*valueList)[1]));
-        auto result0 = style::FontStretchFromCSSValueDeprecated((*valueList)[0]);
-        auto result1 = style::FontStretchFromCSSValueDeprecated((*valueList)[1]);
-        return {result0, result1};
-      }
-
-      FontSelectionValue result = style::FontStretchFromCSSValueDeprecated(value);
-      return {result, result};
-    }
-
-    KRYS_NODISCARD FontSelectionRange CalculateItalicRange(const Value &value) noexcept
-    {
-      const auto *rangeValue = DynamicDowncast<FontStyleRangeValue>(value);
-      if (!rangeValue)
-      {
-        auto keyword = value.ValueId();
-        return FontSelectionRange {
-          keyword == ValueId::Italic || keyword == ValueId::Oblique ? ItalicValue() : NormalItalicValue()};
-      }
-
-      auto keyword = rangeValue->FontStyleValue->ValueId();
-      if (!rangeValue->ObliqueValues)
-      {
-        if (keyword == ValueId::Normal)
-        {
-          return FontSelectionRange {NormalItalicValue()};
-        }
-        krys_debug_assert(keyword == ValueId::Italic || keyword == ValueId::Oblique);
-        return FontSelectionRange {ItalicValue()};
-      }
-      krys_debug_assert(keyword == ValueId::Oblique);
-      auto length = rangeValue->ObliqueValues->size();
-      krys_debug_assert(length == 1 || length == 2);
-      auto angleAtIndex = [rangeValue](uint32 index)
-      {
-        return style::FontStyleAngleFromCSSValueDeprecated((*rangeValue->ObliqueValues)[index]);
-      };
-      if (length == 1)
-      {
-        return FontSelectionRange {angleAtIndex(0)};
-      }
-      return {angleAtIndex(0), angleAtIndex(1)};
-    }
-  }
-
-  void CSSFontFace::SetWeight(Value &weight) noexcept
-  {
-    MutableProperties().SetProperty(PropertyId::FontWeight, ShareRef(weight));
-
-    auto range = CalculateWeightRange(weight);
-    if (_fontSelectionCapabilities.Weight == range)
+    if (_fontSelectionCapabilities.Weight == weight)
     {
       return;
     }
 
-    _fontSelectionCapabilities.Weight = range;
+    _fontSelectionCapabilities.Weight = weight;
 
     IterateClients([&](CSSFontFaceClient &client) { client.FontPropertyChanged(*this); });
   }
 
-  void CSSFontFace::SetWidth(Value &width) noexcept
+  void CSSFontFace::SetWidth(FontSelectionRange width) noexcept
   {
-    MutableProperties().SetProperty(PropertyId::FontWidth, ShareRef(width));
-
-    auto range = CalculateWidthRange(width);
-    if (_fontSelectionCapabilities.Width == range)
+    if (_fontSelectionCapabilities.Width == width)
     {
       return;
     }
 
-    _fontSelectionCapabilities.Width = range;
+    _fontSelectionCapabilities.Width = width;
 
     IterateClients([&](CSSFontFaceClient &client) { client.FontPropertyChanged(*this); });
   }
 
-  void CSSFontFace::SetStyle(Value &style) noexcept
+  void CSSFontFace::SetSlope(FontSelectionRange slope) noexcept
   {
-    MutableProperties().SetProperty(PropertyId::FontStyle, ShareRef(style));
-
-    auto range = CalculateItalicRange(style);
-    if (_fontSelectionCapabilities.Slope == range)
+    if (_fontSelectionCapabilities.Slope == slope)
     {
       return;
     }
 
-    _fontSelectionCapabilities.Slope = range;
+    _fontSelectionCapabilities.Slope = slope;
 
     IterateClients([&](CSSFontFaceClient &client) { client.FontPropertyChanged(*this); });
   }
 
-  void CSSFontFace::SetUnicodeRange(ValueList &list) noexcept
+  void CSSFontFace::SetUnicodeRanges(List<UnicodeRange> ranges) noexcept
   {
-    MutableProperties().SetProperty(PropertyId::UnicodeRange, ShareRef(list));
-
-    List<UnicodeRange> ranges;
-    ranges.reserve(list.size());
-    for (auto &rangeValue : list)
-    {
-      const auto &range = Downcast<UnicodeRangeValue>(rangeValue);
-      ranges.push_back({range.From(), range.To()});
-    }
-
-    if (ranges == _ranges)
+    if (_ranges == ranges)
     {
       return;
     }
@@ -290,27 +132,8 @@ namespace krys::web::css
     IterateClients([&](CSSFontFaceClient &client) { client.FontPropertyChanged(*this); });
   }
 
-  void CSSFontFace::SetFeatureSettings(Value &featureSettings) noexcept
+  void CSSFontFace::SetFeatureSettings(FontFeatureSettings settings) noexcept
   {
-    MutableProperties().SetProperty(PropertyId::FontFeatureSettings, ShareRef(featureSettings));
-
-    FontFeatureSettings settings;
-
-    const auto *typed = DynamicDowncast<TypedValue<css::specified::FontFeatureSettings>>(featureSettings);
-    const auto *features =
-      typed ? std::get_if<CommaSeparatedList<css::specified::FontFeatureTagValue>>(&typed->Get()) : nullptr;
-    if (features)
-    {
-      for (const auto &feature : *features)
-      {
-        settings.insert(
-          {feature.Tag.Value,
-           feature.Value
-             ? style::ConvertToStyle(*feature.Value, css::ToLengthConversionData::WithoutElement()).Value
-             : 1});
-      }
-    }
-
     if (_featureSettings == settings)
     {
       return;
@@ -321,14 +144,8 @@ namespace krys::web::css
     IterateClients([&](CSSFontFaceClient &client) { client.FontPropertyChanged(*this); });
   }
 
-  void CSSFontFace::SetSizeAdjust(Value &value) noexcept
+  void CSSFontFace::SetSizeAdjust(float sizeAdjust) noexcept
   {
-    MutableProperties().SetProperty(PropertyId::SizeAdjust, ShareRef(value));
-
-    const auto &sizeAdjustValue = Downcast<PrimitiveValue>(value);
-    auto sizeAdjust =
-      sizeAdjustValue.ResolveAsPercentage<float>(css::ToLengthConversionData::WithoutElement()) / 100;
-
     if (_sizeAdjust == sizeAdjust)
     {
       return;
@@ -339,12 +156,8 @@ namespace krys::web::css
     IterateClients([&](CSSFontFaceClient &client) { client.FontPropertyChanged(*this); });
   }
 
-  void CSSFontFace::SetDisplay(Value &loadingBehaviorValue) noexcept
+  void CSSFontFace::SetDisplay(FontLoadingBehavior loadingBehavior) noexcept
   {
-    MutableProperties().SetProperty(PropertyId::FontDisplay, ShareRef(loadingBehaviorValue));
-
-    auto loadingBehavior = FromCSSValue<FontLoadingBehavior>(loadingBehaviorValue);
-
     if (_loadingBehavior == loadingBehavior)
     {
       return;
@@ -353,11 +166,6 @@ namespace krys::web::css
     _loadingBehavior = loadingBehavior;
 
     IterateClients([&](CSSFontFaceClient &client) { client.FontPropertyChanged(*this); });
-  }
-
-  RefPtr<Value> CSSFontFace::FamilyCSSValue() const noexcept
-  {
-    return _family;
   }
 
   bool CSSFontFace::RangesMatchCodePoint(char32 character) const noexcept

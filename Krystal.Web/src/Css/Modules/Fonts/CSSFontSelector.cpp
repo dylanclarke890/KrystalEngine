@@ -35,11 +35,18 @@
 #include "Krystal.Web/Css/Modules/CounterStyles/CounterStyleRegistry.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontFaceSet.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/FontFaceSource.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/FontSelectionValueInlines.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/SegmentedFontFace.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontFaceDescriptors.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontFaceSources.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/FontFeatureSettings.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/Specified/UnicodeRanges.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Rules/Rule.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
+#include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
+#include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDescription.hpp"
@@ -54,6 +61,112 @@ namespace krys::web::css
   namespace
   {
     uint32 FontSelectorId = 0;
+
+    /// @brief The descriptor @p id of an `@font-face` rule, or null if it isn't given.
+    template <typename T>
+    KRYS_NODISCARD RefPtr<const TypedValue<T>> Descriptor(const StyleProperties &properties,
+                                                          PropertyId id) noexcept
+    {
+      auto value = properties.GetPropertyCSSValue(id);
+      return ShareRefPtr(value ? DynamicDowncast<TypedValue<T>>(std::as_const(*value)) : nullptr);
+    }
+
+    /// @brief The value of a descriptor's number, which has no element to be relative to.
+    KRYS_NODISCARD double ResolveDescriptor(const specified::Numeric auto &value) noexcept
+    {
+      return style::ConvertToStyle(value, ToLengthConversionData::WithoutElement()).Value;
+    }
+
+    KRYS_NODISCARD FontSelectionRange WeightRange(const specified::FontFaceWeight &weight) noexcept
+    {
+      auto resolve = [](const specified::FontWeightNumber &number)
+      {
+        return FontSelectionValue {static_cast<float>(ResolveDescriptor(number))};
+      };
+      return krys::SwitchOn(
+        weight, [](keywords::Normal) { return FontSelectionRange {NormalWeightValue()}; },
+        [](keywords::Bold) { return FontSelectionRange {BoldWeightValue()}; },
+        [&](const specified::FontWeightNumber &number) { return FontSelectionRange {resolve(number)}; },
+        [&](const SpaceSeparatedPair<specified::FontWeightNumber> &range)
+        { return FontSelectionRange {resolve(get<0>(range)), resolve(get<1>(range))}; });
+    }
+
+    KRYS_NODISCARD FontSelectionRange WidthRange(const specified::FontFaceWidth &width) noexcept
+    {
+      using Percentage = specified::Percentage<NonNegative>;
+      auto resolve = [](const Percentage &percentage)
+      {
+        return FontSelectionValue::ClampFloat(static_cast<float>(ResolveDescriptor(percentage)));
+      };
+      return krys::SwitchOn(
+        width, [&](const Percentage &percentage) { return FontSelectionRange {resolve(percentage)}; },
+        [&](const SpaceSeparatedPair<Percentage> &range)
+        { return FontSelectionRange {resolve(get<0>(range)), resolve(get<1>(range))}; },
+        [](auto keyword) { return FontSelectionRange {*FontWidthValue(keyword.Value)}; });
+    }
+
+    KRYS_NODISCARD FontSelectionRange SlopeRange(const specified::FontFaceStyle &style) noexcept
+    {
+      auto resolve = [](const specified::FontObliqueAngle &angle)
+      {
+        return NormalizedFontItalicValue(static_cast<float>(ResolveDescriptor(angle)));
+      };
+      return krys::SwitchOn(
+        style, [](keywords::Normal) { return FontSelectionRange {NormalItalicValue()}; },
+        [](keywords::Italic) { return FontSelectionRange {ItalicValue()}; }, [](keywords::Oblique)
+        { return FontSelectionRange {ItalicValue()}; }, [&](const specified::FontObliqueWithAngle &oblique)
+        { return FontSelectionRange {resolve(get<1>(oblique))}; },
+        [&](const SpaceSeparatedTuple<keywords::Oblique, specified::FontObliqueAngle,
+                                      specified::FontObliqueAngle> &oblique)
+        { return FontSelectionRange {resolve(get<1>(oblique)), resolve(get<2>(oblique))}; });
+    }
+
+    KRYS_NODISCARD FontFeatureSettings
+      FeatureSettings(const specified::FontFeatureSettings &settings) noexcept
+    {
+      FontFeatureSettings result;
+      if (const auto *features = std::get_if<CommaSeparatedList<specified::FontFeatureTagValue>>(&settings))
+      {
+        for (const auto &feature : *features)
+        {
+          result.insert(
+            {feature.Tag.Value,
+             feature.Value
+               ? style::ConvertToStyle(*feature.Value, ToLengthConversionData::WithoutElement()).Value
+               : 1});
+        }
+      }
+      return result;
+    }
+
+    void AppendSources(CSSFontFace &fontFace, const specified::FontFaceSources &sources, Document *document,
+                       bool isInitiatingElementInUserAgentShadowTree) noexcept
+    {
+      for (const auto &source : sources)
+      {
+        krys::SwitchOn(
+          source,
+          [&](const specified::FontFaceSrcLocal &local)
+          {
+            fontFace.AdoptSource(
+              UniquePtr<CSSFontFaceSource>(new CSSFontFaceSource(fontFace, local.Parameters)));
+          },
+          [&](const specified::FontFaceSrcUrl &url)
+          {
+            // FIXME: A setting for the trusted types of downloadable fonts, once there's a safe font parser.
+            RefPtr<FontLoadRequest> request =
+              document ? url.GetFontLoadRequest(*document, isInitiatingElementInUserAgentShadowTree)
+                       : nullptr;
+            if (request)
+            {
+              Ref<FontLoadRequest> fontRequest = krys::move(request);
+              fontFace.AdoptSource(UniquePtr<CSSFontFaceSource>(
+                new CSSFontFaceSource(fontFace, document->GetFontSelector(), krys::move(fontRequest))));
+            }
+          });
+      }
+      fontFace.SourcesPopulated();
+    }
   }
 
   Ref<CSSFontSelector> CSSFontSelector::Create(Document &document) noexcept
@@ -150,24 +263,10 @@ namespace krys::web::css
       return;
     }
 
-    const auto &style = fontFaceRule.Properties();
-    auto fontFamily = style.GetPropertyCSSValue(PropertyId::FontFamily);
-    auto fontStyle = style.GetPropertyCSSValue(PropertyId::FontStyle);
-    auto fontWeight = style.GetPropertyCSSValue(PropertyId::FontWeight);
-    auto fontWidth = style.GetPropertyCSSValue(PropertyId::FontWidth);
-    auto src = style.GetPropertyCSSValue(PropertyId::Src);
-    auto *srcList = DynamicDowncast<ValueList>(src.get());
-    auto unicodeRange = style.GetPropertyCSSValue(PropertyId::UnicodeRange);
-    auto *rangeList = DynamicDowncast<ValueList>(unicodeRange.get());
-    auto featureSettings = style.GetPropertyCSSValue(PropertyId::FontFeatureSettings);
-    auto display = style.GetPropertyCSSValue(PropertyId::FontDisplay);
-    auto sizeAdjust = style.GetPropertyCSSValue(PropertyId::SizeAdjust);
-    if (!fontFamily || !srcList || (unicodeRange && !rangeList))
-    {
-      return;
-    }
-
-    if (!srcList->size())
+    const auto &properties = fontFaceRule.Properties();
+    auto family = Descriptor<specified::FontFamilyName>(properties, PropertyId::FontFamily);
+    auto sources = Descriptor<specified::FontFaceSources>(properties, PropertyId::Src);
+    if (!family || !sources)
     {
       return;
     }
@@ -175,38 +274,43 @@ namespace krys::web::css
     SetForScope creatingFont(_creatingFont, true);
     auto fontFace = CSSFontFace::Create(*this, &fontFaceRule);
 
-    fontFace->SetFamily(*fontFamily);
-    if (fontStyle)
+    fontFace->SetFamily(family->Get().Value);
+    if (auto style = Descriptor<specified::FontFaceStyle>(properties, PropertyId::FontStyle))
     {
-      fontFace->SetStyle(*fontStyle);
+      fontFace->SetSlope(SlopeRange(style->Get()));
     }
-    if (fontWeight)
+    if (auto weight = Descriptor<specified::FontFaceWeight>(properties, PropertyId::FontWeight))
     {
-      fontFace->SetWeight(*fontWeight);
+      fontFace->SetWeight(WeightRange(weight->Get()));
     }
-    if (fontWidth)
+    if (auto width = Descriptor<specified::FontFaceWidth>(properties, PropertyId::FontWidth))
     {
-      fontFace->SetWidth(*fontWidth);
+      fontFace->SetWidth(WidthRange(width->Get()));
     }
-    if (rangeList)
+    if (auto unicodeRanges = Descriptor<specified::UnicodeRanges>(properties, PropertyId::UnicodeRange))
     {
-      fontFace->SetUnicodeRange(*rangeList);
+      List<CSSFontFace::UnicodeRange> ranges;
+      for (const auto &range : unicodeRanges->Get())
+      {
+        ranges.push_back({range.From, range.To});
+      }
+      fontFace->SetUnicodeRanges(krys::move(ranges));
     }
-    if (featureSettings)
+    if (auto settings =
+          Descriptor<specified::FontFeatureSettings>(properties, PropertyId::FontFeatureSettings))
     {
-      fontFace->SetFeatureSettings(*featureSettings);
+      fontFace->SetFeatureSettings(FeatureSettings(settings->Get()));
     }
-    if (display)
+    if (auto display = Descriptor<specified::FontDisplay>(properties, PropertyId::FontDisplay))
     {
-      fontFace->SetDisplay(Downcast<PrimitiveValue>(*display));
+      fontFace->SetDisplay(FromValueId<FontLoadingBehavior>(detail::TypedKeyword(display->Get())));
     }
-    if (sizeAdjust)
+    if (auto sizeAdjust = Descriptor<specified::FontSizeAdjustPercentage>(properties, PropertyId::SizeAdjust))
     {
-      fontFace->SetSizeAdjust(*sizeAdjust);
+      fontFace->SetSizeAdjust(static_cast<float>(ResolveDescriptor(sizeAdjust->Get()) / 100));
     }
 
-    CSSFontFace::AppendSources(*fontFace, *srcList, _document.get(),
-                               isInitiatingElementInUserAgentShadowTree);
+    AppendSources(*fontFace, sources->Get(), _document.get(), isInitiatingElementInUserAgentShadowTree);
 
     if (RefPtr<CSSFontFace> existingFace = ShareRefPtr(_cssFontFaceSet->LookUpByCSSConnection(fontFaceRule)))
     {

@@ -32,7 +32,6 @@
 namespace krys::web::css
 {
   class CSSSegmentedFontFace;
-  class PrimitiveValue;
 
   /// @brief A document's font faces, looked up by family and by the `@font-face` rule they came from, with
   /// the faces of installed families that share a name with one.
@@ -149,7 +148,7 @@ namespace krys::web::css
     }
 
   private:
-    void RemoveFromFacesLookupTable(const CSSFontFace &face, const Value &familyToSearchFor) noexcept;
+    void RemoveFromFacesLookupTable(const CSSFontFace &face, const StringAtom &familyName) noexcept;
 
     void AddToFacesLookupTable(CSSFontFace &face) noexcept;
 
@@ -160,12 +159,12 @@ namespace krys::web::css
     void FontStateChanged(CSSFontFace &face, CSSFontFace::Status oldState,
                           CSSFontFace::Status newState) noexcept final;
 
-    void FontPropertyChanged(CSSFontFace &face, Value *oldFamily = nullptr) noexcept final;
+    void FontPropertyChanged(CSSFontFace &face) noexcept final;
+
+    void FontFamilyChanged(CSSFontFace &face, const StringAtom &oldFamily) noexcept final;
 
     void EnsureLocalFontFacesForFamilyRegistered(const StringAtom &familyName) noexcept;
 
     void NotifyFontModified() noexcept;
-
-    KRYS_NODISCARD static StringAtom FamilyNameFromPrimitive(const PrimitiveValue &value) noexcept;
   };
 }

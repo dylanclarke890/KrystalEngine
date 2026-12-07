@@ -28,12 +28,12 @@ namespace krys::web::css::parse_property::tests
     CHECK(name(u8"\"x\"") == null);
   }
 
-  TEST_CASE("parse_property(ConsumeCounterStyleName)", "[CSS][Properties][Consumers]")
+  TEST_CASE("parse_property(ConsumeCounterStyleFallback)", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"decimal", ConsumeCounterStyleName) == "decimal");
-    CHECK(ConsumeToText(u8"Decimal", ConsumeCounterStyleName) == "decimal");
-    CHECK(ConsumeToText(u8"my-style", ConsumeCounterStyleName) == "my-style");
-    CHECK(ConsumeToText(u8"none", ConsumeCounterStyleName) == "<null>");
+    CHECK(ConsumeToText(u8"decimal", ConsumeCounterStyleFallback) == "decimal");
+    CHECK(ConsumeToText(u8"Decimal", ConsumeCounterStyleFallback) == "decimal");
+    CHECK(ConsumeToText(u8"my-style", ConsumeCounterStyleFallback) == "my-style");
+    CHECK(ConsumeToText(u8"none", ConsumeCounterStyleFallback) == "<null>");
   }
 
   TEST_CASE("parse_property(ConsumeCounterStyleNameInPrelude)", "[CSS][Properties][Consumers]")
@@ -93,5 +93,49 @@ namespace krys::web::css::parse_property::tests
     CHECK(ConsumeToText(u8"1 a, 5 b", ConsumeCounterStyleAdditiveSymbols) == "<null>");
     CHECK(ConsumeToText(u8"-1 a", ConsumeCounterStyleAdditiveSymbols) == "<null>");
     CHECK(ConsumeToText(u8"1 a b", ConsumeCounterStyleAdditiveSymbols) == "<null>");
+  }
+
+  TEST_CASE("parse_property(ConsumeCounterStyleSymbol)", "[CSS][Properties][Consumers]")
+  {
+    CHECK(ConsumeToText(u8"\"x\"", ConsumeCounterStyleSymbol) == "\"x\"");
+    CHECK(ConsumeToText(u8"\"\"", ConsumeCounterStyleSymbol) == "\"\"");
+    CHECK(ConsumeToText(u8"x", ConsumeCounterStyleSymbol) == "x");
+    CHECK(ConsumeToText(u8"linear-gradient(red, blue)", ConsumeCounterStyleSymbol)
+          == "linear-gradient(red, blue)");
+
+    CHECK(ConsumeToText(u8"inherit", ConsumeCounterStyleSymbol) == "<null>");
+    CHECK(ConsumeToText(u8"1", ConsumeCounterStyleSymbol) == "<null>");
+  }
+
+  TEST_CASE("parse_property(ConsumeCounterStyleSymbols)", "[CSS][Properties][Consumers]")
+  {
+    CHECK(ConsumeToText(u8"a", ConsumeCounterStyleSymbols) == "a");
+    CHECK(ConsumeToText(u8"a \"b\" c", ConsumeCounterStyleSymbols) == "a \"b\" c");
+
+    CHECK(ConsumeToText(u8"1", ConsumeCounterStyleSymbols) == "<null>");
+    CHECK(ConsumeToText(u8"a 1", ConsumeCounterStyleSymbols) == "<partial>");
+  }
+
+  TEST_CASE("parse_property(ConsumeCounterStyleNegative)", "[CSS][Properties][Consumers]")
+  {
+    CHECK(ConsumeToText(u8"\"-\"", ConsumeCounterStyleNegative) == "\"-\"");
+    CHECK(ConsumeToText(u8"\"(\" \")\"", ConsumeCounterStyleNegative) == "\"(\" \")\"");
+    CHECK(ConsumeToText(u8"a b c", ConsumeCounterStyleNegative) == "<partial>");
+  }
+
+  TEST_CASE("parse_property(ConsumeCounterStylePad)", "[CSS][Properties][Consumers]")
+  {
+    CHECK(ConsumeToText(u8"3 \"0\"", ConsumeCounterStylePad) == "3 \"0\"");
+    CHECK(ConsumeToText(u8"\"0\" 3", ConsumeCounterStylePad) == "3 \"0\"");
+
+    CHECK(ConsumeToText(u8"3", ConsumeCounterStylePad) == "<null>");
+    CHECK(ConsumeToText(u8"-3 \"0\"", ConsumeCounterStylePad) == "<null>");
+  }
+
+  TEST_CASE("parse_property(ConsumeCounterStyleSpeakAs)", "[CSS][Properties][Consumers]")
+  {
+    CHECK(ConsumeToText(u8"spell-out", ConsumeCounterStyleSpeakAs) == "spell-out");
+    CHECK(ConsumeToText(u8"Upper-Roman", ConsumeCounterStyleSpeakAs) == "upper-roman");
+    CHECK(ConsumeToText(u8"none", ConsumeCounterStyleSpeakAs) == "<null>");
   }
 }

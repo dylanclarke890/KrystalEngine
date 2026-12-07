@@ -557,6 +557,66 @@ namespace krys::web::css
 
 #pragma endregion
 
+#pragma region SubresourceTraversal
+
+  /// @brief Calls a handler with the resources loaded for a value of @p CSSType, until it returns true. The
+  /// types that keep theirs specialise it; aggregates ask their parts, and other types have none.
+  /// @return True if the handler did.
+  template <typename CSSType>
+  struct SubresourceTraversal;
+
+  struct SubresourceTraversalInvoker
+  {
+    template <typename CSSType>
+    KRYS_NODISCARD bool operator()(const Func<bool(const CachedResource &)> &handler,
+                                   const CSSType &value) const noexcept
+    {
+      return SubresourceTraversal<CSSType> {}(handler, value);
+    }
+  };
+
+  constexpr SubresourceTraversalInvoker TraverseSubresourcesIn {};
+
+  template <typename CSSType>
+  struct SubresourceTraversal
+  {
+    KRYS_NODISCARD bool operator()(KRYS_MAYBE_UNUSED const Func<bool(const CachedResource &)> &handler,
+                                   KRYS_MAYBE_UNUSED const CSSType &value) const noexcept
+    {
+      if constexpr (OptionalLike<CSSType>)
+      {
+        return value && TraverseSubresourcesIn(handler, *value);
+      }
+      else if constexpr (VariantLike<CSSType>)
+      {
+        return krys::SwitchOn(value, [&](const auto &alternative)
+                              { return TraverseSubresourcesIn(handler, alternative); });
+      }
+      else if constexpr (RangeLike<CSSType>)
+      {
+        for (const auto &element : value)
+        {
+          if (TraverseSubresourcesIn(handler, element))
+          {
+            return true;
+          }
+        }
+        return false;
+      }
+      else if constexpr (TupleLike<CSSType>)
+      {
+        return krys::apply([&](const auto &...part)
+                           { return (TraverseSubresourcesIn(handler, part) || ...); }, value);
+      }
+      else
+      {
+        return false;
+      }
+    }
+  };
+
+#pragma endregion
+
 #pragma region ValueChildrenVisitor
 
   template <typename CSSType>

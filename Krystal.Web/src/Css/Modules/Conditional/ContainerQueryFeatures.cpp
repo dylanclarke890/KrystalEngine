@@ -28,18 +28,19 @@
 #include "Krystal.Web/Css/Modules/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Css/Modules/MediaQueries/GenericMediaQueryEvaluator.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/FrequencyDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/LengthDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PercentageDefinitions.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/ResolutionDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/TimeDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
@@ -279,8 +280,7 @@ namespace krys::web::css::cq
           return mq::ToEvaluationResult(customPropertyValue && !customPropertyValue->IsGuaranteedInvalid());
         }
 
-        auto *featureValue = DynamicDowncast<CustomPropertyValue>(feature.RightComparison->Value.get());
-        krys_debug_assert(featureValue);
+        const auto &featureValue = std::get<Ref<CustomPropertyValue>>(feature.RightComparison->Value);
         auto resolvedFeatureValue = ResolveQueriedValue(*featureValue, context);
 
         if (!resolvedFeatureValue)
@@ -308,7 +308,12 @@ namespace krys::web::css::cq
           return mq::EvaluationResult::False;
         }
 
-        List<RefPtr<PrimitiveValue>> values;
+        using Consumer =
+          MetaConsumer<specified::Number<>, specified::Percentage<>, specified::Length<>, specified::Angle<>,
+                       specified::Time<>, specified::Frequency<>, specified::Resolution<>>;
+
+        // Each value's type, and its number in that type's canonical unit.
+        List<Pair<Category, double>> values;
         for (auto &rangeValue : range.Values)
         {
           // A custom property name is substituted as if it were var(), and other values have their
@@ -320,7 +325,7 @@ namespace krys::web::css::cq
               return ShareRefPtr(
                 context.ConversionData.Style()->CustomPropertyValue(rangeValue.CustomPropertyName));
             }
-            return ResolveQueriedValue(Downcast<CustomPropertyValue>(*rangeValue.Value), context);
+            return ResolveQueriedValue(*rangeValue.Value, context);
           }();
           if (!substituted || substituted->IsGuaranteedInvalid())
           {
@@ -332,77 +337,49 @@ namespace krys::web::css::cq
           TokenRange tokens {Span<const Token>(substituted->Tokens())};
           tokens.DiscardWhitespace();
           auto state = PropertyParserState {.Context = StrictParserContext()};
-          auto value = PrimitiveValueResolver<css::specified::Number<>, css::specified::Percentage<>,
-                                              css::specified::Length<>, css::specified::Angle<>,
-                                              css::specified::Time<>, css::specified::Frequency<>,
-                                              css::specified::Resolution<>>::ConsumeAndResolve(tokens, state);
+          auto value = Consumer::Consume(tokens, state);
           tokens.DiscardWhitespace();
           if (!value || !tokens.IsAtEnd())
           {
             return mq::EvaluationResult::False;
           }
-          values.push_back(krys::move(value));
+          values.push_back(krys::SwitchOn(*value,
+                                          [&]<typename T>(const T &numeric) -> Pair<Category, double>
+                                          {
+                                            auto computed =
+                                              style::ConvertToStyle(numeric, context.ConversionData);
+                                            if constexpr (SameType<T, specified::Length<>>)
+                                            {
+                                              return {T::Category, computed.UnresolvedValue()};
+                                            }
+                                            else
+                                            {
+                                              return {T::Category, computed.Value};
+                                            }
+                                          }));
         }
 
-        auto category = [](const PrimitiveValue &value)
-        {
-          if (value.IsNumberOrInteger())
-          {
-            return Category::Number;
-          }
-          // A calc() mixing a percentage with a length has no unit, and compares with nothing.
-          return CategoryForUnitType(value.Unit()).value_or(Category::LengthPercentage);
-        };
-
         // A unitless zero is a zero length when compared against lengths.
-        bool hasLength = std::ranges::any_of(values, [](auto &value) { return value->IsLength(); });
-
-        Maybe<Category> commonCategory;
-        List<double> numbers;
-        auto &conversionData = context.ConversionData;
-        for (auto &value : values)
+        if (std::ranges::contains(values, Category::Length, &Pair<Category, double>::first))
         {
-          auto valueCategory = category(*value);
-          if (hasLength && valueCategory == Category::Number && !value->ResolveAsNumber(conversionData))
+          for (auto &[category, number] : values)
           {
-            numbers.push_back(0.0);
-            valueCategory = Category::Length;
-          }
-          else
-          {
-            switch (valueCategory)
+            if (category == Category::Number && !number)
             {
-              case Category::Number:     numbers.push_back(value->ResolveAsNumber(conversionData)); break;
-              case Category::Percentage: numbers.push_back(value->ResolveAsPercentage(conversionData)); break;
-              case Category::Angle:      numbers.push_back(value->ResolveAsAngle(conversionData)); break;
-              case Category::Time:       numbers.push_back(value->ResolveAsTime(conversionData)); break;
-              case Category::Resolution: numbers.push_back(value->ResolveAsResolution(conversionData)); break;
-              case Category::Frequency:
-                numbers.push_back(
-                  ConvertUnit(value->Resolve<double>(conversionData), value->Unit(), UnitType::hz)
-                    .value_or(0));
-                break;
-              default:
-                if (!value->IsLength())
-                {
-                  return mq::EvaluationResult::False;
-                }
-                numbers.push_back(value->ResolveAsLength<double>(conversionData));
-                valueCategory = Category::Length;
-                break;
+              category = Category::Length;
             }
           }
+        }
 
-          if (commonCategory && *commonCategory != valueCategory)
-          {
-            return mq::EvaluationResult::False;
-          }
-          commonCategory = valueCategory;
+        if (std::ranges::any_of(values,
+                                [&](const auto &value) { return value.first != values.front().first; }))
+        {
+          return mq::EvaluationResult::False;
         }
 
         for (auto i = 0uz; i < range.Operators.size(); ++i)
         {
-          if (!Compare(range.Operators[i], numbers[i], numbers[i + 1uz]))
+          if (!Compare(range.Operators[i], values[i].second, values[i + 1uz].second))
           {
             return mq::EvaluationResult::False;
           }

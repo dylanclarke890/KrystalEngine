@@ -702,9 +702,12 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Fonts/FontSelectionValueInlines.hpp
   include/Krystal.Web/Css/Modules/Fonts/FontSizeFunctions.hpp
   include/Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp
+  include/Krystal.Web/Css/Modules/Fonts/FontTechnology.hpp
   include/Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp
   include/Krystal.Web/Css/Modules/Fonts/ResolveForFont.hpp
   include/Krystal.Web/Css/Modules/Fonts/SegmentedFontFace.hpp
+  include/Krystal.Web/Css/Modules/Fonts/Specified/FontFaceDescriptors.hpp
+  include/Krystal.Web/Css/Modules/Fonts/Specified/FontFaceSources.hpp
   include/Krystal.Web/Css/Modules/Fonts/Specified/FontFamilies.hpp
   include/Krystal.Web/Css/Modules/Fonts/Specified/FontFeatureSettings.hpp
   include/Krystal.Web/Css/Modules/Fonts/Specified/FontOpentypeTag.hpp
@@ -720,6 +723,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Fonts/Specified/FontWeight.hpp
   include/Krystal.Web/Css/Modules/Fonts/Specified/FontWidth.hpp
   include/Krystal.Web/Css/Modules/Fonts/Specified/OverrideColors.hpp
+  include/Krystal.Web/Css/Modules/Fonts/Specified/UnicodeRanges.hpp
   include/Krystal.Web/Css/Modules/Grid/Computed/GridAutoFlow.hpp
   include/Krystal.Web/Css/Modules/Grid/Computed/GridNamedAreaMap.hpp
   include/Krystal.Web/Css/Modules/Grid/Computed/GridNamedLinesMap.hpp
@@ -853,6 +857,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/PropertiesValuesApi/CustomPropertyRegistry.hpp
   include/Krystal.Web/Css/Modules/PropertiesValuesApi/CustomPropertySyntax.hpp
   include/Krystal.Web/Css/Modules/PropertiesValuesApi/RegisteredCustomProperty.hpp
+  include/Krystal.Web/Css/Modules/PropertiesValuesApi/Specified/PropertyDescriptors.hpp
   include/Krystal.Web/Css/Modules/Pseudo/PropertyAllowlist.hpp
   include/Krystal.Web/Css/Modules/Pseudo/PseudoElementIdentifier.hpp
   include/Krystal.Web/Css/Modules/Pseudo/PseudoElementRequest.hpp
@@ -1285,8 +1290,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Aggregates.hpp
   include/Krystal.Web/Css/Values/Concepts.hpp
   include/Krystal.Web/Css/Values/CustomPropertyValue.hpp
-  include/Krystal.Web/Css/Values/FontFaceSrcValue.hpp
-  include/Krystal.Web/Css/Values/FontStyleRangeValue.hpp
   include/Krystal.Web/Css/Values/FunctionValue.hpp
   include/Krystal.Web/Css/Values/NoConversionDataRequiredTag.hpp
   include/Krystal.Web/Css/Values/PendingSubstitutionValue.hpp
@@ -1295,7 +1298,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/SideValues.hpp
   include/Krystal.Web/Css/Values/TypedValue.hpp
   include/Krystal.Web/Css/Values/Types.hpp
-  include/Krystal.Web/Css/Values/UnicodeRangeValue.hpp
   include/Krystal.Web/Css/Values/Value.hpp
   include/Krystal.Web/Css/Values/ValueList.hpp
   include/Krystal.Web/Css/Values/ValueListBuilder.hpp
@@ -1573,6 +1575,8 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Fonts/GenericFontFamilyNames.cpp
   src/Css/Modules/Fonts/ResolveForFont.cpp
   src/Css/Modules/Fonts/SegmentedFontFace.cpp
+  src/Css/Modules/Fonts/Specified/FontFaceDescriptors.cpp
+  src/Css/Modules/Fonts/Specified/FontFaceSources.cpp
   src/Css/Modules/Fonts/Specified/FontFamilies.cpp
   src/Css/Modules/Fonts/Specified/FontFeatureSettings.cpp
   src/Css/Modules/Fonts/Specified/FontOpentypeTag.cpp
@@ -1588,6 +1592,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Fonts/Specified/FontWeight.cpp
   src/Css/Modules/Fonts/Specified/FontWidth.cpp
   src/Css/Modules/Fonts/Specified/OverrideColors.cpp
+  src/Css/Modules/Fonts/Specified/UnicodeRanges.cpp
   src/Css/Modules/Grid/Computed/GridAutoFlow.cpp
   src/Css/Modules/Grid/Computed/GridPosition.cpp
   src/Css/Modules/Grid/Computed/GridTemplateAreas.cpp
@@ -1686,6 +1691,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/PropertiesValuesApi/CSSPropertyRule.cpp
   src/Css/Modules/PropertiesValuesApi/CustomPropertyRegistry.cpp
   src/Css/Modules/PropertiesValuesApi/CustomPropertySyntax.cpp
+  src/Css/Modules/PropertiesValuesApi/Specified/PropertyDescriptors.cpp
   src/Css/Modules/Pseudo/PropertyAllowlist.cpp
   src/Css/Modules/Rhythm/Computed/BlockStepSize.cpp
   src/Css/Modules/Rhythm/RhythmParsing.cpp
@@ -1946,8 +1952,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Rules/Rule.cpp
   src/Css/Values/ToLengthConversionData.cpp
   src/Css/Values/CustomPropertyValue.cpp
-  src/Css/Values/FontFaceSrcValue.cpp
-  src/Css/Values/FontStyleRangeValue.cpp
   src/Css/Values/FunctionValue.cpp
   src/Css/Values/PendingSubstitutionValue.cpp
   src/Css/Values/PrimitiveValue.cpp
@@ -1955,7 +1959,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/SideValues.cpp
   src/Css/Values/Types.cpp
   src/Css/Values/TypesValueCreation.cpp
-  src/Css/Values/UnicodeRangeValue.cpp
   src/Css/Values/Value.cpp
   src/Css/Values/ValueList.cpp
   src/Css/Values/ValuePool.cpp

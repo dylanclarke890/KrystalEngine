@@ -295,7 +295,7 @@ namespace krys::web::css::tests
     CHECK(feature->Schema == &cq::features::Style());
     CHECK(feature->FunctionId == ValueId::Style);
     REQUIRE(feature->RightComparison);
-    CHECK(Is<CustomPropertyValue>(*feature->RightComparison->Value));
+    CHECK(std::holds_alternative<Ref<CustomPropertyValue>>(feature->RightComparison->Value));
   }
 
   // Cases from WPT at-container-style-parsing.html.

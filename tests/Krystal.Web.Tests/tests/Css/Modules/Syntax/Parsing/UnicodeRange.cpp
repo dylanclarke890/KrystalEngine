@@ -8,9 +8,14 @@ namespace krys::web::css::parse_property::tests
 
   namespace
   {
-    constexpr auto UnicodeRangeConsumer = [](TokenRange &tokens, PropertyParserState &)
+    constexpr auto UnicodeRangeConsumer = [](TokenRange &tokens, PropertyParserState &) -> RefPtr<Value>
     {
-      return ConsumeUnicodeRangeToken(tokens);
+      auto range = ConsumeUnicodeRangeToken(tokens);
+      if (!range)
+      {
+        return nullptr;
+      }
+      return TypedValue<css::specified::UnicodeRanges>::Create({{*range}});
     };
   }
 

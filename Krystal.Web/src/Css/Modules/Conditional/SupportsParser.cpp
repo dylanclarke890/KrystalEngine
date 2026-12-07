@@ -30,11 +30,11 @@
 #include "Krystal.Web/Css/Modules/Conditional/SupportsParser.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/FontTechnology.hpp"
 #include "Krystal.Web/Css/Modules/Selectors/SelectorParser.hpp"
 #include "Krystal.Web/Css/Modules/Selectors/SelectorParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/FontFaceSrcValue.hpp"
 #include "Krystal.Web/Graphics/Fonts/WebFonts/WebFontData.hpp"
 
 namespace krys::web::css

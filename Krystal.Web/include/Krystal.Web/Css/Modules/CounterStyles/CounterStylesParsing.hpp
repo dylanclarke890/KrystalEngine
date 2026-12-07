@@ -49,8 +49,23 @@ namespace krys::web::css
       TokenRange &prelude, ParserMode mode = ParserMode::HTMLStandard) noexcept;
 
     // MARK: @counter-style descriptor consumers
-    KRYS_NODISCARD RefPtr<Value> ConsumeCounterStyleName(TokenRange &tokens,
-                                                         PropertyParserState &state) noexcept;
+    KRYS_NODISCARD RefPtr<Value> ConsumeCounterStyleSymbol(TokenRange &tokens,
+                                                           PropertyParserState &state) noexcept;
+
+    KRYS_NODISCARD RefPtr<Value> ConsumeCounterStyleSymbols(TokenRange &tokens,
+                                                            PropertyParserState &state) noexcept;
+
+    KRYS_NODISCARD RefPtr<Value> ConsumeCounterStyleNegative(TokenRange &tokens,
+                                                             PropertyParserState &state) noexcept;
+
+    KRYS_NODISCARD RefPtr<Value> ConsumeCounterStylePad(TokenRange &tokens,
+                                                        PropertyParserState &state) noexcept;
+
+    KRYS_NODISCARD RefPtr<Value> ConsumeCounterStyleFallback(TokenRange &tokens,
+                                                             PropertyParserState &state) noexcept;
+
+    KRYS_NODISCARD RefPtr<Value> ConsumeCounterStyleSpeakAs(TokenRange &tokens,
+                                                            PropertyParserState &state) noexcept;
 
     KRYS_NODISCARD RefPtr<Value> ConsumeCounterStyleSystem(TokenRange &tokens,
                                                            PropertyParserState &state) noexcept;

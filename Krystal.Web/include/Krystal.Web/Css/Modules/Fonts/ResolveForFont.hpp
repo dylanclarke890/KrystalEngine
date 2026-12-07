@@ -42,8 +42,6 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  class Value;
-
   namespace parse_property
   {
     struct UnresolvedFont;
@@ -52,15 +50,6 @@ namespace krys::web::css
 
 namespace krys::web::style
 {
-  /// @brief The weight of a `font-weight` (or `@font-face` `font-weight`) number or keyword.
-  KRYS_NODISCARD FontSelectionValue FontWeightFromCSSValueDeprecated(const css::Value &value) noexcept;
-
-  /// @brief The width of a `font-width` (or `font-stretch`) percentage or keyword.
-  KRYS_NODISCARD FontSelectionValue FontStretchFromCSSValueDeprecated(const css::Value &value) noexcept;
-
-  /// @brief The slope of an oblique angle.
-  KRYS_NODISCARD FontSelectionValue FontStyleAngleFromCSSValueDeprecated(const css::Value &value) noexcept;
-
   /// @brief @p unresolvedFont's longhands applied over @p fontDescription (the font they're relative to), and
   /// the fonts of @p document's font selector; empty if it names no families.
   /// @note What the canvas 2D context's `font` is resolved with.

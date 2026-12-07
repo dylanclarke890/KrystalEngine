@@ -26,34 +26,33 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/Ratio.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Ratio.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 
 namespace krys::web::css::mq
 {
-  KRYS_NODISCARD static Maybe<LayoutUnit> ComputeLength(const Value *value,
+  KRYS_NODISCARD static Maybe<LayoutUnit> ComputeLength(const FeatureValue &value,
                                                         const ToLengthConversionData &conversionData) noexcept
   {
-    auto *primitiveValue = DynamicDowncast<PrimitiveValue>(value);
-    if (!primitiveValue)
+    if (const auto *length = std::get_if<specified::Length<>>(&value))
     {
-      return {};
+      return LayoutUnit {style::ConvertToStyle(*length, conversionData).UnresolvedValue()};
     }
 
-    if (primitiveValue->IsNumberOrInteger())
+    // A unitless zero is a zero length.
+    const auto *integer = std::get_if<specified::Integer<>>(&value);
+    if (integer && !style::ConvertToStyle(*integer, conversionData).Value)
     {
-      if (primitiveValue->ResolveAsNumber(conversionData))
-      {
-        return {};
-      }
       return 0_lu;
     }
+    return null;
+  }
 
-    if (!primitiveValue->IsLength())
-    {
-      return {};
-    }
-    return primitiveValue->ResolveAsLength<LayoutUnit>(conversionData);
+  /// @brief The value of an `<integer>`, which a feature's schema has checked it is.
+  KRYS_NODISCARD static int32 ComputeInteger(const FeatureValue &value,
+                                             const ToLengthConversionData &conversionData) noexcept
+  {
+    return static_cast<int32>(
+      style::ConvertToStyle(std::get<specified::Integer<>>(value), conversionData).Value);
   }
 
   template <typename T>
@@ -85,7 +84,7 @@ namespace krys::web::css::mq
       return EvaluationResult::True;
     }
 
-    auto expressionSize = ComputeLength(comparison->Value.get(), conversionData);
+    auto expressionSize = ComputeLength(comparison->Value, conversionData);
     if (!expressionSize)
     {
       return EvaluationResult::Unknown;
@@ -106,7 +105,9 @@ namespace krys::web::css::mq
       return EvaluationResult::True;
     }
 
-    auto expressionNumber = Downcast<PrimitiveValue>(*comparison->Value).ResolveAsNumber(conversionData);
+    const auto *numberValue = std::get_if<specified::Number<>>(&comparison->Value);
+    double expressionNumber = numberValue ? style::ConvertToStyle(*numberValue, conversionData).Value
+                                          : ComputeInteger(comparison->Value, conversionData);
 
     auto left = side == Side::Left ? expressionNumber : number;
     auto right = side == Side::Left ? number : expressionNumber;
@@ -123,8 +124,7 @@ namespace krys::web::css::mq
       return EvaluationResult::True;
     }
 
-    auto expressionNumber =
-      Downcast<PrimitiveValue>(*comparison->Value).ResolveAsInteger<int32>(conversionData);
+    auto expressionNumber = ComputeInteger(comparison->Value, conversionData);
 
     auto left = side == Side::Left ? expressionNumber : number;
     auto right = side == Side::Left ? number : expressionNumber;
@@ -141,8 +141,8 @@ namespace krys::web::css::mq
       return EvaluationResult::True;
     }
 
-    auto expressionResolution =
-      Downcast<PrimitiveValue>(*comparison->Value).ResolveAsResolution<float>(conversionData);
+    auto expressionResolution = static_cast<float>(
+      style::ConvertToStyle(std::get<specified::Resolution<>>(comparison->Value), conversionData).Value);
 
     auto left = side == Side::Left ? expressionResolution : resolution;
     auto right = side == Side::Left ? resolution : expressionResolution;
@@ -173,14 +173,13 @@ namespace krys::web::css::mq
       return EvaluationResult::True;
     }
 
-    auto *ratioValue =
-      comparison->Value ? DynamicDowncast<TypedValue<css::specified::Ratio>>(*comparison->Value) : nullptr;
-    if (!ratioValue)
+    const auto *ratio = std::get_if<specified::Ratio>(&comparison->Value);
+    if (!ratio)
     {
       return EvaluationResult::Unknown;
     }
 
-    auto resolvedRatio = style::ConvertToStyle(ratioValue->Get(), conversionData);
+    auto resolvedRatio = style::ConvertToStyle(*ratio, conversionData);
 
     // Ratio with zero denominator is infinite and compares greater to any value.
 
@@ -216,8 +215,7 @@ namespace krys::web::css::mq
       return ToEvaluationResult(currentValue);
     }
 
-    auto &value = Downcast<PrimitiveValue>(*feature.RightComparison->Value);
-    auto expectedValue = value.ResolveAsInteger<int32>(conversionData);
+    auto expectedValue = ComputeInteger(feature.RightComparison->Value, conversionData);
 
     if (expectedValue && expectedValue != 1)
     {
@@ -283,7 +281,6 @@ namespace krys::web::css::mq
       return ToEvaluationResult(currentValue != ValueId::None && currentValue != ValueId::NoPreference);
     }
 
-    auto &value = Downcast<PrimitiveValue>(*feature.RightComparison->Value);
-    return ToEvaluationResult(value.ValueId() == currentValue);
+    return ToEvaluationResult(std::get<ValueId>(feature.RightComparison->Value) == currentValue);
   }
 }

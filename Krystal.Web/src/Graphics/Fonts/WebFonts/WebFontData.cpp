@@ -52,7 +52,7 @@
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Types/SharedBuffer.hpp"
 #include "Krystal.Text/FontTag.hpp"
-#include "Krystal.Web/Css/Values/FontFaceSrcValue.hpp"
+#include "Krystal.Web/Css/Modules/Fonts/FontTechnology.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCreationContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDescription.hpp"

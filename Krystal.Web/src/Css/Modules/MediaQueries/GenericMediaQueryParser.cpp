@@ -27,18 +27,19 @@
 #include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/IsImportant.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Parser.hpp"
+#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/IntegerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/LengthDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ratio.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/ResolutionDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Ratio.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableParser.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 
 namespace krys::web::css::mq
@@ -69,9 +70,9 @@ namespace krys::web::css::mq
     return ConsumeRangeFeature(tokens, context);
   }
 
-  KRYS_NODISCARD static RefPtr<Value> ConsumeCustomPropertyValue(const CSSOMStringAtom &propertyName,
-                                                                 TokenRange &tokens,
-                                                                 const ParserContext &context) noexcept
+  KRYS_NODISCARD static RefPtr<CustomPropertyValue>
+    ConsumeCustomPropertyValue(const CSSOMStringAtom &propertyName, TokenRange &tokens,
+                               const ParserContext &context) noexcept
   {
     auto valueRange = tokens;
     std::ignore = tokens.ConsumeAll();
@@ -139,9 +140,15 @@ namespace krys::web::css::mq
     tokens.Discard();
     tokens.DiscardWhitespace();
 
-    auto value = IsCustomPropertyName(featureName.View())
-                   ? ConsumeCustomPropertyValue(featureName, tokens, context)
-                   : ConsumeValue(tokens, context);
+    Maybe<FeatureValue> value;
+    if (!IsCustomPropertyName(featureName.View()))
+    {
+      value = ConsumeValue(tokens, context);
+    }
+    else if (auto customValue = ConsumeCustomPropertyValue(featureName, tokens, context))
+    {
+      value = Ref<CustomPropertyValue> {krys::move(customValue)};
+    }
 
     if (!value)
     {
@@ -153,7 +160,7 @@ namespace krys::web::css::mq
       return {};
     }
 
-    return Feature {featureName, Syntax::Plain, {}, Comparison {op, krys::move(value)}};
+    return Feature {featureName, Syntax::Plain, {}, Comparison {op, krys::move(*value)}};
   }
 
   Maybe<Feature> FeatureParser::ConsumeRangeFeature(TokenRange &tokens, const ParserContext &context) noexcept
@@ -183,7 +190,7 @@ namespace krys::web::css::mq
         return {};
       }
 
-      return Comparison {*op, krys::move(value)};
+      return Comparison {*op, krys::move(*value)};
     };
 
     auto consumeRightComparison = [&]() -> Maybe<Comparison>
@@ -200,7 +207,7 @@ namespace krys::web::css::mq
         return {};
       }
 
-      return Comparison {*op, krys::move(value)};
+      return Comparison {*op, krys::move(*value)};
     };
 
     auto leftComparison = consumeLeftComparison();
@@ -290,93 +297,93 @@ namespace krys::web::css::mq
     }
   }
 
-  RefPtr<Value> FeatureParser::ConsumeValue(TokenRange &tokens, const ParserContext &context) noexcept
+  Maybe<FeatureValue> FeatureParser::ConsumeValue(TokenRange &tokens, const ParserContext &context) noexcept
   {
     using namespace parse_property;
 
     if (tokens.IsAtEnd())
     {
-      return nullptr;
+      return null;
     }
 
-    if (auto value = ConsumeIdent(tokens))
+    if (auto ident = ConsumeIdentRaw(tokens))
     {
-      return value;
+      return FeatureValue {*ident};
     }
 
     auto state = PropertyParserState {.Context = context};
 
-    if (auto value = ConsumeRatioWithBothNumeratorAndDenominator(tokens, state))
+    if (auto value = ConsumeUnresolvedRatioWithBothNumeratorAndDenominator(tokens, state))
     {
-      return value;
+      return FeatureValue {krys::move(*value)};
     }
-    if (auto value = PrimitiveValueResolver<css::specified::Integer<>>::ConsumeAndResolve(tokens, state))
+    if (auto value = MetaConsumer<specified::Integer<>>::Consume(tokens, state))
     {
-      return value;
+      return FeatureValue {krys::move(*value)};
     }
-    if (auto value = PrimitiveValueResolver<css::specified::Number<>>::ConsumeAndResolve(tokens, state))
+    if (auto value = MetaConsumer<specified::Number<>>::Consume(tokens, state))
     {
-      return value;
+      return FeatureValue {krys::move(*value)};
     }
     // FIXME: Figure out and document why overrideParserMode is explicitly set to HTMLStandardMode here.
-    if (auto value = PrimitiveValueResolver<css::specified::Length<>>::ConsumeAndResolve(
-          tokens, state, {.OverrideParserMode = ParserMode::HTMLStandard}))
+    if (auto value = MetaConsumer<specified::Length<>>::Consume(
+          tokens, state, AllowedSymbols {}, {.OverrideParserMode = ParserMode::HTMLStandard}))
     {
-      return value;
+      return FeatureValue {krys::move(*value)};
     }
-    if (auto value = PrimitiveValueResolver<css::specified::Resolution<>>::ConsumeAndResolve(tokens, state))
+    if (auto value = MetaConsumer<specified::Resolution<>>::Consume(tokens, state))
     {
-      return value;
+      return FeatureValue {krys::move(*value)};
     }
 
-    return nullptr;
+    return null;
   }
 
   bool FeatureParser::ValidateFeatureAgainstSchema(Feature &feature, const FeatureSchema &schema) noexcept
   {
-    auto validateValue = [&](RefPtr<Value> &value)
+    auto validateValue = [&](FeatureValue &value)
     {
-      auto *primitiveValue = value ? DynamicDowncast<PrimitiveValue>(*value) : nullptr;
+      const auto *integer = std::get_if<specified::Integer<>>(&value);
+      const auto *number = std::get_if<specified::Number<>>(&value);
+      auto resolve = [](const auto &numeric)
+      {
+        return style::ConvertToStyle(numeric, ToLengthConversionData::WithoutElement()).Value;
+      };
+
       switch (schema.FeatureValueType)
       {
-        case FeatureSchema::ValueType::Integer: return primitiveValue && primitiveValue->IsInteger();
+        case FeatureSchema::ValueType::Integer: return integer != nullptr;
 
-        case FeatureSchema::ValueType::Number:  return primitiveValue && primitiveValue->IsNumberOrInteger();
+        case FeatureSchema::ValueType::Number:  return integer || number;
 
         case FeatureSchema::ValueType::Length:
-          if (!primitiveValue)
-          {
-            return false;
-          }
-          if (primitiveValue->IsInteger()
-              && !primitiveValue->ResolveAsInteger(css::ToLengthConversionData::WithoutElement()))
-          {
-            return true;
-          }
-          return primitiveValue->IsLength();
+          return integer ? !resolve(*integer) : std::holds_alternative<specified::Length<>>(value);
 
-        case FeatureSchema::ValueType::Resolution: return primitiveValue && primitiveValue->IsResolution();
+        case FeatureSchema::ValueType::Resolution:
+          return std::holds_alternative<specified::Resolution<>>(value);
 
         case FeatureSchema::ValueType::Identifier:
-          return primitiveValue && primitiveValue->IsValueId()
-                 && std::ranges::contains(schema.ValueIdentifiers, primitiveValue->ValueId());
+        {
+          const auto *keyword = std::get_if<ValueId>(&value);
+          return keyword && std::ranges::contains(schema.ValueIdentifiers, *keyword);
+        }
 
         case FeatureSchema::ValueType::Ratio:
-          if (primitiveValue && primitiveValue->IsNumberOrInteger())
+          if (integer || number)
           {
-            auto number =
-              primitiveValue->ResolveAsNumber<double>(css::ToLengthConversionData::WithoutElement());
-            if (number < 0)
+            double numerator = integer ? static_cast<double>(resolve(*integer)) : resolve(*number);
+            if (numerator < 0)
             {
               return false;
             }
-            value = TypedValue<css::specified::Ratio>::Create(css::specified::Ratio {
-              css::specified::Number<NonNegative> {number}, css::specified::Number<NonNegative> {1.0}});
+            value = specified::Ratio {specified::Number<NonNegative> {numerator},
+                                      specified::Number<NonNegative> {1.0}};
             return true;
           }
-          return value && Is<TypedValue<css::specified::Ratio>>(*value);
+          return std::holds_alternative<specified::Ratio>(value);
 
-        case FeatureSchema::ValueType::CustomProperty: return value && Is<CustomPropertyValue>(*value);
+        case FeatureSchema::ValueType::CustomProperty:
+          return std::holds_alternative<Ref<CustomPropertyValue>>(value);
       }
       krys_debug_assert_msg(false, "Unknown feature value type");
       return false;

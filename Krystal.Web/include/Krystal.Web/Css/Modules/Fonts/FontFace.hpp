@@ -32,6 +32,7 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
+#include "Krystal.Core/Strings/StringAtom.hpp"
 #include "Krystal.Core/Time/Timer.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelectionAlgorithm.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontTaggedSettings.hpp"
@@ -54,10 +55,6 @@ namespace krys::web::css
   class CSSFontFaceSource;
   class CSSFontSelector;
   class FontFaceRule;
-  class MutableStyleProperties;
-  class StyleProperties;
-  class Value;
-  class ValueList;
 
   /// @brief A font face from an `@font-face` rule (or a face of an installed family that shares its name
   /// with one): its descriptors, its sources in order, and its loading state.
@@ -101,9 +98,7 @@ namespace krys::web::css
 
   private:
     RefPtr<FontFaceRule> _cssConnection;
-    // The descriptors of a face without a rule.
-    RefPtr<MutableStyleProperties> _properties;
-    RefPtr<Value> _family;
+    StringAtom _family {null};
     List<UnicodeRange> _ranges;
 
     FontFeatureSettings _featureSettings;
@@ -131,21 +126,21 @@ namespace krys::web::css
                                                   FontFaceRule *cssConnection = nullptr,
                                                   bool isLocalFallback = false) noexcept;
 
-    void SetFamily(Value &family) noexcept;
+    void SetFamily(StringAtom family) noexcept;
 
-    void SetStyle(Value &style) noexcept;
+    void SetWeight(FontSelectionRange weight) noexcept;
 
-    void SetWeight(Value &weight) noexcept;
+    void SetWidth(FontSelectionRange width) noexcept;
 
-    void SetWidth(Value &width) noexcept;
+    void SetSlope(FontSelectionRange slope) noexcept;
 
-    void SetSizeAdjust(Value &value) noexcept;
+    void SetUnicodeRanges(List<UnicodeRange> ranges) noexcept;
 
-    void SetUnicodeRange(ValueList &list) noexcept;
+    void SetFeatureSettings(FontFeatureSettings settings) noexcept;
 
-    void SetFeatureSettings(Value &featureSettings) noexcept;
+    void SetSizeAdjust(float sizeAdjust) noexcept;
 
-    void SetDisplay(Value &loadingBehaviorValue) noexcept;
+    void SetDisplay(FontLoadingBehavior loadingBehavior) noexcept;
 
     KRYS_NODISCARD Span<const UnicodeRange> Ranges() const noexcept KRYS_LIFETIME_BOUND
     {
@@ -153,7 +148,11 @@ namespace krys::web::css
       return _ranges;
     }
 
-    KRYS_NODISCARD RefPtr<Value> FamilyCSSValue() const noexcept;
+    /// @brief The name of its family, or null before it's set.
+    KRYS_NODISCARD const StringAtom &Family() const noexcept KRYS_LIFETIME_BOUND
+    {
+      return _family;
+    }
 
     void SetFontSelectionCapabilities(FontSelectionCapabilities capabilities) noexcept
     {
@@ -207,9 +206,6 @@ namespace krys::web::css
                                         const FontPaletteValues &fontPaletteValues,
                                         const RefPtr<FontFeatureValues> &fontFeatureValues) noexcept;
 
-    static void AppendSources(CSSFontFace &fontFace, ValueList &srcList, web::Document *context,
-                              bool isInitiatingElementInUserAgentShadowTree) noexcept;
-
     KRYS_NODISCARD bool RangesMatchCodePoint(char32 character) const noexcept;
 
     KRYS_NODISCARD FontLoadTiming GetFontLoadTiming() const noexcept;
@@ -234,10 +230,6 @@ namespace krys::web::css
 
     void TimeoutFired() noexcept;
 
-    KRYS_NODISCARD const StyleProperties &Properties() const noexcept;
-
-    KRYS_NODISCARD MutableStyleProperties &MutableProperties() noexcept;
-
     template <typename TFunc>
     void IterateClients(TFunc callback) noexcept;
   };
@@ -257,7 +249,11 @@ namespace krys::web::css
     {
     }
 
-    virtual void FontPropertyChanged(CSSFontFace &, Value * /* oldFamily */ = nullptr) noexcept
+    virtual void FontPropertyChanged(CSSFontFace &) noexcept
+    {
+    }
+
+    virtual void FontFamilyChanged(CSSFontFace &, const StringAtom & /* oldFamily */) noexcept
     {
     }
 

@@ -38,7 +38,6 @@
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesEvaluateCalc.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -49,59 +48,6 @@
 
 namespace krys::web::style
 {
-  // MARK: - 'font-weight'
-
-  FontSelectionValue FontWeightFromCSSValueDeprecated(const css::Value &value) noexcept
-  {
-    const auto &primitiveValue = Downcast<css::PrimitiveValue>(value);
-
-    if (primitiveValue.IsNumber())
-    {
-      return FontSelectionValue(std::clamp(
-        primitiveValue.ResolveAsNumber<float>(css::ToLengthConversionData::WithoutElement()), 1.0f, 1000.0f));
-    }
-
-    krys_debug_assert(primitiveValue.IsValueId());
-    switch (primitiveValue.ValueId())
-    {
-      case css::ValueId::Normal:  return NormalWeightValue();
-      case css::ValueId::Bold:
-      case css::ValueId::Bolder:  return BoldWeightValue();
-      case css::ValueId::Lighter: return LightWeightValue();
-      default:                    krys_debug_assert(false); return NormalWeightValue();
-    }
-  }
-
-  // MARK: - 'font-stretch'
-
-  FontSelectionValue FontStretchFromCSSValueDeprecated(const css::Value &value) noexcept
-  {
-    const auto &primitiveValue = Downcast<css::PrimitiveValue>(value);
-
-    if (primitiveValue.IsPercentage())
-    {
-      return FontSelectionValue::ClampFloat(
-        primitiveValue.ResolveAsPercentage<float>(css::ToLengthConversionData::WithoutElement()));
-    }
-
-    krys_debug_assert(primitiveValue.IsValueId());
-    if (auto width = FontWidthValue(primitiveValue.ValueId()))
-    {
-      return *width;
-    }
-
-    krys_debug_assert(css::parse_property::IsSystemFontShorthand(primitiveValue.ValueId()));
-    return NormalWidthValue();
-  }
-
-  // MARK: - 'font-style'
-
-  FontSelectionValue FontStyleAngleFromCSSValueDeprecated(const css::Value &value) noexcept
-  {
-    return NormalizedFontItalicValue(Downcast<css::PrimitiveValue>(value).ResolveAsAngle<float>(
-      css::ToLengthConversionData::WithoutElement()));
-  }
-
   static FontSelectionValue
     FontWeightFromUnresolvedFontWeight(const css::parse_property::UnresolvedFontWeight &unresolvedWeight,
                                        const FontCascadeDescription &fontDescription) noexcept

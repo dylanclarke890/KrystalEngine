@@ -28,10 +28,19 @@ namespace krys::web::css::parse_property::tests
     CHECK(ConsumeToText(u8"auto auto", ConsumeAspectRatio) == "<partial>");
   }
 
-  TEST_CASE("parse_property(ConsumeRatioWithBothNumeratorAndDenominator)", "[CSS][Properties][Consumers]")
+  TEST_CASE("parse_property(ConsumeUnresolvedRatioWithBothNumeratorAndDenominator)",
+            "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"4 / 3", ConsumeRatioWithBothNumeratorAndDenominator) == "4 / 3");
-    CHECK(ConsumeToText(u8"4", ConsumeRatioWithBothNumeratorAndDenominator) == "<null>");
+    auto isRatio = [](utf8_stringview css)
+    {
+      ParserContext context {ParserMode::HTMLStandard};
+      PropertyParserState state {.Context = context};
+      Tokens tokens {css};
+      auto range = tokens.Tokenizer.Tokens();
+      return ConsumeUnresolvedRatioWithBothNumeratorAndDenominator(range, state).has_value();
+    };
+    CHECK(isRatio(u8"4 / 3"));
+    CHECK_FALSE(isRatio(u8"4"));
   }
 
   TEST_CASE("parse_property(ConsumeUnresolvedRatio)", "[CSS][Properties][Consumers]")

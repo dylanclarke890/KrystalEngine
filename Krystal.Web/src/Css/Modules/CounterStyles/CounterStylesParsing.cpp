@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Css/Modules/CounterStyles/CounterStylesParsing.hpp"
 #include "Krystal.Web/Css/Modules/CounterStyles/Specified/CounterStyleDescriptors.hpp"
+#include "Krystal.Web/Css/Modules/Images/ImagesParsing.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
@@ -33,12 +34,10 @@
 #include "Krystal.Web/Css/Modules/Values/Parsing/List.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/String.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -56,26 +55,29 @@ namespace krys::web::css::parse_property
     return valueId >= ValueId::Disc && valueId <= ValueId::EthiopicNumeric;
   }
 
-  Maybe<CustomIdentifier> ConsumeCounterStyle(TokenRange &tokens) noexcept
+  KRYS_NODISCARD static Maybe<CustomIdentifier> ConsumeCounterStyleName(TokenRange &tokens) noexcept
   {
-    // <counter-style> = <counter-style-name excluding=none> | <symbols()>
-    // https://drafts.csswg.org/css-counter-styles-3/#typedef-counter-style
+    // <counter-style-name> is a <custom-ident> that is not an ASCII case-insensitive match for "none".
+    // https://drafts.csswg.org/css-counter-styles-3/#typedef-counter-style-name
 
-    // FIXME: Implement support for `symbols()`.
-
-    if (tokens.Peek().ValueId() == ValueId::None)
+    auto valueId = tokens.Peek().ValueId();
+    if (valueId == ValueId::None)
     {
       return null;
     }
 
     // A predefined style's name is lowercase.
-    if (auto predefined = ConsumeIdentRaw(tokens, IsPredefinedCounterStyle))
-    {
-      return CustomIdentifier {CSSOMStringAtom {ToString(*predefined)}};
-    }
-
-    auto name = ConsumeCustomIdentRaw(tokens);
+    auto name = ConsumeCustomIdentRaw(tokens, IsPredefinedCounterStyle(valueId));
     return name ? Maybe<CustomIdentifier> {CustomIdentifier {CSSOMStringAtom {*name}}} : null;
+  }
+
+  Maybe<CustomIdentifier> ConsumeCounterStyle(TokenRange &tokens) noexcept
+  {
+    // <counter-style> = <counter-style-name> | <symbols()>
+    // https://drafts.csswg.org/css-counter-styles-3/#typedef-counter-style
+
+    // FIXME: Implement support for `symbols()`.
+    return ConsumeCounterStyleName(tokens);
   }
 
   CSSOMStringAtom ConsumeCounterStyleNameInPrelude(TokenRange &prelude, ParserMode mode) noexcept
@@ -112,24 +114,120 @@ namespace krys::web::css::parse_property
                                                          : CSSOMStringAtom(name);
   }
 
-  RefPtr<Value> ConsumeCounterStyleName(TokenRange &tokens, PropertyParserState &) noexcept
+  KRYS_NODISCARD static Maybe<css::specified::CounterStyleSymbol>
+    ConsumeCounterStyleSymbolRaw(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    // <counter-style-name> is a <custom-ident> that is not an ASCII case-insensitive match for "none".
-    // https://drafts.csswg.org/css-counter-styles-3/#typedef-counter-style-name
+    // <symbol> = <string> | <image> | <custom-ident>
+    // https://drafts.csswg.org/css-counter-styles-3/#typedef-symbol
+    using css::specified::CounterStyleSymbol;
 
-    auto valueId = tokens.Peek().ValueId();
-    if (valueId == ValueId::None)
+    if (tokens.Peek().Type() == TokenType::String)
+    {
+      return CounterStyleSymbol {CSSOMStringAtom {ConsumeStringRaw(tokens)}};
+    }
+    if (auto image =
+          ConsumeImageRaw(tokens, state, {AllowedImageType::UrlFunction, AllowedImageType::GeneratedImage}))
+    {
+      return CounterStyleSymbol {krys::move(*image)};
+    }
+    if (auto identifier = ConsumeCustomIdentRaw(tokens))
+    {
+      return CounterStyleSymbol {CustomIdentifier {CSSOMStringAtom {*identifier}}};
+    }
+    return null;
+  }
+
+  /// @brief `<integer [0,∞]> && <symbol>`.
+  KRYS_NODISCARD static Maybe<Pair<css::specified::Integer<NonNegative>, css::specified::CounterStyleSymbol>>
+    ConsumeIntegerAndSymbol(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using Integer = css::specified::Integer<NonNegative>;
+
+    auto integer = MetaConsumer<Integer>::Consume(tokens, state);
+    auto symbol = ConsumeCounterStyleSymbolRaw(tokens, state);
+    if (!integer && symbol)
+    {
+      integer = MetaConsumer<Integer>::Consume(tokens, state);
+    }
+    if (!integer || !symbol)
+    {
+      return null;
+    }
+    return Pair<Integer, css::specified::CounterStyleSymbol> {krys::move(*integer), krys::move(*symbol)};
+  }
+
+  RefPtr<Value> ConsumeCounterStyleSymbol(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    auto symbol = ConsumeCounterStyleSymbolRaw(tokens, state);
+    if (!symbol)
     {
       return nullptr;
     }
+    return TypedValue<css::specified::CounterStyleSymbol>::Create(krys::move(*symbol));
+  }
 
-    // If the value is an ASCII case-insensitive match for any of the predefined counter styles, lowercase it.
-    if (auto name = ConsumeCustomIdent(tokens, IsPredefinedCounterStyle(valueId)))
+  RefPtr<Value> ConsumeCounterStyleSymbols(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    css::specified::CounterStyleSymbols symbols;
+    while (auto symbol = ConsumeCounterStyleSymbolRaw(tokens, state))
     {
-      return name;
+      symbols.Value.push_back(krys::move(*symbol));
     }
+    if (symbols.Value.empty())
+    {
+      return nullptr;
+    }
+    return TypedValue<css::specified::CounterStyleSymbols>::Create(krys::move(symbols));
+  }
 
-    return nullptr;
+  RefPtr<Value> ConsumeCounterStyleNegative(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    auto prefix = ConsumeCounterStyleSymbolRaw(tokens, state);
+    if (!prefix)
+    {
+      return nullptr;
+    }
+    auto suffix = ConsumeCounterStyleSymbolRaw(tokens, state);
+    return TypedValue<css::specified::CounterStyleNegative>::Create(
+      {.Prefix = krys::move(*prefix), .Suffix = krys::move(suffix)});
+  }
+
+  RefPtr<Value> ConsumeCounterStylePad(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    auto pad = ConsumeIntegerAndSymbol(tokens, state);
+    if (!pad)
+    {
+      return nullptr;
+    }
+    return TypedValue<css::specified::CounterStylePad>::Create(
+      {.MinimumLength = krys::move(pad->first), .Symbol = krys::move(pad->second)});
+  }
+
+  RefPtr<Value> ConsumeCounterStyleFallback(TokenRange &tokens, PropertyParserState &) noexcept
+  {
+    auto name = ConsumeCounterStyleName(tokens);
+    if (!name)
+    {
+      return nullptr;
+    }
+    return TypedValue<css::specified::CounterStyleFallback>::Create(krys::move(*name));
+  }
+
+  RefPtr<Value> ConsumeCounterStyleSpeakAs(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::CounterStyleSpeakAs;
+    auto create = [](auto value) -> RefPtr<Value>
+    {
+      return TypedValue<CounterStyleSpeakAs>::Create(CounterStyleSpeakAs {krys::move(value)});
+    };
+
+    if (auto keyword = MetaConsumer<keywords::Auto, keywords::Bullets, keywords::Numbers, keywords::Words,
+                                    keywords::SpellOut>::Consume(tokens, state))
+    {
+      return krys::SwitchOn(*keyword, create);
+    }
+    auto name = ConsumeCounterStyleName(tokens);
+    return name ? create(krys::move(*name)) : nullptr;
   }
 
   RefPtr<Value> ConsumeCounterStyleSystem(TokenRange &tokens, PropertyParserState &state) noexcept
@@ -184,13 +282,12 @@ namespace krys::web::css::parse_property
     {
       // There must be a `<counter-style-name>` following the `extends` keyword. If there isn't, this value is
       // invalid.
-      auto name = ConsumeCounterStyleName(tokens, state);
+      auto name = ConsumeCounterStyleName(tokens);
       if (!name)
       {
         return nullptr;
       }
-      return create(css::specified::ExtendsCounterStyleSystem {
-        .Name = CustomIdentifier {CSSOMStringAtom {Downcast<PrimitiveValue>(*name).StringValue()}}});
+      return create(css::specified::ExtendsCounterStyleSystem {.Name = krys::move(*name)});
     }
     return nullptr;
   }
@@ -243,41 +340,26 @@ namespace krys::web::css::parse_property
   {
     // <'additive-symbols'> = [ <integer [0,∞]> && <symbol> ]#
     // https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-additive-symbols
-    using Weight = css::specified::Integer<NonNegative>;
-
     Maybe<int64> lastWeight;
     CommaSeparatedList<css::specified::AdditiveSymbol> symbols;
     do
     {
-      auto weight = MetaConsumer<Weight>::Consume(tokens, state);
-      auto symbol = PropertyParsing::ConsumeSymbol(tokens, state);
-      if (!weight)
-      {
-        if (!symbol)
-        {
-          return nullptr;
-        }
-        weight = MetaConsumer<Weight>::Consume(tokens, state);
-        if (!weight)
-        {
-          return nullptr;
-        }
-      }
-      if (!symbol)
+      auto additiveSymbol = ConsumeIntegerAndSymbol(tokens, state);
+      if (!additiveSymbol)
       {
         return nullptr;
       }
 
       // Additive tuples must be specified in order of strictly descending weight.
-      auto weightValue = ParsedCounterStyleInteger(*weight);
+      auto weightValue = ParsedCounterStyleInteger(additiveSymbol->first);
       if (lastWeight && !(weightValue < lastWeight))
       {
         return nullptr;
       }
       lastWeight = weightValue;
 
-      Ref<Value> symbolValue = krys::move(symbol);
-      symbols.Value.push_back({.Weight = krys::move(*weight), .Symbol = krys::move(symbolValue)});
+      symbols.Value.push_back(
+        {.Weight = krys::move(additiveSymbol->first), .Symbol = krys::move(additiveSymbol->second)});
     } while (ConsumeComma(tokens));
 
     if (!tokens.IsAtEnd())

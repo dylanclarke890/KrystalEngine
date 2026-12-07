@@ -30,8 +30,6 @@
 #include "Krystal.Web/Css/Modules/Fonts/FontFaceSource.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/SegmentedFontFace.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
 #include <algorithm>
 
@@ -126,8 +124,7 @@ namespace krys::web::css
     for (auto item : capabilities)
     {
       auto face = CSSFontFace::Create(*owningFontSelector, nullptr, true);
-      Ref<Value> family = ValuePool::MainThreadPool().CreateFontFamilyValue(familyName);
-      face->SetFamily(*family);
+      face->SetFamily(familyName);
       face->SetFontSelectionCapabilities(item);
       face->AdoptSource(UniquePtr<CSSFontFaceSource>(new CSSFontFaceSource(*face, familyName)));
       krys_debug_assert(!face->ComputeFailureState());
@@ -136,39 +133,9 @@ namespace krys::web::css
     _locallyInstalledFacesLookupTable.emplace(FontFamilyName(familyName), krys::move(faces));
   }
 
-  StringAtom CSSFontFaceSet::FamilyNameFromPrimitive(const PrimitiveValue &value) noexcept
-  {
-    if (value.IsFontFamily())
-    {
-      return StringAtom {value.StringValue()};
-    }
-
-    // We need to use the raw text for all the generic family types, since @font-face is a way of actually
-    // defining what font to use for those types.
-    switch (value.ValueId())
-    {
-      case ValueId::Serif:     return SerifFamily();
-      case ValueId::SansSerif: return SansSerifFamily();
-      case ValueId::Cursive:   return CursiveFamily();
-      case ValueId::Fantasy:   return FantasyFamily();
-      case ValueId::Monospace: return MonospaceFamily();
-      case ValueId::SystemUi:  return SystemUiFamily();
-      case ValueId::Math:      return MathFamily();
-      default:                 return null;
-    }
-  }
-
   void CSSFontFaceSet::AddToFacesLookupTable(CSSFontFace &face) noexcept
   {
-    auto family = face.FamilyCSSValue();
-    if (!family)
-    {
-      // If the font has failed, there's no point in actually adding it to _facesLookupTable,
-      // because no font requests can actually use it for anything. So, let's just ... not add it.
-      return;
-    }
-
-    auto familyName = FamilyNameFromPrimitive(Downcast<PrimitiveValue>(*family));
+    const auto &familyName = face.Family();
     if (familyName == null)
     {
       return;
@@ -221,9 +188,8 @@ namespace krys::web::css
   }
 
   void CSSFontFaceSet::RemoveFromFacesLookupTable(const CSSFontFace &face,
-                                                  const Value &familyToSearchFor) noexcept
+                                                  const StringAtom &familyName) noexcept
   {
-    auto familyName = FamilyNameFromPrimitive(Downcast<PrimitiveValue>(familyToSearchFor));
     if (familyName == null)
     {
       return;
@@ -261,10 +227,7 @@ namespace krys::web::css
 
     NotifyFontModified();
 
-    if (auto family = face.FamilyCSSValue())
-    {
-      RemoveFromFacesLookupTable(face, *family);
-    }
+    RemoveFromFacesLookupTable(face, face.Family());
 
     if (face.CssConnection())
     {
@@ -472,13 +435,19 @@ namespace krys::web::css
     }
   }
 
-  void CSSFontFaceSet::FontPropertyChanged(CSSFontFace &face, Value *oldFamily) noexcept
+  void CSSFontFaceSet::FontPropertyChanged(CSSFontFace &) noexcept
+  {
+    _cache.clear();
+    NotifyFontModified();
+  }
+
+  void CSSFontFaceSet::FontFamilyChanged(CSSFontFace &face, const StringAtom &oldFamily) noexcept
   {
     _cache.clear();
 
-    if (oldFamily)
+    if (oldFamily != null)
     {
-      RemoveFromFacesLookupTable(face, *oldFamily);
+      RemoveFromFacesLookupTable(face, oldFamily);
       AddToFacesLookupTable(face);
     }
 

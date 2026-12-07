@@ -259,7 +259,7 @@ namespace krys::web::css::tests
     auto feature = SingleFeature(u8"(aspect-ratio: 2)");
     REQUIRE(feature);
     CHECK(feature->Schema == &mq::features::AspectRatio());
-    CHECK(Is<TypedValue<css::specified::Ratio>>(*feature->RightComparison->Value));
+    CHECK(std::holds_alternative<css::specified::Ratio>(feature->RightComparison->Value));
     CHECK(Roundtrip(u8"(aspect-ratio: 2)") == "(aspect-ratio: 2 / 1)");
 
     // WPT css/mediaqueries/aspect-ratio-serialization.html.
