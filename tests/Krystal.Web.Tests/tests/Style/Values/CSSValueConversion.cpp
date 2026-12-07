@@ -247,44 +247,58 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "CSSValueConversion: length wrappers", "[Style][CSSValueConversion]")
   {
+    // `width` parses into typed values, and these are the conversions from primitive ones.
+    auto parsePrimitive = [](utf8_stringview text) -> Ref<css::PrimitiveValue>
+    {
+      auto value = Parse(PropertyId::Width, text);
+      if (value->IsValueId())
+      {
+        return css::PrimitiveValue::Create(value->ValueId());
+      }
+      Ref<css::PrimitiveValue> number = value->AsPrimitive();
+      return number;
+    };
+    auto convert = [&](utf8_stringview text)
+    {
+      ResetState();
+      return ConvertCSSValueToStyle<ConversionTestSize>(*State, *parsePrimitive(text));
+    };
+
     SECTION("Keywords")
     {
-      CHECK(Convert<ConversionTestSize>(PropertyId::Width, u8"auto").HoldsAlternative<css::keywords::Auto>());
-      CHECK(Convert<ConversionTestSize>(PropertyId::Width, u8"min-content")
-              .HoldsAlternative<css::keywords::MinContent>());
+      CHECK(convert(u8"auto").HoldsAlternative<css::keywords::Auto>());
+      CHECK(convert(u8"min-content").HoldsAlternative<css::keywords::MinContent>());
       CHECK_FALSE(IsInvalid());
     }
 
     SECTION("Unsupported keywords are invalid at computed-value time")
     {
-      CHECK(Convert<ConversionTestSize>(PropertyId::Width, u8"max-content") == ConversionTestSize {0_css_px});
+      CHECK(convert(u8"max-content") == ConversionTestSize {0_css_px});
       CHECK(IsInvalid());
     }
 
     SECTION("Lengths, percentages and calc")
     {
-      auto fixed = Convert<ConversionTestSize>(PropertyId::Width, u8"2em");
+      auto fixed = convert(u8"2em");
       REQUIRE(fixed.IsFixed());
       CHECK(fixed.TryFixed().value().UnresolvedValue() == 32);
-      CHECK(Convert<ConversionTestSize>(PropertyId::Width, u8"50%").IsPercent());
-      CHECK(Convert<ConversionTestSize>(PropertyId::Width, u8"calc(50% - 10px)").IsCalculated());
+      CHECK(convert(u8"50%").IsPercent());
+      CHECK(convert(u8"calc(50% - 10px)").IsCalculated());
     }
 
     SECTION("Deprecated conversion without a renderer")
     {
       RefPtr<web::Element> element;
-      auto px =
-        DeprecatedCSSValueConversion<ConversionTestSize> {}(element, *Parse(PropertyId::Width, u8"10px"));
+      auto px = DeprecatedCSSValueConversion<ConversionTestSize> {}(element, *parsePrimitive(u8"10px"));
       REQUIRE(px);
       CHECK(px->TryFixed()->UnresolvedValue() == 10);
-      CHECK(DeprecatedCSSValueConversion<ConversionTestSize> {}(element, *Parse(PropertyId::Width, u8"50%"))
+      CHECK(DeprecatedCSSValueConversion<ConversionTestSize> {}(element, *parsePrimitive(u8"50%"))
               .value()
               .IsPercent());
+      CHECK_FALSE(DeprecatedCSSValueConversion<ConversionTestSize> {}(element, *parsePrimitive(u8"2em")));
       CHECK_FALSE(
-        DeprecatedCSSValueConversion<ConversionTestSize> {}(element, *Parse(PropertyId::Width, u8"2em")));
-      CHECK_FALSE(DeprecatedCSSValueConversion<ConversionTestSize> {}(
-        element, *Parse(PropertyId::Width, u8"calc(1px + 2%)")));
-      CHECK(DeprecatedCSSValueConversion<ConversionTestSize> {}(element, *Parse(PropertyId::Width, u8"auto"))
+        DeprecatedCSSValueConversion<ConversionTestSize> {}(element, *parsePrimitive(u8"calc(1px + 2%)")));
+      CHECK(DeprecatedCSSValueConversion<ConversionTestSize> {}(element, *parsePrimitive(u8"auto"))
               .value()
               .HoldsAlternative<css::keywords::Auto>());
     }

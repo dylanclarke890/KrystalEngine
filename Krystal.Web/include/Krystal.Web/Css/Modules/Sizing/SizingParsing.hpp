@@ -10,6 +10,15 @@ namespace krys::web::css
 
   namespace parse_property
   {
+    /// @brief The preferred and minimum sizes, with anchor-size() in their calculations.
+    // https://drafts.csswg.org/css-sizing-3/#preferred-size-properties
+    KRYS_NODISCARD RefPtr<Value> ConsumePreferredSize(TokenRange &tokens,
+                                                      PropertyParserState &state) noexcept;
+
+    /// @brief The maximum sizes, with anchor-size() in their calculations.
+    // https://drafts.csswg.org/css-sizing-3/#max-size-properties
+    KRYS_NODISCARD RefPtr<Value> ConsumeMaximumSize(TokenRange &tokens, PropertyParserState &state) noexcept;
+
     // <'aspect-ratio'> = auto || <ratio>
     // https://drafts.csswg.org/css-sizing-4/#aspect-ratio
     KRYS_NODISCARD RefPtr<Value> ConsumeAspectRatio(TokenRange &tokens, PropertyParserState &state) noexcept;

@@ -42,6 +42,7 @@
 #include "Krystal.Web/Css/Modules/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Modules/Position/Specified/InsetEdge.hpp"
+#include "Krystal.Web/Css/Modules/Sizing/Specified/PreferredSize.hpp"
 #include "Krystal.Web/Css/Modules/SVG/Specified/SVGPaint.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/GlobalKeyword.hpp"
@@ -916,6 +917,17 @@ namespace krys::web::css
         {
           return create(
             std::type_identity<css::specified::PrimitiveLengthPercentage<NonNegativeUnzoomed>> {});
+        }
+        case PropertyId::BlockSize:
+        case PropertyId::Height:
+        case PropertyId::InlineSize:
+        case PropertyId::MinBlockSize:
+        case PropertyId::MinHeight:
+        case PropertyId::MinInlineSize:
+        case PropertyId::MinWidth:
+        case PropertyId::Width:
+        {
+          return create(std::type_identity<css::specified::PreferredSize> {});
         }
         case PropertyId::R:
         case PropertyId::ShapeMargin:

@@ -659,6 +659,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Flexbox/Computed/FlexShrink.hpp
   include/Krystal.Web/Css/Modules/Flexbox/Computed/FlexWrap.hpp
   include/Krystal.Web/Css/Modules/Flexbox/FlexboxParsing.hpp
+  include/Krystal.Web/Css/Modules/Flexbox/Specified/FlexBasis.hpp
   include/Krystal.Web/Css/Modules/Fonts/Computed/FontFamily.hpp
   include/Krystal.Web/Css/Modules/Fonts/Computed/FontFamilyName.hpp
   include/Krystal.Web/Css/Modules/Fonts/Computed/FontFeatureSettings.hpp
@@ -895,6 +896,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Modules/Sizing/SizingParsing.hpp
   include/Krystal.Web/Css/Modules/Sizing/Specified/AspectRatio.hpp
   include/Krystal.Web/Css/Modules/Sizing/Specified/ContainIntrinsicSize.hpp
+  include/Krystal.Web/Css/Modules/Sizing/Specified/MaximumSize.hpp
+  include/Krystal.Web/Css/Modules/Sizing/Specified/PreferredSize.hpp
   include/Krystal.Web/Css/Modules/Speech/Computed/SpeakAs.hpp
   include/Krystal.Web/Css/Modules/Speech/Specified/SpeakAs.hpp
   include/Krystal.Web/Css/Modules/Speech/SpeechParsing.hpp
@@ -1476,6 +1479,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/FilterEffects/Specified/Filter.cpp
   src/Css/Modules/Flexbox/Computed/FlexBasis.cpp
   src/Css/Modules/Flexbox/FlexboxParsing.cpp
+  src/Css/Modules/Flexbox/Specified/FlexBasis.cpp
   src/Css/Modules/Fonts/Computed/FontFamily.cpp
   src/Css/Modules/Fonts/Computed/FontFamilyName.cpp
   src/Css/Modules/Fonts/Computed/FontFeatureSettings.cpp
@@ -1650,6 +1654,8 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Modules/Sizing/SizingParsing.cpp
   src/Css/Modules/Sizing/Specified/AspectRatio.cpp
   src/Css/Modules/Sizing/Specified/ContainIntrinsicSize.cpp
+  src/Css/Modules/Sizing/Specified/MaximumSize.cpp
+  src/Css/Modules/Sizing/Specified/PreferredSize.cpp
   src/Css/Modules/Speech/Computed/SpeakAs.cpp
   src/Css/Modules/Inline/Computed/SVGBaselineShift.cpp
   src/Css/Modules/Speech/Specified/SpeakAs.cpp

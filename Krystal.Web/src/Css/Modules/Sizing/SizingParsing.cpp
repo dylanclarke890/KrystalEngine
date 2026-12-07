@@ -1,17 +1,45 @@
 ﻿#include "Krystal.Web/Css/Modules/Sizing/SizingParsing.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Specified/AspectRatio.hpp"
 #include "Krystal.Web/Css/Modules/Sizing/Specified/ContainIntrinsicSize.hpp"
+#include "Krystal.Web/Css/Modules/Sizing/Specified/MaximumSize.hpp"
+#include "Krystal.Web/Css/Modules/Sizing/Specified/PreferredSize.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/LengthDefinitions.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/LengthPercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ratio.hpp"
+#include "Krystal.Web/Css/Modules/Values/PropertyParserOptions.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 
 namespace krys::web::css::parse_property
 {
+  RefPtr<Value> ConsumePreferredSize(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::PreferredSize;
+    auto size = MetaConsumer<keywords::Auto, keywords::MinContent, keywords::MaxContent, keywords::FitContent,
+                             keywords::Stretch, css::specified::LengthPercentage<NonNegativeUnzoomed>>::
+      Consume(tokens, state, {},
+              {.AnchorSizePolicy = AllowAnchorSize(true), .UnitlessZeroLength = AllowUnitlessZero(true)},
+              [](auto value) -> RefPtr<Value>
+              { return TypedValue<PreferredSize>::Create(PreferredSize {krys::move(value)}); });
+    return size ? *size : nullptr;
+  }
+
+  RefPtr<Value> ConsumeMaximumSize(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::MaximumSize;
+    auto size = MetaConsumer<keywords::None, keywords::MinContent, keywords::MaxContent, keywords::FitContent,
+                             keywords::Stretch, css::specified::LengthPercentage<NonNegativeUnzoomed>>::
+      Consume(tokens, state, {},
+              {.AnchorSizePolicy = AllowAnchorSize(true), .UnitlessZeroLength = AllowUnitlessZero(true)},
+              [](auto value) -> RefPtr<Value>
+              { return TypedValue<MaximumSize>::Create(MaximumSize {krys::move(value)}); });
+    return size ? *size : nullptr;
+  }
+
   RefPtr<Value> ConsumeAspectRatio(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     css::specified::AspectRatio aspectRatio;

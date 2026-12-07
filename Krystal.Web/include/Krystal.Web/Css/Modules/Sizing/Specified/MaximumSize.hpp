@@ -1,0 +1,22 @@
+﻿#pragma once
+
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/PrimitiveNumericOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/TypedValue.hpp"
+#include "Krystal.Web/Css/Values/ValueId.hpp"
+
+namespace krys::web::css::specified
+{
+  // <'max-width'> = none | min-content | max-content | fit-content | stretch | <length-percentage [0,∞]>
+  // https://drafts.csswg.org/css-sizing-3/#max-size-properties
+  // FIXME: Support contain, fit-content() and calc-size().
+  using MaximumSize =
+    PrimitiveNumericOrKeyword<LengthPercentage<NonNegativeUnzoomed>, keywords::None, keywords::MinContent,
+                              keywords::MaxContent, keywords::FitContent, keywords::Stretch>;
+}
+
+namespace krys::web::css
+{
+  // Instantiated in MaximumSize.cpp.
+  extern template class TypedValue<specified::MaximumSize>;
+}

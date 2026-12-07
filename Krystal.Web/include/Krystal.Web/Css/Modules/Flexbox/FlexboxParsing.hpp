@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Memory/RefPtr.hpp"
 
 namespace krys::web::css
 {
@@ -32,9 +33,14 @@ namespace krys::web::css
   struct PropertyParserState;
   class PropertyShorthand;
   class TokenRange;
+  class Value;
 
   namespace parse_property
   {
+    // <'flex-basis'> = content | <'width'>
+    // https://drafts.csswg.org/css-flexbox-1/#propdef-flex-basis
+    KRYS_NODISCARD RefPtr<Value> ConsumeFlexBasis(TokenRange &tokens, PropertyParserState &state) noexcept;
+
     /// @brief Parses the `flex` shorthand into its longhands.
     // https://drafts.csswg.org/css-flexbox-1/#propdef-flex
     KRYS_NODISCARD bool ConsumeFlexShorthand(TokenRange &tokens, PropertyParserState &state,

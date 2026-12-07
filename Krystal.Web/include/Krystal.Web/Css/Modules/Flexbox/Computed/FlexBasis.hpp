@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Flexbox/Specified/FlexBasis.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp"
 
 namespace krys::web::css::computed
@@ -90,6 +91,9 @@ namespace krys::web::css::computed
              || HoldsAlternative<css::keywords::Auto>();
     }
   };
+
+  template <>
+  constexpr bool LengthWrapperParsesTyped<FlexBasis> = true;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::FlexBasis)

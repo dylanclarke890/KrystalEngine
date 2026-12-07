@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Sizing/Specified/PreferredSize.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp"
 
 namespace krys::web::css::computed
@@ -99,6 +100,9 @@ namespace krys::web::css::computed
   private:
     friend struct PreferredSize;
   };
+
+  template <>
+  constexpr bool LengthWrapperParsesTyped<MinimumSize> = true;
 
   using MinimumSizePair = SpaceSeparatedSize<MinimumSize>;
 }

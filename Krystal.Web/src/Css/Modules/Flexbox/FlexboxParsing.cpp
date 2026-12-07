@@ -24,14 +24,17 @@
 
 #include "Krystal.Web/Css/Modules/Flexbox/FlexboxParsing.hpp"
 #include "Krystal.Web/Css/Modules/Cascade/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Modules/Flexbox/Specified/FlexBasis.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/KeywordDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/LengthPercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumer.hpp"
+#include "Krystal.Web/Css/Modules/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Modules/Values/Parsing/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Modules/Values/PropertyParserOptions.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
@@ -39,6 +42,19 @@
 
 namespace krys::web::css::parse_property
 {
+  RefPtr<Value> ConsumeFlexBasis(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::FlexBasis;
+    auto size = MetaConsumer<keywords::Content, keywords::Auto, keywords::MinContent, keywords::MaxContent,
+                             keywords::FitContent, keywords::Stretch,
+                             css::specified::LengthPercentage<NonNegativeUnzoomed>>::
+      Consume(tokens, state, {},
+              {.AnchorSizePolicy = AllowAnchorSize(false), .UnitlessZeroLength = AllowUnitlessZero(true)},
+              [](auto value) -> RefPtr<Value>
+              { return TypedValue<FlexBasis>::Create(FlexBasis {krys::move(value)}); });
+    return size ? *size : nullptr;
+  }
+
   bool ConsumeFlexShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                             PropertyParserResult &result) noexcept
   {
@@ -51,35 +67,18 @@ namespace krys::web::css::parse_property
     //    NOTE: When omitted from shorthand, it is set to 0.
     // https://drafts.csswg.org/css-flexbox/#propdef-flex
 
-    auto IsFlexBasisIdent = [](ValueId id)
-    {
-      switch (id)
-      {
-        case ValueId::Auto:
-        case ValueId::Content:
-        case ValueId::MinContent:
-        case ValueId::MaxContent:
-        case ValueId::Stretch:
-        case ValueId::FitContent:
-        {
-          return true;
-        }
-        default:
-        {
-          return false;
-        }
-      }
-    };
+    using css::specified::FlexBasis;
+    using BasisLength = css::specified::LengthPercentage<NonNegativeUnzoomed>;
 
     RefPtr<PrimitiveValue> flexGrow;
     RefPtr<PrimitiveValue> flexShrink;
-    RefPtr<PrimitiveValue> flexBasis;
+    RefPtr<Value> flexBasis;
 
     if (tokens.Peek().ValueId() == ValueId::None)
     {
       flexGrow = PrimitiveValue::Create(0);
       flexShrink = PrimitiveValue::Create(0);
-      flexBasis = PrimitiveValue::Create(ValueId::Auto);
+      flexBasis = TypedValue<FlexBasis>::Create(FlexBasis {keywords::Auto {}});
 
       tokens.Discard();
       tokens.DiscardWhitespace();
@@ -103,7 +102,7 @@ namespace krys::web::css::parse_property
           else if (number->IsZero() == true) // flex only allows a basis of 0 (sans units) if flex-grow and
                                              // flex-shrink values have already been set.
           {
-            flexBasis = PrimitiveValue::Create(0, UnitType::px);
+            flexBasis = TypedValue<FlexBasis>::Create(FlexBasis {BasisLength {0_css_px}});
           }
           else
           {
@@ -112,17 +111,7 @@ namespace krys::web::css::parse_property
         }
         else if (!flexBasis)
         {
-          if (IsFlexBasisIdent(tokens.Peek().ValueId()))
-          {
-            flexBasis = ConsumeIdent(tokens);
-          }
-
-          if (!flexBasis)
-          {
-            flexBasis =
-              PrimitiveValueResolver<css::specified::LengthPercentage<NonNegative>>::ConsumeAndResolve(tokens,
-                                                                                                       state);
-          }
+          flexBasis = ConsumeFlexBasis(tokens, state);
 
           if (index == 2uz && !tokens.IsAtEnd())
           {
@@ -151,7 +140,7 @@ namespace krys::web::css::parse_property
       // scenarios.
       if (!flexBasis)
       {
-        flexBasis = PrimitiveValue::Create(0, UnitType::Percentage);
+        flexBasis = TypedValue<FlexBasis>::Create(FlexBasis {BasisLength {0_css_percentage}});
       }
     }
 

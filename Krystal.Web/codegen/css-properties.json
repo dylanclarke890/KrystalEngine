@@ -2366,7 +2366,10 @@
           "name": "size",
           "resolver": "block"
         },
-        "parser-grammar": "<width-or-height>"
+        "parser-function": "ConsumePreferredSize",
+        "parser-grammar": "auto | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-logical-props",
@@ -4763,7 +4766,10 @@
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::PreferredSize",
         "style-extractor-custom": true,
-        "parser-grammar": "<width-or-height>"
+        "parser-function": "ConsumePreferredSize",
+        "parser-grammar": "auto | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-sizing",
@@ -4843,7 +4849,10 @@
           "name": "size",
           "resolver": "inline"
         },
-        "parser-grammar": "<width-or-height>"
+        "parser-function": "ConsumePreferredSize",
+        "parser-grammar": "auto | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-logical-props",
@@ -6102,7 +6111,10 @@
           "resolver": "block"
         },
         "skip-style-builder": true,
-        "parser-grammar": "<max-width-or-height>"
+        "parser-function": "ConsumeMaximumSize",
+        "parser-grammar": "none | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-logical-props",
@@ -6133,7 +6145,10 @@
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MaximumSize",
         "style-extractor-custom": true,
-        "parser-grammar": "<max-width-or-height>"
+        "parser-function": "ConsumeMaximumSize",
+        "parser-grammar": "none | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-sizing",
@@ -6160,7 +6175,10 @@
           "resolver": "inline"
         },
         "skip-style-builder": true,
-        "parser-grammar": "<max-width-or-height>"
+        "parser-function": "ConsumeMaximumSize",
+        "parser-grammar": "none | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-logical-props",
@@ -6210,7 +6228,10 @@
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MaximumSize",
         "style-extractor-custom": true,
-        "parser-grammar": "<max-width-or-height>"
+        "parser-function": "ConsumeMaximumSize",
+        "parser-grammar": "none | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-sizing",
@@ -6237,7 +6258,10 @@
           "name": "min-size",
           "resolver": "block"
         },
-        "parser-grammar": "<width-or-height>"
+        "parser-function": "ConsumePreferredSize",
+        "parser-grammar": "auto | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-logical-props",
@@ -6268,7 +6292,10 @@
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MinimumSize",
         "style-extractor-custom": true,
-        "parser-grammar": "<width-or-height>"
+        "parser-function": "ConsumePreferredSize",
+        "parser-grammar": "auto | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-sizing",
@@ -6295,7 +6322,10 @@
           "name": "min-size",
           "resolver": "inline"
         },
-        "parser-grammar": "<width-or-height>"
+        "parser-function": "ConsumePreferredSize",
+        "parser-grammar": "auto | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-logical-props",
@@ -6326,7 +6356,10 @@
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MinimumSize",
         "style-extractor-custom": true,
-        "parser-grammar": "<width-or-height>"
+        "parser-function": "ConsumePreferredSize",
+        "parser-grammar": "auto | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-sizing",
@@ -8312,7 +8345,10 @@
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::PreferredSize",
         "style-extractor-custom": true,
-        "parser-grammar": "<width-or-height>"
+        "parser-function": "ConsumePreferredSize",
+        "parser-grammar": "auto | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-sizing",
@@ -9203,7 +9239,10 @@
         ],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::FlexBasis",
-        "parser-grammar": "auto | content | <width-or-height-keyword> | <length-percentage [0,inf]>"
+        "parser-function": "ConsumeFlexBasis",
+        "parser-grammar": "auto | content | <width-or-height-keyword> | <length-percentage [0,inf]>",
+        "parser-grammar-unused": true,
+        "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
       "specification": {
         "module": "css-flexbox",
@@ -12235,23 +12274,6 @@
     },
     "<width-or-height-keyword>": {
       "grammar": "min-content | max-content | stretch | fit-content"
-    },
-    "<width-or-height>": {
-      "grammar": "auto | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
-      "exported": true,
-      "comment": "Doesn't match current specification",
-      "specification": {
-        "module": "css-sizing",
-        "url": "https://drafts.csswg.org/css-sizing-4/#preferred-size-properties"
-      }
-    },
-    "<max-width-or-height>": {
-      "grammar": "none | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
-      "comment": "Doesn't match current specification",
-      "specification": {
-        "module": "css-sizing",
-        "url": "https://drafts.csswg.org/css-sizing-4/#max-size-properties"
-      }
     },
     "<line-style>": {
       "grammar": "none | hidden | dotted | dashed | solid | double | groove | ridge | inset | outset",

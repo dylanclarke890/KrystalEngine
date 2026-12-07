@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Modules/Sizing/Specified/MaximumSize.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/LengthWrapper.hpp"
 
 namespace krys::web::css::computed
@@ -93,6 +94,9 @@ namespace krys::web::css::computed
              || HoldsAlternative<keywords::Stretch>() || HoldsAlternative<keywords::FitContent>();
     }
   };
+
+  template <>
+  constexpr bool LengthWrapperParsesTyped<MaximumSize> = true;
 
   using MaximumSizePair = SpaceSeparatedSize<MaximumSize>;
 }

@@ -84,6 +84,10 @@ namespace krys::web::css::tests
     CheckShorthands({
       {u8"flex: 1", PropertyId::Flex, "1 1 0%"},
       {u8"flex: none", PropertyId::Flex, "0 0 auto"},
+      {u8"flex: 2 3 0", PropertyId::Flex, "2 3 0px"},
+      {u8"flex: 20%", PropertyId::Flex, "1 1 20%"},
+      {u8"flex: 1 content", PropertyId::Flex, "1 1 content"},
+      {u8"flex: min-content 2", PropertyId::Flex, "2 1 min-content"},
       {u8"flex-flow: column", PropertyId::FlexFlow, "column"},
       {u8"flex-flow: row", PropertyId::FlexFlow, "row"},
       {u8"flex-flow: column wrap", PropertyId::FlexFlow, "column wrap"},
