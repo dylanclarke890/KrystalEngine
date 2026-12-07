@@ -1,9 +1,9 @@
 ﻿#include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceMasker.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/SVG/LegacySVGTestUtils.hpp"
 #include "Krystal.Web.Tests/StringTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Rendering/RenderTreeAsText.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResources.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
@@ -21,8 +21,8 @@ namespace krys::web::tests
       u8R"html(<rect id=r width=40 height=40 fill=red mask="url(#m)" /></svg></body>)html";
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGResourceMasker: the render tree",
-                   "[Rendering][SVG][LegacyRenderSVGResourceMasker]")
+  TEST_CASE("LegacyRenderSVGResourceMasker: the render tree",
+            "[Rendering][SVG][LegacyRenderSVGResourceMasker]")
   {
     ResolverFixture fixture {MaskedShape};
 
@@ -47,8 +47,7 @@ layer at (0,0) size 800x104
     CHECK(resources->Masker() == ById(*fixture.Document, u8"m").Renderer());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGResourceMasker: painting",
-                   "[Rendering][SVG][LegacyRenderSVGResourceMasker]")
+  TEST_CASE("LegacyRenderSVGResourceMasker: painting", "[Rendering][SVG][LegacyRenderSVGResourceMasker]")
   {
     // A masked shape is clipped to an image of the mask's content.
     auto painted = PaintFixture(MaskedShape).Painted();
@@ -70,8 +69,7 @@ layer at (0,0) size 800x104
     CHECK_FALSE(Contains(empty, u8"#FF0000"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGResourceMasker: masking boxes",
-                   "[Rendering][SVG][LegacyRenderSVGResourceMasker]")
+  TEST_CASE("LegacyRenderSVGResourceMasker: masking boxes", "[Rendering][SVG][LegacyRenderSVGResourceMasker]")
   {
     // A box whose mask image is a mask draws the mask's content in a layer that keeps only the box's pixels
     // under it.

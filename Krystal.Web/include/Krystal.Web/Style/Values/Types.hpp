@@ -28,9 +28,9 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Calc/SymbolTable.hpp"
-#include "Krystal.Web/Css/Values/NoConversionDataRequiredTag.hpp"
-#include "Krystal.Web/Css/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Internals/NoConversionDataRequiredTag.hpp"
+#include "Krystal.Web/Css/Values/Internals/Types.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 #include <tuple>
 #include <utility>
 
@@ -48,7 +48,6 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  class PrimitiveValue;
   class ToLengthConversionData;
 }
 
@@ -707,261 +706,25 @@ namespace krys::web::style
 
 #pragma endregion
 
-#pragma region CSSValueCreation
+#pragma region SpecifiedConversion
 
-  /// @brief Conversion directly from style to "Ref<css::Value>"
-  /// All leaf types must implement the following:
+  /// @brief Conversion of a property's specified value to its computed value, as the builder applies it.
+  /// All leaf types must implement the following, with the specified type the property parses into:
   ///
   /// template<>
-  /// struct krys::web::style::CSSValueCreation<StyleType>
+  /// struct krys::web::style::SpecifiedConversion<StyleType>
   /// {
-  ///   Ref<css::Value> operator()(css::ValuePool&, const RenderStyle&, const StyleType&) noexcept;
+  ///   StyleType operator()(BuilderState &, const SpecifiedType &) noexcept;
   /// };
   template <typename StyleType>
-  struct CSSValueCreation;
+  struct SpecifiedConversion;
 
-  struct CSSValueCreationInvoker
+  /// @brief The @p StyleType that @p value computes to.
+  template <typename StyleType, typename Specified>
+  KRYS_NODISCARD StyleType ConvertSpecified(BuilderState &builderState, const Specified &value) noexcept
   {
-    template <typename StyleType, typename... Rest>
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &pool, const RenderStyle &style,
-                                              const StyleType &value, Rest &&...rest) const noexcept
-    {
-      return CSSValueCreation<StyleType> {}(pool, style, value, std::forward<Rest>(rest)...);
-    }
-  };
-
-  constexpr CSSValueCreationInvoker CreateCSSValue {};
-
-  // Constrained for `TreatAsVariantLike`.
-  template <css::VariantLike StyleType>
-  struct CSSValueCreation<StyleType>
-  {
-    template <typename... Rest>
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &pool, const RenderStyle &style,
-                                              const StyleType &value, Rest &&...rest) noexcept
-    {
-      return krys::SwitchOn(
-        value, [&](const auto &alternative) -> Ref<css::Value>
-        { return CreateCSSValue(pool, style, alternative, std::forward<Rest>(rest)...); });
-    }
-  };
-
-  // Constrained for `TreatAsTupleLike`
-  template <css::TupleLike StyleType>
-  struct CSSValueCreation<StyleType>
-  {
-    template <typename... Rest>
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &pool, const RenderStyle &style,
-                                              const StyleType &value, Rest &&...rest) noexcept
-    {
-      if constexpr (std::tuple_size_v<StyleType> == 1
-                    && css::SerialisationSeparator<StyleType> == css::SerialisationSeparatorType::None)
-      {
-        return CreateCSSValue(pool, style, get<0>(value), std::forward<Rest>(rest)...);
-      }
-      else if constexpr (std::tuple_size_v<StyleType> == 2
-                         && css::SerialisationCoalescing<StyleType>
-                              == css::SerialisationCoalescingType::Minimal)
-      {
-        return css::CreateCoalescingPairValue<css::SerialisationSeparator<StyleType>>(
-          CreateCSSValue(pool, style, get<0>(value), rest...),
-          CreateCSSValue(pool, style, get<1>(value), rest...));
-      }
-      else if constexpr (std::tuple_size_v<StyleType> == 4
-                         && css::SerialisationCoalescing<StyleType>
-                              == css::SerialisationCoalescingType::Minimal)
-      {
-        return css::CreateCoalescingQuadValue<css::SerialisationSeparator<StyleType>>(
-          CreateCSSValue(pool, style, get<0>(value), rest...),
-          CreateCSSValue(pool, style, get<1>(value), rest...),
-          CreateCSSValue(pool, style, get<2>(value), rest...),
-          CreateCSSValue(pool, style, get<3>(value), rest...));
-      }
-      else
-      {
-        css::ValueListBuilder list;
-
-        auto caller = krys::CreateVisitor(
-          [&]<css::OptionalLike T>(const T &element)
-          {
-            if (!element)
-            {
-              return;
-            }
-
-            list.push_back(CreateCSSValue(pool, style, *element, rest...));
-          },
-          [&](const auto &element) { list.push_back(CreateCSSValue(pool, style, element, rest...)); });
-
-        krys::apply([&](const auto &...x) { (..., caller(x)); }, value);
-        return css::CreateListValue<css::SerialisationSeparator<StyleType>>(krys::move(list));
-      }
-    }
-  };
-
-  // Constrained for `TreatAsRangeLike`
-  template <css::RangeLike StyleType>
-  struct CSSValueCreation<StyleType>
-  {
-    template <typename... Rest>
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &pool, const RenderStyle &style,
-                                              // Passed to each element's conversion, so never forwarded.
-                                              // NOLINTNEXTLINE(cppcoreguidelines-missing-std-forward)
-                                              const StyleType &value, Rest &&...rest) noexcept
-    {
-      css::ValueListBuilder list;
-
-      for (const auto &element : value)
-      {
-        list.push_back(CreateCSSValue(pool, style, element, rest...));
-      }
-
-      return css::CreateListValue<css::SerialisationSeparator<StyleType>>(krys::move(list));
-    }
-  };
-
-  // Constrained for `TreatAsNonConverting`.
-  template <NonConverting StyleType>
-  struct CSSValueCreation<StyleType>
-  {
-    template <typename... Rest>
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &pool, const RenderStyle &,
-                                              const StyleType &value, Rest &&...rest) noexcept
-    {
-      return css::CreateValue(pool, value, std::forward<Rest>(rest)...);
-    }
-  };
-
-  // Specialization for `css::FunctionNotation`.
-  template <css::ValueId Name, typename StyleType>
-  struct CSSValueCreation<css::FunctionNotation<Name, StyleType>>
-  {
-    template <typename... Rest>
-    KRYS_NODISCARD Ref<css::Value> operator()(css::ValuePool &pool, const RenderStyle &style,
-                                              const css::FunctionNotation<Name, StyleType> &value,
-                                              Rest &&...rest) noexcept
-    {
-      return css::CreateFunctionValue(
-        value.Name, CreateCSSValue(pool, style, value.Parameters, std::forward<Rest>(rest)...));
-    }
-  };
-
-#pragma endregion
-
-#pragma region CSSValueConversion
-
-  /// @brief Conversion directly from "Ref<css::Value>" to style
-  /// All leaf types must implement the following:
-  ///
-  /// template<>
-  /// struct krys::web::style::CSSValueConversion<StyleType>
-  /// {
-  ///   StyleType operator()(BuilderState&, const css::Value&) noexcept;
-  ///   [optional] StyleType operator()(BuilderState&, [DerivedFrom<css::Value>]) noexcept;
-  ///   [optional] StyleType operator()(const css::ToLengthConversionData&, [DerivedFrom<css::Value>])
-  ///   noexcept;
-  /// };
-  template <typename StyleType>
-  struct CSSValueConversion;
-
-  template <typename StyleType>
-  struct CSSValueConversionInvoker
-  {
-    template <typename... Rest>
-    KRYS_NODISCARD StyleType operator()(BuilderState &builderState, const css::Value &value,
-                                        Rest &&...rest) const noexcept
-    {
-      return CSSValueConversion<StyleType> {}(builderState, value, std::forward<Rest>(rest)...);
-    }
-
-    template <typename... Rest>
-    KRYS_NODISCARD StyleType operator()(BuilderState &builderState, const css::PrimitiveValue &value,
-                                        Rest &&...rest) const noexcept
-    {
-      return CSSValueConversion<StyleType> {}(builderState, value, std::forward<Rest>(rest)...);
-    }
-
-    template <typename... Rest>
-    KRYS_NODISCARD StyleType operator()(BuilderState &builderState, const DerivedFrom<css::Value> auto &value,
-                                        Rest &&...rest) const noexcept
-    {
-      return CSSValueConversion<StyleType> {}(builderState, value, std::forward<Rest>(rest)...);
-    }
-
-    template <typename... Rest>
-    KRYS_NODISCARD StyleType operator()(const css::ToLengthConversionData &conversionData,
-                                        const css::Value &value, Rest &&...rest) const noexcept
-    {
-      return CSSValueConversion<StyleType> {}(conversionData, value, std::forward<Rest>(rest)...);
-    }
-
-    template <typename... Rest>
-    KRYS_NODISCARD StyleType operator()(const css::ToLengthConversionData &conversionData,
-                                        const css::PrimitiveValue &value, Rest &&...rest) const noexcept
-    {
-      return CSSValueConversion<StyleType> {}(conversionData, value, std::forward<Rest>(rest)...);
-    }
-
-    template <typename... Rest>
-    KRYS_NODISCARD StyleType operator()(const css::ToLengthConversionData &conversionData,
-                                        const DerivedFrom<css::Value> auto &value,
-                                        Rest &&...rest) const noexcept
-    {
-      return CSSValueConversion<StyleType> {}(conversionData, value, std::forward<Rest>(rest)...);
-    }
-  };
-
-  template <typename StyleType>
-  constexpr CSSValueConversionInvoker<StyleType> ConvertCSSValueToStyle {};
-
-#pragma endregion
-
-#pragma region DeprecatedCSSValueConversion
-
-  /// @brief Conversion directly from "Ref<css::Value>" to "Style" when lacking BuilderState or
-  /// css::ToLengthConversionData. Should not be used for new code and should be phased out. All leaf types
-  /// must implement the following:
-  ///
-  /// template<>
-  /// struct krys::web::style::DeprecatedCSSValueConversion<StyleType>
-  /// {
-  ///   Maybe<StyleType> operator()(const RefPtr<Element>&&, const css::Value&);
-  ///   Maybe<StyleType> operator()(const RefPtr<Element>&&, const css::PrimitiveValue&);
-  ///   [optional] Maybe<StyleType> operator()(const RefPtr<Element>&&, [DerivedFrom<css::Value>])
-  ///   noexcept;
-  /// };
-  template <typename StyleType>
-  struct DeprecatedCSSValueConversion;
-
-  template <typename StyleType>
-  struct DeprecatedCSSValueConversionInvoker
-  {
-    template <typename... Rest>
-    KRYS_NODISCARD Maybe<StyleType> operator()(const RefPtr<Element> &element, const css::Value &value,
-                                               Rest &&...rest) const noexcept
-    {
-      return DeprecatedCSSValueConversion<StyleType> {}(element, value, std::forward<Rest>(rest)...);
-    }
-
-    template <typename... Rest>
-    KRYS_NODISCARD Maybe<StyleType> operator()(const RefPtr<Element> &element,
-                                               const css::PrimitiveValue &value,
-                                               Rest &&...rest) const noexcept
-    {
-      return DeprecatedCSSValueConversion<StyleType> {}(element, value, std::forward<Rest>(rest)...);
-    }
-
-    template <typename... Rest>
-    KRYS_NODISCARD Maybe<StyleType> operator()(const RefPtr<Element> &element,
-                                               const DerivedFrom<css::Value> auto &value,
-                                               Rest &&...rest) const noexcept
-    {
-      return DeprecatedCSSValueConversion<StyleType> {}(element, value, std::forward<Rest>(rest)...);
-    }
-  };
-
-  template <typename StyleType>
-  constexpr DeprecatedCSSValueConversionInvoker<StyleType> DeprecatedConvertCSSValueToStyle {};
+    return SpecifiedConversion<StyleType> {}(builderState, value);
+  }
 
 #pragma endregion
 
@@ -997,7 +760,7 @@ namespace krys::web::style
   /// template<>
   /// struct krys::web::style::Serialiser<StyleType>
   /// {
-  ///   void operator()(CSSOMString&, const css::SerialisationContext&, const RenderStyle&, const
+  ///   void operator()(CSSOMString&, const RenderStyle&, const
   ///                   StyleType&) noexcept;
   /// };
   template <typename StyleType>
@@ -1006,18 +769,18 @@ namespace krys::web::style
   struct SerialiseInvoker
   {
     template <typename StyleType, typename... Rest>
-    void operator()(StringBuilder &builder, const css::SerialisationContext &context,
-                    const RenderStyle &style, const StyleType &value, Rest &&...rest) const noexcept
+    void operator()(StringBuilder &builder, const RenderStyle &style, const StyleType &value,
+                    Rest &&...rest) const noexcept
     {
-      Serialiser<StyleType> {}(builder, context, style, value, std::forward<Rest>(rest)...);
+      Serialiser<StyleType> {}(builder, style, value, std::forward<Rest>(rest)...);
     }
 
     template <typename StyleType, typename... Rest>
-    KRYS_NODISCARD CSSOMString operator()(const css::SerialisationContext &context, const RenderStyle &style,
-                                          const StyleType &value, Rest &&...rest) const noexcept
+    KRYS_NODISCARD CSSOMString operator()(const RenderStyle &style, const StyleType &value,
+                                          Rest &&...rest) const noexcept
     {
       StringBuilder builder;
-      this->operator()(builder, context, style, value, std::forward<Rest>(rest)...);
+      this->operator()(builder, style, value, std::forward<Rest>(rest)...);
       return krys::move(builder).ToString();
     }
   };
@@ -1025,21 +788,20 @@ namespace krys::web::style
   constexpr SerialiseInvoker Serialise {};
 
   template <typename StyleType, typename... Rest>
-  void SerialisationForCSSOnOptionalLike(StringBuilder &builder, const css::SerialisationContext &context,
-                                         const RenderStyle &style, const StyleType &value,
-                                         Rest &&...rest) noexcept
+  void SerialisationForCSSOnOptionalLike(StringBuilder &builder, const RenderStyle &style,
+                                         const StyleType &value, Rest &&...rest) noexcept
   {
     if (!value)
     {
       return;
     }
 
-    Serialise(builder, context, style, *value, std::forward<Rest>(rest)...);
+    Serialise(builder, style, *value, std::forward<Rest>(rest)...);
   }
 
   template <typename StyleType, typename... Rest>
-  void SerialisationForCSSOnTupleLike(StringBuilder &builder, const css::SerialisationContext &context,
-                                      const RenderStyle &style, const StyleType &value,
+  void SerialisationForCSSOnTupleLike(StringBuilder &builder, const RenderStyle &style,
+                                      const StyleType &value,
                                       // Passed to each element's conversion, so never forwarded.
                                       // NOLINTNEXTLINE(cppcoreguidelines-missing-std-forward)
                                       CSSOMStringView separator, Rest &&...rest) noexcept
@@ -1054,47 +816,46 @@ namespace krys::web::style
         }
 
         builder.Append(std::exchange(swappedSeparator, separator));
-        Serialise(builder, context, style, *element, rest...);
+        Serialise(builder, style, *element, rest...);
       },
       [&](const auto &element)
       {
         builder.Append(std::exchange(swappedSeparator, separator));
-        Serialise(builder, context, style, element, rest...);
+        Serialise(builder, style, element, rest...);
       });
 
     krys::apply([&](const auto &...x) { (..., caller(x)); }, value);
   }
 
   template <typename StyleType, typename... Rest>
-  void SerialisationForCSSOnTupleLikeCoalescing(StringBuilder &builder,
-                                                const css::SerialisationContext &context,
-                                                const RenderStyle &style, const StyleType &value,
-                                                CSSOMStringView separator, Rest &&...rest) noexcept
+  void SerialisationForCSSOnTupleLikeCoalescing(StringBuilder &builder, const RenderStyle &style,
+                                                const StyleType &value, CSSOMStringView separator,
+                                                Rest &&...rest) noexcept
   {
     if constexpr (std::tuple_size_v<StyleType> == 2)
     {
       if (get<0>(value) != get<1>(value))
       {
-        SerialisationForCSSOnTupleLike(builder, context, style, std::tuple {get<0>(value), get<1>(value)},
-                                       separator, std::forward<Rest>(rest)...);
+        SerialisationForCSSOnTupleLike(builder, style, std::tuple {get<0>(value), get<1>(value)}, separator,
+                                       std::forward<Rest>(rest)...);
         return;
       }
 
-      Serialise(builder, context, style, get<0>(value), std::forward<Rest>(rest)...);
+      Serialise(builder, style, get<0>(value), std::forward<Rest>(rest)...);
     }
     else if constexpr (std::tuple_size_v<StyleType> == 4)
     {
       if (get<3>(value) != get<1>(value))
       {
         SerialisationForCSSOnTupleLike(
-          builder, context, style, std::tuple {get<0>(value), get<1>(value), get<2>(value), get<3>(value)},
-          separator, std::forward<Rest>(rest)...);
+          builder, style, std::tuple {get<0>(value), get<1>(value), get<2>(value), get<3>(value)}, separator,
+          std::forward<Rest>(rest)...);
         return;
       }
 
       if (get<2>(value) != get<0>(value))
       {
-        SerialisationForCSSOnTupleLike(builder, context, style,
+        SerialisationForCSSOnTupleLike(builder, style,
                                        std::tuple {get<0>(value), get<1>(value), get<2>(value)}, separator,
                                        std::forward<Rest>(rest)...);
         return;
@@ -1102,18 +863,18 @@ namespace krys::web::style
 
       if (get<1>(value) != get<0>(value))
       {
-        SerialisationForCSSOnTupleLike(builder, context, style, std::tuple {get<0>(value), get<1>(value)},
-                                       separator, std::forward<Rest>(rest)...);
+        SerialisationForCSSOnTupleLike(builder, style, std::tuple {get<0>(value), get<1>(value)}, separator,
+                                       std::forward<Rest>(rest)...);
         return;
       }
 
-      Serialise(builder, context, style, get<0>(value), std::forward<Rest>(rest)...);
+      Serialise(builder, style, get<0>(value), std::forward<Rest>(rest)...);
     }
   }
 
   template <typename StyleType, typename... Rest>
-  void SerialisationForCSSOnRangeLike(StringBuilder &builder, const css::SerialisationContext &context,
-                                      const RenderStyle &style, const StyleType &value,
+  void SerialisationForCSSOnRangeLike(StringBuilder &builder, const RenderStyle &style,
+                                      const StyleType &value,
                                       // Passed to each element's conversion, so never forwarded.
                                       // NOLINTNEXTLINE(cppcoreguidelines-missing-std-forward)
                                       CSSOMStringView separator, Rest &&...rest) noexcept
@@ -1122,17 +883,16 @@ namespace krys::web::style
     for (const auto &element : value)
     {
       builder.Append(std::exchange(swappedSeparator, separator));
-      Serialise(builder, context, style, element, rest...);
+      Serialise(builder, style, element, rest...);
     }
   }
 
   template <typename StyleType, typename... Rest>
-  void SerialisationForCSSOnVariantLike(StringBuilder &builder, const css::SerialisationContext &context,
-                                        const RenderStyle &style, const StyleType &value,
-                                        Rest &&...rest) noexcept
+  void SerialisationForCSSOnVariantLike(StringBuilder &builder, const RenderStyle &style,
+                                        const StyleType &value, Rest &&...rest) noexcept
   {
     krys::SwitchOn(value, [&](const auto &alternative)
-                   { Serialise(builder, context, style, alternative, std::forward<Rest>(rest)...); });
+                   { Serialise(builder, style, alternative, std::forward<Rest>(rest)...); });
   }
 
   // Constrained for `TreatAsEmptyLike`.
@@ -1140,8 +900,7 @@ namespace krys::web::style
   struct Serialiser<StyleType>
   {
     template <typename... Rest>
-    void operator()(StringBuilder &, const css::SerialisationContext &, const RenderStyle &,
-                    const StyleType &, Rest &&...) noexcept
+    void operator()(StringBuilder &, const RenderStyle &, const StyleType &, Rest &&...) noexcept
     {
     }
   };
@@ -1151,10 +910,10 @@ namespace krys::web::style
   struct Serialiser<StyleType>
   {
     template <typename... Rest>
-    void operator()(StringBuilder &builder, const css::SerialisationContext &context,
-                    const RenderStyle &style, const StyleType &value, Rest &&...rest) noexcept
+    void operator()(StringBuilder &builder, const RenderStyle &style, const StyleType &value,
+                    Rest &&...rest) noexcept
     {
-      SerialisationForCSSOnOptionalLike(builder, context, style, value, std::forward<Rest>(rest)...);
+      SerialisationForCSSOnOptionalLike(builder, style, value, std::forward<Rest>(rest)...);
     }
   };
 
@@ -1163,19 +922,17 @@ namespace krys::web::style
   struct Serialiser<StyleType>
   {
     template <typename... Rest>
-    void operator()(StringBuilder &builder, const css::SerialisationContext &context,
-                    const RenderStyle &style, const StyleType &value, Rest &&...rest) noexcept
+    void operator()(StringBuilder &builder, const RenderStyle &style, const StyleType &value,
+                    Rest &&...rest) noexcept
     {
       if constexpr (css::SerialisationCoalescing<StyleType> == css::SerialisationCoalescingType::Minimal)
       {
-        SerialisationForCSSOnTupleLikeCoalescing(builder, context, style, value,
-                                                 css::SerialisationSeparatorString<StyleType>,
-                                                 std::forward<Rest>(rest)...);
+        SerialisationForCSSOnTupleLikeCoalescing(
+          builder, style, value, css::SerialisationSeparatorString<StyleType>, std::forward<Rest>(rest)...);
       }
       else
       {
-        SerialisationForCSSOnTupleLike(builder, context, style, value,
-                                       css::SerialisationSeparatorString<StyleType>,
+        SerialisationForCSSOnTupleLike(builder, style, value, css::SerialisationSeparatorString<StyleType>,
                                        std::forward<Rest>(rest)...);
       }
     }
@@ -1186,11 +943,10 @@ namespace krys::web::style
   struct Serialiser<StyleType>
   {
     template <typename... Rest>
-    void operator()(StringBuilder &builder, const css::SerialisationContext &context,
-                    const RenderStyle &style, const StyleType &value, Rest &&...rest) noexcept
+    void operator()(StringBuilder &builder, const RenderStyle &style, const StyleType &value,
+                    Rest &&...rest) noexcept
     {
-      SerialisationForCSSOnRangeLike(builder, context, style, value,
-                                     css::SerialisationSeparatorString<StyleType>,
+      SerialisationForCSSOnRangeLike(builder, style, value, css::SerialisationSeparatorString<StyleType>,
                                      std::forward<Rest>(rest)...);
     }
   };
@@ -1200,10 +956,10 @@ namespace krys::web::style
   struct Serialiser<StyleType>
   {
     template <typename... Rest>
-    void operator()(StringBuilder &builder, const css::SerialisationContext &context,
-                    const RenderStyle &style, const StyleType &value, Rest &&...rest) noexcept
+    void operator()(StringBuilder &builder, const RenderStyle &style, const StyleType &value,
+                    Rest &&...rest) noexcept
     {
-      SerialisationForCSSOnVariantLike(builder, context, style, value, std::forward<Rest>(rest)...);
+      SerialisationForCSSOnVariantLike(builder, style, value, std::forward<Rest>(rest)...);
     }
   };
 
@@ -1212,10 +968,10 @@ namespace krys::web::style
   struct Serialiser<StyleType>
   {
     template <typename... Rest>
-    void operator()(StringBuilder &builder, const css::SerialisationContext &context, const RenderStyle &,
-                    const StyleType &value, Rest &&...rest) noexcept
+    void operator()(StringBuilder &builder, const RenderStyle &, const StyleType &value,
+                    Rest &&...rest) noexcept
     {
-      css::Serialise(builder, context, value, std::forward<Rest>(rest)...);
+      css::Serialise(builder, value, std::forward<Rest>(rest)...);
     }
   };
 
@@ -1224,13 +980,12 @@ namespace krys::web::style
   struct Serialiser<css::FunctionNotation<Name, StyleType>>
   {
     template <typename... Rest>
-    void operator()(StringBuilder &builder, const css::SerialisationContext &context,
-                    const RenderStyle &style, const css::FunctionNotation<Name, StyleType> &value,
-                    Rest &&...rest) noexcept
+    void operator()(StringBuilder &builder, const RenderStyle &style,
+                    const css::FunctionNotation<Name, StyleType> &value, Rest &&...rest) noexcept
     {
       builder.Append(css::ToLower(value.Name));
       builder.Append(u8'(');
-      Serialise(builder, context, style, value.Parameters, std::forward<Rest>(rest)...);
+      Serialise(builder, style, value.Parameters, std::forward<Rest>(rest)...);
       builder.Append(u8')');
     }
   };

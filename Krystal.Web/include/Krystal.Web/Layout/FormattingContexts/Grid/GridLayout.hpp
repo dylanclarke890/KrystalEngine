@@ -29,10 +29,10 @@
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Align/Computed/GapGutter.hpp"
+#include "Krystal.Web/Css/Grid/Computed/GridTrackSize.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/GridTypes.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/UnplacedGridItem.hpp"
-#include "Krystal.Web/Style/Values/Align/GapGutter.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridTrackSize.hpp"
 
 namespace krys::web
 {
@@ -136,7 +136,7 @@ namespace krys::web::layout
 
   namespace grid_layout_utils
   {
-    KRYS_NODISCARD LayoutUnit ComputeGapValue(const style::GapGutter &gap) noexcept;
+    KRYS_NODISCARD LayoutUnit ComputeGapValue(const css::computed::GapGutter &gap) noexcept;
 
     KRYS_NODISCARD LayoutUnit UsedInlineSizeForGridItem(const PlacedGridItem &placedGridItem,
                                                         LayoutUnit borderAndPadding,
@@ -183,8 +183,8 @@ namespace krys::web::layout
   private:
     KRYS_NODISCARD static PlacementResult
       PlaceGridItems(UnplacedGridItems &unplacedGridItems,
-                     const List<style::GridTrackSize> &gridTemplateColumnsTrackSizes,
-                     const List<style::GridTrackSize> &gridTemplateRowsTrackSizes,
+                     const List<css::computed::GridTrackSize> &gridTemplateColumnsTrackSizes,
+                     const List<css::computed::GridTrackSize> &gridTemplateRowsTrackSizes,
                      GridAutoFlowOptions autoFlowOptions) noexcept;
 
     KRYS_NODISCARD static GridDimensions CalculateGridDimensions(const UnplacedGridItems &unplacedGridItems,
@@ -193,7 +193,7 @@ namespace krys::web::layout
 
     KRYS_NODISCARD static TrackSizingFunctionsList
       ComputeTrackSizingFunctions(size_t implicitGridTracksCount,
-                                  const List<style::GridTrackSize> &gridTemplateTrackSizes) noexcept;
+                                  const List<css::computed::GridTrackSize> &gridTemplateTrackSizes) noexcept;
 
     KRYS_NODISCARD static UsedTrackSizes
       PerformGridSizingAlgorithm(const PlacedGridItems &placedGridItems,

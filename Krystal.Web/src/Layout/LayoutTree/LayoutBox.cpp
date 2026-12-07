@@ -215,22 +215,22 @@ namespace krys::web::layout
 
   bool Box::IsRelativelyPositioned() const noexcept
   {
-    return _style.Position() == PositionType::Relative;
+    return _style.Position() == css::computed::PositionType::Relative;
   }
 
   bool Box::IsStickyPositioned() const noexcept
   {
-    return _style.Position() == PositionType::Sticky;
+    return _style.Position() == css::computed::PositionType::Sticky;
   }
 
   bool Box::IsAbsolutelyPositioned() const noexcept
   {
-    return _style.Position() == PositionType::Absolute || IsFixedPositioned();
+    return _style.Position() == css::computed::PositionType::Absolute || IsFixedPositioned();
   }
 
   bool Box::IsFixedPositioned() const noexcept
   {
-    return _style.Position() == PositionType::Fixed;
+    return _style.Position() == css::computed::PositionType::Fixed;
   }
 
   bool Box::IsFloatingPositioned() const noexcept
@@ -261,21 +261,22 @@ namespace krys::web::layout
 
   bool Box::IsInlineBlockBox() const noexcept
   {
-    return _style.Display() == DisplayType::InlineBlock;
+    return _style.Display() == css::computed::Display::InlineBlock;
   }
 
   bool Box::IsInlineTableBox() const noexcept
   {
-    return _style.Display() == DisplayType::InlineTable;
+    return _style.Display() == css::computed::Display::InlineTable;
   }
 
   bool Box::IsBlockLevelBox() const noexcept
   {
     // Block level elements generate block level boxes.
     auto display = _style.Display();
-    return display == DisplayType::Block || display == DisplayType::ListItem || display == DisplayType::Table
-           || display == DisplayType::Flex || display == DisplayType::Grid
-           || display == DisplayType::GridLanes || display == DisplayType::FlowRoot;
+    return display == css::computed::Display::Block || display == css::computed::Display::ListItem
+           || display == css::computed::Display::Table || display == css::computed::Display::Flex
+           || display == css::computed::Display::Grid || display == css::computed::Display::GridLanes
+           || display == css::computed::Display::FlowRoot;
   }
 
   bool Box::IsBlockBox() const noexcept
@@ -288,10 +289,11 @@ namespace krys::web::layout
   {
     // Inline level elements generate inline level boxes.
     auto display = _style.Display();
-    return display == DisplayType::Inline || display == DisplayType::InlineFlex
-           || display == DisplayType::InlineGrid || display == DisplayType::InlineGridLanes
-           || display == DisplayType::Ruby || display == DisplayType::RubyBase
-           || display == DisplayType::RubyAnnotation || IsInlineBlockBox() || IsInlineTableBox();
+    return display == css::computed::Display::Inline || display == css::computed::Display::InlineFlex
+           || display == css::computed::Display::InlineGrid
+           || display == css::computed::Display::InlineGridLanes || display == css::computed::Display::Ruby
+           || display == css::computed::Display::RubyBase || display == css::computed::Display::RubyAnnotation
+           || IsInlineBlockBox() || IsInlineTableBox();
   }
 
   bool Box::IsInlineBox() const noexcept
@@ -299,8 +301,8 @@ namespace krys::web::layout
     // An inline box is one that is both inline-level and whose contents participate in its containing inline
     // formatting context. A non-replaced element with a 'display' value of 'inline' generates an inline box.
     auto display = _style.Display();
-    return (display == DisplayType::Inline || display == DisplayType::Ruby
-            || display == DisplayType::RubyBase)
+    return (display == css::computed::Display::Inline || display == css::computed::Display::Ruby
+            || display == css::computed::Display::RubyBase)
            && !IsReplacedBox();
   }
 
@@ -327,9 +329,9 @@ namespace krys::web::layout
   bool Box::IsBlockContainer() const noexcept
   {
     auto display = _style.Display();
-    return display == DisplayType::Block || display == DisplayType::FlowRoot
-           || display == DisplayType::ListItem || display == DisplayType::RubyBlock || IsInlineBlockBox()
-           || IsTableCell() || IsTableCaption(); // FIXME: And not a replaced element.
+    return display == css::computed::Display::Block || display == css::computed::Display::FlowRoot
+           || display == css::computed::Display::ListItem || display == css::computed::Display::RubyBlock
+           || IsInlineBlockBox() || IsTableCell() || IsTableCaption(); // FIXME: And not a replaced element.
   }
 
   bool Box::IsLayoutContainmentBox() const noexcept
@@ -353,12 +355,12 @@ namespace krys::web::layout
       }
       return true;
     };
-    return _style.UsedContain().Contains(style::ContainValue::Layout) && supportsLayoutContainment();
+    return _style.UsedContain().Contains(css::computed::ContainValue::Layout) && supportsLayoutContainment();
   }
 
   bool Box::IsRubyAnnotationBox() const noexcept
   {
-    return _style.Display() == DisplayType::RubyAnnotation;
+    return _style.Display() == css::computed::Display::RubyAnnotation;
   }
 
   bool Box::IsInterlinearRubyAnnotationBox() const noexcept
@@ -368,7 +370,8 @@ namespace krys::web::layout
 
   bool Box::IsInternalRubyBox() const noexcept
   {
-    return _style.Display() == DisplayType::RubyBase || _style.Display() == DisplayType::RubyAnnotation;
+    return _style.Display() == css::computed::Display::RubyBase
+           || _style.Display() == css::computed::Display::RubyAnnotation;
   }
 
   bool Box::IsSizeContainmentBox() const noexcept
@@ -392,7 +395,7 @@ namespace krys::web::layout
       }
       return true;
     };
-    return _style.UsedContain().Contains(style::ContainValue::Size) && supportsSizeContainment();
+    return _style.UsedContain().Contains(css::computed::ContainValue::Size) && supportsSizeContainment();
   }
 
   bool Box::IsInternalTableBox() const noexcept
@@ -507,8 +510,8 @@ namespace krys::web::layout
 
   bool Box::IsOverflowVisible() const noexcept
   {
-    auto isOverflowVisible =
-      _style.OverflowX() == Overflow::Visible || _style.OverflowY() == Overflow::Visible;
+    auto isOverflowVisible = _style.OverflowX() == css::computed::Overflow::Visible
+                             || _style.OverflowY() == css::computed::Overflow::Visible;
     // UAs must apply the 'overflow' property set on the root element to the viewport. When the root element
     // is an HTML "HTML" element or an XHTML "html" element, and that element has an HTML "BODY" element or an
     // XHTML "body" element as a child, user agents must instead apply the 'overflow' property from the first
@@ -546,7 +549,8 @@ namespace krys::web::layout
         return isOverflowVisible;
       }
       auto &bodyBoxStyle = bodyBox->Style();
-      return bodyBoxStyle.OverflowX() == Overflow::Visible || bodyBoxStyle.OverflowY() == Overflow::Visible;
+      return bodyBoxStyle.OverflowX() == css::computed::Overflow::Visible
+             || bodyBoxStyle.OverflowY() == css::computed::Overflow::Visible;
     }
     return isOverflowVisible;
   }
@@ -558,7 +562,7 @@ namespace krys::web::layout
       return false;
     }
 
-    if (IsTableBox() && Style().BorderCollapse() == BorderCollapse::Collapse)
+    if (IsTableBox() && Style().BorderCollapse() == css::computed::BorderCollapse::Collapse)
     {
       // When the table collapses its borders with inner table elements, there's no room for padding.
       return false;
@@ -629,13 +633,13 @@ namespace krys::web::layout
 
   const ElementBox *Box::AssociatedRubyAnnotationBox() const noexcept
   {
-    if (Style().Display() != DisplayType::RubyBase)
+    if (Style().Display() != css::computed::Display::RubyBase)
     {
       return nullptr;
     }
 
     auto *next = NextSibling();
-    if (!next || next->Style().Display() != DisplayType::RubyAnnotation)
+    if (!next || next->Style().Display() != css::computed::Display::RubyAnnotation)
     {
       return nullptr;
     }

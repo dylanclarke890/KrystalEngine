@@ -27,8 +27,8 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/IterationStatus.hpp"
-#include "Krystal.Web/Css/Types/CSSOMString.hpp"
-#include "Krystal.Web/Style/CustomProperty.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 
 namespace krys::web::style
 {

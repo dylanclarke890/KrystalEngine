@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Dom/Trees/ExtensibilityHooks.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Internals/Styleable.hpp"
 #include "Krystal.Web/Dom/Internals/IdTargetObserverRegistry.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/Dom/Nodes/Attr.hpp"
@@ -17,7 +18,6 @@
 #include "Krystal.Web/Input/PointerLock/PointerLockController.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeUpdater.hpp"
-#include "Krystal.Web/Style/Styleable.hpp"
 
 namespace krys::web::dom
 {

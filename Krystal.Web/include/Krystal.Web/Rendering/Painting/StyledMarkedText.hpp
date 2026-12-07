@@ -26,10 +26,10 @@
 #pragma once
 
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Web/Css/TextDecoration/Computed/TextShadow.hpp"
 #include "Krystal.Web/Rendering/Painting/MarkedText.hpp"
 #include "Krystal.Web/Rendering/Painting/TextDecorationPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/TextPaintStyle.hpp"
-#include "Krystal.Web/Style/Values/TextDecoration/TextShadow.hpp"
 
 namespace krys::web
 {
@@ -45,7 +45,7 @@ namespace krys::web
       Colour BackgroundColor;
       TextPaintStyle TextStyles;
       TextDecorationPainter::Styles TextDecorationStyles;
-      style::TextShadows TextShadow {css::keywords::None {}};
+      css::computed::TextShadows TextShadow {css::keywords::None {}};
       float Alpha {1};
     };
 

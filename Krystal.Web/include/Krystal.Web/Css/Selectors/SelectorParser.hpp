@@ -32,13 +32,13 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
-#include "Krystal.Web/Css/Parser/ParserEnum.hpp"
-#include "Krystal.Web/Css/Parser/TokenRange.hpp"
+#include "Krystal.Web/Css/CSSOM/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/Css/Selectors/MutableSelector.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorList.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParserContext.hpp"
-#include "Krystal.Web/Css/StyleSheets/StyleSheetContents.hpp"
-#include "Krystal.Web/Style/PseudoElementIdentifier.hpp"
+#include "Krystal.Web/Css/Syntax/ParserEnum.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 
 namespace krys::web::css
 {

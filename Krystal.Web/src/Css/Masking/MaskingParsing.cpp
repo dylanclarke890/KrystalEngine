@@ -1,0 +1,245 @@
+﻿/*
+ * Copyright (C) 2016-2023 Apple Inc. All rights reserved.
+ * Copyright (C) 2024 Samuel Weinig <sam@webkit.org>
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY APPLE INC. ``AS IS'' AND ANY
+ * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+ * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+ * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+ * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
+ * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#include "Krystal.Web/Css/Masking/MaskingParsing.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Web/Css/Backgrounds/BackgroundsParsing.hpp"
+#include "Krystal.Web/Css/Borders/BordersParsing.hpp"
+#include "Krystal.Web/Css/Borders/Specified/BorderImage.hpp"
+#include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Masking/Specified/Clip.hpp"
+#include "Krystal.Web/Css/Masking/Specified/ClipPath.hpp"
+#include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/Css/Shapes/ShapesParsing.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Values/Parsing/LengthDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Position.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Url.hpp"
+#include "Krystal.Web/Css/Values/PropertyParserResult.hpp"
+#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Specified/Position.hpp"
+
+namespace krys::web::css::parse_property
+{
+  Maybe<css::specified::Clip> ConsumeClip(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using css::specified::Clip;
+    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
+    {
+      return Clip {keywords::Auto {}};
+    }
+
+    // rect() = rect( [ <length> | auto ]#{4} | [ <length> | auto ]{4} )
+    // "<top>, <right>, <bottom>, and <left> may either have a <length> value or auto."
+    // https://drafts.csswg.org/css-masking-1/#funcdef-clip-rect
+    if (tokens.Peek().FunctionId() != ValueId::Rect)
+    {
+      return null;
+    }
+
+    auto rangeCopy = tokens;
+    TokenRange args = ConsumeFunction(rangeCopy);
+
+    auto consumeEdge = [&] -> Maybe<css::specified::ClipEdge>
+    {
+      if (ConsumeIdentRaw<ValueId::Auto>(args))
+      {
+        return css::specified::ClipEdge {keywords::Auto {}};
+      }
+      if (auto length = MetaConsumer<css::specified::Length<>>::Consume(args, state))
+      {
+        return css::specified::ClipEdge {krys::move(*length)};
+      }
+      return null;
+    };
+
+    // Support both rect(t, r, b, l) and rect(t r b l).
+    //
+    // "User agents must support separation with commas, but may also support
+    //  separation without commas (but not a combination), because a previous
+    //  revision of this specification was ambiguous in this respect"
+    auto top = consumeEdge();
+    if (!top)
+    {
+      return null;
+    }
+
+    bool needsComma = ConsumeComma(args);
+
+    auto right = consumeEdge();
+    if (!right || (needsComma && !ConsumeComma(args)))
+    {
+      return null;
+    }
+
+    auto bottom = consumeEdge();
+    if (!bottom || (needsComma && !ConsumeComma(args)))
+    {
+      return null;
+    }
+
+    auto left = consumeEdge();
+    if (!left || !args.IsAtEnd())
+    {
+      return null;
+    }
+
+    tokens = rangeCopy;
+    return Clip {css::specified::ClipRect {CommaSeparatedRectEdges<css::specified::ClipEdge> {
+      krys::move(*top), krys::move(*right), krys::move(*bottom), krys::move(*left)}}};
+  }
+
+  Maybe<css::specified::GeometryBox> ConsumeGeometryBox(TokenRange &tokens) noexcept
+  {
+    auto keyword =
+      ConsumeIdentRaw<ValueId::ContentBox, ValueId::PaddingBox, ValueId::BorderBox, ValueId::MarginBox,
+                      ValueId::FillBox, ValueId::StrokeBox, ValueId::ViewBox>(tokens);
+    if (!keyword)
+    {
+      return null;
+    }
+    switch (*keyword)
+    {
+      case ValueId::ContentBox: return css::specified::GeometryBox {keywords::ContentBox {}};
+      case ValueId::PaddingBox: return css::specified::GeometryBox {keywords::PaddingBox {}};
+      case ValueId::BorderBox:  return css::specified::GeometryBox {keywords::BorderBox {}};
+      case ValueId::MarginBox:  return css::specified::GeometryBox {keywords::MarginBox {}};
+      case ValueId::FillBox:    return css::specified::GeometryBox {keywords::FillBox {}};
+      case ValueId::StrokeBox:  return css::specified::GeometryBox {keywords::StrokeBox {}};
+      default:                  return css::specified::GeometryBox {keywords::ViewBox {}};
+    }
+  }
+
+  Maybe<css::specified::ClipPath> ConsumeClipPath(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    // <'clip-path'> = none | <clip-source> | [ <basic-shape> || <geometry-box> ]
+    // <clip-source> = <url>
+    // https://drafts.csswg.org/css-masking-1/#propdef-clip-path
+
+    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    {
+      return css::specified::ClipPath {keywords::None {}};
+    }
+
+    if (auto url = ConsumeUrl(tokens, state, {}))
+    {
+      return css::specified::ClipPath {krys::move(*url)};
+    }
+
+    Maybe<css::specified::BasicShape> shape;
+    Maybe<css::specified::GeometryBox> box;
+    while (!tokens.IsAtEnd())
+    {
+      if (!shape && (shape = ConsumeBasicShape(tokens, state, {})))
+      {
+        continue;
+      }
+      if (!box && (box = ConsumeGeometryBox(tokens)))
+      {
+        continue;
+      }
+      break;
+    }
+    if (!shape && !box)
+    {
+      return null;
+    }
+
+    // border-box is the default beside a shape.
+    if (shape && box && HoldsAlternative<keywords::BorderBox>(*box))
+    {
+      box = null;
+    }
+    return css::specified::ClipPath {
+      css::specified::ClipPath::ShapeAndBox {.Shape = krys::move(shape), .Box = krys::move(box)}};
+  }
+
+  bool ConsumeMaskShorthand(TokenRange &tokens, PropertyParserState &state,
+                            const PropertyShorthand &shorthand, PropertyParserResult &result) noexcept
+  {
+    if (!ConsumeBackgroundShorthand(tokens, state, shorthand, result))
+    {
+      return false;
+    }
+
+    for (auto longhand : MaskBorderShorthand())
+    {
+      result.AddPropertyForCurrentShorthand(state, longhand, null);
+    }
+
+    return true;
+  }
+
+  bool ConsumeMaskPositionShorthand(TokenRange &tokens, PropertyParserState &state,
+                                    const PropertyShorthand &shorthand, PropertyParserResult &result) noexcept
+  {
+    CommaSeparatedList<css::specified::PositionX> x;
+    CommaSeparatedList<css::specified::PositionY> y;
+    do
+    {
+      auto position = ConsumePositionUnresolved(tokens, state);
+      if (!position)
+      {
+        return false;
+      }
+
+      auto [positionX, positionY] = Split(krys::move(*position));
+      x.Value.push_back(krys::move(positionX));
+      y.Value.push_back(krys::move(positionY));
+    } while (ConsumeComma(tokens));
+
+    if (!tokens.IsAtEnd())
+    {
+      return false;
+    }
+
+    auto longhands = shorthand.Properties();
+    result.AddPropertyForCurrentShorthand(state, longhands[0], krys::move(x));
+    result.AddPropertyForCurrentShorthand(state, longhands[1], krys::move(y));
+
+    return true;
+  }
+
+  bool ConsumeMaskBorderShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
+                                  PropertyParserResult &result) noexcept
+  {
+    auto components = ConsumeBorderImageComponents(tokens, state);
+    if (!components)
+    {
+      return false;
+    }
+
+    AddBorderImageLonghands(state, result, *components,
+                            {PropertyId::MaskBorderSource, PropertyId::MaskBorderSlice,
+                             PropertyId::MaskBorderWidth, PropertyId::MaskBorderOutset,
+                             PropertyId::MaskBorderRepeat});
+
+    return true;
+  }
+}

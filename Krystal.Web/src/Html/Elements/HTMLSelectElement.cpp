@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
+#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Dom/Collections/LiveHTMLCollection.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
@@ -38,7 +39,6 @@
 #include "Krystal.Web/Rendering/FormControls/RenderMenuList.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
-#include "Krystal.Web/Style/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include <climits>
 
 namespace krys::web
@@ -1777,7 +1777,7 @@ namespace krys::web
   {
     if (UsesMenuList())
     {
-      if (style.UsedAppearance() == StyleAppearance::BaseSelect)
+      if (style.UsedAppearance() == css::computed::Appearance::BaseSelect)
       {
         return HTMLFormControlElement::CreateElementRenderer(krys::move(style));
       }

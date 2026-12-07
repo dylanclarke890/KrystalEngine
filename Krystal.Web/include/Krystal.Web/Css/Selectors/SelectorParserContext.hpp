@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Parser/ParserMode.hpp"
+#include "Krystal.Web/Css/Syntax/ParserMode.hpp"
 
 namespace krys::web
 {
@@ -40,7 +40,6 @@ namespace krys::web::css
   struct SelectorParserContext
   {
     ParserMode Mode {ParserMode::HTMLStandard};
-    bool thumbAndTrackPseudoElementsEnabled : 1 {false};
     bool webkitMediaTextTrackDisplayQuirkEnabled : 1 {false};
 
     SelectorParserContext() noexcept = default;

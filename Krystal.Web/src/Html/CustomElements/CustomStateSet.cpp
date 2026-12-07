@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Html/CustomElements/CustomStateSet.hpp"
+#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Style/Invalidation/PseudoClassChangeInvalidation.hpp"
 
 namespace krys::web::html
 {

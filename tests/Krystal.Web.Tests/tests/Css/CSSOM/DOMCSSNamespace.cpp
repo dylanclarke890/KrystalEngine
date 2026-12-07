@@ -1,12 +1,11 @@
 ﻿#include "Krystal.Web/Css/CSSOM/DOMCSSNamespace.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
-#include "Krystal.Web/Css/Properties/RegisteredCustomProperty.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
+#include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyRegistry.hpp"
+#include "Krystal.Web/Css/PropertiesValuesApi/RegisteredCustomProperty.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
-#include "Krystal.Web/Style/CustomPropertyRegistry.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 
 namespace krys::web::css::tests
 {
@@ -32,8 +31,7 @@ namespace krys::web::css::tests
     CHECK(escape(u8"é") == u8"é");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSS.supports(property, value)",
-                   "[CSS][CSSOM][css-conditional:dom-css-supports]")
+  TEST_CASE("CSS.supports(property, value)", "[CSS][CSSOM][css-conditional:dom-css-supports]")
   {
     auto document = CreateRef<HTMLDocument>();
     auto supports = [&](const char8_t *property, const char8_t *value)
@@ -58,8 +56,7 @@ namespace krys::web::css::tests
     CHECK_FALSE(supports(u8"--anything", u8"a ) b"));
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSS.supports(conditionText)",
-                   "[CSS][CSSOM][css-conditional:dom-css-supports-conditiontext]")
+  TEST_CASE("CSS.supports(conditionText)", "[CSS][CSSOM][css-conditional:dom-css-supports-conditiontext]")
   {
     auto document = CreateRef<HTMLDocument>();
     auto supports = [&](const char8_t *condition)
@@ -78,8 +75,7 @@ namespace krys::web::css::tests
     CHECK_FALSE(supports(u8""));
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSS.registerProperty()",
-                   "[CSS][CSSOM][css-properties-values-api:dom-css-registerproperty]")
+  TEST_CASE("CSS.registerProperty()", "[CSS][CSSOM][css-properties-values-api:dom-css-registerproperty]")
   {
     auto document = CreateRef<HTMLDocument>();
     auto &registry = document->StyleScope().GetCustomPropertyRegistry();
@@ -101,9 +97,9 @@ namespace krys::web::css::tests
       REQUIRE(registered);
       CHECK(registered->Inherits);
       REQUIRE(registered->InitialValue);
-      CHECK(ToNarrow(registered->InitialValue->PropertyValueSerialisation(
-              DefaultSerialisationContext(), RenderStyle::DefaultStyleSingleton()))
-            == "10px");
+      CHECK(
+        ToNarrow(registered->InitialValue->PropertyValueSerialisation(RenderStyle::DefaultStyleSingleton()))
+        == "10px");
 
       // The first registration wins.
       CHECK(exceptionCode({.Name = u8"--size", .Syntax = u8"<color>", .InitialValue = CSSOMString(u8"red")})

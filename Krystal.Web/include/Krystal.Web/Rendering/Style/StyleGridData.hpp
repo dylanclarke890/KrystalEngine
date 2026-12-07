@@ -27,11 +27,11 @@
 
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Web/Css/Grid/Computed/GridAutoFlow.hpp"
+#include "Krystal.Web/Css/Grid/Computed/GridTemplateAreas.hpp"
+#include "Krystal.Web/Css/Grid/Computed/GridTemplateList.hpp"
+#include "Krystal.Web/Css/Grid/Computed/GridTrackSizes.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridAutoFlow.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridTemplateAreas.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridTemplateList.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridTrackSizes.hpp"
 
 namespace krys::web
 {
@@ -49,12 +49,12 @@ namespace krys::web
 
     bool operator==(const StyleGridData &) const noexcept;
 
-    style::GridAutoFlow GridAutoFlow;
-    style::GridTrackSizes GridAutoColumns;
-    style::GridTrackSizes GridAutoRows;
-    style::GridTemplateAreas GridTemplateAreas;
-    style::GridTemplateList GridTemplateColumns;
-    style::GridTemplateList GridTemplateRows;
+    css::computed::GridAutoFlow GridAutoFlow;
+    css::computed::GridTrackSizes GridAutoColumns;
+    css::computed::GridTrackSizes GridAutoRows;
+    css::computed::GridTemplateAreas GridTemplateAreas;
+    css::computed::GridTemplateList GridTemplateColumns;
+    css::computed::GridTemplateList GridTemplateRows;
 
   private:
     StyleGridData() noexcept;

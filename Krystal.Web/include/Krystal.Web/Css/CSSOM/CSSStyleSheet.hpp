@@ -12,9 +12,9 @@
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/CSSOM/MediaList.hpp"
+#include "Krystal.Web/Css/CSSOM/MediaListOrDOMString.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheet.hpp"
-#include "Krystal.Web/Css/Queries/MediaQuery.hpp"
-#include "Krystal.Web/Css/Types/MediaListOrDOMString.hpp"
+#include "Krystal.Web/Css/MediaQueries/MediaQuery.hpp"
 
 namespace krys::web
 {
@@ -37,7 +37,6 @@ namespace krys::web::style
 namespace krys::web::css
 {
   class KeyframesRule;
-  struct SerialisationContext;
   class StyleRule;
   class StyleRuleWithNesting;
   class StyleSheetContents;
@@ -306,8 +305,8 @@ namespace krys::web
       return _isOriginClean;
     }
 
-    /// @brief The rules serialised in @p context, whether or not they can be accessed.
-    KRYS_NODISCARD CSSOMString CssText(const css::SerialisationContext &context) noexcept;
+    /// @brief The serialised rules, whether or not they can be accessed.
+    KRYS_NODISCARD CSSOMString CssText() noexcept;
 
     /// @brief Adds the style sheets this one imports, and those they import, to @p childStyleSheets.
     void GetChildStyleSheets(HashSet<RefPtr<CSSStyleSheet>> &childStyleSheets) noexcept;

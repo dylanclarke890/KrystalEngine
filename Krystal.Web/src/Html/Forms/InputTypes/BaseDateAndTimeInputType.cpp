@@ -32,6 +32,7 @@
 #include "Krystal.Web/Html/Forms/InputTypes/BaseDateAndTimeInputType.hpp"
 #include "Krystal.I18n/Locale.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
@@ -46,7 +47,6 @@
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Platform/Choosers/DateTimeChooserParameters.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Style/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include <charconv>
 #include <cmath>
 

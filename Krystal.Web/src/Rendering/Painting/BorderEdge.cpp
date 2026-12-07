@@ -25,20 +25,20 @@
 
 #include "Krystal.Web/Rendering/Painting/BorderEdge.hpp"
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 #include <cmath>
 
 namespace krys::web
 {
-  BorderEdge::BorderEdge(float edgeWidth, Colour edgeColor, BorderStyle edgeStyle, bool edgeIsTransparent,
-                         bool edgeIsPresent, float devicePixelRatio) noexcept
+  BorderEdge::BorderEdge(float edgeWidth, Colour edgeColor, css::computed::BorderStyle edgeStyle,
+                         bool edgeIsTransparent, bool edgeIsPresent, float devicePixelRatio) noexcept
       : _color(krys::move(edgeColor)), _width(edgeWidth), _devicePixelRatio(devicePixelRatio),
         _style(edgeStyle), _isTransparent(edgeIsTransparent), _isPresent(edgeIsPresent)
   {
-    if (edgeStyle == BorderStyle::Double && edgeWidth < BorderWidthInDevicePixel(3))
+    if (edgeStyle == css::computed::BorderStyle::Double && edgeWidth < BorderWidthInDevicePixel(3))
     {
-      _style = BorderStyle::Solid;
+      _style = css::computed::BorderStyle::Solid;
     }
     _flooredToDevicePixelWidth = std::floorf(edgeWidth * devicePixelRatio) / devicePixelRatio;
   }
@@ -46,9 +46,9 @@ namespace krys::web
   BorderEdges GetBorderEdges(const RenderStyle &style, float deviceScaleFactor, RectEdges<bool> closedEdges,
                              LayoutSize inflation, bool setColorsToBlack) noexcept
   {
-    auto constructBorderEdge = [&](const RenderStyle &style, style::LineWidth width, float inflation,
-                                   css::PropertyId borderColorProperty, BorderStyle borderStyle,
-                                   bool isTransparent, bool isPresent)
+    auto constructBorderEdge = [&](const RenderStyle &style, css::computed::LineWidth width, float inflation,
+                                   css::PropertyId borderColorProperty,
+                                   css::computed::BorderStyle borderStyle, bool isTransparent, bool isPresent)
     {
       auto color =
         setColorsToBlack ? Colour(Colour::black) : style.ColorResolvingCurrentColor(borderColorProperty);
@@ -72,7 +72,7 @@ namespace krys::web
                                 style.BorderLeftIsTransparent(), closedEdges.Left())};
   }
 
-  BorderEdges GetBorderEdgesForOutline(const RenderStyle &style, BorderStyle borderStyle,
+  BorderEdges GetBorderEdgesForOutline(const RenderStyle &style, css::computed::BorderStyle borderStyle,
                                        float deviceScaleFactor) noexcept
   {
     auto color = style.ColorResolvingCurrentColor(css::PropertyId::OutlineColor);
@@ -87,17 +87,17 @@ namespace krys::web
   bool BorderEdge::ObscuresBackgroundEdge(float scale) const noexcept
   {
     if (!_isPresent || _isTransparent || (_width * scale) < BorderWidthInDevicePixel(2) || !_color.IsOpaque()
-        || _style == BorderStyle::Hidden)
+        || _style == css::computed::BorderStyle::Hidden)
     {
       return false;
     }
 
-    if (_style == BorderStyle::Dotted || _style == BorderStyle::Dashed)
+    if (_style == css::computed::BorderStyle::Dotted || _style == css::computed::BorderStyle::Dashed)
     {
       return false;
     }
 
-    if (_style == BorderStyle::Double)
+    if (_style == css::computed::BorderStyle::Double)
     {
       return _width
              >= scale * BorderWidthInDevicePixel(5); // The outer band needs to be >= 2px wide at unit scale.
@@ -108,12 +108,13 @@ namespace krys::web
 
   bool BorderEdge::ObscuresBackground() const noexcept
   {
-    if (!_isPresent || _isTransparent || !_color.IsOpaque() || _style == BorderStyle::Hidden)
+    if (!_isPresent || _isTransparent || !_color.IsOpaque() || _style == css::computed::BorderStyle::Hidden)
     {
       return false;
     }
 
-    if (_style == BorderStyle::Dotted || _style == BorderStyle::Dashed || _style == BorderStyle::Double)
+    if (_style == css::computed::BorderStyle::Dotted || _style == css::computed::BorderStyle::Dashed
+        || _style == css::computed::BorderStyle::Double)
     {
       return false;
     }

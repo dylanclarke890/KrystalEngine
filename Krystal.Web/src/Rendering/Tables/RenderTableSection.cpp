@@ -25,6 +25,7 @@
  */
 
 #include "Krystal.Web/Rendering/Tables/RenderTableSection.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Html/Elements/HTMLFieldSetElement.hpp"
@@ -41,7 +42,6 @@
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCol.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 
 namespace krys::web
 {
@@ -97,7 +97,7 @@ namespace krys::web
       }
     }
 
-    KRYS_NODISCARD LayoutUnit ResolveLogicalHeightForRow(const style::PreferredSize &rowLogicalHeight,
+    KRYS_NODISCARD LayoutUnit ResolveLogicalHeightForRow(const css::computed::PreferredSize &rowLogicalHeight,
                                                          style::ZoomFactor usedZoom) noexcept
     {
       if (auto fixedRowLogicalHeight = rowLogicalHeight.TryFixed())
@@ -437,7 +437,7 @@ namespace krys::web
     for (size_t rowIndex = 0; rowIndex < totalRows; ++rowIndex)
     {
       if (_grid[rowIndex].RowRenderer
-          && _grid[rowIndex].RowRenderer->Style().Visibility() == Visibility::Collapse)
+          && _grid[rowIndex].RowRenderer->Style().Visibility() == css::computed::Visibility::Collapse)
       {
         auto delta = _rowPos[rowIndex + 1] - _rowPos[rowIndex];
         if (delta > 0_lu)
@@ -769,8 +769,8 @@ namespace krys::web
         auto rowHasVisibilityCollapse = [&](size_t row)
         {
           return (_grid[row].RowRenderer
-                  && _grid[row].RowRenderer->Style().Visibility() == Visibility::Collapse)
-                 || Style().Visibility() == Visibility::Collapse;
+                  && _grid[row].RowRenderer->Style().Visibility() == css::computed::Visibility::Collapse)
+                 || Style().Visibility() == css::computed::Visibility::Collapse;
         };
         if (!rowHasVisibilityCollapse(rowIndex))
         {
@@ -1514,7 +1514,7 @@ namespace krys::web
     }
 
     if ((phase == PaintPhase::Outline || phase == PaintPhase::SelfOutline)
-        && Style().UsedVisibility() == Visibility::Visible)
+        && Style().UsedVisibility() == css::computed::Visibility::Visible)
     {
       PaintOutline(paintInfo, LayoutRect(adjustedPaintOffset, Size()));
     }
@@ -1722,9 +1722,10 @@ namespace krys::web
 
   void RenderTableSection::PaintRowGroupBorder(const PaintInfo &paintInfo, bool antialias, LayoutRect rect,
                                                BoxSide side, css::PropertyId borderColor,
-                                               BorderStyle borderStyle, BorderStyle tableBorderStyle) noexcept
+                                               css::computed::BorderStyle borderStyle,
+                                               css::computed::BorderStyle tableBorderStyle) noexcept
   {
-    if (tableBorderStyle == BorderStyle::Hidden)
+    if (tableBorderStyle == css::computed::BorderStyle::Hidden)
     {
       return;
     }

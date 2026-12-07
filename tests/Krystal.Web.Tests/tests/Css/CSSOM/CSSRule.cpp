@@ -1,12 +1,12 @@
 ﻿#include "Krystal.Web/Css/CSSOM/CSSRule.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/CSSOMTestUtils.hpp"
+#include "Krystal.Web/Css/Animations/CSSKeyframeRule.hpp"
+#include "Krystal.Web/Css/Animations/CSSKeyframesRule.hpp"
+#include "Krystal.Web/Css/Cascade/CSSScopeRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSGroupingRule.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSKeyframeRule.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSKeyframesRule.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSScopeRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleRule.hpp"
-#include "Krystal.Web/Css/Rules/Rule.hpp"
+#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
 
 namespace krys::web::css::tests
 {

@@ -24,33 +24,32 @@
 
 #include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
 #include "Krystal.Core/Memory/PointerComparison.hpp"
-#include "Krystal.Web/Css/Values/CursorImageValue.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
+#include "Krystal.Web/Css/Images/Specified/Image.hpp"
+#include "Krystal.Web/Css/UI/Specified/Cursor.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImageSet.hpp"
 
 namespace krys::web
 {
   Ref<StyleCursorImage> StyleCursorImage::Create(const Ref<StyleImage> &image, Maybe<PointI> hotSpot,
-                                                 const style::Url &originalUrl) noexcept
+                                                 const css::computed::Url &originalUrl) noexcept
   {
     return AdoptRef(*new StyleCursorImage(image, hotSpot, originalUrl));
   }
 
   Ref<StyleCursorImage> StyleCursorImage::Create(Ref<StyleImage> &&image, Maybe<PointI> hotSpot,
-                                                 style::Url &&originalUrl) noexcept
+                                                 css::computed::Url &&originalUrl) noexcept
   {
     return AdoptRef(*new StyleCursorImage(krys::move(image), hotSpot, krys::move(originalUrl)));
   }
 
   StyleCursorImage::StyleCursorImage(const Ref<StyleImage> &image, Maybe<PointI> hotSpot,
-                                     const style::Url &originalUrl) noexcept
+                                     const css::computed::Url &originalUrl) noexcept
       : StyleMultiImage {Type::CursorImage}, _image {image}, _hotSpot {hotSpot}, _originalUrl {originalUrl}
   {
   }
 
   StyleCursorImage::StyleCursorImage(Ref<StyleImage> &&image, Maybe<PointI> hotSpot,
-                                     style::Url &&originalUrl) noexcept
+                                     css::computed::Url &&originalUrl) noexcept
       : StyleMultiImage {Type::CursorImage}, _image {krys::move(image)}, _hotSpot {hotSpot},
         _originalUrl {krys::move(originalUrl)}
   {
@@ -74,16 +73,22 @@ namespace krys::web
     return ArePointingToEqualData(_image, other._image);
   }
 
-  Ref<css::Value> StyleCursorImage::ComputedStyleValue(const RenderStyle &style) const noexcept
+  css::specified::Image StyleCursorImage::ToSpecified(const RenderStyle &style) const noexcept
   {
-    RefPtr<css::ValuePair> hotSpot;
+    return _image->ToSpecified(style);
+  }
+
+  css::specified::CursorImage
+    StyleCursorImage::ToSpecifiedCursorImage(const RenderStyle &style) const noexcept
+  {
+    Maybe<css::SpaceSeparatedPair<css::specified::Number<>>> hotSpot;
     if (_hotSpot)
     {
-      hotSpot = css::ValuePair::CreateNonCoalescing(css::PrimitiveValue::Create(_hotSpot->X()),
-                                                    css::PrimitiveValue::Create(_hotSpot->Y()));
+      hotSpot = css::SpaceSeparatedPair<css::specified::Number<>> {
+        css::specified::Number<> {static_cast<double>(_hotSpot->X())},
+        css::specified::Number<> {static_cast<double>(_hotSpot->Y())}};
     }
-    return css::CursorImageValue::Create(_image->ComputedStyleValue(style), krys::move(hotSpot),
-                                         style::ConvertToCSS(_originalUrl, style));
+    return css::specified::CursorImage {.Source = _image->ToSpecified(style), .HotSpot = krys::move(hotSpot)};
   }
 
   ImageWithScale StyleCursorImage::SelectBestFitImage(const Document &document) noexcept

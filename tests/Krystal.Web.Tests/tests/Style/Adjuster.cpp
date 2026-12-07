@@ -1,20 +1,20 @@
 ﻿#include "Krystal.Web/Style/Adjuster.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/RuleTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/Builder.hpp"
+#include "Krystal.Web/Css/Cascade/MatchResult.hpp"
+#include "Krystal.Web/Css/Internals/Change.hpp"
+#include "Krystal.Web/Css/Internals/Resolver.hpp"
+#include "Krystal.Web/Css/PointerEvents/Computed/TouchAction.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/Html/Parser/DocumentParser.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+ContainmentInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
-#include "Krystal.Web/Style/Builder/Builder.hpp"
-#include "Krystal.Web/Style/Change.hpp"
-#include "Krystal.Web/Style/Resolver.hpp"
-#include "Krystal.Web/Style/Rules/MatchResult.hpp"
-#include "Krystal.Web/Style/Values/PointerEvents/TouchAction.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 
 namespace krys::web::style::tests
@@ -23,7 +23,7 @@ namespace krys::web::style::tests
 
   namespace
   {
-    struct AdjusterFixture : css::tests::ValueFixture
+    struct AdjusterFixture
     {
       Ref<HTMLDocument> Document {ParseDocument(u8R"(<!DOCTYPE html><body><div id=parent>
         <div id=div></div><span id=span></span><img id=img><table id=table></table><ruby id=ruby></ruby>
@@ -85,27 +85,32 @@ namespace krys::web::style::tests
 
     SECTION("Blockification")
     {
-      CHECK(Adjusted(u8"display: inline; float: left", &div)->Display() == DisplayType::Block);
-      CHECK(Adjusted(u8"display: inline-flex; position: absolute", &div)->Display() == DisplayType::Flex);
-      CHECK(Adjusted(u8"display: inline-table; position: fixed", &div)->Display() == DisplayType::Table);
-      CHECK(Adjusted(u8"display: table-cell; float: right", &div)->Display() == DisplayType::Block);
-      CHECK(Adjusted(u8"display: inline", &div)->Display() == DisplayType::Inline);
+      CHECK(Adjusted(u8"display: inline; float: left", &div)->Display() == css::computed::Display::Block);
+      CHECK(Adjusted(u8"display: inline-flex; position: absolute", &div)->Display()
+            == css::computed::Display::Flex);
+      CHECK(Adjusted(u8"display: inline-table; position: fixed", &div)->Display()
+            == css::computed::Display::Table);
+      CHECK(Adjusted(u8"display: table-cell; float: right", &div)->Display()
+            == css::computed::Display::Block);
+      CHECK(Adjusted(u8"display: inline", &div)->Display() == css::computed::Display::Inline);
       // The document element is always block-level.
       CHECK(Adjusted(u8"display: inline-grid", Document->DocumentElement().get())->Display()
-            == DisplayType::Grid);
+            == css::computed::Display::Grid);
       // <legend> is blockified.
-      CHECK(Adjusted(u8"display: inline", &ById(u8"legend"))->Display() == DisplayType::Block);
+      CHECK(Adjusted(u8"display: inline", &ById(u8"legend"))->Display() == css::computed::Display::Block);
 
       // A flex or grid container blockifies its children and stops them floating.
       auto flex = Adjusted(u8"display: flex");
       auto child = Adjusted(u8"display: inline; float: left", &div, flex.get());
-      CHECK(child->Display() == DisplayType::Block);
+      CHECK(child->Display() == css::computed::Display::Block);
       CHECK(child->Floating() == Float::None);
 
       // The parent box style is the one that blockifies, not the parent style.
       auto block = Adjusted(u8"display: block");
-      CHECK(Adjusted(u8"display: inline", &div, block.get(), flex.get())->Display() == DisplayType::Block);
-      CHECK(Adjusted(u8"display: inline", &div, flex.get(), block.get())->Display() == DisplayType::Inline);
+      CHECK(Adjusted(u8"display: inline", &div, block.get(), flex.get())->Display()
+            == css::computed::Display::Block);
+      CHECK(Adjusted(u8"display: inline", &div, flex.get(), block.get())->Display()
+            == css::computed::Display::Inline);
     }
 
     SECTION("Ruby")
@@ -114,18 +119,19 @@ namespace krys::web::style::tests
       Mode = css::ParserMode::UASheet;
 
       // Only ruby elements may have ruby display types.
-      CHECK(Adjusted(u8"display: ruby", &div)->Display() == DisplayType::Inline);
-      CHECK(Adjusted(u8"display: block ruby", &div)->Display() == DisplayType::Block);
-      CHECK(Adjusted(u8"display: ruby", &ById(u8"ruby"))->Display() == DisplayType::Ruby);
-      CHECK(Adjusted(u8"display: ruby-text", &div)->Display() == DisplayType::Inline);
-      CHECK(Adjusted(u8"display: ruby-text", &ById(u8"rt"))->Display() == DisplayType::RubyAnnotation);
+      CHECK(Adjusted(u8"display: ruby", &div)->Display() == css::computed::Display::Inline);
+      CHECK(Adjusted(u8"display: block ruby", &div)->Display() == css::computed::Display::Block);
+      CHECK(Adjusted(u8"display: ruby", &ById(u8"ruby"))->Display() == css::computed::Display::Ruby);
+      CHECK(Adjusted(u8"display: ruby-text", &div)->Display() == css::computed::Display::Inline);
+      CHECK(Adjusted(u8"display: ruby-text", &ById(u8"rt"))->Display()
+            == css::computed::Display::RubyAnnotation);
 
       // Children of ruby boxes are inlinified, unless they're out of flow.
       auto ruby = Adjusted(u8"display: ruby", &ById(u8"ruby"));
-      CHECK(Adjusted(u8"display: block", &div, ruby.get())->Display() == DisplayType::InlineBlock);
-      CHECK(Adjusted(u8"display: flex", &div, ruby.get())->Display() == DisplayType::InlineFlex);
+      CHECK(Adjusted(u8"display: block", &div, ruby.get())->Display() == css::computed::Display::InlineBlock);
+      CHECK(Adjusted(u8"display: flex", &div, ruby.get())->Display() == css::computed::Display::InlineFlex);
       CHECK(Adjusted(u8"display: block; position: absolute", &div, ruby.get())->Display()
-            == DisplayType::Block);
+            == css::computed::Display::Block);
 
       // Ruby boxes are isolated.
       CHECK(ruby->UnicodeBidi() == UnicodeBidi::Isolate);
@@ -135,51 +141,54 @@ namespace krys::web::style::tests
       // Ruby text doesn't float or position.
       auto rt = Adjusted(u8"float: left; position: relative", &ById(u8"rt"));
       CHECK(rt->Floating() == Float::None);
-      CHECK(rt->Position() == PositionType::Static);
+      CHECK(rt->Position() == css::computed::PositionType::Static);
     }
 
     SECTION("display: contents")
     {
-      CHECK(Adjusted(u8"display: contents", &div)->Display() == DisplayType::Contents);
+      CHECK(Adjusted(u8"display: contents", &div)->Display() == css::computed::Display::Contents);
       // Elements that can't be unboxed don't generate boxes.
-      CHECK(Adjusted(u8"display: contents", &ById(u8"img"))->Display() == DisplayType::None);
-      CHECK(Adjusted(u8"display: contents", &ById(u8"textarea"))->Display() == DisplayType::None);
-      CHECK(Adjusted(u8"display: contents", &ById(u8"svg"))->Display() == DisplayType::None);
+      CHECK(Adjusted(u8"display: contents", &ById(u8"img"))->Display() == css::computed::Display::None);
+      CHECK(Adjusted(u8"display: contents", &ById(u8"textarea"))->Display() == css::computed::Display::None);
+      CHECK(Adjusted(u8"display: contents", &ById(u8"svg"))->Display() == css::computed::Display::None);
       // The document element is a block.
       CHECK(Adjusted(u8"display: contents", Document->DocumentElement().get())->Display()
-            == DisplayType::Block);
+            == css::computed::Display::Block);
       // Without an element, only ::before and ::after may have display: contents.
-      CHECK(Adjusted(u8"display: contents")->Display() == DisplayType::None);
+      CHECK(Adjusted(u8"display: contents")->Display() == css::computed::Display::None);
     }
 
     SECTION("Table parts")
     {
       auto row = Adjusted(u8"display: table-row; position: relative; writing-mode: vertical-rl", &div);
-      CHECK(row->Position() == PositionType::Static);
+      CHECK(row->Position() == css::computed::PositionType::Static);
       // writing-mode doesn't apply to rows.
       CHECK(row->GetWritingMode().ComputedWritingMode() == StyleWritingMode::HorizontalTb);
       CHECK(Adjusted(u8"display: table-cell; position: relative", &div)->Position()
-            == PositionType::Relative);
+            == css::computed::PositionType::Relative);
 
       // Tables reset the internal text-align values, which only the user agent's style sheets set.
       Mode = css::ParserMode::UASheet;
-      CHECK(Adjusted(u8"text-align: -internal-center", &ById(u8"table"))->TextAlign() == TextAlign::Start);
-      CHECK(Adjusted(u8"text-align: -internal-center", &div)->TextAlign() == TextAlign::WebKitCenter);
+      CHECK(Adjusted(u8"text-align: -internal-center", &ById(u8"table"))->TextAlign()
+            == css::computed::TextAlign::Start);
+      CHECK(Adjusted(u8"text-align: -internal-center", &div)->TextAlign()
+            == css::computed::TextAlign::WebKitCenter);
     }
 
     SECTION("Writing modes")
     {
       // An inline box in a different writing mode from its parent becomes an inline block.
       CHECK(Adjusted(u8"display: inline; writing-mode: vertical-lr", &div)->Display()
-            == DisplayType::InlineBlock);
-      CHECK(Adjusted(u8"display: inline", &div)->Display() == DisplayType::Inline);
+            == css::computed::Display::InlineBlock);
+      CHECK(Adjusted(u8"display: inline", &div)->Display() == css::computed::Display::Inline);
     }
 
     SECTION("Grid auto flow")
     {
-      CHECK(Adjusted(u8"display: grid", &div)->GridAutoFlow().GetDirection() == GridAutoFlow::Direction::Row);
+      CHECK(Adjusted(u8"display: grid", &div)->GridAutoFlow().GetDirection()
+            == css::computed::GridAutoFlow::Direction::Row);
       CHECK(Adjusted(u8"display: grid; grid-auto-flow: column", &div)->GridAutoFlow().GetDirection()
-            == GridAutoFlow::Direction::Column);
+            == css::computed::GridAutoFlow::Direction::Column);
     }
   }
 
@@ -191,53 +200,53 @@ namespace krys::web::style::tests
     {
       // z-index only applies to positioned boxes...
       CHECK(Adjusted(u8"z-index: 5", &div)->UsedZIndex().IsAuto());
-      CHECK(Adjusted(u8"z-index: 5; position: relative", &div)->UsedZIndex() == ZIndex {5});
+      CHECK(Adjusted(u8"z-index: 5; position: relative", &div)->UsedZIndex() == css::computed::ZIndex {5});
       // ... and flex and grid items.
       auto flex = Adjusted(u8"display: flex");
-      CHECK(Adjusted(u8"z-index: 5", &div, flex.get())->UsedZIndex() == ZIndex {5});
+      CHECK(Adjusted(u8"z-index: 5", &div, flex.get())->UsedZIndex() == css::computed::ZIndex {5});
 
       // Auto becomes 0 for stacking contexts and the document element.
-      CHECK(Adjusted(u8"opacity: 0.5", &div)->UsedZIndex() == ZIndex {0});
-      CHECK(Adjusted(u8"transform: scale(2)", &div)->UsedZIndex() == ZIndex {0});
-      CHECK(Adjusted(u8"position: fixed", &div)->UsedZIndex() == ZIndex {0});
-      CHECK(Adjusted(u8"", Document->DocumentElement().get())->UsedZIndex() == ZIndex {0});
+      CHECK(Adjusted(u8"opacity: 0.5", &div)->UsedZIndex() == css::computed::ZIndex {0});
+      CHECK(Adjusted(u8"transform: scale(2)", &div)->UsedZIndex() == css::computed::ZIndex {0});
+      CHECK(Adjusted(u8"position: fixed", &div)->UsedZIndex() == css::computed::ZIndex {0});
+      CHECK(Adjusted(u8"", Document->DocumentElement().get())->UsedZIndex() == css::computed::ZIndex {0});
       CHECK(Adjusted(u8"position: relative", &div)->UsedZIndex().IsAuto());
     }
 
     SECTION("The builder's adjustments")
     {
       // The builder already sets the used z-index that doesn't depend on the element or parent.
-      CHECK(Build(u8"opacity: 0.5")->UsedZIndex() == ZIndex {0});
-      CHECK(Build(u8"z-index: 3; position: absolute")->UsedZIndex() == ZIndex {3});
+      CHECK(Build(u8"opacity: 0.5")->UsedZIndex() == css::computed::ZIndex {0});
+      CHECK(Build(u8"z-index: 3; position: absolute")->UsedZIndex() == css::computed::ZIndex {3});
       CHECK(Build(u8"z-index: 3")->UsedZIndex().IsAuto());
     }
 
     SECTION("Overflow")
     {
       auto style = Adjusted(u8"overflow-x: hidden", &div);
-      CHECK(style->OverflowY() == Overflow::Auto);
+      CHECK(style->OverflowY() == css::computed::Overflow::Auto);
       style = Adjusted(u8"overflow-y: scroll; overflow-x: clip", &div);
-      CHECK(style->OverflowX() == Overflow::Hidden);
+      CHECK(style->OverflowX() == css::computed::Overflow::Hidden);
       style = Adjusted(u8"overflow-x: clip", &div);
-      CHECK(style->OverflowX() == Overflow::Clip);
-      CHECK(style->OverflowY() == Overflow::Visible);
+      CHECK(style->OverflowX() == css::computed::Overflow::Clip);
+      CHECK(style->OverflowY() == css::computed::Overflow::Visible);
 
       // Tables only support hidden and visible.
       style = Adjusted(u8"display: table; overflow: scroll", &div);
-      CHECK(style->OverflowX() == Overflow::Visible);
-      CHECK(style->OverflowY() == Overflow::Visible);
+      CHECK(style->OverflowX() == css::computed::Overflow::Visible);
+      CHECK(style->OverflowY() == css::computed::Overflow::Visible);
       // Conflicting values become visible.
       style = Adjusted(u8"display: table; overflow-x: hidden; overflow-y: auto", &div);
-      CHECK(style->OverflowX() == Overflow::Visible);
-      CHECK(style->OverflowY() == Overflow::Visible);
+      CHECK(style->OverflowX() == css::computed::Overflow::Visible);
+      CHECK(style->OverflowY() == css::computed::Overflow::Visible);
       style = Adjusted(u8"display: table; overflow: hidden", &div);
-      CHECK(style->OverflowX() == Overflow::Hidden);
-      CHECK(style->OverflowY() == Overflow::Hidden);
+      CHECK(style->OverflowX() == css::computed::Overflow::Hidden);
+      CHECK(style->OverflowY() == css::computed::Overflow::Hidden);
 
       // Text areas treat visible as auto.
       style = Adjusted(u8"", &ById(u8"textarea"));
-      CHECK(style->OverflowX() == Overflow::Auto);
-      CHECK(style->OverflowY() == Overflow::Auto);
+      CHECK(style->OverflowX() == css::computed::Overflow::Auto);
+      CHECK(style->OverflowY() == css::computed::Overflow::Auto);
     }
 
     SECTION("Flattening 3D transforms")
@@ -263,21 +272,22 @@ namespace krys::web::style::tests
     SECTION("Text decorations in effect")
     {
       auto parent = Adjusted(u8"text-decoration-line: underline", &div);
-      CHECK(parent->TextDecorationLineInEffect() == TextDecorationLine {TextDecorationLine::Flag::Underline});
+      CHECK(parent->TextDecorationLineInEffect()
+            == css::computed::TextDecorationLine {css::computed::TextDecorationLine::Flag::Underline});
 
       auto child = Adjusted(u8"text-decoration-line: overline", &div, parent.get());
-      CHECK(
-        child->TextDecorationLineInEffect()
-        == TextDecorationLine {{TextDecorationLine::Flag::Underline, TextDecorationLine::Flag::Overline}});
+      CHECK(child->TextDecorationLineInEffect()
+            == css::computed::TextDecorationLine {{css::computed::TextDecorationLine::Flag::Underline,
+                                                   css::computed::TextDecorationLine::Flag::Overline}});
 
       // Floats, out-of-flow boxes, inline blocks and outermost <svg> elements don't inherit them.
       CHECK(Adjusted(u8"text-decoration-line: overline; float: left", &div, parent.get())
               ->TextDecorationLineInEffect()
-            == TextDecorationLine {TextDecorationLine::Flag::Overline});
+            == css::computed::TextDecorationLine {css::computed::TextDecorationLine::Flag::Overline});
       CHECK(Adjusted(u8"display: inline-block", &div, parent.get())->TextDecorationLineInEffect().IsNone());
       CHECK(Adjusted(u8"", &ById(u8"svg"), parent.get())->TextDecorationLineInEffect().IsNone());
       CHECK(Adjusted(u8"", &ById(u8"circle"), parent.get())->TextDecorationLineInEffect()
-            == TextDecorationLine {TextDecorationLine::Flag::Underline});
+            == css::computed::TextDecorationLine {css::computed::TextDecorationLine::Flag::Underline});
     }
 
     SECTION("Touch action")
@@ -319,9 +329,9 @@ namespace krys::web::style::tests
     SECTION("Marquees")
     {
       auto style = Adjusted(u8"white-space: pre-wrap; text-align: center", &ById(u8"marquee"));
-      CHECK(style->WhiteSpaceCollapse() == WhiteSpaceCollapse::Collapse);
-      CHECK(style->TextWrapMode() == TextWrapMode::NoWrap);
-      CHECK(style->TextAlign() == TextAlign::Start);
+      CHECK(style->WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::Collapse);
+      CHECK(style->TextWrapMode() == css::computed::TextWrapMode::NoWrap);
+      CHECK(style->TextAlign() == css::computed::TextAlign::Start);
     }
 
     SECTION("hidden=until-found")
@@ -357,13 +367,14 @@ namespace krys::web::style::tests
       CHECK_FALSE(DynamicDowncast<SVGElement>(ById(u8"circle"))->IsOutermostSVGSVGElement());
 
       // Only outermost <svg> elements are positioned.
-      CHECK(Adjusted(u8"position: absolute", &svg)->Position() == PositionType::Absolute);
-      CHECK(Adjusted(u8"position: absolute", &inner)->Position() == PositionType::Static);
-      CHECK(Adjusted(u8"position: absolute", &ById(u8"circle"))->Position() == PositionType::Static);
+      CHECK(Adjusted(u8"position: absolute", &svg)->Position() == css::computed::PositionType::Absolute);
+      CHECK(Adjusted(u8"position: absolute", &inner)->Position() == css::computed::PositionType::Static);
+      CHECK(Adjusted(u8"position: absolute", &ById(u8"circle"))->Position()
+            == css::computed::PositionType::Static);
 
       // <foreignObject> isn't zoomed again, and is a block.
       auto foreignObject = Adjusted(u8"display: inline; zoom: 2", &ById(u8"foreignObject"));
-      CHECK(foreignObject->Display() == DisplayType::Block);
+      CHECK(foreignObject->Display() == css::computed::Display::Block);
       CHECK(foreignObject->UsedZoom() == 1.0f);
     }
   }
@@ -374,18 +385,18 @@ namespace krys::web::style::tests
     auto &div = ById(u8"div");
 
     auto hidden = Adjusted(u8"display: block; content-visibility: hidden", &div);
-    CHECK(hidden->UsedContentVisibility() == ContentVisibility::Hidden);
+    CHECK(hidden->UsedContentVisibility() == css::computed::ContentVisibility::Hidden);
     CHECK(IsSkippedContentRoot(*hidden, div));
     // Its descendants aren't skipped content roots themselves.
     CHECK(
       Adjusted(u8"display: block; content-visibility: hidden", &div, hidden.get())->UsedContentVisibility()
-      == ContentVisibility::Hidden);
+      == css::computed::ContentVisibility::Hidden);
 
     // Size containment, and so skipping, doesn't apply to non-atomic inline boxes...
     auto &span = ById(u8"span");
     auto inlineHidden = Adjusted(u8"display: inline; content-visibility: hidden", &span);
     CHECK_FALSE(IsSkippedContentRoot(*inlineHidden, span));
-    CHECK(inlineHidden->UsedContentVisibility() == ContentVisibility::Visible);
+    CHECK(inlineHidden->UsedContentVisibility() == css::computed::ContentVisibility::Visible);
     // ... but does to replaced ones.
     auto &img = ById(u8"img");
     CHECK(img.IsReplaced());
@@ -396,7 +407,7 @@ namespace krys::web::style::tests
 
     // No element is relevant to the user yet, so `auto` skips its contents.
     auto autoVisibility = Adjusted(u8"display: block; content-visibility: auto", &div);
-    CHECK(autoVisibility->UsedContentVisibility() == ContentVisibility::Auto);
+    CHECK(autoVisibility->UsedContentVisibility() == css::computed::ContentVisibility::Auto);
     CHECK(autoVisibility->ContainIntrinsicWidth().HasAuto());
     CHECK(autoVisibility->ContainIntrinsicHeight().HasAuto());
 
@@ -414,18 +425,18 @@ namespace krys::web::style::tests
     auto firstLetter = Build(u8"display: block; float: left");
     firstLetter->SetPseudoElementIdentifier(PseudoElementIdentifier {PseudoElementType::FirstLetter});
     Adjuster::AdjustFirstLetterStyle(*firstLetter);
-    CHECK(firstLetter->Display() == DisplayType::Block);
+    CHECK(firstLetter->Display() == css::computed::Display::Block);
     firstLetter = Build(u8"display: block");
     firstLetter->SetPseudoElementIdentifier(PseudoElementIdentifier {PseudoElementType::FirstLetter});
     Adjuster::AdjustFirstLetterStyle(*firstLetter);
-    CHECK(firstLetter->Display() == DisplayType::Inline);
+    CHECK(firstLetter->Display() == css::computed::Display::Inline);
 
     auto firstLine = Build(u8"display: block");
     Adjuster::AdjustFirstLineStyle(*firstLine);
-    CHECK(firstLine->Display() == DisplayType::Block);
+    CHECK(firstLine->Display() == css::computed::Display::Block);
     firstLine->SetPseudoElementIdentifier(PseudoElementIdentifier {PseudoElementType::FirstLine});
     Adjuster::AdjustFirstLineStyle(*firstLine);
-    CHECK(firstLine->Display() == DisplayType::Inline);
+    CHECK(firstLine->Display() == css::computed::Display::Inline);
 
     // The document element's used writing mode and direction (propagated from <body>) are restored to its
     // computed ones.

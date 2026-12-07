@@ -28,8 +28,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMathMLRow: children on a common baseline",
-                   "[Rendering][MathML][RenderMathMLRow]")
+  TEST_CASE("RenderMathMLRow: children on a common baseline", "[Rendering][MathML][RenderMathMLRow]")
   {
     utf8_string body = u8"<math><mrow id=row>";
     body += TwoSpaces;
@@ -48,8 +47,7 @@ namespace krys::web::tests
     CHECK(row.MaxPreferredLogicalWidth() == 50_lu);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMathMLRow: empty rows, margins and right-to-left",
-                   "[Rendering][MathML][RenderMathMLRow]")
+  TEST_CASE("RenderMathMLRow: empty rows, margins and right-to-left", "[Rendering][MathML][RenderMathMLRow]")
   {
     SECTION("An empty row has no size and no baseline")
     {
@@ -94,8 +92,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMathMLRow: CSS sizes",
-                   "[Rendering][MathML][RenderMathMLRow]")
+  TEST_CASE("RenderMathMLRow: CSS sizes", "[Rendering][MathML][RenderMathMLRow]")
   {
     utf8_string body = u8"<math><mrow id=row style=\"width: 80px; height: 40px\">";
     body += TwoSpaces;
@@ -115,8 +112,7 @@ namespace krys::web::tests
     CHECK(rtlSpace->Location() == LayoutPoint(30 + 30, 10));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMathMLMath: inline and display formulas",
-                   "[Rendering][MathML][RenderMathMLRow]")
+  TEST_CASE("RenderMathMLMath: inline and display formulas", "[Rendering][MathML][RenderMathMLRow]")
   {
     SECTION("Inline formulas sit on the line's baseline")
     {

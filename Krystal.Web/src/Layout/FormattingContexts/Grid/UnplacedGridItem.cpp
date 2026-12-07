@@ -29,9 +29,10 @@
 
 namespace krys::web::layout
 {
-  UnplacedGridItem::UnplacedGridItem(const ElementBox &layoutBox, style::GridPosition columnStart,
-                                     style::GridPosition columnEnd, style::GridPosition rowStart,
-                                     style::GridPosition rowEnd) noexcept
+  UnplacedGridItem::UnplacedGridItem(const ElementBox &layoutBox, css::computed::GridPosition columnStart,
+                                     css::computed::GridPosition columnEnd,
+                                     css::computed::GridPosition rowStart,
+                                     css::computed::GridPosition rowEnd) noexcept
       : _layoutBox(&layoutBox), _columnPosition(krys::move(columnStart), krys::move(columnEnd)),
         _rowPosition(krys::move(rowStart), krys::move(rowEnd))
   {

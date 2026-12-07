@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Css/CSSOM/CSSComputedStyleDeclaration.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
-#include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
+#include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Html/Window.hpp"
 
 namespace krys::web::css::tests
@@ -14,7 +14,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSComputedStyleDeclaration: getComputedStyle", "[CSS][CSSOM]")
+  TEST_CASE("CSSComputedStyleDeclaration: getComputedStyle", "[CSS][CSSOM]")
   {
     style::tests::ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       #a { color: rgb(0, 0, 255); margin: 1px 2px; --x: 3 }
@@ -72,8 +72,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSComputedStyleDeclaration: property names and order",
-                   "[CSS][CSSOM][cssom-1:dom-window-getcomputedstyle]")
+  TEST_CASE("CSSComputedStyleDeclaration: property names and order",
+            "[CSS][CSSOM][cssom-1:dom-window-getcomputedstyle]")
   {
     style::tests::ResolverFixture fixture {
       u8"<!DOCTYPE html><style>#a { color: rgb(0, 0, 255); --x: 3 }</style><div id=a></div>"};
@@ -93,8 +93,8 @@ namespace krys::web::css::tests
     CHECK(outOfOrder == 0);
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSComputedStyleDeclaration: a disconnected element has no declarations",
-                   "[CSS][CSSOM][cssom-1:dom-window-getcomputedstyle]")
+  TEST_CASE("CSSComputedStyleDeclaration: a disconnected element has no declarations",
+            "[CSS][CSSOM][cssom-1:dom-window-getcomputedstyle]")
   {
     style::tests::ResolverFixture fixture {u8"<!DOCTYPE html><div id=a style=color:red></div>"};
     auto &a = fixture.ById(u8"a");

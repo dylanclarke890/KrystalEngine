@@ -2,8 +2,8 @@
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Net/Url.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
@@ -59,7 +59,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FrameSnapshotting", "[Page][FrameSnapshotting]")
+  TEST_CASE("FrameSnapshotting", "[Page][FrameSnapshotting]")
   {
     SnapshotFixture fixture(
       u8"<div id=box style=\"width:100px;height:40px;background:red\">"
@@ -107,7 +107,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "DragImage: resizing and fading", "[Platform][DragImage]")
+  TEST_CASE("DragImage: resizing and fading", "[Platform][DragImage]")
   {
     SECTION("Scaling redraws the image at the new size")
     {
@@ -164,8 +164,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "DragImage: nodes, selections and links",
-                   "[Platform][DragImage]")
+  TEST_CASE("DragImage: nodes, selections and links", "[Platform][DragImage]")
   {
     SnapshotFixture fixture(u8"<div id=box style=\"width:100px;height:40px;background:red\"></div>"
                             u8"<p id=p>some text</p><a id=link href=\"https://example.com/\">a link</a>");

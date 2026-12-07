@@ -32,8 +32,8 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Web/Css/Shapes/Computed/BasicShape.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
-#include "Krystal.Web/Style/Values/Shapes/BasicShape.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 namespace krys::web
@@ -69,7 +69,7 @@ namespace krys::web
 
   public:
     KRYS_NODISCARD static Ref<const LayoutShape>
-      CreateShape(const style::BasicShape &basicShape, const LayoutPoint &borderBoxOffset,
+      CreateShape(const css::computed::BasicShape &basicShape, const LayoutPoint &borderBoxOffset,
                   const LayoutSize &logicalBoxSize, WritingMode writingMode, float logicalMargin) noexcept;
 
     KRYS_NODISCARD static Ref<const LayoutShape> CreateBoxShape(const LayoutRoundedRect &roundedRect,

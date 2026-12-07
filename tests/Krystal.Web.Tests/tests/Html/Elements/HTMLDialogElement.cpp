@@ -74,11 +74,10 @@ namespace krys::web::html::tests
     };
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture, "HTMLDialogElement: showing and closing",
-    "[HTML][HTMLDialogElement][html:dom-dialog-show][html:dom-dialog-close]"
-    "[html:dom-dialog-returnvalue][html:close-the-dialog][html:queue-a-dialog-toggle-event-task]"
-    "[html:is-modal][html:dialog-setup-steps][html:dialog-cleanup-steps]")
+  TEST_CASE("HTMLDialogElement: showing and closing",
+            "[HTML][HTMLDialogElement][html:dom-dialog-show][html:dom-dialog-close]"
+            "[html:dom-dialog-returnvalue][html:close-the-dialog][html:queue-a-dialog-toggle-event-task]"
+            "[html:is-modal][html:dialog-setup-steps][html:dialog-cleanup-steps]")
   {
     NavigationFixture fixture(u8"<dialog id=d><form method=dialog><button id=ok value=yes>OK</button>"
                               u8"<button id=plain>X</button></form></dialog>");
@@ -155,9 +154,9 @@ namespace krys::web::html::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLDialogElement: modal dialogs",
-                   "[HTML][HTMLDialogElement][html:dom-dialog-showmodal][html:show-a-modal-dialog]"
-                   "[html:the-dialog-element][html:dialog-focusing-steps]")
+  TEST_CASE("HTMLDialogElement: modal dialogs",
+            "[HTML][HTMLDialogElement][html:dom-dialog-showmodal][html:show-a-modal-dialog]"
+            "[html:the-dialog-element][html:dialog-focusing-steps]")
   {
     NavigationFixture fixture(u8"<button id=before>B</button><dialog id=d><p>Hi<input id=field></dialog>");
     auto &document = *fixture.Document;
@@ -224,8 +223,8 @@ namespace krys::web::html::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLDialogElement: the dialog focusing steps",
-                   "[HTML][HTMLDialogElement][html:dialog-focusing-steps]")
+  TEST_CASE("HTMLDialogElement: the dialog focusing steps",
+            "[HTML][HTMLDialogElement][html:dialog-focusing-steps]")
   {
     NavigationFixture fixture(u8"<button id=before>B</button>"
                               u8"<dialog id=delegate><input id=first><input id=auto autofocus></dialog>"
@@ -261,8 +260,8 @@ namespace krys::web::html::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLDialogElement: closing a closed dialog",
-                   "[HTML][HTMLDialogElement][html:close-the-dialog][html:dialog-request-close]")
+  TEST_CASE("HTMLDialogElement: closing a closed dialog",
+            "[HTML][HTMLDialogElement][html:close-the-dialog][html:dialog-request-close]")
   {
     NavigationFixture fixture(u8"<dialog id=d></dialog>");
     auto &dialog = fixture.Get<HTMLDialogElement>(u8"d");
@@ -274,8 +273,7 @@ namespace krys::web::html::tests
     CHECK(log.Take().empty());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLDialogElement: the close event",
-                   "[HTML][HTMLDialogElement][html:close-the-dialog]")
+  TEST_CASE("HTMLDialogElement: the close event", "[HTML][HTMLDialogElement][html:close-the-dialog]")
   {
     NavigationFixture fixture(u8"<div id=parent><dialog id=d open></dialog></div>");
     auto &dialog = fixture.Get<HTMLDialogElement>(u8"d");
@@ -291,8 +289,8 @@ namespace krys::web::html::tests
     CHECK_FALSE(bubbled);
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture, "HTMLDialogElement: close requests",
+  TEST_CASE(
+    "HTMLDialogElement: close requests",
     "[HTML][HTMLDialogElement][html:dom-dialog-requestclose][html:dialog-request-close]"
     "[html:dom-dialog-closedby][html:computed-closed-by-state][html:set-the-dialog-close-watcher]"
     "[html:run-light-dismiss-activities][html:light-dismiss-open-dialogs][html:nearest-clicked-dialog]")

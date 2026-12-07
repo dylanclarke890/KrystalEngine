@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Types/CSSOMString.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleInvalidImage.hpp"
 

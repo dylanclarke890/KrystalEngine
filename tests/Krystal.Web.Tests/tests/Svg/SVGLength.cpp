@@ -6,7 +6,7 @@
 
 namespace krys::web::svg::tests
 {
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGLength: unit types and values", "[SVG][SVGLength]")
+  TEST_CASE("SVGLength: unit types and values", "[SVG][SVGLength]")
   {
     auto length = SVGLength::Create();
     CHECK(length->UnitType() == SVGLength::SVG_LENGTHTYPE_NUMBER);
@@ -49,7 +49,7 @@ namespace krys::web::svg::tests
     CHECK(clone->ValueAsString() == u8"9pt");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGLength: owners and read-only lengths", "[SVG][SVGLength]")
+  TEST_CASE("SVGLength: owners and read-only lengths", "[SVG][SVGLength]")
   {
     RecordingPropertyOwner owner;
     auto length =

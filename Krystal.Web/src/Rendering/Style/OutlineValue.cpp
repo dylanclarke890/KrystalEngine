@@ -24,13 +24,14 @@
  */
 
 #include "Krystal.Web/Rendering/Style/OutlineValue.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 
 namespace krys::web
 {
   bool OutlineValue::NonZero() const noexcept
   {
-    return OutlineWidth && static_cast<web::OutlineStyle>(OutlineStyle) != web::OutlineStyle::None;
+    return OutlineWidth
+           && static_cast<css::computed::OutlineStyle>(OutlineStyle) != css::computed::OutlineStyle::None;
   }
 
   bool OutlineValue::IsTransparent() const noexcept

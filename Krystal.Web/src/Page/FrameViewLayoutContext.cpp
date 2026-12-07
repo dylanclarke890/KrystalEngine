@@ -27,6 +27,7 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
@@ -36,7 +37,6 @@
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderLayoutState.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -606,12 +606,12 @@ namespace krys::web
     }
 
     auto contentVisibility = renderBox.Style().ContentVisibility();
-    if (contentVisibility == ContentVisibility::Hidden && IsVisiblityHiddenIgnored())
+    if (contentVisibility == css::computed::ContentVisibility::Hidden && IsVisiblityHiddenIgnored())
     {
       return false;
     }
 
-    if (contentVisibility == ContentVisibility::Auto && IsVisiblityAutoIgnored())
+    if (contentVisibility == css::computed::ContentVisibility::Auto && IsVisiblityAutoIgnored())
     {
       return false;
     }

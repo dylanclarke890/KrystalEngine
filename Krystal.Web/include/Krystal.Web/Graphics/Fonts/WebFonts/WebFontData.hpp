@@ -56,7 +56,7 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Text/FreeTypeFace.hpp"
-#include "Krystal.Web/Css/Types/CSSOMString.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 
 namespace krys
 {

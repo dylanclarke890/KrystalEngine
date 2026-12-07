@@ -2,6 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Loader/NavigationTestUtils.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleDeclaration.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Dom/Collections/HTMLCollection.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
@@ -22,7 +23,6 @@
 #include "Krystal.Web/Platform/Events/PlatformKeyboardEvent.hpp"
 #include "Krystal.Web/Platform/Events/PlatformMouseEvent.hpp"
 #include "Krystal.Web/SelectionApi/Selection.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 
 namespace krys::web::tests

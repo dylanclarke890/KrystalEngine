@@ -85,8 +85,8 @@ namespace krys::web::html::tests
     };
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLMapElement: an image's map and a map's image",
-                   "[HTML][ImageMaps][html:dom-map-areas][html:attr-map-name][html:attr-hyperlink-usemap]")
+  TEST_CASE("HTMLMapElement: an image's map and a map's image",
+            "[HTML][ImageMaps][html:dom-map-areas][html:attr-map-name][html:attr-hyperlink-usemap]")
   {
     MapFixture fixture {u8"<!DOCTYPE html><img id=image usemap=#second><img id=other usemap=second>"
                         u8"<map id=first name=first><area id=area></map><map id=second></map>"
@@ -118,9 +118,8 @@ namespace krys::web::html::tests
     CHECK(areas->Length() == 2);
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture, "HTMLMapElement: hit testing the areas' shapes",
-    "[HTML][ImageMaps][html:image-map-processing-model][html:attr-area-shape][html:attr-area-coords]")
+  TEST_CASE("HTMLMapElement: hit testing the areas' shapes",
+            "[HTML][ImageMaps][html:image-map-processing-model][html:attr-area-shape][html:attr-area-coords]")
   {
     MapFixture fixture;
     auto &image = fixture.Image();
@@ -188,7 +187,7 @@ namespace krys::web::html::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLAreaElement: clicks and the cursor", "[HTML][ImageMaps]")
+  TEST_CASE("HTMLAreaElement: clicks and the cursor", "[HTML][ImageMaps]")
   {
     MapFixture fixture;
     List<Element *> clicked;
@@ -206,7 +205,7 @@ namespace krys::web::html::tests
     CHECK(fixture.Frame->GetEventHandler().CurrentMouseCursor().GetType() != Cursor::Type::Hand);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLAreaElement: focus", "[HTML][ImageMaps][Focus]")
+  TEST_CASE("HTMLAreaElement: focus", "[HTML][ImageMaps][Focus]")
   {
     MapFixture fixture {utf8_string(MapMarkup) + u8"<area id=loose href=#loose><button id=after></button>"};
     auto &document = *fixture.Document;
@@ -256,8 +255,7 @@ namespace krys::web::html::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLAreaElement: the focus ring",
-                   "[HTML][ImageMaps][Rendering]")
+  TEST_CASE("HTMLAreaElement: the focus ring", "[HTML][ImageMaps][Rendering]")
   {
     MapFixture fixture {utf8_string(MapMarkup)
                         + u8"<style>area:focus-visible{outline:auto 3px #ff0000}</style>"};

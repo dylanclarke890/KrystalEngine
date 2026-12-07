@@ -5,17 +5,16 @@
 #include "Krystal.Web/Css/CSSOM/CSSRuleList.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
-#include "Krystal.Web/Css/Parser/Parser.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
-#include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Properties/StyleProperties.hpp"
-#include "Krystal.Web/Css/Rules/Rule.hpp"
+#include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/StyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
+#include "Krystal.Web/Css/Internals/Rules/RuleData.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParser.hpp"
-#include "Krystal.Web/Css/StyleSheets/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/Syntax/Parser.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/TypedOM/DeclaredStylePropertyMap.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
-#include "Krystal.Web/Style/Rules/RuleData.hpp"
 
 namespace krys::web
 {
@@ -225,11 +224,6 @@ namespace krys::web
 
   CSSOMString CSSStyleRule::CssText() const noexcept
   {
-    return CssText(css::DefaultSerialisationContext());
-  }
-
-  CSSOMString CSSStyleRule::CssText(const css::SerialisationContext &context) const noexcept
-  {
     // 1. Let s initially be the result of performing serialize a group of selectors on the rule's associated
     //    selectors, followed by the string " {", i.e., a single SPACE (U+0020), followed by LEFT CURLY
     //    BRACKET (U+007B).
@@ -238,7 +232,7 @@ namespace krys::web
 
     // 2. Let decls be the result of performing serialize a CSS declaration block on the rule's associated
     //    declarations, or null if there are no such declarations.
-    auto declarations = _rule->Properties().AsText(context);
+    auto declarations = _rule->Properties().AsText();
 
     // 3. Let rules be the result of performing serialize a CSS rule on each rule in the rule's cssRules list,
     //    or null if there are no such rules.
@@ -274,7 +268,7 @@ namespace krys::web
     appendRule(declarations);
     for (uint32 index = 0; index < Length(); ++index)
     {
-      appendRule(Item(index)->CssText(context));
+      appendRule(Item(index)->CssText());
     }
 
     // 6c. Append a newline followed by RIGHT CURLY BRACKET (U+007D) to s.

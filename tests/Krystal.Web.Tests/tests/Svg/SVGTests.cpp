@@ -1,14 +1,14 @@
 ﻿#include "Krystal.Web/Svg/SVGTests.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.I18n/Locale.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Svg/TestSVGElement.hpp"
 
 namespace krys::web::svg::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGTests: conditional processing", "[SVG][SVGTests]")
+  TEST_CASE("SVGTests: conditional processing", "[SVG][SVGTests]")
   {
     auto document = ResolverFixture::Parse(u8"<svg id=root></svg>");
     auto element = CreateTestSVGElement(*document);

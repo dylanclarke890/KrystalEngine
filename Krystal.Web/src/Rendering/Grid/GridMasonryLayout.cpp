@@ -24,12 +24,12 @@
  */
 
 #include "Krystal.Web/Rendering/Grid/GridMasonryLayout.hpp"
+#include "Krystal.Web/Css/Grid/GridPositionsResolver.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Rendering/Grid/GridLayoutFunctions.hpp"
 #include "Krystal.Web/Rendering/Grid/GridTrackSizingAlgorithm.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridPositionsResolver.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 
 namespace krys::web
 {
@@ -114,11 +114,13 @@ namespace krys::web
     switch (layoutPhase)
     {
       case MasonryLayoutPhase::MinContentPhase:
-        return gridItem.ComputeIntrinsicLogicalWidthUsing(style::PreferredSize {css::keywords::MinContent {}},
-                                                          0_lu, gridItem.BorderAndPaddingLogicalWidth());
+        return gridItem.ComputeIntrinsicLogicalWidthUsing(
+          css::computed::PreferredSize {css::keywords::MinContent {}}, 0_lu,
+          gridItem.BorderAndPaddingLogicalWidth());
       case MasonryLayoutPhase::MaxContentPhase:
-        return gridItem.ComputeIntrinsicLogicalWidthUsing(style::PreferredSize {css::keywords::MaxContent {}},
-                                                          0_lu, gridItem.BorderAndPaddingLogicalWidth());
+        return gridItem.ComputeIntrinsicLogicalWidthUsing(
+          css::computed::PreferredSize {css::keywords::MaxContent {}}, 0_lu,
+          gridItem.BorderAndPaddingLogicalWidth());
       case MasonryLayoutPhase::LayoutPhase: krys_debug_assert(false); return {};
     }
 
@@ -298,11 +300,11 @@ namespace krys::web
         // Normal resolves to 1em
         return LayoutUnit {_renderGrid.Style().ComputedFontSize()};
       },
-      [&](const style::ItemTolerance::Fixed &fixed) -> LayoutUnit
+      [&](const css::computed::ItemTolerance::Fixed &fixed) -> LayoutUnit
       { return LayoutUnit {fixed.ResolveZoom(_renderGrid.Style().UsedZoomForLength())}; },
-      [&](const style::ItemTolerance::Percentage &percentage) -> LayoutUnit
+      [&](const css::computed::ItemTolerance::Percentage &percentage) -> LayoutUnit
       { return style::Evaluate<LayoutUnit>(percentage, contentBoxSize); },
-      [&](const style::ItemTolerance::Calc &calc) -> LayoutUnit
+      [&](const css::computed::ItemTolerance::Calc &calc) -> LayoutUnit
       { return style::Evaluate<LayoutUnit>(calc, contentBoxSize, _renderGrid.Style().UsedZoomForLength()); },
       [](const css::keywords::Infinite &) -> LayoutUnit
       {

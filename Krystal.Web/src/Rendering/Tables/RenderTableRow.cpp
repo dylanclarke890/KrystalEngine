@@ -113,7 +113,7 @@ namespace krys::web
 
   void RenderTableRow::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
   {
-    krys_debug_assert(Style().Display() == DisplayType::TableRow);
+    krys_debug_assert(Style().Display() == css::computed::Display::TableRow);
 
     RenderBox::StyleDidChange(diff, oldStyle);
     PropagateStyleToAnonymousChildren(StylePropagationType::AllChildren);
@@ -258,7 +258,7 @@ namespace krys::web
   {
     PaintPhase paintPhase = paintInfo.Phase;
     if ((paintPhase == PaintPhase::Outline || paintPhase == PaintPhase::SelfOutline)
-        && Style().UsedVisibility() == Visibility::Visible)
+        && Style().UsedVisibility() == css::computed::Visibility::Visible)
     {
       auto adjustedPaintOffset = paintOffset + Location();
       PaintOutline(paintInfo, LayoutRect(adjustedPaintOffset, Size()));

@@ -26,6 +26,9 @@
 #include "Krystal.Web/Rendering/RenderBoxModelObject.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
+#include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/Internals/Styleable.hpp"
+#include "Krystal.Web/Css/Values/Computed/Calc/TreeEvaluation.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
 #include "Krystal.Web/Graphics/Images/ImageObserver.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformState.hpp"
@@ -49,9 +52,6 @@
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
-#include "Krystal.Web/Style/AnchorPositionEvaluator.hpp"
-#include "Krystal.Web/Style/Calc/TreeEvaluation.hpp"
-#include "Krystal.Web/Style/Styleable.hpp"
 
 namespace krys::web
 {
@@ -567,19 +567,19 @@ namespace krys::web
   }
 
   RenderBlock *RenderBoxModelObject::ContainingBlockForAutoHeightDetection(
-    const style::PreferredSize &logicalHeight) const noexcept
+    const css::computed::PreferredSize &logicalHeight) const noexcept
   {
     return ContainingBlockForAutoHeightDetectionGeneric(logicalHeight);
   }
 
   RenderBlock *RenderBoxModelObject::ContainingBlockForAutoHeightDetection(
-    const style::MinimumSize &logicalHeight) const noexcept
+    const css::computed::MinimumSize &logicalHeight) const noexcept
   {
     return ContainingBlockForAutoHeightDetectionGeneric(logicalHeight);
   }
 
   RenderBlock *RenderBoxModelObject::ContainingBlockForAutoHeightDetection(
-    const style::MaximumSize &logicalHeight) const noexcept
+    const css::computed::MaximumSize &logicalHeight) const noexcept
   {
     return ContainingBlockForAutoHeightDetectionGeneric(logicalHeight);
   }
@@ -1109,7 +1109,8 @@ namespace krys::web
       // We are a new containing block for all out-of-flow boxes. Find first ancestor that has our fixed
       // positioned boxes and remove them. They will be inserted into our positioned objects list during their
       // static position layout.
-      if (auto *containingBlock = RenderObject::ContainingBlockForPositionType(PositionType::Fixed, *this))
+      if (auto *containingBlock =
+            RenderObject::ContainingBlockForPositionType(css::computed::PositionType::Fixed, *this))
       {
         containingBlock->RemoveOutOfFlowBoxes(&delegateBlock,
                                               RenderBlock::ContainingBlockState::NewContainingBlock);
@@ -1121,7 +1122,8 @@ namespace krys::web
       // We are a new containing block for absolute positioning.
       // Remove our absolutely positioned descendants from their current containing block.
       // They will be inserted into our positioned objects list during layout.
-      if (auto *containingBlock = RenderObject::ContainingBlockForPositionType(PositionType::Absolute, *this))
+      if (auto *containingBlock =
+            RenderObject::ContainingBlockForPositionType(css::computed::PositionType::Absolute, *this))
       {
         containingBlock->RemoveOutOfFlowBoxes(&delegateBlock,
                                               RenderBlock::ContainingBlockState::NewContainingBlock);

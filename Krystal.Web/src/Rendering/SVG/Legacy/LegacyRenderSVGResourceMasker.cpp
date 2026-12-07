@@ -93,9 +93,10 @@ namespace krys::web
     {
       // The content is drawn in sRGB; with `color-interpolation: linearRGB`, a luminance mask's luminance
       // is of its colours in linear light.
-      const auto &drawColorSpace = Style().ColorInterpolation() == ColorInterpolation::LinearRGB
-                                     ? DestinationColourSpace::LinearSRGB
-                                     : DestinationColourSpace::SRGB;
+      const auto &drawColorSpace =
+        Style().ColorInterpolation() == css::computed::ColorInterpolation::LinearRGB
+          ? DestinationColourSpace::LinearSRGB
+          : DestinationColourSpace::SRGB;
       maskerData->MaskImage = context->CreateScaledImageBuffer(decoratedBounds, scale);
       if (!maskerData->MaskImage)
       {
@@ -132,7 +133,7 @@ namespace krys::web
     }
 
     // Create the luminance mask.
-    if (Style().MaskType() == MaskType::Luminance)
+    if (Style().MaskType() == css::computed::MaskType::Luminance)
     {
       maskImage->ConvertToLuminanceMask(colorSpace);
     }
@@ -172,7 +173,8 @@ namespace krys::web
         return false;
       }
       const auto &style = renderer->Style();
-      if (style.Display() == DisplayType::None || style.UsedVisibility() != Visibility::Visible)
+      if (style.Display() == css::computed::Display::None
+          || style.UsedVisibility() != css::computed::Visibility::Visible)
       {
         continue;
       }
@@ -215,7 +217,8 @@ namespace krys::web
         continue;
       }
       const auto &style = renderer->Style();
-      if (style.Display() == DisplayType::None || style.UsedVisibility() != Visibility::Visible)
+      if (style.Display() == css::computed::Display::None
+          || style.UsedVisibility() != css::computed::Visibility::Visible)
       {
         continue;
       }

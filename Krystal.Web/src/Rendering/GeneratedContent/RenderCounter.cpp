@@ -26,8 +26,9 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Counter/CounterStyle.hpp"
-#include "Krystal.Web/Css/Counter/CounterStyleRegistry.hpp"
+#include "Krystal.Web/Css/CounterStyles/CounterStyle.hpp"
+#include "Krystal.Web/Css/CounterStyles/CounterStyleRegistry.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
@@ -36,7 +37,6 @@
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 
 namespace krys::web
 {
@@ -84,7 +84,7 @@ namespace krys::web
       {
         if (auto *style = ancestor->ExistingComputedStyle())
         {
-          if (style->UsedContain().Contains(style::ContainValue::Style))
+          if (style->UsedContain().Contains(css::computed::ContainValue::Style))
           {
             break;
           }
@@ -172,7 +172,7 @@ namespace krys::web
         parent = PreviousSiblingOrParentElement(*parent);
       }
       if (parent && parent->Renderer()
-          && parent->Renderer()->Style().UsedContain().Contains(style::ContainValue::Style))
+          && parent->Renderer()->Style().UsedContain().Contains(css::computed::ContainValue::Style))
       {
         return nullptr;
       }
@@ -608,7 +608,7 @@ namespace krys::web
     }
   }
 
-  RenderCounter::RenderCounter(Document &document, style::Content::Counter counter) noexcept
+  RenderCounter::RenderCounter(Document &document, css::computed::Content::Counter counter) noexcept
       : RenderText(Type::Counter, document, u8""), _counter(krys::move(counter))
   {
     krys_debug_assert(IsRenderCounter());

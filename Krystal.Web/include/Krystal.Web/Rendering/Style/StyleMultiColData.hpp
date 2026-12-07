@@ -26,11 +26,11 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefCounted.hpp"
+#include "Krystal.Web/Css/Borders/Computed/LineWidth.hpp"
+#include "Krystal.Web/Css/Multicol/Computed/ColumnCount.hpp"
+#include "Krystal.Web/Css/Multicol/Computed/ColumnWidth.hpp"
 #include "Krystal.Web/Rendering/Style/BorderValue.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Backgrounds/LineWidth.hpp"
-#include "Krystal.Web/Style/Values/Multicol/ColumnCount.hpp"
-#include "Krystal.Web/Style/Values/Multicol/ColumnWidth.hpp"
 
 namespace krys::web
 {
@@ -47,10 +47,10 @@ namespace krys::web
 
     bool operator==(const StyleMultiColData &) const noexcept;
 
-    KRYS_NODISCARD style::LineWidth ColumnRuleWidth() const noexcept;
+    KRYS_NODISCARD css::computed::LineWidth ColumnRuleWidth() const noexcept;
 
-    style::ColumnWidth ColumnWidth {css::keywords::Auto {}};
-    style::ColumnCount ColumnCount {css::keywords::Auto {}};
+    css::computed::ColumnWidth ColumnWidth {css::keywords::Auto {}};
+    css::computed::ColumnCount ColumnCount {css::keywords::Auto {}};
     BorderValue ColumnRule;
 
     unsigned ColumnFill : 1;

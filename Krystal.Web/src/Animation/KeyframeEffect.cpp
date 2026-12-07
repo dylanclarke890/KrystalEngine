@@ -31,20 +31,35 @@
 #include "Krystal.Web/Animation/Timelines/ViewTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
+#include "Krystal.Web/Css/Animations/AnimationsParsing.hpp"
+#include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleProperties.hpp"
-#include "Krystal.Web/Css/Parser/KeywordLookup.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Animations.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Easing.hpp"
-#include "Krystal.Web/Css/Properties/ImmutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Properties/Property.hpp"
+#include "Krystal.Web/Css/CSSOM/Extractor/Extractor.hpp"
+#include "Krystal.Web/Css/CSSOM/ImmutableStyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Easing/Computed/EasingFunction.hpp"
+#include "Krystal.Web/Css/Easing/EasingParsing.hpp"
+#include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
+#include "Krystal.Web/Css/Fonts/Computed/FontWeight.hpp"
+#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Internals/PendingResources.hpp"
+#include "Krystal.Web/Css/Internals/Resolver.hpp"
+#include "Krystal.Web/Css/Internals/Rules/KeyframeRule.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
+#include "Krystal.Web/Css/Internals/Styleable.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
-#include "Krystal.Web/Css/Properties/PropertyShorthand.hpp"
-#include "Krystal.Web/Css/Rules/KeyframeRule.hpp"
+#include "Krystal.Web/Css/Pseudo/PropertyAllowlist.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementRequest.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRangeName.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/Rotate.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/Transform.hpp"
+#include "Krystal.Web/Css/Transforms/TransformResolver.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/Interpolation.hpp"
+#include "Krystal.Web/Css/WillChange/Computed/WillChange.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Nodes/StyledElement.hpp"
@@ -58,23 +73,6 @@
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
-#include "Krystal.Web/Style/Extractor/Extractor.hpp"
-#include "Krystal.Web/Style/Interpolation/Interpolation.hpp"
-#include "Krystal.Web/Style/PendingResources.hpp"
-#include "Krystal.Web/Style/PseudoElementRequest.hpp"
-#include "Krystal.Web/Style/Resolver.hpp"
-#include "Krystal.Web/Style/Rules/PropertyAllowlist.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
-#include "Krystal.Web/Style/Styleable.hpp"
-#include "Krystal.Web/Style/TransformResolver.hpp"
-#include "Krystal.Web/Style/Values/Animations/SingleAnimationRange.hpp"
-#include "Krystal.Web/Style/Values/Animations/SingleAnimationRangeName.hpp"
-#include "Krystal.Web/Style/Values/Easing/EasingFunction.hpp"
-#include "Krystal.Web/Style/Values/FilterEffects/Filter.hpp"
-#include "Krystal.Web/Style/Values/Fonts/FontWeight.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Rotate.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Transform.hpp"
-#include "Krystal.Web/Style/Values/WillChange/WillChange.hpp"
 #include <algorithm>
 #include <charconv>
 #include <cmath>
@@ -154,7 +152,7 @@ namespace krys::web
     KRYS_NODISCARD bool IsTimelineRangeOffsetValid(const TimelineRangeOffset &timelineRangeOffset) noexcept
     {
       if (style::ConvertRangeStringToSingleTimelineRangeName(timelineRangeOffset.RangeName)
-          == style::SingleAnimationRangeName::Normal)
+          == css::computed::SingleAnimationRangeName::Normal)
       {
         return false;
       }
@@ -194,7 +192,7 @@ namespace krys::web
 
       auto [rangeValueId, value] = offsets[0];
       auto rangeName = style::ConvertValueIdToSingleAnimationRangeName(rangeValueId);
-      if (rangeName == style::SingleAnimationRangeName::Normal)
+      if (rangeName == css::computed::SingleAnimationRangeName::Normal)
       {
         return Variant<double, TimelineRangeOffset> {value};
       }
@@ -243,12 +241,12 @@ namespace krys::web
     /// @brief The offset of @p offset in the range @p rangeName, or null without a view timeline (whose
     /// ranges they are).
     /// @see https://drafts.csswg.org/scroll-animations-1/#named-range-keyframes
-    KRYS_NODISCARD Maybe<double> ComputedOffset(style::SingleAnimationRangeName rangeName, double offset,
-                                                const ViewTimeline *viewTimeline,
+    KRYS_NODISCARD Maybe<double> ComputedOffset(css::computed::SingleAnimationRangeName rangeName,
+                                                double offset, const ViewTimeline *viewTimeline,
                                                 WebAnimation *animation) noexcept
     {
-      if (rangeName == style::SingleAnimationRangeName::Normal
-          || rangeName == style::SingleAnimationRangeName::Omitted)
+      if (rangeName == css::computed::SingleAnimationRangeName::Normal
+          || rangeName == css::computed::SingleAnimationRangeName::Omitted)
       {
         return offset;
       }
@@ -1080,9 +1078,9 @@ namespace krys::web
           {
             continue;
           }
-          if (auto cssValue = parsedKeyframe.Style->GetPropertyCSSValue(cssPropertyId))
+          if (auto property = parsedKeyframe.Style->GetProperty(cssPropertyId))
           {
-            stringValue = cssValue->CssText(css::DefaultSerialisationContext());
+            stringValue = property->CssText();
           }
         }
         computedKeyframe.Easing = style::CssText(*TimingFunctionForKeyframeAtIndex(i));
@@ -1154,10 +1152,10 @@ namespace krys::web
       auto timingFunctionForStyleRuleKeyframe =
         [&](const Ref<css::KeyframeRule> &styleRuleKeyframe) -> krys::TimingFunction
       {
-        if (auto timingFunctionCSSValue =
-              styleRuleKeyframe->Properties().GetPropertyCSSValue(css::PropertyId::AnimationTimingFunction))
+        if (auto timingFunctionProperty =
+              styleRuleKeyframe->Properties().GetProperty(css::PropertyId::AnimationTimingFunction))
         {
-          if (auto styleRuleTimingFunction = style::CreateTimingFunctionDeprecated(*timingFunctionCSSValue))
+          if (auto styleRuleTimingFunction = style::CreateTimingFunctionDeprecated(*timingFunctionProperty))
           {
             return krys::move(*styleRuleTimingFunction);
           }
@@ -1256,9 +1254,9 @@ namespace krys::web
         DOMString styleString;
         if (keyframeRule)
         {
-          if (auto cssValue = keyframeRule->Properties().GetPropertyCSSValue(cssPropertyId))
+          if (auto property = keyframeRule->Properties().GetProperty(cssPropertyId))
           {
-            if (!cssValue->HasVariableReferences())
+            if (!property->HasVariableReferences())
             {
               styleString = keyframeRule->Properties().GetPropertyValue(cssPropertyId);
             }
@@ -1266,9 +1264,9 @@ namespace krys::web
         }
         if (styleString.empty())
         {
-          if (auto cssValue = styleProperties->GetPropertyCSSValue(cssPropertyId))
+          if (auto property = styleProperties->GetProperty(cssPropertyId))
           {
-            if (!cssValue->HasVariableReferences())
+            if (!property->HasVariableReferences())
             {
               styleString = styleProperties->GetPropertyValue(cssPropertyId);
             }
@@ -1277,8 +1275,7 @@ namespace krys::web
         if (styleString.empty())
         {
           styleString = computedStyleExtractor.PropertyValueSerialisationInStyle(
-            style, cssPropertyId, css::DefaultSerialisationContext(), css::ValuePool::MainThreadPool(),
-            nullptr, style::ExtractorState::PropertyValueType::Computed);
+            style, cssPropertyId, nullptr, style::ExtractorState::PropertyValueType::Computed);
         }
         computedKeyframe.StyleStrings.insert_or_assign(cssPropertyId, styleString);
       };
@@ -1288,9 +1285,9 @@ namespace krys::web
         DOMString styleString;
         if (keyframeRule)
         {
-          if (auto cssValue = keyframeRule->Properties().GetCustomPropertyCSSValue(customProperty.View()))
+          if (auto property = keyframeRule->Properties().GetCustomProperty(customProperty.View()))
           {
-            if (!cssValue->HasVariableReferences())
+            if (!property->HasVariableReferences())
             {
               styleString = keyframeRule->Properties().GetCustomPropertyValue(customProperty.View());
             }
@@ -1298,9 +1295,9 @@ namespace krys::web
         }
         if (styleString.empty())
         {
-          if (auto cssValue = styleProperties->GetCustomPropertyCSSValue(customProperty.View()))
+          if (auto property = styleProperties->GetCustomProperty(customProperty.View()))
           {
-            if (!cssValue->HasVariableReferences())
+            if (!property->HasVariableReferences())
             {
               styleString = styleProperties->GetCustomPropertyValue(customProperty.View());
             }
@@ -1308,8 +1305,7 @@ namespace krys::web
         }
         if (styleString.empty())
         {
-          styleString = computedStyleExtractor.CustomPropertyValueSerialisationInStyle(
-            style, customProperty, css::DefaultSerialisationContext());
+          styleString = computedStyleExtractor.CustomPropertyValueSerialisationInStyle(style, customProperty);
         }
         computedKeyframe.CustomStyleStrings.insert_or_assign(customProperty, styleString);
       };
@@ -1655,7 +1651,7 @@ namespace krys::web
       return;
     }
 
-    TransformOperationsSharedPrimitivesPrefix<style::TransformFunctionType> prefix;
+    TransformOperationsSharedPrimitivesPrefix<css::computed::TransformFunctionType> prefix;
     for (const auto &keyframe : _blendingKeyframes)
     {
       prefix.Update(keyframe.Style()->Transform());
@@ -1715,8 +1711,8 @@ namespace krys::web
 
     const auto &backingStyleAnimation = DynamicDowncast<CSSAnimation>(Animation())->BackingStyleAnimation();
 
-    // NOTE: A CSSAnimation is always constructed with a backing style::Animation that has a valid, non-none,
-    // name.
+    // NOTE: A CSSAnimation is always constructed with a backing css::computed::Animation that has a valid,
+    // non-none, name.
     auto backingStyleAnimationName = backingStyleAnimation.GetName().TryKeyframesName();
     BlendingKeyframes blendingKeyframes(KeyframesIdentifier {backingStyleAnimationName->Name});
     if (_target)
@@ -1736,7 +1732,7 @@ namespace krys::web
       {
         if (auto *style = const_cast<RenderStyle *>(keyframe.Style()))
         {
-          style::LoadPendingResources(*style, *Document(), _target.get());
+          style::LoadPendingResources(*style, *Document());
         }
       }
     }
@@ -1766,7 +1762,7 @@ namespace krys::web
     auto toStyle = RenderStyle::ClonePtr(newStyle);
     if (_target)
     {
-      style::LoadPendingResources(*toStyle, *Document(), _target.get());
+      style::LoadPendingResources(*toStyle, *Document());
     }
 
     BlendingKeyframes blendingKeyframes(_blendingKeyframes.Identifier());
@@ -1789,7 +1785,8 @@ namespace krys::web
     for (const auto &property : _blendingKeyframes.Properties())
     {
       if (const auto *propertyId = std::get_if<css::PropertyId>(&property);
-          propertyId && style::WillChangeAnimatableFeature::PropertyCreatesStackingContext(*propertyId))
+          propertyId
+          && css::computed::WillChangeAnimatableFeature::PropertyCreatesStackingContext(*propertyId))
       {
         _triggersStackingContext = true;
         break;
@@ -3044,7 +3041,7 @@ namespace krys::web
         }
         for (const auto &operation : style.Transform())
         {
-          if (operation.GetType() == style::TransformFunctionType::Rotate)
+          if (operation.GetType() == css::computed::TransformFunctionType::Rotate)
           {
             return true;
           }
@@ -3643,7 +3640,7 @@ namespace krys::web
   }
 
   void KeyframeEffect::AnimationProgressBasedTimelineSourceDidChangeMetrics(
-    const style::SingleAnimationRange &animationAttachmentRange) noexcept
+    const css::computed::SingleAnimationRange &animationAttachmentRange) noexcept
   {
     AnimationEffect::AnimationProgressBasedTimelineSourceDidChangeMetrics(animationAttachmentRange);
     _needsComputedKeyframeOffsetsUpdate = true;

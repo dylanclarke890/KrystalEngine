@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/CSSOM/CSSNamespaceRule.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
-#include "Krystal.Web/Css/Rules/Rule.hpp"
+#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
 
 namespace krys::web
 {

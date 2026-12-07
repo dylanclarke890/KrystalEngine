@@ -126,9 +126,9 @@ namespace krys::web
     return {};
   }
 
-  CSSOMString CSSOKLCH::ColorFunctionText() const noexcept
+  css::TokenBuilder CSSOKLCH::ColorFunctionTokens() const noexcept
   {
     const CSSColorPercent components[] {L(), C(), H()};
-    return FunctionText(u8"oklch", components, Alpha());
+    return FunctionTokens(u8"oklch", components, Alpha());
   }
 }

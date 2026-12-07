@@ -1,9 +1,9 @@
 ﻿#include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceFilter.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web.Tests/StringTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListItems.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
@@ -67,8 +67,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGResourceFilter: the render tree",
-                   "[Rendering][SVG][LegacyRenderSVGResourceFilter]")
+  TEST_CASE("LegacyRenderSVGResourceFilter: the render tree",
+            "[Rendering][SVG][LegacyRenderSVGResourceFilter]")
   {
     ResolverFixture fixture {FilteredShape};
 
@@ -92,8 +92,7 @@ namespace krys::web::tests
     CHECK(resources->Filter() == fixture.ById(u8"f").Renderer());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGResourceFilter: painting",
-                   "[Rendering][SVG][LegacyRenderSVGResourceFilter]")
+  TEST_CASE("LegacyRenderSVGResourceFilter: painting", "[Rendering][SVG][LegacyRenderSVGResourceFilter]")
   {
     // A filtered shape is drawn into an image buffer, which is drawn through the filter.
     PaintFixture fixture(FilteredShape);
@@ -113,8 +112,8 @@ namespace krys::web::tests
     CHECK(Contains(identity, u8"(fill-rect"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGResourceFilter: filtering boxes",
-                   "[Rendering][SVG][LegacyRenderSVGResourceFilter]")
+  TEST_CASE("LegacyRenderSVGResourceFilter: filtering boxes",
+            "[Rendering][SVG][LegacyRenderSVGResourceFilter]")
   {
     // A box whose filter is a url() is painted through the SVG filter it refers to, and the filter's layer
     // watches the filter element.
@@ -132,9 +131,8 @@ namespace krys::web::tests
     CHECK(layer->HasFilterOutsets());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "LegacyRenderSVGResourceFilter: a client's source is kept between paints",
-                   "[Rendering][SVG][LegacyRenderSVGResourceFilter]")
+  TEST_CASE("LegacyRenderSVGResourceFilter: a client's source is kept between paints",
+            "[Rendering][SVG][LegacyRenderSVGResourceFilter]")
   {
     PaintFixture fixture(FilteredShape);
     auto first = fixture.PaintedDisplayList();
@@ -160,9 +158,8 @@ namespace krys::web::tests
     CHECK(Contains(SVGFilterRecording(*changedDraws[0]->SourceImage()), u8"(color #FF0000)"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "LegacyRenderSVGResourceFilter: an feImage follows what it shows",
-                   "[Rendering][SVG][LegacyRenderSVGResourceFilter]")
+  TEST_CASE("LegacyRenderSVGResourceFilter: an feImage follows what it shows",
+            "[Rendering][SVG][LegacyRenderSVGResourceFilter]")
   {
     // The referenced element comes first (see KNOWN-ISSUES.md).
     PaintFixture fixture(
@@ -191,9 +188,8 @@ namespace krys::web::tests
     CHECK(Contains(shownImage(), u8"(color #FFFF00)"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "LegacyRenderSVGResourceFilter: an feImage showing its own client",
-                   "[Rendering][SVG][LegacyRenderSVGResourceFilter]")
+  TEST_CASE("LegacyRenderSVGResourceFilter: an feImage showing its own client",
+            "[Rendering][SVG][LegacyRenderSVGResourceFilter]")
   {
     // Drawing the client for its feImage applies the filter to it again, which draws nothing rather than
     // recursing; the client is still drawn through the filter, every paint.

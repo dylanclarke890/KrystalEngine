@@ -150,12 +150,12 @@ namespace krys::web
       }
 
       innerTextRenderer->MutableStyle().SetLogicalHeight(
-        style::PreferredSize::Fixed {inputContentBoxLogicalHeight.ToFloat()});
+        css::computed::PreferredSize::Fixed {inputContentBoxLogicalHeight.ToFloat()});
       innerTextRenderer->SetNeedsLayout(RenderObjectMarkingBehavior::MarkOnlyThis);
       if (innerBlockRenderer)
       {
         innerBlockRenderer->MutableStyle().SetLogicalHeight(
-          style::PreferredSize::Fixed {inputContentBoxLogicalHeight.ToFloat()});
+          css::computed::PreferredSize::Fixed {inputContentBoxLogicalHeight.ToFloat()});
         innerBlockRenderer->SetNeedsLayout(RenderObjectMarkingBehavior::MarkOnlyThis);
       }
       innerTextLogicalHeight = inputContentBoxLogicalHeight;
@@ -173,19 +173,19 @@ namespace krys::web
       if (containerLogicalHeight > logicalHeightLimit)
       {
         containerRenderer->MutableStyle().SetLogicalHeight(
-          style::PreferredSize::Fixed {logicalHeightLimit.ToFloat() / usedZoomForLength});
+          css::computed::PreferredSize::Fixed {logicalHeightLimit.ToFloat() / usedZoomForLength});
         SetNeedsLayout(RenderObjectMarkingBehavior::MarkOnlyThis);
       }
       else if (containerRenderer->LogicalHeight() < ContentBoxLogicalHeight())
       {
         containerRenderer->MutableStyle().SetLogicalHeight(
-          style::PreferredSize::Fixed {ContentBoxLogicalHeight().ToFloat() / usedZoomForLength});
+          css::computed::PreferredSize::Fixed {ContentBoxLogicalHeight().ToFloat() / usedZoomForLength});
         SetNeedsLayout(RenderObjectMarkingBehavior::MarkOnlyThis);
       }
       else
       {
         containerRenderer->MutableStyle().SetLogicalHeight(
-          style::PreferredSize::Fixed {containerLogicalHeight.ToFloat() / usedZoomForLength});
+          css::computed::PreferredSize::Fixed {containerLogicalHeight.ToFloat() / usedZoomForLength});
       }
     }
 
@@ -238,7 +238,7 @@ namespace krys::web
       {
         innerTextWidth = innerTextRenderer->LogicalWidth();
       }
-      placeholderBox->MutableStyle().SetWidth(style::PreferredSize::Fixed {
+      placeholderBox->MutableStyle().SetWidth(css::computed::PreferredSize::Fixed {
         (innerTextWidth - placeholderBox->HorizontalBorderAndPaddingExtent()).ToFloat() / usedZoomForLength});
       bool neededLayout = placeholderBox->NeedsLayout();
       bool placeholderBoxHadLayout = placeholderBox->EverHadLayout();

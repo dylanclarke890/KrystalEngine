@@ -9,7 +9,6 @@
                 "Omit this field if the pseudo never takes an argument."
             ],
             "comment": "Add a description of how the pseudo is used. Especially useful for non-standard or internal ones.",
-            "settings-flag": "Settings flag queried from SelectorParserContext. Note that the flag needs to be manually added there.",
             "supports-single-colon-for-compatibility": [
                 "For pseudo-elements only. Whether the pseudo-element supports the single colon form (e.g. `:after` instead of `::after`).",
                 "You should not have to add more of these. They exist only for compatibility with CSS 2.1."
@@ -355,14 +354,6 @@
         },
         "spelling-error": {},
         "target-text": {
-        },
-        "thumb": {
-            "settings-flag": "thumbAndTrackPseudoElementsEnabled",
-            "user-agent-part": true
-        },
-        "track": {
-            "settings-flag": "thumbAndTrackPseudoElementsEnabled",
-            "user-agent-part": true
         }
     }
 }

@@ -29,7 +29,7 @@
 #include "Krystal.Net/ResourceResponse.hpp"
 #include "Krystal.Net/UrlParser.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Values/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/ElementFactory.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"

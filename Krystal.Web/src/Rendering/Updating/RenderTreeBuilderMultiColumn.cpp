@@ -111,7 +111,7 @@ namespace krys::web
       return false;
     }
 
-    if (descendantBox->Style().ColumnSpan() != ColumnSpan::All)
+    if (descendantBox->Style().ColumnSpan() != css::computed::ColumnSpan::All)
     {
       return false;
     }
@@ -221,7 +221,7 @@ namespace krys::web
     }
 
     // We only need to resolve for column spanners.
-    if (beforeChild->Style().ColumnSpan() != ColumnSpan::All)
+    if (beforeChild->Style().ColumnSpan() != css::computed::ColumnSpan::All)
     {
       return beforeChild;
     }
@@ -333,7 +333,7 @@ namespace krys::web
       flow.GetSpannerMap().erase(placeholder->Spanner());
       return;
     }
-    if (relative.Style().ColumnSpan() == ColumnSpan::All)
+    if (relative.Style().ColumnSpan() == css::computed::ColumnSpan::All)
     {
       if (relative.Parent() != flow.Parent())
       {
@@ -384,7 +384,8 @@ namespace krys::web
     }
 
     auto newFragmentedFlow = CreateRenderer<RenderMultiColumnFlow>(
-      flow.GetDocument(), RenderStyle::CreateAnonymousStyleWithDisplay(flow.Style(), DisplayType::Block));
+      flow.GetDocument(),
+      RenderStyle::CreateAnonymousStyleWithDisplay(flow.Style(), css::computed::Display::Block));
     newFragmentedFlow->InitializeStyle();
     auto &fragmentedFlow = *newFragmentedFlow;
     _builder.BlockBuilder().Attach(flow, krys::move(newFragmentedFlow), nullptr);
@@ -536,7 +537,8 @@ namespace krys::web
     // another column set after a spanner. Even if it turns out that there are no renderers
     // following the spanner, there may be bottom margins there, which take up space.
     auto newSet = CreateRenderer<RenderMultiColumnSet>(
-      flow, RenderStyle::CreateAnonymousStyleWithDisplay(multicolContainer->Style(), DisplayType::Block));
+      flow, RenderStyle::CreateAnonymousStyleWithDisplay(multicolContainer->Style(),
+                                                         css::computed::Display::Block));
     newSet->InitializeStyle();
     KRYS_MAYBE_UNUSED auto &set = *newSet;
     _builder.BlockBuilder().Attach(*multicolContainer, krys::move(newSet), insertBeforeMulticolChild);

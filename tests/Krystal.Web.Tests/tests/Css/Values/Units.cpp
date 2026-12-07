@@ -1,301 +1,209 @@
 ﻿#include "Krystal.Web/Css/Values/Units.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
-
-#include <numbers>
 
 namespace krys::web::css::tests
 {
-  TEST_CASE("ParseUnitType", "[CSS][Units]")
+  using Catch::Approx;
+
+  TEST_CASE("PrimitiveUnits(concepts)", "[CSS][Primitives][Units]")
   {
-    CHECK(ParseUnitType(u8"px") == UnitType::px);
-    CHECK(ParseUnitType(u8"PX") == UnitType::px);
-    CHECK(ParseUnitType(u8"Em") == UnitType::em);
-    CHECK(ParseUnitType(u8"q") == UnitType::Q);
-    CHECK(ParseUnitType(u8"Q") == UnitType::Q);
-    CHECK(ParseUnitType(u8"s") == UnitType::s);
-    CHECK(ParseUnitType(u8"x") == UnitType::x);
-    CHECK(ParseUnitType(u8"kHz") == UnitType::khz);
-    CHECK(ParseUnitType(u8"dvmax") == UnitType::dvmax);
-    CHECK(ParseUnitType(u8"cqmin") == UnitType::cqmin);
-    CHECK(ParseUnitType(u8"dppx") == UnitType::dppx);
-    CHECK(ParseUnitType(u8"turn") == UnitType::turn);
-    CHECK(ParseUnitType(u8"__qem") == UnitType::QuirkyEm);
+    STATIC_CHECK(UnitEnum<IntegerUnit>);
+    STATIC_CHECK(UnitEnum<LengthUnit>);
+    // Regression: the traits used lowercase names, so AnglePercentageUnit wasn't a UnitEnum.
+    STATIC_CHECK(UnitEnum<AnglePercentageUnit>);
+    STATIC_CHECK(UnitEnum<LengthPercentageUnit>);
 
-    CHECK(ParseUnitType(u8"") == UnitType::Unknown);
-    CHECK(ParseUnitType(u8"foo") == UnitType::Unknown);
-    CHECK(ParseUnitType(u8"pxx") == UnitType::Unknown);
-    CHECK(ParseUnitType(u8"%") == UnitType::Unknown);
-    CHECK(ParseUnitType(u8"number") == UnitType::Unknown);
+    STATIC_CHECK(SingleValueUnitEnum<NumberUnit>);
+    STATIC_CHECK(SingleValueUnitEnum<FlexUnit>);
+    STATIC_CHECK_FALSE(SingleValueUnitEnum<LengthUnit>);
 
-    static_assert(ParseUnitType(u8"rem") == UnitType::rem);
+    STATIC_CHECK(CompositeUnitEnum<AnglePercentageUnit>);
+    STATIC_CHECK_FALSE(CompositeUnitEnum<AngleUnit>);
+
+    STATIC_CHECK(NestedUnitEnumOf<AngleUnit, AnglePercentageUnit>);
+    STATIC_CHECK(NestedUnitEnumOf<PercentageUnit, LengthPercentageUnit>);
+    STATIC_CHECK_FALSE(NestedUnitEnumOf<AngleUnit, LengthPercentageUnit>);
   }
 
-  TEST_CASE("CategoryForUnitType", "[CSS][Units]")
+  TEST_CASE("PrimitiveUnits(traits)", "[CSS][Primitives][Units]")
   {
-    CHECK(CategoryForUnitType(UnitType::Number) == Category::Number);
-    CHECK(CategoryForUnitType(UnitType::Integer) == Category::Integer);
-    CHECK(CategoryForUnitType(UnitType::Percentage) == Category::Percentage);
-    for (auto unit : {UnitType::px, UnitType::Q, UnitType::em, UnitType::QuirkyEm, UnitType::rem,
-                      UnitType::vw, UnitType::dvi, UnitType::cqw})
-    {
-      INFO(static_cast<int>(unit));
-      CHECK(CategoryForUnitType(unit) == Category::Length);
-    }
-    CHECK(CategoryForUnitType(UnitType::turn) == Category::Angle);
-    CHECK(CategoryForUnitType(UnitType::ms) == Category::Time);
-    CHECK(CategoryForUnitType(UnitType::khz) == Category::Frequency);
-    CHECK(CategoryForUnitType(UnitType::x) == Category::Resolution);
-    CHECK(CategoryForUnitType(UnitType::fr) == Category::Flex);
-    CHECK_FALSE(CategoryForUnitType(UnitType::Unknown));
+    STATIC_CHECK(UnitTraits<IntegerUnit>::Category == Category::Integer);
+    STATIC_CHECK(UnitTraits<LengthUnit>::Category == Category::Length);
+    STATIC_CHECK(UnitTraits<LengthPercentageUnit>::Category == Category::LengthPercentage);
+    STATIC_CHECK(UnitTraits<AnglePercentageUnit>::Category == Category::AnglePercentage);
+
+    STATIC_CHECK(UnitTraits<LengthUnit>::Count == 50);
+    STATIC_CHECK(UnitTraits<LengthPercentageUnit>::Count == 51);
+    STATIC_CHECK(UnitTraits<AnglePercentageUnit>::Count == 5);
+
+    STATIC_CHECK(UnitTraits<LengthUnit>::Canonical == LengthUnit::Px);
+    STATIC_CHECK(UnitTraits<AngleUnit>::Canonical == AngleUnit::Deg);
+    STATIC_CHECK(UnitTraits<ResolutionUnit>::Canonical == ResolutionUnit::Dppx);
+
+    STATIC_CHECK(UnitTraits<ResolutionUnit>::IsValidRangeForCategory(NonNegative));
+    STATIC_CHECK_FALSE(UnitTraits<ResolutionUnit>::IsValidRangeForCategory(All));
   }
 
-  TEST_CASE("CanonicalUnitTypeForCategory", "[CSS][Units]")
+  TEST_CASE("PrimitiveUnits(UnitType round trips)", "[CSS][Primitives][Units]")
   {
-    CHECK(CanonicalUnitTypeForCategory(Category::Integer) == UnitType::Number);
-    CHECK(CanonicalUnitTypeForCategory(Category::Number) == UnitType::Number);
-    CHECK(CanonicalUnitTypeForCategory(Category::Percentage) == UnitType::Percentage);
-    CHECK(CanonicalUnitTypeForCategory(Category::Length) == UnitType::px);
-    CHECK(CanonicalUnitTypeForCategory(Category::Angle) == UnitType::deg);
-    CHECK(CanonicalUnitTypeForCategory(Category::Time) == UnitType::s);
-    CHECK(CanonicalUnitTypeForCategory(Category::Frequency) == UnitType::hz);
-    CHECK(CanonicalUnitTypeForCategory(Category::Resolution) == UnitType::dppx);
-    CHECK(CanonicalUnitTypeForCategory(Category::Flex) == UnitType::fr);
-    CHECK(CanonicalUnitTypeForCategory(Category::LengthPercentage) == UnitType::Unknown);
-    CHECK(CanonicalUnitTypeForCategory(Category::AnglePercentage) == UnitType::Unknown);
-  }
-
-  TEST_CASE("CanonicalUnitTypeForUnitType", "[CSS][Units]")
-  {
-    CHECK(CanonicalUnitTypeForUnitType(UnitType::cm) == UnitType::px);
-    CHECK(CanonicalUnitTypeForUnitType(UnitType::px) == UnitType::px);
-    CHECK(CanonicalUnitTypeForUnitType(UnitType::turn) == UnitType::deg);
-    CHECK(CanonicalUnitTypeForUnitType(UnitType::ms) == UnitType::s);
-    CHECK(CanonicalUnitTypeForUnitType(UnitType::khz) == UnitType::hz);
-    CHECK(CanonicalUnitTypeForUnitType(UnitType::dpi) == UnitType::dppx);
-    CHECK(CanonicalUnitTypeForUnitType(UnitType::Integer) == UnitType::Number);
-    CHECK(CanonicalUnitTypeForUnitType(UnitType::em) == UnitType::Unknown);
-    CHECK(CanonicalUnitTypeForUnitType(UnitType::vw) == UnitType::Unknown);
-    CHECK(CanonicalUnitTypeForUnitType(UnitType::cqw) == UnitType::Unknown);
-    CHECK(CanonicalUnitTypeForUnitType(UnitType::Unknown) == UnitType::Unknown);
-  }
-
-  TEST_CASE("ConversionToCanonicalUnitsScaleFactor", "[CSS][Units]")
-  {
-    CHECK(ConversionToCanonicalUnitsScaleFactor(UnitType::px) == 1.0);
-    CHECK(ConversionToCanonicalUnitsScaleFactor(UnitType::in) == 96.0);
-    CHECK(*ConversionToCanonicalUnitsScaleFactor(UnitType::cm) == Catch::Approx(96.0 / 2.54));
-    CHECK(*ConversionToCanonicalUnitsScaleFactor(UnitType::mm) == Catch::Approx(96.0 / 25.4));
-    CHECK(*ConversionToCanonicalUnitsScaleFactor(UnitType::Q) == Catch::Approx(96.0 / 101.6));
-    CHECK(*ConversionToCanonicalUnitsScaleFactor(UnitType::pt) == Catch::Approx(96.0 / 72.0));
-    CHECK(*ConversionToCanonicalUnitsScaleFactor(UnitType::pc) == Catch::Approx(16.0));
-    CHECK(ConversionToCanonicalUnitsScaleFactor(UnitType::turn) == 360.0);
-    CHECK(*ConversionToCanonicalUnitsScaleFactor(UnitType::grad) == Catch::Approx(0.9));
-    CHECK(*ConversionToCanonicalUnitsScaleFactor(UnitType::rad) == Catch::Approx(57.29577951));
-    CHECK(*ConversionToCanonicalUnitsScaleFactor(UnitType::ms) == Catch::Approx(0.001));
-    CHECK(ConversionToCanonicalUnitsScaleFactor(UnitType::khz) == 1000.0);
-    CHECK(*ConversionToCanonicalUnitsScaleFactor(UnitType::dpi) == Catch::Approx(1.0 / 96.0));
-    CHECK(*ConversionToCanonicalUnitsScaleFactor(UnitType::dpcm) == Catch::Approx(2.54 / 96.0));
-    // Units without a fixed factor have none.
-    CHECK_FALSE(ConversionToCanonicalUnitsScaleFactor(UnitType::em));
-    CHECK_FALSE(ConversionToCanonicalUnitsScaleFactor(UnitType::cqw));
-    CHECK_FALSE(ConversionToCanonicalUnitsScaleFactor(UnitType::Number));
-    CHECK_FALSE(ConversionToCanonicalUnitsScaleFactor(UnitType::fr));
-    CHECK_FALSE(ConversionToCanonicalUnitsScaleFactor(UnitType::Unknown));
-  }
-
-  TEST_CASE("ConversionToCanonicalUnitRequiresConversionData", "[CSS][Units]")
-  {
-    // Relative lengths, which have no fixed ratio to px.
-    for (auto unit : {UnitType::em, UnitType::rem, UnitType::lh, UnitType::ch, UnitType::vw, UnitType::svh,
-                      UnitType::lvmin, UnitType::dvmax, UnitType::cqw, UnitType::cqmax, UnitType::QuirkyEm})
-    {
-      INFO(static_cast<int>(unit));
-      CHECK(ConversionToCanonicalUnitRequiresConversionData(unit));
-    }
-
-    for (auto unit :
-         {UnitType::Number, UnitType::Integer, UnitType::Percentage, UnitType::px, UnitType::cm, UnitType::mm,
-          UnitType::Q, UnitType::in, UnitType::pt, UnitType::pc, UnitType::deg, UnitType::turn, UnitType::s,
-          UnitType::ms, UnitType::hz, UnitType::dppx, UnitType::dpi, UnitType::fr, UnitType::Unknown})
-    {
-      INFO(static_cast<int>(unit));
-      CHECK_FALSE(ConversionToCanonicalUnitRequiresConversionData(unit));
-    }
-  }
-
-  TEST_CASE("UnitTypeString", "[CSS][Units]")
-  {
-    CHECK(ToNarrow(UnitTypeString(UnitType::px)) == "px");
-    CHECK(ToNarrow(UnitTypeString(UnitType::Percentage)) == "%");
-    CHECK(ToNarrow(UnitTypeString(UnitType::Q)) == "q");
-    CHECK(ToNarrow(UnitTypeString(UnitType::dvmax)) == "dvmax");
-    CHECK(ToNarrow(UnitTypeString(UnitType::khz)) == "khz");
-    CHECK(ToNarrow(UnitTypeString(UnitType::x)) == "x");
-
-    // Units that don't serialise with a suffix.
-    CHECK(ToNarrow(UnitTypeString(UnitType::QuirkyEm)) == "em");
-
-    for (auto unit : {UnitType::Number, UnitType::Integer, UnitType::Unknown})
-    {
-      INFO(static_cast<int>(unit));
-      CHECK(UnitTypeString(unit).empty());
-    }
-  }
-
-  TEST_CASE("Units: every unit's name parses back to it", "[CSS][Units]")
-  {
+    // Every UnitType that maps to a unit maps back to itself.
     for (size_t i = 0uz; i < (ToUnderlying(MaxEnumValue(UnitType {})) + 1uz); ++i)
     {
-      auto unit = static_cast<UnitType>(i);
-      auto name = UnitTypeString(unit);
+      auto unitType = static_cast<UnitType>(i);
       INFO(i);
-      // Every length, angle, time, frequency, resolution and flex unit has a name, but QuirkyEm.
-      auto category = CategoryForUnitType(unit);
-      if (unit != UnitType::QuirkyEm && category && category != Category::Number
-          && category != Category::Integer)
+
+      if (auto unit = ToUnit<LengthUnit>(unitType))
       {
-        CHECK_FALSE(name.empty());
+        CHECK(ToUnitType(*unit) == unitType);
+        CHECK(ToUnit<LengthPercentageUnit>(unitType).has_value());
       }
-      if (!name.empty() && unit != UnitType::Percentage && unit != UnitType::QuirkyEm)
+      if (auto unit = ToUnit<LengthPercentageUnit>(unitType))
       {
-        CHECK(ParseUnitType(name) == unit);
+        CHECK(ToUnitType(*unit) == unitType);
+      }
+      if (auto unit = ToUnit<AngleUnit>(unitType))
+      {
+        CHECK(ToUnitType(*unit) == unitType);
+      }
+      if (auto unit = ToUnit<AnglePercentageUnit>(unitType))
+      {
+        CHECK(ToUnitType(*unit) == unitType);
+      }
+      if (auto unit = ToUnit<TimeUnit>(unitType))
+      {
+        CHECK(ToUnitType(*unit) == unitType);
+      }
+      if (auto unit = ToUnit<FrequencyUnit>(unitType))
+      {
+        CHECK(ToUnitType(*unit) == unitType);
+      }
+      if (auto unit = ToUnit<ResolutionUnit>(unitType))
+      {
+        CHECK(ToUnitType(*unit) == unitType);
       }
     }
+
+    CHECK(ToUnit<LengthUnit>(UnitType::QuirkyEm) == LengthUnit::QuirkyEm);
+    CHECK(ToUnit<LengthUnit>(UnitType::Percentage) == null);
+    CHECK(ToUnit<LengthPercentageUnit>(UnitType::Percentage) == LengthPercentageUnit::Percentage);
+    CHECK(ToUnit<AngleUnit>(UnitType::px) == null);
+    CHECK(ToUnit<IntegerUnit>(UnitType::Integer) == IntegerUnit::Integer);
+    CHECK(ToUnit<NumberUnit>(UnitType::Integer) == null);
   }
 
-  TEST_CASE("IsLength", "[CSS][Units]")
+  TEST_CASE("PrimitiveUnits(length predicates)", "[CSS][Primitives][Units]")
   {
-    for (auto unit :
-         {UnitType::px, UnitType::cm, UnitType::mm, UnitType::in, UnitType::pt, UnitType::pc, UnitType::Q,
-          UnitType::em, UnitType::ex, UnitType::rem, UnitType::lh, UnitType::cap, UnitType::ch, UnitType::ic,
-          UnitType::QuirkyEm, UnitType::vw, UnitType::dvi, UnitType::cqw, UnitType::cqmax})
+    // The predicates are Units.hpp's, through the unit's UnitType.
+    STATIC_CHECK(IsFontRelativeLength(ToUnitType(LengthUnit::Em)));
+    // Regression: QuirkyEm was missing from LengthUnit.
+    STATIC_CHECK(IsFontRelativeLength(ToUnitType(LengthUnit::QuirkyEm)));
+    STATIC_CHECK(IsFontRelativeLength(ToUnitType(LengthUnit::Rem)));
+    STATIC_CHECK(IsRootFontRelativeLength(ToUnitType(LengthUnit::Rem)));
+    STATIC_CHECK_FALSE(IsRootFontRelativeLength(ToUnitType(LengthUnit::Em)));
+    STATIC_CHECK(IsViewportPercentageLength(ToUnitType(LengthUnit::Dvmax)));
+    STATIC_CHECK(IsContainerPercentageLength(ToUnitType(LengthUnit::Cqi)));
+    STATIC_CHECK_FALSE(IsContainerPercentageLength(ToUnitType(LengthUnit::Vi)));
+
+    STATIC_CHECK_FALSE(ConversionToCanonicalUnitRequiresConversionData(LengthUnit::Px));
+    // Absolute lengths have a fixed ratio to px.
+    STATIC_CHECK_FALSE(ConversionToCanonicalUnitRequiresConversionData(LengthUnit::In));
+    STATIC_CHECK(ConversionToCanonicalUnitRequiresConversionData(LengthUnit::Em));
+    STATIC_CHECK(ConversionToCanonicalUnitRequiresConversionData(LengthUnit::QuirkyEm));
+    STATIC_CHECK_FALSE(ConversionToCanonicalUnitRequiresConversionData(LengthPercentageUnit::Percentage));
+    STATIC_CHECK(ConversionToCanonicalUnitRequiresConversionData(LengthPercentageUnit::Vh));
+    STATIC_CHECK_FALSE(ConversionToCanonicalUnitRequiresConversionData(AngleUnit::Turn));
+  }
+
+  TEST_CASE("PrimitiveUnits(casts)", "[CSS][Primitives][Units]")
+  {
+    STATIC_CHECK(UnitUpcast<AnglePercentageUnit>(AngleUnit::Grad) == AnglePercentageUnit::Grad);
+    STATIC_CHECK(UnitUpcast<AnglePercentageUnit>(PercentageUnit::Percentage)
+                 == AnglePercentageUnit::Percentage);
+    STATIC_CHECK(UnitDowncast<AngleUnit>(AnglePercentageUnit::Turn) == AngleUnit::Turn);
+    STATIC_CHECK(UnitCast<AngleUnit>(AngleUnit::Rad) == AngleUnit::Rad);
+
+    STATIC_CHECK(IsUnit<LengthUnit>(LengthPercentageUnit::Em));
+    STATIC_CHECK_FALSE(IsUnit<LengthUnit>(LengthPercentageUnit::Percentage));
+    STATIC_CHECK(IsUnit<PercentageUnit>(LengthPercentageUnit::Percentage));
+
+    STATIC_CHECK(DynamicUnitDowncast<LengthUnit>(LengthPercentageUnit::Vw) == LengthUnit::Vw);
+    STATIC_CHECK(DynamicUnitDowncast<LengthUnit>(LengthPercentageUnit::Percentage) == null);
+    STATIC_CHECK(DynamicUnitCast<LengthPercentageUnit>(LengthUnit::Cm) == LengthPercentageUnit::Cm);
+
+    // Composite units mirror their nested units' values, so every length round trips with the same UnitType.
+    for (size_t i = 0uz; i < UnitTraits<LengthUnit>::Count; ++i)
     {
-      INFO(static_cast<int>(unit));
-      CHECK(IsLength(unit));
+      INFO(i);
+      auto unit = static_cast<LengthUnit>(i);
+      auto upcast = UnitUpcast<LengthPercentageUnit>(unit);
+      CHECK(UnitDowncast<LengthUnit>(upcast) == unit);
+      CHECK(ToUnitType(upcast) == ToUnitType(unit));
     }
 
-    for (auto unit : {UnitType::Number, UnitType::Integer, UnitType::Percentage, UnitType::deg, UnitType::s,
-                      UnitType::hz, UnitType::dppx, UnitType::fr, UnitType::Unknown})
+    auto describe = [](LengthPercentageUnit unit)
     {
-      INFO(static_cast<int>(unit));
-      CHECK_FALSE(IsLength(unit));
-    }
+      return SwitchOnUnitType(unit, [](LengthUnit) { return 1; }, [](PercentageUnit) { return 2; });
+    };
+    CHECK(describe(LengthPercentageUnit::Px) == 1);
+    CHECK(describe(LengthPercentageUnit::Percentage) == 2);
   }
 
-  TEST_CASE("IsFontRelativeLength", "[CSS][Units]")
+  TEST_CASE("PrimitiveUnits(conversions)", "[CSS][Primitives][Units]")
   {
-    for (auto unit : {UnitType::em, UnitType::ex, UnitType::lh, UnitType::cap, UnitType::ch, UnitType::ic,
-                      UnitType::QuirkyEm, UnitType::rem, UnitType::rex, UnitType::rlh, UnitType::rcap,
-                      UnitType::rch, UnitType::ric})
-    {
-      INFO(static_cast<int>(unit));
-      CHECK(IsFontRelativeLength(unit));
-    }
+    CHECK(ConvertUnit<AngleUnit::Deg>(1.0, AngleUnit::Turn) == Approx(360.0));
+    CHECK(ConvertUnit<AngleUnit::Turn>(180.0, AngleUnit::Deg) == Approx(0.5));
+    CHECK(ConvertUnit<AngleUnit::Rad>(200.0, AngleUnit::Grad) == Approx(3.14159265358979));
+    CHECK(ConvertUnit<AngleUnit::Grad>(90.0, AngleUnit::Deg) == Approx(100.0));
+    CHECK(ConvertUnit<AngleUnit::Deg>(1.0, AngleUnit::Deg) == 1.0);
+    CHECK(ConvertUnit<LengthUnit::Px>(1.0f, LengthUnit::In) == Approx(96.0f));
 
-    CHECK_FALSE(IsFontRelativeLength(UnitType::px));
-    CHECK_FALSE(IsFontRelativeLength(UnitType::vw));
-    CHECK_FALSE(IsFontRelativeLength(UnitType::Percentage));
+    CHECK(ConvertUnit<TimeUnit::Ms>(2.0, TimeUnit::S) == Approx(2000.0));
+    CHECK(ConvertUnit<TimeUnit::S>(250.0, TimeUnit::Ms) == Approx(0.25));
+
+    CHECK(ConvertUnit<FrequencyUnit::Hz>(1.5, FrequencyUnit::Khz) == Approx(1500.0));
+    CHECK(ConvertUnit<FrequencyUnit::Khz>(500.0, FrequencyUnit::Hz) == Approx(0.5));
+
+    CHECK(ConvertUnit<ResolutionUnit::Dpi>(1.0, ResolutionUnit::Dppx) == Approx(96.0));
+    CHECK(ConvertUnit<ResolutionUnit::Dppx>(2.0, ResolutionUnit::X) == Approx(2.0));
+    CHECK(ConvertUnit<ResolutionUnit::Dpcm>(96.0, ResolutionUnit::Dpi) == Approx(96.0 / 2.54));
   }
 
-  TEST_CASE("IsRootFontRelativeLength", "[CSS][Units]")
+  TEST_CASE("PrimitiveUnits(unit strings)", "[CSS][Primitives][Units]")
   {
-    for (auto unit :
-         {UnitType::rem, UnitType::rex, UnitType::rlh, UnitType::rcap, UnitType::rch, UnitType::ric})
-    {
-      INFO(static_cast<int>(unit));
-      CHECK(IsRootFontRelativeLength(unit));
-    }
-
-    CHECK_FALSE(IsRootFontRelativeLength(UnitType::em));
-    CHECK_FALSE(IsRootFontRelativeLength(UnitType::lh));
+    CHECK(UnitString(IntegerUnit::Integer).empty());
+    CHECK(UnitString(PercentageUnit::Percentage) == u8"%");
+    CHECK(UnitString(LengthUnit::Px) == u8"px");
+    CHECK(UnitString(LengthUnit::Q) == u8"q");
+    CHECK(UnitString(LengthUnit::QuirkyEm) == u8"em");
+    CHECK(UnitString(AngleUnit::Turn) == u8"turn");
+    CHECK(UnitString(TimeUnit::Ms) == u8"ms");
+    CHECK(UnitString(FrequencyUnit::Khz) == u8"khz");
+    CHECK(UnitString(ResolutionUnit::X) == u8"x");
+    CHECK(UnitString(FlexUnit::Fr) == u8"fr");
   }
 
-  TEST_CASE("IsFontIndependentLength", "[CSS][Units]")
+  TEST_CASE("PrimitiveUnits(literals)", "[CSS][Primitives][Units]")
   {
-    for (auto unit :
-         {UnitType::px, UnitType::cm, UnitType::mm, UnitType::Q, UnitType::in, UnitType::pt, UnitType::pc})
-    {
-      INFO(static_cast<int>(unit));
-      CHECK(IsFontIndependentLength(unit));
-    }
+    using namespace css::literals;
 
-    CHECK_FALSE(IsFontIndependentLength(UnitType::em));
-  }
+    constexpr auto length = 10_css_px;
+    STATIC_CHECK(length.Value == 10.0);
+    STATIC_CHECK(decltype(length)::Unit == LengthUnit::Px);
+    STATIC_CHECK(decltype(1.5_css_quirky_em)::Unit == LengthUnit::QuirkyEm);
 
-  TEST_CASE("IsViewportPercentageLength", "[CSS][Units]")
-  {
-    for (auto unit :
-         {UnitType::vw, UnitType::vh, UnitType::vmin, UnitType::vmax, UnitType::vb, UnitType::vi,
-          UnitType::svw, UnitType::svi, UnitType::lvw, UnitType::lvi, UnitType::dvw, UnitType::dvi})
-    {
-      INFO(static_cast<int>(unit));
-      CHECK(IsViewportPercentageLength(unit));
-    }
+    STATIC_CHECK((10_css_px + 5).Value == 15.0);
+    STATIC_CHECK((10_css_px - 2_css_px).Value == 8.0);
+    STATIC_CHECK((2 * 3_css_deg).Value == 6.0);
+    STATIC_CHECK((9_css_deg / 3).Value == 3.0);
+    STATIC_CHECK(1_css_s < 2_css_s);
+    STATIC_CHECK(-(1_css_s) == ValueLiteral<TimeUnit::S> {-1.0});
 
-    CHECK_FALSE(IsViewportPercentageLength(UnitType::cqw));
-    CHECK_FALSE(IsViewportPercentageLength(UnitType::Percentage));
-  }
-
-  TEST_CASE("IsContainerPercentageLength", "[CSS][Units]")
-  {
-    for (auto unit :
-         {UnitType::cqw, UnitType::cqh, UnitType::cqi, UnitType::cqb, UnitType::cqmin, UnitType::cqmax})
-    {
-      INFO(static_cast<int>(unit));
-      CHECK(IsContainerPercentageLength(unit));
-    }
-
-    CHECK_FALSE(IsContainerPercentageLength(UnitType::vw));
-  }
-
-  TEST_CASE("ConvertUnit", "[CSS][Units]")
-  {
-    constexpr double pi = std::numbers::pi;
-
-    CHECK(ConvertUnit(90.0, UnitType::deg, UnitType::deg) == 90.0);
-    CHECK(*ConvertUnit(pi, UnitType::rad, UnitType::deg) == Catch::Approx(180.0));
-    CHECK(*ConvertUnit(200.0, UnitType::grad, UnitType::deg) == Catch::Approx(180.0));
-    CHECK(*ConvertUnit(0.5, UnitType::turn, UnitType::deg) == Catch::Approx(180.0));
-    CHECK(*ConvertUnit(180.0, UnitType::deg, UnitType::rad) == Catch::Approx(pi));
-    CHECK(*ConvertUnit(1.0, UnitType::turn, UnitType::rad) == Catch::Approx(2.0 * pi));
-    CHECK(*ConvertUnit(90.0, UnitType::deg, UnitType::grad) == Catch::Approx(100.0));
-    CHECK(*ConvertUnit(100.0, UnitType::grad, UnitType::turn) == Catch::Approx(0.25));
-
-    CHECK(*ConvertUnit(250.0, UnitType::ms, UnitType::s) == Catch::Approx(0.25));
-    CHECK(*ConvertUnit(1.5, UnitType::s, UnitType::ms) == Catch::Approx(1500.0));
-    CHECK(*ConvertUnit(2.0, UnitType::khz, UnitType::hz) == Catch::Approx(2000.0));
-    CHECK(*ConvertUnit(500.0, UnitType::hz, UnitType::khz) == Catch::Approx(0.5));
-
-    CHECK(*ConvertUnit(2.0, UnitType::x, UnitType::dppx) == Catch::Approx(2.0));
-    CHECK(*ConvertUnit(192.0, UnitType::dpi, UnitType::dppx) == Catch::Approx(2.0));
-    CHECK(*ConvertUnit(1.0, UnitType::dpcm, UnitType::dpi) == Catch::Approx(2.54));
-    CHECK(*ConvertUnit(1.0, UnitType::in, UnitType::cm) == Catch::Approx(2.54));
-
-    // Different quantities, and units without a fixed factor, don't convert.
-    CHECK_FALSE(ConvertUnit(1.0, UnitType::deg, UnitType::s));
-    CHECK_FALSE(ConvertUnit(1.0, UnitType::em, UnitType::px));
-    CHECK_FALSE(ConvertUnit(1.0, UnitType::Number, UnitType::Percentage));
-  }
-
-  TEST_CASE("ConvertUnitOrNumber", "[CSS][Units]")
-  {
-    CHECK(*ConvertUnitOrNumber(1.0, UnitType::in, UnitType::px) == Catch::Approx(96.0));
-    // A number is in the canonical unit of the other side.
-    CHECK(*ConvertUnitOrNumber(1.0, UnitType::in, UnitType::Number) == Catch::Approx(96.0));
-    CHECK(*ConvertUnitOrNumber(96.0, UnitType::Number, UnitType::in) == Catch::Approx(1.0));
-    CHECK(*ConvertUnitOrNumber(0.5, UnitType::turn, UnitType::Number) == Catch::Approx(180.0));
-    CHECK(ConvertUnitOrNumber(3.0, UnitType::Integer, UnitType::Number) == 3.0);
-    CHECK(ConvertUnitOrNumber(2.0, UnitType::fr, UnitType::Number) == 2.0);
-
-    // Numbers and percentages don't convert, nor do relative lengths and unrelated quantities.
-    CHECK_FALSE(ConvertUnitOrNumber(1.0, UnitType::Number, UnitType::Percentage));
-    CHECK_FALSE(ConvertUnitOrNumber(1.0, UnitType::Percentage, UnitType::Number));
-    CHECK_FALSE(ConvertUnitOrNumber(1.0, UnitType::em, UnitType::Number));
-    CHECK_FALSE(ConvertUnitOrNumber(1.0, UnitType::Number, UnitType::vw));
-    CHECK_FALSE(ConvertUnitOrNumber(1.0, UnitType::em, UnitType::rem));
-    CHECK_FALSE(ConvertUnitOrNumber(1.0, UnitType::deg, UnitType::px));
-    CHECK_FALSE(ConvertUnitOrNumber(1.0, UnitType::Unknown, UnitType::px));
+    auto accumulated = 1_css_number;
+    accumulated += 2;
+    accumulated *= 3;
+    accumulated -= 1_css_number;
+    accumulated /= 2;
+    CHECK(accumulated.Value == 4.0);
   }
 }

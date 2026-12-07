@@ -433,11 +433,12 @@ namespace krys::web::css::tests
     CHECK(!Selector::ParsePseudoElementName(u8"", context));
     CHECK(!Selector::ParsePseudoElementName(u8"nope", context));
     CHECK(!Selector::ParsePseudoElementName(u8"-webkit-nope", context));
-    CHECK(!Selector::ParsePseudoElementName(u8"thumb", context));
-
-    context.thumbAndTrackPseudoElementsEnabled = true;
     CHECK(!Selector::ParsePseudoElementName(u8"view-transition", context));
-    CHECK(Selector::ParsePseudoElementName(u8"thumb", context) == SelectorPseudoElement::UserAgentPart);
+    CHECK(!Selector::ParsePseudoElementName(u8"-webkit-slider-thumb", context));
+
+    context.Mode = ParserMode::UASheet;
+    CHECK(Selector::ParsePseudoElementName(u8"-webkit-slider-thumb", context)
+          == SelectorPseudoElement::UserAgentPart);
   }
 
   TEST_CASE("Selector(equality and hashing)", "[CSS][Selectors][Selector]")

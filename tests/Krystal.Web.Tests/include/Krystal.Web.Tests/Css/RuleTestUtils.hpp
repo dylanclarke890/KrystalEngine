@@ -2,20 +2,22 @@
 
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/StylePropertiesTestUtils.hpp"
-#include "Krystal.Web/Css/Properties/ImmutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Rules/Rule.hpp"
+#include "Krystal.Web/Css/CSSOM/ImmutableStyleProperties.hpp"
+#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
+#include "Krystal.Web/Css/Properties/Descriptors.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParser.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/DescriptorParsing.hpp"
 
 namespace krys::web::css::tests
 {
-  /// @brief Parses `css`, a `;`-separated list of descriptors valid in a `ruleType` at-rule, into a mutable
-  /// declaration block.
+  /// @brief Parses `css`, a `;`-separated list of valid descriptors, as `TDescriptors`.
   /// @note Values must not contain `;`.
-  KRYS_NODISCARD inline Ref<MutableStyleProperties> ParseDescriptors(utf8_stringview css, RuleType ruleType)
+  template <typename TDescriptors>
+  KRYS_NODISCARD TDescriptors ParseDescriptors(utf8_stringview css)
   {
     auto context = DeclarationTestContext();
-    auto properties = MutableStyleProperties::Create(ParserMode::HTMLStandard);
+    TDescriptors descriptors;
     while (!css.empty())
     {
       auto end = css.find(u8';');
@@ -25,22 +27,17 @@ namespace krys::web::css::tests
         auto colon = declaration.find(u8':');
         REQUIRE(colon != utf8_stringview::npos);
         auto name = TrimWhitespace(declaration.substr(0, colon));
-        auto value = TrimWhitespace(declaration.substr(colon + 1));
-
-        Tokens tokens {value};
-        ParsedPropertyList parsed;
-        auto property = FindProperty(name);
         INFO(ToNarrow(name));
-        REQUIRE(property != PropertyId::Invalid);
-        REQUIRE(PropertyParser::ParseValue(property, IsImportant::No, tokens.Tokenizer.Tokens(), context,
-                                           parsed, ruleType));
-        properties->AddParsedProperties(parsed);
+        auto id = TDescriptors::Find(name);
+        REQUIRE(id != DescriptorId::Invalid);
+        REQUIRE(ParseDescriptor(descriptors, id, declaration.substr(colon + 1), context));
+        descriptors.Order.push_back(id);
       }
 
       css = end == utf8_stringview::npos ? utf8_stringview {} : css.substr(end + 1);
     }
 
-    return properties;
+    return descriptors;
   }
 
   /// @brief Parses `css` (see `ParseDeclarations`) into an immutable declaration block, as the parser

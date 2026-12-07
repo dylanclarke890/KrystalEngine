@@ -85,7 +85,7 @@ namespace krys::web
   private:
     StyleCrossfadeImage(RefPtr<StyleImage> &&, RefPtr<StyleImage> &&, double) noexcept;
 
-    KRYS_NODISCARD Ref<css::Value> ComputedStyleValue(const RenderStyle &) const noexcept final;
+    KRYS_NODISCARD css::specified::Image ToSpecified(const RenderStyle &) const noexcept final;
 
     KRYS_NODISCARD bool IsPending() const noexcept final;
 

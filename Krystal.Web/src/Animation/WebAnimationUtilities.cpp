@@ -30,12 +30,12 @@
 #include "Krystal.Web/Animation/Events/CSSAnimationEvent.hpp"
 #include "Krystal.Web/Animation/Events/CSSTransitionEvent.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
+#include "Krystal.Web/Css/Internals/Styleable.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParser.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParserContext.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
-#include "Krystal.Web/Style/Styleable.hpp"
 
 namespace krys::web
 {
@@ -409,15 +409,15 @@ namespace krys::web
     {
       auto result = transition.GetProperty().SwitchOn(
         [&](const css::keywords::All &)
-        { return transition.GetBehavior() == TransitionBehavior::AllowDiscrete; },
+        { return transition.GetBehavior() == css::computed::TransitionBehavior::AllowDiscrete; },
         [&](const css::keywords::None &) { return false; },
-        [&](const style::SingleTransitionProperty::UnknownProperty &) { return false; },
-        [&](const style::SingleTransitionProperty::SingleProperty &property)
+        [&](const css::computed::SingleTransitionProperty::UnknownProperty &) { return false; },
+        [&](const css::computed::SingleTransitionProperty::SingleProperty &property)
         {
           if (const auto *propertyId = std::get_if<css::PropertyId>(&property.Value);
               propertyId && *propertyId == css::PropertyId::Display)
           {
-            return transition.GetBehavior() == TransitionBehavior::AllowDiscrete;
+            return transition.GetBehavior() == css::computed::TransitionBehavior::AllowDiscrete;
           }
           return false;
         });

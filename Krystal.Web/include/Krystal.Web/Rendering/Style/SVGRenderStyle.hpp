@@ -27,8 +27,6 @@
 #include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Rendering/Style/SVGRenderStyleDefs.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGGlyphOrientationHorizontal.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGGlyphOrientationVertical.hpp"
 
 namespace krys::web
 {
@@ -66,8 +64,6 @@ namespace krys::web
       unsigned TextAnchor : 2;
       unsigned ColorInterpolation : 2;
       unsigned ColorInterpolationFilters : 2;
-      unsigned GlyphOrientationHorizontal : 2;
-      unsigned GlyphOrientationVertical : 3;
     };
 
     struct NonInheritedFlags

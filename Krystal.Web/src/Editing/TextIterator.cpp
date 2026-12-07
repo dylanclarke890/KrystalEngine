@@ -414,7 +414,7 @@ namespace krys::web
       }
 
       auto &style = renderer->Style();
-      if (style.UsedUserSelect() == UserSelect::None
+      if (style.UsedUserSelect() == css::computed::UserSelect::None
           && behaviors.contains(TextIteratorBehavior::IgnoresUserSelectNone))
       {
         return false;
@@ -426,7 +426,8 @@ namespace krys::web
         {
           return false;
         }
-        return style.UsedContentVisibility() == ContentVisibility::Auto || style.AutoRevealsWhenFound();
+        return style.UsedContentVisibility() == css::computed::ContentVisibility::Auto
+               || style.AutoRevealsWhenFound();
       }
 
       return true;
@@ -442,7 +443,7 @@ namespace krys::web
 
       if (behaviors.contains(TextIteratorBehavior::EntersSkippedContentRelevantToUser))
       {
-        return renderBox->Style().UsedContentVisibility() == ContentVisibility::Hidden
+        return renderBox->Style().UsedContentVisibility() == css::computed::ContentVisibility::Hidden
                && !renderBox->Style().AutoRevealsWhenFound();
       }
 
@@ -603,7 +604,7 @@ namespace krys::web
   {
     KRYS_NODISCARD bool HasVisibleTextNode(const RenderText &renderer) noexcept
     {
-      if (renderer.Style().Visibility() == Visibility::Visible)
+      if (renderer.Style().Visibility() == css::computed::Visibility::Visible)
       {
         return true;
       }
@@ -611,7 +612,7 @@ namespace krys::web
       {
         if (auto *firstLetter = renderTextFragment->FirstLetter())
         {
-          if (firstLetter->Style().Visibility() == Visibility::Visible)
+          if (firstLetter->Style().Visibility() == css::computed::Visibility::Visible)
           {
             return true;
           }
@@ -656,7 +657,7 @@ namespace krys::web
           return false;
         }
       }
-      if (renderer.Style().Visibility() != Visibility::Visible
+      if (renderer.Style().Visibility() != css::computed::Visibility::Visible
           && !_behaviors.contains(TextIteratorBehavior::IgnoresStyleVisibility))
       {
         return false;
@@ -683,7 +684,7 @@ namespace krys::web
     }
     else if (!_textRun && !rendererText.empty())
     {
-      if (renderer.Style().Visibility() != Visibility::Visible
+      if (renderer.Style().Visibility() != css::computed::Visibility::Visible
           && !_behaviors.contains(TextIteratorBehavior::IgnoresStyleVisibility))
       {
         return false;
@@ -701,7 +702,7 @@ namespace krys::web
     Ref<web::Text> textNode = Downcast<web::Text>(_currentNode);
 
     const RenderText &renderer = _firstLetterText ? *_firstLetterText : *textNode->Renderer();
-    if (renderer.Style().Visibility() != Visibility::Visible
+    if (renderer.Style().Visibility() != css::computed::Visibility::Visible
         && !_behaviors.contains(TextIteratorBehavior::IgnoresStyleVisibility))
     {
       _textRun = {};
@@ -857,7 +858,7 @@ namespace krys::web
   {
     if (auto *firstLetter = renderer.FirstLetter())
     {
-      if (firstLetter->Style().Visibility() != Visibility::Visible
+      if (firstLetter->Style().Visibility() != css::computed::Visibility::Visible
           && !_behaviors.contains(TextIteratorBehavior::IgnoresStyleVisibility))
       {
         return;
@@ -890,7 +891,7 @@ namespace krys::web
       return false;
     }
 
-    if (renderer->Style().Visibility() != Visibility::Visible
+    if (renderer->Style().Visibility() != css::computed::Visibility::Visible
         && !_behaviors.contains(TextIteratorBehavior::IgnoresStyleVisibility))
     {
       return false;
@@ -1212,7 +1213,8 @@ namespace krys::web
     // If this node is unrendered or invisible the VisiblePosition checks below won't have much meaning.
     // Additionally, if the range we are iterating over contains huge sections of unrendered content,
     // we would create VisiblePositions on every call to this function without this check.
-    if (!currentNode.Renderer() || currentNode.Renderer()->Style().Visibility() != Visibility::Visible)
+    if (!currentNode.Renderer()
+        || currentNode.Renderer()->Style().Visibility() != css::computed::Visibility::Visible)
     {
       return false;
     }
@@ -1510,14 +1512,15 @@ namespace krys::web
         auto *renderer = _node->Renderer();
         if (auto *renderText = DynamicDowncast<RenderText>(renderer))
         {
-          if (renderText->Style().Visibility() == Visibility::Visible && _offset > 0)
+          if (renderText->Style().Visibility() == css::computed::Visibility::Visible && _offset > 0)
           {
             _handledNode = HandleTextNode();
           }
         }
         else if (IsRendererReplacedElement(renderer, _behaviors))
         {
-          if (Downcast<RenderElement>(*renderer).Style().Visibility() == Visibility::Visible && _offset > 0)
+          if (Downcast<RenderElement>(*renderer).Style().Visibility() == css::computed::Visibility::Visible
+              && _offset > 0)
           {
             _handledNode = HandleReplacedElement();
           }

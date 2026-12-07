@@ -27,8 +27,10 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Text/Bidi.hpp"
-#include "Krystal.Web/Css/Counter/CounterStyle.hpp"
-#include "Krystal.Web/Css/Counter/CounterStyleRegistry.hpp"
+#include "Krystal.Web/Css/CounterStyles/CounterStyle.hpp"
+#include "Krystal.Web/Css/CounterStyles/CounterStyleRegistry.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
+#include "Krystal.Web/Css/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
@@ -39,8 +41,6 @@
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
-#include "Krystal.Web/Style/Values/Lists/ListStyleType.hpp"
 
 namespace krys::web
 {
@@ -208,7 +208,7 @@ namespace krys::web
       return;
     }
 
-    if (Style().UsedVisibility() != Visibility::Visible)
+    if (Style().UsedVisibility() != css::computed::Visibility::Visible)
     {
       return;
     }
@@ -445,7 +445,7 @@ namespace krys::web
           .TextDirection = ContentTextDirection(identifier.View()),
         };
       },
-      [&](const style::CounterStyle &)
+      [&](const css::computed::CounterStyle &)
       {
         auto counter = GetCounterStyle();
         krys_debug_assert(counter);
@@ -547,13 +547,13 @@ namespace krys::web
     };
 
     auto [marginStart, marginEnd] = IsInside() ? marginsForInsideMarker() : marginsForOutsideMarker();
-    MutableStyle().SetMarginStart(style::MarginEdge::Fixed {marginStart.ToFloat()});
-    MutableStyle().SetMarginEnd(style::MarginEdge::Fixed {marginEnd.ToFloat()});
+    MutableStyle().SetMarginStart(css::computed::MarginEdge::Fixed {marginStart.ToFloat()});
+    MutableStyle().SetMarginEnd(css::computed::MarginEdge::Fixed {marginEnd.ToFloat()});
   }
 
   bool RenderListMarker::IsInside() const noexcept
   {
-    return Style().ListStylePosition() == ListStylePosition::Inside;
+    return Style().ListStylePosition() == css::computed::ListStylePosition::Inside;
   }
 
   bool RenderListMarker::IsDisclosureMarker() const noexcept

@@ -27,10 +27,10 @@
 #pragma once
 
 #include "Krystal.Maths/Geometry/GeometryForward.hpp"
+#include "Krystal.Web/Css/Color/ColorOptions.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintPhase.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleProperties.hpp"
-#include "Krystal.Web/Style/Values/Color/ColorOptions.hpp"
 
 namespace krys::web::style
 {
@@ -72,7 +72,7 @@ namespace krys::web
     KRYS_NODISCARD static UniquePtr<RenderStyle> ClonePtr(const RenderStyle &) noexcept;
 
     KRYS_NODISCARD static RenderStyle CreateAnonymousStyleWithDisplay(const RenderStyle &parentStyle,
-                                                                      DisplayType) noexcept;
+                                                                      css::computed::Display) noexcept;
 
     KRYS_NODISCARD static RenderStyle
       CreateStyleInheritingFromPseudoStyle(const RenderStyle &pseudoStyle) noexcept;
@@ -137,13 +137,13 @@ namespace krys::web
 
     inline void SetPageScaleTransform(float) noexcept;
 
-    inline void AddToTextDecorationLineInEffect(style::TextDecorationLine) noexcept;
+    inline void AddToTextDecorationLineInEffect(css::computed::TextDecorationLine) noexcept;
 
     inline void ContainIntrinsicWidthAddAuto() noexcept;
 
     inline void ContainIntrinsicHeightAddAuto() noexcept;
 
-    inline void SetGridAutoFlowDirection(style::GridAutoFlow::Direction) noexcept;
+    inline void SetGridAutoFlowDirection(css::computed::GridAutoFlow::Direction) noexcept;
 
     void AdjustAnimations() noexcept;
 
@@ -178,13 +178,13 @@ namespace krys::web
     // MARK: - Logical Values
 
     // Logical Inset aliases
-    KRYS_NODISCARD inline const style::InsetEdge &LogicalLeft() const noexcept;
+    KRYS_NODISCARD inline const css::computed::InsetEdge &LogicalLeft() const noexcept;
 
-    KRYS_NODISCARD inline const style::InsetEdge &LogicalRight() const noexcept;
+    KRYS_NODISCARD inline const css::computed::InsetEdge &LogicalRight() const noexcept;
 
-    KRYS_NODISCARD inline const style::InsetEdge &LogicalTop() const noexcept;
+    KRYS_NODISCARD inline const css::computed::InsetEdge &LogicalTop() const noexcept;
 
-    KRYS_NODISCARD inline const style::InsetEdge &LogicalBottom() const noexcept;
+    KRYS_NODISCARD inline const css::computed::InsetEdge &LogicalBottom() const noexcept;
 
     // Logical Border (aggregate)
     KRYS_NODISCARD const BorderValue &BorderBefore(const WritingMode) const noexcept;
@@ -204,38 +204,38 @@ namespace krys::web
     KRYS_NODISCARD inline const BorderValue &BorderEnd() const noexcept;
 
     // Logical Aspect Ratio
-    KRYS_NODISCARD inline style::Number<css::NonNegative> AspectRatioLogicalWidth() const noexcept;
+    KRYS_NODISCARD inline css::computed::Number<css::NonNegative> AspectRatioLogicalWidth() const noexcept;
 
-    KRYS_NODISCARD inline style::Number<css::NonNegative> AspectRatioLogicalHeight() const noexcept;
+    KRYS_NODISCARD inline css::computed::Number<css::NonNegative> AspectRatioLogicalHeight() const noexcept;
 
     KRYS_NODISCARD inline double LogicalAspectRatio() const noexcept;
 
-    KRYS_NODISCARD inline web::BoxSizing BoxSizingForAspectRatio() const noexcept;
+    KRYS_NODISCARD inline css::computed::BoxSizing BoxSizingForAspectRatio() const noexcept;
 
     // Logical Grid
-    KRYS_NODISCARD inline const style::GridTrackSizes &
+    KRYS_NODISCARD inline const css::computed::GridTrackSizes &
       GridAutoList(style::GridTrackSizingDirection) const noexcept;
 
-    KRYS_NODISCARD inline const style::GridTemplateList &
+    KRYS_NODISCARD inline const css::computed::GridTemplateList &
       GridTemplateList(style::GridTrackSizingDirection) const noexcept;
 
-    KRYS_NODISCARD inline const style::GridPosition &
+    KRYS_NODISCARD inline const css::computed::GridPosition &
       GridItemStart(style::GridTrackSizingDirection) const noexcept;
 
-    KRYS_NODISCARD inline const style::GridPosition &
+    KRYS_NODISCARD inline const css::computed::GridPosition &
       GridItemEnd(style::GridTrackSizingDirection) const noexcept;
 
-    KRYS_NODISCARD inline const style::GapGutter &Gap(style::GridTrackSizingDirection) const noexcept;
+    KRYS_NODISCARD inline const css::computed::GapGutter &Gap(style::GridTrackSizingDirection) const noexcept;
 
     // MARK: - Derived Values
 
     KRYS_NODISCARD inline float ComputedLineHeight() const noexcept;
 
-    KRYS_NODISCARD inline float ComputeLineHeight(const style::LineHeight &) const noexcept;
+    KRYS_NODISCARD inline float ComputeLineHeight(const css::computed::LineHeight &) const noexcept;
 
-    KRYS_NODISCARD LayoutBoxExtent ImageOutsets(const style::BorderImage &) const noexcept;
+    KRYS_NODISCARD LayoutBoxExtent ImageOutsets(const css::computed::BorderImage &) const noexcept;
 
-    KRYS_NODISCARD LayoutBoxExtent ImageOutsets(const style::MaskBorder &) const noexcept;
+    KRYS_NODISCARD LayoutBoxExtent ImageOutsets(const css::computed::MaskBorder &) const noexcept;
 
     KRYS_NODISCARD LayoutBoxExtent BorderImageOutsets() const noexcept;
 
@@ -258,15 +258,15 @@ namespace krys::web
 
     KRYS_NODISCARD inline web::PointerEvents UsedPointerEvents() const noexcept;
 
-    KRYS_NODISCARD inline web::Visibility UsedVisibility() const noexcept;
+    KRYS_NODISCARD inline css::computed::Visibility UsedVisibility() const noexcept;
 
     KRYS_NODISCARD inline web::UserModify UsedUserModify() const noexcept;
 
-    KRYS_NODISCARD web::UserSelect UsedUserSelect() const noexcept;
+    KRYS_NODISCARD css::computed::UserSelect UsedUserSelect() const noexcept;
 
-    KRYS_NODISCARD style::Contain UsedContain() const noexcept;
+    KRYS_NODISCARD css::computed::Contain UsedContain() const noexcept;
 
-    KRYS_NODISCARD inline web::TransformStyle3D UsedTransformStyle3D() const noexcept;
+    KRYS_NODISCARD inline css::computed::TransformStyle3D UsedTransformStyle3D() const noexcept;
 
     KRYS_NODISCARD inline float UsedPerspective() const noexcept;
 
@@ -447,9 +447,9 @@ namespace krys::web
 
     KRYS_NODISCARD inline bool BreakWords() const noexcept;
 
-    KRYS_NODISCARD constexpr static bool PreserveNewline(web::WhiteSpaceCollapse) noexcept;
+    KRYS_NODISCARD constexpr static bool PreserveNewline(css::computed::WhiteSpaceCollapse) noexcept;
 
-    KRYS_NODISCARD constexpr static bool CollapseWhiteSpace(web::WhiteSpaceCollapse) noexcept;
+    KRYS_NODISCARD constexpr static bool CollapseWhiteSpace(css::computed::WhiteSpaceCollapse) noexcept;
 
     // Return true if any transform related property (currently transform, translate, scale, rotate,
     // transformStyle3D or perspective) indicates that we are transforming. The usedTransformStyle3D is not
@@ -467,13 +467,13 @@ namespace krys::web
     // semantic.
     KRYS_NODISCARD Colour ColorResolvingCurrentColor(css::PropertyId colorProperty) const noexcept;
 
-    KRYS_NODISCARD Colour ColorResolvingCurrentColor(const style::Color &) const noexcept;
+    KRYS_NODISCARD Colour ColorResolvingCurrentColor(const css::computed::Color &) const noexcept;
 
   private:
     // This constructor is used to implement the replace operation.
     RenderStyle(RenderStyle &, RenderStyle &&) noexcept;
 
-    KRYS_NODISCARD const style::Color &UnresolvedColorForProperty(css::PropertyId) const noexcept;
+    KRYS_NODISCARD const css::computed::Color &UnresolvedColorForProperty(css::PropertyId) const noexcept;
 
     KRYS_NODISCARD css::PropertyId UsedStrokeColorProperty() const noexcept;
 
@@ -481,27 +481,28 @@ namespace krys::web
 
     KRYS_NODISCARD inline bool HasAutoTopAndBottom() const noexcept;
 
-    KRYS_NODISCARD constexpr static bool IsDisplayInlineType(DisplayType) noexcept;
+    KRYS_NODISCARD constexpr static bool IsDisplayInlineType(css::computed::Display) noexcept;
 
-    KRYS_NODISCARD constexpr static bool IsDisplayBlockType(DisplayType) noexcept;
+    KRYS_NODISCARD constexpr static bool IsDisplayBlockType(css::computed::Display) noexcept;
 
-    KRYS_NODISCARD constexpr static bool IsDisplayFlexibleBox(DisplayType) noexcept;
+    KRYS_NODISCARD constexpr static bool IsDisplayFlexibleBox(css::computed::Display) noexcept;
 
-    KRYS_NODISCARD constexpr static bool IsDisplayGridFormattingContextBox(DisplayType) noexcept;
+    KRYS_NODISCARD constexpr static bool IsDisplayGridFormattingContextBox(css::computed::Display) noexcept;
 
-    KRYS_NODISCARD constexpr static bool IsDisplayGridBox(DisplayType) noexcept;
+    KRYS_NODISCARD constexpr static bool IsDisplayGridBox(css::computed::Display) noexcept;
 
-    KRYS_NODISCARD constexpr static bool IsDisplayGridLanesBox(DisplayType) noexcept;
+    KRYS_NODISCARD constexpr static bool IsDisplayGridLanesBox(css::computed::Display) noexcept;
 
-    KRYS_NODISCARD constexpr static bool IsDisplayFlexibleOrGridFormattingContextBox(DisplayType) noexcept;
+    KRYS_NODISCARD constexpr static bool
+      IsDisplayFlexibleOrGridFormattingContextBox(css::computed::Display) noexcept;
 
-    KRYS_NODISCARD constexpr static bool IsDisplayListItemType(DisplayType) noexcept;
+    KRYS_NODISCARD constexpr static bool IsDisplayListItemType(css::computed::Display) noexcept;
 
-    KRYS_NODISCARD constexpr static bool IsDisplayTableOrTablePart(DisplayType) noexcept;
+    KRYS_NODISCARD constexpr static bool IsDisplayTableOrTablePart(css::computed::Display) noexcept;
 
-    KRYS_NODISCARD constexpr static bool IsInternalTableBox(DisplayType) noexcept;
+    KRYS_NODISCARD constexpr static bool IsInternalTableBox(css::computed::Display) noexcept;
 
-    KRYS_NODISCARD constexpr static bool IsRubyContainerOrInternalRubyBox(DisplayType) noexcept;
+    KRYS_NODISCARD constexpr static bool IsRubyContainerOrInternalRubyBox(css::computed::Display) noexcept;
   };
 
   // Map from computed style values (which take zoom into account) to web-exposed values, which are
@@ -517,11 +518,12 @@ namespace krys::web
   // Map from zoom-independent style values to computed style values (which take zoom into account).
   KRYS_NODISCARD inline float ApplyZoom(float, const RenderStyle &) noexcept;
 
-  KRYS_NODISCARD constexpr BorderStyle CollapsedBorderStyle(BorderStyle) noexcept;
+  KRYS_NODISCARD constexpr css::computed::BorderStyle
+    CollapsedBorderStyle(css::computed::BorderStyle) noexcept;
 
   KRYS_NODISCARD inline bool PseudoElementRendererIsNeeded(const RenderStyle *) noexcept;
 
   KRYS_NODISCARD inline bool GeneratesBox(const RenderStyle &) noexcept;
 
-  KRYS_NODISCARD inline bool IsNonVisibleOverflow(Overflow) noexcept;
+  KRYS_NODISCARD inline bool IsNonVisibleOverflow(css::computed::Overflow) noexcept;
 }

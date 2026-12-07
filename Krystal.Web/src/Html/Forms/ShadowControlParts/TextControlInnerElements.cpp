@@ -25,6 +25,7 @@
  */
 
 #include "Krystal.Web/Html/Forms/ShadowControlParts/TextControlInnerElements.hpp"
+#include "Krystal.Web/Css/Internals/ResolvedStyle.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -39,7 +40,6 @@
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
-#include "Krystal.Web/Style/ResolvedStyle.hpp"
 
 namespace krys::web::html
 {
@@ -94,12 +94,12 @@ namespace krys::web::html
   {
     auto newStyle = RenderStyle::CreatePtr();
     newStyle->InheritFrom(*shadowHostStyle);
-    newStyle->SetFlexGrow(style::FlexGrow {1});
+    newStyle->SetFlexGrow(css::computed::FlexGrow {1});
 
     // Needed for correct shrinking.
-    newStyle->SetLogicalMinWidth(style::MinimumSize::Fixed {0});
+    newStyle->SetLogicalMinWidth(css::computed::MinimumSize::Fixed {0});
 
-    newStyle->SetDisplay(DisplayType::Block);
+    newStyle->SetDisplay(css::computed::Display::Block);
     newStyle->SetDirection(text::TextDirection::LTR);
     // We don't want the shadow DOM to be editable, so we set this block to read-only in case the input itself
     // is editable.
@@ -202,17 +202,19 @@ namespace krys::web::html
     auto &controlElement =
       Downcast<HTMLTextFormControlElement>(*dom::TreeTraversal::ContainingShadowRoot(*this)->Host());
     auto &styleStyle = *style.Style;
-    styleStyle.SetDisplay(controlElement.IsPlaceholderVisible() ? DisplayType::Block : DisplayType::None);
+    styleStyle.SetDisplay(controlElement.IsPlaceholderVisible() ? css::computed::Display::Block
+                                                                : css::computed::Display::None);
     // The user agent sheet can't say this (`-webkit-text-security` isn't parsed), so a password field's mask
     // is turned off here.
     styleStyle.SetTextSecurity(TextSecurity::None);
 
     if (auto *inputElement = DynamicDowncast<HTMLInputElement>(controlElement))
     {
-      styleStyle.SetTextOverflow(inputElement->ShouldTruncateText(*shadowHostStyle) ? TextOverflow::Ellipsis
-                                                                                    : TextOverflow::Clip);
-      styleStyle.SetPaddingTop(style::PaddingEdge::Fixed {0});
-      styleStyle.SetPaddingBottom(style::PaddingEdge::Fixed {0});
+      styleStyle.SetTextOverflow(inputElement->ShouldTruncateText(*shadowHostStyle)
+                                   ? css::computed::TextOverflow::Ellipsis
+                                   : css::computed::TextOverflow::Clip);
+      styleStyle.SetPaddingTop(css::computed::PaddingEdge::Fixed {0});
+      styleStyle.SetPaddingBottom(css::computed::PaddingEdge::Fixed {0});
     }
 
     RenderTheme::Singleton().AdjustTextControlInnerPlaceholderStyle(styleStyle, *shadowHostStyle,
@@ -231,7 +233,8 @@ namespace krys::web::html
       SearchFieldStyleHasExplicitlySpecifiedTextFieldAppearance(const RenderStyle &style) noexcept
     {
       auto appearance = style.Appearance();
-      return appearance == StyleAppearance::TextField && appearance == style.UsedAppearance();
+      return appearance == krys::web::css::computed::Appearance::TextField
+             && appearance == style.UsedAppearance();
     }
   }
 
@@ -259,14 +262,15 @@ namespace krys::web::html
     if (SearchFieldStyleHasExplicitlySpecifiedTextFieldAppearance(*shadowHostStyle))
     {
       auto elementStyle = ResolveStyle(resolutionContext);
-      elementStyle.Style->SetDisplay(DisplayType::None);
+      elementStyle.Style->SetDisplay(css::computed::Display::None);
       return elementStyle;
     }
 
     // By default, input[type=search] can use either the searchfield or textfield appearance depending
     // on the platform and writing mode. Only adjust the style when that default is used.
     auto usedAppearance = shadowHostStyle->UsedAppearance();
-    if (usedAppearance != StyleAppearance::SearchField && usedAppearance != StyleAppearance::TextField)
+    if (usedAppearance != krys::web::css::computed::Appearance::SearchField
+        && usedAppearance != krys::web::css::computed::Appearance::TextField)
     {
       _canAdjustStyleForAppearance = false;
       return ResolveStyle(resolutionContext);
@@ -320,14 +324,15 @@ namespace krys::web::html
   {
     auto elementStyle = ResolveStyle(resolutionContext);
     auto &inputElement = Downcast<HTMLInputElement>(*dom::TreeTraversal::ShadowHost(*this));
-    elementStyle.Style->SetVisibility(elementStyle.Style->UsedVisibility() == Visibility::Hidden
+    elementStyle.Style->SetVisibility(elementStyle.Style->UsedVisibility()
+                                            == css::computed::Visibility::Hidden
                                           || inputElement.Value().empty()
-                                        ? Visibility::Hidden
-                                        : Visibility::Visible);
+                                        ? css::computed::Visibility::Hidden
+                                        : css::computed::Visibility::Visible);
 
     if (shadowHostStyle && SearchFieldStyleHasExplicitlySpecifiedTextFieldAppearance(*shadowHostStyle))
     {
-      elementStyle.Style->SetDisplay(DisplayType::None);
+      elementStyle.Style->SetDisplay(css::computed::Display::None);
     }
 
     return elementStyle;

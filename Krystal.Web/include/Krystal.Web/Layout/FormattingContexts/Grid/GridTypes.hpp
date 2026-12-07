@@ -27,10 +27,10 @@
 
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Web/Css/Grid/Computed/GridTrackBreadth.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridTrackBreadth.hpp"
 
 namespace krys::web::layout
 {
@@ -61,8 +61,8 @@ namespace krys::web::layout
   /// @brief A track's min and max track sizing functions.
   struct TrackSizingFunctions
   {
-    style::GridTrackBreadth Min {css::keywords::Auto {}};
-    style::GridTrackBreadth Max {css::keywords::Auto {}};
+    css::computed::GridTrackBreadth Min {css::keywords::Auto {}};
+    css::computed::GridTrackBreadth Max {css::keywords::Auto {}};
   };
 
   using BorderBoxPositions = List<LayoutUnit>;

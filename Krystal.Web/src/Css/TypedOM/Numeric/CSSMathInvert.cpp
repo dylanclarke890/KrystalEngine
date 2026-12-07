@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Css/TypedOM/Numeric/CSSMathInvert.hpp"
-#include "Krystal.Web/Css/Calc/Tree.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
 
 namespace krys::web
 {
@@ -124,7 +124,7 @@ namespace krys::web
     return _value->Equals(otherInvert->Value());
   }
 
-  Maybe<css::calc::Child> CSSMathInvert::ToCalcTreeNode() const noexcept
+  Maybe<css::specified::calc::Child> CSSMathInvert::ToCalcTreeNode() const noexcept
   {
     auto child = _value->ToCalcTreeNode();
     if (!child)
@@ -132,13 +132,13 @@ namespace krys::web
       return null;
     }
 
-    auto operation = css::calc::Invert {.A = krys::move(*child)};
-    auto type = css::calc::ToType(operation);
+    auto operation = css::specified::calc::Invert {.A = krys::move(*child)};
+    auto type = css::specified::calc::ToType(operation);
     if (!type)
     {
       return null;
     }
 
-    return css::calc::CreateChild(krys::move(operation), *type);
+    return css::specified::calc::CreateChild(krys::move(operation), *type);
   }
 }

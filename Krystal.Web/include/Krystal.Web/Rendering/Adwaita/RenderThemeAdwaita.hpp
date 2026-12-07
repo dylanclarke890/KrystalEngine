@@ -108,7 +108,8 @@ namespace krys::web
 
     void AdjustMenuListButtonStyle(RenderStyle &, const web::Element *) const noexcept override;
 
-    KRYS_NODISCARD style::PaddingBox PopupInternalPaddingBox(const RenderStyle &) const noexcept final;
+    KRYS_NODISCARD css::computed::PaddingBox
+      PopupInternalPaddingBox(const RenderStyle &) const noexcept final;
 
     KRYS_NODISCARD MonotonicTime::duration
       AnimationRepeatIntervalForProgressBar(const RenderProgress &) const noexcept final;
@@ -125,16 +126,18 @@ namespace krys::web
 
     void AdjustListButtonStyle(RenderStyle &, const web::Element *) const noexcept final;
 
-    KRYS_NODISCARD style::PreferredSizePair ControlSize(StyleAppearance, const FontCascade &,
-                                                        const style::PreferredSizePair &,
-                                                        float) const noexcept final;
+    KRYS_NODISCARD css::computed::PreferredSizePair ControlSize(css::computed::Appearance,
+                                                                const FontCascade &,
+                                                                const css::computed::PreferredSizePair &,
+                                                                float) const noexcept final;
 
-    KRYS_NODISCARD style::MinimumSizePair MinimumControlSize(StyleAppearance, const FontCascade &,
-                                                             const style::MinimumSizePair &,
-                                                             float) const noexcept final;
+    KRYS_NODISCARD css::computed::MinimumSizePair MinimumControlSize(css::computed::Appearance,
+                                                                     const FontCascade &,
+                                                                     const css::computed::MinimumSizePair &,
+                                                                     float) const noexcept final;
 
-    KRYS_NODISCARD style::LineWidthBox ControlBorder(StyleAppearance, const FontCascade &,
-                                                     const style::LineWidthBox &, float,
-                                                     const web::Element *) const noexcept final;
+    KRYS_NODISCARD css::computed::LineWidthBox ControlBorder(css::computed::Appearance, const FontCascade &,
+                                                             const css::computed::LineWidthBox &, float,
+                                                             const web::Element *) const noexcept final;
   };
 }

@@ -1,10 +1,10 @@
 ﻿#include "Krystal.Web/Css/CSSOM/CSSGroupingRule.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/CSSOMTestUtils.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSConditionRule.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSMediaRule.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSNestedDeclarations.hpp"
+#include "Krystal.Web/Css/Conditional/CSSConditionRule.hpp"
+#include "Krystal.Web/Css/Conditional/CSSMediaRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleRule.hpp"
+#include "Krystal.Web/Css/Nesting/CSSNestedDeclarations.hpp"
 
 namespace krys::web::css::tests
 {
@@ -105,11 +105,10 @@ namespace krys::web::css::tests
     CHECK(RuleText(style).starts_with("a {\n  @media screen {"));
   }
 
-  TEST_CASE("CSSGroupingRule: cssText with a serialisation context", "[CSS][CSSOM][CSSGroupingRule]")
+  TEST_CASE("CSSGroupingRule: cssText", "[CSS][CSSOM][CSSGroupingRule]")
   {
     auto sheet = SheetFromText(u8"@media screen { a { } b { } }");
     auto &media = RuleAt<CSSMediaRule>(*sheet, 0);
-    CHECK(ToNarrow(static_cast<CSSRule &>(media).CssText(DefaultSerialisationContext()))
-          == "@media screen {\n  a { }\n  b { }\n}");
+    CHECK(ToNarrow(static_cast<CSSRule &>(media).CssText()) == "@media screen {\n  a { }\n  b { }\n}");
   }
 }

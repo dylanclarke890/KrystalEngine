@@ -50,7 +50,7 @@ namespace krys::web::tests
     };
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "TextUtil: widths", "[Layout][Inline][TextUtil]")
+  TEST_CASE("TextUtil: widths", "[Layout][Inline][TextUtil]")
   {
     RegisterAhem();
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
@@ -154,8 +154,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderStyle: hyphenate-character's hyphen",
-                   "[Layout][Inline][TextUtil]")
+  TEST_CASE("RenderStyle: hyphenate-character's hyphen", "[Layout][Inline][TextUtil]")
   {
     RegisterAhem();
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
@@ -172,7 +171,7 @@ namespace krys::web::tests
     CHECK(TextBoxOf(fixture, u8"custom").Style().HyphenString().View() == utf8_stringview(u8"="));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "TextUtil: breaking", "[Layout][Inline][TextUtil]")
+  TEST_CASE("TextUtil: breaking", "[Layout][Inline][TextUtil]")
   {
     RegisterAhem();
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
@@ -217,18 +216,24 @@ namespace krys::web::tests
 
     SECTION("Iterator modes")
     {
-      CHECK(TextUtil::LineBreakIteratorMode(LineBreak::Auto) == text::TextBreakLineBehavior::Default);
-      CHECK(TextUtil::LineBreakIteratorMode(LineBreak::Anywhere) == text::TextBreakLineBehavior::Default);
-      CHECK(TextUtil::LineBreakIteratorMode(LineBreak::Loose) == text::TextBreakLineBehavior::Loose);
-      CHECK(TextUtil::LineBreakIteratorMode(LineBreak::Normal) == text::TextBreakLineBehavior::Normal);
-      CHECK(TextUtil::LineBreakIteratorMode(LineBreak::Strict) == text::TextBreakLineBehavior::Strict);
-      CHECK(TextUtil::GetContentAnalysis(WordBreak::BreakAll) == TextUtil::ContentAnalysis::Mechanical);
-      CHECK(TextUtil::GetContentAnalysis(WordBreak::AutoPhrase) == TextUtil::ContentAnalysis::Linguistic);
+      CHECK(TextUtil::LineBreakIteratorMode(css::computed::LineBreak::Auto)
+            == text::TextBreakLineBehavior::Default);
+      CHECK(TextUtil::LineBreakIteratorMode(css::computed::LineBreak::Anywhere)
+            == text::TextBreakLineBehavior::Default);
+      CHECK(TextUtil::LineBreakIteratorMode(css::computed::LineBreak::Loose)
+            == text::TextBreakLineBehavior::Loose);
+      CHECK(TextUtil::LineBreakIteratorMode(css::computed::LineBreak::Normal)
+            == text::TextBreakLineBehavior::Normal);
+      CHECK(TextUtil::LineBreakIteratorMode(css::computed::LineBreak::Strict)
+            == text::TextBreakLineBehavior::Strict);
+      CHECK(TextUtil::GetContentAnalysis(css::computed::WordBreak::BreakAll)
+            == TextUtil::ContentAnalysis::Mechanical);
+      CHECK(TextUtil::GetContentAnalysis(css::computed::WordBreak::AutoPhrase)
+            == TextUtil::ContentAnalysis::Linguistic);
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "TextUtil: white space and text properties",
-                   "[Layout][Inline][TextUtil]")
+  TEST_CASE("TextUtil: white space and text properties", "[Layout][Inline][TextUtil]")
   {
     RegisterAhem();
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
@@ -326,7 +331,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "InlineTextItem", "[Layout][Inline][InlineTextItem]")
+  TEST_CASE("InlineTextItem", "[Layout][Inline][InlineTextItem]")
   {
     RegisterAhem();
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>

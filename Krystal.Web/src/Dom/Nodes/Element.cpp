@@ -8,11 +8,18 @@
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
-#include "Krystal.Web/Css/Geometry/DOMRectList.hpp"
-#include "Krystal.Web/Css/ResizeObserver/ResizeObserver.hpp"
+#include "Krystal.Web/Css/Internals/Change.hpp"
+#include "Krystal.Web/Css/Internals/Invalidation/ChildChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Internals/Invalidation/Invalidator.hpp"
+#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Internals/ResolvedStyle.hpp"
+#include "Krystal.Web/Css/Internals/Resolver.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
+#include "Krystal.Web/Css/Internals/TreeResolver.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Css/TypedOM/ComputedStylePropertyMapReadOnly.hpp"
 #include "Krystal.Web/Css/TypedOM/StylePropertyMap.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Dom/Collections/DOMStringMap.hpp"
 #include "Krystal.Web/Dom/Collections/DOMTokenList.hpp"
 #include "Krystal.Web/Dom/Collections/HTMLCollection.hpp"
@@ -47,6 +54,7 @@
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/Markup/Markup.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
+#include "Krystal.Web/Geometry/DOMRectList.hpp"
 #include "Krystal.Web/Html/CustomElements/CustomElement.hpp"
 #include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/Html/CustomElements/CustomElementRegistry.hpp"
@@ -97,15 +105,7 @@
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
-#include "Krystal.Web/Style/Change.hpp"
-#include "Krystal.Web/Style/Invalidation/ChildChangeInvalidation.hpp"
-#include "Krystal.Web/Style/Invalidation/Invalidator.hpp"
-#include "Krystal.Web/Style/Invalidation/PseudoClassChangeInvalidation.hpp"
-#include "Krystal.Web/Style/ResolvedStyle.hpp"
-#include "Krystal.Web/Style/Resolver.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
-#include "Krystal.Web/Style/TreeResolver.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/ResizeObserver/ResizeObserver.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include <ranges>
 
@@ -1310,7 +1310,7 @@ namespace krys::web
       // https://www.w3.org/TR/CSS2/tables.html#model
       if (renderer->IsRenderTable())
       {
-        if (renderer->Style().BoxSizing() == BoxSizing::ContentBox)
+        if (renderer->Style().BoxSizing() == css::computed::BoxSizing::ContentBox)
         {
           clientWidth += renderer->PaddingLeft() + renderer->PaddingRight();
         }
@@ -1357,7 +1357,7 @@ namespace krys::web
       // See ClientWidth() for why the table's padding and borders are added.
       if (renderer->IsRenderTable())
       {
-        if (renderer->Style().BoxSizing() == BoxSizing::ContentBox)
+        if (renderer->Style().BoxSizing() == css::computed::BoxSizing::ContentBox)
         {
           clientHeight += renderer->PaddingTop() + renderer->PaddingBottom();
         }
@@ -2387,7 +2387,8 @@ namespace krys::web
           rootmost = element;
           continue;
         }
-        if (mode == ResolveComputedStyleMode::RenderedOnly && existing->Display() == DisplayType::None)
+        if (mode == ResolveComputedStyleMode::RenderedOnly
+            && existing->Display() == css::computed::Display::None)
         {
           isInDisplayNoneTree = true;
           // Nothing below a display: none element is rendered, so only out-of-date ancestors above it count.
@@ -2423,7 +2424,7 @@ namespace krys::web
     // From the furthest ancestor down, each style resolved and cached for the next to inherit from.
     for (auto &element : elementsRequiringComputedStyle | std::views::reverse)
     {
-      if (computedStyle && computedStyle->ContainerType() != ContainerType::Normal
+      if (computedStyle && computedStyle->ContainerType() != css::computed::ContainerType::Normal
           && mode != ResolveComputedStyleMode::Editability)
       {
         // Container queries are only resolved by a full style update, so one is done instead.
@@ -2453,7 +2454,8 @@ namespace krys::web
       rareData.SetComputedStyle(krys::move(style));
       element->_nodeFlags.Remove(dom::NodeFlag::IsComputedStyleInvalid);
 
-      if (mode == ResolveComputedStyleMode::RenderedOnly && computedStyle->Display() == DisplayType::None)
+      if (mode == ResolveComputedStyleMode::RenderedOnly
+          && computedStyle->Display() == css::computed::Display::None)
       {
         return nullptr;
       }
@@ -2568,7 +2570,7 @@ namespace krys::web
       return false;
     }
     auto *style = GetElementRareData()->DisplayContentsOrNoneStyle();
-    return style && style->Display() == DisplayType::Contents;
+    return style && style->Display() == css::computed::Display::Contents;
   }
 
   bool Element::HasDisplayNone() const noexcept
@@ -2578,7 +2580,7 @@ namespace krys::web
       return false;
     }
     auto *style = GetElementRareData()->DisplayContentsOrNoneStyle();
-    return style && style->Display() == DisplayType::None;
+    return style && style->Display() == css::computed::Display::None;
   }
 
   void Element::StoreDisplayContentsOrNoneStyle(UniquePtr<RenderStyle> style) noexcept
@@ -2586,8 +2588,9 @@ namespace krys::web
     // The render tree builder keeps the style of a display: contents or display: none element here, as it has
     // no renderer to hold it. It's apart from the computed style, which can change outside style resolution,
     // so it always matches what's rendered.
-    krys_debug_assert(
-      style && (style->Display() == DisplayType::Contents || style->Display() == DisplayType::None));
+    krys_debug_assert(style
+                      && (style->Display() == css::computed::Display::Contents
+                          || style->Display() == css::computed::Display::None));
     krys_debug_assert(!Renderer() || IsPseudoElement());
     EnsureElementRareData().SetDisplayContentsOrNoneStyle(krys::move(style));
   }
@@ -2608,7 +2611,8 @@ namespace krys::web
 
   bool Element::RendererIsNeeded(const RenderStyle &style) noexcept
   {
-    return style.Display() != DisplayType::None && style.Display() != DisplayType::Contents;
+    return style.Display() != css::computed::Display::None
+           && style.Display() != css::computed::Display::Contents;
   }
 
   void Element::WillRecalcStyle(EnumSet<style::Change>) noexcept
@@ -4636,7 +4640,7 @@ namespace krys::web
 
   double
     Element::LookupCSSRandomBaseValue(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier,
-                                      const css::calc::RandomCachingKey &key) const noexcept
+                                      const css::specified::calc::RandomCachingKey &key) const noexcept
   {
     return const_cast<Element *>(this)
       ->EnsureElementRareData()

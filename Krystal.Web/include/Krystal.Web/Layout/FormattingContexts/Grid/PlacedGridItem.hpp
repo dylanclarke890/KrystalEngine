@@ -26,14 +26,14 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Web/Css/Box/Computed/Margin.hpp"
+#include "Krystal.Web/Css/Sizing/Computed/MaximumSize.hpp"
+#include "Krystal.Web/Css/Sizing/Computed/MinimumSize.hpp"
+#include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
+#include "Krystal.Web/Css/Viewport/ZoomPrimitives.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/GridTypes.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp"
-#include "Krystal.Web/Style/Values/Box/Margin.hpp"
-#include "Krystal.Web/Style/Values/Sizing/MaximumSize.hpp"
-#include "Krystal.Web/Style/Values/Sizing/MinimumSize.hpp"
-#include "Krystal.Web/Style/Values/Sizing/PreferredSize.hpp"
-#include "Krystal.Web/Style/Values/Viewport/ZoomPrimitives.hpp"
 
 namespace krys::web::layout
 {
@@ -45,11 +45,11 @@ namespace krys::web::layout
   public:
     struct ComputedSizes
     {
-      style::PreferredSize PreferredSize;
-      style::MinimumSize MinimumSize;
-      style::MaximumSize MaximumSize;
-      style::MarginEdge MarginStart;
-      style::MarginEdge MarginEnd;
+      css::computed::PreferredSize PreferredSize;
+      css::computed::MinimumSize MinimumSize;
+      css::computed::MaximumSize MaximumSize;
+      css::computed::MarginEdge MarginStart;
+      css::computed::MarginEdge MarginEnd;
     };
 
   private:

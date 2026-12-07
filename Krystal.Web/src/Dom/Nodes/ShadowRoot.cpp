@@ -32,6 +32,7 @@
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetList.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -47,7 +48,6 @@
 #include "Krystal.Web/Html/Parser/GetHTMLOptions.hpp"
 #include "Krystal.Web/Html/Sanitizer/HTMLInsertionAlgorithms.hpp"
 #include "Krystal.Web/Html/Sanitizer/SetHTMLOptions.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 
 namespace krys::web
 {

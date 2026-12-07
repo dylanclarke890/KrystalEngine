@@ -1,6 +1,7 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Loader/LoadTestUtils.hpp"
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Dom/Abort/AbortSignal.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -8,7 +9,6 @@
 #include "Krystal.Web/Html/Elements/HTMLLinkElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Html/Window.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 
 namespace krys::web::tests
 {

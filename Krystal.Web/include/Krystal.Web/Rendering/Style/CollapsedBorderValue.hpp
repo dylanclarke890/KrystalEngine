@@ -25,9 +25,9 @@
 #pragma once
 
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Rendering/Style/BorderValue.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 
 namespace krys::web
 {
@@ -43,7 +43,7 @@ namespace krys::web
 
   public:
     CollapsedBorderValue() noexcept
-        : _style(static_cast<uint8>(BorderStyle::None)),
+        : _style(static_cast<uint8>(css::computed::BorderStyle::None)),
           _precedence(static_cast<uint8>(BorderPrecedence::Off)), _transparent(false)
     {
     }
@@ -58,12 +58,12 @@ namespace krys::web
 
     KRYS_NODISCARD LayoutUnit Width() const noexcept
     {
-      return Style() > BorderStyle::Hidden ? _width : 0_lu;
+      return Style() > css::computed::BorderStyle::Hidden ? _width : 0_lu;
     }
 
-    KRYS_NODISCARD BorderStyle Style() const noexcept
+    KRYS_NODISCARD css::computed::BorderStyle Style() const noexcept
     {
-      return static_cast<BorderStyle>(_style);
+      return static_cast<css::computed::BorderStyle>(_style);
     }
 
     KRYS_NODISCARD bool Exists() const noexcept

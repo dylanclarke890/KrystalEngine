@@ -81,8 +81,7 @@ namespace krys::web::tests
     };
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Editor: composing text in editable content",
-                   "[Editing][Editor][Composition]")
+  TEST_CASE("Editor: composing text in editable content", "[Editing][Editor][Composition]")
   {
     EditorFixture fixture(u8"<div id=e contenteditable>ab</div><p id=p>xyz</p>");
     auto &editor = fixture.GetEditor();
@@ -224,8 +223,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Editor: recomposing a selection replaces it",
-                   "[Editing][Editor][Composition]")
+  TEST_CASE("Editor: recomposing a selection replaces it", "[Editing][Editor][Composition]")
   {
     EditorFixture fixture(u8"<div id=e contenteditable>abcd</div>");
     auto &editor = fixture.GetEditor();
@@ -242,8 +240,7 @@ namespace krys::web::tests
     CHECK(editor.HasComposition());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Editor: composing after a no-break space",
-                   "[Editing][Editor][Composition]")
+  TEST_CASE("Editor: composing after a no-break space", "[Editing][Editor][Composition]")
   {
     // The no-break space before the composition becomes a space, a byte shorter: the composition is still
     // where its text is.
@@ -261,8 +258,7 @@ namespace krys::web::tests
     CHECK(editor.CustomCompositionUnderlines()[0].StartOffset == 0);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Editor: composing text in a text field",
-                   "[Editing][Editor][Composition]")
+  TEST_CASE("Editor: composing text in a text field", "[Editing][Editor][Composition]")
   {
     EditorFixture fixture(u8"<input id=field value=ab>");
     auto &editor = fixture.GetEditor();
@@ -284,8 +280,7 @@ namespace krys::web::tests
     CHECK(field.SelectionStart() == 4);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "EventHandler: keys an input method handled",
-                   "[Editing][Editor][Composition]")
+  TEST_CASE("EventHandler: keys an input method handled", "[Editing][Editor][Composition]")
   {
     EditorFixture fixture(u8"<div id=e contenteditable>ab</div>");
     auto &editor = fixture.GetEditor();
@@ -316,8 +311,7 @@ namespace krys::web::tests
     CHECK(log->Events.back() == "compositionend か");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Editor client: the input method follows the focus",
-                   "[Editing][Editor][Composition]")
+  TEST_CASE("Editor client: the input method follows the focus", "[Editing][Editor][Composition]")
   {
     EditorFixture fixture(u8"<input id=text><input id=password type=password><input id=check type=checkbox>"
                           u8"<textarea id=area></textarea><div id=editable contenteditable>a</div>"

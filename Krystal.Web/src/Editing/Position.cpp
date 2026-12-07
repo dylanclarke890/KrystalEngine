@@ -854,7 +854,7 @@ namespace krys::web
 
       // skip position in unrendered or invisible node
       auto *renderer = currentNode.Renderer();
-      if (!renderer || renderer->Style().Visibility() != Visibility::Visible)
+      if (!renderer || renderer->Style().Visibility() != css::computed::Visibility::Visible)
       {
         continue;
       }
@@ -1011,7 +1011,7 @@ namespace krys::web
 
       // skip position in unrendered or invisible node
       auto *renderer = currentNode.Renderer();
-      if (!renderer || renderer->Style().Visibility() != Visibility::Visible)
+      if (!renderer || renderer->Style().Visibility() != css::computed::Visibility::Visible)
       {
         continue;
       }
@@ -1173,7 +1173,8 @@ namespace krys::web
     {
       return false;
     }
-    return node->Renderer() && (node->Renderer()->Style().UsedUserSelect() == UserSelect::None);
+    return node->Renderer()
+           && (node->Renderer()->Style().UsedUserSelect() == css::computed::UserSelect::None);
   }
 
   bool Position::NodeIsUserSelectAll(const Node *node) noexcept
@@ -1183,7 +1184,7 @@ namespace krys::web
       return false;
     }
     auto *renderer = node->Renderer();
-    return renderer && renderer->Style().UsedUserSelect() == UserSelect::All;
+    return renderer && renderer->Style().UsedUserSelect() == css::computed::UserSelect::All;
   }
 
   RefPtr<Node> Position::RootUserSelectAllForNode(Node *node) noexcept
@@ -1231,7 +1232,7 @@ namespace krys::web
       return false;
     }
 
-    if (renderer->Style().Visibility() != Visibility::Visible)
+    if (renderer->Style().Visibility() != css::computed::Visibility::Visible)
     {
       return false;
     }
@@ -1323,8 +1324,8 @@ namespace krys::web
       return false;
     }
 
-    if (renderer->Style().Visibility() != Visibility::Visible
-        || positionRenderer->Style().Visibility() != Visibility::Visible)
+    if (renderer->Style().Visibility() != css::computed::Visibility::Visible
+        || positionRenderer->Style().Visibility() != css::computed::Visibility::Visible)
     {
       return false;
     }

@@ -19,8 +19,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMathMLToken: its text",
-                   "[Rendering][MathML][RenderMathMLToken]")
+  TEST_CASE("RenderMathMLToken: its text", "[Rendering][MathML][RenderMathMLToken]")
   {
     ResolverFixture fixture {layout::tests::AhemDocument(
       u8"mn, mtext { font: 10px Ahem }",

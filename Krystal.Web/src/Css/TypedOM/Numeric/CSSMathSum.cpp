@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Css/TypedOM/Numeric/CSSMathSum.hpp"
-#include "Krystal.Web/Css/Calc/Tree.hpp"
 #include "Krystal.Web/Css/TypedOM/Numeric/CSSMathNegate.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -164,9 +164,9 @@ namespace krys::web
     return values;
   }
 
-  Maybe<css::calc::Child> CSSMathSum::ToCalcTreeNode() const noexcept
+  Maybe<css::specified::calc::Child> CSSMathSum::ToCalcTreeNode() const noexcept
   {
-    List<css::calc::Child> children;
+    List<css::specified::calc::Child> children;
     for (const auto &child : _values->Array())
     {
       if (auto node = child->ToCalcTreeNode())
@@ -179,13 +179,13 @@ namespace krys::web
       return null;
     }
 
-    auto operation = css::calc::Sum {.Children = krys::move(children)};
-    auto type = css::calc::ToType(operation);
+    auto operation = css::specified::calc::Sum {.Children = krys::move(children)};
+    auto type = css::specified::calc::ToType(operation);
     if (!type)
     {
       return null;
     }
 
-    return css::calc::CreateChild(krys::move(operation), *type);
+    return css::specified::calc::CreateChild(krys::move(operation), *type);
   }
 }

@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Svg/Elements/SVGViewElement.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Svg/SVGTestUtils.hpp"
 #include "Krystal.Web/Dom/Nodes/Algorithms/TextAlgorithms.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
@@ -26,7 +26,7 @@ namespace krys::web::svg::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGViewElement: svgView fragments", "[SVG][SVGViewElement]")
+  TEST_CASE("SVGViewElement: svgView fragments", "[SVG][SVGViewElement]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body style="margin: 0"><svg id=s width=200 height=100 viewBox="0 0 100 50">)html"
@@ -62,8 +62,7 @@ namespace krys::web::svg::tests
     CHECK_FALSE(svg.ScrollToFragment(u8"other"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGViewElement: views of the document's <svg>",
-                   "[SVG][SVGViewElement]")
+  TEST_CASE("SVGViewElement: views of the document's <svg>", "[SVG][SVGViewElement]")
   {
     auto document = ResolverFixture::Parse(
       u8R"html(<svg id=s viewBox="0 0 100 50" preserveAspectRatio="xMinYMin"><view id=v viewBox="0 0 20 10" />)html"
@@ -100,8 +99,7 @@ namespace krys::web::svg::tests
     CHECK(view.Renderer() == nullptr);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGTitleElement: the document's title",
-                   "[SVG][SVGTitleElement]")
+  TEST_CASE("SVGTitleElement: the document's title", "[SVG][SVGTitleElement]")
   {
     auto document = ResolverFixture::Parse(u8R"html(<svg id=s><g><title>Not this</title></g></svg>)html");
     MakeSVGTheDocumentElement(*document, u8"s");

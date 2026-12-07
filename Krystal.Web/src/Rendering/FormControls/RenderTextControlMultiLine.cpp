@@ -89,7 +89,7 @@ namespace krys::web
     auto overflow = GetWritingMode().IsHorizontal() ? Style().OverflowY() : Style().OverflowX();
 
     // We are able to have a vertical scrollbar if the overflow style is scroll or auto
-    if ((overflow == Overflow::Scroll) || (overflow == Overflow::Auto))
+    if ((overflow == css::computed::Overflow::Scroll) || (overflow == css::computed::Overflow::Auto))
     {
       width += ScrollbarThickness();
     }
@@ -115,7 +115,7 @@ namespace krys::web
     }
     if (auto *placeholderBox = DynamicDowncast<RenderBox>(placeholderRenderer))
     {
-      placeholderBox->MutableStyle().SetLogicalWidth(style::PreferredSize::Fixed {
+      placeholderBox->MutableStyle().SetLogicalWidth(css::computed::PreferredSize::Fixed {
         (ContentBoxLogicalWidth() - placeholderBox->BorderAndPaddingLogicalWidth()).ToFloat()});
       placeholderBox->LayoutIfNeeded();
       placeholderBox->SetX(BorderLeft() + PaddingLeft());

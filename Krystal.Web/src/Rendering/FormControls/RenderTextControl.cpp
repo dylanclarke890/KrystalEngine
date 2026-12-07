@@ -86,7 +86,7 @@ namespace krys::web
   {
     // FIXME: We should get the size of the scrollbar from the RenderTheme instead.
     return ScrollbarTheme::Theme().ScrollbarThickness(
-      style::ToPlatform<style::ScrollbarWidth> {}(Style().ScrollbarWidth()),
+      style::ToPlatform<css::computed::ScrollbarWidth> {}(Style().ScrollbarWidth()),
       OverlayScrollbarSizeRelevancy::IgnoreOverlayScrollbarSize);
   }
 
@@ -99,7 +99,7 @@ namespace krys::web
       return RenderBox::ComputeLogicalHeight(LayoutUnit(), LayoutUnit());
     }
 
-    if (Style().FieldSizing() == FieldSizing::Content)
+    if (Style().FieldSizing() == css::computed::FieldSizing::Content)
     {
       auto logicalHeightExtent = RenderBox::ComputeLogicalHeight(logicalHeight, logicalTop);
       if (Style().LogicalHeight().IsSpecified())
@@ -139,8 +139,8 @@ namespace krys::web
       {
         auto &style = Style();
         auto isHorizontalWritingMode = IsHorizontalWritingMode();
-        return (isHorizontalWritingMode && style.OverflowX() == Overflow::Scroll)
-               || (!isHorizontalWritingMode && style.OverflowY() == Overflow::Scroll);
+        return (isHorizontalWritingMode && style.OverflowX() == css::computed::Overflow::Scroll)
+               || (!isHorizontalWritingMode && style.OverflowY() == css::computed::Overflow::Scroll);
       };
       if (shouldIncludeScrollbarHeight())
       {
@@ -198,7 +198,7 @@ namespace krys::web
   void RenderTextControl::ComputeIntrinsicLogicalWidths(LayoutUnit &minLogicalWidth,
                                                         LayoutUnit &maxLogicalWidth) const noexcept
   {
-    if (Style().FieldSizing() == FieldSizing::Content)
+    if (Style().FieldSizing() == css::computed::FieldSizing::Content)
     {
       return RenderBlockFlow::ComputeIntrinsicLogicalWidths(minLogicalWidth, maxLogicalWidth);
     }
@@ -233,7 +233,7 @@ namespace krys::web
   void RenderTextControl::ComputePreferredLogicalWidths() noexcept
   {
     krys_debug_assert(NeedsPreferredLogicalWidthsUpdate());
-    if (Style().FieldSizing() == FieldSizing::Content)
+    if (Style().FieldSizing() == css::computed::FieldSizing::Content)
     {
       RenderBlockFlow::ComputePreferredLogicalWidths();
       return;
@@ -277,7 +277,7 @@ namespace krys::web
 
     placeholderRenderer->SetIsExcludedFromNormalLayout(true);
 
-    if (Style().FieldSizing() == FieldSizing::Content)
+    if (Style().FieldSizing() == css::computed::FieldSizing::Content)
     {
       // In order to take placeholder height into account while computing the size of the input box, we need
       // to layout the placeholder too (which is how excluded content normally works).

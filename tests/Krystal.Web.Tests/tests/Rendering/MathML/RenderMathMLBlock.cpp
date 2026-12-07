@@ -26,7 +26,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ToUserUnits", "[Rendering][MathML][RenderMathMLBlock]")
+  TEST_CASE("ToUserUnits", "[Rendering][MathML][RenderMathMLBlock]")
   {
     auto fixture = LaidOut(u8"<math><mspace id=s style=\"font-size: 18px\"></mspace>"
                            u8"<mspace id=z style=\"font-size: 18px; zoom: 2\"></mspace></math>");
@@ -57,8 +57,7 @@ namespace krys::web::tests
     CHECK(ToUserUnits(Length {.Type = LengthType::Em, .Value = 1}, zoomed, 0_lu) == 36_lu);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMathMLBlock: the renderers of the elements",
-                   "[Rendering][MathML][RenderMathMLBlock]")
+  TEST_CASE("RenderMathMLBlock: the renderers of the elements", "[Rendering][MathML][RenderMathMLBlock]")
   {
     auto fixture = LaidOut(u8"<math id=math><mrow id=row>text<mi id=mi>x</mi></mrow><mo id=mo>+</mo>"
                            u8"<mspace id=space></mspace><mpadded id=padded></mpadded><foo id=foo></foo>"
@@ -85,8 +84,7 @@ namespace krys::web::tests
     CHECK(row.FirstChild()->GetNode() == &fixture.ById(u8"mi"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMathMLBlock: the render tree",
-                   "[Rendering][MathML][RenderMathMLBlock]")
+  TEST_CASE("RenderMathMLBlock: the render tree", "[Rendering][MathML][RenderMathMLBlock]")
   {
     SECTION("Tokens wrap their text in an anonymous block, which isn't dropped")
     {
@@ -114,8 +112,7 @@ layer at (0,0) size 800x13
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMathMLTable: centred on the math axis",
-                   "[Rendering][MathML][RenderMathMLBlock]")
+  TEST_CASE("RenderMathMLTable: centred on the math axis", "[Rendering][MathML][RenderMathMLBlock]")
   {
     auto fixture =
       LaidOut(u8"<math><mtable id=table><mtr><mtd><mspace width=10px height=20px></mspace></mtd>"

@@ -26,11 +26,11 @@
 #include "Krystal.Web/Rendering/PathOperation.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Rendering/MotionPath.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGPathData.hpp"
-#include "Krystal.Web/Style/Values/Primitives/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesBlending.hpp"
 #include "Krystal.Web/Svg/Elements/SVGGeometryElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGPathElement.hpp"
 
@@ -38,7 +38,7 @@ namespace krys::web
 {
   // MARK: - ReferencePathOperation
 
-  Ref<ReferencePathOperation> ReferencePathOperation::Create(const style::Url &url,
+  Ref<ReferencePathOperation> ReferencePathOperation::Create(const css::computed::Url &url,
                                                              const CSSOMStringAtom &fragment,
                                                              const web::SVGElement *element) noexcept
   {
@@ -65,7 +65,7 @@ namespace krys::web
     return _url == Downcast<ReferencePathOperation>(other)._url;
   }
 
-  ReferencePathOperation::ReferencePathOperation(style::Url url, CSSOMStringAtom fragment,
+  ReferencePathOperation::ReferencePathOperation(css::computed::Url url, CSSOMStringAtom fragment,
                                                  const web::SVGElement *element) noexcept
       : PathOperation(Type::Reference), _url(krys::move(url)), _fragment(krys::move(fragment))
   {
@@ -82,7 +82,7 @@ namespace krys::web
 
   // MARK: - ShapePathOperation
 
-  Ref<ShapePathOperation> ShapePathOperation::Create(style::BasicShape shape,
+  Ref<ShapePathOperation> ShapePathOperation::Create(css::computed::BasicShape shape,
                                                      CSSBoxType referenceBox) noexcept
   {
     return AdoptRef(*new ShapePathOperation(krys::move(shape), referenceBox));
@@ -141,12 +141,13 @@ namespace krys::web
 
   // MARK: - RayPathOperation
 
-  Ref<RayPathOperation> RayPathOperation::Create(style::RayFunction &&ray, CSSBoxType referenceBox) noexcept
+  Ref<RayPathOperation> RayPathOperation::Create(css::computed::RayFunction &&ray,
+                                                 CSSBoxType referenceBox) noexcept
   {
     return AdoptRef(*new RayPathOperation(krys::move(ray), referenceBox));
   }
 
-  Ref<RayPathOperation> RayPathOperation::Create(const style::RayFunction &ray,
+  Ref<RayPathOperation> RayPathOperation::Create(const css::computed::RayFunction &ray,
                                                  CSSBoxType referenceBox) noexcept
   {
     return AdoptRef(*new RayPathOperation(ray, referenceBox));

@@ -23,12 +23,12 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Backgrounds/Computed/BackgroundLayers.hpp"
+#include "Krystal.Web/Css/Borders/Shadow.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
 #include "Krystal.Web/Rendering/RenderBoxModelObject.hpp"
-#include "Krystal.Web/Style/Values/Backgrounds/BackgroundLayers.hpp"
-#include "Krystal.Web/Style/Values/Borders/Shadow.hpp"
 
 namespace krys
 {
@@ -92,39 +92,41 @@ namespace krys::web
   private:
     RenderBoxModelObject &_renderer;
     const PaintInfo &_paintInfo;
-    Maybe<FillBox> _overrideClip;
-    Maybe<FillBox> _overrideOrigin;
+    Maybe<css::computed::FillBox> _overrideClip;
+    Maybe<css::computed::FillBox> _overrideOrigin;
 
   public:
     BackgroundPainter(RenderBoxModelObject &, const PaintInfo &) noexcept;
 
-    void SetOverrideClip(FillBox overrideClip) noexcept
+    void SetOverrideClip(css::computed::FillBox overrideClip) noexcept
     {
       _overrideClip = overrideClip;
     }
 
-    void SetOverrideOrigin(FillBox overrideOrigin) noexcept
+    void SetOverrideOrigin(css::computed::FillBox overrideOrigin) noexcept
     {
       _overrideOrigin = overrideOrigin;
     }
 
     void PaintBackground(const LayoutRect &, BleedAvoidance) const noexcept;
 
-    void PaintFillLayers(const Colour &, const style::BackgroundLayers &, const LayoutRect &, BleedAvoidance,
-                         CompositeOperator, RenderElement *backgroundObject = nullptr) const noexcept;
+    void PaintFillLayers(const Colour &, const css::computed::BackgroundLayers &, const LayoutRect &,
+                         BleedAvoidance, CompositeOperator,
+                         RenderElement *backgroundObject = nullptr) const noexcept;
 
-    void PaintFillLayer(const Colour &, const FillLayerToPaint<style::BackgroundLayer> &, const LayoutRect &,
-                        BleedAvoidance, const inline_iterator::InlineBoxIterator &,
+    void PaintFillLayer(const Colour &, const FillLayerToPaint<css::computed::BackgroundLayer> &,
+                        const LayoutRect &, BleedAvoidance, const inline_iterator::InlineBoxIterator &,
                         const LayoutRect &backgroundImageStrip = {},
                         CompositeOperator = CompositeOperator::SourceOver,
                         RenderElement *backgroundObject = nullptr,
                         BaseBackgroundColorUsage = BaseBackgroundColorUse) const noexcept;
 
-    void PaintFillLayers(const Colour &, const style::MaskLayers &, const LayoutRect &, BleedAvoidance,
-                         CompositeOperator, RenderElement *backgroundObject = nullptr) const noexcept;
+    void PaintFillLayers(const Colour &, const css::computed::MaskLayers &, const LayoutRect &,
+                         BleedAvoidance, CompositeOperator,
+                         RenderElement *backgroundObject = nullptr) const noexcept;
 
-    void PaintFillLayer(const Colour &, const FillLayerToPaint<style::MaskLayer> &, const LayoutRect &,
-                        BleedAvoidance, const inline_iterator::InlineBoxIterator &,
+    void PaintFillLayer(const Colour &, const FillLayerToPaint<css::computed::MaskLayer> &,
+                        const LayoutRect &, BleedAvoidance, const inline_iterator::InlineBoxIterator &,
                         const LayoutRect &backgroundImageStrip = {},
                         CompositeOperator = CompositeOperator::SourceOver,
                         RenderElement *backgroundObject = nullptr,
@@ -137,14 +139,13 @@ namespace krys::web
 
     KRYS_NODISCARD static BackgroundImageGeometry CalculateFillLayerImageGeometry(
       const RenderBoxModelObject &, const RenderLayerModelObject *paintContainer,
-      const style::BackgroundLayer &, const LayoutPoint &paintOffset, const LayoutRect &borderBoxRect,
-      Maybe<FillBox> overrideOrigin = std::nullopt) noexcept;
+      const css::computed::BackgroundLayer &, const LayoutPoint &paintOffset, const LayoutRect &borderBoxRect,
+      Maybe<css::computed::FillBox> overrideOrigin = std::nullopt) noexcept;
 
-    KRYS_NODISCARD static BackgroundImageGeometry
-      CalculateFillLayerImageGeometry(const RenderBoxModelObject &,
-                                      const RenderLayerModelObject *paintContainer, const style::MaskLayer &,
-                                      const LayoutPoint &paintOffset, const LayoutRect &borderBoxRect,
-                                      Maybe<FillBox> overrideOrigin = std::nullopt) noexcept;
+    KRYS_NODISCARD static BackgroundImageGeometry CalculateFillLayerImageGeometry(
+      const RenderBoxModelObject &, const RenderLayerModelObject *paintContainer,
+      const css::computed::MaskLayer &, const LayoutPoint &paintOffset, const LayoutRect &borderBoxRect,
+      Maybe<css::computed::FillBox> overrideOrigin = std::nullopt) noexcept;
 
     static void ClipRoundedInnerRect(GraphicsContext &, const RoundedRect &clipRect) noexcept;
 
@@ -169,11 +170,10 @@ namespace krys::web
                             BaseBackgroundColorUsage = BaseBackgroundColorUse) const noexcept;
 
     template <typename TLayer>
-    KRYS_NODISCARD static BackgroundImageGeometry
-      CalculateFillLayerImageGeometryImpl(const RenderBoxModelObject &,
-                                          const RenderLayerModelObject *paintContainer, const TLayer &,
-                                          const LayoutPoint &paintOffset, const LayoutRect &borderBoxRect,
-                                          Maybe<FillBox> overrideOrigin = std::nullopt) noexcept;
+    KRYS_NODISCARD static BackgroundImageGeometry CalculateFillLayerImageGeometryImpl(
+      const RenderBoxModelObject &, const RenderLayerModelObject *paintContainer, const TLayer &,
+      const LayoutPoint &paintOffset, const LayoutRect &borderBoxRect,
+      Maybe<css::computed::FillBox> overrideOrigin = std::nullopt) noexcept;
 
     template <typename TLayer>
     KRYS_NODISCARD static LayoutSize CalculateFillTileSize(const RenderBoxModelObject &, const TLayer &,

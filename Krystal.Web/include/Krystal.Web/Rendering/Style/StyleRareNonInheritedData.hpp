@@ -27,59 +27,59 @@
 
 #include "Krystal.Core/Memory/DataRef.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
+#include "Krystal.Web/Css/Align/Computed/GapGutter.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Computed/AnchorName.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Computed/NameScope.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Computed/PositionAnchor.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Computed/PositionArea.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryFallbacks.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Computed/PositionVisibility.hpp"
+#include "Krystal.Web/Css/Box/Computed/MarginTrim.hpp"
+#include "Krystal.Web/Css/Color/Computed/Color.hpp"
+#include "Krystal.Web/Css/Contain/Computed/Contain.hpp"
+#include "Krystal.Web/Css/Contain/Computed/ContainerName.hpp"
+#include "Krystal.Web/Css/Grid/Computed/ItemTolerance.hpp"
+#include "Krystal.Web/Css/Inline/Computed/WebKitInitialLetter.hpp"
+#include "Krystal.Web/Css/Masking/Computed/Clip.hpp"
+#include "Krystal.Web/Css/Masking/Computed/ClipPath.hpp"
+#include "Krystal.Web/Css/Masking/Computed/MaskBorder.hpp"
+#include "Krystal.Web/Css/Motion/Computed/OffsetAnchor.hpp"
+#include "Krystal.Web/Css/Motion/Computed/OffsetDistance.hpp"
+#include "Krystal.Web/Css/Motion/Computed/OffsetPath.hpp"
+#include "Krystal.Web/Css/Motion/Computed/OffsetPosition.hpp"
+#include "Krystal.Web/Css/Motion/Computed/OffsetRotate.hpp"
+#include "Krystal.Web/Css/Overflow/Computed/MaximumLines.hpp"
+#include "Krystal.Web/Css/Overflow/Computed/ScrollbarGutter.hpp"
+#include "Krystal.Web/Css/Overflow/Computed/ScrollBehavior.hpp"
+#include "Krystal.Web/Css/PointerEvents/Computed/TouchAction.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
+#include "Krystal.Web/Css/Rhythm/Computed/BlockStepSize.hpp"
+#include "Krystal.Web/Css/Scoping/ScopedName.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Computed/ProgressTimelineAxes.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Computed/ProgressTimelineName.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Computed/ScrollTimelines.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Computed/ViewTimelineInsets.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Computed/ViewTimelines.hpp"
+#include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarWidth.hpp"
+#include "Krystal.Web/Css/ScrollSnap/Computed/ScrollMargin.hpp"
+#include "Krystal.Web/Css/ScrollSnap/Computed/ScrollPadding.hpp"
+#include "Krystal.Web/Css/ScrollSnap/Computed/ScrollSnapAlign.hpp"
+#include "Krystal.Web/Css/ScrollSnap/Computed/ScrollSnapType.hpp"
+#include "Krystal.Web/Css/Shapes/Computed/ShapeImageThreshold.hpp"
+#include "Krystal.Web/Css/Shapes/Computed/ShapeMargin.hpp"
+#include "Krystal.Web/Css/Shapes/Computed/ShapeOutside.hpp"
+#include "Krystal.Web/Css/Sizing/Computed/ContainIntrinsicSize.hpp"
+#include "Krystal.Web/Css/TextDecoration/Computed/TextDecorationThickness.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/Perspective.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/PerspectiveOrigin.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/Rotate.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/Scale.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/Translate.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Viewport/Computed/Zoom.hpp"
+#include "Krystal.Web/Css/WillChange/Computed/WillChange.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/Style/CounterDirectives.hpp"
-#include "Krystal.Web/Style/Scope/NameScope.hpp"
-#include "Krystal.Web/Style/Scope/ScopedName.hpp"
-#include "Krystal.Web/Style/Values/Align/GapGutter.hpp"
-#include "Krystal.Web/Style/Values/AnchorPosition/AnchorName.hpp"
-#include "Krystal.Web/Style/Values/AnchorPosition/PositionAnchor.hpp"
-#include "Krystal.Web/Style/Values/AnchorPosition/PositionArea.hpp"
-#include "Krystal.Web/Style/Values/AnchorPosition/PositionTryFallbacks.hpp"
-#include "Krystal.Web/Style/Values/AnchorPosition/PositionVisibility.hpp"
-#include "Krystal.Web/Style/Values/Box/MarginTrim.hpp"
-#include "Krystal.Web/Style/Values/Color/Color.hpp"
-#include "Krystal.Web/Style/Values/Contain/Contain.hpp"
-#include "Krystal.Web/Style/Values/Contain/ContainerName.hpp"
-#include "Krystal.Web/Style/Values/Grid/ItemTolerance.hpp"
-#include "Krystal.Web/Style/Values/Inline/WebKitInitialLetter.hpp"
-#include "Krystal.Web/Style/Values/Masking/Clip.hpp"
-#include "Krystal.Web/Style/Values/Masking/ClipPath.hpp"
-#include "Krystal.Web/Style/Values/Masking/MaskBorder.hpp"
-#include "Krystal.Web/Style/Values/Motion/OffsetAnchor.hpp"
-#include "Krystal.Web/Style/Values/Motion/OffsetDistance.hpp"
-#include "Krystal.Web/Style/Values/Motion/OffsetPath.hpp"
-#include "Krystal.Web/Style/Values/Motion/OffsetPosition.hpp"
-#include "Krystal.Web/Style/Values/Motion/OffsetRotate.hpp"
-#include "Krystal.Web/Style/Values/Overflow/MaximumLines.hpp"
-#include "Krystal.Web/Style/Values/Overflow/ScrollbarGutter.hpp"
-#include "Krystal.Web/Style/Values/Overflow/ScrollBehavior.hpp"
-#include "Krystal.Web/Style/Values/PointerEvents/TouchAction.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
-#include "Krystal.Web/Style/Values/Rhythm/BlockStepSize.hpp"
-#include "Krystal.Web/Style/Values/ScrollAnimations/ProgressTimelineAxes.hpp"
-#include "Krystal.Web/Style/Values/ScrollAnimations/ProgressTimelineName.hpp"
-#include "Krystal.Web/Style/Values/ScrollAnimations/ScrollTimelines.hpp"
-#include "Krystal.Web/Style/Values/ScrollAnimations/ViewTimelineInsets.hpp"
-#include "Krystal.Web/Style/Values/ScrollAnimations/ViewTimelines.hpp"
-#include "Krystal.Web/Style/Values/Scrollbars/ScrollbarWidth.hpp"
-#include "Krystal.Web/Style/Values/ScrollSnap/ScrollMargin.hpp"
-#include "Krystal.Web/Style/Values/ScrollSnap/ScrollPadding.hpp"
-#include "Krystal.Web/Style/Values/ScrollSnap/ScrollSnapAlign.hpp"
-#include "Krystal.Web/Style/Values/ScrollSnap/ScrollSnapType.hpp"
-#include "Krystal.Web/Style/Values/Shapes/ShapeImageThreshold.hpp"
-#include "Krystal.Web/Style/Values/Shapes/ShapeMargin.hpp"
-#include "Krystal.Web/Style/Values/Shapes/ShapeOutside.hpp"
-#include "Krystal.Web/Style/Values/Sizing/ContainIntrinsicSize.hpp"
-#include "Krystal.Web/Style/Values/TextDecoration/TextDecorationThickness.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Perspective.hpp"
-#include "Krystal.Web/Style/Values/Transforms/PerspectiveOrigin.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Rotate.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Scale.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Translate.hpp"
-#include "Krystal.Web/Style/Values/Viewport/Zoom.hpp"
-#include "Krystal.Web/Style/Values/WillChange/WillChange.hpp"
 #include <memory>
 
 namespace krys::web
@@ -119,91 +119,91 @@ namespace krys::web
 
     bool operator==(const StyleRareNonInheritedData &) const noexcept;
 
-    KRYS_NODISCARD style::Contain UsedContain() const noexcept;
+    KRYS_NODISCARD css::computed::Contain UsedContain() const noexcept;
 
-    style::ContainIntrinsicSize ContainIntrinsicWidth;
-    style::ContainIntrinsicSize ContainIntrinsicHeight;
+    css::computed::ContainIntrinsicSize ContainIntrinsicWidth;
+    css::computed::ContainIntrinsicSize ContainIntrinsicHeight;
 
-    style::Zoom Zoom;
+    css::computed::Zoom Zoom;
 
-    style::MaximumLines MaxLines;
+    css::computed::MaximumLines MaxLines;
 
-    style::TouchAction TouchAction;
+    css::computed::TouchAction TouchAction;
 
-    style::WebkitInitialLetter InitialLetter;
+    css::computed::WebkitInitialLetter InitialLetter;
 
     DataRef<StyleBackdropFilterData> BackdropFilter;
     DataRef<StyleGridData> Grid;
     DataRef<StyleGridItemData> GridItem;
     DataRef<StyleMaskBorderData> MaskBorder;
 
-    style::Clip Clip {css::keywords::Auto {}};
+    css::computed::Clip Clip {css::keywords::Auto {}};
 
-    style::ScrollMarginBox ScrollMargin {0_css_px};
-    style::ScrollPaddingBox ScrollPadding {css::keywords::Auto {}};
+    css::computed::ScrollMarginBox ScrollMargin {0_css_px};
+    css::computed::ScrollPaddingBox ScrollPadding {css::keywords::Auto {}};
 
     CounterDirectiveMap CounterDirectives;
 
-    style::WillChange WillChange;
+    css::computed::WillChange WillChange;
 
-    style::ShapeOutside ShapeOutside;
-    style::ShapeMargin ShapeMargin;
-    style::ShapeImageThreshold ShapeImageThreshold;
+    css::computed::ShapeOutside ShapeOutside;
+    css::computed::ShapeMargin ShapeMargin;
+    css::computed::ShapeImageThreshold ShapeImageThreshold;
 
-    style::Perspective Perspective;
-    style::PerspectiveOrigin PerspectiveOrigin;
+    css::computed::Perspective Perspective;
+    css::computed::PerspectiveOrigin PerspectiveOrigin;
 
-    style::ClipPath ClipPath;
+    css::computed::ClipPath ClipPath;
 
     DataRef<style::CustomPropertyData> CustomProperties;
     HashSet<CSSOMStringAtom> CustomPaintWatchedProperties;
 
-    style::Rotate Rotate;
-    style::Scale Scale;
-    style::Translate Translate;
+    css::computed::Rotate Rotate;
+    css::computed::Scale Scale;
+    css::computed::Translate Translate;
 
-    style::ContainerNames ContainerNames;
+    css::computed::ContainerNames ContainerNames;
 
-    style::GapGutter ColumnGap;
-    style::GapGutter RowGap;
+    css::computed::GapGutter ColumnGap;
+    css::computed::GapGutter RowGap;
 
-    style::ItemTolerance ItemTolerance;
+    css::computed::ItemTolerance ItemTolerance;
 
-    style::OffsetPath OffsetPath;
-    style::OffsetDistance OffsetDistance;
-    style::OffsetPosition OffsetPosition;
-    style::OffsetAnchor OffsetAnchor;
-    style::OffsetRotate OffsetRotate;
+    css::computed::OffsetPath OffsetPath;
+    css::computed::OffsetDistance OffsetDistance;
+    css::computed::OffsetPosition OffsetPosition;
+    css::computed::OffsetAnchor OffsetAnchor;
+    css::computed::OffsetRotate OffsetRotate;
 
-    style::Color TextDecorationColor;
-    style::TextDecorationThickness TextDecorationThickness;
+    css::computed::Color TextDecorationColor;
+    css::computed::TextDecorationThickness TextDecorationThickness;
 
-    style::ScrollTimelines ScrollTimelines;
-    style::ProgressTimelineAxes ScrollTimelineAxes;
-    style::ProgressTimelineNames ScrollTimelineNames;
+    css::computed::ScrollTimelines ScrollTimelines;
+    css::computed::ProgressTimelineAxes ScrollTimelineAxes;
+    css::computed::ProgressTimelineNames ScrollTimelineNames;
 
-    style::ViewTimelines ViewTimelines;
-    style::ViewTimelineInsets ViewTimelineInsets;
-    style::ProgressTimelineAxes ViewTimelineAxes;
-    style::ProgressTimelineNames ViewTimelineNames;
+    css::computed::ViewTimelines ViewTimelines;
+    css::computed::ViewTimelineInsets ViewTimelineInsets;
+    css::computed::ProgressTimelineAxes ViewTimelineAxes;
+    css::computed::ProgressTimelineNames ViewTimelineNames;
 
     style::NameScope TimelineScope;
 
-    style::ScrollbarGutter ScrollbarGutter;
+    css::computed::ScrollbarGutter ScrollbarGutter;
 
-    style::ScrollSnapType ScrollSnapType;
-    style::ScrollSnapAlign ScrollSnapAlign;
+    css::computed::ScrollSnapType ScrollSnapType;
+    css::computed::ScrollSnapAlign ScrollSnapAlign;
 
     CSSOMStringAtom PseudoElementNameArgument;
 
-    style::AnchorNames AnchorNames;
+    css::computed::AnchorNames AnchorNames;
     style::NameScope AnchorScope;
-    style::PositionAnchor PositionAnchor;
-    style::PositionArea PositionArea;
-    style::PositionTryFallbacks PositionTryFallbacks;
+    css::computed::PositionAnchor PositionAnchor;
+    css::computed::PositionArea PositionArea;
+    css::computed::PositionTryFallbacks PositionTryFallbacks;
     Maybe<size_t> UsedPositionOptionIndex;
 
-    style::BlockStepSize BlockStepSize;
+    css::computed::BlockStepSize BlockStepSize;
     unsigned BlockStepAlign : 2;
     unsigned BlockStepInsert : 2;
     unsigned BlockStepRound : 2;

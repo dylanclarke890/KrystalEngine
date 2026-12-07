@@ -27,11 +27,13 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Animation/Timelines/AnimationTimelinesController.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Timeline.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/ScrollAnimationsParsing.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
+#include "Krystal.Web/Css/ScrollSnap/Computed/ScrollPadding.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversionWithoutElement.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollingConstraints.hpp"
@@ -42,21 +44,10 @@
 #include "Krystal.Web/Rendering/RenderBoxModelObject.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGModelObject.hpp"
-#include "Krystal.Web/Style/Values/Animations/SingleAnimationRange.hpp"
-#include "Krystal.Web/Style/Values/Primitives/LengthWrapperDeprecatedCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/ScrollSnap/ScrollPadding.hpp"
 #include <utility>
 
 namespace krys::web
 {
-  namespace
-  {
-    KRYS_NODISCARD bool IsValidInset(const RefPtr<css::PrimitiveValue> &inset) noexcept
-    {
-      return !inset || inset->ValueId() == css::ValueId::Auto || inset->IsLength() || inset->IsPercentage();
-    }
-  }
-
   ExceptionOr<Ref<ViewTimeline>> ViewTimeline::Create(web::Document &document,
                                                       const ViewTimelineOptions &options) noexcept
   {
@@ -68,13 +59,7 @@ namespace krys::web
       return specifiedInsetsOrException.ReleaseException();
     }
 
-    auto specifiedInsets = specifiedInsetsOrException.ReleaseValue();
-    if (!IsValidInset(specifiedInsets.Start) || !IsValidInset(specifiedInsets.End))
-    {
-      return Exception {ExceptionCode::TypeError};
-    }
-
-    viewTimeline->_specifiedInsets = krys::move(specifiedInsets);
+    viewTimeline->_specifiedInsets = specifiedInsetsOrException.ReleaseValue();
     viewTimeline->SetSubject(options.Subject.get());
     if (RefPtr subject = options.Subject)
     {
@@ -86,7 +71,7 @@ namespace krys::web
   }
 
   Ref<ViewTimeline> ViewTimeline::Create(const CSSOMStringAtom &name, ScrollAxis axis,
-                                         const style::ViewTimelineInsetItem &insets) noexcept
+                                         const css::computed::ViewTimelineInsetItem &insets) noexcept
   {
     return AdoptRef(*new ViewTimeline(name, axis, insets));
   }
@@ -97,14 +82,14 @@ namespace krys::web
   }
 
   ViewTimeline::ViewTimeline(const CSSOMStringAtom &name, ScrollAxis axis,
-                             style::ViewTimelineInsetItem insets) noexcept
+                             css::computed::ViewTimelineInsetItem insets) noexcept
       : ScrollTimeline(name, axis), _insets(krys::move(insets))
   {
   }
 
   auto ViewTimeline::ValidateSpecifiedInsets(const ViewTimelineInsetValue &inset,
                                              const web::Document &document) noexcept
-    -> ExceptionOr<SpecifiedViewTimelineInsets>
+    -> ExceptionOr<css::specified::ViewTimelineInsetItem>
   {
     // https://drafts.csswg.org/scroll-animations-1/#dom-viewtimeline-viewtimeline
 
@@ -125,50 +110,45 @@ namespace krys::web
         return Exception {ExceptionCode::TypeError};
       }
 
-      if (RefPtr insetPair = DynamicDowncast<css::ValuePair>(consumedInset))
-      {
-        return SpecifiedViewTimelineInsets {
-          ShareRefPtr(DynamicDowncast<css::PrimitiveValue>(insetPair->First())),
-          ShareRefPtr(DynamicDowncast<css::PrimitiveValue>(insetPair->Second())),
-        };
-      }
-      return SpecifiedViewTimelineInsets {DynamicDowncast<css::PrimitiveValue>(consumedInset), nullptr};
+      return krys::move(*consumedInset);
     }
 
-    auto cssPrimitiveValueForCSSNumericValue =
-      [&](const RefPtr<CSSNumericValue> &numericValue) -> ExceptionOr<RefPtr<css::PrimitiveValue>>
-    {
-      if (const auto *insetValue = DynamicDowncast<CSSUnitValue>(numericValue.get()))
-      {
-        auto cssValue = insetValue->ToCSSValue();
-        return DynamicDowncast<css::PrimitiveValue>(krys::move(cssValue));
-      }
-      return RefPtr<css::PrimitiveValue> {};
-    };
+    using Inset = css::specified::ViewTimelineInset;
 
-    auto cssPrimitiveValueForCSSKeywordValue =
-      [&](const Ref<CSSKeywordValue> &keywordValue) -> ExceptionOr<RefPtr<css::PrimitiveValue>>
+    auto insetForKeyword = [](const Ref<CSSKeywordValue> &keywordValue) -> ExceptionOr<Inset>
     {
       if (keywordValue->Value() != u8"auto")
       {
         return Exception {ExceptionCode::TypeError};
       }
-      return RefPtr<css::PrimitiveValue> {};
+      return Inset {css::keywords::Auto {}};
     };
 
-    auto cssPrimitiveValueForIndividualInset =
-      [&](const ViewTimelineIndividualInset &individualInset) -> ExceptionOr<RefPtr<css::PrimitiveValue>>
+    auto insetForIndividualInset =
+      [&](const ViewTimelineIndividualInset &individualInset) -> ExceptionOr<Inset>
     {
       if (const auto *numericInset = std::get_if<RefPtr<CSSNumericValue>>(&individualInset))
       {
-        return cssPrimitiveValueForCSSNumericValue(*numericInset);
+        const auto *unitValue = DynamicDowncast<CSSUnitValue>(numericInset->get());
+        if (!unitValue)
+        {
+          // FIXME: Keep a math value's calculation.
+          return Inset {css::keywords::Auto {}};
+        }
+        using LengthPercentage = css::specified::LengthPercentage<>;
+        auto unit = css::ToUnit<LengthPercentage::UnitType>(unitValue->UnitEnum());
+        if (!unit)
+        {
+          return Exception {ExceptionCode::TypeError};
+        }
+        return Inset {LengthPercentage {LengthPercentage::Raw {*unit, unitValue->Value()}}};
       }
       if (const auto *stringInset = std::get_if<DOMString>(&individualInset))
       {
-        return cssPrimitiveValueForCSSKeywordValue(CSSKeywordValue::RectifyKeywordish(*stringInset));
+        return insetForKeyword(CSSKeywordValue::RectifyKeywordish(*stringInset));
       }
       krys_debug_assert(std::holds_alternative<RefPtr<CSSKeywordValue>>(individualInset));
-      return cssPrimitiveValueForCSSKeywordValue(
+      return insetForKeyword(
         CSSKeywordValue::RectifyKeywordish(std::get<RefPtr<CSSKeywordValue>>(individualInset)));
     };
 
@@ -183,25 +163,25 @@ namespace krys::web
       return Exception {ExceptionCode::TypeError};
     }
 
-    auto startInsetOrException = cssPrimitiveValueForIndividualInset(insetList.at(0));
+    auto startInsetOrException = insetForIndividualInset(insetList.at(0));
     if (startInsetOrException.HasException())
     {
       return startInsetOrException.ReleaseException();
     }
-    auto startInset = startInsetOrException.ReleaseValue();
+    css::specified::ViewTimelineInsetItem insets {.Start = startInsetOrException.ReleaseValue()};
 
     if (numberOfInsets == 1)
     {
-      return SpecifiedViewTimelineInsets {startInset, startInset};
+      return insets;
     }
 
-    auto endInsetOrException = cssPrimitiveValueForIndividualInset(insetList.at(1));
+    auto endInsetOrException = insetForIndividualInset(insetList.at(1));
     if (endInsetOrException.HasException())
     {
       return endInsetOrException.ReleaseException();
     }
-    auto endInset = endInsetOrException.ReleaseValue();
-    return SpecifiedViewTimelineInsets {startInset, endInset};
+    insets.End = endInsetOrException.ReleaseValue();
+    return insets;
   }
 
   const web::Element *ViewTimeline::Subject() const noexcept
@@ -464,33 +444,20 @@ namespace krys::web
 
       if (_specifiedInsets)
       {
-        RefPtr subjectElement = ShareRefPtr(&subject->Element);
-
-        auto computedInset = [&](const css::PrimitiveValue &specifiedInset)
+        using Length = css::computed::ViewTimelineInsetItem::Length;
+        auto computedInset = [](const css::specified::ViewTimelineInset &inset)
         {
-          return style::DeprecatedConvertCSSValueToStyle<style::ViewTimelineInsetItem::Length>(subjectElement,
-                                                                                               specifiedInset)
-            .value_or(style::ViewTimelineInsetItem::Length {css::keywords::Auto {}});
+          return krys::SwitchOn(
+            inset, [](css::keywords::Auto) { return Length {css::keywords::Auto {}}; },
+            [](const css::specified::LengthPercentage<> &offset)
+            {
+              return style::ConvertToStyleWithoutElement<Length>(offset).value_or(
+                Length {css::keywords::Auto {}});
+            });
         };
 
-        if (_specifiedInsets->Start && _specifiedInsets->End)
-        {
-          _insets = {computedInset(*_specifiedInsets->Start), computedInset(*_specifiedInsets->End)};
-        }
-        else if (_specifiedInsets->Start)
-        {
-          _insets = {computedInset(*_specifiedInsets->Start)};
-        }
-        else if (_specifiedInsets->End)
-        {
-          _insets = {style::ViewTimelineInsetItem::Length {css::keywords::Auto {}},
-                     computedInset(*_specifiedInsets->End)};
-        }
-        else
-        {
-          _insets = {style::ViewTimelineInsetItem::Length {css::keywords::Auto {}},
-                     style::ViewTimelineInsetItem::Length {css::keywords::Auto {}}};
-        }
+        const auto &end = _specifiedInsets->End ? *_specifiedInsets->End : _specifiedInsets->Start;
+        _insets = {computedInset(_specifiedInsets->Start), computedInset(end)};
       }
 
       enum class PaddingEdge : bool
@@ -498,7 +465,7 @@ namespace krys::web
         Start,
         End,
       };
-      auto scrollPadding = [&](PaddingEdge edge) -> const style::ScrollPaddingEdge &
+      auto scrollPadding = [&](PaddingEdge edge) -> const css::computed::ScrollPaddingEdge &
       {
         const auto &scrollPaddingBox = sourceRenderer->Style().GetScrollPaddingBox();
         if (edge == PaddingEdge::Start)
@@ -570,9 +537,9 @@ namespace krys::web
     return ShouldUpdateAnimationsAndSendEvents::No;
   }
 
-  style::SingleAnimationRange ViewTimeline::DefaultRange() const noexcept
+  css::computed::SingleAnimationRange ViewTimeline::DefaultRange() const noexcept
   {
-    return style::SingleAnimationRange::DefaultForViewTimeline();
+    return css::computed::SingleAnimationRange::DefaultForViewTimeline();
   }
 
   RefPtr<web::Element> ViewTimeline::Source() const noexcept
@@ -655,28 +622,28 @@ namespace krys::web
 
   Pair<double, double>
     ViewTimeline::IntervalForTimelineRangeName(const ScrollTimeline::Data &data,
-                                               style::SingleAnimationRangeName name) const noexcept
+                                               css::computed::SingleAnimationRangeName name) const noexcept
   {
     auto subjectRangeStart = [&]() -> double
     {
       switch (name)
       {
-        case style::SingleAnimationRangeName::Normal:
-        case style::SingleAnimationRangeName::Omitted:
-        case style::SingleAnimationRangeName::Cover:
-        case style::SingleAnimationRangeName::EntryCrossing: return data.RangeStart;
-        case style::SingleAnimationRangeName::Entry:
+        case css::computed::SingleAnimationRangeName::Normal:
+        case css::computed::SingleAnimationRangeName::Omitted:
+        case css::computed::SingleAnimationRangeName::Cover:
+        case css::computed::SingleAnimationRangeName::EntryCrossing: return data.RangeStart;
+        case css::computed::SingleAnimationRangeName::Entry:
           // https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-entry
           // 0% is equivalent to 0% of the cover range.
-          return IntervalForTimelineRangeName(data, style::SingleAnimationRangeName::Cover).first;
-        case style::SingleAnimationRangeName::Contain:
+          return IntervalForTimelineRangeName(data, css::computed::SingleAnimationRangeName::Cover).first;
+        case css::computed::SingleAnimationRangeName::Contain:
           return data.RangeStart + _cachedCurrentTimeData.SubjectSize
                  + _cachedCurrentTimeData.StickinessData.EntryDistanceAdjustment();
-        case style::SingleAnimationRangeName::Exit:
+        case css::computed::SingleAnimationRangeName::Exit:
           // https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-exit
           // 0% is equivalent to 100% of the contain range.
-          return IntervalForTimelineRangeName(data, style::SingleAnimationRangeName::Contain).second;
-        case style::SingleAnimationRangeName::ExitCrossing:
+          return IntervalForTimelineRangeName(data, css::computed::SingleAnimationRangeName::Contain).second;
+        case css::computed::SingleAnimationRangeName::ExitCrossing:
           return data.RangeEnd - _cachedCurrentTimeData.SubjectSize
                  - _cachedCurrentTimeData.StickinessData.ExitDistanceAdjustment();
       }
@@ -687,22 +654,22 @@ namespace krys::web
     {
       switch (name)
       {
-        case style::SingleAnimationRangeName::Normal:
-        case style::SingleAnimationRangeName::Omitted:
-        case style::SingleAnimationRangeName::Cover:
-        case style::SingleAnimationRangeName::ExitCrossing: return data.RangeEnd;
-        case style::SingleAnimationRangeName::Exit:
+        case css::computed::SingleAnimationRangeName::Normal:
+        case css::computed::SingleAnimationRangeName::Omitted:
+        case css::computed::SingleAnimationRangeName::Cover:
+        case css::computed::SingleAnimationRangeName::ExitCrossing: return data.RangeEnd;
+        case css::computed::SingleAnimationRangeName::Exit:
           // https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-exit
           // 100% is equivalent to 100% of the cover range.
-          return IntervalForTimelineRangeName(data, style::SingleAnimationRangeName::Cover).second;
-        case style::SingleAnimationRangeName::Contain:
+          return IntervalForTimelineRangeName(data, css::computed::SingleAnimationRangeName::Cover).second;
+        case css::computed::SingleAnimationRangeName::Contain:
           return data.RangeEnd - _cachedCurrentTimeData.SubjectSize
                  - _cachedCurrentTimeData.StickinessData.ExitDistanceAdjustment();
-        case style::SingleAnimationRangeName::Entry:
+        case css::computed::SingleAnimationRangeName::Entry:
           // https://drafts.csswg.org/scroll-animations-1/#valdef-animation-timeline-range-entry
           // 100% is equivalent to 0% of the contain range.
-          return IntervalForTimelineRangeName(data, style::SingleAnimationRangeName::Contain).first;
-        case style::SingleAnimationRangeName::EntryCrossing:
+          return IntervalForTimelineRangeName(data, css::computed::SingleAnimationRangeName::Contain).first;
+        case css::computed::SingleAnimationRangeName::EntryCrossing:
           return data.RangeStart + _cachedCurrentTimeData.SubjectSize
                  + _cachedCurrentTimeData.StickinessData.EntryDistanceAdjustment();
       }
@@ -719,7 +686,7 @@ namespace krys::web
 
   template <typename F>
   double ViewTimeline::MapOffsetToTimelineRange(const ScrollTimeline::Data &data,
-                                                style::SingleAnimationRangeName name,
+                                                css::computed::SingleAnimationRangeName name,
                                                 F valueWithinSubjectRange) const noexcept
   {
     auto timelineRange = data.RangeEnd - data.RangeStart;
@@ -732,8 +699,8 @@ namespace krys::web
     return positionWithinTimelineRange / timelineRange;
   }
 
-  Pair<double, double>
-    ViewTimeline::OffsetIntervalForTimelineRangeName(style::SingleAnimationRangeName name) const noexcept
+  Pair<double, double> ViewTimeline::OffsetIntervalForTimelineRangeName(
+    css::computed::SingleAnimationRangeName name) const noexcept
   {
     auto data = ComputeTimelineData();
     auto computeOffset = [&](double offset)
@@ -745,7 +712,7 @@ namespace krys::web
   }
 
   Pair<double, double> ViewTimeline::OffsetIntervalForAttachmentRange(
-    const style::SingleAnimationRange &attachmentRange) const noexcept
+    const css::computed::SingleAnimationRange &attachmentRange) const noexcept
   {
     auto data = ComputeTimelineData();
     auto timelineRange = data.RangeEnd - data.RangeStart;
@@ -767,7 +734,7 @@ namespace krys::web
   }
 
   Pair<WebAnimationTime, WebAnimationTime> ViewTimeline::IntervalForAttachmentRange(
-    const style::SingleAnimationRange &attachmentRange) const noexcept
+    const css::computed::SingleAnimationRange &attachmentRange) const noexcept
   {
     // https://drafts.csswg.org/scroll-animations-1/#view-timelines-ranges
     auto data = ComputeTimelineData();

@@ -6,9 +6,8 @@
 
 namespace krys::web::tests
 {
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "HTMLOptGroupElement: changing disabled resets its select's selectedness",
-                   "[HTML][HTMLOptGroupElement][html:attr-optgroup-disabled][html:optgroup-option-group]")
+  TEST_CASE("HTMLOptGroupElement: changing disabled resets its select's selectedness",
+            "[HTML][HTMLOptGroupElement][html:attr-optgroup-disabled][html:optgroup-option-group]")
   {
     EditorFixture fixture(
       u8"<select id=s><optgroup id=g disabled><option id=a>A</option></optgroup></select>");

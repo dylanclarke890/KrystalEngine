@@ -39,7 +39,7 @@ namespace krys::web
   Maybe<LayoutUnit> RenderSlider::TickedTrackHeight() const noexcept
   {
     auto &input = InputElement();
-    if (Style().UsedAppearance() != StyleAppearance::SliderHorizontal || !input.List())
+    if (Style().UsedAppearance() != css::computed::Appearance::SliderHorizontal || !input.List())
     {
       return {};
     }

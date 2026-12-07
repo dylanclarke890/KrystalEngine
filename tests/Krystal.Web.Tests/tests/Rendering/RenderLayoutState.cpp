@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Rendering/RenderLayoutState.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/RenderTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
@@ -15,8 +15,7 @@ namespace krys::web::tests
 
   // The layout state caches the paint offset of the boxes being laid out, so mapping them to absolute
   // coordinates during layout agrees with mapping them through their containers.
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderLayoutState: the paint offset cache",
-                   "[Rendering][RenderLayoutState]")
+  TEST_CASE("RenderLayoutState: the paint offset cache", "[Rendering][RenderLayoutState]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       body { margin: 0; height: 2000px }

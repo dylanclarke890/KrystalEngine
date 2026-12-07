@@ -46,14 +46,15 @@ namespace krys::web::layout
   };
 
   KRYS_NODISCARD constexpr WhiteSpaceCollapseBehavior
-    BehaviorForWhiteSpaceCollapse(WhiteSpaceCollapse collapse) noexcept
+    BehaviorForWhiteSpaceCollapse(css::computed::WhiteSpaceCollapse collapse) noexcept
   {
     switch (collapse)
     {
-      case WhiteSpaceCollapse::Collapse:       return WhiteSpaceCollapseBehavior::CollapseAll;
-      case WhiteSpaceCollapse::PreserveBreaks: return WhiteSpaceCollapseBehavior::CollapseWhitespaceSequence;
-      case WhiteSpaceCollapse::Preserve:
-      case WhiteSpaceCollapse::BreakSpaces:
+      case css::computed::WhiteSpaceCollapse::Collapse: return WhiteSpaceCollapseBehavior::CollapseAll;
+      case css::computed::WhiteSpaceCollapse::PreserveBreaks:
+        return WhiteSpaceCollapseBehavior::CollapseWhitespaceSequence;
+      case css::computed::WhiteSpaceCollapse::Preserve:
+      case css::computed::WhiteSpaceCollapse::BreakSpaces:
         // FIXME: WhiteSpaceCollapse::PreserveSpaces should also be handled this way.
         // WhiteSpaceCollapse::Preserve and WhiteSpaceCollapse::BreakSpaces
         // have the same text breaking positions so we don't need to recalculate
@@ -67,9 +68,9 @@ namespace krys::web::layout
   struct TextBreakingPositionContext
   {
     WhiteSpaceCollapseBehavior WhitespaceCollapseBehavior {WhiteSpaceCollapseBehavior::CollapseAll};
-    web::OverflowWrap OverflowWrap {web::OverflowWrap::Normal};
-    web::LineBreak LineBreak {web::LineBreak::Normal};
-    web::WordBreak WordBreak {web::WordBreak::Normal};
+    css::computed::OverflowWrap OverflowWrap {css::computed::OverflowWrap::Normal};
+    css::computed::LineBreak LineBreak {css::computed::LineBreak::Normal};
+    css::computed::WordBreak WordBreak {css::computed::WordBreak::Normal};
     StringAtom Locale {null};
 
     explicit TextBreakingPositionContext(const RenderStyle &style) noexcept;

@@ -1,19 +1,17 @@
 ﻿#include "Krystal.Web/Dom/Nodes/StyledElement.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleProperties.hpp"
-#include "Krystal.Web/Css/Parser/Parser.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
-#include "Krystal.Web/Css/Properties/ImmutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Properties/StylePropertiesInlines.hpp"
+#include "Krystal.Web/Css/CSSOM/ImmutableStyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/StylePropertiesInlines.hpp"
+#include "Krystal.Web/Css/Internals/Invalidation/AttributeChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Internals/Resolver.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
+#include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
+#include "Krystal.Web/Css/Syntax/Parser.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/TypedOM/InlineStylePropertyMap.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/ElementRareData.hpp"
-#include "Krystal.Web/Style/Invalidation/AttributeChangeInvalidation.hpp"
-#include "Krystal.Web/Style/Resolver.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 
 namespace krys::web
@@ -96,7 +94,7 @@ namespace krys::web
     _nodeFlags.Remove(dom::NodeFlag::StyleAttributeIsDirty);
     if (const auto *inlineStyle = InlineStyle())
     {
-      SetSynchronizedLazyAttribute(u8"style", inlineStyle->AsText(css::DefaultSerialisationContext()));
+      SetSynchronizedLazyAttribute(u8"style", inlineStyle->AsText());
     }
   }
 
@@ -105,7 +103,7 @@ namespace krys::web
     if (const auto *inlineStyle = InlineStyle())
     {
       _nodeFlags.Remove(dom::NodeFlag::StyleAttributeIsDirty);
-      auto newValue = inlineStyle->AsText(css::DefaultSerialisationContext());
+      auto newValue = inlineStyle->AsText();
       auto oldValue = GetAttribute(u8"style");
       style::AttributeChangeInvalidation styleInvalidation(*this, QualifiedName {null, null, u8"style"},
                                                            oldValue ? Maybe<DOMStringView>(*oldValue) : null,
@@ -172,7 +170,7 @@ namespace krys::web
   bool StyledElement::SetInlineStyleProperty(css::PropertyId property, css::ValueId identifier,
                                              css::IsImportant important) noexcept
   {
-    EnsureMutableInlineStyle()->SetProperty(property, css::PrimitiveValue::Create(identifier), important);
+    EnsureMutableInlineStyle()->SetProperty(property, identifier, important);
     InvalidateStyleAttribute();
     return true;
   }
@@ -180,7 +178,7 @@ namespace krys::web
   bool StyledElement::SetInlineStyleProperty(css::PropertyId property, double value, css::UnitType unit,
                                              css::IsImportant important) noexcept
   {
-    EnsureMutableInlineStyle()->SetProperty(property, css::PrimitiveValue::Create(value, unit), important);
+    EnsureMutableInlineStyle()->SetProperty(property, value, unit, important);
     InvalidateStyleAttribute();
     return true;
   }
@@ -197,19 +195,9 @@ namespace krys::web
     return changed;
   }
 
-  bool StyledElement::SetInlineStyleProperty(css::PropertyId property, Ref<css::Value> &&value,
-                                             css::IsImportant important) noexcept
+  bool StyledElement::SetInlineStyleProperty(const css::Property &property) noexcept
   {
-    EnsureMutableInlineStyle()->SetProperty(property, krys::move(value), important);
-    InvalidateStyleAttribute();
-    return true;
-  }
-
-  bool StyledElement::SetInlineStyleCustomProperty(Ref<css::Value> &&customPropertyValue,
-                                                   css::IsImportant important) noexcept
-  {
-    EnsureMutableInlineStyle()->AddParsedProperty(
-      css::Property(css::PropertyId::Custom, krys::move(customPropertyValue), important));
+    EnsureMutableInlineStyle()->AddParsedProperty(property);
     InvalidateStyleAttribute();
     return true;
   }
@@ -298,9 +286,9 @@ namespace krys::web
       }
       for (auto property : {css::PropertyId::X, css::PropertyId::Y, css::PropertyId::Cx, css::PropertyId::Cy})
       {
-        auto value = style->GetPropertyCSSValue(property);
-        auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value.get());
-        if (primitiveValue && !primitiveValue->IsZero().value_or(false))
+        auto value = style->GetProperty(property);
+        auto number = value ? value->Number() : null;
+        if (number && (number->Calc || number->Value != 0.0))
         {
           return false;
         }
@@ -315,14 +303,14 @@ namespace krys::web
                                                            css::PropertyId property,
                                                            css::ValueId identifier) noexcept
   {
-    style.SetProperty(property, css::PrimitiveValue::Create(identifier));
+    (void)style.SetProperty(property, identifier);
   }
 
   void StyledElement::AddPropertyToPresentationalHintStyle(css::MutableStyleProperties &style,
                                                            css::PropertyId property, double value,
                                                            css::UnitType unit) noexcept
   {
-    style.SetProperty(property, css::PrimitiveValue::Create(value, unit));
+    (void)style.SetProperty(property, value, unit);
   }
 
   void StyledElement::AddPropertyToPresentationalHintStyle(css::MutableStyleProperties &style,
@@ -330,13 +318,6 @@ namespace krys::web
                                                            CSSOMStringView value) noexcept
   {
     style.SetProperty(property, value, NodeDocument().CssParserContext());
-  }
-
-  void StyledElement::AddPropertyToPresentationalHintStyle(css::MutableStyleProperties &style,
-                                                           css::PropertyId property,
-                                                           Ref<css::Value> &&value) noexcept
-  {
-    style.SetProperty(property, krys::move(value));
   }
 
   void StyledElement::InvalidatePresentationalHintStyle() noexcept

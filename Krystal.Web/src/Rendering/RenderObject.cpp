@@ -176,7 +176,7 @@ namespace krys::web
   bool RenderObject::IsAtomicInlineLevelBox() const noexcept
   {
     return Style().IsDisplayInlineType()
-           && !(Style().Display() == DisplayType::Inline && !IsBlockLevelReplacedOrAtomicInline());
+           && !(Style().Display() == css::computed::Display::Inline && !IsBlockLevelReplacedOrAtomicInline());
   }
 
   bool RenderObject::IsNonReplacedAtomicInlineLevelBox() const noexcept
@@ -705,10 +705,11 @@ namespace krys::web
 
 #pragma endregion
 
-  void RenderObject::SetPositionState(PositionType position) noexcept
+  void RenderObject::SetPositionState(css::computed::PositionType position) noexcept
   {
-    krys_debug_assert((position != PositionType::Absolute && position != PositionType::Fixed)
-                      || IsRenderBox());
+    krys_debug_assert(
+      (position != css::computed::PositionType::Absolute && position != css::computed::PositionType::Fixed)
+      || IsRenderBox());
     // This mask maps PositionType::Fixed and PositionType::Absolute to IsOutOfFlowPositioned, saving one bit.
     _positionedState = static_cast<PositionedState>(static_cast<uint8>(position) & 0x3);
   }
@@ -737,11 +738,12 @@ namespace krys::web
     return static_cast<RenderBlock *>(renderer);
   }
 
-  RenderBlock *RenderObject::ContainingBlockForPositionType(PositionType positionType,
+  RenderBlock *RenderObject::ContainingBlockForPositionType(css::computed::PositionType positionType,
                                                             const RenderObject &renderer) noexcept
   {
-    if (positionType == PositionType::Static || positionType == PositionType::Relative
-        || positionType == PositionType::Sticky)
+    if (positionType == css::computed::PositionType::Static
+        || positionType == css::computed::PositionType::Relative
+        || positionType == css::computed::PositionType::Sticky)
     {
       auto containingBlockForObjectInFlow = [&]
       {
@@ -757,12 +759,12 @@ namespace krys::web
       return containingBlockForObjectInFlow();
     }
 
-    if (positionType == PositionType::Absolute)
+    if (positionType == css::computed::PositionType::Absolute)
     {
       auto containingBlockForAbsolutePosition = [&]
       {
         if (auto *renderInline = DynamicDowncast<RenderInline>(renderer);
-            renderInline && renderInline->Style().Position() == PositionType::Relative)
+            renderInline && renderInline->Style().Position() == css::computed::PositionType::Relative)
         {
           // A relatively positioned RenderInline forwards its absolute positioned descendants to
           // its nearest non-anonymous containing block (to avoid having positioned objects list in
@@ -780,7 +782,7 @@ namespace krys::web
       return containingBlockForAbsolutePosition();
     }
 
-    if (positionType == PositionType::Fixed)
+    if (positionType == css::computed::PositionType::Fixed)
     {
       auto containingBlockForFixedPosition = [&]() -> RenderBlock *
       {
@@ -807,7 +809,7 @@ namespace krys::web
     // FIXME: See https://bugs.webkit.org/show_bug.cgi?id=270977 for RenderLineBreak special treatment.
     if (IsRenderText() || IsRenderLineBreak())
     {
-      return ContainingBlockForPositionType(PositionType::Static, *this);
+      return ContainingBlockForPositionType(css::computed::PositionType::Static, *this);
     }
 
     auto containingBlockForRenderer = [](const RenderElement &renderer) -> RenderBlock *
@@ -876,13 +878,13 @@ namespace krys::web
         return &renderElement.View();
       }
       auto position = renderElement.Style().Position();
-      if (position == PositionType::Static || position == PositionType::Relative
-          || position == PositionType::Sticky)
+      if (position == css::computed::PositionType::Static || position == css::computed::PositionType::Relative
+          || position == css::computed::PositionType::Sticky)
       {
         return renderElement.Parent();
       }
       auto *parent = renderElement.Parent();
-      if (position == PositionType::Absolute)
+      if (position == css::computed::PositionType::Absolute)
       {
         for (; parent && !parent->CanContainAbsolutelyPositionedObjects(); parent = parent->Parent())
         {
@@ -1605,7 +1607,8 @@ namespace krys::web
       bool rendererHasOutlineAutoAncestor =
         renderer->HasOutlineAutoAncestor() || originalRenderer->HasOutlineAutoAncestor();
       krys_debug_assert(rendererHasOutlineAutoAncestor
-                        || originalRenderer->OutlineStyleForRepaint().OutlineStyle() == OutlineStyle::Auto);
+                        || originalRenderer->OutlineStyleForRepaint().OutlineStyle()
+                             == css::computed::OutlineStyle::Auto);
       if (originalRenderer == &repaintContainer && rendererHasOutlineAutoAncestor)
       {
         repaintRectNeedsConverting = true;
@@ -2242,7 +2245,7 @@ namespace krys::web
     if (auto *textControl = DynamicDowncast<RenderTextControl>(renderer))
     {
       if (!textControl->IsFlexItem() && !textControl->IsGridItem()
-          && style.FieldSizing() != FieldSizing::Content)
+          && style.FieldSizing() != css::computed::FieldSizing::Content)
       {
         // Flexing type of layout systems may compute different size than what input's preferred width is
         // which won't happen unless they run their layout as well.

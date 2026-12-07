@@ -24,13 +24,12 @@
  */
 
 #include "Krystal.Web/Css/TypedOM/Numeric/CSSMathValue.hpp"
-#include "Krystal.Web/Css/Calc/Tree.hpp"
-#include "Krystal.Web/Css/Calc/Value.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
 
 namespace krys::web
 {
-  RefPtr<css::Value> CSSMathValue::ToCSSValue() const noexcept
+  RefPtr<css::specified::calc::Value> CSSMathValue::ToCalcValue() const noexcept
   {
     auto node = ToCalcTreeNode();
     if (!node)
@@ -38,18 +37,18 @@ namespace krys::web
       return nullptr;
     }
 
-    auto type = css::calc::GetType(*node);
+    auto type = css::specified::calc::GetType(*node);
     auto category = type.CalculationCategory();
     if (!category)
     {
       return nullptr;
     }
 
-    return css::PrimitiveValue::Create(css::calc::Value::Create(*category, css::All,
-                                                                css::calc::Tree {
-                                                                  .Root = krys::move(*node),
-                                                                  .Type = type,
-                                                                  .Stage = css::calc::Stage::Specified,
-                                                                }));
+    return css::specified::calc::Value::Create(*category, css::All,
+                                               css::specified::calc::Tree {
+                                                 .Root = krys::move(*node),
+                                                 .Type = type,
+                                                 .Stage = css::specified::calc::Stage::Specified,
+                                               });
   }
 }

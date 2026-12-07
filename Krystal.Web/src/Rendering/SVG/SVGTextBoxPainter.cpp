@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/SVGTextBoxPainter.hpp"
+#include "Krystal.Web/Css/Borders/Shadow.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
@@ -41,7 +42,6 @@
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGText.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGTextFragment.hpp"
-#include "Krystal.Web/Style/Values/Borders/Shadow.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -115,7 +115,7 @@ namespace krys::web
     krys_debug_assert(_paintInfo.Phase == PaintPhase::Foreground
                       || _paintInfo.Phase == PaintPhase::Selection);
 
-    if (Renderer().Style().UsedVisibility() != Visibility::Visible)
+    if (Renderer().Style().UsedVisibility() != css::computed::Visibility::Visible)
     {
       return;
     }
@@ -181,7 +181,7 @@ namespace krys::web
     krys_debug_assert(_paintInfo.Phase == PaintPhase::Foreground
                       || _paintInfo.Phase == PaintPhase::Selection);
 
-    if (Renderer().Style().UsedVisibility() != Visibility::Visible)
+    if (Renderer().Style().UsedVisibility() != css::computed::Visibility::Visible)
     {
       return;
     }
@@ -256,18 +256,18 @@ namespace krys::web
       auto decorations = style.TextDecorationLineInEffect();
       if (decorations.HasUnderline())
       {
-        PaintDecoration(style::TextDecorationLine::Flag::Underline, fragment);
+        PaintDecoration(css::computed::TextDecorationLine::Flag::Underline, fragment);
       }
       if (decorations.HasOverline())
       {
-        PaintDecoration(style::TextDecorationLine::Flag::Overline, fragment);
+        PaintDecoration(css::computed::TextDecorationLine::Flag::Overline, fragment);
       }
 
       for (auto type : style.PaintOrder())
       {
         switch (type)
         {
-          case style::PaintType::Fill:
+          case css::computed::PaintType::Fill:
             if (!hasFill)
             {
               continue;
@@ -276,7 +276,7 @@ namespace krys::web
             krys_debug_assert(selectionStyle);
             PaintText(style, *selectionStyle, fragment, hasSelection, paintSelectedTextOnly);
             break;
-          case style::PaintType::Stroke:
+          case css::computed::PaintType::Stroke:
             if (!hasVisibleStroke)
             {
               continue;
@@ -286,7 +286,7 @@ namespace krys::web
             krys_debug_assert(selectionStyle);
             PaintText(style, *selectionStyle, fragment, hasSelection, paintSelectedTextOnly);
             break;
-          case style::PaintType::Markers: continue;
+          case css::computed::PaintType::Markers: continue;
         }
       }
 
@@ -294,7 +294,7 @@ namespace krys::web
       // rendered on top of the text.
       if (decorations.HasLineThrough())
       {
-        PaintDecoration(style::TextDecorationLine::Flag::LineThrough, fragment);
+        PaintDecoration(css::computed::TextDecorationLine::Flag::LineThrough, fragment);
       }
 
       _paintingResourceMode = {};
@@ -359,7 +359,7 @@ namespace krys::web
 
     if (PaintingResourceMode().contains(RenderSVGResourceMode::ApplyToStroke))
     {
-      if (style.VectorEffect() == VectorEffect::NonScalingStroke)
+      if (style.VectorEffect() == css::computed::VectorEffect::NonScalingStroke)
       {
         if (style.GetFontDescription().RenderingMode == TextRenderingMode::GeometricPrecision)
         {
@@ -423,21 +423,21 @@ namespace krys::web
 
   namespace
   {
-    KRYS_NODISCARD float PositionOffsetForDecoration(style::TextDecorationLine decoration,
+    KRYS_NODISCARD float PositionOffsetForDecoration(css::computed::TextDecorationLine decoration,
                                                      const FontMetrics &fontMetrics, float thickness) noexcept
     {
       // FIXME: For SVG Fonts we need to use the attributes defined in the <font-face> if specified.
       // Compatible with Batik/Opera.
       const float ascent = fontMetrics.Ascent;
-      if (decoration == style::TextDecorationLine::Flag::Underline)
+      if (decoration == css::computed::TextDecorationLine::Flag::Underline)
       {
         return ascent + thickness * 1.5f;
       }
-      if (decoration == style::TextDecorationLine::Flag::Overline)
+      if (decoration == css::computed::TextDecorationLine::Flag::Overline)
       {
         return thickness;
       }
-      if (decoration == style::TextDecorationLine::Flag::LineThrough)
+      if (decoration == css::computed::TextDecorationLine::Flag::LineThrough)
       {
         return ascent * 5 / 8.0f;
       }
@@ -446,7 +446,8 @@ namespace krys::web
       return 0.0f;
     }
 
-    KRYS_NODISCARD float ThicknessForDecoration(style::TextDecorationLine, const FontCascade &font) noexcept
+    KRYS_NODISCARD float ThicknessForDecoration(css::computed::TextDecorationLine,
+                                                const FontCascade &font) noexcept
     {
       // FIXME: For SVG Fonts we need to use the attributes defined in the <font-face> if specified.
       // Compatible with Batik/Opera
@@ -454,7 +455,7 @@ namespace krys::web
     }
   }
 
-  void SVGTextBoxPainter::PaintDecoration(style::TextDecorationLine decoration,
+  void SVGTextBoxPainter::PaintDecoration(css::computed::TextDecorationLine decoration,
                                           const SVGTextFragment &fragment) noexcept
   {
     if (Renderer().Style().TextDecorationLineInEffect().IsNone())
@@ -490,7 +491,7 @@ namespace krys::web
 
     const RenderStyle &decorationStyle = decorationRenderer->Style();
 
-    if (decorationStyle.UsedVisibility() == Visibility::Hidden)
+    if (decorationStyle.UsedVisibility() == css::computed::Visibility::Hidden)
     {
       return;
     }
@@ -499,26 +500,26 @@ namespace krys::web
     {
       switch (type)
       {
-        case style::PaintType::Fill:
+        case css::computed::PaintType::Fill:
           if (decorationStyle.HasFill())
           {
             _paintingResourceMode = RenderSVGResourceMode::ApplyToFill;
             PaintDecorationWithStyle(decoration, fragment, *decorationRenderer);
           }
           break;
-        case style::PaintType::Stroke:
+        case css::computed::PaintType::Stroke:
           if (decorationStyle.HasStroke() && decorationStyle.StrokeWidth().IsPossiblyPositive())
           {
             _paintingResourceMode = RenderSVGResourceMode::ApplyToStroke;
             PaintDecorationWithStyle(decoration, fragment, *decorationRenderer);
           }
           break;
-        case style::PaintType::Markers: break;
+        case css::computed::PaintType::Markers: break;
       }
     }
   }
 
-  void SVGTextBoxPainter::PaintDecorationWithStyle(style::TextDecorationLine decoration,
+  void SVGTextBoxPainter::PaintDecorationWithStyle(css::computed::TextDecorationLine decoration,
                                                    const SVGTextFragment &fragment,
                                                    const RenderBoxModelObject &decorationRenderer) noexcept
   {
@@ -595,7 +596,7 @@ namespace krys::web
 
     GraphicsContext *usedContext = &context;
 
-    auto draw = [&](const style::TextShadow *shadow, bool lastShadowInIteration) -> bool
+    auto draw = [&](const css::computed::TextShadow *shadow, bool lastShadowInIteration) -> bool
     {
       if (!AcquireLegacyPaintingResource(usedContext, scalingFactor,
                                          const_cast<RenderBoxModelObject &>(ParentRenderer()), style))

@@ -401,7 +401,8 @@ namespace krys::web
       {
         renderer.SetNeedsPreferredWidthsUpdate(RenderObjectMarkingBehavior::MarkOnlyThis);
       }
-      auto *parentBlock = RenderObject::ContainingBlockForPositionType(PositionType::Static, renderer);
+      auto *parentBlock =
+        RenderObject::ContainingBlockForPositionType(css::computed::PositionType::Static, renderer);
       if (!parentBlock)
       {
         krys_debug_assert(false);
@@ -823,13 +824,13 @@ namespace krys::web
     auto isBlockBoxWithPotentiallyScrollableOverflow = [&]
     {
       return style.IsDisplayBlockLevel() && style.DoesDisplayGenerateBlockContainer()
-             && HasNonVisibleOverflow() && style.OverflowX() != Overflow::Clip
-             && style.OverflowX() != Overflow::Visible;
+             && HasNonVisibleOverflow() && style.OverflowX() != css::computed::Overflow::Clip
+             && style.OverflowX() != css::computed::Overflow::Visible;
     };
 
     return style.IsFloating() || style.HasOutOfFlowPosition() || isBlockBoxWithPotentiallyScrollableOverflow()
-           || style.UsedContain().Contains(style::ContainValue::Layout)
-           || style.ContainerType() != ContainerType::Normal
+           || style.UsedContain().Contains(css::computed::ContainValue::Layout)
+           || style.ContainerType() != css::computed::ContainerType::Normal
            || web::ShouldApplyPaintContainment(style, *GetElement())
            || (style.IsDisplayBlockLevel() && !style.BlockStepSize().IsNone());
   }
@@ -912,7 +913,8 @@ namespace krys::web
            || IsInFlowFlexChild() || IsRenderTable() || IsRenderTableCell() || IsRenderTableCaption()
            || IsFieldset() || IsDocumentElementRenderer() || IsRenderFragmentedFlow()
            || IsLegacyRenderSVGForeignObject() || style.SpecifiesColumns()
-           || style.ColumnSpan() == ColumnSpan::All || style.Display() == DisplayType::FlowRoot
+           || style.ColumnSpan() == css::computed::ColumnSpan::All
+           || style.Display() == css::computed::Display::FlowRoot
            || EstablishesIndependentFormattingContext();
   }
 
@@ -1420,7 +1422,7 @@ namespace krys::web
 
   void RenderBlock::MarkFixedPositionBoxForLayoutIfNeeded(RenderBox &positionedChild) noexcept
   {
-    if (positionedChild.Style().Position() != PositionType::Fixed)
+    if (positionedChild.Style().Position() != css::computed::PositionType::Fixed)
     {
       return;
     }
@@ -1433,11 +1435,12 @@ namespace krys::web
     }
 
     auto *parent = positionedChild.Parent();
-    while (parent && !Is<RenderView>(*parent) && parent->Style().Position() != PositionType::Absolute)
+    while (parent && !Is<RenderView>(*parent)
+           && parent->Style().Position() != css::computed::PositionType::Absolute)
     {
       parent = parent->Parent();
     }
-    if (!parent || parent->Style().Position() != PositionType::Absolute)
+    if (!parent || parent->Style().Position() != css::computed::PositionType::Absolute)
     {
       return;
     }
@@ -1674,14 +1677,14 @@ namespace krys::web
     return lastInFlowBaseline();
   }
 
-  void RenderBlock::SetTrimmedMarginForChild(RenderBox &child, style::MarginTrimSide side) noexcept
+  void RenderBlock::SetTrimmedMarginForChild(RenderBox &child, css::computed::MarginTrimSide side) noexcept
   {
     switch (side)
     {
-      case style::MarginTrimSide::BlockStart:  SetMarginBeforeForChild(child, 0_lu); break;
-      case style::MarginTrimSide::BlockEnd:    SetMarginAfterForChild(child, 0_lu); break;
-      case style::MarginTrimSide::InlineStart: SetMarginStartForChild(child, 0_lu); break;
-      case style::MarginTrimSide::InlineEnd:   SetMarginEndForChild(child, 0_lu); break;
+      case css::computed::MarginTrimSide::BlockStart:  SetMarginBeforeForChild(child, 0_lu); break;
+      case css::computed::MarginTrimSide::BlockEnd:    SetMarginAfterForChild(child, 0_lu); break;
+      case css::computed::MarginTrimSide::InlineStart: SetMarginStartForChild(child, 0_lu); break;
+      case css::computed::MarginTrimSide::InlineEnd:   SetMarginEndForChild(child, 0_lu); break;
     }
 
     child.MarkMarginAsTrimmed(side);
@@ -1835,10 +1838,10 @@ namespace krys::web
     {
       switch (textAlign)
       {
-        case style::TextAlign::Center:
+        case css::computed::TextAlign::Center:
           logicalLeft = (LogicalWidth() - LogicalWidthForChild(legend)) / 2;
           break;
-        case style::TextAlign::Right:
+        case css::computed::TextAlign::Right:
           logicalLeft = LogicalWidth() - BorderAndPaddingEnd() - LogicalWidthForChild(legend);
           break;
         default: logicalLeft = BorderAndPaddingStart() + MarginStartForChild(legend); break;
@@ -1848,8 +1851,8 @@ namespace krys::web
     {
       switch (textAlign)
       {
-        case style::TextAlign::Left: logicalLeft = BorderAndPaddingStart(); break;
-        case style::TextAlign::Center:
+        case css::computed::TextAlign::Left: logicalLeft = BorderAndPaddingStart(); break;
+        case css::computed::TextAlign::Center:
         {
           // The extra pixel goes to the end side in right to left too.
           LayoutUnit centeredWidth = LogicalWidth() - LogicalWidthForChild(legend);
@@ -2019,7 +2022,7 @@ namespace krys::web
   {
     // `height` doesn't count what the legend adds to the border, as in other browsers.
     LayoutUnit bordersPlusPadding = BorderAndPaddingLogicalHeight();
-    if (Style().BoxSizing() == BoxSizing::ContentBox)
+    if (Style().BoxSizing() == css::computed::BoxSizing::ContentBox)
     {
       return height + bordersPlusPadding - _intrinsicBorderForFieldset;
     }
@@ -2033,7 +2036,7 @@ namespace krys::web
       return 0;
     }
     LayoutUnit result = *height;
-    if (Style().BoxSizing() == BoxSizing::BorderBox)
+    if (Style().BoxSizing() == css::computed::BoxSizing::BorderBox)
     {
       result -= BorderAndPaddingLogicalHeight();
     }
@@ -2046,7 +2049,7 @@ namespace krys::web
 
   LayoutUnit RenderBlock::AdjustIntrinsicLogicalHeightForBoxSizing(LayoutUnit height) const noexcept
   {
-    if (Style().BoxSizing() == BoxSizing::BorderBox)
+    if (Style().BoxSizing() == css::computed::BoxSizing::BorderBox)
     {
       return height + BorderAndPaddingLogicalHeight();
     }
@@ -2172,8 +2175,8 @@ namespace krys::web
 
     LayoutUnit floatLeftWidth;
     LayoutUnit floatRightWidth;
-    auto nowrap = Style().TextWrapMode() == TextWrapMode::NoWrap
-                  && Style().WhiteSpaceCollapse() == WhiteSpaceCollapse::Collapse;
+    auto nowrap = Style().TextWrapMode() == css::computed::TextWrapMode::NoWrap
+                  && Style().WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::Collapse;
     for (auto &childBox : ChildrenOfType<RenderBox>(*this))
     {
       // Positioned children don't affect the min/max width. Legends in fieldsets are skipped here
@@ -2421,12 +2424,12 @@ namespace krys::web
     const auto &zoomFactor = child.Style().UsedZoomForLength();
     LayoutUnit margin;
     if (auto fixedMarginLeft = marginLeft.TryFixed();
-        fixedMarginLeft && !ShouldTrimChildMargin(style::MarginTrimSide::InlineStart, child))
+        fixedMarginLeft && !ShouldTrimChildMargin(css::computed::MarginTrimSide::InlineStart, child))
     {
       margin += fixedMarginLeft->ResolveZoom(zoomFactor);
     }
     if (auto fixedMarginRight = marginRight.TryFixed();
-        fixedMarginRight && !ShouldTrimChildMargin(style::MarginTrimSide::InlineEnd, child))
+        fixedMarginRight && !ShouldTrimChildMargin(css::computed::MarginTrimSide::InlineEnd, child))
     {
       margin += fixedMarginRight->ResolveZoom(zoomFactor);
     }
@@ -2534,8 +2537,8 @@ namespace krys::web
     {
       auto *layer = Layer();
       if (HasNonVisibleOverflow() && layer && layer->GetScrollableArea()
-          && Style().UsedVisibility() == Visibility::Visible && paintInfo.ShouldPaintWithinRoot(*this)
-          && !paintInfo.PaintRootBackgroundOnly())
+          && Style().UsedVisibility() == css::computed::Visibility::Visible
+          && paintInfo.ShouldPaintWithinRoot(*this) && !paintInfo.PaintRootBackgroundOnly())
       {
         layer->GetScrollableArea()->PaintOverflowControls(paintInfo.Context(), paintInfo.PaintBehavior,
                                                           RoundedPointI(adjustedPaintOffset),
@@ -2648,7 +2651,7 @@ namespace krys::web
 
     // 1. paint background, borders etc
     if ((paintPhase == PaintPhase::BlockBackground || paintPhase == PaintPhase::ChildBlockBackground)
-        && Style().UsedVisibility() == Visibility::Visible)
+        && Style().UsedVisibility() == css::computed::Visibility::Visible)
     {
       if (HasVisibleBoxDecorations())
       {
@@ -2664,13 +2667,14 @@ namespace krys::web
       PaintExcludedChildrenInBorder(paintInfo, paintOffset);
     }
 
-    if (paintPhase == PaintPhase::Mask && Style().UsedVisibility() == Visibility::Visible)
+    if (paintPhase == PaintPhase::Mask && Style().UsedVisibility() == css::computed::Visibility::Visible)
     {
       PaintMask(paintInfo, paintOffset);
       return;
     }
 
-    if (paintPhase == PaintPhase::ClippingMask && Style().UsedVisibility() == Visibility::Visible)
+    if (paintPhase == PaintPhase::ClippingMask
+        && Style().UsedVisibility() == css::computed::Visibility::Visible)
     {
       PaintClippingMask(paintInfo, paintOffset);
       return;
@@ -2689,7 +2693,7 @@ namespace krys::web
     scrolledOffset.MoveBy(-GetScrollPosition());
 
     if ((paintPhase == PaintPhase::BlockBackground || paintPhase == PaintPhase::ChildBlockBackground)
-        && Style().UsedVisibility() == Visibility::Visible)
+        && Style().UsedVisibility() == css::computed::Visibility::Visible)
     {
       PaintColumnRules(paintInfo, scrolledOffset);
     }
@@ -2730,7 +2734,7 @@ namespace krys::web
 
     // 5. paint outline.
     if ((paintPhase == PaintPhase::Outline || paintPhase == PaintPhase::SelfOutline) && HasOutline()
-        && Style().UsedVisibility() == Visibility::Visible)
+        && Style().UsedVisibility() == css::computed::Visibility::Visible)
     {
       // Don't paint focus ring for anonymous block continuation because the
       // inline element having outline-style:auto paints the whole focus ring.
@@ -3056,7 +3060,7 @@ namespace krys::web
     {
       auto visibility =
         source == HitTestSource::Script ? box.Style().Visibility() : box.Style().UsedVisibility();
-      return box.Height() && visibility == Visibility::Visible && !box.IsOutOfFlowPositioned()
+      return box.Height() && visibility == css::computed::Visibility::Visible && !box.IsOutOfFlowPositioned()
              && !box.IsRenderFragmentedFlow();
     }
 
@@ -3228,8 +3232,8 @@ namespace krys::web
 
   bool RenderBlock::ShouldPaintSelectionGaps() const noexcept
   {
-    return SelectionState() != HighlightState::None && Style().UsedVisibility() == Visibility::Visible
-           && IsSelectionRoot();
+    return SelectionState() != HighlightState::None
+           && Style().UsedVisibility() == css::computed::Visibility::Visible && IsSelectionRoot();
   }
 
   bool RenderBlock::IsSelectionRoot() const noexcept
@@ -3249,8 +3253,8 @@ namespace krys::web
 
     if (IsBody() || IsDocumentElementRenderer() || HasNonVisibleOverflow() || IsPositioned() || IsFloating()
         || IsRenderTableCell() || IsNonReplacedAtomicInlineLevelBox() || IsTransformed() || HasMask()
-        || IsWritingModeRoot() || IsRenderFragmentedFlow() || Style().ColumnSpan() == ColumnSpan::All
-        || IsInFlowFlexChild() || IsGridItem())
+        || IsWritingModeRoot() || IsRenderFragmentedFlow()
+        || Style().ColumnSpan() == css::computed::ColumnSpan::All || IsInFlowFlexChild() || IsGridItem())
     {
       return true;
     }
@@ -3384,7 +3388,7 @@ namespace krys::web
       return {};
     }
 
-    if (IsTransformed() || Style().ColumnSpan() == ColumnSpan::All || IsRenderFragmentedFlow())
+    if (IsTransformed() || Style().ColumnSpan() == css::computed::ColumnSpan::All || IsRenderFragmentedFlow())
     {
       // FIXME: We should learn how to gap fill multiple columns and transforms eventually.
       lastLogicalTop = BlockDirectionOffset(rootBlock, offsetFromRootBlock) + LogicalHeight();
@@ -3897,8 +3901,8 @@ namespace krys::web
     auto *fragmentedFlow = EnclosingFragmentedFlow();
     bool checkColumnBreaks = fragmentedFlow && fragmentedFlow->ShouldCheckColumnBreaks();
     auto breakInside = child.Style().BreakInside();
-    return child.IsUnsplittableForPagination() || breakInside == BreakInside::Avoid
-           || (checkColumnBreaks && breakInside == BreakInside::AvoidColumn);
+    return child.IsUnsplittableForPagination() || breakInside == css::computed::BreakInside::Avoid
+           || (checkColumnBreaks && breakInside == css::computed::BreakInside::AvoidColumn);
   }
 
   void RenderBlock::ComputeFragmentRangeForBoxChild(const RenderBox &box) const noexcept

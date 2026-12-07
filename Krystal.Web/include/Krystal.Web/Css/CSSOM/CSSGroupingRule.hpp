@@ -76,10 +76,6 @@ namespace krys::web
     /// @brief Appends ` {`, each child rule's `cssText` on a line of its own, and `}`.
     void AppendCSSTextForItems(StringBuilder &builder) const noexcept;
 
-    /// @brief As `AppendCSSTextForItems`, with the child rules serialised in @p context.
-    void AppendCSSTextWithReplacementUrlsForItems(StringBuilder &builder,
-                                                  const css::SerialisationContext &context) const noexcept;
-
     KRYS_NODISCARD RefPtr<css::StyleRuleWithNesting>
       PrepareChildStyleRuleForNesting(css::StyleRule &styleRule) noexcept override;
 
@@ -92,9 +88,6 @@ namespace krys::web
     static void AppendCSSTextForItemsInternal(StringBuilder &builder, const StringBuilder &rules) noexcept;
 
     void CssTextForRules(StringBuilder &rules) const noexcept;
-
-    void CssTextForRulesWithReplacementUrls(StringBuilder &rules,
-                                            const css::SerialisationContext &context) const noexcept;
   };
 }
 

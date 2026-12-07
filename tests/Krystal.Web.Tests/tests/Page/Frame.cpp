@@ -8,6 +8,7 @@
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Events/EventListener.hpp"
 #include "Krystal.Web/Dom/Events/EventListenerHandle.hpp"
@@ -32,7 +33,6 @@
 #include "Krystal.Web/Platform/Events/PlatformMouseEvent.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 #include "Krystal.Web/Svg/Animation/SMILTimeContainer.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGRectElement.hpp"
@@ -121,7 +121,7 @@ namespace krys::web::tests
       u8"<div id=top style=height:50px></div><div id=target style=margin-top:250px;height:20px></div></div>";
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Frame: a new frame", "[Page][RenderingUpdate]")
+  TEST_CASE("Frame: a new frame", "[Page][RenderingUpdate]")
   {
     auto frame = web::Frame::Create();
     CHECK_FALSE(frame->Document());
@@ -131,8 +131,7 @@ namespace krys::web::tests
     CHECK_FALSE(frame->IsRenderingUpdateScheduled());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Frame: scheduling the rendering update",
-                   "[Page][RenderingUpdate]")
+  TEST_CASE("Frame: scheduling the rendering update", "[Page][RenderingUpdate]")
   {
     FrameFixture fixture {utf8_string(TallPage)};
     auto &frame = *fixture.TestFrame;
@@ -201,10 +200,9 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture, "Frame: autofocus",
-    "[Page][RenderingUpdate][Focus][html:the-autofocus-attribute][html:autofocus-processed-flag]"
-    "[html:flush-autofocus-candidates]")
+  TEST_CASE("Frame: autofocus",
+            "[Page][RenderingUpdate][Focus][html:the-autofocus-attribute][html:autofocus-processed-flag]"
+            "[html:flush-autofocus-candidates]")
   {
     SECTION("the first focusable candidate is focused in the rendering update")
     {
@@ -325,9 +323,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "Frame: render-blocked documents are left out of the rendering update",
-                   "[Page][RenderingUpdate][html:render-blocked][html:update-the-rendering]")
+  TEST_CASE("Frame: render-blocked documents are left out of the rendering update",
+            "[Page][RenderingUpdate][html:render-blocked][html:update-the-rendering]")
   {
     // An HTML document with no body yet is render-blocked.
     auto frame = web::Frame::Create();
@@ -362,7 +359,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Frame: focus fixup", "[Page][RenderingUpdate][Focus]")
+  TEST_CASE("Frame: focus fixup", "[Page][RenderingUpdate][Focus]")
   {
     FrameFixture fixture {u8"<!DOCTYPE html><div id=box tabindex=0></div>"};
     auto &box = fixture.ById(u8"box");
@@ -376,8 +373,7 @@ namespace krys::web::tests
     CHECK_FALSE(fixture.Document->FocusedElement());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Frame: the cursor follows the page under a still mouse",
-                   "[Page][RenderingUpdate]")
+  TEST_CASE("Frame: the cursor follows the page under a still mouse", "[Page][RenderingUpdate]")
   {
     FrameFixture fixture {u8"<!DOCTYPE html><style>body{margin:0}</style>"
                           u8"<div id=box style=width:100px;height:50px;cursor:pointer></div>"};
@@ -392,8 +388,7 @@ namespace krys::web::tests
     CHECK(fixture.Handler().CurrentMouseCursor().GetType() == Cursor::Type::Cross);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Frame: cursor images",
-                   "[Page][Cursor][css-ui:cursor][css-ui:typedef-cursor-cursor-image]")
+  TEST_CASE("Frame: cursor images", "[Page][Cursor][css-ui:cursor][css-ui:typedef-cursor-cursor-image]")
   {
     constexpr utf8_stringview Small = u8"data:image/"
                                       u8"png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+"
@@ -463,9 +458,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "Frame: hover follows the content under a still mouse after a scroll",
-                   "[Page][RenderingUpdate]")
+  TEST_CASE("Frame: hover follows the content under a still mouse after a scroll", "[Page][RenderingUpdate]")
   {
     FrameFixture fixture {utf8_string(TallPage)};
     fixture.MoveMouse(10, 5);
@@ -498,7 +491,7 @@ namespace krys::web::tests
     CHECK(fixture.Handler().ElementUnderMouse() == &fixture.ById(u8"top"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Frame: page scale", "[Page]")
+  TEST_CASE("Frame: page scale", "[Page]")
   {
     FrameFixture fixture(u8"<!DOCTYPE html><style>body{margin:0}div{width:100px;height:50px}</style>"
                          u8"<div id=a></div><div id=b></div><div style=height:300px></div>");
@@ -552,7 +545,7 @@ namespace krys::web::tests
     CHECK(hit(50, 75) == "b");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Frame: page scale paints the content scaled", "[Page]")
+  TEST_CASE("Frame: page scale paints the content scaled", "[Page]")
   {
     PaintFixture fixture(
       u8"<!DOCTYPE html><style>body{margin:0}div{width:10px;height:10px;background:red}</style>"
@@ -566,8 +559,7 @@ namespace krys::web::tests
     CHECK(painted.contains(u8"(rect at (0,0) size 10x10)\n  (color #FF0000)"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Frame: a renderer-only change schedules a rendering update",
-                   "[Page][RenderingUpdate]")
+  TEST_CASE("Frame: a renderer-only change schedules a rendering update", "[Page][RenderingUpdate]")
   {
     FrameFixture fixture {u8"<!DOCTYPE html><p id=p>old</p><svg><clipPath id=clip><rect width=10 height=10>"
                           u8"</rect></clipPath></svg>"};
@@ -593,7 +585,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Frame: visibility", "[Page][Visibility]")
+  TEST_CASE("Frame: visibility", "[Page][Visibility]")
   {
     FrameFixture fixture {u8"<!DOCTYPE html><p>text</p>"};
     auto &frame = *fixture.TestFrame;
@@ -702,7 +694,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Frame: a hidden frame hides its view", "[Page][Visibility]")
+  TEST_CASE("Frame: a hidden frame hides its view", "[Page][Visibility]")
   {
     FrameFixture fixture {u8"<!DOCTYPE html><p id=p>text</p>"};
     auto &frame = *fixture.TestFrame;
@@ -730,8 +722,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Frame: a hidden page pauses its SMIL animations",
-                   "[Page][Visibility]")
+  TEST_CASE("Frame: a hidden page pauses its SMIL animations", "[Page][Visibility]")
   {
     FrameFixture fixture {u8"<!DOCTYPE html><svg id=svg><rect width=10 height=10><animate attributeName=x "
                           u8"from=0 to=10 dur=1s></animate></rect></svg>"};
@@ -743,8 +734,7 @@ namespace krys::web::tests
     CHECK_FALSE(svg.AnimationsPaused());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Frame: holding image animations pauses SMIL animations",
-                   "[Page][SVG]")
+  TEST_CASE("Frame: holding image animations pauses SMIL animations", "[Page][SVG]")
   {
     FrameFixture fixture {u8"<!DOCTYPE html><svg id=svg><rect width=10 height=10><animate attributeName=x "
                           u8"from=0 to=10 dur=1s></animate></rect></svg>"};
@@ -761,8 +751,7 @@ namespace krys::web::tests
     CHECK_FALSE(svg.AnimationsPaused());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Frame: animations follow the host's frame rate",
-                   "[Page][Animation]")
+  TEST_CASE("Frame: animations follow the host's frame rate", "[Page][Animation]")
   {
     FrameFixture fixture {u8"<!DOCTYPE html>"};
     auto &timeline = fixture.Document->Timeline();
@@ -773,8 +762,7 @@ namespace krys::web::tests
     CHECK(timeline.AnimationInterval().count() == Catch::Approx(1.0 / 144));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Frame: SMIL animations are sampled in the rendering update",
-                   "[Page][SVG]")
+  TEST_CASE("Frame: SMIL animations are sampled in the rendering update", "[Page][SVG]")
   {
     FrameFixture fixture {
       u8"<!DOCTYPE html><svg id=svg><rect id=r width=10 height=10><animate attributeName=x "

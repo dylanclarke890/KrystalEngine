@@ -18,8 +18,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMathMLSpace: its size and baseline",
-                   "[Rendering][MathML][RenderMathMLSpace]")
+  TEST_CASE("RenderMathMLSpace: its size and baseline", "[Rendering][MathML][RenderMathMLSpace]")
   {
     SECTION("Width, height and depth")
     {

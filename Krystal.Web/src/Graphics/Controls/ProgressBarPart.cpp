@@ -39,7 +39,7 @@ namespace krys::web
   }
 
   ProgressBarPart::ProgressBarPart(double position, MonotonicTime::duration animationStartTime) noexcept
-      : ControlPart(StyleAppearance::ProgressBar), _position(position),
+      : ControlPart(css::computed::Appearance::ProgressBar), _position(position),
         _animationStartTime(animationStartTime)
   {
   }

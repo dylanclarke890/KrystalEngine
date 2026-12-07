@@ -6,8 +6,8 @@
 #include "Krystal.Web/Animation/KeyframeAnimationOptions.hpp"
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
-#include "Krystal.Web/Style/Values/Animations/SingleAnimationRange.hpp"
 
 namespace krys::web::tests
 {
@@ -21,8 +21,7 @@ namespace krys::web::tests
       u8"<div id=scroller><div id=content><div id=box></div></div></div>";
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ScrollTimeline: progress from a scroller",
-                   "[Animation][ScrollTimeline]")
+  TEST_CASE("ScrollTimeline: progress from a scroller", "[Animation][ScrollTimeline]")
   {
     AnimationPageFixture fixture {ScrollerMarkup};
     auto &scroller = fixture.ById(u8"scroller");
@@ -61,7 +60,7 @@ namespace krys::web::tests
     timeline->DetachFromDocument();
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ScrollTimeline: sources", "[Animation][ScrollTimeline]")
+  TEST_CASE("ScrollTimeline: sources", "[Animation][ScrollTimeline]")
   {
     AnimationPageFixture fixture {ScrollerMarkup};
     auto &box = fixture.ById(u8"box");
@@ -91,8 +90,7 @@ namespace krys::web::tests
     root->DetachFromDocument();
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ScrollTimeline: animations follow the scroller",
-                   "[Animation][ScrollTimeline]")
+  TEST_CASE("ScrollTimeline: animations follow the scroller", "[Animation][ScrollTimeline]")
   {
     AnimationPageFixture fixture {ScrollerMarkup};
     auto timeline =

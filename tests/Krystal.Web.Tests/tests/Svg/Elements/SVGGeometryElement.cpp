@@ -2,7 +2,7 @@
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Svg/SVGTestUtils.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGCircleElement.hpp"
@@ -22,8 +22,7 @@ namespace krys::web::svg::tests
   using Catch::Approx;
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGGeometryElement: the shapes' attributes",
-                   "[SVG][SVGGeometryElement]")
+  TEST_CASE("SVGGeometryElement: the shapes' attributes", "[SVG][SVGGeometryElement]")
   {
     auto document = ResolverFixture::Parse(
       u8R"html(<svg><rect id=rect x=1 y=2 width=30% height=4 rx=5 ry=-6 /><circle id=circle cx=1 cy=2 r=3 />)html"
@@ -70,8 +69,7 @@ namespace krys::web::svg::tests
     CHECK(rect.PathLength() == 0);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGGeometryElement: lengths and points",
-                   "[SVG][SVGGeometryElement]")
+  TEST_CASE("SVGGeometryElement: lengths and points", "[SVG][SVGGeometryElement]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body><svg width=200 height=100><rect id=rect x=10 y=10 width=30 height=40 />)html"
@@ -121,7 +119,7 @@ namespace krys::web::svg::tests
     CHECK(unrendered.GetBBox() == RectF());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGGeometryElement: changes", "[SVG][SVGGeometryElement]")
+  TEST_CASE("SVGGeometryElement: changes", "[SVG][SVGGeometryElement]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body><svg width=200 height=100><rect id=rect x=10 y=10 width=30 height=40 />)html"

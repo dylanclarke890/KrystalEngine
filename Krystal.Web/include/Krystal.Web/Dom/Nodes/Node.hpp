@@ -8,11 +8,11 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web/Css/Internals/Validity.hpp"
 #include "Krystal.Web/Dom/Events/EventTarget.hpp"
 #include "Krystal.Web/Dom/Nodes/NodeRareData.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
-#include "Krystal.Web/Style/Validity.hpp"
 #include <compare>
 
 namespace krys::web::style

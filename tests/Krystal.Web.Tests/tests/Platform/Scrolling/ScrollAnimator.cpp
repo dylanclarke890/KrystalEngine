@@ -25,7 +25,7 @@ namespace krys::web::tests
     using namespace std::chrono_literals;
 
     /// @brief A box 100 pixels tall, scrolling 1000 pixels of content.
-    constexpr utf8_stringview Page =
+    constexpr utf8_stringview ScrollPage =
       u8"<!DOCTYPE html><style>body{margin:0}#s{width:100px;height:100px;overflow:auto}#c{height:1000px}"
       u8".smooth{scroll-behavior:smooth}</style><div id=s tabindex=0><div id=c></div></div>";
 
@@ -55,7 +55,7 @@ namespace krys::web::tests
 
   TEST_CASE("ScrollAnimator: a smooth scroll", "[Platform][Scrolling][ScrollAnimator][cssom-view:scrolling]")
   {
-    AnimationPageFixture fixture {utf8_string(Page)};
+    AnimationPageFixture fixture {utf8_string(ScrollPage)};
     auto &scroller = fixture.ById(u8"s");
     auto scroll = CreateRef<EventCounter>();
     auto scrollEnd = CreateRef<EventCounter>();
@@ -294,7 +294,7 @@ namespace krys::web::tests
 
   TEST_CASE("ScrollAnimator: the keyboard's scrolls are animated", "[Platform][Scrolling][ScrollAnimator]")
   {
-    AnimationPageFixture fixture {utf8_string(Page)};
+    AnimationPageFixture fixture {utf8_string(ScrollPage)};
     auto &scroller = fixture.ById(u8"s");
     Downcast<HTMLElement>(scroller).Focus();
 
@@ -328,7 +328,7 @@ namespace krys::web::tests
 
   TEST_CASE("ScrollAnimator: a wheel's notches are animated", "[Platform][Scrolling][ScrollAnimator]")
   {
-    AnimationPageFixture fixture {utf8_string(Page)};
+    AnimationPageFixture fixture {utf8_string(ScrollPage)};
     auto &scroller = fixture.ById(u8"s");
     auto &handler = fixture.TestFrame->GetEventHandler();
     // A notch down (the content moves up), over the box.

@@ -170,7 +170,7 @@ namespace krys::web::layout
     }
 
     size_t NonSpanningInlineLevelBoxCount {0};
-    // only used for line-break: after-white-space currently
+    // only used for line-break: -internal-after-white-space currently
     InlineLayoutUnit TrimmedTrailingWhitespaceWidth {0.f};
     // This is how much text-box-trim: start adjusts the first line box. We only need it to adjust the initial
     // letter float position (which will not be needed once we drop the float behavior)

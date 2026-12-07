@@ -466,6 +466,11 @@ namespace krys::web
     static void AddHTMLColorToStyle(css::MutableStyleProperties &style, css::PropertyId property,
                                     DOMStringView attributeValue) noexcept;
 
+    /// @brief Maps a legacy `background` attribute to `background-image`, if it isn't empty.
+    /// @see https://html.spec.whatwg.org/multipage/rendering.html#the-page
+    void AddBackgroundImageToStyle(css::MutableStyleProperties &style, DOMStringView attributeValue,
+                                   CSSOMStringAtom initiatorType = null) const noexcept;
+
     /// @brief The value of the attribute in the null namespace, or an empty view if there isn't one.
     KRYS_NODISCARD DOMString AttributeOrEmpty(DOMStringView localName) const noexcept;
 

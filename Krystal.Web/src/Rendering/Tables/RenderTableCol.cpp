@@ -137,18 +137,18 @@ namespace krys::web
 
   bool RenderTableCol::IsTableColumn() const noexcept
   {
-    return Style().Display() == DisplayType::TableColumn;
+    return Style().Display() == css::computed::Display::TableColumn;
   }
 
   bool RenderTableCol::IsTableColumnGroup() const noexcept
   {
-    return Style().Display() == DisplayType::TableColumnGroup;
+    return Style().Display() == css::computed::Display::TableColumnGroup;
   }
 
   bool RenderTableCol::IsChildAllowed(const RenderObject &child, const RenderStyle &style) const noexcept
   {
     // We cannot use isTableColumn here as style() may return 0.
-    return style.Display() == DisplayType::TableColumn && child.IsRenderTableCol();
+    return style.Display() == css::computed::Display::TableColumn && child.IsRenderTableCol();
   }
 
   bool RenderTableCol::CanHaveChildren() const noexcept

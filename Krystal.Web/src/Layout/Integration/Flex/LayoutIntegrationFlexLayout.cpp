@@ -24,6 +24,8 @@
  */
 
 #include "Krystal.Web/Layout/Integration/Flex/LayoutIntegrationFlexLayout.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingConstraints.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingUtils.hpp"
@@ -37,8 +39,6 @@
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Computed/ComputedStyle.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 
 namespace krys::web::layout_integration
 {
@@ -54,7 +54,7 @@ namespace krys::web::layout_integration
     {
       auto &flexContainerRenderer = Downcast<RenderFlexibleBox>(*flexContainer.RendererForIntegration());
       auto &flexBoxStyle = flexContainer.Style();
-      auto boxSizingIsContentBox = flexBoxStyle.BoxSizing() == BoxSizing::ContentBox;
+      auto boxSizingIsContentBox = flexBoxStyle.BoxSizing() == css::computed::BoxSizing::ContentBox;
       auto availableLogicalWidth = flexContainerRenderer.ContentBoxRect().Width();
       // FIXME: Use root's BoxGeometry which first needs to stop flipping for the formatting context.
       auto horizontalBorderAndPadding =
@@ -157,14 +157,14 @@ namespace krys::web::layout_integration
     }
 
     auto &flexBoxStyle = flexBox.Style();
-    if (flexBoxStyle.Display() == DisplayType::InlineFlex)
+    if (flexBoxStyle.Display() == css::computed::Display::InlineFlex)
     {
       // The flex box needs a baseline.
       return false;
     }
 
-    auto isColumnDirection = flexBoxStyle.FlexDirection() == FlexDirection::Column
-                             || flexBoxStyle.FlexDirection() == FlexDirection::ColumnReverse;
+    auto isColumnDirection = flexBoxStyle.FlexDirection() == css::computed::FlexDirection::Column
+                             || flexBoxStyle.FlexDirection() == css::computed::FlexDirection::ColumnReverse;
     auto isHorizontalWritingMode = flexBoxStyle.GetWritingMode().IsHorizontal();
     if (!isHorizontalWritingMode)
     {
@@ -197,7 +197,7 @@ namespace krys::web::layout_integration
            containingBlock && !Is<RenderView>(*containingBlock);
            containingBlock = containingBlock->ContainingBlock())
       {
-        if (containingBlock->Style().Display() != DisplayType::Block)
+        if (containingBlock->Style().Display() != css::computed::Display::Block)
         {
           return false;
         }
@@ -275,7 +275,7 @@ namespace krys::web::layout_integration
         return false;
       }
 
-      if (flexItemStyle.UsedContain().Contains(style::ContainValue::Size))
+      if (flexItemStyle.UsedContain().Contains(css::computed::ContainValue::Size))
       {
         return false;
       }

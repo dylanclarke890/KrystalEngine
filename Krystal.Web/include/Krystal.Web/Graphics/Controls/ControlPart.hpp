@@ -32,9 +32,9 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Maths/Geometry/GeometryForward.hpp"
+#include "Krystal.Web/Css/UI/Computed/Appearance.hpp"
 #include "Krystal.Web/Graphics/Controls/ControlFactory.hpp"
 #include "Krystal.Web/Graphics/Controls/PlatformControl.hpp"
-#include "Krystal.Web/Style/StyleAppearance.hpp"
 
 namespace krys
 {
@@ -50,7 +50,7 @@ namespace krys::web
   class ControlPart : public RefCounted<ControlPart>
   {
   protected:
-    const StyleAppearance _type;
+    const krys::web::css::computed::Appearance _type;
 
     mutable UniquePtr<PlatformControl> _platformControl;
     RefPtr<ControlFactory> _controlFactory;
@@ -59,7 +59,7 @@ namespace krys::web
   public:
     virtual ~ControlPart() noexcept = default;
 
-    KRYS_NODISCARD StyleAppearance GetType() const noexcept
+    KRYS_NODISCARD krys::web::css::computed::Appearance GetType() const noexcept
     {
       return _type;
     }
@@ -79,7 +79,7 @@ namespace krys::web
               const ControlStyle &) const noexcept;
 
   protected:
-    explicit ControlPart(StyleAppearance) noexcept;
+    explicit ControlPart(krys::web::css::computed::Appearance) noexcept;
 
     KRYS_NODISCARD PlatformControl *GetPlatformControl() const noexcept;
 
@@ -91,6 +91,6 @@ namespace krys::web
   KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::PartName##Part)                                          \
     KRYS_NODISCARD static bool IsType(const krys::web::ControlPart &part) noexcept                           \
     {                                                                                                        \
-      return part.GetType() == krys::web::StyleAppearance::PartName;                                         \
+      return part.GetType() == krys::web::css::computed::Appearance::PartName;                               \
     }                                                                                                        \
   KRYS_SPECIALIZE_TYPE_CAST_TRAITS_END()

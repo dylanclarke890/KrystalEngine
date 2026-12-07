@@ -30,15 +30,15 @@
 #include "Krystal.Web/Animation/Timelines/ScrollTimeline.hpp"
 #include "Krystal.Web/Animation/Timelines/StyleOriginatedTimelinesController.hpp"
 #include "Krystal.Web/Animation/Timelines/ViewTimeline.hpp"
+#include "Krystal.Web/Css/Internals/Resolver.hpp"
+#include "Krystal.Web/Css/Internals/Styleable.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Style/Resolver.hpp"
-#include "Krystal.Web/Style/Styleable.hpp"
 #include <limits>
 
 namespace krys::web
 {
   Ref<CSSAnimation> CSSAnimation::Create(const style::Styleable &owningElement,
-                                         style::Animation &&backingStyleAnimation,
+                                         css::computed::Animation &&backingStyleAnimation,
                                          const RenderStyle *oldStyle, const RenderStyle &newStyle,
                                          const style::ResolutionContext &resolutionContext) noexcept
   {
@@ -52,7 +52,7 @@ namespace krys::web
   }
 
   CSSAnimation::CSSAnimation(const style::Styleable &styleable, style::ScopedName &&animationName,
-                             style::Animation &&backingStyleAnimation) noexcept
+                             css::computed::Animation &&backingStyleAnimation) noexcept
       : StyleOriginatedAnimation(styleable), _animationName(krys::move(animationName)),
         _backingStyleAnimation(krys::move(backingStyleAnimation))
   {
@@ -60,7 +60,7 @@ namespace krys::web
 
   CSSAnimation::~CSSAnimation() noexcept = default;
 
-  void CSSAnimation::SetBackingStyleAnimation(const style::Animation &backingStyleAnimation) noexcept
+  void CSSAnimation::SetBackingStyleAnimation(const css::computed::Animation &backingStyleAnimation) noexcept
   {
     _backingStyleAnimation = backingStyleAnimation;
     SyncPropertiesWithBackingAnimation();
@@ -97,10 +97,12 @@ namespace krys::web
     {
       switch (animation.GetFillMode())
       {
-        case AnimationFillMode::None:      animationEffect->SetFill(FillMode::None); break;
-        case AnimationFillMode::Backwards: animationEffect->SetFill(FillMode::Backwards); break;
-        case AnimationFillMode::Forwards:  animationEffect->SetFill(FillMode::Forwards); break;
-        case AnimationFillMode::Both:      animationEffect->SetFill(FillMode::Both); break;
+        case css::computed::AnimationFillMode::None: animationEffect->SetFill(FillMode::None); break;
+        case css::computed::AnimationFillMode::Backwards:
+          animationEffect->SetFill(FillMode::Backwards);
+          break;
+        case css::computed::AnimationFillMode::Forwards: animationEffect->SetFill(FillMode::Forwards); break;
+        case css::computed::AnimationFillMode::Both:     animationEffect->SetFill(FillMode::Both); break;
       }
     }
 
@@ -108,12 +110,16 @@ namespace krys::web
     {
       switch (animation.GetDirection())
       {
-        case AnimationDirection::Normal: animationEffect->SetDirection(PlaybackDirection::Normal); break;
-        case AnimationDirection::Alternate:
+        case css::computed::AnimationDirection::Normal:
+          animationEffect->SetDirection(PlaybackDirection::Normal);
+          break;
+        case css::computed::AnimationDirection::Alternate:
           animationEffect->SetDirection(PlaybackDirection::Alternate);
           break;
-        case AnimationDirection::Reverse: animationEffect->SetDirection(PlaybackDirection::Reverse); break;
-        case AnimationDirection::AlternateReverse:
+        case css::computed::AnimationDirection::Reverse:
+          animationEffect->SetDirection(PlaybackDirection::Reverse);
+          break;
+        case css::computed::AnimationDirection::AlternateReverse:
           animationEffect->SetDirection(PlaybackDirection::AlternateReverse);
           break;
       }
@@ -158,11 +164,12 @@ namespace krys::web
 
     if (!_overriddenProperties.contains(Property::RangeStart))
     {
-      SetRangeStartWithoutOverridingStyle(style::SingleAnimationRangeStart {animation.GetRange().Start});
+      SetRangeStartWithoutOverridingStyle(
+        css::computed::SingleAnimationRangeStart {animation.GetRange().Start});
     }
     if (!_overriddenProperties.contains(Property::RangeEnd))
     {
-      SetRangeEndWithoutOverridingStyle(style::SingleAnimationRangeEnd {animation.GetRange().End});
+      SetRangeEndWithoutOverridingStyle(css::computed::SingleAnimationRangeEnd {animation.GetRange().End});
     }
 
     EffectTimingDidChange();
@@ -173,12 +180,12 @@ namespace krys::web
       auto styleOriginatedPlayState = animation.GetPlayState();
       if (_lastStyleOriginatedPlayState != styleOriginatedPlayState)
       {
-        if (styleOriginatedPlayState == AnimationPlayState::Running
+        if (styleOriginatedPlayState == css::computed::AnimationPlayState::Running
             && PlayStateIgnoringPendingStyle() == WebAnimation::PlayState::Paused)
         {
           (void)PlayWithoutOverridingStyle();
         }
-        else if (styleOriginatedPlayState == AnimationPlayState::Paused
+        else if (styleOriginatedPlayState == css::computed::AnimationPlayState::Paused
                  && PlayStateIgnoringPendingStyle() == WebAnimation::PlayState::Running)
         {
           (void)PauseWithoutOverridingStyle();
@@ -190,7 +197,7 @@ namespace krys::web
     UnsuspendEffectInvalidation();
   }
 
-  AnimationPlayState CSSAnimation::BackingAnimationPlayState() const noexcept
+  css::computed::AnimationPlayState CSSAnimation::BackingAnimationPlayState() const noexcept
   {
     return _backingStyleAnimation.GetPlayState();
   }
@@ -221,13 +228,13 @@ namespace krys::web
         auto &styleOriginatedTimelinesController = document->EnsureStyleOriginatedTimelinesController();
         styleOriginatedTimelinesController.AttachAnimation(*this);
       },
-      [&](const style::ScrollFunction &scrollFunction)
+      [&](const css::computed::ScrollFunction &scrollFunction)
       {
         auto scrollTimeline = ScrollTimeline::Create(scrollFunction->Scroller, scrollFunction->Axis);
         scrollTimeline->SetSource(*OwningElement());
         SetTimelineWithoutOverridingStyle(krys::move(scrollTimeline));
       },
-      [&](const style::ViewFunction &viewFunction)
+      [&](const css::computed::ViewFunction &viewFunction)
       {
         auto viewTimeline = ViewTimeline::Create(null, viewFunction->Axis, viewFunction->Insets);
         viewTimeline->SetSubject(*OwningElement());

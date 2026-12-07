@@ -25,11 +25,11 @@
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/TextOnlySimpleLineBuilder.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Computed/ComputedStyle+InitialInlines.hpp"
 
 namespace krys::web::layout
 {
@@ -257,8 +257,8 @@ namespace krys::web::layout
                                                       const InlineItemRange &layoutRange) noexcept
   {
     auto hasWrapOpportunityBeforeWhitespace =
-      rootStyle.WhiteSpaceCollapse() != WhiteSpaceCollapse::BreakSpaces
-      && rootStyle.LineBreak() != LineBreak::AfterWhiteSpace;
+      rootStyle.WhiteSpaceCollapse() != css::computed::WhiteSpaceCollapse::BreakSpaces
+      && rootStyle.LineBreak() != css::computed::LineBreak::InternalAfterWhiteSpace;
     size_t placedInlineItemCount = 0;
 
     auto result = TextOnlyLineBreakResult {};
@@ -590,7 +590,7 @@ namespace krys::web::layout
     auto isLastInlineContent = IsLastLineWithInlineContent(placedContentEnd, layoutRangeEndIndex);
     auto shouldPreserveTrailingWhitespace = [&]
     {
-      return rootStyle.LineBreak() == LineBreak::AfterWhiteSpace
+      return rootStyle.LineBreak() == css::computed::LineBreak::InternalAfterWhiteSpace
              && GetIntrinsicWidthMode() != IntrinsicWidthMode::Minimum
              && (!isLastInlineContent || horizontalAvailableSpace < _line.ContentLogicalWidth());
     };
@@ -715,7 +715,7 @@ namespace krys::web::layout
       {
         return false;
       }
-      if (style.WordBreak() == WordBreak::AutoPhrase)
+      if (style.WordBreak() == css::computed::WordBreak::AutoPhrase)
       {
         return false;
       }
@@ -723,12 +723,13 @@ namespace krys::web::layout
       {
         return false;
       }
-      if (style.TextAlignLast() == style::TextAlignLast::Justify
-          || style.TextAlign() == style::TextAlign::Justify || style.Display() == DisplayType::RubyAnnotation)
+      if (style.TextAlignLast() == css::computed::TextAlignLast::Justify
+          || style.TextAlign() == css::computed::TextAlign::Justify
+          || style.Display() == css::computed::Display::RubyAnnotation)
       {
         return false;
       }
-      if (style.BoxDecorationBreak() == BoxDecorationBreak::Clone)
+      if (style.BoxDecorationBreak() == css::computed::BoxDecorationBreak::Clone)
       {
         return false;
       }
@@ -740,9 +741,9 @@ namespace krys::web::layout
       {
         return false;
       }
-      if (style.TextWrapMode() == TextWrapMode::Wrap
-          && (style.TextWrapStyle() == TextWrapStyle::Balance
-              || style.TextWrapStyle() == TextWrapStyle::Pretty))
+      if (style.TextWrapMode() == css::computed::TextWrapMode::Wrap
+          && (style.TextWrapStyle() == css::computed::TextWrapStyle::Balance
+              || style.TextWrapStyle() == css::computed::TextWrapStyle::Pretty))
       {
         return false;
       }

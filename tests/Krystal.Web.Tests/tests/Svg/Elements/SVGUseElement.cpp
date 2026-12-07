@@ -1,9 +1,9 @@
 ﻿#include "Krystal.Web/Svg/Elements/SVGUseElement.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
 #include "Krystal.Web.Tests/Loader/TestLoader.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Svg/SVGTestUtils.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleProperties.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
@@ -29,7 +29,7 @@ namespace krys::web::svg::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGUseElement: instances", "[SVG][SVGUseElement]")
+  TEST_CASE("SVGUseElement: instances", "[SVG][SVGUseElement]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><body style="margin: 0"><svg width=200 height=100>)html"
                              u8R"html(<defs><rect id=r width=10 height=20 fill=green /></defs>)html"
@@ -82,7 +82,7 @@ layer at (0,0) size 800x104
     CHECK(rect.Instances().empty());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGUseElement: pending targets", "[SVG][SVGUseElement]")
+  TEST_CASE("SVGUseElement: pending targets", "[SVG][SVGUseElement]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body><svg><use id=u href="#later" /><g id=g /></svg></body>)html"};
@@ -114,7 +114,7 @@ layer at (0,0) size 800x104
     CHECK_FALSE(fixture.Document->IsIdOfPendingSVGResource(u8"later"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGUseElement: symbols and nested uses", "[SVG][SVGUseElement]")
+  TEST_CASE("SVGUseElement: symbols and nested uses", "[SVG][SVGUseElement]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body><svg>)html"
@@ -165,7 +165,7 @@ layer at (0,0) size 800x104
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGUseElement: style and events", "[SVG][SVGUseElement]")
+  TEST_CASE("SVGUseElement: style and events", "[SVG][SVGUseElement]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><style>.c { stroke: red } use rect { stroke: blue }</style><body><svg>)html"

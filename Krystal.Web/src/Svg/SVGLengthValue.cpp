@@ -21,15 +21,15 @@
 
 #include "Krystal.Web/Svg/SVGLengthValue.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Parser/InputStream.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
-#include "Krystal.Web/Css/Parser/Tokenizer.hpp"
-#include "Krystal.Web/Css/Parser/TokenRange.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/LengthPercentageDefinitions.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/NumberDefinitions.hpp"
-#include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Syntax/InputStream.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Parsing/LengthPercentageDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
+#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Svg/SVGLengthContext.hpp"
@@ -82,27 +82,27 @@ namespace krys::web
       }
     }
 
-    KRYS_NODISCARD Variant<css::Number<>, css::LengthPercentage<>>
+    KRYS_NODISCARD Variant<css::specified::Number<>, css::specified::LengthPercentage<>>
       CreateVariantForLengthType(float value, SVGLengthType lengthType) noexcept
     {
       if (lengthType == SVGLengthType::Number)
       {
-        return css::Number<>(value);
+        return css::specified::Number<>(value);
       }
 
       if (lengthType == SVGLengthType::Unknown)
       {
         // For unknown types (like container units), fall back to Number
         // FIXME: Add support for container units
-        return css::Number<>(value);
+        return css::specified::Number<>(value);
       }
 
-      return css::LengthPercentage<>(SVGLengthTypeToCSSLengthUnit(lengthType), value);
+      return css::specified::LengthPercentage<>(SVGLengthTypeToCSSLengthUnit(lengthType), value);
     }
   }
 
   SVGLengthValue::SVGLengthValue(SVGLengthMode lengthMode, DOMStringView valueAsString) noexcept
-      : _value(css::Number<>(0)), _lengthMode(lengthMode)
+      : _value(css::specified::Number<>(0)), _lengthMode(lengthMode)
   {
     (void)SetValueAsString(valueAsString);
   }
@@ -156,8 +156,8 @@ namespace krys::web
   SVGLengthType SVGLengthValue::LengthType() const noexcept
   {
     return krys::SwitchOn(
-      _value, [](const css::Number<> &) -> SVGLengthType { return SVGLengthType::Number; },
-      [](const css::LengthPercentage<> &length) -> SVGLengthType
+      _value, [](const css::specified::Number<> &) -> SVGLengthType { return SVGLengthType::Number; },
+      [](const css::specified::LengthPercentage<> &length) -> SVGLengthType
       {
         if (auto raw = length.GetRaw())
         {
@@ -176,8 +176,8 @@ namespace krys::web
   bool SVGLengthValue::IsRelative() const noexcept
   {
     return krys::SwitchOn(
-      _value, [](const css::Number<> &) { return false; },
-      [](const css::LengthPercentage<> &length)
+      _value, [](const css::specified::Number<> &) { return false; },
+      [](const css::specified::LengthPercentage<> &length)
       {
         if (auto raw = length.GetRaw())
         {
@@ -221,7 +221,7 @@ namespace krys::web
   {
     return krys::SwitchOn(
       _value,
-      [](const css::Number<> &number) -> float
+      [](const css::specified::Number<> &number) -> float
       {
         if (auto raw = number.GetRaw())
         {
@@ -230,7 +230,7 @@ namespace krys::web
 
         return 0.0f;
       },
-      [](const css::LengthPercentage<> &length) -> float
+      [](const css::specified::LengthPercentage<> &length) -> float
       {
         if (auto raw = length.GetRaw())
         {
@@ -290,7 +290,7 @@ namespace krys::web
   {
     return krys::SwitchOn(
       _value,
-      [&](const css::Number<> &number) -> ExceptionOr<float>
+      [&](const css::specified::Number<> &number) -> ExceptionOr<float>
       {
         if (auto raw = number.GetRaw())
         {
@@ -299,7 +299,7 @@ namespace krys::web
 
         return Exception {ExceptionCode::NotFoundError};
       },
-      [&](const css::LengthPercentage<> &length) -> ExceptionOr<float>
+      [&](const css::specified::LengthPercentage<> &length) -> ExceptionOr<float>
       {
         if (auto raw = length.GetRaw())
         {
@@ -313,15 +313,16 @@ namespace krys::web
   void SVGLengthValue::SetValueInSpecifiedUnits(float value) noexcept
   {
     _value = krys::SwitchOn(
-      _value, [&](const css::Number<> &) -> decltype(_value) { return css::Number<>(value); },
-      [&](const css::LengthPercentage<> &current) -> decltype(_value)
+      _value,
+      [&](const css::specified::Number<> &) -> decltype(_value) { return css::specified::Number<>(value); },
+      [&](const css::specified::LengthPercentage<> &current) -> decltype(_value)
       {
         if (auto raw = current.GetRaw())
         {
-          return css::LengthPercentage<>(raw->Unit, value);
+          return css::specified::LengthPercentage<>(raw->Unit, value);
         }
 
-        return css::Number<>(value);
+        return css::specified::Number<>(value);
       });
   }
 
@@ -329,12 +330,12 @@ namespace krys::web
   {
     return krys::SwitchOn(
       _value,
-      [&](const css::Number<> &) -> ExceptionOr<void>
+      [&](const css::specified::Number<> &) -> ExceptionOr<void>
       {
-        _value = css::Number<>(value);
+        _value = css::specified::Number<>(value);
         return {};
       },
-      [&](const css::LengthPercentage<> &current) -> ExceptionOr<void>
+      [&](const css::specified::LengthPercentage<> &current) -> ExceptionOr<void>
       {
         if (auto raw = current.GetRaw())
         {
@@ -348,7 +349,7 @@ namespace krys::web
           return {};
         }
 
-        _value = css::Number<>(value);
+        _value = css::specified::Number<>(value);
         return {};
       });
   }
@@ -398,20 +399,20 @@ namespace krys::web
     tokenizer.PumpTokenizer();
     auto tokenRange = tokenizer.Tokens();
 
-    if (auto number = css::MetaConsumer<css::Number<>>::Consume(tokenRange, parserState))
+    if (auto number = css::MetaConsumer<css::specified::Number<>>::Consume(tokenRange, parserState))
     {
       if (!tokenRange.IsAtEnd())
       {
         return Exception {ExceptionCode::SyntaxError};
       }
 
-      _value = isFloatOverflow(*number) ? css::Number<>(0) : krys::move(*number);
+      _value = isFloatOverflow(*number) ? css::specified::Number<>(0) : krys::move(*number);
 
       return {};
     }
 
     tokenRange = tokenizer.Tokens();
-    if (auto length = css::MetaConsumer<css::LengthPercentage<>>::Consume(tokenRange, parserState))
+    if (auto length = css::MetaConsumer<css::specified::LengthPercentage<>>::Consume(tokenRange, parserState))
     {
       if (!tokenRange.IsAtEnd())
       {
@@ -445,7 +446,7 @@ namespace krys::web
 
     if (targetType == SVGLengthType::Number)
     {
-      _value = css::Number<>(userUnits);
+      _value = css::specified::Number<>(userUnits);
       return {};
     }
 

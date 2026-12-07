@@ -7,13 +7,13 @@
 #include "Krystal.Gfx.Tests/TestDevice.hpp"
 #include "Krystal.Gfx/Render2D/Renderer2D.hpp"
 #include "Krystal.I18n/DefaultLocale.hpp"
-#include "Krystal.Web/Css/Geometry/DOMRectList.hpp"
-#include "Krystal.Web/Css/Geometry/DOMRectReadOnly.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Editing/CompositionUnderline.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
+#include "Krystal.Web/Geometry/DOMRectList.hpp"
+#include "Krystal.Web/Geometry/DOMRectReadOnly.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasGradient.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasPattern.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasRenderingContext2D.hpp"
@@ -338,6 +338,11 @@ namespace krys::boo::tests
   TEST_CASE("Golden: backgrounds", "[UI][GPU][Golden]")
   {
     CheckPage("backgrounds", 360u, 240u);
+  }
+
+  TEST_CASE("Golden: checkerboards", "[UI][GPU][Golden]")
+  {
+    CheckPage("checkerboards", 360u, 120u);
   }
 
   TEST_CASE("Golden: background clips", "[UI][GPU][Golden]")

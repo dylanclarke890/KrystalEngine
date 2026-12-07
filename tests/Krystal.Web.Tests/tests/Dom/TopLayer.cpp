@@ -1,6 +1,7 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Animation/AnimationTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
+#include "Krystal.Web/Css/Internals/Styleable.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Trees/MutationAlgorithms.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
@@ -8,7 +9,6 @@
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Styleable.hpp"
 
 namespace krys::web::tests
 {
@@ -33,7 +33,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "TopLayer: the document's top layer", "[DOM][TopLayer]")
+  TEST_CASE("TopLayer: the document's top layer", "[DOM][TopLayer]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><div id=a></div><div id=b><div id=c></div></div>)html"};
     auto &document = *fixture.Document;
@@ -68,7 +68,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "TopLayer: rendering and ::backdrop", "[DOM][TopLayer]")
+  TEST_CASE("TopLayer: rendering and ::backdrop", "[DOM][TopLayer]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       body { margin: 0 }
@@ -88,10 +88,10 @@ namespace krys::web::tests
 
     auto *renderer = top.Renderer();
     REQUIRE(renderer);
-    CHECK(renderer->Style().Position() == PositionType::Absolute);
+    CHECK(renderer->Style().Position() == css::computed::PositionType::Absolute);
     auto *backdrop = renderer->BackdropRenderer();
     REQUIRE(backdrop);
-    CHECK(backdrop->Style().Position() == PositionType::Fixed);
+    CHECK(backdrop->Style().Position() == css::computed::PositionType::Fixed);
 
     // Its styleable is the element's ::backdrop.
     auto styleable = style::Styleable::FromRenderer(*backdrop);
@@ -121,12 +121,12 @@ namespace krys::web::tests
     (void)document.UpdateLayout();
     REQUIRE(top.Renderer());
     CHECK_FALSE(top.Renderer()->BackdropRenderer());
-    CHECK(top.Renderer()->Style().Position() == PositionType::Static);
+    CHECK(top.Renderer()->Style().Position() == css::computed::PositionType::Static);
     CHECK(document.ElementFromPoint(10, 10).get() == &z);
     CHECK(document.ElementFromPoint(210, 10).get() != &top);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "TopLayer: overlay and pending removals", "[DOM][TopLayer]")
+  TEST_CASE("TopLayer: overlay and pending removals", "[DOM][TopLayer]")
   {
     using namespace std::chrono_literals;
 

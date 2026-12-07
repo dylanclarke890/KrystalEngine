@@ -27,8 +27,8 @@
 
 #include "Krystal.Web/Animation/Timing/AnimationEffectPhase.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/PseudoElementIdentifier.hpp"
 
 namespace krys::web
 {
@@ -93,7 +93,7 @@ namespace krys::web
     /// @brief Brings the animation up to date with the owning element's style.
     void FlushPendingStyleChanges() const noexcept;
 
-    KRYS_NODISCARD virtual AnimationPlayState BackingAnimationPlayState() const noexcept = 0;
+    KRYS_NODISCARD virtual css::computed::AnimationPlayState BackingAnimationPlayState() const noexcept = 0;
 
     KRYS_NODISCARD virtual const krys::TimingFunction &BackingAnimationTimingFunction() const noexcept = 0;
 

@@ -29,24 +29,27 @@
 
 namespace krys::web
 {
-  bool AlwaysPageBreak(BreakBetween between) noexcept
+  bool AlwaysPageBreak(css::computed::BreakBetween between) noexcept
   {
-    return between >= BreakBetween::Page;
+    return between >= css::computed::BreakBetween::Page;
   }
 
-  CSSBoxType TransformBoxToCSSBoxType(TransformBox transformBox) noexcept
+  CSSBoxType TransformBoxToCSSBoxType(css::computed::TransformBox transformBox) noexcept
   {
     switch (transformBox)
     {
-      case TransformBox::StrokeBox:  return CSSBoxType::StrokeBox;
-      case TransformBox::ContentBox: return CSSBoxType::ContentBox;
-      case TransformBox::BorderBox:  return CSSBoxType::BorderBox;
-      case TransformBox::FillBox:    return CSSBoxType::FillBox;
-      case TransformBox::ViewBox:    return CSSBoxType::ViewBox;
-      default:                       krys_debug_assert_msg(false, "Unexpected transform box"); return CSSBoxType::BorderBox;
+      case css::computed::TransformBox::StrokeBox:  return CSSBoxType::StrokeBox;
+      case css::computed::TransformBox::ContentBox: return CSSBoxType::ContentBox;
+      case css::computed::TransformBox::BorderBox:  return CSSBoxType::BorderBox;
+      case css::computed::TransformBox::FillBox:    return CSSBoxType::FillBox;
+      case css::computed::TransformBox::ViewBox:    return CSSBoxType::ViewBox;
+      default:                                      krys_debug_assert_msg(false, "Unexpected transform box"); return CSSBoxType::BorderBox;
     }
   }
+}
 
+namespace krys::web::css::computed
+{
   TextStream &operator<<(TextStream &ts, ImageRendering imageRendering) noexcept
   {
     switch (imageRendering)

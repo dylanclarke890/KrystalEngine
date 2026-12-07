@@ -31,6 +31,7 @@
 #include "Krystal.Text/CaseMapping.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
 #include "Krystal.Text/UnicodeHelpers.hpp"
+#include "Krystal.Web/Css/Text/Computed/TabSize.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/TextRuns/ComplexTextController.hpp"
@@ -40,7 +41,6 @@
 #include "Krystal.Web/Rendering/Line/BreakablePositions.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
-#include "Krystal.Web/Style/Values/Text/TabSize.hpp"
 #include "Krystal.Web/Text/UnicodeBidi.hpp"
 #include <cmath>
 #include <numeric>
@@ -539,7 +539,7 @@ namespace krys::web::layout
             .CodePoint;
       }
     }
-    if (lastCharacter == text::SoftHyphen && previousContentStyle.Hyphens() == Hyphens::None)
+    if (lastCharacter == text::SoftHyphen && previousContentStyle.Hyphens() == css::computed::Hyphens::None)
     {
       return false;
     }
@@ -559,13 +559,13 @@ namespace krys::web::layout
 
     // No-break spaces only break with `nbsp-mode: space`, which isn't supported.
     auto wordBreak = style.WordBreak();
-    if (wordBreak == WordBreak::KeepAll)
+    if (wordBreak == css::computed::WordBreak::KeepAll)
     {
       return BreakablePositions::Next<LineBreakRules::Special, WordBreakBehavior::KeepAll,
                                       NoBreakSpaceBehavior::Normal>(lineBreakIteratorFactory, startPosition);
     }
 
-    if (wordBreak == WordBreak::AutoPhrase)
+    if (wordBreak == css::computed::WordBreak::AutoPhrase)
     {
       return BreakablePositions::Next<LineBreakRules::Special, WordBreakBehavior::AutoPhrase,
                                       NoBreakSpaceBehavior::Normal>(lineBreakIteratorFactory, startPosition);
@@ -585,17 +585,17 @@ namespace krys::web::layout
   {
     // https://www.w3.org/TR/css-text-4/#white-space-collapsing
     auto whitespaceCollapse = layoutBox.Style().WhiteSpaceCollapse();
-    return whitespaceCollapse == WhiteSpaceCollapse::Preserve
-           || whitespaceCollapse == WhiteSpaceCollapse::BreakSpaces;
+    return whitespaceCollapse == css::computed::WhiteSpaceCollapse::Preserve
+           || whitespaceCollapse == css::computed::WhiteSpaceCollapse::BreakSpaces;
   }
 
   bool TextUtil::ShouldPreserveNewline(const Box &layoutBox) noexcept
   {
     // https://www.w3.org/TR/css-text-4/#white-space-collapsing
     auto whitespaceCollapse = layoutBox.Style().WhiteSpaceCollapse();
-    return whitespaceCollapse == WhiteSpaceCollapse::Preserve
-           || whitespaceCollapse == WhiteSpaceCollapse::PreserveBreaks
-           || whitespaceCollapse == WhiteSpaceCollapse::BreakSpaces;
+    return whitespaceCollapse == css::computed::WhiteSpaceCollapse::Preserve
+           || whitespaceCollapse == css::computed::WhiteSpaceCollapse::PreserveBreaks
+           || whitespaceCollapse == css::computed::WhiteSpaceCollapse::BreakSpaces;
   }
 
   bool TextUtil::StartsSVGTextChunk(const InlineTextBox &inlineTextBox, size_t position) noexcept
@@ -608,40 +608,40 @@ namespace krys::web::layout
   bool TextUtil::IsWrappingAllowed(const RenderStyle &style) noexcept
   {
     // https://www.w3.org/TR/css-text-4/#text-wrap
-    return style.TextWrapMode() != TextWrapMode::NoWrap;
+    return style.TextWrapMode() != css::computed::TextWrapMode::NoWrap;
   }
 
   bool TextUtil::ShouldTrailingWhitespaceHang(const RenderStyle &style) noexcept
   {
     // https://www.w3.org/TR/css-text-4/#white-space-phase-2
-    return style.WhiteSpaceCollapse() == WhiteSpaceCollapse::Preserve
-           && style.TextWrapMode() != TextWrapMode::NoWrap;
+    return style.WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::Preserve
+           && style.TextWrapMode() != css::computed::TextWrapMode::NoWrap;
   }
 
-  text::TextBreakLineBehavior TextUtil::LineBreakIteratorMode(LineBreak lineBreak) noexcept
+  text::TextBreakLineBehavior TextUtil::LineBreakIteratorMode(css::computed::LineBreak lineBreak) noexcept
   {
     switch (lineBreak)
     {
-      case LineBreak::Auto:
-      case LineBreak::AfterWhiteSpace:
-      case LineBreak::Anywhere:        return text::TextBreakLineBehavior::Default;
-      case LineBreak::Loose:           return text::TextBreakLineBehavior::Loose;
-      case LineBreak::Normal:          return text::TextBreakLineBehavior::Normal;
-      case LineBreak::Strict:          return text::TextBreakLineBehavior::Strict;
+      case css::computed::LineBreak::Auto:
+      case css::computed::LineBreak::InternalAfterWhiteSpace:
+      case css::computed::LineBreak::Anywhere:                return text::TextBreakLineBehavior::Default;
+      case css::computed::LineBreak::Loose:                   return text::TextBreakLineBehavior::Loose;
+      case css::computed::LineBreak::Normal:                  return text::TextBreakLineBehavior::Normal;
+      case css::computed::LineBreak::Strict:                  return text::TextBreakLineBehavior::Strict;
     }
     krys_debug_assert(false);
     return text::TextBreakLineBehavior::Default;
   }
 
-  TextUtil::ContentAnalysis TextUtil::GetContentAnalysis(WordBreak wordBreak) noexcept
+  TextUtil::ContentAnalysis TextUtil::GetContentAnalysis(css::computed::WordBreak wordBreak) noexcept
   {
     switch (wordBreak)
     {
-      case WordBreak::Normal:
-      case WordBreak::BreakAll:
-      case WordBreak::KeepAll:
-      case WordBreak::BreakWord:  return ContentAnalysis::Mechanical;
-      case WordBreak::AutoPhrase: return ContentAnalysis::Linguistic;
+      case css::computed::WordBreak::Normal:
+      case css::computed::WordBreak::BreakAll:
+      case css::computed::WordBreak::KeepAll:
+      case css::computed::WordBreak::BreakWord:  return ContentAnalysis::Mechanical;
+      case css::computed::WordBreak::AutoPhrase: return ContentAnalysis::Linguistic;
     }
     return ContentAnalysis::Mechanical;
   }
@@ -729,7 +729,7 @@ namespace krys::web::layout
                                              const RenderStyle &style) noexcept
   {
     if (!inlineTextItem.Length()
-        || !style.HangingPunctuation().Contains(style::HangingPunctuationValue::First))
+        || !style.HangingPunctuation().Contains(css::computed::HangingPunctuationValue::First))
     {
       return false;
     }
@@ -758,7 +758,7 @@ namespace krys::web::layout
                                            const RenderStyle &style) noexcept
   {
     if (!inlineTextItem.Length()
-        || !style.HangingPunctuation().Contains(style::HangingPunctuationValue::Last))
+        || !style.HangingPunctuation().Contains(css::computed::HangingPunctuationValue::Last))
     {
       return false;
     }
@@ -789,8 +789,8 @@ namespace krys::web::layout
                                            const RenderStyle &style) noexcept
   {
     if (!inlineTextItem.Length()
-        || !style.HangingPunctuation().ContainsAny(
-          {style::HangingPunctuationValue::AllowEnd, style::HangingPunctuationValue::ForceEnd}))
+        || !style.HangingPunctuation().ContainsAny({css::computed::HangingPunctuationValue::AllowEnd,
+                                                    css::computed::HangingPunctuationValue::ForceEnd}))
     {
       return false;
     }

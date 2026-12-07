@@ -34,6 +34,7 @@
 #include "Krystal.Text/Hyphenation.hpp"
 #include "Krystal.Text/TextBreakIterator.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Text/Computed/TabSize.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
@@ -60,7 +61,6 @@
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
-#include "Krystal.Web/Style/Values/Text/TabSize.hpp"
 #include <algorithm>
 #include <array>
 #include <bitset>
@@ -283,30 +283,30 @@ namespace krys::web
 
     // https://w3c.github.io/csswg-drafts/css-text/#text-transform-order
     auto modified = krys::move(text);
-    if (transform.Contains(style::TextTransformValue::Capitalize))
+    if (transform.Contains(css::computed::TextTransformValue::Capitalize))
     {
       modified = Capitalize(modified, previousCharacter); // FIXME: Need to take locale into account.
     }
-    else if (transform.Contains(style::TextTransformValue::Uppercase))
+    else if (transform.Contains(css::computed::TextTransformValue::Uppercase))
     {
       modified = text::ToUppercase(modified, style.ComputedLocale().GetPlatform().View());
     }
-    else if (transform.Contains(style::TextTransformValue::Lowercase))
+    else if (transform.Contains(css::computed::TextTransformValue::Lowercase))
     {
       modified = text::ToLowercase(modified, style.ComputedLocale().GetPlatform().View());
     }
 
-    if (transform.Contains(style::TextTransformValue::FullWidth))
+    if (transform.Contains(css::computed::TextTransformValue::FullWidth))
     {
       modified = ConvertToFullWidth(modified);
     }
 
-    if (transform.Contains(style::TextTransformValue::FullSizeKana))
+    if (transform.Contains(css::computed::TextTransformValue::FullSizeKana))
     {
       modified = ConvertToFullSizeKana(modified);
     }
 
-    if (transform.Contains(style::TextTransformValue::MathAuto))
+    if (transform.Contains(css::computed::TextTransformValue::MathAuto))
     {
       modified = ConvertToMathAuto(modified);
     }
@@ -466,7 +466,8 @@ namespace krys::web
       needsResetText = true;
     }
 
-    auto oldTransform = oldStyle ? oldStyle->TextTransform() : style::TextTransform {css::keywords::None {}};
+    auto oldTransform =
+      oldStyle ? oldStyle->TextTransform() : css::computed::TextTransform {css::keywords::None {}};
     auto oldSecurity = oldStyle ? oldStyle->TextSecurity() : TextSecurity::None;
     if (needsResetText || oldTransform != newStyle.TextTransform() || oldSecurity != newStyle.TextSecurity())
     {
@@ -1592,7 +1593,8 @@ namespace krys::web
     float maxWordWidth = std::numeric_limits<float>::max();
     size_t minimumPrefixLength = 0;
     size_t minimumSuffixLength = 0;
-    if (style.Hyphens() == Hyphens::Auto && text::CanHyphenate(style.ComputedLocale().GetPlatform()))
+    if (style.Hyphens() == css::computed::Hyphens::Auto
+        && text::CanHyphenate(style.ComputedLocale().GetPlatform()))
     {
       maxWordWidth = 0;
 
@@ -1608,14 +1610,15 @@ namespace krys::web
     // -webkit-nbsp-mode was dropped, so no-break spaces never break.
     bool breakNBSP = false;
 
-    bool breakAnywhere = style.LineBreak() == LineBreak::Anywhere && style.AutoWrap();
+    bool breakAnywhere = style.LineBreak() == css::computed::LineBreak::Anywhere && style.AutoWrap();
     // Note the deliberate omission of word-wrap/overflow-wrap's break-word value from this breakAll check.
     // Those do not affect minimum preferred sizes. Note that break-word is a non-standard value for
     // word-break, but we support it as though it means break-all.
-    bool breakAll = (style.WordBreak() == WordBreak::BreakAll || style.WordBreak() == WordBreak::BreakWord
-                     || style.OverflowWrap() == OverflowWrap::Anywhere)
+    bool breakAll = (style.WordBreak() == css::computed::WordBreak::BreakAll
+                     || style.WordBreak() == css::computed::WordBreak::BreakWord
+                     || style.OverflowWrap() == css::computed::OverflowWrap::Anywhere)
                     && style.AutoWrap();
-    bool keepAllWords = style.WordBreak() == WordBreak::KeepAll;
+    bool keepAllWords = style.WordBreak() == css::computed::WordBreak::KeepAll;
     bool canUseLineBreakShortcut = iteratorMode == text::TextBreakLineBehavior::Default
                                    && contentAnalysis == layout::TextUtil::ContentAnalysis::Mechanical;
 
@@ -1677,7 +1680,7 @@ namespace krys::web
         i += characterLength;
         continue;
       }
-      if (c == text::SoftHyphen && style.Hyphens() != Hyphens::None)
+      if (c == text::SoftHyphen && style.Hyphens() != css::computed::Hyphens::None)
       {
         krys_debug_assert(i >= lastWordBoundary);
         currMaxWidth += WidthFromCache(font, lastWordBoundary, i - lastWordBoundary, leadWidth + currMaxWidth,
@@ -1698,7 +1701,7 @@ namespace krys::web
       bool betweenWords = true;
       auto j = i;
       while (c != '\n' && !IsSpaceAccordingToStyle(c) && c != '\t' && c != text::ZeroWidthSpace
-             && (c != text::SoftHyphen || style.Hyphens() == Hyphens::None))
+             && (c != text::SoftHyphen || style.Hyphens() == css::computed::Hyphens::None))
       {
         auto previousCharacter = c;
         j += DecodeCodePointAt(string, j).Length;
@@ -1733,7 +1736,7 @@ namespace krys::web
         float w = WidthFromCacheConsideringPossibleTrailingSpace(
           style, font, i, wordLength, leadWidth + currMaxWidth, isTrailingSpace, wordTrailingSpace,
           fallbackFonts, glyphOverflow);
-        if (c == text::SoftHyphen && style.Hyphens() != Hyphens::None)
+        if (c == text::SoftHyphen && style.Hyphens() != css::computed::Hyphens::None)
         {
           currMinWidth = HyphenWidth(style, font);
         }
@@ -1859,8 +1862,8 @@ namespace krys::web
       _minWidth = _maxWidth;
     }
 
-    if (style.WhiteSpaceCollapse() == WhiteSpaceCollapse::Preserve
-        && style.TextWrapMode() == TextWrapMode::NoWrap)
+    if (style.WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::Preserve
+        && style.TextWrapMode() == css::computed::TextWrapMode::NoWrap)
     {
       if (firstLine)
       {

@@ -1,9 +1,9 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLFontElement.hpp"
 #include "charconv"
 #include "Krystal.Core/Strings/ASCII.hpp"
-#include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
+#include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Values/PropertyParser.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
 
 namespace krys::web
@@ -231,12 +231,12 @@ namespace krys::web
     }
     if (localName == u8"face")
     {
-      if (!value.empty())
+      auto family = css::PropertyParser::ParseStylePropertyLonghand(
+        css::PropertyId::FontFamily, CSSOMString(value), css::StrictParserContext());
+      // A CSS-wide keyword isn't a font family here.
+      if (family && !family->IsGlobalKeyword())
       {
-        if (auto fontFaceValue = css::ValuePool::MainThreadPool().CreateFontFaceValue(CSSOMStringAtom(value)))
-        {
-          style.SetProperty(css::PropertyId::FontFamily, krys::move(fontFaceValue));
-        }
+        style.SetProperty(*family);
       }
       return;
     }

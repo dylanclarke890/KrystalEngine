@@ -23,24 +23,24 @@
 
 #include "Krystal.Web/Svg/SVGLengthContext.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
+#include "Krystal.Web/Css/FillStroke/Computed/StrokeWidth.hpp"
+#include "Krystal.Web/Css/FillStroke/Computed/SVGStrokeDasharray.hpp"
+#include "Krystal.Web/Css/FillStroke/Computed/SVGStrokeDashoffset.hpp"
+#include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
+#include "Krystal.Web/Css/SVG/Computed/SVGCenterCoordinateComponent.hpp"
+#include "Krystal.Web/Css/SVG/Computed/SVGCoordinateComponent.hpp"
+#include "Krystal.Web/Css/SVG/Computed/SVGRadius.hpp"
+#include "Krystal.Web/Css/SVG/Computed/SVGRadiusComponent.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
+#include "Krystal.Web/Css/Viewport/ZoomPrimitives.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
-#include "Krystal.Web/Style/Values/FillStroke/StrokeWidth.hpp"
-#include "Krystal.Web/Style/Values/Primitives/LengthResolution.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
-#include "Krystal.Web/Style/Values/Sizing/PreferredSize.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGCenterCoordinateComponent.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGCoordinateComponent.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGRadius.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGRadiusComponent.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGStrokeDasharray.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGStrokeDashoffset.hpp"
-#include "Krystal.Web/Style/Values/Viewport/ZoomPrimitives.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGSvgElement.hpp"
 #include <cmath>
@@ -181,49 +181,49 @@ namespace krys::web
       [&](const auto &) -> float { return 0; });
   }
 
-  float SVGLengthContext::ValueForLength(const style::PreferredSize &size, style::ZoomFactor usedZoom,
+  float SVGLengthContext::ValueForLength(const css::computed::PreferredSize &size, style::ZoomFactor usedZoom,
                                          SVGLengthMode lengthMode) noexcept
   {
     return ValueForSizeType(size, usedZoom, lengthMode);
   }
 
-  float SVGLengthContext::ValueForLength(const style::SVGCenterCoordinateComponent &size,
+  float SVGLengthContext::ValueForLength(const css::computed::SVGCenterCoordinateComponent &size,
                                          style::ZoomNeeded zoomNeeded, SVGLengthMode lengthMode) noexcept
   {
     return ValueForSizeType(size, zoomNeeded, lengthMode);
   }
 
-  float SVGLengthContext::ValueForLength(const style::SVGCoordinateComponent &size,
+  float SVGLengthContext::ValueForLength(const css::computed::SVGCoordinateComponent &size,
                                          style::ZoomNeeded zoomNeeded, SVGLengthMode lengthMode) noexcept
   {
     return ValueForSizeType(size, zoomNeeded, lengthMode);
   }
 
-  float SVGLengthContext::ValueForLength(const style::SVGRadius &size, style::ZoomNeeded zoomNeeded,
+  float SVGLengthContext::ValueForLength(const css::computed::SVGRadius &size, style::ZoomNeeded zoomNeeded,
                                          SVGLengthMode lengthMode) noexcept
   {
     return ValueForSizeType(size, zoomNeeded, lengthMode);
   }
 
-  float SVGLengthContext::ValueForLength(const style::SVGRadiusComponent &size, style::ZoomNeeded zoomNeeded,
-                                         SVGLengthMode lengthMode) noexcept
-  {
-    return ValueForSizeType(size, zoomNeeded, lengthMode);
-  }
-
-  float SVGLengthContext::ValueForLength(const style::SVGStrokeDasharrayValue &size,
+  float SVGLengthContext::ValueForLength(const css::computed::SVGRadiusComponent &size,
                                          style::ZoomNeeded zoomNeeded, SVGLengthMode lengthMode) noexcept
   {
     return ValueForSizeType(size, zoomNeeded, lengthMode);
   }
 
-  float SVGLengthContext::ValueForLength(const style::SVGStrokeDashoffset &size, style::ZoomNeeded zoomNeeded,
-                                         SVGLengthMode lengthMode) noexcept
+  float SVGLengthContext::ValueForLength(const css::computed::SVGStrokeDasharrayValue &size,
+                                         style::ZoomNeeded zoomNeeded, SVGLengthMode lengthMode) noexcept
   {
     return ValueForSizeType(size, zoomNeeded, lengthMode);
   }
 
-  float SVGLengthContext::ValueForLength(const style::StrokeWidth &size, style::ZoomNeeded zoomNeeded,
+  float SVGLengthContext::ValueForLength(const css::computed::SVGStrokeDashoffset &size,
+                                         style::ZoomNeeded zoomNeeded, SVGLengthMode lengthMode) noexcept
+  {
+    return ValueForSizeType(size, zoomNeeded, lengthMode);
+  }
+
+  float SVGLengthContext::ValueForLength(const css::computed::StrokeWidth &size, style::ZoomNeeded zoomNeeded,
                                          SVGLengthMode lengthMode) noexcept
   {
     return ValueForSizeType(size, zoomNeeded, lengthMode);
@@ -319,7 +319,7 @@ namespace krys::web
     }
   }
 
-  ExceptionOr<css::LengthPercentage<>>
+  ExceptionOr<css::specified::LengthPercentage<>>
     SVGLengthContext::ResolveValueFromUserUnits(float value, const css::LengthPercentageUnit &targetUnit,
                                                 SVGLengthMode lengthMode) const noexcept
   {
@@ -332,7 +332,7 @@ namespace krys::web
         {
           return percent.ReleaseException();
         }
-        return css::LengthPercentage<>(targetUnit, percent.ReleaseValue());
+        return css::specified::LengthPercentage<>(targetUnit, percent.ReleaseValue());
       }
 
       case css::LengthPercentageUnit::Ex:
@@ -342,7 +342,7 @@ namespace krys::web
         {
           return exVal.ReleaseException();
         }
-        return css::LengthPercentage<>(targetUnit, exVal.ReleaseValue());
+        return css::specified::LengthPercentage<>(targetUnit, exVal.ReleaseValue());
       }
 
       default:
@@ -361,7 +361,7 @@ namespace krys::web
           return Exception {ExceptionCode::NotSupportedError};
         }
 
-        return css::LengthPercentage<>(targetUnit, value / pxPerUnit);
+        return css::specified::LengthPercentage<>(targetUnit, value / pxPerUnit);
       }
     }
   }

@@ -31,12 +31,13 @@
  */
 
 #include "Krystal.Web/Html/Canvas/CanvasRenderingContext2D.hpp"
-#include "Krystal.Web/Css/Font/CSSFontSelector.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
-#include "Krystal.Web/Css/Parser/ParserMode.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Filter.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Font.hpp"
+#include "Krystal.Web/Css/FilterEffects/FilterEffectsParsing.hpp"
+#include "Krystal.Web/Css/Fonts/CSSFontSelector.hpp"
+#include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
+#include "Krystal.Web/Css/Fonts/ResolveForFont.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/ParserMode.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -48,7 +49,6 @@
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/ResolveForFont.hpp"
 #include "Krystal.Web/Text/UnicodeBidi.hpp"
 
 namespace krys::web::html
@@ -269,7 +269,7 @@ namespace krys::web::html
     return &GetState().Font;
   }
 
-  Maybe<style::Filter>
+  Maybe<css::computed::Filter>
     CanvasRenderingContext2D::SetFilterStringWithoutUpdatingStyle(DOMStringView filterString) noexcept
   {
     auto &canvas = Canvas();

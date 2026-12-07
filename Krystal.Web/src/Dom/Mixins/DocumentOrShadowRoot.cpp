@@ -29,6 +29,7 @@
 #include "Krystal.Web/Dom/Mixins/DocumentOrShadowRoot.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheetObservableArray.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Dom/Events/EventTargetAlgorithms.hpp"
 #include "Krystal.Web/Dom/Internals/IdTargetObserverRegistry.hpp"
 #include "Krystal.Web/Dom/Internals/TreeScopeOrderedMap.hpp"
@@ -47,7 +48,6 @@
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceContainer.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include <algorithm>
 

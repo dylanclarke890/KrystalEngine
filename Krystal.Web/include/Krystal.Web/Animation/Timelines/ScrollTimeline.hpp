@@ -31,9 +31,9 @@
 #include "Krystal.Web/Animation/Timelines/AnimationTimeline.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollTimelineOptions.hpp"
-#include "Krystal.Web/Css/Types/CSSOMString.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Internals/Styleable.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Styleable.hpp"
 
 namespace krys::web
 {
@@ -138,7 +138,7 @@ namespace krys::web
     KRYS_NODISCARD Maybe<WebAnimationTime>
       CurrentTime(UseCachedCurrentTime useCachedCurrentTime = UseCachedCurrentTime::Yes) noexcept override;
 
-    KRYS_NODISCARD style::SingleAnimationRange DefaultRange() const noexcept override;
+    KRYS_NODISCARD css::computed::SingleAnimationRange DefaultRange() const noexcept override;
 
     KRYS_NODISCARD const WeakPtr<web::Element> &TimelineScopeDeclaredElement() const noexcept
     {
@@ -154,7 +154,7 @@ namespace krys::web
 
     /// @brief The start and end of @p attachmentRange, as times (percentages) of this timeline.
     KRYS_NODISCARD virtual Pair<WebAnimationTime, WebAnimationTime>
-      IntervalForAttachmentRange(const style::SingleAnimationRange &attachmentRange) const noexcept;
+      IntervalForAttachmentRange(const css::computed::SingleAnimationRange &attachmentRange) const noexcept;
 
     void RemoveTimelineFromDocument(web::Element *element) noexcept;
 

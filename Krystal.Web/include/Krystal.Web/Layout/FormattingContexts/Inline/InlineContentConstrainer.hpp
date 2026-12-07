@@ -85,7 +85,8 @@ namespace krys::web::layout
                              const InlineItemList &inlineItemList,
                              HorizontalConstraints horizontalConstraints) noexcept;
 
-    KRYS_NODISCARD Maybe<List<LayoutUnit>> ComputeParagraphLevelConstraints(TextWrapStyle wrapStyle) noexcept;
+    KRYS_NODISCARD Maybe<List<LayoutUnit>>
+      ComputeParagraphLevelConstraints(css::computed::TextWrapStyle wrapStyle) noexcept;
 
   private:
     void Initialize() noexcept;

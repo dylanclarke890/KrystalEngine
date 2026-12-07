@@ -26,11 +26,11 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Maths/Geometry/Point.hpp"
+#include "Krystal.Web/Css/TextDecoration/Computed/TextDecorationLine.hpp"
+#include "Krystal.Web/Css/TextDecoration/Computed/TextShadow.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintPhase.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/InlineTextBoxStyle.hpp"
-#include "Krystal.Web/Style/Values/TextDecoration/TextDecorationLine.hpp"
-#include "Krystal.Web/Style/Values/TextDecoration/TextShadow.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 namespace krys::web
@@ -49,7 +49,7 @@ namespace krys::web
     GraphicsContext &_context;
     bool _isPrinting {false};
     WritingMode _writingMode;
-    const style::TextShadows &_shadow;
+    const css::computed::TextShadows &_shadow;
     const FontCascade &_font;
 
   public:
@@ -58,7 +58,7 @@ namespace krys::web
       struct DecorationStyleAndColor
       {
         Colour DecorationColor;
-        TextDecorationStyle DecorationStyle {TextDecorationStyle::Solid};
+        css::computed::TextDecorationStyle DecorationStyle {css::computed::TextDecorationStyle::Solid};
       };
 
       DecorationStyleAndColor Underline;
@@ -90,13 +90,14 @@ namespace krys::web
       WavyStrokeParameters WavyParameters;
     };
 
-    TextDecorationPainter(GraphicsContext &context, const FontCascade &font, const style::TextShadows &shadow,
-                          bool isPrinting, WritingMode writingMode) noexcept;
+    TextDecorationPainter(GraphicsContext &context, const FontCascade &font,
+                          const css::computed::TextShadows &shadow, bool isPrinting,
+                          WritingMode writingMode) noexcept;
 
     /// @brief Paints the underlines and overlines of @p textRun (and the shadows of all its decorations).
     void PaintBackgroundDecorations(const RenderStyle &style, const TextRun &textRun,
                                     const BackgroundDecorationGeometry &decorationGeometry,
-                                    style::TextDecorationLine decorationType,
+                                    css::computed::TextDecorationLine decorationType,
                                     const Styles &decorationStyle) noexcept;
 
     /// @brief Paints the line-through, over the text.
@@ -114,12 +115,12 @@ namespace krys::web
     /// FIXME: Decorations from highlight pseudo-elements' styles come with marked text. (There are no
     /// spelling and grammar errors; see DIFFERENCES.md.)
     KRYS_NODISCARD static Styles StylesForRenderer(const RenderObject &renderer,
-                                                   style::TextDecorationLine requestedDecorations,
+                                                   css::computed::TextDecorationLine requestedDecorations,
                                                    bool firstLineStyle = false,
                                                    EnumSet<PaintBehavior> paintBehavior = {}) noexcept;
 
     /// @brief The decorations @p style has a colour for.
-    KRYS_NODISCARD static style::TextDecorationLine
+    KRYS_NODISCARD static css::computed::TextDecorationLine
       TextDecorationsInEffectForStyle(const TextDecorationPainter::Styles &style) noexcept;
 
   private:

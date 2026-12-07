@@ -384,7 +384,7 @@ namespace krys::web
         return true;
       }
     }
-    if (MultiColumnBlockFlow()->Style().ColumnFill() == ColumnFill::Balance)
+    if (MultiColumnBlockFlow()->Style().ColumnFill() == css::computed::ColumnFill::Balance)
     {
       return true;
     }
@@ -687,7 +687,7 @@ namespace krys::web
     auto ruleStyle = CollapsedBorderStyle(blockStyle.ColumnRuleStyle());
     auto ruleThickness = style::Evaluate<LayoutUnit>(blockStyle.ColumnRuleWidth(), style::ZoomNeeded {});
     auto columnGap = ColumnGap();
-    bool renderRule = ruleStyle > BorderStyle::Hidden && !ruleTransparent;
+    bool renderRule = ruleStyle > css::computed::BorderStyle::Hidden && !ruleTransparent;
     if (!renderRule)
     {
       return;

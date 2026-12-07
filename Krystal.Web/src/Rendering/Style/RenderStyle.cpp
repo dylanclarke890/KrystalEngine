@@ -29,12 +29,16 @@
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
-#include "Krystal.Web/Css/Properties/Property.hpp"
+#include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
+#include "Krystal.Web/Css/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Internals/Resolver.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
-#include "Krystal.Web/Css/Values/Color/KeywordColor.hpp"
-#include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
+#include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyRegistry.hpp"
+#include "Krystal.Web/Css/Text/Computed/TextTransform.hpp"
+#include "Krystal.Web/Css/TextDecoration/Computed/TextDecorationLine.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Rendering/MotionPath.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
@@ -45,11 +49,6 @@
 #include "Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp"
 #include "Krystal.Web/Rendering/Style/SVGRenderStyle.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
-#include "Krystal.Web/Style/CustomPropertyRegistry.hpp"
-#include "Krystal.Web/Style/Resolver.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
-#include "Krystal.Web/Style/Values/Text/TextTransform.hpp"
-#include "Krystal.Web/Style/Values/TextDecoration/TextDecorationLine.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -112,7 +111,7 @@ namespace krys::web
   }
 
   RenderStyle RenderStyle::CreateAnonymousStyleWithDisplay(const RenderStyle &parentStyle,
-                                                           DisplayType display) noexcept
+                                                           css::computed::Display display) noexcept
   {
     auto newStyle = Create();
     newStyle.InheritFrom(parentStyle);
@@ -213,7 +212,7 @@ namespace krys::web
       }
     }
 
-    if (Position() != PositionType::Static)
+    if (Position() != css::computed::PositionType::Static)
     {
       if (_computedStyle._nonInheritedData->SurroundData->Inset
           != other->_computedStyle._nonInheritedData->SurroundData->Inset)
@@ -241,7 +240,8 @@ namespace krys::web
 
   // MARK: - Color
 
-  const style::Color &RenderStyle::UnresolvedColorForProperty(css::PropertyId colorProperty) const noexcept
+  const css::computed::Color &
+    RenderStyle::UnresolvedColorForProperty(css::PropertyId colorProperty) const noexcept
   {
     switch (colorProperty)
     {
@@ -271,7 +271,7 @@ namespace krys::web
       default:                                   krys_debug_assert_msg(false, "Unreachable"); break;
     }
 
-    static NeverDestroyed<style::Color> defaultColor {};
+    static NeverDestroyed<css::computed::Color> defaultColor {};
     return defaultColor;
   }
 
@@ -304,7 +304,7 @@ namespace krys::web
     return ColorResolvingCurrentColor(result);
   }
 
-  Colour RenderStyle::ColorResolvingCurrentColor(const style::Color &color) const noexcept
+  Colour RenderStyle::ColorResolvingCurrentColor(const css::computed::Color &color) const noexcept
   {
     return color.ResolveColor(Color());
   }
@@ -328,7 +328,7 @@ namespace krys::web
 
   const CSSOMStringAtom &RenderStyle::HyphenString() const noexcept
   {
-    krys_debug_assert(Hyphens() != Hyphens::None);
+    krys_debug_assert(Hyphens() != css::computed::Hyphens::None);
 
     return krys::SwitchOn(
       HyphenateCharacter(),
@@ -356,16 +356,16 @@ namespace krys::web
     }
 
     return krys::SwitchOn(
-      StrokeWidth(), [&](const style::StrokeWidth::Fixed &fixedStrokeWidth) -> float
+      StrokeWidth(), [&](const css::computed::StrokeWidth::Fixed &fixedStrokeWidth) -> float
       { return style::Evaluate<float>(fixedStrokeWidth, style::ZoomNeeded {}); },
-      [&](const style::StrokeWidth::Percentage &percentageStrokeWidth) -> float
+      [&](const css::computed::StrokeWidth::Percentage &percentageStrokeWidth) -> float
       {
         // According to the spec, https://drafts.csswg.org/fill-stroke-3/#stroke-width, the percentage is relative to
         // the scaled viewport size. The scaled viewport size is the geometric mean of the viewport width and
         // height.
         return percentageStrokeWidth.Value * (viewportSize.Width() + viewportSize.Height()) / 200.0f;
       },
-      [&](const style::StrokeWidth::Calc &calcStrokeWidth) -> float
+      [&](const css::computed::StrokeWidth::Calc &calcStrokeWidth) -> float
       {
         // FIXME: It is almost certainly wrong that calc and percentage are being handled differently -
         // https://bugs.webkit.org/show_bug.cgi?id=296482
@@ -385,33 +385,35 @@ namespace krys::web
     return HasExplicitlySetStrokeColor() ? css::PropertyId::StrokeColor : css::PropertyId::Color;
   }
 
-  style::Contain RenderStyle::UsedContain() const noexcept
+  css::computed::Contain RenderStyle::UsedContain() const noexcept
   {
     auto result = Contain();
 
     switch (ContainerType())
     {
-      case ContainerType::Normal: break;
-      case ContainerType::Size:   result.Add({style::ContainValue::Style, style::ContainValue::Size}); break;
-      case ContainerType::InlineSize:
-        result.Add({style::ContainValue::Style, style::ContainValue::InlineSize});
+      case css::computed::ContainerType::Normal: break;
+      case css::computed::ContainerType::Size:
+        result.Add({css::computed::ContainValue::Style, css::computed::ContainValue::Size});
+        break;
+      case css::computed::ContainerType::InlineSize:
+        result.Add({css::computed::ContainValue::Style, css::computed::ContainValue::InlineSize});
         break;
     };
 
     return result;
   }
 
-  UserSelect RenderStyle::UsedUserSelect() const noexcept
+  css::computed::UserSelect RenderStyle::UsedUserSelect() const noexcept
   {
     if (EffectiveInert())
     {
-      return UserSelect::None;
+      return css::computed::UserSelect::None;
     }
 
     auto value = UserSelect();
     if (UserModify() != UserModify::ReadOnly && UserDrag() != UserDrag::Element)
     {
-      return value == UserSelect::None ? UserSelect::Text : value;
+      return value == css::computed::UserSelect::None ? css::computed::UserSelect::Text : value;
     }
 
     return value;
@@ -446,13 +448,14 @@ namespace krys::web
   {
     return krys::SwitchOn(
       AccentColor(), [](const css::keywords::Auto &) -> Colour { return {}; },
-      [&](const style::Color &color) -> Colour
+      [&](const css::computed::Color &color) -> Colour
       {
         auto resolvedAccentColor = ColorResolvingCurrentColor(color);
 
         if (!resolvedAccentColor.IsOpaque())
         {
-          auto computedCanvasColor = css::ColorFromKeyword(css::ValueId::Canvas, styleColorOptions);
+          auto computedCanvasColor =
+            css::specified::ColorFromKeyword(css::ValueId::Canvas, styleColorOptions);
           resolvedAccentColor = BlendSourceOver(computedCanvasColor, resolvedAccentColor);
         }
 
@@ -472,7 +475,7 @@ namespace krys::web
       { return LayoutUnit(length.ResolveZoom(style::ZoomNeeded {})); });
   }
 
-  LayoutBoxExtent RenderStyle::ImageOutsets(const style::BorderImage &image) const noexcept
+  LayoutBoxExtent RenderStyle::ImageOutsets(const css::computed::BorderImage &image) const noexcept
   {
     return {
       ComputeOutset(image.Outset.Values.Top(),
@@ -486,7 +489,7 @@ namespace krys::web
     };
   }
 
-  LayoutBoxExtent RenderStyle::ImageOutsets(const style::MaskBorder &image) const noexcept
+  LayoutBoxExtent RenderStyle::ImageOutsets(const css::computed::MaskBorder &image) const noexcept
   {
     return {
       ComputeOutset(image.Outset.Values.Top(),

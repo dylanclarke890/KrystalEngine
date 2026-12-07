@@ -30,7 +30,7 @@
 
 #include "Krystal.Web/Rendering/FormControls/RenderListBox.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/Css/Font/CSSFontSelector.hpp"
+#include "Krystal.Web/Css/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -83,10 +83,12 @@ namespace krys::web
       auto actualAlignment = itemStyle->TextAlign();
       // FIXME: Firefox doesn't respect TextAlign::Justify. Should we?
       // FIXME: Handle TextAlign::End here
-      if (actualAlignment == style::TextAlign::Start || actualAlignment == style::TextAlign::Justify)
+      if (actualAlignment == css::computed::TextAlign::Start
+          || actualAlignment == css::computed::TextAlign::Justify)
       {
-        actualAlignment = itemStyle->GetWritingMode().IsLogicalLeftInlineStart() ? style::TextAlign::Left
-                                                                                 : style::TextAlign::Right;
+        actualAlignment = itemStyle->GetWritingMode().IsLogicalLeftInlineStart()
+                            ? css::computed::TextAlign::Left
+                            : css::computed::TextAlign::Right;
       }
 
       bool isHorizontalWritingMode = elementStyle.GetWritingMode().IsHorizontal();
@@ -96,14 +98,15 @@ namespace krys::web
       auto itemBoundingBoxLogicalHeight =
         isHorizontalWritingMode ? itemBoundingBox.Height() : itemBoundingBox.Width();
       auto offset = LayoutSize(0_lu, LayoutUnit(itemFont.MetricsOfPrimaryFont().RoundedAscent()));
-      if (actualAlignment == style::TextAlign::Right || actualAlignment == style::TextAlign::WebKitRight)
+      if (actualAlignment == css::computed::TextAlign::Right
+          || actualAlignment == css::computed::TextAlign::WebKitRight)
       {
         float textWidth = itemFont.Width(textRun);
         offset.SetWidth(itemBoundingBoxLogicalWidth - LayoutUnit(textWidth)
                         - LayoutUnit(OptionsSpacingInlineStart));
       }
-      else if (actualAlignment == style::TextAlign::Center
-               || actualAlignment == style::TextAlign::WebKitCenter)
+      else if (actualAlignment == css::computed::TextAlign::Center
+               || actualAlignment == css::computed::TextAlign::WebKitCenter)
       {
         float textWidth = itemFont.Width(textRun);
         offset.SetWidth((itemBoundingBoxLogicalWidth - LayoutUnit(textWidth)) / 2);
@@ -343,7 +346,7 @@ namespace krys::web
 
   uint32 RenderListBox::Size() const noexcept
   {
-    if (Style().FieldSizing() == FieldSizing::Content)
+    if (Style().FieldSizing() == css::computed::FieldSizing::Content)
     {
       return static_cast<uint32>(NumItems());
     }
@@ -498,7 +501,7 @@ namespace krys::web
 
   void RenderListBox::PaintObject(PaintInfo &paintInfo, const LayoutPoint &paintOffset) noexcept
   {
-    if (Style().UsedVisibility() != Visibility::Visible)
+    if (Style().UsedVisibility() != css::computed::Visibility::Visible)
     {
       return;
     }
@@ -565,7 +568,7 @@ namespace krys::web
       return;
     }
 
-    if (itemStyle->UsedVisibility() == Visibility::Hidden)
+    if (itemStyle->UsedVisibility() == css::computed::Visibility::Hidden)
     {
       return;
     }
@@ -672,7 +675,7 @@ namespace krys::web
     }
 
     // Draw the background for this list box item
-    if (itemStyle->UsedVisibility() == Visibility::Hidden)
+    if (itemStyle->UsedVisibility() == css::computed::Visibility::Hidden)
     {
       return;
     }
@@ -1308,7 +1311,8 @@ namespace krys::web
   Ref<Scrollbar> RenderListBox::CreateScrollbar(ScrollbarOrientation orientation) noexcept
   {
     auto widget = Scrollbar::CreateNativeScrollbar(
-      *this, orientation, RenderTheme::Singleton().ScrollbarWidthStyleForPart(StyleAppearance::Listbox));
+      *this, orientation,
+      RenderTheme::Singleton().ScrollbarWidthStyleForPart(css::computed::Appearance::Listbox));
     DidAddScrollbar(widget.get(), orientation);
     return widget;
   }

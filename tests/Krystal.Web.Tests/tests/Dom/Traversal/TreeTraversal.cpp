@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "catch2/generators/catch_generators.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Dom/TestElement.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Dom/Events/EventTargetAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Attr.hpp"
 #include "Krystal.Web/Dom/Nodes/CDATASection.hpp"
@@ -108,8 +108,7 @@ namespace krys::web::dom::tests
     CHECK(TreeTraversal::DeepLastChild(static_cast<Node &>(*text)) == text.get());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "TreeTraversal: traversal including pseudo-elements",
-                   "[DOM][TreeTraversal]")
+  TEST_CASE("TreeTraversal: traversal including pseudo-elements", "[DOM][TreeTraversal]")
   {
     style::tests::ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       #p::before, #p::after, #empty::before { content: "x" }

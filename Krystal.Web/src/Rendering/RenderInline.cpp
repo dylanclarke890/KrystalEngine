@@ -23,6 +23,7 @@
  */
 
 #include "Krystal.Web/Rendering/RenderInline.hpp"
+#include "Krystal.Web/Css/Values/Computed/Calc/TreeEvaluation.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformState.hpp"
@@ -41,7 +42,6 @@
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Calc/TreeEvaluation.hpp"
 
 namespace krys::web
 {
@@ -203,7 +203,8 @@ namespace krys::web
 
   namespace
   {
-    KRYS_NODISCARD LayoutUnit ComputeMargin(const RenderInline *renderer, const style::MarginEdge &margin,
+    KRYS_NODISCARD LayoutUnit ComputeMargin(const RenderInline *renderer,
+                                            const css::computed::MarginEdge &margin,
                                             const style::ZoomFactor &zoomFactor) noexcept
     {
       return style::EvaluateMinimum<LayoutUnit>(

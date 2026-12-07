@@ -134,10 +134,10 @@ namespace krys::web::layout
       auto inlineBoxTextBoxTrim = inlineBox.GetTextBoxTrim();
       auto ascent = [&]() -> InlineLayoutUnit
       {
-        auto textBoxEdge =
-          inlineBoxTextBoxTrim == TextBoxTrim::TrimStart || inlineBoxTextBoxTrim == TextBoxTrim::TrimBoth
-            ? inlineBox.GetTextBoxEdge().TryTextEdgePair()
-            : null;
+        auto textBoxEdge = inlineBoxTextBoxTrim == css::computed::TextBoxTrim::TrimStart
+                               || inlineBoxTextBoxTrim == css::computed::TextBoxTrim::TrimBoth
+                             ? inlineBox.GetTextBoxEdge().TryTextEdgePair()
+                             : null;
         if (!textBoxEdge)
         {
           return InlineFormattingUtils::Ascent(fontMetrics, fontBaseline, inlineBox);
@@ -147,10 +147,10 @@ namespace krys::web::layout
 
       auto descent = [&]() -> InlineLayoutUnit
       {
-        auto textBoxEdge =
-          inlineBoxTextBoxTrim == TextBoxTrim::TrimEnd || inlineBoxTextBoxTrim == TextBoxTrim::TrimBoth
-            ? inlineBox.GetTextBoxEdge().TryTextEdgePair()
-            : null;
+        auto textBoxEdge = inlineBoxTextBoxTrim == css::computed::TextBoxTrim::TrimEnd
+                               || inlineBoxTextBoxTrim == css::computed::TextBoxTrim::TrimBoth
+                             ? inlineBox.GetTextBoxEdge().TryTextEdgePair()
+                             : null;
         if (!textBoxEdge)
         {
           return InlineFormattingUtils::Descent(fontMetrics, fontBaseline, inlineBox);
@@ -160,8 +160,9 @@ namespace krys::web::layout
       return {ascent(), descent()};
     }
 
-    KRYS_NODISCARD style::TextEdgePair EffectiveTextBoxEdge(const InlineLevelBox &rootInlineBox,
-                                                            const BlockLayoutState &blockLayoutState) noexcept
+    KRYS_NODISCARD css::computed::TextEdgePair
+      EffectiveTextBoxEdge(const InlineLevelBox &rootInlineBox,
+                           const BlockLayoutState &blockLayoutState) noexcept
     {
       // TextBoxEdge property specifies the metrics to use for text-box-trim effects. Values have the same
       // meanings as for line-fit-edge; the auto keyword uses the value of line-fit-edge on the root inline of
@@ -175,7 +176,7 @@ namespace krys::web::layout
       {
         return *edgePair;
       }
-      return style::TextEdgePair {TextEdgeOver::Text, TextEdgeUnder::Text};
+      return css::computed::TextEdgePair {TextEdgeOver::Text, TextEdgeUnder::Text};
     }
   }
 
@@ -242,7 +243,7 @@ namespace krys::web::layout
       if (lineBox.HasContent())
       {
         AdjustIdeographicBaselineIfApplicable(lineBox);
-        AdjustInlineBoxHeightsForLineBoxContainIfApplicable(lineBox);
+        AdjustInlineBoxHeightsForLineBoxSizing(lineBox);
       }
       else
       {
@@ -614,9 +615,10 @@ namespace krys::web::layout
       }
       if (run.IsInlineBoxStart() || run.IsLineSpanningInlineBoxStart())
       {
-        auto marginStart = run.IsInlineBoxStart() || style.BoxDecorationBreak() == BoxDecorationBreak::Clone
-                             ? formattingContext.GeometryForBox(layoutBox).MarginStart()
-                             : LayoutUnit {};
+        auto marginStart =
+          run.IsInlineBoxStart() || style.BoxDecorationBreak() == css::computed::BoxDecorationBreak::Clone
+            ? formattingContext.GeometryForBox(layoutBox).MarginStart()
+            : LayoutUnit {};
         // At this point we don't know yet how wide this inline box is. Let's assume it's as long as the line
         // is and adjust it later if we come across an inlineBoxEnd run (see below). Inline box run is based
         // on margin box. Let's convert it to border box.
@@ -736,65 +738,15 @@ namespace krys::web::layout
     lineBox.SetHasContent(true);
   }
 
-  void LineBoxBuilder::AdjustInlineBoxHeightsForLineBoxContainIfApplicable(LineBox &lineBox) noexcept
+  void LineBoxBuilder::AdjustInlineBoxHeightsForLineBoxSizing(LineBox &lineBox) noexcept
   {
-    // While line-box-contain normally tells whether a certain type of content should be included when
-    // computing the line box height, font and Glyphs values affect the "size" of the associated inline boxes
-    // (which then affect the line box height).
-    auto lineBoxContain = RootBox().Style().LineBoxContain();
-    // Collect layout bounds based on the contain property and set them on the inline boxes when they are
-    // applicable.
+    auto sizing = RootBox().Style().LineBoxSizing();
+    if (sizing == LineBoxSizing::Normal)
+    {
+      return;
+    }
+
     HashMap<InlineLevelBox *, TextUtil::EnclosingAscentDescent> inlineBoxBoundsMap;
-
-    if (lineBoxContain.contains(style::WebkitLineBoxContainValue::InlineBox))
-    {
-      for (auto &inlineLevelBox : lineBox.NonRootInlineLevelBoxes())
-      {
-        if (!inlineLevelBox.IsInlineBox())
-        {
-          continue;
-        }
-        auto &inlineBoxGeometry = GetFormattingContext().GeometryForBox(inlineLevelBox.LayoutBox());
-        auto ascent = inlineLevelBox.Ascent() + inlineBoxGeometry.MarginBorderAndPaddingBefore().ToFloat();
-        auto descent = inlineLevelBox.Descent() + inlineBoxGeometry.MarginBorderAndPaddingAfter().ToFloat();
-        inlineBoxBoundsMap.insert_or_assign(&inlineLevelBox,
-                                            TextUtil::EnclosingAscentDescent {ascent, descent});
-      }
-    }
-
-    if (lineBoxContain.contains(style::WebkitLineBoxContainValue::Font))
-    {
-      // Assign font based layout bounds to all inline boxes.
-      auto ensureFontMetricsBasedHeight = [&](InlineLevelBox &inlineBox)
-      {
-        krys_debug_assert(inlineBox.IsInlineBox());
-        auto [ascent, descent] = PrimaryFontMetricsForInlineBox(inlineBox, lineBox.BaselineType());
-        auto lineGap =
-          InlineFormattingUtils::SnapToInt(inlineBox.PrimarymetricsOfPrimaryFont().LineSpacing, inlineBox);
-        auto halfLeading = !RootBox().IsRubyAnnotationBox() ? (lineGap - (ascent + descent)) / 2 : 0.f;
-        ascent += halfLeading;
-        descent += halfLeading;
-        if (auto entry = _fallbackFontsForInlineBoxes.find(&inlineBox);
-            entry != _fallbackFontsForInlineBoxes.end() && !entry->second.empty())
-        {
-          auto enclosingAscentAndDescent =
-            EnclosingAscentDescentWithFallbackFonts(inlineBox, entry->second, lineBox.BaselineType());
-          ascent = std::max(ascent, enclosingAscentAndDescent.Ascent);
-          descent = std::max(descent, enclosingAscentAndDescent.Descent);
-        }
-        inlineBoxBoundsMap.insert_or_assign(&inlineBox, TextUtil::EnclosingAscentDescent {ascent, descent});
-      };
-
-      ensureFontMetricsBasedHeight(lineBox.RootInlineBox());
-      for (auto &inlineLevelBox : lineBox.NonRootInlineLevelBoxes())
-      {
-        if (!inlineLevelBox.IsInlineBox())
-        {
-          continue;
-        }
-        ensureFontMetricsBasedHeight(inlineLevelBox);
-      }
-    }
 
     auto enclosingGlyphBoundsForRun = [&](const Line::Run &run)
     {
@@ -807,7 +759,7 @@ namespace krys::web::layout
                                                        : TextUtil::ShouldUseSimpleGlyphOverflowCodePath::No);
     };
 
-    if (lineBoxContain.contains(style::WebkitLineBoxContainValue::Glyphs))
+    if (sizing == LineBoxSizing::Math)
     {
       // Compute text content (glyphs) hugging inline box layout bounds.
       for (auto &run : GetLineLayoutResult().Runs)
@@ -827,10 +779,9 @@ namespace krys::web::layout
           std::max(enclosingAscentDescentForInlineBox.Descent, enclosingAscentDescentForRun.Descent);
       }
     }
-
-    if (lineBoxContain.contains(style::WebkitLineBoxContainValue::InitialLetter))
+    else
     {
-      // Initial letter contain is based on the font metrics cap geometry and we hug descent.
+      // An initial letter's size is based on the font metrics cap geometry and we hug descent.
       auto &rootInlineBox = lineBox.RootInlineBox();
       auto &fontMetrics = rootInlineBox.PrimarymetricsOfPrimaryFont();
       auto initialLetterAscent =
@@ -860,22 +811,11 @@ namespace krys::web::layout
 
     for (auto &[inlineBox, enclosingAscentDescentForInlineBox] : inlineBoxBoundsMap)
     {
-      auto inlineBoxLayoutBounds = inlineBox->LayoutBounds();
-
-      // "line-box-container: block" The extended block progression dimension of the root inline box must fit
-      // within the line box.
-      auto mayShrinkLineBox = inlineBox->IsRootInlineBox()
-                                ? !lineBoxContain.contains(style::WebkitLineBoxContainValue::Block)
-                                : true;
-      auto ascent = mayShrinkLineBox
-                      ? enclosingAscentDescentForInlineBox.Ascent
-                      : std::max(enclosingAscentDescentForInlineBox.Ascent, inlineBoxLayoutBounds.Ascent);
-      auto descent = mayShrinkLineBox
-                       ? enclosingAscentDescentForInlineBox.Descent
-                       : std::max(enclosingAscentDescentForInlineBox.Descent, inlineBoxLayoutBounds.Descent);
       inlineBox->SetLayoutBounds(
-        {InlineFormattingUtils::SnapToInt(ascent, *inlineBox, InlineFormattingUtils::SnapDirection::Ceil),
-         InlineFormattingUtils::SnapToInt(descent, *inlineBox, InlineFormattingUtils::SnapDirection::Ceil)});
+        {InlineFormattingUtils::SnapToInt(enclosingAscentDescentForInlineBox.Ascent, *inlineBox,
+                                          InlineFormattingUtils::SnapDirection::Ceil),
+         InlineFormattingUtils::SnapToInt(enclosingAscentDescentForInlineBox.Descent, *inlineBox,
+                                          InlineFormattingUtils::SnapDirection::Ceil)});
     }
   }
 

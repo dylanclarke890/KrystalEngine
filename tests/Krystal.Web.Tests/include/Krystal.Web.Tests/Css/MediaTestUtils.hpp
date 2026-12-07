@@ -1,8 +1,8 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Memory/UniquePtr.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
-#include "Krystal.Web/Css/Queries/MediaQueryParser.hpp"
+#include "Krystal.Web/Css/MediaQueries/MediaQueryParser.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
@@ -96,8 +96,8 @@ namespace krys::web::css::tests
     }
   };
 
-  /// @brief A frame whose Krystal.Web client is a `MediaWebClient` (on a 1920x1080 screen), showing a document
-  /// in an 800x600 view.
+  /// @brief A frame whose Krystal.Web client is a `MediaWebClient` (on a 1920x1080 screen), showing a
+  /// document in an 800x600 view.
   struct MediaFrame
   {
     MediaWebClient *Client {nullptr};

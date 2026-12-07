@@ -342,7 +342,10 @@ vec4 GradientColour()
   mat2 inverseLinear = mat2(u_GradientInverseLinear.xy, u_GradientInverseLinear.zw);
   vec2 p = inverseLinear * v_Pixel + u_GradientInverseTranslation.xy;
 
-  float t = p.x;
+  // A linear gradient's stops are found 1/256 of a pixel further on, more than t's rounding: pixels exactly on a hard
+  // stop, as along a 45 degree gradient's, then all take its later colour.
+  float bias = u_GradientShape == LinearShape ? length(vec2(inverseLinear[0].x, inverseLinear[1].x)) / 256.0 : 0.0;
+  float t = p.x + bias;
   if (u_GradientShape == RadialShape)
   {
     // The largest t whose circle, with a radius that isn't negative, passes through p: the roots of
@@ -431,7 +434,8 @@ vec4 GradientColour()
     return u_GradientColours[count - 1u];
   }
   float from = GradientOffset(low - 1u);
-  return mix(u_GradientColours[low - 1u], u_GradientColours[low], (t - from) / (GradientOffset(low) - from));
+  return mix(u_GradientColours[low - 1u], u_GradientColours[low],
+             max(t - bias - from, 0.0) / (GradientOffset(low) - from));
 }
 
 // The error function, within 1.5e-7 (Abramowitz and Stegun 7.1.26).

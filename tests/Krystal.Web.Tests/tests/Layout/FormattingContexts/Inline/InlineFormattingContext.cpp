@@ -187,8 +187,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "InlineFormattingContext: line layout",
-                   "[Layout][Inline][InlineFormattingContext]")
+  TEST_CASE("InlineFormattingContext: line layout", "[Layout][Inline][InlineFormattingContext]")
   {
     RegisterAhem();
     layout::TextBreakingPositionCache::Singleton().Clear();
@@ -351,8 +350,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "InlineFormattingContext: intrinsic widths",
-                   "[Layout][Inline][InlineFormattingContext]")
+  TEST_CASE("InlineFormattingContext: intrinsic widths", "[Layout][Inline][InlineFormattingContext]")
   {
     RegisterAhem();
     layout::TextBreakingPositionCache::Singleton().Clear();

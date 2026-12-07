@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Rendering/Updating/RenderTreeBuilder.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderChildIterator.hpp"
@@ -66,8 +66,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderTreeBuilder: the render tree",
-                   "[Rendering][RenderTreeBuilder]")
+  TEST_CASE("RenderTreeBuilder: the render tree", "[Rendering][RenderTreeBuilder]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       #host::before { content: "b" }
@@ -196,8 +195,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderTreeBuilder: anonymous boxes",
-                   "[Rendering][RenderTreeBuilder]")
+  TEST_CASE("RenderTreeBuilder: anonymous boxes", "[Rendering][RenderTreeBuilder]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       .cell { display: table-cell }
@@ -242,7 +240,7 @@ namespace krys::web::tests
       CHECK(wrapper.IsAnonymousBlock());
       CHECK(wrapper.ChildrenInline());
       CHECK(wrapper.RenderName() == u8"RenderBlock (anonymous)");
-      CHECK(wrapper.Style().Display() == DisplayType::Block);
+      CHECK(wrapper.Style().Display() == css::computed::Display::Block);
       CHECK(Tree(renderer(u8"inl")) == "i1 i2");
       CHECK(renderer(u8"inl").ChildrenInline());
     }
@@ -301,14 +299,14 @@ namespace krys::web::tests
       CHECK(Is<RenderTableSection>(*row.Parent()));
       auto &table = *row.Parent()->Parent();
       CHECK(Is<RenderTable>(table));
-      CHECK(table.Style().Display() == DisplayType::Table);
+      CHECK(table.Style().Display() == css::computed::Display::Table);
       CHECK(Tree(renderer(u8"t")) == "anon(r)");
       CHECK(Is<RenderTableSection>(*renderer(u8"r").Parent()));
 
       // A table part inside an inline gets an inline table.
       auto &inlineTable = *renderer(u8"ic1").Parent()->Parent()->Parent();
       CHECK(Is<RenderTable>(inlineTable));
-      CHECK(inlineTable.Style().Display() == DisplayType::InlineTable);
+      CHECK(inlineTable.Style().Display() == css::computed::Display::InlineTable);
       CHECK(inlineTable.Parent() == &renderer(u8"ic"));
     }
 
@@ -335,9 +333,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "RenderTreeBuilder: destroyed renderers are kept until the rendering update is over",
-                   "[Rendering][RenderTreeBuilder]")
+  TEST_CASE("RenderTreeBuilder: destroyed renderers are kept until the rendering update is over",
+            "[Rendering][RenderTreeBuilder]")
   {
     PaintFixture fixture(u8"<!DOCTYPE html><div id=a>x</div>");
     fixture.Frame->UpdateRendering();

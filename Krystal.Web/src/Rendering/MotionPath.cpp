@@ -28,6 +28,9 @@
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Paint/PathMeasure.hpp"
+#include "Krystal.Web/Css/Motion/Computed/OffsetPath.hpp"
+#include "Krystal.Web/Css/Motion/Computed/OffsetPosition.hpp"
+#include "Krystal.Web/Css/Values/Computed/Position.hpp"
 #include "Krystal.Web/Graphics/Geometry/RayIntersection.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
@@ -35,9 +38,6 @@
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
-#include "Krystal.Web/Style/Values/Motion/OffsetPath.hpp"
-#include "Krystal.Web/Style/Values/Motion/OffsetPosition.hpp"
-#include "Krystal.Web/Style/Values/Primitives/Position.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -53,9 +53,9 @@ namespace krys::web
       return PointF(PointF(offsetFromContainingBlock) - referenceRect.Location());
     }
 
-    KRYS_NODISCARD RoundedRect ContainingBlockRectForRenderer(const RenderObject &renderer,
-                                                              const RenderBlock &container,
-                                                              const style::OffsetPath &offsetPath) noexcept
+    KRYS_NODISCARD RoundedRect
+      ContainingBlockRectForRenderer(const RenderObject &renderer, const RenderBlock &container,
+                                     const css::computed::OffsetPath &offsetPath) noexcept
     {
       if (auto box = offsetPath.TryBox())
       {
@@ -71,7 +71,7 @@ namespace krys::web
                                                          Downcast<RenderLayerModelObject>(renderer))};
     }
 
-    KRYS_NODISCARD PointF NormalPositionForOffsetPath(const style::OffsetPath &offsetPath,
+    KRYS_NODISCARD PointF NormalPositionForOffsetPath(const css::computed::OffsetPath &offsetPath,
                                                       const RectF &referenceRect) noexcept
     {
       if (offsetPath.IsRay() || offsetPath.IsBasicShape())
@@ -95,7 +95,7 @@ namespace krys::web
       return null;
     }
     if (auto basicShape = offsetPath.TryBasicShape();
-        basicShape && std::holds_alternative<style::PathFunction>(basicShape->GetShape()))
+        basicShape && std::holds_alternative<css::computed::PathFunction>(basicShape->GetShape()))
     {
       return null;
     }
@@ -106,7 +106,7 @@ namespace krys::web
       return null;
     }
 
-    auto startingPositionForOffsetPosition = [&](const style::OffsetPosition &offsetPosition,
+    auto startingPositionForOffsetPosition = [&](const css::computed::OffsetPosition &offsetPosition,
                                                  const RectF &referenceRect) -> PointF
     {
       // If offset-position is normal, the element doesn't have an offset starting position.
@@ -171,7 +171,7 @@ namespace krys::web
 
   void MotionPath::ApplyMotionPathTransform(TransformationMatrix &matrix,
                                             const TransformOperationData &transformData,
-                                            PointF transformOrigin, TransformBox transformBox,
+                                            PointF transformOrigin, css::computed::TransformBox transformBox,
                                             const Path &offsetPath, Maybe<PointF> offsetAnchor,
                                             float offsetDistance, float offsetRotate,
                                             bool offsetRotateHasAuto) noexcept
@@ -186,7 +186,7 @@ namespace krys::web
 
     auto shiftToOrigin = anchor - transformOrigin;
 
-    if (transformData.IsSVGRenderer && transformBox != TransformBox::ViewBox)
+    if (transformData.IsSVGRenderer && transformBox != css::computed::TransformBox::ViewBox)
     {
       anchor += boundingBox.Location();
     }
@@ -212,13 +212,15 @@ namespace krys::web
     matrix.Translate(-shiftToOrigin.Width(), -shiftToOrigin.Height());
   }
 
-  bool MotionPath::NeedsUpdateAfterContainingBlockLayout(const style::OffsetPath &offsetPath) noexcept
+  bool MotionPath::NeedsUpdateAfterContainingBlockLayout(const css::computed::OffsetPath &offsetPath) noexcept
   {
-    return offsetPath.HoldsAlternative<style::RayPath>() || offsetPath.HoldsAlternative<style::BoxPath>()
-           || offsetPath.HoldsAlternative<style::BasicShapePath>();
+    return offsetPath.HoldsAlternative<css::computed::RayPath>()
+           || offsetPath.HoldsAlternative<css::computed::BoxPath>()
+           || offsetPath.HoldsAlternative<css::computed::BasicShapePath>();
   }
 
-  KRYS_NODISCARD static double LengthForRayPath(const style::Ray &ray, const MotionPathData &data) noexcept
+  KRYS_NODISCARD static double LengthForRayPath(const css::computed::Ray &ray,
+                                                const MotionPathData &data) noexcept
   {
     const auto &boundingBox = data.ContainingBlockBoundingRect.Rect();
     auto distances = DistanceOfPointToSidesOfRect(boundingBox, data.UsedStartingPosition);
@@ -313,7 +315,7 @@ namespace krys::web
       auto containingBlockRect = OffsetRectForData(*motionPathData).Rect();
       return krys::SwitchOn(
         pathOperation.GetShape(),
-        [&]<style::ShapeWithCenterCoordinate T>(const T &shape) -> Maybe<Path>
+        [&]<css::computed::ShapeWithCenterCoordinate T>(const T &shape) -> Maybe<Path>
         {
           if (!shape->Position)
           {

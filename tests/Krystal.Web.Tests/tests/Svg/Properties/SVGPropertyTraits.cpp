@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Svg/Properties/SVGPropertyTraits.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/SVGMarkerTypes.hpp"
 #include "Krystal.Web/Svg/SVGUnitTypes.hpp"
@@ -10,7 +10,7 @@ namespace krys::web::svg::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGPropertyTraits: primitives", "[SVG][SVGPropertyTraits]")
+  TEST_CASE("SVGPropertyTraits: primitives", "[SVG][SVGPropertyTraits]")
   {
     auto document = ResolverFixture::Parse(u8"<svg id=s></svg>");
     auto &element = Downcast<SVGElement>(*document->GetElementById(u8"s"));
@@ -45,7 +45,7 @@ namespace krys::web::svg::tests
     CHECK(SVGPropertyTraits<DOMString>::FromString(element, u8" a ") == u8" a ");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGPropertyTraits: colours", "[SVG][SVGPropertyTraits]")
+  TEST_CASE("SVGPropertyTraits: colours", "[SVG][SVGPropertyTraits]")
   {
     auto document = ResolverFixture::Parse(u8"<svg id=s></svg>");
     auto &element = Downcast<SVGElement>(*document->GetElementById(u8"s"));
@@ -59,7 +59,7 @@ namespace krys::web::svg::tests
     CHECK(SVGPropertyTraits<Colour>::ToString(Colour::red) == u8"#ff0000");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGPropertyTraits: enumerations", "[SVG][SVGPropertyTraits]")
+  TEST_CASE("SVGPropertyTraits: enumerations", "[SVG][SVGPropertyTraits]")
   {
     auto document = ResolverFixture::Parse(u8"<svg id=s></svg>");
     auto &element = Downcast<SVGElement>(*document->GetElementById(u8"s"));

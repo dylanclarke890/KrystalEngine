@@ -1,9 +1,9 @@
 ﻿#include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Svg/TestSVGElement.hpp"
-#include "Krystal.Web/Css/Properties/ImmutableStyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/ImmutableStyleProperties.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
 #include "Krystal.Web/Svg/Elements/SVGSvgElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGSymbolElement.hpp"
@@ -17,12 +17,11 @@ namespace krys::web::svg::tests
     KRYS_NODISCARD std::string Hints(const Element &element) noexcept
     {
       const auto *style = Downcast<StyledElement>(element).PresentationalHintStyle();
-      return style ? css::tests::ToNarrow(style->AsText(css::DefaultSerialisationContext())) : std::string {};
+      return style ? css::tests::ToNarrow(style->AsText()) : std::string {};
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGElement: presentation attributes",
-                   "[SVG][PresentationalHints]")
+  TEST_CASE("SVGElement: presentation attributes", "[SVG][PresentationalHints]")
   {
     using css::PropertyId;
     CHECK(SVGElement::CssPropertyIdForSVGAttributeName(u8"fill", null) == PropertyId::Fill);
@@ -52,11 +51,11 @@ namespace krys::web::svg::tests
     {
       ResolverFixture fixture {u8"<!DOCTYPE html><svg><g id=g visibility=hidden display=none></g></svg>"};
       auto style = fixture.Resolve(fixture.ById(u8"g")).Style;
-      CHECK(style->Display() == DisplayType::None);
+      CHECK(style->Display() == css::computed::Display::None);
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGElement: owner and viewport elements", "[SVG][SVGElement]")
+  TEST_CASE("SVGElement: owner and viewport elements", "[SVG][SVGElement]")
   {
     auto document = ResolverFixture::Parse(
       u8"<svg id=outer><g id=g><svg id=inner><rect id=r /></svg></g></svg><p id=p></p>");
@@ -96,7 +95,7 @@ namespace krys::web::svg::tests
     CHECK(detached->OwnerSVGElement() == nullptr);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGElement: relative lengths", "[SVG][SVGElement]")
+  TEST_CASE("SVGElement: relative lengths", "[SVG][SVGElement]")
   {
     // Sized, so that the <svg>'s own lengths aren't relative.
     auto document = ResolverFixture::Parse(u8"<svg id=root width=10 height=10></svg>");
@@ -126,7 +125,7 @@ namespace krys::web::svg::tests
     CHECK_FALSE(root.HasRelativeLengths());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGElement: instances", "[SVG][SVGElement]")
+  TEST_CASE("SVGElement: instances", "[SVG][SVGElement]")
   {
     auto document = ResolverFixture::Parse(u8"<svg id=root></svg>");
     auto original = CreateTestSVGElement(*document);
@@ -173,7 +172,7 @@ namespace krys::web::svg::tests
     CHECK(instance->CorrespondingElement() == nullptr);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGElement: referencing elements", "[SVG][SVGElement]")
+  TEST_CASE("SVGElement: referencing elements", "[SVG][SVGElement]")
   {
     auto document = ResolverFixture::Parse(u8"<svg id=root></svg>");
     auto &root = *document->GetElementById(u8"root");

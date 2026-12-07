@@ -43,8 +43,9 @@ namespace krys::web
     }
     if (auto *containingBlock = renderer.ContainingBlock())
     {
-      _hasAncestorWithOverflowClip = containingBlock->EffectiveOverflowX() == Overflow::Clip
-                                     || containingBlock->EffectiveOverflowY() == Overflow::Clip;
+      _hasAncestorWithOverflowClip =
+        containingBlock->EffectiveOverflowX() == css::computed::Overflow::Clip
+        || containingBlock->EffectiveOverflowY() == css::computed::Overflow::Clip;
     }
   }
 

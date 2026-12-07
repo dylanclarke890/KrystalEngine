@@ -2,7 +2,7 @@
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathUtilities.hpp"
 #include "Krystal.Web/Svg/SVGPoint.hpp"
@@ -29,7 +29,7 @@ namespace krys::web::svg::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGPathElement: the path data", "[SVG][SVGPathElement]")
+  TEST_CASE("SVGPathElement: the path data", "[SVG][SVGPathElement]")
   {
     SECTION("from the d attribute, without a renderer")
     {
@@ -68,7 +68,7 @@ namespace krys::web::svg::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGPathElement: lengths and points", "[SVG][SVGPathElement]")
+  TEST_CASE("SVGPathElement: lengths and points", "[SVG][SVGPathElement]")
   {
     auto document =
       ResolverFixture::Parse(u8R"html(<svg><path id=p d="M 0 0 l 30 40 h 10" /><path id=empty /></svg>)html");

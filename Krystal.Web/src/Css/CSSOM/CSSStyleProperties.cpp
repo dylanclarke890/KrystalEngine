@@ -30,14 +30,13 @@
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
+#include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleAttributeMutationScope.hpp"
-#include "Krystal.Web/Css/Parser/KeywordLookup.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
-#include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Properties/Property.hpp"
+#include "Krystal.Web/Css/CSSOM/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
-#include "Krystal.Web/Css/StyleSheets/StyleSheetContents.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/StyledElement.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
@@ -252,7 +251,7 @@ namespace krys::web
   uint32 PropertySetCSSStyleProperties::Length() const noexcept
   {
     auto exposed = 0u;
-    for (auto property : *_propertySet)
+    for (const auto &property : *_propertySet)
     {
       if (IsExposed(property.Id()))
       {
@@ -282,7 +281,7 @@ namespace krys::web
 
   CSSOMString PropertySetCSSStyleProperties::CssText() const noexcept
   {
-    return _propertySet->AsText(css::DefaultSerialisationContext());
+    return _propertySet->AsText();
   }
 
   ExceptionOr<void> PropertySetCSSStyleProperties::SetCssText(const CSSOMString &text) noexcept
@@ -462,10 +461,7 @@ namespace krys::web
     }
 
     auto parserContext = CssParserContext();
-    bool parsingDescriptor =
-      parserContext.EnclosingRuleType && *parserContext.EnclosingRuleType != css::RuleType::Style;
-    return css::IsExposed(property, &parserContext.PropertySettings)
-           && (!css::IsDescriptorOnly(property) || parsingDescriptor);
+    return css::IsExposed(property, &parserContext.PropertySettings);
   }
 
   css::StyleSheetContents *PropertySetCSSStyleProperties::ContextStyleSheet() const noexcept

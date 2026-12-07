@@ -27,8 +27,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLTextFormControlElement: shadow trees",
-                   "[HTML][HTMLTextFormControlElement]")
+  TEST_CASE("HTMLTextFormControlElement: shadow trees", "[HTML][HTMLTextFormControlElement]")
   {
     EditorFixture fixture(u8"<input id=field value=ab placeholder=Name><input id=search type=search>"
                           u8"<input id=box type=checkbox><textarea id=area placeholder=Notes>xy</textarea>");
@@ -117,8 +116,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLTextFormControlElement: styling the parts",
-                   "[HTML][HTMLTextFormControlElement]")
+  TEST_CASE("HTMLTextFormControlElement: styling the parts", "[HTML][HTMLTextFormControlElement]")
   {
     EditorFixture fixture(u8"<style>input::placeholder { color: rgb(0, 0, 255) }"
                           u8"input::-webkit-search-cancel-button { color: rgb(255, 0, 0) }</style>"
@@ -140,8 +138,7 @@ namespace krys::web::tests
             .has_value());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLTextFormControlElement: no ::before or ::after",
-                   "[HTML][HTMLTextFormControlElement]")
+  TEST_CASE("HTMLTextFormControlElement: no ::before or ::after", "[HTML][HTMLTextFormControlElement]")
   {
     // Chrome: a tall ::before doesn't change the controls' scroll heights.
     EditorFixture fixture(u8"<style>textarea, input { height: 20px; padding: 0; border: 0 }"
@@ -151,8 +148,7 @@ namespace krys::web::tests
     CHECK(fixture.ById(u8"b").ScrollHeight() == 20);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLTextFormControlElement: typing",
-                   "[HTML][HTMLTextFormControlElement]")
+  TEST_CASE("HTMLTextFormControlElement: typing", "[HTML][HTMLTextFormControlElement]")
   {
     EditorFixture fixture(
       u8"<form id=form action=https://example.com/>"
@@ -275,12 +271,12 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLTextFormControlElement: the selection APIs",
-                   "[HTML][HTMLTextFormControlElement][html:textFieldSelection][html:set-the-selection-range]"
-                   "[html:dom-textarea/input-select][html:dom-textarea/input-selectionstart]"
-                   "[html:dom-textarea/input-selectionend][html:dom-textarea/input-selectiondirection]"
-                   "[html:dom-textarea/input-setselectionrange][html:dom-textarea/input-setrangetext]"
-                   "[html:concept-textarea/input-relevant-value][html:set-the-selection-direction]")
+  TEST_CASE("HTMLTextFormControlElement: the selection APIs",
+            "[HTML][HTMLTextFormControlElement][html:textFieldSelection][html:set-the-selection-range]"
+            "[html:dom-textarea/input-select][html:dom-textarea/input-selectionstart]"
+            "[html:dom-textarea/input-selectionend][html:dom-textarea/input-selectiondirection]"
+            "[html:dom-textarea/input-setselectionrange][html:dom-textarea/input-setrangetext]"
+            "[html:concept-textarea/input-relevant-value][html:set-the-selection-direction]")
   {
     EditorFixture fixture(u8"<input id=field value=hello><input id=other><input id=box type=checkbox>");
     auto &field = InputById(fixture, u8"field");
@@ -393,8 +389,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLTextFormControlElement: password fields",
-                   "[HTML][HTMLTextFormControlElement]")
+  TEST_CASE("HTMLTextFormControlElement: password fields", "[HTML][HTMLTextFormControlElement]")
   {
     EditorFixture fixture(u8"<input id=field type=password value=secret>");
     auto &field = InputById(fixture, u8"field");
@@ -415,21 +410,20 @@ namespace krys::web::tests
     CHECK(Narrow(field.Value()) == "secret");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLTextFormControlElement: search fields",
-                   "[HTML][HTMLTextFormControlElement]")
+  TEST_CASE("HTMLTextFormControlElement: search fields", "[HTML][HTMLTextFormControlElement]")
   {
     EditorFixture fixture(u8"<input id=search type=search value=cats>");
     auto &search = InputById(fixture, u8"search");
     auto &cancel = *search.CancelButtonElement();
     (void)fixture.Document->UpdateLayout();
-    CHECK(cancel.Renderer()->Style().Visibility() == Visibility::Visible);
+    CHECK(cancel.Renderer()->Style().Visibility() == css::computed::Visibility::Visible);
 
     SECTION("Clicking the cancel button clears the field")
     {
       cancel.Click();
       CHECK(search.Value().empty());
       (void)fixture.Document->UpdateLayout();
-      CHECK(cancel.Renderer()->Style().Visibility() == Visibility::Hidden);
+      CHECK(cancel.Renderer()->Style().Visibility() == css::computed::Visibility::Hidden);
     }
 
     SECTION("Escape clears the field")
@@ -440,9 +434,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "HTMLTextFormControlElement: a field scrolls to keep the caret in view",
-                   "[HTML][HTMLTextFormControlElement]")
+  TEST_CASE("HTMLTextFormControlElement: a field scrolls to keep the caret in view",
+            "[HTML][HTMLTextFormControlElement]")
   {
     EditorFixture fixture(u8"<input id=field style=width:50px>");
     auto &field = InputById(fixture, u8"field");

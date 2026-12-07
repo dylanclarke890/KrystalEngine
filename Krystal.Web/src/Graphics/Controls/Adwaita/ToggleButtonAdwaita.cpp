@@ -68,7 +68,7 @@ namespace krys::web
   void ToggleButtonAdwaita::Draw(GraphicsContext &graphicsContext, const RoundedRect &borderRect,
                                  float deviceScaleFactor, const ControlStyle &style) noexcept
   {
-    if (_owningPart.GetType() == StyleAppearance::Checkbox)
+    if (_owningPart.GetType() == css::computed::Appearance::Checkbox)
     {
       DrawCheckbox(graphicsContext, borderRect, deviceScaleFactor, style);
     }

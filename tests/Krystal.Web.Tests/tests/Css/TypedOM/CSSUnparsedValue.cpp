@@ -2,7 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSVariableReferenceValue.hpp"
-#include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
+#include "Krystal.Web/Css/Variables/VariableReference.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 
 namespace krys::web::css::tests
@@ -23,8 +23,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSUnparsedValue: segments",
-                   "[CSS][TypedOM][css-typed-om:cssunparsedvalue]")
+  TEST_CASE("CSSUnparsedValue: segments", "[CSS][TypedOM][css-typed-om:cssunparsedvalue]")
   {
     auto value = CSSUnparsedValue::Create({CSSOMString(u8"1px "), Segment(VariableReference(u8"--a"))});
     CHECK(value->Length() == 2);
@@ -44,14 +43,12 @@ namespace krys::web::css::tests
     REQUIRE(outOfRange.HasException());
     CHECK(outOfRange.GetException().Code() == ExceptionCode::RangeError);
 
-    // Its CSS value is a variable reference.
-    auto cssValue = value->ToCSSValue();
-    REQUIRE(cssValue);
-    CHECK(Is<VariableReferenceValue>(*cssValue));
+    // A custom property is declared with it as a variable reference.
+    CHECK(ToNarrow(value->ToVariableReference()->CssText()) == ToNarrow(value->ToString()));
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSUnparsedValue: reifying tokens",
-                   "[CSS][TypedOM][css-typed-om:reify-a-list-of-component-values]")
+  TEST_CASE("CSSUnparsedValue: reifying tokens",
+            "[CSS][TypedOM][css-typed-om:reify-a-list-of-component-values]")
   {
     auto document = CreateRef<Document>();
     auto parsed =
@@ -78,8 +75,7 @@ namespace krys::web::css::tests
     CHECK(ToNarrow(unclosed.Value()->ToString()) == "var(--a, 1)");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSVariableReferenceValue: variable",
-                   "[CSS][TypedOM][css-typed-om:cssvariablereferencevalue]")
+  TEST_CASE("CSSVariableReferenceValue: variable", "[CSS][TypedOM][css-typed-om:cssvariablereferencevalue]")
   {
     CHECK(CSSVariableReferenceValue::Create(u8"a").GetException().Code() == ExceptionCode::TypeError);
 

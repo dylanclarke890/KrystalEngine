@@ -32,12 +32,12 @@ namespace krys::web::layout
 {
   inline bool Box::IsRuby() const noexcept
   {
-    return Style().Display() == DisplayType::Ruby;
+    return Style().Display() == css::computed::Display::Ruby;
   }
 
   inline bool Box::IsRubyBase() const noexcept
   {
-    return Style().Display() == DisplayType::RubyBase;
+    return Style().Display() == css::computed::Display::RubyBase;
   }
 
   inline bool Box::IsRubyInlineBox() const noexcept
@@ -47,47 +47,48 @@ namespace krys::web::layout
 
   inline bool Box::IsTableCaption() const noexcept
   {
-    return Style().Display() == DisplayType::TableCaption;
+    return Style().Display() == css::computed::Display::TableCaption;
   }
 
   inline bool Box::IsTableHeader() const noexcept
   {
-    return Style().Display() == DisplayType::TableHeaderGroup;
+    return Style().Display() == css::computed::Display::TableHeaderGroup;
   }
 
   inline bool Box::IsTableBody() const noexcept
   {
-    return Style().Display() == DisplayType::TableRowGroup;
+    return Style().Display() == css::computed::Display::TableRowGroup;
   }
 
   inline bool Box::IsTableFooter() const noexcept
   {
-    return Style().Display() == DisplayType::TableFooterGroup;
+    return Style().Display() == css::computed::Display::TableFooterGroup;
   }
 
   inline bool Box::IsTableRow() const noexcept
   {
-    return Style().Display() == DisplayType::TableRow;
+    return Style().Display() == css::computed::Display::TableRow;
   }
 
   inline bool Box::IsTableColumnGroup() const noexcept
   {
-    return Style().Display() == DisplayType::TableColumnGroup;
+    return Style().Display() == css::computed::Display::TableColumnGroup;
   }
 
   inline bool Box::IsTableColumn() const noexcept
   {
-    return Style().Display() == DisplayType::TableColumn;
+    return Style().Display() == css::computed::Display::TableColumn;
   }
 
   inline bool Box::IsTableCell() const noexcept
   {
-    return Style().Display() == DisplayType::TableCell;
+    return Style().Display() == css::computed::Display::TableCell;
   }
 
   inline bool Box::IsFlexBox() const noexcept
   {
-    return Style().Display() == DisplayType::Flex || Style().Display() == DisplayType::InlineFlex
+    return Style().Display() == css::computed::Display::Flex
+           || Style().Display() == css::computed::Display::InlineFlex
            || _nodeType == NodeType::ImplicitFlexBox;
   }
 
@@ -98,17 +99,19 @@ namespace krys::web::layout
 
   inline bool Box::IsGridBox() const noexcept
   {
-    return Style().Display() == DisplayType::Grid || Style().Display() == DisplayType::InlineGrid;
+    return Style().Display() == css::computed::Display::Grid
+           || Style().Display() == css::computed::Display::InlineGrid;
   }
 
   inline bool Box::IsGridLanesBox() const noexcept
   {
-    return Style().Display() == DisplayType::GridLanes || Style().Display() == DisplayType::InlineGridLanes;
+    return Style().Display() == css::computed::Display::GridLanes
+           || Style().Display() == css::computed::Display::InlineGridLanes;
   }
 
   inline bool Box::IsListItem() const noexcept
   {
-    return Style().Display() == DisplayType::ListItem;
+    return Style().Display() == css::computed::Display::ListItem;
   }
 
   inline bool Box::IsContainingBlockForFixedPosition() const noexcept

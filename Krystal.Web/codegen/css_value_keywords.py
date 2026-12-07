@@ -53,7 +53,7 @@ def generate(args: argparse.Namespace):
     run_gperf(
         gperf_executable=args.gperf_executable,
         filename="ValueId",
-        output_cpp_dir=os.path.join(output_cpp_dir, "Css/Values"),
+        output_cpp_dir=os.path.join(output_cpp_dir, "Css/Values/Internals"),
         remove_gperf_file=True,
     )
 
@@ -181,13 +181,15 @@ class GenerationContext:
     number_of_predefined_values = 1
 
     def generate_css_value_id_hpp(self):
-        with open(os.path.join(self.output_hpp_dir, "Krystal.Web/Css/Values/ValueId.hpp"), "w") as output_file:
+        output_path = os.path.join(self.output_hpp_dir, "Krystal.Web/Css/Values/Internals/ValueId.hpp")
+        os.makedirs(os.path.dirname(output_path), exist_ok=True)
+        with open(output_path, "w") as output_file:
             writer = Writer(output_file)
             writer.hpp_prelude(
                 generator_name=GENERATOR_NAME,
                 headers=[
-                    "Krystal.Web/Css/Parser/ParserContext.hpp",
-                    "Krystal.Web/Css/Types/CSSOMString.hpp",
+                    "Krystal.Web/Css/Syntax/ParserContext.hpp",
+                    "Krystal.Web/Css/CSSOM/CSSOMString.hpp",
                 ],
             )
 
@@ -302,7 +304,7 @@ class GenerationContext:
     def _generate_gperf_prelude(self, *, to: Writer):
         with to.block(block_start="%{", block_end="%}", indent=False):
             to.cpp_prelude(
-                for_header="Krystal.Web/Css/Values/ValueId.hpp",
+                for_header="Krystal.Web/Css/Values/Internals/ValueId.hpp",
                 generator_name=GENERATOR_NAME,
                 headers=[
                     "Krystal.Core/Containers/SmallList.hpp",

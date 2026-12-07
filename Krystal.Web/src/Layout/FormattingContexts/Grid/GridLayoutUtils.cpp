@@ -24,15 +24,15 @@
  */
 
 #include "Krystal.Core/Assert.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/GridLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/PlacedGridItem.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 #include <algorithm>
 #include <numeric>
 
 namespace krys::web::layout::grid_layout_utils
 {
-  LayoutUnit ComputeGapValue(const style::GapGutter &gap) noexcept
+  LayoutUnit ComputeGapValue(const css::computed::GapGutter &gap) noexcept
   {
     if (gap.IsNormal())
     {

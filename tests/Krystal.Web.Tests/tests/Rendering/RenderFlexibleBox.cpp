@@ -1,9 +1,9 @@
 ﻿#include "Krystal.Web/Rendering/RenderFlexibleBox.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/RenderTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 
 namespace krys::web::tests
 {
@@ -17,8 +17,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderFlexibleBox: flexing along the main axis",
-                   "[Rendering][RenderFlexibleBox]")
+  TEST_CASE("RenderFlexibleBox: flexing along the main axis", "[Rendering][RenderFlexibleBox]")
   {
     SECTION("Growing")
     {
@@ -86,8 +85,7 @@ layer at (0,0) size 800x10
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderFlexibleBox: columns, lines and alignment",
-                   "[Rendering][RenderFlexibleBox]")
+  TEST_CASE("RenderFlexibleBox: columns, lines and alignment", "[Rendering][RenderFlexibleBox]")
   {
     SECTION("A column aligned to its end and centered across")
     {
@@ -169,8 +167,7 @@ layer at (0,0) size 800x100
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderFlexibleBox: out-of-flow children",
-                   "[Rendering][RenderFlexibleBox]")
+  TEST_CASE("RenderFlexibleBox: out-of-flow children", "[Rendering][RenderFlexibleBox]")
   {
     ResolverFixture fixture {layout::tests::AhemDocument(
       u8"#f { display: flex; position: relative; width: 100px; height: 50px; justify-content: center; "
@@ -190,7 +187,7 @@ layer at (0,0) size 800x100
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderFlexibleBox: relayout", "[Rendering][RenderFlexibleBox]")
+  TEST_CASE("RenderFlexibleBox: relayout", "[Rendering][RenderFlexibleBox]")
   {
     ResolverFixture fixture {layout::tests::AhemDocument(
       u8"#f { display: flex; height: 50px }", u8"<div id=f><div id=a>a</div><div id=b>bb</div></div>")};
@@ -213,8 +210,7 @@ layer at (0,0) size 800x100
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderFlexibleBox: the flex formatting context",
-                   "[Rendering][RenderFlexibleBox]")
+  TEST_CASE("RenderFlexibleBox: the flex formatting context", "[Rendering][RenderFlexibleBox]")
   {
     SECTION("Supported content")
     {
@@ -257,7 +253,7 @@ layer at (0,0) size 800x100
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "OrderIterator: flex order", "[Rendering][OrderIterator]")
+  TEST_CASE("OrderIterator: flex order", "[Rendering][OrderIterator]")
   {
     ResolverFixture fixture {layout::tests::AhemDocument(
       u8"#f { display: flex } #a { order: 2 } #d { position: absolute }",

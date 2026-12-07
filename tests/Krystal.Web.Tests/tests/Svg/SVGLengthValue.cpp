@@ -2,7 +2,7 @@
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/SVGLengthContext.hpp"
@@ -13,8 +13,7 @@ namespace krys::web::svg::tests
   using Catch::Approx;
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGLengthValue: parsing and serialising",
-                   "[SVG][SVGLengthValue]")
+  TEST_CASE("SVGLengthValue: parsing and serialising", "[SVG][SVGLengthValue]")
   {
     SVGLengthValue length;
     CHECK(length.LengthType() == SVGLengthType::Number);
@@ -58,7 +57,7 @@ namespace krys::web::svg::tests
     CHECK(length.ValueAsString() == u8"7px");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGLengthValue: kinds and units", "[SVG][SVGLengthValue]")
+  TEST_CASE("SVGLengthValue: kinds and units", "[SVG][SVGLengthValue]")
   {
     CHECK_FALSE(SVGLengthValue(SVGLengthMode::Other, u8"5").IsRelative());
     CHECK_FALSE(SVGLengthValue(SVGLengthMode::Other, u8"5px").IsRelative());
@@ -82,8 +81,7 @@ namespace krys::web::svg::tests
                 == SVGLengthValue(SVGLengthMode::Height, u8"1px"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGLengthValue: construction from attributes",
-                   "[SVG][SVGLengthValue]")
+  TEST_CASE("SVGLengthValue: construction from attributes", "[SVG][SVGLengthValue]")
   {
     SVGParsingError error;
     auto length = SVGLengthValue::Construct(SVGLengthMode::Width, u8"20%", error);
@@ -112,7 +110,7 @@ namespace krys::web::svg::tests
     CHECK(length.ValueAsString() == u8"5");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGLengthValue: user units", "[SVG][SVGLengthValue]")
+  TEST_CASE("SVGLengthValue: user units", "[SVG][SVGLengthValue]")
   {
     // Without an element, percentages resolve against the given viewport, and absolute units by their ratios.
     SVGLengthContext context(nullptr, SizeF(200, 100));
@@ -180,8 +178,7 @@ namespace krys::web::svg::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGLengthValue: font-relative units of an element",
-                   "[SVG][SVGLengthValue]")
+  TEST_CASE("SVGLengthValue: font-relative units of an element", "[SVG][SVGLengthValue]")
   {
     // Font-relative lengths resolve against the style of the nearest ancestor with a renderer.
     ResolverFixture fixture {u8"<!DOCTYPE html><body style='font-size:20px'><svg><rect id=r /></svg></body>"};

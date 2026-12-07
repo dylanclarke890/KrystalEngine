@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Rendering/RenderTreeAsText.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 
 namespace krys::web::tests
 {
@@ -27,8 +27,7 @@ namespace krys::web::tests
     CHECK(QuoteAndEscapeNonPrintables(u8"\té•\U0001F600") == u8R"("\x{9}\x{E9}\x{2022}\x{D83D}\x{DE00}")");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderTreeAsText: ExternalRepresentation",
-                   "[Rendering][RenderTreeAsText]")
+  TEST_CASE("RenderTreeAsText: ExternalRepresentation", "[Rendering][RenderTreeAsText]")
   {
     ResolverFixture fixture {TreeMarkup};
 

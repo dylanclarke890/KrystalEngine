@@ -1,10 +1,10 @@
 ﻿#include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceGradient.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/SVG/LegacySVGTestUtils.hpp"
 #include "Krystal.Web.Tests/StringTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Rendering/RenderTreeAsText.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResources.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
@@ -14,8 +14,8 @@ namespace krys::web::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGResourceGradient: the render tree",
-                   "[Rendering][SVG][LegacyRenderSVGResourceGradient]")
+  TEST_CASE("LegacyRenderSVGResourceGradient: the render tree",
+            "[Rendering][SVG][LegacyRenderSVGResourceGradient]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body style="margin: 0"><svg width=200 height=100><defs>)html"
@@ -49,8 +49,7 @@ layer at (0,0) size 800x104
 )");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGResourceGradient: painting",
-                   "[Rendering][SVG][LegacyRenderSVGResourceGradient]")
+  TEST_CASE("LegacyRenderSVGResourceGradient: painting", "[Rendering][SVG][LegacyRenderSVGResourceGradient]")
   {
     // A gradient in bounding box units is mapped onto the shape's bounding box; its stops' offsets only ever
     // increase, and one past 1 is clamped. The fill opacity is the context's alpha.
@@ -67,8 +66,7 @@ layer at (0,0) size 800x104
     CHECK(Contains(painted, u8"(fill-rect\n  (rect at (10,10) size 40x20)"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGResourceGradient: fallbacks",
-                   "[Rendering][SVG][LegacyRenderSVGResourceGradient]")
+  TEST_CASE("LegacyRenderSVGResourceGradient: fallbacks", "[Rendering][SVG][LegacyRenderSVGResourceGradient]")
   {
     // A paint that references nothing paints its fallback colour, or nothing with `none` or without one
     // (SVG 2); so does a gradient in bounding box units on a shape without a width or height.
@@ -96,8 +94,8 @@ layer at (0,0) size 800x104
     CHECK_FALSE(Contains(painted, u8"gradient"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGResourceGradient: resources and invalidation",
-                   "[Rendering][SVG][LegacyRenderSVGResourceGradient]")
+  TEST_CASE("LegacyRenderSVGResourceGradient: resources and invalidation",
+            "[Rendering][SVG][LegacyRenderSVGResourceGradient]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body style="margin: 0"><svg width=200 height=100>)html"
@@ -139,8 +137,7 @@ layer at (0,0) size 800x104
     CHECK(fixture.Document->IsIdOfPendingSVGResource(u8"g"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGResourceGradient: cycles",
-                   "[Rendering][SVG][LegacyRenderSVGResourceGradient]")
+  TEST_CASE("LegacyRenderSVGResourceGradient: cycles", "[Rendering][SVG][LegacyRenderSVGResourceGradient]")
   {
     // Gradients that reference each other in a cycle take the attributes along it once, and the link that
     // closes the cycle is dropped from their resources.

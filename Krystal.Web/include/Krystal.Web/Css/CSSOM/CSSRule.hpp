@@ -6,9 +6,9 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web/Css/Parser/ParserEnum.hpp"
-#include "Krystal.Web/Css/Rules/RuleType.hpp"
-#include "Krystal.Web/Css/Types/CSSOMString.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Internals/Rules/RuleType.hpp"
+#include "Krystal.Web/Css/Syntax/ParserEnum.hpp"
 
 namespace krys::web
 {
@@ -21,7 +21,6 @@ namespace krys::web::css
 {
   struct ParserContext;
   class Rule;
-  struct SerialisationContext;
   class StyleRule;
   class StyleRuleWithNesting;
 }
@@ -83,12 +82,6 @@ namespace krys::web
     KRYS_NODISCARD virtual bool IsGroupingRule() const noexcept
     {
       return false;
-    }
-
-    /// @brief The rule serialised in @p context, which can replace the URLs in it.
-    KRYS_NODISCARD virtual CSSOMString CssText(const css::SerialisationContext &) const noexcept
-    {
-      return CssText();
     }
 
     /// @brief Points the wrapper at @p rule, the copy of its rule made when its style sheet's contents were

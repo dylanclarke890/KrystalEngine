@@ -26,7 +26,7 @@
  */
 
 #include "Krystal.Web/MathML/Elements/MathMLTokenElement.hpp"
-#include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/MathML/MathMLNames.hpp"
 #include "Krystal.Web/Rendering/MathML/RenderMathMLToken.hpp"

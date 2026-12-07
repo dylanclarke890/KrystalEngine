@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Core/Assert.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/GridLayout.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 
 namespace krys::web::layout
 {

@@ -195,10 +195,12 @@ namespace krys::web::layout_integration
       }
 
       auto &rootBlockContainerStyle = rootBlockContainer.Style();
-      auto shouldBalance = rootBlockContainerStyle.TextWrapMode() == TextWrapMode::Wrap
-                           && rootBlockContainerStyle.TextWrapStyle() == TextWrapStyle::Balance;
-      auto shouldPrettify = rootBlockContainerStyle.TextWrapMode() == TextWrapMode::Wrap
-                            && rootBlockContainerStyle.TextWrapStyle() == TextWrapStyle::Pretty;
+      auto shouldBalance =
+        rootBlockContainerStyle.TextWrapMode() == css::computed::TextWrapMode::Wrap
+        && rootBlockContainerStyle.TextWrapStyle() == css::computed::TextWrapStyle::Balance;
+      auto shouldPrettify =
+        rootBlockContainerStyle.TextWrapMode() == css::computed::TextWrapMode::Wrap
+        && rootBlockContainerStyle.TextWrapStyle() == css::computed::TextWrapStyle::Pretty;
       auto hasAutospace = !rootBlockContainerStyle.TextAutospace().IsNoAutospace();
       if (rootBlockContainer.GetWritingMode().IsBidiRTL() || shouldBalance || shouldPrettify || hasAutospace)
       {

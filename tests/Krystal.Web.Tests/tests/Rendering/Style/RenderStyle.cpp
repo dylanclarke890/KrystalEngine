@@ -18,19 +18,20 @@ namespace krys::web::tests
   TEST_CASE("RenderStyle: initial values", "[Rendering][Style][RenderStyle]")
   {
     auto style = RenderStyle::Create();
-    CHECK(style.Display() == DisplayType::Inline);
+    CHECK(style.Display() == css::computed::Display::Inline);
     CHECK(style.Color() == Colour {Colour::black});
     CHECK(style.Opacity() == ComputedStyle::InitialOpacity());
     CHECK(style.Width() == ComputedStyle::InitialWidth());
     CHECK(style.MarginLeft() == ComputedStyle::InitialMarginLeft());
-    CHECK(static_cast<BorderStyle>(style.BorderTopStyle()) == BorderStyle::None);
+    CHECK(static_cast<css::computed::BorderStyle>(style.BorderTopStyle())
+          == css::computed::BorderStyle::None);
     CHECK(style.MathDepth() == ComputedStyle::InitialMathDepth());
     CHECK(style.GetWritingMode().IsHorizontal());
     CHECK(style.GetWritingMode().IsBidiLTR());
     CHECK_FALSE(style.HasExplicitlySetColor());
     CHECK_FALSE(style.GetPseudoElementType());
     // A `none` border uses no width.
-    CHECK(style.BorderTopWidth() == style::LineWidth {0_css_px});
+    CHECK(style.BorderTopWidth() == css::computed::LineWidth {0_css_px});
 
     // Every style starts as a copy of the default style.
     CHECK(style == RenderStyle::DefaultStyleSingleton());
@@ -40,30 +41,31 @@ namespace krys::web::tests
   {
     auto style = RenderStyle::Create();
 
-    style.SetDisplay(DisplayType::Block);
-    CHECK(style.Display() == DisplayType::Block);
-    CHECK(style.OriginalDisplay() == DisplayType::Block);
+    style.SetDisplay(css::computed::Display::Block);
+    CHECK(style.Display() == css::computed::Display::Block);
+    CHECK(style.OriginalDisplay() == css::computed::Display::Block);
 
     style.SetColor(Colour {Red});
     style.SetHasExplicitlySetColor(true);
     CHECK(style.Color() == Red);
     CHECK(style.HasExplicitlySetColor());
 
-    style.SetWidth(style::PreferredSize {10_css_px});
-    CHECK(style.Width() == style::PreferredSize {10_css_px});
+    style.SetWidth(css::computed::PreferredSize {10_css_px});
+    CHECK(style.Width() == css::computed::PreferredSize {10_css_px});
 
-    style.SetOpacity(style::Opacity {0.5f});
-    CHECK(style.Opacity() == style::Opacity {0.5f});
+    style.SetOpacity(css::computed::Opacity {0.5f});
+    CHECK(style.Opacity() == css::computed::Opacity {0.5f});
 
-    style.SetMathDepth(style::MathDepth {3});
-    CHECK(style.MathDepth() == style::MathDepth {3});
+    style.SetMathDepth(css::computed::MathDepth {3});
+    CHECK(style.MathDepth() == css::computed::MathDepth {3});
 
     // Border edges are stored together per edge.
-    style.SetBorderTopStyle(BorderStyle::Solid);
-    style.SetBorderTopColor(style::Color {Colour {Blue}});
-    CHECK(static_cast<BorderStyle>(style.BorderTopStyle()) == BorderStyle::Solid);
-    CHECK(style.BorderTopColor() == style::Color {Colour {Blue}});
-    CHECK(style.BorderTop().Color == style::Color {Colour {Blue}});
+    style.SetBorderTopStyle(css::computed::BorderStyle::Solid);
+    style.SetBorderTopColor(css::computed::Color {Colour {Blue}});
+    CHECK(static_cast<css::computed::BorderStyle>(style.BorderTopStyle())
+          == css::computed::BorderStyle::Solid);
+    CHECK(style.BorderTopColor() == css::computed::Color {Colour {Blue}});
+    CHECK(style.BorderTop().Color == css::computed::Color {Colour {Blue}});
     CHECK(style.HasBorder());
 
     // Flags that aren't properties.
@@ -76,43 +78,43 @@ namespace krys::web::tests
   TEST_CASE("RenderStyle: logical properties follow the writing mode", "[Rendering][Style][RenderStyle]")
   {
     auto style = RenderStyle::Create();
-    style.SetMarginStart(style::MarginEdge {4_css_px});
-    CHECK(style.MarginLeft() == style::MarginEdge {4_css_px});
-    CHECK(style.MarginStart() == style::MarginEdge {4_css_px});
+    style.SetMarginStart(css::computed::MarginEdge {4_css_px});
+    CHECK(style.MarginLeft() == css::computed::MarginEdge {4_css_px});
+    CHECK(style.MarginStart() == css::computed::MarginEdge {4_css_px});
 
     CHECK(style.SetDirection(text::TextDirection::RTL));
-    style.SetMarginStart(style::MarginEdge {6_css_px});
-    CHECK(style.MarginRight() == style::MarginEdge {6_css_px});
+    style.SetMarginStart(css::computed::MarginEdge {6_css_px});
+    CHECK(style.MarginRight() == css::computed::MarginEdge {6_css_px});
 
     CHECK(style.SetWritingMode(StyleWritingMode::VerticalLr));
     CHECK(style.GetWritingMode().IsVertical());
-    style.SetMarginBefore(style::MarginEdge {8_css_px});
-    CHECK(style.MarginLeft() == style::MarginEdge {8_css_px});
+    style.SetMarginBefore(css::computed::MarginEdge {8_css_px});
+    CHECK(style.MarginLeft() == css::computed::MarginEdge {8_css_px});
     // The logical width is the physical height in a vertical writing mode.
-    style.SetLogicalWidth(style::PreferredSize {20_css_px});
-    CHECK(style.Height() == style::PreferredSize {20_css_px});
-    CHECK(style.LogicalWidth() == style::PreferredSize {20_css_px});
+    style.SetLogicalWidth(css::computed::PreferredSize {20_css_px});
+    CHECK(style.Height() == css::computed::PreferredSize {20_css_px});
+    CHECK(style.LogicalWidth() == css::computed::PreferredSize {20_css_px});
   }
 
   TEST_CASE("RenderStyle: clones share their data until written", "[Rendering][Style][RenderStyle]")
   {
     auto style = RenderStyle::Create();
-    style.SetWidth(style::PreferredSize {10_css_px});
+    style.SetWidth(css::computed::PreferredSize {10_css_px});
 
     auto clone = RenderStyle::Clone(style);
     CHECK(clone == style);
     CHECK(&clone.NonInheritedData() == &style.NonInheritedData());
 
-    clone.SetWidth(style::PreferredSize {20_css_px});
+    clone.SetWidth(css::computed::PreferredSize {20_css_px});
     CHECK(&clone.NonInheritedData() != &style.NonInheritedData());
-    CHECK(style.Width() == style::PreferredSize {10_css_px});
+    CHECK(style.Width() == css::computed::PreferredSize {10_css_px});
     CHECK_FALSE(clone == style);
     CHECK(clone.InheritedEqual(style));
     CHECK_FALSE(clone.NonInheritedEqual(style));
 
     // Replacing returns the old style.
     auto old = clone.Replace(RenderStyle::Clone(style));
-    CHECK(old.Width() == style::PreferredSize {20_css_px});
+    CHECK(old.Width() == css::computed::PreferredSize {20_css_px});
     CHECK(clone == style);
   }
 
@@ -120,7 +122,7 @@ namespace krys::web::tests
   {
     auto parent = RenderStyle::Create();
     parent.SetColor(Colour {Red});
-    parent.SetWidth(style::PreferredSize {10_css_px});
+    parent.SetWidth(css::computed::PreferredSize {10_css_px});
     parent.SetDirection(text::TextDirection::RTL);
 
     auto child = RenderStyle::Create();
@@ -133,12 +135,12 @@ namespace krys::web::tests
 
     auto copy = RenderStyle::Create();
     copy.CopyNonInheritedFrom(parent);
-    CHECK(copy.Width() == style::PreferredSize {10_css_px});
+    CHECK(copy.Width() == css::computed::PreferredSize {10_css_px});
     CHECK(copy.Color() == Colour {Colour::black});
     CHECK(copy.NonInheritedEqual(parent));
 
-    auto anonymous = RenderStyle::CreateAnonymousStyleWithDisplay(parent, DisplayType::Block);
-    CHECK(anonymous.Display() == DisplayType::Block);
+    auto anonymous = RenderStyle::CreateAnonymousStyleWithDisplay(parent, css::computed::Display::Block);
+    CHECK(anonymous.Display() == css::computed::Display::Block);
     CHECK(anonymous.Color() == Red);
 
     // Fast path inheritance copies only visibility and the inherited data's fast path properties.
@@ -184,14 +186,14 @@ namespace krys::web::tests
 
     // `currentcolor` resolves to `color`.
     CHECK(style.ColorResolvingCurrentColor(css::PropertyId::BorderTopColor) == Red);
-    CHECK(style.ColorResolvingCurrentColor(style::Color::GetCurrentColor()) == Red);
+    CHECK(style.ColorResolvingCurrentColor(css::computed::Color::GetCurrentColor()) == Red);
     CHECK(style.ColorResolvingCurrentColor(css::PropertyId::Color) == Red);
 
     // Without an explicit stroke colour the stroke uses `color`.
     CHECK(style.UsedStrokeColor() == Red);
     CHECK(style.UsedStrokeWidth(SizeI {100, 100}) == 0);
 
-    style.SetBorderTopColor(style::Color {Colour {Blue}});
+    style.SetBorderTopColor(css::computed::Color {Colour {Blue}});
     CHECK(style.ColorResolvingCurrentColor(css::PropertyId::BorderTopColor) == Blue);
     // Logical properties resolve through the writing mode.
     CHECK(style.ColorResolvingCurrentColor(css::PropertyId::BorderBlockStartColor) == Blue);

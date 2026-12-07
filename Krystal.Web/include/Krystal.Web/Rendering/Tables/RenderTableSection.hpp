@@ -32,10 +32,10 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/Style/CollapsedBorderValue.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
-#include "Krystal.Web/Style/Values/Sizing/PreferredSize.hpp"
 
 namespace krys::web
 {
@@ -99,7 +99,7 @@ namespace krys::web
       GridRow Row;
       RenderTableRow *RowRenderer {nullptr};
       LayoutUnit Baseline;
-      style::PreferredSize LogicalHeight {css::keywords::Auto {}};
+      css::computed::PreferredSize LogicalHeight {css::keywords::Auto {}};
     };
 
     enum class BlockBorderSide : bool
@@ -349,8 +349,8 @@ namespace krys::web
     void PaintCell(RenderTableCell *cell, PaintInfo &paintInfo, const LayoutPoint &paintOffset) noexcept;
 
     void PaintRowGroupBorder(const PaintInfo &paintInfo, bool antialias, LayoutRect rect, BoxSide side,
-                             css::PropertyId borderColor, BorderStyle borderStyle,
-                             BorderStyle tableBorderStyle) noexcept;
+                             css::PropertyId borderColor, css::computed::BorderStyle borderStyle,
+                             css::computed::BorderStyle tableBorderStyle) noexcept;
 
     void PaintRowGroupBorderIfRequired(const PaintInfo &paintInfo, const LayoutPoint &paintOffset, uint32 row,
                                        uint32 column, BoxSide borderSide,

@@ -44,6 +44,9 @@ namespace krys::web::dom
     bool _hasEverPaintedImages {false};
 
   public:
+    // Out of line, with the destructor: they need `TransientRegisteredObserver`, which is only declared here.
+    NodeRareData() noexcept;
+
     virtual ~NodeRareData() noexcept;
 
     /// @brief @p node's `childNodes`, made the first time; held weakly, as the list holds the node.

@@ -22,6 +22,7 @@
  */
 
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Html/Elements/HTMLOListElement.hpp"
@@ -30,7 +31,6 @@
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
-#include "Krystal.Web/Style/PseudoElementIdentifier.hpp"
 
 namespace krys::web
 {
@@ -207,8 +207,8 @@ namespace krys::web
     fontDescription.Variants.NumericSpacing = FontVariantNumericSpacing::TabularNumbers;
     markerStyle.SetFontDescription(krys::move(fontDescription));
     markerStyle.SetUnicodeBidi(UnicodeBidi::Isolate);
-    markerStyle.SetWhiteSpaceCollapse(WhiteSpaceCollapse::Preserve);
-    markerStyle.SetTextWrapMode(TextWrapMode::NoWrap);
+    markerStyle.SetWhiteSpaceCollapse(css::computed::WhiteSpaceCollapse::Preserve);
+    markerStyle.SetTextWrapMode(css::computed::TextWrapMode::NoWrap);
     markerStyle.SetTextTransform(css::keywords::None {});
     return markerStyle;
   }

@@ -40,16 +40,16 @@
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
-#include "Krystal.Web/Css/Geometry/DOMMatrix.hpp"
-#include "Krystal.Web/Css/Parser/InputStream.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
-#include "Krystal.Web/Css/Parser/Tokenizer.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/LengthDefinitions.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
+#include "Krystal.Web/Css/Syntax/InputStream.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
+#include "Krystal.Web/Css/Values/Parsing/LengthDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
+#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/Geometry/DOMMatrix.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterPrimitive.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
@@ -71,7 +71,6 @@
 #include "Krystal.Web/Html/ImageData/ImageData.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
-#include "Krystal.Web/Style/Values/Primitives/LengthResolution.hpp"
 #include "Krystal.Web/Svg/Elements/SVGImageElement.hpp"
 #include <cmath>
 #include <numbers>
@@ -923,7 +922,7 @@ namespace krys::web::html
     auto parserContext = css::ParserContext {css::ParserMode::HTMLStandard};
     auto parserState = css::PropertyParserState {.Context = parserContext};
 
-    auto parsedValue = css::MetaConsumer<css::Length<>>::Consume(tokenRange, parserState);
+    auto parsedValue = css::MetaConsumer<css::specified::Length<>>::Consume(tokenRange, parserState);
     if (!parsedValue)
     {
       return null;
@@ -947,7 +946,7 @@ namespace krys::web::html
       style::ComputeUnzoomedNonCalcLengthDouble(rawLength->Value, rawLength->Unit, property, &fontCascade);
 
     StringBuilder serialised;
-    css::Serialise(serialised, css::DefaultSerialisationContext(), *rawLength);
+    css::Serialise(serialised, *rawLength);
     return ParsedSpacing {.Serialised = krys::move(serialised).ToString(), .Pixels = pixels};
   }
 

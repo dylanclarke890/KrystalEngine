@@ -26,8 +26,9 @@
 
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
-#include "Krystal.Web/Css/Properties/Property.hpp"
+#include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableCellElement.hpp"
@@ -44,7 +45,6 @@
 #include "Krystal.Web/Rendering/Tables/RenderTableCol.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableSection.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 
 namespace krys::web
 {
@@ -112,21 +112,21 @@ namespace krys::web
       }
 
       // Rule #1 above.
-      if (border1.Style() == BorderStyle::Hidden)
+      if (border1.Style() == css::computed::BorderStyle::Hidden)
       {
         return false;
       }
-      if (border2.Style() == BorderStyle::Hidden)
+      if (border2.Style() == css::computed::BorderStyle::Hidden)
       {
         return true;
       }
 
       // Rule #2 above.  A style of 'none' has lowest priority and always loses to any other border.
-      if (border2.Style() == BorderStyle::None)
+      if (border2.Style() == css::computed::BorderStyle::None)
       {
         return false;
       }
-      if (border1.Style() == BorderStyle::None)
+      if (border1.Style() == css::computed::BorderStyle::None)
       {
         return true;
       }
@@ -151,7 +151,7 @@ namespace krys::web
                                                      const CollapsedBorderValue &border2) noexcept
     {
       const auto &border = CompareBorders(border1, border2) ? border2 : border1;
-      return border.Style() == BorderStyle::Hidden ? CollapsedBorderValue() : border;
+      return border.Style() == css::computed::BorderStyle::Hidden ? CollapsedBorderValue() : border;
     }
   }
 
@@ -401,7 +401,8 @@ namespace krys::web
     }
   }
 
-  Pair<style::PreferredSize, style::ZoomFactor> RenderTableCell::StyleOrColLogicalWidth() const noexcept
+  Pair<css::computed::PreferredSize, style::ZoomFactor>
+    RenderTableCell::StyleOrColLogicalWidth() const noexcept
   {
     const auto &style = Style();
     const auto &styleWidth = style.LogicalWidth();
@@ -421,9 +422,8 @@ namespace krys::web
     return {styleWidth, style.UsedZoomForLength()};
   }
 
-  style::PreferredSize
-    RenderTableCell::LogicalWidthFromColumns(RenderTableCol *firstColForThisCell,
-                                             const style::PreferredSize &widthFromStyle) const noexcept
+  css::computed::PreferredSize RenderTableCell::LogicalWidthFromColumns(
+    RenderTableCol *firstColForThisCell, const css::computed::PreferredSize &widthFromStyle) const noexcept
   {
     krys_debug_assert(firstColForThisCell && firstColForThisCell == Table()->ColElement(Col()));
     auto *tableCol = firstColForThisCell;
@@ -459,10 +459,10 @@ namespace krys::web
     // FIXME: Why is border/padding ignored in the negative width case?
     if (colWidthSum > 0)
     {
-      return style::PreferredSize::Fixed {
+      return css::computed::PreferredSize::Fixed {
         std::max(0_lu, colWidthSum - BorderAndPaddingLogicalWidth()).ToFloat()};
     }
-    return style::PreferredSize::Fixed {colWidthSum.ToFloat()};
+    return css::computed::PreferredSize::Fixed {colWidthSum.ToFloat()};
   }
 
   void RenderTableCell::ComputePreferredLogicalWidths() noexcept
@@ -587,7 +587,7 @@ namespace krys::web
       {
         // Do nothing.
       },
-      [&](const style::VerticalAlign::Length &) { applyStandard(); });
+      [&](const css::computed::VerticalAlign::Length &) { applyStandard(); });
 
     auto intrinsicPaddingAfter =
       heightConstraint - borderBoxLogicalHeightWithoutIntrinsicPadding - intrinsicPaddingBefore;
@@ -650,7 +650,7 @@ namespace krys::web
     auto computedLogicaSize = style::Evaluate<LayoutUnit>(specifiedSize, 0_lu, Style().UsedZoomForLength());
     // In strict mode, box-sizing: content-box do the right thing and actually add in the border and padding.
     // Call ComputedCSSPadding* directly to avoid including implicitPadding.
-    if (!GetDocument().InQuirksMode() && Style().BoxSizing() != BoxSizing::BorderBox)
+    if (!GetDocument().InQuirksMode() && Style().BoxSizing() != css::computed::BoxSizing::BorderBox)
     {
       computedLogicaSize +=
         ComputedCSSPaddingBefore() + ComputedCSSPaddingAfter() + BorderBefore() + BorderAfter();
@@ -862,7 +862,7 @@ namespace krys::web
 
   void RenderTableCell::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
   {
-    krys_debug_assert(Style().Display() == DisplayType::TableCell);
+    krys_debug_assert(Style().Display() == css::computed::Display::TableCell);
     krys_debug_assert(!Row() || Row()->RowIndexWasSet());
 
     RenderBlockFlow::StyleDidChange(diff, oldStyle);
@@ -1945,7 +1945,7 @@ namespace krys::web
       LayoutUnit Y1;
       LayoutUnit X2;
       LayoutUnit Y2;
-      BorderStyle Style {BorderStyle::None};
+      css::computed::BorderStyle Style {css::computed::BorderStyle::None};
     };
 
     class CollapsedBorders
@@ -1953,7 +1953,7 @@ namespace krys::web
     public:
       void AddBorder(const CollapsedBorderValue &borderValue, BoxSide borderSide, bool shouldPaint,
                      LayoutUnit x1, LayoutUnit y1, LayoutUnit x2, LayoutUnit y2,
-                     BorderStyle borderStyle) noexcept
+                     css::computed::BorderStyle borderStyle) noexcept
       {
         if (borderValue.Exists() && shouldPaint)
         {
@@ -2024,7 +2024,8 @@ namespace krys::web
   {
     krys_debug_assert(paintInfo.Phase == PaintPhase::CollapsedTableBorders);
 
-    if (!paintInfo.ShouldPaintWithinRoot(*this) || Style().UsedVisibility() != Visibility::Visible)
+    if (!paintInfo.ShouldPaintWithinRoot(*this)
+        || Style().UsedVisibility() != css::computed::Visibility::Visible)
     {
       return;
     }
@@ -2074,18 +2075,18 @@ namespace krys::web
                  paintRect.Width() + leftHalfCollapsedBorder + rightHalfCollapsedBorder,
                  paintRect.Height() + topHalfCollapsedBorder + bottomHalfCollapsedBorder);
 
-    BorderStyle topStyle = CollapsedBorderStyle(topVal.Style());
-    BorderStyle bottomStyle = CollapsedBorderStyle(bottomVal.Style());
-    BorderStyle leftStyle = CollapsedBorderStyle(leftVal.Style());
-    BorderStyle rightStyle = CollapsedBorderStyle(rightVal.Style());
+    css::computed::BorderStyle topStyle = CollapsedBorderStyle(topVal.Style());
+    css::computed::BorderStyle bottomStyle = CollapsedBorderStyle(bottomVal.Style());
+    css::computed::BorderStyle leftStyle = CollapsedBorderStyle(leftVal.Style());
+    css::computed::BorderStyle rightStyle = CollapsedBorderStyle(rightVal.Style());
 
-    bool renderTop = topStyle > BorderStyle::Hidden && !topVal.IsTransparent()
+    bool renderTop = topStyle > css::computed::BorderStyle::Hidden && !topVal.IsTransparent()
                      && FloorToDevicePixel(topWidth, deviceScaleFactor);
-    bool renderBottom = bottomStyle > BorderStyle::Hidden && !bottomVal.IsTransparent()
+    bool renderBottom = bottomStyle > css::computed::BorderStyle::Hidden && !bottomVal.IsTransparent()
                         && FloorToDevicePixel(bottomWidth, deviceScaleFactor);
-    bool renderLeft = leftStyle > BorderStyle::Hidden && !leftVal.IsTransparent()
+    bool renderLeft = leftStyle > css::computed::BorderStyle::Hidden && !leftVal.IsTransparent()
                       && FloorToDevicePixel(leftWidth, deviceScaleFactor);
-    bool renderRight = rightStyle > BorderStyle::Hidden && !rightVal.IsTransparent()
+    bool renderRight = rightStyle > css::computed::BorderStyle::Hidden && !rightVal.IsTransparent()
                        && FloorToDevicePixel(rightWidth, deviceScaleFactor);
 
     // We never paint diagonals at the joins.  We simply let the border with the highest
@@ -2175,13 +2176,14 @@ namespace krys::web
       return;
     }
 
-    if (Style().UsedVisibility() != Visibility::Visible)
+    if (Style().UsedVisibility() != css::computed::Visibility::Visible)
     {
       return;
     }
 
     RenderTable *tableElt = Table();
-    if (!tableElt->CollapseBorders() && Style().EmptyCells() == EmptyCell::Hide && !FirstChild())
+    if (!tableElt->CollapseBorders() && Style().EmptyCells() == css::computed::EmptyCells::Hide
+        && !FirstChild())
     {
       return;
     }
@@ -2245,8 +2247,8 @@ namespace krys::web
     BackgroundPainter painter {*this, paintInfo};
     if (backgroundObject != this)
     {
-      painter.SetOverrideClip(FillBox::BorderBox);
-      painter.SetOverrideOrigin(FillBox::BorderBox);
+      painter.SetOverrideClip(css::computed::FillBox::BorderBox);
+      painter.SetOverrideOrigin(css::computed::FillBox::BorderBox);
     }
     painter.PaintFillLayers(color, bgLayers, fillRect, BleedAvoidance::None, compositeOp, backgroundObject);
   }
@@ -2259,7 +2261,7 @@ namespace krys::web
     }
 
     RenderTable *table = Table();
-    if (!table->CollapseBorders() && Style().EmptyCells() == EmptyCell::Hide && !FirstChild())
+    if (!table->CollapseBorders() && Style().EmptyCells() == css::computed::EmptyCells::Hide && !FirstChild())
     {
       return;
     }

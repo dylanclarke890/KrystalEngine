@@ -26,7 +26,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Computed/ComputedStyle.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 
 namespace krys::web
 {
@@ -95,9 +95,9 @@ namespace krys::web
 
     inline void SetNativeAppearanceDisabled(bool) noexcept;
 
-    KRYS_NODISCARD inline bool InsideDefaultButton() const noexcept;
+    KRYS_NODISCARD inline web::LineBoxSizing LineBoxSizing() const noexcept;
 
-    inline void SetInsideDefaultButton(bool) noexcept;
+    inline void SetLineBoxSizing(web::LineBoxSizing) noexcept;
 
     KRYS_NODISCARD inline bool InsideSubmitButton() const noexcept;
 
@@ -136,34 +136,34 @@ namespace krys::web
     inline void SetIsEffectivelyTransparent(bool) noexcept;
 
     // No setter. Set via `RenderStyleProperties::setDisplay()`.
-    KRYS_NODISCARD constexpr inline DisplayType OriginalDisplay() const noexcept;
+    KRYS_NODISCARD constexpr inline css::computed::Display OriginalDisplay() const noexcept;
 
     // `effectiveDisplay()` getter is an alias of `RenderStyleProperties::display()`.
-    KRYS_NODISCARD inline DisplayType EffectiveDisplay() const noexcept;
+    KRYS_NODISCARD inline css::computed::Display EffectiveDisplay() const noexcept;
 
-    inline void SetEffectiveDisplay(DisplayType) noexcept;
+    inline void SetEffectiveDisplay(css::computed::Display) noexcept;
 
-    KRYS_NODISCARD inline StyleAppearance UsedAppearance() const noexcept;
+    KRYS_NODISCARD inline css::computed::Appearance UsedAppearance() const noexcept;
 
-    inline void SetUsedAppearance(StyleAppearance) noexcept;
+    inline void SetUsedAppearance(css::computed::Appearance) noexcept;
 
     // usedContentVisibility will return ContentVisibility::Hidden in a content-visibility: hidden subtree
     // (overriding content-visibility: auto at all times), ContentVisibility::Auto in a content-visibility:
     // auto subtree (when the content is not user relevant and thus skipped), and ContentVisibility::Visible
     // otherwise.
-    KRYS_NODISCARD inline ContentVisibility UsedContentVisibility() const noexcept;
+    KRYS_NODISCARD inline css::computed::ContentVisibility UsedContentVisibility() const noexcept;
 
-    inline void SetUsedContentVisibility(ContentVisibility) noexcept;
+    inline void SetUsedContentVisibility(css::computed::ContentVisibility) noexcept;
 
     // 'touch-action' behavior depends on values in ancestors. We use an additional inherited property to
     // implement that.
-    KRYS_NODISCARD inline style::TouchAction UsedTouchAction() const noexcept;
+    KRYS_NODISCARD inline css::computed::TouchAction UsedTouchAction() const noexcept;
 
-    inline void SetUsedTouchAction(style::TouchAction) noexcept;
+    inline void SetUsedTouchAction(css::computed::TouchAction) noexcept;
 
-    KRYS_NODISCARD inline style::ZIndex UsedZIndex() const noexcept;
+    KRYS_NODISCARD inline css::computed::ZIndex UsedZIndex() const noexcept;
 
-    inline void SetUsedZIndex(style::ZIndex) noexcept;
+    inline void SetUsedZIndex(css::computed::ZIndex) noexcept;
 
     // MARK: - Pseudo element/style
 
@@ -259,13 +259,13 @@ namespace krys::web
 
     KRYS_NODISCARD inline float ComputedFontSize() const noexcept;
 
-    KRYS_NODISCARD inline style::WebkitLocale ComputedLocale() const noexcept;
+    KRYS_NODISCARD inline css::computed::ContentLanguage ComputedLocale() const noexcept;
 
-    KRYS_NODISCARD inline const style::LineHeight &SpecifiedLineHeight() const noexcept;
+    KRYS_NODISCARD inline const css::computed::LineHeight &SpecifiedLineHeight() const noexcept;
 
-    inline void SetLetterSpacingFromAnimation(style::LetterSpacing) noexcept;
+    inline void SetLetterSpacingFromAnimation(css::computed::LetterSpacing) noexcept;
 
-    inline void SetWordSpacingFromAnimation(style::WordSpacing) noexcept;
+    inline void SetWordSpacingFromAnimation(css::computed::WordSpacing) noexcept;
 
     inline void SynchronizeLetterSpacingWithFontCascade() noexcept;
 
@@ -297,13 +297,13 @@ namespace krys::web
 
     // MARK: Aggregates
 
-    inline style::Animations &EnsureAnimations() noexcept;
+    inline css::computed::Animations &EnsureAnimations() noexcept;
 
-    inline style::BackgroundLayers &EnsureBackgroundLayers() noexcept;
+    inline css::computed::BackgroundLayers &EnsureBackgroundLayers() noexcept;
 
-    inline style::MaskLayers &EnsureMaskLayers() noexcept;
+    inline css::computed::MaskLayers &EnsureMaskLayers() noexcept;
 
-    inline style::Transitions &EnsureTransitions() noexcept;
+    inline css::computed::Transitions &EnsureTransitions() noexcept;
 
     KRYS_NODISCARD inline const BorderData &Border() const noexcept;
 
@@ -319,45 +319,45 @@ namespace krys::web
 
     KRYS_NODISCARD inline const OutlineValue &Outline() const noexcept;
 
-    KRYS_NODISCARD inline const style::Animations &Animations() const noexcept;
+    KRYS_NODISCARD inline const css::computed::Animations &Animations() const noexcept;
 
-    KRYS_NODISCARD inline const style::BackgroundLayers &BackgroundLayers() const noexcept;
+    KRYS_NODISCARD inline const css::computed::BackgroundLayers &BackgroundLayers() const noexcept;
 
-    KRYS_NODISCARD inline const style::BorderImage &BorderImage() const noexcept;
+    KRYS_NODISCARD inline const css::computed::BorderImage &BorderImage() const noexcept;
 
-    KRYS_NODISCARD inline const style::BorderRadius &BorderRadii() const noexcept;
+    KRYS_NODISCARD inline const css::computed::BorderRadius &BorderRadii() const noexcept;
 
-    KRYS_NODISCARD inline const style::InsetBox &GetInsetBox() const noexcept;
+    KRYS_NODISCARD inline const css::computed::InsetBox &GetInsetBox() const noexcept;
 
-    KRYS_NODISCARD inline const style::MarginBox &GetMarginBox() const noexcept;
+    KRYS_NODISCARD inline const css::computed::MarginBox &GetMarginBox() const noexcept;
 
-    KRYS_NODISCARD inline const style::MaskBorder &MaskBorder() const noexcept;
+    KRYS_NODISCARD inline const css::computed::MaskBorder &MaskBorder() const noexcept;
 
-    KRYS_NODISCARD inline const style::MaskLayers &MaskLayers() const noexcept;
+    KRYS_NODISCARD inline const css::computed::MaskLayers &MaskLayers() const noexcept;
 
-    KRYS_NODISCARD inline const style::PaddingBox &GetPaddingBox() const noexcept;
+    KRYS_NODISCARD inline const css::computed::PaddingBox &GetPaddingBox() const noexcept;
 
-    KRYS_NODISCARD inline const style::PerspectiveOrigin &PerspectiveOrigin() const noexcept;
+    KRYS_NODISCARD inline const css::computed::PerspectiveOrigin &PerspectiveOrigin() const noexcept;
 
-    KRYS_NODISCARD inline const style::ScrollMarginBox &GetScrollMarginBox() const noexcept;
+    KRYS_NODISCARD inline const css::computed::ScrollMarginBox &GetScrollMarginBox() const noexcept;
 
-    KRYS_NODISCARD inline const style::ScrollPaddingBox &GetScrollPaddingBox() const noexcept;
+    KRYS_NODISCARD inline const css::computed::ScrollPaddingBox &GetScrollPaddingBox() const noexcept;
 
-    KRYS_NODISCARD inline const style::ScrollTimelines &GetScrollTimelines() const noexcept;
+    KRYS_NODISCARD inline const css::computed::ScrollTimelines &GetScrollTimelines() const noexcept;
 
-    KRYS_NODISCARD inline const style::TransformOrigin &TransformOrigin() const noexcept;
+    KRYS_NODISCARD inline const css::computed::TransformOrigin &TransformOrigin() const noexcept;
 
-    KRYS_NODISCARD inline const style::Transitions &Transitions() const noexcept;
+    KRYS_NODISCARD inline const css::computed::Transitions &Transitions() const noexcept;
 
-    KRYS_NODISCARD inline const style::ViewTimelines &GetViewTimelines() const noexcept;
+    KRYS_NODISCARD inline const css::computed::ViewTimelines &GetViewTimelines() const noexcept;
 
-    KRYS_NODISCARD inline style::LineWidthBox BorderWidth() const noexcept;
+    KRYS_NODISCARD inline css::computed::LineWidthBox BorderWidth() const noexcept;
 
-    inline void SetBackgroundLayers(style::BackgroundLayers &&) noexcept;
+    inline void SetBackgroundLayers(css::computed::BackgroundLayers &&) noexcept;
 
-    inline void SetBorderImage(style::BorderImage &&) noexcept;
+    inline void SetBorderImage(css::computed::BorderImage &&) noexcept;
 
-    inline void SetBorderRadius(style::BorderRadiusValue &&) noexcept;
+    inline void SetBorderRadius(css::computed::BorderRadiusValue &&) noexcept;
 
     inline void SetBorderTop(BorderValue &&) noexcept;
 
@@ -367,33 +367,33 @@ namespace krys::web
 
     inline void SetBorderLeft(BorderValue &&) noexcept;
 
-    inline void SetInsetBox(style::InsetBox &&) noexcept;
+    inline void SetInsetBox(css::computed::InsetBox &&) noexcept;
 
-    inline void SetMarginBox(style::MarginBox &&) noexcept;
+    inline void SetMarginBox(css::computed::MarginBox &&) noexcept;
 
-    inline void SetMaskBorder(style::MaskBorder &&) noexcept;
+    inline void SetMaskBorder(css::computed::MaskBorder &&) noexcept;
 
-    inline void SetMaskLayers(style::MaskLayers &&) noexcept;
+    inline void SetMaskLayers(css::computed::MaskLayers &&) noexcept;
 
-    inline void SetPaddingBox(style::PaddingBox &&) noexcept;
+    inline void SetPaddingBox(css::computed::PaddingBox &&) noexcept;
 
-    inline void SetPerspectiveOrigin(style::PerspectiveOrigin &&) noexcept;
+    inline void SetPerspectiveOrigin(css::computed::PerspectiveOrigin &&) noexcept;
 
-    inline void SetTransformOrigin(style::TransformOrigin &&) noexcept;
+    inline void SetTransformOrigin(css::computed::TransformOrigin &&) noexcept;
 
     // MARK: - Properties/descriptors that are not yet generated
 
     // `caret-color`
-    KRYS_NODISCARD inline const style::Color &CaretColor() const noexcept;
+    KRYS_NODISCARD inline const css::computed::Color &CaretColor() const noexcept;
 
     KRYS_NODISCARD inline bool HasAutoCaretColor() const noexcept;
 
-    inline void SetCaretColor(style::Color &&) noexcept;
+    inline void SetCaretColor(css::computed::Color &&) noexcept;
 
     inline void SetHasAutoCaretColor() noexcept;
 
     // `cursor`
-    KRYS_NODISCARD inline CursorType GetCursorType() const noexcept;
+    KRYS_NODISCARD inline css::computed::CursorType GetCursorType() const noexcept;
 
     // `counter-*`
     KRYS_NODISCARD inline const CounterDirectiveMap &GetCounterDirectives() const noexcept;

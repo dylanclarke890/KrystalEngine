@@ -32,6 +32,7 @@
 #include "Krystal.Maths/Geometry/Segment.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Text/Glyph.hpp"
+#include "Krystal.Web/Css/UI/Computed/Appearance.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Controls/ControlStyle.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListItem.hpp"
@@ -40,7 +41,6 @@
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
-#include "Krystal.Web/Style/StyleAppearance.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 
 namespace krys::web
@@ -525,7 +525,7 @@ namespace krys::web::display_list
       return _style;
     }
 
-    KRYS_NODISCARD StyleAppearance GetType() const noexcept;
+    KRYS_NODISCARD css::computed::Appearance GetType() const noexcept;
 
     void Apply(GraphicsContext &) const noexcept;
 

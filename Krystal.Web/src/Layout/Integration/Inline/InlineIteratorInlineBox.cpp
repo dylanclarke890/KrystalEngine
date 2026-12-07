@@ -40,7 +40,7 @@ namespace krys::web::inline_iterator
   {
     // FIXME: Layout knows the answer to this question so we should consult it.
     RectEdges<bool> closedEdges {true};
-    if (Style().BoxDecorationBreak() == BoxDecorationBreak::Clone)
+    if (Style().BoxDecorationBreak() == css::computed::BoxDecorationBreak::Clone)
     {
       return closedEdges;
     }

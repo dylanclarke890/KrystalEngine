@@ -31,6 +31,7 @@
 
 #include "Krystal.Web/Html/Forms/ShadowControlParts/SliderThumbElement.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Web/Css/Internals/ResolvedStyle.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -50,7 +51,6 @@
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
-#include "Krystal.Web/Style/ResolvedStyle.hpp"
 
 namespace krys::web::html
 {
@@ -63,11 +63,10 @@ namespace krys::web::html
       return stepRange.ProportionFromValue(stepRange.ClampValue(oldValue));
     }
 
-    KRYS_NODISCARD bool HasVerticalAppearance(HTMLInputElement &input) noexcept
+    KRYS_NODISCARD bool IsVerticalSlider(HTMLInputElement &input) noexcept
     {
       krys_debug_assert(input.Renderer());
-      return !input.Renderer()->IsHorizontalWritingMode()
-             || input.Renderer()->Style().UsedAppearance() == StyleAppearance::SliderVertical;
+      return !input.Renderer()->IsHorizontalWritingMode();
     }
 
     // FIXME: Find a way to cascade appearance and adjust heights, and get rid of this class.
@@ -86,7 +85,7 @@ namespace krys::web::html
       {
         krys_debug_assert(dom::TreeTraversal::ShadowHost(*GetElement()));
         auto &input = Downcast<HTMLInputElement>(*dom::TreeTraversal::ShadowHost(*GetElement()));
-        bool isVertical = HasVerticalAppearance(input);
+        bool isVertical = IsVerticalSlider(input);
 
         // A horizontal slider with ticks is tall enough for them.
         if (auto *slider = DynamicDowncast<RenderSlider>(input.Renderer()); slider && !isVertical)
@@ -97,10 +96,6 @@ namespace krys::web::html
           }
         }
 
-        if (isVertical && GetWritingMode().IsHorizontal())
-        {
-          logicalHeight = LayoutUnit(RenderSlider::DefaultTrackLength);
-        }
         return RenderBox::ComputeLogicalHeight(logicalHeight, logicalTop);
       }
 
@@ -109,11 +104,10 @@ namespace krys::web::html
       {
         krys_debug_assert(dom::TreeTraversal::ShadowHost(*GetElement()));
         auto &input = Downcast<HTMLInputElement>(*dom::TreeTraversal::ShadowHost(*GetElement()));
-        bool isVertical = HasVerticalAppearance(input);
+        bool isVertical = IsVerticalSlider(input);
 
         auto &mutableStyle = MutableStyle();
-        mutableStyle.SetFlexDirection(isVertical && GetWritingMode().IsHorizontal() ? FlexDirection::Column
-                                                                                    : FlexDirection::Row);
+        mutableStyle.SetFlexDirection(css::computed::FlexDirection::Row);
         auto oldTextDirection = GetWritingMode().ComputedTextDirection();
         if (isVertical)
         {
@@ -149,12 +143,7 @@ namespace krys::web::html
         LayoutPoint thumbLocation = thumb->Location();
         if (isVertical)
         {
-          // appearance: slider-vertical in horizontal writing mode.
-          if (GetWritingMode().IsHorizontal())
-          {
-            thumbLocation.SetY(thumbLocation.Y() + track->ContentBoxHeight() - thumb->Height() - offset);
-          }
-          else if (GetWritingMode().IsInlineTopToBottom())
+          if (GetWritingMode().IsInlineTopToBottom())
           {
             thumbLocation.SetY(thumbLocation.Y() + offset);
           }
@@ -256,9 +245,8 @@ namespace krys::web::html
 
     // Do all the tracking math relative to the input's renderer's box.
 
-    bool isVertical = HasVerticalAppearance(*input);
-    bool isInlineFlipped = thumbRenderer->GetWritingMode().IsInlineFlipped()
-                           || (isVertical && thumbRenderer->GetWritingMode().IsHorizontal());
+    bool isVertical = IsVerticalSlider(*input);
+    bool isInlineFlipped = thumbRenderer->GetWritingMode().IsInlineFlipped();
 
     auto offset = inputRenderer->AbsoluteToLocal(PointF(absolutePoint), MapCoordinatesMode::UseTransforms);
     auto trackBoundingBox =
@@ -437,11 +425,11 @@ namespace krys::web::html
     auto elementStyle = ResolveStyle(resolutionContext);
     switch (hostStyle->UsedAppearance())
     {
-      case StyleAppearance::SliderVertical:
-        elementStyle.Style->SetUsedAppearance(StyleAppearance::SliderThumbVertical);
+      case krys::web::css::computed::Appearance::SliderVertical:
+        elementStyle.Style->SetUsedAppearance(krys::web::css::computed::Appearance::SliderThumbVertical);
         break;
-      case StyleAppearance::SliderHorizontal:
-        elementStyle.Style->SetUsedAppearance(StyleAppearance::SliderThumbHorizontal);
+      case krys::web::css::computed::Appearance::SliderHorizontal:
+        elementStyle.Style->SetUsedAppearance(krys::web::css::computed::Appearance::SliderThumbHorizontal);
         break;
       default: break;
     }
@@ -566,7 +554,7 @@ namespace krys::web::html
     {
       return true;
     }
-    bool isVertical = HasVerticalAppearance(*input);
+    bool isVertical = IsVerticalSlider(*input);
     return (_slidingDirection == SlidingDirection::Vertical) == isVertical;
   }
 

@@ -74,7 +74,7 @@ namespace krys::web
           SVGLengthContext::ResolveRectangle(contextElement, *element, graph.PrimitiveUnits, referenceBox),
           flags);
       }
-      if (element->GetColorInterpolation() == ColorInterpolation::LinearRGB)
+      if (element->GetColorInterpolation() == css::computed::ColorInterpolation::LinearRGB)
       {
         primitive.ColourSpace = DestinationColourSpace::LinearSRGB;
       }

@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/MathML/Internals/MathMLElementFactory.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLFractionElement.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLMathElement.hpp"
@@ -37,8 +37,7 @@ namespace krys::web::mathml::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "MathMLElementFactory: the elements",
-                   "[MathML][MathMLElementFactory]")
+  TEST_CASE("MathMLElementFactory: the elements", "[MathML][MathMLElementFactory]")
   {
     auto document = ResolverFixture::Parse(u8"<!DOCTYPE html>");
     using enum MathMLElementInterface;
@@ -110,8 +109,7 @@ namespace krys::web::mathml::tests
     CHECK(MathMLElementFactory::TryCreate(*document, TagName::Unknown) == nullptr);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "MathMLElementFactory: parsed elements",
-                   "[MathML][MathMLElementFactory]")
+  TEST_CASE("MathMLElementFactory: parsed elements", "[MathML][MathMLElementFactory]")
   {
     auto document = ResolverFixture::Parse(u8"<!DOCTYPE html><math id=m><mfrac id=f><mi id=i>x</mi><mo "
                                            u8"id=o>+</mo></mfrac></math><mfrac id=h></mfrac>");

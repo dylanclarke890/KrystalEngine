@@ -1,10 +1,10 @@
 ﻿#include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceClipper.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/SVG/LegacySVGTestUtils.hpp"
 #include "Krystal.Web.Tests/StringTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Rendering/RenderTreeAsText.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResources.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
@@ -27,8 +27,8 @@ namespace krys::web::tests
       u8R"html(<div id=box style="width: 40px; height: 40px; background: green; clip-path: url(#c)"></div></body>)html";
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGResourceClipper: the render tree",
-                   "[Rendering][SVG][LegacyRenderSVGResourceClipper]")
+  TEST_CASE("LegacyRenderSVGResourceClipper: the render tree",
+            "[Rendering][SVG][LegacyRenderSVGResourceClipper]")
   {
     ResolverFixture fixture {ClippedShapes};
 
@@ -56,8 +56,7 @@ layer at (0,0) size 800x104
     CHECK(resources->Clipper() == ById(*fixture.Document, u8"c").Renderer());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGResourceClipper: painting",
-                   "[Rendering][SVG][LegacyRenderSVGResourceClipper]")
+  TEST_CASE("LegacyRenderSVGResourceClipper: painting", "[Rendering][SVG][LegacyRenderSVGResourceClipper]")
   {
     // A clip path of one shape clips to its path; one of several shapes is drawn into an image that the shape
     // is clipped to.
@@ -72,8 +71,7 @@ layer at (0,0) size 800x104
   (rect at (50,0) size 40x40))"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGResourceClipper: hit testing",
-                   "[Rendering][SVG][LegacyRenderSVGResourceClipper]")
+  TEST_CASE("LegacyRenderSVGResourceClipper: hit testing", "[Rendering][SVG][LegacyRenderSVGResourceClipper]")
   {
     ResolverFixture fixture {ClippedShapes};
     (void)fixture.Document->UpdateLayout();
@@ -88,8 +86,8 @@ layer at (0,0) size 800x104
     CHECK(fixture.Document->ElementFromPoint(80, 10).get() != &s);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGResourceClipper: clipping boxes",
-                   "[Rendering][SVG][LegacyRenderSVGResourceClipper]")
+  TEST_CASE("LegacyRenderSVGResourceClipper: clipping boxes",
+            "[Rendering][SVG][LegacyRenderSVGResourceClipper]")
   {
     // A box clipped by a clip path paints inside its path, in the box's coordinates.
     PaintFixture fixture {ClippedBoxes};
@@ -121,8 +119,7 @@ layer at (0,0) size 800x104
                             u8"add curve to (22.76,15) (25,17.24) (25,20), close subpath)"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGResourceClipper: cycles",
-                   "[Rendering][SVG][LegacyRenderSVGResourceClipper]")
+  TEST_CASE("LegacyRenderSVGResourceClipper: cycles", "[Rendering][SVG][LegacyRenderSVGResourceClipper]")
   {
     // Clip paths that clip each other drop the reference that closes the cycle, and still paint.
     PaintFixture fixture {

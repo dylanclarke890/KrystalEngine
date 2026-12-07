@@ -30,10 +30,10 @@
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Image/ImageOrientation.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/Css/Internals/Difference.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 #include "Krystal.Web/Rendering/RenderPtr.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
-#include "Krystal.Web/Style/Difference.hpp"
 
 namespace krys::web::layout
 {
@@ -107,7 +107,7 @@ namespace krys::web
                 EnumSet<ConstructBlockLevelRendererFor> rendererTypeOverride = {}) noexcept;
 
     /// @brief Whether @p content replaces an element's content with an image: it's exactly one image.
-    KRYS_NODISCARD static bool IsContentDataSupported(const style::Content &content) noexcept;
+    KRYS_NODISCARD static bool IsContentDataSupported(const css::computed::Content &content) noexcept;
 
     KRYS_NODISCARD const RenderStyle &Style() const noexcept
     {
@@ -419,13 +419,13 @@ namespace krys::web
 
     KRYS_NODISCARD Colour SelectionEmphasisMarkColor() const noexcept;
 
-    KRYS_NODISCARD Overflow EffectiveOverflowX() const noexcept;
+    KRYS_NODISCARD css::computed::Overflow EffectiveOverflowX() const noexcept;
 
-    KRYS_NODISCARD Overflow EffectiveOverflowY() const noexcept;
+    KRYS_NODISCARD css::computed::Overflow EffectiveOverflowY() const noexcept;
 
-    KRYS_NODISCARD Overflow EffectiveOverflowBlockDirection() const noexcept;
+    KRYS_NODISCARD css::computed::Overflow EffectiveOverflowBlockDirection() const noexcept;
 
-    KRYS_NODISCARD Overflow EffectiveOverflowInlineDirection() const noexcept;
+    KRYS_NODISCARD css::computed::Overflow EffectiveOverflowInlineDirection() const noexcept;
 
     KRYS_NODISCARD bool HasPotentiallyScrollableOverflow() const noexcept;
 
@@ -557,8 +557,8 @@ namespace krys::web
 
     void UpdateImage(StyleImage *oldImage, StyleImage *newImage) noexcept;
 
-    void UpdateShapeImage(const style::ShapeOutside *oldShapeValue,
-                          const style::ShapeOutside *newShapeValue) noexcept;
+    void UpdateShapeImage(const css::computed::ShapeOutside *oldShapeValue,
+                          const css::computed::ShapeOutside *newShapeValue) noexcept;
 
     enum class StylePropagationType
     {

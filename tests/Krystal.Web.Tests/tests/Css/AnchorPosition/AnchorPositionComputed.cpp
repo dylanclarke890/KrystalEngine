@@ -1,0 +1,122 @@
+﻿#include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
+#include "Krystal.Web/Css/Align/Computed/AlignSelf.hpp"
+#include "Krystal.Web/Css/Align/Computed/JustifySelf.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Computed/AnchorName.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Computed/PositionAnchor.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Computed/PositionArea.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryFallbacks.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Computed/PositionVisibility.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
+#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
+
+namespace krys::web::style::tests
+{
+  using css::PropertyId;
+
+  namespace
+  {
+    /// @brief Recreates the fixture's builder state as if building the style for a fallback with `tactics`.
+    void UseFallback(BuilderFixture &fixture, List<css::computed::PositionTryFallbackTactic> tactics) noexcept
+    {
+      fixture.PositionTryFallback = BuilderPositionTryFallback {nullptr, krys::move(tactics)};
+      fixture.ResetState();
+    }
+  }
+
+  TEST_CASE_METHOD(BuilderFixture, "Style anchor names", "[Style][Values][AnchorPosition]")
+  {
+    Build(PropertyId::AnchorName, u8"none");
+    CHECK(Style.AnchorNames().IsNone());
+    Build(PropertyId::AnchorName, u8"--a, --b");
+    CHECK(Serialised(Style.AnchorNames()) == "--a, --b");
+
+    Build(PropertyId::PositionAnchor, u8"auto");
+    CHECK(Style.PositionAnchor().IsAuto());
+    Build(PropertyId::PositionAnchor, u8"--a");
+    auto anchor = Style.PositionAnchor();
+    CHECK(anchor.IsName());
+    CHECK(Serialised(anchor) == "--a");
+
+    CHECK(Convert<css::computed::PositionVisibility, PropertyId::PositionVisibility>(u8"always").IsAlways());
+    CHECK(Serialised(Convert<css::computed::PositionVisibility, PropertyId::PositionVisibility>(
+            u8"anchors-visible no-overflow"))
+          == "anchors-visible no-overflow");
+  }
+
+  TEST_CASE_METHOD(BuilderFixture, "Style PositionArea", "[Style][Values][AnchorPosition]")
+  {
+    CHECK(Convert<css::computed::PositionArea, PropertyId::PositionArea>(u8"none").IsNone());
+
+    auto area = Convert<css::computed::PositionArea, PropertyId::PositionArea>(u8"top left");
+    REQUIRE(area.IsValue());
+    CHECK(area.TryValue().value().BlockOrXAxis().Track() == css::computed::PositionAreaTrack::Start);
+    // The computed value puts the x axis first.
+    CHECK(Serialised(area) == "left top");
+
+    CHECK(Serialised(Convert<css::computed::PositionArea, PropertyId::PositionArea>(u8"span-all center"))
+          == "span-all center");
+    CHECK(Serialised(Convert<css::computed::PositionArea, PropertyId::PositionArea>(u8"start")) == "start");
+  }
+
+  TEST_CASE_METHOD(BuilderFixture, "Style PositionTryFallbacks", "[Style][Values][AnchorPosition]")
+  {
+    Build(PropertyId::PositionTryFallbacks, u8"none");
+    CHECK(Style.PositionTryFallbacks().IsNone());
+
+    Build(PropertyId::PositionTryFallbacks, u8"--foo flip-block, flip-x flip-y, left");
+    auto fallbacks = Style.PositionTryFallbacks();
+    CHECK(Serialised(fallbacks) == "--foo flip-block, flip-x flip-y, left");
+
+    REQUIRE(fallbacks.size() == 3);
+    const auto &rule = fallbacks[0];
+    REQUIRE(rule.IsRuleAndTactics());
+    CHECK(rule.RuleAndTacticsFallback.Rule);
+    REQUIRE(rule.RuleAndTacticsFallback.Tactics);
+    CHECK(rule.RuleAndTacticsFallback.Tactics->Value[0]
+          == css::computed::PositionTryFallbackTactic::FlipBlock);
+
+    CHECK_FALSE(fallbacks[1].RuleAndTacticsFallback.Rule);
+    CHECK(fallbacks[2].IsPositionArea());
+    CHECK((fallbacks[2] == fallbacks[2]));
+    CHECK_FALSE((fallbacks[0] == fallbacks[2]));
+  }
+
+  TEST_CASE_METHOD(BuilderFixture, "Style self-alignment under position-try fallbacks",
+                   "[Style][Values][AnchorPosition]")
+  {
+    auto alignSelf = [&](utf8_stringview value)
+    {
+      Build(PropertyId::AlignSelf, value);
+      return Serialised(Style.AlignSelf());
+    };
+    auto justifySelf = [&](utf8_stringview value)
+    {
+      Build(PropertyId::JustifySelf, value);
+      return Serialised(Style.JustifySelf());
+    };
+
+    CHECK(alignSelf(u8"start") == "start");
+
+    UseFallback(*this, {css::computed::PositionTryFallbackTactic::FlipBlock});
+    CHECK(alignSelf(u8"start") == "end");
+    CHECK(alignSelf(u8"safe self-end") == "safe self-start");
+    CHECK(alignSelf(u8"center") == "center");
+    // `flip-block` leaves the inline axis alone.
+    CHECK(justifySelf(u8"left") == "left");
+
+    // In a horizontal writing mode, `flip-x` flips the inline axis.
+    UseFallback(*this, {css::computed::PositionTryFallbackTactic::FlipX});
+    CHECK(justifySelf(u8"left") == "right");
+    CHECK(alignSelf(u8"start") == "start");
+
+    // `flip-start` swaps the axes: `justify-self` applies to `align-self`, its physical positions resolved to
+    // logical ones first.
+    UseFallback(*this, {css::computed::PositionTryFallbackTactic::FlipStart});
+    Build(PropertyId::JustifySelf, u8"left");
+    CHECK(Serialised(Style.AlignSelf()) == "self-start");
+    CHECK(Serialised(Style.JustifySelf()) == "right");
+  }
+}

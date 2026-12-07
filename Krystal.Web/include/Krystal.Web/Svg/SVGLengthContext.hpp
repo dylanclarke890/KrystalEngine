@@ -24,8 +24,8 @@
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Css/Values/Primitives/PrimitiveNumeric.hpp"
-#include "Krystal.Web/Css/Values/Primitives/Units.hpp"
+#include "Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp"
+#include "Krystal.Web/Css/Values/Units.hpp"
 #include "Krystal.Web/Svg/SVGLengthValue.hpp"
 #include "Krystal.Web/Svg/SVGUnitTypes.hpp"
 
@@ -96,34 +96,34 @@ namespace krys::web
     KRYS_NODISCARD static float ResolveLength(const SVGElement *, SVGUnitTypes::SVGUnitType,
                                               const SVGLengthValue &) noexcept;
 
-    KRYS_NODISCARD float ValueForLength(const style::PreferredSize &, style::ZoomFactor usedZoom,
+    KRYS_NODISCARD float ValueForLength(const css::computed::PreferredSize &, style::ZoomFactor usedZoom,
                                         SVGLengthMode = SVGLengthMode::Other) noexcept;
 
-    KRYS_NODISCARD float ValueForLength(const style::SVGCenterCoordinateComponent &, style::ZoomNeeded,
+    KRYS_NODISCARD float ValueForLength(const css::computed::SVGCenterCoordinateComponent &,
+                                        style::ZoomNeeded, SVGLengthMode = SVGLengthMode::Other) noexcept;
+
+    KRYS_NODISCARD float ValueForLength(const css::computed::SVGCoordinateComponent &, style::ZoomNeeded,
                                         SVGLengthMode = SVGLengthMode::Other) noexcept;
 
-    KRYS_NODISCARD float ValueForLength(const style::SVGCoordinateComponent &, style::ZoomNeeded,
+    KRYS_NODISCARD float ValueForLength(const css::computed::SVGRadius &, style::ZoomNeeded,
                                         SVGLengthMode = SVGLengthMode::Other) noexcept;
 
-    KRYS_NODISCARD float ValueForLength(const style::SVGRadius &, style::ZoomNeeded,
+    KRYS_NODISCARD float ValueForLength(const css::computed::SVGRadiusComponent &, style::ZoomNeeded,
                                         SVGLengthMode = SVGLengthMode::Other) noexcept;
 
-    KRYS_NODISCARD float ValueForLength(const style::SVGRadiusComponent &, style::ZoomNeeded,
+    KRYS_NODISCARD float ValueForLength(const css::computed::SVGStrokeDasharrayValue &, style::ZoomNeeded,
                                         SVGLengthMode = SVGLengthMode::Other) noexcept;
 
-    KRYS_NODISCARD float ValueForLength(const style::SVGStrokeDasharrayValue &, style::ZoomNeeded,
+    KRYS_NODISCARD float ValueForLength(const css::computed::SVGStrokeDashoffset &, style::ZoomNeeded,
                                         SVGLengthMode = SVGLengthMode::Other) noexcept;
 
-    KRYS_NODISCARD float ValueForLength(const style::SVGStrokeDashoffset &, style::ZoomNeeded,
-                                        SVGLengthMode = SVGLengthMode::Other) noexcept;
-
-    KRYS_NODISCARD float ValueForLength(const style::StrokeWidth &, style::ZoomNeeded,
+    KRYS_NODISCARD float ValueForLength(const css::computed::StrokeWidth &, style::ZoomNeeded,
                                         SVGLengthMode = SVGLengthMode::Other) noexcept;
 
     KRYS_NODISCARD ExceptionOr<float> ResolveValueToUserUnits(float, const css::LengthPercentageUnit &,
                                                               SVGLengthMode) const noexcept;
 
-    KRYS_NODISCARD ExceptionOr<css::LengthPercentage<>>
+    KRYS_NODISCARD ExceptionOr<css::specified::LengthPercentage<>>
       ResolveValueFromUserUnits(float, const css::LengthPercentageUnit &, SVGLengthMode) const noexcept;
 
     KRYS_NODISCARD Maybe<SizeF> ViewportSize() const noexcept;

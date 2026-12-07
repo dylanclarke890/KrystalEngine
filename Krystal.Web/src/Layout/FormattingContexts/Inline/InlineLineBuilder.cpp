@@ -26,6 +26,7 @@
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineBuilder.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Text/Bidi.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/TextRuns/ComplexTextController.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineContentAligner.hpp"
@@ -37,7 +38,6 @@
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Computed/ComputedStyle.hpp"
 #include "Krystal.Web/Text/UnicodeBidi.hpp"
 #include <ranges>
 
@@ -868,7 +868,7 @@ namespace krys::web::layout
         };
         auto isLineBreakAfterWhitespace = [&]
         {
-          return rootStyle.LineBreak() == LineBreak::AfterWhiteSpace
+          return rootStyle.LineBreak() == css::computed::LineBreak::InternalAfterWhiteSpace
                  && GetIntrinsicWidthMode() != IntrinsicWidthMode::Minimum
                  && (!isLastInlineContent || lineHasOverflow());
         };
@@ -948,8 +948,8 @@ namespace krys::web::layout
           // exactly fill the line box. Unless otherwise specified by text-align-last, the last line before a
           // forced break or the end of the block is start-aligned.
           auto hasTextAlignJustify = (isLastInlineContent || _line.Runs().back().IsLineBreak())
-                                       ? rootStyle.TextAlignLast() == style::TextAlignLast::Justify
-                                       : rootStyle.TextAlign() == style::TextAlign::Justify;
+                                       ? rootStyle.TextAlignLast() == css::computed::TextAlignLast::Justify
+                                       : rootStyle.TextAlign() == css::computed::TextAlign::Justify;
           if (hasTextAlignJustify)
           {
             auto additionalSpaceForAlignedContent = InlineContentAligner::ApplyTextAlignJustify(
@@ -1521,7 +1521,8 @@ namespace krys::web::layout
         }
 
         contentHasInlineItemsWithDecorationClone |=
-          inlineItem.IsInlineBoxStart() && style.BoxDecorationBreak() == BoxDecorationBreak::Clone;
+          inlineItem.IsInlineBoxStart()
+          && style.BoxDecorationBreak() == css::computed::BoxDecorationBreak::Clone;
         lineCandidate.Content.AppendInlineItem(inlineItem, style, logicalWidth, textSpacingAdjustment);
         currentLogicalRight += logicalWidth;
         continue;
@@ -1707,7 +1708,7 @@ namespace krys::web::layout
     }
     // FIXME: Use InlineFormattingUtils::inlineLevelBoxAffectsLineBox instead.
     auto candidateContentHeight = InlineLayoutUnit {};
-    auto lineBoxContain = RootStyle().LineBoxContain();
+    auto atomicInlinesStretchLine = RootStyle().LineBoxSizing() != LineBoxSizing::InitialLetter;
     for (auto &run : inlineContent.GetContinuousContent().Runs())
     {
       auto &inlineItem = run.Item;
@@ -1717,8 +1718,7 @@ namespace krys::web::layout
         candidateContentHeight =
           std::max<InlineLayoutUnit>(candidateContentHeight, styleToUse.ComputedLineHeight());
       }
-      else if (inlineItem.IsAtomicInlineBox()
-               && lineBoxContain.contains(style::WebkitLineBoxContainValue::Replaced))
+      else if (inlineItem.IsAtomicInlineBox() && atomicInlinesStretchLine)
       {
         candidateContentHeight =
           std::max(candidateContentHeight,
@@ -2200,7 +2200,7 @@ namespace krys::web::layout
     {
       auto &inlineItem = runs[index].Item;
       if (!inlineItem.IsInlineBoxStartOrEnd()
-          || inlineItem.Style().BoxDecorationBreak() != BoxDecorationBreak::Clone)
+          || inlineItem.Style().BoxDecorationBreak() != css::computed::BoxDecorationBreak::Clone)
       {
         continue;
       }

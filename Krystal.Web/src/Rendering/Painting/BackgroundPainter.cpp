@@ -26,6 +26,8 @@
 #include "Krystal.Web/Rendering/Painting/BackgroundPainter.hpp"
 #include "Krystal.Colour/ColourBlending.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
+#include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -42,8 +44,6 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
-#include "Krystal.Web/Style/Values/Backgrounds/FillLayers.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 #include <cmath>
 #include <ranges>
 
@@ -66,7 +66,7 @@ namespace krys::web
     // https://www.w3.org/TR/css-backgrounds-3/#background-clip
     if (_renderer.IsDocumentElementRenderer())
     {
-      SetOverrideClip(FillBox::BorderBox);
+      SetOverrideClip(css::computed::FillBox::BorderBox);
     }
   }
 
@@ -141,7 +141,8 @@ namespace krys::web
            || documentElementRenderer->HasBackground() || documentElementRenderer != renderer.Parent();
   }
 
-  void BackgroundPainter::PaintFillLayers(const Colour &color, const style::BackgroundLayers &fillLayerList,
+  void BackgroundPainter::PaintFillLayers(const Colour &color,
+                                          const css::computed::BackgroundLayers &fillLayerList,
                                           const LayoutRect &rect, BleedAvoidance bleedAvoidance,
                                           CompositeOperator op,
                                           RenderElement *backgroundObject) const noexcept
@@ -149,7 +150,7 @@ namespace krys::web
     PaintFillLayersImpl(color, fillLayerList, rect, bleedAvoidance, op, backgroundObject);
   }
 
-  void BackgroundPainter::PaintFillLayers(const Colour &color, const style::MaskLayers &fillLayerList,
+  void BackgroundPainter::PaintFillLayers(const Colour &color, const css::computed::MaskLayers &fillLayerList,
                                           const LayoutRect &rect, BleedAvoidance bleedAvoidance,
                                           CompositeOperator op,
                                           RenderElement *backgroundObject) const noexcept
@@ -221,7 +222,7 @@ namespace krys::web
     {
       for (const auto &shadow : style.BoxShadow())
       {
-        if (style::IsInset(shadow))
+        if (css::computed::IsInset(shadow))
         {
           continue;
         }
@@ -240,7 +241,7 @@ namespace krys::web
   }
 
   void BackgroundPainter::PaintFillLayer(const Colour &color,
-                                         const FillLayerToPaint<style::BackgroundLayer> &layer,
+                                         const FillLayerToPaint<css::computed::BackgroundLayer> &layer,
                                          const LayoutRect &rect, BleedAvoidance bleedAvoidance,
                                          const inline_iterator::InlineBoxIterator &inlineBoxIterator,
                                          const LayoutRect &backgroundImageStrip, CompositeOperator op,
@@ -251,7 +252,8 @@ namespace krys::web
                        backgroundObject, baseBgColorUsage);
   }
 
-  void BackgroundPainter::PaintFillLayer(const Colour &color, const FillLayerToPaint<style::MaskLayer> &layer,
+  void BackgroundPainter::PaintFillLayer(const Colour &color,
+                                         const FillLayerToPaint<css::computed::MaskLayer> &layer,
                                          const LayoutRect &rect, BleedAvoidance bleedAvoidance,
                                          const inline_iterator::InlineBoxIterator &inlineBoxIterator,
                                          const LayoutRect &backgroundImageStrip, CompositeOperator op,
@@ -286,8 +288,9 @@ namespace krys::web
       style.HasBorderRadius()
       && (closedEdges.Start(style.GetWritingMode()) || closedEdges.End(style.GetWritingMode()));
     bool clippedWithLocalScrolling =
-      _renderer.HasNonVisibleOverflow() && layer.Layer.GetAttachment() == FillAttachment::LocalBackground;
-    bool isBorderFill = layerClip == FillBox::BorderBox;
+      _renderer.HasNonVisibleOverflow()
+      && layer.Layer.GetAttachment() == css::computed::FillAttachment::LocalBackground;
+    bool isBorderFill = layerClip == css::computed::FillBox::BorderBox;
     bool isRoot = _renderer.IsDocumentElementRenderer();
 
     Colour bgColor = color;
@@ -369,7 +372,7 @@ namespace krys::web
       return;
     }
 
-    auto clipForBorder = [&]() -> Maybe<FillBox>
+    auto clipForBorder = [&]() -> Maybe<css::computed::FillBox>
     {
       if (!hasRoundedBorder)
       {
@@ -377,14 +380,15 @@ namespace krys::web
       }
 
       // FillBox::BorderBox radius clipping is taken care of by BleedAvoidance::UseTransparencyLayer
-      if (layerClip == FillBox::BorderBox && bleedAvoidance == BleedAvoidance::UseTransparencyLayer)
+      if (layerClip == css::computed::FillBox::BorderBox
+          && bleedAvoidance == BleedAvoidance::UseTransparencyLayer)
       {
         return {};
       }
 
       if (bleedAvoidance == BleedAvoidance::BackgroundOverBorder)
       {
-        return FillBox::PaddingBox;
+        return css::computed::FillBox::PaddingBox;
       }
 
       return layerClip;
@@ -395,22 +399,22 @@ namespace krys::web
     {
       switch (*clipForBorder)
       {
-        case FillBox::BorderBox:
-        case FillBox::BorderArea:
-        case FillBox::Text:
-        case FillBox::NoClip:
+        case css::computed::FillBox::BorderBox:
+        case css::computed::FillBox::BorderArea:
+        case css::computed::FillBox::Text:
+        case css::computed::FillBox::NoClip:
         {
           auto borderShape = borderShapeRespectingBleedAvoidance(closedEdges, isBorderFill);
           borderShape.ClipToOuterShape(context, deviceScaleFactor);
           break;
         }
-        case FillBox::PaddingBox:
+        case css::computed::FillBox::PaddingBox:
         {
           auto borderShape = borderShapeRespectingBleedAvoidance(closedEdges, isBorderFill);
           borderShape.ClipToInnerShape(context, deviceScaleFactor);
           break;
         }
-        case FillBox::ContentBox:
+        case css::computed::FillBox::ContentBox:
         {
           auto borderShape = _renderer.BorderShapeForContentClipping(rect);
           borderShape.ClipToInnerShape(context, deviceScaleFactor);
@@ -467,14 +471,14 @@ namespace krys::web
 
     switch (layerClip)
     {
-      case FillBox::BorderBox: break;
-      case FillBox::PaddingBox:
-      case FillBox::ContentBox:
+      case css::computed::FillBox::BorderBox: break;
+      case css::computed::FillBox::PaddingBox:
+      case css::computed::FillBox::ContentBox:
       {
         // Clip to the padding or content boxes as necessary.
         if (!clipForBorder)
         {
-          bool includePadding = layerClip == FillBox::ContentBox;
+          bool includePadding = layerClip == css::computed::FillBox::ContentBox;
           LayoutRect clipRect = LayoutRect(
             scrolledPaintRect.X() + bLeft + (includePadding ? pLeft : 0_lu),
             scrolledPaintRect.Y() + _renderer.BorderTop() + (includePadding ? _renderer.PaddingTop() : 0_lu),
@@ -486,7 +490,7 @@ namespace krys::web
         }
         break;
       }
-      case FillBox::Text:
+      case css::computed::FillBox::Text:
       {
         // The text is drawn into a mask that clips the background, no bigger than the dirty part of the
         // background.
@@ -498,7 +502,7 @@ namespace krys::web
           });
         break;
       }
-      case FillBox::BorderArea:
+      case css::computed::FillBox::BorderArea:
       {
         if (auto borderAreaPath =
               BorderPainter::PathForBorderArea(rect, style, deviceScaleFactor, closedEdges))
@@ -519,7 +523,7 @@ namespace krys::web
           });
         break;
       }
-      case FillBox::NoClip: break;
+      case css::computed::FillBox::NoClip: break;
     }
 
     auto isOpaqueRoot = false;
@@ -621,7 +625,7 @@ namespace krys::web
           && (image = bgImage->GetImage(backgroundObject ? backgroundObject : &_renderer,
                                         SizeF(geometry.TileSize), context, isFirstLine)))
       {
-        context.SetDrawLuminanceMask(layer.Layer.GetMaskMode() == style::MaskMode::Luminance);
+        context.SetDrawLuminanceMask(layer.Layer.GetMaskMode() == css::computed::MaskMode::Luminance);
 
         ImagePaintingOptions options = {
           op == CompositeOperator::SourceOver ? layer.Layer.CompositeForPainting(layer.IsLast) : op,
@@ -688,8 +692,8 @@ namespace krys::web
 
   BackgroundImageGeometry BackgroundPainter::CalculateFillLayerImageGeometry(
     const RenderBoxModelObject &renderer, const RenderLayerModelObject *paintContainer,
-    const style::BackgroundLayer &fillLayer, const LayoutPoint &paintOffset, const LayoutRect &borderBoxRect,
-    Maybe<FillBox> overrideOrigin) noexcept
+    const css::computed::BackgroundLayer &fillLayer, const LayoutPoint &paintOffset,
+    const LayoutRect &borderBoxRect, Maybe<css::computed::FillBox> overrideOrigin) noexcept
   {
     return CalculateFillLayerImageGeometryImpl(renderer, paintContainer, fillLayer, paintOffset,
                                                borderBoxRect, overrideOrigin);
@@ -697,8 +701,8 @@ namespace krys::web
 
   BackgroundImageGeometry BackgroundPainter::CalculateFillLayerImageGeometry(
     const RenderBoxModelObject &renderer, const RenderLayerModelObject *paintContainer,
-    const style::MaskLayer &fillLayer, const LayoutPoint &paintOffset, const LayoutRect &borderBoxRect,
-    Maybe<FillBox> overrideOrigin) noexcept
+    const css::computed::MaskLayer &fillLayer, const LayoutPoint &paintOffset,
+    const LayoutRect &borderBoxRect, Maybe<css::computed::FillBox> overrideOrigin) noexcept
   {
     return CalculateFillLayerImageGeometryImpl(renderer, paintContainer, fillLayer, paintOffset,
                                                borderBoxRect, overrideOrigin);
@@ -708,7 +712,7 @@ namespace krys::web
   BackgroundImageGeometry BackgroundPainter::CalculateFillLayerImageGeometryImpl(
     const RenderBoxModelObject &renderer, const RenderLayerModelObject *paintContainer,
     const TLayer &fillLayer, const LayoutPoint &paintOffset, const LayoutRect &borderBoxRect,
-    Maybe<FillBox> overrideOrigin) noexcept
+    Maybe<css::computed::FillBox> overrideOrigin) noexcept
   {
     auto &view = renderer.View();
 
@@ -720,7 +724,8 @@ namespace krys::web
     auto *enclosingLayer = renderer.EnclosingLayer();
     bool isTransformed =
       renderer.IsTransformed() || (enclosingLayer && enclosingLayer->HasTransformedAncestor());
-    bool fixedAttachment = fillLayer.GetAttachment() == FillAttachment::FixedBackground && !isTransformed;
+    bool fixedAttachment =
+      fillLayer.GetAttachment() == css::computed::FillAttachment::FixedBackground && !isTransformed;
 
     LayoutRect destinationRect(borderBoxRect);
     float deviceScaleFactor = renderer.GetDocument().DeviceScaleFactor();
@@ -730,13 +735,13 @@ namespace krys::web
       LayoutUnit bottom;
       // Scroll and Local.
       auto fillLayerOrigin = overrideOrigin.value_or(fillLayer.GetOrigin());
-      if (fillLayerOrigin != FillBox::BorderBox)
+      if (fillLayerOrigin != css::computed::FillBox::BorderBox)
       {
         left = renderer.BorderLeft();
         right = renderer.BorderRight();
         top = renderer.BorderTop();
         bottom = renderer.BorderBottom();
-        if (fillLayerOrigin == FillBox::ContentBox)
+        if (fillLayerOrigin == css::computed::FillBox::ContentBox)
         {
           left += renderer.PaddingLeft();
           right += renderer.PaddingRight();
@@ -989,7 +994,7 @@ namespace krys::web
     return fillLayer.GetSize().SwitchOn(
       [&](const css::keywords::Cover &) { return handleKeyword(false); },
       [&](const css::keywords::Contain &) { return handleKeyword(true); },
-      [&](const style::BackgroundSize::LengthSize &size)
+      [&](const css::computed::BackgroundSize::LengthSize &size)
       {
         auto tileSize = positioningAreaSize;
 
@@ -1068,7 +1073,7 @@ namespace krys::web
     const auto &zoomFactor = style.UsedZoomForLength();
     for (const auto &shadow : style.BoxShadow())
     {
-      if (style::GetShadowStyle(shadow) != shadowStyle)
+      if (css::computed::GetShadowStyle(shadow) != shadowStyle)
       {
         continue;
       }
@@ -1105,7 +1110,7 @@ namespace krys::web
         return false;
       };
 
-      if (!style::IsInset(shadow))
+      if (!css::computed::IsInset(shadow))
       {
         auto shadowShape = [&]
         {
@@ -1313,7 +1318,7 @@ namespace krys::web
     bool hasOneNormalBoxShadow = false;
     for (const auto &currentShadow : style.BoxShadow())
     {
-      if (style::IsInset(currentShadow))
+      if (css::computed::IsInset(currentShadow))
       {
         continue;
       }
@@ -1343,7 +1348,7 @@ namespace krys::web
 
     const auto &lastBackgroundLayer = style.BackgroundLayers().UsedLast();
 
-    if (lastBackgroundLayer.GetClip() != FillBox::BorderBox)
+    if (lastBackgroundLayer.GetClip() != css::computed::FillBox::BorderBox)
     {
       return false;
     }
@@ -1377,7 +1382,7 @@ namespace krys::web
     }
 
     if (renderer.HasNonVisibleOverflow()
-        && lastBackgroundLayer.GetAttachment() == FillAttachment::LocalBackground)
+        && lastBackgroundLayer.GetAttachment() == css::computed::FillAttachment::LocalBackground)
     {
       return false;
     }

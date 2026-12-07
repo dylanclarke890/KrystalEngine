@@ -50,8 +50,7 @@ namespace krys::web::tests
   (color #0000FF)))");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "OutlinePainter: paints focus rings around SVG graphics",
-                   "[Rendering][OutlinePainter]")
+  TEST_CASE("OutlinePainter: paints focus rings around SVG graphics", "[Rendering][OutlinePainter]")
   {
     // A shape's ring is its bounding box, in the SVG's coordinates; a container's unites what its children
     // paint.

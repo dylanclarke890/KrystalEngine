@@ -32,39 +32,33 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Font/FontSelectionValueInlines.hpp"
-#include "Krystal.Web/Css/Properties/Property.hpp"
-#include "Krystal.Web/Css/Properties/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BorderRadius.hpp"
+#include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
+#include "Krystal.Web/Css/CSSOM/Extractor/ExtractorGenerated.hpp"
+#include "Krystal.Web/Css/CSSOM/Extractor/ExtractorState.hpp"
+#include "Krystal.Web/Css/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Fonts/FontSelectionValueInlines.hpp"
+#include "Krystal.Web/Css/Grid/OrderedNamedLinesCollector.hpp"
+#include "Krystal.Web/Css/Grid/Specified/GridTemplateList.hpp"
+#include "Krystal.Web/Css/Lists/Specified/CounterDirectives.hpp"
 #include "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp"
-#include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/GridAutoRepeatValue.hpp"
-#include "Krystal.Web/Css/Values/GridIntegerRepeatValue.hpp"
-#include "Krystal.Web/Css/Values/GridLineNamesValue.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Css/Values/TransformListValue.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
+#include "Krystal.Web/Css/Transforms/Specified/Transform.hpp"
+#include "Krystal.Web/Css/Transforms/TransformResolver.hpp"
+#include "Krystal.Web/Css/Values/Computed/CoordinatedValueListValue.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
+#include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
-#include "Krystal.Web/Style/Computed/ComputedStyle+InitialInlines.hpp"
-#include "Krystal.Web/Style/Extractor/ExtractorGenerated.hpp"
-#include "Krystal.Web/Style/Extractor/ExtractorState.hpp"
-#include "Krystal.Web/Style/OrderedNamedLinesCollector.hpp"
-#include "Krystal.Web/Style/TransformResolver.hpp"
-#include "Krystal.Web/Style/Values/Primitives/CoordinatedValueListValue.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueCreation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesConversions.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueCreation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesSerialisation.hpp"
 #include <algorithm>
 
 namespace krys::web::style
@@ -74,14 +68,7 @@ namespace krys::web::style
   {
   public:
 #define KRYS_DECLARE_EXTRACTOR_CUSTOM(name)                                                                  \
-  KRYS_NODISCARD static Ref<css::Value> Extract##name(ExtractorState &) noexcept;                            \
-  static void Extract##name##Serialisation(ExtractorState &, StringBuilder &,                                \
-                                           const css::SerialisationContext &) noexcept
-
-#define KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(name)                                                         \
-  KRYS_NODISCARD static RefPtr<css::Value> Extract##name(ExtractorState &) noexcept;                         \
-  static void Extract##name##Serialisation(ExtractorState &, StringBuilder &,                                \
-                                           const css::SerialisationContext &) noexcept
+  static void Extract##name##Serialisation(ExtractorState &, StringBuilder &) noexcept
 
     KRYS_DECLARE_EXTRACTOR_CUSTOM(Direction);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(WritingMode);
@@ -114,7 +101,7 @@ namespace krys::web::style
     KRYS_DECLARE_EXTRACTOR_CUSTOM(CounterReset);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(CounterSet);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(Transform);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(BorderImageWidth);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(BorderImageWidth);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(Translate);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(Scale);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(Rotate);
@@ -128,59 +115,59 @@ namespace krys::web::style
 
     // MARK: Shorthands
 
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(AnimationShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(AnimationRangeShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(BackgroundShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(BackgroundPositionShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(BlockStepShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(BorderShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(BorderBlockShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(BorderImageShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(BorderInlineShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(BorderRadiusShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(ColumnsShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(ContainerShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(FlexFlowShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(FontShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(FontSynthesisShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(FontVariantShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(LineClampShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(MaskShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(MaskBorderShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(MaskPositionShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(OffsetShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(PageBreakAfterShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(PageBreakBeforeShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(PageBreakInsideShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(PerspectiveOriginShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(PositionTryShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(ScrollTimelineShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(TextBoxShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(TextDecorationSkipShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(TextDecorationShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(TextWrapShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(TransformOriginShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(TransitionShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(ViewTimelineShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(WhiteSpaceShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(WebkitMaskPositionShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL(MarkerShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(AnimationShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(AnimationRangeShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(BackgroundShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(BackgroundPositionShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(BlockStepShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(BorderShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(BorderBlockShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(BorderImageShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(BorderInlineShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(BorderRadiusShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(ColumnsShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(ContainerShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(FlexFlowShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(FontShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(FontSynthesisShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(FontVariantShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(LineClampShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(MaskShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(MaskBorderShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(MaskPositionShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(OffsetShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(GlyphOrientationVerticalShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(PageBreakAfterShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(PageBreakBeforeShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(PageBreakInsideShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(PerspectiveOriginShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(PositionTryShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(ScrollTimelineShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(TextBoxShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(TextDecorationSkipShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(TextDecorationShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(TextWrapShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(TransformOriginShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(TransitionShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(ViewTimelineShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(WhiteSpaceShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(WebkitMaskPositionShorthand);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(MarkerShorthand);
 
 #undef KRYS_DECLARE_EXTRACTOR_CUSTOM
-#undef KRYS_DECLARE_EXTRACTOR_CUSTOM_OPTIONAL
   };
 
   // MARK: - Shared Adaptor
 
   // Shared adaptors are used by adaptors to further adapt a value that has been partially extracted from a
-  // RenderStyle. Like adaptors, they use a provided functor to allow them to be used for both css::Value
-  // creation and serialisation.
+  // RenderStyle. Like adaptors, they pass it to a functor, as the types they adapt it to differ.
 
   template <css::PropertyId propertyID>
   struct InsetEdgeSharedAdaptor
   {
     template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, const InsetEdge &value, F functor) const noexcept
+    decltype(auto) ComputedValue(ExtractorState &state, const css::computed::InsetEdge &value,
+                                 F functor) const noexcept
     {
       // If the element is not displayed; return the "computed value".
       const auto *box = DynamicDowncast<RenderBox>(state.Renderer);
@@ -238,7 +225,7 @@ namespace krys::web::style
             }
           }
         }
-        return functor(Length<> {
+        return functor(css::computed::Length<> {
           Evaluate<LayoutUnit>(value, containingBlockSize, containingBlock->Style().UsedZoomForLength())});
       }
 
@@ -285,7 +272,7 @@ namespace krys::web::style
       // returned.
       if (box->IsRelativelyPositioned())
       {
-        return functor(Length<> {insetUsedStyleRelative(*box)});
+        return functor(css::computed::Length<> {insetUsedStyleRelative(*box)});
       }
 
       auto insetUsedStyleOutOfFlowPositioned = [&](auto &container, auto &box) -> LayoutUnit
@@ -341,7 +328,7 @@ namespace krys::web::style
 
       if (containingBlock && box->IsOutOfFlowPositioned())
       {
-        return functor(Length<> {insetUsedStyleOutOfFlowPositioned(*containingBlock, *box)});
+        return functor(css::computed::Length<> {insetUsedStyleOutOfFlowPositioned(*containingBlock, *box)});
       }
 
       return functor(css::keywords::Auto {});
@@ -352,27 +339,28 @@ namespace krys::web::style
   struct MarginEdgeSharedAdaptor
   {
     template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, const MarginEdge &value, F functor) const noexcept
+    decltype(auto) ComputedValue(ExtractorState &state, const css::computed::MarginEdge &value,
+                                 F functor) const noexcept
     {
       auto rendererCanHaveTrimmedMargin = [](const RenderBox &renderer)
       {
-        auto marginTrimSide = []() -> MarginTrimSide
+        auto marginTrimSide = []() -> css::computed::MarginTrimSide
         {
           if constexpr (propertyID == css::PropertyId::MarginTop)
           {
-            return MarginTrimSide::BlockStart;
+            return css::computed::MarginTrimSide::BlockStart;
           }
           else if constexpr (propertyID == css::PropertyId::MarginRight)
           {
-            return MarginTrimSide::InlineEnd;
+            return css::computed::MarginTrimSide::InlineEnd;
           }
           else if constexpr (propertyID == css::PropertyId::MarginBottom)
           {
-            return MarginTrimSide::BlockEnd;
+            return css::computed::MarginTrimSide::BlockEnd;
           }
           else if constexpr (propertyID == css::PropertyId::MarginLeft)
           {
-            return MarginTrimSide::InlineStart;
+            return css::computed::MarginTrimSide::InlineStart;
           }
         };
 
@@ -401,7 +389,7 @@ namespace krys::web::style
         return false;
       };
 
-      auto toMarginTrimSide = [](const RenderBox &renderer) -> MarginTrimSide
+      auto toMarginTrimSide = [](const RenderBox &renderer) -> css::computed::MarginTrimSide
       {
         auto formattingContextRootStyle = [](const RenderBox &renderer) -> const RenderStyle &
         {
@@ -437,13 +425,13 @@ namespace krys::web::style
 
         switch (MapSidePhysicalToLogical(formattingContextRootStyle(renderer).GetWritingMode(), boxSide()))
         {
-          case LogicalBoxSide::BlockStart:  return MarginTrimSide::BlockStart;
-          case LogicalBoxSide::BlockEnd:    return MarginTrimSide::BlockEnd;
-          case LogicalBoxSide::InlineStart: return MarginTrimSide::InlineStart;
-          case LogicalBoxSide::InlineEnd:   return MarginTrimSide::InlineEnd;
+          case LogicalBoxSide::BlockStart:  return css::computed::MarginTrimSide::BlockStart;
+          case LogicalBoxSide::BlockEnd:    return css::computed::MarginTrimSide::BlockEnd;
+          case LogicalBoxSide::InlineStart: return css::computed::MarginTrimSide::InlineStart;
+          case LogicalBoxSide::InlineEnd:   return css::computed::MarginTrimSide::InlineEnd;
           default:
             krys_debug_assert_msg(false, "a physical side maps to a flow-relative side");
-            return MarginTrimSide::BlockStart;
+            return css::computed::MarginTrimSide::BlockStart;
         }
       };
 
@@ -451,19 +439,19 @@ namespace krys::web::style
       {
         if constexpr (propertyID == css::PropertyId::MarginTop)
         {
-          return Length<> {box.MarginTop()};
+          return css::computed::Length<> {box.MarginTop()};
         }
         else if constexpr (propertyID == css::PropertyId::MarginRight)
         {
-          return Length<> {box.MarginRight()};
+          return css::computed::Length<> {box.MarginRight()};
         }
         else if constexpr (propertyID == css::PropertyId::MarginBottom)
         {
-          return Length<> {box.MarginBottom()};
+          return css::computed::Length<> {box.MarginBottom()};
         }
         else if constexpr (propertyID == css::PropertyId::MarginLeft)
         {
-          return Length<> {box.MarginLeft()};
+          return css::computed::Length<> {box.MarginLeft()};
         }
       };
 
@@ -488,11 +476,11 @@ namespace krys::web::style
         if (value.IsPercentOrCalculated())
         {
           // RenderBox gives a marginRight() that is the distance between the right-edge of the child box
-          // and the right-edge of the containing box, when display == DisplayType::Block. Let's calculate the
+          // and the right-edge of the containing box, when display == Display::Block. Let's calculate the
           // absolute value of the specified margin-right % instead of relying on RenderBox's marginRight()
           // value.
-          return functor(Length<> {EvaluateMinimum<float>(value, box->ContainingBlockLogicalWidthForContent(),
-                                                          state.Style.UsedZoomForLength())});
+          return functor(css::computed::Length<> {EvaluateMinimum<float>(
+            value, box->ContainingBlockLogicalWidthForContent(), state.Style.UsedZoomForLength())});
         }
       }
 
@@ -504,7 +492,8 @@ namespace krys::web::style
   struct PaddingEdgeSharedAdaptor
   {
     template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, const PaddingEdge &value, F functor) const noexcept
+    decltype(auto) ComputedValue(ExtractorState &state, const css::computed::PaddingEdge &value,
+                                 F functor) const noexcept
     {
       const auto *renderBox = DynamicDowncast<RenderBox>(state.Renderer);
       if (!renderBox || value.IsFixed())
@@ -514,19 +503,19 @@ namespace krys::web::style
 
       if constexpr (propertyID == css::PropertyId::PaddingTop)
       {
-        return functor(Length<> {renderBox->ComputedCSSPaddingTop()});
+        return functor(css::computed::Length<> {renderBox->ComputedCSSPaddingTop()});
       }
       else if constexpr (propertyID == css::PropertyId::PaddingRight)
       {
-        return functor(Length<> {renderBox->ComputedCSSPaddingRight()});
+        return functor(css::computed::Length<> {renderBox->ComputedCSSPaddingRight()});
       }
       else if constexpr (propertyID == css::PropertyId::PaddingBottom)
       {
-        return functor(Length<> {renderBox->ComputedCSSPaddingBottom()});
+        return functor(css::computed::Length<> {renderBox->ComputedCSSPaddingBottom()});
       }
       else if constexpr (propertyID == css::PropertyId::PaddingLeft)
       {
-        return functor(Length<> {renderBox->ComputedCSSPaddingLeft()});
+        return functor(css::computed::Length<> {renderBox->ComputedCSSPaddingLeft()});
       }
     }
   };
@@ -535,7 +524,8 @@ namespace krys::web::style
   struct PreferredSizeSharedAdaptor
   {
     template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, const PreferredSize &value, F functor) const noexcept
+    decltype(auto) ComputedValue(ExtractorState &state, const css::computed::PreferredSize &value,
+                                 F functor) const noexcept
     {
       auto sizingBox = [](auto &renderer) -> LayoutRect
       {
@@ -544,8 +534,9 @@ namespace krys::web::style
         {
           return LayoutRect();
         }
-        return box->Style().BoxSizing() == BoxSizing::BorderBox ? box->BorderBoxRect()
-                                                                : box->ComputedCSSContentBoxRect();
+        return box->Style().BoxSizing() == css::computed::BoxSizing::BorderBox
+                 ? box->BorderBoxRect()
+                 : box->ComputedCSSContentBoxRect();
       };
 
       auto isNonReplacedInline = [](auto &renderer)
@@ -561,11 +552,11 @@ namespace krys::web::style
         {
           if constexpr (propertyID == css::PropertyId::Height)
           {
-            return functor(Length<> {sizingBox(*state.Renderer).Height()});
+            return functor(css::computed::Length<> {sizingBox(*state.Renderer).Height()});
           }
           else if constexpr (propertyID == css::PropertyId::Width)
           {
-            return functor(Length<> {sizingBox(*state.Renderer).Width()});
+            return functor(css::computed::Length<> {sizingBox(*state.Renderer).Width()});
           }
         }
       }
@@ -577,7 +568,8 @@ namespace krys::web::style
   struct MaximumSizeSharedAdaptor
   {
     template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &, const MaximumSize &value, F functor) const noexcept
+    decltype(auto) ComputedValue(ExtractorState &, const css::computed::MaximumSize &value,
+                                 F functor) const noexcept
     {
       if (value.IsNone())
       {
@@ -591,7 +583,8 @@ namespace krys::web::style
   struct MinimumSizeSharedAdaptor
   {
     template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, const MinimumSize &value, F functor) const noexcept
+    decltype(auto) ComputedValue(ExtractorState &state, const css::computed::MinimumSize &value,
+                                 F functor) const noexcept
     {
       auto isFlexOrGridItem = [](auto renderer)
       {
@@ -605,7 +598,7 @@ namespace krys::web::style
         {
           return functor(css::keywords::Auto {});
         }
-        return functor(Length<> {0});
+        return functor(css::computed::Length<> {0});
       }
       return functor(value);
     }
@@ -615,16 +608,16 @@ namespace krys::web::style
   /// @return False if @p value has no legacy keyword.
   // https://drafts.csswg.org/css-break-3/#page-break-properties
   template <typename F>
-  KRYS_NODISCARD bool VisitPageBreakKeyword(BreakBetween value, F functor) noexcept
+  KRYS_NODISCARD bool VisitPageBreakKeyword(css::computed::BreakBetween value, F functor) noexcept
   {
     switch (value)
     {
-      case BreakBetween::Auto:      functor(css::keywords::Auto {}); return true;
-      case BreakBetween::Avoid:     functor(css::keywords::Avoid {}); return true;
-      case BreakBetween::LeftPage:  functor(css::keywords::Left {}); return true;
-      case BreakBetween::RightPage: functor(css::keywords::Right {}); return true;
-      case BreakBetween::Page:      functor(css::keywords::Always {}); return true;
-      default:                      return false;
+      case css::computed::BreakBetween::Auto:      functor(css::keywords::Auto {}); return true;
+      case css::computed::BreakBetween::Avoid:     functor(css::keywords::Avoid {}); return true;
+      case css::computed::BreakBetween::LeftPage:  functor(css::keywords::Left {}); return true;
+      case css::computed::BreakBetween::RightPage: functor(css::keywords::Right {}); return true;
+      case css::computed::BreakBetween::Page:      functor(css::keywords::Always {}); return true;
+      default:                                     return false;
     }
   }
 
@@ -632,13 +625,13 @@ namespace krys::web::style
   /// @return False if @p value has no legacy keyword.
   // https://drafts.csswg.org/css-break-3/#page-break-properties
   template <typename F>
-  KRYS_NODISCARD bool VisitPageBreakKeyword(BreakInside value, F functor) noexcept
+  KRYS_NODISCARD bool VisitPageBreakKeyword(css::computed::BreakInside value, F functor) noexcept
   {
     switch (value)
     {
-      case BreakInside::Auto:  functor(css::keywords::Auto {}); return true;
-      case BreakInside::Avoid: functor(css::keywords::Avoid {}); return true;
-      default:                 return false;
+      case css::computed::BreakInside::Auto:  functor(css::keywords::Auto {}); return true;
+      case css::computed::BreakInside::Avoid: functor(css::keywords::Avoid {}); return true;
+      default:                                return false;
     }
   }
 
@@ -746,29 +739,30 @@ namespace krys::web::style
     {
       return krys::SwitchOn(
         state.Style.LineHeight(), [&](const css::keywords::Normal &keyword) { return functor(keyword); },
-        [&](const LineHeight::Fixed &fixed) { return functor(fixed); },
-        [&](const LineHeight::Percentage &percentage)
+        [&](const css::computed::LineHeight::Fixed &fixed) { return functor(fixed); },
+        [&](const css::computed::LineHeight::Percentage &percentage)
         {
-          // CSSValueConversion<LineHeight> will convert a percentage value to a fixed value,
+          // SpecifiedConversion<LineHeight> will convert a percentage value to a fixed value,
           // and a number value to a percentage value. To be able to roundtrip a number value, we thus
           // look for a percent value and convert it back to a number.
           if (state.ValueType == ExtractorState::PropertyValueType::Computed)
           {
-            return functor(Number<css::NonNegative> {percentage.Value / 100});
+            return functor(css::computed::Number<css::NonNegative> {percentage.Value / 100});
           }
 
           // This is imperfect, because it doesn't include the zoom factor and the real computation
           // for how high to be in pixels does include things like minimum font size and the zoom factor.
           // On the other hand, since font-size doesn't include the zoom factor, we really can't do
           // that here either.
-          return functor(Length<css::NonNegative> {percentage.Value
-                                                   * state.Style.GetFontDescription().ComputedSize / 100});
+          return functor(css::computed::Length<css::NonNegative> {
+            percentage.Value * state.Style.GetFontDescription().ComputedSize / 100});
         },
-        [&](const LineHeight::Calc &calc)
+        [&](const css::computed::LineHeight::Calc &calc)
         {
           // FIXME: We pass 1.0f here to get the unzoomed value but it really is not clear why we are even
           // evaluating calc here. We should probably revisit this and figure out another way to do this.
-          return functor(Length<css::NonNegative> {Evaluate<float>(calc, 0.0f, ZoomFactor {1.0f, 1.0f})});
+          return functor(
+            css::computed::Length<css::NonNegative> {Evaluate<float>(calc, 0.0f, ZoomFactor {1.0f, 1.0f})});
         });
     }
   };
@@ -779,12 +773,7 @@ namespace krys::web::style
     template <typename F>
     decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
     {
-      auto fontFamily = state.Style.FontFamily();
-      if (fontFamily.size() == 1)
-      {
-        return functor(fontFamily.First());
-      }
-      return functor(fontFamily);
+      return functor(state.Style.FontFamily());
     }
   };
 
@@ -794,7 +783,7 @@ namespace krys::web::style
     template <typename F>
     decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
     {
-      return functor(Length<css::NonNegative> {state.Style.GetFontDescription().ComputedSize});
+      return functor(css::computed::Length<css::NonNegative> {state.Style.GetFontDescription().ComputedSize});
     }
   };
 
@@ -842,37 +831,37 @@ namespace krys::web::style
       auto gridFlow = state.Style.GridAutoFlow();
       switch (gridFlow.GetDirection())
       {
-        case GridAutoFlow::Direction::Column:
+        case css::computed::GridAutoFlow::Direction::Column:
           switch (gridFlow.GetPacking())
           {
-            case GridAutoFlow::Packing::Dense:
+            case css::computed::GridAutoFlow::Packing::Dense:
               return functor(css::SpaceSeparatedTuple {css::keywords::Column {}, css::keywords::Dense {}});
-            case GridAutoFlow::Packing::Sparse: return functor(css::keywords::Column {});
+            case css::computed::GridAutoFlow::Packing::Sparse: return functor(css::keywords::Column {});
           }
           [[fallthrough]];
-        case GridAutoFlow::Direction::Row:
+        case css::computed::GridAutoFlow::Direction::Row:
           switch (gridFlow.GetPacking())
           {
-            case GridAutoFlow::Packing::Dense:
+            case css::computed::GridAutoFlow::Packing::Dense:
               if (!state.Style.GridTemplateRows().IsNone() && state.Style.GridTemplateColumns().IsNone()
-                  && (state.Style.Display() == DisplayType::GridLanes
-                      || state.Style.Display() == DisplayType::InlineGridLanes))
+                  && (state.Style.Display() == css::computed::Display::GridLanes
+                      || state.Style.Display() == css::computed::Display::InlineGridLanes))
               {
                 return functor(css::SpaceSeparatedTuple {css::keywords::Row {}, css::keywords::Dense {}});
               }
               return functor(css::keywords::Dense {});
-            case GridAutoFlow::Packing::Sparse: return functor(css::keywords::Row {});
+            case css::computed::GridAutoFlow::Packing::Sparse: return functor(css::keywords::Row {});
           }
           [[fallthrough]];
         default:
-          krys_debug_assert(state.Style.Display() != DisplayType::GridLanes
-                            && state.Style.Display() != DisplayType::InlineGridLanes
-                            && state.Style.Display() != DisplayType::Grid
-                            && state.Style.Display() != DisplayType::InlineGrid);
+          krys_debug_assert(state.Style.Display() != css::computed::Display::GridLanes
+                            && state.Style.Display() != css::computed::Display::InlineGridLanes
+                            && state.Style.Display() != css::computed::Display::Grid
+                            && state.Style.Display() != css::computed::Display::InlineGrid);
           switch (gridFlow.GetPacking())
           {
-            case GridAutoFlow::Packing::Dense:  return functor(css::keywords::Dense {});
-            case GridAutoFlow::Packing::Sparse: return functor(css::keywords::Normal {});
+            case css::computed::GridAutoFlow::Packing::Dense:  return functor(css::keywords::Dense {});
+            case css::computed::GridAutoFlow::Packing::Sparse: return functor(css::keywords::Normal {});
           }
       }
       krys_unreachable();
@@ -950,30 +939,30 @@ namespace krys::web::style
     {
       auto blockStepSize = state.Style.BlockStepSize();
       bool hasBlockStepSize = blockStepSize != ComputedStyle::InitialBlockStepSize();
-      auto blockStepSizeValue = [&]() -> Maybe<BlockStepSize>
+      auto blockStepSizeValue = [&]() -> Maybe<css::computed::BlockStepSize>
       {
-        return hasBlockStepSize ? Maybe<BlockStepSize>(blockStepSize) : null;
+        return hasBlockStepSize ? Maybe<css::computed::BlockStepSize>(blockStepSize) : null;
       };
 
       auto blockStepInsert = state.Style.BlockStepInsert();
       bool hasBlockStepInsert = blockStepInsert != ComputedStyle::InitialBlockStepInsert();
-      auto blockStepInsertValue = [&]() -> Maybe<BlockStepInsert>
+      auto blockStepInsertValue = [&]() -> Maybe<css::computed::BlockStepInsert>
       {
-        return hasBlockStepInsert ? Maybe<BlockStepInsert>(blockStepInsert) : null;
+        return hasBlockStepInsert ? Maybe<css::computed::BlockStepInsert>(blockStepInsert) : null;
       };
 
       auto blockStepAlign = state.Style.BlockStepAlign();
       bool hasBlockStepAlign = blockStepAlign != ComputedStyle::InitialBlockStepAlign();
-      auto blockStepAlignValue = [&]() -> Maybe<BlockStepAlign>
+      auto blockStepAlignValue = [&]() -> Maybe<css::computed::BlockStepAlign>
       {
-        return hasBlockStepAlign ? Maybe<BlockStepAlign>(blockStepAlign) : null;
+        return hasBlockStepAlign ? Maybe<css::computed::BlockStepAlign>(blockStepAlign) : null;
       };
 
       auto blockStepRound = state.Style.BlockStepRound();
       bool hasBlockStepRound = blockStepRound != ComputedStyle::InitialBlockStepRound();
-      auto blockStepRoundValue = [&]() -> Maybe<BlockStepRound>
+      auto blockStepRoundValue = [&]() -> Maybe<css::computed::BlockStepRound>
       {
-        return hasBlockStepRound ? Maybe<BlockStepRound>(blockStepRound) : null;
+        return hasBlockStepRound ? Maybe<css::computed::BlockStepRound>(blockStepRound) : null;
       };
 
       if (!hasBlockStepSize && !hasBlockStepInsert && !hasBlockStepAlign && !hasBlockStepRound)
@@ -1055,10 +1044,10 @@ namespace krys::web::style
       {
         auto box = state.Renderer->TransformReferenceBoxRect(state.Style);
 
-        auto perspectiveOriginX =
-          Length<> {Evaluate<float>(state.Style.PerspectiveOriginX(), box.Width(), ZoomNeeded {})};
-        auto perspectiveOriginY =
-          Length<> {Evaluate<float>(state.Style.PerspectiveOriginY(), box.Height(), ZoomNeeded {})};
+        auto perspectiveOriginX = css::computed::Length<> {
+          Evaluate<float>(state.Style.PerspectiveOriginX(), box.Width(), ZoomNeeded {})};
+        auto perspectiveOriginY = css::computed::Length<> {
+          Evaluate<float>(state.Style.PerspectiveOriginY(), box.Height(), ZoomNeeded {})};
 
         return functor(css::SpaceSeparatedTuple {perspectiveOriginX, perspectiveOriginY});
       }
@@ -1088,7 +1077,7 @@ namespace krys::web::style
       {
         return functor(textBoxTrim);
       }
-      if (textBoxTrim == TextBoxTrim::TrimBoth)
+      if (textBoxTrim == css::computed::TextBoxTrim::TrimBoth)
       {
         return functor(textBoxEdge);
       }
@@ -1105,32 +1094,34 @@ namespace krys::web::style
     {
       auto textDecorationLine = state.Style.TextDecorationLine();
       bool hasTextDecorationLine = textDecorationLine != ComputedStyle::InitialTextDecorationLine();
-      auto textDecorationLineValue = [&]() -> Maybe<TextDecorationLine>
+      auto textDecorationLineValue = [&]() -> Maybe<css::computed::TextDecorationLine>
       {
-        return hasTextDecorationLine ? Maybe<TextDecorationLine>(textDecorationLine) : null;
+        return hasTextDecorationLine ? Maybe<css::computed::TextDecorationLine>(textDecorationLine) : null;
       };
 
       auto textDecorationThickness = state.Style.TextDecorationThickness();
       bool hasTextDecorationThickness =
         state.Style.TextDecorationThickness() != ComputedStyle::InitialTextDecorationThickness();
-      auto textDecorationThicknessValue = [&]() -> Maybe<TextDecorationThickness>
+      auto textDecorationThicknessValue = [&]() -> Maybe<css::computed::TextDecorationThickness>
       {
-        return hasTextDecorationThickness ? Maybe<TextDecorationThickness>(textDecorationThickness) : null;
+        return hasTextDecorationThickness
+                 ? Maybe<css::computed::TextDecorationThickness>(textDecorationThickness)
+                 : null;
       };
 
       auto textDecorationStyle = state.Style.TextDecorationStyle();
       bool hasTextDecorationStyle =
         state.Style.TextDecorationStyle() != ComputedStyle::InitialTextDecorationStyle();
-      auto textDecorationStyleValue = [&]() -> Maybe<TextDecorationStyle>
+      auto textDecorationStyleValue = [&]() -> Maybe<css::computed::TextDecorationStyle>
       {
-        return hasTextDecorationStyle ? Maybe<TextDecorationStyle>(textDecorationStyle) : null;
+        return hasTextDecorationStyle ? Maybe<css::computed::TextDecorationStyle>(textDecorationStyle) : null;
       };
 
       auto textDecorationColor = state.Style.TextDecorationColor();
       bool hasTextDecorationColor = !textDecorationColor.IsCurrentColor();
-      auto textDecorationColorValue = [&]() -> Maybe<style::Color>
+      auto textDecorationColorValue = [&]() -> Maybe<css::computed::Color>
       {
-        return hasTextDecorationColor ? Maybe<style::Color>(textDecorationColor) : null;
+        return hasTextDecorationColor ? Maybe<css::computed::Color>(textDecorationColor) : null;
       };
 
       if (!hasTextDecorationLine && !hasTextDecorationStyle && !hasTextDecorationColor
@@ -1177,10 +1168,10 @@ namespace krys::web::style
       {
         auto box = state.Renderer->TransformReferenceBoxRect(state.Style);
 
-        auto transformOriginX =
-          Length<> {Evaluate<float>(state.Style.TransformOriginX(), box.Width(), ZoomNeeded {})};
-        auto transformOriginY =
-          Length<> {Evaluate<float>(state.Style.TransformOriginY(), box.Height(), ZoomNeeded {})};
+        auto transformOriginX = css::computed::Length<> {
+          Evaluate<float>(state.Style.TransformOriginX(), box.Width(), ZoomNeeded {})};
+        auto transformOriginY = css::computed::Length<> {
+          Evaluate<float>(state.Style.TransformOriginY(), box.Height(), ZoomNeeded {})};
 
         if (auto transformOriginZ = state.Style.TransformOriginZ(); !transformOriginZ.IsZero())
         {
@@ -1209,19 +1200,23 @@ namespace krys::web::style
       auto textWrapMode = state.Style.TextWrapMode();
 
       // Convert to backwards-compatible keywords if possible.
-      if (whiteSpaceCollapse == WhiteSpaceCollapse::Collapse && textWrapMode == TextWrapMode::Wrap)
+      if (whiteSpaceCollapse == css::computed::WhiteSpaceCollapse::Collapse
+          && textWrapMode == css::computed::TextWrapMode::Wrap)
       {
         return functor(css::keywords::Normal {});
       }
-      if (whiteSpaceCollapse == WhiteSpaceCollapse::Preserve && textWrapMode == TextWrapMode::NoWrap)
+      if (whiteSpaceCollapse == css::computed::WhiteSpaceCollapse::Preserve
+          && textWrapMode == css::computed::TextWrapMode::NoWrap)
       {
         return functor(css::keywords::Pre {});
       }
-      if (whiteSpaceCollapse == WhiteSpaceCollapse::Preserve && textWrapMode == TextWrapMode::Wrap)
+      if (whiteSpaceCollapse == css::computed::WhiteSpaceCollapse::Preserve
+          && textWrapMode == css::computed::TextWrapMode::Wrap)
       {
         return functor(css::keywords::PreWrap {});
       }
-      if (whiteSpaceCollapse == WhiteSpaceCollapse::PreserveBreaks && textWrapMode == TextWrapMode::Wrap)
+      if (whiteSpaceCollapse == css::computed::WhiteSpaceCollapse::PreserveBreaks
+          && textWrapMode == css::computed::TextWrapMode::Wrap)
       {
         return functor(css::keywords::PreLine {});
       }
@@ -1246,69 +1241,24 @@ namespace krys::web::style
     template <typename F>
     decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
     {
-      return functor(style::Color {state.Style.Color()});
+      return functor(css::computed::Color {state.Style.Color()});
     }
   };
 
   // MARK: - Adaptor Invokers
 
   template <css::PropertyId propertyID>
-  KRYS_NODISCARD Ref<css::Value> ExtractCSSValue(ExtractorState &state) noexcept
+  void ExtractSerialisation(ExtractorState &state, StringBuilder &builder) noexcept
   {
-    return PropertyExtractorAdaptor<propertyID> {}.ComputedValue(
-      state, [&](auto &&value) -> Ref<css::Value> { return CreateCSSValue(state.Pool, state.Style, value); });
-  }
-
-  template <css::PropertyId propertyID>
-  void ExtractSerialisation(ExtractorState &state, StringBuilder &builder,
-                            const css::SerialisationContext &context) noexcept
-  {
-    PropertyExtractorAdaptor<propertyID> {}.ComputedValue(
-      state, [&](auto &&value) { Serialise(builder, context, state.Style, value); });
+    PropertyExtractorAdaptor<propertyID> {}.ComputedValue(state, [&](auto &&value)
+                                                          { Serialise(builder, state.Style, value); });
   }
 
   // MARK: - Utilities
 
   template <css::PropertyId propertyID, typename TList, typename TMapper>
-  KRYS_NODISCARD Ref<css::Value> ExtractCoordinatedValueListValue(ExtractorState &state, const TList &list,
-                                                                  TMapper mapper) noexcept
-  {
-    using PropertyAccessor = CoordinatedValueListPropertyConstAccessor<propertyID>;
-
-    css::ValueListBuilder resultListBuilder;
-
-    if constexpr (TList::value_type::ComputedValueUsesUsedValues)
-    {
-      for (auto &value : list.UsedValues())
-      {
-        resultListBuilder.push_back(mapper(state, PropertyAccessor {value}.Get(), value, list));
-      }
-    }
-    else
-    {
-      if (!list.IsInitial())
-      {
-        for (auto &value : list.ComputedValues())
-        {
-          if (!PropertyAccessor {value}.IsFilled())
-          {
-            resultListBuilder.push_back(mapper(state, PropertyAccessor {value}.Get(), value, list));
-          }
-        }
-      }
-      else
-      {
-        resultListBuilder.push_back(mapper(state, PropertyAccessor::Initial(), null, list));
-      }
-    }
-
-    return css::ValueList::CreateCommaSeparated(krys::move(resultListBuilder));
-  }
-
-  template <css::PropertyId propertyID, typename TList, typename TMapper>
   void ExtractCoordinatedValueListSerialisation(ExtractorState &state, StringBuilder &builder,
-                                                const css::SerialisationContext &context, const TList &list,
-                                                TMapper mapper) noexcept
+                                                const TList &list, TMapper mapper) noexcept
   {
     using PropertyAccessor = CoordinatedValueListPropertyConstAccessor<propertyID>;
 
@@ -1322,7 +1272,7 @@ namespace krys::web::style
         {
           builder.Append(u8", ");
         }
-        mapper(state, builder, context, PropertyAccessor {value}.Get(), value, list);
+        mapper(state, builder, PropertyAccessor {value}.Get(), value, list);
         includeComma = true;
       }
     }
@@ -1338,14 +1288,14 @@ namespace krys::web::style
             {
               builder.Append(u8", ");
             }
-            mapper(state, builder, context, PropertyAccessor {value}.Get(), value, list);
+            mapper(state, builder, PropertyAccessor {value}.Get(), value, list);
             includeComma = true;
           }
         }
       }
       else
       {
-        mapper(state, builder, context, PropertyAccessor::Initial(), null, list);
+        mapper(state, builder, PropertyAccessor::Initial(), null, list);
       }
     }
   }
@@ -1368,38 +1318,12 @@ namespace krys::web::style
   }
 
   template <css::PropertyId propertyID>
-  KRYS_NODISCARD Ref<css::Value> ExtractCounterValue(ExtractorState &state) noexcept
+  void ExtractCounterSerialisation(ExtractorState &state, StringBuilder &builder) noexcept
   {
     auto &map = state.Style.GetCounterDirectives().Map;
     if (map.empty())
     {
-      return CreateCSSValue(state.Pool, state.Style, css::keywords::None {});
-    }
-
-    css::ValueListBuilder list;
-    for (auto &[key, value] : map)
-    {
-      if (auto number = CounterDirectiveValue<propertyID>(value))
-      {
-        list.push_back(CreateCSSValue(state.Pool, state.Style, css::CustomIdentifier {key}));
-        list.push_back(CreateCSSValue(state.Pool, state.Style, Integer<> {*number}));
-      }
-    }
-    if (!list.empty())
-    {
-      return css::ValueList::CreateSpaceSeparated(krys::move(list));
-    }
-    return CreateCSSValue(state.Pool, state.Style, css::keywords::None {});
-  }
-
-  template <css::PropertyId propertyID>
-  void ExtractCounterSerialisation(ExtractorState &state, StringBuilder &builder,
-                                   const css::SerialisationContext &context) noexcept
-  {
-    auto &map = state.Style.GetCounterDirectives().Map;
-    if (map.empty())
-    {
-      Serialise(builder, context, state.Style, css::keywords::None {});
+      Serialise(builder, state.Style, css::keywords::None {});
       return;
     }
 
@@ -1414,9 +1338,9 @@ namespace krys::web::style
           builder.Append(u8' ');
         }
 
-        Serialise(builder, context, state.Style, css::CustomIdentifier {key});
+        Serialise(builder, state.Style, css::CustomIdentifier {key});
         builder.Append(u8' ');
-        Serialise(builder, context, state.Style, Integer<> {*number});
+        Serialise(builder, state.Style, css::computed::Integer<> {*number});
 
         listEmpty = false;
       }
@@ -1424,14 +1348,24 @@ namespace krys::web::style
 
     if (listEmpty)
     {
-      Serialise(builder, context, state.Style, css::keywords::None {});
+      Serialise(builder, state.Style, css::keywords::None {});
     }
   }
 
   template <GridTrackSizingDirection direction>
-  KRYS_NODISCARD Ref<css::Value> ExtractGridTemplateValue(ExtractorState &state) noexcept
+  KRYS_NODISCARD css::specified::GridTemplateList ExtractGridTemplateList(ExtractorState &state) noexcept
   {
-    auto addValuesForNamedGridLinesAtIndex = [](auto &list, auto &collector, auto i, auto renderEmpty)
+    auto toLineNames = [](const List<CSSOMString> &names)
+    {
+      css::specified::GridLineNames lineNames;
+      for (const auto &name : names)
+      {
+        lineNames.Names.Value.push_back(css::CustomIdentifier {CSSOMStringAtom {name}});
+      }
+      return lineNames;
+    };
+
+    auto addValuesForNamedGridLinesAtIndex = [&](auto &list, auto &collector, auto i, auto renderEmpty)
     {
       if (collector.IsEmpty() && !renderEmpty)
       {
@@ -1442,7 +1376,7 @@ namespace krys::web::style
       collector.CollectLineNamesForIndex(lineNames, static_cast<uint32>(i));
       if (!lineNames.empty() || renderEmpty)
       {
-        list.push_back(css::GridLineNamesValue::Create(lineNames));
+        list.Value.push_back(toLineNames(lineNames));
       }
     };
 
@@ -1467,10 +1401,19 @@ namespace krys::web::style
 
     if (trackListIsEmpty && !isSubgrid)
     {
-      return CreateCSSValue(state.Pool, state.Style, css::keywords::None {});
+      return css::keywords::None {};
     }
 
-    css::ValueListBuilder list;
+    auto createSubgrid = [&](css::specified::GridTrackList lines) -> css::specified::GridTemplateList
+    {
+      if (lines.empty())
+      {
+        return css::keywords::Subgrid {};
+      }
+      return css::specified::GridSubgrid {css::keywords::Subgrid {}, krys::move(lines)};
+    };
+
+    css::specified::GridTrackList list;
 
     // If the element is a grid container, the resolved value is the used value,
     // specifying track sizes in pixels and expanding the repeat() notation.
@@ -1480,14 +1423,12 @@ namespace krys::web::style
     {
       if (isSubgrid)
       {
-        list.push_back(CreateCSSValue(state.Pool, state.Style, css::keywords::Subgrid {}));
-
         OrderedNamedLinesCollectorInSubgridLayout collector(state, tracks, renderGrid->NumTracks(direction));
         for (int32 i = 0; i < collector.NamedGridLineCount(); i++)
         {
           addValuesForNamedGridLinesAtIndex(list, collector, i, true);
         }
-        return css::ValueList::CreateSpaceSeparated(krys::move(list));
+        return createSubgrid(krys::move(list));
       }
 
       OrderedNamedLinesCollectorInGridLayout collector(state, tracks,
@@ -1507,84 +1448,85 @@ namespace krys::web::style
         {
           addValuesForNamedGridLinesAtIndex(list, collector, i + offset, false);
         }
-        list.push_back(CreateCSSValue(state.Pool, state.Style, Length<> {computedTrackSizes[i]}));
+        list.Value.push_back(css::specified::GridTrackSize {css::specified::GridTrackBreadth {ConvertToCSS(
+          css::computed::LengthPercentage<css::NonNegative> {
+            css::computed::Length<css::NonNegative> {computedTrackSizes[i]}},
+          state.Style)}});
       }
       if (end + offset >= 0)
       {
         addValuesForNamedGridLinesAtIndex(list, collector, end + offset, false);
       }
-      return css::ValueList::CreateSpaceSeparated(krys::move(list));
+      return list;
     }
 
     // Otherwise, the resolved value is the computed value, preserving repeat().
     auto &computedTracks = tracks.Tracks;
 
-    auto repeatVisitor = [&](css::ValueListBuilder &list, const RepeatEntry &entry)
+    // Subgrids don't have track sizes specified, so empty line names sets need to be serialised, as they are
+    // meaningful placeholders.
+    auto includeNames = [&](const List<CSSOMString> &names)
     {
-      if (std::holds_alternative<List<CSSOMString>>(entry))
+      return isSubgrid || !names.empty();
+    };
+
+    auto toRepeat = [&](css::specified::GridRepeatCount count, const css::computed::RepeatTrackList &tracks)
+    {
+      css::SpaceSeparatedList<css::specified::GridRepeatItem> items;
+      for (const auto &entry : tracks)
       {
-        const auto &names = std::get<List<CSSOMString>>(entry);
-        if (names.empty() && !isSubgrid)
-        {
-          return;
-        }
-        list.push_back(css::GridLineNamesValue::Create(names));
+        krys::SwitchOn(
+          entry, [&](const css::computed::GridTrackSize &size)
+          { items.Value.push_back(ConvertToCSS(size, state.Style)); },
+          [&](const List<CSSOMString> &names)
+          {
+            if (includeNames(names))
+            {
+              items.Value.push_back(toLineNames(names));
+            }
+          });
       }
-      else
-      {
-        list.push_back(CreateCSSValue(state.Pool, state.Style, std::get<GridTrackSize>(entry)));
-      }
+      return css::specified::GridRepeatFunction {.Parameters = {krys::move(count), krys::move(items)}};
     };
 
     for (auto &entry : computedTracks)
     {
       krys::SwitchOn(
-        entry,
-        [&](const GridTrackSize &size) { list.push_back(CreateCSSValue(state.Pool, state.Style, size)); },
+        entry, [&](const css::computed::GridTrackSize &size)
+        { list.Value.push_back(ConvertToCSS(size, state.Style)); },
         [&](const List<CSSOMString> &names)
         {
-          // Subgrids don't have track sizes specified, so empty line names sets
-          // need to be serialised, as they are meaningful placeholders.
-          if (names.empty() && !isSubgrid)
+          if (includeNames(names))
           {
-            return;
+            list.Value.push_back(toLineNames(names));
           }
-          list.push_back(css::GridLineNamesValue::Create(names));
         },
-        [&](const GridTrackEntryRepeat &repeat)
+        [&](const css::computed::GridTrackEntryRepeat &repeat)
         {
-          css::ValueListBuilder repeatedValues;
-          for (auto &entry : repeat.Tracks)
-          {
-            repeatVisitor(repeatedValues, entry);
-          }
-          list.push_back(css::GridIntegerRepeatValue::Create(
-            css::PrimitiveValue::CreateInteger(repeat.Repeats), krys::move(repeatedValues)));
+          using Count = css::specified::Integer<css::Range {1, css::Range::Inf}, uint32>;
+          list.Value.push_back(toRepeat(Count {Count::Raw {repeat.Repeats}}, repeat.Tracks));
         },
-        [&](const GridTrackEntryAutoRepeat &repeat)
+        [&](const css::computed::GridTrackEntryAutoRepeat &repeat)
         {
-          css::ValueListBuilder repeatedValues;
-          for (auto &entry : repeat.Tracks)
-          {
-            repeatVisitor(repeatedValues, entry);
-          }
-          list.push_back(css::GridAutoRepeatValue::Create(
-            repeat.Type == AutoRepeatType::Fill ? css::ValueId::AutoFill : css::ValueId::AutoFit,
-            krys::move(repeatedValues)));
+          auto count = repeat.Type == AutoRepeatType::Fill
+                         ? css::specified::GridRepeatCount {css::keywords::AutoFill {}}
+                         : css::specified::GridRepeatCount {css::keywords::AutoFit {}};
+          list.Value.push_back(toRepeat(krys::move(count), repeat.Tracks));
         },
-        [&](const GridTrackEntrySubgrid &)
-        { list.push_back(CreateCSSValue(state.Pool, state.Style, css::keywords::Subgrid {})); });
+        [](const css::computed::GridTrackEntrySubgrid &) {});
     }
 
-    return css::ValueList::CreateSpaceSeparated(krys::move(list));
+    if (isSubgrid)
+    {
+      return createSubgrid(krys::move(list));
+    }
+    return list;
   }
 
   template <GridTrackSizingDirection direction>
-  void ExtractGridTemplateSerialisation(ExtractorState &state, StringBuilder &builder,
-                                        const css::SerialisationContext &context) noexcept
+  void ExtractGridTemplateSerialisation(ExtractorState &state, StringBuilder &builder) noexcept
   {
-    // FIXME: Do this more efficiently without creating and destroying a css::Value object.
-    builder.Append(ExtractGridTemplateValue<direction>(state)->CssText(context));
+    css::Serialise(builder, ExtractGridTemplateList<direction>(state));
   }
 
   // MARK: Shorthand Utilities
@@ -1606,100 +1548,87 @@ namespace krys::web::style
     }
   }
 
-  KRYS_NODISCARD inline bool CompareCSSValuePtr(const RefPtr<css::Value> &a,
-                                                const RefPtr<css::Value> &b) noexcept
+  /// @brief Appends each value to `builder`, separating the ones it appends with spaces.
+  class SpaceSeparatedAppender
   {
-    if (a && b)
-    {
-      return a->Equals(*b);
-    }
-    return !a && !b;
-  }
+  private:
+    ExtractorState &_state;
+    StringBuilder &_builder;
+    size_t _start;
 
-  KRYS_NODISCARD inline Ref<css::Value>
-    ExtractSingleShorthand(ExtractorState &state, const css::PropertyShorthand &shorthand) noexcept
+  public:
+    SpaceSeparatedAppender(ExtractorState &state, StringBuilder &builder) noexcept
+        : _state(state), _builder(builder), _start(builder.Length())
+    {
+    }
+
+    KRYS_NODISCARD bool IsEmpty() const noexcept
+    {
+      return _builder.Length() == _start;
+    }
+
+    void AppendSeparator() noexcept
+    {
+      if (!IsEmpty())
+      {
+        _builder.Append(u8' ');
+      }
+    }
+
+    void AppendText(CSSOMStringView text) noexcept
+    {
+      AppendSeparator();
+      _builder.Append(text);
+    }
+
+    template <typename T>
+    void Append(const T &value) noexcept
+    {
+      AppendSeparator();
+      Serialise(_builder, _state.Style, value);
+    }
+  };
+
+  /// @brief The text of the computed value of @p property.
+  KRYS_NODISCARD inline CSSOMString ExtractText(ExtractorState &state, css::PropertyId property) noexcept
   {
-    krys_debug_assert(shorthand.Size() == 1);
-    return Ref<css::Value>(ExtractorGenerated::ExtractValue(state, *shorthand.begin()));
+    StringBuilder builder;
+    ExtractorGenerated::ExtractValueSerialisation(state, builder, property);
+    return krys::move(builder).ToString();
   }
 
   inline void ExtractSingleShorthandSerialisation(ExtractorState &state, StringBuilder &builder,
-                                                  const css::SerialisationContext &context,
                                                   const css::PropertyShorthand &shorthand) noexcept
   {
     krys_debug_assert(shorthand.Size() == 1);
-    ExtractorGenerated::ExtractValueSerialisation(state, builder, context, *shorthand.begin());
-  }
-
-  KRYS_NODISCARD inline Ref<css::ValueList>
-    ExtractStandardSpaceSeparatedShorthand(ExtractorState &state,
-                                           const css::PropertyShorthand &shorthand) noexcept
-  {
-    css::ValueListBuilder list;
-    for (auto longhand : shorthand)
-    {
-      list.push_back(Ref<css::Value>(ExtractorGenerated::ExtractValue(state, longhand)));
-    }
-    return css::ValueList::CreateSpaceSeparated(krys::move(list));
+    ExtractorGenerated::ExtractValueSerialisation(state, builder, *shorthand.begin());
   }
 
   inline void
     ExtractStandardSpaceSeparatedShorthandSerialisation(ExtractorState &state, StringBuilder &builder,
-                                                        const css::SerialisationContext &context,
                                                         const css::PropertyShorthand &shorthand) noexcept
   {
     AppendInterleaved(
       builder, shorthand, [&](auto &builder, const auto &longhand)
-      { ExtractorGenerated::ExtractValueSerialisation(state, builder, context, longhand); }, u8" ");
-  }
-
-  KRYS_NODISCARD inline Ref<css::Value>
-    ExtractStandardSlashSeparatedShorthand(ExtractorState &state,
-                                           const css::PropertyShorthand &shorthand) noexcept
-  {
-    css::ValueListBuilder builder;
-    for (auto longhand : shorthand)
-    {
-      builder.push_back(Ref<css::Value>(ExtractorGenerated::ExtractValue(state, longhand)));
-    }
-    return css::ValueList::CreateSlashSeparated(krys::move(builder));
+      { ExtractorGenerated::ExtractValueSerialisation(state, builder, longhand); }, u8" ");
   }
 
   inline void
     ExtractStandardSlashSeparatedShorthandSerialisation(ExtractorState &state, StringBuilder &builder,
-                                                        const css::SerialisationContext &context,
                                                         const css::PropertyShorthand &shorthand) noexcept
   {
     AppendInterleaved(
       builder, shorthand, [&](auto &builder, const auto &longhand)
-      { ExtractorGenerated::ExtractValueSerialisation(state, builder, context, longhand); }, u8" / ");
-  }
-
-  KRYS_NODISCARD inline RefPtr<css::Value>
-    ExtractCoalescingPairShorthand(ExtractorState &state, const css::PropertyShorthand &shorthand) noexcept
-  {
-    // Assume the properties are in the usual order start, end.
-    auto longhands = shorthand.Properties();
-    auto startValue = ExtractorGenerated::ExtractValue(state, longhands[0]);
-    auto endValue = ExtractorGenerated::ExtractValue(state, longhands[1]);
-
-    // All 2 properties must be specified.
-    if (!startValue || !endValue)
-    {
-      return nullptr;
-    }
-
-    return css::ValuePair::Create(krys::move(startValue), krys::move(endValue));
+      { ExtractorGenerated::ExtractValueSerialisation(state, builder, longhand); }, u8" / ");
   }
 
   inline void ExtractCoalescingPairShorthandSerialisation(ExtractorState &state, StringBuilder &builder,
-                                                          const css::SerialisationContext &context,
                                                           const css::PropertyShorthand &shorthand) noexcept
   {
     auto longhands = shorthand.Properties();
 
     auto offsetBeforeFirst = builder.Length();
-    ExtractorGenerated::ExtractValueSerialisation(state, builder, context, longhands[0]);
+    ExtractorGenerated::ExtractValueSerialisation(state, builder, longhands[0]);
     auto offsetAfterFirst = builder.Length();
 
     if (offsetBeforeFirst == offsetAfterFirst)
@@ -1710,7 +1639,7 @@ namespace krys::web::style
     builder.Append(u8' ');
 
     auto offsetBeforeSecond = builder.Length();
-    ExtractorGenerated::ExtractValueSerialisation(state, builder, context, longhands[1]);
+    ExtractorGenerated::ExtractValueSerialisation(state, builder, longhands[1]);
     auto offsetAfterSecond = builder.Length();
 
     if (offsetBeforeSecond == offsetAfterSecond)
@@ -1731,45 +1660,7 @@ namespace krys::web::style
     }
   }
 
-  KRYS_NODISCARD inline RefPtr<css::Value>
-    ExtractCoalescingQuadShorthand(ExtractorState &state, const css::PropertyShorthand &shorthand) noexcept
-  {
-    // Assume the properties are in the usual order top, right, bottom, left.
-    auto longhands = shorthand.Properties();
-    auto topValue = ExtractorGenerated::ExtractValue(state, longhands[0]);
-    auto rightValue = ExtractorGenerated::ExtractValue(state, longhands[1]);
-    auto bottomValue = ExtractorGenerated::ExtractValue(state, longhands[2]);
-    auto leftValue = ExtractorGenerated::ExtractValue(state, longhands[3]);
-
-    // All 4 properties must be specified.
-    if (!topValue || !rightValue || !bottomValue || !leftValue)
-    {
-      return nullptr;
-    }
-
-    bool showLeft = !CompareCSSValuePtr(rightValue, leftValue);
-    bool showBottom = !CompareCSSValuePtr(topValue, bottomValue) || showLeft;
-    bool showRight = !CompareCSSValuePtr(topValue, rightValue) || showBottom;
-
-    css::ValueListBuilder list;
-    list.push_back(krys::move(topValue));
-    if (showRight)
-    {
-      list.push_back(krys::move(rightValue));
-    }
-    if (showBottom)
-    {
-      list.push_back(krys::move(bottomValue));
-    }
-    if (showLeft)
-    {
-      list.push_back(krys::move(leftValue));
-    }
-    return css::ValueList::CreateSpaceSeparated(krys::move(list));
-  }
-
   inline void ExtractCoalescingQuadShorthandSerialisation(ExtractorState &state, StringBuilder &builder,
-                                                          const css::SerialisationContext &context,
                                                           const css::PropertyShorthand &shorthand) noexcept
   {
     auto longhands = shorthand.Properties();
@@ -1777,7 +1668,7 @@ namespace krys::web::style
     // All 4 properties must be specified.
 
     auto offsetBeforeTop = builder.Length();
-    ExtractorGenerated::ExtractValueSerialisation(state, builder, context, longhands[0]);
+    ExtractorGenerated::ExtractValueSerialisation(state, builder, longhands[0]);
     auto offsetAfterTop = builder.Length();
     if (offsetBeforeTop == offsetAfterTop)
     {
@@ -1787,7 +1678,7 @@ namespace krys::web::style
     builder.Append(u8' ');
 
     auto offsetBeforeRight = builder.Length();
-    ExtractorGenerated::ExtractValueSerialisation(state, builder, context, longhands[1]);
+    ExtractorGenerated::ExtractValueSerialisation(state, builder, longhands[1]);
     auto offsetAfterRight = builder.Length();
     if (offsetBeforeRight == offsetAfterRight)
     {
@@ -1798,7 +1689,7 @@ namespace krys::web::style
     builder.Append(u8' ');
 
     auto offsetBeforeBottom = builder.Length();
-    ExtractorGenerated::ExtractValueSerialisation(state, builder, context, longhands[2]);
+    ExtractorGenerated::ExtractValueSerialisation(state, builder, longhands[2]);
     auto offsetAfterBottom = builder.Length();
     if (offsetBeforeBottom == offsetAfterBottom)
     {
@@ -1809,7 +1700,7 @@ namespace krys::web::style
     builder.Append(u8' ');
 
     auto offsetBeforeLeft = builder.Length();
-    ExtractorGenerated::ExtractValueSerialisation(state, builder, context, longhands[3]);
+    ExtractorGenerated::ExtractValueSerialisation(state, builder, longhands[3]);
     auto offsetAfterLeft = builder.Length();
     if (offsetBeforeLeft == offsetAfterLeft)
     {
@@ -1847,429 +1738,33 @@ namespace krys::web::style
     builder.Shrink(offsetAfterTop);
   }
 
-  KRYS_NODISCARD inline RefPtr<css::Value>
-    ExtractBorderShorthand(ExtractorState &state, Span<const css::PropertyId> sections) noexcept
-  {
-    auto value = ExtractorGenerated::ExtractValue(state, sections[0]);
-    for (auto &section : sections.subspan(1))
-    {
-      if (!CompareCSSValuePtr(value, ExtractorGenerated::ExtractValue(state, section)))
-      {
-        return nullptr;
-      }
-    }
-    return value;
-  }
-
   inline void ExtractBorderShorthandSerialisation(ExtractorState &state, StringBuilder &builder,
-                                                  const css::SerialisationContext &context,
                                                   Span<const css::PropertyId> sections) noexcept
   {
-    // FIXME: Do this more efficiently without creating and destroying a css::Value object.
-    if (auto value = ExtractBorderShorthand(state, sections))
+    // Only sides that are the same have a common value.
+    auto text = ExtractText(state, sections[0]);
+    for (auto section : sections.subspan(1))
     {
-      builder.Append(value->CssText(context));
-    }
-  }
-
-  KRYS_NODISCARD inline Ref<css::Value> ExtractBorderRadiusShorthand(ExtractorState &state) noexcept
-  {
-    auto itemsEqual = [](const css::ValueListBuilder &a, const css::ValueListBuilder &b) -> bool
-    {
-      auto size = a.size();
-      if (size != b.size())
+      if (ExtractText(state, section) != text)
       {
-        return false;
+        return;
       }
-      for (size_t i = 0; i < size; ++i)
-      {
-        if (!a[i]->Equals(*b[i]))
-        {
-          return false;
-        }
-      }
-      return true;
-    };
-
-    auto extractBorderRadiusCornerValues = [&](auto &state, const auto &radius)
-    {
-      auto x = CreateCSSValue(state.Pool, state.Style, radius.Width());
-      auto y =
-        radius.Width() == radius.Height() ? x : CreateCSSValue(state.Pool, state.Style, radius.Height());
-      return Pair<Ref<css::Value>, Ref<css::Value>> {krys::move(x), krys::move(y)};
-    };
-
-    bool showHorizontalBottomLeft =
-      state.Style.BorderTopRightRadius().Width() != state.Style.BorderBottomLeftRadius().Width();
-    bool showHorizontalBottomRight =
-      showHorizontalBottomLeft
-      || (state.Style.BorderBottomRightRadius().Width() != state.Style.BorderTopLeftRadius().Width());
-    bool showHorizontalTopRight =
-      showHorizontalBottomRight
-      || (state.Style.BorderTopRightRadius().Width() != state.Style.BorderTopLeftRadius().Width());
-
-    bool showVerticalBottomLeft =
-      state.Style.BorderTopRightRadius().Height() != state.Style.BorderBottomLeftRadius().Height();
-    bool showVerticalBottomRight =
-      showVerticalBottomLeft
-      || (state.Style.BorderBottomRightRadius().Height() != state.Style.BorderTopLeftRadius().Height());
-    bool showVerticalTopRight =
-      showVerticalBottomRight
-      || (state.Style.BorderTopRightRadius().Height() != state.Style.BorderTopLeftRadius().Height());
-
-    auto [topLeftRadiusX, topLeftRadiusY] =
-      extractBorderRadiusCornerValues(state, state.Style.BorderTopLeftRadius());
-    auto [topRightRadiusX, topRightRadiusY] =
-      extractBorderRadiusCornerValues(state, state.Style.BorderTopRightRadius());
-    auto [bottomRightRadiusX, bottomRightRadiusY] =
-      extractBorderRadiusCornerValues(state, state.Style.BorderBottomRightRadius());
-    auto [bottomLeftRadiusX, bottomLeftRadiusY] =
-      extractBorderRadiusCornerValues(state, state.Style.BorderBottomLeftRadius());
-
-    css::ValueListBuilder horizontalRadii;
-    horizontalRadii.push_back(krys::move(topLeftRadiusX));
-    if (showHorizontalTopRight)
-    {
-      horizontalRadii.push_back(krys::move(topRightRadiusX));
     }
-    if (showHorizontalBottomRight)
-    {
-      horizontalRadii.push_back(krys::move(bottomRightRadiusX));
-    }
-    if (showHorizontalBottomLeft)
-    {
-      horizontalRadii.push_back(krys::move(bottomLeftRadiusX));
-    }
-
-    css::ValueListBuilder verticalRadii;
-    verticalRadii.push_back(krys::move(topLeftRadiusY));
-    if (showVerticalTopRight)
-    {
-      verticalRadii.push_back(krys::move(topRightRadiusY));
-    }
-    if (showVerticalBottomRight)
-    {
-      verticalRadii.push_back(krys::move(bottomRightRadiusY));
-    }
-    if (showVerticalBottomLeft)
-    {
-      verticalRadii.push_back(krys::move(bottomLeftRadiusY));
-    }
-
-    if (itemsEqual(horizontalRadii, verticalRadii))
-    {
-      return css::ValueList::CreateSlashSeparated(
-        {css::ValueList::CreateSpaceSeparated(krys::move(horizontalRadii))});
-    }
-    return css::ValueList::CreateSlashSeparated(
-      css::ValueList::CreateSpaceSeparated(krys::move(horizontalRadii)),
-      css::ValueList::CreateSpaceSeparated(krys::move(verticalRadii)));
+    builder.Append(text);
   }
 
-  template <css::PropertyId property>
-  KRYS_NODISCARD Ref<css::Value> ExtractFillLayerPropertyShorthand(
-    ExtractorState &state, const css::PropertyShorthand &propertiesBeforeSlashSeparator,
-    const css::PropertyShorthand &propertiesAfterSlashSeparator, css::PropertyId lastLayerProperty) noexcept
+  /// @brief Appends the value each of @p properties has in @p layer.
+  template <css::PropertyId... properties, typename TLayer>
+  void AppendLayerProperties(SpaceSeparatedAppender &values, const TLayer &layer) noexcept
   {
-    static_assert(property == css::PropertyId::Background || property == css::PropertyId::Mask);
-
-    auto computeRenderStyle = [&]() -> const RenderStyle *
-    {
-      // FIXME: Animations. Read the renderer's animated style when it's composited and the property is
-      // accelerated.
-      return state.Element->ComputedStyle(state.PseudoElementIdentifier);
-    };
-
-    auto layerCount = [&]() -> size_t
-    {
-      // FIXME: Why does this not use state.Style?
-
-      const auto *style = computeRenderStyle();
-      if (!style)
-      {
-        return 0;
-      }
-
-      const auto &layers = [&]() -> const auto &
-      {
-        if constexpr (property == css::PropertyId::Mask)
-        {
-          return style->MaskLayers();
-        }
-        else
-        {
-          return style->BackgroundLayers();
-        }
-      }();
-
-      if constexpr (property == css::PropertyId::Mask)
-      {
-        if (layers.UsedLength() == 1 && !layers.UsedFirst().HasImage())
-        {
-          return 0;
-        }
-      }
-
-      return layers.UsedLength();
-    }();
-    if (!layerCount)
-    {
-      krys_debug_assert(property == css::PropertyId::Mask);
-      return CreateCSSValue(state.Pool, state.Style, css::keywords::None {});
-    }
-
-    auto lastValue = lastLayerProperty != css::PropertyId::Invalid
-                       ? ExtractorGenerated::ExtractValue(state, lastLayerProperty)
-                       : nullptr;
-    auto before = ExtractStandardSpaceSeparatedShorthand(state, propertiesBeforeSlashSeparator);
-    auto after = ExtractStandardSpaceSeparatedShorthand(state, propertiesAfterSlashSeparator);
-
-    // The computed properties are returned as lists of properties, with a list of layers in each.
-    // We want to swap that around to have a list of layers, with a list of properties in each.
-
-    auto layerItem = [&](const css::Value &value, size_t i) -> Ref<css::Value>
-    {
-      const auto &item = layerCount == 1 ? value : Downcast<css::ValueList>(value)[static_cast<uint32>(i)];
-      return ShareRef(const_cast<css::Value &>(item));
-    };
-
-    css::ValueListBuilder layers;
-    for (size_t i = 0; i < layerCount; i++)
-    {
-      css::ValueListBuilder beforeList;
-      if (i == layerCount - 1 && lastValue)
-      {
-        beforeList.push_back(Ref<css::Value>(lastValue));
-      }
-      for (size_t j = 0; j < propertiesBeforeSlashSeparator.Size(); j++)
-      {
-        beforeList.push_back(layerItem((*before)[static_cast<uint32>(j)], i));
-      }
-      css::ValueListBuilder afterList;
-      for (size_t j = 0; j < propertiesAfterSlashSeparator.Size(); j++)
-      {
-        afterList.push_back(layerItem((*after)[static_cast<uint32>(j)], i));
-      }
-      auto list =
-        css::ValueList::CreateSlashSeparated(css::ValueList::CreateSpaceSeparated(krys::move(beforeList)),
-                                             css::ValueList::CreateSpaceSeparated(krys::move(afterList)));
-      if (layerCount == 1)
-      {
-        return list;
-      }
-      layers.push_back(krys::move(list));
-    }
-    return css::ValueList::CreateCommaSeparated(krys::move(layers));
+    (values.Append(CoordinatedValueListPropertyConstAccessor<properties> {layer}.Get()), ...);
   }
 
-  template <css::PropertyId property>
-  void ExtractFillLayerPropertyShorthandSerialisation(
-    ExtractorState &state, StringBuilder &builder, const css::SerialisationContext &context,
-    const css::PropertyShorthand &propertiesBeforeSlashSeparator,
-    const css::PropertyShorthand &propertiesAfterSlashSeparator, css::PropertyId lastLayerProperty) noexcept
-  {
-    // FIXME: Do this more efficiently without creating and destroying a css::Value object.
-    builder.Append(ExtractFillLayerPropertyShorthand<property>(
-                     state, propertiesBeforeSlashSeparator, propertiesAfterSlashSeparator, lastLayerProperty)
-                     ->CssText(context));
-  }
-
-  // MARK: - Custom Extractors
-
-#define KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(name)                                                           \
-  inline Ref<css::Value> ExtractorCustom::Extract##name(ExtractorState &state) noexcept                      \
-  {                                                                                                          \
-    return ExtractCSSValue<css::PropertyId::name>(state);                                                    \
-  }                                                                                                          \
-                                                                                                             \
-  inline void ExtractorCustom::Extract##name##Serialisation(                                                 \
-    ExtractorState &state, StringBuilder &builder, const css::SerialisationContext &context) noexcept        \
-  {                                                                                                          \
-    ExtractSerialisation<css::PropertyId::name>(state, builder, context);                                    \
-  }
-
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Direction)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(WritingMode)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Float)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Content)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(LetterSpacing)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(WordSpacing)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(LineHeight)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(FontFamily)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(FontSize)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Top)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Right)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Bottom)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Left)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(MarginTop)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(MarginRight)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(MarginBottom)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(MarginLeft)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(PaddingTop)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(PaddingRight)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(PaddingBottom)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(PaddingLeft)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Height)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Width)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(MaxHeight)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(MaxWidth)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(MinHeight)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(MinWidth)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(GridAutoFlow)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Translate)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Scale)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Rotate)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Widows)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Orphans)
-
-#undef KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED
-
-  inline Ref<css::Value> ExtractorCustom::ExtractCounterIncrement(ExtractorState &state) noexcept
-  {
-    return ExtractCounterValue<css::PropertyId::CounterIncrement>(state);
-  }
-
-  inline void
-    ExtractorCustom::ExtractCounterIncrementSerialisation(ExtractorState &state, StringBuilder &builder,
-                                                          const css::SerialisationContext &context) noexcept
-  {
-    ExtractCounterSerialisation<css::PropertyId::CounterIncrement>(state, builder, context);
-  }
-
-  inline Ref<css::Value> ExtractorCustom::ExtractCounterReset(ExtractorState &state) noexcept
-  {
-    return ExtractCounterValue<css::PropertyId::CounterReset>(state);
-  }
-
-  inline void
-    ExtractorCustom::ExtractCounterResetSerialisation(ExtractorState &state, StringBuilder &builder,
-                                                      const css::SerialisationContext &context) noexcept
-  {
-    ExtractCounterSerialisation<css::PropertyId::CounterReset>(state, builder, context);
-  }
-
-  inline Ref<css::Value> ExtractorCustom::ExtractCounterSet(ExtractorState &state) noexcept
-  {
-    return ExtractCounterValue<css::PropertyId::CounterSet>(state);
-  }
-
-  inline void
-    ExtractorCustom::ExtractCounterSetSerialisation(ExtractorState &state, StringBuilder &builder,
-                                                    const css::SerialisationContext &context) noexcept
-  {
-    ExtractCounterSerialisation<css::PropertyId::CounterSet>(state, builder, context);
-  }
-
-  inline RefPtr<css::Value> ExtractorCustom::ExtractBorderImageWidth(ExtractorState &state) noexcept
-  {
-    auto &borderImageWidth = state.Style.BorderImageWidth();
-    if (borderImageWidth.OverridesBorderWidths())
-    {
-      return nullptr;
-    }
-    return CreateCSSValue(state.Pool, state.Style, borderImageWidth);
-  }
-
-  inline void
-    ExtractorCustom::ExtractBorderImageWidthSerialisation(ExtractorState &state, StringBuilder &builder,
-                                                          const css::SerialisationContext &context) noexcept
-  {
-    auto &borderImageWidth = state.Style.BorderImageWidth();
-    if (borderImageWidth.OverridesBorderWidths())
-    {
-      return;
-    }
-    Serialise(builder, context, state.Style, borderImageWidth);
-  }
-
-  inline Ref<css::Value> ExtractorCustom::ExtractTransform(ExtractorState &state) noexcept
-  {
-    if (!state.Style.HasTransform())
-    {
-      return CreateCSSValue(state.Pool, state.Style, css::keywords::None {});
-    }
-
-    if (state.Renderer)
-    {
-      return css::TransformListValue::Create(CreateCSSValue(
-        state.Pool, state.Style,
-        TransformResolver::ComputeTransform(
-          state.Style,
-          TransformOperationData(state.Renderer->TransformReferenceBoxRect(state.Style), state.Renderer),
-          {})));
-    }
-
-    // https://w3c.github.io/csswg-drafts/css-transforms-1/#serialization-of-the-computed-value
-    // If we don't have a renderer, then the value should be "none" if we're asking for the
-    // resolved value (such as when calling getComputedStyle()).
-    if (state.ValueType == ExtractorState::PropertyValueType::Resolved)
-    {
-      return CreateCSSValue(state.Pool, state.Style, css::keywords::None {});
-    }
-
-    return CreateCSSValue(state.Pool, state.Style, state.Style.Transform());
-  }
-
-  inline void
-    ExtractorCustom::ExtractTransformSerialisation(ExtractorState &state, StringBuilder &builder,
-                                                   const css::SerialisationContext &context) noexcept
-  {
-    if (!state.Style.HasTransform())
-    {
-      Serialise(builder, context, state.Style, css::keywords::None {});
-      return;
-    }
-
-    if (state.Renderer)
-    {
-      Serialise(
-        builder, context, state.Style,
-        TransformResolver::ComputeTransform(
-          state.Style,
-          TransformOperationData(state.Renderer->TransformReferenceBoxRect(state.Style), state.Renderer),
-          {}));
-      return;
-    }
-
-    // https://w3c.github.io/csswg-drafts/css-transforms-1/#serialization-of-the-computed-value
-    // If we don't have a renderer, then the value should be "none" if we're asking for the
-    // resolved value (such as when calling getComputedStyle()).
-    if (state.ValueType == ExtractorState::PropertyValueType::Resolved)
-    {
-      Serialise(builder, context, state.Style, css::keywords::None {});
-      return;
-    }
-
-    Serialise(builder, context, state.Style, state.Style.Transform());
-  }
-
-  inline Ref<css::Value> ExtractorCustom::ExtractGridTemplateColumns(ExtractorState &state) noexcept
-  {
-    return ExtractGridTemplateValue<GridTrackSizingDirection::Columns>(state);
-  }
-
-  inline void ExtractorCustom::ExtractGridTemplateColumnsSerialisation(
-    ExtractorState &state, StringBuilder &builder, const css::SerialisationContext &context) noexcept
-  {
-    ExtractGridTemplateSerialisation<GridTrackSizingDirection::Columns>(state, builder, context);
-  }
-
-  inline Ref<css::Value> ExtractorCustom::ExtractGridTemplateRows(ExtractorState &state) noexcept
-  {
-    return ExtractGridTemplateValue<GridTrackSizingDirection::Rows>(state);
-  }
-
-  inline void
-    ExtractorCustom::ExtractGridTemplateRowsSerialisation(ExtractorState &state, StringBuilder &builder,
-                                                          const css::SerialisationContext &context) noexcept
-  {
-    ExtractGridTemplateSerialisation<GridTrackSizingDirection::Rows>(state, builder, context);
-  }
-
-  KRYS_NODISCARD inline Ref<css::Value>
-    ConvertSingleAnimationDuration(ExtractorState &state, const SingleAnimationDuration &duration,
-                                   const Maybe<Animation> &animation,
-                                   const Animations &animationList) noexcept
+  /// @brief @p duration, with `auto` as zero where it behaves as that.
+  KRYS_NODISCARD inline css::computed::SingleAnimationDuration
+    ResolvedAnimationDuration(const css::computed::SingleAnimationDuration &duration,
+                              const Maybe<css::computed::Animation> &animation,
+                              const css::computed::Animations &animationList) noexcept
   {
     auto animationListHasMultipleExplicitTimelines = [&]
     {
@@ -2308,61 +1803,23 @@ namespace krys::web::style
     if (duration.IsAuto()
         && (animationListHasMultipleExplicitTimelines() || animationHasExplicitNonAutoTimeline()))
     {
-      return CreateCSSValue(state.Pool, state.Style, css::keywords::Auto {});
+      return css::keywords::Auto {};
     }
-    return CreateCSSValue(state.Pool, state.Style,
-                          duration.TryTime().value_or(SingleAnimationDuration::Time {0}));
+    return duration.TryTime().value_or(css::computed::SingleAnimationDuration::Time {0});
   }
 
-  inline Ref<css::Value> ExtractorCustom::ExtractAnimationDuration(ExtractorState &state) noexcept
+  inline void AppendSingleAnimation(ExtractorState &state, StringBuilder &builder,
+                                    const css::computed::Animation &animation,
+                                    const css::computed::Animations &animations) noexcept
   {
-    auto mapper = [](auto &state, const auto &value, const Maybe<Animation> &animation,
-                     const auto &animations) -> Ref<css::Value>
-    {
-      return ConvertSingleAnimationDuration(state, value, animation, animations);
-    };
-    return ExtractCoordinatedValueListValue<css::PropertyId::AnimationDuration>(
-      state, state.Style.Animations(), mapper);
-  }
-
-  inline void
-    ExtractorCustom::ExtractAnimationDurationSerialisation(ExtractorState &state, StringBuilder &builder,
-                                                           const css::SerialisationContext &context) noexcept
-  {
-    auto mapper = [&](auto &state, auto &builder, const auto &context, const auto &value,
-                      const Maybe<Animation> &animation, const auto &animations)
-    {
-      // FIXME: Do this more efficiently without creating and destroying a css::Value object.
-      builder.Append(ConvertSingleAnimationDuration(state, value, animation, animations)->CssText(context));
-    };
-    ExtractCoordinatedValueListSerialisation<css::PropertyId::AnimationDuration>(
-      state, builder, context, state.Style.Animations(), mapper);
-  }
-
-  inline Ref<css::Value> ExtractorCustom::ExtractColor(ExtractorState &state) noexcept
-  {
-    return ExtractCSSValue<css::PropertyId::Color>(state);
-  }
-
-  inline void ExtractorCustom::ExtractColorSerialisation(ExtractorState &state, StringBuilder &builder,
-                                                         const css::SerialisationContext &context) noexcept
-  {
-    ExtractSerialisation<css::PropertyId::Color>(state, builder, context);
-  }
-
-  // MARK: - Shorthands
-
-  KRYS_NODISCARD inline Ref<css::Value> ConvertSingleAnimation(ExtractorState &state,
-                                                               const Animation &animation,
-                                                               const Animations &animations) noexcept
-  {
-    static const EasingFunction initialTimingFunction(Animation::InitialTimingFunction());
+    static const css::computed::EasingFunction initialTimingFunction(
+      css::computed::Animation::InitialTimingFunction());
 
     // If we have an animation-delay but no animation-duration set, we must serialise
     // the animation-duration because they're both <time> values and animation-delay
     // comes first.
-    auto showsDelay = animation.GetDelay() != Animation::InitialDelay();
-    auto showsDuration = showsDelay || animation.GetDuration() != Animation::InitialDuration();
+    auto showsDelay = animation.GetDelay() != css::computed::Animation::InitialDelay();
+    auto showsDuration = showsDelay || animation.GetDuration() != css::computed::Animation::InitialDuration();
 
     auto name = [&]() -> CSSOMStringView
     {
@@ -2385,7 +1842,7 @@ namespace krys::web::style
 
     auto showsIterationCount = [&]
     {
-      if (animation.GetIterationCount() != Animation::InitialIterationCount())
+      if (animation.GetIterationCount() != css::computed::Animation::InitialIterationCount())
       {
         return true;
       }
@@ -2394,7 +1851,7 @@ namespace krys::web::style
 
     auto showsDirection = [&]
     {
-      if (animation.GetDirection() != Animation::InitialDirection())
+      if (animation.GetDirection() != css::computed::Animation::InitialDirection())
       {
         return true;
       }
@@ -2404,7 +1861,7 @@ namespace krys::web::style
 
     auto showsFillMode = [&]
     {
-      if (animation.GetFillMode() != Animation::InitialFillMode())
+      if (animation.GetFillMode() != css::computed::Animation::InitialFillMode())
       {
         return true;
       }
@@ -2413,91 +1870,240 @@ namespace krys::web::style
 
     auto showsPlaysState = [&]
     {
-      if (animation.GetPlayState() != Animation::InitialPlayState())
+      if (animation.GetPlayState() != css::computed::Animation::InitialPlayState())
       {
         return true;
       }
       return name == u8"running" || name == u8"paused";
     };
 
-    css::ValueListBuilder list;
+    SpaceSeparatedAppender list {state, builder};
     if (showsDuration)
     {
-      list.push_back(ConvertSingleAnimationDuration(state, animation.GetDuration(), animation, animations));
+      list.Append(ResolvedAnimationDuration(animation.GetDuration(), animation, animations));
     }
     if (showsTimingFunction())
     {
-      list.push_back(CreateCSSValue(state.Pool, state.Style, animation.GetTimingFunction()));
+      list.Append(animation.GetTimingFunction());
     }
     if (showsDelay)
     {
-      list.push_back(CreateCSSValue(state.Pool, state.Style, animation.GetDelay()));
+      list.Append(animation.GetDelay());
     }
     if (showsIterationCount())
     {
-      list.push_back(CreateCSSValue(state.Pool, state.Style, animation.GetIterationCount()));
+      list.Append(animation.GetIterationCount());
     }
     if (showsDirection())
     {
-      list.push_back(CreateCSSValue(state.Pool, state.Style, animation.GetDirection()));
+      list.Append(animation.GetDirection());
     }
     if (showsFillMode())
     {
-      list.push_back(CreateCSSValue(state.Pool, state.Style, animation.GetFillMode()));
+      list.Append(animation.GetFillMode());
     }
     if (showsPlaysState())
     {
-      list.push_back(CreateCSSValue(state.Pool, state.Style, animation.GetPlayState()));
+      list.Append(animation.GetPlayState());
     }
-    if (animation.GetName() != Animation::InitialName())
+    if (animation.GetName() != css::computed::Animation::InitialName())
     {
-      list.push_back(CreateCSSValue(state.Pool, state.Style, animation.GetName()));
+      list.Append(animation.GetName());
     }
-    if (animation.GetTimeline() != Animation::InitialTimeline())
+    if (animation.GetTimeline() != css::computed::Animation::InitialTimeline())
     {
-      list.push_back(CreateCSSValue(state.Pool, state.Style, animation.GetTimeline()));
+      list.Append(animation.GetTimeline());
     }
-    if (animation.GetCompositeOperation() != Animation::InitialCompositeOperation())
+    if (animation.GetCompositeOperation() != css::computed::Animation::InitialCompositeOperation())
     {
-      list.push_back(CreateCSSValue(state.Pool, state.Style, animation.GetCompositeOperation()));
+      list.Append(animation.GetCompositeOperation());
     }
-    if (list.empty())
+    if (list.IsEmpty())
     {
-      return CreateCSSValue(state.Pool, state.Style, css::keywords::None {});
+      list.Append(css::keywords::None {});
     }
-    return css::ValueList::CreateSpaceSeparated(krys::move(list));
   }
 
-  inline RefPtr<css::Value> ExtractorCustom::ExtractAnimationShorthand(ExtractorState &state) noexcept
+  inline void AppendSingleTransition(ExtractorState &state, StringBuilder &builder,
+                                     const css::computed::Transition &transition) noexcept
+  {
+    static const css::computed::EasingFunction initialTimingFunction(
+      css::computed::Transition::InitialTimingFunction());
+
+    // If we have a transition-delay but no transition-duration set, we must serialise
+    // the transition-duration because they're both <time> values and transition-delay
+    // comes first.
+    auto showsDelay = transition.GetDelay() != css::computed::Transition::InitialDelay();
+    auto showsDuration =
+      showsDelay || transition.GetDuration() != css::computed::Transition::InitialDuration();
+
+    SpaceSeparatedAppender list {state, builder};
+    if (transition.GetProperty() != css::computed::Transition::InitialProperty())
+    {
+      list.Append(transition.GetProperty());
+    }
+    if (showsDuration)
+    {
+      list.Append(transition.GetDuration());
+    }
+    if (transition.GetTimingFunction() != initialTimingFunction)
+    {
+      list.Append(transition.GetTimingFunction());
+    }
+    if (showsDelay)
+    {
+      list.Append(transition.GetDelay());
+    }
+    if (transition.GetBehavior() != css::computed::Transition::InitialBehavior())
+    {
+      list.Append(transition.GetBehavior());
+    }
+    if (list.IsEmpty())
+    {
+      list.Append(css::keywords::All {});
+    }
+  }
+
+  // MARK: - Custom Extractors
+
+#define KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(name)                                                           \
+  inline void ExtractorCustom::Extract##name##Serialisation(ExtractorState &state,                           \
+                                                            StringBuilder &builder) noexcept                 \
+  {                                                                                                          \
+    ExtractSerialisation<css::PropertyId::name>(state, builder);                                             \
+  }
+
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Direction)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(WritingMode)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Float)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Content)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(LetterSpacing)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(WordSpacing)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(LineHeight)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(FontFamily)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(FontSize)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Top)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Right)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Bottom)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Left)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(MarginTop)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(MarginRight)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(MarginBottom)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(MarginLeft)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(PaddingTop)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(PaddingRight)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(PaddingBottom)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(PaddingLeft)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Height)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Width)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(MaxHeight)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(MaxWidth)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(MinHeight)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(MinWidth)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(GridAutoFlow)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Translate)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Scale)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Rotate)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Widows)
+  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Orphans)
+
+#undef KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED
+
+  inline void ExtractorCustom::ExtractCounterIncrementSerialisation(ExtractorState &state,
+                                                                    StringBuilder &builder) noexcept
+  {
+    ExtractCounterSerialisation<css::PropertyId::CounterIncrement>(state, builder);
+  }
+
+  inline void ExtractorCustom::ExtractCounterResetSerialisation(ExtractorState &state,
+                                                                StringBuilder &builder) noexcept
+  {
+    ExtractCounterSerialisation<css::PropertyId::CounterReset>(state, builder);
+  }
+
+  inline void ExtractorCustom::ExtractCounterSetSerialisation(ExtractorState &state,
+                                                              StringBuilder &builder) noexcept
+  {
+    ExtractCounterSerialisation<css::PropertyId::CounterSet>(state, builder);
+  }
+
+  inline void ExtractorCustom::ExtractBorderImageWidthSerialisation(ExtractorState &state,
+                                                                    StringBuilder &builder) noexcept
+  {
+    Serialise(builder, state.Style, state.Style.BorderImageWidth());
+  }
+
+  inline void ExtractorCustom::ExtractTransformSerialisation(ExtractorState &state,
+                                                             StringBuilder &builder) noexcept
+  {
+    if (!state.Style.HasTransform())
+    {
+      Serialise(builder, state.Style, css::keywords::None {});
+      return;
+    }
+
+    if (state.Renderer)
+    {
+      Serialise(
+        builder, state.Style,
+        TransformResolver::ComputeTransform(
+          state.Style,
+          TransformOperationData(state.Renderer->TransformReferenceBoxRect(state.Style), state.Renderer),
+          {}));
+      return;
+    }
+
+    // https://w3c.github.io/csswg-drafts/css-transforms-1/#serialization-of-the-computed-value
+    // If we don't have a renderer, then the value should be "none" if we're asking for the
+    // resolved value (such as when calling getComputedStyle()).
+    if (state.ValueType == ExtractorState::PropertyValueType::Resolved)
+    {
+      Serialise(builder, state.Style, css::keywords::None {});
+      return;
+    }
+
+    Serialise(builder, state.Style, state.Style.Transform());
+  }
+
+  inline void ExtractorCustom::ExtractGridTemplateColumnsSerialisation(ExtractorState &state,
+                                                                       StringBuilder &builder) noexcept
+  {
+    ExtractGridTemplateSerialisation<GridTrackSizingDirection::Columns>(state, builder);
+  }
+
+  inline void ExtractorCustom::ExtractGridTemplateRowsSerialisation(ExtractorState &state,
+                                                                    StringBuilder &builder) noexcept
+  {
+    ExtractGridTemplateSerialisation<GridTrackSizingDirection::Rows>(state, builder);
+  }
+
+  inline void ExtractorCustom::ExtractAnimationDurationSerialisation(ExtractorState &state,
+                                                                     StringBuilder &builder) noexcept
+  {
+    auto mapper = [&](auto &state, auto &builder, const auto &value,
+                      const Maybe<css::computed::Animation> &animation, const auto &animations)
+    {
+      Serialise(builder, state.Style, ResolvedAnimationDuration(value, animation, animations));
+    };
+    ExtractCoordinatedValueListSerialisation<css::PropertyId::AnimationDuration>(
+      state, builder, state.Style.Animations(), mapper);
+  }
+
+  inline void ExtractorCustom::ExtractColorSerialisation(ExtractorState &state,
+                                                         StringBuilder &builder) noexcept
+  {
+    ExtractSerialisation<css::PropertyId::Color>(state, builder);
+  }
+
+  // MARK: - Shorthands
+
+  inline void ExtractorCustom::ExtractAnimationShorthandSerialisation(ExtractorState &state,
+                                                                      StringBuilder &builder) noexcept
   {
     auto &animations = state.Style.Animations();
     if (animations.IsInitial())
     {
-      return CreateCSSValue(state.Pool, state.Style, css::keywords::None {});
-    }
-
-    css::ValueListBuilder list;
-    for (auto &animation : animations.ComputedValues())
-    {
-      // If any of the reset-only longhands are set, we cannot serialise this value.
-      if (animation.IsTimelineSet() || animation.IsRangeStartSet() || animation.IsRangeEndSet())
-      {
-        list.clear();
-        break;
-      }
-      list.push_back(ConvertSingleAnimation(state, animation, animations));
-    }
-    return css::ValueList::CreateCommaSeparated(krys::move(list));
-  }
-
-  inline void
-    ExtractorCustom::ExtractAnimationShorthandSerialisation(ExtractorState &state, StringBuilder &builder,
-                                                            const css::SerialisationContext &context) noexcept
-  {
-    auto &animations = state.Style.Animations();
-    if (animations.IsInitial())
-    {
-      Serialise(builder, context, state.Style, css::keywords::None {});
+      Serialise(builder, state.Style, css::keywords::None {});
       return;
     }
 
@@ -2511,137 +2117,76 @@ namespace krys::web::style
     }
 
     AppendInterleaved(
-      builder, animations.ComputedValues(),
-      [&](auto &builder, const auto &animation)
+      builder, animations.ComputedValues(), [&](auto &builder, const auto &animation)
+      { AppendSingleAnimation(state, builder, animation, animations); }, u8", ");
+  }
+
+  inline void ExtractorCustom::ExtractAnimationRangeShorthandSerialisation(ExtractorState &state,
+                                                                           StringBuilder &builder) noexcept
+  {
+    auto mapper = [&](auto &state, auto &builder, const auto &value, const Maybe<css::computed::Animation> &,
+                      const auto &)
+    {
+      auto start = builder.Length();
+      Serialise(builder, state.Style, value.Start);
+      if (value.End.IsNormal()
+          || (value.Start.GetName() == value.End.GetName() && value.End.HasDefaultOffset()))
       {
-        // FIXME: Do this more efficiently without creating and destroying a css::Value object.
-        builder.Append(ConvertSingleAnimation(state, animation, animations)->CssText(context));
+        return;
+      }
+      auto end = Serialise(state.Style, value.End);
+      if (CSSOMStringView {builder}.substr(start) != end)
+      {
+        builder.Append(u8' ', end);
+      }
+    };
+    ExtractCoordinatedValueListSerialisation<css::PropertyId::AnimationRange>(
+      state, builder, state.Style.Animations(), mapper);
+  }
+
+  inline void ExtractorCustom::ExtractBackgroundShorthandSerialisation(ExtractorState &state,
+                                                                       StringBuilder &builder) noexcept
+  {
+    auto layers = state.Style.BackgroundLayers().UsedValues();
+    AppendInterleaved(
+      builder, layers,
+      [&](auto &builder, const auto &layer)
+      {
+        SpaceSeparatedAppender before {state, builder};
+        // The colour is the last layer's.
+        if (&layer == &layers.back())
+        {
+          before.AppendText(ExtractText(state, css::PropertyId::BackgroundColor));
+        }
+        AppendLayerProperties<css::PropertyId::BackgroundImage, css::PropertyId::BackgroundRepeat,
+                              css::PropertyId::BackgroundAttachment, css::PropertyId::BackgroundPosition>(
+          before, layer);
+        builder.Append(u8" / ");
+        SpaceSeparatedAppender after {state, builder};
+        AppendLayerProperties<css::PropertyId::BackgroundSize, css::PropertyId::BackgroundOrigin,
+                              css::PropertyId::BackgroundClip>(after, layer);
       },
       u8", ");
   }
 
-  KRYS_NODISCARD inline Ref<css::ValueList> ConvertAnimationRange(ExtractorState &state,
-                                                                  const SingleAnimationRange &range) noexcept
+  inline void
+    ExtractorCustom::ExtractBackgroundPositionShorthandSerialisation(ExtractorState &state,
+                                                                     StringBuilder &builder) noexcept
   {
-    css::ValueListBuilder list;
-
-    auto createRangeValue = [&](auto &edge) -> Ref<css::ValueList>
+    auto mapper = [](auto &state, auto &builder, const auto &value,
+                     const Maybe<css::computed::BackgroundLayer> &, const auto &)
     {
-      Ref<css::Value> value = CreateCSSValue(state.Pool, state.Style, edge);
-      if (auto *list = DynamicDowncast<css::ValueList>(value.get()))
-      {
-        return ShareRef(*list);
-      }
-      return css::ValueList::CreateSpaceSeparated({krys::move(value)});
-    };
-
-    Ref<css::ValueList> startValue = createRangeValue(range.Start);
-    Ref<css::ValueList> endValue = createRangeValue(range.End);
-    bool endValueEqualsStart = startValue->Equals(*endValue);
-
-    if (startValue->size())
-    {
-      list.push_back(krys::move(startValue));
-    }
-
-    bool isNormal = range.End.IsNormal();
-    bool isDefaultAndSameNameAsStart =
-      range.Start.GetName() == range.End.GetName() && range.End.HasDefaultOffset();
-    if (endValue->size() && !endValueEqualsStart && !isNormal && !isDefaultAndSameNameAsStart)
-    {
-      list.push_back(krys::move(endValue));
-    }
-
-    return css::ValueList::CreateSpaceSeparated(krys::move(list));
-  }
-
-  inline RefPtr<css::Value> ExtractorCustom::ExtractAnimationRangeShorthand(ExtractorState &state) noexcept
-  {
-    auto mapper = [](auto &state, const auto &value, const Maybe<Animation> &,
-                     const auto &) -> Ref<css::Value>
-    {
-      return ConvertAnimationRange(state, value);
-    };
-    return ExtractCoordinatedValueListValue<css::PropertyId::AnimationRange>(state, state.Style.Animations(),
-                                                                             mapper);
-  }
-
-  inline void ExtractorCustom::ExtractAnimationRangeShorthandSerialisation(
-    ExtractorState &state, StringBuilder &builder, const css::SerialisationContext &context) noexcept
-  {
-    auto mapper = [&](auto &state, auto &builder, const auto &context, const auto &value,
-                      const Maybe<Animation> &, const auto &)
-    {
-      // FIXME: Do this more efficiently without creating and destroying a css::Value object.
-      builder.Append(ConvertAnimationRange(state, value)->CssText(context));
-    };
-    ExtractCoordinatedValueListSerialisation<css::PropertyId::AnimationRange>(
-      state, builder, context, state.Style.Animations(), mapper);
-  }
-
-  constexpr inline Array<css::PropertyId, 4> BackgroundPropertiesBeforeSlashSeparator {
-    css::PropertyId::BackgroundImage, css::PropertyId::BackgroundRepeat,
-    css::PropertyId::BackgroundAttachment, css::PropertyId::BackgroundPosition};
-  constexpr inline Array<css::PropertyId, 3> BackgroundPropertiesAfterSlashSeparator {
-    css::PropertyId::BackgroundSize, css::PropertyId::BackgroundOrigin, css::PropertyId::BackgroundClip};
-
-  inline RefPtr<css::Value> ExtractorCustom::ExtractBackgroundShorthand(ExtractorState &state) noexcept
-  {
-    return ExtractFillLayerPropertyShorthand<css::PropertyId::Background>(
-      state,
-      css::PropertyShorthand(css::PropertyId::Background,
-                             Span<const css::PropertyId, 4> {BackgroundPropertiesBeforeSlashSeparator}),
-      css::PropertyShorthand(css::PropertyId::Background,
-                             Span<const css::PropertyId, 3> {BackgroundPropertiesAfterSlashSeparator}),
-      css::PropertyId::BackgroundColor);
-  }
-
-  inline void ExtractorCustom::ExtractBackgroundShorthandSerialisation(
-    ExtractorState &state, StringBuilder &builder, const css::SerialisationContext &context) noexcept
-  {
-    ExtractFillLayerPropertyShorthandSerialisation<css::PropertyId::Background>(
-      state, builder, context,
-      css::PropertyShorthand(css::PropertyId::Background,
-                             Span<const css::PropertyId, 4> {BackgroundPropertiesBeforeSlashSeparator}),
-      css::PropertyShorthand(css::PropertyId::Background,
-                             Span<const css::PropertyId, 3> {BackgroundPropertiesAfterSlashSeparator}),
-      css::PropertyId::BackgroundColor);
-  }
-
-  inline RefPtr<css::Value>
-    ExtractorCustom::ExtractBackgroundPositionShorthand(ExtractorState &state) noexcept
-  {
-    auto mapper = [](auto &state, const auto &value, const Maybe<BackgroundLayer> &,
-                     const auto &) -> Ref<css::Value>
-    {
-      return CreateCSSValue(state.Pool, state.Style, value);
-    };
-    return ExtractCoordinatedValueListValue<css::PropertyId::BackgroundPosition>(
-      state, state.Style.BackgroundLayers(), mapper);
-  }
-
-  inline void ExtractorCustom::ExtractBackgroundPositionShorthandSerialisation(
-    ExtractorState &state, StringBuilder &builder, const css::SerialisationContext &context) noexcept
-  {
-    auto mapper = [](auto &state, auto &builder, const auto &context, const auto &value,
-                     const Maybe<BackgroundLayer> &, const auto &)
-    {
-      Serialise(builder, context, state.Style, value);
+      Serialise(builder, state.Style, value);
     };
     ExtractCoordinatedValueListSerialisation<css::PropertyId::BackgroundPosition>(
-      state, builder, context, state.Style.BackgroundLayers(), mapper);
+      state, builder, state.Style.BackgroundLayers(), mapper);
   }
 
 #define KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED_SHORTHAND(name)                                                 \
-  inline RefPtr<css::Value> ExtractorCustom::Extract##name##Shorthand(ExtractorState &state) noexcept        \
+  inline void ExtractorCustom::Extract##name##ShorthandSerialisation(ExtractorState &state,                  \
+                                                                     StringBuilder &builder) noexcept        \
   {                                                                                                          \
-    return ExtractCSSValue<css::PropertyId::name>(state);                                                    \
-  }                                                                                                          \
-                                                                                                             \
-  inline void ExtractorCustom::Extract##name##ShorthandSerialisation(                                        \
-    ExtractorState &state, StringBuilder &builder, const css::SerialisationContext &context) noexcept        \
-  {                                                                                                          \
-    ExtractSerialisation<css::PropertyId::name>(state, builder, context);                                    \
+    ExtractSerialisation<css::PropertyId::name>(state, builder);                                             \
   }
 
   KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED_SHORTHAND(BlockStep)
@@ -2657,20 +2202,24 @@ namespace krys::web::style
 
 #undef KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED_SHORTHAND
 
+  inline void
+    ExtractorCustom::ExtractGlyphOrientationVerticalShorthandSerialisation(ExtractorState &state,
+                                                                           StringBuilder &builder) noexcept
+  {
+    switch (state.Style.GetWritingMode().ComputedTextOrientation())
+    {
+      case TextOrientation::Mixed:    builder.Append(u8"auto"); return;
+      case TextOrientation::Upright:  builder.Append(u8"0deg"); return;
+      case TextOrientation::Sideways: builder.Append(u8"90deg"); return;
+    }
+  }
+
 #define KRYS_DEFINE_EXTRACTOR_CUSTOM_PAGE_BREAK_SHORTHAND(name, getter)                                      \
-  inline RefPtr<css::Value> ExtractorCustom::Extract##name##Shorthand(ExtractorState &state) noexcept        \
-  {                                                                                                          \
-    RefPtr<css::Value> result;                                                                               \
-    (void)VisitPageBreakKeyword(state.Style.getter(), [&](auto keyword)                                      \
-                                { result = CreateCSSValue(state.Pool, state.Style, keyword); });             \
-    return result;                                                                                           \
-  }                                                                                                          \
-                                                                                                             \
-  inline void ExtractorCustom::Extract##name##ShorthandSerialisation(                                        \
-    ExtractorState &state, StringBuilder &builder, const css::SerialisationContext &context) noexcept        \
+  inline void ExtractorCustom::Extract##name##ShorthandSerialisation(ExtractorState &state,                  \
+                                                                     StringBuilder &builder) noexcept        \
   {                                                                                                          \
     (void)VisitPageBreakKeyword(state.Style.getter(),                                                        \
-                                [&](auto keyword) { Serialise(builder, context, state.Style, keyword); });   \
+                                [&](auto keyword) { Serialise(builder, state.Style, keyword); });            \
   }
 
   KRYS_DEFINE_EXTRACTOR_CUSTOM_PAGE_BREAK_SHORTHAND(PageBreakAfter, BreakAfter)
@@ -2687,189 +2236,99 @@ namespace krys::web::style
   constexpr inline Array<css::PropertyId, 2> BorderInlineSections {css::PropertyId::BorderInlineStart,
                                                                    css::PropertyId::BorderInlineEnd};
 
-  inline RefPtr<css::Value> ExtractorCustom::ExtractBorderShorthand(ExtractorState &state) noexcept
+  inline void ExtractorCustom::ExtractBorderShorthandSerialisation(ExtractorState &state,
+                                                                   StringBuilder &builder) noexcept
   {
-    return style::ExtractBorderShorthand(state, Span<const css::PropertyId> {BorderSections});
+    style::ExtractBorderShorthandSerialisation(state, builder, Span<const css::PropertyId> {BorderSections});
   }
 
-  inline void
-    ExtractorCustom::ExtractBorderShorthandSerialisation(ExtractorState &state, StringBuilder &builder,
-                                                         const css::SerialisationContext &context) noexcept
+  inline void ExtractorCustom::ExtractBorderBlockShorthandSerialisation(ExtractorState &state,
+                                                                        StringBuilder &builder) noexcept
   {
-    style::ExtractBorderShorthandSerialisation(state, builder, context,
-                                               Span<const css::PropertyId> {BorderSections});
-  }
-
-  inline RefPtr<css::Value> ExtractorCustom::ExtractBorderBlockShorthand(ExtractorState &state) noexcept
-  {
-    return style::ExtractBorderShorthand(state, Span<const css::PropertyId> {BorderBlockSections});
-  }
-
-  inline void ExtractorCustom::ExtractBorderBlockShorthandSerialisation(
-    ExtractorState &state, StringBuilder &builder, const css::SerialisationContext &context) noexcept
-  {
-    style::ExtractBorderShorthandSerialisation(state, builder, context,
+    style::ExtractBorderShorthandSerialisation(state, builder,
                                                Span<const css::PropertyId> {BorderBlockSections});
   }
 
-  inline RefPtr<css::Value> ExtractorCustom::ExtractBorderImageShorthand(ExtractorState &state) noexcept
+  inline void ExtractorCustom::ExtractBorderImageShorthandSerialisation(ExtractorState &state,
+                                                                        StringBuilder &builder) noexcept
   {
     auto &borderImage = state.Style.BorderImage();
     if (borderImage.Source.IsNone())
     {
-      return CreateCSSValue(state.Pool, state.Style, css::keywords::None {});
-    }
-    if (borderImage.Width.OverridesBorderWidths())
-    {
-      return nullptr;
-    }
-    return CreateCSSValue(state.Pool, state.Style, borderImage);
-  }
-
-  inline void ExtractorCustom::ExtractBorderImageShorthandSerialisation(
-    ExtractorState &state, StringBuilder &builder, const css::SerialisationContext &context) noexcept
-  {
-    auto &borderImage = state.Style.BorderImage();
-    if (borderImage.Source.IsNone())
-    {
-      Serialise(builder, context, state.Style, css::keywords::None {});
+      Serialise(builder, state.Style, css::keywords::None {});
       return;
     }
-    if (borderImage.Width.OverridesBorderWidths())
-    {
-      return;
-    }
-    Serialise(builder, context, state.Style, borderImage);
+    Serialise(builder, state.Style, borderImage);
   }
 
-  inline RefPtr<css::Value> ExtractorCustom::ExtractBorderInlineShorthand(ExtractorState &state) noexcept
+  inline void ExtractorCustom::ExtractBorderInlineShorthandSerialisation(ExtractorState &state,
+                                                                         StringBuilder &builder) noexcept
   {
-    return style::ExtractBorderShorthand(state, Span<const css::PropertyId> {BorderInlineSections});
-  }
-
-  inline void ExtractorCustom::ExtractBorderInlineShorthandSerialisation(
-    ExtractorState &state, StringBuilder &builder, const css::SerialisationContext &context) noexcept
-  {
-    style::ExtractBorderShorthandSerialisation(state, builder, context,
+    style::ExtractBorderShorthandSerialisation(state, builder,
                                                Span<const css::PropertyId> {BorderInlineSections});
   }
 
-  inline RefPtr<css::Value> ExtractorCustom::ExtractBorderRadiusShorthand(ExtractorState &state) noexcept
+  inline void ExtractorCustom::ExtractBorderRadiusShorthandSerialisation(ExtractorState &state,
+                                                                         StringBuilder &builder) noexcept
   {
-    return style::ExtractBorderRadiusShorthand(state);
+    css::Serialise(builder, ConvertToCSS(state.Style.BorderRadii(), state.Style));
   }
 
-  inline void ExtractorCustom::ExtractBorderRadiusShorthandSerialisation(
-    ExtractorState &state, StringBuilder &builder, const css::SerialisationContext &context) noexcept
-  {
-    // FIXME: Do this more efficiently without creating and destroying a css::Value object.
-    builder.Append(ExtractBorderRadiusShorthand(state)->CssText(context));
-  }
-
-  inline RefPtr<css::Value> ExtractorCustom::ExtractColumnsShorthand(ExtractorState &state) noexcept
+  inline void ExtractorCustom::ExtractColumnsShorthandSerialisation(ExtractorState &state,
+                                                                    StringBuilder &builder) noexcept
   {
     if (state.Style.ColumnCount() == ComputedStyle::InitialColumnCount())
     {
-      return CreateCSSValue(state.Pool, state.Style, state.Style.ColumnWidth());
-    }
-    if (state.Style.ColumnWidth() == ComputedStyle::InitialColumnWidth())
-    {
-      return CreateCSSValue(state.Pool, state.Style, state.Style.ColumnCount());
-    }
-    return ExtractStandardSpaceSeparatedShorthand(state, css::ColumnsShorthand());
-  }
-
-  inline void
-    ExtractorCustom::ExtractColumnsShorthandSerialisation(ExtractorState &state, StringBuilder &builder,
-                                                          const css::SerialisationContext &context) noexcept
-  {
-    if (state.Style.ColumnCount() == ComputedStyle::InitialColumnCount())
-    {
-      Serialise(builder, context, state.Style, state.Style.ColumnWidth());
+      Serialise(builder, state.Style, state.Style.ColumnWidth());
       return;
     }
     if (state.Style.ColumnWidth() == ComputedStyle::InitialColumnWidth())
     {
-      Serialise(builder, context, state.Style, state.Style.ColumnCount());
+      Serialise(builder, state.Style, state.Style.ColumnCount());
       return;
     }
-    ExtractStandardSpaceSeparatedShorthandSerialisation(state, builder, context, css::ColumnsShorthand());
+    ExtractStandardSpaceSeparatedShorthandSerialisation(state, builder, css::ColumnsShorthand());
   }
 
-  inline RefPtr<css::Value> ExtractorCustom::ExtractContainerShorthand(ExtractorState &state) noexcept
-  {
-    auto name = [&]() -> Ref<css::Value>
-    {
-      if (state.Style.ContainerNames().IsNone())
-      {
-        return CreateCSSValue(state.Pool, state.Style, css::keywords::None {});
-      }
-      return Ref<css::Value>(ExtractorGenerated::ExtractValue(state, css::PropertyId::ContainerName));
-    }();
-
-    if (state.Style.ContainerType() == ContainerType::Normal)
-    {
-      return css::ValueList::CreateSlashSeparated({krys::move(name)});
-    }
-
-    return css::ValueList::CreateSlashSeparated(
-      krys::move(name),
-      Ref<css::Value>(ExtractorGenerated::ExtractValue(state, css::PropertyId::ContainerType)));
-  }
-
-  inline void
-    ExtractorCustom::ExtractContainerShorthandSerialisation(ExtractorState &state, StringBuilder &builder,
-                                                            const css::SerialisationContext &context) noexcept
+  inline void ExtractorCustom::ExtractContainerShorthandSerialisation(ExtractorState &state,
+                                                                      StringBuilder &builder) noexcept
   {
     if (state.Style.ContainerNames().IsNone())
     {
-      Serialise(builder, context, state.Style, css::keywords::None {});
+      Serialise(builder, state.Style, css::keywords::None {});
     }
     else
     {
-      ExtractorGenerated::ExtractValueSerialisation(state, builder, context, css::PropertyId::ContainerName);
+      ExtractorGenerated::ExtractValueSerialisation(state, builder, css::PropertyId::ContainerName);
     }
 
-    if (state.Style.ContainerType() == ContainerType::Normal)
+    if (state.Style.ContainerType() == css::computed::ContainerType::Normal)
     {
       return;
     }
 
     builder.Append(u8" / ");
-    ExtractorGenerated::ExtractValueSerialisation(state, builder, context, css::PropertyId::ContainerType);
+    ExtractorGenerated::ExtractValueSerialisation(state, builder, css::PropertyId::ContainerType);
   }
 
-  inline RefPtr<css::Value> ExtractorCustom::ExtractFlexFlowShorthand(ExtractorState &state) noexcept
+  inline void ExtractorCustom::ExtractFlexFlowShorthandSerialisation(ExtractorState &state,
+                                                                     StringBuilder &builder) noexcept
   {
     if (state.Style.FlexWrap() == ComputedStyle::InitialFlexWrap())
     {
-      return CreateCSSValue(state.Pool, state.Style, state.Style.FlexDirection());
-    }
-    if (state.Style.FlexDirection() == ComputedStyle::InitialFlexDirection())
-    {
-      return CreateCSSValue(state.Pool, state.Style, state.Style.FlexWrap());
-    }
-    return ExtractStandardSpaceSeparatedShorthand(state, css::FlexFlowShorthand());
-  }
-
-  inline void
-    ExtractorCustom::ExtractFlexFlowShorthandSerialisation(ExtractorState &state, StringBuilder &builder,
-                                                           const css::SerialisationContext &context) noexcept
-  {
-    if (state.Style.FlexWrap() == ComputedStyle::InitialFlexWrap())
-    {
-      Serialise(builder, context, state.Style, state.Style.FlexDirection());
+      Serialise(builder, state.Style, state.Style.FlexDirection());
       return;
     }
     if (state.Style.FlexDirection() == ComputedStyle::InitialFlexDirection())
     {
-      Serialise(builder, context, state.Style, state.Style.FlexWrap());
+      Serialise(builder, state.Style, state.Style.FlexWrap());
       return;
     }
-    ExtractStandardSpaceSeparatedShorthandSerialisation(state, builder, context, css::FlexFlowShorthand());
+    ExtractStandardSpaceSeparatedShorthandSerialisation(state, builder, css::FlexFlowShorthand());
   }
 
-  inline RefPtr<css::Value> ExtractorCustom::ExtractFontShorthand(ExtractorState &state) noexcept
+  inline void ExtractorCustom::ExtractFontShorthandSerialisation(ExtractorState &state,
+                                                                 StringBuilder &builder) noexcept
   {
     auto &description = state.Style.GetFontDescription();
     auto fontWidth = FontWidthKeyword(description.Selection.Width);
@@ -2894,244 +2353,147 @@ namespace krys::web::style
 
     // `[style] [variant] [weight] [width] size [/ line-height] family`, leaving out the parts that are
     // `normal`; nothing at all if a longhand the shorthand resets has a value it can't express.
-    css::ValueListBuilder parts;
     if (!propertiesResetByShorthandAreExpressible())
     {
-      return css::ValueList::CreateSpaceSeparated(krys::move(parts));
+      return;
     }
 
+    SpaceSeparatedAppender parts {state, builder};
     if (*fontStyle != css::ValueId::Normal)
     {
-      parts.push_back(css::PrimitiveValue::Create(*fontStyle));
+      parts.AppendText(css::ToString(*fontStyle));
     }
     if (description.Variants.Caps == FontVariantCaps::Small)
     {
-      parts.push_back(css::PrimitiveValue::Create(css::ValueId::SmallCaps));
+      parts.Append(css::keywords::SmallCaps {});
     }
     if (float weight = description.Selection.Weight; weight != 400)
     {
-      parts.push_back(css::PrimitiveValue::Create(weight));
+      parts.Append(css::computed::Number<> {weight});
     }
     if (*fontWidth != css::ValueId::Normal)
     {
-      parts.push_back(css::PrimitiveValue::Create(*fontWidth));
+      parts.AppendText(css::ToString(*fontWidth));
     }
 
-    auto size = CreateCSSValue(state.Pool, state.Style, Length<> {description.ComputedSize});
-    auto lineHeight = ExtractorGenerated::ExtractValue(state, css::PropertyId::LineHeight);
-    auto *computedLineHeight = DynamicDowncast<css::PrimitiveValue>(lineHeight.get());
-    if (computedLineHeight && computedLineHeight->ValueId() != css::ValueId::Normal)
+    parts.Append(css::computed::Length<> {description.ComputedSize});
+    if (auto lineHeight = ExtractText(state, css::PropertyId::LineHeight); lineHeight != u8"normal")
     {
-      parts.push_back(css::ValueList::CreateSlashSeparated(krys::move(size), ShareRef(*computedLineHeight)));
+      builder.Append(u8" / ", lineHeight);
     }
-    else
-    {
-      parts.push_back(krys::move(size));
-    }
-
-    parts.push_back(CreateCSSValue(state.Pool, state.Style, state.Style.FontFamily()));
-    return css::ValueList::CreateSpaceSeparated(krys::move(parts));
+    parts.Append(state.Style.FontFamily());
   }
 
-  inline void
-    ExtractorCustom::ExtractFontShorthandSerialisation(ExtractorState &state, StringBuilder &builder,
-                                                       const css::SerialisationContext &context) noexcept
+  inline void ExtractorCustom::ExtractFontVariantShorthandSerialisation(ExtractorState &state,
+                                                                        StringBuilder &builder) noexcept
   {
-    // FIXME: Do this more efficiently without creating and destroying a css::Value object.
-    builder.Append(ExtractFontShorthand(state)->CssText(context));
-  }
-
-  inline RefPtr<css::Value> ExtractorCustom::ExtractFontVariantShorthand(ExtractorState &state) noexcept
-  {
-    css::ValueListBuilder list;
+    SpaceSeparatedAppender values {state, builder};
     for (auto longhand : css::FontVariantShorthand())
     {
-      auto value = ExtractorGenerated::ExtractValue(state, longhand);
-      // We may not have a value if the longhand is disabled.
-      if (!value || value->ValueId() == css::ValueId::Normal)
+      // A longhand that's disabled has no text.
+      if (auto text = ExtractText(state, longhand); !text.empty() && text != u8"normal")
       {
-        continue;
+        values.AppendText(text);
       }
-      list.push_back(krys::move(value));
     }
-    if (list.empty())
+    if (values.IsEmpty())
     {
-      return CreateCSSValue(state.Pool, state.Style, css::keywords::Normal {});
+      values.Append(css::keywords::Normal {});
     }
-    return css::ValueList::CreateSpaceSeparated(krys::move(list));
   }
 
-  inline void ExtractorCustom::ExtractFontVariantShorthandSerialisation(
-    ExtractorState &state, StringBuilder &builder, const css::SerialisationContext &context) noexcept
+  inline void ExtractorCustom::ExtractMaskShorthandSerialisation(ExtractorState &state,
+                                                                 StringBuilder &builder) noexcept
   {
-    // FIXME: Do this more efficiently without creating and destroying a css::Value object.
-    builder.Append(ExtractFontVariantShorthand(state)->CssText(context));
-  }
-
-  constexpr inline Array<css::PropertyId, 2> MaskPropertiesBeforeSlashSeparator {
-    css::PropertyId::MaskImage, css::PropertyId::MaskPosition};
-  constexpr inline Array<css::PropertyId, 6> MaskPropertiesAfterSlashSeparator {
-    css::PropertyId::MaskSize, css::PropertyId::MaskRepeat,    css::PropertyId::MaskOrigin,
-    css::PropertyId::MaskClip, css::PropertyId::MaskComposite, css::PropertyId::MaskMode};
-
-  inline RefPtr<css::Value> ExtractorCustom::ExtractMaskShorthand(ExtractorState &state) noexcept
-  {
-    return ExtractFillLayerPropertyShorthand<css::PropertyId::Mask>(
-      state,
-      css::PropertyShorthand(css::PropertyId::Mask,
-                             Span<const css::PropertyId, 2> {MaskPropertiesBeforeSlashSeparator}),
-      css::PropertyShorthand(css::PropertyId::Mask,
-                             Span<const css::PropertyId, 6> {MaskPropertiesAfterSlashSeparator}),
-      css::PropertyId::Invalid);
-  }
-
-  inline void
-    ExtractorCustom::ExtractMaskShorthandSerialisation(ExtractorState &state, StringBuilder &builder,
-                                                       const css::SerialisationContext &context) noexcept
-  {
-    ExtractFillLayerPropertyShorthandSerialisation<css::PropertyId::Mask>(
-      state, builder, context,
-      css::PropertyShorthand(css::PropertyId::Mask,
-                             Span<const css::PropertyId, 2> {MaskPropertiesBeforeSlashSeparator}),
-      css::PropertyShorthand(css::PropertyId::Mask,
-                             Span<const css::PropertyId, 6> {MaskPropertiesAfterSlashSeparator}),
-      css::PropertyId::Invalid);
-  }
-
-  inline RefPtr<css::Value> ExtractorCustom::ExtractMaskPositionShorthand(ExtractorState &state) noexcept
-  {
-    auto mapper = [](auto &state, const auto &value, const Maybe<MaskLayer> &,
-                     const auto &) -> Ref<css::Value>
+    const auto &masks = state.Style.MaskLayers();
+    if (masks.UsedLength() == 1 && !masks.UsedFirst().HasImage())
     {
-      return CreateCSSValue(state.Pool, state.Style, value);
-    };
-    return ExtractCoordinatedValueListValue<css::PropertyId::MaskPosition>(state, state.Style.MaskLayers(),
-                                                                           mapper);
+      Serialise(builder, state.Style, css::keywords::None {});
+      return;
+    }
+
+    AppendInterleaved(
+      builder, masks.UsedValues(),
+      [&](auto &builder, const auto &layer)
+      {
+        SpaceSeparatedAppender before {state, builder};
+        AppendLayerProperties<css::PropertyId::MaskImage, css::PropertyId::MaskPosition>(before, layer);
+        builder.Append(u8" / ");
+        SpaceSeparatedAppender after {state, builder};
+        AppendLayerProperties<css::PropertyId::MaskSize, css::PropertyId::MaskRepeat,
+                              css::PropertyId::MaskOrigin, css::PropertyId::MaskClip,
+                              css::PropertyId::MaskComposite, css::PropertyId::MaskMode>(after, layer);
+      },
+      u8", ");
   }
 
-  inline void ExtractorCustom::ExtractMaskPositionShorthandSerialisation(
-    ExtractorState &state, StringBuilder &builder, const css::SerialisationContext &context) noexcept
+  inline void ExtractorCustom::ExtractMaskPositionShorthandSerialisation(ExtractorState &state,
+                                                                         StringBuilder &builder) noexcept
   {
-    auto mapper = [](auto &state, auto &builder, const auto &context, const auto &value,
-                     const Maybe<MaskLayer> &, const auto &)
+    auto mapper =
+      [](auto &state, auto &builder, const auto &value, const Maybe<css::computed::MaskLayer> &, const auto &)
     {
-      Serialise(builder, context, state.Style, value);
+      Serialise(builder, state.Style, value);
     };
-    ExtractCoordinatedValueListSerialisation<css::PropertyId::MaskPosition>(state, builder, context,
+    ExtractCoordinatedValueListSerialisation<css::PropertyId::MaskPosition>(state, builder,
                                                                             state.Style.MaskLayers(), mapper);
   }
 
-  inline RefPtr<css::Value> ExtractorCustom::ExtractOffsetShorthand(ExtractorState &state) noexcept
+  inline void ExtractorCustom::ExtractOffsetShorthandSerialisation(ExtractorState &state,
+                                                                   StringBuilder &builder) noexcept
   {
     // [ <'offset-position'>? [ <'offset-path'> [ <'offset-distance'> || <'offset-rotate'> ]? ]? ]! [ /
     // <'offset-anchor'> ]?
-
-    // The first four elements are serialised in a space separated css::ValueList.
-    // This is then combined with offset-anchor in a slash separated css::ValueList.
-
-    css::ValueListBuilder innerList;
-
-    krys::SwitchOn(
-      state.Style.OffsetPosition(), [&](const css::keywords::Auto &) {},
-      [&](const css::keywords::Normal &) {}, [&](const Position &position)
-      { innerList.push_back(CreateCSSValue(state.Pool, state.Style, position)); });
+    SpaceSeparatedAppender values {state, builder};
+    if (const auto &position = state.Style.OffsetPosition(); !position.IsAuto() && !position.IsNormal())
+    {
+      values.Append(position);
+    }
 
     bool nonInitialDistance = state.Style.OffsetDistance() != ComputedStyle::InitialOffsetDistance();
     bool nonInitialRotate = state.Style.OffsetRotate() != ComputedStyle::InitialOffsetRotate();
-
     if (state.Style.HasOffsetPath() || nonInitialDistance || nonInitialRotate)
     {
-      innerList.push_back(CreateCSSValue(state.Pool, state.Style, state.Style.OffsetPath()));
+      values.Append(state.Style.OffsetPath());
     }
-
     if (nonInitialDistance)
     {
-      innerList.push_back(CreateCSSValue(state.Pool, state.Style, state.Style.OffsetDistance()));
+      values.Append(state.Style.OffsetDistance());
     }
     if (nonInitialRotate)
     {
-      innerList.push_back(CreateCSSValue(state.Pool, state.Style, state.Style.OffsetRotate()));
+      values.Append(state.Style.OffsetRotate());
+    }
+    if (values.IsEmpty())
+    {
+      values.Append(css::keywords::Auto {});
     }
 
-    auto inner = innerList.empty()
-                   ? CreateCSSValue(state.Pool, state.Style, css::keywords::Auto {})
-                   : Ref<css::Value> {css::ValueList::CreateSpaceSeparated(krys::move(innerList))};
-
-    return krys::SwitchOn(
-      state.Style.OffsetAnchor(), [&](const css::keywords::Auto &) -> Ref<css::Value> { return inner; },
-      [&](const Position &position) -> Ref<css::Value>
-      {
-        return css::ValueList::CreateSlashSeparated(krys::move(inner),
-                                                    CreateCSSValue(state.Pool, state.Style, position));
-      });
+    if (const auto &anchor = state.Style.OffsetAnchor(); !anchor.IsAuto())
+    {
+      builder.Append(u8" / ");
+      Serialise(builder, state.Style, anchor);
+    }
   }
 
-  inline void
-    ExtractorCustom::ExtractOffsetShorthandSerialisation(ExtractorState &state, StringBuilder &builder,
-                                                         const css::SerialisationContext &context) noexcept
-  {
-    // FIXME: Do this more efficiently without creating and destroying a css::Value object.
-    builder.Append(ExtractOffsetShorthand(state)->CssText(context));
-  }
-
-  inline RefPtr<css::Value> ExtractorCustom::ExtractPositionTryShorthand(ExtractorState &state) noexcept
+  inline void ExtractorCustom::ExtractPositionTryShorthandSerialisation(ExtractorState &state,
+                                                                        StringBuilder &builder) noexcept
   {
     if (state.Style.PositionTryOrder() == ComputedStyle::InitialPositionTryOrder())
     {
-      return ExtractorGenerated::ExtractValue(state, css::PropertyId::PositionTryFallbacks);
-    }
-    return ExtractStandardSpaceSeparatedShorthand(state, css::PositionTryShorthand());
-  }
-
-  inline void ExtractorCustom::ExtractPositionTryShorthandSerialisation(
-    ExtractorState &state, StringBuilder &builder, const css::SerialisationContext &context) noexcept
-  {
-    if (state.Style.PositionTryOrder() == ComputedStyle::InitialPositionTryOrder())
-    {
-      ExtractorGenerated::ExtractValueSerialisation(state, builder, context,
-                                                    css::PropertyId::PositionTryFallbacks);
+      ExtractorGenerated::ExtractValueSerialisation(state, builder, css::PropertyId::PositionTryFallbacks);
       return;
     }
-    ExtractStandardSpaceSeparatedShorthandSerialisation(state, builder, context, css::PositionTryShorthand());
+    ExtractStandardSpaceSeparatedShorthandSerialisation(state, builder, css::PositionTryShorthand());
   }
 
-  inline RefPtr<css::Value> ExtractorCustom::ExtractScrollTimelineShorthand(ExtractorState &state) noexcept
+  inline void ExtractorCustom::ExtractScrollTimelineShorthandSerialisation(ExtractorState &state,
+                                                                           StringBuilder &builder) noexcept
   {
     auto &timelines = state.Style.GetScrollTimelines();
     if (timelines.empty())
     {
-      return CreateCSSValue(state.Pool, state.Style, css::keywords::None {});
-    }
-
-    css::ValueListBuilder list;
-    for (auto &timeline : timelines)
-    {
-      auto &name = timeline->GetName();
-      auto axis = timeline->Axis();
-
-      krys_debug_assert(!name.View().empty());
-      auto nameCSSValue = CreateCSSValue(state.Pool, state.Style, css::CustomIdentifier {name});
-
-      if (axis == ScrollAxis::Block)
-      {
-        list.push_back(krys::move(nameCSSValue));
-      }
-      else
-      {
-        list.push_back(
-          css::ValuePair::CreateNonCoalescing(nameCSSValue, CreateCSSValue(state.Pool, state.Style, axis)));
-      }
-    }
-    return css::ValueList::CreateCommaSeparated(krys::move(list));
-  }
-
-  inline void ExtractorCustom::ExtractScrollTimelineShorthandSerialisation(
-    ExtractorState &state, StringBuilder &builder, const css::SerialisationContext &context) noexcept
-  {
-    auto &timelines = state.Style.GetScrollTimelines();
-    if (timelines.empty())
-    {
-      Serialise(builder, context, state.Style, css::keywords::None {});
+      Serialise(builder, state.Style, css::keywords::None {});
       return;
     }
 
@@ -3141,208 +2503,94 @@ namespace krys::web::style
       {
         krys_debug_assert(!timeline->GetName().View().empty());
 
-        Serialise(builder, context, state.Style, css::CustomIdentifier {timeline->GetName()});
+        Serialise(builder, state.Style, css::CustomIdentifier {timeline->GetName()});
         if (auto axis = timeline->Axis(); axis != ScrollAxis::Block)
         {
           builder.Append(u8' ');
-          Serialise(builder, context, state.Style, axis);
+          Serialise(builder, state.Style, axis);
         }
       },
       u8", ");
   }
 
-  inline RefPtr<css::Value>
-    ExtractorCustom::ExtractTextDecorationSkipShorthand(ExtractorState &state) noexcept
+  inline void
+    ExtractorCustom::ExtractTextDecorationSkipShorthandSerialisation(ExtractorState &state,
+                                                                     StringBuilder &builder) noexcept
   {
     switch (state.Style.TextDecorationSkipInk())
     {
-      case TextDecorationSkipInk::None:
-        return CreateCSSValue(state.Pool, state.Style, css::keywords::None {});
-      case TextDecorationSkipInk::Auto:
-        return CreateCSSValue(state.Pool, state.Style, css::keywords::Auto {});
-      case TextDecorationSkipInk::All: return nullptr;
+      case css::computed::TextDecorationSkipInk::None:
+        Serialise(builder, state.Style, css::keywords::None {});
+        return;
+      case css::computed::TextDecorationSkipInk::Auto:
+        Serialise(builder, state.Style, css::keywords::Auto {});
+        return;
+      case css::computed::TextDecorationSkipInk::All: return;
     }
     krys_unreachable();
   }
 
-  inline void ExtractorCustom::ExtractTextDecorationSkipShorthandSerialisation(
-    ExtractorState &state, StringBuilder &builder, const css::SerialisationContext &context) noexcept
-  {
-    switch (state.Style.TextDecorationSkipInk())
-    {
-      case TextDecorationSkipInk::None:
-        Serialise(builder, context, state.Style, css::keywords::None {});
-        return;
-      case TextDecorationSkipInk::Auto:
-        Serialise(builder, context, state.Style, css::keywords::Auto {});
-        return;
-      case TextDecorationSkipInk::All: return;
-    }
-    krys_unreachable();
-  }
-
-  KRYS_NODISCARD inline Ref<css::Value> ConvertSingleTransition(ExtractorState &state,
-                                                                const Transition &transition) noexcept
-  {
-    static const EasingFunction initialTimingFunction(Transition::InitialTimingFunction());
-
-    // If we have a transition-delay but no transition-duration set, we must serialise
-    // the transition-duration because they're both <time> values and transition-delay
-    // comes first.
-    auto showsDelay = transition.GetDelay() != Transition::InitialDelay();
-    auto showsDuration = showsDelay || transition.GetDuration() != Transition::InitialDuration();
-
-    css::ValueListBuilder list;
-    if (transition.GetProperty() != Transition::InitialProperty())
-    {
-      list.push_back(CreateCSSValue(state.Pool, state.Style, transition.GetProperty()));
-    }
-    if (showsDuration)
-    {
-      list.push_back(CreateCSSValue(state.Pool, state.Style, transition.GetDuration()));
-    }
-    if (transition.GetTimingFunction() != initialTimingFunction)
-    {
-      list.push_back(CreateCSSValue(state.Pool, state.Style, transition.GetTimingFunction()));
-    }
-    if (showsDelay)
-    {
-      list.push_back(CreateCSSValue(state.Pool, state.Style, transition.GetDelay()));
-    }
-    if (transition.GetBehavior() != Transition::InitialBehavior())
-    {
-      list.push_back(CreateCSSValue(state.Pool, state.Style, transition.GetBehavior()));
-    }
-    if (list.empty())
-    {
-      return CreateCSSValue(state.Pool, state.Style, css::keywords::All {});
-    }
-    return css::ValueList::CreateSpaceSeparated(krys::move(list));
-  }
-
-  inline RefPtr<css::Value> ExtractorCustom::ExtractTransitionShorthand(ExtractorState &state) noexcept
+  inline void ExtractorCustom::ExtractTransitionShorthandSerialisation(ExtractorState &state,
+                                                                       StringBuilder &builder) noexcept
   {
     auto &transitions = state.Style.Transitions();
     if (transitions.IsInitial())
     {
-      return CreateCSSValue(state.Pool, state.Style, css::keywords::All {});
-    }
-
-    css::ValueListBuilder list;
-    for (auto &transition : transitions.ComputedValues())
-    {
-      list.push_back(ConvertSingleTransition(state, transition));
-    }
-    krys_debug_assert(!list.empty());
-    return css::ValueList::CreateCommaSeparated(krys::move(list));
-  }
-
-  inline void ExtractorCustom::ExtractTransitionShorthandSerialisation(
-    ExtractorState &state, StringBuilder &builder, const css::SerialisationContext &context) noexcept
-  {
-    auto &transitions = state.Style.Transitions();
-    if (transitions.IsInitial())
-    {
-      Serialise(builder, context, state.Style, css::keywords::All {});
+      Serialise(builder, state.Style, css::keywords::All {});
       return;
     }
 
     AppendInterleaved(
       builder, transitions.ComputedValues(),
-      [&](auto &builder, auto &transition)
-      {
-        // FIXME: Do this more efficiently without creating and destroying a css::Value object.
-        builder.Append(ConvertSingleTransition(state, transition)->CssText(context));
-      },
-      u8", ");
+      [&](auto &builder, auto &transition) { AppendSingleTransition(state, builder, transition); }, u8", ");
   }
 
-  inline RefPtr<css::Value> ExtractorCustom::ExtractViewTimelineShorthand(ExtractorState &state) noexcept
+  inline void ExtractorCustom::ExtractViewTimelineShorthandSerialisation(ExtractorState &state,
+                                                                         StringBuilder &builder) noexcept
   {
     auto &timelines = state.Style.GetViewTimelines();
     if (timelines.empty())
     {
-      return CreateCSSValue(state.Pool, state.Style, css::keywords::None {});
+      Serialise(builder, state.Style, css::keywords::None {});
+      return;
     }
 
-    css::ValueListBuilder list;
-    for (auto &timeline : timelines)
-    {
-      auto &name = timeline->GetName();
-      auto axis = timeline->Axis();
-      auto &insets = timeline->Insets();
-
-      auto hasDefaultAxis = axis == ScrollAxis::Block;
-      auto hasDefaultInsets = insets.Start().IsAuto() && insets.End().IsAuto();
-
-      krys_debug_assert(!name.View().empty());
-      auto nameCSSValue = CreateCSSValue(state.Pool, state.Style, css::CustomIdentifier {name});
-
-      if (hasDefaultAxis && hasDefaultInsets)
+    AppendInterleaved(
+      builder, timelines,
+      [&](auto &builder, auto &timeline)
       {
-        list.push_back(krys::move(nameCSSValue));
-      }
-      else if (hasDefaultAxis)
-      {
-        list.push_back(
-          css::ValuePair::CreateNonCoalescing(nameCSSValue, CreateCSSValue(state.Pool, state.Style, insets)));
-      }
-      else if (hasDefaultInsets)
-      {
-        list.push_back(
-          css::ValuePair::CreateNonCoalescing(nameCSSValue, CreateCSSValue(state.Pool, state.Style, axis)));
-      }
-      else
-      {
-        list.push_back(css::ValueList::CreateSpaceSeparated(krys::move(nameCSSValue),
-                                                            CreateCSSValue(state.Pool, state.Style, axis),
-                                                            CreateCSSValue(state.Pool, state.Style, insets)));
-      }
-    }
-    return css::ValueList::CreateCommaSeparated(krys::move(list));
-  }
+        krys_debug_assert(!timeline->GetName().View().empty());
 
-  inline void ExtractorCustom::ExtractViewTimelineShorthandSerialisation(
-    ExtractorState &state, StringBuilder &builder, const css::SerialisationContext &context) noexcept
-  {
-    // FIXME: Do this more efficiently without creating and destroying a css::Value object.
-    builder.Append(ExtractViewTimelineShorthand(state)->CssText(context));
-  }
-
-  inline RefPtr<css::Value>
-    ExtractorCustom::ExtractWebkitMaskPositionShorthand(ExtractorState &state) noexcept
-  {
-    return ExtractMaskPositionShorthand(state);
-  }
-
-  inline void ExtractorCustom::ExtractWebkitMaskPositionShorthandSerialisation(
-    ExtractorState &state, StringBuilder &builder, const css::SerialisationContext &context) noexcept
-  {
-    ExtractMaskPositionShorthandSerialisation(state, builder, context);
+        SpaceSeparatedAppender values {state, builder};
+        values.Append(css::CustomIdentifier {timeline->GetName()});
+        if (auto axis = timeline->Axis(); axis != ScrollAxis::Block)
+        {
+          values.Append(axis);
+        }
+        if (auto &insets = timeline->Insets(); !insets.Start().IsAuto() || !insets.End().IsAuto())
+        {
+          values.Append(insets);
+        }
+      },
+      u8", ");
   }
 
   inline void
-    ExtractorCustom::ExtractMarkerShorthandSerialisation(ExtractorState &state, StringBuilder &builder,
-                                                         const css::SerialisationContext &context) noexcept
+    ExtractorCustom::ExtractWebkitMaskPositionShorthandSerialisation(ExtractorState &state,
+                                                                     StringBuilder &builder) noexcept
   {
-    auto markerStart = state.Style.MarkerStart();
-    auto markerMid = state.Style.MarkerMid();
-    auto markerEnd = state.Style.MarkerEnd();
-    if (markerStart == markerMid && markerMid == markerEnd)
-    {
-      Serialise(builder, context, state.Style, markerStart);
-    }
+    ExtractMaskPositionShorthandSerialisation(state, builder);
   }
 
-  inline RefPtr<css::Value> ExtractorCustom::ExtractMarkerShorthand(ExtractorState &state) noexcept
+  inline void ExtractorCustom::ExtractMarkerShorthandSerialisation(ExtractorState &state,
+                                                                   StringBuilder &builder) noexcept
   {
     auto markerStart = state.Style.MarkerStart();
     auto markerMid = state.Style.MarkerMid();
     auto markerEnd = state.Style.MarkerEnd();
     if (markerStart == markerMid && markerMid == markerEnd)
     {
-      return CreateCSSValue(state.Pool, state.Style, markerStart);
+      Serialise(builder, state.Style, markerStart);
     }
-    return nullptr;
   }
 }

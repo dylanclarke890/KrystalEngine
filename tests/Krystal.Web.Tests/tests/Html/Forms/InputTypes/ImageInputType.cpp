@@ -67,7 +67,7 @@ namespace krys::web::tests
     CHECK(fixture.ShowsImage(u8"i"));
     CHECK(Count(fixture.Painted(), u8"draw-native-image") == 1u);
 
-    CHECK(input.Renderer()->Style().GetCursorType() == CursorType::Pointer);
+    CHECK(input.Renderer()->Style().GetCursorType() == css::computed::CursorType::Pointer);
     CHECK(fixture.RendererSize(u8"i") == SizeI(3, 2));
   }
 

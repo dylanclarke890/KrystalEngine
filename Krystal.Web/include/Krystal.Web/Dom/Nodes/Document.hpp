@@ -19,8 +19,10 @@
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Net/Url.hpp"
-#include "Krystal.Web/Css/Containment/ContentRelevancy.hpp"
-#include "Krystal.Web/Css/Types/CSSOMString.hpp"
+#include "Krystal.Web/Css/Color/ColorOptions.hpp"
+#include "Krystal.Web/Css/Contain/ContentRelevancy.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/Dom/Collections/LiveCollection.hpp"
 #include "Krystal.Web/Dom/Mixins/DocumentOrShadowRoot.hpp"
 #include "Krystal.Web/Dom/Nodes/ContainerNode.hpp"
@@ -43,8 +45,6 @@
 #include "Krystal.Web/Page/RenderingUpdateStep.hpp"
 #include "Krystal.Web/Rendering/RenderPtr.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/PseudoElementIdentifier.hpp"
-#include "Krystal.Web/Style/Values/Color/ColorOptions.hpp"
 
 namespace krys::text
 {
@@ -74,7 +74,7 @@ namespace krys::web::style
   class Update;
 }
 
-namespace krys::web::css::calc
+namespace krys::web::css::specified::calc
 {
   struct RandomCachingKey;
   class RandomCachingKeyMap;
@@ -460,7 +460,7 @@ namespace krys::web
     mutable UniquePtr<RenderStyle> _initialContainingBlockStyle;
     // The style the render view would have, for a document without one; `RenderTreeUpdater` keeps it here.
     UniquePtr<RenderStyle> _renderViewStyle;
-    mutable RefPtr<css::calc::RandomCachingKeyMap> _randomCachingKeyMap;
+    mutable RefPtr<css::specified::calc::RandomCachingKeyMap> _randomCachingKeyMap;
     bool _hasStyleWithViewportUnits {false};
     mutable DOMString _uniqueIdentifier;
 
@@ -2319,7 +2319,8 @@ namespace krys::web
     void MetaElementColorSchemeChanged() noexcept;
 
     /// @brief The base value of a `random()` shared between the elements of the document (`element-shared`).
-    KRYS_NODISCARD double LookupCSSRandomBaseValue(const css::calc::RandomCachingKey &key) const noexcept;
+    KRYS_NODISCARD double
+      LookupCSSRandomBaseValue(const css::specified::calc::RandomCachingKey &key) const noexcept;
 
     /// @brief The (cached) query for @p selectorString, as used by `querySelector()`, `matches()` and
     /// `closest()`.

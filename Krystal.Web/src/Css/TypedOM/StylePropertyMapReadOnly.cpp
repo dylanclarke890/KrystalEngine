@@ -29,12 +29,12 @@
 
 #include "Krystal.Web/Css/TypedOM/StylePropertyMapReadOnly.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
-#include "Krystal.Web/Css/Parser/KeywordLookup.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
-#include "Krystal.Web/Css/Properties/Property.hpp"
+#include "Krystal.Web/Css/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSStyleValueFactory.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
+#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 
 namespace krys::web
@@ -42,14 +42,13 @@ namespace krys::web
   StylePropertyMapReadOnly::~StylePropertyMapReadOnly() noexcept = default;
 
   RefPtr<CSSStyleValue> StylePropertyMapReadOnly::ReifyValue(web::Document &document,
-                                                             const RefPtr<css::Value> &value,
-                                                             Maybe<css::PropertyId> property) noexcept
+                                                             const Maybe<css::Property> &property) noexcept
   {
-    if (!value)
+    if (!property)
     {
       return nullptr;
     }
-    auto result = CSSStyleValueFactory::ReifyValue(document, *value, property);
+    auto result = CSSStyleValueFactory::ReifyValue(document, *property);
     if (result.HasException())
     {
       return nullptr;
@@ -58,27 +57,22 @@ namespace krys::web
   }
 
   List<Ref<CSSStyleValue>>
-    StylePropertyMapReadOnly::ReifyValueToList(web::Document &document, RefPtr<css::Value> value,
-                                               Maybe<css::PropertyId> property) noexcept
+    StylePropertyMapReadOnly::ReifyValueToList(web::Document &document,
+                                               const Maybe<css::Property> &property) noexcept
   {
     List<Ref<CSSStyleValue>> values;
-    if (!value)
+    if (property && css::IsListValuedProperty(property->Id()))
     {
-      return values;
-    }
-    const auto *list = DynamicDowncast<css::ValueList>(*value);
-    if (list && property && css::IsListValuedProperty(*property))
-    {
-      for (const auto &item : *list)
+      for (const auto &item : property->Items())
       {
-        if (auto reified = ReifyValue(document, ShareRefPtr(const_cast<css::Value *>(&item)), property))
+        if (auto reified = ReifyValue(document, item))
         {
           values.emplace_back(krys::move(reified));
         }
       }
       return values;
     }
-    if (auto reified = ReifyValue(document, krys::move(value), property))
+    if (auto reified = ReifyValue(document, property))
     {
       values.emplace_back(krys::move(reified));
     }
@@ -96,7 +90,7 @@ namespace krys::web
 
     if (css::IsCustomPropertyName(property))
     {
-      return ReifyValue(*document, CustomPropertyValue(CSSOMStringAtom(property)), css::PropertyId::Custom);
+      return CustomPropertyValue(*document, CSSOMStringAtom(property));
     }
 
     auto propertyId = css::PropertyIdFromName(text::ToASCIILower(property));
@@ -110,10 +104,10 @@ namespace krys::web
     if (IsShorthand(propertyId))
     {
       return CSSStyleValueFactory::ConstructStyleValueForShorthandSerialisation(
-        *document, ShorthandPropertySerialisation(propertyId));
+        ShorthandPropertySerialisation(propertyId));
     }
 
-    return ReifyValue(*document, PropertyValue(propertyId), propertyId);
+    return ReifyValue(*document, GetProperty(propertyId));
   }
 
   ExceptionOr<List<Ref<CSSStyleValue>>>
@@ -128,8 +122,12 @@ namespace krys::web
 
     if (css::IsCustomPropertyName(property))
     {
-      return ReifyValueToList(*document, CustomPropertyValue(CSSOMStringAtom(property)),
-                              css::PropertyId::Custom);
+      List<Ref<CSSStyleValue>> values;
+      if (auto value = CustomPropertyValue(*document, CSSOMStringAtom(property)))
+      {
+        values.emplace_back(krys::move(value));
+      }
+      return values;
     }
 
     auto propertyId = css::PropertyIdFromName(text::ToASCIILower(property));
@@ -143,14 +141,14 @@ namespace krys::web
     {
       List<Ref<CSSStyleValue>> values;
       if (auto value = CSSStyleValueFactory::ConstructStyleValueForShorthandSerialisation(
-            *document, ShorthandPropertySerialisation(propertyId)))
+            ShorthandPropertySerialisation(propertyId)))
       {
         values.emplace_back(krys::move(value));
       }
       return values;
     }
 
-    return ReifyValueToList(*document, PropertyValue(propertyId), propertyId);
+    return ReifyValueToList(*document, GetProperty(propertyId));
   }
 
   ExceptionOr<bool> StylePropertyMapReadOnly::Has(CSSOMStringView property) const noexcept

@@ -35,7 +35,7 @@
 
 namespace krys::web::tests
 {
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Editor: commands", "[Editing][Editor]")
+  TEST_CASE("Editor: commands", "[Editing][Editor]")
   {
     EditorFixture fixture(u8"<p id=a>The quick brown fox</p>");
     auto &editor = fixture.GetEditor();
@@ -99,8 +99,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Editor: copying",
-                   "[Editing][Editor][clipboard-apis:copy-action]")
+  TEST_CASE("Editor: copying", "[Editing][Editor][clipboard-apis:copy-action]")
   {
     EditorFixture fixture(u8"<p id=a>The quick brown fox</p>");
     auto &editor = fixture.GetEditor();
@@ -153,8 +152,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Editor: cutting",
-                   "[Editing][Editor][clipboard-apis:cut-action]")
+  TEST_CASE("Editor: cutting", "[Editing][Editor][clipboard-apis:cut-action]")
   {
     EditorFixture fixture(u8"<div id=e contenteditable>The quick brown fox</div><p id=p>Not editable</p>");
     auto &editor = fixture.GetEditor();
@@ -199,8 +197,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Editor: pasting",
-                   "[Editing][Editor][clipboard-apis:paste-action]")
+  TEST_CASE("Editor: pasting", "[Editing][Editor][clipboard-apis:paste-action]")
   {
     EditorFixture fixture(u8"<div id=e contenteditable>abc</div><p id=p>Not editable</p>");
     auto &editor = fixture.GetEditor();
@@ -273,9 +270,9 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Editor: a script's copy, cut and paste commands",
-                   "[Editing][Editor][clipboard-apis:integration-with-rich-text-editing]"
-                   "[clipboard-apis:script-may-access-clipboard]")
+  TEST_CASE("Editor: a script's copy, cut and paste commands",
+            "[Editing][Editor][clipboard-apis:integration-with-rich-text-editing]"
+            "[clipboard-apis:script-may-access-clipboard]")
   {
     EditorFixture fixture(u8"<div id=e contenteditable>abc</div><p id=p>Not editable</p>");
     auto &document = *fixture.Document;
@@ -321,8 +318,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Editor: pasted text keeps the font it was copied with",
-                   "[Editing][Editor]")
+  TEST_CASE("Editor: pasted text keeps the font it was copied with", "[Editing][Editor]")
   {
     EditorFixture fixture(u8"<style>#s { font: italic bold 20px serif }</style>"
                           u8"<p><span id=s>styled</span></p><div id=e contenteditable>ab</div>");
@@ -361,8 +357,7 @@ namespace krys::web::tests
     CHECK(value(u8"font-family") == "serif");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Editor: editing text styled with the font shorthand",
-                   "[Editing][Editor]")
+  TEST_CASE("Editor: editing text styled with the font shorthand", "[Editing][Editor]")
   {
     EditorFixture fixture(
       u8"<div id=e contenteditable><span id=s style=\"font: italic bold 20px serif\">styled</span>"
@@ -423,8 +418,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Editor: keys go to the editor client first",
-                   "[Editing][Editor]")
+  TEST_CASE("Editor: keys go to the editor client first", "[Editing][Editor]")
   {
     EditorFixture fixture(u8"<p id=a>The quick brown fox</p>");
     auto &text = fixture.TextIn(u8"a");
@@ -447,7 +441,7 @@ namespace krys::web::tests
     CHECK(fixture.Selection().Selection().End().DeprecatedEditingOffset() == 10);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Editor: clipboard events' data", "[Editing][Editor]")
+  TEST_CASE("Editor: clipboard events' data", "[Editing][Editor]")
   {
     EditorFixture fixture(u8"<div id=e contenteditable>abc</div><p id=p>The quick brown fox</p>");
     auto &editor = fixture.GetEditor();
@@ -494,8 +488,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Editor: input events in text fields have no data transfer",
-                   "[Editing][Editor]")
+  TEST_CASE("Editor: input events in text fields have no data transfer", "[Editing][Editor]")
   {
     EditorFixture fixture(u8"<input id=field value=ab>");
     auto &field = Downcast<HTMLInputElement>(fixture.ById(u8"field"));
@@ -515,8 +508,8 @@ namespace krys::web::tests
     CHECK(Narrow(field.Value()).contains("XY"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Document: designMode",
-                   "[Editing][Document][html:designMode][html:design-mode-enabled][html:editing-host]")
+  TEST_CASE("Document: designMode",
+            "[Editing][Document][html:designMode][html:design-mode-enabled][html:editing-host]")
   {
     EditorFixture fixture(
       u8"<div id=one>hello</div><div id=locked contenteditable=false>no<b id=in>pe</b></div>"
@@ -629,7 +622,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Editor: commands from script", "[Editing][Editor]")
+  TEST_CASE("Editor: commands from script", "[Editing][Editor]")
   {
     EditorFixture fixture(u8"<div id=e contenteditable>abc</div><p id=p>Not editable</p>");
     auto &document = *fixture.Document;

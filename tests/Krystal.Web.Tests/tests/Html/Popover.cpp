@@ -77,13 +77,13 @@ namespace krys::web::html::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Popover: showing and hiding",
-                   "[HTML][Popover][html:the-popover-attribute][html:attr-popover]"
-                   "[html:attr-popover-none-state][html:dom-popover][html:popover-visibility-state]"
-                   "[html:dom-showpopover][html:dom-hidepopover][html:dom-togglepopover][html:show-popover]"
-                   "[html:hide-popover-algorithm][html:check-popover-validity]"
-                   "[html:queue-a-popover-toggle-event-task][html:popover-close-watcher]"
-                   "[html:popover-focusing-steps]")
+  TEST_CASE("Popover: showing and hiding",
+            "[HTML][Popover][html:the-popover-attribute][html:attr-popover]"
+            "[html:attr-popover-none-state][html:dom-popover][html:popover-visibility-state]"
+            "[html:dom-showpopover][html:dom-hidepopover][html:dom-togglepopover][html:show-popover]"
+            "[html:hide-popover-algorithm][html:check-popover-validity]"
+            "[html:queue-a-popover-toggle-event-task][html:popover-close-watcher]"
+            "[html:popover-focusing-steps]")
   {
     NavigationFixture fixture(u8"<div id=p popover><input id=field autofocus></div><div id=plain></div>"
                               u8"<button id=before>B</button>");
@@ -198,10 +198,10 @@ namespace krys::web::html::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Popover: stacks",
-                   "[HTML][Popover][html:hide-popover-stack-until][html:hide-popovers-until]"
-                   "[html:topmost-popover-ancestor][html:topmost-auto-or-hint-popover]"
-                   "[html:light-dismiss-open-popovers][html:hint-stack-parent][html:popover-light-dismiss]")
+  TEST_CASE("Popover: stacks",
+            "[HTML][Popover][html:hide-popover-stack-until][html:hide-popovers-until]"
+            "[html:topmost-popover-ancestor][html:topmost-auto-or-hint-popover]"
+            "[html:light-dismiss-open-popovers][html:hint-stack-parent][html:popover-light-dismiss]")
   {
     NavigationFixture fixture(
       u8"<style>body { margin: 0 } [popover] { inset: auto; margin: 0; padding: 0; border: 0; width: 50px;"
@@ -340,8 +340,8 @@ namespace krys::web::html::tests
     }
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture, "Popover: the popover a click is on or targets",
+  TEST_CASE(
+    "Popover: the popover a click is on or targets",
     "[HTML][Popover][html:topmost-clicked-popover][html:nearest-inclusive-open-popover]"
     "[html:nearest-inclusive-target-popover][html:target-popover][html:get-the-popover-stack-position]")
   {
@@ -380,11 +380,11 @@ namespace krys::web::html::tests
     CHECK(document.TopmostClickedPopover(*q.FirstChild()).get() == &q);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Popover: invokers",
-                   "[HTML][Popover][html:focus-navigation-scope-owner]"
-                   "[html:associated-focus-navigation-owner][html:the-popover-target-attributes][html:"
-                   "popover-target-element]"
-                   "[html:popover-target-attribute-activation-behavior][html:dom-popovertargetaction]")
+  TEST_CASE("Popover: invokers",
+            "[HTML][Popover][html:focus-navigation-scope-owner]"
+            "[html:associated-focus-navigation-owner][html:the-popover-target-attributes][html:"
+            "popover-target-element]"
+            "[html:popover-target-attribute-activation-behavior][html:dom-popovertargetaction]")
   {
     NavigationFixture fixture(
       u8"<button id=t popovertarget=p>T</button><button id=after>A</button>"
@@ -462,9 +462,8 @@ namespace krys::web::html::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "Popover: popovertarget naming a shadow host invokes its reference target",
-                   "[HTML][Popover][html:popover-target-element][html:resolve-the-reference-target]")
+  TEST_CASE("Popover: popovertarget naming a shadow host invokes its reference target",
+            "[HTML][Popover][html:popover-target-element][html:resolve-the-reference-target]")
   {
     NavigationFixture fixture(u8"<button id=t popovertarget=h>T</button><x-host id=h></x-host>");
     // A shadow root on the element with ID @p id, its reference target @p target, holding @p markup.
@@ -485,8 +484,8 @@ namespace krys::web::html::tests
     CHECK(popover.IsPopoverShowing());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Popover: toggle events are composed, from the invoker",
-                   "[HTML][Popover][html:show-popover][dom:fire-an-event-relatedtarget]")
+  TEST_CASE("Popover: toggle events are composed, from the invoker",
+            "[HTML][Popover][html:show-popover][dom:fire-an-event-relatedtarget]")
   {
     NavigationFixture fixture(u8"<button id=t popovertarget=h>T</button><x-host id=h></x-host>");
     auto &host = fixture.ById(u8"h");

@@ -26,7 +26,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Editing/Commands/TypingCommand.hpp"
@@ -108,8 +108,8 @@ namespace krys::web
         return 0;
       }
       const RenderStyle &style = renderBox->Style();
-      if (!(style.OverflowY() == Overflow::Scroll || style.OverflowY() == Overflow::Auto
-            || focusedElement->HasEditableStyle()))
+      if (!(style.OverflowY() == css::computed::Overflow::Scroll
+            || style.OverflowY() == css::computed::Overflow::Auto || focusedElement->HasEditableStyle()))
       {
         return 0;
       }

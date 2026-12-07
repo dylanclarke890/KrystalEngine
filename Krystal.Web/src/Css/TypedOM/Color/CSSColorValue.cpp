@@ -25,12 +25,13 @@
 
 #include "Krystal.Web/Css/TypedOM/Color/CSSColorValue.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Parser/InputStream.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
-#include "Krystal.Web/Css/Parser/Tokenizer.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Color.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/ColorInlines.hpp"
-#include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Color/ColorParsing.hpp"
+#include "Krystal.Web/Css/Color/ColorParsingInlines.hpp"
+#include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
+#include "Krystal.Web/Css/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Syntax/InputStream.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/TypedOM/Color/CSSColor.hpp"
 #include "Krystal.Web/Css/TypedOM/Color/CSSHSL.hpp"
 #include "Krystal.Web/Css/TypedOM/Color/CSSHWB.hpp"
@@ -40,9 +41,9 @@
 #include "Krystal.Web/Css/TypedOM/Color/CSSOKLCH.hpp"
 #include "Krystal.Web/Css/TypedOM/Color/CSSRGB.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
-#include "Krystal.Web/Css/Values/Color/KeywordColor.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Css/Values/Value.hpp"
+#include "Krystal.Web/Css/Values/PropertyParser.hpp"
+#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/UnitType.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 
 namespace krys::web
@@ -428,7 +429,7 @@ namespace krys::web
     else if (first.Type() == css::TokenType::Ident)
     {
       // 9. If value is a named color or the transparent keyword, return a new CSSRGB with its color.
-      if (css::IsAbsoluteColorKeyword(first.ValueId()))
+      if (css::specified::IsAbsoluteColorKeyword(first.ValueId()))
       {
         if (auto reified = ReifySRGBColor(css::parse_property::ParseColorRaw(cssText, parserContext)))
         {
@@ -449,37 +450,37 @@ namespace krys::web
     }
     // A colour the colour values can't hold (`color-mix()`, a relative colour, or a component of another
     // type) is a plain style value.
-    return CSSStyleValue::Create(krys::move(result));
+    return CSSStyleValue::Create(css::Serialise(*result));
   }
 
-  CSSOMString CSSColorValue::FunctionText(utf8_stringview name, Span<const CSSColorPercent> components,
-                                          const CSSColorPercent &alpha) noexcept
+  css::TokenBuilder CSSColorValue::FunctionTokens(utf8_stringview name,
+                                                  Span<const CSSColorPercent> components,
+                                                  const CSSColorPercent &alpha) noexcept
   {
-    StringBuilder builder;
+    css::TokenBuilder tokens;
     auto append = [&](const CSSColorPercent &component)
     {
       krys::SwitchOn(
-        component,
-        [&](double value) { builder.Append(CSSUnitValue::Create(value, css::UnitType::Number)->ToString()); },
-        [&](const RefPtr<CSSNumericValue> &value) { builder.Append(value->ToString()); },
-        [&](const CSSOMString &value) { builder.Append(value); },
-        [&](const RefPtr<CSSKeywordValue> &value) { builder.Append(value->Value()); });
+        component, [&](double value) { tokens.AppendNumeric(value, css::UnitType::Number); },
+        [&](const RefPtr<CSSNumericValue> &value) { value->AppendTokens(tokens); },
+        [&](const CSSOMString &value) { tokens.AppendIdent(value); },
+        [&](const RefPtr<CSSKeywordValue> &value) { tokens.AppendIdent(value->Value()); });
     };
-    builder.Append(name, u8"(");
+    tokens.OpenFunction(name);
     bool first = true;
     for (const auto &component : components)
     {
       if (!first)
       {
-        builder.Append(u8" ");
+        tokens.AppendSpace();
       }
       first = false;
       append(component);
     }
-    builder.Append(u8" / ");
+    tokens.AppendOperator(U'/');
     append(alpha);
-    builder.Append(u8")");
-    return krys::move(builder).ToString();
+    tokens.CloseFunction();
+    return tokens;
   }
 
   ExceptionOr<RectifiedCSSColorComponent>
@@ -522,25 +523,25 @@ namespace krys::web
       [](const RefPtr<CSSNumericValue> &value) { return CSSColorPercent {value}; });
   }
 
-  RefPtr<css::Value> CSSColorValue::ToCSSValue() const noexcept
-  {
-    // The colour function its components make, parsed as a `<color>`; null if they don't make one.
-    css::InputStream inputStream {ColorFunctionText()};
-    css::Tokenizer tokenizer(inputStream);
-    std::ignore = tokenizer.PumpTokenizer();
-    auto tokens = tokenizer.Tokens();
-    auto parserContext = css::ParserContext {css::ParserMode::HTMLStandard};
-    auto parserState = css::PropertyParserState {.Context = parserContext};
-    auto value = css::parse_property::ConsumeColor(tokens, parserState);
-    tokens.DiscardWhitespace();
-    return tokens.IsAtEnd() ? value : nullptr;
-  }
-
   void CSSColorValue::Serialise(StringBuilder &builder, EnumSet<SerialisationArguments>) const noexcept
   {
-    if (auto value = ToCSSValue())
+    // The colour function its components make, parsed as a `<color>`; empty if they don't make one.
+    auto function = ColorFunctionTokens();
+    auto tokens = function.Range();
+    auto parserContext = css::ParserContext {css::ParserMode::HTMLStandard};
+    auto parserState = css::PropertyParserState {.Context = parserContext};
+    auto color = css::parse_property::ConsumeColor(tokens, parserState);
+    tokens.DiscardWhitespace();
+    if (color && tokens.IsAtEnd())
     {
-      builder.Append(value->CssText(css::DefaultSerialisationContext()));
+      css::Serialise(builder, *color);
     }
+  }
+
+  Maybe<css::Property> CSSColorValue::ToDeclaration(css::PropertyId property) const noexcept
+  {
+    auto function = ColorFunctionTokens();
+    return css::PropertyParser::ParseStylePropertyLonghand(property, function.Range(),
+                                                           css::StrictParserContext());
   }
 }

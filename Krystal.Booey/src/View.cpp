@@ -17,7 +17,8 @@
 #include "Krystal.Net/Url.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/ClipboardApi/ClipboardAlgorithms.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
+#include "Krystal.Web/Css/PointerEvents/Computed/TouchAction.hpp"
 #include "Krystal.Web/Dom/Internals/NameValidation.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
@@ -51,8 +52,6 @@
 #include "Krystal.Web/Platform/PlatformStrategies.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
-#include "Krystal.Web/Style/Values/PointerEvents/TouchAction.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
@@ -594,9 +593,6 @@ namespace krys::boo
       : _frame(web::Frame::Create(CreateWebClient(_webClient), CreateEditorClient(_editorClient),
                                   CreateFrameLoaderClient(_frameLoaderClient), CreateDragClient(_dragClient)))
   {
-    static std::once_flag valuePool;
-    std::call_once(valuePool, [] { web::css::StaticValuePool::Init(); });
-
     auto &strategies = web::PlatformStrategies::Singleton();
     if (!strategies.GetLoaderStrategy())
     {
@@ -1733,7 +1729,7 @@ namespace krys::boo
     {
       return web::TouchAction::Auto;
     }
-    return web::style::ToPlatform<web::style::TouchAction> {}(renderer->Style().UsedTouchAction());
+    return web::style::ToPlatform<web::css::computed::TouchAction> {}(renderer->Style().UsedTouchAction());
   }
 
   void View::ResetGesture() noexcept

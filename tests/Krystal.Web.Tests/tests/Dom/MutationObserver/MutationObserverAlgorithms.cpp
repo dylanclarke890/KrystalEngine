@@ -286,10 +286,8 @@ namespace krys::web::dom::tests
     }
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture,
-    "Queue a mutation record: a style change on a transiently observed node keeps its old value",
-    "[DOM][MutationObserverAlgorithms][dom:queue-a-mutation-record]")
+  TEST_CASE("Queue a mutation record: a style change on a transiently observed node keeps its old value",
+            "[DOM][MutationObserverAlgorithms][dom:queue-a-mutation-record]")
   {
     auto &loop = html::EventLoop::Current();
     loop.RunUntilIdle();

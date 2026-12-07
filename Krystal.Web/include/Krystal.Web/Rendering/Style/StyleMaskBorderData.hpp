@@ -27,7 +27,7 @@
 
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Style/Values/Masking/MaskBorder.hpp"
+#include "Krystal.Web/Css/Masking/Computed/MaskBorder.hpp"
 
 namespace krys::web
 {
@@ -43,7 +43,7 @@ namespace krys::web
 
     bool operator==(const StyleMaskBorderData &) const noexcept;
 
-    style::MaskBorder MaskBorder;
+    css::computed::MaskBorder MaskBorder;
 
   private:
     StyleMaskBorderData() noexcept;

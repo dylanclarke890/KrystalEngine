@@ -26,6 +26,8 @@
 
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
+#include "Krystal.Web/Css/Internals/Difference.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableElement.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
@@ -45,8 +47,6 @@
 #include "Krystal.Web/Rendering/Tables/RenderTableCol.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableSection.hpp"
-#include "Krystal.Web/Style/Difference.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 #include <algorithm>
 #include <limits>
 
@@ -99,7 +99,7 @@ namespace krys::web
 
   bool RenderTable::CollapseBorders() const noexcept
   {
-    return Style().BorderCollapse() == BorderCollapse::Collapse;
+    return Style().BorderCollapse() == css::computed::BorderCollapse::Collapse;
   }
 
   bool RenderTable::HasSections() const noexcept
@@ -223,7 +223,7 @@ namespace krys::web
   {
     switch (child.Style().Display())
     {
-      case DisplayType::TableHeaderGroup:
+      case css::computed::Display::TableHeaderGroup:
         ResetSectionPointerIfNotBefore(_head, beforeChild);
         if (!_head)
         {
@@ -238,7 +238,7 @@ namespace krys::web
           }
         }
         break;
-      case DisplayType::TableFooterGroup:
+      case css::computed::Display::TableFooterGroup:
         ResetSectionPointerIfNotBefore(_foot, beforeChild);
         if (!_foot)
         {
@@ -246,7 +246,7 @@ namespace krys::web
           break;
         }
         KRYS_FALLTHROUGH;
-      case DisplayType::TableRowGroup:
+      case css::computed::Display::TableRowGroup:
         ResetSectionPointerIfNotBefore(_firstBody, beforeChild);
         if (!_firstBody)
         {
@@ -436,7 +436,7 @@ namespace krys::web
     LayoutUnit borders;
     bool isCSSTable = !IsHTMLTableElement();
     if (isCSSTable && styleLogicalWidth.IsSpecified() && styleLogicalWidth.IsPossiblyPositive()
-        && Style().BoxSizing() == BoxSizing::ContentBox)
+        && Style().BoxSizing() == css::computed::BoxSizing::ContentBox)
     {
       borders = BorderStart() + BorderEnd() + (CollapseBorders() ? 0_lu : PaddingStart() + PaddingEnd());
     }
@@ -456,7 +456,7 @@ namespace krys::web
       // HTML tables size as though CSS height includes border/padding, CSS tables do not.
       LayoutUnit borders;
       // FIXME: We cannot apply box-sizing: content-box on <table> which other browsers allow.
-      if (IsHTMLTableElement() || Style().BoxSizing() == BoxSizing::BorderBox)
+      if (IsHTMLTableElement() || Style().BoxSizing() == css::computed::BoxSizing::BorderBox)
       {
         borders = borderAndPadding;
       }
@@ -511,7 +511,7 @@ namespace krys::web
     // FIXME: Collapse caption margin.
     for (auto &caption : _captions)
     {
-      auto isBottomCaption = caption->Style().CaptionSide() == CaptionSide::Bottom;
+      auto isBottomCaption = caption->Style().CaptionSide() == css::computed::CaptionSide::Bottom;
       if ((bottomCaptionLayoutPhase == BottomCaptionLayoutPhase::Yes && !isBottomCaption)
           || (bottomCaptionLayoutPhase == BottomCaptionLayoutPhase::No && isBottomCaption))
       {
@@ -1283,9 +1283,9 @@ namespace krys::web
     {
       switch (child->Style().Display())
       {
-        case DisplayType::TableColumn:
-        case DisplayType::TableColumnGroup: _hasColElements = true; break;
-        case DisplayType::TableHeaderGroup:
+        case css::computed::Display::TableColumn:
+        case css::computed::Display::TableColumnGroup: _hasColElements = true; break;
+        case css::computed::Display::TableHeaderGroup:
           if (auto *section = DynamicDowncast<RenderTableSection>(*child))
           {
             if (!_head)
@@ -1299,7 +1299,7 @@ namespace krys::web
             section->RecalcCellsIfNeeded();
           }
           break;
-        case DisplayType::TableFooterGroup:
+        case css::computed::Display::TableFooterGroup:
           if (auto *section = DynamicDowncast<RenderTableSection>(*child))
           {
             if (!_foot)
@@ -1313,7 +1313,7 @@ namespace krys::web
             section->RecalcCellsIfNeeded();
           }
           break;
-        case DisplayType::TableRowGroup:
+        case css::computed::Display::TableRowGroup:
           if (auto *section = DynamicDowncast<RenderTableSection>(*child))
           {
             if (!_firstBody)
@@ -2140,7 +2140,7 @@ namespace krys::web
   {
     auto isSkippedContent = [&]
     {
-      if (Style().UsedContentVisibility() == ContentVisibility::Visible)
+      if (Style().UsedContentVisibility() == css::computed::ContentVisibility::Visible)
       {
         return false;
       }
@@ -2185,7 +2185,7 @@ namespace krys::web
 
   void RenderTable::PaintMask(PaintInfo &paintInfo, const LayoutPoint &paintOffset) noexcept
   {
-    if (Style().UsedVisibility() != Visibility::Visible || paintInfo.Phase != PaintPhase::Mask)
+    if (Style().UsedVisibility() != css::computed::Visibility::Visible || paintInfo.Phase != PaintPhase::Mask)
     {
       return;
     }
@@ -2200,7 +2200,7 @@ namespace krys::web
   {
     PaintPhase paintPhase = paintInfo.Phase;
     if ((paintPhase == PaintPhase::BlockBackground || paintPhase == PaintPhase::ChildBlockBackground)
-        && HasVisibleBoxDecorations() && Style().UsedVisibility() == Visibility::Visible)
+        && HasVisibleBoxDecorations() && Style().UsedVisibility() == css::computed::Visibility::Visible)
     {
       PaintBoxDecorations(paintInfo, paintOffset);
     }
@@ -2237,7 +2237,7 @@ namespace krys::web
     }
 
     if (CollapseBorders() && paintPhase == PaintPhase::ChildBlockBackground
-        && Style().UsedVisibility() == Visibility::Visible)
+        && Style().UsedVisibility() == css::computed::Visibility::Visible)
     {
       RecalcCollapsedBorders();
       // Using our cached sorted styles, we then do individual passes,
@@ -2258,7 +2258,7 @@ namespace krys::web
 
     // Paint outline.
     if ((paintPhase == PaintPhase::Outline || paintPhase == PaintPhase::SelfOutline) && HasOutline()
-        && Style().UsedVisibility() == Visibility::Visible)
+        && Style().UsedVisibility() == css::computed::Visibility::Visible)
     {
       PaintOutline(paintInfo, LayoutRect(paintOffset, Size()));
     }
@@ -2275,8 +2275,8 @@ namespace krys::web
       }
       LayoutUnit captionLogicalHeight =
         caption->LogicalHeight() + caption->MarginBefore() + caption->MarginAfter();
-      bool captionIsBefore =
-        (caption->Style().CaptionSide() != CaptionSide::Bottom) ^ GetWritingMode().IsBlockFlipped();
+      bool captionIsBefore = (caption->Style().CaptionSide() != css::computed::CaptionSide::Bottom)
+                             ^ GetWritingMode().IsBlockFlipped();
       if (GetWritingMode().IsHorizontal())
       {
         rect.SetHeight(rect.Height() - captionLogicalHeight);

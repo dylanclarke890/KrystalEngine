@@ -27,25 +27,30 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Properties/Consumers/Font.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValueMappings.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/BuilderStateInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/Color/Specified/ColorOrAuto.hpp"
+#include "Krystal.Web/Css/Fonts/FontSizeFunctions.hpp"
+#include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/FontSize.hpp"
+#include "Krystal.Web/Css/Lists/Specified/CounterDirectives.hpp"
+#include "Krystal.Web/Css/Properties/PropertySpecified.hpp"
+#include "Krystal.Web/Css/Values/Computed/CoordinatedValueListValue.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Internals/ComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Values/Internals/SpecifiedKeyword.hpp"
+#include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
+#include "Krystal.Web/Css/Viewport/Specified/Zoom.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
-#include "Krystal.Web/Style/Builder/BuilderChecking.hpp"
-#include "Krystal.Web/Style/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Builder/BuilderStateInlines.hpp"
-#include "Krystal.Web/Style/Builder/FontSizeFunctions.hpp"
-#include "Krystal.Web/Style/Computed/ComputedStyle+InitialInlines.hpp"
-#include "Krystal.Web/Style/Values/CSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Inline/TextEdgeCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/CoordinatedValueListValue.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/LengthWrapperCSSValueConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesConversions.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesCSSValueConversion.hpp"
+#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
+#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 #include "Krystal.Web/Text/TextSpacing.hpp"
 #include <cmath>
 
@@ -54,7 +59,8 @@ namespace krys::web::style
 #define KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(property)                                                      \
   static void ApplyInherit##property(BuilderState &) noexcept;                                               \
   static void ApplyInitial##property(BuilderState &) noexcept;                                               \
-  static void ApplyValue##property(BuilderState &, css::Value &) noexcept
+  static void ApplyValue##property(BuilderState &,                                                           \
+                                   const css::PropertySpecified<css::PropertyId::property> &) noexcept
 
   template <typename T>
   KRYS_NODISCARD inline T ForwardInheritedValue(T &&value) noexcept
@@ -63,109 +69,127 @@ namespace krys::web::style
   }
 
   template <auto R, typename V>
-  KRYS_NODISCARD inline Length<R, V> ForwardInheritedValue(const Length<R, V> &value) noexcept
+  KRYS_NODISCARD inline css::computed::Length<R, V>
+    ForwardInheritedValue(const css::computed::Length<R, V> &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline AccentColor ForwardInheritedValue(const AccentColor &value) noexcept
+  KRYS_NODISCARD inline css::computed::AccentColor
+    ForwardInheritedValue(const css::computed::AccentColor &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline AnchorNames ForwardInheritedValue(const AnchorNames &value) noexcept
+  KRYS_NODISCARD inline css::computed::AnchorNames
+    ForwardInheritedValue(const css::computed::AnchorNames &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline AspectRatio ForwardInheritedValue(const AspectRatio &value) noexcept
+  KRYS_NODISCARD inline css::computed::AspectRatio
+    ForwardInheritedValue(const css::computed::AspectRatio &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline BackgroundSize ForwardInheritedValue(const BackgroundSize &value) noexcept
+  KRYS_NODISCARD inline css::computed::BackgroundSize
+    ForwardInheritedValue(const css::computed::BackgroundSize &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline BlockEllipsis ForwardInheritedValue(const BlockEllipsis &value) noexcept
+  KRYS_NODISCARD inline css::computed::BlockEllipsis
+    ForwardInheritedValue(const css::computed::BlockEllipsis &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline BlockStepSize ForwardInheritedValue(const BlockStepSize &value) noexcept
+  KRYS_NODISCARD inline css::computed::BlockStepSize
+    ForwardInheritedValue(const css::computed::BlockStepSize &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline BorderImageSource ForwardInheritedValue(const BorderImageSource &value) noexcept
+  KRYS_NODISCARD inline css::computed::BorderImageSource
+    ForwardInheritedValue(const css::computed::BorderImageSource &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline BorderImageSlice ForwardInheritedValue(const BorderImageSlice &value) noexcept
+  KRYS_NODISCARD inline css::computed::BorderImageSlice
+    ForwardInheritedValue(const css::computed::BorderImageSlice &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline BorderImageWidth ForwardInheritedValue(const BorderImageWidth &value) noexcept
+  KRYS_NODISCARD inline css::computed::BorderImageWidth
+    ForwardInheritedValue(const css::computed::BorderImageWidth &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline BorderImageOutset ForwardInheritedValue(const BorderImageOutset &value) noexcept
+  KRYS_NODISCARD inline css::computed::BorderImageOutset
+    ForwardInheritedValue(const css::computed::BorderImageOutset &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline BorderImageRepeat ForwardInheritedValue(const BorderImageRepeat &value) noexcept
+  KRYS_NODISCARD inline css::computed::BorderImageRepeat
+    ForwardInheritedValue(const css::computed::BorderImageRepeat &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline BorderRadiusValue ForwardInheritedValue(const BorderRadiusValue &value) noexcept
+  KRYS_NODISCARD inline css::computed::BorderRadiusValue
+    ForwardInheritedValue(const css::computed::BorderRadiusValue &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline BorderSpacing ForwardInheritedValue(const BorderSpacing &value) noexcept
+  KRYS_NODISCARD inline css::computed::BorderSpacing
+    ForwardInheritedValue(const css::computed::BorderSpacing &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline BoxShadows ForwardInheritedValue(const BoxShadows &value) noexcept
+  KRYS_NODISCARD inline css::computed::BoxShadows
+    ForwardInheritedValue(const css::computed::BoxShadows &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline ContainIntrinsicSize ForwardInheritedValue(const ContainIntrinsicSize &value) noexcept
+  KRYS_NODISCARD inline css::computed::ContainIntrinsicSize
+    ForwardInheritedValue(const css::computed::ContainIntrinsicSize &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline ContainerNames ForwardInheritedValue(const ContainerNames &value) noexcept
+  KRYS_NODISCARD inline css::computed::ContainerNames
+    ForwardInheritedValue(const css::computed::ContainerNames &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline Content ForwardInheritedValue(const Content &value) noexcept
+  KRYS_NODISCARD inline css::computed::Content
+    ForwardInheritedValue(const css::computed::Content &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -177,229 +201,264 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline Color ForwardInheritedValue(const Color &value) noexcept
+  KRYS_NODISCARD inline css::computed::Color ForwardInheritedValue(const css::computed::Color &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline EasingFunction ForwardInheritedValue(const EasingFunction &value) noexcept
+  KRYS_NODISCARD inline css::computed::EasingFunction
+    ForwardInheritedValue(const css::computed::EasingFunction &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline GapGutter ForwardInheritedValue(const GapGutter &value) noexcept
+  KRYS_NODISCARD inline css::computed::GapGutter
+    ForwardInheritedValue(const css::computed::GapGutter &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline FontFamilies ForwardInheritedValue(const FontFamilies &value) noexcept
+  KRYS_NODISCARD inline css::computed::FontFamilies
+    ForwardInheritedValue(const css::computed::FontFamilies &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline ScrollMarginEdge ForwardInheritedValue(const ScrollMarginEdge &value) noexcept
+  KRYS_NODISCARD inline css::computed::ScrollMarginEdge
+    ForwardInheritedValue(const css::computed::ScrollMarginEdge &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline ScrollPaddingEdge ForwardInheritedValue(const ScrollPaddingEdge &value) noexcept
+  KRYS_NODISCARD inline css::computed::ScrollPaddingEdge
+    ForwardInheritedValue(const css::computed::ScrollPaddingEdge &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline MaskBorderSource ForwardInheritedValue(const MaskBorderSource &value) noexcept
+  KRYS_NODISCARD inline css::computed::MaskBorderSource
+    ForwardInheritedValue(const css::computed::MaskBorderSource &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline MaskBorderSlice ForwardInheritedValue(const MaskBorderSlice &value) noexcept
+  KRYS_NODISCARD inline css::computed::MaskBorderSlice
+    ForwardInheritedValue(const css::computed::MaskBorderSlice &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline MaskBorderWidth ForwardInheritedValue(const MaskBorderWidth &value) noexcept
+  KRYS_NODISCARD inline css::computed::MaskBorderWidth
+    ForwardInheritedValue(const css::computed::MaskBorderWidth &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline MaskBorderOutset ForwardInheritedValue(const MaskBorderOutset &value) noexcept
+  KRYS_NODISCARD inline css::computed::MaskBorderOutset
+    ForwardInheritedValue(const css::computed::MaskBorderOutset &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline MaskBorderRepeat ForwardInheritedValue(const MaskBorderRepeat &value) noexcept
+  KRYS_NODISCARD inline css::computed::MaskBorderRepeat
+    ForwardInheritedValue(const css::computed::MaskBorderRepeat &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline MarginEdge ForwardInheritedValue(const MarginEdge &value) noexcept
+  KRYS_NODISCARD inline css::computed::MarginEdge
+    ForwardInheritedValue(const css::computed::MarginEdge &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline PaddingEdge ForwardInheritedValue(const PaddingEdge &value) noexcept
+  KRYS_NODISCARD inline css::computed::PaddingEdge
+    ForwardInheritedValue(const css::computed::PaddingEdge &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline ImageOrNone ForwardInheritedValue(const ImageOrNone &value) noexcept
+  KRYS_NODISCARD inline css::computed::ImageOrNone
+    ForwardInheritedValue(const css::computed::ImageOrNone &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline InsetEdge ForwardInheritedValue(const InsetEdge &value) noexcept
+  KRYS_NODISCARD inline css::computed::InsetEdge
+    ForwardInheritedValue(const css::computed::InsetEdge &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline Perspective ForwardInheritedValue(const Perspective &value) noexcept
+  KRYS_NODISCARD inline css::computed::Perspective
+    ForwardInheritedValue(const css::computed::Perspective &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline Quotes ForwardInheritedValue(const Quotes &value) noexcept
+  KRYS_NODISCARD inline css::computed::Quotes
+    ForwardInheritedValue(const css::computed::Quotes &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline Rotate ForwardInheritedValue(const Rotate &value) noexcept
+  KRYS_NODISCARD inline css::computed::Rotate
+    ForwardInheritedValue(const css::computed::Rotate &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline Scale ForwardInheritedValue(const Scale &value) noexcept
+  KRYS_NODISCARD inline css::computed::Scale ForwardInheritedValue(const css::computed::Scale &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline Translate ForwardInheritedValue(const Translate &value) noexcept
+  KRYS_NODISCARD inline css::computed::Translate
+    ForwardInheritedValue(const css::computed::Translate &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline PreferredSize ForwardInheritedValue(const PreferredSize &value) noexcept
+  KRYS_NODISCARD inline css::computed::PreferredSize
+    ForwardInheritedValue(const css::computed::PreferredSize &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline MinimumSize ForwardInheritedValue(const MinimumSize &value) noexcept
+  KRYS_NODISCARD inline css::computed::MinimumSize
+    ForwardInheritedValue(const css::computed::MinimumSize &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline MaximumSize ForwardInheritedValue(const MaximumSize &value) noexcept
+  KRYS_NODISCARD inline css::computed::MaximumSize
+    ForwardInheritedValue(const css::computed::MaximumSize &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline Filter ForwardInheritedValue(const Filter &value) noexcept
+  KRYS_NODISCARD inline css::computed::Filter
+    ForwardInheritedValue(const css::computed::Filter &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline FlexBasis ForwardInheritedValue(const FlexBasis &value) noexcept
+  KRYS_NODISCARD inline css::computed::FlexBasis
+    ForwardInheritedValue(const css::computed::FlexBasis &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline DynamicRangeLimit ForwardInheritedValue(const DynamicRangeLimit &value) noexcept
+  KRYS_NODISCARD inline css::computed::DynamicRangeLimit
+    ForwardInheritedValue(const css::computed::DynamicRangeLimit &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline Clip ForwardInheritedValue(const Clip &value) noexcept
+  KRYS_NODISCARD inline css::computed::Clip ForwardInheritedValue(const css::computed::Clip &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline ClipPath ForwardInheritedValue(const ClipPath &value) noexcept
+  KRYS_NODISCARD inline css::computed::ClipPath
+    ForwardInheritedValue(const css::computed::ClipPath &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline CornerShapeValue ForwardInheritedValue(const CornerShapeValue &value) noexcept
+  KRYS_NODISCARD inline css::computed::CornerShapeValue
+    ForwardInheritedValue(const css::computed::CornerShapeValue &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline GridPosition ForwardInheritedValue(const GridPosition &value) noexcept
+  KRYS_NODISCARD inline css::computed::GridPosition
+    ForwardInheritedValue(const css::computed::GridPosition &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline GridTemplateAreas ForwardInheritedValue(const GridTemplateAreas &value) noexcept
+  KRYS_NODISCARD inline css::computed::GridTemplateAreas
+    ForwardInheritedValue(const css::computed::GridTemplateAreas &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline GridTemplateList ForwardInheritedValue(const GridTemplateList &value) noexcept
+  KRYS_NODISCARD inline css::computed::GridTemplateList
+    ForwardInheritedValue(const css::computed::GridTemplateList &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline GridTrackSizes ForwardInheritedValue(const GridTrackSizes &value) noexcept
+  KRYS_NODISCARD inline css::computed::GridTrackSizes
+    ForwardInheritedValue(const css::computed::GridTrackSizes &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline HyphenateCharacter ForwardInheritedValue(const HyphenateCharacter &value) noexcept
+  KRYS_NODISCARD inline css::computed::HyphenateCharacter
+    ForwardInheritedValue(const css::computed::HyphenateCharacter &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline ItemTolerance ForwardInheritedValue(const ItemTolerance &value) noexcept
+  KRYS_NODISCARD inline css::computed::ItemTolerance
+    ForwardInheritedValue(const css::computed::ItemTolerance &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline LetterSpacing ForwardInheritedValue(const LetterSpacing &value) noexcept
+  KRYS_NODISCARD inline css::computed::LetterSpacing
+    ForwardInheritedValue(const css::computed::LetterSpacing &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline LineHeight ForwardInheritedValue(const LineHeight &value) noexcept
+  KRYS_NODISCARD inline css::computed::LineHeight
+    ForwardInheritedValue(const css::computed::LineHeight &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline ListStyleType ForwardInheritedValue(const ListStyleType &value) noexcept
+  KRYS_NODISCARD inline css::computed::ListStyleType
+    ForwardInheritedValue(const css::computed::ListStyleType &value) noexcept
   {
     auto copy = value;
     return copy;
@@ -411,334 +470,377 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline OffsetAnchor ForwardInheritedValue(const OffsetAnchor &value) noexcept
+  KRYS_NODISCARD inline css::computed::OffsetAnchor
+    ForwardInheritedValue(const css::computed::OffsetAnchor &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline OffsetDistance ForwardInheritedValue(const OffsetDistance &value) noexcept
+  KRYS_NODISCARD inline css::computed::OffsetDistance
+    ForwardInheritedValue(const css::computed::OffsetDistance &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline OffsetPath ForwardInheritedValue(const OffsetPath &value) noexcept
+  KRYS_NODISCARD inline css::computed::OffsetPath
+    ForwardInheritedValue(const css::computed::OffsetPath &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline OffsetPosition ForwardInheritedValue(const OffsetPosition &value) noexcept
+  KRYS_NODISCARD inline css::computed::OffsetPosition
+    ForwardInheritedValue(const css::computed::OffsetPosition &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline OffsetRotate ForwardInheritedValue(const OffsetRotate &value) noexcept
+  KRYS_NODISCARD inline css::computed::OffsetRotate
+    ForwardInheritedValue(const css::computed::OffsetRotate &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline Position ForwardInheritedValue(const Position &value) noexcept
+  KRYS_NODISCARD inline css::computed::Position
+    ForwardInheritedValue(const css::computed::Position &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline PositionAnchor ForwardInheritedValue(const PositionAnchor &value) noexcept
+  KRYS_NODISCARD inline css::computed::PositionAnchor
+    ForwardInheritedValue(const css::computed::PositionAnchor &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline PositionTryFallbacks ForwardInheritedValue(const PositionTryFallbacks &value) noexcept
+  KRYS_NODISCARD inline css::computed::PositionTryFallbacks
+    ForwardInheritedValue(const css::computed::PositionTryFallbacks &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline PositionX ForwardInheritedValue(const PositionX &value) noexcept
+  KRYS_NODISCARD inline css::computed::PositionX
+    ForwardInheritedValue(const css::computed::PositionX &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline PositionY ForwardInheritedValue(const PositionY &value) noexcept
+  KRYS_NODISCARD inline css::computed::PositionY
+    ForwardInheritedValue(const css::computed::PositionY &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline RepeatStyle ForwardInheritedValue(const RepeatStyle &value) noexcept
+  KRYS_NODISCARD inline css::computed::RepeatStyle
+    ForwardInheritedValue(const css::computed::RepeatStyle &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline SVGBaselineShift ForwardInheritedValue(const SVGBaselineShift &value) noexcept
+  KRYS_NODISCARD inline css::computed::SVGBaselineShift
+    ForwardInheritedValue(const css::computed::SVGBaselineShift &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline SVGCenterCoordinateComponent
-    ForwardInheritedValue(const SVGCenterCoordinateComponent &value) noexcept
+  KRYS_NODISCARD inline css::computed::SVGCenterCoordinateComponent
+    ForwardInheritedValue(const css::computed::SVGCenterCoordinateComponent &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline SVGCoordinateComponent
-    ForwardInheritedValue(const SVGCoordinateComponent &value) noexcept
+  KRYS_NODISCARD inline css::computed::SVGCoordinateComponent
+    ForwardInheritedValue(const css::computed::SVGCoordinateComponent &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline SVGMarkerResource ForwardInheritedValue(const SVGMarkerResource &value) noexcept
+  KRYS_NODISCARD inline css::computed::SVGMarkerResource
+    ForwardInheritedValue(const css::computed::SVGMarkerResource &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline SVGPathData ForwardInheritedValue(const SVGPathData &value) noexcept
+  KRYS_NODISCARD inline css::computed::SVGPathData
+    ForwardInheritedValue(const css::computed::SVGPathData &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline SVGPaint ForwardInheritedValue(const SVGPaint &value) noexcept
+  KRYS_NODISCARD inline css::computed::SVGPaint
+    ForwardInheritedValue(const css::computed::SVGPaint &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline SVGRadius ForwardInheritedValue(const SVGRadius &value) noexcept
+  KRYS_NODISCARD inline css::computed::SVGRadius
+    ForwardInheritedValue(const css::computed::SVGRadius &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline SVGRadiusComponent ForwardInheritedValue(const SVGRadiusComponent &value) noexcept
+  KRYS_NODISCARD inline css::computed::SVGRadiusComponent
+    ForwardInheritedValue(const css::computed::SVGRadiusComponent &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline SVGStrokeDasharray ForwardInheritedValue(const SVGStrokeDasharray &value) noexcept
+  KRYS_NODISCARD inline css::computed::SVGStrokeDasharray
+    ForwardInheritedValue(const css::computed::SVGStrokeDasharray &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline SVGStrokeDashoffset ForwardInheritedValue(const SVGStrokeDashoffset &value) noexcept
+  KRYS_NODISCARD inline css::computed::SVGStrokeDashoffset
+    ForwardInheritedValue(const css::computed::SVGStrokeDashoffset &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline ScrollSnapAlign ForwardInheritedValue(const ScrollSnapAlign &value) noexcept
+  KRYS_NODISCARD inline css::computed::ScrollSnapAlign
+    ForwardInheritedValue(const css::computed::ScrollSnapAlign &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline ScrollSnapType ForwardInheritedValue(const ScrollSnapType &value) noexcept
+  KRYS_NODISCARD inline css::computed::ScrollSnapType
+    ForwardInheritedValue(const css::computed::ScrollSnapType &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline ScrollbarColor ForwardInheritedValue(const ScrollbarColor &value) noexcept
+  KRYS_NODISCARD inline css::computed::ScrollbarColor
+    ForwardInheritedValue(const css::computed::ScrollbarColor &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline ScrollbarGutter ForwardInheritedValue(const ScrollbarGutter &value) noexcept
+  KRYS_NODISCARD inline css::computed::ScrollbarGutter
+    ForwardInheritedValue(const css::computed::ScrollbarGutter &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline ShapeMargin ForwardInheritedValue(const ShapeMargin &value) noexcept
+  KRYS_NODISCARD inline css::computed::ShapeMargin
+    ForwardInheritedValue(const css::computed::ShapeMargin &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline ShapeOutside ForwardInheritedValue(const ShapeOutside &value) noexcept
+  KRYS_NODISCARD inline css::computed::ShapeOutside
+    ForwardInheritedValue(const css::computed::ShapeOutside &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline SingleAnimationName ForwardInheritedValue(const SingleAnimationName &value) noexcept
+  KRYS_NODISCARD inline css::computed::SingleAnimationName
+    ForwardInheritedValue(const css::computed::SingleAnimationName &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline SingleAnimationRangeStart
-    ForwardInheritedValue(const SingleAnimationRangeStart &value) noexcept
+  KRYS_NODISCARD inline css::computed::SingleAnimationRangeStart
+    ForwardInheritedValue(const css::computed::SingleAnimationRangeStart &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline SingleAnimationRangeEnd
-    ForwardInheritedValue(const SingleAnimationRangeEnd &value) noexcept
+  KRYS_NODISCARD inline css::computed::SingleAnimationRangeEnd
+    ForwardInheritedValue(const css::computed::SingleAnimationRangeEnd &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline SingleAnimationRange ForwardInheritedValue(const SingleAnimationRange &value) noexcept
+  KRYS_NODISCARD inline css::computed::SingleAnimationRange
+    ForwardInheritedValue(const css::computed::SingleAnimationRange &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline SingleAnimationTimeline
-    ForwardInheritedValue(const SingleAnimationTimeline &value) noexcept
+  KRYS_NODISCARD inline css::computed::SingleAnimationTimeline
+    ForwardInheritedValue(const css::computed::SingleAnimationTimeline &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline SingleTransitionProperty
-    ForwardInheritedValue(const SingleTransitionProperty &value) noexcept
+  KRYS_NODISCARD inline css::computed::SingleTransitionProperty
+    ForwardInheritedValue(const css::computed::SingleTransitionProperty &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline StrokeWidth ForwardInheritedValue(const StrokeWidth &value) noexcept
+  KRYS_NODISCARD inline css::computed::StrokeWidth
+    ForwardInheritedValue(const css::computed::StrokeWidth &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline TabSize ForwardInheritedValue(const TabSize &value) noexcept
+  KRYS_NODISCARD inline css::computed::TabSize
+    ForwardInheritedValue(const css::computed::TabSize &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline TextDecorationLine ForwardInheritedValue(const TextDecorationLine &value) noexcept
+  KRYS_NODISCARD inline css::computed::TextDecorationLine
+    ForwardInheritedValue(const css::computed::TextDecorationLine &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline TextDecorationThickness
-    ForwardInheritedValue(const TextDecorationThickness &value) noexcept
+  KRYS_NODISCARD inline css::computed::TextDecorationThickness
+    ForwardInheritedValue(const css::computed::TextDecorationThickness &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline TextEmphasisStyle ForwardInheritedValue(const TextEmphasisStyle &value) noexcept
+  KRYS_NODISCARD inline css::computed::TextEmphasisStyle
+    ForwardInheritedValue(const css::computed::TextEmphasisStyle &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline TextIndent ForwardInheritedValue(const TextIndent &value) noexcept
+  KRYS_NODISCARD inline css::computed::TextIndent
+    ForwardInheritedValue(const css::computed::TextIndent &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline TextShadows ForwardInheritedValue(const TextShadows &value) noexcept
+  KRYS_NODISCARD inline css::computed::TextShadows
+    ForwardInheritedValue(const css::computed::TextShadows &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline TextUnderlineOffset ForwardInheritedValue(const TextUnderlineOffset &value) noexcept
+  KRYS_NODISCARD inline css::computed::TextUnderlineOffset
+    ForwardInheritedValue(const css::computed::TextUnderlineOffset &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline Url ForwardInheritedValue(const Url &value) noexcept
+  KRYS_NODISCARD inline css::computed::Url ForwardInheritedValue(const css::computed::Url &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline FixedList<PositionTryFallback>
-    ForwardInheritedValue(const FixedList<PositionTryFallback> &value) noexcept
+  KRYS_NODISCARD inline FixedList<css::computed::PositionTryFallback>
+    ForwardInheritedValue(const FixedList<css::computed::PositionTryFallback> &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline ProgressTimelineAxes ForwardInheritedValue(const ProgressTimelineAxes &value) noexcept
+  KRYS_NODISCARD inline css::computed::ProgressTimelineAxes
+    ForwardInheritedValue(const css::computed::ProgressTimelineAxes &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline ProgressTimelineNames
-    ForwardInheritedValue(const ProgressTimelineNames &value) noexcept
+  KRYS_NODISCARD inline css::computed::ProgressTimelineNames
+    ForwardInheritedValue(const css::computed::ProgressTimelineNames &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline ScrollTimelines ForwardInheritedValue(const ScrollTimelines &value) noexcept
+  KRYS_NODISCARD inline css::computed::ScrollTimelines
+    ForwardInheritedValue(const css::computed::ScrollTimelines &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline Transform ForwardInheritedValue(const Transform &value) noexcept
+  KRYS_NODISCARD inline css::computed::Transform
+    ForwardInheritedValue(const css::computed::Transform &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline VerticalAlign ForwardInheritedValue(const VerticalAlign &value) noexcept
+  KRYS_NODISCARD inline css::computed::VerticalAlign
+    ForwardInheritedValue(const css::computed::VerticalAlign &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline ViewTimelineInsets ForwardInheritedValue(const ViewTimelineInsets &value) noexcept
+  KRYS_NODISCARD inline css::computed::ViewTimelineInsets
+    ForwardInheritedValue(const css::computed::ViewTimelineInsets &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline ViewTimelines ForwardInheritedValue(const ViewTimelines &value) noexcept
+  KRYS_NODISCARD inline css::computed::ViewTimelines
+    ForwardInheritedValue(const css::computed::ViewTimelines &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline WebkitInitialLetter ForwardInheritedValue(const WebkitInitialLetter &value) noexcept
+  KRYS_NODISCARD inline css::computed::WebkitInitialLetter
+    ForwardInheritedValue(const css::computed::WebkitInitialLetter &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline WillChange ForwardInheritedValue(const WillChange &value) noexcept
+  KRYS_NODISCARD inline css::computed::WillChange
+    ForwardInheritedValue(const css::computed::WillChange &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  KRYS_NODISCARD inline WordSpacing ForwardInheritedValue(const WordSpacing &value) noexcept
+  KRYS_NODISCARD inline css::computed::WordSpacing
+    ForwardInheritedValue(const css::computed::WordSpacing &value) noexcept
   {
     auto copy = value;
     return copy;
   }
 
-  // Note that we assume the CSS parser only allows valid css::Value types.
+  // Note that we assume the CSS parser only allows valid values.
   class BuilderCustom
   {
   public:
@@ -779,20 +881,28 @@ namespace krys::web::style
     static void ApplyInitialColumnRuleWidth(BuilderState &) noexcept;
 
     // Custom handling of value setting only.
-    static void ApplyValueDirection(BuilderState &, css::Value &) noexcept;
+    static void ApplyValueDirection(BuilderState &, const css::specified::DirectionKeyword &) noexcept;
 
-    static void ApplyValueTextOrientation(BuilderState &, css::Value &) noexcept;
+    static void ApplyValueTextOrientation(BuilderState &,
+                                          const css::specified::TextOrientationKeyword &) noexcept;
 
-    static void ApplyValueWritingMode(BuilderState &, css::Value &) noexcept;
+    static void ApplyValueWritingMode(BuilderState &, const css::specified::WritingModeKeyword &) noexcept;
 
-    static void ApplyValueColorScheme(BuilderState &, css::Value &) noexcept;
+    static void ApplyValueColorScheme(BuilderState &, const css::specified::ColorScheme &) noexcept;
 
-    static void ApplyValueStrokeWidth(BuilderState &, css::Value &) noexcept;
+    static void ApplyValueStrokeWidth(BuilderState &, const css::specified::StrokeWidth &) noexcept;
 
-    static void ApplyValueStrokeColor(BuilderState &, css::Value &) noexcept;
+    static void ApplyValueStrokeColor(BuilderState &, const css::specified::Color &) noexcept;
+
+    /// @brief Applies what the system font @p keyword, set by a `font` shorthand such as `font: caption`,
+    /// sets the longhand @p id to; returns false for the longhands it leaves at their initial value.
+    KRYS_NODISCARD static bool ApplySystemFont(css::PropertyId id, BuilderState &,
+                                               css::ValueId keyword) noexcept;
 
   private:
     static void ResetUsedZoom(BuilderState &) noexcept;
+
+    static void SetFontFamilies(BuilderState &, css::computed::FontFamilies) noexcept;
 
     enum CounterBehavior
     {
@@ -805,7 +915,7 @@ namespace krys::web::style
     static void ApplyInheritCounter(BuilderState &) noexcept;
 
     template <CounterBehavior>
-    static void ApplyValueCounter(BuilderState &, css::Value &) noexcept;
+    static void ApplyValueCounter(BuilderState &, const css::specified::CounterDirectives &) noexcept;
 
     KRYS_NODISCARD static float LargerFontSize(float size) noexcept;
 
@@ -861,44 +971,24 @@ namespace krys::web::style
     }
   }
 
-  template <auto propertyID, auto listMutableGetter, typename ItemType, typename ListType>
-  void ApplyValueCoordinatedValueListProperty(BuilderState &builderState, css::Value &value) noexcept
+  template <auto propertyID, auto listMutableGetter, typename ItemType, typename ListType, typename Specified>
+  void ApplyValueCoordinatedValueListProperty(BuilderState &builderState,
+                                              const css::CommaSeparatedList<Specified> &value) noexcept
   {
     using PropertyAccessor = CoordinatedValueListPropertyAccessor<propertyID>;
 
     auto &list = (builderState.Style().*listMutableGetter)();
 
-    auto set = [&](auto i, auto &item)
-    {
-      if (item.ValueId() == css::ValueId::Initial)
-      {
-        PropertyAccessor {list[i]}.Set(PropertyAccessor::Initial());
-      }
-      else
-      {
-        PropertyAccessor {list[i]}.Set(ConvertCSSValueToStyle<ItemType>(builderState, item));
-      }
-    };
-
     size_t i = 0;
-    if (auto *valueList = DynamicDowncast<css::ValueList>(value))
+    for (const auto &item : value)
     {
-      for (const auto &item : *valueList)
+      if (i >= list.ComputedLength())
       {
-        if (i >= list.ComputedLength())
-        {
-          list.Append(typename ListType::value_type {});
-        }
-
-        set(i, item);
-        ++i;
+        list.Append(typename ListType::value_type {});
       }
-    }
-    else
-    {
-      krys_debug_assert(list.ComputedLength() > 0);
-      set(0, value);
-      i = 1;
+
+      PropertyAccessor {list[i]}.Set(ConvertSpecified<ItemType>(builderState, item));
+      ++i;
     }
 
     for (; i < list.ComputedLength(); ++i)
@@ -909,9 +999,10 @@ namespace krys::web::style
 
   // MARK: - Custom conversions
 
-  inline void BuilderCustom::ApplyValueDirection(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueDirection(BuilderState &builderState,
+                                                 const css::specified::DirectionKeyword &value) noexcept
   {
-    builderState.Style().SetDirection(FromCSSValue<text::TextDirection>(value));
+    builderState.Style().SetDirection(FromValueId<text::TextDirection>(css::SpecifiedKeyword(value)));
     builderState.Style().SetHasExplicitlySetDirection(true);
   }
 
@@ -933,35 +1024,24 @@ namespace krys::web::style
     builderState.SetZoom(ForwardInheritedValue(builderState.ParentStyle().Zoom()));
   }
 
-  inline void BuilderCustom::ApplyValueZoom(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueZoom(BuilderState &builderState,
+                                            const css::specified::Zoom &value) noexcept
   {
-    auto primitiveValue = RequiredDowncast<css::PrimitiveValue>(builderState, value);
-    if (!primitiveValue)
-    {
-      return;
-    }
+    ResetUsedZoom(builderState);
 
-    if (primitiveValue->ValueId() == css::ValueId::Normal)
+    auto zoom = krys::SwitchOn(value, [&](const auto &number) -> css::computed::Zoom
+                               { return ConvertToStyle(number, builderState); });
+    // FIXME: The spec says that zoom values of 0 should be treated as 1, not ignored entirely.
+    // https://drafts.csswg.org/css-viewport/#valdef-zoom-number
+    if (!IsValueZero(zoom))
     {
-      ResetUsedZoom(builderState);
-      builderState.SetZoom(style::ComputedStyle::InitialZoom());
-    }
-    else
-    {
-      ResetUsedZoom(builderState);
-
-      auto zoom = ConvertCSSValueToStyle<Zoom>(builderState, *primitiveValue);
-      // FIXME: The spec says that zoom values of 0 should be treated as 1, not ignored entirely.
-      // https://drafts.csswg.org/css-viewport/#valdef-zoom-number
-      if (!IsValueZero(zoom))
-      {
-        builderState.SetZoom(zoom);
-      }
+      builderState.SetZoom(zoom);
     }
   }
 
-  inline void MaybeUpdateFontForLetterSpacingOrWordSpacing(BuilderState &builderState,
-                                                           css::Value &value) noexcept
+  inline void
+    MaybeUpdateFontForLetterSpacingOrWordSpacing(BuilderState &builderState,
+                                                 const css::ComputedStyleDependencies &dependencies) noexcept
   {
     // This is unfortunate. It's related to https://github.com/w3c/csswg-drafts/issues/5498.
     //
@@ -976,18 +1056,16 @@ namespace krys::web::style
     // smart enough to consider fonts as one indivisible thing, rather than having the deeper
     // understanding that different parts of fonts may or may not depend on each other.
     //
-    // So, we update the font early here, so that if there is a font-relative unit inside the css::Value,
+    // So, we update the font early here, so that if there is a font-relative unit inside the value,
     // its font is updated and ready to go. In the worst case there might be a second call to
     // updateFont() later, but that isn't bad for perf because 1. It only happens twice if there is
     // actually a font-relative unit passed to letter-spacing or word-spacing, and 2. updateFont() internally
     // has logic to only do work if the font is actually dirty.
 
-    if (auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(value))
+    // Only font-relative units add properties.
+    if (!dependencies.Properties.empty() || !dependencies.RootProperties.empty())
     {
-      if (primitiveValue->IsFontRelativeLength() || primitiveValue->IsCalc())
-      {
-        builderState.UpdateFont();
-      }
+      builderState.UpdateFont();
     }
   }
 
@@ -1004,10 +1082,11 @@ namespace krys::web::style
     builderState.SetFontDirty();
   }
 
-  inline void BuilderCustom::ApplyValueWordSpacing(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueWordSpacing(BuilderState &builderState,
+                                                   const css::specified::TextSpacing &value) noexcept
   {
-    MaybeUpdateFontForLetterSpacingOrWordSpacing(builderState, value);
-    builderState.Style().SetWordSpacing(ConvertCSSValueToStyle<WordSpacing>(builderState, value));
+    MaybeUpdateFontForLetterSpacingOrWordSpacing(builderState, css::CollectComputedStyleDependencies(value));
+    builderState.Style().SetWordSpacing(ConvertSpecified<css::computed::WordSpacing>(builderState, value));
     builderState.SetFontDirty();
   }
 
@@ -1024,10 +1103,12 @@ namespace krys::web::style
     builderState.SetFontDirty();
   }
 
-  inline void BuilderCustom::ApplyValueLetterSpacing(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueLetterSpacing(BuilderState &builderState,
+                                                     const css::specified::TextSpacing &value) noexcept
   {
-    MaybeUpdateFontForLetterSpacingOrWordSpacing(builderState, value);
-    builderState.Style().SetLetterSpacing(ConvertCSSValueToStyle<LetterSpacing>(builderState, value));
+    MaybeUpdateFontForLetterSpacingOrWordSpacing(builderState, css::CollectComputedStyleDependencies(value));
+    builderState.Style().SetLetterSpacing(
+      ConvertSpecified<css::computed::LetterSpacing>(builderState, value));
     builderState.SetFontDirty();
   }
 
@@ -1049,32 +1130,37 @@ namespace krys::web::style
     }
   }
 
-  inline void BuilderCustom::ApplyValueCaretColor(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueCaretColor(BuilderState &builderState,
+                                                  const css::specified::ColorOrAuto &value) noexcept
   {
-    if (value.ValueId() == css::ValueId::Auto)
+    if (const auto *color = std::get_if<css::specified::Color>(&value))
     {
-      builderState.Style().SetHasAutoCaretColor();
+      builderState.Style().SetCaretColor(ConvertToStyle(*color, builderState));
     }
     else
     {
-      builderState.Style().SetCaretColor(ConvertCSSValueToStyle<Color>(builderState, value));
+      builderState.Style().SetHasAutoCaretColor();
     }
   }
 
-  inline void BuilderCustom::ApplyValueWritingMode(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueWritingMode(BuilderState &builderState,
+                                                   const css::specified::WritingModeKeyword &value) noexcept
   {
-    builderState.SetWritingMode(FromCSSValue<StyleWritingMode>(value));
+    builderState.SetWritingMode(FromValueId<StyleWritingMode>(css::SpecifiedKeyword(value)));
     builderState.Style().SetHasExplicitlySetWritingMode(true);
   }
 
-  inline void BuilderCustom::ApplyValueTextOrientation(BuilderState &builderState, css::Value &value) noexcept
+  inline void
+    BuilderCustom::ApplyValueTextOrientation(BuilderState &builderState,
+                                             const css::specified::TextOrientationKeyword &value) noexcept
   {
-    builderState.SetTextOrientation(FromCSSValue<TextOrientation>(value));
+    builderState.SetTextOrientation(FromValueId<TextOrientation>(css::SpecifiedKeyword(value)));
   }
 
-  inline void BuilderCustom::ApplyValueColorScheme(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueColorScheme(BuilderState &builderState,
+                                                   const css::specified::ColorScheme &value) noexcept
   {
-    builderState.Style().SetColorScheme(ConvertCSSValueToStyle<ColorScheme>(builderState, value));
+    builderState.Style().SetColorScheme(ConvertSpecified<css::computed::ColorScheme>(builderState, value));
     builderState.Style().SetHasExplicitlySetColorScheme(true);
   }
 
@@ -1096,8 +1182,8 @@ namespace krys::web::style
 
     if (!initialDesc.FirstFamily().View().empty())
     {
-      builderState.SetFontDescriptionFamilies(
-        FontFamilies {List<CSSOMStringAtom> {initialDesc.Families}, fontDescription.IsSpecifiedFont});
+      builderState.SetFontDescriptionFamilies(css::computed::FontFamilies {
+        List<CSSOMStringAtom> {initialDesc.Families}, fontDescription.IsSpecifiedFont});
     }
   }
 
@@ -1106,14 +1192,15 @@ namespace krys::web::style
     builderState.SetFontDescriptionFamilies(ForwardInheritedValue(builderState.ParentStyle().FontFamily()));
   }
 
-  inline void BuilderCustom::ApplyValueFontFamily(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::SetFontFamilies(BuilderState &builderState,
+                                             css::computed::FontFamilies families) noexcept
   {
     auto &fontDescription = builderState.GetFontDescription();
 
     // Before mapping in a new font-family property, we should reset the generic family.
     bool oldFamilyUsedFixedDefaultSize = fontDescription.UseFixedDefaultSize();
 
-    builderState.SetFontDescriptionFamilies(ConvertCSSValueToStyle<FontFamilies>(builderState, value));
+    builderState.SetFontDescriptionFamilies(krys::move(families));
 
     if (fontDescription.UseFixedDefaultSize() != oldFamilyUsedFixedDefaultSize)
     {
@@ -1126,45 +1213,86 @@ namespace krys::web::style
     }
   }
 
+  inline void BuilderCustom::ApplyValueFontFamily(BuilderState &builderState,
+                                                  const css::specified::FontFamilies &value) noexcept
+  {
+    SetFontFamilies(builderState, ConvertSpecified<css::computed::FontFamilies>(builderState, value));
+  }
+
+  inline bool BuilderCustom::ApplySystemFont(css::PropertyId id, BuilderState &builderState,
+                                             css::ValueId keyword) noexcept
+  {
+    krys_debug_assert(css::parse_property::IsSystemFontShorthand(keyword));
+    const auto &font = builderState.GetDocument()
+                         .GetSettings()
+                         .Values.SystemFonts[css::parse_property::LowerFontShorthand(keyword)];
+    switch (id)
+    {
+      case css::PropertyId::FontFamily:
+        // The host's family for the keyword, or else the standard family.
+        if (font.Family == null || font.Family.View().empty())
+        {
+          SetFontFamilies(builderState, {css::generic_font_family_names::StandardFamily(),
+                                         css::computed::FontFamilyKind::Generic});
+        }
+        else
+        {
+          SetFontFamilies(builderState, {font.Family, css::computed::FontFamilyKind::Specified});
+        }
+        return true;
+      case css::PropertyId::FontSize:
+        builderState.SetFontDescriptionKeywordSizeFromIdentifier(css::ValueId::Invalid);
+        builderState.SetFontDescriptionIsAbsoluteSize(true);
+        if (font.Size >= 0)
+        {
+          builderState.SetFontDescriptionFontSize(
+            std::min(MaximumAllowedFontSize, static_cast<float>(font.Size)));
+        }
+        return true;
+      case css::PropertyId::FontWeight: builderState.SetFontDescriptionWeight(font.Weight); return true;
+      default:                          return false;
+    }
+  }
+
   inline void BuilderCustom::ApplyInitialBorderTopWidth(BuilderState &builderState) noexcept
   {
     builderState.Style().SetBorderTopWidth(
-      style::LineWidth {style::ComputedStyle::InitialBorderTopWidth().Value.UnresolvedValue()
-                        * builderState.Style().UsedZoom()});
+      css::computed::LineWidth {style::ComputedStyle::InitialBorderTopWidth().Value.UnresolvedValue()
+                                * builderState.Style().UsedZoom()});
   }
 
   inline void BuilderCustom::ApplyInitialBorderRightWidth(BuilderState &builderState) noexcept
   {
     builderState.Style().SetBorderRightWidth(
-      style::LineWidth {style::ComputedStyle::InitialBorderRightWidth().Value.UnresolvedValue()
-                        * builderState.Style().UsedZoom()});
+      css::computed::LineWidth {style::ComputedStyle::InitialBorderRightWidth().Value.UnresolvedValue()
+                                * builderState.Style().UsedZoom()});
   }
 
   inline void BuilderCustom::ApplyInitialBorderBottomWidth(BuilderState &builderState) noexcept
   {
     builderState.Style().SetBorderBottomWidth(
-      style::LineWidth {style::ComputedStyle::InitialBorderBottomWidth().Value.UnresolvedValue()
-                        * builderState.Style().UsedZoom()});
+      css::computed::LineWidth {style::ComputedStyle::InitialBorderBottomWidth().Value.UnresolvedValue()
+                                * builderState.Style().UsedZoom()});
   }
 
   inline void BuilderCustom::ApplyInitialBorderLeftWidth(BuilderState &builderState) noexcept
   {
     builderState.Style().SetBorderLeftWidth(
-      style::LineWidth {style::ComputedStyle::InitialBorderLeftWidth().Value.UnresolvedValue()
-                        * builderState.Style().UsedZoom()});
+      css::computed::LineWidth {style::ComputedStyle::InitialBorderLeftWidth().Value.UnresolvedValue()
+                                * builderState.Style().UsedZoom()});
   }
 
   inline void BuilderCustom::ApplyInitialOutlineWidth(BuilderState &builderState) noexcept
   {
-    builderState.Style().SetOutlineWidth(style::LineWidth {
+    builderState.Style().SetOutlineWidth(css::computed::LineWidth {
       style::ComputedStyle::InitialOutlineWidth().Value.UnresolvedValue() * builderState.Style().UsedZoom()});
   }
 
   inline void BuilderCustom::ApplyInitialColumnRuleWidth(BuilderState &builderState) noexcept
   {
     builderState.Style().SetColumnRuleWidth(
-      style::LineWidth {style::ComputedStyle::InitialColumnRuleWidth().Value.UnresolvedValue()
-                        * builderState.Style().UsedZoom()});
+      css::computed::LineWidth {style::ComputedStyle::InitialColumnRuleWidth().Value.UnresolvedValue()
+                                * builderState.Style().UsedZoom()});
   }
 
   inline void BuilderCustom::ApplyInitialBorderBottomLeftRadius(BuilderState &builderState) noexcept
@@ -1181,11 +1309,11 @@ namespace krys::web::style
       builderState.ParentStyle().HasExplicitlySetBorderBottomLeftRadius());
   }
 
-  inline void BuilderCustom::ApplyValueBorderBottomLeftRadius(BuilderState &builderState,
-                                                              css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueBorderBottomLeftRadius(
+    BuilderState &builderState, const css::specified::BorderRadius::Corner &value) noexcept
   {
     builderState.Style().SetBorderBottomLeftRadius(
-      ConvertCSSValueToStyle<BorderRadiusValue>(builderState, value));
+      ConvertSpecified<css::computed::BorderRadiusValue>(builderState, value));
     builderState.Style().SetHasExplicitlySetBorderBottomLeftRadius(true);
   }
 
@@ -1203,11 +1331,11 @@ namespace krys::web::style
       builderState.ParentStyle().HasExplicitlySetBorderBottomRightRadius());
   }
 
-  inline void BuilderCustom::ApplyValueBorderBottomRightRadius(BuilderState &builderState,
-                                                               css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueBorderBottomRightRadius(
+    BuilderState &builderState, const css::specified::BorderRadius::Corner &value) noexcept
   {
     builderState.Style().SetBorderBottomRightRadius(
-      ConvertCSSValueToStyle<BorderRadiusValue>(builderState, value));
+      ConvertSpecified<css::computed::BorderRadiusValue>(builderState, value));
     builderState.Style().SetHasExplicitlySetBorderBottomRightRadius(true);
   }
 
@@ -1225,11 +1353,12 @@ namespace krys::web::style
       builderState.ParentStyle().HasExplicitlySetBorderTopLeftRadius());
   }
 
-  inline void BuilderCustom::ApplyValueBorderTopLeftRadius(BuilderState &builderState,
-                                                           css::Value &value) noexcept
+  inline void
+    BuilderCustom::ApplyValueBorderTopLeftRadius(BuilderState &builderState,
+                                                 const css::specified::BorderRadius::Corner &value) noexcept
   {
     builderState.Style().SetBorderTopLeftRadius(
-      ConvertCSSValueToStyle<BorderRadiusValue>(builderState, value));
+      ConvertSpecified<css::computed::BorderRadiusValue>(builderState, value));
     builderState.Style().SetHasExplicitlySetBorderTopLeftRadius(true);
   }
 
@@ -1247,11 +1376,12 @@ namespace krys::web::style
       builderState.ParentStyle().HasExplicitlySetBorderTopRightRadius());
   }
 
-  inline void BuilderCustom::ApplyValueBorderTopRightRadius(BuilderState &builderState,
-                                                            css::Value &value) noexcept
+  inline void
+    BuilderCustom::ApplyValueBorderTopRightRadius(BuilderState &builderState,
+                                                  const css::specified::BorderRadius::Corner &value) noexcept
   {
     builderState.Style().SetBorderTopRightRadius(
-      ConvertCSSValueToStyle<BorderRadiusValue>(builderState, value));
+      ConvertSpecified<css::computed::BorderRadiusValue>(builderState, value));
     builderState.Style().SetHasExplicitlySetBorderTopRightRadius(true);
   }
 
@@ -1278,11 +1408,12 @@ namespace krys::web::style
   }
 
   template <BuilderCustom::CounterBehavior counterBehavior>
-  inline void BuilderCustom::ApplyValueCounter(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueCounter(BuilderState &builderState,
+                                               const css::specified::CounterDirectives &value) noexcept
   {
-    bool setCounterIncrementToNone = counterBehavior == Increment && value.ValueId() == css::ValueId::None;
-
-    if (!Is<css::ValueList>(value) && !setCounterIncrementToNone)
+    using DirectiveList = css::SpaceSeparatedList<css::specified::CounterDirective>;
+    const auto *list = std::get_if<DirectiveList>(&value.Value);
+    if (!list && counterBehavior != Increment)
     {
       return;
     }
@@ -1304,28 +1435,15 @@ namespace krys::web::style
       }
     }
 
-    if (setCounterIncrementToNone)
-    {
-      return;
-    }
-
-    auto &conversionData = builderState.CssToLengthConversionData();
-
-    auto list = RequiredListDowncast<css::ValueList, css::ValuePair>(builderState, value);
     if (!list)
     {
       return;
     }
 
-    for (auto &pairValue : *list)
+    for (const auto &directive : list->Value)
     {
-      auto pair = RequiredPairDowncast<css::PrimitiveValue>(builderState, pairValue);
-      if (!pair)
-      {
-        return;
-      }
-      CSSOMStringAtom identifier {pair->first->StringValue()};
-      int32 counterValue = pair->second->ResolveAsNumber<int32>(conversionData);
+      const auto &identifier = directive.Name.Value;
+      auto counterValue = static_cast<int32>(ConvertToStyle(directive.Value, builderState).Value);
       auto &directives = map.try_emplace(identifier).first->second;
       if constexpr (counterBehavior == Reset)
       {
@@ -1351,8 +1469,9 @@ namespace krys::web::style
     ApplyInheritCounter<Increment>(builderState);
   }
 
-  inline void BuilderCustom::ApplyValueCounterIncrement(BuilderState &builderState,
-                                                        css::Value &value) noexcept
+  inline void
+    BuilderCustom::ApplyValueCounterIncrement(BuilderState &builderState,
+                                              const css::specified::CounterDirectives &value) noexcept
   {
     ApplyValueCounter<Increment>(builderState, value);
   }
@@ -1366,7 +1485,8 @@ namespace krys::web::style
     ApplyInheritCounter<Reset>(builderState);
   }
 
-  inline void BuilderCustom::ApplyValueCounterReset(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueCounterReset(BuilderState &builderState,
+                                                    const css::specified::CounterDirectives &value) noexcept
   {
     ApplyValueCounter<Reset>(builderState, value);
   }
@@ -1380,7 +1500,8 @@ namespace krys::web::style
     ApplyInheritCounter<Set>(builderState);
   }
 
-  inline void BuilderCustom::ApplyValueCounterSet(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueCounterSet(BuilderState &builderState,
+                                                  const css::specified::CounterDirectives &value) noexcept
   {
     ApplyValueCounter<Set>(builderState, value);
   }
@@ -1399,10 +1520,11 @@ namespace krys::web::style
     style.SetFill(ForwardInheritedValue(parentStyle.Fill()));
   }
 
-  inline void BuilderCustom::ApplyValueFill(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueFill(BuilderState &builderState,
+                                            const css::specified::SVGPaint &value) noexcept
   {
     auto &style = builderState.Style();
-    style.SetFill(ConvertCSSValueToStyle<SVGPaint>(builderState, value));
+    style.SetFill(ConvertSpecified<css::computed::SVGPaint>(builderState, value));
   }
 
   inline void BuilderCustom::ApplyInitialStroke(BuilderState &builderState) noexcept
@@ -1419,10 +1541,11 @@ namespace krys::web::style
     style.SetStroke(ForwardInheritedValue(parentStyle.Stroke()));
   }
 
-  inline void BuilderCustom::ApplyValueStroke(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueStroke(BuilderState &builderState,
+                                              const css::specified::SVGPaint &value) noexcept
   {
     auto &style = builderState.Style();
-    style.SetStroke(ConvertCSSValueToStyle<SVGPaint>(builderState, value));
+    style.SetStroke(ConvertSpecified<css::computed::SVGPaint>(builderState, value));
   }
 
   inline void BuilderCustom::ApplyInitialFontSize(BuilderState &builderState) noexcept
@@ -1535,7 +1658,26 @@ namespace krys::web::style
     return invertScaleFactor ? 1.f / scale : scale;
   }
 
-  inline void BuilderCustom::ApplyValueFontSize(BuilderState &builderState, css::Value &value) noexcept
+  /// @brief Whether @p size, a `font-size`, depends on the parent's font: a percentage, or in its units.
+  KRYS_NODISCARD inline bool
+    IsRelativeToParentFontSize(const css::specified::LengthPercentage<css::NonNegative> &size) noexcept
+  {
+    if (auto raw = size.GetRaw())
+    {
+      return css::SwitchOnUnitType(
+        raw->Unit, [](css::PercentageUnit) { return true; },
+        [](css::LengthUnit unit)
+        {
+          return css::IsFontRelativeLength(css::ToUnitType(unit))
+                 && !css::IsRootFontRelativeLength(css::ToUnitType(unit));
+        });
+    }
+    return size.GetCalc()->Calc().GetCategory() != css::Category::Length
+           || !css::CollectComputedStyleDependencies(size).Properties.empty();
+  }
+
+  inline void BuilderCustom::ApplyValueFontSize(BuilderState &builderState,
+                                                const css::specified::FontSize &value) noexcept
   {
     auto &fontDescription = builderState.GetFontDescription();
     builderState.SetFontDescriptionKeywordSizeFromIdentifier(css::ValueId::Invalid);
@@ -1543,28 +1685,13 @@ namespace krys::web::style
     float parentSize = builderState.ParentStyle().GetFontDescription().SpecifiedSize;
     bool parentIsAbsoluteSize = builderState.ParentStyle().GetFontDescription().IsAbsoluteSize;
 
-    auto primitiveValue = RequiredDowncast<css::PrimitiveValue>(builderState, value);
-    if (!primitiveValue)
-    {
-      return;
-    }
-
     float size = 0;
-    if (css::ValueId ident = primitiveValue->ValueId(); ident != css::ValueId::Invalid)
+    if (css::ValueId ident = css::SpecifiedKeyword(value); ident != css::ValueId::Invalid)
     {
       builderState.SetFontDescriptionIsAbsoluteSize(
-        (parentIsAbsoluteSize
-         && (ident == css::ValueId::Larger || ident == css::ValueId::Smaller
-             || ident == css::ValueId::InternalRubyText || ident == css::ValueId::Math))
-        || css::parse_property::IsSystemFontShorthand(ident));
-
-      if (css::parse_property::IsSystemFontShorthand(ident))
-      {
-        size = builderState.GetDocument()
-                 .GetSettings()
-                 .Values.SystemFonts[css::parse_property::LowerFontShorthand(ident)]
-                 .Size;
-      }
+        parentIsAbsoluteSize
+        && (ident == css::ValueId::Larger || ident == css::ValueId::Smaller
+            || ident == css::ValueId::InternalRubyText || ident == css::ValueId::Math));
 
       switch (ident)
       {
@@ -1591,27 +1718,12 @@ namespace krys::web::style
     }
     else
     {
+      auto length = *value.TryGet<css::specified::LengthPercentage<css::NonNegative>>();
       builderState.SetFontDescriptionIsAbsoluteSize(parentIsAbsoluteSize
-                                                    || !primitiveValue->IsParentFontRelativeLength());
-      auto conversionData = builderState.CssToLengthConversionData().CopyForFontSize();
-      if (primitiveValue->IsLength())
-      {
-        size = primitiveValue->ResolveAsLength<float>(conversionData);
-      }
-      else if (primitiveValue->IsPercentage())
-      {
-        size = (primitiveValue->ResolveAsPercentage<float>(conversionData) * parentSize) / 100.0f;
-      }
-      else if (primitiveValue->IsCalcPercentageWithLength())
-      {
-        size = static_cast<float>(primitiveValue->CalcValue()
-                                    ->CreateCalculationValue(conversionData, css::SymbolTable {})
-                                    ->Evaluate(parentSize, style::ZoomNeeded {}));
-      }
-      else
-      {
-        return;
-      }
+                                                    || !IsRelativeToParentFontSize(length));
+      size =
+        Evaluate<float>(ConvertToStyle(length, builderState.CssToLengthConversionData().CopyForFontSize()),
+                        parentSize, style::ZoomNeeded {});
     }
 
     if (size < 0)
@@ -1622,22 +1734,25 @@ namespace krys::web::style
     builderState.SetFontDescriptionFontSize(std::min(MaximumAllowedFontSize, size));
   }
 
-  inline void BuilderCustom::ApplyValueStrokeWidth(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueStrokeWidth(BuilderState &builderState,
+                                                   const css::specified::StrokeWidth &value) noexcept
   {
-    builderState.Style().SetStrokeWidth(ConvertCSSValueToStyle<StrokeWidth>(builderState, value));
+    builderState.Style().SetStrokeWidth(ConvertSpecified<css::computed::StrokeWidth>(builderState, value));
     builderState.Style().SetHasExplicitlySetStrokeWidth(true);
   }
 
-  inline void BuilderCustom::ApplyValueStrokeColor(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueStrokeColor(BuilderState &builderState,
+                                                   const css::specified::Color &value) noexcept
   {
-    builderState.Style().SetStrokeColor(ConvertCSSValueToStyle<Color>(builderState, value));
+    builderState.Style().SetStrokeColor(ConvertSpecified<css::computed::Color>(builderState, value));
     builderState.Style().SetHasExplicitlySetStrokeColor(true);
   }
 
   // For the color property, "currentcolor" is actually the inherited computed color.
-  inline void BuilderCustom::ApplyValueColor(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValueColor(BuilderState &builderState,
+                                             const css::specified::Color &value) noexcept
   {
-    auto color = ConvertCSSValueToStyle<Color>(builderState, value);
+    auto color = ConvertSpecified<css::computed::Color>(builderState, value);
     builderState.Style().SetColor(color.ResolveColor(builderState.ParentStyle().Color()));
 
     builderState.Style().SetDisallowsFastPathInheritance();
@@ -1672,9 +1787,11 @@ namespace krys::web::style
     builderState.Style().SetHasExplicitlySetPaddingBottom(builderState.IsAuthorOrigin());
   }
 
-  inline void BuilderCustom::ApplyValuePaddingBottom(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValuePaddingBottom(
+    BuilderState &builderState,
+    const css::specified::PrimitiveLengthPercentage<css::NonNegativeUnzoomed> &value) noexcept
   {
-    builderState.Style().SetPaddingBottom(ConvertCSSValueToStyle<PaddingEdge>(builderState, value));
+    builderState.Style().SetPaddingBottom(ConvertSpecified<css::computed::PaddingEdge>(builderState, value));
     builderState.Style().SetHasExplicitlySetPaddingBottom(builderState.IsAuthorOrigin());
   }
 
@@ -1690,9 +1807,11 @@ namespace krys::web::style
     builderState.Style().SetHasExplicitlySetPaddingLeft(builderState.IsAuthorOrigin());
   }
 
-  inline void BuilderCustom::ApplyValuePaddingLeft(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValuePaddingLeft(
+    BuilderState &builderState,
+    const css::specified::PrimitiveLengthPercentage<css::NonNegativeUnzoomed> &value) noexcept
   {
-    builderState.Style().SetPaddingLeft(ConvertCSSValueToStyle<PaddingEdge>(builderState, value));
+    builderState.Style().SetPaddingLeft(ConvertSpecified<css::computed::PaddingEdge>(builderState, value));
     builderState.Style().SetHasExplicitlySetPaddingLeft(builderState.IsAuthorOrigin());
   }
 
@@ -1708,9 +1827,11 @@ namespace krys::web::style
     builderState.Style().SetHasExplicitlySetPaddingRight(builderState.IsAuthorOrigin());
   }
 
-  inline void BuilderCustom::ApplyValuePaddingRight(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValuePaddingRight(
+    BuilderState &builderState,
+    const css::specified::PrimitiveLengthPercentage<css::NonNegativeUnzoomed> &value) noexcept
   {
-    builderState.Style().SetPaddingRight(ConvertCSSValueToStyle<PaddingEdge>(builderState, value));
+    builderState.Style().SetPaddingRight(ConvertSpecified<css::computed::PaddingEdge>(builderState, value));
     builderState.Style().SetHasExplicitlySetPaddingRight(builderState.IsAuthorOrigin());
   }
 
@@ -1726,9 +1847,11 @@ namespace krys::web::style
     builderState.Style().SetHasExplicitlySetPaddingTop(builderState.IsAuthorOrigin());
   }
 
-  inline void BuilderCustom::ApplyValuePaddingTop(BuilderState &builderState, css::Value &value) noexcept
+  inline void BuilderCustom::ApplyValuePaddingTop(
+    BuilderState &builderState,
+    const css::specified::PrimitiveLengthPercentage<css::NonNegativeUnzoomed> &value) noexcept
   {
-    builderState.Style().SetPaddingTop(ConvertCSSValueToStyle<PaddingEdge>(builderState, value));
+    builderState.Style().SetPaddingTop(ConvertSpecified<css::computed::PaddingEdge>(builderState, value));
     builderState.Style().SetHasExplicitlySetPaddingTop(builderState.IsAuthorOrigin());
   }
 

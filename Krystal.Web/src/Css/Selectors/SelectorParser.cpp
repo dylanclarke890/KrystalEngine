@@ -32,13 +32,13 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Parser/ParserIdioms.hpp"
-#include "Krystal.Web/Css/Parser/Tokenizer.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Ident.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Primitives.hpp"
+#include "Krystal.Web/Css/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorInlines.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorPseudoTypeMap.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
+#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include <charconv>
 
 namespace krys::web::css

@@ -1,8 +1,8 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
-#include "Krystal.Web/Css/Properties/ImmutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
+#include "Krystal.Web/Css/CSSOM/ImmutableStyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Html/Elements/HTMLFontElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLFrameSetElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLMarqueeElement.hpp"
@@ -19,7 +19,7 @@ namespace krys::web::html::tests
   namespace
   {
     /// @brief The presentational hints of the element with @p id in @p markup, serialised.
-    struct HintFixture : css::tests::ValueFixture
+    struct HintFixture
     {
       RefPtr<HTMLDocument> Document;
 
@@ -33,8 +33,7 @@ namespace krys::web::html::tests
 
       KRYS_NODISCARD static std::string Text(const css::StyleProperties *style) noexcept
       {
-        return style ? css::tests::ToNarrow(style->AsText(css::DefaultSerialisationContext()))
-                     : std::string {};
+        return style ? css::tests::ToNarrow(style->AsText()) : std::string {};
       }
 
       KRYS_NODISCARD std::string Hints(utf8_string markup, DOMStringView id = u8"e") noexcept
@@ -59,9 +58,10 @@ namespace krys::web::html::tests
     CHECK(Hints(u8"<span id=e draggable=true></span>") == "-internal-user-drag: element;");
     CHECK(Hints(u8"<span id=e draggable=false></span>") == "-internal-user-drag: none;");
     CHECK(Hints(u8"<span id=e contenteditable></span>")
-          == "overflow-wrap: break-word; line-break: after-white-space; -internal-user-modify: read-write;");
+          == "overflow-wrap: break-word; line-break: -internal-after-white-space; -internal-user-modify: "
+             "read-write;");
     CHECK(Hints(u8"<span id=e contenteditable=plaintext-only></span>")
-          == "overflow-wrap: break-word; line-break: after-white-space; -internal-user-modify: "
+          == "overflow-wrap: break-word; line-break: -internal-after-white-space; -internal-user-modify: "
              "read-write-plaintext-only;");
     CHECK(Hints(u8"<span id=e contenteditable=false></span>") == "-internal-user-modify: read-only;");
     CHECK(Hints(u8"<span id=e contenteditable=maybe></span>").empty());
@@ -174,6 +174,11 @@ namespace krys::web::html::tests
     "[HTML][PresentationalHints][html:phrasing-content-3][html:rules-for-parsing-a-legacy-font-size]")
   {
     CHECK(Hints(u8"<font id=e color=red face=serif></font>") == "color: rgb(255, 0, 0); font-family: serif;");
+    CHECK(Hints(u8"<font id=e face='Arial, serif'></font>") == "font-family: Arial, serif;");
+    CHECK(Hints(u8"<font id=e face=10px></font>").empty());
+    CHECK(Hints(u8"<font id=e face=''></font>").empty());
+    // A CSS-wide keyword isn't a family.
+    CHECK(Hints(u8"<font id=e face=inherit></font>").empty());
 
     // Absolute sizes, and sizes relative to 3, clamped to 1 to 7.
     CHECK(Hints(u8"<font id=e size=1></font>") == "font-size: x-small;");
@@ -263,7 +268,7 @@ namespace krys::web::html::tests
       CHECK(document->ActiveLinkColor(style) == Colour(SRGBA<uint8> {0, 255, 0}));
 
       document->Body()->RemoveAttribute(u8"link");
-      CHECK(document->LinkColor(style) == css::ColorFromKeyword(css::ValueId::WebkitLink, {}));
+      CHECK(document->LinkColor(style) == css::specified::ColorFromKeyword(css::ValueId::WebkitLink, {}));
     }
   }
 
@@ -274,8 +279,8 @@ namespace krys::web::html::tests
       <a id=link href=x></a><table cellpadding=5><tr><td id=cell></td></tr></table>)"};
 
     // Hints sit below author rules in the cascade.
-    CHECK(fixture.Resolve(fixture.ById(u8"hidden")).Style->Display() == DisplayType::None);
-    CHECK(fixture.Resolve(fixture.ById(u8"shown")).Style->Display() == DisplayType::Block);
+    CHECK(fixture.Resolve(fixture.ById(u8"hidden")).Style->Display() == css::computed::Display::None);
+    CHECK(fixture.Resolve(fixture.ById(u8"shown")).Style->Display() == css::computed::Display::Block);
 
     auto image = fixture.Resolve(fixture.ById(u8"img"));
     CHECK(ResolverFixture::Serialised(*image.Style, image.Style->Width()) == "100px");
@@ -292,6 +297,6 @@ namespace krys::web::html::tests
 
     // The user agent's `:link { color: -webkit-link }` resolves to the <body link> colour.
     auto link = fixture.Resolve(fixture.ById(u8"link"));
-    CHECK(link.Style->Color() == style::Color(Colour(SRGBA<uint8> {255, 0, 0})));
+    CHECK(link.Style->Color() == css::computed::Color(Colour(SRGBA<uint8> {255, 0, 0})));
   }
 }

@@ -29,8 +29,7 @@
 #include "Krystal.Web/Editing/Markup/Markup.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Text/UnicodeHelpers.hpp"
-#include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
+#include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Dom/Nodes/Attr.hpp"
 #include "Krystal.Web/Dom/Nodes/Comment.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -453,7 +452,7 @@ namespace krys::web
       }
       out.append(u8"style=\"");
 
-      AppendAttributeValue(out, style->AsText(css::DefaultSerialisationContext()));
+      AppendAttributeValue(out, style->AsText());
       out.append(u8"\">");
     }
 
@@ -726,7 +725,7 @@ namespace krys::web
         if (!newInlineStyle->IsEmpty())
         {
           out.append(u8" style=\"");
-          AppendAttributeValue(out, newInlineStyle->Style()->AsText(css::DefaultSerialisationContext()));
+          AppendAttributeValue(out, newInlineStyle->Style()->AsText());
           out.push_back(u8'"');
         }
       }
@@ -1217,7 +1216,7 @@ namespace krys::web
             // a div appears to have no effect.
             DOMStringAtom backgroundAttr(u8"background");
             if ((!fullySelectedRootStyle || !fullySelectedRootStyle->Style()
-                 || !fullySelectedRootStyle->Style()->GetPropertyCSSValue(PropertyId::BackgroundImage))
+                 || !fullySelectedRootStyle->Style()->GetProperty(PropertyId::BackgroundImage))
                 && fullySelectedRoot->HasAttribute(backgroundAttr))
             {
               utf8_string backgroundImage(u8"url('");

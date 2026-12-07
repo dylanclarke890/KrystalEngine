@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLHRElement.hpp"
-#include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Values/ColorValue.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
+#include "Krystal.Web/Css/Color/Specified/Color.hpp"
+#include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
@@ -125,9 +125,9 @@ namespace krys::web
       if (!HasAttribute(u8"color"))
       {
         AddPropertyToPresentationalHintStyle(style, css::PropertyId::BorderStyle, css::ValueId::Solid);
-        auto darkGrayValue = css::ValuePool::MainThreadPool().CreateColorValue(Colour(Colour::darkGray));
-        style.SetProperty(css::PropertyId::BorderColor, darkGrayValue);
-        style.SetProperty(css::PropertyId::BackgroundColor, krys::move(darkGrayValue));
+        auto darkGray = css::specified::Color {css::specified::ResolvedColor {Colour(Colour::darkGray)}};
+        style.SetSpecifiedProperty(css::PropertyId::BorderColor, darkGray);
+        style.SetSpecifiedProperty(css::PropertyId::BackgroundColor, darkGray);
       }
       return;
     }

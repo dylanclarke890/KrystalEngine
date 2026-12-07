@@ -128,7 +128,7 @@ namespace krys::web::layout
 
     KRYS_NODISCARD bool ContainsTrailingSoftHyphen(const InlineItem &inlineItem) noexcept
     {
-      if (inlineItem.Style().Hyphens() == Hyphens::None)
+      if (inlineItem.Style().Hyphens() == css::computed::Hyphens::None)
       {
         return false;
       }
@@ -189,7 +189,7 @@ namespace krys::web::layout
       {
         return true;
       }
-      if (inlineItem.Style().BoxDecorationBreak() == BoxDecorationBreak::Clone)
+      if (inlineItem.Style().BoxDecorationBreak() == css::computed::BoxDecorationBreak::Clone)
       {
         return true;
       }
@@ -422,10 +422,11 @@ namespace krys::web::layout
     }
   }
 
-  Maybe<List<LayoutUnit>>
-    InlineContentConstrainer::ComputeParagraphLevelConstraints(TextWrapStyle wrapStyle) noexcept
+  Maybe<List<LayoutUnit>> InlineContentConstrainer::ComputeParagraphLevelConstraints(
+    css::computed::TextWrapStyle wrapStyle) noexcept
   {
-    krys_debug_assert(wrapStyle == TextWrapStyle::Balance || wrapStyle == TextWrapStyle::Pretty);
+    krys_debug_assert(wrapStyle == css::computed::TextWrapStyle::Balance
+                      || wrapStyle == css::computed::TextWrapStyle::Pretty);
 
     if (_cannotConstrainContent || _hasSingleLineVisibleContent)
     {
@@ -461,7 +462,7 @@ namespace krys::web::layout
       {
         return {};
       }
-      if (wrapStyle == TextWrapStyle::Balance)
+      if (wrapStyle == css::computed::TextWrapStyle::Balance)
       {
         InlineLayoutUnit totalWidth = 0.f;
         for (size_t line = 0; line < chunkSize; line++)
@@ -477,7 +478,7 @@ namespace krys::web::layout
         return BalanceRangeWithNoLineRequirement(rangeToConstrain, idealLineWidth, isFirstChunk);
       }
 
-      if (wrapStyle == TextWrapStyle::Pretty)
+      if (wrapStyle == css::computed::TextWrapStyle::Pretty)
       {
         const InlineLayoutUnit idealLineWidth =
           _maximumLineWidthConstraint.ToFloat() - TextWrapPrettyStretchability * TextWrapPrettyMaxStretch;
@@ -977,9 +978,9 @@ namespace krys::web::layout
       if (textItem->IsWhitespace())
       {
         bool isFirstLineLeadingPreservedWhiteSpace =
-          style.WhiteSpaceCollapse() == WhiteSpaceCollapse::Preserve && isFirstLineInChunk;
+          style.WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::Preserve && isFirstLineInChunk;
         return !isFirstLineLeadingPreservedWhiteSpace
-               && style.WhiteSpaceCollapse() != WhiteSpaceCollapse::BreakSpaces;
+               && style.WhiteSpaceCollapse() != css::computed::WhiteSpaceCollapse::BreakSpaces;
       }
       return false;
     }
@@ -1008,7 +1009,7 @@ namespace krys::web::layout
     {
       if (textItem->IsWhitespace())
       {
-        return style.WhiteSpaceCollapse() != WhiteSpaceCollapse::BreakSpaces;
+        return style.WhiteSpaceCollapse() != css::computed::WhiteSpaceCollapse::BreakSpaces;
       }
       return false;
     }

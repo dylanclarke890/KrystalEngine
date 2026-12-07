@@ -308,7 +308,7 @@ namespace krys::web
       child.SetMarginAfter(value, Style().GetWritingMode());
     }
 
-    void SetTrimmedMarginForChild(RenderBox &child, style::MarginTrimSide side) noexcept;
+    void SetTrimmedMarginForChild(RenderBox &child, css::computed::MarginTrimSide side) noexcept;
 
     KRYS_NODISCARD LayoutUnit CollapsedMarginBeforeForChild(const RenderBox &child) const noexcept;
 

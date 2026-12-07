@@ -31,8 +31,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSStyleValue: parse",
-                   "[CSS][TypedOM][css-typed-om:dom-cssstylevalue-parse]")
+  TEST_CASE("CSSStyleValue: parse", "[CSS][TypedOM][css-typed-om:dom-cssstylevalue-parse]")
   {
     auto document = CreateRef<Document>();
 
@@ -104,8 +103,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSStyleValue: parseAll",
-                   "[CSS][TypedOM][css-typed-om:dom-cssstylevalue-parseall]")
+  TEST_CASE("CSSStyleValue: parseAll", "[CSS][TypedOM][css-typed-om:dom-cssstylevalue-parseall]")
   {
     auto document = CreateRef<Document>();
 

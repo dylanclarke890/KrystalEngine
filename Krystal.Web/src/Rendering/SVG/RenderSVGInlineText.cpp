@@ -23,7 +23,8 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
-#include "Krystal.Web/Css/Font/CSSFontSelector.hpp"
+#include "Krystal.Web/Css/Fonts/CSSFontSelector.hpp"
+#include "Krystal.Web/Css/Fonts/FontSizeFunctions.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorSVGTextBox.hpp"
@@ -32,7 +33,6 @@
 #include "Krystal.Web/Rendering/SVG/RenderSVGText.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderingContext.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGTextBoxPainter.hpp"
-#include "Krystal.Web/Style/Builder/FontSizeFunctions.hpp"
 #include <cmath>
 #include <limits>
 
@@ -108,8 +108,9 @@ namespace krys::web
     RenderText::StyleDidChange(diff, oldStyle);
     UpdateScaledFont();
 
-    bool newPreserves = Style().WhiteSpaceCollapse() == WhiteSpaceCollapse::Preserve;
-    bool oldPreserves = oldStyle ? oldStyle->WhiteSpaceCollapse() == WhiteSpaceCollapse::Preserve : false;
+    bool newPreserves = Style().WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::Preserve;
+    bool oldPreserves =
+      oldStyle ? oldStyle->WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::Preserve : false;
     if (oldPreserves && !newPreserves)
     {
       SetText(ApplySVGWhitespaceRules(OriginalText(), false), true);

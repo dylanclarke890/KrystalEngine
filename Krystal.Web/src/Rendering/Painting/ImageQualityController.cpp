@@ -36,13 +36,13 @@ namespace krys::web
   {
     switch (style.ImageRendering())
     {
-      case ImageRendering::OptimizeSpeed:   return InterpolationQuality::Low;
-      case ImageRendering::CrispEdges:
-      case ImageRendering::Pixelated:       return InterpolationQuality::DoNotInterpolate;
+      case css::computed::ImageRendering::OptimizeSpeed:   return InterpolationQuality::Low;
+      case css::computed::ImageRendering::CrispEdges:
+      case css::computed::ImageRendering::Pixelated:       return InterpolationQuality::DoNotInterpolate;
       // FIXME: CSS 3 Images says that optimizeQuality should behave like 'auto', but that prevents authors
       // from overriding this low quality rendering behavior.
-      case ImageRendering::OptimizeQuality: return InterpolationQuality::Default;
-      case ImageRendering::Auto:            break;
+      case css::computed::ImageRendering::OptimizeQuality: return InterpolationQuality::Default;
+      case css::computed::ImageRendering::Auto:            break;
     }
     return null;
   }

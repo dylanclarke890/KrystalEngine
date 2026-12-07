@@ -1,9 +1,9 @@
 ﻿#include "Krystal.Web/Layout/Integration/LayoutIntegrationBoxTreeUpdater.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/RenderTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/FormattingContext.hpp"
 #include "Krystal.Web/Layout/LayoutTree/FormattingContextBoxIterator.hpp"
@@ -48,8 +48,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "BoxTreeUpdater: inline content",
-                   "[Layout][Integration][BoxTreeUpdater]")
+  TEST_CASE("BoxTreeUpdater: inline content", "[Layout][Integration][BoxTreeUpdater]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       #ib { display: inline-block }
@@ -126,7 +125,7 @@ namespace krys::web::tests
       CHECK(textA.IsInlineLevelBox());
       CHECK(textA.IsInlineBox());
       CHECK_FALSE(textA.IsAtomicInlineBox());
-      CHECK(textA.Style().Display() == DisplayType::Inline);
+      CHECK(textA.Style().Display() == css::computed::Display::Inline);
       CHECK(textA.CanUseSimpleFontCodePath());
       CHECK_FALSE(textA.HasPositionDependentContentWidth());
       CHECK_FALSE(textA.HasStrongDirectionalityContent());
@@ -157,7 +156,7 @@ namespace krys::web::tests
       CHECK(br.IsLineBreakBox());
       CHECK_FALSE(br.IsWordBreakOpportunity());
       CHECK(br.HasFloatClear());
-      CHECK(br.Style().Display() == DisplayType::Inline);
+      CHECK(br.Style().Display() == css::computed::Display::Inline);
 
       auto &wbr = BoxTreeBoxOf(fixture, u8"wbr");
       CHECK(wbr.IsLineBreakBox());
@@ -240,7 +239,7 @@ namespace krys::web::tests
 
       auto &textRenderer = Downcast<RenderText>(*rootRenderer.FirstChild());
       layout_integration::BoxTreeUpdater::UpdateStyle(textRenderer);
-      CHECK(textRenderer.LayoutBox()->Style().Display() == DisplayType::Inline);
+      CHECK(textRenderer.LayoutBox()->Style().Display() == css::computed::Display::Inline);
 
       textRenderer.SetText(u8"x\ty");
       CHECK_FALSE(textRenderer.HasPositionDependentContentWidth());
@@ -264,8 +263,7 @@ namespace krys::web::tests
     CHECK_FALSE(initialContainingBlock.FirstChild());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "BoxTreeUpdater: form controls drawn as flex boxes",
-                   "[Layout][Integration][BoxTreeUpdater]")
+  TEST_CASE("BoxTreeUpdater: form controls drawn as flex boxes", "[Layout][Integration][BoxTreeUpdater]")
   {
     // Buttons, menu lists and sliders are flex boxes, whatever their display; so are their inner text
     // containers and slider containers (which aren't in inline content).
@@ -282,8 +280,7 @@ namespace krys::web::tests
     CHECK_FALSE(BoxTreeBoxOf(fixture, u8"span").IsFlexBox());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "BoxTreeUpdater: anonymous blocks and list markers",
-                   "[Layout][Integration][BoxTreeUpdater]")
+  TEST_CASE("BoxTreeUpdater: anonymous blocks and list markers", "[Layout][Integration][BoxTreeUpdater]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body><div id=c style="overflow: hidden">text<div>block</div></div>
@@ -295,14 +292,14 @@ namespace krys::web::tests
     {
       auto &anonymousBlock = Downcast<RenderBlockFlow>(*RendererOf(fixture, u8"c").FirstChild());
       REQUIRE(anonymousBlock.IsAnonymousBlock());
-      CHECK(anonymousBlock.Style().OverflowX() == Overflow::Visible);
+      CHECK(anonymousBlock.Style().OverflowX() == css::computed::Overflow::Visible);
 
       auto &box = layout::tests::BuildBoxTree(anonymousBlock);
       CHECK(box.IsAnonymous());
       CHECK_FALSE(box.IsPaddingApplicable());
       CHECK(box.IsAnonymousTextIndentCandidateForIntegration());
-      CHECK(box.Style().OverflowX() == Overflow::Hidden);
-      CHECK(box.Style().OverflowY() == Overflow::Hidden);
+      CHECK(box.Style().OverflowX() == css::computed::Overflow::Hidden);
+      CHECK(box.Style().OverflowY() == css::computed::Overflow::Hidden);
       CHECK(TextContents(box) == List<utf8_string> {u8"text"});
       layout_integration::BoxTreeUpdater(anonymousBlock).TearDown();
     }

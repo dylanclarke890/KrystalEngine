@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Rendering/Updating/RenderTreeBuilderRuby.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -10,8 +10,7 @@ namespace krys::web::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderTreeBuilder::Ruby: anonymous ruby boxes",
-                   "[Rendering][RenderTreeBuilder][Ruby]")
+  TEST_CASE("RenderTreeBuilder::Ruby: anonymous ruby boxes", "[Rendering][RenderTreeBuilder][Ruby]")
   {
     ResolverFixture fixture {layout::tests::AhemDocument(
       u8"rt { font-size: 5px } #k { float: left }",
@@ -59,14 +58,14 @@ layer at (0,0) size 800x45
     auto &ruby = *fixture.ById(u8"a").Renderer();
     auto &base = *ruby.FirstChild();
     CHECK(base.IsAnonymous());
-    CHECK(base.Style().Display() == DisplayType::RubyBase);
+    CHECK(base.Style().Display() == css::computed::Display::RubyBase);
     CHECK(base.Style().UnicodeBidi() == UnicodeBidi::Isolate);
-    CHECK(base.Style().TextWrapMode() == TextWrapMode::NoWrap);
+    CHECK(base.Style().TextWrapMode() == css::computed::TextWrapMode::NoWrap);
     auto &container = *fixture.ById(u8"k").Renderer()->FirstChild();
     CHECK(container.IsAnonymous());
-    CHECK(container.Style().Display() == DisplayType::Ruby);
+    CHECK(container.Style().Display() == css::computed::Display::Ruby);
     CHECK(container.Style().UnicodeBidi() == UnicodeBidi::Isolate);
-    CHECK(container.Style().TextWrapMode() == TextWrapMode::Wrap);
+    CHECK(container.Style().TextWrapMode() == css::computed::TextWrapMode::Wrap);
 
     SECTION("Text added to a ruby container goes in a base")
     {

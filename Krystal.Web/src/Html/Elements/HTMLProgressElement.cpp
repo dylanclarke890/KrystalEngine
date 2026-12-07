@@ -1,12 +1,12 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLProgressElement.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/Html/Forms/ShadowControlParts/ProgressShadowElement.hpp"
 #include "Krystal.Web/Html/Microsyntaxes/ParserIdioms.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderProgress.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include <cmath>
 
 namespace krys::web

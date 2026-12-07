@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Editing/EditorTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Web/Platform/Events/PlatformMouseEvent.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
@@ -32,7 +32,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderLayer: the layer tree", "[Rendering][RenderLayer]")
+  TEST_CASE("RenderLayer: the layer tree", "[Rendering][RenderLayer]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       .rel { position: relative }
@@ -173,8 +173,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderLayer: clip rects through a transformed layer",
-                   "[Rendering][RenderLayer]")
+  TEST_CASE("RenderLayer: clip rects through a transformed layer", "[Rendering][RenderLayer]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       body { margin: 0 }
@@ -525,9 +524,8 @@ namespace krys::web::tests
 (restore))");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "RenderLayer: an autoscroll scrolls boxes with scrollable overflow, and editable ones",
-                   "[Rendering][RenderLayer]")
+  TEST_CASE("RenderLayer: an autoscroll scrolls boxes with scrollable overflow, and editable ones",
+            "[Rendering][RenderLayer]")
   {
     EditorFixture fixture(
       u8"<style>body{margin:0}div{width:100px;height:50px}p{height:200px;margin:0}</style>"

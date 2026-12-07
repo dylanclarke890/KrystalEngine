@@ -26,7 +26,7 @@ Status: unreviewed
 ### [2.1. Common Serializing Idioms](https://drafts.csswg.org/cssom-1/#common-serializing-idioms)
 
 Status: outdated (reviewed 2026-11-22)
-> Code: Krystal.Web/src/Css/CSSOM/Markup.cpp (identifiers, strings, URLs; SerialiseName for unrestricted hash names); serialize a LOCAL in Css/Values/FontFaceSrcValue.cpp; the list idioms are inline where lists are serialised.
+> Code: Krystal.Web/src/Css/CSSOM/Markup.cpp (identifiers, strings, URLs; SerialiseName for unrestricted hash names); serialize a LOCAL in Css/Fonts/Specified/FontFaceSources.hpp; the list idioms are inline where lists are serialised.
 
 - [x] [escape a character](https://drafts.csswg.org/cssom-1/#escape-a-character) — To escape a character means to create a string of "\" (U+005C), followed by the character.
 
@@ -553,7 +553,7 @@ Status: unreviewed
 #### [6.4.6. The CSSMediaRule Interface](https://drafts.csswg.org/cssom-1/#the-cssmediarule-interface)
 
 Status: reviewed (2026-11-22)
-> Code: Krystal.Web/src/Css/CSSOM/CSSMediaRule.cpp.
+> Code: Krystal.Web/src/Css/Conditional/CSSMediaRule.cpp.
 
 #### [6.4.7. The CSSPageRule Interface](https://drafts.csswg.org/cssom-1/#the-csspagerule-interface)
 

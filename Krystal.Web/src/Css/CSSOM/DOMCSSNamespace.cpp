@@ -54,21 +54,21 @@
  */
 
 #include "Krystal.Web/Css/CSSOM/DOMCSSNamespace.hpp"
+#include "Krystal.Web/Css/Conditional/SupportsParser.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
-#include "Krystal.Web/Css/Parser/CustomPropertySyntax.hpp"
-#include "Krystal.Web/Css/Parser/InputStream.hpp"
-#include "Krystal.Web/Css/Parser/KeywordLookup.hpp"
-#include "Krystal.Web/Css/Parser/Parser.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
-#include "Krystal.Web/Css/Parser/SupportsParser.hpp"
-#include "Krystal.Web/Css/Parser/Tokenizer.hpp"
-#include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Properties/Property.hpp"
+#include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
-#include "Krystal.Web/Css/Properties/RegisteredCustomProperty.hpp"
+#include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyRegistry.hpp"
+#include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertySyntax.hpp"
+#include "Krystal.Web/Css/PropertiesValuesApi/RegisteredCustomProperty.hpp"
+#include "Krystal.Web/Css/Syntax/InputStream.hpp"
+#include "Krystal.Web/Css/Syntax/Parser.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Style/CustomPropertyRegistry.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 
 namespace krys::web
 {
@@ -100,7 +100,7 @@ namespace krys::web
     }
 
     if (propertyId == css::PropertyId::Invalid || !IsExposed(propertyId, context.PropertySettings)
-        || css::IsDescriptorOnly(propertyId) || value.empty())
+        || value.empty())
     {
       return false;
     }

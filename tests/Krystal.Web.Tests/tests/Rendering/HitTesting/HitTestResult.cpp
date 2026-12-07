@@ -32,7 +32,7 @@ namespace krys::web::tests
     };
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Hit testing: the topmost box", "[Rendering][HitTestResult]")
+  TEST_CASE("Hit testing: the topmost box", "[Rendering][HitTestResult]")
   {
     HitFixture fixture {u8"<style>div{position:absolute;width:50px;height:50px}</style>"
                         u8"<div id=a style=left:0;top:0></div><div id=b style=left:25px;top:25px></div>"};
@@ -55,7 +55,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Hit testing: z-index", "[Rendering][HitTestResult]")
+  TEST_CASE("Hit testing: z-index", "[Rendering][HitTestResult]")
   {
     HitFixture fixture {u8"<style>div{position:absolute;width:50px;height:50px;left:0;top:0}</style>"
                         u8"<div id=a style=z-index:2></div><div id=b style=z-index:1></div>"
@@ -65,7 +65,7 @@ namespace krys::web::tests
     CHECK(fixture.Hit(75, 10) == &fixture.ById(u8"c"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Hit testing: transforms", "[Rendering][HitTestResult]")
+  TEST_CASE("Hit testing: transforms", "[Rendering][HitTestResult]")
   {
     HitFixture fixture {u8"<style>div{width:40px;height:40px}</style>"
                         u8"<div id=t style=transform:translateX(100px)></div>"
@@ -79,8 +79,7 @@ namespace krys::web::tests
     CHECK(fixture.Hit(22, 42) != &fixture.ById(u8"r"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Hit testing: rounded corners and clip paths",
-                   "[Rendering][HitTestResult]")
+  TEST_CASE("Hit testing: rounded corners and clip paths", "[Rendering][HitTestResult]")
   {
     HitFixture fixture {u8"<style>div{position:absolute;top:0;width:60px;height:60px}</style>"
                         u8"<div id=r style=left:0;border-radius:30px></div>"
@@ -92,8 +91,7 @@ namespace krys::web::tests
     CHECK(fixture.Hit(157, 57) == fixture.Document->DocumentElement().get());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Hit testing: pointer-events and visibility",
-                   "[Rendering][HitTestResult]")
+  TEST_CASE("Hit testing: pointer-events and visibility", "[Rendering][HitTestResult]")
   {
     HitFixture fixture {u8"<style>div{position:absolute;left:0;top:0;width:50px;height:50px}</style>"
                         u8"<div id=under></div><div id=none style=pointer-events:none></div>"
@@ -102,7 +100,7 @@ namespace krys::web::tests
     CHECK(fixture.Hit(110, 10) == fixture.Document->DocumentElement().get());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Hit testing: overflow clips", "[Rendering][HitTestResult]")
+  TEST_CASE("Hit testing: overflow clips", "[Rendering][HitTestResult]")
   {
     HitFixture fixture {u8"<div id=clip style=width:50px;height:50px;overflow:hidden>"
                         u8"<div id=child style=width:150px;height:20px></div></div>"};
@@ -112,8 +110,7 @@ namespace krys::web::tests
     CHECK(fixture.Hit(100, 10) != &fixture.ById(u8"child"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Hit testing: text and inline boxes",
-                   "[Rendering][HitTestResult]")
+  TEST_CASE("Hit testing: text and inline boxes", "[Rendering][HitTestResult]")
   {
     HitFixture fixture {u8"<div style=width:40px;line-height:20px><span id=s>aaaa bbbb</span></div>"
                         u8"<p id=p style=margin:0;line-height:20px>cc<em id=e>dd</em></p>"};
@@ -131,7 +128,7 @@ namespace krys::web::tests
     CHECK(fixture.Hit(22, 50) == &fixture.ById(u8"e"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Hit testing: floats", "[Rendering][HitTestResult]")
+  TEST_CASE("Hit testing: floats", "[Rendering][HitTestResult]")
   {
     HitFixture fixture {
       u8"<div id=block style=height:60px><div id=f style=float:right;width:30px;height:30px>"
@@ -140,7 +137,7 @@ namespace krys::web::tests
     CHECK(fixture.Hit(185, 45) == &fixture.ById(u8"block"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Hit testing: tables", "[Rendering][HitTestResult]")
+  TEST_CASE("Hit testing: tables", "[Rendering][HitTestResult]")
   {
     HitFixture fixture {u8"<style>td{width:40px;height:20px;padding:0}</style>"
                         u8"<table id=t style=border-spacing:10px><tr><td id=a></td><td id=b></td></tr>"
@@ -153,7 +150,7 @@ namespace krys::web::tests
     CHECK(fixture.Hit(55, 20) == &fixture.ById(u8"t"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Hit testing: flex and grid items", "[Rendering][HitTestResult]")
+  TEST_CASE("Hit testing: flex and grid items", "[Rendering][HitTestResult]")
   {
     HitFixture fixture {
       u8"<style>span{width:40px;height:20px}#g{display:grid;grid-template-columns:40px 40px}</style>"
@@ -167,7 +164,7 @@ namespace krys::web::tests
     CHECK(fixture.Hit(50, 30) == &fixture.ById(u8"d"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Hit testing: elementsFromPoint", "[Rendering][HitTestResult]")
+  TEST_CASE("Hit testing: elementsFromPoint", "[Rendering][HitTestResult]")
   {
     HitFixture fixture {u8"<div id=outer style=padding:10px><div id=inner style=height:20px></div></div>"};
     auto elements = fixture.Document->ElementsFromPoint(15, 15);
@@ -178,7 +175,7 @@ namespace krys::web::tests
     CHECK(elements[3] == fixture.Document->DocumentElement().get());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Hit testing: hover", "[Rendering][HitTestResult]")
+  TEST_CASE("Hit testing: hover", "[Rendering][HitTestResult]")
   {
     HitFixture fixture {u8"<style>#a{height:20px}#a:hover{height:40px}</style><div id=a></div>"};
     auto &document = *fixture.Document;

@@ -3,15 +3,14 @@
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleProperties.hpp"
-#include "Krystal.Web/Css/Parser/Parser.hpp"
-#include "Krystal.Web/Css/Properties/ImmutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/ImmutableStyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
+#include "Krystal.Web/Css/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Values/GlobalKeyword.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Css/Values/Units.hpp"
-#include "Krystal.Web/Css/Values/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/Values/UnitType.hpp"
+#include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Dom/Collections/NamedNodeMap.hpp"
 #include "Krystal.Web/Dom/MutationObserver/MutationObserver.hpp"
 #include "Krystal.Web/Dom/MutationObserver/MutationRecord.hpp"
@@ -98,7 +97,7 @@ namespace krys::web::dom::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "StyledElement: the style attribute", "[DOM][StyledElement]")
+  TEST_CASE("StyledElement: the style attribute", "[DOM][StyledElement]")
   {
     auto document = CreateRef<HTMLDocument>();
     auto element = CreateDiv(*document);
@@ -114,8 +113,7 @@ namespace krys::web::dom::tests
       REQUIRE_FALSE(element->SetAttribute(u8"style", u8"color: red; margin: 1px 2px").HasException());
       REQUIRE(element->InlineStyle() != nullptr);
       REQUIRE_FALSE(element->InlineStyle()->IsMutable());
-      REQUIRE(ToNarrow(element->InlineStyle()->AsText(css::DefaultSerialisationContext()))
-              == "color: red; margin: 1px 2px;");
+      REQUIRE(ToNarrow(element->InlineStyle()->AsText()) == "color: red; margin: 1px 2px;");
 
       auto &style = element->Style();
       REQUIRE(PropertyValue(style, u8"color") == "red");
@@ -167,8 +165,7 @@ namespace krys::web::dom::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "StyledElement: CSSOM changes update the attribute",
-                   "[DOM][StyledElement]")
+  TEST_CASE("StyledElement: CSSOM changes update the attribute", "[DOM][StyledElement]")
   {
     auto document = CreateRef<HTMLDocument>();
     auto element = CreateDiv(*document);
@@ -247,7 +244,7 @@ namespace krys::web::dom::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "StyledElement: mutation records", "[DOM][StyledElement]")
+  TEST_CASE("StyledElement: mutation records", "[DOM][StyledElement]")
   {
     auto document = CreateRef<HTMLDocument>();
     auto element = CreateDiv(*document);
@@ -322,7 +319,7 @@ namespace krys::web::dom::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "StyledElement: inline style setters", "[DOM][StyledElement]")
+  TEST_CASE("StyledElement: inline style setters", "[DOM][StyledElement]")
   {
     auto document = CreateRef<HTMLDocument>();
     auto element = CreateDiv(*document);
@@ -330,9 +327,10 @@ namespace krys::web::dom::tests
     REQUIRE(element->SetInlineStyleProperty(css::PropertyId::Display, css::ValueId::None));
     REQUIRE(element->SetInlineStyleProperty(css::PropertyId::Width, 10.0, css::UnitType::px));
     REQUIRE(element->SetInlineStyleProperty(css::PropertyId::Color, CSSOMString(u8"red")));
-    REQUIRE(element->SetInlineStyleCustomProperty(
-      css::CustomPropertyValue::CreateWithGlobalKeyword(u8"--x", css::GlobalKeyword::Initial),
-      css::IsImportant::Yes));
+    REQUIRE(element->SetInlineStyleProperty(
+      css::Property(css::PropertyId::Custom,
+                    css::specified::CustomProperty {.Name = u8"--x", .Value = css::GlobalKeyword::Initial},
+                    css::IsImportant::Yes)));
     REQUIRE(StyleAttribute(*element) == "display: none; width: 10px; color: red; --x: initial !important;");
 
     bool didFailParsing = false;
@@ -349,7 +347,7 @@ namespace krys::web::dom::tests
     REQUIRE(StyleAttribute(*element).empty());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "StyledElement: parser mode", "[DOM][StyledElement]")
+  TEST_CASE("StyledElement: parser mode", "[DOM][StyledElement]")
   {
     SECTION("Quirks mode accepts unitless lengths on HTML elements")
     {
@@ -376,11 +374,11 @@ namespace krys::web::dom::tests
       auto element = CreateDiv(*document);
       auto properties = css::Parser::ParseInlineStyleDeclaration(u8"color: red; color: blue", *element);
       REQUIRE(properties->ParserMode() == css::ParserMode::HTMLStandard);
-      REQUIRE(ToNarrow(properties->AsText(css::DefaultSerialisationContext())) == "color: blue;");
+      REQUIRE(ToNarrow(properties->AsText()) == "color: blue;");
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "StyledElement: cloning", "[DOM][StyledElement]")
+  TEST_CASE("StyledElement: cloning", "[DOM][StyledElement]")
   {
     auto document = CreateRef<HTMLDocument>();
     auto element = CreateDiv(*document);

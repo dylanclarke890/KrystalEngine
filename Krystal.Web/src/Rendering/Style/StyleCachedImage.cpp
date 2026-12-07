@@ -22,9 +22,11 @@
  */
 
 #include "Krystal.Web/Rendering/Style/StyleCachedImage.hpp"
+#include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"
+#include "Krystal.Web/Loader/Cache/CachedResourceRequest.hpp"
 #include "Krystal.Web/Rendering/ReferencedSVGResources.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGSvgElement.hpp"
@@ -34,16 +36,12 @@
 
 namespace krys::web
 {
-  Ref<StyleCachedImage> StyleCachedImage::Create(style::Url &&url, Ref<css::ImageValue> &&cssValue,
+  Ref<StyleCachedImage> StyleCachedImage::Create(css::computed::Url url, CSSOMStringAtom initiatorType,
+                                                 CachedResourceHandle<CachedImage> cachedImage,
                                                  float scaleFactor) noexcept
   {
-    return AdoptRef(*new StyleCachedImage(krys::move(url), krys::move(cssValue), scaleFactor));
-  }
-
-  Ref<StyleCachedImage> StyleCachedImage::Create(const style::Url &url, const Ref<css::ImageValue> &cssValue,
-                                                 float scaleFactor) noexcept
-  {
-    return AdoptRef(*new StyleCachedImage(url, cssValue, scaleFactor));
+    return AdoptRef(*new StyleCachedImage(krys::move(url), krys::move(initiatorType), krys::move(cachedImage),
+                                          scaleFactor));
   }
 
   Ref<StyleCachedImage> StyleCachedImage::CopyOverridingScaleFactor(StyleCachedImage &other,
@@ -53,30 +51,15 @@ namespace krys::web
     {
       return ShareRef(other);
     }
-    return StyleCachedImage::Create(other._url, other._cssValue, scaleFactor);
+    return StyleCachedImage::Create(other._url, other._initiatorType, other._cachedImage, scaleFactor);
   }
 
-  StyleCachedImage::StyleCachedImage(style::Url &&url, Ref<css::ImageValue> &&cssValue,
+  StyleCachedImage::StyleCachedImage(css::computed::Url url, CSSOMStringAtom initiatorType,
+                                     CachedResourceHandle<CachedImage> cachedImage,
                                      float scaleFactor) noexcept
-      : StyleImage {Type::CachedImage}, _url {krys::move(url)}, _cssValue {krys::move(cssValue)},
-        _scaleFactor {scaleFactor}
+      : StyleImage {Type::CachedImage}, _url {krys::move(url)}, _initiatorType {krys::move(initiatorType)},
+        _isPending {!cachedImage}, _scaleFactor {scaleFactor}, _cachedImage {krys::move(cachedImage)}
   {
-    _cachedImage = _cssValue->GetCachedImage();
-    if (_cachedImage)
-    {
-      _isPending = false;
-    }
-  }
-
-  StyleCachedImage::StyleCachedImage(const style::Url &url, const Ref<css::ImageValue> &cssValue,
-                                     float scaleFactor) noexcept
-      : StyleImage {Type::CachedImage}, _url {url}, _cssValue {cssValue}, _scaleFactor {scaleFactor}
-  {
-    _cachedImage = _cssValue->GetCachedImage();
-    if (_cachedImage)
-    {
-      _isPending = false;
-    }
   }
 
   StyleCachedImage::~StyleCachedImage() noexcept = default;
@@ -97,7 +80,7 @@ namespace krys::web
     {
       return false;
     }
-    if (_cssValue.get() == other._cssValue.get() || _cssValue->Equals(*other._cssValue))
+    if (_url == other._url)
     {
       return true;
     }
@@ -108,7 +91,7 @@ namespace krys::web
     return false;
   }
 
-  style::Url StyleCachedImage::Url() const noexcept
+  css::computed::Url StyleCachedImage::Url() const noexcept
   {
     return _url;
   }
@@ -178,7 +161,16 @@ namespace krys::web
   {
     krys_debug_assert(_isPending);
     _isPending = false;
-    _cachedImage = _cssValue->LoadImage(loader, options);
+    krys_debug_assert(loader.GetDocument());
+
+    ResourceLoaderOptions loadOptions = options;
+    css::specified::ApplyModifiersToLoaderOptions(_url.Modifiers, loadOptions);
+
+    CachedResourceRequest request(net::ResourceRequest(_url.Resolved), loadOptions);
+    request.SetInitiatorType(_initiatorType.View().empty() ? CachedResourceRequestInitiatorTypes::CSS
+                                                           : _initiatorType.View());
+    auto requested = loader.RequestImage(krys::move(request));
+    _cachedImage = requested ? *requested : CachedResourceHandle<CachedImage>();
   }
 
   WrappedImagePtr StyleCachedImage::Data() const noexcept
@@ -191,9 +183,10 @@ namespace krys::web
     return _cachedImage.get();
   }
 
-  Ref<css::Value> StyleCachedImage::ComputedStyleValue(const RenderStyle &style) const noexcept
+  css::specified::Image StyleCachedImage::ToSpecified(const RenderStyle &style) const noexcept
   {
-    return _cssValue->CopyForComputedStyle(style::ConvertToCSS(_url, style));
+    return css::specified::Image {css::specified::ImageUrl {.Location = style::ConvertToCSS(_url, style),
+                                                            .InitiatorType = _initiatorType}};
   }
 
   bool StyleCachedImage::CanRender(const RenderElement *renderer, float multiplier) const noexcept

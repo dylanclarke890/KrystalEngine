@@ -52,5 +52,5 @@ namespace krys::web
 
   /// @brief The style of an anonymous ruby container or ruby base: bidi-isolated, and ruby bases don't wrap.
   KRYS_NODISCARD RenderStyle CreateAnonymousStyleForRuby(const RenderStyle &parentStyle,
-                                                         DisplayType display) noexcept;
+                                                         css::computed::Display display) noexcept;
 }

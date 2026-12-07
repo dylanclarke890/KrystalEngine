@@ -220,7 +220,7 @@ namespace krys::web
     }
     else if (resourceMode.contains(RenderSVGResourceMode::ApplyToStroke))
     {
-      if (style.VectorEffect() == VectorEffect::NonScalingStroke)
+      if (style.VectorEffect() == css::computed::VectorEffect::NonScalingStroke)
       {
         patternData->Pattern->SetPatternSpaceTransform(
           TransformOnNonScalingStroke(&renderer, patternData->Transform));

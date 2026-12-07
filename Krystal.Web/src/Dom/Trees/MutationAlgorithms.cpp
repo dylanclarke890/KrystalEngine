@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/Dom/Trees/MutationAlgorithms.hpp"
+#include "Krystal.Web/Css/Internals/Invalidation/ChildChangeInvalidation.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/Dom/MutationObserver/MutationObserverAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Algorithms/DocumentAlgorithms.hpp"
@@ -16,7 +17,6 @@
 #include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/Html/CustomElements/CustomElementRegistry.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSlotElement.hpp"
-#include "Krystal.Web/Style/Invalidation/ChildChangeInvalidation.hpp"
 #include "Krystal.Web/Svg/Elements/SVGUseElement.hpp"
 #include "Krystal.Web/Svg/SVGDocumentExtensions.hpp"
 #include <algorithm>

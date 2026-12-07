@@ -22,17 +22,18 @@
 
 #include "Krystal.Web/Rendering/Style/StyleRareInheritedData.hpp"
 
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
-#include "Krystal.Web/Style/Computed/ComputedStyle+InitialInlines.hpp"
 
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 
 namespace krys::web
 {
   StyleRareInheritedData::StyleRareInheritedData() noexcept
       : UsedZoom(style::Evaluate<float>(style::ComputedStyle::InitialZoom())),
         TextEmphasisColor(style::ComputedStyle::InitialTextEmphasisColor()),
-        CaretColor(style::Color::GetCurrentColor()), AccentColor(style::ComputedStyle::InitialAccentColor()),
+        CaretColor(css::computed::Color::GetCurrentColor()),
+        AccentColor(style::ComputedStyle::InitialAccentColor()),
         ScrollbarColor(style::ComputedStyle::InitialScrollbarColor()),
         TextEmphasisStyle(style::ComputedStyle::InitialTextEmphasisStyle()),
         Quotes(style::ComputedStyle::InitialQuotes()),
@@ -71,7 +72,7 @@ namespace krys::web
           static_cast<unsigned>(style::ComputedStyle::InitialTextEmphasisPosition().ToRaw())),
         TextUnderlinePosition(
           static_cast<unsigned>(style::ComputedStyle::InitialTextUnderlinePosition().ToRaw())),
-        LineBoxContain(static_cast<unsigned>(style::ComputedStyle::InitialLineBoxContain().ToRaw())),
+        LineBoxSizing(static_cast<unsigned>(web::LineBoxSizing::Normal)),
         ImageOrientation(static_cast<unsigned>(style::ComputedStyle::InitialImageOrientation())),
         ImageRendering(static_cast<unsigned>(style::ComputedStyle::InitialImageRendering())),
         TextAlignLast(static_cast<unsigned>(style::ComputedStyle::InitialTextAlignLast())),
@@ -106,7 +107,7 @@ namespace krys::web
         TextSecurity(o.TextSecurity), UserModify(o.UserModify), WordBreak(o.WordBreak),
         OverflowWrap(o.OverflowWrap), LineBreak(o.LineBreak), UserSelect(o.UserSelect), SpeakAs(o.SpeakAs),
         Hyphens(o.Hyphens), TextCombine(o.TextCombine), TextEmphasisPosition(o.TextEmphasisPosition),
-        TextUnderlinePosition(o.TextUnderlinePosition), LineBoxContain(o.LineBoxContain),
+        TextUnderlinePosition(o.TextUnderlinePosition), LineBoxSizing(o.LineBoxSizing),
         ImageOrientation(o.ImageOrientation), ImageRendering(o.ImageRendering),
         TextAlignLast(o.TextAlignLast), TextJustify(o.TextJustify),
         TextDecorationSkipInk(o.TextDecorationSkipInk), MathShift(o.MathShift), MathStyle(o.MathStyle),
@@ -117,8 +118,7 @@ namespace krys::web
         EffectiveInert(o.EffectiveInert), EffectivelyTransparent(o.EffectivelyTransparent),
         IsInSubtreeWithBlendMode(o.IsInSubtreeWithBlendMode), IsForceHidden(o.IsForceHidden),
         UsedContentVisibility(o.UsedContentVisibility), AutoRevealsWhenFound(o.AutoRevealsWhenFound),
-        InsideDefaultButton(o.InsideDefaultButton), InsideSubmitButton(o.InsideSubmitButton),
-        EvaluationTimeZoomEnabled(o.EvaluationTimeZoomEnabled)
+        InsideSubmitButton(o.InsideSubmitButton), EvaluationTimeZoomEnabled(o.EvaluationTimeZoomEnabled)
   {
     krys_debug_assert_msg(o == *this, "StyleRareInheritedData should be properly copied.");
   }
@@ -144,7 +144,7 @@ namespace krys::web
            && SpeakAs == o.SpeakAs && Hyphens == o.Hyphens && HyphenateLimitChars == o.HyphenateLimitChars
            && HyphenateLimitLines == o.HyphenateLimitLines && ColorScheme == o.ColorScheme
            && TextCombine == o.TextCombine && TextEmphasisPosition == o.TextEmphasisPosition
-           && LineBoxContain == o.LineBoxContain && HyphenateCharacter == o.HyphenateCharacter
+           && LineBoxSizing == o.LineBoxSizing && HyphenateCharacter == o.HyphenateCharacter
            && Quotes == o.Quotes && TabSize == o.TabSize && ImageOrientation == o.ImageOrientation
            && ImageRendering == o.ImageRendering && TextAlignLast == o.TextAlignLast
            && TextJustify == o.TextJustify && TextDecorationSkipInk == o.TextDecorationSkipInk
@@ -159,11 +159,11 @@ namespace krys::web
            && AutoRevealsWhenFound == o.AutoRevealsWhenFound && UsedTouchAction == o.UsedTouchAction
            && EventListenerRegionTypes == o.EventListenerRegionTypes && EffectiveInert == o.EffectiveInert
            && EffectivelyTransparent == o.EffectivelyTransparent
-           && UsedContentVisibility == o.UsedContentVisibility && InsideDefaultButton == o.InsideDefaultButton
-           && InsideSubmitButton == o.InsideSubmitButton && StrokeWidth == o.StrokeWidth
-           && StrokeColor == o.StrokeColor && CustomProperties == o.CustomProperties
-           && ListStyleImage == o.ListStyleImage && ListStyleType == o.ListStyleType
-           && BlockEllipsis == o.BlockEllipsis && EvaluationTimeZoomEnabled == o.EvaluationTimeZoomEnabled
+           && UsedContentVisibility == o.UsedContentVisibility && InsideSubmitButton == o.InsideSubmitButton
+           && StrokeWidth == o.StrokeWidth && StrokeColor == o.StrokeColor
+           && CustomProperties == o.CustomProperties && ListStyleImage == o.ListStyleImage
+           && ListStyleType == o.ListStyleType && BlockEllipsis == o.BlockEllipsis
+           && EvaluationTimeZoomEnabled == o.EvaluationTimeZoomEnabled
            && DeviceScaleFactor == o.DeviceScaleFactor && MathDepth == o.MathDepth;
   }
 }

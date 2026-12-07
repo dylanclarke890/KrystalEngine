@@ -49,7 +49,7 @@ namespace krys::web
 
     RectF rect = borderRect.Rect();
     RectF fieldRect = rect;
-    bool isHorizontal = sliderTrackPart.GetType() == StyleAppearance::SliderHorizontal;
+    bool isHorizontal = sliderTrackPart.GetType() == css::computed::Appearance::SliderHorizontal;
     if (isHorizontal)
     {
       fieldRect.Move(0, rect.Height() / 2 - (static_cast<float>(SliderTrackSize) / 2));
@@ -107,18 +107,18 @@ namespace krys::web
     else
     {
       float offset = rangeRect.Height() * static_cast<float>(sliderTrackPart.ThumbPosition());
-      if (style.States.contains(ControlStyle::State::VerticalWritingMode))
-      {
-        rangeRect.SetHeight(offset);
-        corners.SetTopLeft(corner);
-        corners.SetTopRight(corner);
-      }
-      else
+      if (style.States.contains(ControlStyle::State::InlineFlippedWritingMode))
       {
         rangeRect.Move(0, rangeRect.Height() - offset);
         rangeRect.SetHeight(offset);
         corners.SetBottomLeft(corner);
         corners.SetBottomRight(corner);
+      }
+      else
+      {
+        rangeRect.SetHeight(offset);
+        corners.SetTopLeft(corner);
+        corners.SetTopRight(corner);
       }
     }
 

@@ -86,7 +86,7 @@ namespace krys::web::tests
 
   /// @brief A frame that starts with its initial empty document, and whose loads come from a
   /// test strategy.
-  struct LoadFixture : css::tests::ValueFixture, LoaderFixture
+  struct LoadFixture : LoaderFixture
   {
     List<std::string> Events;
     LoadRecordingClient *Client {nullptr};

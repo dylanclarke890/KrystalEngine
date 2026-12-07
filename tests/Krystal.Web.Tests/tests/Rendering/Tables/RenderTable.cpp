@@ -1,9 +1,9 @@
 ﻿#include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/RenderTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
 
 namespace krys::web::tests
@@ -21,7 +21,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderTable: auto table layout", "[Rendering][RenderTable]")
+  TEST_CASE("RenderTable: auto table layout", "[Rendering][RenderTable]")
   {
     SECTION("CSS tables")
     {
@@ -109,7 +109,7 @@ layer at (0,0) size 800x10
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderTable: fixed table layout", "[Rendering][RenderTable]")
+  TEST_CASE("RenderTable: fixed table layout", "[Rendering][RenderTable]")
   {
     SECTION("Widths from the first row")
     {
@@ -134,7 +134,7 @@ layer at (0,0) size 800x10
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderTable: rows", "[Rendering][RenderTable]")
+  TEST_CASE("RenderTable: rows", "[Rendering][RenderTable]")
   {
     SECTION("Baseline alignment")
     {
@@ -176,7 +176,7 @@ layer at (0,0) size 800x10
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderTable: sections", "[Rendering][RenderTable]")
+  TEST_CASE("RenderTable: sections", "[Rendering][RenderTable]")
   {
     SECTION("Header and footer order")
     {
@@ -205,7 +205,7 @@ layer at (0,0) size 800x10
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderTable: collapsed borders", "[Rendering][RenderTable]")
+  TEST_CASE("RenderTable: collapsed borders", "[Rendering][RenderTable]")
   {
     SECTION("Shared borders")
     {
@@ -250,7 +250,7 @@ layer at (0,0) size 800x10
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderTable: relayout", "[Rendering][RenderTable]")
+  TEST_CASE("RenderTable: relayout", "[Rendering][RenderTable]")
   {
     ResolverFixture fixture {layout::tests::AhemDocument(
       PlainTables,
@@ -264,8 +264,7 @@ layer at (0,0) size 800x10
     CHECK(CellOf(fixture, u8"b").Col() == 2);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderTable: a column's width attribute changing lays it out",
-                   "[Rendering][RenderTable]")
+  TEST_CASE("RenderTable: a column's width attribute changing lays it out", "[Rendering][RenderTable]")
   {
     ResolverFixture fixture {layout::tests::AhemDocument(
       PlainTables, u8"<table><col id=col width=50><tr><td id=a>a</td><td id=b>b</td></tr></table>")};

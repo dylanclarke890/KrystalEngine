@@ -26,6 +26,8 @@
 
 #include "Krystal.Web/Page/Scrolling/ScrollSnapOffsetsInfo.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Web/Css/ScrollSnap/Computed/ScrollMargin.hpp"
+#include "Krystal.Web/Css/ScrollSnap/Computed/ScrollPadding.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollableArea.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollAnimator.hpp"
@@ -33,8 +35,6 @@
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
-#include "Krystal.Web/Style/Values/ScrollSnap/ScrollMargin.hpp"
-#include "Krystal.Web/Style/Values/ScrollSnap/ScrollPadding.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -130,7 +130,7 @@ namespace krys::web
           result.Next = SnapCandidate(snapOffset.Offset, i);
         }
 
-        if (snapOffset.Stop == ScrollSnapStop::Always && isBetterSnapStop(snapOffset.Offset))
+        if (snapOffset.Stop == css::computed::ScrollSnapStop::Always && isBetterSnapStop(snapOffset.Offset))
         {
           result.SnapStop = SnapCandidate(snapOffset.Offset, i);
         }
@@ -269,7 +269,7 @@ namespace krys::web
 
       auto isNearEnoughForProximity = [&](LayoutUnit candidate)
       {
-        if (info.Strictness != ScrollSnapStrictness::Proximity)
+        if (info.Strictness != css::computed::ScrollSnapStrictness::Proximity)
         {
           return true;
         }
@@ -341,21 +341,23 @@ namespace krys::web
     }
 
     KRYS_NODISCARD LayoutUnit SnapAlignOffset(LayoutUnit minLocation, LayoutUnit maxLocation,
-                                              ScrollSnapAxisAlignType alignment, bool axisIsFlipped) noexcept
+                                              css::computed::ScrollSnapAxisAlignType alignment,
+                                              bool axisIsFlipped) noexcept
     {
       switch (alignment)
       {
-        case ScrollSnapAxisAlignType::Start:  return axisIsFlipped ? maxLocation : minLocation;
-        case ScrollSnapAxisAlignType::Center: return (minLocation + maxLocation) / 2;
-        case ScrollSnapAxisAlignType::End:    return axisIsFlipped ? minLocation : maxLocation;
-        case ScrollSnapAxisAlignType::None:   break;
+        case css::computed::ScrollSnapAxisAlignType::Start:  return axisIsFlipped ? maxLocation : minLocation;
+        case css::computed::ScrollSnapAxisAlignType::Center: return (minLocation + maxLocation) / 2;
+        case css::computed::ScrollSnapAxisAlignType::End:    return axisIsFlipped ? minLocation : maxLocation;
+        case css::computed::ScrollSnapAxisAlignType::None:   break;
       }
       krys_debug_assert(false);
       return 0;
     }
 
-    void AddOrUpdateSnapOffset(List<SnapOffset> &offsets, LayoutUnit newOffset, ScrollSnapStop stop,
-                               bool hasSnapAreaLargerThanViewport, uint32 snapAreaIndex) noexcept
+    void AddOrUpdateSnapOffset(List<SnapOffset> &offsets, LayoutUnit newOffset,
+                               css::computed::ScrollSnapStop stop, bool hasSnapAreaLargerThanViewport,
+                               uint32 snapAreaIndex) noexcept
     {
       auto found = std::find_if(offsets.begin(), offsets.end(),
                                 [&](const SnapOffset &offset) { return offset.Offset == newOffset; });
@@ -364,9 +366,9 @@ namespace krys::web
         offsets.push_back({newOffset, stop, hasSnapAreaLargerThanViewport, {snapAreaIndex}});
         return;
       }
-      if (stop == ScrollSnapStop::Always)
+      if (stop == css::computed::ScrollSnapStop::Always)
       {
-        found->Stop = ScrollSnapStop::Always;
+        found->Stop = css::computed::ScrollSnapStop::Always;
       }
       found->HasSnapAreaLargerThanViewport |= hasSnapAreaLargerThanViewport;
       found->SnapAreaIndices.push_back(snapAreaIndex);
@@ -436,16 +438,16 @@ namespace krys::web
     bool scrollerXAxisFlipped = !writingMode.IsAnyLeftToRight();
     bool scrollerYAxisFlipped = !writingMode.IsAnyTopToBottom();
     bool scrollerIsVertical = writingMode.IsVertical();
-    bool hasHorizontalSnapOffsets =
-      container->Axis == ScrollSnapAxis::Both || container->Axis == ScrollSnapAxis::XAxis;
-    bool hasVerticalSnapOffsets =
-      container->Axis == ScrollSnapAxis::Both || container->Axis == ScrollSnapAxis::YAxis;
-    if (container->Axis == ScrollSnapAxis::Block)
+    bool hasHorizontalSnapOffsets = container->Axis == css::computed::ScrollSnapAxis::Both
+                                    || container->Axis == css::computed::ScrollSnapAxis::XAxis;
+    bool hasVerticalSnapOffsets = container->Axis == css::computed::ScrollSnapAxis::Both
+                                  || container->Axis == css::computed::ScrollSnapAxis::YAxis;
+    if (container->Axis == css::computed::ScrollSnapAxis::Block)
     {
       hasHorizontalSnapOffsets = scrollerIsVertical;
       hasVerticalSnapOffsets = !scrollerIsVertical;
     }
-    if (container->Axis == ScrollSnapAxis::Inline)
+    if (container->Axis == css::computed::ScrollSnapAxis::Inline)
     {
       hasHorizontalSnapOffsets = !scrollerIsVertical;
       hasVerticalSnapOffsets = scrollerIsVertical;
@@ -502,8 +504,9 @@ namespace krys::web
 
       auto xAlign = scrollerIsVertical ? alignment.BlockAlign : alignment.InlineAlign;
       auto yAlign = scrollerIsVertical ? alignment.InlineAlign : alignment.BlockAlign;
-      bool snapsHorizontally = hasHorizontalSnapOffsets && xAlign != ScrollSnapAxisAlignType::None;
-      bool snapsVertically = hasVerticalSnapOffsets && yAlign != ScrollSnapAxisAlignType::None;
+      bool snapsHorizontally =
+        hasHorizontalSnapOffsets && xAlign != css::computed::ScrollSnapAxisAlignType::None;
+      bool snapsVertically = hasVerticalSnapOffsets && yAlign != css::computed::ScrollSnapAxisAlignType::None;
       if (!snapsHorizontally && !snapsVertically)
       {
         continue;

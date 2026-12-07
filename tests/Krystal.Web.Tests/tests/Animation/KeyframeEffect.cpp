@@ -6,13 +6,13 @@
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/StringTestUtils.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
-#include "Krystal.Web/Css/Parser/CustomPropertySyntax.hpp"
-#include "Krystal.Web/Css/Properties/RegisteredCustomProperty.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
+#include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyRegistry.hpp"
+#include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertySyntax.hpp"
+#include "Krystal.Web/Css/PropertiesValuesApi/RegisteredCustomProperty.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
-#include "Krystal.Web/Style/CustomPropertyRegistry.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 
 namespace krys::web::tests
 {
@@ -58,8 +58,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "KeyframeEffect: a list of keyframes",
-                   "[Animation][KeyframeEffect]")
+  TEST_CASE("KeyframeEffect: a list of keyframes", "[Animation][KeyframeEffect]")
   {
     BoxFixture fixture;
 
@@ -142,8 +141,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "KeyframeEffect: property-indexed keyframes",
-                   "[Animation][KeyframeEffect]")
+  TEST_CASE("KeyframeEffect: property-indexed keyframes", "[Animation][KeyframeEffect]")
   {
     BoxFixture fixture;
 
@@ -182,8 +180,7 @@ namespace krys::web::tests
     CHECK(Error(fixture.Effect(krys::move(unusedEasing))) == ExceptionCode::TypeError);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "KeyframeEffect: options, copies and setKeyframes()",
-                   "[Animation][KeyframeEffect]")
+  TEST_CASE("KeyframeEffect: options, copies and setKeyframes()", "[Animation][KeyframeEffect]")
   {
     BoxFixture fixture;
 
@@ -236,8 +233,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "KeyframeEffect: keyframes from C++ animate the target",
-                   "[Animation][KeyframeEffect]")
+  TEST_CASE("KeyframeEffect: keyframes from C++ animate the target", "[Animation][KeyframeEffect]")
   {
     BoxFixture fixture;
     auto effect = Valid(fixture.Effect(List<InputKeyframe> {Keyframe(nullptr, {{u8"opacity", u8"0"}}),
@@ -255,9 +251,8 @@ namespace krys::web::tests
     animation->Cancel(WebAnimation::Silently::Yes);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "KeyframeEffect: registering a custom property recomputes the keyframes that animate it",
-                   "[Animation][KeyframeEffect]")
+  TEST_CASE("KeyframeEffect: registering a custom property recomputes the keyframes that animate it",
+            "[Animation][KeyframeEffect]")
   {
     BoxFixture fixture;
     auto custom = Valid(fixture.Effect(List<InputKeyframe> {Keyframe(nullptr, {{u8"--x", u8"0px"}}),
@@ -284,9 +279,8 @@ namespace krys::web::tests
     otherAnimation->Cancel(WebAnimation::Silently::Yes);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "KeyframeEffect: transforms interpolated as matrices resolve percentages against the box",
-                   "[Animation][KeyframeEffect]")
+  TEST_CASE("KeyframeEffect: transforms interpolated as matrices resolve percentages against the box",
+            "[Animation][KeyframeEffect]")
   {
     BoxFixture fixture;
     fixture.SetStyle(u8"box", u8"width: 200px; height: 100px");

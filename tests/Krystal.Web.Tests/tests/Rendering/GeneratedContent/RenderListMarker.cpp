@@ -19,7 +19,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderListMarker: layout", "[Rendering][RenderListMarker]")
+  TEST_CASE("RenderListMarker: layout", "[Rendering][RenderListMarker]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
       ul, ol { margin: 0 }

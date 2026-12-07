@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
 
 namespace krys::web

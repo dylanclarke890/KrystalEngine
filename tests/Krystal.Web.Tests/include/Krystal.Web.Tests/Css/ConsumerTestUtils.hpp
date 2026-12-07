@@ -1,11 +1,14 @@
 ﻿#pragma once
 
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
-#include "Krystal.Web/Css/Parser/InputStream.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
-#include "Krystal.Web/Css/Parser/Tokenizer.hpp"
-#include "Krystal.Web/Css/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Syntax/InputStream.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
+#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
 #include <string>
 
 namespace krys::web::css::tests
@@ -23,8 +26,8 @@ namespace krys::web::css::tests
   };
 
   /// @brief Runs a value consumer over `css` and serialises the result.
-  /// @param consumer Called as `consumer(TokenRange &, PropertyParserState &)`, returning a `RefPtr` to a
-  /// value.
+  /// @param consumer Called as `consumer(TokenRange &, PropertyParserState &)`, returning a `Maybe` of
+  /// a specified value or a `Property`.
   /// @param context The parser context; settings the consumer checks are read from here.
   /// @param property The property being parsed, for consumers that depend on it.
   /// @return The serialised value, "<null>" if the consumer failed, or "<partial>" if it succeeded without
@@ -47,7 +50,14 @@ namespace krys::web::css::tests
       return "<partial>";
     }
 
-    return CssText(*value);
+    if constexpr (ConvertibleTo<decltype(*value), const Property &>)
+    {
+      return CssText(*value);
+    }
+    else
+    {
+      return ToNarrow(Serialise(*value));
+    }
   }
 
   /// @brief As above, with a standard-mode context.

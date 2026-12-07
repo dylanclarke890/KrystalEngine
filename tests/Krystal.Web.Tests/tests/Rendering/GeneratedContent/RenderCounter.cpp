@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Rendering/GeneratedContent/RenderCounter.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderQuote.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderDescendantIterator.hpp"
@@ -37,7 +37,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderCounter: generated content", "[Rendering][RenderCounter]")
+  TEST_CASE("RenderCounter: generated content", "[Rendering][RenderCounter]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       .n { counter-reset: s }
@@ -109,7 +109,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderQuote: quotes", "[Rendering][RenderQuote]")
+  TEST_CASE("RenderQuote: quotes", "[Rendering][RenderQuote]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       #custom { quotes: "<" ">" "{" "}" }

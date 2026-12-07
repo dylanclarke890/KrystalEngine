@@ -68,14 +68,14 @@ namespace krys::web
     void PaintBorder(const LayoutRect &, const RenderStyle &, BleedAvoidance = BleedAvoidance::None,
                      RectEdges<bool> closedEdges = {true}) const noexcept;
 
-    bool PaintNinePieceImage(const LayoutRect &, const RenderStyle &, const style::BorderImage &,
+    bool PaintNinePieceImage(const LayoutRect &, const RenderStyle &, const css::computed::BorderImage &,
                              CompositeOperator = CompositeOperator::SourceOver) const noexcept;
 
-    bool PaintNinePieceImage(const LayoutRect &, const RenderStyle &, const style::MaskBorder &,
+    bool PaintNinePieceImage(const LayoutRect &, const RenderStyle &, const css::computed::MaskBorder &,
                              CompositeOperator = CompositeOperator::SourceOver) const noexcept;
 
     static void DrawLineForBoxSide(GraphicsContext &, const web::Document &, const RectF &, BoxSide, Colour,
-                                   BorderStyle, float adjacentWidth1, float adjacentWidth2,
+                                   css::computed::BorderStyle, float adjacentWidth1, float adjacentWidth2,
                                    bool antialias = false) noexcept;
 
     KRYS_NODISCARD static Maybe<Path> PathForBorderArea(const LayoutRect &, const RenderStyle &,
@@ -104,8 +104,8 @@ namespace krys::web
                             const Colour *overrideColor) const noexcept;
 
     void DrawBoxSideFromPath(const BorderShape &, const Path &borderPath, const BorderEdges &,
-                             float thickness, float drawThickness, BoxSide, Colour, BorderStyle,
-                             BleedAvoidance) const noexcept;
+                             float thickness, float drawThickness, BoxSide, Colour,
+                             css::computed::BorderStyle, BleedAvoidance) const noexcept;
 
     void ClipBorderSidePolygon(const BorderShape &, BoxSide, bool firstEdgeMatches,
                                bool secondEdgeMatches) const noexcept;
@@ -113,8 +113,8 @@ namespace krys::web
     KRYS_NODISCARD LayoutRect BorderRectAdjustedForBleedAvoidance(const LayoutRect &,
                                                                   BleedAvoidance) const noexcept;
 
-    KRYS_NODISCARD static Colour CalculateBorderStyleColor(const BorderStyle &, const BoxSide &,
-                                                           const Colour &) noexcept;
+    KRYS_NODISCARD static Colour CalculateBorderStyleColor(const css::computed::BorderStyle &,
+                                                           const BoxSide &, const Colour &) noexcept;
 
     KRYS_NODISCARD const web::Document &Document() const noexcept;
   };

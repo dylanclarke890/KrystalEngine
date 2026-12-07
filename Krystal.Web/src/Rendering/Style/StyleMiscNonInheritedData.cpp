@@ -25,10 +25,10 @@
 
 #include "Krystal.Web/Rendering/Style/StyleMiscNonInheritedData.hpp"
 
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleFilterData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleFlexibleBoxData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleMultiColData.hpp"
-#include "Krystal.Web/Style/Computed/ComputedStyle+InitialInlines.hpp"
 
 #include "Krystal.Web/Rendering/Style/StyleTransformData.hpp"
 

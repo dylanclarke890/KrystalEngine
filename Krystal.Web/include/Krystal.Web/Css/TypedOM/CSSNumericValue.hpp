@@ -32,11 +32,16 @@
 #include "Krystal.Web/Css/TypedOM/Numeric/CSSNumericType.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 
-namespace krys::web::css::calc
+namespace krys::web::css::specified::calc
 {
   struct Child;
   struct ChildOrNone;
   struct Tree;
+}
+
+namespace krys::web::css
+{
+  class TokenBuilder;
 }
 
 namespace krys::web
@@ -117,17 +122,23 @@ namespace krys::web
     /// @see https://drafts.css-houdini.org/css-typed-om/#equal-numeric-value
     KRYS_NODISCARD virtual bool Equals(const CSSNumericValue &other) const noexcept = 0;
 
-    KRYS_NODISCARD virtual Maybe<css::calc::Child> ToCalcTreeNode() const noexcept = 0;
+    KRYS_NODISCARD virtual Maybe<css::specified::calc::Child> ToCalcTreeNode() const noexcept = 0;
+
+    /// @brief Appends the tokens of the number, or of the math function of the expression.
+    void AppendTokens(css::TokenBuilder &tokens) const noexcept;
+
+    /// @brief A number that's out of the property's range is put in a `calc()`.
+    KRYS_NODISCARD Maybe<css::Property> ToDeclaration(css::PropertyId property) const noexcept final;
 
     /// @see https://drafts.css-houdini.org/css-typed-om/#reify-a-math-expression
     KRYS_NODISCARD static ExceptionOr<Ref<CSSNumericValue>>
-      ReifyMathExpression(const css::calc::Tree &tree) noexcept;
+      ReifyMathExpression(const css::specified::calc::Tree &tree) noexcept;
 
     KRYS_NODISCARD static ExceptionOr<Ref<CSSNumericValue>>
-      ReifyMathExpression(const css::calc::Child &root) noexcept;
+      ReifyMathExpression(const css::specified::calc::Child &root) noexcept;
 
     KRYS_NODISCARD static ExceptionOr<Ref<CSSNumericValue>>
-      ReifyMathExpression(const css::calc::ChildOrNone &root) noexcept;
+      ReifyMathExpression(const css::specified::calc::ChildOrNone &root) noexcept;
 
   protected:
     explicit CSSNumericValue(CSSNumericType type = {}) noexcept : _type(krys::move(type))

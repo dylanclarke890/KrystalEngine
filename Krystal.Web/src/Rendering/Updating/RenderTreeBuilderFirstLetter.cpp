@@ -26,6 +26,8 @@
 #include "Krystal.Core/Strings/Unicode.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
 #include "Krystal.Text/TextBreakIterator.hpp"
+#include "Krystal.Web/Css/Internals/Change.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
@@ -35,8 +37,6 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGText.hpp"
-#include "Krystal.Web/Style/Change.hpp"
-#include "Krystal.Web/Style/PseudoElementIdentifier.hpp"
 
 namespace krys::web
 {
@@ -76,7 +76,7 @@ namespace krys::web
         // can't rely on font-size, since font().height() doesn't necessarily match. For reliability, the best
         // approach is simply to compare the final measured cap-heights of the two fonts in order to get to
         // the closest possible value.
-        firstLetterStyle.SetLineBoxContain({style::WebkitLineBoxContainValue::InitialLetter});
+        firstLetterStyle.SetLineBoxSizing(LineBoxSizing::InitialLetter);
         auto lineHeight = static_cast<int32>(paragraph->Style().ComputedLineHeight());
 
         // Set the font to be one line too big and then ratchet back to get to a precise fit. We can't just
@@ -111,9 +111,10 @@ namespace krys::web
       firstLetterStyle.SetPseudoElementIdentifier(
         style::PseudoElementIdentifier {PseudoElementType::FirstLetter});
       // Force inline display (except for floating first-letters).
-      firstLetterStyle.SetDisplay(firstLetterStyle.IsFloating() ? DisplayType::Block : DisplayType::Inline);
+      firstLetterStyle.SetDisplay(firstLetterStyle.IsFloating() ? css::computed::Display::Block
+                                                                : css::computed::Display::Inline);
       // CSS2 says first-letter can't be positioned.
-      firstLetterStyle.SetPosition(PositionType::Static);
+      firstLetterStyle.SetPosition(css::computed::PositionType::Static);
 
       return firstLetterStyle;
     }
@@ -241,7 +242,7 @@ namespace krys::web
 
     // The first-letter renderer needs to be replaced. Create a new renderer of the right type.
     RenderPtr<RenderBoxModelObject> newFirstLetter;
-    if (pseudoStyle->Display() == DisplayType::Inline)
+    if (pseudoStyle->Display() == css::computed::Display::Inline)
     {
       newFirstLetter = CreateRenderer<RenderInline>(RenderObject::Type::Inline,
                                                     firstLetterBlock.GetDocument(), krys::move(*pseudoStyle));
@@ -300,7 +301,7 @@ namespace krys::web
     }
 
     RenderPtr<RenderBoxModelObject> newFirstLetter;
-    if (pseudoStyle->Display() == DisplayType::Inline)
+    if (pseudoStyle->Display() == css::computed::Display::Inline)
     {
       newFirstLetter = CreateRenderer<RenderInline>(RenderObject::Type::Inline,
                                                     currentTextChild.GetDocument(), krys::move(*pseudoStyle));

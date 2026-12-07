@@ -1,5 +1,9 @@
 ﻿#include "Krystal.Web/Dom/Nodes/Algorithms/ElementAlgorithms.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
+#include "Krystal.Web/Css/Internals/Invalidation/AttributeChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Internals/Invalidation/ClassChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Internals/Invalidation/IdChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassStateInvalidation.hpp"
 #include "Krystal.Web/Dom/Internals/NameValidation.hpp"
 #include "Krystal.Web/Dom/MutationObserver/MutationObserverAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Attr.hpp"
@@ -14,10 +18,6 @@
 #include "Krystal.Web/Html/CustomElements/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeUpdater.hpp"
-#include "Krystal.Web/Style/Invalidation/AttributeChangeInvalidation.hpp"
-#include "Krystal.Web/Style/Invalidation/ClassChangeInvalidation.hpp"
-#include "Krystal.Web/Style/Invalidation/IdChangeInvalidation.hpp"
-#include "Krystal.Web/Style/Invalidation/PseudoClassStateInvalidation.hpp"
 #include <utility>
 
 namespace krys::web::dom

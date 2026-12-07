@@ -76,11 +76,10 @@ target_precompile_headers(Krystal.Web.Tests
     <Krystal.Web/Html/Parser/DocumentParser.hpp>
     <Krystal.Web/Html/Parser/CharacterReference.hpp>
     <Krystal.Web/Html/Parser/Tokenizer.hpp>
-    <Krystal.Web/Css/Values/ValuePool.hpp>
 	<Krystal.Web/Graphics/DisplayLists/DisplayList.hpp>
 	<Krystal.Web/Layout/Integration/Inline/InlineIteratorBox.hpp>
 
-    <Krystal.Web.Tests/Style/ResolverTestUtils.hpp>
+    <Krystal.Web.Tests/Css/ResolverTestUtils.hpp>
 )
 
 # Every header and source is listed here; a file that isn't listed isn't built. Each area's files are in
@@ -147,235 +146,281 @@ set(KRYSTAL_WEB_TESTS_CLIPBOARDAPI_SOURCES
 )
 
 set(KRYSTAL_WEB_TESTS_CSS_HEADERS
+  include/Krystal.Web.Tests/Css/BuilderTestUtils.hpp
   include/Krystal.Web.Tests/Css/CalcTestUtils.hpp
   include/Krystal.Web.Tests/Css/ColorTestUtils.hpp
   include/Krystal.Web.Tests/Css/ConsumerTestUtils.hpp
   include/Krystal.Web.Tests/Css/CSSOMTestUtils.hpp
   include/Krystal.Web.Tests/Css/MediaTestUtils.hpp
   include/Krystal.Web.Tests/Css/PositionTestUtils.hpp
+  include/Krystal.Web.Tests/Css/ResolverTestUtils.hpp
   include/Krystal.Web.Tests/Css/RuleTestUtils.hpp
   include/Krystal.Web.Tests/Css/SelectorTestUtils.hpp
   include/Krystal.Web.Tests/Css/StylePropertiesTestUtils.hpp
+  include/Krystal.Web.Tests/Css/StyleTestUtils.hpp
   include/Krystal.Web.Tests/Css/TypedOMTestUtils.hpp
   include/Krystal.Web.Tests/Css/ValueTestUtils.hpp
   include/Krystal.Web.Tests/Css/VariableTestUtils.hpp
 )
 
 set(KRYSTAL_WEB_TESTS_CSS_SOURCES
-  tests/Css/Calc/CalcType.cpp
-  tests/Css/Calc/Executor.cpp
-  tests/Css/Calc/SymbolTable.cpp
-  tests/Css/Calc/Tree.cpp
-  tests/Css/Calc/TreeEvaluation.cpp
-  tests/Css/Calc/TreeParser.cpp
-  tests/Css/Calc/TreeSerialisation.cpp
-  tests/Css/Calc/TreeSimplification.cpp
-  tests/Css/Calc/Value.cpp
-  tests/Css/Containment/ContentVisibilityDocumentState.cpp
-  tests/Css/Counter/CounterStyle.cpp
+  tests/Css/Internals/Difference.cpp
+  tests/Css/Internals/Invalidation/AttributeChangeInvalidation.cpp
+  tests/Css/Internals/Invalidation/ChildChangeInvalidation.cpp
+  tests/Css/Internals/Invalidation/Invalidator.cpp
+  tests/Css/Internals/Invalidation/PseudoClassChangeInvalidation.cpp
+  tests/Css/Internals/KeywordLookup.cpp
+  tests/Css/Internals/ParserFastPaths.cpp
+  tests/Css/Internals/ResolveForDocument.cpp
+  tests/Css/Internals/Resolver.cpp
+  tests/Css/Internals/Rules/CounterStyleRule.cpp
+  tests/Css/Internals/Rules/DescriptorRules.cpp
+  tests/Css/Internals/Rules/KeyframesRule.cpp
+  tests/Css/Internals/Rules/MatchedDeclarationsCache.cpp
+  tests/Css/Internals/Rules/MatchResultCache.cpp
+  tests/Css/Internals/Rules/Rule.cpp
+  tests/Css/Internals/Rules/RuleSet.cpp
+  tests/Css/Internals/Rules/StyleSheetContentsCache.cpp
+  tests/Css/Internals/Rules/UserAgentStyle.cpp
+  tests/Css/Internals/Scope.cpp
+  tests/Css/Internals/SelectorFilter.cpp
+  tests/Css/Internals/TreeResolver.cpp
+  tests/Css/Align/AlignComputed.cpp
+  tests/Css/Align/AlignParsing.cpp
+  tests/Css/AnchorPosition/AnchorPositionComputed.cpp
+  tests/Css/AnchorPosition/AnchorPositionEvaluator.cpp
+  tests/Css/AnchorPosition/AnchorPositionParsing.cpp
+  tests/Css/AnchorPosition/Computed/NameScope.cpp
+  tests/Css/AnchorPosition/CSSPositionTryRule.cpp
+  tests/Css/AnchorPosition/PositionTryParsing.cpp
+  tests/Css/Animations/AnimationsComputed.cpp
+  tests/Css/Animations/AnimationsParsing.cpp
+  tests/Css/Animations/CSSKeyframesRule.cpp
+  tests/Css/Backgrounds/BackgroundsComputed.cpp
+  tests/Css/Backgrounds/BackgroundsParsing.cpp
+  tests/Css/Borders/BorderRadiusSpecified.cpp
+  tests/Css/Borders/BordersComputed.cpp
+  tests/Css/Borders/BordersParsing.cpp
+  tests/Css/Borders/BoxShadowSpecified.cpp
+  tests/Css/Box/BoxComputed.cpp
+  tests/Css/Box/BoxParsing.cpp
+  tests/Css/Break/BreakComputed.cpp
+  tests/Css/Cascade/Builder/Builder.cpp
+  tests/Css/Cascade/Builder/BuilderGenerated.cpp
+  tests/Css/Cascade/Builder/BuilderState.cpp
+  tests/Css/Cascade/ComputedStyle/ComputedStyleInitial.cpp
+  tests/Css/Cascade/CSSLayerBlockRule.cpp
+  tests/Css/Cascade/CSSLayerStatementRule.cpp
+  tests/Css/Cascade/CSSScopeRule.cpp
+  tests/Css/Cascade/ElementRuleCollector.cpp
+  tests/Css/Cascade/PropertyCascade.cpp
+  tests/Css/Cascade/PropertyInitialValues.cpp
+  tests/Css/Cascade/PropertyShorthand.cpp
+  tests/Css/Color/ColorComputed.cpp
+  tests/Css/Color/ColorConversion.cpp
+  tests/Css/Color/ColorParsing.cpp
+  tests/Css/Color/ColorSpecified.cpp
+  tests/Css/ColorAdjust/ColorAdjustComputed.cpp
+  tests/Css/ColorAdjust/ColorAdjustParsing.cpp
+  tests/Css/ColorHDR/ColorHDRComputed.cpp
+  tests/Css/Conditional/ContainerQueryEvaluator.cpp
+  tests/Css/Conditional/ContainerQueryParser.cpp
+  tests/Css/Conditional/CSSContainerRule.cpp
+  tests/Css/Conditional/CSSMediaRule.cpp
+  tests/Css/Conditional/CSSSupportsRule.cpp
+  tests/Css/Conditional/SupportsParser.cpp
+  tests/Css/Contain/ContainComputed.cpp
+  tests/Css/Contain/ContentVisibilityDocumentState.cpp
+  tests/Css/Content/ContentComputed.cpp
+  tests/Css/Content/ContentParsing.cpp
+  tests/Css/CounterStyles/CounterStyle.cpp
+  tests/Css/CounterStyles/CounterStylesComputed.cpp
+  tests/Css/CounterStyles/CounterStylesParsing.cpp
+  tests/Css/CounterStyles/CSSCounterStyleRule.cpp
+  tests/Css/CSS2/CSS2Computed.cpp
   tests/Css/CSSOM/CSSComputedStyleDeclaration.cpp
-  tests/Css/CSSOM/CSSContainerRule.cpp
-  tests/Css/CSSOM/CSSCounterStyleRule.cpp
-  tests/Css/CSSOM/CSSFontFaceRule.cpp
-  tests/Css/CSSOM/CSSFontFeatureValuesRule.cpp
-  tests/Css/CSSOM/CSSFontPaletteValuesRule.cpp
-  tests/Css/CSSOM/CSSFunctionRule.cpp
   tests/Css/CSSOM/CSSGroupingRule.cpp
   tests/Css/CSSOM/CSSImportRule.cpp
-  tests/Css/CSSOM/CSSKeyframesRule.cpp
-  tests/Css/CSSOM/CSSLayerBlockRule.cpp
-  tests/Css/CSSOM/CSSLayerStatementRule.cpp
-  tests/Css/CSSOM/CSSMediaRule.cpp
   tests/Css/CSSOM/CSSNamespaceRule.cpp
-  tests/Css/CSSOM/CSSNestedDeclarations.cpp
-  tests/Css/CSSOM/CSSPositionTryRule.cpp
-  tests/Css/CSSOM/CSSPropertyRule.cpp
   tests/Css/CSSOM/CSSRule.cpp
   tests/Css/CSSOM/CSSRuleList.cpp
-  tests/Css/CSSOM/CSSScopeRule.cpp
-  tests/Css/CSSOM/CSSStartingStyleRule.cpp
   tests/Css/CSSOM/CSSStyleProperties.cpp
   tests/Css/CSSOM/CSSStyleRule.cpp
   tests/Css/CSSOM/CSSStyleSheet.cpp
   tests/Css/CSSOM/CSSStyleSheetObservableArray.cpp
-  tests/Css/CSSOM/CSSSupportsRule.cpp
   tests/Css/CSSOM/DOMCSSNamespace.cpp
+  tests/Css/CSSOM/Extractor/Extractor.cpp
   tests/Css/CSSOM/Markup.cpp
   tests/Css/CSSOM/MediaList.cpp
-  tests/Css/CSSOM/MediaQueryList.cpp
-  tests/Css/CSSOM/PropertySetCSSDescriptors.cpp
+  tests/Css/CSSOM/Property.cpp
+  tests/Css/CSSOM/RuleCSSDescriptors.cpp
+  tests/Css/CSSOM/ShorthandSerialiser.cpp
+  tests/Css/CSSOM/StyleProperties.cpp
+  tests/Css/CSSOM/StyleSheetContents.cpp
   tests/Css/CSSOM/StyleSheetList.cpp
-  tests/Css/Font/CSSFontSelector.cpp
-  tests/Css/Font/FontFace.cpp
-  tests/Css/Geometry/DOMMatrix.cpp
-  tests/Css/Geometry/DOMPoint.cpp
-  tests/Css/Geometry/DOMQuad.cpp
-  tests/Css/Geometry/DOMRectList.cpp
-  tests/Css/Highlights/Highlight.cpp
-  tests/Css/ResizeObserver/ResizeObserver.cpp
-  tests/Css/Parser/AtRuleId.cpp
-  tests/Css/Parser/CustomPropertySyntax.cpp
-  tests/Css/Parser/KeywordLookup.cpp
-  tests/Css/Parser/Parser.cpp
-  tests/Css/Parser/ParserContext.cpp
-  tests/Css/Parser/ParserFastPaths.cpp
-  tests/Css/Parser/SizesAttributeParser.cpp
-  tests/Css/Parser/SupportsParser.cpp
-  tests/Css/Parser/Token.cpp
-  tests/Css/Parser/Tokenizer.cpp
-  tests/Css/Parser/VariableParser.cpp
-  tests/Css/Properties/Consumers/Align.cpp
-  tests/Css/Properties/Consumers/Anchor.cpp
-  tests/Css/Properties/Consumers/Animations.cpp
-  tests/Css/Properties/Consumers/Attr.cpp
-  tests/Css/Properties/Consumers/Background.cpp
-  tests/Css/Properties/Consumers/Box.cpp
-  tests/Css/Properties/Consumers/Color.cpp
-  tests/Css/Properties/Consumers/ColorAdjust.cpp
-  tests/Css/Properties/Consumers/Content.cpp
-  tests/Css/Properties/Consumers/CounterStyles.cpp
-  tests/Css/Properties/Consumers/Definitions.cpp
-  tests/Css/Properties/Consumers/Display.cpp
-  tests/Css/Properties/Consumers/Easing.cpp
-  tests/Css/Properties/Consumers/Filter.cpp
-  tests/Css/Properties/Consumers/Font.cpp
-  tests/Css/Properties/Consumers/Grid.cpp
-  tests/Css/Properties/Consumers/Ident.cpp
-  tests/Css/Properties/Consumers/Image.cpp
-  tests/Css/Properties/Consumers/Inline.cpp
-  tests/Css/Properties/Consumers/List.cpp
-  tests/Css/Properties/Consumers/Lists.cpp
-  tests/Css/Properties/Consumers/Masking.cpp
-  tests/Css/Properties/Consumers/MetaConsumer.cpp
-  tests/Css/Properties/Consumers/Motion.cpp
-  tests/Css/Properties/Consumers/Percentage.cpp
-  tests/Css/Properties/Consumers/Position.cpp
-  tests/Css/Properties/Consumers/PositionTry.cpp
-  tests/Css/Properties/Consumers/Primitives.cpp
-  tests/Css/Properties/Consumers/PrimitiveValue.cpp
-  tests/Css/Properties/Consumers/Ratio.cpp
-  tests/Css/Properties/Consumers/Scrollbars.cpp
-  tests/Css/Properties/Consumers/ScrollSnap.cpp
-  tests/Css/Properties/Consumers/Shapes.cpp
-  tests/Css/Properties/Consumers/String.cpp
-  tests/Css/Properties/Consumers/SVG.cpp
-  tests/Css/Properties/Consumers/Syntax.cpp
-  tests/Css/Properties/Consumers/TextDecoration.cpp
-  tests/Css/Properties/Consumers/Timeline.cpp
-  tests/Css/Properties/Consumers/Transform.cpp
-  tests/Css/Properties/Consumers/Transitions.cpp
-  tests/Css/Properties/Consumers/UI.cpp
-  tests/Css/Properties/Consumers/UnicodeRange.cpp
-  tests/Css/Properties/Consumers/Url.cpp
-  tests/Css/Properties/Consumers/WillChange.cpp
-  tests/Css/Properties/Property.cpp
-  tests/Css/Properties/PropertyInitialValues.cpp
-  tests/Css/Properties/PropertyParser.cpp
-  tests/Css/Properties/PropertyParserCustom.cpp
-  tests/Css/Properties/PropertyParserResult.cpp
-  tests/Css/Properties/PropertyQueries.cpp
-  tests/Css/Properties/PropertyShorthand.cpp
-  tests/Css/Properties/ShorthandSerialiser.cpp
-  tests/Css/Properties/StyleProperties.cpp
-  tests/Css/Queries/ContainerQueryParser.cpp
-  tests/Css/Queries/MediaQueryEvaluator.cpp
-  tests/Css/Queries/MediaQueryParser.cpp
-  tests/Css/Rules/CounterStyleRule.cpp
-  tests/Css/Rules/DescriptorRules.cpp
-  tests/Css/Rules/KeyframesRule.cpp
-  tests/Css/Rules/Rule.cpp
+  tests/Css/CSSOMView/MediaQueryList.cpp
+  tests/Css/Display/DisplayComputed.cpp
+  tests/Css/Display/DisplayParsing.cpp
+  tests/Css/Easing/EasingComputed.cpp
+  tests/Css/Easing/EasingParsing.cpp
+  tests/Css/Easing/EasingSpecified.cpp
+  tests/Css/FillStroke/FillStrokeComputed.cpp
+  tests/Css/FillStroke/FillStrokeParsing.cpp
+  tests/Css/FilterEffects/FilterEffectsComputed.cpp
+  tests/Css/FilterEffects/FilterEffectsParsing.cpp
+  tests/Css/FilterEffects/FilterEffectsSpecified.cpp
+  tests/Css/Flexbox/FlexboxComputed.cpp
+  tests/Css/Fonts/CSSFontFaceRule.cpp
+  tests/Css/Fonts/CSSFontFeatureValuesRule.cpp
+  tests/Css/Fonts/CSSFontPaletteValuesRule.cpp
+  tests/Css/Fonts/CSSFontSelector.cpp
+  tests/Css/Fonts/FontFace.cpp
+  tests/Css/Fonts/FontFaceSources.cpp
+  tests/Css/Fonts/FontsComputed.cpp
+  tests/Css/Fonts/FontSizeFunctions.cpp
+  tests/Css/Fonts/FontsParsing.cpp
+  tests/Css/Grid/GridParsing.cpp
+  tests/Css/Grid/GridPositionComputed.cpp
+  tests/Css/Grid/GridSpecified.cpp
+  tests/Css/Grid/GridTemplateComputed.cpp
+  tests/Css/HighlightApi/Highlight.cpp
+  tests/Css/Images/ImagesComputed.cpp
+  tests/Css/Images/ImageSpecified.cpp
+  tests/Css/Images/ImagesParsing.cpp
+  tests/Css/Images/ImagesSpecified.cpp
+  tests/Css/Inline/InlineComputed.cpp
+  tests/Css/Inline/InlineParsing.cpp
+  tests/Css/Lists/ListsComputed.cpp
+  tests/Css/Lists/ListsParsing.cpp
+  tests/Css/Masking/MaskingComputed.cpp
+  tests/Css/Masking/MaskingParsing.cpp
+  tests/Css/MathML/MathMLComputed.cpp
+  tests/Css/MediaQueries/MediaQueryEvaluator.cpp
+  tests/Css/MediaQueries/MediaQueryParser.cpp
+  tests/Css/Mixins/CSSFunctionRule.cpp
+  tests/Css/Motion/MotionComputed.cpp
+  tests/Css/Motion/MotionParsing.cpp
+  tests/Css/Motion/MotionSpecified.cpp
+  tests/Css/Multicol/MulticolComputed.cpp
+  tests/Css/Nesting/CSSNestedDeclarations.cpp
+  tests/Css/Overflow/OverflowComputed.cpp
+  tests/Css/PointerEvents/PointerEventsComputed.cpp
+  tests/Css/Position/PositionComputed.cpp
+  tests/Css/PropertiesValuesApi/CSSPropertyRule.cpp
+  tests/Css/PropertiesValuesApi/CustomPropertyRegistry.cpp
+  tests/Css/PropertiesValuesApi/CustomPropertySyntax.cpp
+  tests/Css/Rhythm/RhythmComputed.cpp
+  tests/Css/Scoping/ScopedName.cpp
+  tests/Css/ScrollAnimations/ScrollAnimationsComputed.cpp
+  tests/Css/ScrollAnimations/ScrollAnimationsParsing.cpp
+  tests/Css/Scrollbars/ScrollbarsComputed.cpp
+  tests/Css/Scrollbars/ScrollbarsParsing.cpp
+  tests/Css/ScrollSnap/ScrollSnapComputed.cpp
+  tests/Css/ScrollSnap/ScrollSnapParsing.cpp
   tests/Css/Selectors/MutableSelector.cpp
   tests/Css/Selectors/Selector.cpp
   tests/Css/Selectors/SelectorChecker.cpp
   tests/Css/Selectors/SelectorCheckerTestFunctions.cpp
-  tests/Css/Selectors/SelectorFilter.cpp
   tests/Css/Selectors/SelectorList.cpp
   tests/Css/Selectors/SelectorParser.cpp
   tests/Css/Selectors/SelectorPseudoTypeMap.cpp
   tests/Css/Selectors/UserAgentParts.cpp
-  tests/Css/StyleSheets/StyleSheetContents.cpp
+  tests/Css/Shapes/BasicShapeSpecified.cpp
+  tests/Css/Shapes/PathFunctionSpecified.cpp
+  tests/Css/Shapes/ShapeFunctionSpecified.cpp
+  tests/Css/Shapes/ShapesComputed.cpp
+  tests/Css/Shapes/ShapesParsing.cpp
+  tests/Css/Sizing/SizingComputed.cpp
+  tests/Css/Speech/SpeechComputed.cpp
+  tests/Css/SVG/SVGComputed.cpp
+  tests/Css/SVG/SVGParsing.cpp
+  tests/Css/Syntax/AtRuleId.cpp
+  tests/Css/Syntax/Parser.cpp
+  tests/Css/Syntax/ParserContext.cpp
+  tests/Css/Syntax/Parsing/Syntax.cpp
+  tests/Css/Syntax/Parsing/UnicodeRange.cpp
+  tests/Css/Syntax/Token.cpp
+  tests/Css/Syntax/Tokenizer.cpp
+  tests/Css/Tables/TablesComputed.cpp
+  tests/Css/Text/TextComputed.cpp
+  tests/Css/TextDecoration/TextDecorationComputed.cpp
+  tests/Css/TextDecoration/TextDecorationParsing.cpp
+  tests/Css/TextDecoration/TextDecorationSpecified.cpp
+  tests/Css/Transforms/TransformsComputed.cpp
+  tests/Css/Transforms/TransformsParsing.cpp
+  tests/Css/Transitions/CSSStartingStyleRule.cpp
+  tests/Css/Transitions/TransitionsComputed.cpp
+  tests/Css/Transitions/TransitionsParsing.cpp
   tests/Css/TypedOM/Color/CSSColorValue.cpp
-  tests/Css/TypedOM/Transform/CSSTransformValue.cpp
   tests/Css/TypedOM/CSSNumericValue.cpp
   tests/Css/TypedOM/CSSStyleValue.cpp
   tests/Css/TypedOM/CSSUnparsedValue.cpp
   tests/Css/TypedOM/StylePropertyMap.cpp
-  tests/Css/Values/Borders/BorderRadius.cpp
-  tests/Css/Values/Borders/BoxShadow.cpp
-  tests/Css/Values/Color/Color.cpp
-  tests/Css/Values/Easing/EasingFunction.cpp
-  tests/Css/Values/FilterEffects/Filter.cpp
-  tests/Css/Values/Grid/GridTemplateAreas.cpp
-  tests/Css/Values/Images/Gradient.cpp
-  tests/Css/Values/Motion/RayFunction.cpp
-  tests/Css/Values/Primitives/NumericRaw.cpp
-  tests/Css/Values/Primitives/NumericTypesSerialisation.cpp
-  tests/Css/Values/Primitives/Position.cpp
-  tests/Css/Values/Primitives/PrimitiveNumeric.cpp
-  tests/Css/Values/Primitives/Ratio.cpp
-  tests/Css/Values/Primitives/Units.cpp
-  tests/Css/Values/Primitives/Url.cpp
-  tests/Css/Values/Shapes/BasicShape.cpp
-  tests/Css/Values/Shapes/PathFunction.cpp
-  tests/Css/Values/Shapes/ShapeFunction.cpp
-  tests/Css/Values/TextDecoration/TextShadow.cpp
-  tests/Css/Values/Aggregates.cpp
-  tests/Css/Values/AttrValue.cpp
-  tests/Css/Values/BackgroundRepeatValue.cpp
-  tests/Css/Values/BasicShapeValue.cpp
-  tests/Css/Values/BorderImageSliceValue.cpp
-  tests/Css/Values/BorderImageWidthValue.cpp
-  tests/Css/Values/BoxShadowPropertyValue.cpp
-  tests/Css/Values/ColorSchemeValue.cpp
-  tests/Css/Values/ColorValue.cpp
-  tests/Css/Values/CounterValue.cpp
-  tests/Css/Values/CrossFadeValue.cpp
-  tests/Css/Values/CursorImageValue.cpp
-  tests/Css/Values/CustomPropertyValue.cpp
-  tests/Css/Values/DynamicRangeLimitValue.cpp
-  tests/Css/Values/EasingFunctionValue.cpp
-  tests/Css/Values/FilterImageValue.cpp
-  tests/Css/Values/FilterValue.cpp
-  tests/Css/Values/FontFaceSrcValue.cpp
-  tests/Css/Values/FontFeatureValue.cpp
-  tests/Css/Values/FontStyleRangeValue.cpp
-  tests/Css/Values/FontStyleWithAngleValue.cpp
-  tests/Css/Values/FontVariationValue.cpp
-  tests/Css/Values/FunctionValue.cpp
-  tests/Css/Values/GradientValue.cpp
-  tests/Css/Values/GridAutoRepeatValue.cpp
-  tests/Css/Values/GridIntegerRepeatValue.cpp
-  tests/Css/Values/GridLineNamesValue.cpp
-  tests/Css/Values/GridLineValue.cpp
-  tests/Css/Values/GridTemplateAreasValue.cpp
-  tests/Css/Values/ImageSetOptionValue.cpp
-  tests/Css/Values/ImageSetValue.cpp
-  tests/Css/Values/ImageValue.cpp
-  tests/Css/Values/OffsetRotateValue.cpp
-  tests/Css/Values/PaintImageValue.cpp
-  tests/Css/Values/PathValue.cpp
-  tests/Css/Values/PositionValue.cpp
-  tests/Css/Values/PrimitiveValue.cpp
-  tests/Css/Values/PrimitiveValueMappings.cpp
-  tests/Css/Values/QuadValue.cpp
-  tests/Css/Values/RatioValue.cpp
-  tests/Css/Values/RayValue.cpp
-  tests/Css/Values/RectValue.cpp
-  tests/Css/Values/ReflectValue.cpp
-  tests/Css/Values/ScrollValue.cpp
-  tests/Css/Values/SideValues.cpp
-  tests/Css/Values/SubgridValue.cpp
-  tests/Css/Values/TextShadowPropertyValue.cpp
-  tests/Css/Values/TransformListValue.cpp
-  tests/Css/Values/Types.cpp
-  tests/Css/Values/UnicodeRangeValue.cpp
+  tests/Css/TypedOM/Transform/CSSTransformValue.cpp
+  tests/Css/UI/UIComputed.cpp
+  tests/Css/UI/UIParsing.cpp
+  tests/Css/Values/Computed/Calc/Tree.cpp
+  tests/Css/Values/Computed/CoordinatedValueList.cpp
+  tests/Css/Values/Computed/LengthResolution.cpp
+  tests/Css/Values/Computed/LengthWrapper.cpp
+  tests/Css/Values/Computed/NumericTypesConversions.cpp
+  tests/Css/Values/Computed/NumericTypesEvaluation.cpp
+  tests/Css/Values/Computed/Position.cpp
+  tests/Css/Values/Computed/PrimitiveNumeric.cpp
+  tests/Css/Values/Computed/Url.cpp
+  tests/Css/Values/Internals/Aggregates.cpp
+  tests/Css/Values/Internals/Indirect.cpp
+  tests/Css/Values/Internals/SideValues.cpp
+  tests/Css/Values/Internals/SpecifiedType.cpp
+  tests/Css/Values/Internals/Types.cpp
+  tests/Css/Values/Internals/ValueIdMappings.cpp
+  tests/Css/Values/Interpolation/Interpolation.cpp
+  tests/Css/Values/NumericRaw.cpp
+  tests/Css/Values/Parsing/Attr.cpp
+  tests/Css/Values/Parsing/Definitions.cpp
+  tests/Css/Values/Parsing/Ident.cpp
+  tests/Css/Values/Parsing/List.cpp
+  tests/Css/Values/Parsing/MetaConsumer.cpp
+  tests/Css/Values/Parsing/Position.cpp
+  tests/Css/Values/Parsing/Primitives.cpp
+  tests/Css/Values/Parsing/Ratio.cpp
+  tests/Css/Values/Parsing/String.cpp
+  tests/Css/Values/Parsing/Url.cpp
+  tests/Css/Values/PropertyParser.cpp
+  tests/Css/Values/PropertyParserCustom.cpp
+  tests/Css/Values/PropertyParserResult.cpp
+  tests/Css/Values/Specified/Calc/CalcType.cpp
+  tests/Css/Values/Specified/Calc/Executor.cpp
+  tests/Css/Values/Specified/Calc/SymbolTable.cpp
+  tests/Css/Values/Specified/Calc/Tree.cpp
+  tests/Css/Values/Specified/Calc/TreeEvaluation.cpp
+  tests/Css/Values/Specified/Calc/TreeParser.cpp
+  tests/Css/Values/Specified/Calc/TreeSerialisation.cpp
+  tests/Css/Values/Specified/Calc/TreeSimplification.cpp
+  tests/Css/Values/Specified/Calc/Value.cpp
+  tests/Css/Values/Specified/NumericTypesSerialisation.cpp
+  tests/Css/Values/Specified/NumericVariant.cpp
+  tests/Css/Values/Specified/Position.cpp
+  tests/Css/Values/Specified/PrimitiveNumeric.cpp
+  tests/Css/Values/Specified/Ratio.cpp
+  tests/Css/Values/Specified/Url.cpp
+  tests/Css/Values/TypedProperties.cpp
   tests/Css/Values/Units.cpp
-  tests/Css/Values/UrlValue.cpp
-  tests/Css/Values/ValueList.cpp
-  tests/Css/Values/ValuePair.cpp
-  tests/Css/Values/VariableData.cpp
-  tests/Css/Values/VariableReferenceValue.cpp
-  tests/Css/Values/ViewValue.cpp
+  tests/Css/Values/UnitType.cpp
+  tests/Css/Variables/Computed/CustomProperty.cpp
+  tests/Css/Variables/VariableData.cpp
+  tests/Css/Variables/VariableParser.cpp
+  tests/Css/Variables/VariableReference.cpp
+  tests/Css/Variables/Specified/CustomProperty.cpp
+  tests/Css/Viewport/ViewportComputed.cpp
+  tests/Css/WillChange/WillChangeComputed.cpp
+  tests/Css/WillChange/WillChangeParsing.cpp
+  tests/Geometry/DOMMatrix.cpp
+  tests/Geometry/DOMPoint.cpp
+  tests/Geometry/DOMQuad.cpp
+  tests/Geometry/DOMRectList.cpp
+  tests/Css/Properties/PropertyQueries.cpp
+  tests/ResizeObserver/ResizeObserver.cpp
 )
 
 set(KRYSTAL_WEB_TESTS_DOM_HEADERS
@@ -610,6 +655,7 @@ set(KRYSTAL_WEB_TESTS_HTML_SOURCES
   tests/Html/ImageData/ImageData.cpp
   tests/Html/Images/ImageDocument.cpp
   tests/Html/Images/LazyLoadImageObserver.cpp
+  tests/Html/Images/SizesAttributeParser.cpp
   tests/Html/Images/SrcsetParser.cpp
   tests/Html/Interaction/CloseWatcher/CloseWatcher.cpp
   tests/Html/Interaction/DragAndDrop/DataTransfer.cpp
@@ -820,9 +866,6 @@ set(KRYSTAL_WEB_TESTS_RENDERING_SOURCES
 )
 
 set(KRYSTAL_WEB_TESTS_STYLE_HEADERS
-  include/Krystal.Web.Tests/Style/BuilderTestUtils.hpp
-  include/Krystal.Web.Tests/Style/ResolverTestUtils.hpp
-  include/Krystal.Web.Tests/Style/StyleTestUtils.hpp
 )
 
 set(KRYSTAL_WEB_TESTS_SELECTIONAPI_SOURCES
@@ -831,72 +874,10 @@ set(KRYSTAL_WEB_TESTS_SELECTIONAPI_SOURCES
 )
 
 set(KRYSTAL_WEB_TESTS_STYLE_SOURCES
-  tests/Style/Builder/Builder.cpp
   tests/Style/Builder/BuilderCustom.cpp
-  tests/Style/Builder/BuilderGenerated.cpp
-  tests/Style/Builder/BuilderState.cpp
-  tests/Style/Builder/FontSizeFunctions.cpp
-  tests/Style/Calc/Tree.cpp
-  tests/Style/Computed/ComputedStyleInitial.cpp
-  tests/Style/Extractor/Extractor.cpp
-  tests/Style/Interpolation/Interpolation.cpp
-  tests/Style/Invalidation/AttributeChangeInvalidation.cpp
-  tests/Style/Invalidation/ChildChangeInvalidation.cpp
-  tests/Style/Invalidation/Invalidator.cpp
-  tests/Style/Invalidation/PseudoClassChangeInvalidation.cpp
-  tests/Style/Rules/ElementRuleCollector.cpp
-  tests/Style/Rules/MatchedDeclarationsCache.cpp
-  tests/Style/Rules/MatchResultCache.cpp
-  tests/Style/Rules/RuleSet.cpp
-  tests/Style/Rules/StyleSheetContentsCache.cpp
-  tests/Style/Rules/UserAgentStyle.cpp
-  tests/Style/Scope/NameScope.cpp
-  tests/Style/Scope/Scope.cpp
-  tests/Style/Scope/ScopedName.cpp
-  tests/Style/Values/AnchorPosition/AnchorPosition.cpp
-  tests/Style/Values/Animations/AnimationGroups.cpp
-  tests/Style/Values/Backgrounds/Backgrounds.cpp
-  tests/Style/Values/Borders/Borders.cpp
-  tests/Style/Values/Box/Box.cpp
-  tests/Style/Values/Color/Color.cpp
-  tests/Style/Values/Color/ColorConversion.cpp
-  tests/Style/Values/Color/DynamicRangeLimit.cpp
-  tests/Style/Values/Content/Content.cpp
-  tests/Style/Values/CSS2/BorderSpacing.cpp
-  tests/Style/Values/FilterEffects/Filters.cpp
-  tests/Style/Values/Fonts/Fonts.cpp
-  tests/Style/Values/Grid/GridPosition.cpp
-  tests/Style/Values/Grid/GridTemplate.cpp
-  tests/Style/Values/Images/Images.cpp
-  tests/Style/Values/Masking/Masking.cpp
-  tests/Style/Values/Motion/Motion.cpp
-  tests/Style/Values/Primitives/CoordinatedValueList.cpp
-  tests/Style/Values/Primitives/LengthResolution.cpp
-  tests/Style/Values/Primitives/LengthWrapper.cpp
-  tests/Style/Values/Primitives/NumericTypesConversions.cpp
-  tests/Style/Values/Primitives/NumericTypesEvaluation.cpp
-  tests/Style/Values/Primitives/Position.cpp
-  tests/Style/Values/Primitives/PrimitiveNumeric.cpp
-  tests/Style/Values/Primitives/Url.cpp
-  tests/Style/Values/Shapes/Shapes.cpp
-  tests/Style/Values/Sizing/Sizing.cpp
-  tests/Style/Values/SVG/SVG.cpp
-  tests/Style/Values/TextDecoration/TextDecoration.cpp
-  tests/Style/Values/Transforms/Transforms.cpp
-  tests/Style/Values/AlignInlineTextGroups.cpp
-  tests/Style/Values/CSSValueConversion.cpp
-  tests/Style/Values/KeywordAndLengthGroups.cpp
+  tests/Style/Values/SpecifiedConversion.cpp
   tests/Style/Values/Types.cpp
   tests/Style/Adjuster.cpp
-  tests/Style/AnchorPositionEvaluator.cpp
-  tests/Style/ContainerQueryEvaluator.cpp
-  tests/Style/CustomProperty.cpp
-  tests/Style/CustomPropertyRegistry.cpp
-  tests/Style/Difference.cpp
-  tests/Style/PropertyCascade.cpp
-  tests/Style/ResolveForDocument.cpp
-  tests/Style/Resolver.cpp
-  tests/Style/TreeResolver.cpp
 )
 
 set(KRYSTAL_WEB_TESTS_SVG_HEADERS

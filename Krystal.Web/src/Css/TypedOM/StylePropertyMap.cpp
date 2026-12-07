@@ -25,49 +25,87 @@
 
 #include "Krystal.Web/Css/TypedOM/StylePropertyMap.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
-#include "Krystal.Web/Css/Parser/KeywordLookup.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
-#include "Krystal.Web/Css/Properties/Property.hpp"
+#include "Krystal.Web/Css/Content/Specified/Content.hpp"
+#include "Krystal.Web/Css/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Grid/Specified/GridTrackSizes.hpp"
+#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSUnparsedValue.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/QuadValue.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
-#include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
-#include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
+#include "Krystal.Web/Css/Variables/VariableReference.hpp"
 
 namespace krys::web
 {
   namespace
   {
-    /// @brief @p values as one value of @p property: the value itself, or a list of them.
-    KRYS_NODISCARD RefPtr<css::Value> ValueFromStyleValues(css::PropertyId property,
-                                                           const List<Ref<CSSStyleValue>> &values) noexcept
+    /// @brief Appends the values of @p added to @p declaration's, both of the same list-valued property.
+    /// @return Whether they make a list.
+    KRYS_NODISCARD bool AppendValues(css::Property &declaration, const css::Property &added) noexcept
     {
-      if (values.empty())
+      if (declaration.IsList() && added.IsList())
       {
-        return nullptr;
-      }
-      if (values.size() == 1)
-      {
-        return values[0]->ToCSSValueWithProperty(property);
-      }
-      auto separator = css::ListValuedPropertySeparator(property);
-      if (!separator)
-      {
-        return nullptr;
+        declaration.AppendItems(added);
+        return true;
       }
 
-      css::ValueListBuilder list;
+      if (const auto *tracks = declaration.TryGet<css::specified::GridTrackSizes>())
+      {
+        const auto *addedTracks = added.TryGet<css::specified::GridTrackSizes>();
+        if (!addedTracks)
+        {
+          return false;
+        }
+        auto joined = *tracks;
+        joined.Value.insert(joined.Value.end(), addedTracks->Value.begin(), addedTracks->Value.end());
+        declaration = css::Property(declaration.Id(), krys::move(joined));
+        return true;
+      }
+
+      if (const auto *content = declaration.TryGet<css::specified::Content>())
+      {
+        const auto *addedContent = added.TryGet<css::specified::Content>();
+        const auto *list = std::get_if<css::specified::ContentList>(&content->Value);
+        const auto *addedList =
+          addedContent ? std::get_if<css::specified::ContentList>(&addedContent->Value) : nullptr;
+        // Alternative text ends the value.
+        if (!list || !addedList || list->AltText)
+        {
+          return false;
+        }
+        auto joined = *list;
+        joined.Items.Value.insert(joined.Items.Value.end(), addedList->Items.Value.begin(),
+                                  addedList->Items.Value.end());
+        joined.AltText = addedList->AltText;
+        declaration = css::Property(declaration.Id(), css::specified::Content {krys::move(joined)});
+        return true;
+      }
+
+      return false;
+    }
+
+    /// @brief The declaration of longhand @p property with @p values after @p current's, if there is one;
+    /// null if it can't have them.
+    KRYS_NODISCARD Maybe<css::Property> DeclarationOf(css::PropertyId property,
+                                                      const List<Ref<CSSStyleValue>> &values,
+                                                      Maybe<css::Property> current = null) noexcept
+    {
       for (const auto &value : values)
       {
-        if (auto cssValue = value->ToCSSValueWithProperty(property))
+        auto declaration = value->ToDeclaration(property);
+        if (!declaration)
         {
-          list.push_back(Ref<css::Value>(krys::move(cssValue)));
+          return null;
+        }
+        if (!current)
+        {
+          current = krys::move(declaration);
+        }
+        else if (!AppendValues(*current, *declaration))
+        {
+          return null;
         }
       }
-      return css::ValueList::Create(*separator, krys::move(list));
+      return current;
     }
 
     /// @brief The property @p property names, if it's one that's exposed in @p document.
@@ -104,17 +142,12 @@ namespace krys::web
         return styleValues.ReleaseException();
       }
       const auto &list = styleValues.Value();
-      if (list.size() != 1 || !Is<CSSUnparsedValue>(*list[0]))
+      const auto *value = list.size() == 1uz ? DynamicDowncast<CSSUnparsedValue>(*list[0]) : nullptr;
+      if (!value)
       {
         return Exception {ExceptionCode::TypeError};
       }
-      auto value = list[0]->ToCSSValue();
-      auto *reference = value ? DynamicDowncast<css::VariableReferenceValue>(*value) : nullptr;
-      if (!reference)
-      {
-        return Exception {ExceptionCode::TypeError};
-      }
-      std::ignore = SetCustomProperty(CSSOMStringAtom(property), ShareRef(*reference));
+      std::ignore = SetCustomProperty(CSSOMStringAtom(property), value->ToVariableReference());
       return {};
     }
 
@@ -164,31 +197,8 @@ namespace krys::web
       }
     }
 
-    auto value = ValueFromStyleValues(propertyId, list);
-    if (!value)
-    {
-      return Exception {ExceptionCode::TypeError};
-    }
-
-    // The parser may convert numbers to lengths, which the Typed OM doesn't allow.
-    if (const auto *primitiveValue = DynamicDowncast<css::PrimitiveValue>(*value);
-        primitiveValue && (primitiveValue->IsNumber() || primitiveValue->IsInteger())
-        && !css::AllowsNumberOrIntegerInput(propertyId))
-    {
-      return Exception {ExceptionCode::TypeError};
-    }
-
-    // A pair or quad of equal values serialises as fewer, so its serialisation wouldn't represent it.
-    if (const auto *pair = DynamicDowncast<css::ValuePair>(*value); pair && pair->CanBeCoalesced())
-    {
-      return Exception {ExceptionCode::NotSupportedError};
-    }
-    if (const auto *quad = DynamicDowncast<css::QuadValue>(*value); quad && quad->CanBeCoalesced())
-    {
-      return Exception {ExceptionCode::TypeError};
-    }
-
-    if (!SetProperty(propertyId, Ref<css::Value>(krys::move(value))))
+    auto declaration = DeclarationOf(propertyId, list);
+    if (!declaration || !SetProperty(*declaration))
     {
       return Exception {ExceptionCode::TypeError};
     }
@@ -220,17 +230,6 @@ namespace krys::web
       return Exception {ExceptionCode::TypeError};
     }
 
-    auto currentValue = PropertyValue(propertyId);
-    css::ValueListBuilder list;
-    if (const auto *currentList = currentValue ? DynamicDowncast<css::ValueList>(*currentValue) : nullptr)
-    {
-      list = currentList->CopyValues();
-    }
-    else if (currentValue)
-    {
-      list.push_back(Ref<css::Value>(krys::move(currentValue)));
-    }
-
     auto styleValues =
       CSSStyleValueFactory::ListFromStyleValuesOrStrings(*document, property, krys::move(values));
     if (styleValues.HasException())
@@ -243,21 +242,10 @@ namespace krys::web
       {
         return Exception {ExceptionCode::TypeError};
       }
-      auto cssValue = styleValue->ToCSSValueWithProperty(propertyId);
-      if (!cssValue)
-      {
-        continue;
-      }
-      if (Is<css::VariableReferenceValue>(*cssValue))
-      {
-        return Exception {ExceptionCode::TypeError};
-      }
-      list.push_back(Ref<css::Value>(krys::move(cssValue)));
     }
 
-    // IsListValuedProperty was checked above, and custom properties were turned away.
-    auto separator = *css::ListValuedPropertySeparator(propertyId);
-    if (!SetProperty(propertyId, css::ValueList::Create(separator, krys::move(list))))
+    auto declaration = DeclarationOf(propertyId, styleValues.Value(), GetProperty(propertyId));
+    if (!declaration || !SetProperty(*declaration))
     {
       return Exception {ExceptionCode::TypeError};
     }

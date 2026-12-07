@@ -1,9 +1,9 @@
 ﻿#include "Krystal.Web/MathML/Elements/MathMLElement.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
-#include "Krystal.Web/Css/Properties/ImmutableStyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/ImmutableStyleProperties.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
 
@@ -19,12 +19,11 @@ namespace krys::web::mathml::tests
       auto element = document->GetElementById(u8"e");
       krys_assert(element);
       const auto *style = Downcast<StyledElement>(*element).PresentationalHintStyle();
-      return style ? css::tests::ToNarrow(style->AsText(css::DefaultSerialisationContext())) : std::string {};
+      return style ? css::tests::ToNarrow(style->AsText()) : std::string {};
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "MathMLElement: presentational hints",
-                   "[MathML][PresentationalHints]")
+  TEST_CASE("MathMLElement: presentational hints", "[MathML][PresentationalHints]")
   {
     CHECK(Hints(u8"<math><mi id=e mathcolor=red mathbackground=blue dir=rtl></mi></math>")
           == "color: red; background-color: blue; direction: rtl;");
@@ -65,7 +64,7 @@ namespace krys::web::mathml::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "MathMLElement: an <mtd>'s spans", "[MathML][MathMLElement]")
+  TEST_CASE("MathMLElement: an <mtd>'s spans", "[MathML][MathMLElement]")
   {
     auto document = ResolverFixture::Parse(u8"<math><mtable><mtr><mtd id=a columnspan=3 rowspan=2></mtd>"
                                            u8"<mtd id=b columnspan=0 rowspan=x></mtd>"
@@ -86,8 +85,7 @@ namespace krys::web::mathml::tests
     CHECK(span(u8"d") == std::pair {1u, 1u});
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "MathMLElement: an <mtd>'s renderer spans its columns",
-                   "[MathML][MathMLElement]")
+  TEST_CASE("MathMLElement: an <mtd>'s renderer spans its columns", "[MathML][MathMLElement]")
   {
     web::tests::PaintFixture fixture {
       u8"<!DOCTYPE html><math><mtable><mtr><mtd id=a columnspan=2></mtd><mtd></mtd></mtr>"
@@ -105,8 +103,7 @@ namespace krys::web::mathml::tests
     CHECK(Downcast<RenderTableCell>(*cellElement.Renderer()).ColSpan() == 3u);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "MathMLElement: which children get renderers",
-                   "[MathML][MathMLElement]")
+  TEST_CASE("MathMLElement: which children get renderers", "[MathML][MathMLElement]")
   {
     web::tests::PaintFixture fixture {
       u8"<!DOCTYPE html><math><mrow id=row>text</mrow><mi id=mi>x</mi></math>"};
@@ -132,8 +129,7 @@ namespace krys::web::mathml::tests
     CHECK(miSpan->Renderer() != nullptr);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "MathMLElement: the MathML Core style sheets",
-                   "[MathML][UserAgentStyle]")
+  TEST_CASE("MathMLElement: the MathML Core style sheets", "[MathML][UserAgentStyle]")
   {
     ResolverFixture fixture {
       u8"<!DOCTYPE html><style>math { font-size: 20px }</style><math>"
@@ -143,9 +139,11 @@ namespace krys::web::mathml::tests
       style::tests::WithView::No};
 
     // <semantics> and <maction> show only their first child.
-    CHECK(fixture.Resolve(fixture.ById(u8"shown")).Style->EffectiveDisplay() != DisplayType::None);
-    CHECK(fixture.Resolve(fixture.ById(u8"hidden")).Style->EffectiveDisplay() == DisplayType::None);
-    CHECK(fixture.Resolve(fixture.ById(u8"action")).Style->EffectiveDisplay() == DisplayType::None);
+    CHECK(fixture.Resolve(fixture.ById(u8"shown")).Style->EffectiveDisplay() != css::computed::Display::None);
+    CHECK(fixture.Resolve(fixture.ById(u8"hidden")).Style->EffectiveDisplay()
+          == css::computed::Display::None);
+    CHECK(fixture.Resolve(fixture.ById(u8"action")).Style->EffectiveDisplay()
+          == css::computed::Display::None);
 
     // Scripts are scaled down by their math depth (font-size: math), by 0.71 per level without a MATH table.
     CHECK(fixture.Resolve(fixture.ById(u8"base")).Style->ComputedFontSize() == 20);

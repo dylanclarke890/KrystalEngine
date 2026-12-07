@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Rendering/Painting/TextPaintStyle.hpp"
 #include "Krystal.Colour/ColourLuminance.hpp"
+#include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
@@ -34,7 +35,6 @@
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Values/Backgrounds/FillLayers.hpp"
 
 namespace krys::web
 {
@@ -76,7 +76,7 @@ namespace krys::web
   TextPaintStyle ComputeTextSelectionPaintStyle(const TextPaintStyle &textPaintStyle,
                                                 const RenderText &renderer, const RenderStyle &lineStyle,
                                                 const PaintInfo &paintInfo,
-                                                style::TextShadows &selectionShadow) noexcept
+                                                css::computed::TextShadows &selectionShadow) noexcept
   {
     TextPaintStyle selectionPaintStyle = textPaintStyle;
 
@@ -97,8 +97,8 @@ namespace krys::web
     if (auto pseudoStyle = renderer.SelectionPseudoStyle())
     {
       selectionPaintStyle.HasExplicitlySetFillColor = pseudoStyle->HasExplicitlySetColor();
-      selectionShadow =
-        paintInfo.ForceTextColor() ? style::TextShadows {css::keywords::None {}} : pseudoStyle->TextShadow();
+      selectionShadow = paintInfo.ForceTextColor() ? css::computed::TextShadows {css::keywords::None {}}
+                                                   : pseudoStyle->TextShadow();
       auto viewportSize = renderer.View().FrameView().Size();
       float strokeWidth = pseudoStyle->UsedStrokeWidth(viewportSize);
       if (strokeWidth != selectionPaintStyle.StrokeWidth)
@@ -115,8 +115,8 @@ namespace krys::web
     }
     else
     {
-      selectionShadow =
-        paintInfo.ForceTextColor() ? style::TextShadows {css::keywords::None {}} : lineStyle.TextShadow();
+      selectionShadow = paintInfo.ForceTextColor() ? css::computed::TextShadows {css::keywords::None {}}
+                                                   : lineStyle.TextShadow();
     }
     return selectionPaintStyle;
   }
@@ -141,18 +141,6 @@ namespace krys::web
       return paintStyle;
     }
 
-    if (lineStyle.InsideDefaultButton())
-    {
-      if (renderer.GetDocument().IsFocusedAndActive())
-      {
-        auto options = renderer.GetDocument().GetSettings().UseSystemAppearance
-                         ? style::ColorOption::UseSystemAppearance
-                         : style::ColorOptions {};
-        paintStyle.FillColor = RenderTheme::Singleton().DefaultButtonTextColor(options);
-        return paintStyle;
-      }
-    }
-
     if (lineStyle.InsideSubmitButton())
     {
       paintStyle.FillColor = RenderTheme::Singleton().SubmitButtonTextColor(renderer);
@@ -164,7 +152,7 @@ namespace krys::web
     bool forceBackgroundToWhite = false;
     if (renderer.GetDocument().Printing())
     {
-      if (lineStyle.PrintColorAdjust() == PrintColorAdjust::Economy)
+      if (lineStyle.PrintColorAdjust() == css::computed::PrintColorAdjust::Economy)
       {
         forceBackgroundToWhite = true;
       }

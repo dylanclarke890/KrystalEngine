@@ -27,6 +27,11 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Web/Css/Box/Computed/Margin.hpp"
+#include "Krystal.Web/Css/Sizing/Computed/MaximumSize.hpp"
+#include "Krystal.Web/Css/Sizing/Computed/MinimumSize.hpp"
+#include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
+#include "Krystal.Web/Css/Values/Computed/Calc/TreeEvaluation.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutPoint.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
@@ -35,11 +40,6 @@
 #include "Krystal.Web/Graphics/Images/ImageTypes.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
-#include "Krystal.Web/Style/Calc/TreeEvaluation.hpp"
-#include "Krystal.Web/Style/Values/Box/Margin.hpp"
-#include "Krystal.Web/Style/Values/Sizing/MaximumSize.hpp"
-#include "Krystal.Web/Style/Values/Sizing/MinimumSize.hpp"
-#include "Krystal.Web/Style/Values/Sizing/PreferredSize.hpp"
 
 namespace krys::web::inline_iterator
 {
@@ -283,13 +283,13 @@ namespace krys::web
     KRYS_NODISCARD virtual LayoutUnit ContainingBlockLogicalWidthForContent() const noexcept;
 
     KRYS_NODISCARD RenderBlock *
-      ContainingBlockForAutoHeightDetection(const style::PreferredSize &logicalHeight) const noexcept;
+      ContainingBlockForAutoHeightDetection(const css::computed::PreferredSize &logicalHeight) const noexcept;
 
     KRYS_NODISCARD RenderBlock *
-      ContainingBlockForAutoHeightDetection(const style::MinimumSize &logicalHeight) const noexcept;
+      ContainingBlockForAutoHeightDetection(const css::computed::MinimumSize &logicalHeight) const noexcept;
 
     KRYS_NODISCARD RenderBlock *
-      ContainingBlockForAutoHeightDetection(const style::MaximumSize &logicalHeight) const noexcept;
+      ContainingBlockForAutoHeightDetection(const css::computed::MaximumSize &logicalHeight) const noexcept;
 
     /// @brief For a `::first-letter` renderer, the text after the first letter.
     KRYS_NODISCARD RenderTextFragment *FirstLetterRemainingText() const noexcept;

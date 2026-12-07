@@ -36,7 +36,7 @@ namespace krys::web
   RenderPtr<RenderMultiColumnSpannerPlaceholder> RenderMultiColumnSpannerPlaceholder::CreateAnonymous(
     RenderMultiColumnFlow &fragmentedFlow, RenderBox &spanner, const RenderStyle &parentStyle) noexcept
   {
-    auto newStyle = RenderStyle::CreateAnonymousStyleWithDisplay(parentStyle, DisplayType::Block);
+    auto newStyle = RenderStyle::CreateAnonymousStyleWithDisplay(parentStyle, css::computed::Display::Block);
     // We don't want floats in the row preceding the spanner to continue on the other side.
     newStyle.SetClear(Clear::Both);
     auto placeholder =

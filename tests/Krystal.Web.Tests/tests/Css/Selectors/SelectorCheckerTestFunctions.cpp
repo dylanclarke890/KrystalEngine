@@ -54,12 +54,12 @@ namespace krys::web::css::tests
     CHECK(EffectiveLang(*inShadow) == u8"en");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "PseudoClasses: HTML's form and link pseudo-classes",
-                   "[CSS][Selectors][SelectorCheckerTestFunctions][html:pseudo-classes][html:selector-link]"
-                   "[html:selector-checked][html:selector-indeterminate][html:selector-default]"
-                   "[html:selector-placeholder-shown][html:selector-invalid][html:selector-in-range]"
-                   "[html:selector-out-of-range][html:selector-required][html:selector-optional]"
-                   "[html:selector-read-only][html:selector-read-write][html:selector-ltr]")
+  TEST_CASE("PseudoClasses: HTML's form and link pseudo-classes",
+            "[CSS][Selectors][SelectorCheckerTestFunctions][html:pseudo-classes][html:selector-link]"
+            "[html:selector-checked][html:selector-indeterminate][html:selector-default]"
+            "[html:selector-placeholder-shown][html:selector-invalid][html:selector-in-range]"
+            "[html:selector-out-of-range][html:selector-required][html:selector-optional]"
+            "[html:selector-read-only][html:selector-read-write][html:selector-ltr]")
   {
     web::tests::EditorFixture fixture(
       u8"<a id=link href=x>L</a><a id=nolink>N</a>"

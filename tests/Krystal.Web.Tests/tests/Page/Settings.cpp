@@ -1,10 +1,10 @@
 ﻿#include "Krystal.Web/Page/Settings.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
+#include "Krystal.Web/Css/CSSOM/StyleSheetContents.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParserContext.hpp"
-#include "Krystal.Web/Css/StyleSheets/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Dom/Nodes/DOMImplementation.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <algorithm>
@@ -13,7 +13,7 @@ namespace krys::web::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Settings: defaults and documents", "[Page][Settings]")
+  TEST_CASE("Settings: defaults and documents", "[Page][Settings]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><p id=p>x</p>)"};
     auto &document = *fixture.Document;
@@ -22,28 +22,9 @@ namespace krys::web::tests
     {
       CHECK(&document.GetSettings() == &Settings::Default());
       auto &settings = Settings::Default();
-      CHECK_FALSE(settings.CSSColorLayersEnabled);
-      CHECK_FALSE(settings.SpringTimingFunctionEnabled);
+      CHECK_FALSE(settings.UseSystemAppearance);
       CHECK(settings.Values.DefaultFontSize == 16);
       CHECK(settings.Values.DefaultFixedFontSize == 13);
-    }
-
-    SECTION("Parser contexts take the document's settings")
-    {
-      auto settings = Settings::Create();
-      settings->SpringTimingFunctionEnabled = true;
-      settings->CSSColorLayersEnabled = true;
-      settings->ThumbAndTrackPseudoElementsEnabled = true;
-      document.SetSettings(Ref<Settings>(settings));
-
-      auto &context = document.CssParserContext();
-      CHECK(context.springTimingFunctionEnabled);
-      CHECK(context.colorLayersEnabled);
-      CHECK(context.thumbAndTrackPseudoElementsEnabled);
-      CHECK(css::SelectorParserContext(document).thumbAndTrackPseudoElementsEnabled);
-
-      document.SetSettings(Settings::Create());
-      CHECK_FALSE(document.CssParserContext().springTimingFunctionEnabled);
     }
 
     SECTION("Style resolution reads the settings values")
@@ -82,7 +63,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Settings: standard features are always on", "[Page][Settings]")
+  TEST_CASE("Settings: standard features are always on", "[Page][Settings]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       @position-try --a { top: 0 }
@@ -99,7 +80,7 @@ namespace krys::web::tests
     document.UpdateStyleIfNeeded();
     auto *style = fixture.ById(u8"p").GetRenderStyle();
     REQUIRE(style);
-    CHECK(style->Display() == DisplayType::GridLanes);
+    CHECK(style->Display() == css::computed::Display::GridLanes);
     CHECK(ResolverFixture::Serialised(*style, style->Width()) == "1px");
     CHECK(style->Color() == Colour::white);
   }

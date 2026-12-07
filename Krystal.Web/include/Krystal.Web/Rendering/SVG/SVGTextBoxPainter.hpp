@@ -26,11 +26,11 @@
 #pragma once
 
 #include "Krystal.Core/Containers/EnumSet.hpp"
+#include "Krystal.Web/Css/TextDecoration/Computed/TextDecorationLine.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorSVGTextBox.hpp"
 #include "Krystal.Web/Rendering/Selection/TextBoxSelectableRange.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResource.hpp"
-#include "Krystal.Web/Style/Values/TextDecoration/TextDecorationLine.hpp"
 #include <utility>
 
 namespace krys::web
@@ -83,9 +83,9 @@ namespace krys::web
       return _paintingResourceMode;
     }
 
-    void PaintDecoration(style::TextDecorationLine, const SVGTextFragment &) noexcept;
+    void PaintDecoration(css::computed::TextDecorationLine, const SVGTextFragment &) noexcept;
 
-    void PaintDecorationWithStyle(style::TextDecorationLine, const SVGTextFragment &,
+    void PaintDecorationWithStyle(css::computed::TextDecorationLine, const SVGTextFragment &,
                                   const RenderBoxModelObject &) noexcept;
 
     void PaintTextWithShadows(const RenderStyle &, TextRun &, const SVGTextFragment &, uint32 startPosition,

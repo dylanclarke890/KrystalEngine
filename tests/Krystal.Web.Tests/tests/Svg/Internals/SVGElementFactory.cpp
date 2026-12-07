@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Svg/Internals/SVGElementFactory.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetList.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Html/Elements/HTMLUnknownElement.hpp"
@@ -87,7 +87,7 @@ namespace krys::web::svg::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGElementFactory: the elements", "[SVG][SVGElementFactory]")
+  TEST_CASE("SVGElementFactory: the elements", "[SVG][SVGElementFactory]")
   {
     auto document = ResolverFixture::Parse(u8"<!DOCTYPE html>");
 
@@ -175,7 +175,7 @@ namespace krys::web::svg::tests
     CHECK(SVGElementFactory::TryCreate(*document, TagName::Unknown) == nullptr);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGElementFactory: parsed elements", "[SVG][SVGElementFactory]")
+  TEST_CASE("SVGElementFactory: parsed elements", "[SVG][SVGElementFactory]")
   {
     // The parser adjusts the case of SVG's tag names.
     auto document = ResolverFixture::Parse(

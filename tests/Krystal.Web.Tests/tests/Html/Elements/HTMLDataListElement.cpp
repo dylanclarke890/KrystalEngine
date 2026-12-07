@@ -7,8 +7,8 @@
 
 namespace krys::web::tests
 {
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLDataListElement: options are its option descendants",
-                   "[HTML][HTMLDataListElement][html:dom-datalist-options][html:the-datalist-element]")
+  TEST_CASE("HTMLDataListElement: options are its option descendants",
+            "[HTML][HTMLDataListElement][html:dom-datalist-options][html:the-datalist-element]")
   {
     EditorFixture fixture(u8"<datalist id=d><option>A</option><div><option>B</option></div>"
                           u8"<input id=i required></datalist>");
@@ -21,8 +21,7 @@ namespace krys::web::tests
     CHECK_FALSE(Downcast<HTMLInputElement>(fixture.ById(u8"i")).WillValidate());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLDataListElement: suggestions",
-                   "[HTML][HTMLDataListElement][html:concept-input-list]")
+  TEST_CASE("HTMLDataListElement: suggestions", "[HTML][HTMLDataListElement][html:concept-input-list]")
   {
     // The suggestions are the options that aren't disabled and have a value.
     EditorFixture fixture(u8"<datalist id=d><option value=a></option><option disabled value=b></option>"
@@ -34,8 +33,7 @@ namespace krys::web::tests
     CHECK(suggestions[1]->Value() == u8"d");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLInputElement: list",
-                   "[HTML][HTMLInputElement][html:dom-input-list][html:attr-input-list]")
+  TEST_CASE("HTMLInputElement: list", "[HTML][HTMLInputElement][html:dom-input-list][html:attr-input-list]")
   {
     EditorFixture fixture(u8"<datalist id=d></datalist><p id=p></p><input id=i list=d>");
     auto &input = Downcast<HTMLInputElement>(fixture.ById(u8"i"));

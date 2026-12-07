@@ -1,13 +1,14 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLStyleElement.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/StyleTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/StyleTestUtils.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSRuleList.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/CSSOM/MediaList.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetList.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Events/EventListener.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
@@ -16,12 +17,11 @@
 #include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Html/Parser/DocumentParser.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 
 namespace krys::web::html::tests
 {
-  using web::tests::ParseDocument;
   using style::tests::CreateStyle;
+  using web::tests::ParseDocument;
 
   namespace
   {
@@ -57,8 +57,8 @@ namespace krys::web::html::tests
     };
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture, "HTMLStyleElement: the style sheet",
+  TEST_CASE(
+    "HTMLStyleElement: the style sheet",
     "[HTML][HTMLStyleElement][dom:concept-cd-replace][html:update-a-style-block][html:dom-style-disabled]"
     "[html:attr-style-media][html:attr-style-title]")
   {

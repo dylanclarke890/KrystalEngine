@@ -2,8 +2,7 @@
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Svg/AnimationTestUtils.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Style/Extractor/Extractor.hpp"
+#include "Krystal.Web/Css/CSSOM/Extractor/Extractor.hpp"
 #include "Krystal.Web/Svg/Elements/SVGPathElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGRectElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGSetElement.hpp"
@@ -133,9 +132,7 @@ namespace krys::web::svg::tests
 
     // Presentation attributes animate the property, in the cascade's SMIL level.
     auto &rect = fixture.ById<SVGRectElement>(u8"r");
-    CHECK(style::Extractor(&rect).PropertyValueSerialisation(css::PropertyId::Opacity,
-                                                             css::DefaultSerialisationContext())
-          == u8"0.5");
+    CHECK(style::Extractor(&rect).PropertyValueSerialisation(css::PropertyId::Opacity) == u8"0.5");
     CHECK(rect.GetAttribute(u8"opacity") == u8"1");
 
     // Path data animates as a byte stream.

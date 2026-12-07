@@ -1,7 +1,6 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLTablePartElement.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Values/ImageValue.hpp"
+#include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableElement.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
@@ -57,11 +56,7 @@ namespace krys::web
     }
     if (localName == u8"background")
     {
-      if (!infra::StringAlgorithms::StripLeadingAndTrailingWhitespace(value).empty())
-      {
-        style.SetProperty(css::PropertyId::BackgroundImage,
-                          css::ImageValue::Create(NodeDocument().CompleteUrl(value)));
-      }
+      AddBackgroundImageToStyle(style, value);
       return;
     }
     if (localName == u8"valign")

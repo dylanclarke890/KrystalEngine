@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
-#include "Krystal.Web/Css/Values/Units.hpp"
+#include "Krystal.Web/Css/Values/UnitType.hpp"
 
 namespace krys::web
 {

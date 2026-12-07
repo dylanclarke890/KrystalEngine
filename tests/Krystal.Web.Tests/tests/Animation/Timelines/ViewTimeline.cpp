@@ -6,8 +6,8 @@
 #include "Krystal.Web/Animation/KeyframeAnimationOptions.hpp"
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
-#include "Krystal.Web/Style/Values/Animations/SingleAnimationRange.hpp"
 
 namespace krys::web::tests
 {
@@ -38,8 +38,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ViewTimeline: progress through the cover range",
-                   "[Animation][ViewTimeline]")
+  TEST_CASE("ViewTimeline: progress through the cover range", "[Animation][ViewTimeline]")
   {
     AnimationPageFixture fixture {SubjectMarkup};
     auto timeline = CreateTimeline(fixture);
@@ -59,24 +58,23 @@ namespace krys::web::tests
     timeline->DetachFromDocument();
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ViewTimeline: named timeline ranges",
-                   "[Animation][ViewTimeline]")
+  TEST_CASE("ViewTimeline: named timeline ranges", "[Animation][ViewTimeline]")
   {
     AnimationPageFixture fixture {SubjectMarkup};
     auto timeline = CreateTimeline(fixture);
 
-    auto checkInterval = [&](style::SingleAnimationRangeName name, double start, double end)
+    auto checkInterval = [&](css::computed::SingleAnimationRangeName name, double start, double end)
     {
       auto [rangeStart, rangeEnd] = timeline->OffsetIntervalForTimelineRangeName(name);
       CHECK(rangeStart == Catch::Approx(start));
       CHECK(rangeEnd == Catch::Approx(end));
     };
-    checkInterval(style::SingleAnimationRangeName::Cover, 0, 1);
-    checkInterval(style::SingleAnimationRangeName::Contain, 1.0 / 3, 2.0 / 3);
-    checkInterval(style::SingleAnimationRangeName::Entry, 0, 1.0 / 3);
-    checkInterval(style::SingleAnimationRangeName::Exit, 2.0 / 3, 1);
-    checkInterval(style::SingleAnimationRangeName::EntryCrossing, 0, 1.0 / 3);
-    checkInterval(style::SingleAnimationRangeName::ExitCrossing, 2.0 / 3, 1);
+    checkInterval(css::computed::SingleAnimationRangeName::Cover, 0, 1);
+    checkInterval(css::computed::SingleAnimationRangeName::Contain, 1.0 / 3, 2.0 / 3);
+    checkInterval(css::computed::SingleAnimationRangeName::Entry, 0, 1.0 / 3);
+    checkInterval(css::computed::SingleAnimationRangeName::Exit, 2.0 / 3, 1);
+    checkInterval(css::computed::SingleAnimationRangeName::EntryCrossing, 0, 1.0 / 3);
+    checkInterval(css::computed::SingleAnimationRangeName::ExitCrossing, 2.0 / 3, 1);
 
     // The default attachment range is the cover range.
     auto [defaultStart, defaultEnd] = timeline->IntervalForAttachmentRange(
@@ -87,7 +85,7 @@ namespace krys::web::tests
     timeline->DetachFromDocument();
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ViewTimeline: insets", "[Animation][ViewTimeline]")
+  TEST_CASE("ViewTimeline: insets", "[Animation][ViewTimeline]")
   {
     AnimationPageFixture fixture {SubjectMarkup};
 
@@ -126,8 +124,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ViewTimeline: keyframes in named timeline ranges",
-                   "[Animation][ViewTimeline]")
+  TEST_CASE("ViewTimeline: keyframes in named timeline ranges", "[Animation][ViewTimeline]")
   {
     AnimationPageFixture fixture {SubjectMarkup};
     auto timeline = CreateTimeline(fixture);
@@ -161,7 +158,7 @@ namespace krys::web::tests
       // Over the entry range, the keyframes' range starts after it.
       animation->SetRangeStart(u8"entry");
       animation->SetRangeEnd(u8"entry");
-      CHECK(animation->Range().Start.GetName() == style::SingleAnimationRangeName::Entry);
+      CHECK(animation->Range().Start.GetName() == css::computed::SingleAnimationRangeName::Entry);
       auto [start, end] = timeline->IntervalForAttachmentRange(animation->Range());
       CHECK(Percentage(start) == Catch::Approx(0));
       CHECK(Percentage(end) == Catch::Approx(100.0 / 3));

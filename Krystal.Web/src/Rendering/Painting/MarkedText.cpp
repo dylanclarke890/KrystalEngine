@@ -27,7 +27,8 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Highlights/HighlightRegistry.hpp"
+#include "Krystal.Web/Css/HighlightApi/HighlightRegistry.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementRequest.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Ranges/SimpleRange.hpp"
 #include "Krystal.Web/Dom/Ranges/StaticRange.hpp"
@@ -36,7 +37,6 @@
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/Selection/RenderHighlight.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/PseudoElementRequest.hpp"
 #include <algorithm>
 #include <limits>
 

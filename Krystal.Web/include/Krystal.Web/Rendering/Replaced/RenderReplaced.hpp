@@ -107,13 +107,13 @@ namespace krys::web
     }
 
     KRYS_NODISCARD LayoutUnit
-      ComputeReplacedLogicalHeightUsing(const style::PreferredSize &logicalHeight) const noexcept;
+      ComputeReplacedLogicalHeightUsing(const css::computed::PreferredSize &logicalHeight) const noexcept;
 
     KRYS_NODISCARD LayoutUnit
-      ComputeReplacedLogicalHeightUsing(const style::MinimumSize &logicalHeight) const noexcept;
+      ComputeReplacedLogicalHeightUsing(const css::computed::MinimumSize &logicalHeight) const noexcept;
 
     KRYS_NODISCARD LayoutUnit
-      ComputeReplacedLogicalHeightUsing(const style::MaximumSize &logicalHeight) const noexcept;
+      ComputeReplacedLogicalHeightUsing(const css::computed::MaximumSize &logicalHeight) const noexcept;
 
     KRYS_NODISCARD virtual LayoutUnit ComputeReplacedLogicalWidth(
       ShouldComputePreferred shouldComputePreferred = ShouldComputePreferred::ComputeActual) const noexcept;

@@ -63,7 +63,7 @@ def generate(args: argparse.Namespace):
         for set in parsing_context.parsed_properties_and_descriptors.all_sets:
             print(f"{len(set.all)} {set.name} {set.noun} active for code generation")
         print(
-            f"{len(parsing_context.parsed_properties_and_descriptors.all_unique)} uniquely named properties and descriptors active for code generation"
+            f"{len(parsing_context.parsed_properties_and_descriptors.style_properties.all)} properties active for code generation"
         )
 
     if args.dump_unused_grammars:
@@ -89,6 +89,7 @@ def generate(args: argparse.Namespace):
             GenerateInitialValues,
             GeneratePropertyId,
             GeneratePropertyParsing,
+            GenerateDescriptors,
             GeneratePropertyShorthandFunctions,
             GenerateStyleBuilderGenerated,
             GenerateStyleChangedAnimatablePropertiesGenerated,
@@ -494,7 +495,6 @@ class StylePropertyCodeGenProperties:
         Schema.Entry("skip-render-style-setter", allowed_types=[bool], default_value=False),
         Schema.Entry("skip-style-builder", allowed_types=[bool], default_value=False),
         Schema.Entry("skip-style-extractor", allowed_types=[bool], default_value=False),
-        Schema.Entry("accepts-quirky-angle", allowed_types=[bool], default_value=False),
         Schema.Entry("accepts-quirky-color", allowed_types=[bool], default_value=False),
         Schema.Entry("accepts-quirky-length", allowed_types=[bool], default_value=False),
         Schema.Entry("coordinated-value-list-property-getter", allowed_types=[str]),
@@ -582,11 +582,6 @@ class StylePropertyCodeGenProperties:
         Schema.Entry("render-style-storage-path", allowed_types=[list]),
         Schema.Entry("render-style-type", allowed_types=[str]),
         Schema.Entry("style-builder-custom", allowed_types=[str]),
-        Schema.Entry(
-            "style-builder-needs-system-font-shorthand-check",
-            allowed_types=[bool],
-            default_value=False,
-        ),
         Schema.Entry("style-extractor-custom", allowed_types=[bool], default_value=False),
     )
 
@@ -633,7 +628,6 @@ class StylePropertyCodeGenProperties:
     skip_style_builder: bool
     skip_style_extractor: bool
 
-    accepts_quirky_angle: bool
     accepts_quirky_color: bool
     accepts_quirky_length: bool
 
@@ -689,7 +683,6 @@ class StylePropertyCodeGenProperties:
     render_style_type: str | None
 
     style_builder_custom: str | None
-    style_builder_needs_system_font_shorthand_check: bool
     style_extractor_custom: bool
 
     def __init__(self, property_name: PropertyName, **dictionary):
@@ -1238,13 +1231,13 @@ class StyleProperty:
     @property
     def type_name_for_coordinated_value_list(self):
         if "animation-" in self.name:
-            return "Animations"
+            return "css::computed::Animations"
         if "transition-" in self.name:
-            return "Transitions"
+            return "css::computed::Transitions"
         if "background-" in self.name:
-            return "BackgroundLayers"
+            return "css::computed::BackgroundLayers"
         if "mask-" in self.name:
-            return "MaskLayers"
+            return "css::computed::MaskLayers"
         raise Exception(f"Unrecognized coordinated list value property name: '{self.name}")
 
     # Computes the return type of the getter.
@@ -1568,7 +1561,6 @@ class DescriptorCodeGenProperties:
         Schema.Entry("parser-exported", allowed_types=[bool]),
         Schema.Entry("skip-codegen", allowed_types=[bool], default_value=False),
         Schema.Entry("skip-parser", allowed_types=[bool], default_value=False),
-        Schema.Entry("accepts-quirky-angle", allowed_types=[bool], default_value=False),
         Schema.Entry("accepts-quirky-color", allowed_types=[bool], default_value=False),
         Schema.Entry("accepts-quirky-length", allowed_types=[bool], default_value=False),
     )
@@ -1591,7 +1583,6 @@ class DescriptorCodeGenProperties:
     skip_codegen: bool
     skip_parser: bool
 
-    accepts_quirky_angle: bool
     accepts_quirky_color: bool
     accepts_quirky_length: bool
 
@@ -1774,25 +1765,18 @@ class Descriptor:
     def perform_fixups(self, all_descriptors: DescriptorSet):
         self._perform_fixups_for_longhands(all_descriptors)
 
+    # The name of its member in the struct of its at-rule's descriptors.
     @property
-    def id_without_prefix(self):
+    def member_name(self):
         return self.descriptor_name.id_without_prefix
-
-    # Used for parsing and consume methods. It is prefixed with the rule type for descriptors, and left un-prefixed for style properties.
-    # Examples:
-    #       style property 'column-width' would generate a consume method called `ConsumeColumnWidth`
-    #       @font-face descriptor 'font-display' would generate a consume method called `ConsumeFontFaceFontDisplay`
-    @property
-    def name_for_parsing_methods(self):
-        return Name.convert_name_to_id(self.descriptor_set_name[1:]) + self.descriptor_name.id_without_prefix
 
     @property
     def id_without_scope(self):
-        return self.descriptor_name.id_without_scope
+        return Name.convert_name_to_id(self.descriptor_set_name[1:]) + self.descriptor_name.id_without_prefix
 
     @property
     def id(self):
-        return self.descriptor_name.id
+        return f"DescriptorId::{self.id_without_scope}"
 
     @property
     def name(self):
@@ -1838,8 +1822,13 @@ class DescriptorSet:
             descriptor.perform_fixups(self)
 
     @property
-    def id(self):
-        return f"{Name.convert_name_to_id(self.name[1:])}Descriptor"
+    def rule_type(self):
+        return Name.convert_name_to_id(self.name[1:])
+
+    # The struct of the at-rule's descriptors.
+    @property
+    def struct_name(self):
+        return f"{self.rule_type}Descriptors"
 
     @property
     def noun(self):
@@ -1930,18 +1919,12 @@ class PropertiesAndDescriptors:
     style_properties: StyleProperties
     descriptors: Descriptors
 
-    _all_grouped_by_name: list[list[StyleProperty | Descriptor]] | None
-    _all_by_name: dict[str, list[StyleProperty | Descriptor]] | None
-    _all_unique: list[StyleProperty | Descriptor] | None
     _settings_flags: list[str] | None
     _render_style_storage_model: RenderStyleStorageTreeNode | None
 
     def __init__(self, style_properties: StyleProperties, descriptors: Descriptors):
         self.style_properties = style_properties
         self.descriptors = descriptors
-        self._all_grouped_by_name = None
-        self._all_by_name = None
-        self._all_unique = None
         self._settings_flags = None
         self._render_style_storage_model = None
 
@@ -1961,36 +1944,6 @@ class PropertiesAndDescriptors:
         return PropertiesAndDescriptors(
             StyleProperties.from_json(parsing_context, "properties", properties_json_value),
             Descriptors.from_json(parsing_context, "descriptors", descriptors_json_value),
-        )
-
-    def _compute_all_grouped_by_name(self):
-        return [self.all_by_name[property.name] for property in self.all_unique]
-
-    def _compute_all_by_name(self):
-        result = {}
-        for property in self.all_properties_and_descriptors:
-            result.setdefault(property.name, []).append(property)
-        return result
-
-    def _compute_all_unique(self):
-        # NOTE: This is computes the ordered set of properties and descriptors that correspond to the PropertyId
-        # enumeration and related lookup tables and functions.
-
-        result: list[StyleProperty | Descriptor] = list(self.style_properties.all)
-        name_set = set(self.style_properties.all_by_name.keys())
-
-        for descriptor in self.descriptors.all:
-            if descriptor.name in name_set:
-                continue
-            result.append(descriptor)
-            name_set.add(descriptor.name)
-
-        # FIXME: It doesn't make a lot of sense to sort the descriptors like this, but this maintains
-        # the current behavior and has no negative side effect. In the future, we should either separate
-        # the descriptors out of PropertyId or the descriptor-only ones together in some fashion.
-        return sorted(
-            result,
-            key=functools.cmp_to_key(StyleProperties._sort_by_descending_priority_and_name),
         )
 
     def _compute_render_style_storage_model(self):
@@ -2040,61 +1993,7 @@ class PropertiesAndDescriptors:
     def all_sets(self):
         return [self.style_properties] + self.descriptors.descriptor_sets
 
-    # Returns the set of properties and descriptors that have unique names, preferring style properties when
-    # there is a conflict. This set corresponds one-to-one in membership and order with PropertyId.
-    @property
-    def all_unique(self):
-        if not self._all_unique:
-            self._all_unique = self._compute_all_unique()
-        return self._all_unique
-
-    # Returns a parallel list to `all_unique`, but rather than containing the canonical property, each entry
-    # in this list is a list of all properties or descriptors with the unique name.
-    @property
-    def all_grouped_by_name(self):
-        if not self._all_grouped_by_name:
-            self._all_grouped_by_name = self._compute_all_grouped_by_name()
-        return self._all_grouped_by_name
-
-    # Returns a map of names to lists of the properties or descriptors with that name.
-    @property
-    def all_by_name(self):
-        if not self._all_by_name:
-            self._all_by_name = self._compute_all_by_name()
-        return self._all_by_name
-
-    # Returns a generator for the set of properties and descriptors that are conditionally included depending on settings. If two properties
-    # or descriptors have the same name, we only return the canonical one and only if all the variants have settings flags.
-    #
-    # For example, there are two "speak-as" entries. One is a style property and the other is @counter-style descriptor. Only the one of the
-    # two, the @counter-style descriptor, has settings_flags set, so we don't return anything for that name.
-    @property
-    def all_unique_with_settings_flag(self):
-        return (
-            property_set[0]
-            for property_set in self.all_grouped_by_name
-            if all(property.codegen_properties.settings_flag for property in property_set)
-        )
-
-    # Returns a generator for the subset of `self.all_unique` that are marked internal-only.
-    @property
-    def all_unique_internal_only(self):
-        return (property for property in self.all_unique if property.codegen_properties.internal_only)
-
-    # Returns a generator for the subset of `self.all_unique` that are NOT marked internal.
-    @property
-    def all_unique_non_internal_only(self):
-        return (property for property in self.all_unique if not property.codegen_properties.internal_only)
-
-    @property
-    def all_descriptor_only(self):
-        return (
-            descriptor
-            for descriptor in self.descriptors.all
-            if descriptor.name not in self.style_properties.all_by_name
-        )
-
-    # Returns the set of settings-flags used by any property or descriptor. Uniqued and sorted lexically.
+    # Returns the set of settings-flags used by any property. Uniqued and sorted lexically.
     @property
     def settings_flags(self):
         if not self._settings_flags:
@@ -2103,7 +2002,7 @@ class PropertiesAndDescriptors:
                     set(
                         [
                             property.codegen_properties.settings_flag
-                            for property in self.all_properties_and_descriptors
+                            for property in self.style_properties.all
                             if property.codegen_properties.settings_flag
                         ]
                     )
@@ -2707,7 +2606,6 @@ class ReferenceTerm:
         parameters: list,
         *,
         annotation=None,
-        override_function=None,
     ):
         # Store the first (and perhaps only) part as the reference's name (e.g. for <length-percentage [0,inf] unitless-allowed> store 'length-percentage').
         self.name = Name(name)
@@ -2725,7 +2623,6 @@ class ReferenceTerm:
         self.builtin = ReferenceTerm.builtins.validate_and_construct_if_builtin(self.name, self.parameters)
 
         # Store an explicit override function to call if provided.
-        self.override_function = override_function
 
         # Additional annotations defined on the reference.
         self.annotation = annotation
@@ -3043,9 +2940,7 @@ class MatchOneOrMoreAnyOrderTerm:
         self.kind = kind
         self.annotation = annotation
 
-        self.type = "ValueList"
         self.preserve_order = False
-        self.single_value_optimization = True
         self.settings_flag = None
         self._process_annotation(annotation)
 
@@ -3069,12 +2964,8 @@ class MatchOneOrMoreAnyOrderTerm:
         if not annotation:
             return
         for directive in annotation.directives:
-            if directive.name == "type":
-                self.type = directive.value[0]
-            elif directive.name == "preserve-order":
+            if directive.name == "preserve-order":
                 self.preserve_order = True
-            elif directive.name == "no-single-item-opt":
-                self.single_value_optimization = False
             elif directive.name == "settings-flag":
                 self.settings_flag = directive.value[0]
             else:
@@ -3128,8 +3019,6 @@ class MatchAllOrderedTerm:
         self.kind = kind
         self.annotation = annotation
 
-        self.type = "ValueList"
-        self.single_value_optimization = True
         self.settings_flag = None
         self._process_annotation(annotation)
 
@@ -3153,11 +3042,7 @@ class MatchAllOrderedTerm:
         if not annotation:
             return
         for directive in annotation.directives:
-            if directive.name == "type":
-                self.type = directive.value[0]
-            elif directive.name == "no-single-item-opt":
-                self.single_value_optimization = False
-            elif directive.name == "settings-flag":
+            if directive.name == "settings-flag":
                 self.settings_flag = directive.value[0]
             else:
                 raise Exception(f"Unknown grouping annotation directive '{directive}'.")
@@ -3210,9 +3095,7 @@ class MatchAllAnyOrderTerm:
         self.kind = kind
         self.annotation = annotation
 
-        self.type = "ValueList"
         self.preserve_order = False
-        self.single_value_optimization = True
         self.settings_flag = None
         self._process_annotation(annotation)
 
@@ -3236,12 +3119,8 @@ class MatchAllAnyOrderTerm:
         if not annotation:
             return
         for directive in annotation.directives:
-            if directive.name == "type":
-                self.type = directive.value[0]
-            elif directive.name == "preserve-order":
+            if directive.name == "preserve-order":
                 self.preserve_order = True
-            elif directive.name == "no-single-item-opt":
-                self.single_value_optimization = False
             elif directive.name == "settings-flag":
                 self.settings_flag = directive.value[0]
             else:
@@ -3348,8 +3227,6 @@ class UnboundedRepetitionTerm:
         self.min = min
         self.annotation = annotation
 
-        self.type = "ValueList"
-        self.single_value_optimization = True
         self.settings_flag = None
         self._process_annotation(annotation)
 
@@ -3385,11 +3262,7 @@ class UnboundedRepetitionTerm:
         if not annotation:
             return
         for directive in annotation.directives:
-            if directive.name == "type":
-                self.type = directive.value[0]
-            elif directive.name == "no-single-item-opt":
-                self.single_value_optimization = False
-            elif directive.name == "settings-flag":
+            if directive.name == "settings-flag":
                 self.settings_flag = directive.value[0]
             else:
                 raise Exception(f"Unknown multiplier annotation directive '{directive}'.")
@@ -3433,8 +3306,6 @@ class BoundedRepetitionTerm:
         self.max = max
         self.annotation = annotation
 
-        self.type = "ValueList"
-        self.single_value_optimization = True
         self.default = None
         self.settings_flag = None
         self._process_annotation(annotation)
@@ -3467,11 +3338,7 @@ class BoundedRepetitionTerm:
         if not annotation:
             return
         for directive in annotation.directives:
-            if directive.name == "type":
-                self.type = directive.value[0]
-            elif directive.name == "no-single-item-opt":
-                self.single_value_optimization = False
-            elif directive.name == "default":
+            if directive.name == "default":
                 self.default = directive.value[0]
             elif directive.name == "settings-flag":
                 self.settings_flag = directive.value[0]
@@ -3564,1430 +3431,7 @@ class FunctionTerm:
 
 # endregion
 
-# region TermGenerators
-
-
-# The `TermGenerator` classes generate parser functions by providing
-# generation of parsing text for a term or set of terms.
-class TermGenerator(object):
-    @staticmethod
-    def make(term, keyword_fast_path_generator=None):
-        if isinstance(term, MatchOneTerm):
-            return TermGeneratorMatchOneTerm(term, keyword_fast_path_generator)
-        elif isinstance(term, MatchOneOrMoreAnyOrderTerm):
-            return TermGeneratorMatchOneOrMoreAnyOrderTerm(term)
-        elif isinstance(term, MatchAllOrderedTerm):
-            return TermGeneratorMatchAllOrderedTerm(term)
-        elif isinstance(term, MatchAllAnyOrderTerm):
-            return TermGeneratorMatchAllAnyOrderTerm(term)
-        elif isinstance(term, OptionalTerm):
-            return TermGeneratorOptionalTerm(term)
-        elif isinstance(term, UnboundedRepetitionTerm):
-            return TermGeneratorUnboundedRepetitionTerm(term)
-        elif isinstance(term, BoundedRepetitionTerm):
-            return TermGeneratorBoundedRepetitionTerm(term)
-        elif isinstance(term, ReferenceTerm):
-            return TermGeneratorReferenceTerm(term)
-        elif isinstance(term, FunctionTerm):
-            return TermGeneratorFunctionTerm(term)
-        elif isinstance(term, LiteralTerm):
-            return TermGeneratorLiteralTerm(term)
-        elif isinstance(term, KeywordTerm):
-            return TermGeneratorNonFastPathKeywordTerm([term])
-        else:
-            raise Exception(f"Unknown term type - {type(term)} - {term}")
-
-
-# Generation support for a single `OptionalTerm`.
-class TermGeneratorOptionalTerm(TermGenerator):
-    def __init__(self, optional_term):
-        self.term = optional_term
-        self.subterm_generator = TermGenerator.make(optional_term.subterm, None)
-        self.requires_state = self.subterm_generator.requires_state
-
-    def __str__(self):
-        return str(self.term)
-
-    def __repr__(self):
-        return self.__str__()
-
-    @property
-    def produces_group(self):
-        return self.subterm_generator.produces_group
-
-    def generate_conditional(self, *, to: Writer, range_string, state_string):
-        self.subterm_generator.generate_conditional(to=to, range_string=range_string, state_string=state_string)
-
-    def generate_unconditional(self, *, to: Writer, range_string, state_string):
-        self.subterm_generator.generate_unconditional(to=to, range_string=range_string, state_string=state_string)
-
-
-# Generation support for a single `FunctionTerm`.
-class TermGeneratorFunctionTerm(TermGenerator):
-    def __init__(self, term):
-        self.term = term
-        self.parameter_group_generator = TermGenerator.make(term.parameter_group_term)
-        self.requires_state = self.parameter_group_generator.requires_state
-
-    def __str__(self):
-        return str(self.term)
-
-    def __repr__(self):
-        return self.__str__()
-
-    @property
-    def produces_group(self):
-        return False
-
-    def generate_conditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda(to=to)
-        to.newline()
-        with to.block(
-            prologue=f"if (auto result = {self._generate_call_string(range_string=range_string, state_string=state_string)})"
-        ):
-            to.write(f"return result;")
-
-    def generate_unconditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda(to=to)
-        to.newline()
-        to.write(f"return {self._generate_call_string(range_string=range_string, state_string=state_string)};")
-
-    def _generate_lambda(self, *, to: Writer):
-        lambda_declaration_parameters = ["TokenRange &tokens"]
-        if self.parameter_group_generator.requires_state:
-            lambda_declaration_parameters += ["PropertyParserState &state"]
-
-        with to.lambda_block(
-            signature=f"auto Consume{self.term.name.id_without_prefix}Function = []({', '.join(lambda_declaration_parameters)}) -> RefPtr<Value>"
-        ):
-            if self.term.settings_flag:
-                with to.block(prologue=f"if (!state.Context.{self.term.settings_flag})"):
-                    to.write("return {};")
-                to.newline()
-
-            inner_lambda_declaration_parameters = ["TokenRange &args"]
-            inner_lambda_declaration_calling_parameters = ["args"]
-            if self.parameter_group_generator.requires_state:
-                inner_lambda_declaration_parameters += ["PropertyParserState &state"]
-                inner_lambda_declaration_calling_parameters += ["state"]
-
-            with to.lambda_block(
-                signature=f"auto ConsumeParameters = []({', '.join(inner_lambda_declaration_parameters)}) -> Maybe<ValueListBuilder>"
-            ):
-                if self.parameter_group_generator.produces_group:
-                    self.parameter_group_generator.generate_unconditional_into_builder(  # type: ignore
-                        to=to, range_string="args", state_string="state"
-                    )
-                else:
-                    with to.lambda_block(
-                        signature=f"auto ConsumeParameter = []({', '.join(inner_lambda_declaration_parameters)}) -> RefPtr<Value>"
-                    ):
-                        self.parameter_group_generator.generate_unconditional(
-                            to=to, range_string="args", state_string="state"
-                        )
-                    to.newline()
-
-                    to.write(
-                        f"auto parameter = ConsumeParameter({', '.join(inner_lambda_declaration_calling_parameters)});"
-                    )
-                    with to.block(prologue="if (!parameter)"):
-                        if isinstance(self.parameter_group_generator, TermGeneratorOptionalTerm):
-                            to.write("return ValueListBuilder {};")
-                        else:
-                            to.write("return {};")
-                    to.newline()
-
-                    to.write("return ValueListBuilder {krys::move(parameter)};")
-            to.newline()
-
-            with to.block(prologue=f"if (tokens.Peek().FunctionId() != {self.term.name.id})"):
-                to.write("return {};")
-            to.newline()
-
-            to.write(f"TokenRange tokensCopy = tokens;")
-            to.write(f"TokenRange args = ConsumeFunction(tokensCopy);")
-            to.newline()
-
-            to.write(f"auto result = ConsumeParameters({', '.join(inner_lambda_declaration_calling_parameters)});")
-            with to.block(prologue=f"if (!result.has_value())"):
-                to.write("return {};")
-            to.newline()
-
-            with to.block(prologue=f"if (!args.IsAtEnd())"):
-                to.write("return {};")
-            to.newline()
-
-            to.write(f"tokens = tokensCopy;")
-            to.write(f"return FunctionValue::Create({self.term.name.id}, krys::move(result.value()));")
-
-    def _generate_call_string(self, *, range_string, state_string):
-        parameters = [range_string]
-        if self.parameter_group_generator.requires_state:
-            parameters += [state_string]
-        return f"Consume{self.term.name.id_without_prefix}Function({', '.join(parameters)})"
-
-
-# Generation support for a single `LiteralTerm`.
-class TermGeneratorLiteralTerm(TermGenerator):
-    def __init__(self, term):
-        self.term = term
-        self.requires_state = self.term.requires_state
-
-    def __str__(self):
-        return str(self.term)
-
-    def __repr__(self):
-        return self.__str__()
-
-    @property
-    def produces_group(self):
-        return False
-
-    def generate_conditional(self, *, to: Writer, range_string, state_string):
-        # FIXME: Implement generation.
-        pass
-
-    def generate_unconditional(self, *, to: Writer, range_string, state_string):
-        # FIXME: Implement generation.
-        pass
-
-
-# Generation support for a single `UnboundedRepetitionTerm`.
-class TermGeneratorUnboundedRepetitionTerm(TermGenerator):
-    def __init__(self, term):
-        self.term = term
-        self.repeated_term_generator = TermGenerator.make(term.repeated_term, None)
-        self.requires_state = self.repeated_term_generator.requires_state
-
-    def __str__(self):
-        return str(self.term)
-
-    def __repr__(self):
-        return self.__str__()
-
-    @property
-    def produces_group(self):
-        return True
-
-    def generate_conditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda(to=to)
-        to.newline()
-        with to.block(
-            prologue=f"if (auto result = {self._generate_call_string(range_string=range_string, state_string=state_string)})"
-        ):
-            to.write(f"return result;")
-
-    def generate_unconditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda(to=to)
-        to.newline()
-        to.write(f"return {self._generate_call_string(range_string=range_string, state_string=state_string)};")
-
-    def generate_unconditional_into_builder(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda_into_builder(to=to)
-        to.newline()
-        to.write(f"return {self._generate_call_string(range_string=range_string, state_string=state_string)};")
-
-    def _generate_consume_repeated_term_lambda(self, *, to: Writer):
-        lambda_declaration_parameters = ["TokenRange &tokens"]
-        if self.repeated_term_generator.requires_state:
-            lambda_declaration_parameters += ["PropertyParserState &state"]
-
-        with to.lambda_block(
-            signature=f"auto ConsumeRepeatedTerm = []({', '.join(lambda_declaration_parameters)}) -> RefPtr<Value>"
-        ):
-            self.repeated_term_generator.generate_unconditional(to=to, range_string="tokens", state_string="state")
-
-    def _generate_lambda(self, *, to: Writer):
-        lambda_declaration_parameters = ["TokenRange &tokens"]
-        if self.repeated_term_generator.requires_state:
-            lambda_declaration_parameters += ["PropertyParserState &state"]
-
-        with to.lambda_block(
-            signature=f"auto ConsumeUnboundedRepetition = []({', '.join(lambda_declaration_parameters)}) -> RefPtr<Value>"
-        ):
-            if self.term.settings_flag:
-                with to.block(prologue=f"if (!state.Context.{self.term.settings_flag})"):
-                    to.write("return {};")
-                to.newline()
-
-            self._generate_consume_repeated_term_lambda(to=to)
-            to.newline()
-
-            parameters = ["tokens", "ConsumeRepeatedTerm"]
-            if self.repeated_term_generator.requires_state:
-                parameters += ["state"]
-
-            if self.term.min <= 1 and self.term.single_value_optimization:
-                optimization = "SingleValue"
-            else:
-                optimization = "None"
-
-            to.write(
-                f"return ConsumeListSeparatedBy<'{self.term.separator}', ListBounds::MinimumOf({self.term.min}), ListOptimization::{optimization}, {self.term.type}>({', '.join(parameters)});"
-            )
-
-    def _generate_lambda_into_builder(self, *, to: Writer):
-        lambda_declaration_parameters = ["TokenRange &tokens"]
-        if self.repeated_term_generator.requires_state:
-            lambda_declaration_parameters += ["PropertyParserState &state"]
-
-        with to.lambda_block(
-            signature=f"auto ConsumeUnboundedRepetition = []({', '.join(lambda_declaration_parameters)}) -> Maybe<ValueListBuilder>"
-        ):
-            self._generate_consume_repeated_term_lambda(to=to)
-            to.newline()
-
-            parameters = ["tokens", "ConsumeRepeatedTerm"]
-            if self.repeated_term_generator.requires_state:
-                parameters += ["state"]
-
-            to.write(
-                f"return ConsumeListSeparatedByIntoBuilder<'{self.term.separator}', ListBounds::MinimumOf({self.term.min})>({', '.join(parameters)});"
-            )
-
-    def _generate_call_string(self, *, range_string, state_string):
-        parameters = [range_string]
-        if self.repeated_term_generator.requires_state:
-            parameters += [state_string]
-        return f"ConsumeUnboundedRepetition({', '.join(parameters)})"
-
-
-# Generation support for a single `BoundedRepetitionTerm`.
-class TermGeneratorBoundedRepetitionTerm(TermGenerator):
-    def __init__(self, term):
-        self.term = term
-        self.repeated_term_generator = TermGenerator.make(term.repeated_term, None)
-        self.requires_state = self.repeated_term_generator.requires_state
-
-    def __str__(self):
-        return str(self.term)
-
-    def __repr__(self):
-        return self.__str__()
-
-    @property
-    def produces_group(self):
-        return True
-
-    def generate_conditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda(to=to)
-        to.newline()
-        with to.block(
-            prologue=f"if (auto result = {self._generate_call_string(range_string=range_string, state_string=state_string)})"
-        ):
-            to.write(f"return result;")
-
-    def generate_unconditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda(to=to)
-        to.newline()
-        to.write(f"return {self._generate_call_string(range_string=range_string, state_string=state_string)};")
-
-    def generate_unconditional_into_builder(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda_into_builder(to=to)
-        to.newline()
-        to.write(f"return {self._generate_call_string(range_string=range_string, state_string=state_string)};")
-
-    def _generate_consume_repeated_term_lambda(self, *, to: Writer):
-        lambda_declaration_parameters = ["TokenRange &tokens"]
-        if self.repeated_term_generator.requires_state:
-            lambda_declaration_parameters += ["PropertyParserState &state"]
-
-        with to.lambda_block(
-            signature=f"auto ConsumeRepeatedTerm = []({', '.join(lambda_declaration_parameters)}) -> RefPtr<Value>"
-        ):
-            self.repeated_term_generator.generate_unconditional(to=to, range_string="tokens", state_string="state")
-
-    def _generate_lambda(self, *, to: Writer):
-        lambda_declaration_parameters = ["TokenRange &tokens"]
-        if self.repeated_term_generator.requires_state:
-            lambda_declaration_parameters += ["PropertyParserState &state"]
-
-        with to.lambda_block(
-            signature=f"auto ConsumeBoundedRepetition = []({', '.join(lambda_declaration_parameters)}) -> RefPtr<Value>"
-        ):
-            if self.term.settings_flag:
-                with to.block(prologue=f"if (!state.Context.{self.term.settings_flag})"):
-                    to.write("return {};")
-                to.newline()
-
-            self._generate_consume_repeated_term_lambda(to=to)
-            to.newline()
-
-            if self.term.type != "ValueList":
-                inner_lambda_declaration_calling_parameters = ["tokensCopy"]
-                if self.repeated_term_generator.requires_state:
-                    inner_lambda_declaration_calling_parameters += ["state"]
-
-                to.write(f"TokenRange tokensCopy = tokens;")
-
-                terms_to_return = []
-
-                for i in range(0, self.term.min):
-                    terms_to_return.append(f"krys::move(term{i})")
-                    to.write(
-                        f"auto term{i} = ConsumeRepeatedTerm({', '.join(inner_lambda_declaration_calling_parameters)});"
-                    )
-                    with to.block(prologue=f"if (!term{i})"):
-                        to.write("return {};")
-                    to.newline()
-                to.newline()
-
-                for i in range(self.term.min, self.term.max):
-                    terms_to_return.append(f"krys::move(term{i})")
-                    to.write(
-                        f"auto term{i} = ConsumeRepeatedTerm({', '.join(inner_lambda_declaration_calling_parameters)});"
-                    )
-                    with to.block(prologue=f"if (!term{i})"):
-                        if self.term.default:
-                            if self.term.default == "previous":
-                                to.write(f"term{i} = term{i - 1};")
-                            else:
-                                raise Exception(f"Unknown default value pragma {self.term.default}")
-
-                            to.write(f"tokens = tokensCopy;")
-                            to.write(f"return {self.term.type}::Create({', '.join(terms_to_return)});")
-                        else:
-                            to.write(f"tokens = tokensCopy;")
-                            if i - 1 == 0 and self.term.single_value_optimization:
-                                to.write(f"return krys::move(term{i - 1}); // single item optimization")
-                            else:
-                                to.write(f"return {self.term.type}::Create({', '.join(terms_to_return[:-1])});")
-                    to.newline()
-
-                to.newline()
-                to.write(f"tokens = tokensCopy;")
-                to.write(f"return {self.term.type}::Create({', '.join(terms_to_return)});")
-            else:
-                consumeListParameters = ["tokens", "ConsumeRepeatedTerm"]
-                if self.repeated_term_generator.requires_state:
-                    consumeListParameters += ["state"]
-
-                if self.term.min <= 1 and self.term.single_value_optimization:
-                    optimization = "SingleValue"
-                else:
-                    optimization = "None"
-
-                to.write(
-                    f"return ConsumeListSeparatedBy<'{self.term.separator}', ListBounds {{ {self.term.min}, {self.term.max} }}, ListOptimization::{optimization}>({', '.join(consumeListParameters)});"
-                )
-
-    def _generate_lambda_into_builder(self, *, to: Writer):
-        lambda_declaration_parameters = ["TokenRange &tokens"]
-        if self.repeated_term_generator.requires_state:
-            lambda_declaration_parameters += ["PropertyParserState &state"]
-
-        with to.lambda_block(
-            signature=f"auto ConsumeBoundedRepetition = []({', '.join(lambda_declaration_parameters)}) -> Maybe<ValueListBuilder>"
-        ):
-            self._generate_consume_repeated_term_lambda(to=to)
-            to.newline()
-
-            consumeListParameters = ["tokens", "ConsumeRepeatedTerm"]
-            if self.repeated_term_generator.requires_state:
-                consumeListParameters += ["state"]
-
-            to.write(
-                f"return ConsumeListSeparatedByIntoBuilder<'{self.term.separator}', ListBounds {{ {self.term.min}, {self.term.max} }}>({', '.join(consumeListParameters)});"
-            )
-
-    def _generate_call_string(self, *, range_string, state_string):
-        parameters = [range_string]
-        if self.repeated_term_generator.requires_state:
-            parameters += [state_string]
-        return f"ConsumeBoundedRepetition({', '.join(parameters)})"
-
-
-# Generation support for a single `MatchOneTerm`.
-class TermGeneratorMatchOneTerm(TermGenerator):
-    def __init__(self, term, keyword_fast_path_generator=None):
-        self.term = term
-        self.keyword_fast_path_generator = keyword_fast_path_generator
-        self.term_generators = TermGeneratorMatchOneTerm._build_term_generators(term, keyword_fast_path_generator)
-        self.requires_state = term.settings_flag is not None or any(
-            term_generator.requires_state for term_generator in self.term_generators
-        )
-
-    def __str__(self):
-        return str(self.term)
-
-    def __repr__(self):
-        return self.__str__()
-
-    @property
-    def produces_group(self):
-        return False
-
-    @staticmethod
-    def _build_term_generators(term, keyword_fast_path_generator):
-        # Partition the sub-terms by type:
-        fast_path_keyword_terms = []
-        non_fast_path_keyword_terms = []
-        reference_terms = []
-        function_terms = []
-        repetition_terms = []
-        unbounded_repetition_terms = []
-        bounded_repetition_terms = []
-        match_one_or_more_any_order_terms = []
-        match_all_ordered_terms = []
-        match_all_any_order_terms = []
-
-        for sub_term in term.subterms:
-            if isinstance(sub_term, KeywordTerm):
-                if keyword_fast_path_generator and sub_term.is_eligible_for_fast_path:
-                    fast_path_keyword_terms.append(sub_term)
-                else:
-                    non_fast_path_keyword_terms.append(sub_term)
-            elif isinstance(sub_term, ReferenceTerm):
-                reference_terms.append(sub_term)
-            elif isinstance(sub_term, FunctionTerm):
-                function_terms.append(sub_term)
-            elif isinstance(sub_term, UnboundedRepetitionTerm):
-                unbounded_repetition_terms.append(sub_term)
-            elif isinstance(sub_term, BoundedRepetitionTerm):
-                bounded_repetition_terms.append(sub_term)
-            elif isinstance(sub_term, BoundedRepetitionTerm):
-                repetition_terms.append(sub_term)
-            elif isinstance(sub_term, MatchOneOrMoreAnyOrderTerm):
-                match_one_or_more_any_order_terms.append(sub_term)
-            elif isinstance(sub_term, MatchAllOrderedTerm):
-                match_all_ordered_terms.append(sub_term)
-            elif isinstance(sub_term, MatchAllAnyOrderTerm):
-                match_all_any_order_terms.append(sub_term)
-            else:
-                raise Exception(f"Unsupported term '{sub_term}' used inside MatchOneTerm '{term}'")
-
-        # Build a list of generators for the terms, starting with all (if any) the keywords at once.
-        term_generators = []
-
-        if fast_path_keyword_terms:
-            term_generators += [TermGeneratorFastPathKeywordTerms(keyword_fast_path_generator)]
-        if non_fast_path_keyword_terms:
-            term_generators += [TermGeneratorNonFastPathKeywordTerm(non_fast_path_keyword_terms)]
-        if reference_terms:
-            term_generators += [TermGenerator.make(sub_term) for sub_term in reference_terms]
-        if function_terms:
-            term_generators += [TermGenerator.make(sub_term) for sub_term in function_terms]
-        if unbounded_repetition_terms:
-            term_generators += [TermGenerator.make(sub_term) for sub_term in unbounded_repetition_terms]
-        if bounded_repetition_terms:
-            term_generators += [TermGenerator.make(sub_term) for sub_term in bounded_repetition_terms]
-        if match_one_or_more_any_order_terms:
-            term_generators += [TermGenerator.make(sub_term) for sub_term in match_one_or_more_any_order_terms]
-        if match_all_ordered_terms:
-            term_generators += [TermGenerator.make(sub_term) for sub_term in match_all_ordered_terms]
-        if match_all_any_order_terms:
-            term_generators += [TermGenerator.make(sub_term) for sub_term in match_all_any_order_terms]
-
-        return term_generators
-
-    def generate_conditional(self, *, to: Writer, range_string, state_string):
-        if self.term.settings_flag:
-            with to.block(prologue=f"if (!{state_string}.Context.{self.term.settings_flag})"):
-                to.write("return {};")
-            to.newline()
-
-        for term_generator in self.term_generators:
-            term_generator.generate_conditional(to=to, range_string=range_string, state_string=state_string)
-            to.newline()
-
-    def generate_unconditional(self, *, to: Writer, range_string, state_string):
-        # Pop the last generator off, as that one will be the special, non-if case.
-        *remaining_term_generators, last_term_generator = self.term_generators
-
-        if self.term.settings_flag:
-            with to.block(prologue=f"if (!{state_string}.Context.{self.term.settings_flag})"):
-                to.write("return {};")
-            to.newline()
-
-        # For any remaining generators, call the consume function and return the result if non-null.
-        for term_generator in remaining_term_generators:
-            term_generator.generate_conditional(to=to, range_string=range_string, state_string=state_string)
-            to.newline()
-
-        # And finally call that last generator we popped of back.
-        last_term_generator.generate_unconditional(to=to, range_string=range_string, state_string=state_string)
-
-
-# Generation support for a single `MatchAllOrderedTerm`.
-class TermGeneratorMatchAllOrderedTerm(TermGenerator):
-    def __init__(self, term):
-        self.term = term
-        self.subterm_generators = [TermGenerator.make(subterm) for subterm in term.subterms]
-        self.requires_state = any(subterm_generator.requires_state for subterm_generator in self.subterm_generators)
-        self.number_of_terms = count_iterable(self.subterm_generators)
-        self.number_of_optional_terms = count_iterable(
-            filter(
-                lambda x: isinstance(x, TermGeneratorOptionalTerm),
-                self.subterm_generators,
-            )
-        )
-
-    def __str__(self):
-        return str(self.term)
-
-    def __repr__(self):
-        return self.__str__()
-
-    @property
-    def produces_group(self):
-        return True
-
-    def generate_conditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda(to=to)
-        to.newline()
-        with to.block(
-            prologue=f"if (auto result = {self._generate_call_string(range_string=range_string, state_string=state_string)})"
-        ):
-            to.write(f"return result;")
-
-    def generate_unconditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda(to=to)
-        to.newline()
-        to.write(f"return {self._generate_call_string(range_string=range_string, state_string=state_string)};")
-
-    def generate_unconditional_into_builder(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda_into_builder(to=to)
-        to.newline()
-        to.write(f"return {self._generate_call_string(range_string=range_string, state_string=state_string)};")
-
-    def _generate_consume_subterm_lambdas(self, *, to: Writer):
-        for i, subterm_generator in enumerate(self.subterm_generators):
-            inner_lambda_declaration_parameters = ["TokenRange &tokens"]
-            if subterm_generator.requires_state:
-                inner_lambda_declaration_parameters += ["PropertyParserState &state"]
-
-            with to.lambda_block(
-                signature=f"auto ConsumeTerm{i} = []({', '.join(inner_lambda_declaration_parameters)}) -> RefPtr<Value>"
-            ):
-                subterm_generator.generate_unconditional(to=to, range_string="tokens", state_string="state")
-            to.newline()
-
-    def _generate_lambda(self, *, to: Writer):
-        lambda_declaration_parameters = ["TokenRange &tokens"]
-        if self.requires_state:
-            lambda_declaration_parameters += ["PropertyParserState &state"]
-
-        with to.lambda_block(
-            signature=f"auto ConsumeMatchAllOrdered = []({', '.join(lambda_declaration_parameters)}) -> RefPtr<Value>"
-        ):
-            if self.term.settings_flag:
-                with to.block(prologue=f"if (!state.Context.{self.term.settings_flag})"):
-                    to.write("return {};")
-                to.newline()
-
-            self._generate_consume_subterm_lambdas(to=to)
-            to.newline()
-
-            if self.term.type == "ValueList":
-                return_type_create = "ValueList::CreateSpaceSeparated"
-            else:
-                return_type_create = f"{self.term.type}::Create"
-
-            if self.number_of_optional_terms > 0:
-                to.write(f"ValueListBuilder list;")
-
-                for i, subterm_generator in enumerate(self.subterm_generators):
-                    inner_lambda_call_parameters = ["tokens"]
-                    if subterm_generator.requires_state:
-                        inner_lambda_call_parameters += ["state"]
-
-                    to.write(f"// {str(subterm_generator)}")
-                    to.write(f"auto value{i} = ConsumeTerm{i}({', '.join(inner_lambda_call_parameters)});")
-                    with to.block(prologue=f"if (value{i})"):
-                        to.write(f"list.push_back(krys::move(value{i}));")
-
-                    if not isinstance(subterm_generator, TermGeneratorOptionalTerm):
-                        with to.block(prologue="else"):
-                            to.write("return {};")
-                    to.newline()
-
-                if self.term.type == "ValueList":
-                    if (
-                        self.number_of_terms - self.number_of_optional_terms <= 1
-                        and self.term.single_value_optimization
-                    ):
-                        # Only attempt the single item optimization if there are enough optional terms that it
-                        # can kick in and it hasn't been explicitly disabled via @(no-single-item-opt).
-                        with to.block(prologue="if (list.size() == 1)"):
-                            to.write("return krys::move(list[0]); // single item optimization")
-                        to.newline()
-                    to.write(f"return {return_type_create}(krys::move(list));")
-                else:
-                    min_values = self.number_of_terms - self.number_of_optional_terms
-                    max_values = self.number_of_terms
-
-                    list_value_strings = []
-                    for list_index in range(0, min_values - 1):
-                        list_value_strings.append(f"krys::move(list[{list_index}])")
-
-                    for list_index in range(min_values - 1, max_values - 1):
-                        list_value_strings.append(f"krys::move(list[{list_index}])")
-
-                        with to.block(prologue=f"if (list.size() == {list_index + 1})"):
-                            if list_index == 0 and self.term.single_value_optimization:
-                                to.write(f"return krys::move(list[0]); // single item optimization")
-                            else:
-                                to.write(f"return {return_type_create}({', '.join(list_value_strings)});")
-                        to.newline()
-
-                    list_value_strings.append(f"krys::move(list[{max_values - 1}])")
-                    to.write(f"return {return_type_create}({', '.join(list_value_strings)});")
-            else:
-                return_value_strings = []
-
-                for i, subterm_generator in enumerate(self.subterm_generators):
-                    inner_lambda_call_parameters = ["tokens"]
-                    if subterm_generator.requires_state:
-                        inner_lambda_call_parameters += ["state"]
-
-                    to.write(f"// {str(subterm_generator)}")
-                    to.write(f"auto value{i} = ConsumeTerm{i}({', '.join(inner_lambda_call_parameters)});")
-                    with to.block(prologue=f"if (!value{i})"):
-                        to.write("return {};")
-                    to.newline()
-                    return_value_strings.append(f"krys::move(value{i})")
-
-                to.write(f"return {return_type_create}({', '.join(return_value_strings)});")
-
-    def _generate_lambda_into_builder(self, *, to: Writer):
-        lambda_declaration_parameters = ["TokenRange &tokens"]
-        if self.requires_state:
-            lambda_declaration_parameters += ["PropertyParserState &state"]
-
-        with to.lambda_block(
-            signature=f"auto ConsumeMatchAllOrdered = []({', '.join(lambda_declaration_parameters)}) -> Maybe<ValueListBuilder>"
-        ):
-            self._generate_consume_subterm_lambdas(to=to)
-
-            to.write(f"ValueListBuilder list;")
-
-            for i, subterm_generator in enumerate(self.subterm_generators):
-                inner_lambda_call_parameters = ["tokens"]
-                if subterm_generator.requires_state:
-                    inner_lambda_call_parameters += ["state"]
-
-                to.write(f"// {str(subterm_generator)}")
-                to.write(f"auto value{i} = ConsumeTerm{i}({', '.join(inner_lambda_call_parameters)});")
-                with to.block(prologue=f"if (value{i})"):
-                    to.write(f"list.push_back(krys::move(value{i}));")
-
-                if not isinstance(subterm_generator, TermGeneratorOptionalTerm):
-                    with to.block(prologue="else"):
-                        to.write("return {};")
-                to.newline()
-
-            to.write("return {krys::move(list)};")
-
-    def _generate_call_string(self, *, range_string, state_string):
-        parameters = [range_string]
-        if self.requires_state:
-            parameters += [state_string]
-        return f"ConsumeMatchAllOrdered({', '.join(parameters)})"
-
-
-# Generation support for a single `MatchAllAnyOrderTerm`.
-class TermGeneratorMatchAllAnyOrderTerm(TermGenerator):
-    def __init__(self, term):
-        self.term = term
-        self.subterm_generators = [TermGenerator.make(subterm) for subterm in term.subterms]
-        self.requires_state = any(subterm_generator.requires_state for subterm_generator in self.subterm_generators)
-        self.number_of_terms = count_iterable(self.subterm_generators)
-        self.number_of_optional_terms = count_iterable(
-            filter(
-                lambda x: isinstance(x, TermGeneratorOptionalTerm),
-                self.subterm_generators,
-            )
-        )
-
-    def __str__(self):
-        return str(self.term)
-
-    def __repr__(self):
-        return self.__str__()
-
-    @property
-    def produces_group(self):
-        return True
-
-    def generate_conditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda(to=to)
-        to.newline()
-        with to.block(
-            prologue=f"if (auto result = {self._generate_call_string(range_string=range_string, state_string=state_string)})"
-        ):
-            to.write(f"return result;")
-
-    def generate_unconditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda(to=to)
-        to.newline()
-        to.write(f"return {self._generate_call_string(range_string=range_string, state_string=state_string)};")
-
-    def generate_unconditional_into_builder(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda_into_builder(to=to)
-        to.newline()
-        to.write(f"return {self._generate_call_string(range_string=range_string, state_string=state_string)};")
-
-    def _generate_consume_subterm_lambdas(self, *, to: Writer):
-        try_consume_strings = []
-
-        if self.term.preserve_order:
-            to.write(f"ValueListBuilder list;")
-
-        for i, subterm_generator in enumerate(self.subterm_generators):
-            inner_lambda_declaration_parameters = ["TokenRange &tokens"]
-            if subterm_generator.requires_state:
-                inner_lambda_declaration_parameters += ["PropertyParserState &state"]
-
-            if self.term.preserve_order:
-                to.write(f"bool consumedValue{i} = false; // {str(subterm_generator)}")
-                lambda_capture_list_parameters = [f"&list", f"&consumedValue{i}"]
-            else:
-                to.write(f"RefPtr<Value> value{i}; // {str(subterm_generator)}")
-                lambda_capture_list_parameters = [f"&value{i}"]
-
-            with to.lambda_block(
-                signature=f"auto TryConsumeTerm{i} = [{', '.join(lambda_capture_list_parameters)}]({', '.join(inner_lambda_declaration_parameters)}) -> bool"
-            ):
-                with to.lambda_block(
-                    signature=f"auto ConsumeTerm{i} = []({', '.join(inner_lambda_declaration_parameters)}) -> RefPtr<Value>"
-                ):
-                    subterm_generator.generate_unconditional(to=to, range_string="tokens", state_string="state")
-                to.newline()
-
-                inner_lambda_call_parameters = ["tokens"]
-                if subterm_generator.requires_state:
-                    inner_lambda_call_parameters += ["state"]
-
-                try_consume_strings.append(f"TryConsumeTerm{i}({', '.join(inner_lambda_call_parameters)})")
-
-                if self.term.preserve_order:
-                    with to.block(prologue=f"if (consumedValue{i})"):
-                        to.write(f"return false;")
-                    to.newline()
-
-                    with to.block(
-                        prologue=f"if (auto value = ConsumeTerm{i}({', '.join(inner_lambda_call_parameters)}))"
-                    ):
-                        to.write(f"list.push_back(krys::move(value));")
-                        to.write(f"consumedValue{i} = true;")
-                        to.write(f"return true;")
-                    to.newline()
-                    to.write(f"return false;")
-                else:
-                    with to.block(prologue=f"if (value{i})"):
-                        to.write(f"return false;")
-                    to.newline()
-
-                    to.write(f"value{i} = ConsumeTerm{i}({', '.join(inner_lambda_call_parameters)});")
-                    to.write(f"return !!value{i};")
-            to.newline()
-
-        to.write(f"for (size_t i = 0uz; i < {len(self.subterm_generators)} && !tokens.IsAtEnd(); ++i)")
-        with to.block():
-            with to.block(prologue=f"if ({' || '.join(try_consume_strings)})"):
-                to.write(f"continue;")
-            to.newline()
-            to.write(f"break;")
-
-    def _generate_lambda(self, *, to: Writer):
-        lambda_declaration_parameters = ["TokenRange &tokens"]
-        if self.requires_state:
-            lambda_declaration_parameters += ["PropertyParserState &state"]
-
-        with to.lambda_block(
-            signature=f"auto ConsumeMatchAllAnyOrder = []({', '.join(lambda_declaration_parameters)}) -> RefPtr<Value>"
-        ):
-            if self.term.settings_flag:
-                with to.block(prologue=f"if (!state.Context.{self.term.settings_flag})"):
-                    to.write("return {};")
-                to.newline()
-
-            self._generate_consume_subterm_lambdas(to=to)
-            to.newline()
-
-            if self.number_of_optional_terms > 0 or self.term.preserve_order:
-                if self.term.preserve_order:
-                    for i, subterm_generator in enumerate(self.subterm_generators):
-                        if not isinstance(subterm_generator, TermGeneratorOptionalTerm):
-                            with to.block(prologue=f"if (!consumedValue{i}) // {str(subterm_generator)}"):
-                                to.write("return {};")
-                            to.newline()
-                else:
-                    to.write(f"ValueListBuilder list;")
-                    for i, subterm_generator in enumerate(self.subterm_generators):
-                        with to.block(prologue=f"if (value{i}) // {str(subterm_generator)}"):
-                            to.write(f"list.push_back(krys::move(value{i}));")
-
-                        if not isinstance(subterm_generator, TermGeneratorOptionalTerm):
-                            with to.block(prologue="else"):
-                                to.write("return {};")
-                        to.newline()
-
-                if self.term.type == "ValueList":
-                    if (
-                        self.number_of_terms - self.number_of_optional_terms <= 1
-                        and self.term.single_value_optimization
-                    ):
-                        # Only attempt the single item optimization if there are enough optional terms that it
-                        # can kick in and it hasn't been explicitly disabled via @(no-single-item-opt).
-                        with to.block(prologue="if (list.size() == 1)"):
-                            to.write(f"return krys::move(list[0]); // single item optimization")
-                        to.newline()
-                    to.write(f"return ValueList::CreateSpaceSeparated(krys::move(list));")
-                else:
-                    return_type_create = f"{self.term.type}::Create"
-
-                    min_values = self.number_of_terms - self.number_of_optional_terms
-                    max_values = self.number_of_terms
-
-                    list_value_strings = []
-                    for list_index in range(0, min_values - 1):
-                        list_value_strings.append(f"krys::move(list[{list_index}])")
-
-                    for list_index in range(min_values - 1, max_values - 1):
-                        list_value_strings.append(f"krys::move(list[{list_index}])")
-
-                        with to.block(prologue=f"if (list.size() == {list_index + 1})"):
-                            if list_index == 0 and self.term.single_value_optimization:
-                                to.write(f"return krys::move(list[0]); // single item optimization")
-                            else:
-                                to.write(f"return {return_type_create}({', '.join(list_value_strings)});")
-                        to.newline()
-
-                    list_value_strings.append(f"krys::move(list[{max_values - 1}])")
-                    to.write(f"return {return_type_create}({', '.join(list_value_strings)});")
-            else:
-                if self.term.type == "ValueList":
-                    return_type_create = "ValueList::CreateSpaceSeparated"
-                else:
-                    return_type_create = f"{self.term.type}::Create"
-
-                return_value_strings = []
-
-                for i, subterm_generator in enumerate(self.subterm_generators):
-                    with to.block(prologue=f"if (!value{i}) // {str(subterm_generator)}"):
-                        to.write("return {};")
-                    to.newline()
-                    return_value_strings.append(f"krys::move(value{i})")
-
-                to.write(f"return {return_type_create}({', '.join(return_value_strings)});")
-
-    def _generate_lambda_into_builder(self, *, to: Writer):
-        lambda_declaration_parameters = ["TokenRange &tokens"]
-        if self.requires_state:
-            lambda_declaration_parameters += ["PropertyParserState &state"]
-
-        with to.lambda_block(
-            signature=f"auto ConsumeMatchAllAnyOrder = []({', '.join(lambda_declaration_parameters)}) -> Maybe<ValueListBuilder>"
-        ):
-            self._generate_consume_subterm_lambdas(to=to)
-
-            if self.term.preserve_order:
-                for i, subterm_generator in enumerate(self.subterm_generators):
-                    if not isinstance(subterm_generator, TermGeneratorOptionalTerm):
-                        with to.block(prologue=f"if (!consumedValue{i}) // {str(subterm_generator)}"):
-                            to.write("return {};")
-                        to.newline()
-            else:
-                to.write(f"ValueListBuilder list;")
-                for i, subterm_generator in enumerate(self.subterm_generators):
-                    with to.block(prologue=f"if (value{i}) // {str(subterm_generator)}"):
-                        to.write(f"list.push_back(krys::move(value{i}));")
-                    if not isinstance(subterm_generator, TermGeneratorOptionalTerm):
-                        with to.block(prologue="else"):
-                            to.write("return {};")
-                    to.newline()
-
-            to.write("return {krys::move(list)};")
-
-    def _generate_call_string(self, *, range_string, state_string):
-        parameters = [range_string]
-        if self.requires_state:
-            parameters += [state_string]
-        return f"ConsumeMatchAllAnyOrder({', '.join(parameters)})"
-
-
-# Generation support for a single `MatchOneOrMoreAnyOrderTerm`.
-class TermGeneratorMatchOneOrMoreAnyOrderTerm(TermGenerator):
-    def __init__(self, term):
-        self.term = term
-        self.subterm_generators = [TermGenerator.make(subterm) for subterm in term.subterms]
-        self.requires_state = any(subterm_generator.requires_state for subterm_generator in self.subterm_generators)
-
-    def __str__(self):
-        return str(self.term)
-
-    def __repr__(self):
-        return self.__str__()
-
-    @property
-    def produces_group(self):
-        return True
-
-    def generate_conditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda(to=to)
-        to.newline()
-        with to.block(
-            prologue=f"if (auto result = {self._generate_call_string(range_string=range_string, state_string=state_string)})"
-        ):
-            to.write(f"return result;")
-
-    def generate_unconditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda(to=to)
-        to.newline()
-        to.write(f"return {self._generate_call_string(range_string=range_string, state_string=state_string)};")
-
-    def generate_unconditional_into_builder(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate_lambda_into_builder(to=to)
-        to.newline()
-        to.write(f"return {self._generate_call_string(range_string=range_string, state_string=state_string)};")
-
-    def _generate_consume_subterm_lambdas(self, *, to: Writer):
-        try_consume_strings = []
-
-        if self.term.preserve_order:
-            to.write(f"ValueListBuilder list;")
-
-        for i, subterm_generator in enumerate(self.subterm_generators):
-            inner_lambda_declaration_parameters = ["TokenRange &range"]
-            if subterm_generator.requires_state:
-                inner_lambda_declaration_parameters += ["PropertyParserState &state"]
-
-            if self.term.preserve_order:
-                to.write(f"bool consumedValue{i} = false; // {str(subterm_generator)}")
-                lambda_capture_list_parameters = [f"&list", f"&consumedValue{i}"]
-            else:
-                to.write(f"RefPtr<Value> value{i}; // {str(subterm_generator)}")
-                lambda_capture_list_parameters = [f"&value{i}"]
-
-            with to.lambda_block(
-                signature=f"auto TryConsumeTerm{i} = [{', '.join(lambda_capture_list_parameters)}]({', '.join(inner_lambda_declaration_parameters)}) -> bool"
-            ):
-                with to.lambda_block(
-                    signature=f"auto ConsumeTerm{i} = []({', '.join(inner_lambda_declaration_parameters)}) -> RefPtr<Value>"
-                ):
-                    subterm_generator.generate_unconditional(to=to, range_string="range", state_string="state")
-                to.newline()
-
-                inner_lambda_call_parameters = ["range"]
-                if subterm_generator.requires_state:
-                    inner_lambda_call_parameters += ["state"]
-
-                try_consume_strings.append(f"TryConsumeTerm{i}({', '.join(inner_lambda_call_parameters)})")
-
-                if self.term.preserve_order:
-                    with to.block(prologue=f"if (consumedValue{i})"):
-                        to.write(f"return false;")
-                    to.newline()
-
-                    with to.block(
-                        prologue=f"if (auto value = ConsumeTerm{i}({', '.join(inner_lambda_call_parameters)}))"
-                    ):
-                        to.write(f"list.push_back(krys::move(value));")
-                        to.write(f"consumedValue{i} = true;")
-                        to.write(f"return true;")
-                    to.newline()
-
-                    to.write(f"return false;")
-                else:
-                    with to.block(prologue=f"if (value{i})"):
-                        to.write(f"return false;")
-                    to.newline()
-
-                    to.write(f"value{i} = ConsumeTerm{i}({', '.join(inner_lambda_call_parameters)});")
-                    to.write(f"return !!value{i};")
-            to.newline()
-
-        with to.block(prologue=f"for (size_t i = 0uz; i < {len(self.subterm_generators)} && !range.IsAtEnd(); ++i)"):
-            with to.block(prologue=f"if ({' || '.join(try_consume_strings)})"):
-                to.write(f"continue;")
-            to.newline()
-            to.write(f"break;")
-
-    def _generate_lambda(self, *, to: Writer):
-        lambda_declaration_parameters = ["TokenRange &range"]
-        if self.requires_state:
-            lambda_declaration_parameters += ["PropertyParserState &state"]
-
-        with to.lambda_block(
-            signature=f"auto ConsumeMatchOneOrMoreAnyOrder = []({', '.join(lambda_declaration_parameters)}) -> RefPtr<Value>"
-        ):
-            if self.term.settings_flag:
-                with to.block(prologue=f"if (!state.Context.{self.term.settings_flag})"):
-                    to.write("return {};")
-                to.newline()
-
-            self._generate_consume_subterm_lambdas(to=to)
-            to.newline()
-
-            if not self.term.preserve_order:
-                to.write(f"ValueListBuilder list;")
-                for i, subterm_generator in enumerate(self.subterm_generators):
-                    with to.block(prologue=f"if (value{i}) // {str(subterm_generator)}"):
-                        to.write(f"list.push_back(value{i});")
-                to.newline()
-
-            with to.block(prologue=f"if (list.empty())"):
-                to.write("return {};")
-            to.newline()
-
-            if self.term.type == "ValueList":
-                if self.term.single_value_optimization:
-                    with to.block(prologue=f"if (list.size() == 1)"):
-                        to.write(f"return krys::move(list[0]); // single item optimization")
-                    to.newline()
-
-                to.write(f"return ValueList::CreateSpaceSeparated(krys::move(list));")
-            else:
-                return_type_create = f"{self.term.type}::Create"
-
-                min_values = 1
-                max_values = len(self.subterm_generators)
-
-                list_value_strings = []
-                for list_index in range(0, min_values - 1):
-                    list_value_strings.append(f"krys::move(list[{list_index}])")
-
-                for list_index in range(min_values - 1, max_values - 1):
-                    list_value_strings.append(f"krys::move(list[{list_index}])")
-
-                    with to.block(prologue=f"if (list.size() == {list_index + 1})"):
-                        if list_index == 0 and self.term.single_value_optimization:
-                            to.write(f"return krys::move(list[0]); // single item optimization")
-                        else:
-                            to.write(f"return {return_type_create}({', '.join(list_value_strings)});")
-                    to.newline()
-                to.newline()
-
-                list_value_strings.append(f"krys::move(list[{max_values - 1}])")
-                to.write(f"return {return_type_create}({', '.join(list_value_strings)});")
-
-    def _generate_lambda_into_builder(self, *, to: Writer):
-        lambda_declaration_parameters = ["TokenRange &range"]
-        if self.requires_state:
-            lambda_declaration_parameters += ["PropertyParserState &state"]
-
-        with to.lambda_block(
-            signature=f"auto ConsumeMatchOneOrMoreAnyOrder = []({', '.join(lambda_declaration_parameters)}) -> Maybe<ValueListBuilder>"
-        ):
-            self._generate_consume_subterm_lambdas(to=to)
-            to.newline()
-
-            if not self.term.preserve_order:
-                to.write(f"ValueListBuilder list;")
-                for i, subterm_generator in enumerate(self.subterm_generators):
-                    with to.block(prologue=f"if (value{i}) // {str(subterm_generator)}"):
-                        to.write(f"list.push_back(value{i});")
-                to.newline()
-
-            with to.block(prologue=f"if (list.empty())"):
-                to.write("return {};")
-            to.newline()
-            to.write("return list;")
-
-    def _generate_call_string(self, *, range_string, state_string):
-        parameters = [range_string]
-        if self.requires_state:
-            parameters += [state_string]
-        return f"ConsumeMatchOneOrMoreAnyOrder({', '.join(parameters)})"
-
-
-# Generation support for a single `ReferenceTerm`.
-class TermGeneratorReferenceTerm(TermGenerator):
-    def __init__(self, term):
-        self.term = term
-
-    def __str__(self):
-        return str(self.term)
-
-    def __repr__(self):
-        return self.__str__()
-
-    @property
-    def produces_group(self):
-        return False
-
-    def generate_conditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        if self.term.settings_flag is not None:
-            self._generate_lambda(to=to)
-            to.newline()
-
-        with to.block(
-            prologue=f"if (auto result = {self.generate_call_string(range_string=range_string, state_string=state_string)})"
-        ):
-            to.write(f"return result;")
-
-    def generate_unconditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        if self.term.settings_flag is not None:
-            self._generate_lambda(to=to)
-            to.newline()
-
-        to.write(f"return {self.generate_call_string(range_string=range_string, state_string=state_string)};")
-
-    def generate_call_string(self, *, range_string: str, state_string: str):
-        if self.term.settings_flag is not None:
-            return f"Consume{self.term.name.id_without_prefix}Reference({range_string}, {state_string})"
-        return self._generate_call_reference_string(range_string=range_string, state_string=state_string)
-
-    def _generate_call_reference_string(self, *, range_string: str, state_string: str):
-        if self.term.override_function:
-            return f"{self.term.override_function}({range_string}, {state_string})"
-        elif self.term.is_builtin:
-            builtin = self.term.builtin
-            if isinstance(builtin, BuiltinAngleConsumer):  # type: ignore
-                return f"PrimitiveValueResolver<Angle<{builtin.value_range}>>::ConsumeAndResolve({range_string}, {state_string}, {{.UnitlessZeroAngle = {builtin.unitless_zero}}})"
-            elif isinstance(builtin, BuiltinTimeConsumer):  # type: ignore
-                return f"PrimitiveValueResolver<Time<{builtin.value_range}>>::ConsumeAndResolve({range_string}, {state_string})"
-            elif isinstance(builtin, BuiltinLengthConsumer):  # type: ignore
-                return f"PrimitiveValueResolver<Length<{builtin.value_range}>>::ConsumeAndResolve({range_string}, {state_string}, {{.UnitlessZeroLength = {builtin.unitless_zero}}})"
-            elif isinstance(builtin, BuiltinLengthPercentageConsumer):  # type: ignore
-                return f"PrimitiveValueResolver<LengthPercentage<{builtin.value_range}>>::ConsumeAndResolve({range_string}, {state_string}, {{.AnchorPolicy = {builtin.anchor}, .AnchorSizePolicy = {builtin.anchor_size}, .UnitlessZeroLength = {builtin.unitless_zero}}})"
-            elif isinstance(builtin, BuiltinIntegerConsumer):  # type: ignore
-                return f"PrimitiveValueResolver<Integer<{builtin.value_range}>>::ConsumeAndResolve({range_string}, {state_string})"
-            elif isinstance(builtin, BuiltinNumberConsumer):  # type: ignore
-                return f"PrimitiveValueResolver<Number<{builtin.value_range}>>::ConsumeAndResolve({range_string}, {state_string})"
-            elif isinstance(builtin, BuiltinPercentageConsumer):  # type: ignore
-                return f"PrimitiveValueResolver<Percentage<{builtin.value_range}>>::ConsumeAndResolve({range_string}, {state_string})"
-            elif isinstance(builtin, BuiltinNumberOrPercentageResolvedToNumberConsumer):  # type: ignore
-                return f"ConsumePercentageDividedBy100OrNumber({range_string}, {state_string})"
-            elif isinstance(builtin, BuiltinPositionConsumer):  # type: ignore
-                return f"ConsumePosition({range_string}, {state_string})"
-            elif isinstance(builtin, BuiltinColorConsumer):  # type: ignore
-                if builtin.allowed_types:
-                    return f"ConsumeColor({range_string}, {state_string}, {{.AllowedColorTypes = {{{builtin.allowed_types}}}}})"
-                return f"ConsumeColor({range_string}, {state_string}, {{.AllowedColorTypes = {{}}}})"
-            elif isinstance(builtin, BuiltinImageConsumer):  # type: ignore
-                if builtin.allowed_types:
-                    return f"ConsumeImage({range_string}, {state_string}, {{{builtin.allowed_types}}})"
-                return f"ConsumeImage({range_string}, {state_string}, {{}})"
-            elif isinstance(builtin, BuiltinCustomIdentConsumer):  # type: ignore
-                if builtin.excluding:
-                    return f"ConsumeCustomIdentExcluding({range_string}, {{{ ', '.join(ValueKeywordName(id).id for id in builtin.excluding)}}})"
-                return f"ConsumeCustomIdent({range_string})"
-            elif isinstance(builtin, BuiltinUrlConsumer):  # type: ignore
-                if builtin.allowed_modifiers:
-                    return f"ConsumeUrl({range_string}, {state_string}, {{{builtin.allowed_modifiers}}})"
-                return f"ConsumeUrl({range_string}, {state_string}, {{}})"
-            elif self.requires_state:
-                return f"Consume{self.term.name.id_without_prefix}({range_string}, {state_string})"
-            else:
-                return f"Consume{self.term.name.id_without_prefix}({range_string})"
-        else:
-            return f"Consume{self.term.name.id_without_prefix}({range_string}, {state_string})"
-
-    def _generate_lambda(self, *, to: Writer):
-        lambda_declaration_parameters = ["TokenRange &tokens, PropertyParserState &state"]
-
-        with to.lambda_block(
-            signature=f"auto Consume{self.term.name.id_without_prefix}Reference = []({', '.join(lambda_declaration_parameters)}) -> RefPtr<Value>"
-        ):
-            if self.term.settings_flag:
-                with to.block(prologue=f"if (!state.Context.{self.term.settings_flag})"):
-                    to.write("return {};")
-                to.newline()
-            to.write(f"return {self._generate_call_reference_string(range_string='tokens', state_string='state')};")
-
-    @property
-    def requires_state(self):
-        if self.term.override_function:
-            return True
-        elif self.term.is_builtin:
-            builtin = self.term.builtin
-            if isinstance(builtin, BuiltinAngleConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinTimeConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinLengthConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinLengthPercentageConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinIntegerConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinNumberConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinPercentageConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinNumberOrPercentageResolvedToNumberConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinPositionConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinColorConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinImageConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinResolutionConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinStringConsumer):  # type: ignore
-                return False
-            elif isinstance(builtin, BuiltinCustomIdentConsumer):  # type: ignore
-                return False
-            elif isinstance(builtin, BuiltinDashedIdentConsumer):  # type: ignore
-                return False
-            elif isinstance(builtin, BuiltinUrlConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinFeatureTagValueConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinVariationTagValueConsumer):  # type: ignore
-                return True
-            elif isinstance(builtin, BuiltinUnicodeRangeTokenConsumer):  # type: ignore
-                return False
-            else:
-                raise Exception(f"Unknown builtin type used: {builtin.name.name}")
-        else:
-            return True
-
-
-# Generation support for any keyword terms that are not fast-path eligible.
-class TermGeneratorNonFastPathKeywordTerm(TermGenerator):
-    def __init__(self, keyword_terms: list[KeywordTerm]):
-        self.keyword_terms = keyword_terms
-        self.requires_state = any(keyword_term.requires_state for keyword_term in self.keyword_terms)
-
-    def __str__(self):
-        return " | ".join(stringify_iterable(self.keyword_terms))
-
-    def __repr__(self):
-        return self.__str__()
-
-    @property
-    def produces_group(self):
-        return False
-
-    def generate_conditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate(
-            to=to,
-            range_string=range_string,
-            state_string=state_string,
-            default_string="break",
-        )
-
-    def generate_unconditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        self._generate(
-            to=to,
-            range_string=range_string,
-            state_string=state_string,
-            default_string="return nullptr",
-        )
-
-    def _generate(self, *, to: Writer, range_string, state_string, default_string):
-        # Build up a list of pairs of (value, return-expression-to-use-for-value), taking
-        # into account settings flags and mode checks for internal values. Leave the return
-        # expression as an empty array for the default return expression "return true;".
-
-        ReturnExpression = collections.namedtuple("ReturnExpression", ["conditions", "return_value"])
-        KeywordTermAndReturnExpression = collections.namedtuple(
-            "KeywordTermAndReturnExpression", ["keyword_term", "return_expression"]
-        )
-        keyword_term_and_return_expressions = []
-
-        for keyword_term in self.keyword_terms:
-            conditions = []
-            if keyword_term.settings_flag:
-                if keyword_term.settings_flag.startswith("DeprecatedGlobalSettings::"):
-                    conditions.append(f"!{keyword_term.settings_flag}")
-                else:
-                    conditions.append(f"!{state_string}.Context.{keyword_term.settings_flag}")
-            if keyword_term.status == "internal":
-                conditions.append(f"!IsUASheetBehavior({state_string}.Context.Mode)")
-
-            if keyword_term.aliased_to:
-                return_value = keyword_term.aliased_to.id
-            else:
-                return_value = "keyword"
-
-            keyword_term_and_return_expressions.append(
-                KeywordTermAndReturnExpression(keyword_term, ReturnExpression(conditions, return_value))
-            )
-
-        # Take the list of pairs of (value, return-expression-to-use-for-value), and
-        # group them by their 'return-expression' to avoid unnecessary duplication of
-        # return statements.
-        with to.switch_block(expr=f"auto keyword = {range_string}.Peek().ValueId(); keyword"):
-            for return_expression, group in itertools.groupby(
-                sorted(
-                    keyword_term_and_return_expressions,
-                    key=lambda x: x.return_expression,
-                ),
-                lambda x: x.return_expression,
-            ):
-                with to.multi_case_block(cases=[keyword_term.value.id for keyword_term, _ in group]):
-                    if return_expression.conditions:
-                        with to.block(prologue=f"if ({' || '.join(return_expression.conditions)})"):
-                            to.write(f"{default_string};")
-                        to.newline()
-
-                    to.write(f"{range_string}.Discard();")
-                    to.write(f"{range_string}.DiscardWhitespace();")
-
-                    to.newline()
-                    to.write(f"return PrimitiveValue::Create({return_expression.return_value});")
-
-            with to.default_case_block():
-                to.write(f"{default_string};")
-
-
-# Generation support for a properties fast path eligible keyword terms.
-class TermGeneratorFastPathKeywordTerms(TermGenerator):
-    def __init__(self, keyword_fast_path_generator):
-        self.keyword_fast_path_generator = keyword_fast_path_generator
-        self.requires_state = keyword_fast_path_generator.requires_state
-
-    def __str__(self):
-        return " | ".join(stringify_iterable(self.keyword_fast_path_generator.keyword_terms))
-
-    def __repr__(self):
-        return self.__str__()
-
-    @property
-    def produces_group(self):
-        return False
-
-    def generate_conditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        with to.block(
-            prologue=f"if (auto result = {self.generate_call_string(range_string=range_string, state_string=state_string)})"
-        ):
-            to.write(f"return result;")
-
-    def generate_unconditional(self, *, to: Writer, range_string, state_string):
-        to.write(f"// {str(self)}")
-        to.write(f"return {self.generate_call_string(range_string=range_string, state_string=state_string)};")
-
-    def generate_call_string(self, *, range_string, state_string):
-        # For root keyword terms we can utilize the `keyword-only fast path` function.
-        parameters = [
-            range_string,
-            self.keyword_fast_path_generator.generate_reference_string(),
-        ]
-        if self.requires_state:
-            parameters.append(state_string)
-        return f"ConsumeIdent({', '.join(parameters)})"
-
-
-# endregion
-
-# region SharedGrammarRuleConsumers
+# region Grammars
 
 
 # Container for the name and root term for a grammar. Used for both shared rules and property specific grammars.
@@ -5079,20 +3523,12 @@ class Grammar:
 # A shared grammar rule and metadata describing it. Part of the set of rules tracked by SharedGrammarRules.
 class SharedGrammarRule:
     schema = Schema(
-        Schema.Entry("exported", allowed_types=[bool], default_value=False),
         Schema.Entry("grammar", allowed_types=[str]),
-        Schema.Entry("grammar-unused", allowed_types=[bool], default_value=False),
-        Schema.Entry("grammar-unused-reason", allowed_types=[str]),
-        Schema.Entry("grammar-function", allowed_types=[str]),
         Schema.Entry("specification", allowed_types=[dict], convert_to=Specification),
         Schema.Entry("status", allowed_types=[dict, str], convert_to=Status),
     )
 
-    exported: bool
     grammar: Grammar | None
-    grammar_unused: bool
-    grammar_unused_reason: str | None
-    grammar_function: str | None
     specification: Specification | None
     status: Status | None
 
@@ -5118,34 +3554,8 @@ class SharedGrammarRule:
         )
 
         if "grammar" in json_value:
-            if "grammar-unused" not in json_value or not json_value["grammar-unused"]:
-                for entry_name in ["grammar-function"]:
-                    if entry_name in json_value:
-                        raise Exception(f"{key_path} can't have both 'grammar' and '{entry_name}'.")
             json_value["grammar"] = Grammar.from_string(
                 parsing_context, f"{key_path}.{name}", name, json_value["grammar"]
-            )
-
-        if "grammar-unused" in json_value:
-            if "grammar-unused-reason" not in json_value:
-                raise Exception(f"{key_path} must have 'grammar-unused-reason' set when using 'grammar-unused'.")
-
-        if "grammar-unused-reason" in json_value:
-            if "grammar-unused" not in json_value:
-                raise Exception(f"{key_path} must have 'grammar-unused' set when using 'grammar-unused-reason'.")
-
-        if "grammar-function" in json_value:
-            if "grammar-unused" not in json_value:
-                raise Exception(f"{key_path} must have 'grammar-unused' set when using 'grammar-function'.")
-            json_value["grammar"] = Grammar(
-                name,
-                ReferenceTerm(
-                    name[1:-1] + "-override-function",
-                    False,
-                    False,
-                    [],
-                    override_function=json_value["grammar-function"],
-                ),
             )
 
         return SharedGrammarRule(name, **json_value)
@@ -5192,108 +3602,6 @@ class SharedGrammarRules:
         if not self._all:
             self._all = sorted(self.rules, key=lambda rule: rule.name)
         return self._all
-
-
-# Each shared grammar rule has a corresponding `SharedGrammarRuleConsumer` which defines how
-# that rules parsing is exposed and if the parsing function for the rule should be exported in
-# the header for use in other areas of WebCore. Currently, all non-exported rules are 'skipped'
-# here. Note, that does not mean the rule isn't used, as a reference of that rule by a property
-# or another shared rule will still use the grammar, it will just be simplified into the parents
-# grammar with no explicit function being emitted. That leaves only exported rules actually
-# having functions emitted. The current set of kinds of `SharedGrammarRuleConsumer` are:
-#
-#   - `SkipSharedGrammarRuleConsumer`:
-#        Used when the shared property rule is not needed by other parts of WebCore, and therefore
-#        no explicit function needs to be emitted. Used for any shared rule that is not marked
-#        as 'exported`.
-#
-#   - `GeneratedSharedGrammarRuleConsumer`:
-#        Used for all exported rules. These generate a dedicated `consume` function which is exported
-#        in `PropertyParser` for use by other parts of WebCore.
-#
-# `SharedGrammarRuleConsumer` abstract interface:
-#
-#   def generate_export_declaration(self, *, to):
-#   def generate_definition(self, *, to):
-#   var is_exported
-#
-
-
-class SharedGrammarRuleConsumer(object):
-    @property
-    def is_exported(self) -> bool:
-        return False
-
-    @staticmethod
-    def make(shared_grammar_rule):
-        if not shared_grammar_rule.exported:
-            return SkipSharedGrammarRuleConsumer(shared_grammar_rule)
-        return GeneratedSharedGrammarRuleConsumer(shared_grammar_rule)
-
-    def generate_export_declaration(self, *, to):
-        pass
-
-
-class SkipSharedGrammarRuleConsumer(SharedGrammarRuleConsumer):
-    def __init__(self, shared_grammar_rule):
-        self.shared_grammar_rule = shared_grammar_rule
-
-    def __str__(self):
-        return "SkipSharedGrammarRuleConsumer"
-
-    def __repr__(self):
-        return self.__str__()
-
-    @property
-    def is_exported(self):
-        return False
-
-    def generate_export_declaration(self, *, to):
-        pass
-
-    def generate_definition(self, *, to):
-        pass
-
-
-class GeneratedSharedGrammarRuleConsumer(SharedGrammarRuleConsumer):
-    def __init__(self, shared_grammar_rule):
-        self.term_generator = TermGenerator.make(shared_grammar_rule.grammar.root_term)
-        self.requires_state = self.term_generator.requires_state
-        self.signature = GeneratedSharedGrammarRuleConsumer._build_signature(shared_grammar_rule, self.requires_state)
-
-    def __str__(self):
-        return "GeneratedSharedGrammarRuleConsumer"
-
-    def __repr__(self):
-        return self.__str__()
-
-    @staticmethod
-    def _build_parameters(requires_state):
-        parameters = [FunctionParameter("TokenRange &", "range")]
-        if requires_state:
-            parameters += [FunctionParameter("PropertyParserState &", "state")]
-        return parameters
-
-    @staticmethod
-    def _build_signature(shared_grammar_rule, requires_state):
-        return FunctionSignature(
-            result_type="RefPtr<Value>",
-            scope="PropertyParsing",
-            name=f"Consume{shared_grammar_rule.name_for_methods.id_without_prefix}",
-            parameters=GeneratedSharedGrammarRuleConsumer._build_parameters(requires_state),
-        )
-
-    @property
-    def is_exported(self):
-        return True
-
-    def generate_export_declaration(self, *, to: Writer):
-        to.write(f"KRYS_NODISCARD static {self.signature.declaration_string};")
-
-    def generate_definition(self, *, to: Writer):
-        with to.function_block(signature=self.signature.definition_string):
-            self.term_generator.generate_unconditional(to=to, range_string="range", state_string="state")
-        to.newline()
 
 
 # endregion
@@ -5439,9 +3747,9 @@ class PropertyConsumer(object):
         if property.codegen_properties.parser_grammar:
             if property.codegen_properties.parser_grammar.has_only_fast_path_keyword_terms:
                 return FastPathKeywordOnlyPropertyConsumer(property)
-            if isinstance(property.codegen_properties.parser_grammar.root_term, ReferenceTerm):
-                return DirectPropertyConsumer(property)
-            return GeneratedPropertyConsumer(property)
+            raise Exception(
+                f"'{property.id}' takes more than keywords, so it needs a 'parser-function' that gives its typed value."
+            )
 
         raise Exception(
             f"Invalid property definition for '{property.id}'. Style properties must either specify values or a custom parser."
@@ -5492,7 +3800,7 @@ class CustomPropertyConsumer(PropertyConsumer):
         return self.__str__()
 
     def generate_call_string(self, *, range_string, state_string):
-        return f"{self.property.codegen_properties.parser_function}({range_string}, {state_string})"
+        return f"Property::Create(id, {self.property.codegen_properties.parser_function}({range_string}, {state_string}))"
 
     def generate_export_declaration(self, *, to):
         pass
@@ -5517,7 +3825,6 @@ class FastPathKeywordOnlyPropertyConsumer(PropertyConsumer):
             f"IsKeywordValidFor{property.name_for_parsing_methods}",
             property.codegen_properties.parser_grammar.fast_path_keyword_terms_sorted_by_name,
         )
-        self.term_generator = TermGeneratorFastPathKeywordTerms(self.keyword_fast_path_generator)
         self.signature = FastPathKeywordOnlyPropertyConsumer._build_signature(
             property, self.keyword_fast_path_generator
         )
@@ -5544,7 +3851,7 @@ class FastPathKeywordOnlyPropertyConsumer(PropertyConsumer):
     @staticmethod
     def _build_signature(property, keyword_fast_path_generator):
         return FunctionSignature(
-            result_type="RefPtr<Value>",
+            result_type="Maybe<Property>",
             scope=FastPathKeywordOnlyPropertyConsumer._build_scope(property),
             name=f"Consume{property.name_for_parsing_methods}",
             parameters=FastPathKeywordOnlyPropertyConsumer._build_parameters(keyword_fast_path_generator),
@@ -5553,7 +3860,10 @@ class FastPathKeywordOnlyPropertyConsumer(PropertyConsumer):
     def generate_call_string(self, *, range_string, state_string):
         # NOTE: Even in the case that we generate a `consume` function, we don't generate a call to it,
         # but rather always directly use `consumeIdent` with the keyword-only fast path predicate.
-        return self.term_generator.generate_call_string(range_string=range_string, state_string=state_string)
+        parameters = [range_string, self.keyword_fast_path_generator.generate_reference_string()]
+        if self.keyword_fast_path_generator.requires_state:
+            parameters.append(state_string)
+        return f"PropertyParsing::CreateKeywordProperty({self.property.id}, ConsumeIdentRaw({', '.join(parameters)}))"
 
     # For "direct" and "fast-path keyword only" consumers, we only generate the property specific
     # definition if the property has been marked as exported.
@@ -5571,144 +3881,6 @@ class FastPathKeywordOnlyPropertyConsumer(PropertyConsumer):
             with to.function_block(signature=self.signature.definition_string):
                 to.write(f"return {self.generate_call_string(range_string='range', state_string='state')};")
             to.newline()
-
-
-# Property consumer for a property that has a `parser-grammar` that consists of only a single non-simplifiable
-# reference term (e.g. [ <number> ] or [ <color> ])
-class DirectPropertyConsumer(PropertyConsumer):
-    def __init__(self, property: StyleProperty | Descriptor):
-        self.property = property
-
-        assert self.property.codegen_properties.parser_grammar is not None
-        self.term_generator = TermGeneratorReferenceTerm(self.property.codegen_properties.parser_grammar.root_term)
-
-        self.signature = DirectPropertyConsumer._build_signature(self.property, self.term_generator)
-
-    def __str__(self):
-        return f"DirectPropertyConsumer for {self.property}"
-
-    def __repr__(self):
-        return self.__str__()
-
-    @staticmethod
-    def _build_scope(property):
-        if property.codegen_properties.parser_exported:
-            return "PropertyParsing"
-        return None
-
-    @staticmethod
-    def _build_parameters(term_generator):
-        parameters = [FunctionParameter("TokenRange &", "range")]
-        if term_generator.requires_state:
-            parameters += [FunctionParameter("PropertyParserState &", "state")]
-        return parameters
-
-    @staticmethod
-    def _build_signature(property, term_generator):
-        return FunctionSignature(
-            result_type="RefPtr<Value>",
-            scope=DirectPropertyConsumer._build_scope(property),
-            name=f"Consume{property.name_for_parsing_methods}",
-            parameters=DirectPropertyConsumer._build_parameters(term_generator),
-        )
-
-    def generate_call_string(self, *, range_string, state_string):
-        # NOTE: Even in the case that we generate a `Consume` function for the case, we don't
-        # generate a call to it, but rather always generate the consume function for the reference,
-        # which is just as good and works in all cases.
-        return self.term_generator.generate_call_string(range_string=range_string, state_string=state_string)
-
-    # For "direct" and "fast-path keyword only" consumers, we only generate the property specific
-    # definition if the property has been marked as exported.
-
-    @property
-    def is_exported(self):  # type: ignore
-        return self.property.codegen_properties.parser_exported
-
-    def generate_export_declaration(self, *, to: Writer):
-        if self.is_exported:
-            to.write(f"KRYS_NODISCARD static {self.signature.declaration_string};")
-
-    def generate_definition(self, *, to: Writer):
-        if self.is_exported:
-            with to.function_block(signature=self.signature.definition_string):
-                self.term_generator.generate_unconditional(to=to, range_string="range", state_string="state")
-            to.newline()
-
-    @property
-    def keyword_fast_path_generator(self):
-        return None
-
-
-# Default property consumer. Uses `parser-grammar` to generate a `Consume*` function for the property.
-class GeneratedPropertyConsumer(PropertyConsumer):
-    def __init__(self, property):
-        self.property = property
-        self.keyword_fast_path_generator = GeneratedPropertyConsumer._build_keyword_fast_path_generator(property)
-        self.term_generator = TermGenerator.make(
-            property.codegen_properties.parser_grammar.root_term,
-            self.keyword_fast_path_generator,
-        )
-        self.requires_state = self.term_generator.requires_state
-        self.signature = GeneratedPropertyConsumer._build_signature(property, self.requires_state)
-
-    def __str__(self):
-        return f"GeneratedPropertyConsumer for {self.property}"
-
-    def __repr__(self):
-        return self.__str__()
-
-    @staticmethod
-    def _build_scope(property):
-        if property.codegen_properties.parser_exported:
-            return "PropertyParsing"
-        return None
-
-    @staticmethod
-    def _build_parameters(property, requires_state):
-        parameters = [FunctionParameter("TokenRange &", "range")]
-        if requires_state:
-            parameters += [FunctionParameter("PropertyParserState &", "state")]
-        return parameters
-
-    @staticmethod
-    def _build_signature(property, requires_state):
-        return FunctionSignature(
-            result_type="RefPtr<Value>",
-            scope=GeneratedPropertyConsumer._build_scope(property),
-            name=f"Consume{property.name_for_parsing_methods}",
-            parameters=GeneratedPropertyConsumer._build_parameters(property, requires_state),
-        )
-
-    @staticmethod
-    def _build_keyword_fast_path_generator(property):
-        if property.codegen_properties.parser_grammar.has_fast_path_keyword_terms:
-            return KeywordFastPathGenerator(
-                f"IsKeywordValidFor{property.name_for_parsing_methods}",
-                property.codegen_properties.parser_grammar.fast_path_keyword_terms_sorted_by_name,
-            )
-        return None
-
-    def generate_call_string(self, *, range_string, state_string):
-        parameters = [range_string]
-        if self.requires_state:
-            parameters += [state_string]
-        return self.signature.generate_call_string(parameters)
-
-    @property
-    def is_exported(self):
-        return self.property.codegen_properties.parser_exported
-
-    def generate_export_declaration(self, *, to: Writer):
-        if self.is_exported:
-            to.write(f"KRYS_NODISCARD static {self.signature.declaration_string};")
-
-    def generate_definition(self, *, to: Writer):
-        with to.function_block(
-            signature=("KRYS_NODISCARD static " if not self.is_exported else "") + self.signature.definition_string
-        ):
-            self.term_generator.generate_unconditional(to=to, range_string="range", state_string="state")
-        to.newline()
 
 
 # endregion
@@ -5958,24 +4130,6 @@ class BNFNodeMultiplier:
             raise Exception("Invalid to add an annotation to a multiplier node that already has an annotation.")
 
         SUPPORTED_DIRECTIVES = {
-            "no-single-item-opt": {
-                BNFNodeMultiplier.Kind.SPACE_SEPARATED_ZERO_OR_MORE,
-                BNFNodeMultiplier.Kind.SPACE_SEPARATED_ONE_OR_MORE,
-                BNFNodeMultiplier.Kind.SPACE_SEPARATED_AT_LEAST,
-                BNFNodeMultiplier.Kind.SPACE_SEPARATED_BETWEEN,
-                BNFNodeMultiplier.Kind.COMMA_SEPARATED_ONE_OR_MORE,
-                BNFNodeMultiplier.Kind.COMMA_SEPARATED_AT_LEAST,
-                BNFNodeMultiplier.Kind.COMMA_SEPARATED_BETWEEN,
-            },
-            "type": {
-                BNFNodeMultiplier.Kind.SPACE_SEPARATED_ZERO_OR_MORE,
-                BNFNodeMultiplier.Kind.SPACE_SEPARATED_ONE_OR_MORE,
-                BNFNodeMultiplier.Kind.SPACE_SEPARATED_BETWEEN,
-                BNFNodeMultiplier.Kind.SPACE_SEPARATED_EXACT,
-                BNFNodeMultiplier.Kind.COMMA_SEPARATED_ONE_OR_MORE,
-                BNFNodeMultiplier.Kind.COMMA_SEPARATED_BETWEEN,
-                BNFNodeMultiplier.Kind.COMMA_SEPARATED_EXACT,
-            },
             "default": {
                 BNFNodeMultiplier.Kind.SPACE_SEPARATED_BETWEEN,
                 BNFNodeMultiplier.Kind.COMMA_SEPARATED_BETWEEN,
@@ -6038,17 +4192,7 @@ class BNFGroupingNode:
             raise Exception("Invalid to add an annotation to a grouping node that already has an annotation.")
 
         SUPPORTED_DIRECTIVES = {
-            "no-single-item-opt": {
-                BNFGroupingNode.Kind.MATCH_ALL_ORDERED,
-                BNFGroupingNode.Kind.MATCH_ALL_ANY_ORDER,
-                BNFGroupingNode.Kind.MATCH_ONE_OR_MORE_ANY_ORDER,
-            },
             "preserve-order": {
-                BNFGroupingNode.Kind.MATCH_ALL_ANY_ORDER,
-                BNFGroupingNode.Kind.MATCH_ONE_OR_MORE_ANY_ORDER,
-            },
-            "type": {
-                BNFGroupingNode.Kind.MATCH_ALL_ORDERED,
                 BNFGroupingNode.Kind.MATCH_ALL_ANY_ORDER,
                 BNFGroupingNode.Kind.MATCH_ONE_OR_MORE_ANY_ORDER,
             },
@@ -6534,7 +4678,7 @@ class BNFParser:
             return self.top
         raise self.unexpected(token, state)
 
-    # BNFAnnotation.Directive. e.g. no-single-item-opt or settings-flag=cssFooEnabled
+    # BNFAnnotation.Directive. e.g. preserve-order or settings-flag=cssFooEnabled
     def enter_new_directive(self, token, state):
         self.push(
             BNFParserState.ANNOTATION_SEEN_ID,
@@ -7268,8 +5412,8 @@ class GenerationContext:
         self.output_cpp_dir = output_cpp_dir
 
     # Shared generation constants.
-    # Generated files mirror the layout of the hand-written ones (`Krystal.Web/Style/Computed/...` in the generated
-    # headers directory is included as `"Krystal.Web/Style/Computed/..."`), so these create the directories.
+    # Generated files mirror the layout of the hand-written ones (`Krystal.Web/Css/Cascade/ComputedStyle/...` in the generated
+    # headers directory is included as `"Krystal.Web/Css/Cascade/ComputedStyle/..."`), so these create the directories.
     def output_hpp_path(self, relative_path: str) -> str:
         path = os.path.join(self.output_hpp_dir, relative_path)
         os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -7356,8 +5500,8 @@ class GenerateInitialValues:
                 generator_name=GENERATOR_NAME,
                 headers=[
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
-                    "Krystal.Web/Css/Values/Units.hpp",
-                    "Krystal.Web/Css/Values/ValueId.hpp",
+                    "Krystal.Web/Css/Values/UnitType.hpp",
+                    "Krystal.Web/Css/Values/Internals/ValueId.hpp",
                     "Krystal.Core/Types/Variant.hpp",
                 ],
             )
@@ -7455,8 +5599,8 @@ class GeneratePropertyId:
                 generator_name=GENERATOR_NAME,
                 headers=[
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
-                    "Krystal.Web/Css/Values/ValueId.hpp",
-                    "Krystal.Web/Css/Values/ValueSeparator.hpp",
+                    "Krystal.Web/Css/Values/Internals/ValueId.hpp",
+                    "Krystal.Web/Css/Values/Internals/ValueSeparator.hpp",
                     "Krystal.Core/Containers/Span.hpp",
                     "Krystal.Core/Types/Maybe.hpp",
                 ],
@@ -7521,9 +5665,6 @@ class GeneratePropertyId:
                     /// @brief The logical property that maps to physical property @p id in @p writingMode, or @p id if it isn't physical.
                     KRYS_NODISCARD PropertyId UnresolvePhysicalProperty(PropertyId id, WritingMode writingMode) noexcept;
 
-                    /// @brief Whether @p id is a descriptor that isn't also a property.
-                    KRYS_NODISCARD bool IsDescriptorOnly(PropertyId id) noexcept;
-
                     /// @brief Whether @p id takes a hex colour without its `#` in quirks mode.
                     /// @see https://quirks.spec.whatwg.org/#the-hashless-hex-color-quirk
                     KRYS_NODISCARD bool AcceptsQuirkyColor(PropertyId id) noexcept;
@@ -7533,7 +5674,6 @@ class GeneratePropertyId:
                     KRYS_NODISCARD bool AcceptsQuirkyLength(PropertyId id) noexcept;
 
                     /// @brief Whether @p id takes an angle without its unit in quirks mode.
-                    KRYS_NODISCARD bool AcceptsQuirkyAngle(PropertyId id) noexcept;
 
                     /// @brief Whether @p id interpolates without additive or accumulative composition.
                     KRYS_NODISCARD bool AnimationUsesNonAdditiveOrCumulativeInterpolation(PropertyId id) noexcept;
@@ -7545,13 +5685,7 @@ class GeneratePropertyId:
                     KRYS_NODISCARD bool AnimationIsAccelerated(PropertyId id, const Settings &settings) noexcept;
 
                     /// @brief The physical properties logical properties resolve to, which depend on the writing mode.
-                    KRYS_NODISCARD Span<const PropertyId> PhysicalProperties() noexcept;
-
-                    /// @brief The keywords @p id's grammar lists.
-                    KRYS_NODISCARD Span<const ValueId> ValidKeywordsForProperty(PropertyId id) noexcept;
-
-                    /// @brief Whether @p keyword is one of @p id's keywords and enabled in @p context.
-                    KRYS_NODISCARD bool IsKeywordValidForPropertyValues(PropertyId id, ValueId keyword, const ParserContext &context) noexcept;""")
+                    KRYS_NODISCARD Span<const PropertyId> PhysicalProperties() noexcept;""")
 
     def _generate_property_queries_cpp(self):
         with open(self.generation_context.output_cpp_path("Css/Properties/PropertyQueries.cpp"), "w") as output_file:
@@ -7560,7 +5694,7 @@ class GeneratePropertyId:
                 generator_name=GENERATOR_NAME,
                 for_header="Krystal.Web/Css/Properties/PropertyQueries.hpp",
                 headers=[
-                    "Krystal.Web/Css/Parser/ParserContext.hpp",
+                    "Krystal.Web/Css/Syntax/ParserContext.hpp",
                     "Krystal.Web/Graphics/Geometry/BoxSides.hpp",
                     "Krystal.Web/Page/Settings.hpp",
                     "Krystal.Web/Text/WritingMode.hpp",
@@ -7661,12 +5795,6 @@ class GeneratePropertyId:
 
                 self.generation_context.generate_property_id_switch_function_bool(
                     to=writer,
-                    signature="bool IsDescriptorOnly(PropertyId id) noexcept",
-                    iterable=self.properties_and_descriptors.all_descriptor_only,
-                )
-
-                self.generation_context.generate_property_id_switch_function_bool(
-                    to=writer,
                     signature="bool AcceptsQuirkyColor(PropertyId id) noexcept",
                     iterable=(
                         p
@@ -7685,19 +5813,8 @@ class GeneratePropertyId:
                     ),
                 )
 
-                self.generation_context.generate_property_id_switch_function_bool(
-                    to=writer,
-                    signature="bool AcceptsQuirkyAngle(PropertyId id) noexcept",
-                    iterable=(
-                        p
-                        for p in self.properties_and_descriptors.style_properties.all
-                        if p.codegen_properties.accepts_quirky_angle
-                    ),
-                )
-
                 self._generate_animation_property_functions(to=writer)
                 self._generate_property_lists(to=writer)
-                self._generate_valid_keywords_for_property(to=writer)
 
     # endregion
 
@@ -7709,7 +5826,7 @@ class GeneratePropertyId:
             writer.hpp_prelude(
                 generator_name=GENERATOR_NAME,
                 headers=[
-                    "Krystal.Web/Css/Types/CSSOMString.hpp",
+                    "Krystal.Web/Css/CSSOM/CSSOMString.hpp",
                     "Krystal.Core/Attributes.hpp",
                     "Krystal.Core/Containers/Array.hpp",
                     "Krystal.Core/Containers/Span.hpp",
@@ -7768,7 +5885,7 @@ class GeneratePropertyId:
         with to.enum_class_block(name="PropertyId", underlying_type="uint16"):
             to.enum_member(name="Invalid", value=0)
             to.enum_member(name="Custom", value=1)
-            for property in self.generation_context.properties_and_descriptors.all_unique:
+            for property in self.generation_context.properties_and_descriptors.style_properties.all:
                 to.enum_member(name=property.id_without_prefix, value=count)
 
                 count += 1
@@ -8005,7 +6122,7 @@ class GeneratePropertyId:
             self.generation_context.generate_property_id_switch_function_bool(
                 to=writer,
                 signature="bool IsInternal(KRYS_MAYBE_UNUSED PropertyId id) noexcept",
-                iterable=(p for p in self.properties_and_descriptors.all_unique if p.codegen_properties.internal_only),
+                iterable=(p for p in self.properties_and_descriptors.style_properties.all if p.codegen_properties.internal_only),
             )
 
             self._generate_is_exposed_functions(to=writer)
@@ -8033,8 +6150,8 @@ class GeneratePropertyId:
                 for_header="Krystal.Web/Css/Properties/PropertyId.hpp",
                 generator_name=GENERATOR_NAME,
                 headers=[
-                    "Krystal.Web/Css/Parser/ParserContext.hpp",
-                    "Krystal.Web/Css/Values/ValueId.hpp",
+                    "Krystal.Web/Css/Syntax/ParserContext.hpp",
+                    "Krystal.Web/Css/Values/Internals/ValueId.hpp",
                     "Krystal.Web/Page/Settings.hpp",
                     "Krystal.Core/Strings/ASCII.hpp",
                     "Krystal.Core/Containers/SmallList.hpp",
@@ -8066,7 +6183,7 @@ class GeneratePropertyId:
 
                 to.write("constexpr CSSOMStringView PropertyNameStrings[TotalProperties] = {")
                 with to.indent():
-                    to.write_lines(f'u8"{property.name}",' for property in self.properties_and_descriptors.all_unique)
+                    to.write_lines(f'u8"{property.name}",' for property in self.properties_and_descriptors.style_properties.all)
                 to.write("};")
                 to.newline()
 
@@ -8094,12 +6211,12 @@ class GeneratePropertyId:
         # This handles cases where the same alias (like "font-stretch") is defined multiple times.
         all_entries_set: set[str] = set()
 
-        # Add unique property names.
-        for property in self.properties_and_descriptors.all_unique:
+        # Add property names.
+        for property in self.properties_and_descriptors.style_properties.all:
             all_entries_set.add(f"{property.name}, static_cast<uint16>({property.id})")
 
         # Add aliases.
-        for property in self.properties_and_descriptors.all_properties_and_descriptors:
+        for property in self.properties_and_descriptors.style_properties.all:
             for alias in property.aliases:
                 all_entries_set.add(f"{alias}, static_cast<uint16>({property.id})")
 
@@ -8197,7 +6314,7 @@ class GeneratePropertyId:
             self.generation_context.generate_property_id_switch_function(
                 to=to,
                 signature="KRYS_NODISCARD bool IsExposedNotInvalidAndNotInternal(KRYS_MAYBE_UNUSED PropertyId id, KRYS_MAYBE_UNUSED const PropertySettings &settings) noexcept",
-                iterable=self.properties_and_descriptors.all_unique_with_settings_flag,
+                iterable=(p for p in self.properties_and_descriptors.style_properties.all if p.codegen_properties.settings_flag),
                 mapping=lambda p: f"return settings.{p.codegen_properties.settings_flag};",
                 default="return true;",
             )
@@ -8232,7 +6349,7 @@ class GeneratePropertyId:
     def _generate_is_inherited_property(self, *, to: Writer):
         all_inherited_and_ids = (
             f'{"true " if hasattr(property, "inherited") and property.inherited else "false"}, // {property.id}'  # type: ignore
-            for property in self.properties_and_descriptors.all_unique
+            for property in self.properties_and_descriptors.style_properties.all
         )
 
         to.write("constexpr bool IsInheritedPropertyTable[TotalPropertyIdValues] = {")
@@ -8427,129 +6544,6 @@ class GeneratePropertyId:
                 to.write(f"return FastHash<uint64> {{}}(bits);")
         to.newline()
 
-    def _generate_valid_keywords_for_property(self, *, to: Writer):
-        # Generate static arrays of valid keyword CSSValueIDs for each property
-        # that has a 'values' array in CSSProperties.json. This is used by the
-        # Inspector to provide completions for properties that aren't keyword-fast-path
-        # eligible but still have enumerated values.
-
-        # First, collect all properties with values and generate static arrays for them
-        properties_with_values = []
-        seen_array_names: set[str] = set()
-        for prop in self.properties_and_descriptors.style_properties.all:
-            if hasattr(prop, "values") and prop.values:
-                # Filter to only include values that have a valid keyword_term (actual keywords)
-                keyword_values = [
-                    value for value in prop.values if hasattr(value, "value_keyword_name") and value.value_keyword_name
-                ]
-                if keyword_values:
-                    array_name = f"ValidKeywordsFor{prop.property_name.name_for_methods}"
-                    # Skip if we've already generated an array with this name (handles aliases)
-                    if array_name not in seen_array_names:
-                        seen_array_names.add(array_name)
-                        properties_with_values.append((prop, keyword_values, array_name))
-
-        # Generate static arrays for each property with values
-        for prop, keywordValues, array_name in properties_with_values:
-            value_ids = [value.value_keyword_name.id for value in keywordValues]
-            to.write(f"constexpr static Array<ValueId, {len(value_ids)}uz> {array_name} {{")
-            with to.indent():
-                for value_id in value_ids:
-                    to.write(f"{value_id},")
-            to.write("};")
-            to.newline()
-
-        # Generate the switch function - include all properties, even those with duplicate array names
-        all_properties_with_values = []
-        for prop in self.properties_and_descriptors.style_properties.all:
-            if hasattr(prop, "values") and prop.values:
-                keyword_values = [
-                    value for value in prop.values if hasattr(value, "value_keyword_name") and value.value_keyword_name
-                ]
-                if keyword_values:
-                    array_name = f"ValidKeywordsFor{prop.property_name.name_for_methods}"
-                    all_properties_with_values.append((prop, keyword_values, array_name))
-
-        with to.function_block(
-            signature="Span<const ValueId> ValidKeywordsForProperty(PropertyId id) noexcept"
-        ):
-            with to.switch_block(expr="id"):
-                for prop, keyword_values, array_name in all_properties_with_values:
-                    with to.case_block(case=prop.id):
-                        to.write(f"return Span<const ValueId> {{{array_name}}};")
-
-                with to.default_case_block():
-                    to.write("return {};")
-        to.newline()
-
-        # Generate isKeywordValidForPropertyValues function to check settings flags.
-        # This is used by the Inspector to filter keywords based on enabled settings.
-
-        # Collect properties that have any keywords with settings-flags
-        properties_with_settings_flags = []
-        for prop, keyword_values, array_name in all_properties_with_values:
-            # Check if any keyword has a settings_flag
-            keywords_with_flags = [(value, value.settings_flag) for value in keyword_values if value.settings_flag]
-            if keywords_with_flags:
-                properties_with_settings_flags.append((prop, keyword_values))
-
-        # Generate helper functions for properties with settings-flagged keywords
-        with to.namespace(namespace=""):
-            for prop, keyword_values in properties_with_settings_flags:
-                func_name = f"IsKeywordValidFor{prop.property_name.name_for_methods}Values"
-                with to.function_block(
-                    signature=f"KRYS_NODISCARD bool {func_name}(ValueId keyword, const ParserContext &context) noexcept",
-                ):
-                    with to.switch_block(expr="keyword"):
-                        # Group keywords by their settings_flag (or lack thereof)
-                        # Keywords without settings_flag always return true
-                        keywords_without_flag = [value for value in keyword_values if not value.settings_flag]
-                        keywords_with_flag = [value for value in keyword_values if value.settings_flag]
-
-                        if keywords_without_flag:
-                            with to.multi_case_block(
-                                cases=[value.value_keyword_name.id for value in keywords_without_flag]
-                            ):
-                                to.write("return true;")
-
-                        # Group keywords by their settings_flag for efficient switch generation
-                        flag_to_keywords = collections.defaultdict(list)
-                        for value in keywords_with_flag:
-                            flag_to_keywords[value.settings_flag].append(value)
-
-                        for flag, keywordValues in flag_to_keywords.items():
-                            with to.multi_case_block(cases=[value.value_keyword_name.id for value in keywordValues]):
-                                # Check if this is a function call (e.g., DeprecatedGlobalSettings::attachmentElementEnabled())
-                                if "::" in flag or "(" in flag:
-                                    to.write(f"return {flag};")
-                                else:
-                                    to.write(f"return context.{flag};")
-
-                        with to.default_case_block():
-                            to.write("return false;")
-                to.newline()
-        to.newline()
-
-        # Generate the main IsKeywordValidForPropertyValues switch function
-        with to.function_block(
-            signature="bool IsKeywordValidForPropertyValues(PropertyId id, ValueId keyword, const ParserContext &context) noexcept",
-        ):
-            with to.switch_block(expr="id"):
-                for prop, keyword_values, array_name in all_properties_with_values:
-                    with to.case_block(case=prop.id):
-                        # Check if this property has any keywords with settings flags
-                        has_settings_flags = any(value.settings_flag for value in keyword_values)
-                        if has_settings_flags:
-                            to.write(
-                                f"return IsKeywordValidFor{prop.property_name.name_for_methods}Values(keyword, context);"
-                            )
-                        else:
-                            # No settings flags, just check if keyword is in the valid set
-                            to.write(f"return std::ranges::find({array_name}, keyword) != {array_name}.end();")
-
-                with to.default_case_block():
-                    to.write("return false;")
-
     def _term_matches_number_or_integer(self, term):
         if isinstance(term, MatchOneTerm):
             return any(self._term_matches_number_or_integer(inner_term) for inner_term in term.subterms)
@@ -8614,11 +6608,7 @@ class GeneratePropertyParsing:
         # Create a handler for each property and add it to the `property_consumers` map.
         self.property_consumers = {
             property: PropertyConsumer.make(property)
-            for property in generation_context.properties_and_descriptors.all_properties_and_descriptors
-        }
-        self.shared_grammar_rule_consumers = {
-            shared_grammar_rule: SharedGrammarRuleConsumer.make(shared_grammar_rule)
-            for shared_grammar_rule in generation_context.shared_grammar_rules.all
+            for property in generation_context.properties_and_descriptors.style_properties.all
         }
 
     @property
@@ -8626,21 +6616,10 @@ class GeneratePropertyParsing:
         return self.generation_context.properties_and_descriptors
 
     @property
-    def shared_grammar_rules(self):
-        return self.generation_context.shared_grammar_rules
-
-    @property
     def all_property_consumers(self):
         return (
             self.property_consumers[property]
-            for property in self.properties_and_descriptors.all_properties_and_descriptors
-        )
-
-    @property
-    def all_shared_grammar_rule_consumers(self):
-        return (
-            self.shared_grammar_rule_consumers[shared_grammar_rule]
-            for shared_grammar_rule in self.shared_grammar_rules.all
+            for property in self.properties_and_descriptors.style_properties.all
         )
 
     @property
@@ -8651,7 +6630,7 @@ class GeneratePropertyParsing:
         )
 
         result: list[ParsingCollection] = []
-        for set in self.properties_and_descriptors.all_sets:
+        for set in [self.properties_and_descriptors.style_properties]:
             result += [
                 ParsingCollection(
                     set.id,
@@ -8667,7 +6646,7 @@ class GeneratePropertyParsing:
     def all_consumers_grouped_by_kind(self):
         class ConsumerCollection(NamedTuple):
             description: str
-            consumers: list[PropertyConsumer | SharedGrammarRuleConsumer]
+            consumers: list[PropertyConsumer]
 
         return [
             ConsumerCollection(
@@ -8675,11 +6654,214 @@ class GeneratePropertyParsing:
                 parsing_collection.consumers,
             )
             for parsing_collection in self.all_property_parsing_collections
-        ] + [ConsumerCollection(f"shared", list(self.all_shared_grammar_rule_consumers))]
+        ]
 
     def generate(self):
         self._generate_property_parsing_hpp()
         self._generate_property_parsing_cpp()
+        self._generate_keyword_values_hpp()
+        self._generate_keyword_values_cpp()
+        self._generate_property_specified_hpp()
+        self._generate_property_specified_cpp()
+
+    @property
+    def keyword_only_style_property_consumers(self):
+        return [
+            consumer
+            for consumer in self.all_property_consumers
+            if isinstance(consumer, FastPathKeywordOnlyPropertyConsumer)
+        ]
+
+    # The properties of a logical property group share a type, as their values are applied to one another.
+    @staticmethod
+    def _keyword_value_type_name(property):
+        group = property.codegen_properties.logical_property_group
+        if group:
+            return f"{Name(group.name).id_without_prefix}Keyword"
+        return f"{property.property_name.id_without_prefix}Keyword"
+
+    # A consumer for each type of keyword value, the one that takes the most keywords if properties share it.
+    @property
+    def keyword_value_type_consumers(self):
+        def keywords(consumer):
+            return {term.value.id for term in consumer.keyword_fast_path_generator.keyword_terms}
+
+        consumers = {}
+        for consumer in self.keyword_only_style_property_consumers:
+            name = self._keyword_value_type_name(consumer.property)
+            widest = max(consumers.get(name, consumer), consumer, key=lambda consumer: len(keywords(consumer)))
+            if not keywords(widest) >= keywords(consumer) | keywords(consumers.get(name, consumer)):
+                raise Exception(f"'{consumer.property}' takes keywords that the type it shares with '{widest.property}' lacks")
+            consumers[name] = widest
+        return list(consumers.values())
+
+    def _generate_keyword_values_hpp(self):
+        with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/KeywordValues.hpp"), "w") as output_file:
+            writer = Writer(output_file)
+            writer.hpp_prelude(
+                generator_name=GENERATOR_NAME,
+                headers=[
+                    "Krystal.Core/Types/Variant.hpp",
+                    "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp",
+                    "Krystal.Web/Css/Values/Internals/Types.hpp",
+                    "Krystal.Web/Css/Values/Internals/ValueId.hpp",
+                ],
+            )
+
+            consumers = self.keyword_value_type_consumers
+            with writer.namespace(namespace="krys::web::css::specified"):
+                for consumer in consumers:
+                    name = self._keyword_value_type_name(consumer.property)
+                    keywords = ", ".join(
+                        f"keywords::{term.value.id_without_prefix}"
+                        for term in consumer.keyword_fast_path_generator.keyword_terms
+                    )
+                    group = consumer.property.codegen_properties.logical_property_group
+                    writer.write(
+                        f"/// @brief A keyword of the `{group.name}` properties."
+                        if group
+                        else f"/// @brief A keyword of `{consumer.property.name}`."
+                    )
+                    with writer.struct_block(name=name):
+                        writer.write(f"Variant<{keywords}> Value;")
+                        writer.newline()
+                        writer.write(f"KRYS_NODISCARD bool operator==(const {name} &) const noexcept = default;")
+                    writer.newline()
+                    writer.write(f"KRYS_DEFINE_TYPE_WRAPPER_GET({name}, Value);")
+                    writer.newline()
+
+            with writer.namespace(namespace="krys::web::css"):
+                writer.write("// Instantiated in KeywordValues.cpp.")
+                for consumer in consumers:
+                    writer.write(
+                        f"extern template struct SpecifiedType<specified::{self._keyword_value_type_name(consumer.property)}>;"
+                    )
+            writer.newline()
+
+            for consumer in consumers:
+                writer.write(
+                    f"KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::{self._keyword_value_type_name(consumer.property)});"
+                )
+
+    def _generate_keyword_values_cpp(self):
+        with open(self.generation_context.output_cpp_path("Css/Properties/KeywordValues.cpp"), "w") as output_file:
+            writer = Writer(output_file)
+            writer.cpp_prelude(
+                generator_name=GENERATOR_NAME,
+                for_header="Krystal.Web/Css/Properties/KeywordValues.hpp",
+                headers=[
+                    "Krystal.Web/Css/Properties/PropertyParsing.hpp",
+                    "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp",
+                    "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp",
+                ],
+            )
+
+            consumers = self.keyword_only_style_property_consumers
+            with writer.namespace(namespace="krys::web::css"):
+                for consumer in self.keyword_value_type_consumers:
+                    writer.write(
+                        f"template struct SpecifiedType<specified::{self._keyword_value_type_name(consumer.property)}>;"
+                    )
+                writer.newline()
+
+                with writer.function_block(
+                    signature="Maybe<Property> PropertyParsing::CreateKeywordProperty(PropertyId id, Maybe<ValueId> keyword) noexcept"
+                ):
+                    writer.write("if (!keyword)")
+                    writer.write("{")
+                    writer.write("  return null;")
+                    writer.write("}")
+                    with writer.switch_block(expr="id"):
+                        for consumer in consumers:
+                            name = self._keyword_value_type_name(consumer.property)
+                            with writer.multi_case_block(cases=[consumer.property.id]):
+                                with writer.switch_block(expr="*keyword"):
+                                    for term in consumer.keyword_fast_path_generator.keyword_terms:
+                                        with writer.multi_case_block(cases=[term.value.id]):
+                                            writer.write(
+                                                f"return Property(id, specified::{name} {{keywords::{term.value.id_without_prefix} {{}}}});"
+                                            )
+                                    with writer.default_case_block():
+                                        writer.write("return null;")
+                        with writer.default_case_block():
+                            writer.write("return null;")
+
+    def _generate_property_specified_hpp(self):
+        with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/PropertySpecified.hpp"), "w") as output_file:
+            writer = Writer(output_file)
+            writer.hpp_prelude(
+                generator_name=GENERATOR_NAME,
+                headers=[
+                    "Krystal.Web/Css/CSSOM/Property.hpp",
+                    "Krystal.Web/Css/Values/PropertyParserCustom.hpp",
+                    "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp",
+                    "Krystal.Web/Css/Properties/KeywordValues.hpp",
+                    "Krystal.Web/Css/Properties/PropertyId.hpp",
+                ],
+            )
+
+            with writer.namespace(namespace="krys::web::css"):
+                with writer.namespace(namespace="detail"):
+                    writer.write("using namespace parse_property;")
+                    writer.newline()
+                    writer.write("template <PropertyId>")
+                    writer.write("struct PropertySpecifiedType;")
+                    writer.newline()
+                    writer.write("template <>")
+                    with writer.struct_block(name="PropertySpecifiedType<PropertyId::Custom>"):
+                        writer.write("using type = specified::CustomProperty;")
+                    writer.newline()
+                    for consumer in self.all_property_consumers:
+                        property = consumer.property
+                        if isinstance(consumer, FastPathKeywordOnlyPropertyConsumer):
+                            type = f"specified::{self._keyword_value_type_name(property)}"
+                        elif isinstance(consumer, CustomPropertyConsumer):
+                            type = f"typename decltype({property.codegen_properties.parser_function}(std::declval<TokenRange &>(), std::declval<PropertyParserState &>()))::value_type"
+                        else:
+                            continue
+                        writer.write("template <>")
+                        with writer.struct_block(name=f"PropertySpecifiedType<{property.id}>"):
+                            writer.write(f"using type = {type};")
+                        writer.newline()
+
+                writer.write("/// @brief The specified type the longhand @p Id parses into.")
+                writer.write("template <PropertyId Id>")
+                writer.write("using PropertySpecified = typename detail::PropertySpecifiedType<Id>::type;")
+                writer.newline()
+                writer.write("/// @brief The specified value that @p property declares, as longhand @p Id's.")
+                writer.write("/// @pre @p property has a specified value, and is @p Id or one of the same type.")
+                writer.write("template <PropertyId Id>")
+                writer.write("KRYS_NODISCARD const PropertySpecified<Id> &SpecifiedValue(const Property &property) noexcept")
+                with writer.block():
+                    writer.write("return property.Get<PropertySpecified<Id>>();")
+
+    def _generate_property_specified_cpp(self):
+        with open(self.generation_context.output_cpp_path("Css/Properties/PropertySpecified.cpp"), "w") as output_file:
+            writer = Writer(output_file)
+            writer.cpp_prelude(
+                generator_name=GENERATOR_NAME,
+                for_header="Krystal.Web/Css/Properties/PropertySpecified.hpp",
+                headers=["Krystal.Core/Containers/Array.hpp"],
+            )
+
+            with writer.namespace(namespace="krys::web::css"):
+                with writer.function_block(
+                    signature="const SpecifiedOperations &OperationsOfProperty(PropertyId id) noexcept"
+                ):
+                    writer.write("// Indexed by id.")
+                    writer.write("constexpr static Array<const SpecifiedOperations *, ToUnderlying(LastLogicalGroupProperty) + 1> operations = []")
+                    writer.write("{")
+                    with writer.indent():
+                        writer.write("Array<const SpecifiedOperations *, ToUnderlying(LastLogicalGroupProperty) + 1> table {};")
+                        writer.write("table[ToUnderlying(PropertyId::Custom)] = &SpecifiedType<PropertySpecified<PropertyId::Custom>>::Operations;")
+                        for consumer in self.all_property_consumers:
+                            if isinstance(consumer, (FastPathKeywordOnlyPropertyConsumer, CustomPropertyConsumer)):
+                                id = consumer.property.id
+                                writer.write(f"table[ToUnderlying({id})] = &SpecifiedType<PropertySpecified<{id}>>::Operations;")
+                        writer.write("return table;")
+                    writer.write("}();")
+                    writer.write("krys_debug_assert(operations[ToUnderlying(id)]);")
+                    writer.write("return *operations[ToUnderlying(id)];")
 
     def _generate_property_parsing_hpp(self):
         with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/PropertyParsing.hpp"), "w") as output_file:
@@ -8688,8 +6870,9 @@ class GeneratePropertyParsing:
                 generator_name=GENERATOR_NAME,
                 headers=[
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
-                    "Krystal.Web/Css/Values/ValueId.hpp",
-                    "Krystal.Core/Memory/RefPtr.hpp",
+                    "Krystal.Web/Css/CSSOM/Property.hpp",
+                    "Krystal.Web/Css/Values/Internals/ValueId.hpp",
+                    "Krystal.Core/Types/Maybe.hpp",
                 ],
             )
 
@@ -8697,7 +6880,6 @@ class GeneratePropertyParsing:
                 writer.forward_declarations(
                     classes=[
                         "TokenRange",
-                        "Value",
                     ],
                     structs=[
                         "PropertyParserResult",
@@ -8712,7 +6894,7 @@ class GeneratePropertyParsing:
                         )
                         func_name = f"Parse{parsing_collection.id}{'Longhand' if parsing_collection.supports_shorthands else ''}"
                         writer.write(
-                            f"KRYS_NODISCARD static RefPtr<Value> {func_name}(TokenRange &tokens, PropertyId id, PropertyParserState &state) noexcept;"
+                            f"KRYS_NODISCARD static Maybe<Property> {func_name}(TokenRange &tokens, PropertyId id, PropertyParserState &state) noexcept;"
                         )
                         writer.newline()
 
@@ -8735,6 +6917,12 @@ class GeneratePropertyParsing:
                         )
                         writer.newline()
 
+                    writer.write(f"/// @brief The declaration of a keyword-only style property with @p keyword, or null for none.")
+                    writer.write(
+                        f"KRYS_NODISCARD static Maybe<Property> CreateKeywordProperty(PropertyId id, Maybe<ValueId> keyword) noexcept;"
+                    )
+                    writer.newline()
+
                     writer.write(f"// Direct consumers.")
                     for description, consumers in self.all_consumers_grouped_by_kind:
                         exported_consumers = [consumer for consumer in consumers if consumer.is_exported]
@@ -8751,15 +6939,13 @@ class GeneratePropertyParsing:
                 generator_name=GENERATOR_NAME,
                 for_header="Krystal.Web/Css/Properties/PropertyParsing.hpp",
                 headers=[
-                    "Krystal.Web/Css/Parser/ParserContext.hpp",
-                    "Krystal.Web/Css/Parser/ParserIdioms.hpp",
-                    "Krystal.Web/Css/Properties/PropertyParser.hpp",
-                    "Krystal.Web/Css/Properties/PropertyParserCustom.hpp",
-                    "Krystal.Web/Css/Properties/PropertyParserState.hpp",
-                    "Krystal.Web/Css/Properties/PropertyShorthand.hpp",
-                    "Krystal.Web/Css/Values/Color/ColorType.hpp",
-                    "Krystal.Web/Css/Values/FunctionValue.hpp",
-                    "Krystal.Web/Css/Values/ValuePair.hpp",
+                    "Krystal.Web/Css/Syntax/ParserContext.hpp",
+                    "Krystal.Web/Css/CSSOM/ParserIdioms.hpp",
+                    "Krystal.Web/Css/Values/PropertyParser.hpp",
+                    "Krystal.Web/Css/Values/PropertyParserCustom.hpp",
+                    "Krystal.Web/Css/Values/PropertyParserState.hpp",
+                    "Krystal.Web/Css/Cascade/PropertyShorthand.hpp",
+                    "Krystal.Web/Css/Color/ColorType.hpp",
                 ],
             )
 
@@ -8859,18 +7045,14 @@ class GeneratePropertyParsing:
             if not property_consumer.property.codegen_properties.parser_exported:
                 property_consumer.generate_definition(to=to)
 
-        # Then all the exported consume functions (these will be static members of the PropertyParsing struct).
+        # And finally all the exported consume functions (these will be static members of the PropertyParsing struct).
         for property_consumer in self.all_property_consumers:
             if property_consumer.property.codegen_properties.parser_exported:
                 property_consumer.generate_definition(to=to)
 
-        # And finally all the exported shared grammar rule consumers (these will be static members of the PropertyParsing struct).
-        for shared_grammar_rule_consumer in self.all_shared_grammar_rule_consumers:
-            shared_grammar_rule_consumer.generate_definition(to=to)
-
     def _generate_property_parsing_cpp_parse_longhand_property(self, *, to: Writer, parsing_collection):
         with to.function_block(
-            signature=f"RefPtr<Value> PropertyParsing::Parse{parsing_collection.id}{'Longhand' if parsing_collection.supports_shorthands else ''}(TokenRange &range, PropertyId id, PropertyParserState &state) noexcept"
+            signature=f"Maybe<Property> PropertyParsing::Parse{parsing_collection.id}{'Longhand' if parsing_collection.supports_shorthands else ''}(TokenRange &range, PropertyId id, PropertyParserState &state) noexcept"
         ):
             to.write(f"if (!IsExposed(id, state.Context.PropertySettings) && !IsInternal(id))")
             with to.block():
@@ -8964,8 +7146,12 @@ class GeneratePropertyParsing:
                                 to.write(f"return false;")
 
                         if consumer.property.codegen_properties.parser_function:
+                            # A module's own parser is named with its namespace; the rest are PropertyParserCustom's.
+                            parser_function = consumer.property.codegen_properties.parser_function
+                            if "::" not in parser_function:
+                                parser_function = f"PropertyParserCustom::{parser_function}"
                             to.write(
-                                f"return PropertyParserCustom::{consumer.property.codegen_properties.parser_function}(range, state, {consumer.property.codegen_properties.parser_shorthand}(), result);"
+                                f"return {parser_function}(range, state, {consumer.property.codegen_properties.parser_shorthand}(), result);"
                             )
                         elif consumer.property.codegen_properties.shorthand_parser_pattern:
                             to.write(
@@ -8977,6 +7163,160 @@ class GeneratePropertyParsing:
                 with to.default_case_block():
                     to.write(f"return false;")
         to.newline()
+
+
+class GenerateDescriptors:
+    """Generates `DescriptorId.hpp`, `DescriptorId.cpp`, `Descriptors.hpp` and `Descriptors.cpp`"""
+
+    def __init__(self, generation_context: GenerationContext):
+        self.generation_context = generation_context
+        self.descriptor_sets = generation_context.properties_and_descriptors.descriptors.descriptor_sets
+        for descriptor in generation_context.properties_and_descriptors.descriptors.all:
+            if not descriptor.codegen_properties.parser_function:
+                raise Exception(f"'{descriptor}' needs a 'parser-function' that gives its typed value.")
+
+    def generate(self):
+        self._generate_descriptor_id_hpp()
+        self._generate_descriptor_id_cpp()
+        self._generate_descriptors_hpp()
+        self._generate_descriptors_cpp()
+
+    @property
+    def all_descriptors(self):
+        return [descriptor for set in self.descriptor_sets for descriptor in set.all]
+
+    def _generate_descriptor_id_hpp(self):
+        with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/DescriptorId.hpp"), "w") as output_file:
+            writer = Writer(output_file)
+            writer.hpp_prelude(
+                generator_name=GENERATOR_NAME,
+                headers=[
+                    "Krystal.Core/Attributes.hpp",
+                    "Krystal.Core/Numeric.hpp",
+                    "Krystal.Web/Css/CSSOM/CSSOMString.hpp",
+                ],
+            )
+            with writer.namespace(namespace="krys::web::css"):
+                writer.write("/// @brief A descriptor of an at-rule. Descriptors of different at-rules are different, even if they share a name.")
+                with writer.enum_class_block(name="DescriptorId"):
+                    writer.enum_member(name="Invalid", value=0)
+                    for descriptor in self.all_descriptors:
+                        writer.enum_member(name=descriptor.id_without_scope)
+                writer.newline()
+                with writer.function_block(signature="consteval DescriptorId MaxEnumValue(DescriptorId) noexcept"):
+                    writer.write(f"return {self.all_descriptors[-1].id};")
+                writer.newline()
+                writer.write("/// @brief The name @p id has in its at-rule.")
+                writer.write("KRYS_NODISCARD CSSOMStringView ToString(DescriptorId id) noexcept;")
+
+    def _generate_descriptor_id_cpp(self):
+        with open(self.generation_context.output_cpp_path("Css/Properties/DescriptorId.cpp"), "w") as output_file:
+            writer = Writer(output_file)
+            writer.cpp_prelude(
+                generator_name=GENERATOR_NAME,
+                for_header="Krystal.Web/Css/Properties/DescriptorId.hpp",
+                headers=[],
+            )
+            with writer.namespace(namespace="krys::web::css"):
+                with writer.function_block(signature="CSSOMStringView ToString(DescriptorId id) noexcept"):
+                    with writer.switch_block(expr="id"):
+                        for descriptor in self.all_descriptors:
+                            writer.write(f'case {descriptor.id}: return u8"{descriptor.name}";')
+                        writer.write("case DescriptorId::Invalid: break;")
+                    writer.write("return {};")
+
+    def _generate_descriptors_hpp(self):
+        with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/Descriptors.hpp"), "w") as output_file:
+            writer = Writer(output_file)
+            writer.hpp_prelude(
+                generator_name=GENERATOR_NAME,
+                headers=[
+                    "Krystal.Core/Containers/SmallList.hpp",
+                    "Krystal.Core/Types/Maybe.hpp",
+                    "Krystal.Web/Css/Values/PropertyParserCustom.hpp",
+                    "Krystal.Web/Css/Properties/DescriptorId.hpp",
+                    "Krystal.Web/Css/Internals/Rules/RuleType.hpp",
+                ],
+            )
+            with writer.namespace(namespace="krys::web::css::specified"):
+                for set in self.descriptor_sets:
+                    writer.write(f"/// @brief The descriptors of an `{set.name}` rule, each null unless it's set.")
+                    with writer.struct_block(name=set.struct_name):
+                        writer.write(f"constexpr static RuleType Rule {{RuleType::{set.rule_type}}};")
+                        writer.newline()
+                        for descriptor in set.all:
+                            parser = descriptor.codegen_properties.parser_function
+                            writer.write(
+                                f"decltype(parse_property::{parser}(std::declval<TokenRange &>(), std::declval<PropertyParserState &>())) {descriptor.member_name};"
+                            )
+                        writer.newline()
+                        writer.write("/// @brief The descriptors that are set, in the order they're declared in.")
+                        writer.write("SmallList<DescriptorId> Order;")
+                        writer.newline()
+                        writer.write(f"/// @brief The `{set.name}` descriptor called @p name, or `DescriptorId::Invalid`.")
+                        writer.write("KRYS_NODISCARD static DescriptorId Find(CSSOMStringView name) noexcept;")
+                        writer.newline()
+                        writer.write("/// @brief Parses all of @p tokens as the value of @p id, setting its member but not `Order`.")
+                        writer.write("/// @return Whether it parsed; if not, nothing changes.")
+                        writer.write(
+                            "KRYS_NODISCARD bool Parse(DescriptorId id, TokenRange tokens, PropertyParserState &state) noexcept;"
+                        )
+                        writer.newline()
+                        writer.write("/// @brief Calls @p visitor with @p id's member of @p descriptors.")
+                        writer.write("static void Visit(auto &descriptors, DescriptorId id, auto &&visitor) noexcept")
+                        with writer.block():
+                            with writer.switch_block(expr="id"):
+                                for descriptor in set.all:
+                                    writer.write(f"case {descriptor.id}: visitor(descriptors.{descriptor.member_name}); break;")
+                                writer.write("default: break;")
+                    writer.newline()
+
+    def _generate_descriptors_cpp(self):
+        with open(self.generation_context.output_cpp_path("Css/Properties/Descriptors.cpp"), "w") as output_file:
+            writer = Writer(output_file)
+            writer.cpp_prelude(
+                generator_name=GENERATOR_NAME,
+                for_header="Krystal.Web/Css/Properties/Descriptors.hpp",
+                headers=[
+                    "Krystal.Core/Strings/ASCII.hpp",
+                    "Krystal.Web/Css/Values/PropertyParserState.hpp",
+                ],
+            )
+            with writer.namespace(namespace="krys::web::css::specified"):
+                writer.using_namespace_declarations(namespaces=["parse_property"])
+                with writer.namespace(namespace=""):
+                    writer.write("/// @brief Sets @p member to @p value, if it's one that took all of @p tokens.")
+                    writer.write("template <typename T>")
+                    writer.write("KRYS_NODISCARD bool SetParsed(Maybe<T> &member, Maybe<T> value, const TokenRange &tokens) noexcept")
+                    with writer.block():
+                        writer.write("if (!value || !tokens.IsAtEnd())")
+                        with writer.block():
+                            writer.write("return false;")
+                        writer.write("member = krys::move(value);")
+                        writer.write("return true;")
+                writer.newline()
+
+                for set in self.descriptor_sets:
+                    with writer.function_block(
+                        signature=f"DescriptorId {set.struct_name}::Find(CSSOMStringView name) noexcept"
+                    ):
+                        for descriptor in set.all:
+                            writer.write(f'if (text::IsASCIICaselessEqual(name, u8"{descriptor.name}"))')
+                            with writer.block():
+                                writer.write(f"return {descriptor.id};")
+                        writer.write("return DescriptorId::Invalid;")
+                    writer.newline()
+
+                    with writer.function_block(
+                        signature=f"bool {set.struct_name}::Parse(DescriptorId id, TokenRange tokens, PropertyParserState &state) noexcept"
+                    ):
+                        with writer.switch_block(expr="id"):
+                            for descriptor in set.all:
+                                writer.write(
+                                    f"case {descriptor.id}: return SetParsed({descriptor.member_name}, {descriptor.codegen_properties.parser_function}(tokens, state), tokens);"
+                                )
+                            writer.write("default: return false;")
+                    writer.newline()
 
 
 class GeneratePropertyShorthandFunctions:
@@ -9045,7 +7385,7 @@ class GeneratePropertyShorthandFunctions:
                 generator_name=GENERATOR_NAME,
                 for_header="Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp",
                 headers=[
-                    "Krystal.Web/Css/Properties/PropertyShorthand.hpp",
+                    "Krystal.Web/Css/Cascade/PropertyShorthand.hpp",
                     "Krystal.Core/Containers/Array.hpp",
                 ],
             )
@@ -9151,7 +7491,7 @@ class GeneratePropertyShorthandFunctions:
                     to.write("return {};")
 
 
-# Generates `Style/Builder/BuilderGenerated.cpp`.
+# Generates `Css/Cascade/Builder/BuilderGenerated.cpp`.
 class GenerateStyleBuilderGenerated:
     def __init__(self, generation_context: GenerationContext):
         self.generation_context = generation_context
@@ -9171,7 +7511,7 @@ class GenerateStyleBuilderGenerated:
 
     def _converted_value(self, property, additional_parameters=[]):
         parameters = ["builderState", "value"] + additional_parameters
-        return f"ConvertCSSValueToStyle<{property.codegen_properties.render_style_type}>({', '.join(parameters)})"
+        return f"ConvertSpecified<{property.codegen_properties.render_style_type}>({', '.join(parameters)})"
 
     def _inherited_value(self, property):
         return f"ForwardInheritedValue(builderState.ParentStyle().{property.codegen_properties.render_style_getter}())"
@@ -9244,23 +7584,11 @@ class GenerateStyleBuilderGenerated:
 
     def _generate_style_builder_generated_cpp_value_setter(self, to: Writer, property):
         to.write(
-            f"static void ApplyValue{property.id_without_prefix}(BuilderState &builderState, css::Value &value) noexcept"
+            f"static void ApplyValue{property.id_without_prefix}(BuilderState &builderState, const css::PropertySpecified<css::{property.id}> &value) noexcept"
         )
         to.write("{")
 
         with to.indent():
-            if (
-                property in self.style_properties.all_by_name["font"].codegen_properties.longhands
-                and "Initial" not in property.codegen_properties.style_builder_custom
-                and property.codegen_properties.style_builder_needs_system_font_shorthand_check
-            ):
-                to.write("if (css::parse_property::IsSystemFontShorthand(value.ValueId()))")
-                to.write("{")
-                with to.indent():
-                    to.write(f"ApplyInitial{property.id_without_prefix}(builderState);")
-                    to.write("return;")
-                to.write("}")
-
             if property.codegen_properties.coordinated_value_list_property:
                 self._generate_coordinated_value_list_property_value_setter(to, property)
             elif property.codegen_properties.font_property:
@@ -9308,11 +7636,18 @@ class GenerateStyleBuilderGenerated:
 
     def _generate_style_builder_generated_cpp_builder_generated_apply(self, *, to: Writer):
         to.write(
-            "void BuilderGenerated::ApplyProperty(css::PropertyId id, BuilderState &builderState, css::Value &value, ApplyValueType valueType) noexcept"
+            "void BuilderGenerated::ApplyProperty(css::PropertyId id, BuilderState &builderState, const css::Property &property, ApplyValueType valueType) noexcept"
         )
         to.write("{")
 
         with to.indent():
+            to.write("if (valueType == ApplyValueType::Value && property.IsSystemFont())")
+            with to.block():
+                to.write("if (BuilderCustom::ApplySystemFont(id, builderState, property.ValueId()))")
+                with to.block():
+                    to.write("return;")
+                to.write("valueType = ApplyValueType::Initial;")
+            to.newline()
             to.write("switch (id)")
             to.write("{")
             with to.indent():
@@ -9329,14 +7664,10 @@ class GenerateStyleBuilderGenerated:
                         return "BuilderCustom"
                     return "BuilderFunctions"
 
-                for property in self.properties_and_descriptors.all_unique:
+                for property in self.properties_and_descriptors.style_properties.all:
                     to.write(f"case css::{property.id}:")
 
                     with to.indent():
-                        if not isinstance(property, StyleProperty):
-                            to.write("break;")
-                            continue
-
                         if property.codegen_properties.longhands:
                             to.write("krys_debug_assert(css::IsShorthand(id));")
                             to.write('krys_debug_assert_msg(false, "shorthands are expanded before they are applied");')
@@ -9359,7 +7690,7 @@ class GenerateStyleBuilderGenerated:
                                 to.write("case ApplyValueType::Value:")
                                 with to.indent():
                                     to.write(
-                                        f"{scope_for_function(property, 'Value')}::ApplyValue{property.id_without_prefix}(builderState, value);"
+                                        f"{scope_for_function(property, 'Value')}::ApplyValue{property.id_without_prefix}(builderState, css::SpecifiedValue<css::{property.id}>(property));"
                                     )
                                     to.write("break;")
                             to.write("}")
@@ -9369,20 +7700,20 @@ class GenerateStyleBuilderGenerated:
         to.write("}")
 
     def generate_style_builder_generated_cpp(self):
-        with open(self.generation_context.output_cpp_path("Style/Builder/BuilderGenerated.cpp"), "w") as output_file:
+        with open(self.generation_context.output_cpp_path("Css/Cascade/Builder/BuilderGenerated.cpp"), "w") as output_file:
             writer = Writer(output_file)
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/Style/Builder/BuilderGenerated.hpp",
+                for_header="Krystal.Web/Css/Cascade/Builder/BuilderGenerated.hpp",
                 headers=[
-                    "Krystal.Web/Css/Properties/Consumers/Font.hpp",
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
+                    "Krystal.Web/Css/Properties/PropertySpecified.hpp",
                     "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp",
                     "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp",
                     "Krystal.Web/Style/Builder/BuilderCustom.hpp",
-                    "Krystal.Web/Style/Builder/BuilderState.hpp",
-                    "Krystal.Web/Style/Builder/BuilderStateInlines.hpp",
-                    "Krystal.Web/Style/Computed/ComputedStyle+InitialInlines.hpp",
+                    "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp",
+                    "Krystal.Web/Css/Cascade/Builder/BuilderStateInlines.hpp",
+                    "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp",
                 ],
             )
 
@@ -9394,7 +7725,7 @@ class GenerateStyleBuilderGenerated:
             writer.write("// NOLINTEND(bugprone-branch-clone)")
 
 
-# Generates `Style/Extractor/ExtractorGenerated.cpp`.
+# Generates `Css/CSSOM/Extractor/ExtractorGenerated.cpp`.
 class GenerateStyleExtractorGenerated:
     def __init__(self, generation_context: GenerationContext):
         self.generation_context = generation_context
@@ -9413,12 +7744,8 @@ class GenerateStyleExtractorGenerated:
     # MARK: - Helper generator functions for ExtractorGenerated.cpp
 
     @staticmethod
-    def wrap_in_converter(property, value):
-        return f"CreateCSSValue(extractorState.Pool, extractorState.Style, {value})"
-
-    @staticmethod
     def wrap_in_serialiser(property, value):
-        return f"Serialise(builder, context, extractorState.Style, {value})"
+        return f"Serialise(builder, extractorState.Style, {value})"
 
     def _write_function(self, to: Writer, signature: str, write_body):
         to.write(signature)
@@ -9429,36 +7756,19 @@ class GenerateStyleExtractorGenerated:
 
     # Animation property getters.
 
-    def _generate_coordinated_value_list_property_value_getter(self, to: Writer, property):
-        to.write(
-            f"auto mapper = [](auto &extractorState, const auto &value, const Maybe<{property.type_name_for_coordinated_value_list}::value_type> &, const auto &) -> Ref<css::Value>"
-        )
-        to.write("{")
-        with to.indent():
-            to.write(f"return {GenerateStyleExtractorGenerated.wrap_in_converter(property, 'value')};")
-        to.write("};")
-        to.write(
-            f"return ExtractCoordinatedValueListValue<css::{property.id_or_cascade_alias_id}>(extractorState, extractorState.Style.{property.method_name_for_get_coordinated_value_list}(), mapper);"
-        )
-
     def _generate_coordinated_value_list_property_value_serialisation_getter(self, to: Writer, property):
         to.write(
-            f"auto mapper = [](auto &extractorState, auto &builder, const auto &context, const auto &value, const Maybe<{property.type_name_for_coordinated_value_list}::value_type> &, const auto &)"
+            f"auto mapper = [](auto &extractorState, auto &builder, const auto &value, const Maybe<{property.type_name_for_coordinated_value_list}::value_type> &, const auto &)"
         )
         to.write("{")
         with to.indent():
             to.write(f"{GenerateStyleExtractorGenerated.wrap_in_serialiser(property, 'value')};")
         to.write("};")
         to.write(
-            f"ExtractCoordinatedValueListSerialisation<css::{property.id_or_cascade_alias_id}>(extractorState, builder, context, extractorState.Style.{property.method_name_for_get_coordinated_value_list}(), mapper);"
+            f"ExtractCoordinatedValueListSerialisation<css::{property.id_or_cascade_alias_id}>(extractorState, builder, extractorState.Style.{property.method_name_for_get_coordinated_value_list}(), mapper);"
         )
 
     # All other property value getters.
-
-    def _generate_property_value_getter(self, to: Writer, property):
-        to.write(
-            f"return {GenerateStyleExtractorGenerated.wrap_in_converter(property, f'extractorState.Style.{property.codegen_properties.render_style_getter}()')};"
-        )
 
     def _generate_property_value_serialisation_getter(self, to: Writer, property):
         to.write(
@@ -9467,42 +7777,19 @@ class GenerateStyleExtractorGenerated:
 
     # Shorthand property value getter.
 
-    def _generate_style_extractor_generated_cpp_shorthand_value_extractor(self, to: Writer, property: StyleProperty):
-        pattern = property.codegen_properties.shorthand_style_extractor_pattern
-        self._write_function(
-            to,
-            f"KRYS_NODISCARD static RefPtr<css::Value> Extract{property.id_without_prefix}Shorthand(ExtractorState &extractorState) noexcept",
-            lambda: to.write(
-                f"return Extract{pattern}Shorthand(extractorState, css::{property.id_without_prefix}Shorthand());"
-            ),
-        )
-
     def _generate_style_extractor_generated_cpp_shorthand_value_serialisation_extractor(
         self, to: Writer, property: StyleProperty
     ):
         pattern = property.codegen_properties.shorthand_style_extractor_pattern
         self._write_function(
             to,
-            f"static void Extract{property.id_without_prefix}ShorthandSerialisation(ExtractorState &extractorState, StringBuilder &builder, const css::SerialisationContext &context) noexcept",
+            f"static void Extract{property.id_without_prefix}ShorthandSerialisation(ExtractorState &extractorState, StringBuilder &builder) noexcept",
             lambda: to.write(
-                f"Extract{pattern}ShorthandSerialisation(extractorState, builder, context, css::{property.id_without_prefix}Shorthand());"
+                f"Extract{pattern}ShorthandSerialisation(extractorState, builder, css::{property.id_without_prefix}Shorthand());"
             ),
         )
 
     # Longhand property value getter.
-
-    def _generate_style_extractor_generated_cpp_value_extractor(self, to: Writer, property: StyleProperty):
-        def body():
-            if property.codegen_properties.coordinated_value_list_property:
-                self._generate_coordinated_value_list_property_value_getter(to, property)
-            else:
-                self._generate_property_value_getter(to, property)
-
-        self._write_function(
-            to,
-            f"KRYS_NODISCARD static RefPtr<css::Value> Extract{property.id_without_prefix}(ExtractorState &extractorState) noexcept",
-            body,
-        )
 
     def _generate_style_extractor_generated_cpp_value_serialisation_extractor(
         self, to: Writer, property: StyleProperty
@@ -9515,7 +7802,7 @@ class GenerateStyleExtractorGenerated:
 
         self._write_function(
             to,
-            f"static void Extract{property.id_without_prefix}Serialisation(ExtractorState &extractorState, StringBuilder &builder, const css::SerialisationContext &context) noexcept",
+            f"static void Extract{property.id_without_prefix}Serialisation(ExtractorState &extractorState, StringBuilder &builder) noexcept",
             body,
         )
 
@@ -9525,9 +7812,7 @@ class GenerateStyleExtractorGenerated:
         to.write("public:")
 
         with to.indent():
-            for property in self.properties_and_descriptors.all_unique:
-                if not isinstance(property, StyleProperty):
-                    continue
+            for property in self.properties_and_descriptors.style_properties.all:
                 if property.codegen_properties.internal_only:
                     continue
                 if property.codegen_properties.skip_style_extractor:
@@ -9539,10 +7824,8 @@ class GenerateStyleExtractorGenerated:
                 if property.codegen_properties.longhands:
                     if not property.codegen_properties.shorthand_style_extractor_pattern:
                         continue
-                    self._generate_style_extractor_generated_cpp_shorthand_value_extractor(to, property)
                     self._generate_style_extractor_generated_cpp_shorthand_value_serialisation_extractor(to, property)
                 else:
-                    self._generate_style_extractor_generated_cpp_value_extractor(to, property)
                     self._generate_style_extractor_generated_cpp_value_serialisation_extractor(to, property)
 
         to.write("};")
@@ -9570,13 +7853,10 @@ class GenerateStyleExtractorGenerated:
                     to.write('krys_debug_assert_msg(false, "custom properties are extracted by name");')
                     to.write("break;")
 
-                for property in self.properties_and_descriptors.all_unique:
+                for property in self.properties_and_descriptors.style_properties.all:
                     to.write(f"case css::{property.id}:")
                     with to.indent():
-                        if not isinstance(property, StyleProperty):
-                            to.write("// Skipped - Descriptor-only property")
-                            to.write(skipped)
-                        elif property.codegen_properties.internal_only:
+                        if property.codegen_properties.internal_only:
                             to.write("// Skipped - Internal only")
                             to.write(skipped)
                         elif property.codegen_properties.skip_style_extractor:
@@ -9603,58 +7883,43 @@ class GenerateStyleExtractorGenerated:
         to.write("}")
         to.newline()
 
-    # Property getter dispatch.
-
-    def _generate_style_extractor_generated_cpp_extractor_generated_extract_value(self, *, to: Writer):
-        self._generate_dispatch(
-            to=to,
-            signature="RefPtr<css::Value> ExtractorGenerated::ExtractValue(ExtractorState &extractorState, css::PropertyId id) noexcept",
-            skipped="return nullptr;",
-            logical=[
-                "return ExtractValue(extractorState, css::ResolveDirectionAwareProperty(id, extractorState.Style.GetWritingMode()));"
-            ],
-            shorthand=lambda scope, property: [f"return {scope}::Extract{property.id_without_prefix}Shorthand(extractorState);"],
-            longhand=lambda scope, property: [f"return {scope}::Extract{property.id_without_prefix}(extractorState);"],
-            after=["return nullptr;"],
-        )
-
     # Property serialisation dispatch.
 
     def _generate_style_extractor_generated_cpp_extractor_generated_extract_serialisation(self, *, to: Writer):
         self._generate_dispatch(
             to=to,
-            signature="void ExtractorGenerated::ExtractValueSerialisation(ExtractorState &extractorState, StringBuilder &builder, const css::SerialisationContext &context, css::PropertyId id) noexcept",
+            signature="void ExtractorGenerated::ExtractValueSerialisation(ExtractorState &extractorState, StringBuilder &builder, css::PropertyId id) noexcept",
             skipped="return;",
             logical=[
-                "ExtractValueSerialisation(extractorState, builder, context, css::ResolveDirectionAwareProperty(id, extractorState.Style.GetWritingMode()));",
+                "ExtractValueSerialisation(extractorState, builder, css::ResolveDirectionAwareProperty(id, extractorState.Style.GetWritingMode()));",
                 "return;",
             ],
             shorthand=lambda scope, property: [
-                f"{scope}::Extract{property.id_without_prefix}ShorthandSerialisation(extractorState, builder, context);",
+                f"{scope}::Extract{property.id_without_prefix}ShorthandSerialisation(extractorState, builder);",
                 "return;",
             ],
             longhand=lambda scope, property: [
-                f"{scope}::Extract{property.id_without_prefix}Serialisation(extractorState, builder, context);",
+                f"{scope}::Extract{property.id_without_prefix}Serialisation(extractorState, builder);",
                 "return;",
             ],
             after=[],
         )
 
     def generate_style_extractor_generated_cpp(self):
-        with open(self.generation_context.output_cpp_path("Style/Extractor/ExtractorGenerated.cpp"), "w") as output_file:
+        with open(self.generation_context.output_cpp_path("Css/CSSOM/Extractor/ExtractorGenerated.cpp"), "w") as output_file:
             writer = Writer(output_file)
 
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/Style/Extractor/ExtractorGenerated.hpp",
+                for_header="Krystal.Web/Css/CSSOM/Extractor/ExtractorGenerated.hpp",
                 headers=[
-                    "Krystal.Web/Css/Properties/Property.hpp",
+                    "Krystal.Web/Css/CSSOM/Property.hpp",
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
                     "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp",
                     "Krystal.Colour/ColourSerialisation.hpp",
                     "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp",
                     "Krystal.Web/Style/Extractor/ExtractorCustom.hpp",
-                    "Krystal.Web/Style/Extractor/ExtractorState.hpp",
+                    "Krystal.Web/Css/CSSOM/Extractor/ExtractorState.hpp",
                 ],
             )
 
@@ -9662,7 +7927,6 @@ class GenerateStyleExtractorGenerated:
             writer.write("// NOLINTBEGIN(bugprone-branch-clone)")
             with writer.namespace(namespace="krys::web::style"):
                 self._generate_style_extractor_generated_cpp_extractor_functions_class(to=writer)
-                self._generate_style_extractor_generated_cpp_extractor_generated_extract_value(to=writer)
                 self._generate_style_extractor_generated_cpp_extractor_generated_extract_serialisation(to=writer)
             writer.write("// NOLINTEND(bugprone-branch-clone)")
 
@@ -9686,7 +7950,7 @@ class GenerateStyleInterpolationWrapperMap:
 
     def generate_css_property_animation_wrapper_map_h(self):
         with open(
-            self.generation_context.output_hpp_path("Krystal.Web/Style/Interpolation/InterpolationWrapperMap.hpp"),
+            self.generation_context.output_hpp_path("Krystal.Web/Css/Values/Interpolation/InterpolationWrapperMap.hpp"),
             "w",
         ) as output_file:
             writer = Writer(output_file)
@@ -9705,20 +7969,20 @@ class GenerateStyleInterpolationWrapperMap:
                 self._generate_css_property_animation_wrapper_map_h_wrapper_map_declaration(to=writer)
 
     def generate_css_property_animation_wrapper_map_cpp(self):
-        with open(self.generation_context.output_cpp_path("Style/Interpolation/InterpolationWrapperMap.cpp"), "w") as output_file:
+        with open(self.generation_context.output_cpp_path("Css/Values/Interpolation/InterpolationWrapperMap.cpp"), "w") as output_file:
             writer = Writer(output_file)
 
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/Style/Interpolation/InterpolationWrapperMap.hpp",
+                for_header="Krystal.Web/Css/Values/Interpolation/InterpolationWrapperMap.hpp",
                 headers=[
-                    "Krystal.Web/Css/Properties/PropertyShorthand.hpp",
+                    "Krystal.Web/Css/Cascade/PropertyShorthand.hpp",
                     "Krystal.Core/Containers/List.hpp",
                 ],
             )
 
             writer.write("#define KRYS_STYLE_INTERPOLATION_GENERATED_INCLUDE_TRAP 1")
-            writer.write('#include "Krystal.Web/Style/Interpolation/InterpolationWrappers.hpp"')
+            writer.write('#include "Krystal.Web/Css/Values/Interpolation/InterpolationWrappers.hpp"')
             writer.write("#undef KRYS_STYLE_INTERPOLATION_GENERATED_INCLUDE_TRAP")
 
             with writer.namespace(namespace="krys::web::style::interpolation"):
@@ -9797,7 +8061,8 @@ class GenerateStyleInterpolationWrapperMap:
 
             if property.codegen_properties.coordinated_value_list_property and property_wrapper_type is not None:
                 list_name = property.codegen_properties.coordinated_value_list_property_name_for_methods
-                list_value_type = f"style::{property.type_name_for_coordinated_value_list}::value_type"
+                list_type = property.type_name_for_coordinated_value_list
+                list_value_type = f"{list_type if '::' in list_type else 'style::' + list_type}::value_type"
                 property_wrapper_parameters += [
                     f"&{style_type}::{property.method_name_for_get_coordinated_value_list}",
                     f"&{style_type}::{property.method_name_for_ensure_coordinated_value_list}",
@@ -9880,12 +8145,8 @@ class GenerateStyleInterpolationWrapperMap:
                 to.write(f"nullptr, // PropertyId::Invalid")
                 to.write(f"nullptr, // PropertyId::Custom")
 
-                for property in self.properties_and_descriptors.all_unique:
+                for property in self.properties_and_descriptors.style_properties.all:
                     if not property.codegen_properties.longhands:
-                        # Don't include descriptors.
-                        if property in self.properties_and_descriptors.all_descriptor_only:  # type: ignore
-                            to.write(f"nullptr, // {property.id} - not animatable (descriptor only)")
-                            continue
                         # Don't include logical properties.
                         if property.codegen_properties.is_logical:  # type: ignore
                             to.write(f"nullptr, // {property.id} - logical, handled via resolution to physical")
@@ -9919,7 +8180,7 @@ class GenerateStyleInterpolationWrapperMap:
         with to.indent():
             to.write("// Build animatable shorthand wrappers from longhand wrappers initialized above.")
             to.newline()
-            for property in self.properties_and_descriptors.all_unique:
+            for property in self.properties_and_descriptors.style_properties.all:
                 if property in animatable_shorthands:
                     to.write(
                         f"_wrappers[static_cast<size_t>(css::{property.id})] = MakeShorthandWrapper(css::{property.id}, _wrappers);"
@@ -10184,14 +8445,14 @@ class GenerateStyleComputedStyleProperties:
 
     def generate_style_computed_style_properties_h(self):
         with open(
-            self.generation_context.output_hpp_path("Krystal.Web/Style/Computed/ComputedStyleProperties.hpp"),
+            self.generation_context.output_hpp_path("Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties.hpp"),
             "w",
         ) as output_file:
             writer = Writer(output_file)
 
             writer.hpp_prelude(
                 generator_name=GENERATOR_NAME,
-                headers=["Krystal.Web/Style/Computed/ComputedStyleBase.hpp"],
+                headers=["Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleBase.hpp"],
             )
             with writer.namespace(namespace="krys::web::style"):
                 writer.write(f"class ComputedStyleProperties : public ComputedStyleBase {{")
@@ -10503,7 +8764,7 @@ class GenerateStyleComputedStyleProperties:
 
     def generate_style_computed_style_properties_getters_inlines_h(self):
         with open(
-            self.generation_context.output_hpp_path("Krystal.Web/Style/Computed/ComputedStyleProperties+GettersInlines.hpp"),
+            self.generation_context.output_hpp_path("Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+GettersInlines.hpp"),
             "w",
         ) as output_file:
             writer = Writer(output_file)
@@ -10517,7 +8778,7 @@ class GenerateStyleComputedStyleProperties:
             """)
 
             writer.includes(
-                headers=["Krystal.Web/Style/Computed/ComputedStyleProperties+GettersCustomInlines.hpp"],
+                headers=["Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+GettersCustomInlines.hpp"],
             )
 
             with writer.namespace(namespace="krys::web::style"):
@@ -10843,7 +9104,7 @@ class GenerateStyleComputedStyleProperties:
 
     def generate_style_computed_style_properties_setters_inlines_h(self):
         with open(
-            self.generation_context.output_hpp_path("Krystal.Web/Style/Computed/ComputedStyleProperties+SettersInlines.hpp"),
+            self.generation_context.output_hpp_path("Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+SettersInlines.hpp"),
             "w",
         ) as output_file:
             writer = Writer(output_file)
@@ -10858,7 +9119,7 @@ class GenerateStyleComputedStyleProperties:
 
             writer.includes(
                 headers=[
-                    "Krystal.Web/Style/Computed/ComputedStyleProperties+SettersCustomInlines.hpp",
+                    "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+SettersCustomInlines.hpp",
                 ],
             )
 
@@ -10920,7 +9181,7 @@ class GenerateStyleComputedStyleProperties:
 
     def generate_style_computed_style_properties_initial_inlines_h(self):
         with open(
-            self.generation_context.output_hpp_path("Krystal.Web/Style/Computed/ComputedStyleProperties+InitialInlines.hpp"),
+            self.generation_context.output_hpp_path("Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+InitialInlines.hpp"),
             "w",
         ) as output_file:
             writer = Writer(output_file)
@@ -10935,7 +9196,7 @@ class GenerateStyleComputedStyleProperties:
 
             writer.includes(
                 headers=[
-                    "Krystal.Web/Style/Computed/ComputedStyleProperties+InitialCustomInlines.hpp",
+                    "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+InitialCustomInlines.hpp",
                 ],
             )
 
@@ -11307,7 +9568,7 @@ class GenerateRenderStyleProperties:
             writer.includes(
                 headers=[
                     "Krystal.Web/Rendering/Style/RenderStyleBase+GettersInlines.hpp",
-                    "Krystal.Web/Style/Computed/ComputedStyle+GettersInlines.hpp",
+                    "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp",
                 ],
             )
 
@@ -11463,7 +9724,7 @@ class GenerateRenderStyleProperties:
             writer.includes(
                 headers=[
                     "Krystal.Web/Rendering/Style/RenderStyleBase+SettersInlines.hpp",
-                    "Krystal.Web/Style/Computed/ComputedStyle+SettersInlines.hpp",
+                    "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp",
                 ],
             )
 
@@ -11688,16 +9949,16 @@ class GenerateStyleChangedAnimatablePropertiesGenerated:
 
     def generate_style_changed_animatable_properties_generated_cpp(self):
         with open(
-            self.generation_context.output_cpp_path("Style/Interpolation/ChangedAnimatablePropertiesGenerated.cpp"),
+            self.generation_context.output_cpp_path("Css/Transitions/ChangedAnimatablePropertiesGenerated.cpp"),
             "w",
         ) as output_file:
             writer = Writer(output_file)
 
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/Style/Interpolation/ChangedAnimatablePropertiesGenerated.hpp",
+                for_header="Krystal.Web/Css/Transitions/ChangedAnimatablePropertiesGenerated.hpp",
                 headers=[
-                    "Krystal.Web/Style/Interpolation/ChangedAnimatablePropertiesCustom.hpp",
+                    "Krystal.Web/Css/Transitions/ChangedAnimatablePropertiesCustom.hpp",
                 ],
             )
             with writer.namespace(namespace="krys::web::style"):

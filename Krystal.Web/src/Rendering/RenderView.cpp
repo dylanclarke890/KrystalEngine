@@ -21,6 +21,9 @@
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Maths/Geometry/Region.hpp"
+#include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
+#include "Krystal.Web/Css/Internals/Styleable.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformState.hpp"
@@ -40,9 +43,6 @@
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderGeometryMap.hpp"
 #include "Krystal.Web/Rendering/RenderLayoutState.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
-#include "Krystal.Web/Style/Styleable.hpp"
-#include "Krystal.Web/Style/Values/Backgrounds/FillLayers.hpp"
 
 namespace krys::web
 {
@@ -68,7 +68,7 @@ namespace krys::web
 
     SetNeedsPreferredWidthsUpdate(MarkingBehavior::MarkOnlyThis);
 
-    SetPositionState(PositionType::Absolute); // to 0,0 :)
+    SetPositionState(css::computed::PositionType::Absolute); // to 0,0 :)
 
     krys_debug_assert(IsRenderView());
   }
@@ -196,7 +196,7 @@ namespace krys::web
     KRYS_NODISCARD bool RendererObscuresBackground(const RenderElement &rootElement) noexcept
     {
       const auto &style = rootElement.Style();
-      if (style.UsedVisibility() != Visibility::Visible || !style.Opacity().IsOpaque()
+      if (style.UsedVisibility() != css::computed::Visibility::Visible || !style.Opacity().IsOpaque()
           || style.HasTransform())
       {
         return false;
@@ -223,7 +223,8 @@ namespace krys::web
         return false;
       }
 
-      if (rendererForBackground->Style().BackgroundLayers().UsedFirst().GetClip() == FillBox::Text)
+      if (rendererForBackground->Style().BackgroundLayers().UsedFirst().GetClip()
+          == css::computed::FillBox::Text)
       {
         return false;
       }

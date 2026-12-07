@@ -28,19 +28,28 @@
  */
 
 #include "Krystal.Web/Css/TypedOM/CSSImageValue.hpp"
-#include "Krystal.Web/Css/Values/ImageValue.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
+#include "Krystal.Web/Css/Content/Specified/Content.hpp"
+#include "Krystal.Web/Css/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Images/Specified/Image.hpp"
+#include "Krystal.Web/Css/Images/Specified/ImageOrNone.hpp"
+#include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
+#include "Krystal.Web/Css/Shapes/Specified/ShapeOutside.hpp"
+#include "Krystal.Web/Css/Values/Internals/SpecifiedStorage.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/Loader/Cache/CachedImage.hpp"
+#include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"
+#include "Krystal.Web/Loader/Cache/MemoryCache.hpp"
 
 namespace krys::web
 {
-  Ref<CSSImageValue> CSSImageValue::Create(Ref<css::ImageValue> cssValue, web::Document &document) noexcept
+  Ref<CSSImageValue> CSSImageValue::Create(css::specified::Image image, web::Document &document) noexcept
   {
-    return AdoptRef(*new CSSImageValue(krys::move(cssValue), document));
+    return AdoptRef(*new CSSImageValue(krys::move(image), document));
   }
 
-  CSSImageValue::CSSImageValue(Ref<css::ImageValue> cssValue, web::Document &document) noexcept
-      : _cssValue(krys::move(cssValue)), _document(CreateWeakPtr(&document))
+  CSSImageValue::CSSImageValue(css::specified::Image image, web::Document &document) noexcept
+      : _image(krys::move(image)), _document(CreateWeakPtr(&document))
   {
   }
 
@@ -48,21 +57,54 @@ namespace krys::web
 
   void CSSImageValue::Serialise(StringBuilder &builder, EnumSet<SerialisationArguments>) const noexcept
   {
-    builder.Append(_cssValue->CssText(css::DefaultSerialisationContext()));
+    css::Serialise(builder, _image);
+  }
+
+  Maybe<css::Property> CSSImageValue::ToDeclaration(css::PropertyId property) const noexcept
+  {
+    if (css::IsShorthand(property))
+    {
+      return null;
+    }
+    const auto *operations = &css::OperationsOfProperty(property);
+    css::specified::ImageOrNone image {_image};
+    if (operations == &css::SpecifiedType<css::specified::ImageOrNone>::Operations)
+    {
+      return css::Property(property, krys::move(image));
+    }
+    using Images = css::CommaSeparatedList<css::specified::ImageOrNone>;
+    if (operations == &css::SpecifiedType<Images>::Operations)
+    {
+      Images images;
+      images.Value.push_back(krys::move(image));
+      return css::Property(property, krys::move(images));
+    }
+    if (property == css::PropertyId::ShapeOutside)
+    {
+      return css::Property(property, css::specified::ShapeOutside {_image});
+    }
+    if (property == css::PropertyId::Content)
+    {
+      css::specified::ContentList content;
+      content.Items.Value.push_back(_image);
+      return css::Property(property, css::specified::Content {krys::move(content)});
+    }
+    return null;
   }
 
   CachedImage *CSSImageValue::Image() const noexcept
   {
-    return _cssValue->GetCachedImage();
+    const auto *imageUrl = std::get_if<css::specified::ImageUrl>(&_image.Value);
+    if (!imageUrl || imageUrl->IsInvalid() || !_document)
+    {
+      return nullptr;
+    }
+    auto resourceUrl = MemoryCache::RemoveFragmentIdentifierIfNeeded(imageUrl->Location.Resolved);
+    return DynamicDowncast<CachedImage>(_document->GetCachedResourceLoader().GetCachedResource(resourceUrl));
   }
 
   web::Document *CSSImageValue::Document() const noexcept
   {
     return _document.get();
-  }
-
-  RefPtr<css::Value> CSSImageValue::ToCSSValue() const noexcept
-  {
-    return _cssValue;
   }
 }

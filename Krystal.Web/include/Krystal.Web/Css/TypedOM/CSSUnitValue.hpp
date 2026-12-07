@@ -78,11 +78,7 @@ namespace krys::web
     /// @return `UnitType::Unknown` if @p unit isn't a unit.
     KRYS_NODISCARD static css::UnitType ParseUnit(const CSSOMString &unit) noexcept;
 
-    KRYS_NODISCARD RefPtr<css::Value> ToCSSValue() const noexcept final;
-
-    KRYS_NODISCARD RefPtr<css::Value> ToCSSValueWithProperty(css::PropertyId propertyId) const noexcept final;
-
-    KRYS_NODISCARD Maybe<css::calc::Child> ToCalcTreeNode() const noexcept final;
+    KRYS_NODISCARD Maybe<css::specified::calc::Child> ToCalcTreeNode() const noexcept final;
 
   private:
     CSSUnitValue(double value, css::UnitType unit) noexcept;

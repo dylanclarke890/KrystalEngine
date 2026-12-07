@@ -68,8 +68,7 @@ namespace krys::web::tests
     };
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Access keys: which elements they find",
-                   "[Page][EventHandler][html:assigned-access-key]")
+  TEST_CASE("Access keys: which elements they find", "[Page][EventHandler][html:assigned-access-key]")
   {
     AccessKeyFixture fixture(
       u8"<button id=plain accesskey=b>b</button><button id=upper accesskey=U>u</button>"
@@ -144,8 +143,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Access keys: what they do",
-                   "[Page][EventHandler][html:command-facet-action]")
+  TEST_CASE("Access keys: what they do", "[Page][EventHandler][html:command-facet-action]")
   {
     AccessKeyFixture fixture(
       u8"<input id=text accesskey=a><input id=date type=date accesskey=b><input id=gone type=hidden "

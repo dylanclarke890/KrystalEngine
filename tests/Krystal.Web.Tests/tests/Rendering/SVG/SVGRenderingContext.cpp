@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Rendering/SVG/SVGRenderingContext.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web.Tests/StringTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 
@@ -18,8 +18,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGRenderingContext: filter functions on SVG shapes",
-                   "[Rendering][SVG][SVGRenderingContext]")
+  TEST_CASE("SVGRenderingContext: filter functions on SVG shapes", "[Rendering][SVG][SVGRenderingContext]")
   {
     // Filter functions draw the shape into their source image, whose region is the shape's stroke box
     // grown by the functions' outsets.

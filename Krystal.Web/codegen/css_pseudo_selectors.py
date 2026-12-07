@@ -91,13 +91,11 @@ KNOWN_KEY_TYPES = {
     "pseudo-classes": {
         "argument": [str],
         "comment": [str],
-        "settings-flag": [str],
         "user-agent-sheet-only": [bool],
     },
     "pseudo-elements": {
         "argument": [str],
         "comment": [str],
-        "settings-flag": [str],
         "supports-single-colon-for-compatibility": [bool],
         "user-agent-part": [bool],
         "user-agent-part-string": [bool],
@@ -261,13 +259,7 @@ def generate_inlines_hpp(path, pseudo_classes, pseudo_elements):
             )
 
 
-def format_enablement_condition(settings_flag: str) -> str:
-    return f"context.{settings_flag}"
-
-
 def pseudo_element_enablement_condition(pseudo_data) -> str | None:
-    if "settings-flag" in pseudo_data:
-        return format_enablement_condition(pseudo_data["settings-flag"])
     if key_is_true(pseudo_data, "user-agent-sheet-only"):
         return "IsUASheetBehavior(context.Mode)"
     return None
@@ -388,7 +380,7 @@ def generate_user_agent_parts(hpp_path, cpp_path, pseudo_elements):
 
     with open(hpp_path, "w") as output_file:
         writer = Writer(output_file)
-        writer.hpp_prelude(generator_name=GENERATOR_NAME, headers=["Krystal.Web/Css/Types/CSSOMString.hpp"])
+        writer.hpp_prelude(generator_name=GENERATOR_NAME, headers=["Krystal.Web/Css/CSSOM/CSSOMString.hpp"])
 
         with writer.namespace(namespace=f"{NAMESPACE}::user_agent_parts"):
             for part_name in user_agent_parts:

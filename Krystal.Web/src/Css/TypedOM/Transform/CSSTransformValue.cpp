@@ -31,7 +31,10 @@
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Maths/Matrix.hpp"
 #include "Krystal.Maths/Transform.hpp"
-#include "Krystal.Web/Css/Geometry/DOMMatrix.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/Perspective.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/Rotate.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/Scale.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/Translate.hpp"
 #include "Krystal.Web/Css/TypedOM/Transform/CSSMatrixComponent.hpp"
 #include "Krystal.Web/Css/TypedOM/Transform/CSSPerspective.hpp"
 #include "Krystal.Web/Css/TypedOM/Transform/CSSRotate.hpp"
@@ -40,14 +43,9 @@
 #include "Krystal.Web/Css/TypedOM/Transform/CSSSkewX.hpp"
 #include "Krystal.Web/Css/TypedOM/Transform/CSSSkewY.hpp"
 #include "Krystal.Web/Css/TypedOM/Transform/CSSTranslate.hpp"
-#include "Krystal.Web/Css/Values/FunctionValue.hpp"
-#include "Krystal.Web/Css/Values/TransformListValue.hpp"
-#include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Perspective.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Rotate.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Scale.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Translate.hpp"
+#include "Krystal.Web/Geometry/DOMMatrix.hpp"
 
+#include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -68,9 +66,9 @@ namespace krys::web
     /// @brief Reifies a transform function as the transform component of its kind.
     /// @see https://drafts.css-houdini.org/css-typed-om/#reify-a-transform-list
     KRYS_NODISCARD ExceptionOr<Ref<CSSTransformComponent>>
-      CreateTransformComponent(const css::FunctionValue &function, Document &document) noexcept
+      CreateTransformComponent(const css::specified::TransformFunction &function) noexcept
     {
-      switch (function.Name())
+      switch (css::specified::TransformFunctionName(function))
       {
         case css::ValueId::TranslateX:
         case css::ValueId::TranslateY:
@@ -78,7 +76,7 @@ namespace krys::web
         case css::ValueId::Translate:
         case css::ValueId::Translate3d:
         {
-          return UpcastComponent(CSSTranslate::Create(function, document));
+          return UpcastComponent(CSSTranslate::Create(function));
         }
         case css::ValueId::ScaleX:
         case css::ValueId::ScaleY:
@@ -86,7 +84,7 @@ namespace krys::web
         case css::ValueId::Scale:
         case css::ValueId::Scale3d:
         {
-          return UpcastComponent(CSSScale::Create(function, document));
+          return UpcastComponent(CSSScale::Create(function));
         }
         case css::ValueId::RotateX:
         case css::ValueId::RotateY:
@@ -94,28 +92,28 @@ namespace krys::web
         case css::ValueId::Rotate:
         case css::ValueId::Rotate3d:
         {
-          return UpcastComponent(CSSRotate::Create(function, document));
+          return UpcastComponent(CSSRotate::Create(function));
         }
         case css::ValueId::SkewX:
         {
-          return UpcastComponent(CSSSkewX::Create(function, document));
+          return UpcastComponent(CSSSkewX::Create(function));
         }
         case css::ValueId::SkewY:
         {
-          return UpcastComponent(CSSSkewY::Create(function, document));
+          return UpcastComponent(CSSSkewY::Create(function));
         }
         case css::ValueId::Skew:
         {
-          return UpcastComponent(CSSSkew::Create(function, document));
+          return UpcastComponent(CSSSkew::Create(function));
         }
         case css::ValueId::Perspective:
         {
-          return UpcastComponent(CSSPerspective::Create(function, document));
+          return UpcastComponent(CSSPerspective::Create(function));
         }
         case css::ValueId::Matrix:
         case css::ValueId::Matrix3d:
         {
-          return UpcastComponent(CSSMatrixComponent::Create(function, document));
+          return UpcastComponent(CSSMatrixComponent::Create(function));
         }
         default:
         {
@@ -125,19 +123,14 @@ namespace krys::web
     }
   }
 
-  ExceptionOr<Ref<CSSTransformValue>> CSSTransformValue::Create(const css::TransformListValue &list,
-                                                                Document &document) noexcept
+  ExceptionOr<Ref<CSSTransformValue>>
+    CSSTransformValue::Create(const css::specified::TransformList &list) noexcept
   {
     // https://drafts.css-houdini.org/css-typed-om/#reify-a-transform-list
     List<Ref<CSSTransformComponent>> components;
-    for (const auto &value : list)
+    for (const auto &function : list)
     {
-      const auto *function = DynamicDowncast<css::FunctionValue>(value);
-      if (!function)
-      {
-        return Exception {ExceptionCode::TypeError};
-      }
-      auto component = CreateTransformComponent(*function, document);
+      auto component = CreateTransformComponent(function);
       if (component.HasException())
       {
         return component.ReleaseException();
@@ -244,16 +237,22 @@ namespace krys::web
     }
   }
 
-  RefPtr<css::Value> CSSTransformValue::ToCSSValue() const noexcept
+  Maybe<css::Property> CSSTransformValue::ToDeclaration(css::PropertyId property) const noexcept
   {
-    css::ValueListBuilder builder;
+    if (property != css::PropertyId::Transform)
+    {
+      return null;
+    }
+    css::specified::TransformList list;
     for (const auto &component : _components)
     {
-      if (auto value = component->ToCSSValue())
+      auto function = component->ToSpecified();
+      if (!function)
       {
-        builder.push_back(Ref<css::Value>(krys::move(value)));
+        return null;
       }
+      list.Value.push_back(krys::move(*function));
     }
-    return css::TransformListValue::Create(krys::move(builder));
+    return css::Property(property, css::specified::Transform {krys::move(list)});
   }
 }

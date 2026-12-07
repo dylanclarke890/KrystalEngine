@@ -144,7 +144,8 @@ namespace krys::web::layout
       FindNextBreakablePosition(text::CachedLineBreakIteratorFactory &lineBreakIteratorFactory,
                                 uint32 startPosition, const RenderStyle &style) noexcept;
 
-    KRYS_NODISCARD static text::TextBreakLineBehavior LineBreakIteratorMode(LineBreak lineBreak) noexcept;
+    KRYS_NODISCARD static text::TextBreakLineBehavior
+      LineBreakIteratorMode(css::computed::LineBreak lineBreak) noexcept;
 
     /// @brief How `word-break` finds word boundaries: from the language (`auto-phrase`) or the characters.
     enum class ContentAnalysis : bool
@@ -154,7 +155,7 @@ namespace krys::web::layout
     };
 
     // FIXME: Linguistic analysis (ICU's `lw=phrase`) isn't passed to the line break iterator.
-    KRYS_NODISCARD static ContentAnalysis GetContentAnalysis(WordBreak wordBreak) noexcept;
+    KRYS_NODISCARD static ContentAnalysis GetContentAnalysis(css::computed::WordBreak wordBreak) noexcept;
 
     KRYS_NODISCARD static bool ShouldPreserveSpacesAndTabs(const Box &layoutBox) noexcept;
 

@@ -5,7 +5,7 @@
 
 namespace krys::web::svg::tests
 {
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGLengthList: parsing and serialising", "[SVG][SVGLengthList]")
+  TEST_CASE("SVGLengthList: parsing and serialising", "[SVG][SVGLengthList]")
   {
     auto list = SVGLengthList::Create(SVGLengthMode::Width);
     CHECK(list->LengthMode() == SVGLengthMode::Width);
@@ -31,7 +31,7 @@ namespace krys::web::svg::tests
     CHECK(values[1].ValueAsString() == u8"2");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGLengthList: the list interface", "[SVG][SVGLengthList]")
+  TEST_CASE("SVGLengthList: the list interface", "[SVG][SVGLengthList]")
   {
     RecordingPropertyOwner owner;
     auto list = SVGLengthList::Create(&owner, SVGPropertyAccess::ReadWrite, SVGLengthMode::Other);

@@ -52,7 +52,11 @@
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleAttributeMutationScope.hpp"
+#include "Krystal.Web/Css/Internals/Styleable.hpp"
+#include "Krystal.Web/Css/Masking/Computed/ClipPath.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
+#include "Krystal.Web/Css/Shapes/Computed/BasicShape.hpp"
+#include "Krystal.Web/Css/Transforms/TransformResolver.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/StyledElement.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -89,10 +93,6 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceClipper.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
-#include "Krystal.Web/Style/Styleable.hpp"
-#include "Krystal.Web/Style/TransformResolver.hpp"
-#include "Krystal.Web/Style/Values/Masking/ClipPath.hpp"
-#include "Krystal.Web/Style/Values/Shapes/BasicShape.hpp"
 #include <algorithm>
 #include <limits>
 
@@ -574,7 +574,7 @@ namespace krys::web
             continue;
           }
 
-          if (renderer.Style().UsedUserSelect() != UserSelect::None)
+          if (renderer.Style().UsedUserSelect() != css::computed::UserSelect::None)
           {
             request.SetHasPaintedContent();
           }
@@ -762,7 +762,7 @@ namespace krys::web
     if (needsVisibleContentStatusUpdate)
     {
       _visibleContentStatusDirty = false;
-      _hasVisibleContent = renderer.Style().UsedVisibility() == Visibility::Visible;
+      _hasVisibleContent = renderer.Style().UsedVisibility() == css::computed::Visibility::Visible;
     }
   }
 
@@ -944,7 +944,7 @@ namespace krys::web
     {
       DirtyAncestorChainHasBlendingDescendants();
     }
-    if (Renderer().Style().UsedVisibility() != Visibility::Visible)
+    if (Renderer().Style().UsedVisibility() != css::computed::Visibility::Visible)
     {
       DirtyVisibleContentStatus();
     }
@@ -2066,7 +2066,7 @@ namespace krys::web
 
     // We can't use hasVisibleContent(), because that will be true if our renderer is hidden, but some child
     // is visible and that child doesn't cover the entire rect.
-    if (Renderer().Style().UsedVisibility() != Visibility::Visible)
+    if (Renderer().Style().UsedVisibility() != css::computed::Visibility::Visible)
     {
       return false;
     }
@@ -2590,7 +2590,7 @@ namespace krys::web
       return false;
     }
 
-    if (Renderer().Style().UsedVisibility() == Visibility::Visible)
+    if (Renderer().Style().UsedVisibility() == css::computed::Visibility::Visible)
     {
       return true;
     }
@@ -2614,7 +2614,7 @@ namespace krys::web
       if (auto *renderElement = DynamicDowncast<RenderElement>(renderer);
           renderElement && !renderElement->HasLayer())
       {
-        if (renderElement->Style().UsedVisibility() == Visibility::Visible)
+        if (renderElement->Style().UsedVisibility() == css::computed::Visibility::Visible)
         {
           return true;
         }
@@ -3133,7 +3133,7 @@ namespace krys::web
       while (parent)
       {
         auto *parentStyle = parent->IsConnected() ? parent->ResolveComputedStyle() : nullptr;
-        if (!parentStyle || parentStyle->Display() != DisplayType::Contents)
+        if (!parentStyle || parentStyle->Display() != css::computed::Display::Contents)
         {
           break;
         }
@@ -3165,7 +3165,8 @@ namespace krys::web
   bool RenderLayer::ParticipatesInPreserve3D() const noexcept
   {
     return AncestorLayerIsDOMParent(Parent()) && Parent()->Preserves3D()
-           && (Transform() || Renderer().Style().BackfaceVisibility() == BackfaceVisibility::Hidden
+           && (Transform()
+               || Renderer().Style().BackfaceVisibility() == css::computed::BackfaceVisibility::Hidden
                || Preserves3D());
   }
 
@@ -3500,7 +3501,7 @@ namespace krys::web
     return true;
   }
 
-  static bool IsContainerForPositioned(RenderLayer &layer, PositionType position,
+  static bool IsContainerForPositioned(RenderLayer &layer, css::computed::PositionType position,
                                        bool establishesTopLayer) noexcept
   {
     if (establishesTopLayer)
@@ -3510,11 +3511,12 @@ namespace krys::web
 
     switch (position)
     {
-      case PositionType::Fixed:    return layer.Renderer().CanContainFixedPositionObjects();
+      case css::computed::PositionType::Fixed: return layer.Renderer().CanContainFixedPositionObjects();
 
-      case PositionType::Absolute: return layer.Renderer().CanContainAbsolutelyPositionedObjects();
+      case css::computed::PositionType::Absolute:
+        return layer.Renderer().CanContainAbsolutelyPositionedObjects();
 
-      default:                     krys_debug_assert(false); return false;
+      default: krys_debug_assert(false); return false;
     }
   }
 
@@ -3544,7 +3546,7 @@ namespace krys::web
     return false;
   }
 
-  RenderLayer *RenderLayer::EnclosingAncestorForPosition(PositionType position) const noexcept
+  RenderLayer *RenderLayer::EnclosingAncestorForPosition(css::computed::PositionType position) const noexcept
   {
     auto *curr = Parent();
     while (curr && !IsContainerForPositioned(*curr, position, EstablishesTopLayer()))
@@ -3655,7 +3657,8 @@ namespace krys::web
 
     // FIXME: Positioning of out-of-flow(fixed, absolute) elements collected in a RenderFragmentedFlow
     // may need to be revisited in a future patch.
-    if (position == PositionType::Fixed && (!ancestorLayer || ancestorLayer == renderer.View().Layer()))
+    if (position == css::computed::PositionType::Fixed
+        && (!ancestorLayer || ancestorLayer == renderer.View().Layer()))
     {
       // If the fixed layer's container is the root, just add in the offset of the view. We can obtain this by
       // calling localToAbsolute() on the RenderView.
@@ -3663,7 +3666,7 @@ namespace krys::web
       return ancestorLayer;
     }
 
-    if (position == PositionType::Fixed)
+    if (position == css::computed::PositionType::Fixed)
     {
       // For a fixed layers, we need to walk up to the root to see if there's a fixed position container
       // (e.g. a transformed layer). It's an error to call offsetFromAncestor() across a layer with a
@@ -3678,7 +3681,8 @@ namespace krys::web
           foundAncestor = true;
         }
 
-        if (IsContainerForPositioned(*currLayer, PositionType::Fixed, layer->EstablishesTopLayer()))
+        if (IsContainerForPositioned(*currLayer, css::computed::PositionType::Fixed,
+                                     layer->EstablishesTopLayer()))
         {
           fixedPositionContainerLayer = currLayer;
           // A layer that has a transform-related property but not a
@@ -3705,7 +3709,7 @@ namespace krys::web
     }
 
     RenderLayer *parentLayer;
-    if (position == PositionType::Absolute || position == PositionType::Fixed)
+    if (position == css::computed::PositionType::Absolute || position == css::computed::PositionType::Fixed)
     {
       // Do what enclosingAncestorForPosition() does, but check for ancestorLayer along the way.
       parentLayer = layer->Parent();
@@ -4067,14 +4071,15 @@ namespace krys::web
     return containerLayer->UpdateClipRects(clipRectsContext);
   }
 
-  static ClipRect BackgroundClipRectForPosition(const ClipRects &parentRects, PositionType position) noexcept
+  static ClipRect BackgroundClipRectForPosition(const ClipRects &parentRects,
+                                                css::computed::PositionType position) noexcept
   {
-    if (position == PositionType::Fixed)
+    if (position == css::computed::PositionType::Fixed)
     {
       return parentRects.FixedClipRect();
     }
 
-    if (position == PositionType::Absolute)
+    if (position == css::computed::PositionType::Absolute)
     {
       return parentRects.PosClipRect();
     }
@@ -4769,7 +4774,7 @@ namespace krys::web
     // We need a special case for <iframe> because they never have
     // hasNonVisibleOverflow(). However, they do "implicitly" clip their contents, so
     // we want to allow resizing them also.
-    return Renderer().HasNonVisibleOverflow() && Renderer().Style().Resize() != style::Resize::None;
+    return Renderer().HasNonVisibleOverflow() && Renderer().Style().Resize() != css::computed::Resize::None;
   }
 
   LayoutSize RenderLayer::MinimumSizeForResizing(float zoomFactor) const noexcept
@@ -4837,12 +4842,12 @@ namespace krys::web
 
     // One mutation record for the style attribute, however many of its properties change.
     StyleAttributeMutationScope mutationScope {styledElement.get()};
-    bool isBoxSizingBorder = renderer->Style().BoxSizing() == BoxSizing::BorderBox;
+    bool isBoxSizingBorder = renderer->Style().BoxSizing() == css::computed::BoxSizing::BorderBox;
 
     auto resize = renderer->Style().Resize();
-    bool canResizeWidth = resize == style::Resize::Horizontal || resize == style::Resize::Both
-                          || (renderer->IsHorizontalWritingMode() ? resize == style::Resize::Inline
-                                                                  : resize == style::Resize::Block);
+    bool canResizeWidth = resize == css::computed::Resize::Horizontal || resize == css::computed::Resize::Both
+                          || (renderer->IsHorizontalWritingMode() ? resize == css::computed::Resize::Inline
+                                                                  : resize == css::computed::Resize::Block);
     if (canResizeWidth && difference.Width())
     {
       if (Is<HTMLFormControlElement>(*styledElement))
@@ -4864,9 +4869,9 @@ namespace krys::web
       mutationScope.EnqueueMutationRecord();
     }
 
-    bool canResizeHeight = resize == style::Resize::Vertical || resize == style::Resize::Both
-                           || (renderer->IsHorizontalWritingMode() ? resize == style::Resize::Block
-                                                                   : resize == style::Resize::Inline);
+    bool canResizeHeight = resize == css::computed::Resize::Vertical || resize == css::computed::Resize::Both
+                           || (renderer->IsHorizontalWritingMode() ? resize == css::computed::Resize::Block
+                                                                   : resize == css::computed::Resize::Inline);
     if (canResizeHeight && difference.Height())
     {
       if (Is<HTMLFormControlElement>(*styledElement))
@@ -4931,8 +4936,8 @@ namespace krys::web
     auto overflowControlsPositioningRect = SnappedRectI(renderBox.PaddingBoxRectIncludingScrollbar());
 
     bool placeVerticalScrollbarOnTheLeft = renderBox.Style().ShouldPlaceVerticalScrollbarOnLeft();
-    bool haveResizer =
-      Renderer().Style().Resize() != style::Resize::None && !Renderer().Style().GetPseudoElementType();
+    bool haveResizer = Renderer().Style().Resize() != css::computed::Resize::None
+                       && !Renderer().Style().GetPseudoElementType();
 
     OverflowControlRects result;
     auto cornerRect = [&](SizeI cornerSize)
@@ -5040,8 +5045,8 @@ namespace krys::web
 
     if (options.AllowOverflowHidden == AllowScrollingOverflowHidden::No)
     {
-      if (Renderer().Style().OverflowX() == Overflow::Hidden
-          && Renderer().Style().OverflowY() == Overflow::Hidden)
+      if (Renderer().Style().OverflowX() == css::computed::Overflow::Hidden
+          && Renderer().Style().OverflowY() == css::computed::Overflow::Hidden)
       {
         return false;
       }
@@ -7032,7 +7037,8 @@ namespace krys::web
     }
 
     // Check for hit test on backface if backface-visibility is 'hidden'
-    if (localTransformState && Renderer().Style().BackfaceVisibility() == BackfaceVisibility::Hidden)
+    if (localTransformState
+        && Renderer().Style().BackfaceVisibility() == css::computed::BackfaceVisibility::Hidden)
     {
       Maybe<TransformationMatrix> invertedMatrix = localTransformState->AccumulatedTransform.Inverse();
       // If the z-vector of the matrix is negative, the back is facing towards the viewer.

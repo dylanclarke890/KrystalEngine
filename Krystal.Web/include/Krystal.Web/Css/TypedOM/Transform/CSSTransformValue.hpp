@@ -30,15 +30,9 @@
 #include "Krystal.Web/Css/TypedOM/Transform/CSSTransformComponent.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 
-namespace krys::web::css
-{
-  class TransformListValue;
-}
-
 namespace krys::web
 {
   class DOMMatrix;
-  class Document;
 
   /// @brief A `<transform-list>`, as a list of transform components.
   /// @see https://drafts.css-houdini.org/css-typed-om/#csstransformvalue
@@ -50,8 +44,8 @@ namespace krys::web
   public:
     /// @brief Reifies a transform list.
     /// @see https://drafts.css-houdini.org/css-typed-om/#reify-a-transform-list
-    KRYS_NODISCARD static ExceptionOr<Ref<CSSTransformValue>> Create(const css::TransformListValue &list,
-                                                                     Document &document) noexcept;
+    KRYS_NODISCARD static ExceptionOr<Ref<CSSTransformValue>>
+      Create(const css::specified::TransformList &list) noexcept;
 
     /// @return A `TypeError` if @p transforms is empty.
     /// @see https://drafts.css-houdini.org/css-typed-om/#dom-csstransformvalue-csstransformvalue
@@ -97,7 +91,7 @@ namespace krys::web
       return CSSStyleValueType::CSSTransformValue;
     }
 
-    KRYS_NODISCARD RefPtr<css::Value> ToCSSValue() const noexcept final;
+    KRYS_NODISCARD Maybe<css::Property> ToDeclaration(css::PropertyId property) const noexcept final;
 
     void Serialise(StringBuilder &builder, EnumSet<SerialisationArguments> arguments) const noexcept final;
 

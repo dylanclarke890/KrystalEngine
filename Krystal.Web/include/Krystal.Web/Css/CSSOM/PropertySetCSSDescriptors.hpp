@@ -25,37 +25,22 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Core/Memory/WeakPtr.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSStyleDeclaration.hpp"
+#include "Krystal.Web/Css/CSSOM/IsImportant.hpp"
+#include "Krystal.Web/Css/CSSOM/RuleCSSDescriptors.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Properties/Types/IsImportant.hpp"
-#include "Krystal.Web/Css/Rules/RuleType.hpp"
 
 namespace krys::web::css
 {
   class MutableStyleProperties;
-  struct ParserContext;
 }
 
 namespace krys::web
 {
-  /// @brief The base of the descriptor blocks exposed to scripts (`@font-face`, `@page`, `@position-try` and
-  /// `@function` declarations).
-  class PropertySetCSSDescriptors : public CSSStyleDeclaration, public RefCounted<PropertySetCSSDescriptors>
+  /// @brief A descriptor block whose descriptors are properties, as those of `@position-try` are.
+  class PropertySetCSSDescriptors : public RuleCSSDescriptors
   {
   protected:
-    enum class MutationType : uint8
-    {
-      NoChanges,
-      StyleAttributeChanged,
-      PropertyChanged,
-    };
-
-    WeakPtr<CSSRule> _parentRule;
-    // FIXME: Replaced this with a more descriptor specific property map that doesn't have all the complexity
-    // of the Style one.
     Ref<css::MutableStyleProperties> _propertySet;
 
     PropertySetCSSDescriptors(css::MutableStyleProperties &propertySet, CSSRule &parentRule) noexcept;
@@ -63,35 +48,9 @@ namespace krys::web
   public:
     ~PropertySetCSSDescriptors() noexcept override;
 
-    void AddRef() const noexcept final
-    {
-      RefCounted::AddRef();
-    }
-
-    void SubRef() const noexcept final
-    {
-      RefCounted::SubRef();
-    }
-
-    KRYS_NODISCARD uint32 GetRefCount() const noexcept final
-    {
-      return RefCounted::GetRefCount();
-    }
-
-    void ClearParentRule() noexcept
-    {
-      _parentRule = nullptr;
-    }
-
     void Reattach(css::MutableStyleProperties &propertySet) noexcept;
 
-    KRYS_NODISCARD virtual css::RuleType GetRuleType() const noexcept = 0;
-
   protected:
-    KRYS_NODISCARD CSSStyleSheet *ParentStyleSheet() const noexcept final;
-
-    KRYS_NODISCARD CSSRule *ParentRule() const noexcept final;
-
     KRYS_NODISCARD uint32 Length() const noexcept final;
 
     KRYS_NODISCARD CSSOMString Item(uint32 index) const noexcept final;
@@ -111,16 +70,10 @@ namespace krys::web
 
     KRYS_NODISCARD bool IsExposed(css::PropertyId property) const noexcept;
 
-    KRYS_NODISCARD bool WillMutate() noexcept;
-
-    void DidMutate(MutationType type) noexcept;
-
     // PropertyId versions of the CSSOM functions to support bindings.
     KRYS_NODISCARD CSSOMString GetPropertyValueInternal(css::PropertyId property) const noexcept;
 
     virtual ExceptionOr<void> SetPropertyInternal(css::PropertyId property, const CSSOMString &value,
                                                   css::IsImportant important) noexcept;
-
-    KRYS_NODISCARD css::ParserContext CssParserContext() const noexcept;
   };
 }

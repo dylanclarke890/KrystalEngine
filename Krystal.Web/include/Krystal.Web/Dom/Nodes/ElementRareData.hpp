@@ -8,13 +8,13 @@
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Point.hpp"
-#include "Krystal.Web/Css/Calc/RandomCachingKeyMap.hpp"
-#include "Krystal.Web/Css/Containment/ContentRelevancy.hpp"
+#include "Krystal.Web/Css/Contain/ContentRelevancy.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKeyMap.hpp"
 #include "Krystal.Web/Dom/Nodes/NodeRareData.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Html/CustomElements/CustomStateSet.hpp"
-#include "Krystal.Web/Style/PseudoElementIdentifier.hpp"
 
 namespace krys::web
 {
@@ -69,7 +69,7 @@ namespace krys::web::dom
     UniquePtr<RenderStyle> _displayContentsOrNoneStyle;
     RefPtr<PseudoElement> _beforePseudoElement;
     RefPtr<PseudoElement> _afterPseudoElement;
-    HashMap<Maybe<style::PseudoElementIdentifier>, Ref<css::calc::RandomCachingKeyMap>,
+    HashMap<Maybe<style::PseudoElementIdentifier>, Ref<css::specified::calc::RandomCachingKeyMap>,
             PseudoElementIdentifierHash>
       _randomCachingKeyMaps;
     HashMap<Maybe<style::PseudoElementIdentifier>, UniquePtr<ElementAnimationRareData>,
@@ -294,13 +294,14 @@ namespace krys::web::dom
     void SetAfterPseudoElement(RefPtr<PseudoElement> pseudoElement) noexcept;
 
     /// @brief The `random()` base values of the element (or one of its pseudo-elements).
-    KRYS_NODISCARD Ref<css::calc::RandomCachingKeyMap>
+    KRYS_NODISCARD Ref<css::specified::calc::RandomCachingKeyMap>
       EnsureRandomCachingKeyMap(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
     {
       auto it = _randomCachingKeyMaps.find(pseudoElementIdentifier);
       if (it == _randomCachingKeyMaps.end())
       {
-        it = _randomCachingKeyMaps.emplace(pseudoElementIdentifier, css::calc::RandomCachingKeyMap::Create())
+        it = _randomCachingKeyMaps
+               .emplace(pseudoElementIdentifier, css::specified::calc::RandomCachingKeyMap::Create())
                .first;
       }
       return it->second;

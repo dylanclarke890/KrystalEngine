@@ -26,8 +26,7 @@ namespace krys::web::tests
     };
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "AnimationEffect: getTiming() and updateTiming()",
-                   "[Animation][AnimationEffect]")
+  TEST_CASE("AnimationEffect: getTiming() and updateTiming()", "[Animation][AnimationEffect]")
   {
     EffectFixture fixture;
     auto &effect = *fixture.Effect;
@@ -123,8 +122,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "AnimationEffect: computed timing of a playing animation",
-                   "[Animation][AnimationEffect]")
+  TEST_CASE("AnimationEffect: computed timing of a playing animation", "[Animation][AnimationEffect]")
   {
     using namespace std::chrono_literals;
 

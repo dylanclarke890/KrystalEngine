@@ -39,8 +39,8 @@ namespace krys::web
   }
 
   MeterPart::MeterPart(GaugeRegion gaugeRegion, double value, double minimum, double maximum) noexcept
-      : ControlPart(StyleAppearance::Meter), _gaugeRegion(gaugeRegion), _value(value), _minimum(minimum),
-        _maximum(maximum)
+      : ControlPart(css::computed::Appearance::Meter), _gaugeRegion(gaugeRegion), _value(value),
+        _minimum(minimum), _maximum(maximum)
   {
   }
 

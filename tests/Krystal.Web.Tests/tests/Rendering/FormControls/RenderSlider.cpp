@@ -1,9 +1,9 @@
 ﻿#include "Krystal.Web/Rendering/FormControls/RenderSlider.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Editing/EditorTestUtils.hpp"
 #include "Krystal.Web.Tests/Input/InputTestUtils.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Controls/SliderTrackPart.hpp"
@@ -16,11 +16,10 @@
 
 namespace krys::web::layout::tests
 {
-  using web::tests::MouseEventAt;
   using style::tests::ResolverFixture;
+  using web::tests::MouseEventAt;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderSlider: the thumb sits at the value along the track",
-                   "[Rendering][RenderSlider]")
+  TEST_CASE("RenderSlider: the thumb sits at the value along the track", "[Rendering][RenderSlider]")
   {
     // The default track is 129 pixels and Adwaita's thumb 20, so a quarter of the way along is at 27, and the
     // ends are at 0 and 109 (the dump rounds the quarter's thumb to 21 pixels).
@@ -51,20 +50,19 @@ layer at (0,0) size 800x66
 
     // The thumb is drawn by the theme, and the track knows where it is.
     auto &input = Downcast<HTMLInputElement>(fixture.ById(u8"quarter"));
-    CHECK(input.Renderer()->Style().UsedAppearance() == StyleAppearance::SliderHorizontal);
+    CHECK(input.Renderer()->Style().UsedAppearance() == css::computed::Appearance::SliderHorizontal);
     CHECK(input.SliderThumbElement()->Renderer()->Style().UsedAppearance()
-          == StyleAppearance::SliderThumbHorizontal);
+          == css::computed::Appearance::SliderThumbHorizontal);
     CHECK(Downcast<RenderSlider>(*input.Renderer()).ValueRatio() == 0.25);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderSlider: vertical sliders", "[Rendering][RenderSlider]")
+  TEST_CASE("RenderSlider: vertical sliders", "[Rendering][RenderSlider]")
   {
-    // `appearance: slider-vertical` lays the track out vertically, the default track length tall, with the
-    // minimum at the bottom.
-    ResolverFixture fixture {AhemDocument(u8"input{margin:0;appearance:slider-vertical;width:20px}",
+    // A vertical writing mode lays the track out vertically, and `rtl` puts the minimum at the bottom.
+    ResolverFixture fixture {AhemDocument(u8"input{margin:0;writing-mode:vertical-lr;direction:rtl}",
                                           u8"<input type=range id=range value=100>")};
     auto &input = Downcast<HTMLInputElement>(fixture.ById(u8"range"));
-    CHECK(input.Renderer()->Style().UsedAppearance() == StyleAppearance::SliderVertical);
+    CHECK(input.Renderer()->Style().UsedAppearance() == css::computed::Appearance::SliderVertical);
     auto *thumb = input.SliderThumbElement()->GetRenderBox();
     CHECK(thumb->Location().Y() == 0);
     input.SetValue(u8"0");
@@ -72,8 +70,7 @@ layer at (0,0) size 800x66
     CHECK(thumb->Location().Y() + thumb->Height() == input.SliderTrackElement()->GetRenderBox()->Height());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderSlider: dragging the thumb and clicking the track",
-                   "[Rendering][RenderSlider]")
+  TEST_CASE("RenderSlider: dragging the thumb and clicking the track", "[Rendering][RenderSlider]")
   {
     web::tests::EditorFixture fixture(
       u8"<style>body{margin:0}input{margin:0}</style><input type=range id=range "
@@ -111,7 +108,7 @@ layer at (0,0) size 800x66
     CHECK(input.Value() == u8"25");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderSlider: a datalist's ticks", "[Rendering][RenderSlider]")
+  TEST_CASE("RenderSlider: a datalist's ticks", "[Rendering][RenderSlider]")
   {
     web::tests::EditorFixture fixture(
       u8"<style>body{margin:0}input{margin:0;width:200px;display:block}</style>"
@@ -154,8 +151,7 @@ layer at (0,0) size 800x66
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderSlider: a datalist's tick positions",
-                   "[Rendering][RenderSlider]")
+  TEST_CASE("RenderSlider: a datalist's tick positions", "[Rendering][RenderSlider]")
   {
     // The track draws a tick for each suggestion with a valid value, at its value's place along the range.
     web::tests::EditorFixture fixture(u8"<input type=range id=range list=d min=0 max=200>"

@@ -28,44 +28,44 @@
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Memory/DataRef.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
-#include "Krystal.Web/Css/Types/CSSOMString.hpp"
+#include "Krystal.Web/Css/Break/Computed/Orphans.hpp"
+#include "Krystal.Web/Css/Break/Computed/Widows.hpp"
+#include "Krystal.Web/Css/Color/Computed/Color.hpp"
+#include "Krystal.Web/Css/ColorHDR/Computed/DynamicRangeLimit.hpp"
+#include "Krystal.Web/Css/Content/Computed/Quotes.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/FillStroke/Computed/StrokeMiterlimit.hpp"
+#include "Krystal.Web/Css/FillStroke/Computed/StrokeWidth.hpp"
+#include "Krystal.Web/Css/Images/Computed/ImageOrientation.hpp"
+#include "Krystal.Web/Css/Images/Computed/ImageOrNone.hpp"
+#include "Krystal.Web/Css/Inline/Computed/LineFitEdge.hpp"
+#include "Krystal.Web/Css/Inline/Computed/TextBoxEdge.hpp"
+#include "Krystal.Web/Css/Lists/Computed/ListStyleType.hpp"
+#include "Krystal.Web/Css/MathML/Computed/MathDepth.hpp"
+#include "Krystal.Web/Css/Overflow/Computed/BlockEllipsis.hpp"
+#include "Krystal.Web/Css/PointerEvents/Computed/TouchAction.hpp"
+#include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarColor.hpp"
+#include "Krystal.Web/Css/Speech/Computed/SpeakAs.hpp"
+#include "Krystal.Web/Css/SVG/Computed/SVGPaintOrder.hpp"
+#include "Krystal.Web/Css/Text/Computed/HangingPunctuation.hpp"
+#include "Krystal.Web/Css/Text/Computed/HyphenateCharacter.hpp"
+#include "Krystal.Web/Css/Text/Computed/HyphenateLimitChars.hpp"
+#include "Krystal.Web/Css/Text/Computed/HyphenateLimitLines.hpp"
+#include "Krystal.Web/Css/Text/Computed/TabSize.hpp"
+#include "Krystal.Web/Css/Text/Computed/TextAlignLast.hpp"
+#include "Krystal.Web/Css/Text/Computed/TextIndent.hpp"
+#include "Krystal.Web/Css/TextDecoration/Computed/TextEmphasisPosition.hpp"
+#include "Krystal.Web/Css/TextDecoration/Computed/TextEmphasisStyle.hpp"
+#include "Krystal.Web/Css/TextDecoration/Computed/TextShadow.hpp"
+#include "Krystal.Web/Css/TextDecoration/Computed/TextUnderlineOffset.hpp"
+#include "Krystal.Web/Css/TextDecoration/Computed/TextUnderlinePosition.hpp"
+#include "Krystal.Web/Css/UI/Computed/AccentColor.hpp"
+#include "Krystal.Web/Css/UI/Computed/Cursor.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp"
-#include "Krystal.Web/Style/Values/Break/Orphans.hpp"
-#include "Krystal.Web/Style/Values/Break/Widows.hpp"
-#include "Krystal.Web/Style/Values/Color/Color.hpp"
-#include "Krystal.Web/Style/Values/Color/DynamicRangeLimit.hpp"
-#include "Krystal.Web/Style/Values/Content/Quotes.hpp"
-#include "Krystal.Web/Style/Values/FillStroke/StrokeMiterlimit.hpp"
-#include "Krystal.Web/Style/Values/FillStroke/StrokeWidth.hpp"
-#include "Krystal.Web/Style/Values/Images/ImageOrientation.hpp"
-#include "Krystal.Web/Style/Values/Images/ImageOrNone.hpp"
-#include "Krystal.Web/Style/Values/Inline/LineFitEdge.hpp"
-#include "Krystal.Web/Style/Values/Inline/TextBoxEdge.hpp"
-#include "Krystal.Web/Style/Values/Lists/ListStyleType.hpp"
-#include "Krystal.Web/Style/Values/Math/MathDepth.hpp"
-#include "Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp"
-#include "Krystal.Web/Style/Values/Overflow/BlockEllipsis.hpp"
-#include "Krystal.Web/Style/Values/PointerEvents/TouchAction.hpp"
-#include "Krystal.Web/Style/Values/Scrollbars/ScrollbarColor.hpp"
-#include "Krystal.Web/Style/Values/Speech/SpeakAs.hpp"
-#include "Krystal.Web/Style/Values/SVG/SVGPaintOrder.hpp"
-#include "Krystal.Web/Style/Values/Text/HangingPunctuation.hpp"
-#include "Krystal.Web/Style/Values/Text/HyphenateCharacter.hpp"
-#include "Krystal.Web/Style/Values/Text/HyphenateLimitChars.hpp"
-#include "Krystal.Web/Style/Values/Text/HyphenateLimitLines.hpp"
-#include "Krystal.Web/Style/Values/Text/TabSize.hpp"
-#include "Krystal.Web/Style/Values/Text/TextAlignLast.hpp"
-#include "Krystal.Web/Style/Values/Text/TextIndent.hpp"
-#include "Krystal.Web/Style/Values/TextDecoration/TextEmphasisPosition.hpp"
-#include "Krystal.Web/Style/Values/TextDecoration/TextEmphasisStyle.hpp"
-#include "Krystal.Web/Style/Values/TextDecoration/TextShadow.hpp"
-#include "Krystal.Web/Style/Values/TextDecoration/TextUnderlineOffset.hpp"
-#include "Krystal.Web/Style/Values/TextDecoration/TextUnderlinePosition.hpp"
-#include "Krystal.Web/Style/Values/UI/AccentColor.hpp"
-#include "Krystal.Web/Style/Values/UI/Cursor.hpp"
 
-#include "Krystal.Web/Style/Values/ColorAdjust/ColorScheme.hpp"
+#include "Krystal.Web/Css/ColorAdjust/Computed/ColorScheme.hpp"
+#include "Krystal.Web/Rendering/Style/LineBoxSizing.hpp"
 
 namespace krys::web
 {
@@ -91,64 +91,64 @@ namespace krys::web
     float UsedZoom;
     float DeviceScaleFactor {1.0f};
 
-    style::Color TextEmphasisColor;
-    style::Color CaretColor;
+    css::computed::Color TextEmphasisColor;
+    css::computed::Color CaretColor;
 
-    style::AccentColor AccentColor;
+    css::computed::AccentColor AccentColor;
 
-    style::ScrollbarColor ScrollbarColor;
+    css::computed::ScrollbarColor ScrollbarColor;
 
-    style::TextEmphasisStyle TextEmphasisStyle;
+    css::computed::TextEmphasisStyle TextEmphasisStyle;
 
-    style::Quotes Quotes;
+    css::computed::Quotes Quotes;
 
-    style::Color StrokeColor;
+    css::computed::Color StrokeColor;
 
-    style::ColorScheme ColorScheme;
+    css::computed::ColorScheme ColorScheme;
 
-    style::Cursor::ImagesType CursorImages;
+    css::computed::Cursor::ImagesType CursorImages;
 
-    style::ListStyleType ListStyleType;
-    style::BlockEllipsis BlockEllipsis;
+    css::computed::ListStyleType ListStyleType;
+    css::computed::BlockEllipsis BlockEllipsis;
 
-    style::TextIndent TextIndent;
+    css::computed::TextIndent TextIndent;
 
-    style::ImageOrNone ListStyleImage;
-    style::DynamicRangeLimit DynamicRangeLimit;
-    style::TextShadows TextShadow;
-    style::HyphenateCharacter HyphenateCharacter;
+    css::computed::ImageOrNone ListStyleImage;
+    css::computed::DynamicRangeLimit DynamicRangeLimit;
+    css::computed::TextShadows TextShadow;
+    css::computed::HyphenateCharacter HyphenateCharacter;
     DataRef<style::CustomPropertyData> CustomProperties;
     EnumSet<EventListenerRegionType> EventListenerRegionTypes;
-    style::StrokeWidth StrokeWidth;
-    style::TextUnderlineOffset TextUnderlineOffset;
-    style::TabSize TabSize;
+    css::computed::StrokeWidth StrokeWidth;
+    css::computed::TextUnderlineOffset TextUnderlineOffset;
+    css::computed::TabSize TabSize;
 
-    style::StrokeMiterlimit StrokeMiterLimit;
+    css::computed::StrokeMiterlimit StrokeMiterLimit;
 
-    style::MathDepth MathDepth;
+    css::computed::MathDepth MathDepth;
 
-    style::TextBoxEdge TextBoxEdge;
-    style::LineFitEdge LineFitEdge;
+    css::computed::TextBoxEdge TextBoxEdge;
+    css::computed::LineFitEdge LineFitEdge;
 
-    style::Widows Widows;
-    style::Orphans Orphans;
-    style::HyphenateLimitChars HyphenateLimitChars;
-    style::HyphenateLimitLines HyphenateLimitLines;
+    css::computed::Widows Widows;
+    css::computed::Orphans Orphans;
+    css::computed::HyphenateLimitChars HyphenateLimitChars;
+    css::computed::HyphenateLimitLines HyphenateLimitLines;
 
-    style::TouchAction UsedTouchAction;
+    css::computed::TouchAction UsedTouchAction;
 
     unsigned TextSecurity : 2;
     unsigned UserModify : 2 {static_cast<unsigned>(web::UserModify::ReadOnly)};
     unsigned WordBreak : 3;
     unsigned OverflowWrap : 2;
-    unsigned LineBreak : 3 {static_cast<unsigned>(web::LineBreak::Auto)};
+    unsigned LineBreak : 3 {static_cast<unsigned>(css::computed::LineBreak::Auto)};
     unsigned UserSelect : 2;
     unsigned SpeakAs : 4;
-    unsigned Hyphens : 2 {static_cast<unsigned>(web::Hyphens::Manual)};
+    unsigned Hyphens : 2 {static_cast<unsigned>(css::computed::Hyphens::Manual)};
     unsigned TextCombine : 1;
     unsigned TextEmphasisPosition : 4;
     unsigned TextUnderlinePosition : 4;
-    unsigned LineBoxContain : 7;
+    unsigned LineBoxSizing : EnumBitWidth<web::LineBoxSizing>;
     unsigned ImageOrientation : 1;
     unsigned ImageRendering : 3;
     unsigned TextAlignLast : 3;
@@ -170,9 +170,8 @@ namespace krys::web
     unsigned EffectivelyTransparent : 1 {false};
     unsigned IsInSubtreeWithBlendMode : 1 {false};
     unsigned IsForceHidden : 1 {false};
-    unsigned UsedContentVisibility : 2 {static_cast<unsigned>(ContentVisibility::Visible)};
+    unsigned UsedContentVisibility : 2 {static_cast<unsigned>(css::computed::ContentVisibility::Visible)};
     unsigned AutoRevealsWhenFound : 1 {false};
-    unsigned InsideDefaultButton : 1 {false};
     unsigned InsideSubmitButton : 1 {false};
     unsigned EvaluationTimeZoomEnabled : 1 {false};
 

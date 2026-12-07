@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web/Dom/Collections/NodeList.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Events/EventListenerHandle.hpp"
@@ -204,9 +204,9 @@ namespace krys::web::html::tests
     CHECK(clicks == 1);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLElement.contentEditable: the attribute's state",
-                   "[HTML][HTMLElement][html:attr-contenteditable][html:attr-contenteditable-inherit-state]"
-                   "[html:dom-contenteditable][html:dom-iscontenteditable]")
+  TEST_CASE("HTMLElement.contentEditable: the attribute's state",
+            "[HTML][HTMLElement][html:attr-contenteditable][html:attr-contenteditable-inherit-state]"
+            "[html:dom-contenteditable][html:dom-iscontenteditable]")
   {
     style::tests::ResolverFixture fixture {u8"<!DOCTYPE html><div id=d><span id=s></span></div>"};
     Element *div = &fixture.ById(u8"d");
@@ -242,13 +242,12 @@ namespace krys::web::html::tests
     CHECK_FALSE(div->HasAttribute(u8"contenteditable"));
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture, "HTMLElement: spellcheck, writingSuggestions, autocapitalize and autocorrect",
-    "[HTML][HTMLElement][html:dom-spellcheck][html:concept-spellcheck-default]"
-    "[html:attr-spellcheck-default-state][html:dom-writingsuggestions][html:attr-writingsuggestions]"
-    "[html:attr-writingsuggestions-default-state][html:computed-writing-suggestions-value]"
-    "[html:dom-autocapitalize][html:own-autocapitalization-hint][html:autocapitalization-hint]"
-    "[html:dom-autocorrect][html:attr-autocorrect][html:used-autocorrection-state]")
+  TEST_CASE("HTMLElement: spellcheck, writingSuggestions, autocapitalize and autocorrect",
+            "[HTML][HTMLElement][html:dom-spellcheck][html:concept-spellcheck-default]"
+            "[html:attr-spellcheck-default-state][html:dom-writingsuggestions][html:attr-writingsuggestions]"
+            "[html:attr-writingsuggestions-default-state][html:computed-writing-suggestions-value]"
+            "[html:dom-autocapitalize][html:own-autocapitalization-hint][html:autocapitalization-hint]"
+            "[html:dom-autocorrect][html:attr-autocorrect][html:used-autocorrection-state]")
   {
     auto document = CreateRef<HTMLDocument>();
     auto form = document->CreateElement(u8"form").ReleaseValue();

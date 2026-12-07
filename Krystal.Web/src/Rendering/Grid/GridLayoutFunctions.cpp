@@ -24,12 +24,12 @@
  */
 
 #include "Krystal.Web/Rendering/Grid/GridLayoutFunctions.hpp"
+#include "Krystal.Web/Css/Grid/Computed/GridTrackSize.hpp"
 #include "Krystal.Web/Rendering/Grid/AncestorSubgridIterator.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderChildIterator.hpp"
 #include "Krystal.Web/Rendering/Style/GridSpan.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridTrackSize.hpp"
 
 namespace krys::web::grid_layout_functions
 {
@@ -205,7 +205,8 @@ namespace krys::web::grid_layout_functions
     auto &gridItemStyle = gridItem.Style();
     auto gridItemFlexWrap = gridItemStyle.FlexWrap();
     if (gridItem.IsRenderFlexibleBox() && gridItem.Style().IsColumnFlexDirection()
-        && (gridItemFlexWrap == FlexWrap::Wrap || gridItemFlexWrap == FlexWrap::Reverse))
+        && (gridItemFlexWrap == css::computed::FlexWrap::Wrap
+            || gridItemFlexWrap == css::computed::FlexWrap::Reverse))
     {
       return true;
     }
@@ -512,13 +513,13 @@ namespace krys::web::grid_layout_functions
     }
   }
 
-  bool IsRelativeGridTrackBreadthAsAuto(const style::GridTrackFitContentLength &length,
+  bool IsRelativeGridTrackBreadthAsAuto(const css::computed::GridTrackFitContentLength &length,
                                         Maybe<LayoutUnit> availableSpace) noexcept
   {
     return length.IsPercentOrCalculated() && !availableSpace;
   }
 
-  bool IsRelativeGridTrackBreadthAsAuto(const style::GridTrackBreadth &length,
+  bool IsRelativeGridTrackBreadthAsAuto(const css::computed::GridTrackBreadth &length,
                                         Maybe<LayoutUnit> availableSpace) noexcept
   {
     return length.IsPercentOrCalculated() && !availableSpace;

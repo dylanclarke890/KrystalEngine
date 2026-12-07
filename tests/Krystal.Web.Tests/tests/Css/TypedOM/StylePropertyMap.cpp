@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Css/TypedOM/StylePropertyMap.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/CSSOMTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetList.hpp"
@@ -45,8 +45,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "StylePropertyMap: inline style (attributeStyleMap)",
-                   "[CSS][TypedOM][css-typed-om:inline-stylepropertymap-objects]")
+  TEST_CASE("StylePropertyMap: inline style (attributeStyleMap)",
+            "[CSS][TypedOM][css-typed-om:inline-stylepropertymap-objects]")
   {
     style::tests::ResolverFixture fixture {utf8_string(StyleMapMarkup)};
     auto &element = Downcast<StyledElement>(fixture.ById(u8"a"));
@@ -68,6 +68,54 @@ namespace krys::web::css::tests
       REQUIRE(entries.size() == 2);
       CHECK(ToNarrow(entries[0].Property) == "width");
       CHECK(ToNarrow(entries[1].Property) == "--x");
+    }
+
+    SECTION("typed lengths are unit and math values")
+    {
+      for (utf8_stringview property :
+           {u8"top", u8"padding-left", u8"shape-margin", u8"margin-left", u8"width", u8"flex-basis",
+            u8"scroll-padding-top", u8"rx", u8"letter-spacing", u8"text-indent", u8"vertical-align",
+            u8"line-height", u8"row-gap", u8"text-underline-offset"})
+      {
+        for (utf8_stringview text : {u8"10px", u8"2em", u8"50%"})
+        {
+          REQUIRE_FALSE(map.Set(property, Strings({text})).HasException());
+          auto value = map.Get(property);
+          REQUIRE(value.HasValue());
+          REQUIRE(value.Value());
+          CHECK(Is<CSSUnitValue>(*value.Value()));
+          CHECK(ToNarrow(value.Value()->ToString()) == ToNarrow(text));
+        }
+        REQUIRE_FALSE(map.Set(property, Strings({u8"calc(1px + 2em)"})).HasException());
+        auto value = map.Get(property);
+        REQUIRE(value.HasValue());
+        REQUIRE(value.Value());
+        CHECK(Is<CSSNumericValue>(*value.Value()));
+      }
+    }
+
+    SECTION("typed lengths without percentages are unit and math values")
+    {
+      for (utf8_stringview property :
+           {u8"scroll-margin-top", u8"scroll-margin-inline-start", u8"outline-offset", u8"column-width",
+            u8"perspective", u8"border-top-width", u8"tab-size"})
+      {
+        for (utf8_stringview text : {u8"10px", u8"2em"})
+        {
+          REQUIRE_FALSE(map.Set(property, Strings({text})).HasException());
+          auto value = map.Get(property);
+          REQUIRE(value.HasValue());
+          REQUIRE(value.Value());
+          CHECK(Is<CSSUnitValue>(*value.Value()));
+          CHECK(ToNarrow(value.Value()->ToString()) == ToNarrow(text));
+        }
+        REQUIRE_FALSE(map.Set(property, Strings({u8"calc(1px + 2em)"})).HasException());
+        auto value = map.Get(property);
+        REQUIRE(value.HasValue());
+        REQUIRE(value.Value());
+        CHECK(Is<CSSNumericValue>(*value.Value()));
+        CHECK(map.Set(property, Strings({u8"50%"})).HasException());
+      }
     }
 
     SECTION("setting")
@@ -103,6 +151,62 @@ namespace krys::web::css::tests
       CHECK(Get(map, u8"--x") == "bar");
     }
 
+    SECTION("values the Typed OM has no class for are their property's")
+    {
+      auto parse = [&](utf8_stringview property, utf8_stringview text)
+      {
+        auto value = CSSStyleValue::Parse(*fixture.Document, property, text);
+        REQUIRE(value.HasValue());
+        return value.ReleaseValue();
+      };
+      auto color = parse(u8"color", u8"color-mix(in srgb, currentcolor, blue)");
+      REQUIRE(color->StyleValueType() == CSSStyleValueType::CSSStyleValue);
+      REQUIRE_FALSE(map.Set(u8"color", Values(color)).HasException());
+      CHECK(Get(map, u8"color") == ToNarrow(color->ToString()));
+      CHECK(map.Set(u8"background-color", Values(color)).GetException().Code() == ExceptionCode::TypeError);
+      // It was parsed as important, which the declaration isn't.
+      CHECK_FALSE(ToNarrow(element.GetAttribute(u8"style").value_or(DOMString())).contains("important"));
+    }
+
+    SECTION("variable references")
+    {
+      REQUIRE_FALSE(map.Set(u8"width", Strings({u8"var(--a, 1px)"})).HasException());
+      CHECK(Is<CSSUnparsedValue>(*map.Get(u8"width").Value()));
+      CHECK(Get(map, u8"width") == "var(--a, 1px)");
+      REQUIRE_FALSE(map.Set(u8"transition-duration", Strings({u8"var(--a)"})).HasException());
+      CHECK(map.Append(u8"transition-duration", Strings({u8"1s"})).HasException());
+      CHECK(map.Set(u8"transition-duration", Strings({u8"1s", u8"var(--a)"})).HasException());
+    }
+
+    SECTION("images")
+    {
+      for (utf8_stringview property :
+           {u8"background-image", u8"list-style-image", u8"shape-outside", u8"content"})
+      {
+        auto image = CSSStyleValue::Parse(*fixture.Document, u8"background-image", u8"url(a.png)");
+        REQUIRE(image.HasValue());
+        REQUIRE_FALSE(map.Set(property, Values(image.ReleaseValue())).HasException());
+        CHECK(Get(map, property) == "url(\"a.png\")");
+      }
+      auto image = CSSStyleValue::Parse(*fixture.Document, u8"background-image", u8"url(a.png)");
+      CHECK(map.Set(u8"width", Values(image.ReleaseValue())).HasException());
+    }
+
+    SECTION("lists of every kind are appended to")
+    {
+      for (auto [property, first, second, joined] :
+           {std::tuple {u8"background-image", u8"url(a.png)", u8"none", "url(\"a.png\"), none"},
+            std::tuple {u8"grid-auto-rows", u8"1px", u8"2fr", "1px 2fr"},
+            std::tuple {u8"content", u8"'a'", u8"open-quote", "\"a\" open-quote"}})
+      {
+        REQUIRE_FALSE(map.Set(property, Strings({first})).HasException());
+        REQUIRE_FALSE(map.Append(property, Strings({second})).HasException());
+        CHECK(ToNarrow(element.GetAttribute(u8"style").value_or(DOMString())).contains(joined));
+      }
+      // `none` isn't an item of a content list.
+      CHECK(map.Append(u8"content", Strings({u8"none"})).HasException());
+    }
+
     SECTION("list-valued properties")
     {
       REQUIRE_FALSE(map.Set(u8"transition-duration", Strings({u8"1s", u8"2s"})).HasException());
@@ -130,8 +234,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "StylePropertyMap: computed style (computedStyleMap)",
-                   "[CSS][TypedOM][css-typed-om:computed-stylepropertymapreadonly-objects]")
+  TEST_CASE("StylePropertyMap: computed style (computedStyleMap)",
+            "[CSS][TypedOM][css-typed-om:computed-stylepropertymapreadonly-objects]")
   {
     style::tests::ResolverFixture fixture {utf8_string(StyleMapMarkup)};
     auto &element = fixture.ById(u8"a");
@@ -156,8 +260,39 @@ namespace krys::web::css::tests
     CHECK(Get(map, u8"width") == "20px");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "StylePropertyMap: style rule (styleMap)",
-                   "[CSS][TypedOM][css-typed-om:declared-stylepropertymap-objects]")
+  TEST_CASE("StylePropertyMap: registered custom properties in computed style",
+            "[CSS][TypedOM][css-typed-om:computed-stylepropertymapreadonly-objects]")
+  {
+    style::tests::ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
+      @property --length { syntax: "<length>"; inherits: false; initial-value: 0px }
+      @property --lengths { syntax: "<length>#"; inherits: false; initial-value: 0px }
+      @property --ident { syntax: "<custom-ident>"; inherits: false; initial-value: a }
+      @property --image { syntax: "<image>"; inherits: false; initial-value: linear-gradient(red, blue) }
+      #a { font-size: 10px; --length: 2em; --lengths: 1px, 2em; --ident: b; --tokens: 1px solid }
+    </style><div id=a></div>)"};
+    auto &map = fixture.ById(u8"a").ComputedStyleMap();
+    auto typeOf = [&](utf8_stringview property)
+    {
+      auto value = map.Get(property);
+      REQUIRE(value.HasValue());
+      REQUIRE(value.Value());
+      return value.Value()->StyleValueType();
+    };
+
+    CHECK(Get(map, u8"--length") == "20px");
+    CHECK(typeOf(u8"--length") == CSSStyleValueType::CSSUnitValue);
+    CHECK(Get(map, u8"--lengths") == "1px, 20px");
+    CHECK(typeOf(u8"--lengths") == CSSStyleValueType::CSSStyleValue);
+    CHECK(Get(map, u8"--ident") == "b");
+    CHECK(typeOf(u8"--ident") == CSSStyleValueType::CSSKeywordValue);
+    CHECK(typeOf(u8"--image") == CSSStyleValueType::CSSImageValue);
+    CHECK(Get(map, u8"--tokens") == "1px solid");
+    CHECK(typeOf(u8"--tokens") == CSSStyleValueType::CSSUnparsedValue);
+    CHECK(Get(map, u8"--undeclared") == "undefined");
+  }
+
+  TEST_CASE("StylePropertyMap: style rule (styleMap)",
+            "[CSS][TypedOM][css-typed-om:declared-stylepropertymap-objects]")
   {
     style::tests::ResolverFixture fixture {utf8_string(StyleMapMarkup)};
     auto &sheet = Downcast<CSSStyleSheet>(*fixture.Document->StyleSheets().Item(0));

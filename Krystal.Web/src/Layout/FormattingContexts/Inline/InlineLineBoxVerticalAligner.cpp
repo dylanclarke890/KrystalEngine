@@ -27,11 +27,11 @@
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineBoxVerticalAligner.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Computed/ComputedStyle+InitialInlines.hpp"
 
 namespace krys::web::layout
 {
@@ -65,7 +65,7 @@ namespace krys::web::layout
         return true;
       }
 
-      if (RootBox().Style().LineBoxContain() != style::ComputedStyle::InitialLineBoxContain())
+      if (RootBox().Style().LineBoxSizing() != LineBoxSizing::Normal)
       {
         return false;
       }

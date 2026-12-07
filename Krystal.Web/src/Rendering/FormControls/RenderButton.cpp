@@ -86,19 +86,19 @@ namespace krys::web
 
   void RenderButton::UpdateAnonymousChildStyle(RenderStyle &childStyle) const noexcept
   {
-    childStyle.SetFlexGrow(style::FlexGrow {1.0f});
+    childStyle.SetFlexGrow(css::computed::FlexGrow {1.0f});
     // min-inline-size: 0; is needed for correct shrinking.
     // Use margin-block:auto instead of align-items:center to get safe centering, i.e.
     // when the content overflows, treat it the same as align-items: flex-start.
     if (IsHorizontalWritingMode())
     {
-      childStyle.SetMinWidth(style::MinimumSize::Fixed {0});
+      childStyle.SetMinWidth(css::computed::MinimumSize::Fixed {0});
       childStyle.SetMarginTop(css::keywords::Auto {});
       childStyle.SetMarginBottom(css::keywords::Auto {});
     }
     else
     {
-      childStyle.SetMinHeight(style::MinimumSize::Fixed {0});
+      childStyle.SetMinHeight(css::computed::MinimumSize::Fixed {0});
       childStyle.SetMarginLeft(css::keywords::Auto {});
       childStyle.SetMarginRight(css::keywords::Auto {});
     }

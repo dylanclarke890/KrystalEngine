@@ -2,7 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/TypedOMTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
-#include "Krystal.Web/Css/Geometry/DOMMatrix.hpp"
+#include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
 #include "Krystal.Web/Css/TypedOM/Transform/CSSMatrixComponent.hpp"
@@ -13,8 +13,8 @@
 #include "Krystal.Web/Css/TypedOM/Transform/CSSSkewX.hpp"
 #include "Krystal.Web/Css/TypedOM/Transform/CSSSkewY.hpp"
 #include "Krystal.Web/Css/TypedOM/Transform/CSSTranslate.hpp"
-#include "Krystal.Web/Css/Values/Value.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/Geometry/DOMMatrix.hpp"
 
 namespace krys::web::css::tests
 {
@@ -42,7 +42,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSTranslate", "[CSS][TypedOM][css-typed-om:csstranslate]")
+  TEST_CASE("CSSTranslate", "[CSS][TypedOM][css-typed-om:csstranslate]")
   {
     auto translate = RequireValue(CSSTranslate::Create(Factory::Px(10), Factory::Percent(50)));
     CHECK(translate->Is2D());
@@ -64,7 +64,7 @@ namespace krys::web::css::tests
     CHECK(Matrix(*translate)->F() == 4);
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSRotate", "[CSS][TypedOM][css-typed-om:cssrotate]")
+  TEST_CASE("CSSRotate", "[CSS][TypedOM][css-typed-om:cssrotate]")
   {
     auto rotate = RequireValue(CSSRotate::Create(Factory::Deg(90)));
     CHECK(rotate->Is2D());
@@ -83,7 +83,7 @@ namespace krys::web::css::tests
     CHECK(ComponentText(*rotate) == "rotate3d(0, 0, 1, 90deg)");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSScale", "[CSS][TypedOM][css-typed-om:cssscale]")
+  TEST_CASE("CSSScale", "[CSS][TypedOM][css-typed-om:cssscale]")
   {
     auto scale = RequireValue(CSSScale::Create(2.0, 3.0));
     CHECK(ComponentText(*scale) == "scale(2, 3)");
@@ -96,7 +96,7 @@ namespace krys::web::css::tests
     CHECK(TransformError(scale->SetZ(RefPtr<CSSNumericValue>(Factory::Px(1)))) == ExceptionCode::TypeError);
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSSkew, CSSSkewX and CSSSkewY", "[CSS][TypedOM][css-typed-om:cssskew]")
+  TEST_CASE("CSSSkew, CSSSkewX and CSSSkewY", "[CSS][TypedOM][css-typed-om:cssskew]")
   {
     auto skew = RequireValue(CSSSkew::Create(Factory::Deg(10), Factory::Deg(0)));
     // A zero ay is left out.
@@ -115,7 +115,7 @@ namespace krys::web::css::tests
     CHECK(TransformError(CSSSkewY::Create(Factory::Px(1))) == ExceptionCode::TypeError);
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSPerspective", "[CSS][TypedOM][css-typed-om:cssperspective]")
+  TEST_CASE("CSSPerspective", "[CSS][TypedOM][css-typed-om:cssperspective]")
   {
     auto perspective = RequireValue(CSSPerspective::Create(RefPtr<CSSNumericValue>(Factory::Px(10))));
     CHECK_FALSE(perspective->Is2D());
@@ -136,7 +136,7 @@ namespace krys::web::css::tests
           == ExceptionCode::TypeError);
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSMatrixComponent", "[CSS][TypedOM][css-typed-om:cssmatrixcomponent]")
+  TEST_CASE("CSSMatrixComponent", "[CSS][TypedOM][css-typed-om:cssmatrixcomponent]")
   {
     auto matrix =
       DOMMatrixReadOnly::Create(TransformationMatrix(1, 2, 3, 4, 5, 6), DOMMatrixReadOnly::Is2D::Yes);
@@ -149,7 +149,7 @@ namespace krys::web::css::tests
     CHECK(ComponentText(*component3d) == "matrix3d(1, 2, 0, 0, 3, 4, 0, 0, 0, 0, 1, 0, 5, 6, 0, 1)");
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSTransformValue", "[CSS][TypedOM][css-typed-om:csstransformvalue]")
+  TEST_CASE("CSSTransformValue", "[CSS][TypedOM][css-typed-om:csstransformvalue]")
   {
     CHECK(TransformError(CSSTransformValue::Create(List<Ref<CSSTransformComponent>> {}))
           == ExceptionCode::TypeError);
@@ -174,9 +174,10 @@ namespace krys::web::css::tests
           == ExceptionCode::RangeError);
 
     // It converts back to a transform list.
-    auto cssValue = value->ToCSSValue();
-    REQUIRE(cssValue);
-    CHECK(CssText(*cssValue) == "translate(10px, 20px) scale(2, 2) rotate3d(1, 0, 0, 10deg)");
+    auto declaration = value->ToDeclaration(css::PropertyId::Transform);
+    REQUIRE(declaration);
+    CHECK_FALSE(value->ToDeclaration(css::PropertyId::Width));
+    CHECK(CssText(*declaration) == "translate(10px, 20px) scale(2, 2) rotate3d(1, 0, 0, 10deg)");
 
     SECTION("reified")
     {

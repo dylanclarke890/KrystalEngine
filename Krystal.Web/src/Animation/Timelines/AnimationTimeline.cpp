@@ -29,8 +29,8 @@
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Animation/Timelines/AnimationTimelinesController.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
-#include "Krystal.Web/Style/Styleable.hpp"
-#include "Krystal.Web/Style/Values/Animations/SingleAnimationRange.hpp"
+#include "Krystal.Web/Css/Internals/Styleable.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 
 namespace krys::web
 {
@@ -136,7 +136,7 @@ namespace krys::web
     return controller && controller->AnimationsAreSuspended();
   }
 
-  style::SingleAnimationRange AnimationTimeline::DefaultRange() const noexcept
+  css::computed::SingleAnimationRange AnimationTimeline::DefaultRange() const noexcept
   {
     return {
       .Start = {css::keywords::Normal {}},

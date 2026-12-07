@@ -21,7 +21,7 @@
 
 #include "Krystal.Web/Rendering/Style/StyleRareNonInheritedData.hpp"
 
-#include "Krystal.Web/Style/Computed/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 
 namespace krys::web
 {
@@ -212,18 +212,18 @@ namespace krys::web
            && ScrollSnapStop == o.ScrollSnapStop;
   }
 
-  style::Contain StyleRareNonInheritedData::UsedContain() const noexcept
+  css::computed::Contain StyleRareNonInheritedData::UsedContain() const noexcept
   {
-    auto result = style::Contain::FromRaw(Contain);
+    auto result = css::computed::Contain::FromRaw(Contain);
 
-    switch (static_cast<web::ContainerType>(ContainerType))
+    switch (static_cast<css::computed::ContainerType>(ContainerType))
     {
-      case web::ContainerType::Normal: break;
-      case web::ContainerType::Size:
-        result.Add({style::ContainValue::Style, style::ContainValue::Size});
+      case css::computed::ContainerType::Normal: break;
+      case css::computed::ContainerType::Size:
+        result.Add({css::computed::ContainValue::Style, css::computed::ContainValue::Size});
         break;
-      case web::ContainerType::InlineSize:
-        result.Add({style::ContainValue::Style, style::ContainValue::InlineSize});
+      case css::computed::ContainerType::InlineSize:
+        result.Add({css::computed::ContainValue::Style, css::computed::ContainValue::InlineSize});
         break;
     };
 

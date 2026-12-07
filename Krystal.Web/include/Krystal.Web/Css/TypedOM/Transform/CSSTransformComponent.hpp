@@ -25,19 +25,17 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSNumericValue.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSStyleValue.hpp"
+#include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
+#include "Krystal.Web/Css/TypedOM/Numeric/CSSMathValue.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
-
-namespace krys::web::css
-{
-  class FunctionValue;
-}
 
 namespace krys::web
 {
   class DOMMatrix;
-  class Document;
 
   /// @brief The kinds of transform components.
   enum class CSSTransformType : uint8
@@ -87,7 +85,7 @@ namespace krys::web
     KRYS_NODISCARD virtual CSSTransformType TransformType() const noexcept = 0;
 
     /// @brief The transform function as a CSS value, or null if a numeric value in it has no CSS value.
-    KRYS_NODISCARD virtual RefPtr<css::Value> ToCSSValue() const noexcept = 0;
+    KRYS_NODISCARD virtual Maybe<css::specified::TransformFunction> ToSpecified() const noexcept = 0;
 
   protected:
     explicit CSSTransformComponent(bool is2D) noexcept : _is2D(is2D)
@@ -96,6 +94,29 @@ namespace krys::web
 
     /// @brief Reifies the arguments of @p function, each of which must be a numeric value.
     KRYS_NODISCARD static ExceptionOr<List<Ref<CSSNumericValue>>>
-      ReifyArguments(const css::FunctionValue &function, Document &document) noexcept;
+      ReifyArguments(const css::specified::TransformFunction &function) noexcept;
+
+    /// @brief @p value as a @p T argument, or null if it can't be one.
+    template <typename T>
+    KRYS_NODISCARD static Maybe<T> SpecifiedArgument(const CSSNumericValue &value) noexcept
+    {
+      using Unit = typename T::UnitType;
+      if (const auto *unitValue = DynamicDowncast<CSSUnitValue>(value))
+      {
+        auto unit = css::ToUnit<Unit>(unitValue->UnitEnum());
+        return unit ? Maybe<T> {T {typename T::Raw {*unit, unitValue->Value()}}} : null;
+      }
+
+      const auto *mathValue = DynamicDowncast<CSSMathValue>(value);
+      auto calc = mathValue ? mathValue->ToCalcValue() : nullptr;
+      if (!calc)
+      {
+        return null;
+      }
+
+      bool isMix = SameType<Unit, css::LengthPercentageUnit> && calc->IsPercentageWithLength();
+      return css::ToUnit<Unit>(calc->PrimitiveType()) || isMix ? Maybe<T> {T {typename T::Calc {*calc}}}
+                                                               : null;
+    }
   };
 }

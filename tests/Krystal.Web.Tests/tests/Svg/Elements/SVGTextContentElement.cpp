@@ -2,9 +2,9 @@
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
-#include "Krystal.Web/Css/Geometry/DOMPointReadOnly.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
+#include "Krystal.Web/Geometry/DOMPointReadOnly.hpp"
 #include "Krystal.Web/Svg/Elements/SVGTextElement.hpp"
 #include "Krystal.Web/Svg/SVGLengthContext.hpp"
 #include "Krystal.Web/Svg/SVGPoint.hpp"
@@ -25,8 +25,7 @@ namespace krys::web::svg::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGTextContentElement: the queries",
-                   "[SVG][SVGTextContentElement]")
+  TEST_CASE("SVGTextContentElement: the queries", "[SVG][SVGTextContentElement]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body style="margin: 0"><svg width=200 height=100>)html"
@@ -80,8 +79,7 @@ namespace krys::web::svg::tests
     CHECK(text.SelectSubString(7, 1).GetException().Code() == ExceptionCode::IndexSizeError);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGTextContentElement: selectSubString",
-                   "[SVG][SVGTextContentElement]")
+  TEST_CASE("SVGTextContentElement: selectSubString", "[SVG][SVGTextContentElement]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><body style="margin: 0"><svg width=200 height=100>)html"
                              u8R"html(<text id=t x=10 y=20>abcd</text></svg></body>)html"};
@@ -94,8 +92,7 @@ namespace krys::web::svg::tests
     CHECK(selection.End().DeprecatedEditingOffset() == 3);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGTextContentElement: textLength and lengthAdjust",
-                   "[SVG][SVGTextContentElement]")
+  TEST_CASE("SVGTextContentElement: textLength and lengthAdjust", "[SVG][SVGTextContentElement]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body style="margin: 0"><svg width=200 height=100>)html"

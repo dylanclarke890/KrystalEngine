@@ -25,6 +25,9 @@
 
 #include "Krystal.Web/Rendering/Updating/RenderTreeUpdaterGeneratedContent.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
+#include "Krystal.Web/Css/Internals/Change.hpp"
+#include "Krystal.Web/Css/Internals/Styleable.hpp"
+#include "Krystal.Web/Css/Internals/Update.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderCounter.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderQuote.hpp"
@@ -38,9 +41,6 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilder.hpp"
-#include "Krystal.Web/Style/Change.hpp"
-#include "Krystal.Web/Style/Styleable.hpp"
-#include "Krystal.Web/Style/Update.hpp"
 
 namespace krys::web
 {
@@ -97,7 +97,7 @@ namespace krys::web
     update();
   }
 
-  static RenderPtr<RenderObject> CreateContentRenderer(const style::Content::Text &value,
+  static RenderPtr<RenderObject> CreateContentRenderer(const css::computed::Content::Text &value,
                                                        const Maybe<utf8_string> &altText, Document &document,
                                                        const RenderStyle &) noexcept
   {
@@ -111,7 +111,7 @@ namespace krys::web
     return contentRenderer;
   }
 
-  static RenderPtr<RenderObject> CreateContentRenderer(const style::Content::Image &value,
+  static RenderPtr<RenderObject> CreateContentRenderer(const css::computed::Content::Image &value,
                                                        const Maybe<utf8_string> &altText, Document &document,
                                                        const RenderStyle &pseudoStyle) noexcept
   {
@@ -123,14 +123,14 @@ namespace krys::web
     return contentRenderer;
   }
 
-  static RenderPtr<RenderObject> CreateContentRenderer(const style::Content::Counter &value,
+  static RenderPtr<RenderObject> CreateContentRenderer(const css::computed::Content::Counter &value,
                                                        const Maybe<utf8_string> &, Document &document,
                                                        const RenderStyle &) noexcept
   {
     return CreateRenderer<RenderCounter>(document, value);
   }
 
-  static RenderPtr<RenderObject> CreateContentRenderer(const style::Content::Quote &value,
+  static RenderPtr<RenderObject> CreateContentRenderer(const css::computed::Content::Quote &value,
                                                        const Maybe<utf8_string> &, Document &document,
                                                        const RenderStyle &pseudoStyle) noexcept
   {
@@ -260,7 +260,7 @@ namespace krys::web
 
     pseudoElement = &current.EnsurePseudoElement(pseudoElementType);
 
-    if (updateStyle->Display() == DisplayType::Contents)
+    if (updateStyle->Display() == css::computed::Display::Contents)
     {
       // For display:contents we create an inline wrapper that inherits its
       // style from the display:contents style.
@@ -284,7 +284,7 @@ namespace krys::web
         CreateUnique<RenderStyle>(krys::move(pseudoElementUpdateStyle)), styleChanges,
         elementUpdate.RecompositeLayer};
       _updater.UpdateElementRenderer(*pseudoElement, pseudoElementUpdate);
-      if (updateStyle->Display() == DisplayType::None)
+      if (updateStyle->Display() == css::computed::Display::None)
       {
         auto displayNoneStyle = RenderStyle::CloneIncludingPseudoElements(*updateStyle);
         pseudoElement->StoreDisplayContentsOrNoneStyle(
@@ -340,7 +340,7 @@ namespace krys::web
     }
 
     const auto *style = renderer.GetCachedPseudoStyle({PseudoElementType::Backdrop}, &renderer.Style());
-    if (!style || style->Display() == DisplayType::None)
+    if (!style || style->Display() == css::computed::Display::None)
     {
       destroyBackdropIfNeeded();
       return;

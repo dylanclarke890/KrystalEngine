@@ -20,13 +20,13 @@
  */
 
 #include "Krystal.Web/Rendering/Tables/FixedTableLayout.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCol.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableSection.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 
 /*
   The text below is from the CSS 2.1 specs.
@@ -81,7 +81,7 @@ namespace krys::web
 
     // iterate over all <col> elements
     auto nEffCols = _table->NumEffCols();
-    _width.assign(nEffCols, style::PreferredSize {css::keywords::Auto {}});
+    _width.assign(nEffCols, css::computed::PreferredSize {css::keywords::Auto {}});
 
     uint32 currentEffectiveColumn = 0;
     for (auto *col = _table->FirstColumn(); col; col = col->NextColumn())
@@ -136,14 +136,14 @@ namespace krys::web
         if (auto fixedColStyleLogicalWidth = colStyleLogicalWidth.TryFixed();
             fixedColStyleLogicalWidth && fixedColStyleLogicalWidth->IsPositive())
         {
-          _width[currentEffectiveColumn] = style::PreferredSize::Fixed {
+          _width[currentEffectiveColumn] = css::computed::PreferredSize::Fixed {
             style::Evaluate<float>(*fixedColStyleLogicalWidth, colUsedZoom) * spanInCurrentEffectiveColumn};
           usedWidth += effectiveColWidth * spanInCurrentEffectiveColumn;
         }
         else if (auto percentageColStyleLogicalWidth = colStyleLogicalWidth.TryPercentage();
                  percentageColStyleLogicalWidth && percentageColStyleLogicalWidth->Value > 0)
         {
-          _width[currentEffectiveColumn] = style::PreferredSize::Percentage {
+          _width[currentEffectiveColumn] = css::computed::PreferredSize::Percentage {
             percentageColStyleLogicalWidth->Value * spanInCurrentEffectiveColumn};
           usedWidth += effectiveColWidth * spanInCurrentEffectiveColumn;
         }
@@ -174,7 +174,7 @@ namespace krys::web
       {
         fixedBorderBoxLogicalWidth =
           cell->AdjustBorderBoxLogicalWidthForBoxSizing(*fixedLogicalWidth).ToFloat();
-        logicalWidth = style::PreferredSize::Fixed {fixedBorderBoxLogicalWidth};
+        logicalWidth = css::computed::PreferredSize::Fixed {fixedBorderBoxLogicalWidth};
       }
       else if (logicalWidth.IsCalculated())
       {
@@ -191,14 +191,14 @@ namespace krys::web
           if (auto fixedLogicalWidth = logicalWidth.TryFixed())
           {
             // Zoom was applied when we called AdjustBorderBoxLogicalWidthForBoxSizing
-            _width[currentColumn] = style::PreferredSize::Fixed {
+            _width[currentColumn] = css::computed::PreferredSize::Fixed {
               style::Evaluate<float>(*fixedLogicalWidth, style::ZoomFactor {1.0f, 1.0f}) * eSpan
               / static_cast<float>(span)};
           }
           else if (auto percentageLogicalWidth = logicalWidth.TryPercentage())
           {
-            _width[currentColumn] = style::PreferredSize::Percentage {percentageLogicalWidth->Value * eSpan
-                                                                      / static_cast<float>(span)};
+            _width[currentColumn] = css::computed::PreferredSize::Percentage {
+              percentageLogicalWidth->Value * eSpan / static_cast<float>(span)};
           }
           usedWidth += fixedBorderBoxLogicalWidth * eSpan / static_cast<float>(span);
         }

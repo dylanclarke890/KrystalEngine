@@ -27,9 +27,10 @@
 
 #include "Krystal.Web/Animation/Timelines/ScrollTimeline.hpp"
 #include "Krystal.Web/Animation/Timelines/ViewTimelineOptions.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Computed/ViewTimelineInsets.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSNumericValue.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
-#include "Krystal.Web/Style/Values/ScrollAnimations/ViewTimelineInsets.hpp"
 
 namespace krys::web
 {
@@ -38,10 +39,9 @@ namespace krys::web
 
   namespace css
   {
-    class PrimitiveValue;
   }
 
-  namespace style
+  namespace css::computed
   {
     enum class SingleAnimationRangeName : uint8;
   }
@@ -98,15 +98,9 @@ namespace krys::web
       StickinessAdjustmentData StickinessData {};
     };
 
-    struct SpecifiedViewTimelineInsets
-    {
-      RefPtr<css::PrimitiveValue> Start;
-      RefPtr<css::PrimitiveValue> End;
-    };
-
     style::WeakStyleable _subject;
-    Maybe<SpecifiedViewTimelineInsets> _specifiedInsets;
-    style::ViewTimelineInsetItem _insets;
+    Maybe<css::specified::ViewTimelineInsetItem> _specifiedInsets;
+    css::computed::ViewTimelineInsetItem _insets;
     CurrentTimeData _cachedCurrentTimeData {};
 
   public:
@@ -114,8 +108,9 @@ namespace krys::web
     KRYS_NODISCARD static ExceptionOr<Ref<ViewTimeline>>
       Create(web::Document &document, const ViewTimelineOptions &options = {}) noexcept;
 
-    KRYS_NODISCARD static Ref<ViewTimeline> Create(const CSSOMStringAtom &name, ScrollAxis axis,
-                                                   const style::ViewTimelineInsetItem &insets) noexcept;
+    KRYS_NODISCARD static Ref<ViewTimeline>
+      Create(const CSSOMStringAtom &name, ScrollAxis axis,
+             const css::computed::ViewTimelineInsetItem &insets) noexcept;
 
     /// @see https://drafts.csswg.org/scroll-animations-1/#dom-viewtimeline-subject
     KRYS_NODISCARD const web::Element *Subject() const noexcept;
@@ -129,12 +124,12 @@ namespace krys::web
 
     void SetSubject(const style::Styleable &styleable) noexcept;
 
-    KRYS_NODISCARD const style::ViewTimelineInsetItem &Insets() const noexcept
+    KRYS_NODISCARD const css::computed::ViewTimelineInsetItem &Insets() const noexcept
     {
       return _insets;
     }
 
-    void SetInsets(const style::ViewTimelineInsetItem &insets) noexcept
+    void SetInsets(const css::computed::ViewTimelineInsetItem &insets) noexcept
     {
       _insets = insets;
     }
@@ -158,34 +153,35 @@ namespace krys::web
 
     KRYS_NODISCARD RefPtr<web::Element> SourceIgnoringPendingStyle() const noexcept override;
 
-    KRYS_NODISCARD style::SingleAnimationRange DefaultRange() const noexcept final;
+    KRYS_NODISCARD css::computed::SingleAnimationRange DefaultRange() const noexcept final;
 
-    KRYS_NODISCARD Pair<WebAnimationTime, WebAnimationTime>
-      IntervalForAttachmentRange(const style::SingleAnimationRange &attachmentRange) const noexcept final;
+    KRYS_NODISCARD Pair<WebAnimationTime, WebAnimationTime> IntervalForAttachmentRange(
+      const css::computed::SingleAnimationRange &attachmentRange) const noexcept final;
 
     /// @brief The start and end of @p attachmentRange, as offsets (0 to 1) of this timeline.
-    KRYS_NODISCARD Pair<double, double>
-      OffsetIntervalForAttachmentRange(const style::SingleAnimationRange &attachmentRange) const noexcept;
+    KRYS_NODISCARD Pair<double, double> OffsetIntervalForAttachmentRange(
+      const css::computed::SingleAnimationRange &attachmentRange) const noexcept;
 
     /// @brief The start and end of the named timeline range @p name, as offsets (0 to 1) of this timeline.
     KRYS_NODISCARD Pair<double, double>
-      OffsetIntervalForTimelineRangeName(style::SingleAnimationRangeName name) const noexcept;
+      OffsetIntervalForTimelineRangeName(css::computed::SingleAnimationRangeName name) const noexcept;
 
   private:
     explicit ViewTimeline(ScrollAxis axis) noexcept;
 
-    ViewTimeline(const CSSOMStringAtom &name, ScrollAxis axis, style::ViewTimelineInsetItem insets) noexcept;
+    ViewTimeline(const CSSOMStringAtom &name, ScrollAxis axis,
+                 css::computed::ViewTimelineInsetItem insets) noexcept;
 
     KRYS_NODISCARD ScrollTimeline::Data ComputeTimelineData(
       UseCachedCurrentTime useCachedCurrentTime = UseCachedCurrentTime::Yes) const noexcept final;
 
     KRYS_NODISCARD Pair<double, double>
       IntervalForTimelineRangeName(const ScrollTimeline::Data &data,
-                                   style::SingleAnimationRangeName name) const noexcept;
+                                   css::computed::SingleAnimationRangeName name) const noexcept;
 
     template <typename F>
     KRYS_NODISCARD double MapOffsetToTimelineRange(const ScrollTimeline::Data &data,
-                                                   style::SingleAnimationRangeName name,
+                                                   css::computed::SingleAnimationRangeName name,
                                                    F valueWithinSubjectRange) const noexcept;
 
     KRYS_NODISCARD bool IsViewTimeline() const noexcept final
@@ -195,7 +191,7 @@ namespace krys::web
 
     void CacheCurrentTime() noexcept;
 
-    KRYS_NODISCARD static ExceptionOr<SpecifiedViewTimelineInsets>
+    KRYS_NODISCARD static ExceptionOr<css::specified::ViewTimelineInsetItem>
       ValidateSpecifiedInsets(const ViewTimelineInsetValue &inset, const web::Document &document) noexcept;
   };
 }

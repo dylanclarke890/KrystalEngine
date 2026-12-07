@@ -1,14 +1,13 @@
 ﻿#include "Krystal.Web/Layout/Integration/LayoutIntegrationBoxGeometryUpdater.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 
 namespace krys::web::layout::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "BoxGeometryUpdater: form controls' baselines",
-                   "[Layout][BoxGeometryUpdater]")
+  TEST_CASE("BoxGeometryUpdater: form controls' baselines", "[Layout][BoxGeometryUpdater]")
   {
     // Each control shares a line with an empty inline block, whose bottom (here its top) is on the baseline.
     ResolverFixture fixture {AhemDocument(

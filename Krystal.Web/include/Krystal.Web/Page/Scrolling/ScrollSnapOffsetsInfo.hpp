@@ -49,7 +49,7 @@ namespace krys::web
   struct SnapOffset
   {
     LayoutUnit Offset;
-    ScrollSnapStop Stop {ScrollSnapStop::Normal};
+    css::computed::ScrollSnapStop Stop {css::computed::ScrollSnapStop::Normal};
     bool HasSnapAreaLargerThanViewport {false};
     /// @brief The snap areas (in `ScrollSnapOffsetsInfo::SnapAreas`) that align at this offset.
     List<uint32> SnapAreaIndices;
@@ -59,7 +59,7 @@ namespace krys::web
   /// @see https://drafts.csswg.org/css-scroll-snap-1/#snap-position
   struct ScrollSnapOffsetsInfo
   {
-    ScrollSnapStrictness Strictness {ScrollSnapStrictness::Proximity};
+    css::computed::ScrollSnapStrictness Strictness {css::computed::ScrollSnapStrictness::Proximity};
     List<SnapOffset> HorizontalSnapOffsets;
     List<SnapOffset> VerticalSnapOffsets;
     /// @brief The snap areas, relative to the scroll offsets.

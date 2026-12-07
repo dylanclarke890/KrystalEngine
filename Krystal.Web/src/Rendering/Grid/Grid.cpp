@@ -24,9 +24,9 @@
  */
 
 #include "Krystal.Web/Rendering/Grid/Grid.hpp"
+#include "Krystal.Web/Css/Grid/Computed/GridPosition.hpp"
 #include "Krystal.Web/Rendering/Grid/GridLayoutFunctions.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridPosition.hpp"
 
 namespace krys::web
 {
@@ -47,8 +47,8 @@ namespace krys::web
 
   void Grid::EnsureGridSize(uint32 maximumRowSize, uint32 maximumColumnSize) noexcept
   {
-    krys_debug_assert(static_cast<int>(maximumRowSize) < style::GridPosition::Max() * 2);
-    krys_debug_assert(static_cast<int>(maximumColumnSize) < style::GridPosition::Max() * 2);
+    krys_debug_assert(static_cast<int>(maximumRowSize) < css::computed::GridPosition::Max() * 2);
+    krys_debug_assert(static_cast<int>(maximumColumnSize) < css::computed::GridPosition::Max() * 2);
     size_t oldColumnSize = NumTracks(GridTrackSizingDirection::Columns);
     size_t oldRowSize = NumTracks(GridTrackSizingDirection::Rows);
     if (maximumRowSize > oldRowSize)
@@ -163,9 +163,9 @@ namespace krys::web
 
   void Grid::SetAutoRepeatTracks(uint32 autoRepeatRows, uint32 autoRepeatColumns) noexcept
   {
-    krys_debug_assert(static_cast<uint32>(style::GridPosition::Max())
+    krys_debug_assert(static_cast<uint32>(css::computed::GridPosition::Max())
                       >= NumTracks(GridTrackSizingDirection::Rows) + autoRepeatRows);
-    krys_debug_assert(static_cast<uint32>(style::GridPosition::Max())
+    krys_debug_assert(static_cast<uint32>(css::computed::GridPosition::Max())
                       >= NumTracks(GridTrackSizingDirection::Columns) + autoRepeatColumns);
     _autoRepeatRows = autoRepeatRows;
     _autoRepeatColumns = autoRepeatColumns;

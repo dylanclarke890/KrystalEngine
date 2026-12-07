@@ -22,7 +22,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Geometry/DOMPointReadOnly.hpp"
+#include "Krystal.Web/Geometry/DOMPointReadOnly.hpp"
 #include "Krystal.Web/Svg/Elements/SVGGraphicsElement.hpp"
 
 namespace krys::web

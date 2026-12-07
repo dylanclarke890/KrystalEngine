@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLDetailsElement.hpp"
+#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Css/UserAgentStyleSheets.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
@@ -13,7 +14,6 @@
 #include "Krystal.Web/Html/Elements/HTMLSlotElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSummaryElement.hpp"
 #include "Krystal.Web/Platform/LocalizedStrings.hpp"
-#include "Krystal.Web/Style/Invalidation/PseudoClassChangeInvalidation.hpp"
 
 namespace krys::web
 {

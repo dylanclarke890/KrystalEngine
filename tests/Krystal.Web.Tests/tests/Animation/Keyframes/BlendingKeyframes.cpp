@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Animation/Keyframes/BlendingKeyframes.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
+#include "Krystal.Web/Css/Internals/Resolver.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleProperties+GettersInlines.hpp"
-#include "Krystal.Web/Style/Resolver.hpp"
 
 namespace krys::web::tests
 {
@@ -115,6 +115,22 @@ namespace krys::web::tests
     auto fixed = Keyframes(fixture, u8"fixed");
     CHECK_FALSE(fixed.HasWidthDependentTransform());
     CHECK_FALSE(fixed.HasHeightDependentTransform());
+  }
+
+  TEST_CASE("BlendingKeyframes: typed values are analysed", "[Animation][BlendingKeyframes]")
+  {
+    ResolverFixture fixture(u8R"(<!DOCTYPE html><style>
+      @keyframes anchored { to { top: anchor(bottom, 5px) } }
+      @keyframes plain { to { top: 5px; color: red } }
+      @keyframes current { to { background-color: currentcolor } }
+    </style><div id=a style="position: absolute"></div>)");
+
+    CHECK(Keyframes(fixture, u8"anchored").UsesAnchorFunctions());
+    CHECK(Keyframes(fixture, u8"current").HasPropertySetToCurrentColor());
+
+    auto plain = Keyframes(fixture, u8"plain");
+    CHECK_FALSE(plain.UsesAnchorFunctions());
+    CHECK_FALSE(plain.HasPropertySetToCurrentColor());
   }
 
   TEST_CASE("BlendingKeyframes: clearing forgets the old keyframes' analysis",

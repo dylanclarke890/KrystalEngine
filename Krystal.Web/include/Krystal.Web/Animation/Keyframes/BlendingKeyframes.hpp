@@ -5,8 +5,8 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Strings/StringAtom.hpp"
 #include "Krystal.Web/Animation/Keyframes/KeyframeInterpolation.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRangeName.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
-#include "Krystal.Web/Style/Values/Animations/SingleAnimationRangeName.hpp"
 #include <cmath>
 #include <limits>
 
@@ -33,14 +33,16 @@ namespace krys::web
     /// @brief The offset as written: a fraction of the animation, or of a named timeline range.
     struct KeyframeOffset
     {
-      style::SingleAnimationRangeName Name;
+      css::computed::SingleAnimationRangeName Name;
       double Value;
 
-      KeyframeOffset(double value) noexcept : Name(style::SingleAnimationRangeName::Omitted), Value(value)
+      KeyframeOffset(double value) noexcept
+          : Name(css::computed::SingleAnimationRangeName::Omitted), Value(value)
       {
       }
 
-      KeyframeOffset(style::SingleAnimationRangeName name, double value) noexcept : Name(name), Value(value)
+      KeyframeOffset(css::computed::SingleAnimationRangeName name, double value) noexcept
+          : Name(name), Value(value)
       {
       }
     };

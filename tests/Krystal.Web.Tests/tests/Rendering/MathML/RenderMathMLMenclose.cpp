@@ -31,8 +31,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMathMLMenclose: space around the content",
-                   "[Rendering][MathML][RenderMathMLMenclose]")
+  TEST_CASE("RenderMathMLMenclose: space around the content", "[Rendering][MathML][RenderMathMLMenclose]")
   {
     SECTION("box leaves five rules on each side")
     {
@@ -64,8 +63,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMathMLMenclose: the notations are stroked",
-                   "[Rendering][MathML][RenderMathMLMenclose]")
+  TEST_CASE("RenderMathMLMenclose: the notations are stroked", "[Rendering][MathML][RenderMathMLMenclose]")
   {
     SECTION("box strokes four lines")
     {

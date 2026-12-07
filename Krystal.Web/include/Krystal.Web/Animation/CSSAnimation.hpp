@@ -29,8 +29,8 @@
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Web/Animation/StyleOriginatedAnimation.hpp"
 #include "Krystal.Web/Animation/Timing/OptionalEffectTiming.hpp"
-#include "Krystal.Web/Style/Scope/ScopedName.hpp"
-#include "Krystal.Web/Style/Values/Animations/Animation.hpp"
+#include "Krystal.Web/Css/Animations/Computed/Animation.hpp"
+#include "Krystal.Web/Css/Scoping/ScopedName.hpp"
 
 namespace krys::web
 {
@@ -67,18 +67,18 @@ namespace krys::web
   private:
     style::ScopedName _animationName;
     EnumSet<Property> _overriddenProperties;
-    Maybe<AnimationPlayState> _lastStyleOriginatedPlayState;
-    style::Animation _backingStyleAnimation;
+    Maybe<css::computed::AnimationPlayState> _lastStyleOriginatedPlayState;
+    css::computed::Animation _backingStyleAnimation;
 
     CSSAnimation(const style::Styleable &styleable, style::ScopedName &&animationName,
-                 style::Animation &&backingStyleAnimation) noexcept;
+                 css::computed::Animation &&backingStyleAnimation) noexcept;
 
   public:
     ~CSSAnimation() noexcept override;
 
     /// @attention @p backingStyleAnimation must name keyframes (not `none`).
     KRYS_NODISCARD static Ref<CSSAnimation>
-      Create(const style::Styleable &owningElement, style::Animation &&backingStyleAnimation,
+      Create(const style::Styleable &owningElement, css::computed::Animation &&backingStyleAnimation,
              const RenderStyle *oldStyle, const RenderStyle &newStyle,
              const style::ResolutionContext &resolutionContext) noexcept;
 
@@ -112,12 +112,12 @@ namespace krys::web
 
     void SyncStyleOriginatedTimeline() noexcept;
 
-    KRYS_NODISCARD const style::Animation &BackingStyleAnimation() const noexcept
+    KRYS_NODISCARD const css::computed::Animation &BackingStyleAnimation() const noexcept
     {
       return _backingStyleAnimation;
     }
 
-    void SetBackingStyleAnimation(const style::Animation &backingStyleAnimation) noexcept;
+    void SetBackingStyleAnimation(const css::computed::Animation &backingStyleAnimation) noexcept;
 
     // The Web Animations interface: what it changes no longer follows the animation's style.
     KRYS_NODISCARD AnimationTimeline *Timeline() const noexcept final;
@@ -141,7 +141,7 @@ namespace krys::web
   private:
     void SyncPropertiesWithBackingAnimation() noexcept final;
 
-    KRYS_NODISCARD AnimationPlayState BackingAnimationPlayState() const noexcept final;
+    KRYS_NODISCARD css::computed::AnimationPlayState BackingAnimationPlayState() const noexcept final;
 
     KRYS_NODISCARD const krys::TimingFunction &BackingAnimationTimingFunction() const noexcept final;
 

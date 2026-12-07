@@ -25,14 +25,14 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Primitives/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
 
 namespace krys::web
 {
   // https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverinit-rootmargin
   // https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverinit-scrollmargin
 
-  struct IntersectionObserverMarginEdge : style::LengthWrapperBase<style::LengthPercentage<>>
+  struct IntersectionObserverMarginEdge : css::computed::LengthWrapperBase<css::computed::LengthPercentage<>>
   {
     using Base::Base;
   };

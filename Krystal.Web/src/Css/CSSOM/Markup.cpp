@@ -3,7 +3,7 @@
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Core/Strings/HexNumber.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
-#include "Krystal.Web/Css/Parser/ParserIdioms.hpp"
+#include "Krystal.Web/Css/CSSOM/ParserIdioms.hpp"
 #include <algorithm>
 
 namespace krys::web::css

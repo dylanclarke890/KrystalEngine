@@ -1,16 +1,16 @@
 ﻿#include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/CSSOMTestUtils.hpp"
+#include "Krystal.Web/Css/Animations/CSSKeyframesRule.hpp"
+#include "Krystal.Web/Css/Conditional/CSSMediaRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSImportRule.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSKeyframesRule.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSMediaRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSNamespaceRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleRule.hpp"
 #include "Krystal.Web/Css/CSSOM/MediaList.hpp"
+#include "Krystal.Web/Css/Internals/Rules/StyleSheetContentsCache.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
-#include "Krystal.Web/Style/Rules/StyleSheetContentsCache.hpp"
 
 namespace krys::web::css::tests
 {

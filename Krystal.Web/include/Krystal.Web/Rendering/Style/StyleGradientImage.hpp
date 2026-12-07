@@ -26,8 +26,8 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Images/Computed/Gradient.hpp"
 #include "Krystal.Web/Rendering/Style/StyleGeneratedImage.hpp"
-#include "Krystal.Web/Style/Values/Images/Gradient.hpp"
 
 namespace krys::web
 {
@@ -35,7 +35,7 @@ namespace krys::web
   class StyleGradientImage final : public StyleGeneratedImage
   {
   private:
-    style::Gradient _gradient;
+    css::computed::Gradient _gradient;
     /// @brief Whether the images made for a size can be kept: they can unless a colour stop depends on the
     /// style (`currentcolor`).
     bool _knownCacheableBarringFilter {false};
@@ -43,7 +43,7 @@ namespace krys::web
   public:
     constexpr static bool IsFixedSize = false;
 
-    KRYS_NODISCARD static Ref<StyleGradientImage> Create(style::Gradient gradient) noexcept
+    KRYS_NODISCARD static Ref<StyleGradientImage> Create(css::computed::Gradient gradient) noexcept
     {
       return AdoptRef(*new StyleGradientImage(krys::move(gradient)));
     }
@@ -55,9 +55,9 @@ namespace krys::web
     KRYS_NODISCARD bool Equals(const StyleGradientImage &) const noexcept;
 
   private:
-    explicit StyleGradientImage(style::Gradient &&) noexcept;
+    explicit StyleGradientImage(css::computed::Gradient &&) noexcept;
 
-    KRYS_NODISCARD Ref<css::Value> ComputedStyleValue(const RenderStyle &) const noexcept final;
+    KRYS_NODISCARD css::specified::Image ToSpecified(const RenderStyle &) const noexcept final;
 
     KRYS_NODISCARD bool IsPending() const noexcept final;
 

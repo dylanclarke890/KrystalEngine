@@ -17,7 +17,8 @@
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/Geometry/Region.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
-#include "Krystal.Web/Css/Types/CSSOMString.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Overflow/Computed/ScrollbarGutter.hpp"
 #include "Krystal.Web/Dom/Nodes/ContainerNode.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
@@ -25,7 +26,6 @@
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintPhase.hpp"
-#include "Krystal.Web/Style/Values/Overflow/ScrollbarGutter.hpp"
 
 namespace krys::web
 {
@@ -364,7 +364,7 @@ namespace krys::web
     KRYS_NODISCARD int32 InsetForLeftScrollbarSpace() const noexcept;
 
     /// @brief The root's `scrollbar-gutter`, which the view's scrollbars keep space by.
-    KRYS_NODISCARD style::ScrollbarGutter ScrollbarGutterStyle() const noexcept;
+    KRYS_NODISCARD css::computed::ScrollbarGutter ScrollbarGutterStyle() const noexcept;
 
     /// @brief The space the vertical scrollbar takes, or a stable gutter keeps without it (none for overlay
     /// scrollbars).

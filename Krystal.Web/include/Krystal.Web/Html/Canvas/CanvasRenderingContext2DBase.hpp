@@ -36,9 +36,10 @@
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
-#include "Krystal.Web/Css/Geometry/DOMMatrix2DInit.hpp"
+#include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
+#include "Krystal.Web/Geometry/DOMMatrix2DInit.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelector.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
@@ -59,7 +60,6 @@
 #include "Krystal.Web/Html/Canvas/CanvasTextBaseline.hpp"
 #include "Krystal.Web/Html/Canvas/CanvasTextRendering.hpp"
 #include "Krystal.Web/Html/Canvas/ImageSmoothingQuality.hpp"
-#include "Krystal.Web/Style/Values/FilterEffects/Filter.hpp"
 
 namespace krys::web
 {
@@ -209,7 +209,7 @@ namespace krys::web::html
       CanvasRenderingContext2DBase::Direction Direction {Direction::Inherit};
 
       DOMString FilterString;
-      style::Filter Filter;
+      css::computed::Filter Filter;
 
       DOMString LetterSpacing;
       DOMString WordSpacing;
@@ -785,7 +785,8 @@ namespace krys::web::html
 
     /// @brief @p filterString parsed as a filter for this context; empty if it isn't one or filters aren't
     /// supported.
-    KRYS_NODISCARD virtual Maybe<style::Filter> SetFilterStringWithoutUpdatingStyle(DOMStringView) noexcept
+    KRYS_NODISCARD virtual Maybe<css::computed::Filter>
+      SetFilterStringWithoutUpdatingStyle(DOMStringView) noexcept
     {
       return null;
     }

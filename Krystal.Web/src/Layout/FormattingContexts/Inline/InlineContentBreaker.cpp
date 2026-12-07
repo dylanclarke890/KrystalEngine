@@ -187,13 +187,13 @@ namespace krys::web::layout
       return TextUtil::IsWrappingAllowed(run.Style);
     }
 
-    KRYS_NODISCARD inline bool CanBreakBefore(char32 character, LineBreak lineBreak) noexcept
+    KRYS_NODISCARD inline bool CanBreakBefore(char32 character, css::computed::LineBreak lineBreak) noexcept
     {
       // FIXME: This should include all the cases from https://unicode.org/reports/tr14
       // Use a breaking matrix similar to lineBreakTable in BreakablePositions.cpp
       // Also see kBreakAllLineBreakClassTable in
       // third_party/blink/renderer/platform/text/text_break_iterator.cc
-      if (lineBreak != LineBreak::Loose)
+      if (lineBreak != css::computed::LineBreak::Loose)
       {
         // The following breaks are allowed for loose line breaking if the preceding character belongs to the
         // Unicode line breaking class ID, and are otherwise forbidden: ‐ U+2010, – U+2013
@@ -245,7 +245,8 @@ namespace krys::web::layout
         auto &nextInlineTextItem = Downcast<InlineTextItem>(runs[*nextTextRunCandidateIndex].Item);
         auto canBreakAtRunBoundary =
           nextInlineTextItem.IsWhitespace()
-            ? nextInlineTextItem.Style().WhiteSpaceCollapse() != WhiteSpaceCollapse::BreakSpaces
+            ? nextInlineTextItem.Style().WhiteSpaceCollapse()
+                != css::computed::WhiteSpaceCollapse::BreakSpaces
             : CanBreakBefore(text::CodePointAt(nextInlineTextItem.Content(), 0), lineBreak);
         if (canBreakAtRunBoundary)
         {
@@ -272,7 +273,7 @@ namespace krys::web::layout
                                                                InlineLayoutUnit runLogicalLeft,
                                                                InlineLayoutUnit availableWidth) noexcept
     {
-      krys_debug_assert(textRun.Style.WordBreak() == WordBreak::BreakAll);
+      krys_debug_assert(textRun.Style.WordBreak() == css::computed::WordBreak::BreakAll);
       auto &inlineTextItem = Downcast<InlineTextItem>(textRun.Item);
 
       auto wordBreak = TextUtil::BreakWord(inlineTextItem, textRun.Style.GetFontCascade(),
@@ -310,7 +311,7 @@ namespace krys::web::layout
                                       static_cast<uint32>(left), static_cast<uint32>(right), runLogicalLeft)};
     }
 
-    KRYS_NODISCARD size_t LimitValue(const style::HyphenateLimitEdge &edge) noexcept
+    KRYS_NODISCARD size_t LimitValue(const css::computed::HyphenateLimitEdge &edge) noexcept
     {
       auto value = edge.TryValue();
       return value ? static_cast<size_t>(value->Value) : 0;
@@ -1212,16 +1213,17 @@ namespace krys::web::layout
 
     auto &overflowingInlineItem = runs[overflowingRunIndex].Item;
     // In some cases we just can't break before certain overflowing runs due to content specific CSS rules,
-    // e.g. line-break: after-white-space. This is in addition to having soft wrap opportunties only after the
-    // whitespace. This is about not breaking at all before the whitespace content e.g. <div
-    // style="line-break: after-white-space; word-wrap: break-word">before<span style="white-space: pre">
+    // e.g. line-break: -internal-after-white-space. This is in addition to having soft wrap opportunties only
+    // after the whitespace. This is about not breaking at all before the whitespace content e.g. <div
+    // style="line-break: -internal-after-white-space; word-wrap: break-word">before<span style="white-space:
+    // pre">
     // </span>after</div> "before" content is not breakable sine it is _before_ the overflowing whitespace
     // content.
     auto isBreakingAllowedBeforeOverflowingRun = [&]
     {
       auto *textItem = DynamicDowncast<InlineTextItem>(overflowingInlineItem);
       return !textItem || !textItem->IsWhitespace()
-             || textItem->Style().LineBreak() != LineBreak::AfterWhiteSpace;
+             || textItem->Style().LineBreak() != css::computed::LineBreak::InternalAfterWhiteSpace;
     }();
     if (isBreakingAllowedBeforeOverflowingRun)
     {
@@ -1261,13 +1263,13 @@ namespace krys::web::layout
     // Disregard any prohibition against line breaks mandated by the word-break property.
     // The different wrapping opportunities must not be prioritized.
     // Note hyphenation is not applied.
-    if (style.LineBreak() == LineBreak::Anywhere)
+    if (style.LineBreak() == css::computed::LineBreak::Anywhere)
     {
       return {WordBreakRule::AtArbitraryPosition};
     }
 
     // Breaking is allowed within “words”.
-    if (style.WordBreak() == WordBreak::BreakAll)
+    if (style.WordBreak() == css::computed::WordBreak::BreakAll)
     {
       return {WordBreakRule::AtArbitraryPositionWithinWords};
     }
@@ -1275,7 +1277,7 @@ namespace krys::web::layout
     auto includeHyphenationIfAllowed = [&](Maybe<InlineContentBreaker::WordBreakRule> wordBreakRule)
       -> EnumSet<InlineContentBreaker::WordBreakRule>
     {
-      auto hyphenationIsAllowed = !_hyphenationIsDisabled && style.Hyphens() == Hyphens::Auto
+      auto hyphenationIsAllowed = !_hyphenationIsDisabled && style.Hyphens() == css::computed::Hyphens::Auto
                                   && text::CanHyphenate(style.ComputedLocale().GetPlatform());
       if (hyphenationIsAllowed)
       {
@@ -1295,7 +1297,7 @@ namespace krys::web::layout
     // For compatibility with legacy content, the word-break property also supports a deprecated break-word
     // keyword. When specified, this has the same effect as word-break: normal and overflow-wrap: anywhere,
     // regardless of the actual value of the overflow-wrap property.
-    if (style.WordBreak() == WordBreak::BreakWord && !hasWrapOpportunityAtPreviousPosition)
+    if (style.WordBreak() == css::computed::WordBreak::BreakWord && !hasWrapOpportunityAtPreviousPosition)
     {
       return includeHyphenationIfAllowed(WordBreakRule::AtArbitraryPosition);
     }
@@ -1305,14 +1307,14 @@ namespace krys::web::layout
     // introduced by overflow-wrap/word-wrap: break-word are not considered when calculating min-content
     // intrinsic sizes.
     auto overflowWrapBreakWordIsApplicable = !IsMinimumInIntrinsicWidthMode();
-    if (((overflowWrapBreakWordIsApplicable && style.OverflowWrap() == OverflowWrap::BreakWord)
-         || style.OverflowWrap() == OverflowWrap::Anywhere)
+    if (((overflowWrapBreakWordIsApplicable && style.OverflowWrap() == css::computed::OverflowWrap::BreakWord)
+         || style.OverflowWrap() == css::computed::OverflowWrap::Anywhere)
         && !hasWrapOpportunityAtPreviousPosition)
     {
       return includeHyphenationIfAllowed(WordBreakRule::AtArbitraryPosition);
     }
     // Breaking is forbidden within “words”.
-    if (style.WordBreak() == WordBreak::KeepAll)
+    if (style.WordBreak() == css::computed::WordBreak::KeepAll)
     {
       return {};
     }

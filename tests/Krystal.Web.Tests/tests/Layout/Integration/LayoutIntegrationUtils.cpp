@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Layout/Integration/LayoutIntegrationUtils.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationBoxTreeUpdater.hpp"
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationFormattingContextLayout.hpp"
@@ -54,8 +54,7 @@ namespace krys::web::tests
     CHECK_FALSE(marginState.AtBeforeSideOfBlock);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "IntegrationUtils: visual rects",
-                   "[Layout][Integration][IntegrationUtils]")
+  TEST_CASE("IntegrationUtils: visual rects", "[Layout][Integration][IntegrationUtils]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><body><div id=ltr></div><div id=rtl dir=rtl></div>
     <div id=vrl style="writing-mode: vertical-rl"></div><div id=vlr style="writing-mode: vertical-lr"></div></body>)html"};
@@ -100,8 +99,7 @@ namespace krys::web::tests
     CHECK(vlrBorderBox == LayoutRect {7_lu, 5_lu, 20_lu, 10_lu});
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "IntegrationUtils: formatting context callbacks",
-                   "[Layout][Integration][IntegrationUtils]")
+  TEST_CASE("IntegrationUtils: formatting context callbacks", "[Layout][Integration][IntegrationUtils]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body><div id=flex style="display: flex"><div id=flexItem></div></div>

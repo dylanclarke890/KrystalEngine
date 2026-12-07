@@ -48,7 +48,7 @@ namespace krys::web
   class RenderElement;
   class RenderLayer;
 
-  namespace style
+  namespace css::computed
   {
     struct Filter;
   }
@@ -89,7 +89,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool HasSourceImage() const noexcept;
 
-    void UpdateReferenceFilterClients(const style::Filter &filter) noexcept;
+    void UpdateReferenceFilterClients(const css::computed::Filter &filter) noexcept;
 
     void RemoveReferenceFilterClients() noexcept;
 

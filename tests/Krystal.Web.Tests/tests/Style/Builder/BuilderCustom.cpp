@@ -1,14 +1,13 @@
 ﻿#include "Krystal.Web/Style/Builder/BuilderCustom.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/RuleTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/BuilderTestUtils.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Style/Builder/Builder.hpp"
-#include "Krystal.Web/Style/Builder/BuilderGenerated.hpp"
-#include "Krystal.Web/Style/Rules/MatchResult.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/Builder.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/BuilderGenerated.hpp"
+#include "Krystal.Web/Css/Cascade/MatchResult.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesSerialisation.hpp"
 
 namespace krys::web::style::tests
 {
@@ -21,25 +20,22 @@ namespace krys::web::style::tests
     {
       void Apply(PropertyId property, utf8_stringview value) noexcept
       {
-        auto parsed = Parse(property, value);
-        Apply(property, *parsed, ApplyValueType::Value);
+        Apply(Parse(property, value), ApplyValueType::Value);
       }
 
-      void Apply(PropertyId property, css::Value &value, ApplyValueType valueType) noexcept
+      void Apply(const css::Property &property, ApplyValueType valueType) noexcept
       {
-        BuilderGenerated::ApplyProperty(property, *State, value, valueType);
+        BuilderGenerated::ApplyProperty(property.Id(), *State, property, valueType);
       }
 
       void ApplyInitial(PropertyId property) noexcept
       {
-        auto value = css::PrimitiveValue::Create(css::ValueId::Initial);
-        Apply(property, *value, ApplyValueType::Initial);
+        Apply(css::Property(property, css::GlobalKeyword::Initial), ApplyValueType::Initial);
       }
 
       void ApplyInherit(PropertyId property) noexcept
       {
-        auto value = css::PrimitiveValue::Create(css::ValueId::Inherit);
-        Apply(property, *value, ApplyValueType::Inherit);
+        Apply(css::Property(property, css::GlobalKeyword::Inherit), ApplyValueType::Inherit);
       }
 
       /// @brief Builds the style from author declarations, so their origin is the author's.
@@ -268,7 +264,7 @@ namespace krys::web::style::tests
       CHECK(Style.UsedZoom() == 3);
       CHECK(State->FontDirty());
 
-      Apply(PropertyId::Zoom, u8"normal");
+      Apply(PropertyId::Zoom, u8"1");
       CHECK(Style.UsedZoom() == 1.5f);
       CHECK(Style.Zoom() == ComputedStyle::InitialZoom());
     }
@@ -284,7 +280,7 @@ namespace krys::web::style::tests
     SECTION("Initial and inherited")
     {
       // Setting the zoom multiplies the used zoom.
-      std::ignore = ParentStyle.SetZoom(Zoom {3.f});
+      std::ignore = ParentStyle.SetZoom(css::computed::Zoom {3.f});
       std::ignore = ParentStyle.SetUsedZoom(1.5f);
       ApplyInherit(PropertyId::Zoom);
       CHECK(Evaluate<float>(Style.Zoom()) == 3);

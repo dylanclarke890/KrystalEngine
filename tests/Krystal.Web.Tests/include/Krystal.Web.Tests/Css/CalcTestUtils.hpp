@@ -1,11 +1,11 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Web/Css/Calc/Tree.hpp"
-#include "Krystal.Web/Css/Values/Units.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
+#include "Krystal.Web/Css/Values/UnitType.hpp"
 #include <utility>
 
-namespace krys::web::css::calc::tests
+namespace krys::web::css::specified::calc::tests
 {
   /// @brief A numeric leaf of @p value in @p unit.
   KRYS_NODISCARD inline Child Num(double value, UnitType unit = UnitType::Number)

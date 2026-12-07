@@ -24,8 +24,8 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleBase.hpp"
-#include "Krystal.Web/Style/Computed/ComputedStyle+GettersInlines.hpp"
 
 namespace krys::web
 {
@@ -86,9 +86,9 @@ namespace krys::web
     return _computedStyle.IsEffectivelyTransparent();
   }
 
-  inline bool RenderStyleBase::InsideDefaultButton() const noexcept
+  inline web::LineBoxSizing RenderStyleBase::LineBoxSizing() const noexcept
   {
-    return _computedStyle.InsideDefaultButton();
+    return _computedStyle.LineBoxSizing();
   }
 
   inline bool RenderStyleBase::InsideSubmitButton() const noexcept
@@ -156,32 +156,32 @@ namespace krys::web
     return _computedStyle.UsedPositionOptionIndex();
   }
 
-  constexpr inline DisplayType RenderStyleBase::OriginalDisplay() const noexcept
+  constexpr inline css::computed::Display RenderStyleBase::OriginalDisplay() const noexcept
   {
     return _computedStyle.OriginalDisplay();
   }
 
-  inline DisplayType RenderStyleBase::EffectiveDisplay() const noexcept
+  inline css::computed::Display RenderStyleBase::EffectiveDisplay() const noexcept
   {
     return _computedStyle.EffectiveDisplay();
   }
 
-  inline StyleAppearance RenderStyleBase::UsedAppearance() const noexcept
+  inline css::computed::Appearance RenderStyleBase::UsedAppearance() const noexcept
   {
     return _computedStyle.UsedAppearance();
   }
 
-  inline ContentVisibility RenderStyleBase::UsedContentVisibility() const noexcept
+  inline css::computed::ContentVisibility RenderStyleBase::UsedContentVisibility() const noexcept
   {
     return _computedStyle.UsedContentVisibility();
   }
 
-  inline style::TouchAction RenderStyleBase::UsedTouchAction() const noexcept
+  inline css::computed::TouchAction RenderStyleBase::UsedTouchAction() const noexcept
   {
     return _computedStyle.UsedTouchAction();
   }
 
-  inline style::ZIndex RenderStyleBase::UsedZIndex() const noexcept
+  inline css::computed::ZIndex RenderStyleBase::UsedZIndex() const noexcept
   {
     return _computedStyle.UsedZIndex();
   }
@@ -335,7 +335,7 @@ namespace krys::web
     return _computedStyle.FontAndGlyphOrientation();
   }
 
-  inline style::WebkitLocale RenderStyleBase::ComputedLocale() const noexcept
+  inline css::computed::ContentLanguage RenderStyleBase::ComputedLocale() const noexcept
   {
     return _computedStyle.ComputedLocale();
   }
@@ -345,7 +345,7 @@ namespace krys::web
     return _computedStyle.ComputedFontSize();
   }
 
-  inline const style::LineHeight &RenderStyleBase::SpecifiedLineHeight() const noexcept
+  inline const css::computed::LineHeight &RenderStyleBase::SpecifiedLineHeight() const noexcept
   {
     return _computedStyle.SpecifiedLineHeight();
   }
@@ -382,77 +382,77 @@ namespace krys::web
 
   // MARK: - Aggregates
 
-  inline const style::InsetBox &RenderStyleBase::GetInsetBox() const noexcept
+  inline const css::computed::InsetBox &RenderStyleBase::GetInsetBox() const noexcept
   {
     return _computedStyle.GetInsetBox();
   }
 
-  inline const style::MarginBox &RenderStyleBase::GetMarginBox() const noexcept
+  inline const css::computed::MarginBox &RenderStyleBase::GetMarginBox() const noexcept
   {
     return _computedStyle.GetMarginBox();
   }
 
-  inline const style::PaddingBox &RenderStyleBase::GetPaddingBox() const noexcept
+  inline const css::computed::PaddingBox &RenderStyleBase::GetPaddingBox() const noexcept
   {
     return _computedStyle.GetPaddingBox();
   }
 
-  inline const style::ScrollMarginBox &RenderStyleBase::GetScrollMarginBox() const noexcept
+  inline const css::computed::ScrollMarginBox &RenderStyleBase::GetScrollMarginBox() const noexcept
   {
     return _computedStyle.GetScrollMarginBox();
   }
 
-  inline const style::ScrollPaddingBox &RenderStyleBase::GetScrollPaddingBox() const noexcept
+  inline const css::computed::ScrollPaddingBox &RenderStyleBase::GetScrollPaddingBox() const noexcept
   {
     return _computedStyle.GetScrollPaddingBox();
   }
 
-  inline const style::ScrollTimelines &RenderStyleBase::GetScrollTimelines() const noexcept
+  inline const css::computed::ScrollTimelines &RenderStyleBase::GetScrollTimelines() const noexcept
   {
     return _computedStyle.GetScrollTimelines();
   }
 
-  inline const style::ViewTimelines &RenderStyleBase::GetViewTimelines() const noexcept
+  inline const css::computed::ViewTimelines &RenderStyleBase::GetViewTimelines() const noexcept
   {
     return _computedStyle.GetViewTimelines();
   }
 
-  inline const style::Animations &RenderStyleBase::Animations() const noexcept
+  inline const css::computed::Animations &RenderStyleBase::Animations() const noexcept
   {
     return _computedStyle.Animations();
   }
 
-  inline const style::Transitions &RenderStyleBase::Transitions() const noexcept
+  inline const css::computed::Transitions &RenderStyleBase::Transitions() const noexcept
   {
     return _computedStyle.Transitions();
   }
 
-  inline const style::BackgroundLayers &RenderStyleBase::BackgroundLayers() const noexcept
+  inline const css::computed::BackgroundLayers &RenderStyleBase::BackgroundLayers() const noexcept
   {
     return _computedStyle.BackgroundLayers();
   }
 
-  inline const style::MaskLayers &RenderStyleBase::MaskLayers() const noexcept
+  inline const css::computed::MaskLayers &RenderStyleBase::MaskLayers() const noexcept
   {
     return _computedStyle.MaskLayers();
   }
 
-  inline const style::MaskBorder &RenderStyleBase::MaskBorder() const noexcept
+  inline const css::computed::MaskBorder &RenderStyleBase::MaskBorder() const noexcept
   {
     return _computedStyle.MaskBorder();
   }
 
-  inline const style::BorderImage &RenderStyleBase::BorderImage() const noexcept
+  inline const css::computed::BorderImage &RenderStyleBase::BorderImage() const noexcept
   {
     return _computedStyle.BorderImage();
   }
 
-  inline const style::TransformOrigin &RenderStyleBase::TransformOrigin() const noexcept
+  inline const css::computed::TransformOrigin &RenderStyleBase::TransformOrigin() const noexcept
   {
     return _computedStyle.TransformOrigin();
   }
 
-  inline const style::PerspectiveOrigin &RenderStyleBase::PerspectiveOrigin() const noexcept
+  inline const css::computed::PerspectiveOrigin &RenderStyleBase::PerspectiveOrigin() const noexcept
   {
     return _computedStyle.PerspectiveOrigin();
   }
@@ -467,12 +467,12 @@ namespace krys::web
     return _computedStyle.Border();
   }
 
-  inline style::LineWidthBox RenderStyleBase::BorderWidth() const noexcept
+  inline css::computed::LineWidthBox RenderStyleBase::BorderWidth() const noexcept
   {
     return _computedStyle.BorderWidth();
   }
 
-  inline const style::BorderRadius &RenderStyleBase::BorderRadii() const noexcept
+  inline const css::computed::BorderRadius &RenderStyleBase::BorderRadii() const noexcept
   {
     return _computedStyle.BorderRadii();
   }
@@ -504,7 +504,7 @@ namespace krys::web
 
   // MARK: - Properties/descriptors that are not yet generated
 
-  inline CursorType RenderStyleBase::GetCursorType() const noexcept
+  inline css::computed::CursorType RenderStyleBase::GetCursorType() const noexcept
   {
     return _computedStyle.GetCursorType();
   }
@@ -513,7 +513,7 @@ namespace krys::web
 
   // FIXME: Add a type that encapsulates both caretColor() and hasAutoCaretColor().
 
-  inline const style::Color &RenderStyleBase::CaretColor() const noexcept
+  inline const css::computed::Color &RenderStyleBase::CaretColor() const noexcept
   {
     return _computedStyle.CaretColor();
   }

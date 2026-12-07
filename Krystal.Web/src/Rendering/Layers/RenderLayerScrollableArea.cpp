@@ -47,6 +47,8 @@
 #include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarWidth.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
@@ -73,8 +75,6 @@
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/AnchorPositionEvaluator.hpp"
-#include "Krystal.Web/Style/Values/Scrollbars/ScrollbarWidth.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -565,7 +565,7 @@ namespace krys::web
     // Overflow scrolls on layers whenever the page composites, as asyncOverflowScrollingEnabled has it for
     // the compositing drawing areas.
     auto &renderer = _layer.Renderer();
-    bool isVisible = renderer.Style().UsedVisibility() == Visibility::Visible;
+    bool isVisible = renderer.Style().UsedVisibility() == css::computed::Visibility::Visible;
     if (_layer.Compositor().HasAcceleratedCompositing())
     {
       return isVisible && ScrollsOverflow();
@@ -650,11 +650,11 @@ namespace krys::web
     bool haveNonOverlayVerticalScrollbar = isNonOverlayScrollbar(_vBar.get());
     bool placeVerticalScrollbarOnTheLeft = ShouldPlaceVerticalScrollbarOnLeft();
     bool haveResizer =
-      renderBox.Style().Resize() != style::Resize::None && !renderBox.Style().GetPseudoElementType();
+      renderBox.Style().Resize() != css::computed::Resize::None && !renderBox.Style().GetPseudoElementType();
     bool scrollbarsAvoidCorner =
       ((haveNonOverlayHorizontalScrollbar && haveNonOverlayVerticalScrollbar)
        || (haveResizer && (haveNonOverlayHorizontalScrollbar || haveNonOverlayVerticalScrollbar)))
-      && renderBox.Style().ScrollbarWidth() != style::ScrollbarWidth::None;
+      && renderBox.Style().ScrollbarWidth() != css::computed::ScrollbarWidth::None;
 
     SizeI cornerSize;
     if (scrollbarsAvoidCorner)
@@ -902,7 +902,7 @@ namespace krys::web
   {
     if (_layer.GetRenderBox())
     {
-      return style::ToPlatform<style::ScrollbarWidth> {}(_layer.Renderer().Style().ScrollbarWidth());
+      return style::ToPlatform<css::computed::ScrollbarWidth> {}(_layer.Renderer().Style().ScrollbarWidth());
     }
     return ScrollbarWidth::Auto;
   }
@@ -923,7 +923,7 @@ namespace krys::web
 
   bool RenderLayerScrollableArea::HasOverflowControls() const noexcept
   {
-    return _hBar || _vBar || _layer.Renderer().Style().Resize() != style::Resize::None;
+    return _hBar || _vBar || _layer.Renderer().Style().Resize() != css::computed::Resize::None;
   }
 
   bool RenderLayerScrollableArea::PositionOverflowControls(const SizeI &offsetFromRoot) noexcept
@@ -1148,7 +1148,7 @@ namespace krys::web
     }
 
     // List box parts handle the scrollbars by themselves so we have nothing to do.
-    if (box->Style().UsedAppearance() == StyleAppearance::Listbox)
+    if (box->Style().UsedAppearance() == css::computed::Appearance::Listbox)
     {
       return;
     }
@@ -1178,7 +1178,7 @@ namespace krys::web
     krys_debug_assert(box);
 
     // List box parts handle the scrollbars by themselves so we have nothing to do.
-    if (box->Style().UsedAppearance() == StyleAppearance::Listbox)
+    if (box->Style().UsedAppearance() == css::computed::Appearance::Listbox)
     {
       return;
     }
@@ -1209,7 +1209,8 @@ namespace krys::web
       auto &renderer = _layer.Renderer();
       renderer.Repaint();
 
-      if (renderer.Style().OverflowX() == Overflow::Auto || renderer.Style().OverflowY() == Overflow::Auto)
+      if (renderer.Style().OverflowX() == css::computed::Overflow::Auto
+          || renderer.Style().OverflowY() == css::computed::Overflow::Auto)
       {
         if (!_inOverflowRelayout)
         {
@@ -1585,7 +1586,7 @@ namespace krys::web
                                                const LayoutRect &damageRect) noexcept
   {
     auto &renderer = _layer.Renderer();
-    if (renderer.Style().Resize() == style::Resize::None)
+    if (renderer.Style().Resize() == css::computed::Resize::None)
     {
       return;
     }
@@ -1605,7 +1606,7 @@ namespace krys::web
 
     // Draw a frame around the resizer if there are any scrollbars present.
     if (!HasOverlayScrollbars() && (_vBar || _hBar)
-        && renderer.Style().ScrollbarWidth() != style::ScrollbarWidth::None)
+        && renderer.Style().ScrollbarWidth() != css::computed::ScrollbarWidth::None)
     {
       RenderTheme::Singleton().PaintPlatformResizerFrame(renderer, context, resizerAbsRect);
     }
@@ -1703,7 +1704,7 @@ namespace krys::web
     auto rects = OverflowControlsRects();
 
     auto &renderer = _layer.Renderer();
-    if (renderer.Style().Resize() != style::Resize::None)
+    if (renderer.Style().Resize() != css::computed::Resize::None)
     {
       if (rects.Resizer.Contains(localPoint))
       {

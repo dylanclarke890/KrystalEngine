@@ -6,6 +6,7 @@
 #include "Krystal.Web/Css/CSSOM/CSSStyleRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetList.hpp"
+#include "Krystal.Web/Css/UI/Computed/Appearance.hpp"
 #include "Krystal.Web/Dom/Collections/HTMLCollection.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Events/EventTarget.hpp"
@@ -22,7 +23,6 @@
 #include "Krystal.Web/Platform/Events/PlatformMouseEvent.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderListBox.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderMenuList.hpp"
-#include "Krystal.Web/Style/StyleAppearance.hpp"
 
 namespace krys::web::tests
 {
@@ -88,9 +88,8 @@ namespace krys::web::tests
     };
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "HTMLSelectElement: the Krystal.Web client hears of a focused select's options changing",
-                   "[HTML][HTMLSelectElement]")
+  TEST_CASE("HTMLSelectElement: the Krystal.Web client hears of a focused select's options changing",
+            "[HTML][HTMLSelectElement]")
   {
     int32 optionChanges = 0;
     EditorFixture fixture(u8"<select id=s><option>a</select><select id=other><option>b</select>",
@@ -117,10 +116,9 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture, "HTMLSelectElement: list items",
-    "[HTML][HTMLSelectElement][html:concept-select-option-list][html:dom-select-type]"
-    "[html:dom-select-length][html:dom-select-item][html:dom-select-nameditem][html:dom-select-add]")
+  TEST_CASE("HTMLSelectElement: list items",
+            "[HTML][HTMLSelectElement][html:concept-select-option-list][html:dom-select-type]"
+            "[html:dom-select-length][html:dom-select-item][html:dom-select-nameditem][html:dom-select-add]")
   {
     EditorFixture fixture(u8"<select id=s>"
                           u8"<option id=a>A</option>"
@@ -194,11 +192,10 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "HTMLSelectElement: the options collection's add(), remove(), length and indexed setter",
-                   "[HTML][HTMLSelectElement][html:dom-htmloptionscollection-add]"
-                   "[html:htmloptionscollection-remove-an-option][html:dom-htmloptionscollection-remove]"
-                   "[html:dom-htmloptionscollection-length][html:append-new-option-elements]")
+  TEST_CASE("HTMLSelectElement: the options collection's add(), remove(), length and indexed setter",
+            "[HTML][HTMLSelectElement][html:dom-htmloptionscollection-add]"
+            "[html:htmloptionscollection-remove-an-option][html:dom-htmloptionscollection-remove]"
+            "[html:dom-htmloptionscollection-length][html:append-new-option-elements]")
   {
     EditorFixture fixture(
       u8"<select id=s><option id=a>A</option><optgroup id=g><option id=b>B</option></optgroup>"
@@ -279,9 +276,9 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLSelectElement: selection",
-                   "[HTML][HTMLSelectElement][html:concept-form-reset-control][html:dom-select-type]"
-                   "[html:reset-a-select's-selectedness]")
+  TEST_CASE("HTMLSelectElement: selection",
+            "[HTML][HTMLSelectElement][html:concept-form-reset-control][html:dom-select-type]"
+            "[html:reset-a-select's-selectedness]")
   {
     EditorFixture fixture(u8"<select id=s>"
                           u8"<option id=a value=1>A</option>"
@@ -347,10 +344,9 @@ namespace krys::web::tests
     CHECK(select.SelectedIndex() == -1);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "HTMLSelectElement: the selectedness setting algorithm selects the first enabled option",
-                   "[HTML][HTMLSelectElement][html:selectedness-setting-algorithm][html:dom-option-selected]"
-                   "[html:reset-a-select's-selectedness][html:concept-select-size]")
+  TEST_CASE("HTMLSelectElement: the selectedness setting algorithm selects the first enabled option",
+            "[HTML][HTMLSelectElement][html:selectedness-setting-algorithm][html:dom-option-selected]"
+            "[html:reset-a-select's-selectedness][html:concept-select-size]")
   {
     EditorFixture fixture(
       u8"<select id=s><option id=a disabled>A</option><option id=b>B</option><option id=c>C</option></select>"
@@ -376,8 +372,7 @@ namespace krys::web::tests
     CHECK(listBox.SelectedIndex() == 0);
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture,
+  TEST_CASE(
     "HTMLSelectElement: the list of options leaves out what's in options, selects and nested optgroups",
     "[HTML][HTMLSelectElement][html:concept-select-option-list][html:dom-select-remove]")
   {
@@ -403,8 +398,7 @@ namespace krys::web::tests
     CHECK_FALSE(keep->ParentNode());
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture,
+  TEST_CASE(
     "HTMLSelectElement: selectedIndex and value select the matching option, or none, and make it dirty",
     "[HTML][HTMLSelectElement][html:set-the-selected-index][html:dom-select-selectedindex]"
     "[html:dom-select-value]")
@@ -424,10 +418,8 @@ namespace krys::web::tests
     CHECK(select.SelectedIndex() == 1);
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture,
-    "HTMLSelectElement: the placeholder label option is the first, empty, option outside optgroups",
-    "[HTML][HTMLSelectElement][html:placeholder-label-option]")
+  TEST_CASE("HTMLSelectElement: the placeholder label option is the first, empty, option outside optgroups",
+            "[HTML][HTMLSelectElement][html:placeholder-label-option]")
   {
     EditorFixture fixture(
       u8"<select id=r required><option value=''>-</option><option>B</option></select>"
@@ -441,9 +433,8 @@ namespace krys::web::tests
     CHECK_FALSE(SelectById(fixture, u8"g").ValueMissing());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "HTMLSelectElement: options and selectedOptions are the same collections each time",
-                   "[HTML][HTMLSelectElement][html:dom-select-options][html:dom-select-selectedoptions]")
+  TEST_CASE("HTMLSelectElement: options and selectedOptions are the same collections each time",
+            "[HTML][HTMLSelectElement][html:dom-select-options][html:dom-select-selectedoptions]")
   {
     EditorFixture fixture(u8"<select id=s><option>A</option></select>");
     auto &select = SelectById(fixture, u8"s");
@@ -451,9 +442,8 @@ namespace krys::web::tests
     CHECK(select.SelectedOptions().get() == select.SelectedOptions().get());
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture, "HTMLSelectElement: picking an option fires input, then change",
-    "[HTML][HTMLSelectElement][html:send-select-update-notifications][html:concept-select-pick]")
+  TEST_CASE("HTMLSelectElement: picking an option fires input, then change",
+            "[HTML][HTMLSelectElement][html:send-select-update-notifications][html:concept-select-pick]")
   {
     EditorFixture fixture(u8"<select id=s><option>A</option><option>B</option></select>");
     auto &select = SelectById(fixture, u8"s");
@@ -470,7 +460,7 @@ namespace krys::web::tests
     CHECK(events == List<std::string> {"input bubbles composed", "change bubbles"});
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLSelectElement: keyboard", "[HTML][HTMLSelectElement]")
+  TEST_CASE("HTMLSelectElement: keyboard", "[HTML][HTMLSelectElement]")
   {
     EditorFixture fixture(u8"<select id=s>"
                           u8"<option id=a>Apple</option>"
@@ -512,7 +502,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLSelectElement: showPicker()", "[HTML][HTMLSelectElement]")
+  TEST_CASE("HTMLSelectElement: showPicker()", "[HTML][HTMLSelectElement]")
   {
     EditorFixture fixture(u8"<select id=s><option>Apple</option><option>Cherry</option></select>");
     auto &select = SelectById(fixture, u8"s");
@@ -564,8 +554,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLSelectElement: appearance: base-select",
-                   "[HTML][HTMLSelectElement][html:the-select-element-2]")
+  TEST_CASE("HTMLSelectElement: appearance: base-select",
+            "[HTML][HTMLSelectElement][html:the-select-element-2]")
   {
     SECTION("the renderer follows the appearance")
     {
@@ -579,7 +569,7 @@ namespace krys::web::tests
       (void)fixture.Document->UpdateLayout();
       CHECK(select.ContentsUseBaseAppearance());
       CHECK_FALSE(Is<RenderMenuList>(select.Renderer()));
-      CHECK(select.Renderer()->Style().Display() == DisplayType::InlineFlex);
+      CHECK(select.Renderer()->Style().Display() == css::computed::Display::InlineFlex);
 
       REQUIRE_FALSE(select.SetAttribute(u8"style", u8"").HasException());
       (void)fixture.Document->UpdateLayout();
@@ -595,8 +585,9 @@ namespace krys::web::tests
       auto &listBox = SelectById(fixture, u8"l");
       CHECK(Is<RenderListBox>(listBox.Renderer()));
       CHECK_FALSE(listBox.ContentsUseBaseAppearance());
-      CHECK(fixture.ById(u8"b").Renderer()->Style().UsedAppearance() != StyleAppearance::BaseSelect);
-      CHECK(fixture.ById(u8"d").Renderer()->Style().UsedAppearance() == StyleAppearance::None);
+      CHECK(fixture.ById(u8"b").Renderer()->Style().UsedAppearance()
+            != css::computed::Appearance::BaseSelect);
+      CHECK(fixture.ById(u8"d").Renderer()->Style().UsedAppearance() == css::computed::Appearance::None);
     }
 
     SECTION("the selected option's label shows without a button, and the picker icon")
@@ -646,8 +637,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLSelectElement: the picker of a select with base appearance",
-                   "[HTML][HTMLSelectElement][html:select-open-picker][html:concept-select-pick]")
+  TEST_CASE("HTMLSelectElement: the picker of a select with base appearance",
+            "[HTML][HTMLSelectElement][html:select-open-picker][html:concept-select-pick]")
   {
     EditorFixture fixture(utf8_string(BaseSelectStyle)
                           + u8"<select id=s><option id=a>Alpha<option id=b label=Bee>x<option id=c disabled>C"
@@ -769,8 +760,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLSelectElement: labels with base appearance",
-                   "[HTML][HTMLSelectElement][html:the-select-element-2]")
+  TEST_CASE("HTMLSelectElement: labels with base appearance",
+            "[HTML][HTMLSelectElement][html:the-select-element-2]")
   {
     EditorFixture fixture(
       utf8_string(BaseSelectStyle)
@@ -837,8 +828,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLSelectElement: labels follow the appearance",
-                   "[HTML][HTMLSelectElement][html:the-select-element-2]")
+  TEST_CASE("HTMLSelectElement: labels follow the appearance",
+            "[HTML][HTMLSelectElement][html:the-select-element-2]")
   {
     EditorFixture fixture(u8"<style>.base,.base::picker(select){appearance:base-select}</style>"
                           u8"<select id=s><optgroup label=Group><option>a</option></optgroup></select>");
@@ -852,8 +843,8 @@ namespace krys::web::tests
     CHECK(Dumps(fixture, u8"\"Group\""));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLSelectElement: a button of a select with base appearance",
-                   "[HTML][HTMLSelectElement][html:the-button-element]")
+  TEST_CASE("HTMLSelectElement: a button of a select with base appearance",
+            "[HTML][HTMLSelectElement][html:the-button-element]")
   {
     EditorFixture fixture(utf8_string(BaseSelectStyle)
                           + u8"<select id=s><button id=b><selectedcontent id=c></selectedcontent></button>"

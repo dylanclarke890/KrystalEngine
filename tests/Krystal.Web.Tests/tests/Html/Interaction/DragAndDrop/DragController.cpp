@@ -225,9 +225,9 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "DragController: dragging a draggable element",
-                   "[Page][DragController][html:drag-and-drop-processing-model][html:fire-a-dnd-event]"
-                   "[html:dom-dragevent-datatransfer]")
+  TEST_CASE("DragController: dragging a draggable element",
+            "[Page][DragController][html:drag-and-drop-processing-model][html:fire-a-dnd-event]"
+            "[html:dom-dragevent-datatransfer]")
   {
     DragFixture fixture(u8"<div id=src draggable=true>source</div><div id=dst>target</div>");
     auto &document = *fixture.Document;
@@ -324,8 +324,7 @@ namespace krys::web::tests
     CHECK(!EventHandler::DraggedElement());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "DragController: what doesn't start a drag",
-                   "[Page][DragController]")
+  TEST_CASE("DragController: what doesn't start a drag", "[Page][DragController]")
   {
     DragFixture fixture(u8"<div id=src draggable=true>source</div><p id=p>plain text</p>");
     fixture.LogDragEvents();
@@ -359,7 +358,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "DragController: dragging a link", "[Page][DragController]")
+  TEST_CASE("DragController: dragging a link", "[Page][DragController]")
   {
     DragFixture fixture(u8"<a id=link href=\"https://example.com/x\">example link</a>");
 
@@ -378,8 +377,7 @@ namespace krys::web::tests
     fixture.End(5, 60, {});
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "DragController: refusing and cancelling drags",
-                   "[Page][DragController]")
+  TEST_CASE("DragController: refusing and cancelling drags", "[Page][DragController]")
   {
     DragFixture fixture(u8"<div id=src draggable=true>source</div><div id=dst>target</div>");
     fixture.LogDragEvents();
@@ -425,7 +423,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "DragController: the source's effects", "[Page][DragController]")
+  TEST_CASE("DragController: the source's effects", "[Page][DragController]")
   {
     DragFixture fixture(u8"<div id=src draggable=true>source</div><div id=dst>target</div>");
     fixture.ListenWith(event_names::DragStart,
@@ -448,8 +446,7 @@ namespace krys::web::tests
     fixture.End(10, 60, {});
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "DragController: dropping into editable content",
-                   "[Page][DragController]")
+  TEST_CASE("DragController: dropping into editable content", "[Page][DragController]")
   {
     DragFixture fixture(
       u8"<div id=a contenteditable>abc def</div><div id=b contenteditable>xyz</div><div id=c>"
@@ -528,8 +525,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "DragController: dropping into form controls",
-                   "[Page][DragController]")
+  TEST_CASE("DragController: dropping into form controls", "[Page][DragController]")
   {
     DragFixture fixture(u8"<input id=t><br><input id=f type=file multiple>");
     auto &text = Downcast<HTMLInputElement>(fixture.ById(u8"t"));
@@ -578,8 +574,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "DragController: URLs dropped on a page",
-                   "[Page][DragController]")
+  TEST_CASE("DragController: URLs dropped on a page", "[Page][DragController]")
   {
     DragFixture fixture(u8"<div id=c>static</div><div id=e contenteditable>editable</div>");
     fixture.Client->Data.SetUrl(net::Url(u8"https://example.com/"), u8"Example");
@@ -596,8 +591,7 @@ namespace krys::web::tests
     CHECK(fixture.InnerHTML(fixture.ById(u8"e")) == "editable<a href=\"https://example.com/\">Example</a>");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "DragController: draggable elements that can't be selected",
-                   "[Page][DragController]")
+  TEST_CASE("DragController: draggable elements that can't be selected", "[Page][DragController]")
   {
     DragFixture fixture(u8"<div id=src draggable=true style=\"user-select:none\">source</div>");
     CHECK(!fixture.ById(u8"src").FirstChild()->CanStartSelection());
@@ -606,7 +600,7 @@ namespace krys::web::tests
     CHECK(fixture.ById(u8"src").FirstChild()->CanStartSelection());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "DragController: drag images", "[Page][DragController]")
+  TEST_CASE("DragController: drag images", "[Page][DragController]")
   {
     SECTION("A draggable element is snapshotted, under the cursor where it was pressed")
     {

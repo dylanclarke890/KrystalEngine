@@ -29,24 +29,24 @@
 #include "Krystal.Core/Memory/DataRef.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/Types/CSSOMString.hpp"
-#include "Krystal.Web/Style/StyleAppearance.hpp"
-#include "Krystal.Web/Style/Values/Align/AlignContent.hpp"
-#include "Krystal.Web/Style/Values/Align/AlignItems.hpp"
-#include "Krystal.Web/Style/Values/Align/AlignSelf.hpp"
-#include "Krystal.Web/Style/Values/Align/JustifyContent.hpp"
-#include "Krystal.Web/Style/Values/Align/JustifyItems.hpp"
-#include "Krystal.Web/Style/Values/Align/JustifySelf.hpp"
-#include "Krystal.Web/Style/Values/Animations/Animations.hpp"
-#include "Krystal.Web/Style/Values/Borders/BoxShadow.hpp"
-#include "Krystal.Web/Style/Values/Color/Opacity.hpp"
-#include "Krystal.Web/Style/Values/Content/Content.hpp"
-#include "Krystal.Web/Style/Values/Display/Order.hpp"
-#include "Krystal.Web/Style/Values/Images/ObjectPosition.hpp"
-#include "Krystal.Web/Style/Values/Masking/MaskLayers.hpp"
-#include "Krystal.Web/Style/Values/Sizing/AspectRatio.hpp"
-#include "Krystal.Web/Style/Values/Transitions/Transitions.hpp"
-#include "Krystal.Web/Style/Values/UI/Resize.hpp"
+#include "Krystal.Web/Css/Align/Computed/AlignContent.hpp"
+#include "Krystal.Web/Css/Align/Computed/AlignItems.hpp"
+#include "Krystal.Web/Css/Align/Computed/AlignSelf.hpp"
+#include "Krystal.Web/Css/Align/Computed/JustifyContent.hpp"
+#include "Krystal.Web/Css/Align/Computed/JustifyItems.hpp"
+#include "Krystal.Web/Css/Align/Computed/JustifySelf.hpp"
+#include "Krystal.Web/Css/Animations/Computed/Animations.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BoxShadow.hpp"
+#include "Krystal.Web/Css/Color/Computed/Opacity.hpp"
+#include "Krystal.Web/Css/Content/Computed/Content.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Display/Computed/Order.hpp"
+#include "Krystal.Web/Css/Images/Computed/ObjectPosition.hpp"
+#include "Krystal.Web/Css/Masking/Computed/MaskLayers.hpp"
+#include "Krystal.Web/Css/Sizing/Computed/AspectRatio.hpp"
+#include "Krystal.Web/Css/Transitions/Computed/Transitions.hpp"
+#include "Krystal.Web/Css/UI/Computed/Appearance.hpp"
+#include "Krystal.Web/Css/UI/Computed/Resize.hpp"
 #include <memory>
 
 namespace krys::web
@@ -73,29 +73,29 @@ namespace krys::web
     KRYS_NODISCARD bool HasFilters() const noexcept;
 
     // This is here to pack in with _refCount.
-    style::Opacity Opacity;
+    css::computed::Opacity Opacity;
 
     DataRef<StyleFlexibleBoxData> FlexibleBox;
     DataRef<StyleMultiColData> MultiCol;   // CSS3 multicol properties
     DataRef<StyleFilterData> Filter;       // Filter operations (url, sepia, blur, etc.)
     DataRef<StyleTransformData> Transform; // Transform properties (rotate, scale, skew, etc.)
 
-    style::MaskLayers Mask;
-    style::Animations Animations;
-    style::Transitions Transitions;
-    style::Content Content;
-    style::BoxShadows BoxShadow;
-    style::AspectRatio AspectRatio;
+    css::computed::MaskLayers Mask;
+    css::computed::Animations Animations;
+    css::computed::Transitions Transitions;
+    css::computed::Content Content;
+    css::computed::BoxShadows BoxShadow;
+    css::computed::AspectRatio AspectRatio;
 
-    style::AlignContent AlignContent;
-    style::AlignItems AlignItems;
-    style::AlignSelf AlignSelf;
-    style::JustifyContent JustifyContent;
-    style::JustifyItems JustifyItems;
-    style::JustifySelf JustifySelf;
+    css::computed::AlignContent AlignContent;
+    css::computed::AlignItems AlignItems;
+    css::computed::AlignSelf AlignSelf;
+    css::computed::JustifyContent JustifyContent;
+    css::computed::JustifyItems JustifyItems;
+    css::computed::JustifySelf JustifySelf;
 
-    style::ObjectPosition ObjectPosition;
-    style::Order Order;
+    css::computed::ObjectPosition ObjectPosition;
+    css::computed::Order Order;
 
     unsigned HasAttrContent : 1 {false};
     unsigned HasDisplayAffectedByAnimations : 1 {false};
@@ -103,8 +103,8 @@ namespace krys::web
     unsigned HasExplicitlySetDirection : 1 {false};
     unsigned HasExplicitlySetWritingMode : 1 {false};
     unsigned TableLayout : 1;
-    unsigned Appearance : AppearanceBitWidth;
-    unsigned UsedAppearance : AppearanceBitWidth;
+    unsigned Appearance : css::computed::AppearanceBitWidth;
+    unsigned UsedAppearance : css::computed::AppearanceBitWidth;
     unsigned TextOverflow : 1; // Whether or not lines that spill out should be truncated with "..."
     unsigned UserDrag : 2;
     unsigned ObjectFit : 3;

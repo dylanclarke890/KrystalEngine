@@ -87,7 +87,7 @@ namespace krys::web::layout_integration
       return static_cast<float>(renderer.FirstLineStyle().MetricsOfPrimaryFont().RoundedAscent());
     }
 
-    KRYS_NODISCARD LayoutUnit UsedValueOrZero(const style::MarginEdge &marginEdge,
+    KRYS_NODISCARD LayoutUnit UsedValueOrZero(const css::computed::MarginEdge &marginEdge,
                                               Maybe<LayoutUnit> availableWidth,
                                               const style::ZoomFactor &zoomFactor) noexcept
     {
@@ -104,7 +104,7 @@ namespace krys::web::layout_integration
       return style::EvaluateMinimum<LayoutUnit>(marginEdge, *availableWidth, zoomFactor);
     }
 
-    KRYS_NODISCARD LayoutUnit UsedValueOrZero(const style::PaddingEdge &paddingEdge,
+    KRYS_NODISCARD LayoutUnit UsedValueOrZero(const css::computed::PaddingEdge &paddingEdge,
                                               Maybe<LayoutUnit> availableWidth,
                                               const style::ZoomFactor &usedZoom) noexcept
     {
@@ -206,7 +206,7 @@ namespace krys::web::layout_integration
         // The baseline of an 'inline-block' is the baseline of its last line box in the normal flow, unless
         // it has either no in-flow line boxes or if its 'overflow' property has a computed value other than
         // 'visible'. see https://www.w3.org/TR/CSS22/visudet.html
-        if (blockFlow->Style().Display() == DisplayType::InlineBlock
+        if (blockFlow->Style().Display() == css::computed::Display::InlineBlock
             && !blockFlow->Style().IsOverflowVisible())
         {
           return true;
@@ -466,7 +466,8 @@ namespace krys::web::layout_integration
 
       if (auto *blockFlow = DynamicDowncast<RenderBlockFlow>(renderBox))
       {
-        if (ShouldUseMarginBoxAsBaseline(*blockFlow) || blockFlow->Style().OverflowY() != Overflow::Visible)
+        if (ShouldUseMarginBoxAsBaseline(*blockFlow)
+            || blockFlow->Style().OverflowY() != css::computed::Overflow::Visible)
         {
           return marginBoxBottom;
         }
@@ -515,7 +516,7 @@ namespace krys::web::layout_integration
           return !renderListMarker->IsImage();
         }
 
-        if ((Is<RenderReplaced>(renderBox) && renderBox.Style().Display() == DisplayType::Inline)
+        if ((Is<RenderReplaced>(renderBox) && renderBox.Style().Display() == css::computed::Display::Inline)
             || Is<RenderListBox>(renderBox) || Is<RenderSlider>(renderBox)
             || Is<RenderTextControlMultiLine>(renderBox) || Is<RenderTable>(renderBox)
             || Is<RenderGrid>(renderBox) || Is<RenderFlexibleBox>(renderBox)

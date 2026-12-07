@@ -30,16 +30,16 @@
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/Inline/Computed/LineFitEdge.hpp"
+#include "Krystal.Web/Css/Inline/Computed/LineHeight.hpp"
+#include "Krystal.Web/Css/Inline/Computed/TextBoxEdge.hpp"
+#include "Krystal.Web/Css/Inline/Computed/VerticalAlign.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineRect.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBox.hpp"
 #include "Krystal.Web/Layout/LayoutUnits.hpp"
+#include "Krystal.Web/Rendering/Style/LineBoxSizing.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Inline/LineFitEdge.hpp"
-#include "Krystal.Web/Style/Values/Inline/LineHeight.hpp"
-#include "Krystal.Web/Style/Values/Inline/TextBoxEdge.hpp"
-#include "Krystal.Web/Style/Values/Inline/VerticalAlign.hpp"
-#include "Krystal.Web/Style/Values/NonStandard/WebKitLineBoxContain.hpp"
 
 namespace krys::web::layout
 {
@@ -125,12 +125,12 @@ namespace krys::web::layout
     struct StyleData
     {
       const FontMetrics *PrimaryFontMetrics;
-      const style::LineHeight *LineHeight;
-      web::TextBoxTrim TextBoxTrim;
-      style::TextBoxEdge TextBoxEdge;
-      style::LineFitEdge LineFitEdge;
+      const css::computed::LineHeight *LineHeight;
+      css::computed::TextBoxTrim TextBoxTrim;
+      css::computed::TextBoxEdge TextBoxEdge;
+      css::computed::LineFitEdge LineFitEdge;
       style::ZoomFactor ZoomFactor {1.0f, 1.0f};
-      style::WebkitLineBoxContain LineBoxContain;
+      web::LineBoxSizing LineBoxSizing;
       InlineLayoutUnit PrimaryFontSize {0};
       VerticalAlignment VerticalAlignmentValue;
     };
@@ -216,17 +216,17 @@ namespace krys::web::layout
       return _style.PrimaryFontSize;
     }
 
-    KRYS_NODISCARD web::TextBoxTrim GetTextBoxTrim() const noexcept
+    KRYS_NODISCARD css::computed::TextBoxTrim GetTextBoxTrim() const noexcept
     {
       return _style.TextBoxTrim;
     }
 
-    KRYS_NODISCARD style::TextBoxEdge GetTextBoxEdge() const noexcept
+    KRYS_NODISCARD css::computed::TextBoxEdge GetTextBoxEdge() const noexcept
     {
       return _style.TextBoxEdge;
     }
 
-    KRYS_NODISCARD style::LineFitEdge GetLineFitEdge() const noexcept
+    KRYS_NODISCARD css::computed::LineFitEdge GetLineFitEdge() const noexcept
     {
       return _style.LineFitEdge;
     }

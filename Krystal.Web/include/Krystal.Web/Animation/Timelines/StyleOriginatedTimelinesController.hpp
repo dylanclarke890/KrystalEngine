@@ -30,9 +30,9 @@
 #include "Krystal.Core/Containers/ListHashSet.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
-#include "Krystal.Web/Css/Types/CSSOMString.hpp"
-#include "Krystal.Web/Style/Scope/NameScope.hpp"
-#include "Krystal.Web/Style/Styleable.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Computed/NameScope.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Internals/Styleable.hpp"
 
 namespace krys::web
 {
@@ -83,7 +83,8 @@ namespace krys::web
                                      ScrollAxis axis) noexcept;
 
     void RegisterNamedViewTimeline(const CSSOMStringAtom &name, const style::Styleable &subject,
-                                   ScrollAxis axis, const style::ViewTimelineInsetItem &insets) noexcept;
+                                   ScrollAxis axis,
+                                   const css::computed::ViewTimelineInsetItem &insets) noexcept;
 
     void UnregisterNamedTimeline(const CSSOMStringAtom &name, const style::Styleable &styleable) noexcept;
 

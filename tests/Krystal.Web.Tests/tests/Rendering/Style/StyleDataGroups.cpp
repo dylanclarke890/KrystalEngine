@@ -1,4 +1,6 @@
 ﻿#include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Rendering/Style/BorderData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleBoxData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleInheritedData.hpp"
@@ -8,8 +10,6 @@
 #include "Krystal.Web/Rendering/Style/StyleRareNonInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleSurroundData.hpp"
 #include "Krystal.Web/Rendering/Style/SVGRenderStyle.hpp"
-#include "Krystal.Web/Style/Computed/ComputedStyle+InitialInlines.hpp"
-#include "Krystal.Web/Style/Computed/ComputedStyle.hpp"
 
 namespace krys::web::tests
 {
@@ -46,7 +46,7 @@ namespace krys::web::tests
     CHECK(copy.get() != data.get());
     CHECK(*copy == *data);
 
-    copy->TabSize = style::TabSize {4_css_number};
+    copy->TabSize = css::computed::TabSize {4_css_number};
     CHECK_FALSE(*copy == *data);
 
     // Nested groups compare by value, not identity.
@@ -62,12 +62,12 @@ namespace krys::web::tests
     CHECK(first.get() == second.get());
 
     // Writing through one reference copies the shared data first, down the nested groups that are written.
-    second.Access().BoxData.Access().Width = style::PreferredSize {10_css_px};
+    second.Access().BoxData.Access().Width = css::computed::PreferredSize {10_css_px};
     CHECK(first.get() != second.get());
     CHECK(first->BoxData.get() != second->BoxData.get());
     CHECK(first->RareData.get() == second->RareData.get());
     CHECK(first->BoxData->Width == ComputedStyle::InitialWidth());
-    CHECK(second->BoxData->Width == style::PreferredSize {10_css_px});
+    CHECK(second->BoxData->Width == css::computed::PreferredSize {10_css_px});
     CHECK_FALSE(first == second);
   }
 
@@ -75,7 +75,7 @@ namespace krys::web::tests
   {
     auto parent = StyleInheritedData::Create();
     parent->Color = Colour {Colour::white};
-    parent->LineHeight = style::LineHeight {20_css_px};
+    parent->LineHeight = css::computed::LineHeight {20_css_px};
 
     auto child = StyleInheritedData::Create();
     CHECK_FALSE(child->FastPathInheritedEqual(*parent));
@@ -96,28 +96,29 @@ namespace krys::web::tests
     CHECK_FALSE(border.HasBorderImage());
     CHECK_FALSE(border.HasBorderRadius());
     // A `none` border uses no width.
-    CHECK(border.BorderTopWidth() == style::LineWidth {0_css_px});
+    CHECK(border.BorderTopWidth() == css::computed::LineWidth {0_css_px});
 
-    border.Styles().SetTop(static_cast<uint8>(BorderStyle::Solid));
-    CHECK(static_cast<BorderStyle>(border.Styles().Top()) == BorderStyle::Solid);
-    CHECK(static_cast<BorderStyle>(border.Top().Style) == BorderStyle::Solid);
+    border.Styles().SetTop(static_cast<uint8>(css::computed::BorderStyle::Solid));
+    CHECK(static_cast<css::computed::BorderStyle>(border.Styles().Top())
+          == css::computed::BorderStyle::Solid);
+    CHECK(static_cast<css::computed::BorderStyle>(border.Top().Style) == css::computed::BorderStyle::Solid);
     CHECK(border.HasBorder());
     CHECK(border.BorderTopWidth() == border.Top().Width);
     CHECK(border.BorderWidth().Top() == border.Top().Width);
-    CHECK(border.BorderBottomWidth() == style::LineWidth {0_css_px});
+    CHECK(border.BorderBottomWidth() == css::computed::LineWidth {0_css_px});
 
-    border.Colors().SetLeft(style::Color {Colour {Colour::black}});
-    CHECK(border.Left().Color == style::Color {Colour {Colour::black}});
-    CHECK(std::as_const(border).Colors().Left() == style::Color {Colour {Colour::black}});
+    border.Colors().SetLeft(css::computed::Color {Colour {Colour::black}});
+    CHECK(border.Left().Color == css::computed::Color {Colour {Colour::black}});
+    CHECK(std::as_const(border).Colors().Left() == css::computed::Color {Colour {Colour::black}});
     // Only the visible top edge uses the current colour.
     CHECK(border.ContainsCurrentColor());
 
-    border.TopLeftRadius() = style::BorderRadiusValue {4_css_px, 4_css_px};
+    border.TopLeftRadius() = css::computed::BorderRadiusValue {4_css_px, 4_css_px};
     CHECK(border.HasBorderRadius());
 
     auto copy = border;
     CHECK(copy == border);
-    copy.Bottom().Style = static_cast<uint8>(BorderStyle::Dashed);
+    copy.Bottom().Style = static_cast<uint8>(css::computed::BorderStyle::Dashed);
     CHECK_FALSE(copy == border);
   }
 

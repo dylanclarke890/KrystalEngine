@@ -29,7 +29,7 @@
 #include <algorithm>
 #include <compare>
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   struct DynamicRangeLimit;
 }
@@ -40,7 +40,7 @@ namespace krys::web
   /// `no-limit`.
   class PlatformDynamicRangeLimit
   {
-    friend style::DynamicRangeLimit;
+    friend css::computed::DynamicRangeLimit;
 
   public:
     using ValueType = float;

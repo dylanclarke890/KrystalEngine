@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Html/Elements/Algorithms/ElementTextDirection.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBDIElement.hpp"
@@ -333,8 +333,7 @@ namespace krys::web::html::tests
     CHECK(Dir(*slot) == "rtl");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ElementTextDirection: the direction of dir=auto",
-                   "[DOM][ElementTextDirection]")
+  TEST_CASE("ElementTextDirection: the direction of dir=auto", "[DOM][ElementTextDirection]")
   {
     style::tests::ResolverFixture fixture {
       Markup({u8"<p id=p dir=auto>", Shalom, u8"</p><bdi id=b>abc</bdi>"})};

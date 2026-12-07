@@ -28,9 +28,10 @@
  */
 
 #include "Krystal.Web/Css/TypedOM/CSSStyleValue.hpp"
+#include "Krystal.Web/Css/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSStyleValueFactory.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Css/Values/Value.hpp"
+#include "Krystal.Web/Css/Values/PropertyParser.hpp"
 
 namespace krys::web
 {
@@ -59,18 +60,22 @@ namespace krys::web
     return CSSStyleValueFactory::ParseStyleValue(document, property, cssText, true);
   }
 
-  Ref<CSSStyleValue> CSSStyleValue::Create(RefPtr<css::Value> &&cssValue, CSSOMString &&property) noexcept
+  Ref<CSSStyleValue> CSSStyleValue::Create(const css::Property &declaration) noexcept
   {
-    return AdoptRef(*new CSSStyleValue(krys::move(cssValue), krys::move(property)));
+    return AdoptRef(*new CSSStyleValue(declaration));
   }
 
-  Ref<CSSStyleValue> CSSStyleValue::Create() noexcept
+  Ref<CSSStyleValue> CSSStyleValue::Create(CSSOMString cssText) noexcept
   {
-    return AdoptRef(*new CSSStyleValue());
+    return AdoptRef(*new CSSStyleValue(krys::move(cssText)));
   }
 
-  CSSStyleValue::CSSStyleValue(RefPtr<css::Value> &&cssValue, CSSOMString &&property) noexcept
-      : _customPropertyName(krys::move(property)), _propertyValue(krys::move(cssValue))
+  CSSStyleValue::CSSStyleValue(const css::Property &declaration) noexcept
+      : _declaration(CreateUnique<css::Property>(declaration.WithId(declaration.Id())))
+  {
+  }
+
+  CSSStyleValue::CSSStyleValue(CSSOMString cssText) noexcept : _cssText(krys::move(cssText))
   {
   }
 
@@ -87,14 +92,20 @@ namespace krys::web
 
   void CSSStyleValue::Serialise(StringBuilder &builder, EnumSet<SerialisationArguments>) const noexcept
   {
-    if (_propertyValue)
+    if (_declaration)
     {
-      builder.Append(_propertyValue->CssText(css::DefaultSerialisationContext()));
+      builder.Append(_declaration->CssText());
+      return;
     }
+    builder.Append(_cssText);
   }
 
-  RefPtr<css::Value> CSSStyleValue::ToCSSValue() const noexcept
+  Maybe<css::Property> CSSStyleValue::ToDeclaration(css::PropertyId property) const noexcept
   {
-    return _propertyValue;
+    if (_declaration)
+    {
+      return _declaration->Id() == property ? Maybe<css::Property> {*_declaration} : null;
+    }
+    return css::PropertyParser::ParseStylePropertyLonghand(property, _cssText, css::StrictParserContext());
   }
 }

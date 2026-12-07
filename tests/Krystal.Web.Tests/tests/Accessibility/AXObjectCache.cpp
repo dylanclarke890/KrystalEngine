@@ -23,7 +23,6 @@ namespace krys::web::ax::tests
 
   TEST_CASE("AXObjectCache: a document outside a frame has no cache", "[Accessibility][AXObjectCache]")
   {
-    css::tests::ValueFixture values;
     auto document = CreateRef<HTMLDocument>();
     AXObjectCache::EnableAccessibility();
     CHECK_FALSE(document->AxObjectCache());

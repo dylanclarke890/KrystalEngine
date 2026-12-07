@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutPoint.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
@@ -34,7 +35,6 @@
 #include "Krystal.Web/Rendering/Painting/MarkedText.hpp"
 #include "Krystal.Web/Rendering/Painting/TextDecorationPainter.hpp"
 #include "Krystal.Web/Rendering/Selection/TextBoxSelectableRange.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypes.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 namespace krys::web
@@ -95,7 +95,7 @@ namespace krys::web
 
     /// @brief A shadow's offset turned into the line's coordinates under @p writingMode.
     KRYS_NODISCARD static SizeF
-      RotateShadowOffset(const css::SpaceSeparatedPoint<style::Length<css::AllUnzoomed>> &offset,
+      RotateShadowOffset(const css::SpaceSeparatedPoint<css::computed::Length<css::AllUnzoomed>> &offset,
                          WritingMode writingMode, const style::ZoomFactor &zoomFactor) noexcept;
 
   protected:

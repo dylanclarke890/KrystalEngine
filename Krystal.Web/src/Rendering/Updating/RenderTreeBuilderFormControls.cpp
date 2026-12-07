@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilderFormControls.hpp"
+#include "Krystal.Web/Css/Content/Computed/Content.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Elements/HTMLOptionElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSelectElement.hpp"
@@ -33,7 +34,6 @@
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilderBlock.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeUpdaterGeneratedContent.hpp"
-#include "Krystal.Web/Style/Values/Content/Content.hpp"
 
 namespace krys::web
 {
@@ -146,7 +146,8 @@ namespace krys::web
 
     const auto *style =
       usesBaseAppearance ? renderer.GetCachedPseudoStyle({type}, &renderer.Style()) : nullptr;
-    bool isNeeded = style && style->Display() != DisplayType::None && style->Content().TryData() != nullptr;
+    bool isNeeded =
+      style && style->Display() != css::computed::Display::None && style->Content().TryData() != nullptr;
 
     // Kept while its content stays: an animation or transition of it goes on from frame to frame.
     if (existing && isNeeded && existing->Style().Content() == style->Content())

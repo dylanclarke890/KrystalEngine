@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Svg/Properties/SVGAnimatedProperty.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Svg/TestSVGElement.hpp"
 #include "Krystal.Web/Svg/Properties/SVGAnimatedPropertyImpl.hpp"
 
@@ -8,7 +8,7 @@ namespace krys::web::svg::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGAnimatedProperty: primitives", "[SVG][SVGAnimatedProperty]")
+  TEST_CASE("SVGAnimatedProperty: primitives", "[SVG][SVGAnimatedProperty]")
   {
     auto document = ResolverFixture::Parse(u8"<svg></svg>");
     auto element = CreateTestSVGElement(*document);
@@ -53,7 +53,7 @@ namespace krys::web::svg::tests
     CHECK_FALSE(number->IsDirty());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGAnimatedProperty: values", "[SVG][SVGAnimatedProperty]")
+  TEST_CASE("SVGAnimatedProperty: values", "[SVG][SVGAnimatedProperty]")
   {
     auto document = ResolverFixture::Parse(u8"<svg></svg>");
     auto element = CreateTestSVGElement(*document);
@@ -96,7 +96,7 @@ namespace krys::web::svg::tests
     CHECK(preserveAspectRatio->BaseValAsString() == u8"xMinYMin meet");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGAnimatedProperty: lists", "[SVG][SVGAnimatedProperty]")
+  TEST_CASE("SVGAnimatedProperty: lists", "[SVG][SVGAnimatedProperty]")
   {
     auto document = ResolverFixture::Parse(u8"<svg></svg>");
     auto element = CreateTestSVGElement(*document);
@@ -134,8 +134,7 @@ namespace krys::web::svg::tests
     CHECK(transforms->AnimVal()->ValueAsString() == u8"matrix(2 0 0 1 1 2)");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGAnimatedProperty: enumerations",
-                   "[SVG][SVGAnimatedProperty]")
+  TEST_CASE("SVGAnimatedProperty: enumerations", "[SVG][SVGAnimatedProperty]")
   {
     auto document = ResolverFixture::Parse(u8"<svg></svg>");
     auto element = CreateTestSVGElement(*document);

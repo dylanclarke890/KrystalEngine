@@ -26,8 +26,11 @@
 
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
+#include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
-#include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/Internals/ResolvedStyle.hpp"
+#include "Krystal.Web/Css/Internals/Resolver.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -39,8 +42,6 @@
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceContainer.hpp"
-#include "Krystal.Web/Style/ResolvedStyle.hpp"
-#include "Krystal.Web/Style/Resolver.hpp"
 #include "Krystal.Web/Svg/Elements/SVGForeignObjectElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGImageElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGSvgElement.hpp"
@@ -214,7 +215,7 @@ namespace krys::web
     return !Is<SVGElement>(*parent);
   }
 
-  web::ColorInterpolation SVGElement::GetColorInterpolation() const noexcept
+  css::computed::ColorInterpolation SVGElement::GetColorInterpolation() const noexcept
   {
     if (auto *renderer = Renderer())
     {
@@ -227,7 +228,7 @@ namespace krys::web
       return style->ColorInterpolationFilters();
     }
 
-    return web::ColorInterpolation::Auto;
+    return css::computed::ColorInterpolation::Auto;
   }
 
   void SVGElement::ReportAttributeParsingError(SVGParsingError error, const QualifiedName &name,
@@ -1203,7 +1204,6 @@ namespace krys::web
       {u8"font-style", css::PropertyId::FontStyle},
       {u8"font-variant", css::PropertyId::FontVariant},
       {u8"font-weight", css::PropertyId::FontWeight},
-      {u8"glyph-orientation-horizontal", css::PropertyId::GlyphOrientationHorizontal},
       {u8"glyph-orientation-vertical", css::PropertyId::GlyphOrientationVertical},
       {u8"image-rendering", css::PropertyId::ImageRendering},
       {u8"height", css::PropertyId::Height},

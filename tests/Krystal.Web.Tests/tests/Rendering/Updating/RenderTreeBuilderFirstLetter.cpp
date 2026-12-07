@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Rendering/Updating/RenderTreeBuilderFirstLetter.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
@@ -19,8 +19,7 @@ namespace krys::web::tests
     const Colour LetterBlue {Colour::blue};
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderTreeBuilder::FirstLetter: first-letter renderers",
-                   "[Rendering][RenderTreeBuilder]")
+  TEST_CASE("RenderTreeBuilder::FirstLetter: first-letter renderers", "[Rendering][RenderTreeBuilder]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       p::first-letter { color: red }

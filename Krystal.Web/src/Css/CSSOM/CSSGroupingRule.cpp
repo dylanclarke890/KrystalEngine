@@ -33,9 +33,9 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSRuleList.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
-#include "Krystal.Web/Css/Parser/Parser.hpp"
-#include "Krystal.Web/Css/Rules/Rule.hpp"
-#include "Krystal.Web/Css/StyleSheets/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/CSSOM/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
+#include "Krystal.Web/Css/Syntax/Parser.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 
 namespace krys::web
@@ -186,25 +186,6 @@ namespace krys::web
       {
         rules.Append(u8"\n  ", ruleText);
       }
-    }
-  }
-
-  void CSSGroupingRule::AppendCSSTextWithReplacementUrlsForItems(
-    StringBuilder &builder, const css::SerialisationContext &context) const noexcept
-  {
-    StringBuilder rules;
-    CssTextForRulesWithReplacementUrls(rules, context);
-    AppendCSSTextForItemsInternal(builder, rules);
-  }
-
-  void CSSGroupingRule::CssTextForRulesWithReplacementUrls(
-    StringBuilder &rules, const css::SerialisationContext &context) const noexcept
-  {
-    const auto &childRules = _groupRule->ChildRules();
-    for (uint32 index = 0; index < childRules.size(); index++)
-    {
-      auto *wrappedRule = Item(index);
-      rules.Append(u8"\n  ", wrappedRule->CssText(context));
     }
   }
 

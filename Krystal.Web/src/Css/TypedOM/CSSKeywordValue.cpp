@@ -29,9 +29,11 @@
 
 #include "Krystal.Web/Css/TypedOM/CSSKeywordValue.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
-#include "Krystal.Web/Css/Parser/KeywordLookup.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
+#include "Krystal.Web/Css/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/TokenBuilder.hpp"
+#include "Krystal.Web/Css/Values/PropertyParser.hpp"
 
 namespace krys::web
 {
@@ -74,13 +76,11 @@ namespace krys::web
     css::SerialiseIdentifier(_value, builder);
   }
 
-  RefPtr<css::Value> CSSKeywordValue::ToCSSValue() const noexcept
+  Maybe<css::Property> CSSKeywordValue::ToDeclaration(css::PropertyId property) const noexcept
   {
-    auto keyword = css::ValueIdFromName(_value);
-    if (keyword == css::ValueId::Invalid)
-    {
-      return css::PrimitiveValue::CreateCustomIdent(_value);
-    }
-    return css::PrimitiveValue::Create(keyword);
+    css::TokenBuilder tokens;
+    tokens.AppendIdent(_value);
+    return css::PropertyParser::ParseStylePropertyLonghand(property, tokens.Range(),
+                                                           css::StrictParserContext());
   }
 }

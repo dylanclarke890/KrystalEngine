@@ -1,25 +1,25 @@
 ﻿#include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryOrder.hpp"
 #include "Krystal.Web/Rendering/Style/BorderValue.hpp"
 #include "Krystal.Web/Rendering/Style/CollapsedBorderValue.hpp"
 #include "Krystal.Web/Rendering/Style/CounterDirectives.hpp"
 #include "Krystal.Web/Rendering/Style/OutlineValue.hpp"
-#include "Krystal.Web/Rendering/Style/PositionTryOrder.hpp"
 
 namespace krys::web::tests
 {
   TEST_CASE("Border values", "[Rendering][Style]")
   {
     BorderValue initial;
-    CHECK(initial.Color == style::Color::GetCurrentColor());
-    CHECK(static_cast<BorderStyle>(initial.Style) == BorderStyle::None);
+    CHECK(initial.Color == css::computed::Color::GetCurrentColor());
+    CHECK(static_cast<css::computed::BorderStyle>(initial.Style) == css::computed::BorderStyle::None);
     // A `none` border has no width to paint.
     CHECK_FALSE(initial.NonZero());
     CHECK_FALSE(initial.IsVisible());
     CHECK_FALSE(initial.HasVisibleStyle());
 
     BorderValue solid;
-    solid.Style = static_cast<uint8>(BorderStyle::Solid);
-    solid.Color = style::Color {Colour {Colour::black}};
+    solid.Style = static_cast<uint8>(css::computed::BorderStyle::Solid);
+    solid.Color = css::computed::Color {Colour {Colour::black}};
     CHECK(solid.NonZero());
     CHECK(solid.HasVisibleStyle());
     CHECK(solid.IsVisible());
@@ -27,12 +27,12 @@ namespace krys::web::tests
 
     // Transparent and hidden borders aren't visible.
     auto transparent = solid;
-    transparent.Color = style::Color {Colour {Colour::transparentBlack}};
+    transparent.Color = css::computed::Color {Colour {Colour::transparentBlack}};
     CHECK(transparent.IsTransparent());
     CHECK_FALSE(transparent.IsVisible());
 
     auto hidden = solid;
-    hidden.Style = static_cast<uint8>(BorderStyle::Hidden);
+    hidden.Style = static_cast<uint8>(css::computed::BorderStyle::Hidden);
     CHECK(hidden.HasHiddenStyle());
     CHECK_FALSE(hidden.IsVisible());
 
@@ -48,7 +48,7 @@ namespace krys::web::tests
       CollapsedBorderValue cell {solid, Colour {Colour::black}, BorderPrecedence::Cell,
                                  style::ZoomFactor {1, 1}};
       CHECK(cell.Exists());
-      CHECK(cell.Style() == BorderStyle::Solid);
+      CHECK(cell.Style() == css::computed::BorderStyle::Solid);
       CHECK(cell.Width() == LayoutUnit {3});
       CHECK(cell.Precedence() == BorderPrecedence::Cell);
       CHECK_FALSE(cell.IsTransparent());
@@ -74,19 +74,20 @@ namespace krys::web::tests
   TEST_CASE("Outline values", "[Rendering][Style]")
   {
     OutlineValue initial;
-    CHECK(static_cast<OutlineStyle>(initial.OutlineStyle) == OutlineStyle::None);
+    CHECK(static_cast<css::computed::OutlineStyle>(initial.OutlineStyle)
+          == css::computed::OutlineStyle::None);
     CHECK_FALSE(initial.NonZero());
     CHECK_FALSE(initial.IsVisible());
 
     OutlineValue outline;
-    outline.OutlineStyle = static_cast<uint8>(OutlineStyle::Auto);
-    outline.OutlineColor = style::Color {Colour {Colour::black}};
+    outline.OutlineStyle = static_cast<uint8>(css::computed::OutlineStyle::Auto);
+    outline.OutlineColor = css::computed::Color {Colour {Colour::black}};
     CHECK(outline.IsVisible());
 
-    CHECK(ToBorderStyle(OutlineStyle::Dashed) == BorderStyle::Dashed);
-    CHECK(ToBorderStyle(OutlineStyle::None) == BorderStyle::None);
+    CHECK(ToBorderStyle(css::computed::OutlineStyle::Dashed) == css::computed::BorderStyle::Dashed);
+    CHECK(ToBorderStyle(css::computed::OutlineStyle::None) == css::computed::BorderStyle::None);
     // `auto` has no border style.
-    CHECK_FALSE(ToBorderStyle(OutlineStyle::Auto));
+    CHECK_FALSE(ToBorderStyle(css::computed::OutlineStyle::Auto));
   }
 
   TEST_CASE("Counter directives", "[Rendering][Style]")
@@ -106,7 +107,7 @@ namespace krys::web::tests
     WritingMode horizontal {StyleWritingMode::HorizontalTb, text::TextDirection::LTR, TextOrientation::Mixed};
     WritingMode vertical {StyleWritingMode::VerticalLr, text::TextDirection::LTR, TextOrientation::Mixed};
 
-    using style::PositionTryOrder;
+    using css::computed::PositionTryOrder;
     CHECK(style::BoxAxisForPositionTryOrder(PositionTryOrder::MostWidth, horizontal)
           == LogicalBoxAxis::Inline);
     CHECK(style::BoxAxisForPositionTryOrder(PositionTryOrder::MostWidth, vertical) == LogicalBoxAxis::Block);

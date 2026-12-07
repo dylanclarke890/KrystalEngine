@@ -29,10 +29,10 @@
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
+#include "Krystal.Web/Css/Internals/Styleable.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Style/Styleable.hpp"
 
 namespace krys::web
 {
@@ -110,7 +110,7 @@ namespace krys::web
       ShareRefPtr<AnimationTimeline>(&_owningElement->NodeDocument().Timeline()));
     effect->ComputeStyleOriginatedAnimationBlendingKeyframes(oldStyle, newStyle, resolutionContext);
     SyncPropertiesWithBackingAnimation();
-    if (BackingAnimationPlayState() == AnimationPlayState::Running)
+    if (BackingAnimationPlayState() == css::computed::AnimationPlayState::Running)
     {
       (void)PlayWithoutOverridingStyle();
     }

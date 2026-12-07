@@ -1,10 +1,7 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLTableElement.hpp"
 #include "algorithm"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
-#include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Values/ImageValue.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
+#include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Dom/Collections/LiveHTMLCollection.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
@@ -690,7 +687,7 @@ namespace krys::web
         style->SetProperty(css::PropertyId::BorderRightWidth, css::ValueId::Thin);
         style->SetProperty(css::PropertyId::BorderLeftStyle, css::ValueId::Solid);
         style->SetProperty(css::PropertyId::BorderRightStyle, css::ValueId::Solid);
-        style->SetProperty(css::PropertyId::BorderColor, css::PrimitiveValue::Create(css::ValueId::Inherit));
+        (void)style->SetProperty(css::PropertyId::BorderColor, css::ValueId::Inherit);
         break;
       }
       case CellBorders::SolidRowsOnly:
@@ -699,21 +696,21 @@ namespace krys::web
         style->SetProperty(css::PropertyId::BorderBottomWidth, css::ValueId::Thin);
         style->SetProperty(css::PropertyId::BorderTopStyle, css::ValueId::Solid);
         style->SetProperty(css::PropertyId::BorderBottomStyle, css::ValueId::Solid);
-        style->SetProperty(css::PropertyId::BorderColor, css::PrimitiveValue::Create(css::ValueId::Inherit));
+        (void)style->SetProperty(css::PropertyId::BorderColor, css::ValueId::Inherit);
         break;
       }
       case CellBorders::Solid:
       {
-        style->SetProperty(css::PropertyId::BorderWidth, css::PrimitiveValue::Create(1, css::UnitType::px));
-        style->SetProperty(css::PropertyId::BorderStyle, css::PrimitiveValue::Create(css::ValueId::Solid));
-        style->SetProperty(css::PropertyId::BorderColor, css::PrimitiveValue::Create(css::ValueId::Inherit));
+        (void)style->SetProperty(css::PropertyId::BorderWidth, 1, css::UnitType::px);
+        (void)style->SetProperty(css::PropertyId::BorderStyle, css::ValueId::Solid);
+        (void)style->SetProperty(css::PropertyId::BorderColor, css::ValueId::Inherit);
         break;
       }
       case CellBorders::Inset:
       {
-        style->SetProperty(css::PropertyId::BorderWidth, css::PrimitiveValue::Create(1, css::UnitType::px));
-        style->SetProperty(css::PropertyId::BorderStyle, css::PrimitiveValue::Create(css::ValueId::Inset));
-        style->SetProperty(css::PropertyId::BorderColor, css::PrimitiveValue::Create(css::ValueId::Inherit));
+        (void)style->SetProperty(css::PropertyId::BorderWidth, 1, css::UnitType::px);
+        (void)style->SetProperty(css::PropertyId::BorderStyle, css::ValueId::Inset);
+        (void)style->SetProperty(css::PropertyId::BorderColor, css::ValueId::Inherit);
         break;
       }
       case CellBorders::No:
@@ -725,7 +722,7 @@ namespace krys::web
 
     if (_padding)
     {
-      style->SetProperty(css::PropertyId::Padding, css::PrimitiveValue::Create(_padding, css::UnitType::px));
+      (void)style->SetProperty(css::PropertyId::Padding, _padding, css::UnitType::px);
     }
 
     return style;
@@ -810,11 +807,7 @@ namespace krys::web
     }
     if (localName == u8"background")
     {
-      if (auto url = infra::StringAlgorithms::StripLeadingAndTrailingWhitespace(value); !url.empty())
-      {
-        style.SetProperty(css::PropertyId::BackgroundImage,
-                          css::ImageValue::Create(NodeDocument().CompleteUrl(url)));
-      }
+      AddBackgroundImageToStyle(style, value);
       return;
     }
     if (localName == u8"valign")

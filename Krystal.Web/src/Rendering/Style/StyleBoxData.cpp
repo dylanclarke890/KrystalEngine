@@ -22,7 +22,7 @@
 
 #include "Krystal.Web/Rendering/Style/StyleBoxData.hpp"
 
-#include "Krystal.Web/Style/Computed/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 
 namespace krys::web
 {

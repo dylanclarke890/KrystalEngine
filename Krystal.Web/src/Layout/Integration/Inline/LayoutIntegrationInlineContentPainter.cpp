@@ -53,7 +53,7 @@ namespace krys::web::layout_integration
   void InlineContentPainter::PaintEllipsis(size_t lineIndex) noexcept
   {
     if ((_paintInfo.Phase != PaintPhase::Foreground && _paintInfo.Phase != PaintPhase::TextClip)
-        || Root().Style().UsedVisibility() != Visibility::Visible)
+        || Root().Style().UsedVisibility() != css::computed::Visibility::Visible)
     {
       return;
     }

@@ -31,9 +31,9 @@ namespace krys::web::block_step_sizing
 {
   bool ChildHasSupportedStyle(const RenderStyle &childStyle) noexcept
   {
-    return childStyle.BlockStepInsert() == BlockStepInsert::MarginBox
-           && childStyle.BlockStepAlign() == BlockStepAlign::Auto
-           && childStyle.BlockStepRound() == BlockStepRound::Up;
+    return childStyle.BlockStepInsert() == css::computed::BlockStepInsert::MarginBox
+           && childStyle.BlockStepAlign() == css::computed::BlockStepAlign::Auto
+           && childStyle.BlockStepRound() == css::computed::BlockStepRound::Up;
   }
 
   LayoutUnit ComputeExtraSpace(LayoutUnit stepSize, LayoutUnit boxOuterSize) noexcept

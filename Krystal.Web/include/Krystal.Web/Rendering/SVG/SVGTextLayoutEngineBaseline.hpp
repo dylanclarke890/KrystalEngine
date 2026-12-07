@@ -58,7 +58,8 @@ namespace krys::web
                                                              float &yOrientationShift) const noexcept;
 
   private:
-    KRYS_NODISCARD AlignmentBaseline DominantBaselineToAlignmentBaseline(
-      bool isVerticalText, const RenderElement &textRenderer) const noexcept;
+    KRYS_NODISCARD css::computed::AlignmentBaseline
+      DominantBaselineToAlignmentBaseline(bool isVerticalText,
+                                          const RenderElement &textRenderer) const noexcept;
   };
 }

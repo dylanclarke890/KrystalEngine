@@ -26,14 +26,14 @@
  */
 
 #include "Krystal.Web/Rendering/Grid/GridTrackSizingAlgorithm.hpp"
+#include "Krystal.Web/Css/Grid/GridPositionsResolver.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Rendering/Grid/AncestorSubgridIterator.hpp"
 #include "Krystal.Web/Rendering/Grid/GridLayoutFunctions.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleContentAlignmentData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridPositionsResolver.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -106,13 +106,13 @@ namespace krys::web
     _growthLimitCap = growthLimitCap;
   }
 
-  const style::GridTrackSize &GridTrack::CachedTrackSize() const noexcept
+  const css::computed::GridTrackSize &GridTrack::CachedTrackSize() const noexcept
   {
     krys_assert(_cachedTrackSize);
     return *_cachedTrackSize;
   }
 
-  void GridTrack::SetCachedTrackSize(const style::GridTrackSize &cachedTrackSize) noexcept
+  void GridTrack::SetCachedTrackSize(const css::computed::GridTrackSize &cachedTrackSize) noexcept
   {
     _cachedTrackSize = cachedTrackSize;
   }
@@ -212,7 +212,7 @@ namespace krys::web
     }
   }
 
-  const style::GridTrackSize &
+  const css::computed::GridTrackSize &
     GridTrackSizingAlgorithm::RawGridTrackSize(GridTrackSizingDirection direction,
                                                uint32 translatedIndex) const noexcept
   {
@@ -294,7 +294,8 @@ namespace krys::web
     return size;
   }
 
-  LayoutUnit GridTrackSizingAlgorithm::InitialBaseSize(const style::GridTrackSize &trackSize) const noexcept
+  LayoutUnit
+    GridTrackSizingAlgorithm::InitialBaseSize(const css::computed::GridTrackSize &trackSize) const noexcept
   {
     auto &gridLength = trackSize.MinTrackBreadth();
     if (gridLength.IsFlex())
@@ -312,7 +313,7 @@ namespace krys::web
     return 0_lu;
   }
 
-  LayoutUnit GridTrackSizingAlgorithm::InitialGrowthLimit(const style::GridTrackSize &trackSize,
+  LayoutUnit GridTrackSizingAlgorithm::InitialGrowthLimit(const css::computed::GridTrackSize &trackSize,
                                                           LayoutUnit baseSize) const noexcept
   {
     auto &gridLength = trackSize.MaxTrackBreadth();
@@ -460,7 +461,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool
       ShouldProcessTrackForTrackSizeComputationPhase(TrackSizeComputationPhase phase,
-                                                     const style::GridTrackSize &trackSize) noexcept
+                                                     const css::computed::GridTrackSize &trackSize) noexcept
     {
       switch (phase)
       {
@@ -522,7 +523,7 @@ namespace krys::web
     }
 
     KRYS_NODISCARD bool TrackShouldGrowBeyondGrowthLimitsForTrackSizeComputationPhase(
-      TrackSizeComputationPhase phase, const style::GridTrackSize &trackSize) noexcept
+      TrackSizeComputationPhase phase, const css::computed::GridTrackSize &trackSize) noexcept
     {
       switch (phase)
       {
@@ -1194,14 +1195,15 @@ namespace krys::web
     return false;
   }
 
-  style::GridTrackSize GridTrackSizingAlgorithm::CalculateGridTrackSize(GridTrackSizingDirection direction,
-                                                                        uint32 translatedIndex) const noexcept
+  css::computed::GridTrackSize
+    GridTrackSizingAlgorithm::CalculateGridTrackSize(GridTrackSizingDirection direction,
+                                                     uint32 translatedIndex) const noexcept
   {
     krys_debug_assert(WasSetup());
     // Collapse empty auto repeat tracks if auto-fit.
     if (_grid.HasAutoRepeatEmptyTracks(direction) && _grid.IsEmptyAutoRepeatTrack(direction, translatedIndex))
     {
-      return style::GridTrackSize {0_css_px};
+      return css::computed::GridTrackSize {0_css_px};
     }
 
     auto &trackSize = RawGridTrackSize(direction, translatedIndex);
@@ -1210,8 +1212,9 @@ namespace krys::web
       if (grid_layout_functions::IsRelativeGridTrackBreadthAsAuto(trackSize.FitContentTrackLength(),
                                                                   AvailableSpace(direction)))
       {
-        return style::GridTrackSize::MinMax {{style::GridTrackBreadth {css::keywords::Auto {}},
-                                              style::GridTrackBreadth {css::keywords::MaxContent {}}}};
+        return css::computed::GridTrackSize::MinMax {
+          {css::computed::GridTrackBreadth {css::keywords::Auto {}},
+           css::computed::GridTrackBreadth {css::keywords::MaxContent {}}}};
       }
       return trackSize;
     }
@@ -1239,7 +1242,7 @@ namespace krys::web
       minTrackBreadth = css::keywords::Auto {};
     }
 
-    return style::GridTrackSize::MinMax {{krys::move(minTrackBreadth), krys::move(maxTrackBreadth)}};
+    return css::computed::GridTrackSize::MinMax {{krys::move(minTrackBreadth), krys::move(maxTrackBreadth)}};
   }
 
   double GridTrackSizingAlgorithm::ComputeFlexFactorUnitSize(
@@ -1599,7 +1602,7 @@ namespace krys::web
     {
       auto overflow =
         isRowAxis ? gridItem.EffectiveOverflowInlineDirection() : gridItem.EffectiveOverflowBlockDirection();
-      return overflow == Overflow::Visible || overflow == Overflow::Clip;
+      return overflow == css::computed::Overflow::Visible || overflow == css::computed::Overflow::Clip;
     };
 
     LayoutUnit baselineShim = _algorithm.BaselineOffsetForGridItem(gridItem, Direction());
@@ -1851,7 +1854,7 @@ namespace krys::web
   }
 
   LayoutUnit GridTrackSizingAlgorithmStrategy::MinLogicalSizeForGridItem(
-    RenderBox &gridItem, const style::MinimumSize &gridItemMinSize,
+    RenderBox &gridItem, const css::computed::MinimumSize &gridItemMinSize,
     Maybe<LayoutUnit> availableSize) const noexcept
   {
     auto gridItemInlineDirection = grid_layout_functions::FlowAwareDirectionForGridItem(
@@ -2191,7 +2194,7 @@ namespace krys::web
       RenderBox &gridItem, GridLayoutState &gridLayoutState) const noexcept override;
 
     KRYS_NODISCARD LayoutUnit
-      MinLogicalSizeForGridItem(RenderBox &gridItem, const style::MinimumSize &gridItemMinSize,
+      MinLogicalSizeForGridItem(RenderBox &gridItem, const css::computed::MinimumSize &gridItemMinSize,
                                 Maybe<LayoutUnit> availableSize) const noexcept override;
 
     KRYS_NODISCARD bool IsComputingSizeContainment() const noexcept override
@@ -2210,9 +2213,10 @@ namespace krys::web
     }
   };
 
-  LayoutUnit DefiniteSizeStrategy::MinLogicalSizeForGridItem(RenderBox &gridItem,
-                                                             const style::MinimumSize &gridItemMinSize,
-                                                             Maybe<LayoutUnit> availableSize) const noexcept
+  LayoutUnit
+    DefiniteSizeStrategy::MinLogicalSizeForGridItem(RenderBox &gridItem,
+                                                    const css::computed::MinimumSize &gridItemMinSize,
+                                                    Maybe<LayoutUnit> availableSize) const noexcept
   {
     auto gridItemInlineDirection = grid_layout_functions::FlowAwareDirectionForGridItem(
       *GetRenderGrid(), gridItem, GridTrackSizingDirection::Columns);

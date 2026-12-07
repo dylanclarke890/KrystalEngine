@@ -96,9 +96,8 @@ namespace krys::web::tests
     };
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "Selection: removing the node holding an end moves it to the parent",
-                   "[SelectionApi][Selection][selection-api:responding-to-dom-mutations]")
+  TEST_CASE("Selection: removing the node holding an end moves it to the parent",
+            "[SelectionApi][Selection][selection-api:responding-to-dom-mutations]")
   {
     bool askedForRange = GENERATE(false, true);
     CAPTURE(askedForRange);
@@ -127,8 +126,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: removing a node between the ends leaves them",
-                   "[SelectionApi][Selection][selection-api:responding-to-dom-mutations]")
+  TEST_CASE("Selection: removing a node between the ends leaves them",
+            "[SelectionApi][Selection][selection-api:responding-to-dom-mutations]")
   {
     bool askedForRange = GENERATE(false, true);
     CAPTURE(askedForRange);
@@ -145,9 +144,8 @@ namespace krys::web::tests
     CHECK(selection.ToString() == u8"ne\n\nth");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "Selection: inserting a child before the ends moves their offsets",
-                   "[SelectionApi][Selection][selection-api:responding-to-dom-mutations]")
+  TEST_CASE("Selection: inserting a child before the ends moves their offsets",
+            "[SelectionApi][Selection][selection-api:responding-to-dom-mutations]")
   {
     bool askedForRange = GENERATE(false, true);
     CAPTURE(askedForRange);
@@ -165,8 +163,8 @@ namespace krys::web::tests
     CHECK(selection.ToString() == text);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: replacing text moves the ends after it",
-                   "[SelectionApi][Selection][selection-api:responding-to-dom-mutations]")
+  TEST_CASE("Selection: replacing text moves the ends after it",
+            "[SelectionApi][Selection][selection-api:responding-to-dom-mutations]")
   {
     bool askedForRange = GENERATE(false, true);
     CAPTURE(askedForRange);
@@ -199,8 +197,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: splitting text moves the ends after the split",
-                   "[SelectionApi][Selection][selection-api:responding-to-dom-mutations]")
+  TEST_CASE("Selection: splitting text moves the ends after the split",
+            "[SelectionApi][Selection][selection-api:responding-to-dom-mutations]")
   {
     bool askedForRange = GENERATE(false, true);
     CAPTURE(askedForRange);
@@ -218,8 +216,8 @@ namespace krys::web::tests
     CHECK(selection.ToString() == u8"brown");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Selection: normalizing moves the ends into the merged text",
-                   "[SelectionApi][Selection][selection-api:responding-to-dom-mutations]")
+  TEST_CASE("Selection: normalizing moves the ends into the merged text",
+            "[SelectionApi][Selection][selection-api:responding-to-dom-mutations]")
   {
     bool askedForRange = GENERATE(false, true);
     CAPTURE(askedForRange);
@@ -272,9 +270,8 @@ namespace krys::web::tests
     };
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "Selection: changing text that moves the selection schedules selectionchange",
-                   "[SelectionApi][Selection][selection-api:selectionchange-event]")
+  TEST_CASE("Selection: changing text that moves the selection schedules selectionchange",
+            "[SelectionApi][Selection][selection-api:selectionchange-event]")
   {
     bool askedForRange = GENERATE(false, true);
     CAPTURE(askedForRange);
@@ -296,9 +293,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "Selection: changing the tree around the selection schedules selectionchange",
-                   "[SelectionApi][Selection][selection-api:selectionchange-event]")
+  TEST_CASE("Selection: changing the tree around the selection schedules selectionchange",
+            "[SelectionApi][Selection][selection-api:selectionchange-event]")
   {
     bool askedForRange = GENERATE(false, true);
     CAPTURE(askedForRange);

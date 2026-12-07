@@ -28,6 +28,13 @@
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Animation/Keyframes/BlendingKeyframes.hpp"
+#include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
+#include "Krystal.Web/Css/Internals/Styleable.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/Rotate.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/Scale.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/Transform.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/Translate.hpp"
+#include "Krystal.Web/Css/Transforms/TransformResolver.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
@@ -48,13 +55,6 @@
 #include "Krystal.Web/Rendering/Replaced/RenderReplaced.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
-#include "Krystal.Web/Style/Styleable.hpp"
-#include "Krystal.Web/Style/TransformResolver.hpp"
-#include "Krystal.Web/Style/Values/Backgrounds/FillLayers.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Rotate.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Scale.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Transform.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Translate.hpp"
 
 namespace krys::web
 {
@@ -758,8 +758,8 @@ namespace krys::web
     auto magnificationFilter = GraphicsLayer::ScalingFilter::Linear;
     switch (style.ImageRendering())
     {
-      case ImageRendering::CrispEdges:
-      case ImageRendering::Pixelated:
+      case css::computed::ImageRendering::CrispEdges:
+      case css::computed::ImageRendering::Pixelated:
         // FIXME: In order to match other code-paths, we treat these the same.
         minificationFilter = GraphicsLayer::ScalingFilter::Nearest;
         magnificationFilter = GraphicsLayer::ScalingFilter::Nearest;
@@ -1408,7 +1408,8 @@ namespace krys::web
     };
     _graphicsLayer->SetAnimationExtent(computeAnimationExtent());
     _graphicsLayer->SetPreserves3D(preserves3D);
-    _graphicsLayer->SetBackfaceVisibility(style.BackfaceVisibility() == BackfaceVisibility::Visible);
+    _graphicsLayer->SetBackfaceVisibility(style.BackfaceVisibility()
+                                          == css::computed::BackfaceVisibility::Visible);
 
     _graphicsLayer->SetPosition(primaryLayerPosition);
     _graphicsLayer->SetSize(SizeF(primaryGraphicsLayerRect.Size()));
@@ -1671,7 +1672,8 @@ namespace krys::web
                                        || HasVisibleNonCompositedDescendants());
     if (_scrollContainerLayer)
     {
-      _scrollContainerLayer->SetContentsVisible(Renderer().Style().UsedVisibility() == Visibility::Visible);
+      _scrollContainerLayer->SetContentsVisible(Renderer().Style().UsedVisibility()
+                                                == css::computed::Visibility::Visible);
     }
   }
 
@@ -2113,7 +2115,8 @@ namespace krys::web
       return false;
     }
 
-    if (style::HasImageWithAttachment(Renderer().Style().BackgroundLayers(), FillAttachment::LocalBackground))
+    if (style::HasImageWithAttachment(Renderer().Style().BackgroundLayers(),
+                                      css::computed::FillAttachment::LocalBackground))
     {
       return true;
     }
@@ -2547,7 +2550,7 @@ namespace krys::web
 
       const auto &layer = backgroundLayers.UsedFirst();
 
-      if (layer.GetAttachment() != FillAttachment::ScrollBackground)
+      if (layer.GetAttachment() != css::computed::FillAttachment::ScrollBackground)
       {
         return false;
       }
@@ -2825,7 +2828,7 @@ namespace krys::web
       return false;
     }
 
-    if (Renderer().Style().BackgroundLayers().UsedFirst().GetClip() == FillBox::Text)
+    if (Renderer().Style().BackgroundLayers().UsedFirst().GetClip() == css::computed::FillBox::Text)
     {
       return false;
     }
@@ -3108,8 +3111,8 @@ namespace krys::web
       return false;
     }
 
-    if (Renderer().Style().ImageRendering() == ImageRendering::CrispEdges
-        || Renderer().Style().ImageRendering() == ImageRendering::Pixelated)
+    if (Renderer().Style().ImageRendering() == css::computed::ImageRendering::CrispEdges
+        || Renderer().Style().ImageRendering() == css::computed::ImageRendering::Pixelated)
     {
       return false;
     }
@@ -3244,10 +3247,10 @@ namespace krys::web
     {
       switch (box.Style().BackgroundLayers().UsedFirst().GetClip())
       {
-        case FillBox::BorderBox:  return box.BorderBoxRect();
-        case FillBox::PaddingBox: return box.PaddingBoxRect();
-        case FillBox::ContentBox: return box.ContentBoxRect();
-        default:                  break;
+        case css::computed::FillBox::BorderBox:  return box.BorderBoxRect();
+        case css::computed::FillBox::PaddingBox: return box.PaddingBoxRect();
+        case css::computed::FillBox::ContentBox: return box.ContentBoxRect();
+        default:                                 break;
       }
 
       krys_debug_assert(false);
@@ -3672,16 +3675,16 @@ namespace krys::web
     switch (property)
     {
       case AnimatedProperty::Translate:
-        applyOperation(style::ToPlatform<style::Translate> {}(style.Translate(), size));
+        applyOperation(style::ToPlatform<css::computed::Translate> {}(style.Translate(), size));
         break;
       case AnimatedProperty::Scale:
-        applyOperation(style::ToPlatform<style::Scale> {}(style.Scale(), size));
+        applyOperation(style::ToPlatform<css::computed::Scale> {}(style.Scale(), size));
         break;
       case AnimatedProperty::Rotate:
-        applyOperation(style::ToPlatform<style::Rotate> {}(style.Rotate(), size));
+        applyOperation(style::ToPlatform<css::computed::Rotate> {}(style.Rotate(), size));
         break;
       case AnimatedProperty::Transform:
-        style::ToPlatform<style::Transform> {}(style.Transform(), size).Apply(matrix);
+        style::ToPlatform<css::computed::Transform> {}(style.Transform(), size).Apply(matrix);
         break;
       default: krys_debug_assert(false); break;
     }
@@ -3830,26 +3833,29 @@ namespace krys::web
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Rotate))
       {
         rotateVector.Insert(
-          {offset, toOperations(style::ToPlatform<style::Rotate> {}(keyframeStyle->Rotate(), size)), easing});
+          {offset, toOperations(style::ToPlatform<css::computed::Rotate> {}(keyframeStyle->Rotate(), size)),
+           easing});
       }
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Scale))
       {
         scaleVector.Insert(
-          {offset, toOperations(style::ToPlatform<style::Scale> {}(keyframeStyle->Scale(), size)), easing});
+          {offset, toOperations(style::ToPlatform<css::computed::Scale> {}(keyframeStyle->Scale(), size)),
+           easing});
       }
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Translate))
       {
         translateVector.Insert(
-          {offset, toOperations(style::ToPlatform<style::Translate> {}(keyframeStyle->Translate(), size)),
+          {offset,
+           toOperations(style::ToPlatform<css::computed::Translate> {}(keyframeStyle->Translate(), size)),
            easing});
       }
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Transform))
       {
         transformVector.Insert(
-          {offset, style::ToPlatform<style::Transform> {}(keyframeStyle->Transform(), size), easing});
+          {offset, style::ToPlatform<css::computed::Transform> {}(keyframeStyle->Transform(), size), easing});
       }
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Opacity))
@@ -3858,7 +3864,8 @@ namespace krys::web
       }
 
       // Filters referring to SVG filters, and shadows in the current colour, are animated as they're painted.
-      auto keyframeFilterFunctions = [&](const style::Filter &filter) -> Maybe<List<krys::FilterFunction>>
+      auto keyframeFilterFunctions =
+        [&](const css::computed::Filter &filter) -> Maybe<List<krys::FilterFunction>>
       {
         if (filter.HasFilterThatRequiresRepaintForCurrentColorChange())
         {

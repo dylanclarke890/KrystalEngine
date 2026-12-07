@@ -74,21 +74,21 @@ namespace krys::web
       CaretAlignment alignment = AlignLogicalLeft;
       switch (currentStyle.TextAlign())
       {
-        case style::TextAlign::Left:
-        case style::TextAlign::WebKitLeft:
+        case css::computed::TextAlign::Left:
+        case css::computed::TextAlign::WebKitLeft:
           alignment = writingMode.IsLogicalLeftLineLeft() ? AlignLogicalLeft : AlignLogicalRight;
           break;
-        case style::TextAlign::Center:
-        case style::TextAlign::WebKitCenter: alignment = AlignCenter; break;
-        case style::TextAlign::Right:
-        case style::TextAlign::WebKitRight:
+        case css::computed::TextAlign::Center:
+        case css::computed::TextAlign::WebKitCenter: alignment = AlignCenter; break;
+        case css::computed::TextAlign::Right:
+        case css::computed::TextAlign::WebKitRight:
           alignment = writingMode.IsLogicalLeftLineLeft() ? AlignLogicalRight : AlignLogicalLeft;
           break;
-        case style::TextAlign::Justify:
-        case style::TextAlign::Start:
+        case css::computed::TextAlign::Justify:
+        case css::computed::TextAlign::Start:
           alignment = writingMode.IsLogicalLeftInlineStart() ? AlignLogicalLeft : AlignLogicalRight;
           break;
-        case style::TextAlign::End:
+        case css::computed::TextAlign::End:
           alignment = writingMode.IsLogicalLeftInlineStart() ? AlignLogicalRight : AlignLogicalLeft;
           break;
       }
@@ -164,15 +164,17 @@ namespace krys::web
       bool rightAligned = false;
       switch (root.Style().TextAlign())
       {
-        case style::TextAlign::Right:
-        case style::TextAlign::WebKitRight:  rightAligned = writingMode.IsLogicalLeftLineLeft(); break;
-        case style::TextAlign::Left:
-        case style::TextAlign::WebKitLeft:
-        case style::TextAlign::Center:
-        case style::TextAlign::WebKitCenter: rightAligned = !writingMode.IsLogicalLeftLineLeft(); break;
-        case style::TextAlign::Justify:
-        case style::TextAlign::Start:        rightAligned = !writingMode.IsLogicalLeftInlineStart(); break;
-        case style::TextAlign::End:          rightAligned = writingMode.IsLogicalLeftInlineStart(); break;
+        case css::computed::TextAlign::Right:
+        case css::computed::TextAlign::WebKitRight: rightAligned = writingMode.IsLogicalLeftLineLeft(); break;
+        case css::computed::TextAlign::Left:
+        case css::computed::TextAlign::WebKitLeft:
+        case css::computed::TextAlign::Center:
+        case css::computed::TextAlign::WebKitCenter:
+          rightAligned = !writingMode.IsLogicalLeftLineLeft();
+          break;
+        case css::computed::TextAlign::Justify:
+        case css::computed::TextAlign::Start:   rightAligned = !writingMode.IsLogicalLeftInlineStart(); break;
+        case css::computed::TextAlign::End:     rightAligned = writingMode.IsLogicalLeftInlineStart(); break;
       }
 
       float leftEdge = std::min<float>(0, lineLeft);

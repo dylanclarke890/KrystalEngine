@@ -27,6 +27,7 @@
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Colour/ColourBlending.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Internals/TreeResolver.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -58,7 +59,6 @@
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/SelectionApi/Selection.hpp"
 #include "Krystal.Web/SelectionApi/SelectionAlgorithms.hpp"
-#include "Krystal.Web/Style/TreeResolver.hpp"
 
 namespace krys::web
 {

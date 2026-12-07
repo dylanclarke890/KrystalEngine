@@ -16,25 +16,29 @@ namespace krys::web::tests
 
     SECTION("Clip boxes")
     {
-      CHECK(ClipMax(FillBox::ContentBox, FillBox::PaddingBox) == FillBox::PaddingBox);
-      CHECK(ClipMax(FillBox::BorderBox, FillBox::ContentBox) == FillBox::BorderBox);
-      CHECK(ClipMax(FillBox::Text, FillBox::ContentBox) == FillBox::ContentBox);
-      CHECK(ClipMax(FillBox::Text, FillBox::NoClip) == FillBox::NoClip);
+      CHECK(ClipMax(css::computed::FillBox::ContentBox, css::computed::FillBox::PaddingBox)
+            == css::computed::FillBox::PaddingBox);
+      CHECK(ClipMax(css::computed::FillBox::BorderBox, css::computed::FillBox::ContentBox)
+            == css::computed::FillBox::BorderBox);
+      CHECK(ClipMax(css::computed::FillBox::Text, css::computed::FillBox::ContentBox)
+            == css::computed::FillBox::ContentBox);
+      CHECK(ClipMax(css::computed::FillBox::Text, css::computed::FillBox::NoClip)
+            == css::computed::FillBox::NoClip);
     }
 
     SECTION("Page breaks")
     {
-      CHECK(AlwaysPageBreak(BreakBetween::Page));
-      CHECK(AlwaysPageBreak(BreakBetween::VersoPage));
-      CHECK_FALSE(AlwaysPageBreak(BreakBetween::Column));
-      CHECK_FALSE(AlwaysPageBreak(BreakBetween::Auto));
+      CHECK(AlwaysPageBreak(css::computed::BreakBetween::Page));
+      CHECK(AlwaysPageBreak(css::computed::BreakBetween::VersoPage));
+      CHECK_FALSE(AlwaysPageBreak(css::computed::BreakBetween::Column));
+      CHECK_FALSE(AlwaysPageBreak(css::computed::BreakBetween::Auto));
     }
 
     SECTION("Transform boxes")
     {
-      CHECK(TransformBoxToCSSBoxType(TransformBox::FillBox) == CSSBoxType::FillBox);
-      CHECK(TransformBoxToCSSBoxType(TransformBox::ViewBox) == CSSBoxType::ViewBox);
-      CHECK(TransformBoxToCSSBoxType(TransformBox::ContentBox) == CSSBoxType::ContentBox);
+      CHECK(TransformBoxToCSSBoxType(css::computed::TransformBox::FillBox) == CSSBoxType::FillBox);
+      CHECK(TransformBoxToCSSBoxType(css::computed::TransformBox::ViewBox) == CSSBoxType::ViewBox);
+      CHECK(TransformBoxToCSSBoxType(css::computed::TransformBox::ContentBox) == CSSBoxType::ContentBox);
     }
   }
 

@@ -1,13 +1,13 @@
 ﻿#include "Krystal.Web/Rendering/LineClampUpdater.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 
 namespace krys::web::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LineClampUpdater: line-clamp", "[Rendering][LineClampUpdater]")
+  TEST_CASE("LineClampUpdater: line-clamp", "[Rendering][LineClampUpdater]")
   {
     ResolverFixture fixture {layout::tests::AhemDocument(
       u8"div { width: 30px } #c { line-clamp: 2 } #n { line-clamp: 3 } #n div { width: auto } #i { "

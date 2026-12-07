@@ -44,6 +44,8 @@
 
 namespace krys::web::dom
 {
+  NodeRareData::NodeRareData() noexcept = default;
+
   NodeRareData::~NodeRareData() noexcept = default;
 
   Ref<NodeList> NodeRareData::ChildNodes(Node &node) noexcept

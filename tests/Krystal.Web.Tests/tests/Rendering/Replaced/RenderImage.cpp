@@ -182,18 +182,15 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "RenderImage: alt text of both directions is drawn in visual order",
-                   "[Rendering][RenderImage]")
+  TEST_CASE("RenderImage: alt text of both directions is drawn in visual order", "[Rendering][RenderImage]")
   {
     // "ab", then Hebrew shin and lamed: the Hebrew is drawn right to left, lamed first.
     PaintFixture fixture(u8"<!DOCTYPE html><img alt='ab\u05E9\u05DC' style='width:150px;height:40px'>");
     CHECK(DrawnText(fixture.PaintedDisplayList()->Items(), u8"\u05E9\u05DC") == u8"\u05DC\u05E9");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "RenderImage: with dir=auto, alt text takes its first strong character's direction",
-                   "[Rendering][RenderImage][html:directionality-of-the-attribute]")
+  TEST_CASE("RenderImage: with dir=auto, alt text takes its first strong character's direction",
+            "[Rendering][RenderImage][html:directionality-of-the-attribute]")
   {
     // Hebrew shin and lamed, then "ab" (drawn as two runs): right to left, "ab" is on the left.
     auto drawn = [](const char8_t *attributes)
@@ -208,9 +205,8 @@ namespace krys::web::tests
     CHECK(drawn(u8"alt='\u05E9\u05DCab'") == Narrow(u8"\u05DC\u05E9|ab"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "RenderImage: a large image decodes on the work queue when first painted",
-                   "[Rendering][RenderImage][html:image-decoding-hint]")
+  TEST_CASE("RenderImage: a large image decodes on the work queue when first painted",
+            "[Rendering][RenderImage][html:image-decoding-hint]")
   {
     ManualWorkQueue queue;
     HostWorkQueueScope scope(queue);
@@ -257,9 +253,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "RenderImage: small images, and any without a work queue, decode at once",
-                   "[Rendering][RenderImage][html:image-decoding-hint]")
+  TEST_CASE("RenderImage: small images, and any without a work queue, decode at once",
+            "[Rendering][RenderImage][html:image-decoding-hint]")
   {
     SECTION("small, with a work queue")
     {
@@ -283,8 +278,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderImage: a large image decodes on the job system's workers",
-                   "[Rendering][RenderImage][html:image-decoding-hint]")
+  TEST_CASE("RenderImage: a large image decodes on the job system's workers",
+            "[Rendering][RenderImage][html:image-decoding-hint]")
   {
     UniquePtr<ImagePage> page;
     {
@@ -298,9 +293,8 @@ namespace krys::web::tests
     CHECK(DrawsImage(*page->Fixture));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "RenderImage: an animation decodes its next frame ahead, on the work queue",
-                   "[Rendering][RenderImage]")
+  TEST_CASE("RenderImage: an animation decodes its next frame ahead, on the work queue",
+            "[Rendering][RenderImage]")
   {
     using namespace std::chrono_literals;
     ManualWorkQueue queue;

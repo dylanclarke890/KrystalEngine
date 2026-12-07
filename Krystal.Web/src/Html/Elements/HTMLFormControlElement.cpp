@@ -1,4 +1,6 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLFormControlElement.hpp"
+#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Internals/TreeResolver.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Events/ScopedEventQueue.hpp"
@@ -11,8 +13,6 @@
 #include "Krystal.Web/Html/Interaction/PopoverData.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
-#include "Krystal.Web/Style/Invalidation/PseudoClassChangeInvalidation.hpp"
-#include "Krystal.Web/Style/TreeResolver.hpp"
 
 namespace krys::web
 {

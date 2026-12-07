@@ -4,6 +4,7 @@
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/Loader/LoadTestUtils.hpp"
 #include "Krystal.Web.Tests/Loader/TestLoader.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Dom/Events/EventListenerHandle.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
@@ -20,7 +21,6 @@
 #include "Krystal.Web/Loader/NavigationAction.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 #include <chrono>
 #include <format>
 

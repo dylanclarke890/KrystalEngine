@@ -1,451 +1,996 @@
-﻿#pragma once
+﻿/*
+ * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY APPLE INC. ``AS IS'' AND ANY
+ * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+ * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+ * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+ * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
+ * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#pragma once
 
 #include "Krystal.Core/Assert.hpp"
+#include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Enum.hpp"
-#include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Values/Primitives/NumericCategory.hpp"
+#include "Krystal.Web/Css/Values/NumericCategory.hpp"
+#include "Krystal.Web/Css/Values/Range.hpp"
+#include "Krystal.Web/Css/Values/Specified/Concepts.hpp"
+#include "Krystal.Web/Css/Values/UnitType.hpp"
+#include <iterator>
 
 namespace krys::web::css
 {
-  /// @brief The unit of a numeric CSS value. Each unit's facts are in `UnitInfoFor`, and everything else here
-  /// is derived from them.
-  /// @see https://drafts.csswg.org/css-values-4/#numeric-types
-  enum class UnitType : uint8
+  // MARK: - Unit Literal Type
+
+  template <auto unitValue>
+  requires UnitEnum<decltype(unitValue)>
+  struct ValueLiteral
   {
-    // An unrecognised unit, or none.
-    Unknown,
+    using UnitType = decltype(unitValue);
 
-    Number,
-    Integer,
-    Percentage,
+    constexpr static UnitType Unit = unitValue;
+    double Value;
 
-    // Absolute lengths.
-    px,
-    cm,
-    mm,
-    Q,
-    in,
-    pt,
-    pc,
-
-    // Font-relative lengths.
-    em,
-    ex,
-    cap,
-    ch,
-    ic,
-    lh,
-    // `em` in quirks mode, written `__qem` and only in the user agent style sheet.
-    QuirkyEm,
-
-    // Root-font-relative lengths.
-    rem,
-    rex,
-    rcap,
-    rch,
-    ric,
-    rlh,
-
-    // Viewport-relative lengths: the default, small, large and dynamic viewports.
-    vw,
-    vh,
-    vi,
-    vb,
-    vmin,
-    vmax,
-    svw,
-    svh,
-    svi,
-    svb,
-    svmin,
-    svmax,
-    lvw,
-    lvh,
-    lvi,
-    lvb,
-    lvmin,
-    lvmax,
-    dvw,
-    dvh,
-    dvi,
-    dvb,
-    dvmin,
-    dvmax,
-
-    // Container-relative lengths.
-    cqw,
-    cqh,
-    cqi,
-    cqb,
-    cqmin,
-    cqmax,
-
-    deg,
-    rad,
-    grad,
-    turn,
-
-    s,
-    ms,
-
-    hz,
-    khz,
-
-    dppx,
-    x,
-    dpi,
-    dpcm,
-
-    fr,
-  };
-
-  consteval UnitType MaxEnumValue(UnitType) noexcept
-  {
-    return UnitType::fr;
-  }
-
-  /// @brief What a length is relative to.
-  enum class LengthBasis : uint8
-  {
-    /// @brief Nothing: an absolute length.
-    Absolute,
-    Font,
-    RootFont,
-    Viewport,
-    Container,
-  };
-
-  consteval LengthBasis MaxEnumValue(LengthBasis) noexcept
-  {
-    return LengthBasis::Container;
-  }
-
-#pragma region Fixed ratios between units
-
-  // A CSS inch is always 96 CSS pixels, whatever the device: a high-density screen scales the CSS pixel,
-  // which the absolute units follow. https://drafts.csswg.org/css-values-4/#absolute-lengths
-  constexpr double pxPerInch = 96;
-  constexpr double ptsPerInch = 72;
-  constexpr double picasPerInch = 6;
-  constexpr double mmPerInch = 25.4;
-  constexpr double cmPerInch = 2.54;
-  constexpr double qPerInch = mmPerInch * 4.0;
-  constexpr double pxPerCm = pxPerInch / cmPerInch;
-  constexpr double pxPerMm = pxPerInch / mmPerInch;
-  constexpr double pxPerQ = pxPerInch / qPerInch;
-  constexpr double pxPerPt = pxPerInch / ptsPerInch;
-  constexpr double pxPerPc = pxPerInch / picasPerInch;
-  // https://drafts.csswg.org/css-values-4/#resolution
-  constexpr double dppxPerX = 1.0;
-  constexpr double dppxPerDpi = 1.0 / pxPerInch;
-  constexpr double dppxPerDpcm = cmPerInch / pxPerInch;
-  // https://drafts.csswg.org/css-values-4/#time
-  constexpr double secsPerMs = 1.0 / 1000.0;
-  // https://drafts.csswg.org/css-values-4/#frequency
-  constexpr double hertzPerKilohertz = 1000.0;
-
-#pragma endregion
-
-  /// @brief What's known about a unit.
-  struct UnitInfo
-  {
-    /// @brief The unit as it's written and serialised, in lowercase; empty for `Unknown`, numbers and
-    /// integers. `QuirkyEm` serialises as `em`, but is written `__qem`.
-    utf8_stringview Name;
-    /// @brief The quantity the unit measures; null for `Unknown`.
-    Maybe<Category> Quantity;
-    /// @brief For a length, what it's relative to.
-    LengthBasis Basis {LengthBasis::Absolute};
-    /// @brief The fixed factor from the unit to its quantity's canonical unit; null when there isn't one,
-    /// such as for relative lengths.
-    Maybe<double> ScaleToCanonical;
-  };
-
-  /// @brief The facts about @p unit: the one place they're stated.
-  KRYS_NODISCARD constexpr UnitInfo UnitInfoFor(UnitType unit) noexcept
-  {
-    using enum UnitType;
-    constexpr auto Length = Category::Length;
-    switch (unit)
+    constexpr explicit ValueLiteral(double initialValue) : Value {initialValue}
     {
-      case Number:     return {u8"", Category::Number};
-      case Integer:    return {u8"", Category::Integer};
-      case Percentage: return {u8"%", Category::Percentage};
-
-      case px:         return {u8"px", Length, LengthBasis::Absolute, 1.0};
-      case cm:         return {u8"cm", Length, LengthBasis::Absolute, pxPerCm};
-      case mm:         return {u8"mm", Length, LengthBasis::Absolute, pxPerMm};
-      case Q:          return {u8"q", Length, LengthBasis::Absolute, pxPerQ};
-      case in:         return {u8"in", Length, LengthBasis::Absolute, pxPerInch};
-      case pt:         return {u8"pt", Length, LengthBasis::Absolute, pxPerPt};
-      case pc:         return {u8"pc", Length, LengthBasis::Absolute, pxPerPc};
-
-      case em:         return {u8"em", Length, LengthBasis::Font};
-      case ex:         return {u8"ex", Length, LengthBasis::Font};
-      case cap:        return {u8"cap", Length, LengthBasis::Font};
-      case ch:         return {u8"ch", Length, LengthBasis::Font};
-      case ic:         return {u8"ic", Length, LengthBasis::Font};
-      case lh:         return {u8"lh", Length, LengthBasis::Font};
-      case QuirkyEm:   return {u8"em", Length, LengthBasis::Font};
-
-      case rem:        return {u8"rem", Length, LengthBasis::RootFont};
-      case rex:        return {u8"rex", Length, LengthBasis::RootFont};
-      case rcap:       return {u8"rcap", Length, LengthBasis::RootFont};
-      case rch:        return {u8"rch", Length, LengthBasis::RootFont};
-      case ric:        return {u8"ric", Length, LengthBasis::RootFont};
-      case rlh:        return {u8"rlh", Length, LengthBasis::RootFont};
-
-      case vw:         return {u8"vw", Length, LengthBasis::Viewport};
-      case vh:         return {u8"vh", Length, LengthBasis::Viewport};
-      case vi:         return {u8"vi", Length, LengthBasis::Viewport};
-      case vb:         return {u8"vb", Length, LengthBasis::Viewport};
-      case vmin:       return {u8"vmin", Length, LengthBasis::Viewport};
-      case vmax:       return {u8"vmax", Length, LengthBasis::Viewport};
-      case svw:        return {u8"svw", Length, LengthBasis::Viewport};
-      case svh:        return {u8"svh", Length, LengthBasis::Viewport};
-      case svi:        return {u8"svi", Length, LengthBasis::Viewport};
-      case svb:        return {u8"svb", Length, LengthBasis::Viewport};
-      case svmin:      return {u8"svmin", Length, LengthBasis::Viewport};
-      case svmax:      return {u8"svmax", Length, LengthBasis::Viewport};
-      case lvw:        return {u8"lvw", Length, LengthBasis::Viewport};
-      case lvh:        return {u8"lvh", Length, LengthBasis::Viewport};
-      case lvi:        return {u8"lvi", Length, LengthBasis::Viewport};
-      case lvb:        return {u8"lvb", Length, LengthBasis::Viewport};
-      case lvmin:      return {u8"lvmin", Length, LengthBasis::Viewport};
-      case lvmax:      return {u8"lvmax", Length, LengthBasis::Viewport};
-      case dvw:        return {u8"dvw", Length, LengthBasis::Viewport};
-      case dvh:        return {u8"dvh", Length, LengthBasis::Viewport};
-      case dvi:        return {u8"dvi", Length, LengthBasis::Viewport};
-      case dvb:        return {u8"dvb", Length, LengthBasis::Viewport};
-      case dvmin:      return {u8"dvmin", Length, LengthBasis::Viewport};
-      case dvmax:      return {u8"dvmax", Length, LengthBasis::Viewport};
-
-      case cqw:        return {u8"cqw", Length, LengthBasis::Container};
-      case cqh:        return {u8"cqh", Length, LengthBasis::Container};
-      case cqi:        return {u8"cqi", Length, LengthBasis::Container};
-      case cqb:        return {u8"cqb", Length, LengthBasis::Container};
-      case cqmin:      return {u8"cqmin", Length, LengthBasis::Container};
-      case cqmax:      return {u8"cqmax", Length, LengthBasis::Container};
-
-      // https://drafts.csswg.org/css-values-4/#angles
-      case deg:        return {u8"deg", Category::Angle, {}, 1.0};
-      case rad:        return {u8"rad", Category::Angle, {}, degreesPerRadianDouble};
-      case grad:       return {u8"grad", Category::Angle, {}, degreesPerGradientDouble};
-      case turn:       return {u8"turn", Category::Angle, {}, degreesPerTurnDouble};
-
-      case s:          return {u8"s", Category::Time, {}, 1.0};
-      case ms:         return {u8"ms", Category::Time, {}, secsPerMs};
-
-      case hz:         return {u8"hz", Category::Frequency, {}, 1.0};
-      case khz:        return {u8"khz", Category::Frequency, {}, hertzPerKilohertz};
-
-      case dppx:       return {u8"dppx", Category::Resolution, {}, 1.0};
-      case x:          return {u8"x", Category::Resolution, {}, dppxPerX};
-      case dpi:        return {u8"dpi", Category::Resolution, {}, dppxPerDpi};
-      case dpcm:       return {u8"dpcm", Category::Resolution, {}, dppxPerDpcm};
-
-      // https://drafts.csswg.org/css-grid/#fr-unit
-      case fr:         return {u8"fr", Category::Flex};
-
-      case Unknown:    return {};
     }
-    krys_unreachable();
+
+    // Synthesize all comparison and equality operators.
+
+    constexpr auto operator<=>(const ValueLiteral &) const = default;
+
+    // Support unary operators.
+
+    constexpr ValueLiteral operator+()
+    {
+      return ValueLiteral {Value};
+    }
+
+    constexpr ValueLiteral operator-()
+    {
+      return ValueLiteral {-Value};
+    }
+
+    // Support addition between `ValueLiteral` and machine numeric types.
+
+    constexpr ValueLiteral &operator+=(const ValueLiteral &rhs)
+    {
+      Value += rhs.Value;
+      return *this;
+    }
+
+    constexpr ValueLiteral &operator+=(const ConvertibleTo<double> auto &rhs)
+    {
+      Value += static_cast<double>(rhs);
+      return *this;
+    }
+
+    friend constexpr ValueLiteral operator+(const ValueLiteral &lhs, const ValueLiteral &rhs)
+    {
+      return ValueLiteral {lhs.Value + rhs.Value};
+    }
+
+    friend constexpr ValueLiteral operator+(const ValueLiteral &lhs, const ConvertibleTo<double> auto &rhs)
+    {
+      return ValueLiteral {lhs.Value + static_cast<double>(rhs)};
+    }
+
+    friend constexpr ValueLiteral operator+(const ConvertibleTo<double> auto &lhs, const ValueLiteral &rhs)
+    {
+      return ValueLiteral {static_cast<double>(lhs) + rhs.Value};
+    }
+
+    // Support subtraction between `ValueLiteral` and machine numeric types.
+
+    constexpr ValueLiteral &operator-=(const ValueLiteral &rhs)
+    {
+      Value -= rhs.Value;
+      return *this;
+    }
+
+    constexpr ValueLiteral &operator-=(const ConvertibleTo<double> auto &rhs)
+    {
+      Value -= static_cast<double>(rhs);
+      return *this;
+    }
+
+    friend constexpr ValueLiteral operator-(const ValueLiteral &lhs, const ValueLiteral &rhs)
+    {
+      return ValueLiteral {lhs.Value - rhs.Value};
+    }
+
+    friend constexpr ValueLiteral operator-(const ValueLiteral &lhs, const ConvertibleTo<double> auto &rhs)
+    {
+      return ValueLiteral {lhs.Value - static_cast<double>(rhs)};
+    }
+
+    friend constexpr ValueLiteral operator-(const ConvertibleTo<double> auto &lhs, const ValueLiteral &rhs)
+    {
+      return ValueLiteral {static_cast<double>(lhs) - rhs.Value};
+    }
+
+    // Support multiplication between `ValueLiteral` and machine numeric types.
+
+    constexpr ValueLiteral &operator*=(const ConvertibleTo<double> auto &rhs)
+    {
+      Value *= static_cast<double>(rhs);
+      return *this;
+    }
+
+    friend constexpr ValueLiteral operator*(const ValueLiteral &lhs, const ConvertibleTo<double> auto &rhs)
+    {
+      return ValueLiteral {lhs.Value * static_cast<double>(rhs)};
+    }
+
+    friend constexpr ValueLiteral operator*(const ConvertibleTo<double> auto &lhs, const ValueLiteral &rhs)
+    {
+      return ValueLiteral {static_cast<double>(lhs) * rhs.Value};
+    }
+
+    // Support division between `ValueLiteral` and machine numeric types.
+
+    constexpr ValueLiteral &operator/=(const ConvertibleTo<double> auto &rhs)
+    {
+      Value /= static_cast<double>(rhs);
+      return *this;
+    }
+
+    friend constexpr ValueLiteral operator/(const ValueLiteral &lhs, const ConvertibleTo<double> auto &rhs)
+    {
+      return ValueLiteral {lhs.Value / static_cast<double>(rhs)};
+    }
+  };
+
+  /// @brief Checks if casting `other` to unit type `T` is a valid cast.
+  template <UnitEnum T, UnitEnum U>
+  KRYS_NODISCARD constexpr bool IsUnit(U other) noexcept
+  {
+    if constexpr (SameType<T, U> || NestedUnitEnumOf<U, T>)
+    {
+      return true;
+    }
+    else if constexpr (NestedUnitEnumOf<T, U>)
+    {
+      return UnitTraits<U>::template Is<T>(other);
+    }
   }
 
-#pragma region Names
-
-  /// @brief The unit a dimension token's unit names, ignoring ASCII case.
-  /// @return `UnitType::Unknown` if it names none.
-  KRYS_NODISCARD constexpr UnitType ParseUnitType(utf8_stringview name) noexcept
+  /// @brief Allows identity casts, upcasts or downcasts of a unit type.
+  template <UnitEnum T, UnitEnum U>
+  KRYS_NODISCARD constexpr T UnitCast(U other) noexcept
   {
-    auto equalsIgnoringCase = [&](utf8_stringview lowercase)
+    if constexpr (SameType<T, U>)
     {
-      if (lowercase.size() != name.size())
+      return other;
+    }
+    else if constexpr (NestedUnitEnumOf<U, T>)
+    {
+      return UnitTraits<T>::Upcast(other);
+    }
+    else if constexpr (NestedUnitEnumOf<T, U>)
+    {
+      krys_assert(IsUnit<T>(other));
+      return UnitTraits<U>::template Downcast<T>(other);
+    }
+  }
+
+  /// @brief Allows casting UP from a unit type to a composite unit type that includes it.
+  /// `AnglePercentageUnit::Deg` == UnitUpcast<AnglePercentageUnit>(AngleUnit::Deg)
+  template <UnitEnum T, UnitEnum U>
+  KRYS_NODISCARD constexpr Maybe<T> DynamicUnitCast(U other) noexcept
+  {
+    if constexpr (SameType<T, U>)
+    {
+      return other;
+    }
+    else if constexpr (NestedUnitEnumOf<U, T>)
+    {
+      return UnitTraits<T>::Upcast(other);
+    }
+    else if constexpr (NestedUnitEnumOf<T, U>)
+    {
+      if (!IsUnit<T>(other))
       {
-        return false;
+        return {};
       }
-      for (size_t i = 0; i < name.size(); ++i)
+      return UnitTraits<U>::template Downcast<T>(other);
+    }
+  }
+
+  /// @brief Allows casting UP from a unit type to a composite unit type that includes it.
+  /// `AnglePercentageUnit::Deg` == UnitUpcast<AnglePercentageUnit>(AngleUnit::Deg)
+  template <UnitEnum T, UnitEnum U>
+  requires NestedUnitEnumOf<U, T>
+  KRYS_NODISCARD constexpr T UnitUpcast(U other) noexcept
+  {
+    return UnitTraits<T>::Upcast(other);
+  }
+
+  /// @brief Allows casting DOWN from a composite unit type to one of the unit types it includes.
+  /// `AngleUnit::Deg` == UnitDowncast<AngleUnit>(AnglePercentageUnit::Deg)
+  /// assert   == UnitDowncast<AngleUnit>(AnglePercentageUnit::Percentage)
+  template <UnitEnum T, UnitEnum U>
+  requires NestedUnitEnumOf<T, U>
+  KRYS_NODISCARD constexpr T UnitDowncast(U other) noexcept
+  {
+    krys_assert(IsUnit<T>(other));
+    return UnitTraits<U>::template Downcast<T>(other);
+  }
+
+  /// @brief Allows conditional casting DOWN from a composite unit type to one of the unit types it includes.
+  /// `AngleUnit::Deg` == DynamicUnitDowncast<AngleUnit>(AnglePercentageUnit::Deg)
+  /// `Maybe`   == DynamicUnitDowncast<AngleUnit>(AnglePercentageUnit::Percentage)
+  template <UnitEnum T, UnitEnum U>
+  requires NestedUnitEnumOf<T, U>
+  KRYS_NODISCARD constexpr Maybe<T> DynamicUnitDowncast(U other) noexcept
+  {
+    if (!IsUnit<T>(other))
+    {
+      return {};
+    }
+    return UnitTraits<U>::template Downcast<T>(other);
+  }
+
+  template <CompositeUnitEnum U, typename... F>
+  KRYS_NODISCARD constexpr decltype(auto) SwitchOnUnitType(U unit, F &&...f) noexcept
+  {
+    auto visitor = CreateVisitor(std::forward<F>(f)...);
+    return UnitTraits<U>::SwitchOnUnitType(unit, visitor);
+  }
+
+#pragma region Units of a unit enum
+
+  // Each unit enum lists the `UnitType` of each of its enumerators, in order, as `UnitTraits<E>::UnitTypes`;
+  // everything else about its units comes from Units.hpp.
+
+  /// @brief The `UnitType` @p unit stands for.
+  template <UnitEnum E>
+  KRYS_NODISCARD constexpr UnitType ToUnitType(E unit) noexcept
+  {
+    return UnitTraits<E>::UnitTypes[ToUnderlying(unit)];
+  }
+
+  /// @brief The enumerator of `E` that stands for @p unit, if there is one.
+  template <UnitEnum E>
+  KRYS_NODISCARD constexpr Maybe<E> ToUnit(UnitType unit) noexcept
+  {
+    for (auto i = 0uz; i < UnitTraits<E>::Count; ++i)
+    {
+      if (UnitTraits<E>::UnitTypes[i] == unit)
       {
-        if (text::ToASCIILower(name[i]) != lowercase[i])
+        return static_cast<E>(i);
+      }
+    }
+    return null;
+  }
+
+  /// @brief @p unit as it's serialised after a number.
+  template <UnitEnum E>
+  KRYS_NODISCARD constexpr utf8_stringview UnitString(E unit) noexcept
+  {
+    return UnitTypeString(ToUnitType(unit));
+  }
+
+  template <UnitEnum E>
+  KRYS_NODISCARD constexpr bool ConversionToCanonicalUnitRequiresConversionData(E unit) noexcept
+  {
+    return css::ConversionToCanonicalUnitRequiresConversionData(ToUnitType(unit));
+  }
+
+  /// @brief @p value in @p from converted to `To`, a unit of the same quantity with a fixed ratio to it.
+  template <auto To, typename T>
+  requires UnitEnum<decltype(To)>
+  KRYS_NODISCARD constexpr T ConvertUnit(T value, decltype(To) from) noexcept
+  {
+    auto converted = css::ConvertUnit(static_cast<double>(value), ToUnitType(from), ToUnitType(To));
+    krys_debug_assert(converted.has_value());
+    return static_cast<T>(converted.value_or(0.0));
+  }
+
+  namespace detail
+  {
+    // Whether a unit enum's traits agree with the units it lists: they all measure its category, and its
+    // canonical unit is its category's (but for integers, whose canonical unit is a number).
+    template <UnitEnum E>
+    KRYS_NODISCARD consteval bool TraitsAgreeWithUnits() noexcept
+    {
+      for (auto unit : UnitTraits<E>::UnitTypes)
+      {
+        if (CategoryForUnitType(unit) != UnitTraits<E>::Category)
+        {
+          return false;
+        }
+      }
+      return UnitTraits<E>::Category == Category::Integer
+             || ToUnitType(UnitTraits<E>::Canonical) == CanonicalUnitTypeForCategory(UnitTraits<E>::Category);
+    }
+
+    // Whether composite enum `C` starts with the units of `E` in the same order, so casting between them by
+    // value keeps the unit.
+    template <CompositeUnitEnum C, UnitEnum E>
+    KRYS_NODISCARD consteval bool StartsWithUnitsOf() noexcept
+    {
+      for (auto i = 0uz; i < UnitTraits<E>::Count; ++i)
+      {
+        if (UnitTraits<C>::UnitTypes[i] != UnitTraits<E>::UnitTypes[i])
         {
           return false;
         }
       }
       return true;
-    };
-
-    if (equalsIgnoringCase(u8"__qem"))
-    {
-      return UnitType::QuirkyEm;
     }
-    for (auto i = 0uz; i <= ToUnderlying(MaxEnumValue(UnitType {})); ++i)
+  }
+
+#pragma endregion
+
+#define KRYS_DEFINE_CSS_UNIT_LITERAL(type, name)                                                             \
+  inline namespace literals                                                                                  \
+  {                                                                                                          \
+    consteval ValueLiteral<type> operator""_css_##name(long double value)                                    \
+    {                                                                                                        \
+      return ValueLiteral<type> {static_cast<double>(value)};                                                \
+    }                                                                                                        \
+                                                                                                             \
+    consteval ValueLiteral<type> operator""_css_##name(unsigned long long value)                             \
+    {                                                                                                        \
+      return ValueLiteral<type> {static_cast<double>(value)};                                                \
+    }                                                                                                        \
+  }
+
+#pragma region <integer>
+
+  enum class IntegerUnit : uint8
+  {
+    Integer,
+  };
+
+  template <>
+  struct UnitTraits<IntegerUnit>
+  {
+    constexpr static UnitType UnitTypes[] = {UnitType::Integer};
+    constexpr static auto Count = std::size(UnitTypes);
+    constexpr static auto Canonical = IntegerUnit::Integer;
+    constexpr static auto Category = css::Category::Integer;
+
+    KRYS_NODISCARD consteval static bool IsValidRangeForCategory(Range) noexcept
     {
-      auto unit = static_cast<UnitType>(i);
-      auto info = UnitInfoFor(unit);
-      // `%` is a token of its own, not a dimension's unit.
-      if (!info.Name.empty() && unit != UnitType::Percentage && unit != UnitType::QuirkyEm
-          && equalsIgnoringCase(info.Name))
+      return true;
+    }
+  };
+
+  static_assert(UnitTraits<IntegerUnit>::Count == ToUnderlying(IntegerUnit::Integer) + 1uz);
+  static_assert(detail::TraitsAgreeWithUnits<IntegerUnit>());
+
+  KRYS_DEFINE_CSS_UNIT_LITERAL(IntegerUnit::Integer, integer)
+
+#pragma endregion
+
+#pragma region <number>
+
+  enum class NumberUnit : uint8
+  {
+    Number,
+  };
+
+  template <>
+  struct UnitTraits<NumberUnit>
+  {
+    constexpr static UnitType UnitTypes[] = {UnitType::Number};
+    constexpr static auto Count = std::size(UnitTypes);
+    constexpr static auto Canonical = NumberUnit::Number;
+    constexpr static auto Category = css::Category::Number;
+
+    KRYS_NODISCARD consteval static bool IsValidRangeForCategory(Range) noexcept
+    {
+      return true;
+    }
+  };
+
+  static_assert(UnitTraits<NumberUnit>::Count == ToUnderlying(NumberUnit::Number) + 1uz);
+  static_assert(detail::TraitsAgreeWithUnits<NumberUnit>());
+
+  KRYS_DEFINE_CSS_UNIT_LITERAL(NumberUnit::Number, number)
+
+#pragma endregion
+
+#pragma region <percentage>
+
+  enum class PercentageUnit : uint8
+  {
+    Percentage,
+  };
+
+  template <>
+  struct UnitTraits<PercentageUnit>
+  {
+    constexpr static UnitType UnitTypes[] = {UnitType::Percentage};
+    constexpr static auto Count = std::size(UnitTypes);
+    constexpr static auto Canonical = PercentageUnit::Percentage;
+    constexpr static auto Category = css::Category::Percentage;
+
+    KRYS_NODISCARD consteval static bool IsValidRangeForCategory(Range) noexcept
+    {
+      return true;
+    }
+
+    KRYS_NODISCARD consteval static bool IsValidRangeForUnitType(Range) noexcept
+    {
+      return true;
+    }
+  };
+
+  static_assert(UnitTraits<PercentageUnit>::Count == ToUnderlying(PercentageUnit::Percentage) + 1uz);
+  static_assert(detail::TraitsAgreeWithUnits<PercentageUnit>());
+
+  KRYS_DEFINE_CSS_UNIT_LITERAL(PercentageUnit::Percentage, percentage)
+
+#pragma endregion
+
+#pragma region <angle>
+
+  enum class AngleUnit : uint8
+  {
+    Deg,
+    Rad,
+    Grad,
+    Turn,
+  };
+
+  template <>
+  struct UnitTraits<AngleUnit>
+  {
+    constexpr static UnitType UnitTypes[] = {UnitType::deg, UnitType::rad, UnitType::grad, UnitType::turn};
+    constexpr static auto Count = std::size(UnitTypes);
+    constexpr static auto Canonical = AngleUnit::Deg;
+    constexpr static auto Category = css::Category::Angle;
+
+    KRYS_NODISCARD consteval static bool IsValidRangeForCategory(Range) noexcept
+    {
+      return true;
+    }
+  };
+
+  static_assert(UnitTraits<AngleUnit>::Count == ToUnderlying(AngleUnit::Turn) + 1uz);
+  static_assert(detail::TraitsAgreeWithUnits<AngleUnit>());
+
+  KRYS_DEFINE_CSS_UNIT_LITERAL(AngleUnit::Deg, deg)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(AngleUnit::Rad, rad)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(AngleUnit::Grad, grad)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(AngleUnit::Turn, turn)
+
+#pragma endregion
+
+#pragma region <length>
+
+  enum class LengthUnit : uint8
+  {
+    Px,
+    Cm,
+    Mm,
+    Q,
+    In,
+    Pt,
+    Pc,
+
+    // "font dependent" length units
+    Em,
+    QuirkyEm,
+    Ex,
+    Lh,
+    Cap,
+    Ch,
+    Ic,
+
+    // "root font dependent" length units
+    Rcap,
+    Rch,
+    Rem,
+    Rex,
+    Ric,
+    Rlh,
+
+    // "viewport-percentage" length units
+    Vw,
+    Vh,
+    Vmin,
+    Vmax,
+    Vb,
+    Vi,
+    Svw,
+    Svh,
+    Svmin,
+    Svmax,
+    Svb,
+    Svi,
+    Lvw,
+    Lvh,
+    Lvmin,
+    Lvmax,
+    Lvb,
+    Lvi,
+    Dvw,
+    Dvh,
+    Dvmin,
+    Dvmax,
+    Dvb,
+    Dvi,
+
+    // "container-percentage" length units
+    Cqw,
+    Cqh,
+    Cqi,
+    Cqb,
+    Cqmin,
+    Cqmax,
+  };
+
+  template <>
+  struct UnitTraits<LengthUnit>
+  {
+    constexpr static UnitType UnitTypes[] = {
+      UnitType::px,    UnitType::cm,   UnitType::mm,       UnitType::Q,   UnitType::in,    UnitType::pt,
+      UnitType::pc,    UnitType::em,   UnitType::QuirkyEm, UnitType::ex,  UnitType::lh,    UnitType::cap,
+      UnitType::ch,    UnitType::ic,   UnitType::rcap,     UnitType::rch, UnitType::rem,   UnitType::rex,
+      UnitType::ric,   UnitType::rlh,  UnitType::vw,       UnitType::vh,  UnitType::vmin,  UnitType::vmax,
+      UnitType::vb,    UnitType::vi,   UnitType::svw,      UnitType::svh, UnitType::svmin, UnitType::svmax,
+      UnitType::svb,   UnitType::svi,  UnitType::lvw,      UnitType::lvh, UnitType::lvmin, UnitType::lvmax,
+      UnitType::lvb,   UnitType::lvi,  UnitType::dvw,      UnitType::dvh, UnitType::dvmin, UnitType::dvmax,
+      UnitType::dvb,   UnitType::dvi,  UnitType::cqw,      UnitType::cqh, UnitType::cqi,   UnitType::cqb,
+      UnitType::cqmin, UnitType::cqmax};
+    constexpr static auto Count = std::size(UnitTypes);
+    constexpr static auto Canonical = LengthUnit::Px;
+    constexpr static auto Category = css::Category::Length;
+
+    KRYS_NODISCARD consteval static bool IsValidRangeForCategory(Range) noexcept
+    {
+      return true;
+    }
+  };
+
+  static_assert(UnitTraits<LengthUnit>::Count == ToUnderlying(LengthUnit::Cqmax) + 1uz);
+  static_assert(detail::TraitsAgreeWithUnits<LengthUnit>());
+
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Px, px)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Cm, cm)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Mm, mm)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Q, q)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::In, in)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Pt, pt)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Pc, pc)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Em, em)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::QuirkyEm, quirky_em)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Ex, ex)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Lh, lh)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Cap, cap)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Ch, ch)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Ic, ic)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Rcap, rcap)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Rch, rch)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Rem, rem)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Rex, rex)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Ric, ric)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Rlh, rlh)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Vw, vw)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Vh, vh)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Vmin, vmin)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Vmax, vmax)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Vb, vb)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Vi, vi)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Svw, svw)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Svh, svh)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Svmin, svmin)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Svmax, svmax)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Svb, svb)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Svi, svi)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Lvw, lvw)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Lvh, lvh)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Lvmin, lvmin)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Lvmax, lvmax)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Lvb, lvb)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Lvi, lvi)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Dvw, dvw)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Dvh, dvh)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Dvmin, dvmin)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Dvmax, dvmax)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Dvb, dvb)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Dvi, dvi)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Cqw, cqw)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Cqh, cqh)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Cqi, cqi)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Cqb, cqb)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Cqmin, cqmin)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(LengthUnit::Cqmax, cqmax)
+
+#pragma endregion
+
+#pragma region <time>
+
+  enum class TimeUnit : uint8
+  {
+    S,
+    Ms,
+  };
+
+  template <>
+  struct UnitTraits<TimeUnit>
+  {
+    constexpr static UnitType UnitTypes[] = {UnitType::s, UnitType::ms};
+    constexpr static auto Count = std::size(UnitTypes);
+    constexpr static auto Canonical = TimeUnit::S;
+    constexpr static auto Category = css::Category::Time;
+
+    KRYS_NODISCARD consteval static bool IsValidRangeForCategory(Range) noexcept
+    {
+      return true;
+    }
+  };
+
+  static_assert(UnitTraits<TimeUnit>::Count == ToUnderlying(TimeUnit::Ms) + 1uz);
+  static_assert(detail::TraitsAgreeWithUnits<TimeUnit>());
+
+  KRYS_DEFINE_CSS_UNIT_LITERAL(TimeUnit::S, s)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(TimeUnit::Ms, ms)
+
+#pragma endregion
+
+#pragma region <frequency>
+
+  enum class FrequencyUnit : uint8
+  {
+    Hz,
+    Khz,
+  };
+
+  template <>
+  struct UnitTraits<FrequencyUnit>
+  {
+    constexpr static UnitType UnitTypes[] = {UnitType::hz, UnitType::khz};
+    constexpr static auto Count = std::size(UnitTypes);
+    constexpr static auto Canonical = FrequencyUnit::Hz;
+    constexpr static auto Category = css::Category::Frequency;
+
+    KRYS_NODISCARD consteval static bool IsValidRangeForCategory(Range) noexcept
+    {
+      return true;
+    }
+  };
+
+  static_assert(UnitTraits<FrequencyUnit>::Count == ToUnderlying(FrequencyUnit::Khz) + 1);
+  static_assert(detail::TraitsAgreeWithUnits<FrequencyUnit>());
+
+  KRYS_DEFINE_CSS_UNIT_LITERAL(FrequencyUnit::Hz, hz)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(FrequencyUnit::Khz, khz)
+
+#pragma endregion
+
+#pragma region <resolution>
+
+  enum class ResolutionUnit : uint8
+  {
+    Dppx,
+    X,
+    Dpi,
+    Dpcm,
+  };
+
+  template <>
+  struct UnitTraits<ResolutionUnit>
+  {
+    constexpr static UnitType UnitTypes[] = {UnitType::dppx, UnitType::x, UnitType::dpi, UnitType::dpcm};
+    constexpr static auto Count = std::size(UnitTypes);
+    constexpr static auto Canonical = ResolutionUnit::Dppx;
+    constexpr static auto Category = css::Category::Resolution;
+
+    KRYS_NODISCARD consteval static bool IsValidRangeForCategory(Range range) noexcept
+    {
+      return range.Min >= 0;
+    }
+  };
+
+  static_assert(UnitTraits<ResolutionUnit>::Count == ToUnderlying(ResolutionUnit::Dpcm) + 1uz);
+  static_assert(detail::TraitsAgreeWithUnits<ResolutionUnit>());
+
+  KRYS_DEFINE_CSS_UNIT_LITERAL(ResolutionUnit::Dppx, dppx)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(ResolutionUnit::X, x)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(ResolutionUnit::Dpi, dpi)
+  KRYS_DEFINE_CSS_UNIT_LITERAL(ResolutionUnit::Dpcm, dpcm)
+
+#pragma endregion
+
+#pragma region <flex>
+
+  enum class FlexUnit : uint8
+  {
+    Fr,
+  };
+
+  template <>
+  struct UnitTraits<FlexUnit>
+  {
+    constexpr static UnitType UnitTypes[] = {UnitType::fr};
+    constexpr static auto Count = std::size(UnitTypes);
+    constexpr static auto Canonical = FlexUnit::Fr;
+    constexpr static auto Category = css::Category::Flex;
+
+    KRYS_NODISCARD consteval static bool IsValidRangeForCategory(Range) noexcept
+    {
+      return true;
+    }
+  };
+
+  static_assert(UnitTraits<FlexUnit>::Count == ToUnderlying(FlexUnit::Fr) + 1uz);
+  static_assert(detail::TraitsAgreeWithUnits<FlexUnit>());
+
+  KRYS_DEFINE_CSS_UNIT_LITERAL(FlexUnit::Fr, fr)
+
+#pragma endregion
+
+#pragma region <angle-percentage>
+
+  enum class AnglePercentageUnit : uint8
+  {
+    Deg,
+    Rad,
+    Grad,
+    Turn,
+    Percentage,
+  };
+
+  // Overload of `operator==` to allow comparing `AnglePercentageUnit` and `AngleUnit`.
+  KRYS_NODISCARD constexpr bool operator==(AnglePercentageUnit a, AngleUnit b) noexcept
+  {
+    return ToUnderlying(a) == ToUnderlying(b);
+  }
+
+  // Overload of `operator==` to allow comparing `AnglePercentageUnit` and `PercentageUnit`.
+  KRYS_NODISCARD constexpr bool operator==(AnglePercentageUnit a, PercentageUnit) noexcept
+  {
+    return a == AnglePercentageUnit::Percentage;
+  }
+
+  template <>
+  struct UnitTraits<AnglePercentageUnit>
+  {
+    using Composite = std::tuple<AngleUnit, PercentageUnit>;
+
+    constexpr static UnitType UnitTypes[] = {UnitType::deg, UnitType::rad, UnitType::grad, UnitType::turn,
+                                             UnitType::Percentage};
+    constexpr static auto Count = std::size(UnitTypes);
+    constexpr static auto Canonical = AnglePercentageUnit::Deg;
+    constexpr static auto Category = css::Category::AnglePercentage;
+
+    KRYS_NODISCARD consteval static bool IsValidRangeForCategory(Range) noexcept
+    {
+      return true;
+    }
+
+    template <UnitEnum E>
+    KRYS_NODISCARD constexpr static AnglePercentageUnit Upcast(E unit) noexcept
+    {
+      if constexpr (SameType<E, AngleUnit>)
       {
-        return unit;
+        return static_cast<AnglePercentageUnit>(unit);
+      }
+      else if constexpr (SameType<E, PercentageUnit>)
+      {
+        return AnglePercentageUnit::Percentage;
       }
     }
-    return UnitType::Unknown;
-  }
 
-  /// @brief @p unit as it's serialised after a number: empty for `Unknown`, numbers and integers.
-  KRYS_NODISCARD constexpr utf8_stringview UnitTypeString(UnitType unit) noexcept
-  {
-    return UnitInfoFor(unit).Name;
-  }
+    template <UnitEnum E>
+    KRYS_NODISCARD constexpr static bool Is(AnglePercentageUnit unit) noexcept
+    {
+      if constexpr (SameType<E, AngleUnit>)
+      {
+        return unit != AnglePercentageUnit::Percentage;
+      }
+      else if constexpr (SameType<E, PercentageUnit>)
+      {
+        return unit == AnglePercentageUnit::Percentage;
+      }
+    }
+
+    template <UnitEnum E>
+    KRYS_NODISCARD constexpr static E Downcast(AnglePercentageUnit unit) noexcept
+    {
+      if constexpr (SameType<E, AngleUnit>)
+      {
+        return static_cast<AngleUnit>(unit);
+      }
+      else if constexpr (SameType<E, PercentageUnit>)
+      {
+        return PercentageUnit::Percentage;
+      }
+    }
+
+    KRYS_NODISCARD constexpr static decltype(auto) SwitchOnUnitType(AnglePercentageUnit unit,
+                                                                    auto &&f) noexcept
+    {
+      if (unit == AnglePercentageUnit::Percentage)
+      {
+        return f(Downcast<PercentageUnit>(unit));
+      }
+      return f(Downcast<AngleUnit>(unit));
+    }
+  };
+
+  static_assert(UnitTraits<AnglePercentageUnit>::Count
+                == ToUnderlying(AnglePercentageUnit::Percentage) + 1uz);
+  static_assert(detail::StartsWithUnitsOf<AnglePercentageUnit, AngleUnit>());
 
 #pragma endregion
 
-#pragma region Kinds of unit
+#pragma region <length-percentage>
 
-  KRYS_NODISCARD constexpr bool IsLength(UnitType unit) noexcept
+  enum class LengthPercentageUnit : uint8
   {
-    return UnitInfoFor(unit).Quantity == Category::Length;
+    Px,
+    Cm,
+    Mm,
+    Q,
+    In,
+    Pt,
+    Pc,
+    Em,
+    QuirkyEm,
+    Ex,
+    Lh,
+    Cap,
+    Ch,
+    Ic,
+    Rcap,
+    Rch,
+    Rem,
+    Rex,
+    Ric,
+    Rlh,
+    Vw,
+    Vh,
+    Vmin,
+    Vmax,
+    Vb,
+    Vi,
+    Svw,
+    Svh,
+    Svmin,
+    Svmax,
+    Svb,
+    Svi,
+    Lvw,
+    Lvh,
+    Lvmin,
+    Lvmax,
+    Lvb,
+    Lvi,
+    Dvw,
+    Dvh,
+    Dvmin,
+    Dvmax,
+    Dvb,
+    Dvi,
+    Cqw,
+    Cqh,
+    Cqi,
+    Cqb,
+    Cqmin,
+    Cqmax,
+    Percentage,
+  };
+
+  // Overload of `operator==` to allow comparing `LengthPercentageUnit` and `LengthUnit`.
+  KRYS_NODISCARD constexpr bool operator==(LengthPercentageUnit a, LengthUnit b) noexcept
+  {
+    return ToUnderlying(a) == ToUnderlying(b);
   }
 
-  /// @brief Whether @p unit is a length relative to a font, the root's included.
-  /// @see https://drafts.csswg.org/css-values-4/#font-relative-lengths
-  KRYS_NODISCARD constexpr bool IsFontRelativeLength(UnitType unit) noexcept
+  // Overload of `operator==` to allow comparing `LengthPercentageUnit` and `PercentageUnit`.
+  KRYS_NODISCARD constexpr bool operator==(LengthPercentageUnit a, PercentageUnit) noexcept
   {
-    auto basis = UnitInfoFor(unit).Basis;
-    return IsLength(unit) && (basis == LengthBasis::Font || basis == LengthBasis::RootFont);
+    return a == LengthPercentageUnit::Percentage;
   }
 
-  KRYS_NODISCARD constexpr bool IsRootFontRelativeLength(UnitType unit) noexcept
+  template <>
+  struct UnitTraits<LengthPercentageUnit>
   {
-    return IsLength(unit) && UnitInfoFor(unit).Basis == LengthBasis::RootFont;
-  }
+    using Composite = std::tuple<LengthUnit, PercentageUnit>;
 
-  /// @brief Whether @p unit is an absolute length, which no font affects.
-  /// @see https://drafts.csswg.org/css-values-4/#absolute-lengths
-  KRYS_NODISCARD constexpr bool IsFontIndependentLength(UnitType unit) noexcept
-  {
-    return IsLength(unit) && UnitInfoFor(unit).Basis == LengthBasis::Absolute;
-  }
+    constexpr static UnitType UnitTypes[] = {
+      UnitType::px,    UnitType::cm,    UnitType::mm,        UnitType::Q,   UnitType::in,    UnitType::pt,
+      UnitType::pc,    UnitType::em,    UnitType::QuirkyEm,  UnitType::ex,  UnitType::lh,    UnitType::cap,
+      UnitType::ch,    UnitType::ic,    UnitType::rcap,      UnitType::rch, UnitType::rem,   UnitType::rex,
+      UnitType::ric,   UnitType::rlh,   UnitType::vw,        UnitType::vh,  UnitType::vmin,  UnitType::vmax,
+      UnitType::vb,    UnitType::vi,    UnitType::svw,       UnitType::svh, UnitType::svmin, UnitType::svmax,
+      UnitType::svb,   UnitType::svi,   UnitType::lvw,       UnitType::lvh, UnitType::lvmin, UnitType::lvmax,
+      UnitType::lvb,   UnitType::lvi,   UnitType::dvw,       UnitType::dvh, UnitType::dvmin, UnitType::dvmax,
+      UnitType::dvb,   UnitType::dvi,   UnitType::cqw,       UnitType::cqh, UnitType::cqi,   UnitType::cqb,
+      UnitType::cqmin, UnitType::cqmax, UnitType::Percentage};
+    constexpr static auto Count = std::size(UnitTypes);
+    constexpr static auto Canonical = LengthPercentageUnit::Px;
+    constexpr static auto Category = css::Category::LengthPercentage;
 
-  /// @see https://drafts.csswg.org/css-values-4/#viewport-relative-lengths
-  KRYS_NODISCARD constexpr bool IsViewportPercentageLength(UnitType unit) noexcept
-  {
-    return IsLength(unit) && UnitInfoFor(unit).Basis == LengthBasis::Viewport;
-  }
-
-  /// @see https://drafts.csswg.org/css-conditional-5/#container-lengths
-  KRYS_NODISCARD constexpr bool IsContainerPercentageLength(UnitType unit) noexcept
-  {
-    return IsLength(unit) && UnitInfoFor(unit).Basis == LengthBasis::Container;
-  }
-
-  /// @brief The quantity @p unit measures; null for `UnitType::Unknown`.
-  KRYS_NODISCARD constexpr Maybe<Category> CategoryForUnitType(UnitType unit) noexcept
-  {
-    return UnitInfoFor(unit).Quantity;
-  }
-
-#pragma endregion
-
-#pragma region Conversion
-
-  /// @brief The unit that the units of @p category convert to: `UnitType::Number` for integers and numbers,
-  /// and `UnitType::Unknown` for the mixed categories.
-  KRYS_NODISCARD constexpr UnitType CanonicalUnitTypeForCategory(Category category) noexcept
-  {
-    switch (category)
+    KRYS_NODISCARD consteval static bool IsValidRangeForCategory(Range) noexcept
     {
-      case Category::Integer:
-      case Category::Number:           return UnitType::Number;
-      case Category::Percentage:       return UnitType::Percentage;
-      case Category::Length:           return UnitType::px;
-      case Category::Angle:            return UnitType::deg;
-      case Category::Time:             return UnitType::s;
-      case Category::Frequency:        return UnitType::hz;
-      case Category::Resolution:       return UnitType::dppx;
-      case Category::Flex:             return UnitType::fr;
-      case Category::LengthPercentage:
-      case Category::AnglePercentage:  return UnitType::Unknown;
+      return true;
     }
-    krys_unreachable();
-  }
 
-  /// @brief The unit @p unit converts to; `UnitType::Unknown` for relative lengths, which only resolve with a
-  /// context, and for `UnitType::Unknown`.
-  KRYS_NODISCARD constexpr UnitType CanonicalUnitTypeForUnitType(UnitType unit) noexcept
-  {
-    auto info = UnitInfoFor(unit);
-    if (!info.Quantity || (info.Quantity == Category::Length && info.Basis != LengthBasis::Absolute))
+    template <UnitEnum E>
+    KRYS_NODISCARD constexpr static LengthPercentageUnit Upcast(E unit) noexcept
     {
-      return UnitType::Unknown;
+      if constexpr (SameType<E, LengthUnit>)
+      {
+        return static_cast<LengthPercentageUnit>(unit);
+      }
+      else if constexpr (SameType<E, PercentageUnit>)
+      {
+        return LengthPercentageUnit::Percentage;
+      }
     }
-    return CanonicalUnitTypeForCategory(*info.Quantity);
-  }
 
-  /// @brief The fixed factor from @p unit to its canonical unit, if it has one.
-  KRYS_NODISCARD constexpr Maybe<double> ConversionToCanonicalUnitsScaleFactor(UnitType unit) noexcept
-  {
-    return UnitInfoFor(unit).ScaleToCanonical;
-  }
+    template <UnitEnum E>
+    KRYS_NODISCARD constexpr static bool Is(LengthPercentageUnit unit) noexcept
+    {
+      if constexpr (SameType<E, LengthUnit>)
+      {
+        return unit != LengthPercentageUnit::Percentage;
+      }
+      else if constexpr (SameType<E, PercentageUnit>)
+      {
+        return unit == LengthPercentageUnit::Percentage;
+      }
+    }
 
-  /// @brief Whether converting @p unit to its canonical unit needs a `ToLengthConversionData`: for the
-  /// lengths without a fixed factor to `px`, which are relative.
-  KRYS_NODISCARD constexpr bool ConversionToCanonicalUnitRequiresConversionData(UnitType unit) noexcept
-  {
-    return IsLength(unit) && !UnitInfoFor(unit).ScaleToCanonical;
-  }
+    template <UnitEnum E>
+    KRYS_NODISCARD constexpr static E Downcast(LengthPercentageUnit unit) noexcept
+    {
+      if constexpr (SameType<E, LengthUnit>)
+      {
+        return static_cast<LengthUnit>(unit);
+      }
+      else if constexpr (SameType<E, PercentageUnit>)
+      {
+        return PercentageUnit::Percentage;
+      }
+    }
 
-  /// @brief @p value in @p from converted to @p to, through their canonical unit.
-  /// @return Null unless both units measure the same quantity and have fixed factors.
-  KRYS_NODISCARD constexpr Maybe<double> ConvertUnit(double value, UnitType from, UnitType to) noexcept
-  {
-    if (from == to)
+    KRYS_NODISCARD constexpr static decltype(auto) SwitchOnUnitType(LengthPercentageUnit unit,
+                                                                    auto &&f) noexcept
     {
-      return value;
+      if (unit == LengthPercentageUnit::Percentage)
+      {
+        return f(Downcast<PercentageUnit>(unit));
+      }
+      return f(Downcast<LengthUnit>(unit));
     }
-    auto fromInfo = UnitInfoFor(from);
-    auto toInfo = UnitInfoFor(to);
-    if (!fromInfo.Quantity || fromInfo.Quantity != toInfo.Quantity || !fromInfo.ScaleToCanonical
-        || !toInfo.ScaleToCanonical)
-    {
-      return null;
-    }
-    return value * (*fromInfo.ScaleToCanonical / *toInfo.ScaleToCanonical);
-  }
+  };
 
-  /// @brief Like `ConvertUnit`, but a bare number stands for the canonical unit of the other side: converting
-  /// to a number gives the value in its canonical unit, and a number converts as if it were in the target's.
-  /// @note Numbers and percentages don't convert to each other.
-  KRYS_NODISCARD constexpr Maybe<double> ConvertUnitOrNumber(double value, UnitType from,
-                                                             UnitType to) noexcept
+  static_assert(UnitTraits<LengthPercentageUnit>::Count
+                == ToUnderlying(LengthPercentageUnit::Percentage) + 1uz);
+  static_assert(detail::StartsWithUnitsOf<LengthPercentageUnit, LengthUnit>());
+
+  template <auto unit, typename T>
+  KRYS_NODISCARD constexpr decltype(auto) ConvertToValueInUnitsOf(T value) noexcept
+  requires SameType<typename T::UnitType, decltype(unit)>
   {
-    auto fromCategory = CategoryForUnitType(from);
-    auto toCategory = CategoryForUnitType(to);
-    if (!fromCategory || !toCategory)
-    {
-      return null;
-    }
-    auto isNumber = [](Category category)
-    {
-      return category == Category::Number || category == Category::Integer;
-    };
-    if ((isNumber(*fromCategory) && to == UnitType::Percentage)
-        || (isNumber(*toCategory) && from == UnitType::Percentage))
-    {
-      return null;
-    }
-    if (isNumber(*toCategory))
-    {
-      to = CanonicalUnitTypeForCategory(*fromCategory);
-    }
-    if (isNumber(*fromCategory))
-    {
-      from = CanonicalUnitTypeForCategory(*toCategory);
-    }
-    return ConvertUnit(value, from, to);
+    return ConvertUnit<unit>(value.Value, value.Unit);
   }
 
 #pragma endregion

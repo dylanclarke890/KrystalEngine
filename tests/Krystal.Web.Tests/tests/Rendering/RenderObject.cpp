@@ -1,9 +1,9 @@
 ﻿#include "Krystal.Web/Rendering/RenderObject.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/RenderTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 
@@ -11,7 +11,7 @@ namespace krys::web::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderObject: geometry mapping", "[Rendering][RenderObject]")
+  TEST_CASE("RenderObject: geometry mapping", "[Rendering][RenderObject]")
   {
     ResolverFixture fixture {layout::tests::AhemDocument(
       u8R"(

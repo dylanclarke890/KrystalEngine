@@ -1,16 +1,16 @@
 ﻿#include "Krystal.Web/Svg/Elements/SVGStyleElement.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
 #include "Krystal.Web.Tests/Loader/TestLoader.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSRuleList.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/CSSOM/MediaList.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetList.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 
 namespace krys::web::svg::tests
 {
@@ -47,7 +47,7 @@ namespace krys::web::svg::tests
     CHECK(missing->Errors == 1);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGStyleElement: the style sheet", "[SVG][SVGStyleElement]")
+  TEST_CASE("SVGStyleElement: the style sheet", "[SVG][SVGStyleElement]")
   {
     auto document = ResolverFixture::Parse(u8"<!DOCTYPE html><body><svg id=s></svg>");
     auto &svg = *document->GetElementById(u8"s");
@@ -112,7 +112,7 @@ namespace krys::web::svg::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "SVGStyleElement: its rules apply", "[SVG][SVGStyleElement]")
+  TEST_CASE("SVGStyleElement: its rules apply", "[SVG][SVGStyleElement]")
   {
     ResolverFixture fixture {u8"<!DOCTYPE html><body><p id=p></p><svg id=s></svg></body>"};
     auto style = CreateRef<SVGStyleElement>(*fixture.Document);

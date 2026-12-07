@@ -85,11 +85,12 @@ namespace krys::web
     krys_debug_assert(rootBlock.IsSelectionRoot());
     // LogicalSelectionOffsetCaches should not be used on an orphaned tree.
     _containingBlockForFixedPosition.SetBlock(
-      RenderObject::ContainingBlockForPositionType(PositionType::Fixed, rootBlock), nullptr);
+      RenderObject::ContainingBlockForPositionType(css::computed::PositionType::Fixed, rootBlock), nullptr);
     _containingBlockForAbsolutePosition.SetBlock(
-      RenderObject::ContainingBlockForPositionType(PositionType::Absolute, rootBlock), nullptr);
+      RenderObject::ContainingBlockForPositionType(css::computed::PositionType::Absolute, rootBlock),
+      nullptr);
     _containingBlockForInflowPosition.SetBlock(
-      RenderObject::ContainingBlockForPositionType(PositionType::Static, rootBlock), nullptr);
+      RenderObject::ContainingBlockForPositionType(css::computed::PositionType::Static, rootBlock), nullptr);
   }
 
   LogicalSelectionOffsetCaches::LogicalSelectionOffsetCaches(
@@ -117,12 +118,12 @@ namespace krys::web
     -> const ContainingBlockInfo &
   {
     auto position = block.Style().Position();
-    if (position == PositionType::Fixed)
+    if (position == css::computed::PositionType::Fixed)
     {
       krys_debug_assert(block.ContainingBlock() == _containingBlockForFixedPosition.Block());
       return _containingBlockForFixedPosition;
     }
-    if (position == PositionType::Absolute)
+    if (position == css::computed::PositionType::Absolute)
     {
       krys_debug_assert(block.ContainingBlock() == _containingBlockForAbsolutePosition.Block());
       return _containingBlockForAbsolutePosition;

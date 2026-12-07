@@ -29,6 +29,11 @@
 #include "Krystal.Web/Css/TypedOM/Numeric/CSSMathOperator.hpp"
 #include "Krystal.Web/Css/TypedOM/Numeric/CSSNumericArray.hpp"
 
+namespace krys::web::css::specified::calc
+{
+  class Value;
+}
+
 namespace krys::web
 {
   /// @brief A math expression of numeric values.
@@ -45,7 +50,8 @@ namespace krys::web
     template <typename T>
     KRYS_NODISCARD bool EqualsImpl(const CSSNumericValue &other) const noexcept;
 
-    KRYS_NODISCARD RefPtr<css::Value> ToCSSValue() const noexcept final;
+    /// @brief The expression as a `calc()`, or null if its type isn't one a property can take.
+    KRYS_NODISCARD RefPtr<css::specified::calc::Value> ToCalcValue() const noexcept;
   };
 
   template <typename T>

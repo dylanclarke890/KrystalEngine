@@ -29,10 +29,10 @@
 #include "Krystal.Web/Animation/Timelines/ScrollTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Easing.hpp"
+#include "Krystal.Web/Css/Easing/Computed/EasingFunction.hpp"
+#include "Krystal.Web/Css/Easing/EasingParsing.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSNumericFactory.hpp"
-#include "Krystal.Web/Style/Values/Easing/EasingFunction.hpp"
 #include <cmath>
 
 namespace krys::web
@@ -510,7 +510,7 @@ namespace krys::web
   }
 
   void AnimationEffect::AnimationProgressBasedTimelineSourceDidChangeMetrics(
-    const style::SingleAnimationRange &animationAttachmentRange) noexcept
+    const css::computed::SingleAnimationRange &animationAttachmentRange) noexcept
   {
     if (!animationAttachmentRange.IsDefault())
     {

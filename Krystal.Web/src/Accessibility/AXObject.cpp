@@ -715,7 +715,7 @@ namespace krys::web
       {
         return AXObjectInclusion::IgnoreObject;
       }
-      if (style->UsedVisibility() != Visibility::Visible)
+      if (style->UsedVisibility() != css::computed::Visibility::Visible)
       {
         return AXObjectInclusion::IgnoreObject;
       }
@@ -731,7 +731,8 @@ namespace krys::web
     {
       // Not isRenderHidden(), which also checks visibility: a visibility: visible descendant of a
       // visibility: hidden ancestor is visible, and the object's own visibility is checked above.
-      if (const auto *style = ancestor->Style(); style && style->EffectiveDisplay() == DisplayType::None)
+      if (const auto *style = ancestor->Style();
+          style && style->EffectiveDisplay() == css::computed::Display::None)
       {
         return AXObjectInclusion::IgnoreObject;
       }

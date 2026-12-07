@@ -26,6 +26,9 @@
 
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
+#include "Krystal.Web/Css/Grid/Computed/GridPosition.hpp"
+#include "Krystal.Web/Css/Grid/GridPositionsResolver.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Layout/Integration/Grid/LayoutIntegrationGridLayout.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
@@ -40,9 +43,6 @@
 #include "Krystal.Web/Rendering/RenderLayoutState.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridPosition.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridPositionsResolver.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 
 namespace krys::web
 {
@@ -1199,14 +1199,14 @@ namespace krys::web
 
       auto &maxSize = isRowAxis ? Style().LogicalMaxWidth() : Style().LogicalMaxHeight();
       auto availableMaxSize = maxSize.SwitchOn(
-        [&](const style::MaximumSize::Fixed &fixedMaxSize) -> Maybe<LayoutUnit>
+        [&](const css::computed::MaximumSize::Fixed &fixedMaxSize) -> Maybe<LayoutUnit>
         { return adjustForBoxSizing(LayoutUnit {fixedMaxSize.ResolveZoom(Style().UsedZoomForLength())}); },
-        [&](const style::MaximumSize::Percentage &percentageMaxSize) -> Maybe<LayoutUnit>
+        [&](const css::computed::MaximumSize::Percentage &percentageMaxSize) -> Maybe<LayoutUnit>
         {
           return adjustForBoxSizing(
             style::Evaluate<LayoutUnit>(percentageMaxSize, containingBlockAvailableSize()));
         },
-        [&](const style::MaximumSize::Calc &calcMaxSize) -> Maybe<LayoutUnit>
+        [&](const css::computed::MaximumSize::Calc &calcMaxSize) -> Maybe<LayoutUnit>
         {
           return adjustForBoxSizing(style::Evaluate<LayoutUnit>(calcMaxSize, containingBlockAvailableSize(),
                                                                 Style().UsedZoomForLength()));
@@ -1226,14 +1226,14 @@ namespace krys::web
       }
 
       auto availableMinSize = minSize.SwitchOn(
-        [&](const style::MinimumSize::Fixed &fixedMinSize) -> Maybe<LayoutUnit>
+        [&](const css::computed::MinimumSize::Fixed &fixedMinSize) -> Maybe<LayoutUnit>
         { return adjustForBoxSizing(LayoutUnit {fixedMinSize.ResolveZoom(Style().UsedZoomForLength())}); },
-        [&](const style::MinimumSize::Percentage &percentageMinSize) -> Maybe<LayoutUnit>
+        [&](const css::computed::MinimumSize::Percentage &percentageMinSize) -> Maybe<LayoutUnit>
         {
           return adjustForBoxSizing(
             style::Evaluate<LayoutUnit>(percentageMinSize, containingBlockAvailableSize()));
         },
-        [&](const style::MinimumSize::Calc &calcMinSize) -> Maybe<LayoutUnit>
+        [&](const css::computed::MinimumSize::Calc &calcMinSize) -> Maybe<LayoutUnit>
         {
           return adjustForBoxSizing(style::Evaluate<LayoutUnit>(calcMinSize, containingBlockAvailableSize(),
                                                                 Style().UsedZoomForLength()));
@@ -1274,7 +1274,7 @@ namespace krys::web
       bool hasDefiniteMinTrackSizingFunction =
         minTrackSizingFunction.IsLength() && !minTrackSizingFunction.IsContentSized();
 
-      auto evaluate = [&](const style::GridTrackBreadth &breadth)
+      auto evaluate = [&](const css::computed::GridTrackBreadth &breadth)
       {
         return style::EvaluateMinimum<LayoutUnit>(breadth.Length(), *availableSize, style::ZoomNeeded {});
       };
@@ -1394,7 +1394,7 @@ namespace krys::web
     }
 
     uint32 insertionPoint = Style().GridTemplateList(direction).AutoRepeatInsertionPoint;
-    auto maxTracks = static_cast<uint32>(style::GridPosition::Max());
+    auto maxTracks = static_cast<uint32>(css::computed::GridPosition::Max());
 
     if (!insertionPoint)
     {
@@ -1453,7 +1453,8 @@ namespace krys::web
     {
       return parentGrid->IsMasonry(direction);
     }
-    if (Style().Display() != DisplayType::GridLanes && Style().Display() != DisplayType::InlineGridLanes)
+    if (Style().Display() != css::computed::Display::GridLanes
+        && Style().Display() != css::computed::Display::InlineGridLanes)
     {
       return false;
     }
@@ -2516,24 +2517,24 @@ namespace krys::web
     }
   }
 
-  bool RenderGrid::IsChildEligibleForMarginTrim(style::MarginTrimSide marginTrimSide,
+  bool RenderGrid::IsChildEligibleForMarginTrim(css::computed::MarginTrimSide marginTrimSide,
                                                 const RenderBox &gridItem) const noexcept
   {
     krys_debug_assert(Style().MarginTrim().Contains(marginTrimSide));
 
-    auto isTrimmingBlockDirection = marginTrimSide == style::MarginTrimSide::BlockStart
-                                    || marginTrimSide == style::MarginTrimSide::BlockEnd;
+    auto isTrimmingBlockDirection = marginTrimSide == css::computed::MarginTrimSide::BlockStart
+                                    || marginTrimSide == css::computed::MarginTrimSide::BlockEnd;
     auto itemGridSpan =
       isTrimmingBlockDirection
         ? CurrentGrid().GridItemSpanIgnoringCollapsedTracks(gridItem, GridTrackSizingDirection::Rows)
         : CurrentGrid().GridItemSpanIgnoringCollapsedTracks(gridItem, GridTrackSizingDirection::Columns);
     switch (marginTrimSide)
     {
-      case style::MarginTrimSide::BlockStart:
-      case style::MarginTrimSide::InlineStart: return !itemGridSpan.StartLine();
-      case style::MarginTrimSide::BlockEnd:
+      case css::computed::MarginTrimSide::BlockStart:
+      case css::computed::MarginTrimSide::InlineStart: return !itemGridSpan.StartLine();
+      case css::computed::MarginTrimSide::BlockEnd:
         return itemGridSpan.EndLine() == CurrentGrid().NumTracks(GridTrackSizingDirection::Rows);
-      case style::MarginTrimSide::InlineEnd:
+      case css::computed::MarginTrimSide::InlineEnd:
         return itemGridSpan.EndLine() == CurrentGrid().NumTracks(GridTrackSizingDirection::Columns);
     }
     krys_debug_assert(false);

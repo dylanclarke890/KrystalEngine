@@ -25,11 +25,10 @@
 
 #include "Krystal.Web/Css/TypedOM/InlineStylePropertyMap.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleAttributeMutationScope.hpp"
-#include "Krystal.Web/Css/Properties/StyleProperties.hpp"
-#include "Krystal.Web/Css/Properties/StylePropertiesInlines.hpp"
-#include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
-#include "Krystal.Web/Css/Values/VariableReferenceValue.hpp"
+#include "Krystal.Web/Css/CSSOM/StyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/StylePropertiesInlines.hpp"
+#include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
+#include "Krystal.Web/Css/Variables/VariableReference.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/StyledElement.hpp"
 
@@ -52,10 +51,10 @@ namespace krys::web
     return _element ? &_element->NodeDocument() : nullptr;
   }
 
-  RefPtr<css::Value> InlineStylePropertyMap::PropertyValue(css::PropertyId property) const noexcept
+  Maybe<css::Property> InlineStylePropertyMap::GetProperty(css::PropertyId property) const noexcept
   {
     const auto *inlineStyle = _element ? _element->InlineStyle() : nullptr;
-    return inlineStyle ? inlineStyle->GetPropertyCSSValue(property) : nullptr;
+    return inlineStyle ? inlineStyle->GetProperty(property) : null;
   }
 
   CSSOMString InlineStylePropertyMap::ShorthandPropertySerialisation(css::PropertyId property) const noexcept
@@ -64,11 +63,12 @@ namespace krys::web
     return inlineStyle ? inlineStyle->GetPropertyValue(property) : CSSOMString();
   }
 
-  RefPtr<css::Value>
-    InlineStylePropertyMap::CustomPropertyValue(const CSSOMStringAtom &property) const noexcept
+  RefPtr<CSSStyleValue>
+    InlineStylePropertyMap::CustomPropertyValue(web::Document &document,
+                                                const CSSOMStringAtom &property) const noexcept
   {
     const auto *inlineStyle = _element ? _element->InlineStyle() : nullptr;
-    return inlineStyle ? inlineStyle->GetCustomPropertyCSSValue(property.View()) : nullptr;
+    return inlineStyle ? ReifyValue(document, inlineStyle->GetCustomProperty(property.View())) : nullptr;
   }
 
   size_t InlineStylePropertyMap::Size() const noexcept
@@ -86,11 +86,9 @@ namespace krys::web
       return entries;
     }
     auto &document = _element->NodeDocument();
-    for (auto property : *inlineStyle)
+    for (const auto &property : *inlineStyle)
     {
-      entries.push_back(Entry {
-        property.CssName(),
-        ReifyValueToList(document, ShareRefPtr(const_cast<css::Value *>(property.Value())), property.Id())});
+      entries.push_back(Entry {property.CssName(), ReifyValueToList(document, property)});
     }
     return entries;
   }
@@ -125,7 +123,7 @@ namespace krys::web
     return !didFailParsing;
   }
 
-  bool InlineStylePropertyMap::SetProperty(css::PropertyId property, Ref<css::Value> value) noexcept
+  bool InlineStylePropertyMap::SetProperty(const css::Property &property) noexcept
   {
     if (!_element)
     {
@@ -134,26 +132,27 @@ namespace krys::web
     StyleAttributeMutationScope mutationScope(_element.get());
     bool didFailParsing = false;
     // FIXME: Validating the value without serialising it and parsing the text.
-    std::ignore = _element->SetInlineStyleProperty(
-      property, value->CssText(css::DefaultSerialisationContext()), css::IsImportant::No, &didFailParsing);
+    std::ignore = _element->SetInlineStyleProperty(property.Id(), property.CssText(), css::IsImportant::No,
+                                                   &didFailParsing);
     if (!didFailParsing)
     {
-      std::ignore = _element->SetInlineStyleProperty(property, krys::move(value));
+      std::ignore = _element->SetInlineStyleProperty(property);
       mutationScope.EnqueueMutationRecord();
     }
     return !didFailParsing;
   }
 
   bool InlineStylePropertyMap::SetCustomProperty(const CSSOMStringAtom &property,
-                                                 Ref<css::VariableReferenceValue> value) noexcept
+                                                 Ref<css::VariableReference> value) noexcept
   {
     if (!_element)
     {
       return false;
     }
     StyleAttributeMutationScope mutationScope(_element.get());
-    if (_element->SetInlineStyleCustomProperty(
-          css::CustomPropertyValue::CreateUnresolved(property, krys::move(value))))
+    if (_element->SetInlineStyleProperty(
+          css::Property(css::PropertyId::Custom,
+                        css::specified::CustomProperty {.Name = property, .Value = krys::move(value)})))
     {
       mutationScope.EnqueueMutationRecord();
     }

@@ -65,7 +65,7 @@ namespace krys::web
   {
     krys_debug_assert(NeedsLayout());
 
-    if (Style().Display() != DisplayType::Block)
+    if (Style().Display() != css::computed::Display::Block)
     {
       RenderMathMLRow::LayoutBlock(relayoutChildren, pageLogicalHeight);
       return;

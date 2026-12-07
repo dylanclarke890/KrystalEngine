@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Css/TypedOM/Numeric/CSSMathClamp.hpp"
-#include "Krystal.Web/Css/Calc/Tree.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -113,7 +113,7 @@ namespace krys::web
            && _upper->Equals(*otherClamp->_upper);
   }
 
-  Maybe<css::calc::Child> CSSMathClamp::ToCalcTreeNode() const noexcept
+  Maybe<css::specified::calc::Child> CSSMathClamp::ToCalcTreeNode() const noexcept
   {
     auto lower = _lower->ToCalcTreeNode();
     if (!lower)
@@ -131,14 +131,14 @@ namespace krys::web
       return null;
     }
 
-    auto clamp =
-      css::calc::Clamp {.Min = krys::move(*lower), .Val = krys::move(*value), .Max = krys::move(*upper)};
-    auto type = css::calc::ToType(clamp);
+    auto clamp = css::specified::calc::Clamp {
+      .Min = krys::move(*lower), .Val = krys::move(*value), .Max = krys::move(*upper)};
+    auto type = css::specified::calc::ToType(clamp);
     if (!type)
     {
       return null;
     }
 
-    return css::calc::CreateChild(krys::move(clamp), *type);
+    return css::specified::calc::CreateChild(krys::move(clamp), *type);
   }
 }

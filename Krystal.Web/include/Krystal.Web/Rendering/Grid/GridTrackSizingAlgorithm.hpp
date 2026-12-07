@@ -35,14 +35,14 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Grid/Computed/GridTrackSize.hpp"
+#include "Krystal.Web/Css/Grid/GridTrackSizingDirection.hpp"
+#include "Krystal.Web/Css/Sizing/Computed/MinimumSize.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Rendering/Grid/Grid.hpp"
 #include "Krystal.Web/Rendering/Grid/GridBaselineAlignment.hpp"
 #include "Krystal.Web/Rendering/Grid/GridLayoutState.hpp"
 #include "Krystal.Web/Rendering/Style/GridSpan.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridTrackSize.hpp"
-#include "Krystal.Web/Style/Values/Grid/GridTrackSizingDirection.hpp"
-#include "Krystal.Web/Style/Values/Sizing/MinimumSize.hpp"
 #include <map>
 
 namespace krys::web
@@ -93,7 +93,7 @@ namespace krys::web
     LayoutUnit _tempSize {0};
     Maybe<LayoutUnit> _growthLimitCap;
     bool _infinitelyGrowable {false};
-    Maybe<style::GridTrackSize> _cachedTrackSize;
+    Maybe<css::computed::GridTrackSize> _cachedTrackSize;
 
   public:
     GridTrack() noexcept = default;
@@ -156,9 +156,9 @@ namespace krys::web
       return _growthLimitCap;
     }
 
-    KRYS_NODISCARD const style::GridTrackSize &CachedTrackSize() const noexcept;
+    KRYS_NODISCARD const css::computed::GridTrackSize &CachedTrackSize() const noexcept;
 
-    void SetCachedTrackSize(const style::GridTrackSize &cachedTrackSize) noexcept;
+    void SetCachedTrackSize(const css::computed::GridTrackSize &cachedTrackSize) noexcept;
 
   private:
     KRYS_NODISCARD bool IsGrowthLimitBiggerThanBaseSize() const noexcept
@@ -378,16 +378,17 @@ namespace krys::web
 
     KRYS_NODISCARD Maybe<LayoutUnit> AvailableSpace() const noexcept;
 
-    KRYS_NODISCARD style::GridTrackSize CalculateGridTrackSize(style::GridTrackSizingDirection direction,
-                                                               uint32 translatedIndex) const noexcept;
+    KRYS_NODISCARD css::computed::GridTrackSize
+      CalculateGridTrackSize(style::GridTrackSizingDirection direction,
+                             uint32 translatedIndex) const noexcept;
 
-    KRYS_NODISCARD const style::GridTrackSize &RawGridTrackSize(style::GridTrackSizingDirection direction,
-                                                                uint32 translatedIndex) const noexcept;
+    KRYS_NODISCARD const css::computed::GridTrackSize &
+      RawGridTrackSize(style::GridTrackSizingDirection direction, uint32 translatedIndex) const noexcept;
 
     // Helper methods for step 1. initializeTrackSizes().
-    KRYS_NODISCARD LayoutUnit InitialBaseSize(const style::GridTrackSize &trackSize) const noexcept;
+    KRYS_NODISCARD LayoutUnit InitialBaseSize(const css::computed::GridTrackSize &trackSize) const noexcept;
 
-    KRYS_NODISCARD LayoutUnit InitialGrowthLimit(const style::GridTrackSize &trackSize,
+    KRYS_NODISCARD LayoutUnit InitialGrowthLimit(const css::computed::GridTrackSize &trackSize,
                                                  LayoutUnit baseSize) const noexcept;
 
     // Helper methods for step 2. resolveIntrinsicTrackSizes().
@@ -603,7 +604,7 @@ namespace krys::web
     }
 
     KRYS_NODISCARD virtual LayoutUnit
-      MinLogicalSizeForGridItem(RenderBox &gridItem, const style::MinimumSize &gridItemMinSize,
+      MinLogicalSizeForGridItem(RenderBox &gridItem, const css::computed::MinimumSize &gridItemMinSize,
                                 Maybe<LayoutUnit> availableSize) const noexcept;
 
     virtual void LayoutGridItemForMinSizeComputation(RenderBox &gridItem,

@@ -224,12 +224,8 @@ bevel
 // CSS_PROP_ALIGNMENT_BASELINE
 //auto
 // baseline
-before-edge
-after-edge
 //middle
 central
-text-before-edge
-text-after-edge
 ideographic
 hanging
 mathematical
@@ -241,9 +237,6 @@ mathematical
 
 // CSS_PROP_DOMINANT_BASELINE
 //auto
-use-script
-no-change
-reset-size
 
 // CSS_PROP_TEXT_BOX_TRIM
 // none

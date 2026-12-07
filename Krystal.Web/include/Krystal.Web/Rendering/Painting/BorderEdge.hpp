@@ -46,17 +46,17 @@ namespace krys::web
     LayoutUnit _width;
     float _flooredToDevicePixelWidth {0};
     float _devicePixelRatio {1};
-    BorderStyle _style {BorderStyle::Hidden};
+    css::computed::BorderStyle _style {css::computed::BorderStyle::Hidden};
     bool _isTransparent {false};
     bool _isPresent {false};
 
   public:
     BorderEdge() noexcept = default;
 
-    BorderEdge(float edgeWidth, Colour edgeColor, BorderStyle edgeStyle, bool edgeIsTransparent,
-               bool edgeIsPresent, float devicePixelRatio) noexcept;
+    BorderEdge(float edgeWidth, Colour edgeColor, css::computed::BorderStyle edgeStyle,
+               bool edgeIsTransparent, bool edgeIsPresent, float devicePixelRatio) noexcept;
 
-    KRYS_NODISCARD BorderStyle Style() const noexcept
+    KRYS_NODISCARD css::computed::BorderStyle Style() const noexcept
     {
       return _style;
     }
@@ -83,7 +83,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool HasVisibleColorAndStyle() const noexcept
     {
-      return _style > BorderStyle::Hidden && !_isTransparent;
+      return _style > css::computed::BorderStyle::Hidden && !_isTransparent;
     }
 
     KRYS_NODISCARD bool ShouldRender() const noexcept
@@ -122,7 +122,7 @@ namespace krys::web
                                             LayoutSize inflation = {},
                                             bool setColorsToBlack = false) noexcept;
 
-  KRYS_NODISCARD BorderEdges GetBorderEdgesForOutline(const RenderStyle &, BorderStyle,
+  KRYS_NODISCARD BorderEdges GetBorderEdgesForOutline(const RenderStyle &, css::computed::BorderStyle,
                                                       float deviceScaleFactor) noexcept;
 
   KRYS_NODISCARD inline bool EdgesShareColor(const BorderEdge &firstEdge,

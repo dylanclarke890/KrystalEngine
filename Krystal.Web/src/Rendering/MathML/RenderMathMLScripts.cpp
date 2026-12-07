@@ -304,9 +304,9 @@ namespace krys::web
         return LayoutUnit(mathData->GetMathConstant(*primaryFont, name));
       };
       parameters.SubscriptShiftDown = constant(MathConstant::SubscriptShiftDown);
-      parameters.SuperscriptShiftUp =
-        constant(Style().MathShift() == MathShift::Compact ? MathConstant::SuperscriptShiftUpCramped
-                                                           : MathConstant::SuperscriptShiftUp);
+      parameters.SuperscriptShiftUp = constant(Style().MathShift() == css::computed::MathShift::Compact
+                                                 ? MathConstant::SuperscriptShiftUpCramped
+                                                 : MathConstant::SuperscriptShiftUp);
       parameters.SubscriptBaselineDropMin = constant(MathConstant::SubscriptBaselineDropMin);
       parameters.SuperScriptBaselineDropMax = constant(MathConstant::SuperscriptBaselineDropMax);
       parameters.SubSuperscriptGapMin = constant(MathConstant::SubSuperscriptGapMin);

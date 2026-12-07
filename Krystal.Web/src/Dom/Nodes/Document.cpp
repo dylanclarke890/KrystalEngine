@@ -13,22 +13,29 @@
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
 #include "Krystal.Web/Animation/Timelines/StyleOriginatedTimelinesController.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
-#include "Krystal.Web/Css/Calc/RandomCachingKeyMap.hpp"
-#include "Krystal.Web/Css/Containment/ContentVisibilityDocumentState.hpp"
-#include "Krystal.Web/Css/CSSOM/MediaQueryList.hpp"
+#include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
+#include "Krystal.Web/Css/ColorAdjust/ColorAdjustParsing.hpp"
+#include "Krystal.Web/Css/ColorAdjust/Computed/ColorScheme.hpp"
+#include "Krystal.Web/Css/ColorAdjust/Specified/ColorScheme.hpp"
+#include "Krystal.Web/Css/Contain/ContentVisibilityDocumentState.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetList.hpp"
-#include "Krystal.Web/Css/Font/CSSFontSelector.hpp"
-#include "Krystal.Web/Css/Font/DocumentFontLoader.hpp"
-#include "Krystal.Web/Css/Highlights/HighlightRegistry.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/ColorAdjust.hpp"
+#include "Krystal.Web/Css/CSSOMView/MediaQueryList.hpp"
+#include "Krystal.Web/Css/CSSOMView/MediaQueryMatcher.hpp"
+#include "Krystal.Web/Css/Fonts/CSSFontSelector.hpp"
+#include "Krystal.Web/Css/Fonts/DocumentFontLoader.hpp"
+#include "Krystal.Web/Css/HighlightApi/HighlightRegistry.hpp"
+#include "Krystal.Web/Css/Internals/Change.hpp"
+#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Internals/Relations.hpp"
+#include "Krystal.Web/Css/Internals/ResolvedStyle.hpp"
+#include "Krystal.Web/Css/Internals/ResolveForDocument.hpp"
+#include "Krystal.Web/Css/Internals/Resolver.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
+#include "Krystal.Web/Css/Internals/TreeResolver.hpp"
+#include "Krystal.Web/Css/Internals/Update.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Queries/MediaQueryMatcher.hpp"
-#include "Krystal.Web/Css/ResizeObserver/ResizeObserver.hpp"
-#include "Krystal.Web/Css/ResizeObserver/ResizeObserverEntry.hpp"
-#include "Krystal.Web/Css/Values/Color/KeywordColor.hpp"
-#include "Krystal.Web/Css/Values/ColorAdjust/ColorScheme.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKeyMap.hpp"
 #include "Krystal.Web/Dom/Collections/HTMLCollection.hpp"
 #include "Krystal.Web/Dom/Collections/LiveHTMLCollection.hpp"
 #include "Krystal.Web/Dom/Collections/LiveNodeList.hpp"
@@ -143,17 +150,9 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilder.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeUpdater.hpp"
+#include "Krystal.Web/ResizeObserver/ResizeObserver.hpp"
+#include "Krystal.Web/ResizeObserver/ResizeObserverEntry.hpp"
 #include "Krystal.Web/SelectionApi/Selection.hpp"
-#include "Krystal.Web/Style/Change.hpp"
-#include "Krystal.Web/Style/Invalidation/PseudoClassChangeInvalidation.hpp"
-#include "Krystal.Web/Style/Relations.hpp"
-#include "Krystal.Web/Style/ResolvedStyle.hpp"
-#include "Krystal.Web/Style/ResolveForDocument.hpp"
-#include "Krystal.Web/Style/Resolver.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
-#include "Krystal.Web/Style/TreeResolver.hpp"
-#include "Krystal.Web/Style/Update.hpp"
-#include "Krystal.Web/Style/Values/ColorAdjust/ColorScheme.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGScriptElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGSvgElement.hpp"
@@ -1634,7 +1633,7 @@ namespace krys::web
     {
       return _linkColor;
     }
-    return css::ColorFromKeyword(css::ValueId::WebkitLink, StyleColorOptions(&style));
+    return css::specified::ColorFromKeyword(css::ValueId::WebkitLink, StyleColorOptions(&style));
   }
 
   DOMString Document::VlinkColor() const noexcept
@@ -3580,7 +3579,7 @@ namespace krys::web
           {
             auto shouldLayoutSkippedContent =
               (layoutOptions.contains(layout::LayoutOptions::TreatContentVisibilityAutoAsVisible)
-               && descendant.Style().UsedContentVisibility() == ContentVisibility::Auto)
+               && descendant.Style().UsedContentVisibility() == css::computed::ContentVisibility::Auto)
               || (layoutOptions.contains(layout::LayoutOptions::TreatRevealedWhenFoundAsVisible)
                   && descendant.Style().AutoRevealsWhenFound());
 
@@ -5125,7 +5124,7 @@ namespace krys::web
     {
       return _activeLinkColor;
     }
-    return css::ColorFromKeyword(css::ValueId::WebkitActivelink, StyleColorOptions(&style));
+    return css::specified::ColorFromKeyword(css::ValueId::WebkitActivelink, StyleColorOptions(&style));
   }
 
   void Document::ResetLinkColor() noexcept
@@ -5249,7 +5248,7 @@ namespace krys::web
     // 2a. Let parsed be the result of parsing a list of component values given the value of element's
     //     content attribute.
     // 2b. If parsed is a valid CSS 'color-scheme' property value, then return parsed.
-    auto parseColorScheme = [&](const HTMLMetaElement &metaElement) -> Maybe<css::ColorScheme>
+    auto parseColorScheme = [&](const HTMLMetaElement &metaElement) -> Maybe<css::specified::ColorScheme>
     {
       auto nameValue = metaElement.GetAttribute(u8"name");
       auto content = metaElement.GetAttribute(u8"content");
@@ -5274,7 +5273,7 @@ namespace krys::web
       if (auto colorScheme = parseColorScheme(*metaElement))
       {
         StringBuilder builder;
-        css::Serialise(builder, css::DefaultSerialisationContext(), *colorScheme);
+        css::Serialise(builder, *colorScheme);
         colorSchemeString = krys::move(builder).ToString();
         break;
       }
@@ -5282,11 +5281,11 @@ namespace krys::web
     ProcessColorScheme(colorSchemeString);
   }
 
-  double Document::LookupCSSRandomBaseValue(const css::calc::RandomCachingKey &key) const noexcept
+  double Document::LookupCSSRandomBaseValue(const css::specified::calc::RandomCachingKey &key) const noexcept
   {
     if (!_randomCachingKeyMap)
     {
-      _randomCachingKeyMap = css::calc::RandomCachingKeyMap::Create();
+      _randomCachingKeyMap = css::specified::calc::RandomCachingKeyMap::Create();
     }
     return _randomCachingKeyMap->LookupCSSRandomBaseValue(key);
   }

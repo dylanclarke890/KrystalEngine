@@ -50,27 +50,16 @@ namespace krys::web
     web::SystemFonts SystemFonts;
   };
 
-  /// @brief The host's settings for a document: the features without a specification it turns on, the
-  /// embedder features and the values style resolution reads. Standard features are always on.
+  /// @brief The host's settings for a document: the embedder features and the values style resolution
+  /// reads. Standard features are always on.
   /// @note Documents share the default settings unless the host gives them their own, and documents a
   /// document creates share its settings. Changing the settings doesn't reparse style sheets that were
   /// already parsed.
   struct Settings : public RefCounted<Settings>
   {
-    // Experimental features: these have no specification yet, or are WebKit's own.
-
-    /// @brief `color-layers()`.
-    bool CSSColorLayersEnabled {false};
-    /// @brief `transform-style: separated`.
-    bool CSSTransformStyleSeparatedEnabled {false};
-    /// @brief The `::thumb` and `::track` pseudo-elements.
-    bool ThumbAndTrackPseudoElementsEnabled {false};
-    /// @brief The `spring()` easing function.
-    bool SpringTimingFunctionEnabled {false};
-
     // Embedder features.
 
-    /// @brief The system `appearance` values (`default-button` and friends).
+    /// @brief Colours from the system's theme.
     bool UseSystemAppearance {false};
     /// @brief Moving a caret through content that isn't editable, with the keys that move one.
     bool CaretBrowsingEnabled {false};

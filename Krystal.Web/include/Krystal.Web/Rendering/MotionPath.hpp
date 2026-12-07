@@ -64,10 +64,11 @@ namespace krys::web
     KRYS_NODISCARD static Maybe<MotionPathData>
       MotionPathDataForRenderer(const RenderElement &renderer) noexcept;
 
-    KRYS_NODISCARD static bool NeedsUpdateAfterContainingBlockLayout(const style::OffsetPath &) noexcept;
+    KRYS_NODISCARD static bool
+      NeedsUpdateAfterContainingBlockLayout(const css::computed::OffsetPath &) noexcept;
 
     static void ApplyMotionPathTransform(TransformationMatrix &, const TransformOperationData &,
-                                         PointF transformOrigin, TransformBox, const Path &,
+                                         PointF transformOrigin, css::computed::TransformBox, const Path &,
                                          Maybe<PointF> offsetAnchor, float offsetDistance, float offsetRotate,
                                          bool offsetRotateHasAuto) noexcept;
 

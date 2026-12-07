@@ -19,6 +19,7 @@
 
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResources.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
+#include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -30,7 +31,6 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceMasker.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGRoot.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
-#include "Krystal.Web/Style/Values/FilterEffects/Filter.hpp"
 #include "Krystal.Web/Svg/Elements/SVGFilterElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGGradientElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGMarkerElement.hpp"
@@ -200,7 +200,7 @@ namespace krys::web
     }
 
     KRYS_NODISCARD LegacyRenderSVGResourceContainer *
-      PaintingResourceFromSVGPaint(DocumentOrShadowRoot &treeScope, const style::SVGPaint &paint,
+      PaintingResourceFromSVGPaint(DocumentOrShadowRoot &treeScope, const css::computed::SVGPaint &paint,
                                    DOMStringAtom &id, bool &hasPendingResource) noexcept
     {
       auto paintUrl = paint.TryAnyUrl();
@@ -313,7 +313,7 @@ namespace krys::web
 
     if (IsMarkerTag(tagName) && style.HasMarkers())
     {
-      auto buildCachedMarkerResource = [&](const style::SVGMarkerResource &markerResource,
+      auto buildCachedMarkerResource = [&](const css::computed::SVGMarkerResource &markerResource,
                                            bool (SVGResources::*setMarker)(LegacyRenderSVGResourceMarker *))
       {
         auto markerId = SVGURIReference::FragmentIdentifierFromIRIString(markerResource, document);

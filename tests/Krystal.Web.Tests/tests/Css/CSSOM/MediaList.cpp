@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Css/CSSOM/MediaList.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/CSSOMTestUtils.hpp"
+#include "Krystal.Web/Css/Conditional/CSSMediaRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSImportRule.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSMediaRule.hpp"
 
 namespace krys::web::css::tests
 {

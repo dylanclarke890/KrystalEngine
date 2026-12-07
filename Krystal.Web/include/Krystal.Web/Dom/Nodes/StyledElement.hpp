@@ -1,8 +1,8 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/Properties/Types/IsImportant.hpp"
-#include "Krystal.Web/Css/Types/CSSOMString.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/CSSOM/IsImportant.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 
 namespace krys::web::css
@@ -10,7 +10,7 @@ namespace krys::web::css
   class ImmutableStyleProperties;
   class MutableStyleProperties;
   class StyleProperties;
-  class Value;
+  class Property;
   enum class PropertyId : uint16;
   enum class UnitType : uint8;
   enum class ValueId : uint16;
@@ -94,15 +94,9 @@ namespace krys::web
                                 css::IsImportant important = css::IsImportant::No,
                                 bool *didFailParsing = nullptr) noexcept;
 
-    /// @brief Sets @p property to the already parsed @p value.
+    /// @brief Adds the already parsed declaration @p property, which may be of a custom property.
     /// @return true.
-    bool SetInlineStyleProperty(css::PropertyId property, Ref<css::Value> &&value,
-                                css::IsImportant important = css::IsImportant::No) noexcept;
-
-    /// @brief Sets a custom property to @p customPropertyValue, a `CustomPropertyValue` naming it.
-    /// @return true.
-    bool SetInlineStyleCustomProperty(Ref<css::Value> &&customPropertyValue,
-                                      css::IsImportant important = css::IsImportant::No) noexcept;
+    bool SetInlineStyleProperty(const css::Property &property) noexcept;
 
     /// @return Whether the inline style had @p property.
     bool RemoveInlineStyleProperty(css::PropertyId property) noexcept;
@@ -172,11 +166,6 @@ namespace krys::web
     /// @brief Adds the hint @p property: @p value, parsed in the document's context, to @p style.
     void AddPropertyToPresentationalHintStyle(css::MutableStyleProperties &style, css::PropertyId property,
                                               CSSOMStringView value) noexcept;
-
-    /// @brief Adds the hint @p property: @p value to @p style.
-    static void AddPropertyToPresentationalHintStyle(css::MutableStyleProperties &style,
-                                                     css::PropertyId property,
-                                                     Ref<css::Value> &&value) noexcept;
 
     /// @brief Marks the presentational hints out of date, for a change that isn't an attribute change.
     void InvalidatePresentationalHintStyle() noexcept;

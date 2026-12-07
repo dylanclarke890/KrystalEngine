@@ -26,8 +26,8 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleBase+GettersInlines.hpp"
-#include "Krystal.Web/Style/Computed/ComputedStyle+SettersInlines.hpp"
 
 namespace krys::web
 {
@@ -139,9 +139,9 @@ namespace krys::web
     _computedStyle.SetAutoRevealsWhenFound();
   }
 
-  inline void RenderStyleBase::SetInsideDefaultButton(bool value) noexcept
+  inline void RenderStyleBase::SetLineBoxSizing(web::LineBoxSizing value) noexcept
   {
-    _computedStyle.SetInsideDefaultButton(value);
+    _computedStyle.SetLineBoxSizing(value);
   }
 
   inline void RenderStyleBase::SetInsideSubmitButton(bool value) noexcept
@@ -154,29 +154,30 @@ namespace krys::web
     _computedStyle.SetUsedPositionOptionIndex(index);
   }
 
-  inline void RenderStyleBase::SetEffectiveDisplay(DisplayType effectiveDisplay) noexcept
+  inline void RenderStyleBase::SetEffectiveDisplay(css::computed::Display effectiveDisplay) noexcept
   {
     _computedStyle.SetEffectiveDisplay(effectiveDisplay);
   }
 
   // MARK: - Cache used values
 
-  inline void RenderStyleBase::SetUsedAppearance(StyleAppearance appearance) noexcept
+  inline void RenderStyleBase::SetUsedAppearance(css::computed::Appearance appearance) noexcept
   {
     _computedStyle.SetUsedAppearance(appearance);
   }
 
-  inline void RenderStyleBase::SetUsedTouchAction(style::TouchAction touchAction) noexcept
+  inline void RenderStyleBase::SetUsedTouchAction(css::computed::TouchAction touchAction) noexcept
   {
     _computedStyle.SetUsedTouchAction(touchAction);
   }
 
-  inline void RenderStyleBase::SetUsedContentVisibility(ContentVisibility usedContentVisibility) noexcept
+  inline void
+    RenderStyleBase::SetUsedContentVisibility(css::computed::ContentVisibility usedContentVisibility) noexcept
   {
     _computedStyle.SetUsedContentVisibility(usedContentVisibility);
   }
 
-  inline void RenderStyleBase::SetUsedZIndex(style::ZIndex index) noexcept
+  inline void RenderStyleBase::SetUsedZIndex(css::computed::ZIndex index) noexcept
   {
     _computedStyle.SetUsedZIndex(index);
   }
@@ -209,12 +210,12 @@ namespace krys::web
 
   // MARK: - Fonts
 
-  inline void RenderStyleBase::SetLetterSpacingFromAnimation(style::LetterSpacing value) noexcept
+  inline void RenderStyleBase::SetLetterSpacingFromAnimation(css::computed::LetterSpacing value) noexcept
   {
     _computedStyle.SetLetterSpacingFromAnimation(krys::move(value));
   }
 
-  inline void RenderStyleBase::SetWordSpacingFromAnimation(style::WordSpacing value) noexcept
+  inline void RenderStyleBase::SetWordSpacingFromAnimation(css::computed::WordSpacing value) noexcept
   {
     _computedStyle.SetWordSpacingFromAnimation(krys::move(value));
   }
@@ -243,72 +244,72 @@ namespace krys::web
 
   // MARK: - Aggregates
 
-  inline style::Animations &RenderStyleBase::EnsureAnimations() noexcept
+  inline css::computed::Animations &RenderStyleBase::EnsureAnimations() noexcept
   {
     return _computedStyle.EnsureAnimations();
   }
 
-  inline style::Transitions &RenderStyleBase::EnsureTransitions() noexcept
+  inline css::computed::Transitions &RenderStyleBase::EnsureTransitions() noexcept
   {
     return _computedStyle.EnsureTransitions();
   }
 
-  inline style::BackgroundLayers &RenderStyleBase::EnsureBackgroundLayers() noexcept
+  inline css::computed::BackgroundLayers &RenderStyleBase::EnsureBackgroundLayers() noexcept
   {
     return _computedStyle.EnsureBackgroundLayers();
   }
 
-  inline style::MaskLayers &RenderStyleBase::EnsureMaskLayers() noexcept
+  inline css::computed::MaskLayers &RenderStyleBase::EnsureMaskLayers() noexcept
   {
     return _computedStyle.EnsureMaskLayers();
   }
 
-  inline void RenderStyleBase::SetBackgroundLayers(style::BackgroundLayers &&layers) noexcept
+  inline void RenderStyleBase::SetBackgroundLayers(css::computed::BackgroundLayers &&layers) noexcept
   {
     _computedStyle.SetBackgroundLayers(krys::move(layers));
   }
 
-  inline void RenderStyleBase::SetMaskLayers(style::MaskLayers &&layers) noexcept
+  inline void RenderStyleBase::SetMaskLayers(css::computed::MaskLayers &&layers) noexcept
   {
     _computedStyle.SetMaskLayers(krys::move(layers));
   }
 
-  inline void RenderStyleBase::SetMaskBorder(style::MaskBorder &&image) noexcept
+  inline void RenderStyleBase::SetMaskBorder(css::computed::MaskBorder &&image) noexcept
   {
     _computedStyle.SetMaskBorder(krys::move(image));
   }
 
-  inline void RenderStyleBase::SetBorderImage(style::BorderImage &&image) noexcept
+  inline void RenderStyleBase::SetBorderImage(css::computed::BorderImage &&image) noexcept
   {
     _computedStyle.SetBorderImage(krys::move(image));
   }
 
-  inline void RenderStyleBase::SetPerspectiveOrigin(style::PerspectiveOrigin &&origin) noexcept
+  inline void RenderStyleBase::SetPerspectiveOrigin(css::computed::PerspectiveOrigin &&origin) noexcept
   {
     _computedStyle.SetPerspectiveOrigin(krys::move(origin));
   }
 
-  inline void RenderStyleBase::SetTransformOrigin(style::TransformOrigin &&origin) noexcept
+  inline void RenderStyleBase::SetTransformOrigin(css::computed::TransformOrigin &&origin) noexcept
   {
     _computedStyle.SetTransformOrigin(krys::move(origin));
   }
 
-  inline void RenderStyleBase::SetInsetBox(style::InsetBox &&box) noexcept
+  inline void RenderStyleBase::SetInsetBox(css::computed::InsetBox &&box) noexcept
   {
     _computedStyle.SetInsetBox(krys::move(box));
   }
 
-  inline void RenderStyleBase::SetMarginBox(style::MarginBox &&box) noexcept
+  inline void RenderStyleBase::SetMarginBox(css::computed::MarginBox &&box) noexcept
   {
     _computedStyle.SetMarginBox(krys::move(box));
   }
 
-  inline void RenderStyleBase::SetPaddingBox(style::PaddingBox &&box) noexcept
+  inline void RenderStyleBase::SetPaddingBox(css::computed::PaddingBox &&box) noexcept
   {
     _computedStyle.SetPaddingBox(krys::move(box));
   }
 
-  inline void RenderStyleBase::SetBorderRadius(style::BorderRadiusValue &&size) noexcept
+  inline void RenderStyleBase::SetBorderRadius(css::computed::BorderRadiusValue &&size) noexcept
   {
     _computedStyle.SetBorderRadius(krys::move(size));
   }
@@ -339,7 +340,7 @@ namespace krys::web
 
   // FIXME: Add a type that encapsulates both caretColor() and hasAutoCaretColor().
 
-  inline void RenderStyleBase::SetCaretColor(style::Color &&color) noexcept
+  inline void RenderStyleBase::SetCaretColor(css::computed::Color &&color) noexcept
   {
     _computedStyle.SetCaretColor(krys::move(color));
   }

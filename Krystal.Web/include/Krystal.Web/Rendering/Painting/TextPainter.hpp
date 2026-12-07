@@ -26,8 +26,8 @@
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/RotationDirection.hpp"
+#include "Krystal.Web/Css/TextDecoration/Computed/TextShadow.hpp"
 #include "Krystal.Web/Rendering/Painting/TextPaintStyle.hpp"
-#include "Krystal.Web/Style/Values/TextDecoration/TextShadow.hpp"
 
 namespace krys::web
 {
@@ -57,14 +57,15 @@ namespace krys::web
     const RenderStyle &_renderStyle;
     TextPaintStyle _style;
     StringAtom _emphasisMark;
-    const style::TextShadows &_shadow;
+    const css::computed::TextShadows &_shadow;
     float _emphasisMarkOffset {0};
     const RenderCombineText *_combinedText;
 
   public:
     TextPainter(GraphicsContext &context, const FontCascade &font, const RenderStyle &renderStyle,
-                TextPaintStyle textPaintStyle, const style::TextShadows &shadow, StringAtom emphasisMark,
-                float emphasisMarkOffset, const RenderCombineText *combinedText = nullptr) noexcept;
+                TextPaintStyle textPaintStyle, const css::computed::TextShadows &shadow,
+                StringAtom emphasisMark, float emphasisMarkOffset,
+                const RenderCombineText *combinedText = nullptr) noexcept;
 
     /// @brief Paints @p textRun from byte offset @p start to @p end.
     /// @param boxRect The rect of the whole text box.
@@ -77,7 +78,7 @@ namespace krys::web
                                   const StringAtom &emphasisMark, float emphasisMarkOffset,
                                   const PointF &textOrigin, uint32 startOffset, uint32 endOffset) noexcept;
 
-    void PaintTextWithShadows(const style::TextShadows *shadows, const FontCascade &font,
+    void PaintTextWithShadows(const css::computed::TextShadows *shadows, const FontCascade &font,
                               const TextRun &textRun, const RectF &boxRect, const PointF &textOrigin,
                               uint32 startOffset, uint32 endOffset, const StringAtom &emphasisMark,
                               float emphasisMarkOffset, bool stroked) noexcept;
@@ -85,7 +86,7 @@ namespace krys::web
     void PaintTextAndEmphasisMarksIfNeeded(const TextRun &textRun, const RectF &boxRect,
                                            const PointF &textOrigin, uint32 startOffset, uint32 endOffset,
                                            const TextPaintStyle &paintStyle,
-                                           const style::TextShadows &shadow) noexcept;
+                                           const css::computed::TextShadows &shadow) noexcept;
   };
 
   /// @brief Sets a context up to draw one shadow of some text for as long as it lives: the shadow alone
@@ -98,15 +99,15 @@ namespace krys::web
   private:
     SizeF _extraOffset;
     GraphicsContext &_context;
-    const style::TextShadow *_shadow;
+    const css::computed::TextShadow *_shadow;
     bool _onlyDrawsShadow : 1;
     bool _avoidDrawingShadow : 1;
     bool _nothingToDraw : 1;
     bool _didSaveContext : 1 {false};
 
   public:
-    ShadowApplier(const RenderStyle &renderStyle, GraphicsContext &context, const style::TextShadow *shadow,
-                  const RectF &textRect, bool isLastShadowIteration,
+    ShadowApplier(const RenderStyle &renderStyle, GraphicsContext &context,
+                  const css::computed::TextShadow *shadow, const RectF &textRect, bool isLastShadowIteration,
                   bool lastShadowIterationShouldDrawText = true, bool opaque = false,
                   bool ignoreWritingMode = false) noexcept;
 

@@ -27,9 +27,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "ClipboardAlgorithms::FireClipboardEvent: the event and its target",
-                   "[ClipboardApi][clipboard-apis:fire-a-clipboard-event]")
+  TEST_CASE("ClipboardAlgorithms::FireClipboardEvent: the event and its target",
+            "[ClipboardApi][clipboard-apis:fire-a-clipboard-event]")
   {
     EditorFixture fixture(u8"<p id=p>The <span id=s>quick</span> fox</p><button id=b>button</button>"
                           u8"<div id=e contenteditable>abc</div>");
@@ -101,8 +100,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture, "ClipboardAlgorithms::FireClipboardEvent: the clipboard event data",
+  TEST_CASE(
+    "ClipboardAlgorithms::FireClipboardEvent: the clipboard event data",
     "[ClipboardApi][clipboard-apis:fire-a-clipboard-event][clipboard-apis:process-an-html-paste-event]")
   {
     EditorFixture fixture(u8"<div id=e contenteditable>abc</div><p id=p>The quick brown fox</p>");
@@ -246,8 +245,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ClipboardAlgorithms::WriteContentToClipboard: nothing to write",
-                   "[ClipboardApi][clipboard-apis:write-content-to-the-clipboard]")
+  TEST_CASE("ClipboardAlgorithms::WriteContentToClipboard: nothing to write",
+            "[ClipboardApi][clipboard-apis:write-content-to-the-clipboard]")
   {
     EditorFixture fixture(u8"<p id=p>The quick brown fox</p>");
     auto &document = *fixture.Document;
@@ -262,11 +261,9 @@ namespace krys::web::tests
     CHECK(fixture.Pasteboard.Text == u8"before");
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture,
-    "ClipboardAlgorithms::WriteContentToClipboard: a cancelled copy that clears the data clears "
-    "the clipboard",
-    "[ClipboardApi][clipboard-apis:write-content-to-the-clipboard]")
+  TEST_CASE("ClipboardAlgorithms::WriteContentToClipboard: a cancelled copy that clears the data clears "
+            "the clipboard",
+            "[ClipboardApi][clipboard-apis:write-content-to-the-clipboard]")
   {
     EditorFixture fixture(u8"<p id=p>The quick brown fox</p>");
     auto &document = *fixture.Document;
@@ -282,11 +279,9 @@ namespace krys::web::tests
     CHECK(fixture.Pasteboard.Text.empty());
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture,
-    "ClipboardAlgorithms::WriteContentToClipboard: a cancelled copy that clears a type removes "
-    "only that type",
-    "[ClipboardApi][clipboard-apis:write-content-to-the-clipboard]")
+  TEST_CASE("ClipboardAlgorithms::WriteContentToClipboard: a cancelled copy that clears a type removes "
+            "only that type",
+            "[ClipboardApi][clipboard-apis:write-content-to-the-clipboard]")
   {
     EditorFixture fixture(u8"<p id=p>The quick brown fox</p>");
     auto &document = *fixture.Document;
@@ -306,10 +301,9 @@ namespace krys::web::tests
     CHECK(fixture.Pasteboard.Text == u8"before");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "ClipboardAlgorithms::FireClipboardEvent: clear-was-called and types-to-clear follow the "
-                   "listeners' calls",
-                   "[ClipboardApi][clipboard-apis:fire-a-clipboard-event]")
+  TEST_CASE("ClipboardAlgorithms::FireClipboardEvent: clear-was-called and types-to-clear follow the "
+            "listeners' calls",
+            "[ClipboardApi][clipboard-apis:fire-a-clipboard-event]")
   {
     EditorFixture fixture(u8"<p id=p>The quick brown fox</p>");
     auto &document = *fixture.Document;
@@ -408,10 +402,9 @@ namespace krys::web::tests
     CHECK_FALSE(ClipboardAlgorithms::WellKnownMimeTypeFromOsSpecificFormat(Windows, u8"text/plain"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "ClipboardAlgorithms::WriteContentToClipboard: clearing a page's own type removes it from "
-                   "its custom data",
-                   "[ClipboardApi][clipboard-apis:write-content-to-the-clipboard]")
+  TEST_CASE("ClipboardAlgorithms::WriteContentToClipboard: clearing a page's own type removes it from "
+            "its custom data",
+            "[ClipboardApi][clipboard-apis:write-content-to-the-clipboard]")
   {
     EditorFixture fixture(u8"<p id=p>The quick brown fox</p><div id=e contenteditable>x</div>");
     auto &document = *fixture.Document;
@@ -451,11 +444,9 @@ namespace krys::web::tests
     CHECK(types == List<DOMString> {u8"text/plain", u8"application/x-two"});
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture,
-    "ClipboardAlgorithms::FireClipboardEvent: a paste listener can't read the clipboard once it "
-    "has changed",
-    "[ClipboardApi][clipboard-apis:fire-a-clipboard-event]")
+  TEST_CASE("ClipboardAlgorithms::FireClipboardEvent: a paste listener can't read the clipboard once it "
+            "has changed",
+            "[ClipboardApi][clipboard-apis:fire-a-clipboard-event]")
   {
     EditorFixture fixture(u8"<div id=e contenteditable>x</div>");
     auto &document = *fixture.Document;

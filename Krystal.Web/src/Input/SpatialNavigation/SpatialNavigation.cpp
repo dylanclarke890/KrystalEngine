@@ -565,14 +565,16 @@ namespace krys::web
       switch (direction)
       {
         case html::FocusDirection::Left:
-          return renderBox->Style().OverflowX() != Overflow::Hidden && renderBox->ScrollLeft() > 0;
+          return renderBox->Style().OverflowX() != css::computed::Overflow::Hidden
+                 && renderBox->ScrollLeft() > 0;
         case html::FocusDirection::Up:
-          return renderBox->Style().OverflowY() != Overflow::Hidden && renderBox->ScrollTop() > 0;
+          return renderBox->Style().OverflowY() != css::computed::Overflow::Hidden
+                 && renderBox->ScrollTop() > 0;
         case html::FocusDirection::Right:
-          return renderBox->Style().OverflowX() != Overflow::Hidden
+          return renderBox->Style().OverflowX() != css::computed::Overflow::Hidden
                  && renderBox->ScrollLeft() + renderBox->ClientWidth() < renderBox->ScrollWidth();
         case html::FocusDirection::Down:
-          return renderBox->Style().OverflowY() != Overflow::Hidden
+          return renderBox->Style().OverflowY() != css::computed::Overflow::Hidden
                  && renderBox->ScrollTop() + renderBox->ClientHeight() < renderBox->ScrollHeight();
         default: krys_debug_assert(false); return false;
       }
@@ -792,9 +794,9 @@ namespace krys::web
       if (!candidateRect.Intersects(parentRect))
       {
         if (((direction == html::FocusDirection::Left || direction == html::FocusDirection::Right)
-             && parentNode->Renderer()->Style().OverflowX() == Overflow::Hidden)
+             && parentNode->Renderer()->Style().OverflowX() == css::computed::Overflow::Hidden)
             || ((direction == html::FocusDirection::Up || direction == html::FocusDirection::Down)
-                && parentNode->Renderer()->Style().OverflowY() == Overflow::Hidden))
+                && parentNode->Renderer()->Style().OverflowY() == css::computed::Overflow::Hidden))
         {
           return false;
         }

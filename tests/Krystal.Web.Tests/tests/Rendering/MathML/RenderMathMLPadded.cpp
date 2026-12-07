@@ -29,8 +29,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderMathMLPadded: the attributes",
-                   "[Rendering][MathML][RenderMathMLPadded]")
+  TEST_CASE("RenderMathMLPadded: the attributes", "[Rendering][MathML][RenderMathMLPadded]")
   {
     SECTION("Without attributes it's the content's size")
     {

@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Layout/FormattingContexts/Inline/Invalidation/InlineInvalidation.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationLineLayout.hpp"
 
@@ -68,8 +68,7 @@ namespace krys::web::layout::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "InlineInvalidation: text changes lay out from the damaged line",
-                   "[Layout][InlineInvalidation]")
+  TEST_CASE("InlineInvalidation: text changes lay out from the damaged line", "[Layout][InlineInvalidation]")
   {
     // "aa bb" / "cc dd": text inserted in the second line starts layout at the line before it, at the start
     // of the first line's text item.
@@ -103,8 +102,7 @@ namespace krys::web::layout::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "InlineInvalidation: inserted and removed boxes",
-                   "[Layout][InlineInvalidation]")
+  TEST_CASE("InlineInvalidation: inserted and removed boxes", "[Layout][InlineInvalidation]")
   {
     SECTION("Appended boxes dirty the last line")
     {
@@ -145,8 +143,7 @@ namespace krys::web::layout::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "InlineInvalidation: changes that need a full layout",
-                   "[Layout][InlineInvalidation]")
+  TEST_CASE("InlineInvalidation: changes that need a full layout", "[Layout][InlineInvalidation]")
   {
     SECTION("A style change that affects layout keeps the line layout but lays out everything")
     {

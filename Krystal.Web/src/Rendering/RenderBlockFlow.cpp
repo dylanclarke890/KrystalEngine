@@ -113,7 +113,8 @@ namespace krys::web
     {
       return false;
     }
-    if (Style().Display() == DisplayType::RubyBlock || Style().Display() == DisplayType::RubyAnnotation)
+    if (Style().Display() == css::computed::Display::RubyBlock
+        || Style().Display() == css::computed::Display::RubyAnnotation)
     {
       return false;
     }
@@ -934,7 +935,8 @@ namespace krys::web
     // Repaint with our new bounds if they are different from our old bounds.
     bool didFullRepaint = repainter.RepaintAfterLayout();
     if (!didFullRepaint && repaintLogicalTop != repaintLogicalBottom
-        && (styleToUse.UsedVisibility() == Visibility::Visible || EnclosingLayer()->HasVisibleContent()))
+        && (styleToUse.UsedVisibility() == css::computed::Visibility::Visible
+            || EnclosingLayer()->HasVisibleContent()))
     {
       // FIXME: We could tighten up the left and right invalidation points if we let layoutInlineChildren fill
       // them in based off the particular lines it had to lay out. We wouldn't need the
@@ -1174,7 +1176,7 @@ namespace krys::web
     bool marginTrimBlockStartFromContainingBlock = layoutState->MarginTrimBlockStart();
     bool newMarginTrimBlockStartForSubtree = [&]
     {
-      if (Style().MarginTrim().Contains(style::MarginTrimSide::BlockStart))
+      if (Style().MarginTrim().Contains(css::computed::MarginTrimSide::BlockStart))
       {
         return true;
       }
@@ -1265,7 +1267,7 @@ namespace krys::web
       LayoutBlockChild(child, marginInfo, previousFloatLogicalBottom, maxFloatLogicalBottom);
     }
 
-    if (Style().MarginTrim().Contains(style::MarginTrimSide::BlockEnd))
+    if (Style().MarginTrim().Contains(css::computed::MarginTrimSide::BlockEnd))
     {
       TrimBlockEndChildrenMargins();
     }
@@ -1287,12 +1289,12 @@ namespace krys::web
       for (auto *descendant = child.FirstChildBox(); descendant;
            descendant = DynamicDowncast<RenderBox>(descendant->NextInPreOrder(&child)))
       {
-        SetTrimmedMarginForChild(*descendant, style::MarginTrimSide::BlockStart);
-        SetTrimmedMarginForChild(*descendant, style::MarginTrimSide::BlockEnd);
+        SetTrimmedMarginForChild(*descendant, css::computed::MarginTrimSide::BlockStart);
+        SetTrimmedMarginForChild(*descendant, css::computed::MarginTrimSide::BlockEnd);
       }
     };
 
-    krys_debug_assert(Style().MarginTrim().Contains(style::MarginTrimSide::BlockEnd));
+    krys_debug_assert(Style().MarginTrim().Contains(css::computed::MarginTrimSide::BlockEnd));
     // If we are trimming the block end margin, we need to make sure we trim the margin of the children
     // at the end of the block by walking back up the container. Any self collapsing children will also need
     // to have their position adjusted to below the last non self-collapsing child in its containing block
@@ -1306,10 +1308,10 @@ namespace krys::web
       }
 
       auto *childContainingBlock = child->ContainingBlock();
-      SetTrimmedMarginForChild(*child, style::MarginTrimSide::BlockEnd);
+      SetTrimmedMarginForChild(*child, css::computed::MarginTrimSide::BlockEnd);
       if (child->IsSelfCollapsingBlock())
       {
-        SetTrimmedMarginForChild(*child, style::MarginTrimSide::BlockStart);
+        SetTrimmedMarginForChild(*child, css::computed::MarginTrimSide::BlockStart);
         childContainingBlock->SetLogicalTopForChild(*child, childContainingBlock->LogicalHeight());
 
         // If this self-collapsing child has any other children, which must also be
@@ -1323,7 +1325,7 @@ namespace krys::web
       }
       else if (auto *nestedBlock = DynamicDowncast<RenderBlockFlow>(child);
                nestedBlock && nestedBlock->IsBlockContainer() && !nestedBlock->ChildrenInline()
-               && !nestedBlock->Style().MarginTrim().Contains(style::MarginTrimSide::BlockEnd))
+               && !nestedBlock->Style().MarginTrim().Contains(css::computed::MarginTrimSide::BlockEnd))
       {
         // The margins *inside* this nested block are protected so we should not introspect and try to trim
         // any of them.
@@ -1404,14 +1406,14 @@ namespace krys::web
 
     switch (child.Style().BlockStepInsert())
     {
-      case BlockStepInsert::MarginBox:
+      case css::computed::BlockStepInsert::MarginBox:
         block_step_sizing::DistributeExtraSpaceToChildMargins(child, extraSpace, Style().GetWritingMode());
         break;
-      case BlockStepInsert::ContentBox:
+      case css::computed::BlockStepInsert::ContentBox:
         block_step_sizing::DistributeExtraSpaceToChildContentArea(child, extraSpace,
                                                                   Style().GetWritingMode());
         break;
-      case BlockStepInsert::PaddingBox:
+      case css::computed::BlockStepInsert::PaddingBox:
         block_step_sizing::DistributeExtraSpaceToChildPadding(child, extraSpace, Style().GetWritingMode());
         break;
     }
@@ -1665,7 +1667,7 @@ namespace krys::web
 
   LayoutUnit RenderBlockFlow::StaticInlinePositionForOriginalDisplayInline(LayoutUnit logicalTop) noexcept
   {
-    style::TextAlign textAlign = Style().TextAlign();
+    css::computed::TextAlign textAlign = Style().TextAlign();
 
     float logicalLeft = LogicalLeftOffsetForLine(logicalTop).ToFloat();
     float logicalRight = LogicalRightOffsetForLine(logicalTop).ToFloat();
@@ -1674,20 +1676,20 @@ namespace krys::web
     bool isRightAligned = false;
     switch (textAlign)
     {
-      case style::TextAlign::Left:
-      case style::TextAlign::WebKitLeft:   break;
-      case style::TextAlign::Right:
-      case style::TextAlign::WebKitRight:  isRightAligned = true; break;
-      case style::TextAlign::Center:
-      case style::TextAlign::WebKitCenter: logicalLeft += (logicalRight - logicalLeft) / 2; break;
-      case style::TextAlign::Justify:
-      case style::TextAlign::Start:
+      case css::computed::TextAlign::Left:
+      case css::computed::TextAlign::WebKitLeft:   break;
+      case css::computed::TextAlign::Right:
+      case css::computed::TextAlign::WebKitRight:  isRightAligned = true; break;
+      case css::computed::TextAlign::Center:
+      case css::computed::TextAlign::WebKitCenter: logicalLeft += (logicalRight - logicalLeft) / 2; break;
+      case css::computed::TextAlign::Justify:
+      case css::computed::TextAlign::Start:
         if (writingMode.IsBidiRTL())
         {
           isRightAligned = true;
         }
         break;
-      case style::TextAlign::End:
+      case css::computed::TextAlign::End:
         if (writingMode.IsBidiLTR())
         {
           isRightAligned = true;
@@ -1743,7 +1745,7 @@ namespace krys::web
     // being centred then the margin calculated to do that has factored in any offset required to avoid
     // floats, so use it if necessary.
 
-    if (Style().TextAlign() == style::TextAlign::WebKitCenter
+    if (Style().TextAlign() == css::computed::TextAlign::WebKitCenter
         || child.Style().MarginStart(writingMode).IsAuto())
     {
       newPosition = std::max(newPosition, positionToAvoidFloats + childMarginStart);
@@ -1942,7 +1944,7 @@ namespace krys::web
       {
         childBlockFlow->SetMaxMarginBeforeValues(0_lu, 0_lu);
       }
-      SetTrimmedMarginForChild(*child, style::MarginTrimSide::BlockStart);
+      SetTrimmedMarginForChild(*child, css::computed::MarginTrimSide::BlockStart);
 
       // The margin after for a self collapsing child should also be trimmed so it does not
       // influence the margins of the first non collapsing child
@@ -1952,7 +1954,7 @@ namespace krys::web
         {
           childBlockFlow->SetMaxMarginAfterValues(0_lu, 0_lu);
         }
-        SetTrimmedMarginForChild(*child, style::MarginTrimSide::BlockEnd);
+        SetTrimmedMarginForChild(*child, css::computed::MarginTrimSide::BlockEnd);
       }
     };
     if (View().FrameView().LayoutContext().LayoutState()->MarginTrimBlockStart())
@@ -2089,7 +2091,7 @@ namespace krys::web
     return logicalTop;
   }
 
-  bool RenderBlockFlow::IsChildEligibleForMarginTrim(style::MarginTrimSide marginTrimSide,
+  bool RenderBlockFlow::IsChildEligibleForMarginTrim(css::computed::MarginTrimSide marginTrimSide,
                                                      const RenderBox &child) const noexcept
   {
     krys_debug_assert(Style().MarginTrim().Contains(marginTrimSide));
@@ -2102,14 +2104,14 @@ namespace krys::web
     // For block containers specifically, margin-trim discards:
     switch (marginTrimSide)
     {
-      case style::MarginTrimSide::BlockStart:
+      case css::computed::MarginTrimSide::BlockStart:
         // The block-start margin of a block-level first child, when trimming at the block-start edge.
         return FirstInFlowChildBox() == &child;
-      case style::MarginTrimSide::BlockEnd:
+      case css::computed::MarginTrimSide::BlockEnd:
         // The block-end margin of a block-level last child, when trimming at the block-end edge.
         return LastInFlowChildBox() == &child;
-      case style::MarginTrimSide::InlineStart:
-      case style::MarginTrimSide::InlineEnd:
+      case css::computed::MarginTrimSide::InlineStart:
+      case css::computed::MarginTrimSide::InlineEnd:
         // It has no effect on the inline-axis margins of block-level descendants, nor on any margins of
         // inline-level descendants.
         return false;
@@ -2328,7 +2330,7 @@ namespace krys::web
     {
       // Update our max pos/neg bottom margins, since we collapsed our bottom margins
       // with our children.
-      auto shouldTrimBlockEndMargin = Style().MarginTrim().Contains(style::MarginTrimSide::BlockEnd);
+      auto shouldTrimBlockEndMargin = Style().MarginTrim().Contains(css::computed::MarginTrimSide::BlockEnd);
       auto propagatedPositiveMargin = shouldTrimBlockEndMargin ? 0_lu : marginInfo.PositiveMargin();
       auto propagatedNegativeMargin = shouldTrimBlockEndMargin ? 0_lu : marginInfo.NegativeMargin();
       SetMaxMarginAfterValues(std::max(MaxPositiveMarginAfter(), propagatedPositiveMargin),
@@ -2480,7 +2482,7 @@ namespace krys::web
          child && (child->IsRenderFragmentedFlow() || child->IsRenderMultiColumnSet());
          child = child->NextSiblingBox())
     {
-      child->SetStyle(RenderStyle::CreateAnonymousStyleWithDisplay(Style(), DisplayType::Block));
+      child->SetStyle(RenderStyle::CreateAnonymousStyleWithDisplay(Style(), css::computed::Display::Block));
       if (columnsNeedLayout)
       {
         child->SetNeedsLayoutAndPreferredWidthsUpdate();
@@ -3183,8 +3185,8 @@ namespace krys::web
 
     // Floats that will remain the child's responsibility to paint should factor into its
     // overflow.
-    auto blockHasOverflowClip =
-      EffectiveOverflowX() == Overflow::Clip || EffectiveOverflowY() == Overflow::Clip;
+    auto blockHasOverflowClip = EffectiveOverflowX() == css::computed::Overflow::Clip
+                                || EffectiveOverflowY() == css::computed::Overflow::Clip;
     for (const auto &floatingObject : child._floatingObjects->Set())
     {
       if (!floatingObject->Renderer())
@@ -3874,7 +3876,7 @@ namespace krys::web
     KRYS_NODISCARD bool
       HasSimpleStaticPositionForInlineLevelOutOfFlowChildrenByStyle(const RenderStyle &rootStyle) noexcept
     {
-      if (rootStyle.TextAlign() != style::TextAlign::Start)
+      if (rootStyle.TextAlign() != css::computed::TextAlign::Start)
       {
         return false;
       }
@@ -4323,7 +4325,7 @@ namespace krys::web
       {
         return LayoutUnit(fixed->ResolveZoom(zoomFactor));
       }
-      if constexpr (std::same_as<TSize, style::MarginEdge>)
+      if constexpr (std::same_as<TSize, css::computed::MarginEdge>)
       {
         if (marginOrPadding.IsAuto())
         {
@@ -4392,7 +4394,7 @@ namespace krys::web
           return true;
         }
         auto &renderBox = Downcast<RenderBoxModelObject>(renderer);
-        return !renderBox.IsInFlow() || renderBox.Style().Display() == DisplayType::RubyAnnotation;
+        return !renderBox.IsInFlow() || renderBox.Style().Display() == css::computed::Display::RubyAnnotation;
       };
 
       auto walker = InlineWalker(blockContainer, const_cast<RenderObject *>(rubyBase.FirstInFlowChild()));
@@ -4530,9 +4532,9 @@ namespace krys::web
     bool isPrevChildInlineFlow = false;
     bool shouldBreakLineAfterText = false;
     bool canHangPunctuationAtStart =
-      styleToUse.HangingPunctuation().Contains(style::HangingPunctuationValue::First);
+      styleToUse.HangingPunctuation().Contains(css::computed::HangingPunctuationValue::First);
     bool canHangPunctuationAtEnd =
-      styleToUse.HangingPunctuation().Contains(style::HangingPunctuationValue::Last);
+      styleToUse.HangingPunctuation().Contains(css::computed::HangingPunctuationValue::Last);
     RenderText *lastText = nullptr;
 
     struct RubyBaseContent
@@ -4555,7 +4557,7 @@ namespace krys::web
         if (auto *renderBlock = DynamicDowncast<RenderBlock>(*child))
         {
           auto &style = renderBlock->Style();
-          return style.Display() == DisplayType::RubyAnnotation
+          return style.Display() == css::computed::Display::RubyAnnotation
                  && (!style.IsInterCharacterRubyPosition()
                      || styleToUse.GetWritingMode().IsVerticalTypographic());
         }
@@ -4706,7 +4708,7 @@ namespace krys::web
           childMin += bpm;
           childMax += bpm;
 
-          if (childStyle.Display() == DisplayType::RubyBase && !childIterator.IsEndOfInline())
+          if (childStyle.Display() == css::computed::Display::RubyBase && !childIterator.IsEndOfInline())
           {
             rubyBaseContentStack.push_back({inlineMin, inlineMax, false});
           }
@@ -4714,7 +4716,7 @@ namespace krys::web
           inlineMin += childMin;
           inlineMax += childMax;
 
-          if (childStyle.Display() == DisplayType::RubyBase && childIterator.IsEndOfInline())
+          if (childStyle.Display() == css::computed::Display::RubyBase && childIterator.IsEndOfInline())
           {
             if (!rubyBaseContentStack.empty())
             {
@@ -5574,7 +5576,8 @@ namespace krys::web
     auto *fragmentedFlow = EnclosingFragmentedFlow();
     bool checkColumnBreaks = fragmentedFlow && fragmentedFlow->ShouldCheckColumnBreaks()
                              && (!ShouldApplyLayoutContainment() || child.PreviousSibling());
-    bool checkBeforeAlways = checkColumnBreaks && child.Style().BreakBefore() == BreakBetween::Column;
+    bool checkBeforeAlways =
+      checkColumnBreaks && child.Style().BreakBefore() == css::computed::BreakBetween::Column;
     if (checkBeforeAlways && InNormalFlow(child)
         && HasNextPage(logicalOffset, PageBoundaryRule::IncludePageBoundary))
     {
@@ -5594,7 +5597,8 @@ namespace krys::web
   {
     auto *fragmentedFlow = EnclosingFragmentedFlow();
     bool checkColumnBreaks = fragmentedFlow && fragmentedFlow->ShouldCheckColumnBreaks();
-    bool checkAfterAlways = checkColumnBreaks && child.Style().BreakAfter() == BreakBetween::Column;
+    bool checkAfterAlways =
+      checkColumnBreaks && child.Style().BreakAfter() == css::computed::BreakBetween::Column;
     if (checkAfterAlways && InNormalFlow(child)
         && HasNextPage(logicalOffset, PageBoundaryRule::IncludePageBoundary))
     {
@@ -6308,7 +6312,8 @@ namespace krys::web
             LayoutRect gapRect = rootBlock.LogicalRectToPhysicalRect(rootBlockPhysicalPosition, logicalRect);
             if (isPreviousBoxSelected && gapRect.Width() > 0 && gapRect.Height() > 0)
             {
-              if (paintInfo && box->Renderer().Parent()->Style().UsedVisibility() == Visibility::Visible)
+              if (paintInfo
+                  && box->Renderer().Parent()->Style().UsedVisibility() == css::computed::Visibility::Visible)
               {
                 paintInfo->Context().FillRect(RectF(gapRect),
                                               box->Renderer().Parent()->SelectionBackgroundColor());

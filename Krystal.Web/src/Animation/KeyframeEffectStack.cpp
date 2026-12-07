@@ -28,12 +28,12 @@
 #include "Krystal.Web/Animation/Timelines/AnimationTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/Rotate.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/Scale.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/Translate.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/Interpolation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
-#include "Krystal.Web/Style/Interpolation/Interpolation.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Rotate.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Scale.hpp"
-#include "Krystal.Web/Style/Values/Transforms/Translate.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -139,7 +139,7 @@ namespace krys::web
     return _effects;
   }
 
-  void KeyframeEffectStack::SetCSSAnimationList(Maybe<style::Animations> &&cssAnimationList) noexcept
+  void KeyframeEffectStack::SetCSSAnimationList(Maybe<css::computed::Animations> &&cssAnimationList) noexcept
   {
     _cssAnimationList = krys::move(cssAnimationList);
     // Since the list of animation names has changed, the sorting order of the animation effects may have

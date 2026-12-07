@@ -73,10 +73,9 @@ namespace krys::web::html::tests
     };
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "HTMLButtonElement: type is the button's state, submit when Auto",
-                   "[HTML][HTMLButtonElement][html:dom-button-type][html:attr-button-type-auto-state]"
-                   "[html:concept-submit-button]")
+  TEST_CASE("HTMLButtonElement: type is the button's state, submit when Auto",
+            "[HTML][HTMLButtonElement][html:dom-button-type][html:attr-button-type-auto-state]"
+            "[html:concept-submit-button]")
   {
     NavigationFixture fixture(u8"<button id=b>B</button>");
     auto &button = fixture.Get<HTMLButtonElement>(u8"b");
@@ -155,9 +154,9 @@ namespace krys::web::html::tests
     CHECK(commands == 0);
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLButtonElement: command attributes",
-                   "[HTML][HTMLButtonElement][html:attr-button-command][html:dom-button-command]"
-                   "[html:attr-button-command-unknown-state][html:attr-button-command-custom]")
+  TEST_CASE("HTMLButtonElement: command attributes",
+            "[HTML][HTMLButtonElement][html:attr-button-command][html:dom-button-command]"
+            "[html:attr-button-command-unknown-state][html:attr-button-command-custom]")
   {
     NavigationFixture fixture(u8"<button id=b>B</button><div id=p popover></div>"
                               u8"<form><button id=f commandfor=p>F</button><button id=fs type=submit "
@@ -213,8 +212,8 @@ namespace krys::web::html::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLButtonElement: popover commands",
-                   "[HTML][HTMLButtonElement][html:determine-if-command-is-valid][html:the-button-element]")
+  TEST_CASE("HTMLButtonElement: popover commands",
+            "[HTML][HTMLButtonElement][html:determine-if-command-is-valid][html:the-button-element]")
   {
     NavigationFixture fixture(
       u8"<style>body { margin: 0 } button { display: block; width: 50px; height: 20px; margin: 0 }</style>"
@@ -288,9 +287,9 @@ namespace krys::web::html::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLButtonElement: dialog commands",
-                   "[HTML][HTMLButtonElement][html:determine-if-command-is-valid][html:the-button-element]"
-                   "[html:is-valid-command-steps][html:command-steps]")
+  TEST_CASE("HTMLButtonElement: dialog commands",
+            "[HTML][HTMLButtonElement][html:determine-if-command-is-valid][html:the-button-element]"
+            "[html:is-valid-command-steps][html:command-steps]")
   {
     NavigationFixture fixture(
       u8"<button id=open commandfor=d command=show-modal>O</button>"
@@ -366,10 +365,8 @@ namespace krys::web::html::tests
     }
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture,
-    "HTMLButtonElement: commandfor naming a shadow host commands its reference target",
-    "[HTML][HTMLButtonElement][html:attr-button-commandfor][html:resolve-the-reference-target]")
+  TEST_CASE("HTMLButtonElement: commandfor naming a shadow host commands its reference target",
+            "[HTML][HTMLButtonElement][html:attr-button-commandfor][html:resolve-the-reference-target]")
   {
     NavigationFixture fixture(
       u8"<button id=t commandfor=h command=toggle-popover>T</button><x-host id=h></x-host>");
@@ -390,9 +387,8 @@ namespace krys::web::html::tests
     CHECK(popover.IsPopoverShowing());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "HTMLButtonElement: the command event is composed, from the button",
-                   "[HTML][HTMLButtonElement][html:attr-button-commandfor][dom:fire-an-event-relatedtarget]")
+  TEST_CASE("HTMLButtonElement: the command event is composed, from the button",
+            "[HTML][HTMLButtonElement][html:attr-button-commandfor][dom:fire-an-event-relatedtarget]")
   {
     NavigationFixture fixture(u8"<button id=t commandfor=h command=--go>T</button><x-host id=h></x-host>");
     auto &host = fixture.ById(u8"h");

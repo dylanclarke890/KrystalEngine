@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web/Dom/Events/EventListener.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
@@ -60,9 +60,9 @@ namespace krys::web::html::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FocusAlgorithms: tabindex and focusable areas",
-                   "[HTML][Focus][html:attr-tabindex][html:tabindex-value][html:dom-tabindex]"
-                   "[html:focusable-area][html:focusable]")
+  TEST_CASE("FocusAlgorithms: tabindex and focusable areas",
+            "[HTML][Focus][html:attr-tabindex][html:tabindex-value][html:dom-tabindex]"
+            "[html:focusable-area][html:focusable]")
   {
     ResolverFixture fixture {
       u8R"(<!DOCTYPE html><style>.none { display: none } .hidden { visibility: hidden }</style>
@@ -131,9 +131,8 @@ namespace krys::web::html::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "FocusAlgorithms: a modal dialog makes the rest inert, escaping its ancestors'",
-                   "[HTML][Focus][html:inert][html:blocked-by-a-modal-dialog]")
+  TEST_CASE("FocusAlgorithms: a modal dialog makes the rest inert, escaping its ancestors'",
+            "[HTML][Focus][html:inert][html:blocked-by-a-modal-dialog]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><body><button id=outside></button>
         <div inert><dialog id=dialog><button id=inDialog></button><div inert><button id=inertInDialog></button></div></dialog></div>
@@ -160,12 +159,12 @@ namespace krys::web::html::tests
     CHECK(FocusAlgorithms::IsInert(fixture.ById(u8"inDialog")));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FocusAlgorithms: focus() and blur()",
-                   "[HTML][Focus][html:dom-focus][html:dom-blur][html:focusing-steps][html:unfocusing-steps]"
-                   "[html:focus-update-steps][html:fire-a-focus-event][html:focus-chain]"
-                   "[html:currently-focused-area-of-a-top-level-traversable]"
-                   "[html:focused-area-of-the-document][html:dom-documentorshadowroot-activeelement]"
-                   "[html:dom-document-hasfocus][html:has-focus-steps][html:system-focus]")
+  TEST_CASE("FocusAlgorithms: focus() and blur()",
+            "[HTML][Focus][html:dom-focus][html:dom-blur][html:focusing-steps][html:unfocusing-steps]"
+            "[html:focus-update-steps][html:fire-a-focus-event][html:focus-chain]"
+            "[html:currently-focused-area-of-a-top-level-traversable]"
+            "[html:focused-area-of-the-document][html:dom-documentorshadowroot-activeelement]"
+            "[html:dom-document-hasfocus][html:has-focus-steps][html:system-focus]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       :focus { color: rgb(0, 0, 255) }
@@ -266,8 +265,8 @@ namespace krys::web::html::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FocusAlgorithms: focus visibility and clicks",
-                   "[HTML][Focus][html:click-focusable][html:dom-focusoptions-focusvisible]")
+  TEST_CASE("FocusAlgorithms: focus visibility and clicks",
+            "[HTML][Focus][html:click-focusable][html:dom-focusoptions-focusvisible]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><body><button id=a><span id=inner></span></button>
       <button id=b></button><input id=i><p id=p></p></body>)"};
@@ -305,8 +304,8 @@ namespace krys::web::html::tests
     CHECK_FALSE(document.FocusedElement());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FocusAlgorithms: shadow trees",
-                   "[HTML][Focus][html:get-the-focusable-area][html:focus-delegate][html:autofocus-delegate]")
+  TEST_CASE("FocusAlgorithms: shadow trees",
+            "[HTML][Focus][html:get-the-focusable-area][html:focus-delegate][html:autofocus-delegate]")
   {
     ResolverFixture fixture {
       u8R"(<!DOCTYPE html><style>:focus { color: rgb(0, 0, 255) }</style><body><div id=host></div></body>)"};
@@ -343,13 +342,13 @@ namespace krys::web::html::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "FocusAlgorithms: sequential focus navigation",
-                   "[HTML][Focus][html:sequential-focus-navigation-order]"
-                   "[html:sequential-focus-navigation-starting-point][html:selection-mechanism-sequential]"
-                   "[html:sequential-navigation-search-algorithm][html:sequentially-focusable]"
-                   "[html:focus-navigation-scope-owner][html:associated-focus-navigation-owner]"
-                   "[html:tabindex-ordered-focus-navigation-scope]"
-                   "[html:flattened-tabindex-ordered-focus-navigation-scope]")
+  TEST_CASE("FocusAlgorithms: sequential focus navigation",
+            "[HTML][Focus][html:sequential-focus-navigation-order]"
+            "[html:sequential-focus-navigation-starting-point][html:selection-mechanism-sequential]"
+            "[html:sequential-navigation-search-algorithm][html:sequentially-focusable]"
+            "[html:focus-navigation-scope-owner][html:associated-focus-navigation-owner]"
+            "[html:tabindex-ordered-focus-navigation-scope]"
+            "[html:flattened-tabindex-ordered-focus-navigation-scope]")
   {
     ResolverFixture fixture {
       u8R"(<!DOCTYPE html><body><button id=a></button><div id=b tabindex=2></div><a id=c href=x></a>)"

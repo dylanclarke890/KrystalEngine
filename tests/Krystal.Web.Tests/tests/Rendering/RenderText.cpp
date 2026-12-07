@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Rendering/RenderText.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Html/Elements/HTMLWBRElement.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
@@ -33,7 +33,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderText: text renderers", "[Rendering][RenderText]")
+  TEST_CASE("RenderText: text renderers", "[Rendering][RenderText]")
   {
     ResolverFixture fixture {
       u8R"(<!DOCTYPE html><div id=blocks><div></div> <div></div></div><span id=inlines><b>x</b> <b>y</b></span><div id=lead> <span>x</span></div><div id=breaks><br> <br></div><pre id=pre>  </pre><p id=p>text</p><table id=table> </table><div id=wrap><div style="display: contents; color: red">red</div></div>)"};
@@ -127,7 +127,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderText: text transform", "[Rendering][RenderText]")
+  TEST_CASE("RenderText: text transform", "[Rendering][RenderText]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       #upper { text-transform: uppercase }
@@ -189,8 +189,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderText: backslashes in a font that draws them as yen signs",
-                   "[Rendering][RenderText]")
+  TEST_CASE("RenderText: backslashes in a font that draws them as yen signs", "[Rendering][RenderText]")
   {
     // MS Gothic needn't be installed: the first family named decides.
     ResolverFixture fixture {
@@ -229,8 +228,7 @@ namespace krys::web::tests
     CHECK(Capitalize(u8"").empty());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderLineBreak: <br> and <wbr>",
-                   "[Rendering][RenderLineBreak]")
+  TEST_CASE("RenderLineBreak: <br> and <wbr>", "[Rendering][RenderLineBreak]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><p id=p>a<br id=br>b<wbr id=wbr>c</p>)"};
     fixture.Document->UpdateStyleIfNeeded();

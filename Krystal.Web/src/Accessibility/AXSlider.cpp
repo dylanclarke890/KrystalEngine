@@ -57,9 +57,9 @@ namespace krys::web
     }
     switch (style->UsedAppearance())
     {
-      case StyleAppearance::SliderThumbVertical:
-      case StyleAppearance::SliderVertical:      return AXOrientation::Vertical;
-      default:                                   return AXOrientation::Horizontal;
+      case css::computed::Appearance::SliderThumbVertical:
+      case css::computed::Appearance::SliderVertical:      return AXOrientation::Vertical;
+      default:                                             return AXOrientation::Horizontal;
     }
   }
 

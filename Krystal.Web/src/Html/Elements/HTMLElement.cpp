@@ -1,14 +1,15 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
-#include "Krystal.Web/Css/Parser/ParserFastPaths.hpp"
-#include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/Images/Specified/ImageOrNone.hpp"
+#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Internals/ParserFastPaths.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorEnums.hpp"
-#include "Krystal.Web/Css/Values/Primitives/Ratio.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/RatioValue.hpp"
-#include "Krystal.Web/Css/Values/ValueList.hpp"
-#include "Krystal.Web/Css/Values/ValuePool.hpp"
+#include "Krystal.Web/Css/Sizing/Specified/AspectRatio.hpp"
+#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Specified/Ratio.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Algorithms/ElementAlgorithms.hpp"
@@ -49,7 +50,6 @@
 #include "Krystal.Web/Infra/Namespaces.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Style/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include <initializer_list>
 
 namespace krys::web
@@ -1266,7 +1266,7 @@ namespace krys::web
           }
           AddPropertyToPresentationalHintStyle(style, css::PropertyId::OverflowWrap, css::ValueId::BreakWord);
           AddPropertyToPresentationalHintStyle(style, css::PropertyId::LineBreak,
-                                               css::ValueId::AfterWhiteSpace);
+                                               css::ValueId::InternalAfterWhiteSpace);
           break;
         }
       }
@@ -1366,9 +1366,9 @@ namespace krys::web
   void HTMLElement::AddParsedWidthAndHeightToAspectRatioList(double width, double height,
                                                              css::MutableStyleProperties &style) noexcept
   {
-    style.SetProperty(css::PropertyId::AspectRatio, css::ValueList::CreateSpaceSeparated(
-                                                      css::PrimitiveValue::Create(css::ValueId::Auto),
-                                                      css::RatioValue::Create(css::Ratio {width, height})));
+    style.SetSpecifiedProperty(css::PropertyId::AspectRatio,
+                               css::specified::AspectRatio {.Auto = css::keywords::Auto {},
+                                                            .Ratio = css::specified::Ratio {width, height}});
   }
 
   void HTMLElement::ApplyAlignmentAttributeToStyle(DOMStringView alignment,
@@ -1525,8 +1525,24 @@ namespace krys::web
   {
     if (auto color = html::Colors::ParseLegacyColorValue(attributeValue))
     {
-      style.SetProperty(property, css::ValuePool::MainThreadPool().CreateColorValue(Colour(*color)));
+      style.SetSpecifiedProperty(property,
+                                 css::specified::Color {css::specified::ResolvedColor {Colour(*color)}});
     }
+  }
+
+  void HTMLElement::AddBackgroundImageToStyle(css::MutableStyleProperties &style,
+                                              DOMStringView attributeValue,
+                                              CSSOMStringAtom initiatorType) const noexcept
+  {
+    auto url = infra::StringAlgorithms::StripLeadingAndTrailingWhitespace(attributeValue);
+    if (url.empty())
+    {
+      return;
+    }
+    css::CommaSeparatedList<css::specified::ImageOrNone> images;
+    images.Value.push_back(css::specified::ImageOrNone {
+      css::specified::ImageAtUrl(NodeDocument().CompleteUrl(url), krys::move(initiatorType))});
+    style.SetSpecifiedProperty(css::PropertyId::BackgroundImage, images);
   }
 
   DOMString HTMLElement::AttributeOrEmpty(DOMStringView localName) const noexcept

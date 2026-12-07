@@ -28,12 +28,12 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "DataTransfer: data",
-                   "[DOM][DataTransfer][html:drag-data-store][html:drag-data-store-mode]"
-                   "[html:create-a-drag-data-store][html:dom-datatransfer][html:dom-datatransfer-dropeffect]"
-                   "[html:dom-datatransfer-effectallowed][html:dom-datatransfer-types]"
-                   "[html:concept-datatransfer-types][html:dom-datatransfer-getdata]"
-                   "[html:dom-datatransfer-setdata][html:dom-datatransfer-cleardata]")
+  TEST_CASE("DataTransfer: data",
+            "[DOM][DataTransfer][html:drag-data-store][html:drag-data-store-mode]"
+            "[html:create-a-drag-data-store][html:dom-datatransfer][html:dom-datatransfer-dropeffect]"
+            "[html:dom-datatransfer-effectallowed][html:dom-datatransfer-types]"
+            "[html:concept-datatransfer-types][html:dom-datatransfer-getdata]"
+            "[html:dom-datatransfer-setdata][html:dom-datatransfer-cleardata]")
   {
     EditorFixture fixture(u8"<p>x</p>");
     auto &document = *fixture.Document;
@@ -136,12 +136,12 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "DataTransfer: items",
-                   "[DOM][DataTransfer][html:dom-datatransfer-items][html:dom-datatransfer-files]"
-                   "[html:dom-datatransferitemlist-length][html:dom-datatransferitemlist-add]"
-                   "[html:dom-datatransferitemlist-remove][html:dom-datatransferitemlist-clear]"
-                   "[html:dom-datatransferitem-kind][html:dom-datatransferitem-type]"
-                   "[html:dom-datatransferitem-getasstring][html:dom-datatransferitem-getasfile]")
+  TEST_CASE("DataTransfer: items",
+            "[DOM][DataTransfer][html:dom-datatransfer-items][html:dom-datatransfer-files]"
+            "[html:dom-datatransferitemlist-length][html:dom-datatransferitemlist-add]"
+            "[html:dom-datatransferitemlist-remove][html:dom-datatransferitemlist-clear]"
+            "[html:dom-datatransferitem-kind][html:dom-datatransferitem-type]"
+            "[html:dom-datatransferitem-getasstring][html:dom-datatransferitem-getasfile]")
   {
     EditorFixture fixture(u8"<p>x</p>");
     auto &document = *fixture.Document;
@@ -225,7 +225,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "DataTransfer: files on the clipboard", "[DOM][DataTransfer]")
+  TEST_CASE("DataTransfer: files on the clipboard", "[DOM][DataTransfer]")
   {
     EditorFixture fixture(u8"<p>x</p>");
     auto &document = *fixture.Document;
@@ -295,8 +295,7 @@ namespace krys::web::tests
     CHECK(text.Text() == u8"a b");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "DataTransfer: the drag image",
-                   "[DOM][DataTransfer][html:dom-datatransfer-setdragimage]")
+  TEST_CASE("DataTransfer: the drag image", "[DOM][DataTransfer][html:dom-datatransfer-setdragimage]")
   {
     EditorFixture fixture(u8"<div id=a style=\"width:30px;height:20px\">a</div><div id=b>b</div>");
     auto &document = *fixture.Document;

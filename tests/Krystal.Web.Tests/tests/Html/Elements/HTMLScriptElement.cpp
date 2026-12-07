@@ -11,8 +11,8 @@ namespace krys::web::html::tests
   using web::tests::Narrow;
   using web::tests::NavigationFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLScriptElement: async reflects force async",
-                   "[HTML][HTMLScriptElement][html:dom-script-async]")
+  TEST_CASE("HTMLScriptElement: async reflects force async",
+            "[HTML][HTMLScriptElement][html:dom-script-async]")
   {
     NavigationFixture fixture(u8"<script id=parsed></script><div id=div></div>");
     auto &document = *fixture.Document;
@@ -51,8 +51,8 @@ namespace krys::web::html::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "HTMLScriptElement: text is the child text content",
-                   "[HTML][HTMLScriptElement][html:dom-script-text]")
+  TEST_CASE("HTMLScriptElement: text is the child text content",
+            "[HTML][HTMLScriptElement][html:dom-script-text]")
   {
     NavigationFixture fixture(u8"<script id=s></script>");
     auto &document = *fixture.Document;

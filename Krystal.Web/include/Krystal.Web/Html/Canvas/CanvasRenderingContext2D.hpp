@@ -104,7 +104,8 @@ namespace krys::web::html
   private:
     KRYS_NODISCARD const FontProxy *GetFontProxy() noexcept final;
 
-    KRYS_NODISCARD Maybe<style::Filter> SetFilterStringWithoutUpdatingStyle(DOMStringView) noexcept override;
+    KRYS_NODISCARD Maybe<css::computed::Filter>
+      SetFilterStringWithoutUpdatingStyle(DOMStringView) noexcept override;
 
     KRYS_NODISCARD Maybe<FilterChain> CreateFilter(const RectF &bounds) const noexcept override;
 

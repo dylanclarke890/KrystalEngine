@@ -855,7 +855,7 @@ namespace krys::web
                            float deviceScaleFactor) noexcept
   {
     if (info.Context().PaintingDisabled() || info.Phase != PaintPhase::Foreground
-        || style.UsedVisibility() != Visibility::Visible)
+        || style.UsedVisibility() != css::computed::Visibility::Visible)
     {
       return;
     }

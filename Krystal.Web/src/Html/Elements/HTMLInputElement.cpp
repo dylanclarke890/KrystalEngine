@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
@@ -33,7 +34,6 @@
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
-#include "Krystal.Web/Style/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -905,7 +905,8 @@ namespace krys::web
       return;
     }
     // An ellipsis shows only while the field isn't focused, so its subtree restyles.
-    if (auto *style = ExistingComputedStyle(); style && style->TextOverflow() == TextOverflow::Ellipsis)
+    if (auto *style = ExistingComputedStyle();
+        style && style->TextOverflow() == css::computed::TextOverflow::Ellipsis)
     {
       InvalidateStyleForSubtreeInternal();
     }
@@ -1395,14 +1396,15 @@ namespace krys::web
     textBlockStyle.InheritFrom(style);
     AdjustInnerTextStyle(style, textBlockStyle);
 
-    textBlockStyle.SetWhiteSpaceCollapse(WhiteSpaceCollapse::Preserve);
-    textBlockStyle.SetTextWrapMode(TextWrapMode::NoWrap);
-    textBlockStyle.SetOverflowWrap(OverflowWrap::Normal);
-    textBlockStyle.SetOverflowX(Overflow::Hidden);
-    textBlockStyle.SetOverflowY(Overflow::Hidden);
-    textBlockStyle.SetTextOverflow(ShouldTruncateText(style) ? TextOverflow::Ellipsis : TextOverflow::Clip);
+    textBlockStyle.SetWhiteSpaceCollapse(css::computed::WhiteSpaceCollapse::Preserve);
+    textBlockStyle.SetTextWrapMode(css::computed::TextWrapMode::NoWrap);
+    textBlockStyle.SetOverflowWrap(css::computed::OverflowWrap::Normal);
+    textBlockStyle.SetOverflowX(css::computed::Overflow::Hidden);
+    textBlockStyle.SetOverflowY(css::computed::Overflow::Hidden);
+    textBlockStyle.SetTextOverflow(ShouldTruncateText(style) ? css::computed::TextOverflow::Ellipsis
+                                                             : css::computed::TextOverflow::Clip);
 
-    textBlockStyle.SetDisplay(DisplayType::Block);
+    textBlockStyle.SetDisplay(css::computed::Display::Block);
 
     return textBlockStyle;
   }
@@ -1413,7 +1415,8 @@ namespace krys::web
     {
       return false;
     }
-    return NodeDocument().FocusedElement() != this && style.TextOverflow() == TextOverflow::Ellipsis;
+    return NodeDocument().FocusedElement() != this
+           && style.TextOverflow() == css::computed::TextOverflow::Ellipsis;
   }
 
   bool HTMLInputElement::SizeShouldIncludeDecoration(int32 &preferredSize) const noexcept

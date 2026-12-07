@@ -25,11 +25,11 @@
  */
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLevelBox.hpp"
+#include "Krystal.Web/Css/Inline/Computed/VerticalAlign.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Values/Inline/VerticalAlign.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 
 namespace krys::web::layout
 {
@@ -37,11 +37,11 @@ namespace krys::web::layout
   {
     template <typename PreferredLineHeightFunctor>
     KRYS_NODISCARD InlineLevelBox::VerticalAlignment
-      ToInlineBoxLevelVerticalAlign(const style::VerticalAlign &verticalAlign,
+      ToInlineBoxLevelVerticalAlign(const css::computed::VerticalAlign &verticalAlign,
                                     PreferredLineHeightFunctor &&preferredLineHeightFunctor) noexcept
     {
       return verticalAlign.SwitchOn(
-        [&](const style::VerticalAlign::Length &length) -> InlineLevelBox::VerticalAlignment
+        [&](const css::computed::VerticalAlign::Length &length) -> InlineLevelBox::VerticalAlignment
         {
           return style::Evaluate<InlineLayoutUnit>(
             length, std::forward<PreferredLineHeightFunctor>(preferredLineHeightFunctor),
@@ -61,7 +61,7 @@ namespace krys::web::layout
         _isFirstWithinLayoutBox(positionWithinLayoutBox.contains(PositionWithinLayoutBox::First)),
         _isLastWithinLayoutBox(positionWithinLayoutBox.contains(PositionWithinLayoutBox::Last)), _type(type),
         _style({&style.GetFontCascade().MetricsOfPrimaryFont(), &style.LineHeight(), style.TextBoxTrim(),
-                style.TextBoxEdge(), style.LineFitEdge(), style.UsedZoomForLength(), style.LineBoxContain(),
+                style.TextBoxEdge(), style.LineFitEdge(), style.UsedZoomForLength(), style.LineBoxSizing(),
                 InlineLayoutUnit(style.GetFontCascade().GetFontDescription().ComputedSize),
                 css::keywords::Baseline {}})
   {
@@ -116,43 +116,22 @@ namespace krys::web::layout
 
     return krys::SwitchOn(
       *_style.LineHeight, [&](const css::keywords::Normal &) -> InlineLayoutUnit { return 0; },
-      [&](const style::LineHeight::Fixed &fixed) -> InlineLayoutUnit
+      [&](const css::computed::LineHeight::Fixed &fixed) -> InlineLayoutUnit
       { return style::Evaluate<InlineLayoutUnit>(fixed, _style.ZoomFactor); },
-      [&](const style::LineHeight::Percentage &percentage) -> InlineLayoutUnit
+      [&](const css::computed::LineHeight::Percentage &percentage) -> InlineLayoutUnit
       { return style::Evaluate<LayoutUnit>(percentage, LayoutUnit {FontSize()}).ToFloat(); },
-      [&](const style::LineHeight::Calc &calc) -> InlineLayoutUnit
+      [&](const css::computed::LineHeight::Calc &calc) -> InlineLayoutUnit
       { return style::Evaluate<LayoutUnit>(calc, LayoutUnit {FontSize()}, _style.ZoomFactor).ToFloat(); });
   }
 
   bool InlineLevelBox::MayStretchLineBox() const noexcept
   {
-    using Value = style::WebkitLineBoxContainValue;
-    auto &lineBoxContain = _style.LineBoxContain;
-    if (IsRootInlineBox())
+    switch (_style.LineBoxSizing)
     {
-      return lineBoxContain.ContainsAny({Value::Block, Value::Inline})
-             || (HasContent()
-                 && lineBoxContain.ContainsAny({Value::InitialLetter, Value::Font, Value::Glyphs}));
+      case LineBoxSizing::Normal:        return true;
+      case LineBoxSizing::Math:          return IsAtomicInlineBox() || HasContent();
+      case LineBoxSizing::InitialLetter: return IsRootInlineBox() && HasContent();
     }
-
-    if (IsAtomicInlineBox())
-    {
-      return lineBoxContain.contains(Value::Replaced);
-    }
-
-    if (IsInlineBox())
-    {
-      // Either the inline box itself is included or its text content through Glyph and Font.
-      return lineBoxContain.ContainsAny({Value::Inline, Value::InlineBox})
-             || (HasContent() && lineBoxContain.ContainsAny({Value::Font, Value::Glyphs}));
-    }
-
-    if (IsLineBreakBox())
-    {
-      return lineBoxContain.ContainsAny({Value::Inline, Value::InlineBox})
-             || (HasContent() && lineBoxContain.ContainsAny({Value::Font, Value::Glyphs}));
-    }
-
-    return true;
+    krys_unreachable();
   }
 }

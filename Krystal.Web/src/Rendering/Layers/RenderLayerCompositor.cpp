@@ -29,6 +29,9 @@
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
+#include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
+#include "Krystal.Web/Css/Internals/Difference.hpp"
+#include "Krystal.Web/Css/Internals/Styleable.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
@@ -46,9 +49,6 @@
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Difference.hpp"
-#include "Krystal.Web/Style/Styleable.hpp"
-#include "Krystal.Web/Style/Values/Backgrounds/FillLayers.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -2382,13 +2382,13 @@ namespace krys::web
 
         switch (positioningBehavior)
         {
-          case PositionType::Static:
-          case PositionType::Relative:
-          case PositionType::Sticky:   break;
-          case PositionType::Absolute:
+          case css::computed::PositionType::Static:
+          case css::computed::PositionType::Relative:
+          case css::computed::PositionType::Sticky:   break;
+          case css::computed::PositionType::Absolute:
             inContainingBlockChain = ancestorLayer->Renderer().CanContainAbsolutelyPositionedObjects();
             break;
-          case PositionType::Fixed:
+          case css::computed::PositionType::Fixed:
             inContainingBlockChain = ancestorLayer->Renderer().CanContainFixedPositionObjects();
             break;
         }
@@ -2970,7 +2970,8 @@ namespace krys::web
       reasons.Add(CompositingReason::Canvas);
     }
 
-    if ((CanRender3DTransforms() && renderer.Style().BackfaceVisibility() == BackfaceVisibility::Hidden))
+    if ((CanRender3DTransforms()
+         && renderer.Style().BackfaceVisibility() == css::computed::BackfaceVisibility::Hidden))
     {
       reasons.Add(CompositingReason::BackfaceVisibilityHidden);
     }
@@ -3418,7 +3419,7 @@ namespace krys::web
   bool RenderLayerCompositor::RequiresCompositingForBackfaceVisibility(
     const RenderLayerModelObject &renderer) noexcept
   {
-    if (renderer.Style().BackfaceVisibility() != BackfaceVisibility::Hidden)
+    if (renderer.Style().BackfaceVisibility() != css::computed::BackfaceVisibility::Hidden)
     {
       return false;
     }
@@ -3489,7 +3490,7 @@ namespace krys::web
       return false;
     }
 
-    bool isSticky = renderer.IsInFlowPositioned() && position == PositionType::Sticky;
+    bool isSticky = renderer.IsInFlowPositioned() && position == css::computed::PositionType::Sticky;
     if (!isFixed && !isSticky)
     {
       return false;
@@ -3835,8 +3836,6 @@ namespace krys::web
         case CompositingReason::OpacityWithCompositedDescendants:
           return u8"opacity with composited descendants";
         case CompositingReason::MaskWithCompositedDescendants: return u8"mask with composited descendants";
-        case CompositingReason::ReflectionWithCompositedDescendants:
-          return u8"reflection with composited descendants";
         case CompositingReason::FilterWithCompositedDescendants:
           return u8"filter with composited descendants";
         case CompositingReason::BlendingWithCompositedDescendants:

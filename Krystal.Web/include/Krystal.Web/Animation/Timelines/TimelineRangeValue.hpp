@@ -27,6 +27,7 @@
 
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Animation/Timelines/TimelineRangeOffset.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSKeywordValue.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSNumericValue.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
@@ -35,7 +36,7 @@ namespace krys::web
 {
   class Element;
 
-  namespace style
+  namespace css::computed
   {
     enum class SingleAnimationRangeType : bool;
   }
@@ -47,7 +48,7 @@ namespace krys::web
 
   /// @brief Parses @p value as an edge of an attachment range for @p element's document, or null if it isn't
   /// one.
-  KRYS_NODISCARD RefPtr<css::Value> ConvertToCSSValue(TimelineRangeValue value,
-                                                      const RefPtr<web::Element> &element,
-                                                      style::SingleAnimationRangeType type) noexcept;
+  KRYS_NODISCARD Maybe<css::specified::SingleAnimationRange>
+    ParseTimelineRangeValue(TimelineRangeValue value, const RefPtr<web::Element> &element,
+                            css::computed::SingleAnimationRangeType type) noexcept;
 }

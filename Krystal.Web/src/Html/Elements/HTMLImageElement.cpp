@@ -1,8 +1,7 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLImageElement.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Image/ImageDecoder.hpp"
-#include "Krystal.Web/Css/Parser/SizesAttributeParser.hpp"
-#include "Krystal.Web/Css/Queries/MediaQueryEvaluator.hpp"
+#include "Krystal.Web/Css/MediaQueries/MediaQueryEvaluator.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
@@ -14,6 +13,7 @@
 #include "Krystal.Web/Html/Elements/HTMLPictureElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSourceElement.hpp"
 #include "Krystal.Web/Html/Images/HTMLImageLoader.hpp"
+#include "Krystal.Web/Html/Images/SizesAttributeParser.hpp"
 #include "Krystal.Web/Html/Images/SrcsetParser.hpp"
 #include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
@@ -723,7 +723,7 @@ namespace krys::web
       }
 
       // 5j. Set source set's source size to the result of parsing childSizes with img.
-      css::SizesAttributeParser sizesParser(childSizes.value_or(DOMString()), document);
+      html::SizesAttributeParser sizesParser(childSizes.value_or(DOMString()), document);
       auto sourceSize = sizesParser.Length();
 
       // 5d. Parse child's srcset attribute and let source set be the returned source set.
@@ -771,7 +771,7 @@ namespace krys::web
       else
       {
         auto &document = NodeDocument();
-        css::SizesAttributeParser sizesParser(AttributeOrEmpty(u8"sizes"), document);
+        html::SizesAttributeParser sizesParser(AttributeOrEmpty(u8"sizes"), document);
         auto sourceSize = sizesParser.Length();
         candidate = html::BestFitSourceForImageAttributes(
           document.DeviceScaleFactor(), srcAttribute ? Maybe<DOMStringView>(*srcAttribute) : null,

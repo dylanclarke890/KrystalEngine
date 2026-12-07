@@ -1,25 +1,24 @@
 ﻿#include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Animations/CSSKeyframesRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSImportRule.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSKeyframesRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSRuleList.hpp"
 #include "Krystal.Web/Css/CSSOM/MediaList.hpp"
-#include "Krystal.Web/Css/Parser/Parser.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
-#include "Krystal.Web/Css/Queries/MediaQueryParser.hpp"
-#include "Krystal.Web/Css/Rules/KeyframesRule.hpp"
-#include "Krystal.Web/Css/Rules/Rule.hpp"
-#include "Krystal.Web/Css/StyleSheets/StyleSheetContents.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
+#include "Krystal.Web/Css/CSSOM/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/Internals/Resolver.hpp"
+#include "Krystal.Web/Css/Internals/Rules/KeyframesRule.hpp"
+#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
+#include "Krystal.Web/Css/Internals/Rules/StyleSheetContentsCache.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
+#include "Krystal.Web/Css/MediaQueries/MediaQueryParser.hpp"
+#include "Krystal.Web/Css/Syntax/Parser.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Nodes/Node.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
-#include "Krystal.Web/Style/Resolver.hpp"
-#include "Krystal.Web/Style/Rules/StyleSheetContentsCache.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 
 namespace krys::web
 {
@@ -633,13 +632,13 @@ namespace krys::web
     }
   }
 
-  CSSOMString CSSStyleSheet::CssText(const css::SerialisationContext &context) noexcept
+  CSSOMString CSSStyleSheet::CssText() noexcept
   {
     // The rules' serialisations, separated by spaces.
     CSSOMString text;
     for (uint32 index = 0; index < Length(); ++index)
     {
-      auto ruleText = Item(index)->CssText(context);
+      auto ruleText = Item(index)->CssText();
       if (!text.empty() && !ruleText.empty())
       {
         text.push_back(u8' ');

@@ -1,14 +1,14 @@
 ﻿#include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/RenderTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 
 namespace krys::web::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderGrid: placement", "[Rendering][RenderGrid]")
+  TEST_CASE("RenderGrid: placement", "[Rendering][RenderGrid]")
   {
     SECTION("Explicit and auto placement")
     {
@@ -93,7 +93,7 @@ layer at (0,0) size 800x50
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderGrid: track sizing", "[Rendering][RenderGrid]")
+  TEST_CASE("RenderGrid: track sizing", "[Rendering][RenderGrid]")
   {
     SECTION("Flexible tracks")
     {
@@ -179,7 +179,7 @@ layer at (0,0) size 800x50
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderGrid: alignment", "[Rendering][RenderGrid]")
+  TEST_CASE("RenderGrid: alignment", "[Rendering][RenderGrid]")
   {
     SECTION("Self-alignment")
     {
@@ -216,7 +216,7 @@ layer at (0,0) size 800x50
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderGrid: subgrid and masonry", "[Rendering][RenderGrid]")
+  TEST_CASE("RenderGrid: subgrid and masonry", "[Rendering][RenderGrid]")
   {
     SECTION("Subgrid")
     {
@@ -247,7 +247,7 @@ layer at (0,0) size 800x50
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderGrid: grid formatting context", "[Rendering][RenderGrid]")
+  TEST_CASE("RenderGrid: grid formatting context", "[Rendering][RenderGrid]")
   {
     constexpr auto gridStyle =
       u8"#g { display: grid; width: 200px; height: 100px; grid-template-columns: 100px 100px; "
@@ -301,7 +301,7 @@ layer at (0,0) size 800x50
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderGrid: relayout", "[Rendering][RenderGrid]")
+  TEST_CASE("RenderGrid: relayout", "[Rendering][RenderGrid]")
   {
     SECTION("A grid item changing position")
     {

@@ -1251,7 +1251,7 @@ namespace krys::web::layout
       whitespaceContent->Length =
         endBeforeNextSVGTextChunk(currentPosition, currentPosition + whitespaceContent->Length)
         - currentPosition;
-      if (style.WhiteSpaceCollapse() == WhiteSpaceCollapse::BreakSpaces)
+      if (style.WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::BreakSpaces)
       {
         // https://www.w3.org/TR/css-text-3/#white-space-phase-1
         // For break-spaces, a soft wrap opportunity exists after every space and every tab.
@@ -1278,7 +1278,7 @@ namespace krys::web::layout
       auto startPosition = static_cast<uint32>(currentPosition);
       auto endPosition = startPosition;
       auto hasTrailingSoftHyphen = false;
-      if (style.Hyphens() == Hyphens::None)
+      if (style.Hyphens() == css::computed::Hyphens::None)
       {
         // Let's merge candidate InlineTextItems separated by soft hyphen when the style says so.
         do
@@ -1293,7 +1293,7 @@ namespace krys::web::layout
         krys_debug_assert(startPosition < endPosition);
         hasTrailingSoftHyphen = EndsWithSoftHyphen(text, endPosition);
       }
-      krys_debug_assert(style.Hyphens() != Hyphens::None || !hasTrailingSoftHyphen);
+      krys_debug_assert(style.Hyphens() != css::computed::Hyphens::None || !hasTrailingSoftHyphen);
       if (auto chunkEnd = static_cast<uint32>(endBeforeNextSVGTextChunk(startPosition, endPosition));
           chunkEnd != endPosition)
       {

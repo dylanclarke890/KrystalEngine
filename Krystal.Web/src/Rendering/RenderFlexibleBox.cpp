@@ -31,6 +31,8 @@
 
 #include "Krystal.Web/Rendering/RenderFlexibleBox.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Layout/Integration/Flex/LayoutIntegrationFlexLayout.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
@@ -48,8 +50,6 @@
 #include "Krystal.Web/Rendering/Style/StyleContentAlignmentData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
-#include "Krystal.Web/Style/Computed/ComputedStyle.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 #include <cmath>
 #include <limits>
 
@@ -244,7 +244,7 @@ namespace krys::web
       bool _didOverride {false};
 
     public:
-      ScopedFlexBasisAsFlexItemMainSize(RenderBox &flexItem, style::PreferredSize &&flexBasis,
+      ScopedFlexBasisAsFlexItemMainSize(RenderBox &flexItem, css::computed::PreferredSize &&flexBasis,
                                         bool mainAxisIsInlineAxis) noexcept
           : _flexItem(flexItem), _mainAxisIsInlineAxis(mainAxisIsInlineAxis)
       {
@@ -964,13 +964,13 @@ namespace krys::web
 
   bool RenderFlexibleBox::IsColumnOrRowReverse() const noexcept
   {
-    return Style().FlexDirection() == FlexDirection::ColumnReverse
-           || Style().FlexDirection() == FlexDirection::RowReverse;
+    return Style().FlexDirection() == css::computed::FlexDirection::ColumnReverse
+           || Style().FlexDirection() == css::computed::FlexDirection::RowReverse;
   }
 
   bool RenderFlexibleBox::IsWrapReverse() const noexcept
   {
-    return Style().FlexWrap() == FlexWrap::Reverse;
+    return Style().FlexWrap() == css::computed::FlexWrap::Reverse;
   }
 
   bool RenderFlexibleBox::IsHorizontalFlow() const noexcept
@@ -990,7 +990,7 @@ namespace krys::web
              || GetWritingMode().BlockDirection() == FlowDirection::LeftToRight;
     }
     return GetWritingMode().IsLogicalLeftInlineStart()
-           ^ (Style().FlexDirection() == FlexDirection::RowReverse);
+           ^ (Style().FlexDirection() == css::computed::FlexDirection::RowReverse);
   }
 
   RenderFlexibleBox::Direction RenderFlexibleBox::CrossAxisDirection() const noexcept
@@ -1014,7 +1014,7 @@ namespace krys::web
 
   bool RenderFlexibleBox::IsMultiline() const noexcept
   {
-    return Style().FlexWrap() != FlexWrap::NoWrap;
+    return Style().FlexWrap() != css::computed::FlexWrap::NoWrap;
   }
 
   // https://drafts.csswg.org/css-flexbox/#min-size-auto
@@ -1030,7 +1030,7 @@ namespace krys::web
     auto computedOverflowIsNotScrollable = [this, &flexItem]()
     {
       auto overflow = MainAxisOverflowForFlexItem(flexItem);
-      return overflow == Overflow::Visible || overflow == Overflow::Clip;
+      return overflow == css::computed::Overflow::Visible || overflow == css::computed::Overflow::Clip;
     };
 
     return (minSize.IsAuto() || flexItemBlockSizeIsEquivalentToAutomaticSize)
@@ -1042,7 +1042,7 @@ namespace krys::web
     return !MainAxisIsFlexItemInlineAxis(flexItem) && ShouldApplyMinSizeAutoForFlexItem(flexItem);
   }
 
-  style::FlexBasis RenderFlexibleBox::FlexBasisForFlexItem(const RenderBox &flexItem) const noexcept
+  css::computed::FlexBasis RenderFlexibleBox::FlexBasisForFlexItem(const RenderBox &flexItem) const noexcept
   {
     auto flexBasis = flexItem.Style().FlexBasis();
     if (flexBasis.IsAuto())
@@ -1380,13 +1380,13 @@ namespace krys::web
     auto marginTrim = Style().MarginTrim();
     auto isRowsFlexbox = IsHorizontalFlow();
     if (auto *flexItem = FirstInFlowChildBox();
-        flexItem && marginTrim.Contains(style::MarginTrimSide::InlineStart))
+        flexItem && marginTrim.Contains(css::computed::MarginTrimSide::InlineStart))
     {
       (isRowsFlexbox ? _marginTrimItems.ItemsAtFlexLineStart : _marginTrimItems.ItemsOnFirstFlexLine)
         .insert(flexItem);
     }
     if (auto *flexItem = LastInFlowChildBox();
-        flexItem && marginTrim.Contains(style::MarginTrimSide::InlineEnd))
+        flexItem && marginTrim.Contains(css::computed::MarginTrimSide::InlineEnd))
     {
       (isRowsFlexbox ? _marginTrimItems.ItemsAtFlexLineEnd : _marginTrimItems.ItemsOnLastFlexLine)
         .insert(flexItem);
@@ -1398,8 +1398,8 @@ namespace krys::web
                                                          LayoutUnit lineBreakLength) const noexcept
   {
     auto marginTrim = Style().MarginTrim();
-    if ((IsHorizontalFlow() && marginTrim.Contains(style::MarginTrimSide::InlineEnd))
-        || (IsColumnFlow() && marginTrim.Contains(style::MarginTrimSide::BlockEnd)))
+    if ((IsHorizontalFlow() && marginTrim.Contains(css::computed::MarginTrimSide::InlineEnd))
+        || (IsColumnFlow() && marginTrim.Contains(css::computed::MarginTrimSide::BlockEnd)))
     {
       return sumHypotheticalMainSize + flexLayoutItem.HypotheticalMainAxisMarginBoxSize()
                - FlowAwareMarginEndForFlexItem(*flexLayoutItem.Renderer)
@@ -1467,22 +1467,22 @@ namespace krys::web
     return marginStart + marginEnd;
   }
 
-  bool RenderFlexibleBox::IsChildEligibleForMarginTrim(style::MarginTrimSide marginTrimSide,
+  bool RenderFlexibleBox::IsChildEligibleForMarginTrim(css::computed::MarginTrimSide marginTrimSide,
                                                        const RenderBox &flexItem) const noexcept
   {
     krys_debug_assert(Style().MarginTrim().Contains(marginTrimSide));
-    auto isMarginParallelWithMainAxis = [this](style::MarginTrimSide marginTrimSide)
+    auto isMarginParallelWithMainAxis = [this](css::computed::MarginTrimSide marginTrimSide)
     {
       if (IsHorizontalFlow())
       {
-        return marginTrimSide == style::MarginTrimSide::BlockStart
-               || marginTrimSide == style::MarginTrimSide::BlockEnd;
+        return marginTrimSide == css::computed::MarginTrimSide::BlockStart
+               || marginTrimSide == css::computed::MarginTrimSide::BlockEnd;
       }
-      return marginTrimSide == style::MarginTrimSide::InlineStart
-             || marginTrimSide == style::MarginTrimSide::InlineEnd;
+      return marginTrimSide == css::computed::MarginTrimSide::InlineStart
+             || marginTrimSide == css::computed::MarginTrimSide::InlineEnd;
     };
-    auto isStartSide = marginTrimSide == style::MarginTrimSide::BlockStart
-                       || marginTrimSide == style::MarginTrimSide::InlineStart;
+    auto isStartSide = marginTrimSide == css::computed::MarginTrimSide::BlockStart
+                       || marginTrimSide == css::computed::MarginTrimSide::InlineStart;
     if (isMarginParallelWithMainAxis(marginTrimSide))
     {
       return isStartSide ? _marginTrimItems.ItemsOnFirstFlexLine.contains(&flexItem)
@@ -1496,36 +1496,36 @@ namespace krys::web
   {
     if (IsHorizontalFlow())
     {
-      return Style().MarginTrim().Contains(style::MarginTrimSide::InlineStart);
+      return Style().MarginTrim().Contains(css::computed::MarginTrimSide::InlineStart);
     }
-    return Style().MarginTrim().Contains(style::MarginTrimSide::BlockStart);
+    return Style().MarginTrim().Contains(css::computed::MarginTrimSide::BlockStart);
   }
 
   bool RenderFlexibleBox::ShouldTrimMainAxisMarginEnd() const noexcept
   {
     if (IsHorizontalFlow())
     {
-      return Style().MarginTrim().Contains(style::MarginTrimSide::InlineEnd);
+      return Style().MarginTrim().Contains(css::computed::MarginTrimSide::InlineEnd);
     }
-    return Style().MarginTrim().Contains(style::MarginTrimSide::BlockEnd);
+    return Style().MarginTrim().Contains(css::computed::MarginTrimSide::BlockEnd);
   }
 
   bool RenderFlexibleBox::ShouldTrimCrossAxisMarginStart() const noexcept
   {
     if (IsHorizontalFlow())
     {
-      return Style().MarginTrim().Contains(style::MarginTrimSide::BlockStart);
+      return Style().MarginTrim().Contains(css::computed::MarginTrimSide::BlockStart);
     }
-    return Style().MarginTrim().Contains(style::MarginTrimSide::InlineStart);
+    return Style().MarginTrim().Contains(css::computed::MarginTrimSide::InlineStart);
   }
 
   bool RenderFlexibleBox::ShouldTrimCrossAxisMarginEnd() const noexcept
   {
     if (IsHorizontalFlow())
     {
-      return Style().MarginTrim().Contains(style::MarginTrimSide::BlockEnd);
+      return Style().MarginTrim().Contains(css::computed::MarginTrimSide::BlockEnd);
     }
-    return Style().MarginTrim().Contains(style::MarginTrimSide::InlineEnd);
+    return Style().MarginTrim().Contains(css::computed::MarginTrimSide::InlineEnd);
   }
 
   void RenderFlexibleBox::TrimMainAxisMarginStart(const FlexLayoutItem &flexLayoutItem) noexcept
@@ -1533,8 +1533,9 @@ namespace krys::web
     auto horizontalFlow = IsHorizontalFlow();
     flexLayoutItem.MainAxisMargin -= horizontalFlow ? flexLayoutItem.Renderer->MarginStart(GetWritingMode())
                                                     : flexLayoutItem.Renderer->MarginBefore(GetWritingMode());
-    SetTrimmedMarginForChild(*flexLayoutItem.Renderer, horizontalFlow ? style::MarginTrimSide::InlineStart
-                                                                      : style::MarginTrimSide::BlockStart);
+    SetTrimmedMarginForChild(*flexLayoutItem.Renderer, horizontalFlow
+                                                         ? css::computed::MarginTrimSide::InlineStart
+                                                         : css::computed::MarginTrimSide::BlockStart);
     _marginTrimItems.ItemsAtFlexLineStart.insert(flexLayoutItem.Renderer);
   }
 
@@ -1543,23 +1544,25 @@ namespace krys::web
     auto horizontalFlow = IsHorizontalFlow();
     flexLayoutItem.MainAxisMargin -= horizontalFlow ? flexLayoutItem.Renderer->MarginEnd(GetWritingMode())
                                                     : flexLayoutItem.Renderer->MarginAfter(GetWritingMode());
-    SetTrimmedMarginForChild(*flexLayoutItem.Renderer, horizontalFlow ? style::MarginTrimSide::InlineEnd
-                                                                      : style::MarginTrimSide::BlockEnd);
+    SetTrimmedMarginForChild(*flexLayoutItem.Renderer, horizontalFlow
+                                                         ? css::computed::MarginTrimSide::InlineEnd
+                                                         : css::computed::MarginTrimSide::BlockEnd);
     _marginTrimItems.ItemsAtFlexLineEnd.insert(flexLayoutItem.Renderer);
   }
 
   void RenderFlexibleBox::TrimCrossAxisMarginStart(const FlexLayoutItem &flexLayoutItem) noexcept
   {
     SetTrimmedMarginForChild(*flexLayoutItem.Renderer, IsHorizontalFlow()
-                                                         ? style::MarginTrimSide::BlockStart
-                                                         : style::MarginTrimSide::InlineStart);
+                                                         ? css::computed::MarginTrimSide::BlockStart
+                                                         : css::computed::MarginTrimSide::InlineStart);
     _marginTrimItems.ItemsOnFirstFlexLine.insert(flexLayoutItem.Renderer);
   }
 
   void RenderFlexibleBox::TrimCrossAxisMarginEnd(const FlexLayoutItem &flexLayoutItem) noexcept
   {
-    SetTrimmedMarginForChild(*flexLayoutItem.Renderer, IsHorizontalFlow() ? style::MarginTrimSide::BlockEnd
-                                                                          : style::MarginTrimSide::InlineEnd);
+    SetTrimmedMarginForChild(*flexLayoutItem.Renderer, IsHorizontalFlow()
+                                                         ? css::computed::MarginTrimSide::BlockEnd
+                                                         : css::computed::MarginTrimSide::InlineEnd);
     _marginTrimItems.ItemsOnLastFlexLine.insert(flexLayoutItem.Renderer);
   }
 
@@ -1578,37 +1581,37 @@ namespace krys::web
     return IsHorizontalFlow() ? flexItem.Location() : flexItem.Location().TransposedPoint();
   }
 
-  const style::PreferredSize &
+  const css::computed::PreferredSize &
     RenderFlexibleBox::PreferredCrossSizeLengthForFlexItem(const RenderBox &flexItem) const noexcept
   {
     return IsHorizontalFlow() ? flexItem.Style().Height() : flexItem.Style().Width();
   }
 
-  const style::MinimumSize &
+  const css::computed::MinimumSize &
     RenderFlexibleBox::MinCrossSizeLengthForFlexItem(const RenderBox &flexItem) const noexcept
   {
     return IsHorizontalFlow() ? flexItem.Style().MinHeight() : flexItem.Style().MinWidth();
   }
 
-  const style::MaximumSize &
+  const css::computed::MaximumSize &
     RenderFlexibleBox::MaxCrossSizeLengthForFlexItem(const RenderBox &flexItem) const noexcept
   {
     return IsHorizontalFlow() ? flexItem.Style().MaxHeight() : flexItem.Style().MaxWidth();
   }
 
-  const style::PreferredSize &
+  const css::computed::PreferredSize &
     RenderFlexibleBox::PreferredMainSizeLengthForFlexItem(const RenderBox &flexItem) const noexcept
   {
     return IsHorizontalFlow() ? flexItem.Style().Width() : flexItem.Style().Height();
   }
 
-  const style::MinimumSize &
+  const css::computed::MinimumSize &
     RenderFlexibleBox::MinMainSizeLengthForFlexItem(const RenderBox &flexItem) const noexcept
   {
     return IsHorizontalFlow() ? flexItem.Style().MinWidth() : flexItem.Style().MinHeight();
   }
 
-  const style::MaximumSize &
+  const css::computed::MaximumSize &
     RenderFlexibleBox::MaxMainSizeLengthForFlexItem(const RenderBox &flexItem) const noexcept
   {
     return IsHorizontalFlow() ? flexItem.Style().MaxWidth() : flexItem.Style().MaxHeight();
@@ -1692,7 +1695,7 @@ namespace krys::web
     if (flexItem.Style().AspectRatio().IsRatio()
         || (flexItem.Style().AspectRatio().IsAutoAndRatio() && flexItemIntrinsicSize.IsEmpty()))
     {
-      if (flexItem.Style().BoxSizingForAspectRatio() == BoxSizing::ContentBox)
+      if (flexItem.Style().BoxSizingForAspectRatio() == css::computed::BoxSizing::ContentBox)
       {
         crossSize -= IsHorizontalFlow() ? flexItem.VerticalBorderAndPaddingExtent()
                                         : flexItem.HorizontalBorderAndPaddingExtent();
@@ -1708,7 +1711,7 @@ namespace krys::web
       // We need to subtract the border and padding extent from the cross axis.
       // Furthermore, the sizing calculations that floor the content box size at zero when applying box-sizing
       // are also ignored. https://drafts.csswg.org/css-flexbox/#algo-main-item.
-      if (flexItem.Style().BoxSizing() == BoxSizing::BorderBox)
+      if (flexItem.Style().BoxSizing() == css::computed::BoxSizing::BorderBox)
       {
         crossSize -= IsHorizontalFlow() ? flexItem.VerticalBorderAndPaddingExtent()
                                         : flexItem.HorizontalBorderAndPaddingExtent();
@@ -1764,14 +1767,14 @@ namespace krys::web
   template <typename TSize>
   bool RenderFlexibleBox::FlexItemMainSizeIsDefinite(const RenderBox &flexItem, const TSize &size) noexcept
   {
-    if constexpr (!SameType<TSize, style::MaximumSize>)
+    if constexpr (!SameType<TSize, css::computed::MaximumSize>)
     {
       if (size.IsAuto())
       {
         return false;
       }
     }
-    if constexpr (SameType<TSize, style::FlexBasis>)
+    if constexpr (SameType<TSize, css::computed::FlexBasis>)
     {
       if (size.IsContent())
       {
@@ -1832,7 +1835,7 @@ namespace krys::web
   template <typename TSize>
   bool RenderFlexibleBox::FlexItemCrossSizeIsDefinite(const RenderBox &flexItem, const TSize &size) noexcept
   {
-    if constexpr (!SameType<TSize, style::MaximumSize>)
+    if constexpr (!SameType<TSize, css::computed::MaximumSize>)
     {
       if (size.IsAuto())
       {
@@ -1891,7 +1894,8 @@ namespace krys::web
   {
     auto flexBasis = FlexBasisForFlexItem(flexItem);
     ScopedFlexBasisAsFlexItemMainSize scoped(
-      flexItem, flexBasis.TryPreferredSize().value_or(style::PreferredSize {css::keywords::MaxContent {}}),
+      flexItem,
+      flexBasis.TryPreferredSize().value_or(css::computed::PreferredSize {css::keywords::MaxContent {}}),
       MainAxisIsFlexItemInlineAxis(flexItem));
     // FIXME: While we are supposed to ignore min/max here, clients of maybeCacheFlexItemMainIntrinsicSize may
     // expect min/max constrained size.
@@ -2359,7 +2363,7 @@ namespace krys::web
     return *ascent + FlowAwareMarginBeforeForFlexItem(flexItem);
   }
 
-  LayoutUnit RenderFlexibleBox::ComputeFlexItemMarginValue(const style::MarginEdge &margin) noexcept
+  LayoutUnit RenderFlexibleBox::ComputeFlexItemMarginValue(const css::computed::MarginEdge &margin) noexcept
   {
     // When resolving the margins, we use the content size for resolving percent and calc (for percents in
     // calc expressions) margins. Fortunately, percent margins are always computed with respect to the block's
@@ -2434,9 +2438,9 @@ namespace krys::web
       }
       else
       {
-        contentSize =
-          ComputeMainAxisExtentForFlexItem(flexItem, style::MinimumSize {css::keywords::MinContent {}})
-            .value_or(0_lu);
+        contentSize = ComputeMainAxisExtentForFlexItem(
+                        flexItem, css::computed::MinimumSize {css::keywords::MinContent {}})
+                        .value_or(0_lu);
       }
 
       if (FlexItemHasAspectRatio(flexItem))
@@ -2539,9 +2543,9 @@ namespace krys::web
         return true;
       }
 
-      return CanComputePercentageFlexBasis(flexItem,
-                                           style::PreferredSize {style::PreferredSize::Percentage {0}},
-                                           UpdatePercentageHeightDescendants::Yes);
+      return CanComputePercentageFlexBasis(
+        flexItem, css::computed::PreferredSize {css::computed::PreferredSize::Percentage {0}},
+        UpdatePercentageHeightDescendants::Yes);
     };
     return canUseByStyle();
   }
@@ -2618,7 +2622,7 @@ namespace krys::web
       flexibleBox->ResetHasDefiniteHeight();
     }
 
-    if (everHadLayout && flexItem.HasTrimmedMargin(Maybe<style::MarginTrimSide> {}))
+    if (everHadLayout && flexItem.HasTrimmedMargin(Maybe<css::computed::MarginTrimSide> {}))
     {
       flexItem.ClearTrimmedMarginsMarkings();
     }
@@ -3072,7 +3076,8 @@ namespace krys::web
     return false;
   }
 
-  Overflow RenderFlexibleBox::MainAxisOverflowForFlexItem(const RenderBox &flexItem) const noexcept
+  css::computed::Overflow
+    RenderFlexibleBox::MainAxisOverflowForFlexItem(const RenderBox &flexItem) const noexcept
   {
     if (IsHorizontalFlow())
     {
@@ -3081,7 +3086,8 @@ namespace krys::web
     return flexItem.Style().OverflowY();
   }
 
-  Overflow RenderFlexibleBox::CrossAxisOverflowForFlexItem(const RenderBox &flexItem) const noexcept
+  css::computed::Overflow
+    RenderFlexibleBox::CrossAxisOverflowForFlexItem(const RenderBox &flexItem) const noexcept
   {
     if (IsHorizontalFlow())
     {
@@ -3157,7 +3163,7 @@ namespace krys::web
     LayoutUnit mainAxisOffset = FlowAwareBorderStart() + FlowAwarePaddingStart();
     mainAxisOffset += InitialJustifyContentOffset(
       Style(), availableFreeSpace, static_cast<uint32>(flexLayoutItems.size()), IsColumnOrRowReverse());
-    if (Style().FlexDirection() == FlexDirection::RowReverse)
+    if (Style().FlexDirection() == css::computed::FlexDirection::RowReverse)
     {
       mainAxisOffset +=
         LayoutUnit(IsHorizontalFlow() ? VerticalScrollbarWidth() : HorizontalScrollbarHeight());
@@ -3320,7 +3326,7 @@ namespace krys::web
                                                    + LayoutUnit(ScrollbarLogicalHeight())));
     }
 
-    if (Style().FlexDirection() == FlexDirection::ColumnReverse)
+    if (Style().FlexDirection() == css::computed::FlexDirection::ColumnReverse)
     {
       // We have to do an extra pass for column-reverse to reposition the flex
       // items since the start depends on the height of the flexbox, which we
@@ -3804,8 +3810,8 @@ namespace krys::web
   {
     // Looking for baseline flex candidate on visually first line.
     auto useLastLine = IsWrapReverse();
-    auto useLastItem = Style().FlexDirection() == FlexDirection::RowReverse
-                       || Style().FlexDirection() == FlexDirection::ColumnReverse;
+    auto useLastItem = Style().FlexDirection() == css::computed::FlexDirection::RowReverse
+                       || Style().FlexDirection() == css::computed::FlexDirection::ColumnReverse;
 
     if (!useLastLine)
     {
@@ -3831,8 +3837,8 @@ namespace krys::web
   {
     // Looking for baseline flex candidate on visually last line.
     auto useLastLine = IsWrapReverse();
-    auto useLastItem = Style().FlexDirection() == FlexDirection::RowReverse
-                       || Style().FlexDirection() == FlexDirection::ColumnReverse;
+    auto useLastItem = Style().FlexDirection() == css::computed::FlexDirection::RowReverse
+                       || Style().FlexDirection() == css::computed::FlexDirection::ColumnReverse;
 
     if (!useLastLine)
     {

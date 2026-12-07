@@ -28,9 +28,14 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
-#include "Krystal.Web/Css/Values/Value.hpp"
+#include "Krystal.Web/Css/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Values/Computed/Url.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
-#include "Krystal.Web/Style/Values/Primitives/Url.hpp"
+
+namespace krys::web::css::specified
+{
+  struct Image;
+}
 
 namespace krys::web
 {
@@ -59,7 +64,6 @@ namespace krys::web
       CrossfadeImage,
       GradientImage,
       InvalidImage,
-      PaintImage,
     };
 
   private:
@@ -76,7 +80,8 @@ namespace krys::web
     KRYS_NODISCARD virtual bool Equals(const StyleImage &other) const noexcept = 0;
 
     // Computed Style representation.
-    KRYS_NODISCARD virtual Ref<css::Value> ComputedStyleValue(const RenderStyle &) const noexcept = 0;
+    /// @brief The image as a specified value, for its computed value.
+    KRYS_NODISCARD virtual css::specified::Image ToSpecified(const RenderStyle &) const noexcept = 0;
 
     // Opaque representation.
     KRYS_NODISCARD virtual WrappedImagePtr Data() const noexcept = 0;
@@ -101,7 +106,7 @@ namespace krys::web
       return false;
     }
 
-    KRYS_NODISCARD virtual style::Url Url() const noexcept
+    KRYS_NODISCARD virtual css::computed::Url Url() const noexcept
     {
       return {};
     }
@@ -204,7 +209,7 @@ namespace krys::web
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsGeneratedImage() const noexcept
     {
-      return IsFilterImage() || IsCrossfadeImage() || IsGradientImage() || IsPaintImage() || IsInvalidImage();
+      return IsFilterImage() || IsCrossfadeImage() || IsGradientImage() || IsInvalidImage();
     }
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsFilterImage() const noexcept
@@ -220,11 +225,6 @@ namespace krys::web
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsGradientImage() const noexcept
     {
       return _type == Type::GradientImage;
-    }
-
-    KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsPaintImage() const noexcept
-    {
-      return _type == Type::PaintImage;
     }
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsInvalidImage() const noexcept

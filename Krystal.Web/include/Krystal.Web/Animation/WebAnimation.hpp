@@ -33,12 +33,12 @@
 #include "Krystal.Web/Animation/Timelines/TimelineRangeValue.hpp"
 #include "Krystal.Web/Animation/Timing/WebAnimationTime.hpp"
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
+#include "Krystal.Web/Css/Internals/Styleable.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Dom/Events/EventTarget.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 #include "Krystal.Web/Dom/Types/Promise.hpp"
-#include "Krystal.Web/Style/Styleable.hpp"
-#include "Krystal.Web/Style/Values/Animations/SingleAnimationRange.hpp"
 
 namespace krys::web::style
 {
@@ -124,8 +124,8 @@ namespace krys::web
     Maybe<WebAnimationTime> _pendingStartTime;
     Maybe<WebAnimationTime> _holdTime;
     Maybe<double> _pendingPlaybackRate;
-    RefPtr<css::Value> _specifiedRangeStart;
-    RefPtr<css::Value> _specifiedRangeEnd;
+    Maybe<css::specified::SingleAnimationRange> _specifiedRangeStart;
+    Maybe<css::specified::SingleAnimationRange> _specifiedRangeEnd;
     double _playbackRate {1};
     DOMString _id;
     int32 _suspendCount {0};
@@ -140,7 +140,7 @@ namespace krys::web
     ReplaceState _replaceState {ReplaceState::Active};
     uint64 _globalPosition {0};
     WeakPtr<Document> _document;
-    style::SingleAnimationRange _timelineRange {
+    css::computed::SingleAnimationRange _timelineRange {
       .Start = {css::keywords::Normal {}},
       .End = {css::keywords::Normal {}},
     };
@@ -400,16 +400,16 @@ namespace krys::web
     /// @see https://drafts.csswg.org/web-animations-1/#reverse-an-animation
     ExceptionOr<void> ReverseWithoutOverridingStyle() noexcept;
 
-    void SetRangeStartWithoutOverridingStyle(style::SingleAnimationRangeStart &&rangeStart) noexcept;
+    void SetRangeStartWithoutOverridingStyle(css::computed::SingleAnimationRangeStart &&rangeStart) noexcept;
 
-    void SetRangeEndWithoutOverridingStyle(style::SingleAnimationRangeEnd &&rangeEnd) noexcept;
+    void SetRangeEndWithoutOverridingStyle(css::computed::SingleAnimationRangeEnd &&rangeEnd) noexcept;
 
     /// @see https://drafts.csswg.org/web-animations-2/#the-overall-progress-of-an-animation
     KRYS_NODISCARD Maybe<double> OverallProgress() const noexcept;
 
     /// @brief The animation's attachment range, with the edges set from C++ computed for its target.
     /// @see https://drafts.csswg.org/web-animations-2/#animation-attachment-range
-    KRYS_NODISCARD const style::SingleAnimationRange &Range() noexcept;
+    KRYS_NODISCARD const css::computed::SingleAnimationRange &Range() noexcept;
 
     KRYS_NODISCARD Maybe<WebAnimationTime> HoldTime() const noexcept
     {

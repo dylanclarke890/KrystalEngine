@@ -13,8 +13,8 @@ namespace krys::web::css::tests
   using web::tests::ParseDocument;
   using web::tests::RunTasks;
 
-  TEST_CASE_METHOD(ValueFixture, "StyleSheetList: a document's sheets",
-                   "[CSS][CSSOM][StyleSheetList][cssom-1:the-stylesheetlist-interface]")
+  TEST_CASE("StyleSheetList: a document's sheets",
+            "[CSS][CSSOM][StyleSheetList][cssom-1:the-stylesheetlist-interface]")
   {
     RunTasks();
     auto document =
@@ -64,8 +64,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "StyleSheetList: a shadow root's sheets",
-                   "[CSS][CSSOM][StyleSheetList][cssom-1:the-stylesheetlist-interface]")
+  TEST_CASE("StyleSheetList: a shadow root's sheets",
+            "[CSS][CSSOM][StyleSheetList][cssom-1:the-stylesheetlist-interface]")
   {
     RunTasks();
     auto document = ParseDocument(u8"<!DOCTYPE html><style>a {}</style><body>");

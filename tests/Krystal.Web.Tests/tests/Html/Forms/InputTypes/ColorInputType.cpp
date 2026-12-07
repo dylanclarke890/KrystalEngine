@@ -81,7 +81,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ColorInputType: the swatch", "[HTML][ColorInputType]")
+  TEST_CASE("ColorInputType: the swatch", "[HTML][ColorInputType]")
   {
     EditorFixture fixture(u8"<input type=color id=c value=#FF8000>");
     auto &input = InputById(fixture, u8"c");
@@ -108,10 +108,9 @@ namespace krys::web::tests
           == u8"rgb(0, 0, 255)");
   }
 
-  TEST_CASE_METHOD(
-    css::tests::ValueFixture, "ColorInputType: any CSS colour, with alpha and colorspace",
-    "[HTML][ColorInputType][html:update-a-color-well-control-color]"
-    "[html:serialize-a-color-well-control-color][html:attr-input-alpha][html:attr-input-colorspace]")
+  TEST_CASE("ColorInputType: any CSS colour, with alpha and colorspace",
+            "[HTML][ColorInputType][html:update-a-color-well-control-color]"
+            "[html:serialize-a-color-well-control-color][html:attr-input-alpha][html:attr-input-colorspace]")
   {
     EditorFixture fixture(u8"<input type=color id=c>");
     auto &input = InputById(fixture, u8"c");
@@ -144,7 +143,7 @@ namespace krys::web::tests
     CHECK(input.Value() == u8"#ff0000");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ColorInputType: the colour chooser", "[HTML][ColorInputType]")
+  TEST_CASE("ColorInputType: the colour chooser", "[HTML][ColorInputType]")
   {
     auto webClient = CreateUnique<ColorWebClient>();
     auto *client = webClient.get();

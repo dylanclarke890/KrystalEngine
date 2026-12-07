@@ -3,13 +3,13 @@
 #include "Krystal.Web.Tests/Css/CSSOMTestUtils.hpp"
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetList.hpp"
+#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 #include "Krystal.Web/Html/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Html/Parser/DocumentParser.hpp"
-#include "Krystal.Web/Style/Scope/Scope.hpp"
 
 namespace krys::web::css::tests
 {
@@ -40,8 +40,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSStyleSheetObservableArray: adding sheets",
-                   "[CSS][CSSOM][CSSStyleSheetObservableArray]")
+  TEST_CASE("CSSStyleSheetObservableArray: adding sheets", "[CSS][CSSOM][CSSStyleSheetObservableArray]")
   {
     RunTasks();
     auto document = ParseDocument(u8"<!DOCTYPE html><body>");
@@ -128,8 +127,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(ValueFixture, "CSSStyleSheetObservableArray: adopted sheets are active",
-                   "[CSS][CSSOM][CSSStyleSheetObservableArray][Style][Scope]")
+  TEST_CASE("CSSStyleSheetObservableArray: adopted sheets are active",
+            "[CSS][CSSOM][CSSStyleSheetObservableArray][Style][Scope]")
   {
     RunTasks();
     auto document = ParseDocument(u8"<!DOCTYPE html><style>a {}</style>");

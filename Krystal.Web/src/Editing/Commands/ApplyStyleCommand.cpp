@@ -26,9 +26,8 @@
 
 #include "Krystal.Web/Editing/Commands/ApplyStyleCommand.hpp"
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
+#include "Krystal.Web/Css/CSSOM/Extractor/Extractor.hpp"
+#include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Dom/Nodes/ContainerNode.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
@@ -47,7 +46,6 @@
 #include "Krystal.Web/Rendering/RenderLineBreak.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
-#include "Krystal.Web/Style/Extractor/Extractor.hpp"
 #include <algorithm>
 #include <utility>
 
@@ -106,8 +104,8 @@ namespace krys::web
 
     KRYS_NODISCARD ValueId ComputedUnicodeBidi(web::Node *node) noexcept
     {
-      auto value = style::Extractor(node).PropertyValue(PropertyId::UnicodeBidi);
-      return value ? css::LonghandValueId(PropertyId::UnicodeBidi, *value) : ValueId::Invalid;
+      auto unicodeBidi = style::Extractor(node).GetProperty(PropertyId::UnicodeBidi);
+      return unicodeBidi ? unicodeBidi->SerialisedValueId() : ValueId::Invalid;
     }
 
     KRYS_NODISCARD ContainerNode *DummySpanAncestorForNode(web::Node *node) noexcept
@@ -573,7 +571,7 @@ namespace krys::web
         auto inlineStyle = CopyStyleOrCreateEmpty(element->InlineStyle());
         (void)inlineStyle->SetProperty(PropertyId::UnicodeBidi, ValueId::Normal);
         (void)inlineStyle->RemoveProperty(PropertyId::Direction);
-        SetNodeAttribute(*element, u8"style", inlineStyle->AsText(css::DefaultSerialisationContext()));
+        SetNodeAttribute(*element, u8"style", inlineStyle->AsText());
         if (IsSpanWithoutAttributesOrUnstyledStyleSpan(*element))
         {
           RemoveNodePreservingChildren(*element);
@@ -848,7 +846,7 @@ namespace krys::web
           {
             (void)inlineStyle->MergeAndOverrideOnConflict(*otherStyle);
           }
-          SetNodeAttribute(*element, u8"style", inlineStyle->AsText(css::DefaultSerialisationContext()));
+          SetNodeAttribute(*element, u8"style", inlineStyle->AsText());
           next = ShareRefPtr(TreeTraversal::NextSkippingChildren(*element));
           continue;
         }
@@ -1127,7 +1125,7 @@ namespace krys::web
     }
     else
     {
-      SetNodeAttribute(element, u8"style", newInlineStyle->AsText(css::DefaultSerialisationContext()));
+      SetNodeAttribute(element, u8"style", newInlineStyle->AsText());
     }
 
     if (IsSpanWithoutAttributesOrUnstyledStyleSpan(element))
@@ -1192,8 +1190,7 @@ namespace krys::web
     {
       if (auto *htmlElement = DynamicDowncast<HTMLElement>(node))
       {
-        SetNodeAttribute(*htmlElement, u8"style",
-                         newInlineStyle->Style()->AsText(css::DefaultSerialisationContext()));
+        SetNodeAttribute(*htmlElement, u8"style", newInlineStyle->Style()->AsText());
         return;
       }
     }
@@ -1680,9 +1677,9 @@ namespace krys::web
   {
     // Do not check for legacy styles here. Those styles, like <B> and <I>, only apply for inline content.
     krys_debug_assert(styleChange.CssStyle());
-    SetNodeAttribute(block, u8"style",
-                     JoinWithSpace(styleChange.CssStyle()->AsText(css::DefaultSerialisationContext()),
-                                   block.GetAttribute(u8"style").value_or(DOMString())));
+    SetNodeAttribute(
+      block, u8"style",
+      JoinWithSpace(styleChange.CssStyle()->AsText(), block.GetAttribute(u8"style").value_or(DOMString())));
   }
 
   void ApplyStyleCommand::AddInlineStyleIfNeeded(EditingStyle *style, web::Node &start, web::Node &end,
@@ -1808,19 +1805,17 @@ namespace krys::web
         {
           auto inlineStyle = EditingStyle::Create(existingStyle);
           inlineStyle->OverrideWithStyle(*styleToMerge);
-          SetNodeAttribute(*styleContainer, u8"style",
-                           inlineStyle->Style()->AsText(css::DefaultSerialisationContext()));
+          SetNodeAttribute(*styleContainer, u8"style", inlineStyle->Style()->AsText());
         }
         else
         {
-          SetNodeAttribute(*styleContainer, u8"style",
-                           styleToMerge->AsText(css::DefaultSerialisationContext()));
+          SetNodeAttribute(*styleContainer, u8"style", styleToMerge->AsText());
         }
       }
       else
       {
         auto styleElement = CreateStyleSpanElement(GetDocument());
-        (void)styleElement->SetAttribute(u8"style", styleToMerge->AsText(css::DefaultSerialisationContext()));
+        (void)styleElement->SetAttribute(u8"style", styleToMerge->AsText());
         SurroundNodeRangeWithElement(*startNode, *endNode, krys::move(styleElement));
       }
     }

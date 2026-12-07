@@ -24,6 +24,8 @@
 
 #include "Krystal.Web/Rendering/Painting/NinePieceImagePainter.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BorderImage.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
@@ -31,8 +33,6 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
-#include "Krystal.Web/Style/Values/Backgrounds/BorderImage.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesEvaluation.hpp"
 
 namespace krys::web
 {
@@ -333,7 +333,7 @@ namespace krys::web
     }
   }
 
-  void NinePieceImagePainter::Paint(const style::BorderImage &ninePieceImage,
+  void NinePieceImagePainter::Paint(const css::computed::BorderImage &ninePieceImage,
                                     GraphicsContext &graphicsContext, const RenderElement *renderer,
                                     const RenderStyle &style, const LayoutRect &destination,
                                     const LayoutSize &source, float deviceScaleFactor,
@@ -343,10 +343,11 @@ namespace krys::web
                         deviceScaleFactor, options);
   }
 
-  void NinePieceImagePainter::Paint(const style::MaskBorder &ninePieceImage, GraphicsContext &graphicsContext,
-                                    const RenderElement *renderer, const RenderStyle &style,
-                                    const LayoutRect &destination, const LayoutSize &source,
-                                    float deviceScaleFactor, ImagePaintingOptions options) noexcept
+  void NinePieceImagePainter::Paint(const css::computed::MaskBorder &ninePieceImage,
+                                    GraphicsContext &graphicsContext, const RenderElement *renderer,
+                                    const RenderStyle &style, const LayoutRect &destination,
+                                    const LayoutSize &source, float deviceScaleFactor,
+                                    ImagePaintingOptions options) noexcept
   {
     PaintNinePieceImage(ninePieceImage, graphicsContext, renderer, style, destination, source,
                         deviceScaleFactor, options);

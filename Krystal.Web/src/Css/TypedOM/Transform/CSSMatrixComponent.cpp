@@ -28,11 +28,8 @@
  */
 
 #include "Krystal.Web/Css/TypedOM/Transform/CSSMatrixComponent.hpp"
-#include "Krystal.Web/Css/Geometry/DOMMatrix.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
-#include "Krystal.Web/Css/Values/FunctionValue.hpp"
-#include "Krystal.Web/Css/Values/PrimitiveValue.hpp"
-#include "Krystal.Web/Css/Values/ValueListBuilder.hpp"
+#include "Krystal.Web/Geometry/DOMMatrix.hpp"
 
 namespace krys::web
 {
@@ -48,10 +45,10 @@ namespace krys::web
     return AdoptRef(*new CSSMatrixComponent(matrix, options.Is2D.value_or(matrix.GetIs2D())));
   }
 
-  ExceptionOr<Ref<CSSMatrixComponent>> CSSMatrixComponent::Create(const css::FunctionValue &function,
-                                                                  Document &document) noexcept
+  ExceptionOr<Ref<CSSMatrixComponent>>
+    CSSMatrixComponent::Create(const css::specified::TransformFunction &function) noexcept
   {
-    auto reified = ReifyArguments(function, document);
+    auto reified = ReifyArguments(function);
     if (reified.HasException())
     {
       return reified.ReleaseException();
@@ -68,13 +65,13 @@ namespace krys::web
     }
 
     const auto &e = entries;
-    if (function.Name() == css::ValueId::Matrix && e.size() == 6)
+    if (css::specified::TransformFunctionName(function) == css::ValueId::Matrix && e.size() == 6)
     {
       auto matrix = DOMMatrixReadOnly::Create(TransformationMatrix(e[0], e[1], e[2], e[3], e[4], e[5]),
                                               DOMMatrixReadOnly::Is2D::Yes);
       return Create(*matrix);
     }
-    if (function.Name() == css::ValueId::Matrix3d && e.size() == 16)
+    if (css::specified::TransformFunctionName(function) == css::ValueId::Matrix3d && e.size() == 16)
     {
       auto matrix =
         DOMMatrixReadOnly::Create(TransformationMatrix(e[0], e[1], e[2], e[3], e[4], e[5], e[6], e[7], e[8],
@@ -127,23 +124,21 @@ namespace krys::web
                              DOMMatrixReadOnly::Is2D::Yes);
   }
 
-  RefPtr<css::Value> CSSMatrixComponent::ToCSSValue() const noexcept
+  Maybe<css::specified::TransformFunction> CSSMatrixComponent::ToSpecified() const noexcept
   {
     const auto &m = *_matrix;
-    css::ValueListBuilder arguments;
+    auto number = [](double entry)
+    {
+      return css::specified::Number<> {css::specified::Number<>::Raw {entry}};
+    };
     if (Is2D())
     {
-      for (double entry : {m.A(), m.B(), m.C(), m.D(), m.E(), m.F()})
-      {
-        arguments.push_back(css::PrimitiveValue::Create(entry));
-      }
-      return css::FunctionValue::Create(css::ValueId::Matrix, krys::move(arguments));
+      return css::specified::MatrixFunction {
+        {number(m.A()), number(m.B()), number(m.C()), number(m.D()), number(m.E()), number(m.F())}};
     }
-    for (double entry : {m.M11(), m.M12(), m.M13(), m.M14(), m.M21(), m.M22(), m.M23(), m.M24(), m.M31(),
-                         m.M32(), m.M33(), m.M34(), m.M41(), m.M42(), m.M43(), m.M44()})
-    {
-      arguments.push_back(css::PrimitiveValue::Create(entry));
-    }
-    return css::FunctionValue::Create(css::ValueId::Matrix3d, krys::move(arguments));
+    return css::specified::Matrix3DFunction {
+      {number(m.M11()), number(m.M12()), number(m.M13()), number(m.M14()), number(m.M21()), number(m.M22()),
+       number(m.M23()), number(m.M24()), number(m.M31()), number(m.M32()), number(m.M33()), number(m.M34()),
+       number(m.M41()), number(m.M42()), number(m.M43()), number(m.M44())}};
   }
 }

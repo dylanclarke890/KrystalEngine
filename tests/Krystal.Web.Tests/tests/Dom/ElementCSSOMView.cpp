@@ -1,12 +1,12 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "catch2/generators/catch_generators.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
-#include "Krystal.Web/Css/Geometry/DOMRect.hpp"
-#include "Krystal.Web/Css/Geometry/DOMRectList.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Ranges/Range.hpp"
+#include "Krystal.Web/Geometry/DOMRect.hpp"
+#include "Krystal.Web/Geometry/DOMRectList.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 
@@ -35,7 +35,7 @@ namespace krys::web::dom::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Element: CSSOM View geometry", "[DOM][Element][CSSOMView]")
+  TEST_CASE("Element: CSSOM View geometry", "[DOM][Element][CSSOMView]")
   {
     ResolverFixture fixture {layout::tests::AhemDocument(Style, Body)};
     auto &box = fixture.ById(u8"box");
@@ -143,8 +143,7 @@ namespace krys::web::dom::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Element: CSSOM View geometry under zoom and table captions",
-                   "[DOM][Element][CSSOMView]")
+  TEST_CASE("Element: CSSOM View geometry under zoom and table captions", "[DOM][Element][CSSOMView]")
   {
     ResolverFixture fixture {layout::tests::AhemDocument(
       u8R"(
@@ -189,8 +188,8 @@ namespace krys::web::dom::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Element: CSSOM View scrolling",
-                   "[DOM][Element][CSSOMView][html:dom-focus][html:dom-focusoptions-preventscroll]")
+  TEST_CASE("Element: CSSOM View scrolling",
+            "[DOM][Element][CSSOMView][html:dom-focus][html:dom-focusoptions-preventscroll]")
   {
     ResolverFixture fixture {layout::tests::AhemDocument(Style, Body)};
     auto &s = fixture.ById(u8"s");
@@ -302,8 +301,7 @@ namespace krys::web::dom::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "Element: CSSOM View scrolling right to left",
-                   "[DOM][Element][CSSOMView]")
+  TEST_CASE("Element: CSSOM View scrolling right to left", "[DOM][Element][CSSOMView]")
   {
     // The values are Chrome's for the same page.
     ResolverFixture fixture {

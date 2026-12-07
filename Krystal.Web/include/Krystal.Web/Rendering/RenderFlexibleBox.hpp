@@ -276,24 +276,24 @@ namespace krys::web
 
     KRYS_NODISCARD bool IsMultiline() const noexcept;
 
-    KRYS_NODISCARD style::FlexBasis FlexBasisForFlexItem(const RenderBox &flexItem) const noexcept;
+    KRYS_NODISCARD css::computed::FlexBasis FlexBasisForFlexItem(const RenderBox &flexItem) const noexcept;
 
-    KRYS_NODISCARD const style::PreferredSize &
+    KRYS_NODISCARD const css::computed::PreferredSize &
       PreferredMainSizeLengthForFlexItem(const RenderBox &flexItem) const noexcept;
 
-    KRYS_NODISCARD const style::MinimumSize &
+    KRYS_NODISCARD const css::computed::MinimumSize &
       MinMainSizeLengthForFlexItem(const RenderBox &flexItem) const noexcept;
 
-    KRYS_NODISCARD const style::MaximumSize &
+    KRYS_NODISCARD const css::computed::MaximumSize &
       MaxMainSizeLengthForFlexItem(const RenderBox &flexItem) const noexcept;
 
-    KRYS_NODISCARD const style::PreferredSize &
+    KRYS_NODISCARD const css::computed::PreferredSize &
       PreferredCrossSizeLengthForFlexItem(const RenderBox &flexItem) const noexcept;
 
-    KRYS_NODISCARD const style::MinimumSize &
+    KRYS_NODISCARD const css::computed::MinimumSize &
       MinCrossSizeLengthForFlexItem(const RenderBox &flexItem) const noexcept;
 
-    KRYS_NODISCARD const style::MaximumSize &
+    KRYS_NODISCARD const css::computed::MaximumSize &
       MaxCrossSizeLengthForFlexItem(const RenderBox &flexItem) const noexcept;
 
     KRYS_NODISCARD bool ShouldApplyMinSizeAutoForFlexItem(const RenderBox &flexItem) const noexcept;
@@ -406,9 +406,11 @@ namespace krys::web
 
     KRYS_NODISCARD bool FlexItemHasIntrinsicMainAxisSize(const RenderBox &flexItem) noexcept;
 
-    KRYS_NODISCARD Overflow MainAxisOverflowForFlexItem(const RenderBox &flexItem) const noexcept;
+    KRYS_NODISCARD css::computed::Overflow
+      MainAxisOverflowForFlexItem(const RenderBox &flexItem) const noexcept;
 
-    KRYS_NODISCARD Overflow CrossAxisOverflowForFlexItem(const RenderBox &flexItem) const noexcept;
+    KRYS_NODISCARD css::computed::Overflow
+      CrossAxisOverflowForFlexItem(const RenderBox &flexItem) const noexcept;
 
     void CacheFlexItemMainSize(const RenderBox &flexItem) noexcept;
 
@@ -449,7 +451,7 @@ namespace krys::web
 
     void TrimCrossAxisMarginEnd(const FlexLayoutItem &flexLayoutItem) noexcept;
 
-    KRYS_NODISCARD bool IsChildEligibleForMarginTrim(style::MarginTrimSide marginTrimSide,
+    KRYS_NODISCARD bool IsChildEligibleForMarginTrim(css::computed::MarginTrimSide marginTrimSide,
                                                      const RenderBox &flexItem) const noexcept final;
 
     KRYS_NODISCARD bool CanFitItemWithTrimmedMarginEnd(const FlexLayoutItem &flexLayoutItem,
@@ -471,7 +473,7 @@ namespace krys::web
 
     KRYS_NODISCARD LayoutUnit MarginBoxAscentForFlexItem(const RenderBox &flexItem) noexcept;
 
-    KRYS_NODISCARD LayoutUnit ComputeFlexItemMarginValue(const style::MarginEdge &margin) noexcept;
+    KRYS_NODISCARD LayoutUnit ComputeFlexItemMarginValue(const css::computed::MarginEdge &margin) noexcept;
 
     void PrepareOrderIteratorAndMargins() noexcept;
 

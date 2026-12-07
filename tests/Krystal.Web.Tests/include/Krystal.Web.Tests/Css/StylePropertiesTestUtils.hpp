@@ -2,14 +2,13 @@
 
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
-#include "Krystal.Web/Css/Parser/ParserContext.hpp"
-#include "Krystal.Web/Css/Parser/VariableParser.hpp"
-#include "Krystal.Web/Css/Properties/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Properties/PropertyParser.hpp"
-#include "Krystal.Web/Css/Properties/StylePropertiesInlines.hpp"
-#include "Krystal.Web/Css/Rules/RuleType.hpp"
-#include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
-#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
+#include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/StylePropertiesInlines.hpp"
+#include "Krystal.Web/Css/Internals/Rules/RuleType.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Values/PropertyParser.hpp"
+#include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
+#include "Krystal.Web/Css/Variables/VariableParser.hpp"
 #include <string>
 
 namespace krys::web::css::tests
@@ -57,7 +56,7 @@ namespace krys::web::css::tests
       auto customValue = VariableParser::ParseDeclarationValue(CSSOMStringAtom(CSSOMString(name)),
                                                                tokens.Tokenizer.Tokens(), context);
       REQUIRE(customValue);
-      parsed.push_back(Property(PropertyId::Custom, krys::move(customValue), important));
+      parsed.push_back(Property(PropertyId::Custom, krys::move(*customValue), important));
     }
     else
     {
@@ -104,7 +103,7 @@ namespace krys::web::css::tests
   /// @brief The serialisation of a declaration block, as a narrow string.
   KRYS_NODISCARD inline std::string AsText(const StyleProperties &properties)
   {
-    return ToNarrow(properties.AsText(DefaultSerialisationContext()));
+    return ToNarrow(properties.AsText());
   }
 
   /// @brief The value of `property` (a longhand or shorthand) in `properties`, as a narrow string.

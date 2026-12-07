@@ -22,7 +22,7 @@
 
 #include "Krystal.Web/Svg/Elements/SVGTextContentElement.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
-#include "Krystal.Web/Css/Geometry/DOMPointReadOnly.hpp"
+#include "Krystal.Web/Geometry/DOMPointReadOnly.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"

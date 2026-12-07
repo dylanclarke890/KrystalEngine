@@ -27,12 +27,12 @@
 
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Web/Css/CSS2/Computed/ZIndex.hpp"
+#include "Krystal.Web/Css/Inline/Computed/VerticalAlign.hpp"
+#include "Krystal.Web/Css/Sizing/Computed/MaximumSize.hpp"
+#include "Krystal.Web/Css/Sizing/Computed/MinimumSize.hpp"
+#include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/CSS2/ZIndex.hpp"
-#include "Krystal.Web/Style/Values/Inline/VerticalAlign.hpp"
-#include "Krystal.Web/Style/Values/Sizing/MaximumSize.hpp"
-#include "Krystal.Web/Style/Values/Sizing/MinimumSize.hpp"
-#include "Krystal.Web/Style/Values/Sizing/PreferredSize.hpp"
 
 namespace krys::web
 {
@@ -48,31 +48,31 @@ namespace krys::web
 
     bool operator==(const StyleBoxData &) const noexcept;
 
-    style::PreferredSize Width;
-    style::PreferredSize Height;
+    css::computed::PreferredSize Width;
+    css::computed::PreferredSize Height;
 
-    style::MinimumSize MinWidth;
-    style::MinimumSize MinHeight;
+    css::computed::MinimumSize MinWidth;
+    css::computed::MinimumSize MinHeight;
 
-    style::MaximumSize MaxWidth;
-    style::MaximumSize MaxHeight;
+    css::computed::MaximumSize MaxWidth;
+    css::computed::MaximumSize MaxHeight;
 
-    style::VerticalAlign VerticalAlign;
+    css::computed::VerticalAlign VerticalAlign;
 
     uint8 HasAutoSpecifiedZIndex : 1;
     uint8 HasAutoUsedZIndex : 1;
-    uint8 BoxSizing : 1 {static_cast<uint8>(web::BoxSizing::ContentBox)};
-    uint8 BoxDecorationBreak : 1 {static_cast<uint8>(web::BoxDecorationBreak::Slice)};
+    uint8 BoxSizing : 1 {static_cast<uint8>(css::computed::BoxSizing::ContentBox)};
+    uint8 BoxDecorationBreak : 1 {static_cast<uint8>(css::computed::BoxDecorationBreak::Slice)};
 
-    style::ZIndex::Value SpecifiedZIndexValue;
-    style::ZIndex::Value UsedZIndexValue;
+    css::computed::ZIndex::Value SpecifiedZIndexValue;
+    css::computed::ZIndex::Value UsedZIndexValue;
 
-    KRYS_NODISCARD style::ZIndex SpecifiedZIndex() const noexcept
+    KRYS_NODISCARD css::computed::ZIndex SpecifiedZIndex() const noexcept
     {
       return {static_cast<bool>(HasAutoSpecifiedZIndex), SpecifiedZIndexValue};
     }
 
-    KRYS_NODISCARD style::ZIndex UsedZIndex() const noexcept
+    KRYS_NODISCARD css::computed::ZIndex UsedZIndex() const noexcept
     {
       return {static_cast<bool>(HasAutoUsedZIndex), UsedZIndexValue};
     }

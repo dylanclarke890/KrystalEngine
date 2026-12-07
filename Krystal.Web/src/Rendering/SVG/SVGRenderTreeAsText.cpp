@@ -33,6 +33,8 @@
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/NullGraphicsContext.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
@@ -56,8 +58,6 @@
 #include "Krystal.Web/Rendering/SVG/RenderSVGGradientStop.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGText.hpp"
-#include "Krystal.Web/Style/Computed/ComputedStyle+InitialInlines.hpp"
-#include "Krystal.Web/Style/Values/FilterEffects/Filter.hpp"
 #include "Krystal.Web/Svg/Elements/SVGCircleElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGEllipseElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGFilterElement.hpp"
@@ -286,7 +286,7 @@ namespace krys::web
       WriteIfNotDefault(ts, u8"clip rule", style.ClipRule(), WindRule::NonZero);
     }
 
-    auto writeMarker = [&](utf8_stringview name, const style::SVGMarkerResource &value)
+    auto writeMarker = [&](utf8_stringview name, const css::computed::SVGMarkerResource &value)
     {
       auto *element = renderer.GetElement();
       if (!element)
@@ -625,7 +625,7 @@ namespace krys::web
         ts << u8"chunk 1 ";
         auto anchor = style.TextAnchor();
         bool isVerticalText = textBox.Renderer().GetWritingMode().IsVertical();
-        if (anchor == TextAnchor::Middle)
+        if (anchor == css::computed::TextAnchor::Middle)
         {
           ts << u8"(middle anchor";
           if (isVerticalText)
@@ -634,7 +634,7 @@ namespace krys::web
           }
           ts << u8") ";
         }
-        else if (anchor == TextAnchor::End)
+        else if (anchor == css::computed::TextAnchor::End)
         {
           ts << u8"(end anchor";
           if (isVerticalText)

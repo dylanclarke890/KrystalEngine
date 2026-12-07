@@ -2,9 +2,9 @@
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/SVG/LegacySVGTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Rendering/RenderTreeAsText.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGContainer.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGPath.hpp"
@@ -21,8 +21,7 @@ namespace krys::web::tests
     // The renderers' overrides are private; tests call them through RenderObject.
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGShape: the render tree",
-                   "[Rendering][SVG][LegacyRenderSVGShape]")
+  TEST_CASE("LegacyRenderSVGShape: the render tree", "[Rendering][SVG][LegacyRenderSVGShape]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body style="margin: 0"><svg width=200 height=100>)html"
@@ -57,8 +56,7 @@ layer at (0,0) size 800x104
 )");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGShape: bounding boxes",
-                   "[Rendering][SVG][LegacyRenderSVGShape]")
+  TEST_CASE("LegacyRenderSVGShape: bounding boxes", "[Rendering][SVG][LegacyRenderSVGShape]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body style="margin: 0"><svg width=200 height=100>)html"
@@ -121,8 +119,7 @@ layer at (0,0) size 800x104
     CHECK(g.ObjectBoundingBox() == RectF(0, 0, 70, 70));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGShape: hit testing",
-                   "[Rendering][SVG][LegacyRenderSVGShape]")
+  TEST_CASE("LegacyRenderSVGShape: hit testing", "[Rendering][SVG][LegacyRenderSVGShape]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body style="margin: 0"><svg width=400 height=100>)html"
@@ -178,8 +175,7 @@ layer at (0,0) size 800x104
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGShape: painting",
-                   "[Rendering][SVG][LegacyRenderSVGShape]")
+  TEST_CASE("LegacyRenderSVGShape: painting", "[Rendering][SVG][LegacyRenderSVGShape]")
   {
     // The root clips to its viewport. A plain rect fills and strokes without a path, the fill with its colour
     // and the stroke with its colour, width, caps, joins and miter limit; a circle fills as an ellipse, at
@@ -220,8 +216,7 @@ layer at (0,0) size 800x104
 (restore))");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LegacyRenderSVGShape: non-scaling strokes",
-                   "[Rendering][SVG][LegacyRenderSVGShape]")
+  TEST_CASE("LegacyRenderSVGShape: non-scaling strokes", "[Rendering][SVG][LegacyRenderSVGShape]")
   {
     // The path is mapped to the screen and stroked there, under the inverse of the transform to the screen,
     // so the stroke's width isn't scaled.

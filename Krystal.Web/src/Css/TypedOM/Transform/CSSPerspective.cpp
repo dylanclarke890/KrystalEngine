@@ -28,10 +28,11 @@
  */
 
 #include "Krystal.Web/Css/TypedOM/Transform/CSSPerspective.hpp"
-#include "Krystal.Web/Css/Geometry/DOMMatrix.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSStyleValueFactory.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
-#include "Krystal.Web/Css/Values/FunctionValue.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Geometry/DOMMatrix.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 
 namespace krys::web
@@ -91,28 +92,24 @@ namespace krys::web
     return AdoptRef(*new CSSPerspective(checkedLength.ReleaseValue()));
   }
 
-  ExceptionOr<Ref<CSSPerspective>> CSSPerspective::Create(const css::FunctionValue &function,
-                                                          Document &document) noexcept
+  ExceptionOr<Ref<CSSPerspective>>
+    CSSPerspective::Create(const css::specified::TransformFunction &function) noexcept
   {
-    if (function.Name() != css::ValueId::Perspective || function.size() != 1)
+    const auto *perspective = std::get_if<css::specified::PerspectiveFunction>(&function);
+    if (!perspective)
     {
       return Exception {ExceptionCode::TypeError};
     }
-    auto reified = CSSStyleValueFactory::ReifyValue(document, function[0], {});
-    if (reified.HasException())
+    if (krys::HoldsAlternative<css::keywords::None>(perspective->Parameters))
     {
-      return reified.ReleaseException();
+      return Create(CSSOMString(u8"none"));
     }
-    auto value = reified.ReleaseValue();
-    if (auto *keyword = DynamicDowncast<CSSKeywordValue>(*value))
+    auto arguments = ReifyArguments(function);
+    if (arguments.HasException())
     {
-      return Create(ShareRefPtr(keyword));
+      return arguments.ReleaseException();
     }
-    if (auto *numeric = DynamicDowncast<CSSNumericValue>(*value))
-    {
-      return Create(ShareRefPtr(numeric));
-    }
-    return Exception {ExceptionCode::TypeError};
+    return Create(RefPtr<CSSNumericValue> {arguments.ReleaseValue()[0]});
   }
 
   CSSPerspective::CSSPerspective(CSSPerspectiveValue length) noexcept
@@ -182,16 +179,19 @@ namespace krys::web
     return DOMMatrix::Create(matrix, DOMMatrixReadOnly::Is2D::No);
   }
 
-  RefPtr<css::Value> CSSPerspective::ToCSSValue() const noexcept
+  Maybe<css::specified::TransformFunction> CSSPerspective::ToSpecified() const noexcept
   {
-    auto length = krys::SwitchOn(
-      _length, [](const RefPtr<CSSNumericValue> &value) { return value->ToCSSValue(); },
-      [](const CSSOMString &) { return RefPtr<css::Value>(); },
-      [](const RefPtr<CSSKeywordValue> &value) { return value->ToCSSValue(); });
-    if (!length)
-    {
-      return nullptr;
-    }
-    return css::FunctionValue::Create(css::ValueId::Perspective, Ref<css::Value>(krys::move(length)));
+    using Result = Maybe<css::specified::TransformFunction>;
+    return krys::SwitchOn(
+      _length,
+      [](const RefPtr<CSSNumericValue> &value) -> Result
+      {
+        auto length = SpecifiedArgument<css::specified::Length<css::NonNegative>>(*value);
+        return length ? Result {css::specified::PerspectiveFunction {{krys::move(*length)}}} : null;
+      },
+      [](const CSSOMString &) -> Result { return null; },
+      // Only `none` is let in.
+      [](const RefPtr<CSSKeywordValue> &) -> Result
+      { return css::specified::PerspectiveFunction {{css::keywords::None {}}}; });
   }
 }

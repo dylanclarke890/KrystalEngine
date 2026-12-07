@@ -31,10 +31,12 @@
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Types/CSSOMString.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 
 namespace krys::web
@@ -70,7 +72,7 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  class Value;
+  class Property;
 
   KRYS_NODISCARD constexpr bool IsCSSNumericValue(CSSStyleValueType type) noexcept
   {
@@ -198,17 +200,24 @@ namespace krys::web
   {
     KRYS_NON_COPY_MOVABLE(CSSStyleValue);
 
-  protected:
-    CSSOMString _customPropertyName;
-    RefPtr<css::Value> _propertyValue;
+  private:
+    // A value that the Typed OM has no class for has one of these.
+
+    /// @brief The declaration of a longhand that the value is of.
+    /// @see https://drafts.css-houdini.org/css-typed-om/#dom-cssstylevalue-associatedproperty-slot
+    UniquePtr<const css::Property> _declaration;
+    /// @brief The text of a value that isn't a longhand's, such as a shorthand's.
+    CSSOMString _cssText;
 
   public:
     virtual ~CSSStyleValue() noexcept;
 
-    KRYS_NODISCARD static Ref<CSSStyleValue> Create(RefPtr<css::Value> &&cssValue,
-                                                    CSSOMString &&property = {}) noexcept;
+    /// @brief @p declaration's value, which the Typed OM has no class for. Only its property can be set to
+    /// it.
+    KRYS_NODISCARD static Ref<CSSStyleValue> Create(const css::Property &declaration) noexcept;
 
-    KRYS_NODISCARD static Ref<CSSStyleValue> Create() noexcept;
+    /// @brief A value that the Typed OM has no class for and that isn't a longhand's, from its serialisation.
+    KRYS_NODISCARD static Ref<CSSStyleValue> Create(CSSOMString cssText) noexcept;
 
     /// @brief Parses @p cssText as a value of @p property, reified.
     /// @return A `TypeError` if @p property isn't a property or @p cssText doesn't parse as its value.
@@ -232,15 +241,14 @@ namespace krys::web
       return CSSStyleValueType::CSSStyleValue;
     }
 
-    KRYS_NODISCARD virtual RefPtr<css::Value> ToCSSValue() const noexcept;
-
-    KRYS_NODISCARD virtual RefPtr<css::Value> ToCSSValueWithProperty(css::PropertyId) const noexcept
-    {
-      return ToCSSValue();
-    }
+    /// @brief The declaration of longhand @p property with this value, or null if it can't have it.
+    /// @see https://drafts.css-houdini.org/css-typed-om/#create-an-internal-representation
+    KRYS_NODISCARD virtual Maybe<css::Property> ToDeclaration(css::PropertyId property) const noexcept;
 
   protected:
-    explicit CSSStyleValue(RefPtr<css::Value> &&cssValue, CSSOMString &&property = {}) noexcept;
+    explicit CSSStyleValue(const css::Property &declaration) noexcept;
+
+    explicit CSSStyleValue(CSSOMString cssText) noexcept;
 
     CSSStyleValue() noexcept;
   };

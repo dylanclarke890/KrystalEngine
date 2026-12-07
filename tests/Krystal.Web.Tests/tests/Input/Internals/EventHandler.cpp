@@ -170,8 +170,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "EventHandler: moves fire over, out, enter and leave",
-                   "[Page][EventHandler]")
+  TEST_CASE("EventHandler: moves fire over, out, enter and leave", "[Page][EventHandler]")
   {
     MouseFixture fixture {u8"<div id=outer style=padding:10px><div id=inner style=height:20px></div></div>"
                           u8"<div id=other style=height:20px></div>"};
@@ -208,9 +207,8 @@ namespace krys::web::tests
     CHECK_FALSE(fixture.ById(u8"other").Hovered());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "EventHandler: enter and leave reach the element's listeners and capturing ancestors'",
-                   "[Page][EventHandler]")
+  TEST_CASE("EventHandler: enter and leave reach the element's listeners and capturing ancestors'",
+            "[Page][EventHandler]")
   {
     MouseFixture fixture {u8"<div id=outer style=padding:10px><div id=middle><div id=inner style=height:20px>"
                           u8"</div></div></div>",
@@ -229,8 +227,7 @@ namespace krys::web::tests
     CHECK(fixture.Take() == Strings {"mouseleave:inner", "mouseleave:middle", "mouseleave:outer"});
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "EventHandler: presses, releases and clicks",
-                   "[Page][EventHandler]")
+  TEST_CASE("EventHandler: presses, releases and clicks", "[Page][EventHandler]")
   {
     MouseFixture fixture {
       u8"<div id=outer><div id=a style=height:20px></div><div id=b style=height:20px></div>"
@@ -297,7 +294,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "EventHandler: a press focuses", "[Page][EventHandler]")
+  TEST_CASE("EventHandler: a press focuses", "[Page][EventHandler]")
   {
     MouseFixture fixture {
       u8"<style>#outer:focus{margin-right:100px}</style>"
@@ -411,8 +408,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "EventHandler: a press in design mode focuses the body",
-                   "[Page][EventHandler][html:designMode]")
+  TEST_CASE("EventHandler: a press in design mode focuses the body", "[Page][EventHandler][html:designMode]")
   {
     MouseFixture fixture {u8"<div id=plain style=height:20px>text</div><input id=field>"};
     fixture.Document->DesignMode(u8"on");
@@ -421,8 +417,8 @@ namespace krys::web::tests
     CHECK(fixture.Document->FocusedElement() == fixture.Document->Body().get());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "EventHandler: keys",
-                   "[Page][EventHandler][html:focus-processing-model][html:fire-a-focus-event]")
+  TEST_CASE("EventHandler: keys",
+            "[Page][EventHandler][html:focus-processing-model][html:fire-a-focus-event]")
   {
     MouseFixture fixture {u8"<div id=box tabindex=0 style=height:20px></div><div id=other tabindex=0></div>"};
     Ref<EventListenerCallback> recorder = CreateRef<KeyRecorder>(fixture.Records);
@@ -583,8 +579,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "EventHandler: removing the element under the mouse",
-                   "[Page][EventHandler]")
+  TEST_CASE("EventHandler: removing the element under the mouse", "[Page][EventHandler]")
   {
     MouseFixture fixture {u8"<div id=outer style=padding:10px><div id=inner style=height:20px></div></div>"};
     auto &outer = fixture.ById(u8"outer");
@@ -604,9 +599,8 @@ namespace krys::web::tests
     CHECK(fixture.Take() == Strings {"mouseover:outer(inner)", "mousemove:outer"});
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "EventHandler: removing the hovered element updates the hover state under a still mouse",
-                   "[Page][EventHandler]")
+  TEST_CASE("EventHandler: removing the hovered element updates the hover state under a still mouse",
+            "[Page][EventHandler]")
   {
     MouseFixture fixture {u8"<div id=outer style=padding:10px><div id=inner style=height:20px></div>"
                           u8"<div id=next style=height:20px></div></div>",
@@ -630,7 +624,7 @@ namespace krys::web::tests
     CHECK(outer.Hovered());
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "EventHandler: chooses the cursor", "[Page][EventHandler]")
+  TEST_CASE("EventHandler: chooses the cursor", "[Page][EventHandler]")
   {
     MouseFixture fixture {
       u8"<style>div{height:20px}</style>"
@@ -663,7 +657,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "EventHandler: contextmenu", "[Page][EventHandler]")
+  TEST_CASE("EventHandler: contextmenu", "[Page][EventHandler]")
   {
     MouseFixture fixture {u8"<div id=a style=height:20px>hello world</div>"};
     List<std::string> records;

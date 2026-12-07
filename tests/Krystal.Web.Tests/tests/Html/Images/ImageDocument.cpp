@@ -80,8 +80,8 @@ namespace krys::web::tests
     };
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ImageDocument: a loaded image becomes an image document",
-                   "[HTML][ImageDocument][html:read-media]")
+  TEST_CASE("ImageDocument: a loaded image becomes an image document",
+            "[HTML][ImageDocument][html:read-media]")
   {
     ImageDocumentFixture fixture(img::tests::images::PNG, u8"image/png",
                                  u8"https://example.com/dir/my%20image.png");
@@ -112,8 +112,7 @@ namespace krys::web::tests
              "2)");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ImageDocument: the title falls back on the host",
-                   "[HTML][ImageDocument]")
+  TEST_CASE("ImageDocument: the title falls back on the host", "[HTML][ImageDocument]")
   {
     ImageDocumentFixture fixture(img::tests::images::PNG, u8"image/png", u8"https://example.com/");
     CHECK(Narrow(fixture.ImageDocument().Title())
@@ -121,8 +120,7 @@ namespace krys::web::tests
              "2)");
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ImageDocument: an image larger than the view is shrunk to fit",
-                   "[HTML][ImageDocument]")
+  TEST_CASE("ImageDocument: an image larger than the view is shrunk to fit", "[HTML][ImageDocument]")
   {
     ImageDocumentFixture fixture(LargePNGBytes, u8"image/png", u8"https://example.com/large.png");
     auto &image = fixture.Image();
@@ -162,8 +160,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ImageDocument: an image that fits the view is left as it is",
-                   "[HTML][ImageDocument]")
+  TEST_CASE("ImageDocument: an image that fits the view is left as it is", "[HTML][ImageDocument]")
   {
     ImageDocumentFixture fixture(img::tests::images::PNG, u8"image/png", u8"https://example.com/image.png");
     CHECK(fixture.Image().Width() == 3);
@@ -176,8 +173,7 @@ namespace krys::web::tests
     CHECK_FALSE(fixture.Style().contains("cursor"));
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "ImageDocument: other types aren't image documents",
-                   "[HTML][ImageDocument]")
+  TEST_CASE("ImageDocument: other types aren't image documents", "[HTML][ImageDocument]")
   {
     ImageDocumentFixture fixture(img::tests::images::PNG, u8"image/x-unknown", u8"https://example.com/image");
     CHECK_FALSE(Is<ImageDocument>(fixture.Document()));

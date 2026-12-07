@@ -25,16 +25,16 @@
 
 #include "Krystal.Web/Animation/Timelines/TimelineRangeValue.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Css/Properties/Consumers/Timeline.hpp"
-#include "Krystal.Web/Css/Values/ValuePair.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/ScrollAnimationsParsing.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Style/Values/Animations/SingleAnimationRange.hpp"
 
 namespace krys::web
 {
-  RefPtr<css::Value> ConvertToCSSValue(TimelineRangeValue value, const RefPtr<web::Element> &element,
-                                       style::SingleAnimationRangeType type) noexcept
+  Maybe<css::specified::SingleAnimationRange>
+    ParseTimelineRangeValue(TimelineRangeValue value, const RefPtr<web::Element> &element,
+                            css::computed::SingleAnimationRangeType type) noexcept
   {
     if (!element)
     {
@@ -42,37 +42,31 @@ namespace krys::web
     }
 
     Ref document = ShareRef(element->NodeDocument());
+    auto parse = [&](const DOMString &text)
+    {
+      return css::parse_property::ParseSingleAnimationRange(text, document->CssParserContext(), type);
+    };
+    auto parseStyleValue = [&](const auto &value) -> Maybe<css::specified::SingleAnimationRange>
+    {
+      return value ? parse(value->ToString()) : null;
+    };
     return krys::SwitchOn(
-      value,
-      [&](DOMString &rangeString) -> RefPtr<css::Value>
+      value, [&](DOMString &rangeString) -> Maybe<css::specified::SingleAnimationRange>
+      { return parse(rangeString); },
+      [&](TimelineRangeOffset &rangeOffset) -> Maybe<css::specified::SingleAnimationRange>
       {
-        return css::parse_property::ParseSingleAnimationRange(rangeString, document->CssParserContext(),
-                                                              type);
-      },
-      [&](TimelineRangeOffset &rangeOffset) -> RefPtr<css::Value>
-      {
-        if (auto consumedRangeName = css::parse_property::ParseSingleAnimationRange(
-              rangeOffset.RangeName, document->CssParserContext(), type))
+        auto range = parse(rangeOffset.RangeName);
+        if (!range)
         {
-          if (RefPtr offset = rangeOffset.Offset)
-          {
-            if (auto offsetValue = offset->ToCSSValue())
-            {
-              return css::ValuePair::CreateNonCoalescing(krys::move(consumedRangeName),
-                                                         krys::move(offsetValue));
-            }
-          }
-          return consumedRangeName;
+          return parseStyleValue(rangeOffset.Offset);
         }
-        if (RefPtr offset = rangeOffset.Offset)
-        {
-          return offset->ToCSSValue();
-        }
-        return nullptr;
+        // The name and the offset parse as one range.
+        return rangeOffset.Offset ? parse(rangeOffset.RangeName + u8' ' + rangeOffset.Offset->ToString())
+                                  : range;
       },
-      [&](RefPtr<CSSKeywordValue> &rangeKeyword) -> RefPtr<css::Value>
-      { return rangeKeyword ? rangeKeyword->ToCSSValue() : nullptr; },
-      [&](RefPtr<CSSNumericValue> &rangeValue) -> RefPtr<css::Value>
-      { return rangeValue ? rangeValue->ToCSSValue() : nullptr; });
+      [&](RefPtr<CSSKeywordValue> &rangeKeyword) -> Maybe<css::specified::SingleAnimationRange>
+      { return parseStyleValue(rangeKeyword); },
+      [&](RefPtr<CSSNumericValue> &rangeValue) -> Maybe<css::specified::SingleAnimationRange>
+      { return parseStyleValue(rangeValue); });
   }
 }

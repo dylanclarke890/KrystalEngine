@@ -27,12 +27,12 @@
 #include "Krystal.Colour/ColourBlending.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/ListHashSet.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementRequest.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/PseudoElementRequest.hpp"
 #include <algorithm>
 #include <utility>
 
@@ -159,8 +159,8 @@ namespace krys::web
     markedStyle.TextDecorationStyles = TextDecorationPainter::StylesForRenderer(
       renderer, lineStyle.TextDecorationLineInEffect(), isFirstLine, paintInfo.PaintBehavior);
     markedStyle.TextStyles = ComputeTextPaintStyle(renderer, lineStyle, paintInfo);
-    markedStyle.TextShadow =
-      paintInfo.ForceTextColor() ? style::TextShadows {css::keywords::None {}} : lineStyle.TextShadow();
+    markedStyle.TextShadow = paintInfo.ForceTextColor() ? css::computed::TextShadows {css::keywords::None {}}
+                                                        : lineStyle.TextShadow();
     return markedStyle;
   }
 

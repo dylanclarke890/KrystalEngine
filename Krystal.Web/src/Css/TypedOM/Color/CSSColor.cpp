@@ -62,14 +62,14 @@ namespace krys::web
     _colorSpace = CSSKeywordValue::RectifyKeywordish(krys::move(colorSpace));
   }
 
-  CSSOMString CSSColor::ColorFunctionText() const noexcept
+  css::TokenBuilder CSSColor::ColorFunctionTokens() const noexcept
   {
     List<CSSColorPercent> components {CSSColorPercent {RefPtr<CSSKeywordValue>(_colorSpace)}};
     for (const auto &channel : _channels)
     {
       components.push_back(ToCSSColorComponent(channel));
     }
-    return FunctionText(u8"color", components, ToCSSColorPercent(_alpha));
+    return FunctionTokens(u8"color", components, ToCSSColorPercent(_alpha));
   }
 
   List<CSSColorPercent> CSSColor::Channels() const noexcept

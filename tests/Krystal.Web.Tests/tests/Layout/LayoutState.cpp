@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Layout/LayoutState.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockFormattingState.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineContentCache.hpp"
@@ -15,8 +15,7 @@ namespace krys::web::tests
 {
   using style::tests::ResolverFixture;
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "LayoutState: the render view's layout state",
-                   "[Layout][LayoutState]")
+  TEST_CASE("LayoutState: the render view's layout state", "[Layout][LayoutState]")
   {
     ResolverFixture fixture {u8R"html(<!DOCTYPE html><body><div id=root>text</div></body>)html"};
     (void)fixture.Document->UpdateLayout();

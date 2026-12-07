@@ -28,7 +28,7 @@
 
 #include "Krystal.Web/Rendering/Style/SVGRenderStyle.hpp"
 
-#include "Krystal.Web/Style/Computed/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
@@ -93,10 +93,6 @@ namespace krys::web
       static_cast<unsigned>(style::ComputedStyle::InitialColorInterpolation());
     InheritedFlags.ColorInterpolationFilters =
       static_cast<unsigned>(style::ComputedStyle::InitialColorInterpolationFilters());
-    InheritedFlags.GlyphOrientationHorizontal =
-      static_cast<unsigned>(style::ComputedStyle::InitialGlyphOrientationHorizontal());
-    InheritedFlags.GlyphOrientationVertical =
-      static_cast<unsigned>(style::ComputedStyle::InitialGlyphOrientationVertical());
 
     NonInheritedFlags.AlignmentBaseline =
       static_cast<unsigned>(style::ComputedStyle::InitialAlignmentBaseline());

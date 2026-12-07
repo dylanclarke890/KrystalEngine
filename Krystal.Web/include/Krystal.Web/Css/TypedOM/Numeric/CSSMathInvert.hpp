@@ -48,7 +48,7 @@ namespace krys::web
       return *_value;
     }
 
-    KRYS_NODISCARD Maybe<css::calc::Child> ToCalcTreeNode() const noexcept final;
+    KRYS_NODISCARD Maybe<css::specified::calc::Child> ToCalcTreeNode() const noexcept final;
 
   private:
     KRYS_NODISCARD CSSMathOperator GetOperator() const noexcept final

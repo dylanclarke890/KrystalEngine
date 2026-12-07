@@ -25,14 +25,14 @@
  */
 
 #include "Krystal.Web/Rendering/Style/StyleGradientImage.hpp"
-#include "Krystal.Web/Css/Values/GradientValue.hpp"
+#include "Krystal.Web/Css/Images/Specified/Image.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Graphics/Images/GradientImage.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Style/Values/Primitives/NumericTypesConversions.hpp"
 
 namespace krys::web
 {
-  StyleGradientImage::StyleGradientImage(style::Gradient &&gradient) noexcept
+  StyleGradientImage::StyleGradientImage(css::computed::Gradient &&gradient) noexcept
       : StyleGeneratedImage {Type::GradientImage, StyleGradientImage::IsFixedSize},
         _gradient {krys::move(gradient)}, _knownCacheableBarringFilter {style::StopsAreCacheable(_gradient)}
   {
@@ -51,9 +51,9 @@ namespace krys::web
     return _gradient == other._gradient;
   }
 
-  Ref<css::Value> StyleGradientImage::ComputedStyleValue(const RenderStyle &style) const noexcept
+  css::specified::Image StyleGradientImage::ToSpecified(const RenderStyle &style) const noexcept
   {
-    return css::GradientValue::Create(style::ConvertToCSS(_gradient, style));
+    return css::specified::Image {style::ConvertToCSS(_gradient, style)};
   }
 
   bool StyleGradientImage::IsPending() const noexcept

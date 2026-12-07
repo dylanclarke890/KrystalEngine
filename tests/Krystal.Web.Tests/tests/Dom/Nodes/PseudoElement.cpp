@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
@@ -14,7 +14,7 @@ namespace krys::web::dom::tests
     const Colour Red {Colour::red};
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "PseudoElement: ::before and ::after", "[DOM][PseudoElement]")
+  TEST_CASE("PseudoElement: ::before and ::after", "[DOM][PseudoElement]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       #a::before { content: "x"; color: blue }
@@ -77,7 +77,7 @@ namespace krys::web::dom::tests
       REQUIRE(before->Renderer());
       CHECK(before->Renderer()->GetType() == RenderObject::Type::Inline);
       REQUIRE(before->RenderOrDisplayContentsStyle());
-      CHECK(before->RenderOrDisplayContentsStyle()->Display() == DisplayType::Contents);
+      CHECK(before->RenderOrDisplayContentsStyle()->Display() == css::computed::Display::Contents);
     }
 
     SECTION("A style change updates the pseudo-element's renderer")
@@ -128,8 +128,7 @@ namespace krys::web::dom::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture,
-                   "PseudoElement: rules nested under a pseudo-element match nothing", "[DOM][PseudoElement]")
+  TEST_CASE("PseudoElement: rules nested under a pseudo-element match nothing", "[DOM][PseudoElement]")
   {
     // `&` can't represent a pseudo-element, so `& {}` under `#a::before` (an `:is(#a::before)`) matches
     // neither the element nor its ::before.

@@ -792,7 +792,7 @@ namespace krys::web
       return MaxPositiveMarginAfter() - MaxNegativeMarginAfter();
     }
 
-    KRYS_NODISCARD bool IsChildEligibleForMarginTrim(style::MarginTrimSide marginTrimSide,
+    KRYS_NODISCARD bool IsChildEligibleForMarginTrim(css::computed::MarginTrimSide marginTrimSide,
                                                      const RenderBox &child) const noexcept final;
 
     KRYS_NODISCARD bool ShouldResetLogicalHeightBeforeLayout() const noexcept override

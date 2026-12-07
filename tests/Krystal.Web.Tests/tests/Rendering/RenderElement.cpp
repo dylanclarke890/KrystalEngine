@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web.Tests/Style/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
@@ -14,8 +14,7 @@ namespace krys::web::tests
     const Colour RedColor {Colour::red};
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderElement: elements get renderers",
-                   "[Rendering][RenderElement]")
+  TEST_CASE("RenderElement: elements get renderers", "[Rendering][RenderElement]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       #flex { display: flex }
@@ -41,7 +40,7 @@ namespace krys::web::tests
       CHECK(renderer->IsRenderElement());
       CHECK_FALSE(renderer->IsRenderText());
       CHECK(p.GetRenderStyle() == &renderer->Style());
-      CHECK(renderer->Style().Display() == DisplayType::Block);
+      CHECK(renderer->Style().Display() == css::computed::Display::Block);
       CHECK(renderer->GetType() == RenderObject::Type::BlockFlow);
       CHECK(renderer->RenderName() == u8"RenderBlock");
       CHECK(Is<RenderElement>(static_cast<RenderObject &>(*renderer)));
@@ -71,7 +70,7 @@ namespace krys::web::tests
       CHECK_FALSE(contents.Renderer());
       CHECK(contents.HasDisplayContents());
       REQUIRE(contents.ExistingComputedStyle());
-      CHECK(contents.ExistingComputedStyle()->Display() == DisplayType::Contents);
+      CHECK(contents.ExistingComputedStyle()->Display() == css::computed::Display::Contents);
     }
 
     SECTION("Text is rendered with its parent's style")
@@ -117,8 +116,7 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE_METHOD(css::tests::ValueFixture, "RenderElement: elements choose their renderers",
-                   "[Rendering][RenderElement]")
+  TEST_CASE("RenderElement: elements choose their renderers", "[Rendering][RenderElement]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       .inline { display: inline }

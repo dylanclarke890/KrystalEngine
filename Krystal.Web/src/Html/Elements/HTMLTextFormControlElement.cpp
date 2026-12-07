@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLTextFormControlElement.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
@@ -31,7 +32,6 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/SelectionApi/SelectionAlgorithms.hpp"
-#include "Krystal.Web/Style/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include <algorithm>
 #include <limits>
 
@@ -485,7 +485,7 @@ namespace krys::web
       // Or while the control isn't visible.
       if (auto *renderer = Renderer())
       {
-        if (renderer->Style().Visibility() == Visibility::Hidden || !innerText->GetRenderBox()
+        if (renderer->Style().Visibility() == css::computed::Visibility::Hidden || !innerText->GetRenderBox()
             || !innerText->GetRenderBox()->Height())
         {
           return CacheSelection(start, end, direction);
@@ -993,9 +993,9 @@ namespace krys::web
     textBlockStyle.SetDirection(parentStyle.GetWritingMode().ComputedTextDirection());
     textBlockStyle.SetUnicodeBidi(parentStyle.UnicodeBidi());
 
-    if (parentStyle.FieldSizing() == FieldSizing::Content)
+    if (parentStyle.FieldSizing() == css::computed::FieldSizing::Content)
     {
-      textBlockStyle.SetLogicalMinWidth(style::MinimumSize::Fixed {static_cast<float>(CaretWidth())});
+      textBlockStyle.SetLogicalMinWidth(css::computed::MinimumSize::Fixed {static_cast<float>(CaretWidth())});
     }
   }
 
