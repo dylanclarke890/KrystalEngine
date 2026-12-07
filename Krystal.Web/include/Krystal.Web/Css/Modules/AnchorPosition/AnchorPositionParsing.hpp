@@ -50,7 +50,7 @@ namespace krys::web::css
 
   namespace parse_property
   {
-    enum class ValueType
+    enum class PositionAreaValueType
     {
       Specified,
       Computed,
@@ -72,7 +72,8 @@ namespace krys::web::css
     // Returns null if the keywords aren't valid/compatible. Otherwise, one keyword or two depending on if
     // the keywords can be collapsed.
     KRYS_NODISCARD Maybe<css::specified::PositionAreaKeywords>
-      MinimalPositionAreaKeywords(ValueId dimension1, ValueId dimension2, ValueType context) noexcept;
+      MinimalPositionAreaKeywords(ValueId dimension1, ValueId dimension2,
+                                  PositionAreaValueType context) noexcept;
 
     /// @grammar <'position-area'>
     /// @see https://drafts.csswg.org/css-anchor-position-1/#propdef-position-area

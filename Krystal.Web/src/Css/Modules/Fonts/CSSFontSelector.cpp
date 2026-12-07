@@ -33,7 +33,6 @@
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Modules/CounterStyles/CounterStyleRegistry.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontFaceSet.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontFaceSource.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontSelectionValueInlines.hpp"
@@ -44,6 +43,7 @@
 #include "Krystal.Web/Css/Modules/Fonts/Specified/FontFeatureSettings.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/Specified/UnicodeRanges.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Properties/Descriptors.hpp"
 #include "Krystal.Web/Css/Rules/Rule.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/ValueIdMappings.hpp"
@@ -61,15 +61,6 @@ namespace krys::web::css
   namespace
   {
     uint32 FontSelectorId = 0;
-
-    /// @brief The descriptor @p id of an `@font-face` rule, or null if it isn't given.
-    template <typename T>
-    KRYS_NODISCARD RefPtr<const TypedValue<T>> Descriptor(const StyleProperties &properties,
-                                                          PropertyId id) noexcept
-    {
-      auto value = properties.GetPropertyCSSValue(id);
-      return ShareRefPtr(value ? DynamicDowncast<TypedValue<T>>(std::as_const(*value)) : nullptr);
-    }
 
     /// @brief The value of a descriptor's number, which has no element to be relative to.
     KRYS_NODISCARD double ResolveDescriptor(const specified::Numeric auto &value) noexcept
@@ -263,10 +254,8 @@ namespace krys::web::css
       return;
     }
 
-    const auto &properties = fontFaceRule.Properties();
-    auto family = Descriptor<specified::FontFamilyName>(properties, PropertyId::FontFamily);
-    auto sources = Descriptor<specified::FontFaceSources>(properties, PropertyId::Src);
-    if (!family || !sources)
+    const auto &descriptors = fontFaceRule.Descriptors();
+    if (!descriptors.FontFamily || !descriptors.Src)
     {
       return;
     }
@@ -274,43 +263,42 @@ namespace krys::web::css
     SetForScope creatingFont(_creatingFont, true);
     auto fontFace = CSSFontFace::Create(*this, &fontFaceRule);
 
-    fontFace->SetFamily(family->Get().Value);
-    if (auto style = Descriptor<specified::FontFaceStyle>(properties, PropertyId::FontStyle))
+    fontFace->SetFamily(descriptors.FontFamily->Value);
+    if (descriptors.FontStyle)
     {
-      fontFace->SetSlope(SlopeRange(style->Get()));
+      fontFace->SetSlope(SlopeRange(*descriptors.FontStyle));
     }
-    if (auto weight = Descriptor<specified::FontFaceWeight>(properties, PropertyId::FontWeight))
+    if (descriptors.FontWeight)
     {
-      fontFace->SetWeight(WeightRange(weight->Get()));
+      fontFace->SetWeight(WeightRange(*descriptors.FontWeight));
     }
-    if (auto width = Descriptor<specified::FontFaceWidth>(properties, PropertyId::FontWidth))
+    if (descriptors.FontWidth)
     {
-      fontFace->SetWidth(WidthRange(width->Get()));
+      fontFace->SetWidth(WidthRange(*descriptors.FontWidth));
     }
-    if (auto unicodeRanges = Descriptor<specified::UnicodeRanges>(properties, PropertyId::UnicodeRange))
+    if (descriptors.UnicodeRange)
     {
       List<CSSFontFace::UnicodeRange> ranges;
-      for (const auto &range : unicodeRanges->Get())
+      for (const auto &range : *descriptors.UnicodeRange)
       {
         ranges.push_back({range.From, range.To});
       }
       fontFace->SetUnicodeRanges(krys::move(ranges));
     }
-    if (auto settings =
-          Descriptor<specified::FontFeatureSettings>(properties, PropertyId::FontFeatureSettings))
+    if (descriptors.FontFeatureSettings)
     {
-      fontFace->SetFeatureSettings(FeatureSettings(settings->Get()));
+      fontFace->SetFeatureSettings(FeatureSettings(*descriptors.FontFeatureSettings));
     }
-    if (auto display = Descriptor<specified::FontDisplay>(properties, PropertyId::FontDisplay))
+    if (descriptors.FontDisplay)
     {
-      fontFace->SetDisplay(FromValueId<FontLoadingBehavior>(css::SpecifiedKeyword(display->Get())));
+      fontFace->SetDisplay(FromValueId<FontLoadingBehavior>(css::SpecifiedKeyword(*descriptors.FontDisplay)));
     }
-    if (auto sizeAdjust = Descriptor<specified::FontSizeAdjustPercentage>(properties, PropertyId::SizeAdjust))
+    if (descriptors.SizeAdjust)
     {
-      fontFace->SetSizeAdjust(static_cast<float>(ResolveDescriptor(sizeAdjust->Get()) / 100));
+      fontFace->SetSizeAdjust(static_cast<float>(ResolveDescriptor(*descriptors.SizeAdjust) / 100));
     }
 
-    AppendSources(*fontFace, sources->Get(), _document.get(), isInitiatingElementInUserAgentShadowTree);
+    AppendSources(*fontFace, *descriptors.Src, _document.get(), isInitiatingElementInUserAgentShadowTree);
 
     if (RefPtr<CSSFontFace> existingFace = ShareRefPtr(_cssFontFaceSet->LookUpByCSSConnection(fontFaceRule)))
     {

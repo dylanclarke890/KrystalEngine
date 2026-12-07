@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Modules/CSSOM/PropertySetCSSDescriptors.hpp"
+﻿#include "Krystal.Web/Css/Modules/CSSOM/RuleCSSDescriptors.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/CSSOMTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/CSSFontFaceDescriptors.hpp"
@@ -6,7 +6,7 @@
 
 namespace krys::web::css::tests
 {
-  TEST_CASE("PropertySetCSSDescriptors", "[CSS][CSSOM][PropertySetCSSDescriptors]")
+  TEST_CASE("RuleCSSDescriptors", "[CSS][CSSOM][RuleCSSDescriptors]")
   {
     auto sheet = SheetFromText(u8"@font-face { font-family: a; src: url(a.woff); font-weight: 100 200; }");
     auto &rule = RuleAt<CSSFontFaceRule>(*sheet, 0);
@@ -15,7 +15,7 @@ namespace krys::web::css::tests
 
     CHECK(style.GetStyleDeclarationType() == StyleDeclarationType::FontFace);
     CHECK(Is<CSSFontFaceDescriptors>(style));
-    CHECK(static_cast<PropertySetCSSDescriptors &>(descriptors).GetRuleType() == RuleType::FontFace);
+    CHECK(static_cast<RuleCSSDescriptors &>(descriptors).GetRuleType() == RuleType::FontFace);
     CHECK(style.ParentRule() == &rule);
     CHECK(style.ParentStyleSheet() == sheet.get());
     CHECK(ToNarrow(style.CssText()) == "font-family: a; src: url(\"a.woff\"); font-weight: 100 200;");

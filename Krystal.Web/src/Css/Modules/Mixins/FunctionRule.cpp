@@ -24,12 +24,17 @@
  */
 
 #include "Krystal.Web/Css/Modules/Mixins/FunctionRule.hpp"
+#include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
+#include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
+#include "Krystal.Web/Css/Properties/DescriptorId.hpp"
+#include "Krystal.Web/Css/Values/Value.hpp"
 
 namespace krys::web::css
 {
+  using namespace std::string_view_literals;
+
   Ref<FunctionRule> FunctionRule::Create(const CSSOMStringAtom &name, List<Parameter> &&parameters,
                                          CustomPropertySyntax &&returnType, List<Ref<Rule>> &&rules) noexcept
   {
@@ -51,8 +56,11 @@ namespace krys::web::css
     return AdoptRef(*new FunctionRule(*this));
   }
 
-  FunctionDeclarationsRule::FunctionDeclarationsRule(Ref<StyleProperties> &&properties) noexcept
-      : Rule(RuleType::FunctionDeclarations), _properties(krys::move(properties))
+  FunctionDeclarationsRule::FunctionDeclarationsRule(Ref<const StyleProperties> customProperties,
+                                                     RefPtr<const VariableData> result,
+                                                     size_t resultPosition) noexcept
+      : Rule(RuleType::FunctionDeclarations), _customProperties(krys::move(customProperties)),
+        _result(krys::move(result)), _resultPosition(resultPosition)
   {
   }
 
@@ -61,9 +69,12 @@ namespace krys::web::css
 
   FunctionDeclarationsRule::~FunctionDeclarationsRule() noexcept = default;
 
-  Ref<FunctionDeclarationsRule> FunctionDeclarationsRule::Create(Ref<StyleProperties> &&properties) noexcept
+  Ref<FunctionDeclarationsRule> FunctionDeclarationsRule::Create(Ref<const StyleProperties> customProperties,
+                                                                 RefPtr<const VariableData> result,
+                                                                 size_t resultPosition) noexcept
   {
-    return AdoptRef(*new FunctionDeclarationsRule(krys::move(properties)));
+    return AdoptRef(
+      *new FunctionDeclarationsRule(krys::move(customProperties), krys::move(result), resultPosition));
   }
 
   Ref<FunctionDeclarationsRule> FunctionDeclarationsRule::Copy() const noexcept
@@ -71,12 +82,38 @@ namespace krys::web::css
     return AdoptRef(*new FunctionDeclarationsRule(*this));
   }
 
-  MutableStyleProperties &FunctionDeclarationsRule::MutableProperties() noexcept
+  uint32 FunctionDeclarationsRule::DeclarationCount() const noexcept
   {
-    if (!Is<MutableStyleProperties>(*_properties))
+    return static_cast<uint32>(_customProperties->size()) + (_result ? 1u : 0u);
+  }
+
+  CSSOMString FunctionDeclarationsRule::DeclarationNameAt(uint32 index) const noexcept
+  {
+    krys_debug_assert(index < DeclarationCount());
+    if (_result && index == _resultPosition)
     {
-      _properties = _properties->MutableCopy();
+      return CSSOMString(ToString(DescriptorId::FunctionResult));
     }
-    return Downcast<MutableStyleProperties>(*_properties);
+    return _customProperties->PropertyAt(_result && index > _resultPosition ? index - 1u : index).CssName();
+  }
+
+  CSSOMString FunctionDeclarationsRule::DeclarationsText(const SerialisationContext &context) const noexcept
+  {
+    StringBuilder builder;
+    for (auto i = 0u; i < DeclarationCount(); ++i)
+    {
+      builder.Append(i ? u8" "sv : u8""sv, DeclarationNameAt(i), u8": ");
+      if (_result && i == _resultPosition)
+      {
+        builder.Append(_result->Serialise());
+      }
+      else
+      {
+        auto property = _customProperties->PropertyAt(_result && i > _resultPosition ? i - 1u : i);
+        builder.Append(property.Value()->CssText(context));
+      }
+      builder.Append(u8';');
+    }
+    return krys::move(builder).ToString();
   }
 }

@@ -54,6 +54,11 @@ namespace krys::web
   class Element;
 }
 
+namespace krys::web::css::specified
+{
+  struct FontFaceDescriptors;
+}
+
 namespace krys::web::css
 {
   class CounterStyleRule;
@@ -106,6 +111,9 @@ namespace krys::web::css
       // FIXME: Investigate using a smaller inline buffer
       ParsedPropertyList ParsedProperties;
       List<Ref<Rule>> ParsedRules;
+      /// @brief The `result` of an `@function`, and how many of `ParsedProperties` came before it.
+      RefPtr<const VariableData> FunctionResult;
+      size_t FunctionResultPosition {0};
     };
 
     enum class RuleList : uint8
@@ -155,6 +163,10 @@ namespace krys::web::css
 
     static bool ParseDeclarationList(MutableStyleProperties &declaration, CSSOMStringView string,
                                      const ParserContext &context) noexcept;
+
+    /// @brief Parses @p string as the descriptors of an `@font-face` rule.
+    KRYS_NODISCARD static specified::FontFaceDescriptors
+      ParseFontFaceDescriptors(CSSOMStringView string, const ParserContext &context) noexcept;
 
     KRYS_NODISCARD static RefPtr<Rule> ParseRule(CSSOMStringView string, const ParserContext &context,
                                                  StyleSheetContents *styleSheet, AllowedRules allowedRules,
@@ -253,6 +265,18 @@ namespace krys::web::css
 
     KRYS_NODISCARD List<Ref<Rule>> ConsumeDeclarationRuleListInNewNestingContext(TokenRange tokens,
                                                                                  RuleType ruleType) noexcept;
+
+    /// @brief The descriptors @p tokens declare, as @p TDescriptors. The last of a descriptor's declarations
+    /// counts.
+    template <typename TDescriptors>
+    KRYS_NODISCARD TDescriptors ConsumeDescriptorList(TokenRange tokens) noexcept;
+
+    /// @brief Consumes a custom property or the `result` descriptor of an `@function`.
+    /// @return Whether it's one, with a valid value.
+    bool ConsumeFunctionDeclaration(TokenRange tokens) noexcept;
+
+    /// @brief The `@function` declarations parsed so far, which are then cleared.
+    KRYS_NODISCARD Ref<Rule> CreateFunctionDeclarationsRule() noexcept;
 
     // FIXME: We should return value for all those functions instead of using class member attributes.
     void ConsumeBlockContent(TokenRange tokens, RuleType ruleType,

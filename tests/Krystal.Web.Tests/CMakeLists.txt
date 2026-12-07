@@ -252,7 +252,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Modules/CSSOM/Markup.cpp
   tests/Css/Modules/CSSOM/MediaList.cpp
   tests/Css/Modules/CSSOM/Property.cpp
-  tests/Css/Modules/CSSOM/PropertySetCSSDescriptors.cpp
+  tests/Css/Modules/CSSOM/RuleCSSDescriptors.cpp
   tests/Css/Modules/CSSOM/ShorthandSerialiser.cpp
   tests/Css/Modules/CSSOM/StyleProperties.cpp
   tests/Css/Modules/CSSOM/StyleSheetContents.cpp

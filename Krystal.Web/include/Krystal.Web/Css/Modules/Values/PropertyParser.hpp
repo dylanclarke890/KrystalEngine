@@ -26,10 +26,10 @@ namespace krys::web::css
   enum class GlobalKeyword : uint8;
   enum class RuleType : uint8;
 
-  /// @brief Parses the values of declarations: properties, descriptors and registered custom properties.
+  /// @brief Parses the values of declarations: properties and registered custom properties.
   struct PropertyParser
   {
-    /// @brief Parses @p tokens as the value of property or descriptor @p id in a @p ruleType rule, appending
+    /// @brief Parses @p tokens as the value of property @p id in a @p ruleType rule, appending
     /// the declarations it sets (a shorthand's longhands, for one) to @p result.
     /// @return Whether it parsed; if not, @p result is as it was.
     KRYS_NODISCARD static bool ParseValue(PropertyId id, IsImportant isImportant, TokenRange tokens,
@@ -45,11 +45,6 @@ namespace krys::web::css
     /// @return The value, or null if @p tokens aren't one.
     KRYS_NODISCARD static RefPtr<Value> ParseStylePropertyLonghand(PropertyId id, TokenRange tokens,
                                                                    const ParserContext &context) noexcept;
-
-    /// @brief Parses @p str as the value of `@counter-style` descriptor @p id.
-    /// @return The value, or null if @p str isn't one.
-    KRYS_NODISCARD static RefPtr<Value> ParseCounterStyleDescriptor(PropertyId id, const CSSOMString &str,
-                                                                    const ParserContext &context) noexcept;
 
     /// @brief Parses @p tokens as the `initial-value` of registered custom property @p name.
     /// @return The computed initial value, or null if @p tokens don't match the syntax or are a CSS-wide

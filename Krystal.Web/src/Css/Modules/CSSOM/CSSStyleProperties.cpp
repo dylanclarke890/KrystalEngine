@@ -462,10 +462,7 @@ namespace krys::web
     }
 
     auto parserContext = CssParserContext();
-    bool parsingDescriptor =
-      parserContext.EnclosingRuleType && *parserContext.EnclosingRuleType != css::RuleType::Style;
-    return css::IsExposed(property, &parserContext.PropertySettings)
-           && (!css::IsDescriptorOnly(property) || parsingDescriptor);
+    return css::IsExposed(property, &parserContext.PropertySettings);
   }
 
   css::StyleSheetContents *PropertySetCSSStyleProperties::ContextStyleSheet() const noexcept

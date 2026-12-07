@@ -31,13 +31,17 @@
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Web/Css/Modules/CounterStyles/Specified/CounterStyleDescriptors.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Properties/DescriptorId.hpp"
+
+namespace krys::web::css::specified
+{
+  struct CounterStyleDescriptors;
+}
 
 namespace krys::web::css
 {
-  class StyleProperties;
-  class Value;
-
   using CounterStyleName = CSSOMStringAtom;
   using CounterStyleRanges = List<Pair<int32, int32>>;
   using CounterStyleSystemData = Pair<CounterStyleName, int32>;
@@ -105,26 +109,6 @@ namespace krys::web::css
     KRYS_NODISCARD bool operator==(const CounterStyleNegativeSymbols &) const noexcept = default;
   };
 
-  /// @brief The descriptors explicitly set in a `@counter-style` rule.
-  enum class CounterStyleDescriptor : uint16
-  {
-    System,
-    Negative,
-    Prefix,
-    Suffix,
-    Range,
-    Pad,
-    Fallback,
-    Symbols,
-    AdditiveSymbols,
-    SpeakAs,
-  };
-
-  consteval CounterStyleDescriptor MaxEnumValue(CounterStyleDescriptor) noexcept
-  {
-    return CounterStyleDescriptor::SpeakAs;
-  }
-
   /// @brief The descriptors of a `@counter-style` rule.
   struct CounterStyleDescriptors
   {
@@ -141,13 +125,13 @@ namespace krys::web::css
     CounterStyleSpeakAs SpeakAs;
     CounterStyleName ExtendsName;
     int32 FixedSystemFirstSymbolValue;
-    EnumSet<CounterStyleDescriptor> ExplicitlySetDescriptors;
+    EnumSet<DescriptorId> ExplicitlySetDescriptors;
     bool IsExtendedResolved {false};
 
     // Create() is preferred here rather than a custom constructor, so that the struct still classifies as an
     // aggregate.
-    KRYS_NODISCARD static CounterStyleDescriptors Create(CounterStyleName name,
-                                                         const StyleProperties &properties) noexcept;
+    KRYS_NODISCARD static CounterStyleDescriptors
+      Create(CounterStyleName name, const specified::CounterStyleDescriptors &specified) noexcept;
 
     KRYS_NODISCARD bool operator==(const CounterStyleDescriptors &other) const noexcept
     {
@@ -160,8 +144,6 @@ namespace krys::web::css
              && FixedSystemFirstSymbolValue == other.FixedSystemFirstSymbolValue
              && ExplicitlySetDescriptors == other.ExplicitlySetDescriptors;
     }
-
-    void SetExplicitlySetDescriptors(const StyleProperties &properties) noexcept;
 
     KRYS_NODISCARD bool IsValid() const noexcept;
 
@@ -210,23 +192,28 @@ namespace krys::web::css
     KRYS_NODISCARD CSSOMString AdditiveSymbolsCSSText() const noexcept;
   };
 
-  /// @brief The system named by a `system` descriptor value (`symbolic` if there is none).
-  KRYS_NODISCARD CounterStyleSystem ToCounterStyleSystemEnum(const Value *system) noexcept;
+  KRYS_NODISCARD CounterStyleSystem
+    ToCounterStyleSystem(const specified::CounterStyleSystemDescriptor &system) noexcept;
 
-  KRYS_NODISCARD CounterStyleRanges RangeFromValue(const Value &value) noexcept;
+  /// @brief The name @p system extends (`decimal` unless it's `extends`) and its first symbol's value (1
+  /// unless it's `fixed` with another).
+  KRYS_NODISCARD CounterStyleSystemData
+    ToCounterStyleSystemData(const specified::CounterStyleSystemDescriptor &system) noexcept;
 
-  KRYS_NODISCARD CounterStyleAdditiveSymbols AdditiveSymbolsFromValue(const Value &value) noexcept;
+  KRYS_NODISCARD CounterStyleRanges
+    ToCounterStyleRanges(const specified::CounterStyleRangeDescriptor &range) noexcept;
 
-  KRYS_NODISCARD CounterStylePad PadFromValue(const Value &value) noexcept;
+  KRYS_NODISCARD CounterStyleAdditiveSymbols
+    ToCounterStyleAdditiveSymbols(const specified::AdditiveSymbols &symbols) noexcept;
 
-  KRYS_NODISCARD CounterStyleNegativeSymbols NegativeSymbolsFromValue(const Value &value) noexcept;
+  KRYS_NODISCARD CounterStylePad ToCounterStylePad(const specified::CounterStylePad &pad) noexcept;
 
-  KRYS_NODISCARD CounterStyleSymbol SymbolFromValue(const Value &value) noexcept;
+  KRYS_NODISCARD CounterStyleNegativeSymbols
+    ToCounterStyleNegativeSymbols(const specified::CounterStyleNegative &negative) noexcept;
 
-  KRYS_NODISCARD List<CounterStyleSymbol> SymbolsFromValue(const Value &value) noexcept;
+  KRYS_NODISCARD CounterStyleSymbol
+    ToCounterStyleSymbol(const specified::CounterStyleSymbol &symbol) noexcept;
 
-  KRYS_NODISCARD CounterStyleName FallbackNameFromValue(const Value &value) noexcept;
-
-  KRYS_NODISCARD CounterStyleSystemData ExtractSystemDataFromValue(const RefPtr<Value> &systemValue,
-                                                                   CounterStyleSystem system) noexcept;
+  KRYS_NODISCARD List<CounterStyleSymbol>
+    ToCounterStyleSymbols(const specified::CounterStyleSymbols &symbols) noexcept;
 }

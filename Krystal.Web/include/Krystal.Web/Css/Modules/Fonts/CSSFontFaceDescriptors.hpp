@@ -25,8 +25,16 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/PropertySetCSSDescriptors.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/RuleCSSDescriptors.hpp"
+
+namespace krys::web::css
+{
+  class FontFaceRule;
+
+  enum class DescriptorId : uint8;
+}
 
 namespace krys::web
 {
@@ -34,15 +42,17 @@ namespace krys::web
 
   /// @brief The descriptors of an `@font-face` rule, exposed to scripts.
   /// @see https://drafts.csswg.org/css-fonts/#cssfontfacedescriptors
-  class CSSFontFaceDescriptors final : public PropertySetCSSDescriptors
+  class CSSFontFaceDescriptors final : public RuleCSSDescriptors
   {
   private:
-    CSSFontFaceDescriptors(css::MutableStyleProperties &propertySet, CSSFontFaceRule &parentRule) noexcept;
+    Ref<css::FontFaceRule> _rule;
+
+    CSSFontFaceDescriptors(css::FontFaceRule &rule, CSSFontFaceRule &parentRule) noexcept;
 
   public:
     ~CSSFontFaceDescriptors() noexcept override;
 
-    KRYS_NODISCARD static Ref<CSSFontFaceDescriptors> Create(css::MutableStyleProperties &propertySet,
+    KRYS_NODISCARD static Ref<CSSFontFaceDescriptors> Create(css::FontFaceRule &rule,
                                                              CSSFontFaceRule &parentRule) noexcept;
 
     KRYS_NODISCARD StyleDeclarationType GetStyleDeclarationType() const noexcept final
@@ -86,7 +96,30 @@ namespace krys::web
 
     ExceptionOr<void> SetFontDisplay(const CSSOMString &value) noexcept;
 
+    void Reattach(css::FontFaceRule &rule) noexcept;
+
   private:
+    KRYS_NODISCARD uint32 Length() const noexcept final;
+
+    KRYS_NODISCARD CSSOMString Item(uint32 index) const noexcept final;
+
+    KRYS_NODISCARD CSSOMString GetPropertyValue(const CSSOMString &propertyName) noexcept final;
+
+    KRYS_NODISCARD CSSOMString GetPropertyPriority(const CSSOMString &propertyName) noexcept final;
+
+    ExceptionOr<void> SetProperty(const CSSOMString &propertyName, const CSSOMString &value,
+                                  const CSSOMString &priority) noexcept final;
+
+    ExceptionOr<CSSOMString> RemoveProperty(const CSSOMString &propertyName) noexcept final;
+
+    KRYS_NODISCARD CSSOMString CssText() const noexcept final;
+
+    ExceptionOr<void> SetCssText(const CSSOMString &text) noexcept final;
+
+    KRYS_NODISCARD CSSOMString GetDescriptor(css::DescriptorId id) const noexcept;
+
+    ExceptionOr<void> SetDescriptor(css::DescriptorId id, const CSSOMString &value) noexcept;
+
     KRYS_NODISCARD css::RuleType GetRuleType() const noexcept final;
   };
 }

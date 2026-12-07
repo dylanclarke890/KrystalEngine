@@ -115,33 +115,18 @@ namespace krys::web::css
                                                   IsImportant, RuleType, PropertyParserResult &) noexcept;
 
   // @font-face descriptors.
-  KRYS_NODISCARD static bool ConsumeFontFaceDescriptor(TokenRange &, const ParserContext &, PropertyId,
-                                                       PropertyParserResult &) noexcept;
-
   // @font-palette-values descriptors.
-  KRYS_NODISCARD static bool ConsumeFontPaletteValuesDescriptor(TokenRange &, const ParserContext &,
-                                                                PropertyId, PropertyParserResult &) noexcept;
-
   // @counter-style descriptors.
-  KRYS_NODISCARD static bool ConsumeCounterStyleDescriptor(TokenRange &, const ParserContext &, PropertyId,
-                                                           PropertyParserResult &) noexcept;
-
   // @keyframe descriptors.
   KRYS_NODISCARD static bool ConsumeKeyframeDescriptor(TokenRange &, const ParserContext &, PropertyId,
                                                        IsImportant, PropertyParserResult &) noexcept;
 
   // @property descriptors.
-  KRYS_NODISCARD static bool ConsumePropertyDescriptor(TokenRange &, const ParserContext &, PropertyId,
-                                                       PropertyParserResult &) noexcept;
-
   // @position-try descriptors.
   KRYS_NODISCARD static bool ConsumePositionTryDescriptor(TokenRange &, const ParserContext &, PropertyId,
                                                           IsImportant, PropertyParserResult &) noexcept;
 
   // @function descriptors.
-  KRYS_NODISCARD static bool ConsumeFunctionDescriptor(TokenRange &, const ParserContext &, PropertyId,
-                                                       PropertyParserResult &) noexcept;
-
 #pragma endregion
 
 #pragma region GlobalKeyword Consumer
@@ -273,39 +258,14 @@ namespace krys::web::css
     bool parseSuccess;
     switch (ruleType)
     {
-      case RuleType::CounterStyle:
-      {
-        parseSuccess = ConsumeCounterStyleDescriptor(range, context, property, result);
-        break;
-      }
-      case RuleType::FontFace:
-      {
-        parseSuccess = ConsumeFontFaceDescriptor(range, context, property, result);
-        break;
-      }
-      case RuleType::FontPaletteValues:
-      {
-        parseSuccess = ConsumeFontPaletteValuesDescriptor(range, context, property, result);
-        break;
-      }
       case RuleType::Keyframe:
       {
         parseSuccess = ConsumeKeyframeDescriptor(range, context, property, important, result);
         break;
       }
-      case RuleType::Property:
-      {
-        parseSuccess = ConsumePropertyDescriptor(range, context, property, result);
-        break;
-      }
       case RuleType::PositionTry:
       {
         parseSuccess = ConsumePositionTryDescriptor(range, context, property, important, result);
-        break;
-      }
-      case RuleType::Function:
-      {
-        parseSuccess = ConsumeFunctionDescriptor(range, context, property, result);
         break;
       }
       default:
@@ -377,36 +337,6 @@ namespace krys::web::css
     }
 
     return value;
-  }
-
-  RefPtr<Value> PropertyParser::ParseCounterStyleDescriptor(PropertyId property, const CSSOMString &string,
-                                                            const ParserContext &context) noexcept
-  {
-    InputStream inputStream {string};
-    Tokenizer tokenizer(inputStream);
-    std::ignore = tokenizer.PumpTokenizer();
-    auto range = tokenizer.Tokens();
-
-    // Handle leading whitespace.
-    range.DiscardWhitespace();
-
-    auto state = PropertyParserState {
-      .Context = context,
-      .CurrentRule = RuleType::CounterStyle,
-      .CurrentProperty = property,
-      .Important = IsImportant::No,
-    };
-
-    auto result = PropertyParsing::ParseCounterStyleDescriptor(range, property, state);
-
-    // Handle trailing whitespace.
-    range.DiscardWhitespace();
-    if (!range.IsAtEnd())
-    {
-      return nullptr;
-    }
-
-    return result;
   }
 
 #pragma endregion
@@ -782,11 +712,6 @@ namespace krys::web::css
   bool ConsumeStyleProperty(TokenRange &range, const ParserContext &context, PropertyId property,
                             IsImportant important, RuleType ruleType, PropertyParserResult &result) noexcept
   {
-    if (IsDescriptorOnly(property))
-    {
-      return false;
-    }
-
     auto state = PropertyParserState {
       .Context = context,
       .CurrentRule = ruleType,
@@ -854,66 +779,6 @@ namespace krys::web::css
     return false;
   }
 
-  bool ConsumeFontFaceDescriptor(TokenRange &range, const ParserContext &context, PropertyId property,
-                                 PropertyParserResult &result) noexcept
-  {
-    auto state = PropertyParserState {
-      .Context = context,
-      .CurrentRule = RuleType::FontFace,
-      .CurrentProperty = property,
-      .Important = IsImportant::No,
-    };
-
-    RefPtr parsedValue = PropertyParsing::ParseFontFaceDescriptor(range, property, state);
-    if (!parsedValue || !range.IsAtEnd())
-    {
-      return false;
-    }
-
-    result.AddProperty(state, property, PropertyId::Invalid, krys::move(parsedValue), IsImportant::No);
-    return true;
-  }
-
-  bool ConsumeFontPaletteValuesDescriptor(TokenRange &range, const ParserContext &context,
-                                          PropertyId property, PropertyParserResult &result) noexcept
-  {
-    auto state = PropertyParserState {
-      .Context = context,
-      .CurrentRule = RuleType::FontPaletteValues,
-      .CurrentProperty = property,
-      .Important = IsImportant::No,
-    };
-
-    RefPtr parsedValue = PropertyParsing::ParseFontPaletteValuesDescriptor(range, property, state);
-    if (!parsedValue || !range.IsAtEnd())
-    {
-      return false;
-    }
-
-    result.AddProperty(state, property, PropertyId::Invalid, krys::move(parsedValue), IsImportant::No);
-    return true;
-  }
-
-  bool ConsumeCounterStyleDescriptor(TokenRange &range, const ParserContext &context, PropertyId property,
-                                     PropertyParserResult &result) noexcept
-  {
-    auto state = PropertyParserState {
-      .Context = context,
-      .CurrentRule = RuleType::CounterStyle,
-      .CurrentProperty = property,
-      .Important = IsImportant::No,
-    };
-
-    RefPtr parsedValue = PropertyParsing::ParseCounterStyleDescriptor(range, property, state);
-    if (!parsedValue || !range.IsAtEnd())
-    {
-      return false;
-    }
-
-    result.AddProperty(state, property, PropertyId::Invalid, krys::move(parsedValue), IsImportant::No);
-    return true;
-  }
-
   bool ConsumeKeyframeDescriptor(TokenRange &range, const ParserContext &context, PropertyId property,
                                  IsImportant important, PropertyParserResult &result) noexcept
   {
@@ -933,26 +798,6 @@ namespace krys::web::css
       case PropertyId::AnimationPlayState:      return false;
       default:                                  return ConsumeStyleProperty(range, context, property, important, RuleType::Keyframe, result);
     }
-  }
-
-  bool ConsumePropertyDescriptor(TokenRange &range, const ParserContext &context, PropertyId property,
-                                 PropertyParserResult &result) noexcept
-  {
-    auto state = PropertyParserState {
-      .Context = context,
-      .CurrentRule = RuleType::Property,
-      .CurrentProperty = property,
-      .Important = IsImportant::No,
-    };
-
-    RefPtr parsedValue = PropertyParsing::ParsePropertyDescriptor(range, property, state);
-    if (!parsedValue || !range.IsAtEnd())
-    {
-      return false;
-    }
-
-    result.AddProperty(state, property, PropertyId::Invalid, krys::move(parsedValue), IsImportant::No);
-    return true;
   }
 
   // Checks whether a CSS property is allowed in @position-try.
@@ -979,26 +824,6 @@ namespace krys::web::css
     }
 
     return ConsumeStyleProperty(range, context, property, important, RuleType::PositionTry, result);
-  }
-
-  bool ConsumeFunctionDescriptor(TokenRange &range, const ParserContext &context, PropertyId property,
-                                 PropertyParserResult &result) noexcept
-  {
-    auto state = PropertyParserState {
-      .Context = context,
-      .CurrentRule = RuleType::Function,
-      .CurrentProperty = property,
-      .Important = IsImportant::No,
-    };
-
-    RefPtr parsedValue = PropertyParsing::ParseFunctionDescriptor(range, property, state);
-    if (!parsedValue || !range.IsAtEnd())
-    {
-      return false;
-    }
-
-    result.AddProperty(state, property, PropertyId::Invalid, krys::move(parsedValue), IsImportant::No);
-    return true;
   }
 
 #pragma endregion

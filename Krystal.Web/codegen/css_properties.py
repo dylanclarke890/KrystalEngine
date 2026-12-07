@@ -63,7 +63,7 @@ def generate(args: argparse.Namespace):
         for set in parsing_context.parsed_properties_and_descriptors.all_sets:
             print(f"{len(set.all)} {set.name} {set.noun} active for code generation")
         print(
-            f"{len(parsing_context.parsed_properties_and_descriptors.all_unique)} uniquely named properties and descriptors active for code generation"
+            f"{len(parsing_context.parsed_properties_and_descriptors.style_properties.all)} properties active for code generation"
         )
 
     if args.dump_unused_grammars:
@@ -89,6 +89,7 @@ def generate(args: argparse.Namespace):
             GenerateInitialValues,
             GeneratePropertyId,
             GeneratePropertyParsing,
+            GenerateDescriptors,
             GeneratePropertyShorthandFunctions,
             GenerateStyleBuilderGenerated,
             GenerateStyleChangedAnimatablePropertiesGenerated,
@@ -1768,25 +1769,18 @@ class Descriptor:
     def perform_fixups(self, all_descriptors: DescriptorSet):
         self._perform_fixups_for_longhands(all_descriptors)
 
+    # The name of its member in the struct of its at-rule's descriptors.
     @property
-    def id_without_prefix(self):
+    def member_name(self):
         return self.descriptor_name.id_without_prefix
-
-    # Used for parsing and consume methods. It is prefixed with the rule type for descriptors, and left un-prefixed for style properties.
-    # Examples:
-    #       style property 'column-width' would generate a consume method called `ConsumeColumnWidth`
-    #       @font-face descriptor 'font-display' would generate a consume method called `ConsumeFontFaceFontDisplay`
-    @property
-    def name_for_parsing_methods(self):
-        return Name.convert_name_to_id(self.descriptor_set_name[1:]) + self.descriptor_name.id_without_prefix
 
     @property
     def id_without_scope(self):
-        return self.descriptor_name.id_without_scope
+        return Name.convert_name_to_id(self.descriptor_set_name[1:]) + self.descriptor_name.id_without_prefix
 
     @property
     def id(self):
-        return self.descriptor_name.id
+        return f"DescriptorId::{self.id_without_scope}"
 
     @property
     def name(self):
@@ -1832,8 +1826,13 @@ class DescriptorSet:
             descriptor.perform_fixups(self)
 
     @property
-    def id(self):
-        return f"{Name.convert_name_to_id(self.name[1:])}Descriptor"
+    def rule_type(self):
+        return Name.convert_name_to_id(self.name[1:])
+
+    # The struct of the at-rule's descriptors.
+    @property
+    def struct_name(self):
+        return f"{self.rule_type}Descriptors"
 
     @property
     def noun(self):
@@ -1924,18 +1923,12 @@ class PropertiesAndDescriptors:
     style_properties: StyleProperties
     descriptors: Descriptors
 
-    _all_grouped_by_name: list[list[StyleProperty | Descriptor]] | None
-    _all_by_name: dict[str, list[StyleProperty | Descriptor]] | None
-    _all_unique: list[StyleProperty | Descriptor] | None
     _settings_flags: list[str] | None
     _render_style_storage_model: RenderStyleStorageTreeNode | None
 
     def __init__(self, style_properties: StyleProperties, descriptors: Descriptors):
         self.style_properties = style_properties
         self.descriptors = descriptors
-        self._all_grouped_by_name = None
-        self._all_by_name = None
-        self._all_unique = None
         self._settings_flags = None
         self._render_style_storage_model = None
 
@@ -1955,36 +1948,6 @@ class PropertiesAndDescriptors:
         return PropertiesAndDescriptors(
             StyleProperties.from_json(parsing_context, "properties", properties_json_value),
             Descriptors.from_json(parsing_context, "descriptors", descriptors_json_value),
-        )
-
-    def _compute_all_grouped_by_name(self):
-        return [self.all_by_name[property.name] for property in self.all_unique]
-
-    def _compute_all_by_name(self):
-        result = {}
-        for property in self.all_properties_and_descriptors:
-            result.setdefault(property.name, []).append(property)
-        return result
-
-    def _compute_all_unique(self):
-        # NOTE: This is computes the ordered set of properties and descriptors that correspond to the PropertyId
-        # enumeration and related lookup tables and functions.
-
-        result: list[StyleProperty | Descriptor] = list(self.style_properties.all)
-        name_set = set(self.style_properties.all_by_name.keys())
-
-        for descriptor in self.descriptors.all:
-            if descriptor.name in name_set:
-                continue
-            result.append(descriptor)
-            name_set.add(descriptor.name)
-
-        # FIXME: It doesn't make a lot of sense to sort the descriptors like this, but this maintains
-        # the current behavior and has no negative side effect. In the future, we should either separate
-        # the descriptors out of PropertyId or the descriptor-only ones together in some fashion.
-        return sorted(
-            result,
-            key=functools.cmp_to_key(StyleProperties._sort_by_descending_priority_and_name),
         )
 
     def _compute_render_style_storage_model(self):
@@ -2034,61 +1997,7 @@ class PropertiesAndDescriptors:
     def all_sets(self):
         return [self.style_properties] + self.descriptors.descriptor_sets
 
-    # Returns the set of properties and descriptors that have unique names, preferring style properties when
-    # there is a conflict. This set corresponds one-to-one in membership and order with PropertyId.
-    @property
-    def all_unique(self):
-        if not self._all_unique:
-            self._all_unique = self._compute_all_unique()
-        return self._all_unique
-
-    # Returns a parallel list to `all_unique`, but rather than containing the canonical property, each entry
-    # in this list is a list of all properties or descriptors with the unique name.
-    @property
-    def all_grouped_by_name(self):
-        if not self._all_grouped_by_name:
-            self._all_grouped_by_name = self._compute_all_grouped_by_name()
-        return self._all_grouped_by_name
-
-    # Returns a map of names to lists of the properties or descriptors with that name.
-    @property
-    def all_by_name(self):
-        if not self._all_by_name:
-            self._all_by_name = self._compute_all_by_name()
-        return self._all_by_name
-
-    # Returns a generator for the set of properties and descriptors that are conditionally included depending on settings. If two properties
-    # or descriptors have the same name, we only return the canonical one and only if all the variants have settings flags.
-    #
-    # For example, there are two "speak-as" entries. One is a style property and the other is @counter-style descriptor. Only the one of the
-    # two, the @counter-style descriptor, has settings_flags set, so we don't return anything for that name.
-    @property
-    def all_unique_with_settings_flag(self):
-        return (
-            property_set[0]
-            for property_set in self.all_grouped_by_name
-            if all(property.codegen_properties.settings_flag for property in property_set)
-        )
-
-    # Returns a generator for the subset of `self.all_unique` that are marked internal-only.
-    @property
-    def all_unique_internal_only(self):
-        return (property for property in self.all_unique if property.codegen_properties.internal_only)
-
-    # Returns a generator for the subset of `self.all_unique` that are NOT marked internal.
-    @property
-    def all_unique_non_internal_only(self):
-        return (property for property in self.all_unique if not property.codegen_properties.internal_only)
-
-    @property
-    def all_descriptor_only(self):
-        return (
-            descriptor
-            for descriptor in self.descriptors.all
-            if descriptor.name not in self.style_properties.all_by_name
-        )
-
-    # Returns the set of settings-flags used by any property or descriptor. Uniqued and sorted lexically.
+    # Returns the set of settings-flags used by any property. Uniqued and sorted lexically.
     @property
     def settings_flags(self):
         if not self._settings_flags:
@@ -2097,7 +2006,7 @@ class PropertiesAndDescriptors:
                     set(
                         [
                             property.codegen_properties.settings_flag
-                            for property in self.all_properties_and_descriptors
+                            for property in self.style_properties.all
                             if property.codegen_properties.settings_flag
                         ]
                     )
@@ -3955,13 +3864,10 @@ class FastPathKeywordOnlyPropertyConsumer(PropertyConsumer):
     def generate_call_string(self, *, range_string, state_string):
         # NOTE: Even in the case that we generate a `consume` function, we don't generate a call to it,
         # but rather always directly use `consumeIdent` with the keyword-only fast path predicate.
-        if isinstance(self.property, StyleProperty):
-            # A style property's keyword is its typed keyword value.
-            parameters = [range_string, self.keyword_fast_path_generator.generate_reference_string()]
-            if self.keyword_fast_path_generator.requires_state:
-                parameters.append(state_string)
-            return f"PropertyParsing::CreateKeywordValue({self.property.id}, ConsumeIdentRaw({', '.join(parameters)}))"
-        raise Exception(f"'{self.property}' parses into a typed value, so it needs a parser-function")
+        parameters = [range_string, self.keyword_fast_path_generator.generate_reference_string()]
+        if self.keyword_fast_path_generator.requires_state:
+            parameters.append(state_string)
+        return f"PropertyParsing::CreateKeywordValue({self.property.id}, ConsumeIdentRaw({', '.join(parameters)}))"
 
     # For "direct" and "fast-path keyword only" consumers, we only generate the property specific
     # definition if the property has been marked as exported.
@@ -5763,9 +5669,6 @@ class GeneratePropertyId:
                     /// @brief The logical property that maps to physical property @p id in @p writingMode, or @p id if it isn't physical.
                     KRYS_NODISCARD PropertyId UnresolvePhysicalProperty(PropertyId id, WritingMode writingMode) noexcept;
 
-                    /// @brief Whether @p id is a descriptor that isn't also a property.
-                    KRYS_NODISCARD bool IsDescriptorOnly(PropertyId id) noexcept;
-
                     /// @brief Whether @p id takes a hex colour without its `#` in quirks mode.
                     /// @see https://quirks.spec.whatwg.org/#the-hashless-hex-color-quirk
                     KRYS_NODISCARD bool AcceptsQuirkyColor(PropertyId id) noexcept;
@@ -5903,12 +5806,6 @@ class GeneratePropertyId:
 
                 self.generation_context.generate_property_id_switch_function_bool(
                     to=writer,
-                    signature="bool IsDescriptorOnly(PropertyId id) noexcept",
-                    iterable=self.properties_and_descriptors.all_descriptor_only,
-                )
-
-                self.generation_context.generate_property_id_switch_function_bool(
-                    to=writer,
                     signature="bool AcceptsQuirkyColor(PropertyId id) noexcept",
                     iterable=(
                         p
@@ -6010,7 +5907,7 @@ class GeneratePropertyId:
         with to.enum_class_block(name="PropertyId", underlying_type="uint16"):
             to.enum_member(name="Invalid", value=0)
             to.enum_member(name="Custom", value=1)
-            for property in self.generation_context.properties_and_descriptors.all_unique:
+            for property in self.generation_context.properties_and_descriptors.style_properties.all:
                 to.enum_member(name=property.id_without_prefix, value=count)
 
                 count += 1
@@ -6247,7 +6144,7 @@ class GeneratePropertyId:
             self.generation_context.generate_property_id_switch_function_bool(
                 to=writer,
                 signature="bool IsInternal(KRYS_MAYBE_UNUSED PropertyId id) noexcept",
-                iterable=(p for p in self.properties_and_descriptors.all_unique if p.codegen_properties.internal_only),
+                iterable=(p for p in self.properties_and_descriptors.style_properties.all if p.codegen_properties.internal_only),
             )
 
             self._generate_is_exposed_functions(to=writer)
@@ -6308,7 +6205,7 @@ class GeneratePropertyId:
 
                 to.write("constexpr CSSOMStringView PropertyNameStrings[TotalProperties] = {")
                 with to.indent():
-                    to.write_lines(f'u8"{property.name}",' for property in self.properties_and_descriptors.all_unique)
+                    to.write_lines(f'u8"{property.name}",' for property in self.properties_and_descriptors.style_properties.all)
                 to.write("};")
                 to.newline()
 
@@ -6336,12 +6233,12 @@ class GeneratePropertyId:
         # This handles cases where the same alias (like "font-stretch") is defined multiple times.
         all_entries_set: set[str] = set()
 
-        # Add unique property names.
-        for property in self.properties_and_descriptors.all_unique:
+        # Add property names.
+        for property in self.properties_and_descriptors.style_properties.all:
             all_entries_set.add(f"{property.name}, static_cast<uint16>({property.id})")
 
         # Add aliases.
-        for property in self.properties_and_descriptors.all_properties_and_descriptors:
+        for property in self.properties_and_descriptors.style_properties.all:
             for alias in property.aliases:
                 all_entries_set.add(f"{alias}, static_cast<uint16>({property.id})")
 
@@ -6439,7 +6336,7 @@ class GeneratePropertyId:
             self.generation_context.generate_property_id_switch_function(
                 to=to,
                 signature="KRYS_NODISCARD bool IsExposedNotInvalidAndNotInternal(KRYS_MAYBE_UNUSED PropertyId id, KRYS_MAYBE_UNUSED const PropertySettings &settings) noexcept",
-                iterable=self.properties_and_descriptors.all_unique_with_settings_flag,
+                iterable=(p for p in self.properties_and_descriptors.style_properties.all if p.codegen_properties.settings_flag),
                 mapping=lambda p: f"return settings.{p.codegen_properties.settings_flag};",
                 default="return true;",
             )
@@ -6474,7 +6371,7 @@ class GeneratePropertyId:
     def _generate_is_inherited_property(self, *, to: Writer):
         all_inherited_and_ids = (
             f'{"true " if hasattr(property, "inherited") and property.inherited else "false"}, // {property.id}'  # type: ignore
-            for property in self.properties_and_descriptors.all_unique
+            for property in self.properties_and_descriptors.style_properties.all
         )
 
         to.write("constexpr bool IsInheritedPropertyTable[TotalPropertyIdValues] = {")
@@ -6856,7 +6753,7 @@ class GeneratePropertyParsing:
         # Create a handler for each property and add it to the `property_consumers` map.
         self.property_consumers = {
             property: PropertyConsumer.make(property)
-            for property in generation_context.properties_and_descriptors.all_properties_and_descriptors
+            for property in generation_context.properties_and_descriptors.style_properties.all
         }
 
     @property
@@ -6867,7 +6764,7 @@ class GeneratePropertyParsing:
     def all_property_consumers(self):
         return (
             self.property_consumers[property]
-            for property in self.properties_and_descriptors.all_properties_and_descriptors
+            for property in self.properties_and_descriptors.style_properties.all
         )
 
     @property
@@ -6878,7 +6775,7 @@ class GeneratePropertyParsing:
         )
 
         result: list[ParsingCollection] = []
-        for set in self.properties_and_descriptors.all_sets:
+        for set in [self.properties_and_descriptors.style_properties]:
             result += [
                 ParsingCollection(
                     set.id,
@@ -6916,7 +6813,7 @@ class GeneratePropertyParsing:
         return [
             consumer
             for consumer in self.all_property_consumers
-            if isinstance(consumer, FastPathKeywordOnlyPropertyConsumer) and isinstance(consumer.property, StyleProperty)
+            if isinstance(consumer, FastPathKeywordOnlyPropertyConsumer)
         ]
 
     # The properties of a logical property group share a type, as their values are applied to one another.
@@ -7055,8 +6952,6 @@ class GeneratePropertyParsing:
                     writer.newline()
                     for consumer in self.all_property_consumers:
                         property = consumer.property
-                        if not isinstance(property, StyleProperty):
-                            continue
                         if isinstance(consumer, FastPathKeywordOnlyPropertyConsumer):
                             type = f"specified::{self._keyword_value_type_name(property)}"
                         elif isinstance(consumer, CustomPropertyConsumer):
@@ -7380,6 +7275,160 @@ class GeneratePropertyParsing:
                 with to.default_case_block():
                     to.write(f"return false;")
         to.newline()
+
+
+class GenerateDescriptors:
+    """Generates `DescriptorId.hpp`, `DescriptorId.cpp`, `Descriptors.hpp` and `Descriptors.cpp`"""
+
+    def __init__(self, generation_context: GenerationContext):
+        self.generation_context = generation_context
+        self.descriptor_sets = generation_context.properties_and_descriptors.descriptors.descriptor_sets
+        for descriptor in generation_context.properties_and_descriptors.descriptors.all:
+            if not descriptor.codegen_properties.parser_function:
+                raise Exception(f"'{descriptor}' needs a 'parser-function' that gives its typed value.")
+
+    def generate(self):
+        self._generate_descriptor_id_hpp()
+        self._generate_descriptor_id_cpp()
+        self._generate_descriptors_hpp()
+        self._generate_descriptors_cpp()
+
+    @property
+    def all_descriptors(self):
+        return [descriptor for set in self.descriptor_sets for descriptor in set.all]
+
+    def _generate_descriptor_id_hpp(self):
+        with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/DescriptorId.hpp"), "w") as output_file:
+            writer = Writer(output_file)
+            writer.hpp_prelude(
+                generator_name=GENERATOR_NAME,
+                headers=[
+                    "Krystal.Core/Attributes.hpp",
+                    "Krystal.Core/Numeric.hpp",
+                    "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp",
+                ],
+            )
+            with writer.namespace(namespace="krys::web::css"):
+                writer.write("/// @brief A descriptor of an at-rule. Descriptors of different at-rules are different, even if they share a name.")
+                with writer.enum_class_block(name="DescriptorId"):
+                    writer.enum_member(name="Invalid", value=0)
+                    for descriptor in self.all_descriptors:
+                        writer.enum_member(name=descriptor.id_without_scope)
+                writer.newline()
+                with writer.function_block(signature="consteval DescriptorId MaxEnumValue(DescriptorId) noexcept"):
+                    writer.write(f"return {self.all_descriptors[-1].id};")
+                writer.newline()
+                writer.write("/// @brief The name @p id has in its at-rule.")
+                writer.write("KRYS_NODISCARD CSSOMStringView ToString(DescriptorId id) noexcept;")
+
+    def _generate_descriptor_id_cpp(self):
+        with open(self.generation_context.output_cpp_path("Css/Properties/DescriptorId.cpp"), "w") as output_file:
+            writer = Writer(output_file)
+            writer.cpp_prelude(
+                generator_name=GENERATOR_NAME,
+                for_header="Krystal.Web/Css/Properties/DescriptorId.hpp",
+                headers=[],
+            )
+            with writer.namespace(namespace="krys::web::css"):
+                with writer.function_block(signature="CSSOMStringView ToString(DescriptorId id) noexcept"):
+                    with writer.switch_block(expr="id"):
+                        for descriptor in self.all_descriptors:
+                            writer.write(f'case {descriptor.id}: return u8"{descriptor.name}";')
+                        writer.write("case DescriptorId::Invalid: break;")
+                    writer.write("return {};")
+
+    def _generate_descriptors_hpp(self):
+        with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/Descriptors.hpp"), "w") as output_file:
+            writer = Writer(output_file)
+            writer.hpp_prelude(
+                generator_name=GENERATOR_NAME,
+                headers=[
+                    "Krystal.Core/Containers/SmallList.hpp",
+                    "Krystal.Core/Types/Maybe.hpp",
+                    "Krystal.Web/Css/Modules/Values/PropertyParserCustom.hpp",
+                    "Krystal.Web/Css/Properties/DescriptorId.hpp",
+                    "Krystal.Web/Css/Rules/RuleType.hpp",
+                ],
+            )
+            with writer.namespace(namespace="krys::web::css::specified"):
+                for set in self.descriptor_sets:
+                    writer.write(f"/// @brief The descriptors of an `{set.name}` rule, each null unless it's set.")
+                    with writer.struct_block(name=set.struct_name):
+                        writer.write(f"constexpr static RuleType Rule {{RuleType::{set.rule_type}}};")
+                        writer.newline()
+                        for descriptor in set.all:
+                            parser = descriptor.codegen_properties.parser_function
+                            writer.write(
+                                f"decltype(parse_property::{parser}(std::declval<TokenRange &>(), std::declval<PropertyParserState &>())) {descriptor.member_name};"
+                            )
+                        writer.newline()
+                        writer.write("/// @brief The descriptors that are set, in the order they're declared in.")
+                        writer.write("SmallList<DescriptorId> Order;")
+                        writer.newline()
+                        writer.write(f"/// @brief The `{set.name}` descriptor called @p name, or `DescriptorId::Invalid`.")
+                        writer.write("KRYS_NODISCARD static DescriptorId Find(CSSOMStringView name) noexcept;")
+                        writer.newline()
+                        writer.write("/// @brief Parses all of @p tokens as the value of @p id, setting its member but not `Order`.")
+                        writer.write("/// @return Whether it parsed; if not, nothing changes.")
+                        writer.write(
+                            "KRYS_NODISCARD bool Parse(DescriptorId id, TokenRange tokens, PropertyParserState &state) noexcept;"
+                        )
+                        writer.newline()
+                        writer.write("/// @brief Calls @p visitor with @p id's member of @p descriptors.")
+                        writer.write("static void Visit(auto &descriptors, DescriptorId id, auto &&visitor) noexcept")
+                        with writer.block():
+                            with writer.switch_block(expr="id"):
+                                for descriptor in set.all:
+                                    writer.write(f"case {descriptor.id}: visitor(descriptors.{descriptor.member_name}); break;")
+                                writer.write("default: break;")
+                    writer.newline()
+
+    def _generate_descriptors_cpp(self):
+        with open(self.generation_context.output_cpp_path("Css/Properties/Descriptors.cpp"), "w") as output_file:
+            writer = Writer(output_file)
+            writer.cpp_prelude(
+                generator_name=GENERATOR_NAME,
+                for_header="Krystal.Web/Css/Properties/Descriptors.hpp",
+                headers=[
+                    "Krystal.Core/Strings/ASCII.hpp",
+                    "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp",
+                ],
+            )
+            with writer.namespace(namespace="krys::web::css::specified"):
+                writer.using_namespace_declarations(namespaces=["parse_property"])
+                with writer.namespace(namespace=""):
+                    writer.write("/// @brief Sets @p member to @p value, if it's one that took all of @p tokens.")
+                    writer.write("template <typename T>")
+                    writer.write("KRYS_NODISCARD bool SetParsed(Maybe<T> &member, Maybe<T> value, const TokenRange &tokens) noexcept")
+                    with writer.block():
+                        writer.write("if (!value || !tokens.IsAtEnd())")
+                        with writer.block():
+                            writer.write("return false;")
+                        writer.write("member = krys::move(value);")
+                        writer.write("return true;")
+                writer.newline()
+
+                for set in self.descriptor_sets:
+                    with writer.function_block(
+                        signature=f"DescriptorId {set.struct_name}::Find(CSSOMStringView name) noexcept"
+                    ):
+                        for descriptor in set.all:
+                            writer.write(f'if (text::IsASCIICaselessEqual(name, u8"{descriptor.name}"))')
+                            with writer.block():
+                                writer.write(f"return {descriptor.id};")
+                        writer.write("return DescriptorId::Invalid;")
+                    writer.newline()
+
+                    with writer.function_block(
+                        signature=f"bool {set.struct_name}::Parse(DescriptorId id, TokenRange tokens, PropertyParserState &state) noexcept"
+                    ):
+                        with writer.switch_block(expr="id"):
+                            for descriptor in set.all:
+                                writer.write(
+                                    f"case {descriptor.id}: return SetParsed({descriptor.member_name}, {descriptor.codegen_properties.parser_function}(tokens, state), tokens);"
+                                )
+                            writer.write("default: return false;")
+                    writer.newline()
 
 
 class GeneratePropertyShorthandFunctions:
@@ -7728,14 +7777,10 @@ class GenerateStyleBuilderGenerated:
                         return "BuilderCustom"
                     return "BuilderFunctions"
 
-                for property in self.properties_and_descriptors.all_unique:
+                for property in self.properties_and_descriptors.style_properties.all:
                     to.write(f"case css::{property.id}:")
 
                     with to.indent():
-                        if not isinstance(property, StyleProperty):
-                            to.write("break;")
-                            continue
-
                         if property.codegen_properties.longhands:
                             to.write("krys_debug_assert(css::IsShorthand(id));")
                             to.write('krys_debug_assert_msg(false, "shorthands are expanded before they are applied");')
@@ -7881,9 +7926,7 @@ class GenerateStyleExtractorGenerated:
         to.write("public:")
 
         with to.indent():
-            for property in self.properties_and_descriptors.all_unique:
-                if not isinstance(property, StyleProperty):
-                    continue
+            for property in self.properties_and_descriptors.style_properties.all:
                 if property.codegen_properties.internal_only:
                     continue
                 if property.codegen_properties.skip_style_extractor:
@@ -7924,13 +7967,10 @@ class GenerateStyleExtractorGenerated:
                     to.write('krys_debug_assert_msg(false, "custom properties are extracted by name");')
                     to.write("break;")
 
-                for property in self.properties_and_descriptors.all_unique:
+                for property in self.properties_and_descriptors.style_properties.all:
                     to.write(f"case css::{property.id}:")
                     with to.indent():
-                        if not isinstance(property, StyleProperty):
-                            to.write("// Skipped - Descriptor-only property")
-                            to.write(skipped)
-                        elif property.codegen_properties.internal_only:
+                        if property.codegen_properties.internal_only:
                             to.write("// Skipped - Internal only")
                             to.write(skipped)
                         elif property.codegen_properties.skip_style_extractor:
@@ -8219,12 +8259,8 @@ class GenerateStyleInterpolationWrapperMap:
                 to.write(f"nullptr, // PropertyId::Invalid")
                 to.write(f"nullptr, // PropertyId::Custom")
 
-                for property in self.properties_and_descriptors.all_unique:
+                for property in self.properties_and_descriptors.style_properties.all:
                     if not property.codegen_properties.longhands:
-                        # Don't include descriptors.
-                        if property in self.properties_and_descriptors.all_descriptor_only:  # type: ignore
-                            to.write(f"nullptr, // {property.id} - not animatable (descriptor only)")
-                            continue
                         # Don't include logical properties.
                         if property.codegen_properties.is_logical:  # type: ignore
                             to.write(f"nullptr, // {property.id} - logical, handled via resolution to physical")
@@ -8258,7 +8294,7 @@ class GenerateStyleInterpolationWrapperMap:
         with to.indent():
             to.write("// Build animatable shorthand wrappers from longhand wrappers initialized above.")
             to.newline()
-            for property in self.properties_and_descriptors.all_unique:
+            for property in self.properties_and_descriptors.style_properties.all:
                 if property in animatable_shorthands:
                     to.write(
                         f"_wrappers[static_cast<size_t>(css::{property.id})] = MakeShorthandWrapper(css::{property.id}, _wrappers);"

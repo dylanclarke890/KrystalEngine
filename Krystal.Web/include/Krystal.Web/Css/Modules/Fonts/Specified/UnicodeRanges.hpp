@@ -27,7 +27,6 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -74,7 +73,4 @@ namespace krys::web::css
       return IterationStatus::Continue;
     }
   };
-
-  // Instantiated in UnicodeRanges.cpp.
-  extern template class TypedValue<specified::UnicodeRanges>;
 }

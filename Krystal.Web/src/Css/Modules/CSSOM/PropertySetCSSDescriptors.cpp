@@ -23,13 +23,9 @@
  */
 
 #include "Krystal.Web/Css/Modules/CSSOM/PropertySetCSSDescriptors.hpp"
-#include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/CSSRule.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/StyleSheetContents.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
@@ -38,7 +34,7 @@ namespace krys::web
 {
   PropertySetCSSDescriptors::PropertySetCSSDescriptors(css::MutableStyleProperties &propertySet,
                                                        CSSRule &parentRule) noexcept
-      : _parentRule(CreateWeakPtr(&parentRule)), _propertySet(ShareRef(propertySet))
+      : RuleCSSDescriptors(parentRule), _propertySet(ShareRef(propertySet))
   {
   }
 
@@ -87,19 +83,13 @@ namespace krys::web
       return {};
     }
 
-    bool changed = _propertySet->ParseDeclaration(text, CssParserContext());
-    DidMutate(changed ? MutationType::PropertyChanged : MutationType::StyleAttributeChanged);
+    _propertySet->ParseDeclaration(text, CssParserContext());
+    DidMutate();
     return {};
   }
 
   CSSOMString PropertySetCSSDescriptors::GetPropertyValue(const CSSOMString &propertyName) noexcept
   {
-    if (GetStyleDeclarationType() == StyleDeclarationType::Function
-        && css::IsCustomPropertyName(propertyName))
-    {
-      return _propertySet->GetCustomPropertyValue(propertyName);
-    }
-
     auto property = css::PropertyIdFromName(propertyName);
     if (!IsExposed(property))
     {
@@ -139,12 +129,11 @@ namespace krys::web
       return {};
     }
 
-    bool changed =
-      _propertySet->SetProperty(property, value, CssParserContext(), css::IsImportant(important));
+    _propertySet->SetProperty(property, value, CssParserContext(), css::IsImportant(important));
 
     // CSS DOM requires raising SyntaxError of parsing failed, but this is too dangerous for compatibility,
     // see <http://bugs.webkit.org/show_bug.cgi?id=7296>.
-    DidMutate(changed ? MutationType::PropertyChanged : MutationType::NoChanges);
+    DidMutate();
     return {};
   }
 
@@ -162,9 +151,9 @@ namespace krys::web
     }
 
     CSSOMString result;
-    bool changed = _propertySet->RemoveProperty(property, &result);
+    _propertySet->RemoveProperty(property, &result);
 
-    DidMutate(changed ? MutationType::PropertyChanged : MutationType::NoChanges);
+    DidMutate();
     return result;
   }
 
@@ -191,15 +180,8 @@ namespace krys::web
       return {};
     }
 
-    if (_propertySet->SetProperty(property, value, CssParserContext(), important))
-    {
-      DidMutate(MutationType::PropertyChanged);
-    }
-    else
-    {
-      DidMutate(MutationType::NoChanges);
-    }
-
+    _propertySet->SetProperty(property, value, CssParserContext(), important);
+    DidMutate();
     return {};
   }
 
@@ -212,76 +194,6 @@ namespace krys::web
 
     auto parserContext = CssParserContext();
     return css::IsExposed(property, &parserContext.PropertySettings);
-  }
-
-  bool PropertySetCSSDescriptors::WillMutate() noexcept
-  {
-    if (GetStyleDeclarationType() == StyleDeclarationType::Function)
-    {
-      // FIXME: Use <declaration-rule-list> parsing.
-      return false;
-    }
-
-    auto *parentRule = _parentRule.get();
-    krys_debug_assert(parentRule);
-    if (!parentRule)
-    {
-      return false;
-    }
-
-    auto *parentStyleSheet = parentRule->ParentStyleSheet();
-    krys_debug_assert(parentStyleSheet);
-    if (!parentStyleSheet)
-    {
-      return false;
-    }
-
-    std::ignore = parentStyleSheet->WillMutateRules();
-    return true;
-  }
-
-  void PropertySetCSSDescriptors::DidMutate(MutationType) noexcept
-  {
-    auto *parentRule = _parentRule.get();
-    krys_debug_assert(parentRule);
-    if (!parentRule)
-    {
-      return;
-    }
-
-    auto *parentStyleSheet = parentRule->ParentStyleSheet();
-    krys_debug_assert(parentStyleSheet);
-    if (!parentStyleSheet)
-    {
-      return;
-    }
-
-    // Style sheet mutation needs to be signaled even if the change failed. WillMutate*/DidMutate* must pair.
-    parentStyleSheet->DidMutateRuleFromCSSStyleDeclaration();
-  }
-
-  CSSStyleSheet *PropertySetCSSDescriptors::ParentStyleSheet() const noexcept
-  {
-    auto *parentRule = _parentRule.get();
-    if (!parentRule)
-    {
-      return nullptr;
-    }
-    return parentRule->ParentStyleSheet();
-  }
-
-  CSSRule *PropertySetCSSDescriptors::ParentRule() const noexcept
-  {
-    return _parentRule.get();
-  }
-
-  css::ParserContext PropertySetCSSDescriptors::CssParserContext() const noexcept
-  {
-    auto *cssStyleSheet = ParentStyleSheet();
-    auto context = cssStyleSheet ? cssStyleSheet->Contents().GetParserContext()
-                                 : css::ParserContext(_propertySet->ParserMode());
-    context.EnclosingRuleType = GetRuleType();
-    return context;
   }
 
   void PropertySetCSSDescriptors::Reattach(css::MutableStyleProperties &propertySet) noexcept

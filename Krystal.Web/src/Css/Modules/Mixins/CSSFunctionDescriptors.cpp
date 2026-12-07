@@ -24,23 +24,28 @@
  */
 
 #include "Krystal.Web/Css/Modules/Mixins/CSSFunctionDescriptors.hpp"
+#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/Mixins/CSSFunctionDeclarations.hpp"
+#include "Krystal.Web/Css/Modules/Mixins/FunctionRule.hpp"
+#include "Krystal.Web/Css/Properties/Descriptors.hpp"
+#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 
 namespace krys::web
 {
-  CSSFunctionDescriptors::CSSFunctionDescriptors(css::MutableStyleProperties &propertySet,
+  CSSFunctionDescriptors::CSSFunctionDescriptors(css::FunctionDeclarationsRule &rule,
                                                  CSSFunctionDeclarations &parentRule) noexcept
-      : PropertySetCSSDescriptors(propertySet, parentRule)
+      : RuleCSSDescriptors(parentRule), _rule(ShareRef(rule))
   {
   }
 
   CSSFunctionDescriptors::~CSSFunctionDescriptors() noexcept = default;
 
-  Ref<CSSFunctionDescriptors> CSSFunctionDescriptors::Create(css::MutableStyleProperties &propertySet,
+  Ref<CSSFunctionDescriptors> CSSFunctionDescriptors::Create(css::FunctionDeclarationsRule &rule,
                                                              CSSFunctionDeclarations &parentRule) noexcept
   {
-    return AdoptRef(*new CSSFunctionDescriptors(propertySet, parentRule));
+    return AdoptRef(*new CSSFunctionDescriptors(rule, parentRule));
   }
 
   css::RuleType CSSFunctionDescriptors::GetRuleType() const noexcept
@@ -48,17 +53,77 @@ namespace krys::web
     return css::RuleType::FunctionDeclarations;
   }
 
+  void CSSFunctionDescriptors::Reattach(css::FunctionDeclarationsRule &rule) noexcept
+  {
+    _rule = ShareRef(rule);
+  }
+
+#pragma region CSSStyleDeclaration
+
+  uint32 CSSFunctionDescriptors::Length() const noexcept
+  {
+    return _rule->DeclarationCount();
+  }
+
+  CSSOMString CSSFunctionDescriptors::Item(uint32 index) const noexcept
+  {
+    return index < _rule->DeclarationCount() ? _rule->DeclarationNameAt(index) : CSSOMString();
+  }
+
+  CSSOMString CSSFunctionDescriptors::GetPropertyValue(const CSSOMString &propertyName) noexcept
+  {
+    if (css::IsCustomPropertyName(propertyName))
+    {
+      return _rule->CustomProperties().GetCustomPropertyValue(propertyName);
+    }
+    return css::specified::FunctionDescriptors::Find(propertyName) == css::DescriptorId::FunctionResult
+             ? Result()
+             : CSSOMString();
+  }
+
+  CSSOMString CSSFunctionDescriptors::GetPropertyPriority(const CSSOMString &) noexcept
+  {
+    // A function's declarations don't allow !important.
+    return {};
+  }
+
+  CSSOMString CSSFunctionDescriptors::CssText() const noexcept
+  {
+    return _rule->DeclarationsText(css::DefaultSerialisationContext());
+  }
+
+  // FIXME: The setters need <declaration-rule-list> parsing.
+
+  ExceptionOr<void> CSSFunctionDescriptors::SetProperty(const CSSOMString &, const CSSOMString &,
+                                                        const CSSOMString &) noexcept
+  {
+    return {};
+  }
+
+  ExceptionOr<CSSOMString> CSSFunctionDescriptors::RemoveProperty(const CSSOMString &) noexcept
+  {
+    return CSSOMString();
+  }
+
+  ExceptionOr<void> CSSFunctionDescriptors::SetCssText(const CSSOMString &) noexcept
+  {
+    return {};
+  }
+
+#pragma endregion
+
 #pragma region Descriptors
 
   // @function 'result'
   CSSOMString CSSFunctionDescriptors::Result() const noexcept
   {
-    return GetPropertyValueInternal(css::PropertyId::Result);
+    const auto *result = _rule->Result();
+    return result ? result->Serialise() : CSSOMString();
   }
 
-  ExceptionOr<void> CSSFunctionDescriptors::SetResult(const CSSOMString &value) noexcept
+  ExceptionOr<void> CSSFunctionDescriptors::SetResult(const CSSOMString &) noexcept
   {
-    return SetPropertyInternal(css::PropertyId::Result, value, css::IsImportant::No);
+    return {};
   }
 
 #pragma endregion

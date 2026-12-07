@@ -27,10 +27,9 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Modules/CounterStyles/Specified/CounterStyleDescriptors.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/Markup.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Properties/Descriptors.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include <algorithm>
 #include <limits>
 #include <string>
@@ -52,128 +51,12 @@ namespace krys::web::css
     {
       return name == null ? CSSOMString() : name.ToString();
     }
-
-    KRYS_NODISCARD CounterStyleRanges RangeFromStyleProperties(const StyleProperties &properties) noexcept
-    {
-      auto ranges = properties.GetPropertyCSSValue(PropertyId::Range);
-      if (!ranges)
-      {
-        return {};
-      }
-      return RangeFromValue(*ranges);
-    }
-
-    // FIXME: Support <image> symbols, which are empty.
-    KRYS_NODISCARD CounterStyleSymbol
-      SymbolFromSpecified(const specified::CounterStyleSymbol &symbol) noexcept
-    {
-      return krys::SwitchOn(
-        symbol, [](const CSSOMStringAtom &string) { return CounterStyleSymbol {false, string.ToString()}; },
-        [](const specified::Image &) { return CounterStyleSymbol {}; }, [](const CustomIdentifier &identifier)
-        { return CounterStyleSymbol {true, identifier.Value.ToString()}; });
-    }
-
-    KRYS_NODISCARD CounterStyleAdditiveSymbols
-      AdditiveSymbolsFromStyleProperties(const StyleProperties &properties) noexcept
-    {
-      auto value = properties.GetPropertyCSSValue(PropertyId::AdditiveSymbols);
-      if (!value)
-      {
-        return {};
-      }
-      return AdditiveSymbolsFromValue(*value);
-    }
-
-    KRYS_NODISCARD CounterStylePad PadFromStyleProperties(const StyleProperties &properties) noexcept
-    {
-      auto value = properties.GetPropertyCSSValue(PropertyId::Pad);
-      if (!value)
-      {
-        return {};
-      }
-      return PadFromValue(*value);
-    }
-
-    KRYS_NODISCARD CounterStyleNegativeSymbols
-      NegativeSymbolsFromStyleProperties(const StyleProperties &properties) noexcept
-    {
-      auto negative = properties.GetPropertyCSSValue(PropertyId::Negative);
-      if (!negative)
-      {
-        return {};
-      }
-      return NegativeSymbolsFromValue(*negative);
-    }
-
-    KRYS_NODISCARD List<CounterStyleSymbol>
-      SymbolsFromStyleProperties(const StyleProperties &properties) noexcept
-    {
-      auto symbolsValues = properties.GetPropertyCSSValue(PropertyId::Symbols);
-      if (!symbolsValues)
-      {
-        return {};
-      }
-      return SymbolsFromValue(*symbolsValues);
-    }
-
-    KRYS_NODISCARD CounterStyleName
-      FallbackNameFromStyleProperties(const StyleProperties &properties) noexcept
-    {
-      auto fallback = properties.GetPropertyCSSValue(PropertyId::Fallback);
-      if (!fallback)
-      {
-        return CounterStyleName(u8"decimal"sv);
-      }
-      return FallbackNameFromValue(*fallback);
-    }
-
-    KRYS_NODISCARD CounterStyleSymbol PrefixFromStyleProperties(const StyleProperties &properties) noexcept
-    {
-      auto prefix = properties.GetPropertyCSSValue(PropertyId::Prefix);
-      if (!prefix)
-      {
-        return {};
-      }
-      return SymbolFromValue(*prefix);
-    }
-
-    KRYS_NODISCARD CounterStyleSymbol SuffixFromStyleProperties(const StyleProperties &properties) noexcept
-    {
-      auto suffix = properties.GetPropertyCSSValue(PropertyId::Suffix);
-      // https://www.w3.org/TR/css-counter-styles-3/#counter-style-suffix
-      // ("." full stop followed by a space)
-      if (!suffix)
-      {
-        return {false, u8". "};
-      }
-      return SymbolFromValue(*suffix);
-    }
-
-    KRYS_NODISCARD CounterStyleSystemData ExtractSystemDataFromStyleProperties(
-      const StyleProperties &properties, CounterStyleSystem system) noexcept
-    {
-      auto systemValue = properties.GetPropertyCSSValue(PropertyId::System);
-      // If no value is provided after `fixed`, the first synbol value is implicitly 1
-      // (https://www.w3.org/TR/css-counter-styles-3/#first-symbol-value).
-      if (!systemValue)
-      {
-        return {CounterStyleName(u8"decimal"sv), 1};
-      }
-
-      return ExtractSystemDataFromValue(krys::move(systemValue), system);
-    }
   }
 
-  CounterStyleSystem ToCounterStyleSystemEnum(const Value *system) noexcept
+  CounterStyleSystem ToCounterStyleSystem(const specified::CounterStyleSystemDescriptor &system) noexcept
   {
-    if (!system)
-    {
-      return CounterStyleSystem::Symbolic;
-    }
-
     auto systemKeyword = krys::SwitchOn(
-      Downcast<TypedValue<specified::CounterStyleSystemDescriptor>>(*system).Get().Value,
-      [](const specified::FixedCounterStyleSystem &) { return ValueId::Fixed; },
+      system.Value, [](const specified::FixedCounterStyleSystem &) { return ValueId::Fixed; },
       [](const specified::ExtendsCounterStyleSystem &) { return ValueId::Extends; },
       [](auto keyword) { return keyword.Value; });
     switch (systemKeyword)
@@ -242,10 +125,9 @@ namespace krys::web::css
     }
   }
 
-  CounterStyleRanges RangeFromValue(const Value &value) noexcept
+  CounterStyleRanges ToCounterStyleRanges(const specified::CounterStyleRangeDescriptor &range) noexcept
   {
-    const auto *ranges = std::get_if<CommaSeparatedList<specified::CounterStyleRange>>(
-      &Downcast<TypedValue<specified::CounterStyleRangeDescriptor>>(value).Get().Value);
+    const auto *ranges = std::get_if<CommaSeparatedList<specified::CounterStyleRange>>(&range.Value);
     if (!ranges)
     {
       return {};
@@ -256,138 +138,141 @@ namespace krys::web::css
       return integer ? static_cast<int32>(CounterStyleDescriptorInteger(*integer)) : infinite;
     };
     CounterStyleRanges result;
-    for (const auto &range : *ranges)
+    for (const auto &bounds : *ranges)
     {
-      result.emplace_back(boundOf(range.Lower, std::numeric_limits<int32>::min()),
-                          boundOf(range.Upper, std::numeric_limits<int32>::max()));
+      result.emplace_back(boundOf(bounds.Lower, std::numeric_limits<int32>::min()),
+                          boundOf(bounds.Upper, std::numeric_limits<int32>::max()));
     }
     return result;
   }
 
-  CounterStyleSymbol SymbolFromValue(const Value &value) noexcept
+  // FIXME: Support <image> symbols, which are empty.
+  CounterStyleSymbol ToCounterStyleSymbol(const specified::CounterStyleSymbol &symbol) noexcept
   {
-    return SymbolFromSpecified(Downcast<TypedValue<specified::CounterStyleSymbol>>(value).Get());
+    return krys::SwitchOn(
+      symbol, [](const CSSOMStringAtom &string) { return CounterStyleSymbol {false, string.ToString()}; },
+      [](const specified::Image &) { return CounterStyleSymbol {}; }, [](const CustomIdentifier &identifier)
+      { return CounterStyleSymbol {true, identifier.Value.ToString()}; });
   }
 
-  CounterStyleAdditiveSymbols AdditiveSymbolsFromValue(const Value &value) noexcept
+  CounterStyleAdditiveSymbols
+    ToCounterStyleAdditiveSymbols(const specified::AdditiveSymbols &symbols) noexcept
   {
     CounterStyleAdditiveSymbols result;
-    for (const auto &additiveSymbol : Downcast<TypedValue<specified::AdditiveSymbols>>(value).Get().Value)
+    for (const auto &additiveSymbol : symbols.Value)
     {
       auto weight = static_cast<uint32>(CounterStyleDescriptorInteger(additiveSymbol.Weight));
-      result.emplace_back(SymbolFromSpecified(additiveSymbol.Symbol), weight);
+      result.emplace_back(ToCounterStyleSymbol(additiveSymbol.Symbol), weight);
     }
     return result;
   }
 
-  CounterStylePad PadFromValue(const Value &value) noexcept
+  CounterStylePad ToCounterStylePad(const specified::CounterStylePad &pad) noexcept
   {
-    const auto &pad = Downcast<TypedValue<specified::CounterStylePad>>(value).Get();
     return {static_cast<uint32>(CounterStyleDescriptorInteger(pad.MinimumLength)),
-            SymbolFromSpecified(pad.Symbol)};
+            ToCounterStyleSymbol(pad.Symbol)};
   }
 
-  CounterStyleNegativeSymbols NegativeSymbolsFromValue(const Value &value) noexcept
+  CounterStyleNegativeSymbols
+    ToCounterStyleNegativeSymbols(const specified::CounterStyleNegative &negative) noexcept
   {
-    const auto &negative = Downcast<TypedValue<specified::CounterStyleNegative>>(value).Get();
     CounterStyleNegativeSymbols result;
-    result.Prefix = SymbolFromSpecified(negative.Prefix);
+    result.Prefix = ToCounterStyleSymbol(negative.Prefix);
     if (negative.Suffix)
     {
-      result.Suffix = SymbolFromSpecified(*negative.Suffix);
+      result.Suffix = ToCounterStyleSymbol(*negative.Suffix);
       result.HasSuffix = true;
     }
     return result;
   }
 
-  List<CounterStyleSymbol> SymbolsFromValue(const Value &value) noexcept
+  List<CounterStyleSymbol> ToCounterStyleSymbols(const specified::CounterStyleSymbols &symbols) noexcept
   {
     List<CounterStyleSymbol> result;
-    for (const auto &symbol : Downcast<TypedValue<specified::CounterStyleSymbols>>(value).Get())
+    for (const auto &symbol : symbols)
     {
       // FIXME: Support <image> symbols, which are skipped.
       if (!std::holds_alternative<specified::Image>(symbol))
       {
-        result.push_back(SymbolFromSpecified(symbol));
+        result.push_back(ToCounterStyleSymbol(symbol));
       }
     }
     return result;
   }
 
-  CounterStyleName FallbackNameFromValue(const Value &value) noexcept
-  {
-    return CounterStyleName(Downcast<TypedValue<specified::CounterStyleFallback>>(value).Get().Value);
-  }
-
-  CounterStyleSystemData ExtractSystemDataFromValue(const RefPtr<Value> &systemValue,
-                                                    CounterStyleSystem system) noexcept
+  CounterStyleSystemData
+    ToCounterStyleSystemData(const specified::CounterStyleSystemDescriptor &system) noexcept
   {
     CounterStyleSystemData result {CounterStyleName(u8"decimal"sv), 1};
-    if (!systemValue)
-    {
-      return result;
-    }
-    // `fixed` and `extends` can or must have an additional component.
-    const auto &descriptor =
-      Downcast<TypedValue<specified::CounterStyleSystemDescriptor>>(*systemValue).Get();
-    if (const auto *extends = std::get_if<specified::ExtendsCounterStyleSystem>(&descriptor.Value);
-        extends && system == CounterStyleSystem::Extends)
+    if (const auto *extends = std::get_if<specified::ExtendsCounterStyleSystem>(&system.Value))
     {
       result.first = CounterStyleName(extends->Name.Value);
     }
-    else if (const auto *fixed = std::get_if<specified::FixedCounterStyleSystem>(&descriptor.Value);
-             fixed && fixed->FirstSymbolValue && system == CounterStyleSystem::Fixed)
+    else if (const auto *fixed = std::get_if<specified::FixedCounterStyleSystem>(&system.Value);
+             fixed && fixed->FirstSymbolValue)
     {
       result.second = static_cast<int32>(CounterStyleDescriptorInteger(*fixed->FirstSymbolValue));
     }
     return result;
   }
 
-  void CounterStyleDescriptors::SetExplicitlySetDescriptors(const StyleProperties &properties) noexcept
+  CounterStyleDescriptors
+    CounterStyleDescriptors::Create(CounterStyleName name,
+                                    const specified::CounterStyleDescriptors &specified) noexcept
   {
-    auto set = [&](PropertyId id, CounterStyleDescriptor descriptor)
-    {
-      if (properties.GetPropertyCSSValue(id))
-      {
-        ExplicitlySetDescriptors |= descriptor;
-      }
-    };
-
-    set(PropertyId::System, CounterStyleDescriptor::System);
-    set(PropertyId::Negative, CounterStyleDescriptor::Negative);
-    set(PropertyId::Prefix, CounterStyleDescriptor::Prefix);
-    set(PropertyId::Suffix, CounterStyleDescriptor::Suffix);
-    set(PropertyId::Range, CounterStyleDescriptor::Range);
-    set(PropertyId::Pad, CounterStyleDescriptor::Pad);
-    set(PropertyId::Fallback, CounterStyleDescriptor::Fallback);
-    set(PropertyId::AdditiveSymbols, CounterStyleDescriptor::AdditiveSymbols);
-    set(PropertyId::Symbols, CounterStyleDescriptor::Symbols);
-    set(PropertyId::SpeakAs, CounterStyleDescriptor::SpeakAs);
-  }
-
-  CounterStyleDescriptors CounterStyleDescriptors::Create(CounterStyleName name,
-                                                          const StyleProperties &properties) noexcept
-  {
-    auto systemValue = properties.GetPropertyCSSValue(PropertyId::System);
-    auto system = ToCounterStyleSystemEnum(systemValue.get());
-    auto systemData = ExtractSystemDataFromStyleProperties(properties, system);
     CounterStyleDescriptors descriptors {
       .Name = krys::move(name),
-      .System = system,
-      .NegativeSymbols = NegativeSymbolsFromStyleProperties(properties),
-      .Prefix = PrefixFromStyleProperties(properties),
-      .Suffix = SuffixFromStyleProperties(properties),
-      .Ranges = RangeFromStyleProperties(properties),
-      .Pad = PadFromStyleProperties(properties),
-      .FallbackName = FallbackNameFromStyleProperties(properties),
-      .Symbols = SymbolsFromStyleProperties(properties),
-      .AdditiveSymbols = AdditiveSymbolsFromStyleProperties(properties),
+      .System = CounterStyleSystem::Symbolic,
+      // https://www.w3.org/TR/css-counter-styles-3/#counter-style-suffix
+      // ("." full stop followed by a space)
+      .Suffix = {false, u8". "},
+      .FallbackName = CounterStyleName(u8"decimal"sv),
       .SpeakAs = CounterStyleSpeakAs::Auto,
-      .ExtendsName = systemData.first,
-      .FixedSystemFirstSymbolValue = systemData.second,
-      .ExplicitlySetDescriptors = {},
+      .ExtendsName = CounterStyleName(u8"decimal"sv),
+      // https://www.w3.org/TR/css-counter-styles-3/#first-symbol-value
+      .FixedSystemFirstSymbolValue = 1,
     };
-    descriptors.SetExplicitlySetDescriptors(properties);
+    if (specified.System)
+    {
+      descriptors.System = ToCounterStyleSystem(*specified.System);
+      descriptors.SetSystemData(ToCounterStyleSystemData(*specified.System));
+    }
+    if (specified.Negative)
+    {
+      descriptors.NegativeSymbols = ToCounterStyleNegativeSymbols(*specified.Negative);
+    }
+    if (specified.Prefix)
+    {
+      descriptors.Prefix = ToCounterStyleSymbol(*specified.Prefix);
+    }
+    if (specified.Suffix)
+    {
+      descriptors.Suffix = ToCounterStyleSymbol(*specified.Suffix);
+    }
+    if (specified.Range)
+    {
+      descriptors.Ranges = ToCounterStyleRanges(*specified.Range);
+    }
+    if (specified.Pad)
+    {
+      descriptors.Pad = ToCounterStylePad(*specified.Pad);
+    }
+    if (specified.Fallback)
+    {
+      descriptors.FallbackName = CounterStyleName(specified.Fallback->Value);
+    }
+    if (specified.Symbols)
+    {
+      descriptors.Symbols = ToCounterStyleSymbols(*specified.Symbols);
+    }
+    if (specified.AdditiveSymbols)
+    {
+      descriptors.AdditiveSymbols = ToCounterStyleAdditiveSymbols(*specified.AdditiveSymbols);
+    }
+    for (auto id : specified.Order)
+    {
+      descriptors.ExplicitlySetDescriptors |= id;
+    }
     return descriptors;
   }
 
@@ -461,7 +346,7 @@ namespace krys::web::css
       return;
     }
     NegativeSymbols = krys::move(negative);
-    ExplicitlySetDescriptors |= CounterStyleDescriptor::Negative;
+    ExplicitlySetDescriptors |= DescriptorId::CounterStyleNegative;
   }
 
   void CounterStyleDescriptors::SetPrefix(CounterStyleSymbol prefix) noexcept
@@ -471,7 +356,7 @@ namespace krys::web::css
       return;
     }
     Prefix = krys::move(prefix);
-    ExplicitlySetDescriptors |= CounterStyleDescriptor::Prefix;
+    ExplicitlySetDescriptors |= DescriptorId::CounterStylePrefix;
   }
 
   void CounterStyleDescriptors::SetSuffix(CounterStyleSymbol suffix) noexcept
@@ -481,7 +366,7 @@ namespace krys::web::css
       return;
     }
     Suffix = krys::move(suffix);
-    ExplicitlySetDescriptors |= CounterStyleDescriptor::Suffix;
+    ExplicitlySetDescriptors |= DescriptorId::CounterStyleSuffix;
   }
 
   void CounterStyleDescriptors::SetRanges(CounterStyleRanges ranges) noexcept
@@ -491,7 +376,7 @@ namespace krys::web::css
       return;
     }
     Ranges = krys::move(ranges);
-    ExplicitlySetDescriptors |= CounterStyleDescriptor::Range;
+    ExplicitlySetDescriptors |= DescriptorId::CounterStyleRange;
   }
 
   void CounterStyleDescriptors::SetPad(CounterStylePad pad) noexcept
@@ -501,7 +386,7 @@ namespace krys::web::css
       return;
     }
     Pad = krys::move(pad);
-    ExplicitlySetDescriptors |= CounterStyleDescriptor::Pad;
+    ExplicitlySetDescriptors |= DescriptorId::CounterStylePad;
   }
 
   void CounterStyleDescriptors::SetFallbackName(CounterStyleName name) noexcept
@@ -511,7 +396,7 @@ namespace krys::web::css
       return;
     }
     FallbackName = krys::move(name);
-    ExplicitlySetDescriptors |= CounterStyleDescriptor::Fallback;
+    ExplicitlySetDescriptors |= DescriptorId::CounterStyleFallback;
   }
 
   void CounterStyleDescriptors::SetSymbols(List<CounterStyleSymbol> symbols) noexcept
@@ -521,7 +406,7 @@ namespace krys::web::css
       return;
     }
     Symbols = krys::move(symbols);
-    ExplicitlySetDescriptors |= CounterStyleDescriptor::Symbols;
+    ExplicitlySetDescriptors |= DescriptorId::CounterStyleSymbols;
   }
 
   void CounterStyleDescriptors::SetAdditiveSymbols(CounterStyleAdditiveSymbols additiveSymbols) noexcept
@@ -531,7 +416,7 @@ namespace krys::web::css
       return;
     }
     AdditiveSymbols = krys::move(additiveSymbols);
-    ExplicitlySetDescriptors |= CounterStyleDescriptor::AdditiveSymbols;
+    ExplicitlySetDescriptors |= DescriptorId::CounterStyleAdditiveSymbols;
   }
 
   CSSOMString CounterStyleSymbol::CssText() const noexcept
@@ -555,7 +440,7 @@ namespace krys::web::css
 
   CSSOMString CounterStyleDescriptors::SystemCSSText() const noexcept
   {
-    if (!ExplicitlySetDescriptors.contains(CounterStyleDescriptor::System))
+    if (!ExplicitlySetDescriptors.contains(DescriptorId::CounterStyleSystem))
     {
       return {};
     }
@@ -614,7 +499,7 @@ namespace krys::web::css
 
   CSSOMString CounterStyleDescriptors::NegativeCSSText() const noexcept
   {
-    if (!ExplicitlySetDescriptors.contains(CounterStyleDescriptor::Negative))
+    if (!ExplicitlySetDescriptors.contains(DescriptorId::CounterStyleNegative))
     {
       return {};
     }
@@ -627,7 +512,7 @@ namespace krys::web::css
 
   CSSOMString CounterStyleDescriptors::PrefixCSSText() const noexcept
   {
-    if (!ExplicitlySetDescriptors.contains(CounterStyleDescriptor::Prefix))
+    if (!ExplicitlySetDescriptors.contains(DescriptorId::CounterStylePrefix))
     {
       return {};
     }
@@ -636,7 +521,7 @@ namespace krys::web::css
 
   CSSOMString CounterStyleDescriptors::SuffixCSSText() const noexcept
   {
-    if (!ExplicitlySetDescriptors.contains(CounterStyleDescriptor::Suffix))
+    if (!ExplicitlySetDescriptors.contains(DescriptorId::CounterStyleSuffix))
     {
       return {};
     }
@@ -645,7 +530,7 @@ namespace krys::web::css
 
   CSSOMString CounterStyleDescriptors::RangesCSSText() const noexcept
   {
-    if (!ExplicitlySetDescriptors.contains(CounterStyleDescriptor::Range))
+    if (!ExplicitlySetDescriptors.contains(DescriptorId::CounterStyleRange))
     {
       return {};
     }
@@ -694,7 +579,7 @@ namespace krys::web::css
 
   CSSOMString CounterStyleDescriptors::PadCSSText() const noexcept
   {
-    if (!ExplicitlySetDescriptors.contains(CounterStyleDescriptor::Pad))
+    if (!ExplicitlySetDescriptors.contains(DescriptorId::CounterStylePad))
     {
       return {};
     }
@@ -703,7 +588,7 @@ namespace krys::web::css
 
   CSSOMString CounterStyleDescriptors::FallbackCSSText() const noexcept
   {
-    if (!ExplicitlySetDescriptors.contains(CounterStyleDescriptor::Fallback))
+    if (!ExplicitlySetDescriptors.contains(DescriptorId::CounterStyleFallback))
     {
       return {};
     }
@@ -712,7 +597,7 @@ namespace krys::web::css
 
   CSSOMString CounterStyleDescriptors::SymbolsCSSText() const noexcept
   {
-    if (!ExplicitlySetDescriptors.contains(CounterStyleDescriptor::Symbols))
+    if (!ExplicitlySetDescriptors.contains(DescriptorId::CounterStyleSymbols))
     {
       return {};
     }
@@ -730,7 +615,7 @@ namespace krys::web::css
 
   CSSOMString CounterStyleDescriptors::AdditiveSymbolsCSSText() const noexcept
   {
-    if (!ExplicitlySetDescriptors.contains(CounterStyleDescriptor::AdditiveSymbols))
+    if (!ExplicitlySetDescriptors.contains(DescriptorId::CounterStyleAdditiveSymbols))
     {
       return {};
     }

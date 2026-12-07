@@ -38,6 +38,4 @@ namespace krys::web::css
       builder.Append(u8'-', Hex(value.To, HexConversionMode::Lowercase));
     }
   }
-
-  template class TypedValue<specified::UnicodeRanges>;
 }

@@ -538,7 +538,7 @@ namespace krys::web::style
     auto inlineOrYAxisKeyword = KeywordForPositionAreaSpan(value.InlineOrYAxis());
 
     auto keywords = css::parse_property::MinimalPositionAreaKeywords(
-      blockOrXAxisKeyword, inlineOrYAxisKeyword, css::parse_property::ValueType::Computed);
+      blockOrXAxisKeyword, inlineOrYAxisKeyword, css::parse_property::PositionAreaValueType::Computed);
     krys_debug_assert(keywords);
     css::Serialise(builder, context, *keywords);
   }

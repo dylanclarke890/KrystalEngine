@@ -100,7 +100,7 @@ namespace krys::web
     }
 
     if (propertyId == css::PropertyId::Invalid || !IsExposed(propertyId, context.PropertySettings)
-        || css::IsDescriptorOnly(propertyId) || value.empty())
+        || value.empty())
     {
       return false;
     }

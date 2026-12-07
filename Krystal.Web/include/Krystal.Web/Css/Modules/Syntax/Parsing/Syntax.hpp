@@ -26,18 +26,19 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 
 namespace krys::web::css
 {
   struct PropertyParserState;
   class TokenRange;
-  class Value;
+  class VariableData;
 
   namespace parse_property
   {
     // MARK: <declaration-value> consuming
     // https://drafts.csswg.org/css-syntax-3/#typedef-declaration-value
-    KRYS_NODISCARD RefPtr<Value> ConsumeDeclarationValue(TokenRange &tokens,
-                                                         PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<Ref<const VariableData>>
+      ConsumeDeclarationValue(TokenRange &tokens, PropertyParserState &state) noexcept;
   }
 }

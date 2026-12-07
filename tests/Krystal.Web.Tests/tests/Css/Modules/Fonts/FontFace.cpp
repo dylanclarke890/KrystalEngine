@@ -3,7 +3,6 @@
 #include "catch2/generators/catch_generators.hpp"
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
 #include "Krystal.Web.Tests/Loader/TestLoader.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontFaceSet.hpp"
 #include "Krystal.Web/Css/Rules/Rule.hpp"
@@ -154,7 +153,7 @@ namespace krys::web::css::tests
     // The rule keeps the loaded font, and gives it as its subresource.
     utf8_string url;
     REQUIRE(face.CssConnection());
-    CHECK(face.CssConnection()->Properties().TraverseSubresources(
+    CHECK(face.CssConnection()->TraverseSubresources(
       [&](const CachedResource &resource)
       {
         url = resource.Url().String();

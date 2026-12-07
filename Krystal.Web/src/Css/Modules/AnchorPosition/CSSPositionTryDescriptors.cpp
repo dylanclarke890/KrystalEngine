@@ -492,7 +492,7 @@ namespace krys::web
 
     auto invalidateAllRememberedLastSuccessfulPositionOptions = [&]()
     {
-      auto *parentRule = _parentRule.get();
+      auto *parentRule = ParentRule();
       krys_debug_assert(parentRule);
       if (!parentRule)
       {

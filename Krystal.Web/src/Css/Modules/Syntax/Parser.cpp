@@ -49,15 +49,13 @@
 #include "Krystal.Web/Css/Modules/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StyleSheetContents.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/FontsParsing.hpp"
-#include "Krystal.Web/Css/Modules/Fonts/Specified/FontFaceDescriptors.hpp"
-#include "Krystal.Web/Css/Modules/Fonts/Specified/OverrideColors.hpp"
 #include "Krystal.Web/Css/Modules/MediaQueries/MediaQueryParser.hpp"
 #include "Krystal.Web/Css/Modules/Mixins/FunctionRule.hpp"
 #include "Krystal.Web/Css/Modules/PropertiesValuesApi/CustomPropertySyntax.hpp"
-#include "Krystal.Web/Css/Modules/PropertiesValuesApi/Specified/PropertyDescriptors.hpp"
 #include "Krystal.Web/Css/Modules/Selectors/MutableSelector.hpp"
 #include "Krystal.Web/Css/Modules/Selectors/SelectorParser.hpp"
 #include "Krystal.Web/Css/Modules/Selectors/SelectorParserContext.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/DescriptorParsing.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesConversions.hpp"
@@ -70,6 +68,7 @@
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableData.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableParser.hpp"
+#include "Krystal.Web/Css/Properties/Descriptors.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 #include "Krystal.Web/Css/Values/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/TypedValue.hpp"
@@ -254,6 +253,13 @@ namespace krys::web::css
     }
 
     return declaration.AddParsedProperties(DeduplicateProperties(parser.TopContext().ParsedProperties));
+  }
+
+  specified::FontFaceDescriptors Parser::ParseFontFaceDescriptors(CSSOMStringView string,
+                                                                  const ParserContext &context) noexcept
+  {
+    Parser parser(context, string);
+    return parser.ConsumeDescriptorList<specified::FontFaceDescriptors>(parser.GetTokenizer()->Tokens());
   }
 
   RefPtr<Rule> Parser::ParseRule(CSSOMStringView string, const ParserContext &context,
@@ -838,8 +844,7 @@ namespace krys::web::css
       return nullptr; // Parse error; @font-face prelude should be empty
     }
 
-    auto declarations = ConsumeDeclarationListInNewNestingContext(block, RuleType::FontFace);
-    return FontFaceRule::Create(CreateStyleProperties(declarations, _context.Mode));
+    return FontFaceRule::Create(ConsumeDescriptorList<specified::FontFaceDescriptors>(block));
   }
 
   namespace
@@ -992,24 +997,22 @@ namespace krys::web::css
       return nullptr; // Parse error; expected custom ident in @font-palette-values header
     }
 
-    auto declarations = ConsumeDeclarationListInNewNestingContext(block, RuleType::FontPaletteValues);
-    auto properties = CreateStyleProperties(declarations, _context.Mode);
+    auto descriptors = ConsumeDescriptorList<specified::FontPaletteValuesDescriptors>(block);
 
     List<CSSOMStringAtom> fontFamilies;
-    if (auto familiesValue = properties->GetPropertyCSSValue(PropertyId::FontFamily))
+    if (descriptors.FontFamily)
     {
-      for (const auto &family :
-           Downcast<TypedValue<css::specified::FontPaletteFamilies>>(*familiesValue).Get())
+      for (const auto &family : *descriptors.FontFamily)
       {
         fontFamilies.push_back(family.Value);
       }
     }
 
     Maybe<FontPaletteIndex> basePalette;
-    if (auto basePaletteValue = properties->GetPropertyCSSValue(PropertyId::BasePalette))
+    if (descriptors.BasePalette)
     {
       basePalette = krys::SwitchOn(
-        Downcast<TypedValue<css::specified::BasePalette>>(*basePaletteValue).Get(),
+        *descriptors.BasePalette,
         [](keywords::Light) { return FontPaletteIndex(FontPaletteIndex::Type::Light); },
         [](keywords::Dark) { return FontPaletteIndex(FontPaletteIndex::Type::Dark); },
         [](const css::specified::Integer<NonNegative> &index)
@@ -1020,10 +1023,9 @@ namespace krys::web::css
     }
 
     List<FontPaletteValues::OverriddenColor> overrideColors;
-    if (auto overrideColorsValue = properties->GetPropertyCSSValue(PropertyId::OverrideColors))
+    if (descriptors.OverrideColors)
     {
-      for (const auto &item :
-           Downcast<TypedValue<css::specified::OverrideColors>>(*overrideColorsValue).Get().Value)
+      for (const auto &item : descriptors.OverrideColors->Value)
       {
         auto key = static_cast<uint32>(
           style::ConvertToStyle(item.Index, css::ToLengthConversionData::WithoutElement()).Value);
@@ -1083,9 +1085,8 @@ namespace krys::web::css
       return nullptr;
     }
 
-    auto declarations = ConsumeDeclarationListInNewNestingContext(block, RuleType::CounterStyle);
     auto descriptors =
-      CounterStyleDescriptors::Create(name, *CreateStyleProperties(declarations, _context.Mode));
+      CounterStyleDescriptors::Create(name, ConsumeDescriptorList<specified::CounterStyleDescriptors>(block));
     if (!descriptors.IsValid())
     {
       return nullptr;
@@ -1426,45 +1427,25 @@ namespace krys::web::css
       return nullptr;
     }
 
-    auto declarations = ConsumeDeclarationListInNewNestingContext(block, RuleType::Property);
-
-    auto descriptor = PropertyRule::Descriptor {name};
-    // Upstream's syntax string is null until set.
-    bool hasSyntax = false;
-
-    for (auto &property : declarations)
-    {
-      switch (property.Id())
-      {
-        case PropertyId::Syntax:
-          descriptor.Syntax =
-            Downcast<TypedValue<css::specified::PropertySyntax>>(property.Value()).Get().ToString();
-          hasSyntax = true;
-          continue;
-        case PropertyId::Inherits:
-          descriptor.Inherits = std::holds_alternative<keywords::True>(
-            Downcast<TypedValue<css::specified::PropertyInherits>>(property.Value()).Get());
-          break;
-        case PropertyId::InitialValue:
-          descriptor.InitialValue = Downcast<CustomPropertyValue>(property.Value()).AsVariableData();
-          break;
-        default: break;
-      }
-    }
+    auto descriptors = ConsumeDescriptorList<specified::PropertyDescriptors>(block);
 
     // "The inherits descriptor is required for the @property rule to be valid; if it's missing, the @property
     // rule is invalid." https://drafts.css-houdini.org/css-properties-values-api/#inherits-descriptor
-    if (!descriptor.Inherits)
+    if (!descriptors.Inherits || !descriptors.Syntax)
     {
       return nullptr;
     }
 
+    auto descriptor = PropertyRule::Descriptor {
+      .Name = name,
+      .Syntax = descriptors.Syntax->ToString(),
+      .Inherits = HoldsAlternative<keywords::True>(*descriptors.Inherits),
+      .InitialValue =
+        descriptors.InitialValue ? RefPtr<const VariableData> {*descriptors.InitialValue} : nullptr,
+    };
+
     // "If the provided string is not a valid syntax string, the descriptor is invalid and must be ignored."
     // https://drafts.css-houdini.org/css-properties-values-api/#the-syntax-descriptor
-    if (!hasSyntax)
-    {
-      return nullptr;
-    }
     auto syntax = CustomPropertySyntax::Parse(descriptor.Syntax);
     if (!syntax)
     {
@@ -1484,6 +1465,11 @@ namespace krys::web::css
     auto initialValueIsValid = [&]
     {
       auto tokens = descriptor.InitialValue->TokenRange();
+      // A CSS-wide keyword would have nothing to default to.
+      if (PropertyParser::ParseGlobalKeyword(tokens))
+      {
+        return false;
+      }
       auto dependencies =
         PropertyParser::CollectParsedCustomPropertyValueDependencies(*syntax, tokens, _context);
       if (!dependencies.IsComputationallyIndependent())
@@ -1597,20 +1583,19 @@ namespace krys::web::css
       }
 
       // Nothing to wrap
-      if (TopContext().ParsedProperties.empty())
+      if (TopContext().ParsedProperties.empty() && !TopContext().FunctionResult)
       {
+        return;
+      }
+
+      if (ruleType == RuleType::Function)
+      {
+        TopContext().ParsedRules.push_back(CreateFunctionDeclarationsRule());
         return;
       }
 
       ParsedPropertyList properties;
       std::swap(properties, TopContext().ParsedProperties);
-
-      if (ruleType == RuleType::Function)
-      {
-        auto rule = FunctionDeclarationsRule::Create(CreateStyleProperties(properties, _context.Mode));
-        TopContext().ParsedRules.emplace_back(krys::move(rule));
-        return;
-      }
 
       auto rule = NestedDeclarationsRule::Create(CreateStyleProperties(properties, _context.Mode));
       TopContext().ParsedRules.emplace_back(krys::move(rule));
@@ -1660,7 +1645,9 @@ namespace krys::web::css
           consumeUntilSemicolon();
 
           auto declarationRange = declarationStart.RangeUntil(tokens);
-          auto isValidDeclaration = ConsumeDeclaration(declarationRange, ruleType);
+          auto isValidDeclaration = ruleType == RuleType::Function
+                                      ? ConsumeFunctionDeclaration(declarationRange)
+                                      : ConsumeDeclaration(declarationRange, ruleType);
 
           if (!isValidDeclaration)
           {
@@ -1712,6 +1699,104 @@ namespace krys::web::css
     {
       std::swap(*initialDeclarationBlock, TopContext().ParsedProperties);
     }
+  }
+
+  template <typename TDescriptors>
+  TDescriptors Parser::ConsumeDescriptorList(TokenRange tokens) noexcept
+  {
+    // <declaration-list>: only declarations are allowed; at-rules and qualified rules are invalid.
+    // https://drafts.csswg.org/css-syntax-3/#typedef-declaration-list
+    TDescriptors descriptors;
+    while (!tokens.IsAtEnd())
+    {
+      if (tokens.Peek().Type() == TokenType::Whitespace || tokens.Peek().Type() == TokenType::Semicolon)
+      {
+        tokens.Discard();
+        continue;
+      }
+      if (tokens.Peek().Type() == TokenType::AtKeyword)
+      {
+        KRYS_MAYBE_UNUSED auto rule = ConsumeAtRule(tokens, AllowedRules::NoRules);
+        krys_debug_assert(!rule);
+        continue;
+      }
+
+      auto start = tokens;
+      while (!tokens.IsAtEnd() && tokens.Peek().Type() != TokenType::Semicolon)
+      {
+        tokens.DiscardComponentValue();
+      }
+      auto declaration = start.RangeUntil(tokens);
+      if (declaration.Peek().Type() != TokenType::Ident)
+      {
+        continue;
+      }
+
+      auto id = TDescriptors::Find(declaration.ConsumeIncludingWhitespace().IdentCodePoints());
+      // Descriptors don't allow `!important`, whose `!` no descriptor's value takes.
+      if (id == DescriptorId::Invalid || declaration.Consume().Type() != TokenType::Colon
+          || ConsumeTrailingImportantAndWhitespace(declaration) == IsImportant::Yes
+          || !ParseDescriptor(descriptors, id, declaration, _context))
+      {
+        continue;
+      }
+      descriptors.Order.erase(std::ranges::remove(descriptors.Order, id).begin(), descriptors.Order.end());
+      descriptors.Order.push_back(id);
+    }
+    return descriptors;
+  }
+
+  bool Parser::ConsumeFunctionDeclaration(TokenRange tokens) noexcept
+  {
+    auto &name = tokens.ConsumeIncludingWhitespace();
+    if (tokens.Consume().Type() != TokenType::Colon)
+    {
+      return false;
+    }
+
+    tokens.DiscardWhitespace();
+    if (ConsumeTrailingImportantAndWhitespace(tokens) == IsImportant::Yes)
+    {
+      return false;
+    }
+
+    auto &context = TopContext();
+    if (VariableParser::IsValidVariableName(name))
+    {
+      auto oldCount = context.ParsedProperties.size();
+      ConsumeCustomPropertyValue(tokens, CSSOMStringAtom(name.IdentCodePoints()), IsImportant::No);
+      return context.ParsedProperties.size() != oldCount;
+    }
+
+    specified::FunctionDescriptors descriptors;
+    if (auto id = specified::FunctionDescriptors::Find(name.IdentCodePoints());
+        id == DescriptorId::Invalid || !ParseDescriptor(descriptors, id, tokens, _context))
+    {
+      return false;
+    }
+    context.FunctionResult = *descriptors.Result;
+    context.FunctionResultPosition = context.ParsedProperties.size();
+    return true;
+  }
+
+  Ref<Rule> Parser::CreateFunctionDeclarationsRule() noexcept
+  {
+    auto &context = TopContext();
+    auto result = krys::move(context.FunctionResult);
+    context.FunctionResult = nullptr;
+
+    // Only a custom property's last declaration is kept, so those kept after the result are the distinct
+    // ones.
+    HashSet<CSSOMStringAtom> namesAfterResult;
+    for (auto i = context.FunctionResultPosition; result && i < context.ParsedProperties.size(); ++i)
+    {
+      namesAfterResult.insert(Downcast<CustomPropertyValue>(context.ParsedProperties[i].Value()).Name());
+    }
+    context.FunctionResultPosition = 0;
+
+    auto customProperties = CreateStyleProperties(context.ParsedProperties, _context.Mode);
+    auto position = customProperties->size() - namesAfterResult.size();
+    return FunctionDeclarationsRule::Create(krys::move(customProperties), krys::move(result), position);
   }
 
   ParsedPropertyList Parser::ConsumeDeclarationListInNewNestingContext(TokenRange tokens,
@@ -1795,9 +1880,7 @@ namespace krys::web::css
     // Check if a CSS rule type does not allow declarations with !important.
     bool RuleDoesNotAllowImportant(RuleType type) noexcept
     {
-      return type == RuleType::CounterStyle || type == RuleType::FontFace
-             || type == RuleType::FontPaletteValues || type == RuleType::Keyframe
-             || type == RuleType::PositionTry || type == RuleType::Function;
+      return type == RuleType::Keyframe || type == RuleType::PositionTry;
     }
   }
 

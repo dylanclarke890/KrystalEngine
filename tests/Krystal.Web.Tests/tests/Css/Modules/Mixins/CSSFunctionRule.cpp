@@ -45,6 +45,27 @@ namespace krys::web::css::tests
     }
   }
 
+  TEST_CASE("CSSFunctionRule: the order of declarations", "[CSS][CSSOM][CSSFunctionRule]")
+  {
+    auto sheet = SheetFromText(u8"@function --f() { --a: 1; --b: 2; result: 1; --a: 3; --c: 4; --c: 5; "
+                               u8"color: red; result: 2 !important; }");
+    auto &rule = RuleAt<CSSFunctionRule>(*sheet, 0);
+    REQUIRE(rule.Length() == 1);
+    auto &declarations = Downcast<CSSFunctionDeclarations>(*rule.Item(0));
+    CHECK(RuleText(declarations) == "--b: 2; result: 1; --a: 3; --c: 5;");
+
+    CSSStyleDeclaration &style = declarations.Style();
+    CHECK(style.Length() == 4);
+    CHECK(ToNarrow(style.Item(0)) == "--b");
+    CHECK(ToNarrow(style.Item(1)) == "result");
+    CHECK(ToNarrow(style.Item(2)) == "--a");
+    CHECK(ToNarrow(style.Item(3)) == "--c");
+    CHECK(style.Item(4).empty());
+    CHECK(ToNarrow(style.GetPropertyValue(u8"--a")) == "3");
+    CHECK(ToNarrow(style.GetPropertyValue(u8"RESULT")) == "1");
+    CHECK(style.GetPropertyValue(u8"color").empty());
+  }
+
   TEST_CASE("CSSFunctionRule: parameter and return types", "[CSS][CSSOM][CSSFunctionRule]")
   {
     auto sheet =

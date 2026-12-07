@@ -5,8 +5,10 @@
 #include "Krystal.Core/Memory/AllowCompactPointers.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Modules/Conditional/ContainerQuery.hpp"
@@ -22,14 +24,25 @@
 
 namespace krys::web
 {
+  class CachedResource;
   class CSSGroupingRule;
   class CSSRule;
   class CSSStyleRule;
   class CSSStyleSheet;
 }
 
+namespace krys::web::css::specified
+{
+  struct FontFaceDescriptors;
+}
+
 namespace krys::web::css
 {
+  struct ParserContext;
+  struct SerialisationContext;
+
+  enum class DescriptorId : uint8;
+
   class MutableStyleProperties;
   class StyleProperties;
   class StyleSheetContents;
@@ -378,27 +391,45 @@ namespace krys::web::css
   class FontFaceRule final : public Rule
   {
   private:
-    Ref<StyleProperties> _properties;
+    UniquePtr<specified::FontFaceDescriptors> _descriptors;
 
-    explicit FontFaceRule(Ref<StyleProperties> properties) noexcept;
+    explicit FontFaceRule(specified::FontFaceDescriptors descriptors) noexcept;
 
     FontFaceRule(const FontFaceRule &other) noexcept;
 
   public:
     ~FontFaceRule() noexcept;
 
-    KRYS_NODISCARD static Ref<FontFaceRule> Create(Ref<StyleProperties> properties) noexcept;
+    KRYS_NODISCARD static Ref<FontFaceRule> Create(specified::FontFaceDescriptors descriptors) noexcept;
 
     KRYS_NODISCARD Ref<FontFaceRule> Copy() const noexcept;
 
-    /// @brief The descriptors.
-    KRYS_NODISCARD const StyleProperties &Properties() const noexcept
+    KRYS_NODISCARD const specified::FontFaceDescriptors &Descriptors() const noexcept
     {
-      return *_properties;
+      return *_descriptors;
     }
 
-    /// @brief The descriptors, first replaced by a mutable copy if they aren't mutable.
-    KRYS_NODISCARD MutableStyleProperties &MutableProperties() noexcept;
+    void SetDescriptors(specified::FontFaceDescriptors descriptors) noexcept;
+
+    /// @brief Parses @p text as the value of @p id and sets it, keeping its place if it's already set.
+    /// Nothing changes if it doesn't parse, and empty text removes it.
+    void SetDescriptor(DescriptorId id, CSSOMStringView text, const ParserContext &context) noexcept;
+
+    void RemoveDescriptor(DescriptorId id) noexcept;
+
+    /// @brief The serialised value of @p id, or empty if it isn't set.
+    KRYS_NODISCARD CSSOMString DescriptorText(DescriptorId id,
+                                              const SerialisationContext &context) const noexcept;
+
+    /// @brief The serialised descriptors, in the order they're declared in.
+    KRYS_NODISCARD CSSOMString DescriptorsText(const SerialisationContext &context) const noexcept;
+
+    /// @brief Whether a font's URL may resolve differently against another base URL.
+    KRYS_NODISCARD bool MayDependOnBaseUrl() const noexcept;
+
+    /// @brief Calls @p handler with the fonts loaded for the rule, until it returns true.
+    /// @return Whether it did.
+    bool TraverseSubresources(KRYS_NOESCAPE const Func<bool(const CachedResource &)> &handler) const noexcept;
   };
 
   /// @brief [`@font-palette-values`](https://drafts.csswg.org/css-fonts-4/#font-palette-values).

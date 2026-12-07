@@ -31,8 +31,10 @@ namespace krys::web::css::tests
     auto body = FunctionDeclarationsRule::Create(ParseDeclarations(u8"--x: 1px")->ImmutableCopyIfNeeded());
     CHECK(body->Type() == RuleType::FunctionDeclarations);
     CHECK(Is<FunctionDeclarationsRule>(static_cast<Rule &>(*body)));
-    CHECK_FALSE(body->Properties().IsMutable());
-    CHECK(body->MutableProperties().IsMutable());
+    CHECK(body->CustomProperties().size() == 1);
+    CHECK_FALSE(body->Result());
+    CHECK(body->DeclarationCount() == 1);
+    CHECK(body->DeclarationNameAt(0) == u8"--x");
 
     List<FunctionRule::Parameter> parameters;
     parameters.push_back({CSSOMStringAtom(u8"--a"), CustomPropertySyntax::Universal(), nullptr});

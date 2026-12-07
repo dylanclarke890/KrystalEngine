@@ -129,7 +129,7 @@ namespace krys::web::css
       return _descriptors.FixedSystemFirstSymbolValue;
     }
 
-    KRYS_NODISCARD EnumSet<CounterStyleDescriptor> ExplicitlySetDescriptors() const noexcept
+    KRYS_NODISCARD EnumSet<DescriptorId> ExplicitlySetDescriptors() const noexcept
     {
       return _descriptors.ExplicitlySetDescriptors;
     }

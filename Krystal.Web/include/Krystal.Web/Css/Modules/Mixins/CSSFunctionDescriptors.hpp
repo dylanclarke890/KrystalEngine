@@ -26,8 +26,14 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/PropertySetCSSDescriptors.hpp"
+#include "Krystal.Web/Css/Modules/CSSOM/RuleCSSDescriptors.hpp"
+
+namespace krys::web::css
+{
+  class FunctionDeclarationsRule;
+}
 
 namespace krys::web
 {
@@ -35,16 +41,17 @@ namespace krys::web
 
   /// @brief The descriptors of the declarations in an `@function` rule, exposed to scripts.
   /// @see https://drafts.csswg.org/css-mixins/#cssfunctiondescriptors
-  class CSSFunctionDescriptors final : public PropertySetCSSDescriptors
+  class CSSFunctionDescriptors final : public RuleCSSDescriptors
   {
   private:
-    CSSFunctionDescriptors(css::MutableStyleProperties &propertySet,
-                           CSSFunctionDeclarations &parentRule) noexcept;
+    Ref<css::FunctionDeclarationsRule> _rule;
+
+    CSSFunctionDescriptors(css::FunctionDeclarationsRule &rule, CSSFunctionDeclarations &parentRule) noexcept;
 
   public:
     ~CSSFunctionDescriptors() noexcept override;
 
-    KRYS_NODISCARD static Ref<CSSFunctionDescriptors> Create(css::MutableStyleProperties &propertySet,
+    KRYS_NODISCARD static Ref<CSSFunctionDescriptors> Create(css::FunctionDeclarationsRule &rule,
                                                              CSSFunctionDeclarations &parentRule) noexcept;
 
     KRYS_NODISCARD StyleDeclarationType GetStyleDeclarationType() const noexcept final
@@ -56,7 +63,26 @@ namespace krys::web
 
     ExceptionOr<void> SetResult(const CSSOMString &value) noexcept;
 
+    void Reattach(css::FunctionDeclarationsRule &rule) noexcept;
+
   private:
+    KRYS_NODISCARD uint32 Length() const noexcept final;
+
+    KRYS_NODISCARD CSSOMString Item(uint32 index) const noexcept final;
+
+    KRYS_NODISCARD CSSOMString GetPropertyValue(const CSSOMString &propertyName) noexcept final;
+
+    KRYS_NODISCARD CSSOMString GetPropertyPriority(const CSSOMString &propertyName) noexcept final;
+
+    ExceptionOr<void> SetProperty(const CSSOMString &propertyName, const CSSOMString &value,
+                                  const CSSOMString &priority) noexcept final;
+
+    ExceptionOr<CSSOMString> RemoveProperty(const CSSOMString &propertyName) noexcept final;
+
+    KRYS_NODISCARD CSSOMString CssText() const noexcept final;
+
+    ExceptionOr<void> SetCssText(const CSSOMString &text) noexcept final;
+
     KRYS_NODISCARD css::RuleType GetRuleType() const noexcept final;
   };
 }

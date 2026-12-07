@@ -26,14 +26,21 @@
 #include "Krystal.Web/Css/Modules/Syntax/Parsing/Syntax.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Modules/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Modules/Variables/VariableData.hpp"
 #include "Krystal.Web/Css/Modules/Variables/VariableParser.hpp"
 #include "Krystal.Web/Css/Values/CustomPropertyValue.hpp"
 
 namespace krys::web::css::parse_property
 {
-  RefPtr<Value> ConsumeDeclarationValue(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<Ref<const VariableData>> ConsumeDeclarationValue(TokenRange &tokens,
+                                                         PropertyParserState &state) noexcept
   {
     // https://drafts.csswg.org/css-syntax-3/#typedef-declaration-value
-    return VariableParser::ParseDeclarationValue(null, tokens.ConsumeAll(), state.Context);
+    auto value = tokens.ConsumeAll();
+    if (!VariableParser::ParseDeclarationValue(null, value, state.Context))
+    {
+      return null;
+    }
+    return VariableData::Create(value, state.Context);
   }
 }

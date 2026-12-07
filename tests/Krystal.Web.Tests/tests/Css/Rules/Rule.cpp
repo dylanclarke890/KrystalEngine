@@ -5,6 +5,7 @@
 #include "Krystal.Web/Css/Modules/Conditional/ContainerQueryParser.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/StyleSheetContents.hpp"
 #include "Krystal.Web/Css/Modules/MediaQueries/MediaQueryParser.hpp"
+#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web::css::tests
 {
@@ -327,18 +328,28 @@ namespace krys::web::css::tests
   {
     SECTION("FontFaceRule")
     {
-      auto rule =
-        FontFaceRule::Create(ParseDescriptors(u8"font-family: foo; font-display: swap", RuleType::FontFace)
-                               ->ImmutableCopyIfNeeded());
+      auto rule = FontFaceRule::Create(
+        ParseDescriptors<specified::FontFaceDescriptors>(u8"font-family: foo; font-display: swap"));
+      auto text = [](const FontFaceRule &fontFace)
+      {
+        return ToNarrow(fontFace.DescriptorsText(DefaultSerialisationContext()));
+      };
       CHECK(rule->Type() == RuleType::FontFace);
       CHECK(rule->IsFontFaceRule());
-      CHECK(AsText(rule->Properties()) == "font-family: foo; font-display: swap;");
-      CHECK_FALSE(rule->Properties().IsMutable());
-      CHECK(rule->MutableProperties().IsMutable());
+      CHECK(text(*rule) == "font-family: foo; font-display: swap;");
 
       auto copy = rule->Copy();
-      CHECK(&copy->Properties() != &rule->Properties());
-      CHECK(AsText(copy->Properties()) == "font-family: foo; font-display: swap;");
+      auto context = DeclarationTestContext();
+      rule->SetDescriptor(DescriptorId::FontFaceFontFamily, u8"bar", context);
+      rule->SetDescriptor(DescriptorId::FontFaceFontWeight, u8"bold", context);
+      rule->SetDescriptor(DescriptorId::FontFaceFontDisplay, u8"nonsense", context);
+      CHECK(text(*rule) == "font-family: bar; font-display: swap; font-weight: bold;");
+      rule->RemoveDescriptor(DescriptorId::FontFaceFontDisplay);
+      rule->SetDescriptor(DescriptorId::FontFaceFontWeight, u8"", context);
+      CHECK(text(*rule) == "font-family: bar;");
+      CHECK(rule->DescriptorText(DescriptorId::FontFaceFontWeight, DefaultSerialisationContext()).empty());
+
+      CHECK(text(*copy) == "font-family: foo; font-display: swap;");
     }
 
     SECTION("PropertyRule")

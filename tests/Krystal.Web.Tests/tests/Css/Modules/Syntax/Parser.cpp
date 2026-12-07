@@ -13,6 +13,8 @@
 #include "Krystal.Web/Css/Modules/MediaQueries/MediaQueryParser.hpp"
 #include "Krystal.Web/Css/Modules/Mixins/FunctionRule.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
+#include "Krystal.Web/Css/Properties/Descriptors.hpp"
+#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web::css::tests
 {
@@ -340,10 +342,20 @@ namespace krys::web::css::tests
       auto sheet = ParseSheet(u8"@font-face { font-family: Foo; font-weight: bold; color: red } "
                               u8"@font-face { font-display: swap !important } @font-face x { }");
       REQUIRE(sheet->RuleCount() == 2);
-      CHECK(AsText(Downcast<FontFaceRule>(*sheet->RuleAt(0)).Properties())
+      CHECK(ToNarrow(Downcast<FontFaceRule>(*sheet->RuleAt(0)).DescriptorsText(DefaultSerialisationContext()))
             == "font-family: Foo; font-weight: bold;");
       // !important isn't allowed in @font-face.
-      CHECK(Downcast<FontFaceRule>(*sheet->RuleAt(1)).Properties().size() == 0);
+      CHECK(Downcast<FontFaceRule>(*sheet->RuleAt(1)).Descriptors().Order.empty());
+    }
+
+    SECTION("@font-face: what isn't a valid descriptor is skipped")
+    {
+      auto sheet = ParseSheet(u8"@font-face { font-weight: 100; a { b: c } --x: 1; @media x { y: z } "
+                              u8"font-style; FONT-FAMILY: Foo; font-weight: 1px; font-weight: 200 }");
+      REQUIRE(sheet->RuleCount() == 1);
+      // The last valid declaration of a descriptor counts, in its place.
+      CHECK(ToNarrow(Downcast<FontFaceRule>(*sheet->RuleAt(0)).DescriptorsText(DefaultSerialisationContext()))
+            == "font-family: Foo; font-weight: 200;");
     }
 
     SECTION("@page is an unknown at-rule")
@@ -383,7 +395,9 @@ namespace krys::web::css::tests
                               u8"@property --d { syntax: '<length>'; inherits: false } "
                               u8"@property --e { inherits: false } "
                               u8"@property --f { syntax: '<length>'; inherits: false; initial-value: 1em } "
-                              u8"@property g { syntax: '*'; inherits: false }");
+                              u8"@property g { syntax: '*'; inherits: false } "
+                              u8"@property --h { syntax: '*'; inherits: false; initial-value: inherit } "
+                              u8"@property --i { syntax: '*'; inherits: true !important }");
       REQUIRE(sheet->RuleCount() == 2);
       auto &length = Downcast<PropertyRule>(*sheet->RuleAt(0)).GetDescriptor();
       CHECK(length.Name == u8"--a");

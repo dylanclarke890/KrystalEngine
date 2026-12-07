@@ -140,6 +140,4 @@ namespace krys::web::css
     const auto *font = value.LoadedFont();
     return font && handler(*font);
   }
-
-  template class TypedValue<specified::FontFaceSources>;
 }

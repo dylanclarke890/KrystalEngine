@@ -33,7 +33,6 @@
 #include "Krystal.Web/Css/Modules/Fonts/FontTechnology.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceHandle.hpp"
 
@@ -151,7 +150,4 @@ namespace krys::web::css
     KRYS_NODISCARD bool operator()(const Func<bool(const CachedResource &)> &handler,
                                    const specified::FontFaceSrcUrl &value) const noexcept;
   };
-
-  // Instantiated in FontFaceSources.cpp.
-  extern template class TypedValue<specified::FontFaceSources>;
 }

@@ -422,7 +422,7 @@ namespace krys::web::css
           case RuleType::StyleWithNesting:
           case RuleType::NestedDeclarations:
             return Downcast<StyleRule>(rule).Properties().MayDependOnBaseUrl();
-          case RuleType::FontFace:               return Downcast<FontFaceRule>(rule).Properties().MayDependOnBaseUrl();
+          case RuleType::FontFace:               return Downcast<FontFaceRule>(rule).MayDependOnBaseUrl();
           case RuleType::Import:
           case RuleType::CounterStyle:
           case RuleType::Media:
@@ -462,8 +462,7 @@ namespace krys::web::css
           case RuleType::StyleWithNesting:
           case RuleType::NestedDeclarations:
             return Downcast<StyleRule>(rule).Properties().TraverseSubresources(handler);
-          case RuleType::FontFace:
-            return Downcast<FontFaceRule>(rule).Properties().TraverseSubresources(handler);
+          case RuleType::FontFace: return Downcast<FontFaceRule>(rule).TraverseSubresources(handler);
           case RuleType::Import:
           {
             const auto *cachedStyleSheet = Downcast<ImportRule>(rule).CachedStyleSheet();

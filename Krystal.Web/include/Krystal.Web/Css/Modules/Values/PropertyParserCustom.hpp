@@ -251,6 +251,7 @@
 #include "Krystal.Web/Css/Modules/Values/Specified/Ratio.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/StringOrAuto.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/Url.hpp"
+#include "Krystal.Web/Css/Modules/Variables/VariableData.hpp"
 #include "Krystal.Web/Css/Modules/Viewport/Specified/Zoom.hpp"
 #include "Krystal.Web/Css/Modules/WillChange/Specified/WillChange.hpp"
 #include "Krystal.Web/Css/Modules/WillChange/WillChangeParsing.hpp"

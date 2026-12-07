@@ -351,7 +351,8 @@ namespace krys::web::css::parse_property
   }
 
   Maybe<css::specified::PositionAreaKeywords>
-    MinimalPositionAreaKeywords(ValueId dimension1, ValueId dimension2, ValueType context) noexcept
+    MinimalPositionAreaKeywords(ValueId dimension1, ValueId dimension2,
+                                PositionAreaValueType context) noexcept
   {
     auto maybeDim1Type = GetKeywordType(dimension1);
     if (!maybeDim1Type)
@@ -389,7 +390,7 @@ namespace krys::web::css::parse_property
       std::swap(dim1Type, dim2Type);
     }
 
-    if (context == ValueType::Computed)
+    if (context == PositionAreaValueType::Computed)
     {
       // If one keyword is on the block axis and the other keyword is on the inline axis,
       // strip the block-/inline- prefix on the keywords.
@@ -445,7 +446,7 @@ namespace krys::web::css::parse_property
       return PositionArea {css::specified::PositionAreaKeywords {.First = {dim1}}};
     }
 
-    auto area = MinimalPositionAreaKeywords(dim1, *maybeDim2, ValueType::Specified);
+    auto area = MinimalPositionAreaKeywords(dim1, *maybeDim2, PositionAreaValueType::Specified);
     if (!area)
     {
       return null;

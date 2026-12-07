@@ -615,7 +615,7 @@ namespace krys::web::css
   {
     _descriptors.IsExtendedResolved = true;
 
-    auto isExplicitlySet = [&](CounterStyleDescriptor descriptor)
+    auto isExplicitlySet = [&](DescriptorId descriptor)
     {
       return ExplicitlySetDescriptors().contains(descriptor);
     };
@@ -623,40 +623,40 @@ namespace krys::web::css
     SetSystem(extendedCounterStyle.System());
     SetFirstSymbolValueForFixedSystem(extendedCounterStyle.FirstSymbolValueForFixedSystem());
 
-    if (!isExplicitlySet(CounterStyleDescriptor::Negative))
+    if (!isExplicitlySet(DescriptorId::CounterStyleNegative))
     {
       SetNegative(extendedCounterStyle.Negative());
     }
-    if (!isExplicitlySet(CounterStyleDescriptor::Prefix))
+    if (!isExplicitlySet(DescriptorId::CounterStylePrefix))
     {
       SetPrefix(extendedCounterStyle.Prefix());
     }
-    if (!isExplicitlySet(CounterStyleDescriptor::Suffix))
+    if (!isExplicitlySet(DescriptorId::CounterStyleSuffix))
     {
       SetSuffix(extendedCounterStyle.Suffix());
     }
-    if (!isExplicitlySet(CounterStyleDescriptor::Range))
+    if (!isExplicitlySet(DescriptorId::CounterStyleRange))
     {
       SetRanges(extendedCounterStyle.Ranges());
     }
-    if (!isExplicitlySet(CounterStyleDescriptor::Pad))
+    if (!isExplicitlySet(DescriptorId::CounterStylePad))
     {
       SetPad(extendedCounterStyle.Pad());
     }
-    if (!isExplicitlySet(CounterStyleDescriptor::Fallback))
+    if (!isExplicitlySet(DescriptorId::CounterStyleFallback))
     {
       SetFallbackName(extendedCounterStyle.FallbackName());
       _fallbackReference = extendedCounterStyle._fallbackReference;
     }
-    if (!isExplicitlySet(CounterStyleDescriptor::Symbols))
+    if (!isExplicitlySet(DescriptorId::CounterStyleSymbols))
     {
       SetSymbols(extendedCounterStyle.Symbols());
     }
-    if (!isExplicitlySet(CounterStyleDescriptor::AdditiveSymbols))
+    if (!isExplicitlySet(DescriptorId::CounterStyleAdditiveSymbols))
     {
       SetAdditiveSymbols(extendedCounterStyle.AdditiveSymbols());
     }
-    if (!isExplicitlySet(CounterStyleDescriptor::SpeakAs))
+    if (!isExplicitlySet(DescriptorId::CounterStyleSpeakAs))
     {
       SetSpeakAs(extendedCounterStyle.SpeakAs());
     }

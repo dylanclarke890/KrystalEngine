@@ -152,12 +152,10 @@ namespace krys::web::css::tests
             == "<fail>");
     }
 
-    SECTION("Descriptors")
+    SECTION("Descriptors aren't properties")
     {
-      CHECK(ParseToText(u8"swap", PropertyId::FontDisplay, RuleType::FontFace) == "font-display: swap");
-      CHECK(ParseToText(u8"cyclic", PropertyId::System, RuleType::CounterStyle) == "system: cyclic");
-      CHECK(ParseToText(u8"true", PropertyId::Inherits, RuleType::Property) == "inherits: true");
-      CHECK(ParseToText(u8"red", PropertyId::Color, RuleType::FontFace) == "<fail>");
+      CHECK(FindProperty(u8"font-display") == PropertyId::Invalid);
+      CHECK(FindProperty(u8"initial-value") == PropertyId::Invalid);
     }
   }
 
@@ -177,13 +175,6 @@ namespace krys::web::css::tests
     CHECK(LonghandToText(u8"", PropertyId::Width) == "<null>");
     CHECK(LonghandToText(u8"red", PropertyId::Width) == "<null>");
     CHECK(LonghandToText(u8"10px 20px", PropertyId::Width) == "<null>");
-
-    ParserContext context {ParserMode::HTMLStandard};
-    auto counterStyle =
-      PropertyParser::ParseCounterStyleDescriptor(PropertyId::System, u8" fixed 3 ", context);
-    REQUIRE(counterStyle);
-    CHECK(CssText(*counterStyle) == "fixed 3");
-    CHECK_FALSE(PropertyParser::ParseCounterStyleDescriptor(PropertyId::System, u8"cyclic 3", context));
   }
 
   TEST_CASE("PropertyParser custom property syntax", "[CSS][Properties][PropertyParser]")

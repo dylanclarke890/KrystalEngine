@@ -29,13 +29,18 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/Css/Modules/CSSOM/CSSRule.hpp"
-#include "Krystal.Web/Css/Properties/PropertyId.hpp"
+
+namespace krys::web::css::specified
+{
+  struct CounterStyleDescriptors;
+}
 
 namespace krys::web::css
 {
+  enum class DescriptorId : uint8;
+
   struct CounterStyleDescriptors;
   class CounterStyleRule;
-  class Value;
 }
 
 namespace krys::web
@@ -109,8 +114,9 @@ namespace krys::web
     void SetSpeakAs(const CSSOMString &text) noexcept;
 
   private:
-    KRYS_NODISCARD RefPtr<css::Value> CSSValueFromText(css::PropertyId property,
-                                                       const CSSOMString &text) const noexcept;
+    /// @brief @p text parsed as the value of @p id, which is null if it isn't one.
+    KRYS_NODISCARD css::specified::CounterStyleDescriptors
+      ParseDescriptor(css::DescriptorId id, const CSSOMString &text) const noexcept;
 
     KRYS_NODISCARD const css::CounterStyleDescriptors &Descriptors() const noexcept;
 

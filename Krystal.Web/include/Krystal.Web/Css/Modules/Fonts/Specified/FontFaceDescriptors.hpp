@@ -6,7 +6,6 @@
 #include "Krystal.Web/Css/Modules/Fonts/Specified/FontWeight.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
@@ -48,17 +47,4 @@ namespace krys::web::css::specified
   // <'base-palette'> = light | dark | <integer [0,∞]>
   // https://drafts.csswg.org/css-fonts-4/#descdef-font-palette-values-base-palette
   using BasePalette = Variant<keywords::Light, keywords::Dark, Integer<NonNegative>>;
-}
-
-namespace krys::web::css
-{
-  // Instantiated in FontFaceDescriptors.cpp.
-  extern template class TypedValue<specified::FontFamilyName>;
-  extern template class TypedValue<specified::FontDisplay>;
-  extern template class TypedValue<specified::FontFaceWeight>;
-  extern template class TypedValue<specified::FontFaceWidth>;
-  extern template class TypedValue<specified::FontFaceStyle>;
-  extern template class TypedValue<specified::FontSizeAdjustPercentage>;
-  extern template class TypedValue<specified::FontPaletteFamilies>;
-  extern template class TypedValue<specified::BasePalette>;
 }

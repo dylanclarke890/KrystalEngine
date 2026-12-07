@@ -8,7 +8,8 @@ namespace krys::web::css::tests
   {
     KRYS_NODISCARD CounterStyleDescriptors Descriptors(utf8_stringview css)
     {
-      return CounterStyleDescriptors::Create(u8"foo", *ParseDescriptors(css, RuleType::CounterStyle));
+      return CounterStyleDescriptors::Create(u8"foo",
+                                             ParseDescriptors<specified::CounterStyleDescriptors>(css));
     }
   }
 
@@ -28,7 +29,7 @@ namespace krys::web::css::tests
       CHECK(descriptors.ExtendsName == u8"decimal");
       CHECK(descriptors.FixedSystemFirstSymbolValue == 1);
       CHECK(descriptors.SpeakAs == CounterStyleSpeakAs::Auto);
-      CHECK(descriptors.ExplicitlySetDescriptors == EnumSet<CounterStyleDescriptor> {});
+      CHECK(descriptors.ExplicitlySetDescriptors == EnumSet<DescriptorId> {});
       // `symbolic` needs at least one symbol.
       CHECK_FALSE(descriptors.IsValid());
 
@@ -104,7 +105,7 @@ namespace krys::web::css::tests
     SECTION("Setters mark the descriptor as explicitly set")
     {
       descriptors.SetPrefix({false, u8"<"});
-      CHECK(descriptors.ExplicitlySetDescriptors.contains(CounterStyleDescriptor::Prefix));
+      CHECK(descriptors.ExplicitlySetDescriptors.contains(DescriptorId::CounterStylePrefix));
       CHECK(ToNarrow(descriptors.PrefixCSSText()) == "\"<\"");
 
       descriptors.SetRanges({{1, 2}});
@@ -170,7 +171,7 @@ namespace krys::web::css::tests
     CHECK(rule->Range().empty());
     // speak-as is never serialised.
     CHECK(rule->SpeakAs().empty());
-    CHECK(rule->Descriptors().ExplicitlySetDescriptors.contains(CounterStyleDescriptor::SpeakAs));
+    CHECK(rule->Descriptors().ExplicitlySetDescriptors.contains(DescriptorId::CounterStyleSpeakAs));
 
     rule->SetName(u8"bar");
     rule->MutableDescriptors().SetPrefix({false, u8"#"});

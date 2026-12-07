@@ -29,7 +29,12 @@
 #include "Krystal.Web/Css/Modules/Mixins/FunctionRule.hpp"
 #include "Krystal.Web/Css/Modules/Nesting/CSSNestedDeclarations.hpp"
 #include "Krystal.Web/Css/Modules/PropertiesValuesApi/CSSPropertyRule.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/DescriptorParsing.hpp"
+#include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Modules/Transitions/CSSStartingStyleRule.hpp"
+#include "Krystal.Web/Css/Modules/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Properties/Descriptors.hpp"
+#include <algorithm>
 #include <functional>
 #include <memory>
 
@@ -463,21 +468,22 @@ namespace krys::web::css
 
 #pragma region FontFaceRule
 
-  FontFaceRule::FontFaceRule(Ref<StyleProperties> properties) noexcept
-      : Rule(RuleType::FontFace), _properties(krys::move(properties))
+  FontFaceRule::FontFaceRule(specified::FontFaceDescriptors descriptors) noexcept
+      : Rule(RuleType::FontFace),
+        _descriptors(CreateUnique<specified::FontFaceDescriptors>(krys::move(descriptors)))
   {
   }
 
   FontFaceRule::FontFaceRule(const FontFaceRule &other) noexcept
-      : Rule(other), _properties(other._properties->MutableCopy())
+      : Rule(other), _descriptors(CreateUnique<specified::FontFaceDescriptors>(*other._descriptors))
   {
   }
 
   FontFaceRule::~FontFaceRule() noexcept = default;
 
-  Ref<FontFaceRule> FontFaceRule::Create(Ref<StyleProperties> properties) noexcept
+  Ref<FontFaceRule> FontFaceRule::Create(specified::FontFaceDescriptors descriptors) noexcept
   {
-    return AdoptRef(*new FontFaceRule(krys::move(properties)));
+    return AdoptRef(*new FontFaceRule(krys::move(descriptors)));
   }
 
   Ref<FontFaceRule> FontFaceRule::Copy() const noexcept
@@ -485,9 +491,69 @@ namespace krys::web::css
     return AdoptRef(*new FontFaceRule(*this));
   }
 
-  MutableStyleProperties &FontFaceRule::MutableProperties() noexcept
+  void FontFaceRule::SetDescriptors(specified::FontFaceDescriptors descriptors) noexcept
   {
-    return EnsureMutable(_properties);
+    *_descriptors = krys::move(descriptors);
+  }
+
+  void FontFaceRule::SetDescriptor(DescriptorId id, CSSOMStringView text,
+                                   const ParserContext &context) noexcept
+  {
+    if (text.empty())
+    {
+      RemoveDescriptor(id);
+    }
+    else if (ParseDescriptor(*_descriptors, id, text, context)
+             && !std::ranges::contains(_descriptors->Order, id))
+    {
+      _descriptors->Order.push_back(id);
+    }
+  }
+
+  void FontFaceRule::RemoveDescriptor(DescriptorId id) noexcept
+  {
+    specified::FontFaceDescriptors::Visit(*_descriptors, id, [](auto &descriptor) { descriptor = null; });
+    _descriptors->Order.erase(std::ranges::remove(_descriptors->Order, id).begin(),
+                              _descriptors->Order.end());
+  }
+
+  CSSOMString FontFaceRule::DescriptorText(DescriptorId id,
+                                           const SerialisationContext &context) const noexcept
+  {
+    CSSOMString text;
+    specified::FontFaceDescriptors::Visit(std::as_const(*_descriptors), id,
+                                          [&](const auto &descriptor)
+                                          {
+                                            if (descriptor)
+                                            {
+                                              text = Serialise(context, *descriptor);
+                                            }
+                                          });
+    return text;
+  }
+
+  CSSOMString FontFaceRule::DescriptorsText(const SerialisationContext &context) const noexcept
+  {
+    CSSOMString text;
+    for (auto id : _descriptors->Order)
+    {
+      if (!text.empty())
+      {
+        text.push_back(u8' ');
+      }
+      text.append(ToString(id)).append(u8": ").append(DescriptorText(id, context)).push_back(u8';');
+    }
+    return text;
+  }
+
+  bool FontFaceRule::MayDependOnBaseUrl() const noexcept
+  {
+    return MayDependOnBaseUrlIn(_descriptors->Src);
+  }
+
+  bool FontFaceRule::TraverseSubresources(const Func<bool(const CachedResource &)> &handler) const noexcept
+  {
+    return TraverseSubresourcesIn(handler, _descriptors->Src);
   }
 
 #pragma endregion

@@ -31,6 +31,8 @@
 
 namespace krys::web::css
 {
+  struct SerialisationContext;
+
   /// @brief `@function`: a custom function's name, parameters, return type and body.
   class FunctionRule final : public GroupRule
   {
@@ -75,30 +77,50 @@ namespace krys::web::css
     }
   };
 
-  /// @brief The declarations in the body of `@function`.
+  /// @brief A run of declarations in the body of `@function`: custom properties and the `result` descriptor.
   class FunctionDeclarationsRule final : public Rule
   {
   private:
-    Ref<StyleProperties> _properties;
+    Ref<const StyleProperties> _customProperties;
+    RefPtr<const VariableData> _result;
+    size_t _resultPosition {0};
 
-    explicit FunctionDeclarationsRule(Ref<StyleProperties> &&properties) noexcept;
+    FunctionDeclarationsRule(Ref<const StyleProperties> customProperties, RefPtr<const VariableData> result,
+                             size_t resultPosition) noexcept;
 
     FunctionDeclarationsRule(const FunctionDeclarationsRule &other) noexcept;
 
   public:
     ~FunctionDeclarationsRule() noexcept;
 
-    KRYS_NODISCARD static Ref<FunctionDeclarationsRule> Create(Ref<StyleProperties> &&properties) noexcept;
+    /// @param result The `result` descriptor, if it's declared.
+    /// @param resultPosition How many of @p customProperties are declared before @p result.
+    KRYS_NODISCARD static Ref<FunctionDeclarationsRule> Create(Ref<const StyleProperties> customProperties,
+                                                               RefPtr<const VariableData> result = nullptr,
+                                                               size_t resultPosition = 0) noexcept;
 
     KRYS_NODISCARD Ref<FunctionDeclarationsRule> Copy() const noexcept;
 
-    /// @note Only contains the `result` descriptor and custom properties.
-    KRYS_NODISCARD const StyleProperties &Properties() const noexcept
+    KRYS_NODISCARD const StyleProperties &CustomProperties() const noexcept
     {
-      return *_properties;
+      return *_customProperties;
     }
 
-    KRYS_NODISCARD MutableStyleProperties &MutableProperties() noexcept;
+    /// @brief The `result` descriptor, or null if it isn't declared.
+    KRYS_NODISCARD const VariableData *Result() const noexcept
+    {
+      return _result.get();
+    }
+
+    /// @brief The number of declarations, `result` included.
+    KRYS_NODISCARD uint32 DeclarationCount() const noexcept;
+
+    /// @brief The name of the declaration at @p index, in the order they're declared in.
+    /// @pre @p index is less than `DeclarationCount`.
+    KRYS_NODISCARD CSSOMString DeclarationNameAt(uint32 index) const noexcept;
+
+    /// @brief The serialised declarations.
+    KRYS_NODISCARD CSSOMString DeclarationsText(const SerialisationContext &context) const noexcept;
   };
 }
 

@@ -24,8 +24,6 @@
  */
 
 #include "Krystal.Web/Css/Modules/Mixins/CSSFunctionDeclarations.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/Mixins/CSSFunctionDescriptors.hpp"
 #include "Krystal.Web/Css/Modules/Mixins/FunctionRule.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
@@ -50,15 +48,14 @@ namespace krys::web
   {
     if (!_descriptorsCSSOMWrapper)
     {
-      auto properties = ShareRef(_styleRule->MutableProperties());
-      _descriptorsCSSOMWrapper = CSSFunctionDescriptors::Create(*properties, *this);
+      _descriptorsCSSOMWrapper = CSSFunctionDescriptors::Create(*_styleRule, *this);
     }
     return *_descriptorsCSSOMWrapper;
   }
 
   CSSOMString CSSFunctionDeclarations::CssText() const noexcept
   {
-    return _styleRule->Properties().AsText(css::DefaultSerialisationContext());
+    return _styleRule->DeclarationsText(css::DefaultSerialisationContext());
   }
 
   void CSSFunctionDeclarations::Reattach(css::Rule &rule) noexcept
@@ -66,8 +63,7 @@ namespace krys::web
     _styleRule = ShareRef(Downcast<css::FunctionDeclarationsRule>(rule));
     if (_descriptorsCSSOMWrapper)
     {
-      auto properties = ShareRef(_styleRule->MutableProperties());
-      _descriptorsCSSOMWrapper->Reattach(*properties);
+      _descriptorsCSSOMWrapper->Reattach(*_styleRule);
     }
   }
 }

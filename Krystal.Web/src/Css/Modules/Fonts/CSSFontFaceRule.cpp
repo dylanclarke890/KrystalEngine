@@ -1,7 +1,5 @@
 ﻿#include "Krystal.Web/Css/Modules/Fonts/CSSFontFaceRule.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
 #include "Krystal.Web/Css/Modules/Fonts/CSSFontFaceDescriptors.hpp"
 #include "Krystal.Web/Css/Rules/Rule.hpp"
 #include "Krystal.Web/Css/Values/SerialisationContext.hpp"
@@ -48,7 +46,7 @@ namespace krys::web
   {
     if (!_style)
     {
-      _style = CSSFontFaceDescriptors::Create(_rule->MutableProperties(), *this);
+      _style = CSSFontFaceDescriptors::Create(*_rule, *this);
     }
     return *_style;
   }
@@ -60,7 +58,7 @@ namespace krys::web
 
   CSSOMString CSSFontFaceRule::CssText(const css::SerialisationContext &context) const noexcept
   {
-    return FontFaceRuleText(_rule->Properties().AsText(context));
+    return FontFaceRuleText(_rule->DescriptorsText(context));
   }
 
   void CSSFontFaceRule::Reattach(css::Rule &rule) noexcept
@@ -68,7 +66,7 @@ namespace krys::web
     _rule = ShareRef(Downcast<css::FontFaceRule>(rule));
     if (_style)
     {
-      _style->Reattach(_rule->MutableProperties());
+      _style->Reattach(*_rule);
     }
   }
 }

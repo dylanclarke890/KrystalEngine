@@ -2,6 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Values/SerialisationContext.hpp"
 
 namespace krys::web::css::tests
 {
@@ -33,29 +34,34 @@ namespace krys::web::css::tests
         CSSOMString {url}, ParserContext {ParserMode::HTMLStandard, net::Url {u8"https://example.com/"}});
     }
 
-    Ref<TypedValue<FontFaceSources>> Sources(auto... sources)
+    FontFaceSources Sources(auto... sources)
     {
       FontFaceSources list;
       (list.Value.push_back(krys::move(sources)), ...);
-      return TypedValue<FontFaceSources>::Create(krys::move(list));
+      return list;
+    }
+
+    std::string SourcesText(const FontFaceSources &sources)
+    {
+      return ToNarrow(Serialise(DefaultSerialisationContext(), sources));
     }
   }
 
   TEST_CASE("FontFaceSources serialisation", "[CSS][Fonts][FontFaceSources]")
   {
     // The name is serialised as a string.
-    CHECK(CssText(*Sources(FontFaceSrcLocal {u8"Helvetica Neue"})) == "local(\"Helvetica Neue\")");
-    CHECK(CssText(*Sources(FontFaceSrcLocal {u8"a\"b"})) == "local(\"a\\\"b\")");
+    CHECK(SourcesText(Sources(FontFaceSrcLocal {u8"Helvetica Neue"})) == "local(\"Helvetica Neue\")");
+    CHECK(SourcesText(Sources(FontFaceSrcLocal {u8"a\"b"})) == "local(\"a\\\"b\")");
 
-    CHECK(CssText(*Sources(FontFaceSrcUrl {FontUrl(u8"a.woff"), {}, {}})) == "url(\"a.woff\")");
-    CHECK(CssText(*Sources(FontFaceSrcUrl {FontUrl(u8"a.woff2"), u8"woff2", {}}))
+    CHECK(SourcesText(Sources(FontFaceSrcUrl {FontUrl(u8"a.woff"), {}, {}})) == "url(\"a.woff\")");
+    CHECK(SourcesText(Sources(FontFaceSrcUrl {FontUrl(u8"a.woff2"), u8"woff2", {}}))
           == "url(\"a.woff2\") format(\"woff2\")");
-    CHECK(CssText(*Sources(FontFaceSrcUrl {FontUrl(u8"a.ttf"), {}, {FontTechnology::Variations}}))
+    CHECK(SourcesText(Sources(FontFaceSrcUrl {FontUrl(u8"a.ttf"), {}, {FontTechnology::Variations}}))
           == "url(\"a.ttf\") tech(variations)");
-    CHECK(CssText(*Sources(FontFaceSrcLocal {u8"Arial"},
-                           FontFaceSrcUrl {FontUrl(u8"a.ttf"),
-                                           u8"opentype",
-                                           {FontTechnology::ColorColrv1, FontTechnology::Palettes}}))
+    CHECK(SourcesText(Sources(FontFaceSrcLocal {u8"Arial"},
+                              FontFaceSrcUrl {FontUrl(u8"a.ttf"),
+                                              u8"opentype",
+                                              {FontTechnology::ColorColrv1, FontTechnology::Palettes}}))
           == "local(\"Arial\"), url(\"a.ttf\") format(\"opentype\") tech(color-colrv1, palettes)");
   }
 
@@ -86,23 +92,22 @@ namespace krys::web::css::tests
   {
     auto dependsOnBase = [](utf8_stringview url)
     {
-      return Sources(FontFaceSrcLocal {u8"Arial"}, FontFaceSrcUrl {FontUrl(url), {}, {}})
-        ->MayDependOnBaseUrl();
+      return MayDependOnBaseUrlIn(
+        Sources(FontFaceSrcLocal {u8"Arial"}, FontFaceSrcUrl {FontUrl(url), {}, {}}));
     };
     CHECK(dependsOnBase(u8"a.woff"));
     CHECK_FALSE(dependsOnBase(u8"#font"));
     CHECK_FALSE(dependsOnBase(u8"data:font/woff2;base64,AAAA"));
-    CHECK_FALSE(Sources(FontFaceSrcLocal {u8"Arial"})->MayDependOnBaseUrl());
+    CHECK_FALSE(MayDependOnBaseUrlIn(Sources(FontFaceSrcLocal {u8"Arial"})));
 
     // No font is loaded, so there are no subresources.
     bool called = false;
-    CHECK_FALSE(Sources(FontFaceSrcUrl {FontUrl(u8"a.woff"), {}, {}})
-                  ->TraverseSubresources(
-                    [&](const CachedResource &)
-                    {
-                      called = true;
-                      return true;
-                    }));
+    Func<bool(const CachedResource &)> handler = [&](const CachedResource &)
+    {
+      called = true;
+      return true;
+    };
+    CHECK_FALSE(TraverseSubresourcesIn(handler, Sources(FontFaceSrcUrl {FontUrl(u8"a.woff"), {}, {}})));
     CHECK_FALSE(called);
   }
 }

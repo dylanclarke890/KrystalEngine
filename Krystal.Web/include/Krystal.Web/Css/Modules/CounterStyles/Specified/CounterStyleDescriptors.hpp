@@ -5,7 +5,6 @@
 #include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Modules/Values/Specified/NumericTypes.hpp"
 #include "Krystal.Web/Css/Values/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/TypedValue.hpp"
 #include "Krystal.Web/Css/Values/Types.hpp"
 #include "Krystal.Web/Css/Values/ValueId.hpp"
 
@@ -210,15 +209,6 @@ namespace krys::web::css
 {
   // Instantiated in CounterStyleDescriptors.cpp, with the serialisation and visitation of the types they
   // hold.
-  extern template class TypedValue<specified::CounterStyleSystemDescriptor>;
-  extern template class TypedValue<specified::CounterStyleRangeDescriptor>;
-  extern template class TypedValue<specified::AdditiveSymbols>;
-  extern template class TypedValue<specified::CounterStyleSymbol>;
-  extern template class TypedValue<specified::CounterStyleSymbols>;
-  extern template class TypedValue<specified::CounterStyleNegative>;
-  extern template class TypedValue<specified::CounterStylePad>;
-  extern template class TypedValue<specified::CounterStyleFallback>;
-  extern template class TypedValue<specified::CounterStyleSpeakAs>;
 }
 
 KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FixedCounterStyleSystem, 2)
