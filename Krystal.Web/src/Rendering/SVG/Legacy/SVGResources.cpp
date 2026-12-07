@@ -19,7 +19,7 @@
 
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResources.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
-#include "Krystal.Web/Css/Modules/FilterEffects/Computed/Filter.hpp"
+#include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"

@@ -8,7 +8,7 @@
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
-#include "Krystal.Web/Css/Modules/TypedOM/CSSNumericFactory.hpp"
+#include "Krystal.Web/Css/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Types/DOMHighResTimeStamp.hpp"
 

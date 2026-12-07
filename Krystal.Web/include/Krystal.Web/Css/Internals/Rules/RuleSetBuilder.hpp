@@ -26,9 +26,9 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Web/Css/Internals/Rules/RuleSet.hpp"
-#include "Krystal.Web/Css/Modules/MediaQueries/GenericMediaQueryTypes.hpp"
-#include "Krystal.Web/Css/Modules/MediaQueries/MediaQuery.hpp"
-#include "Krystal.Web/Css/Modules/Syntax/ParserEnum.hpp"
+#include "Krystal.Web/Css/MediaQueries/GenericMediaQueryTypes.hpp"
+#include "Krystal.Web/Css/MediaQueries/MediaQuery.hpp"
+#include "Krystal.Web/Css/Syntax/ParserEnum.hpp"
 
 namespace krys::web::css
 {

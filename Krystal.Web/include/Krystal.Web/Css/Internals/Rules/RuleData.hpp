@@ -27,7 +27,7 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
 #include "Krystal.Web/Css/Internals/SelectorFilter.hpp"
-#include "Krystal.Web/Css/Modules/Pseudo/PropertyAllowlist.hpp"
+#include "Krystal.Web/Css/Pseudo/PropertyAllowlist.hpp"
 
 namespace krys::web::style
 {

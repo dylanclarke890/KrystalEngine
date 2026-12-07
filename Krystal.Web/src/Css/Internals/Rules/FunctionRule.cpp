@@ -27,8 +27,8 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/CSSOM/StyleProperties.hpp"
 #include "Krystal.Web/Css/Properties/DescriptorId.hpp"
 
 namespace krys::web::css

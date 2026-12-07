@@ -24,7 +24,7 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/SVGResourceElementClient.hpp"

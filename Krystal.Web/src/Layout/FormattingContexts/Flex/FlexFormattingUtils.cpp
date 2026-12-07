@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingUtils.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Flex/LogicalFlexItem.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"

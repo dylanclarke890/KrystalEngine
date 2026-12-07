@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Rendering/Painting/CSSFilterChain.hpp"
 #include "Krystal.Colour/ColourMatrix.hpp"
-#include "Krystal.Web/Css/Modules/FilterEffects/Computed/Filter.hpp"
+#include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Rendering/ReferencedSVGResources.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"

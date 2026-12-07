@@ -29,7 +29,7 @@
 #include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Net/Url.hpp"
-#include "Krystal.Web/Css/Modules/Pseudo/PseudoElementIdentifier.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/Platform/Scrolling/Scrollbar.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestLocation.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestRequest.hpp"

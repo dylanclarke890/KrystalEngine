@@ -28,7 +28,7 @@
 
 #include "Krystal.Web/MathML/Elements/MathMLElement.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Dom/Nodes/Algorithms/ElementAlgorithms.hpp"
 #include "Krystal.Web/Html/Interaction/Focus/FocusAlgorithms.hpp"
 #include "Krystal.Web/Html/Microsyntaxes/Numbers.hpp"

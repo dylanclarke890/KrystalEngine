@@ -30,7 +30,7 @@
  */
 
 #include "Krystal.Web/Html/Forms/InputTypes/SearchInputType.hpp"
-#include "Krystal.Web/Css/Modules/Selectors/UserAgentParts.hpp"
+#include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Html/Forms/ShadowControlParts/TextControlInnerElements.hpp"

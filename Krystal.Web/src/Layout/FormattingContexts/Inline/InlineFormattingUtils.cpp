@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingUtils.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"

@@ -29,8 +29,8 @@
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Web/Animation/StyleOriginatedAnimation.hpp"
 #include "Krystal.Web/Animation/Timing/OptionalEffectTiming.hpp"
-#include "Krystal.Web/Css/Modules/Animations/Computed/Animation.hpp"
-#include "Krystal.Web/Css/Modules/Scoping/ScopedName.hpp"
+#include "Krystal.Web/Css/Animations/Computed/Animation.hpp"
+#include "Krystal.Web/Css/Scoping/ScopedName.hpp"
 
 namespace krys::web
 {

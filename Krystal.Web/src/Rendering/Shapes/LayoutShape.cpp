@@ -29,7 +29,7 @@
 
 #include "Krystal.Web/Rendering/Shapes/LayoutShape.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
-#include "Krystal.Web/Css/Modules/Shapes/Computed/BasicShape.hpp"
+#include "Krystal.Web/Css/Shapes/Computed/BasicShape.hpp"
 #include "Krystal.Web/Rendering/Shapes/BoxLayoutShape.hpp"
 #include "Krystal.Web/Rendering/Shapes/PolygonLayoutShape.hpp"
 #include "Krystal.Web/Rendering/Shapes/RectangleLayoutShape.hpp"

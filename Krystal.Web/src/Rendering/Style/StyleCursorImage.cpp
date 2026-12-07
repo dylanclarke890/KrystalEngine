@@ -24,8 +24,8 @@
 
 #include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
 #include "Krystal.Core/Memory/PointerComparison.hpp"
-#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
-#include "Krystal.Web/Css/Modules/UI/Specified/Cursor.hpp"
+#include "Krystal.Web/Css/Images/Specified/Image.hpp"
+#include "Krystal.Web/Css/UI/Specified/Cursor.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImageSet.hpp"
 
 namespace krys::web

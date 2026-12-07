@@ -1,0 +1,45 @@
+﻿#pragma once
+
+#include "Krystal.Web/Css/Color/Specified/Color.hpp"
+#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
+#include "Krystal.Web/Css/Values/Internals/Types.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+
+namespace krys::web::css::specified
+{
+  /// @brief `<integer [0,∞]> <color>`: a palette index and its absolute colour.
+  struct OverrideColor
+  {
+    Integer<NonNegative> Index;
+    css::specified::Color Color;
+
+    KRYS_NODISCARD bool operator==(const OverrideColor &) const noexcept = default;
+  };
+
+  template <size_t I>
+  KRYS_NODISCARD const auto &get(const OverrideColor &value) noexcept
+  {
+    if constexpr (!I)
+    {
+      return value.Index;
+    }
+    else if constexpr (I == 1)
+    {
+      return value.Color;
+    }
+  }
+
+  // <'override-colors'> = [ <integer [0,∞]> <color> ]#
+  // https://drafts.csswg.org/css-fonts-4/#descdef-font-palette-values-override-colors
+  struct OverrideColors
+  {
+    CommaSeparatedList<OverrideColor> Value;
+
+    KRYS_NODISCARD bool operator==(const OverrideColors &) const noexcept = default;
+  };
+
+  KRYS_DEFINE_TYPE_WRAPPER_GET(OverrideColors, Value);
+}
+
+KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::OverrideColor, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::OverrideColors);

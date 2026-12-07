@@ -26,7 +26,7 @@
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/RotationDirection.hpp"
-#include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextShadow.hpp"
+#include "Krystal.Web/Css/TextDecoration/Computed/TextShadow.hpp"
 #include "Krystal.Web/Rendering/Painting/TextPaintStyle.hpp"
 
 namespace krys::web

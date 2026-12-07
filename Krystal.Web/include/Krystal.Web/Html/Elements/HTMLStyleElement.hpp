@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/Modules/MediaQueries/MediaQueryForward.hpp"
+#include "Krystal.Web/Css/MediaQueries/MediaQueryForward.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/Elements/InlineStyleSheetOwner.hpp"
 

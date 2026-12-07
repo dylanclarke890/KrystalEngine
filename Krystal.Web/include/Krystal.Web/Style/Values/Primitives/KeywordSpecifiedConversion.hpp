@@ -24,8 +24,8 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Modules/Values/Internals/SpecifiedKeyword.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/ValueIdMappings.hpp"
+#include "Krystal.Web/Css/Values/Internals/SpecifiedKeyword.hpp"
+#include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::style

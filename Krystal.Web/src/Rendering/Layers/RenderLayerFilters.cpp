@@ -29,7 +29,7 @@
  */
 
 #include "Krystal.Web/Rendering/Layers/RenderLayerFilters.hpp"
-#include "Krystal.Web/Css/Modules/FilterEffects/Computed/Filter.hpp"
+#include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Dom/Mixins/NonElementParentNode.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"

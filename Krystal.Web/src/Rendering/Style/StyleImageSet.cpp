@@ -25,7 +25,7 @@
 #include "Krystal.Web/Rendering/Style/StyleImageSet.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Image/ImageDecoder.hpp"
-#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
+#include "Krystal.Web/Css/Images/Specified/Image.hpp"
 
 namespace krys::web
 {

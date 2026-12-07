@@ -27,7 +27,7 @@
 #include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Internals/Resolver.hpp"
 #include "Krystal.Web/Css/Internals/Rules/ScopeRuleSets.hpp"
-#include "Krystal.Web/Css/Modules/Selectors/SelectorChecker.hpp"
+#include "Krystal.Web/Css/Selectors/SelectorChecker.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"

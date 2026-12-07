@@ -31,8 +31,8 @@
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
 #include "Krystal.Web/Css/Internals/Rules/RuleData.hpp"
-#include "Krystal.Web/Css/Modules/Selectors/Selector.hpp"
-#include "Krystal.Web/Css/Modules/Selectors/SelectorList.hpp"
+#include "Krystal.Web/Css/Selectors/Selector.hpp"
+#include "Krystal.Web/Css/Selectors/SelectorList.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 
 namespace krys::web::style

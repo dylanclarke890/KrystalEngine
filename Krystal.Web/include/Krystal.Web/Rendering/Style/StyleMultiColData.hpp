@@ -26,9 +26,9 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefCounted.hpp"
-#include "Krystal.Web/Css/Modules/Borders/Computed/LineWidth.hpp"
-#include "Krystal.Web/Css/Modules/Multicol/Computed/ColumnCount.hpp"
-#include "Krystal.Web/Css/Modules/Multicol/Computed/ColumnWidth.hpp"
+#include "Krystal.Web/Css/Borders/Computed/LineWidth.hpp"
+#include "Krystal.Web/Css/Multicol/Computed/ColumnCount.hpp"
+#include "Krystal.Web/Css/Multicol/Computed/ColumnWidth.hpp"
 #include "Krystal.Web/Rendering/Style/BorderValue.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 

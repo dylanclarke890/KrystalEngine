@@ -29,8 +29,8 @@
  */
 
 #include "Krystal.Web/Html/Forms/ShadowControlParts/ProgressShadowElement.hpp"
-#include "Krystal.Web/Css/Modules/Selectors/UserAgentParts.hpp"
-#include "Krystal.Web/Css/Modules/Values/UnitType.hpp"
+#include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
+#include "Krystal.Web/Css/Values/UnitType.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Html/Elements/HTMLProgressElement.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderProgress.hpp"

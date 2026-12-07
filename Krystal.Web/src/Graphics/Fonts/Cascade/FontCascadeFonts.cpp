@@ -31,7 +31,7 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
-#include "Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp"
+#include "Krystal.Web/Css/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelector.hpp"

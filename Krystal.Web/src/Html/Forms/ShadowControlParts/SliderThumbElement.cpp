@@ -32,7 +32,7 @@
 #include "Krystal.Web/Html/Forms/ShadowControlParts/SliderThumbElement.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Css/Internals/ResolvedStyle.hpp"
-#include "Krystal.Web/Css/Modules/Selectors/UserAgentParts.hpp"
+#include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"

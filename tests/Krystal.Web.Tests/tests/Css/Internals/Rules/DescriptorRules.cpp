@@ -1,10 +1,10 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/RuleTestUtils.hpp"
+#include "Krystal.Web/Css/CSSOM/StyleSheetContents.hpp"
 #include "Krystal.Web/Css/Internals/Rules/FunctionRule.hpp"
 #include "Krystal.Web/Css/Internals/Rules/ImportRule.hpp"
 #include "Krystal.Web/Css/Internals/Rules/PositionTryRule.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/StyleSheetContents.hpp"
-#include "Krystal.Web/Css/Modules/MediaQueries/MediaQueryParser.hpp"
+#include "Krystal.Web/Css/MediaQueries/MediaQueryParser.hpp"
 
 namespace krys::web::css::tests
 {

@@ -20,7 +20,7 @@
  */
 
 #include "Krystal.Web/Rendering/Tables/FixedTableLayout.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"

@@ -29,7 +29,7 @@
  */
 
 #include "Krystal.Web/Rendering/Selection/RenderHighlight.hpp"
-#include "Krystal.Web/Css/Modules/HighlightApi/Highlight.hpp"
+#include "Krystal.Web/Css/HighlightApi/Highlight.hpp"
 #include "Krystal.Web/Rendering/MultiColumn/RenderMultiColumnSpannerPlaceholder.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include <limits>

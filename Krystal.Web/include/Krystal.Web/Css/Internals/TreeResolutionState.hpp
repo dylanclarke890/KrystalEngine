@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Modules/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
 
 namespace krys::web::style
 {

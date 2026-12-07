@@ -22,10 +22,10 @@
 
 #include "Krystal.Web/Rendering/Style/StyleRareInheritedData.hpp"
 
-#include "Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 
 namespace krys::web
 {

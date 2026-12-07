@@ -20,9 +20,9 @@
  */
 
 #include "Krystal.Web/Svg/Elements/SVGPathElement.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Modules/Shapes/PathComputation.hpp"
-#include "Krystal.Web/Css/Modules/SVG/Specified/SVGPathData.hpp"
+#include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/Shapes/PathComputation.hpp"
+#include "Krystal.Web/Css/SVG/Specified/SVGPathData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGPath.hpp"

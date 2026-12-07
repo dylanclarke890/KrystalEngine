@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLPreElement.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Html/Attributes/ReflectAttribute.hpp"
 
 namespace krys::web

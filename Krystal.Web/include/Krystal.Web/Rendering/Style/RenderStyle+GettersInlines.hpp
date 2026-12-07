@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Modules/Values/Computed/LengthResolution.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestRequest.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 

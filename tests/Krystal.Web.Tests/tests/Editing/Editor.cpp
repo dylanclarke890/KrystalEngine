@@ -4,7 +4,7 @@
 #include "Krystal.Web.Tests/Editing/EditorTestUtils.hpp"
 #include "Krystal.Web/ClipboardApi/ClipboardEvent.hpp"
 #include "Krystal.Web/ClipboardApi/SystemClipboard.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/CSSStyleDeclaration.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSStyleDeclaration.hpp"
 #include "Krystal.Web/Dom/Events/EventListener.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"

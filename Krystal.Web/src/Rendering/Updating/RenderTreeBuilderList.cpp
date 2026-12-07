@@ -22,7 +22,7 @@
  */
 
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilderList.hpp"
-#include "Krystal.Web/Css/Modules/Lists/Computed/ListStyleType.hpp"
+#include "Krystal.Web/Css/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Elements/HTMLFieldSetElement.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"

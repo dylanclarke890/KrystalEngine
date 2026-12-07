@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Rendering/Grid/Grid.hpp"
-#include "Krystal.Web/Css/Modules/Grid/Computed/GridPosition.hpp"
+#include "Krystal.Web/Css/Grid/Computed/GridPosition.hpp"
 #include "Krystal.Web/Rendering/Grid/GridLayoutFunctions.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
 

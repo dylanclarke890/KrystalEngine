@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/Modules/Color/Specified/Color.hpp"
+#include "Krystal.Web/Css/Color/Specified/Color.hpp"
 
 namespace krys::web::css::tests
 {

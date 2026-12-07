@@ -26,8 +26,8 @@
 #pragma once
 
 #include "Krystal.Core/Memory/DataRef.hpp"
-#include "Krystal.Web/Css/Modules/Borders/Computed/BorderRadius.hpp"
-#include "Krystal.Web/Css/Modules/Borders/Computed/CornerShapeValue.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BorderRadius.hpp"
+#include "Krystal.Web/Css/Borders/Computed/CornerShapeValue.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectCorners.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 #include "Krystal.Web/Rendering/Style/BorderValue.hpp"

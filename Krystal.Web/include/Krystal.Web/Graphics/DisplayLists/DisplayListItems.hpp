@@ -32,7 +32,7 @@
 #include "Krystal.Maths/Geometry/Segment.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Text/Glyph.hpp"
-#include "Krystal.Web/Css/Modules/UI/Computed/Appearance.hpp"
+#include "Krystal.Web/Css/UI/Computed/Appearance.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Controls/ControlStyle.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListItem.hpp"

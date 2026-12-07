@@ -5,7 +5,7 @@
 #include "Krystal.Web.Tests/StringTestUtils.hpp"
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
-#include "Krystal.Web/Css/Modules/TypedOM/CSSUnitValue.hpp"
+#include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
 #include <cmath>
 #include <limits>
 

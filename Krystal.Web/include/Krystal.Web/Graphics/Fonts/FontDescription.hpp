@@ -5,7 +5,7 @@
 #include "Krystal.Core/Strings/StringAtom.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Text/Script.hpp"
-#include "Krystal.Web/Css/Modules/Values/Range.hpp"
+#include "Krystal.Web/Css/Values/Range.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontPalette.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelectionAlgorithm.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSizeAdjust.hpp"

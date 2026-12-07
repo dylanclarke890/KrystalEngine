@@ -21,7 +21,7 @@
  */
 
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
-#include "Krystal.Web/Css/Modules/Selectors/SelectorCheckerTestFunctions.hpp"
+#include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"

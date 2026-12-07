@@ -30,7 +30,7 @@
 #include "Krystal.Web/Animation/Timelines/AnimationTimelinesController.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/Css/Internals/Styleable.hpp"
-#include "Krystal.Web/Css/Modules/ScrollAnimations/Computed/SingleAnimationRange.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 
 namespace krys::web
 {

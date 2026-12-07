@@ -27,7 +27,7 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web/Css/Modules/Content/Computed/Content.hpp"
+#include "Krystal.Web/Css/Content/Computed/Content.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 
 namespace krys::web::css

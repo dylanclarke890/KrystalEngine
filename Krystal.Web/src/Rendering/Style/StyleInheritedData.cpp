@@ -21,7 +21,7 @@
 
 #include "Krystal.Web/Rendering/Style/StyleInheritedData.hpp"
 
-#include "Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 
 namespace krys::web
 {

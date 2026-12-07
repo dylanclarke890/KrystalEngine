@@ -26,8 +26,8 @@
 #pragma once
 
 #include "Krystal.Core/Memory/DataRef.hpp"
-#include "Krystal.Web/Css/Modules/Text/Computed/LetterSpacing.hpp"
-#include "Krystal.Web/Css/Modules/Text/Computed/WordSpacing.hpp"
+#include "Krystal.Web/Css/Text/Computed/LetterSpacing.hpp"
+#include "Krystal.Web/Css/Text/Computed/WordSpacing.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 
 namespace krys::web

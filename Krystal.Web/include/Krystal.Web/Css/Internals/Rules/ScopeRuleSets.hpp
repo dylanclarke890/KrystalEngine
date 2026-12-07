@@ -35,7 +35,7 @@
 #include "Krystal.Web/Css/Internals/Rules/RuleFeature.hpp"
 #include "Krystal.Web/Css/Internals/Rules/RuleSet.hpp"
 #include "Krystal.Web/Css/Internals/Rules/UserAgentStyle.hpp"
-#include "Krystal.Web/Css/Modules/Selectors/SelectorList.hpp"
+#include "Krystal.Web/Css/Selectors/SelectorList.hpp"
 
 namespace krys::web
 {

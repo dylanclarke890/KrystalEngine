@@ -1,11 +1,11 @@
 ﻿#pragma once
 
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Css/Modules/Syntax/InputStream.hpp"
-#include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Modules/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Modules/Variables/VariableData.hpp"
-#include "Krystal.Web/Css/Modules/Variables/VariableReference.hpp"
+#include "Krystal.Web/Css/Syntax/InputStream.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
+#include "Krystal.Web/Css/Variables/VariableData.hpp"
+#include "Krystal.Web/Css/Variables/VariableReference.hpp"
 
 namespace krys::web::css::tests
 {

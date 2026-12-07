@@ -1,0 +1,34 @@
+﻿#pragma once
+
+#include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
+#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Internals/Types.hpp"
+#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+
+namespace krys::web::css::specified
+{
+  // <border-image-outset-value> = <length [0,∞]> | <number [0,∞]>
+  using BorderImageOutsetValue = Variant<Length<NonNegative, float>, Number<NonNegative, float>>;
+
+  // <'border-image-outset'> = [ <length [0,∞]> | <number [0,∞]> ]{1,4}
+  // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-outset
+  /// @brief Also `mask-border-outset`'s value.
+  struct BorderImageOutset
+  {
+    MinimallySerialisingSpaceSeparatedRectEdges<BorderImageOutsetValue> Values;
+
+    KRYS_NODISCARD bool operator==(const BorderImageOutset &) const noexcept = default;
+  };
+
+  KRYS_DEFINE_TYPE_WRAPPER_GET(BorderImageOutset, Values);
+}
+
+namespace krys::web::css
+{
+  // Instantiated in BorderImageOutset.cpp, with the serialisation and visitation of the types it holds.
+  extern template struct SpecifiedType<specified::BorderImageOutset>;
+}
+
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::BorderImageOutset);

@@ -29,7 +29,7 @@
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Macros.hpp"
-#include "Krystal.Web/Css/Modules/Grid/GridTrackSizingDirection.hpp"
+#include "Krystal.Web/Css/Grid/GridTrackSizingDirection.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Rendering/Style/GridArea.hpp"
 #include "Krystal.Web/Rendering/Style/GridSpan.hpp"

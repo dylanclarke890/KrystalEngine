@@ -31,7 +31,7 @@
 #include "Krystal.Text/CaseMapping.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
 #include "Krystal.Text/UnicodeHelpers.hpp"
-#include "Krystal.Web/Css/Modules/Text/Computed/TabSize.hpp"
+#include "Krystal.Web/Css/Text/Computed/TabSize.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/TextRuns/ComplexTextController.hpp"

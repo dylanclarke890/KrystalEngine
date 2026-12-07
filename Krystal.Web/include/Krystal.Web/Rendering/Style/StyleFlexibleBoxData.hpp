@@ -28,9 +28,9 @@
 
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/Modules/Flexbox/Computed/FlexBasis.hpp"
-#include "Krystal.Web/Css/Modules/Flexbox/Computed/FlexGrow.hpp"
-#include "Krystal.Web/Css/Modules/Flexbox/Computed/FlexShrink.hpp"
+#include "Krystal.Web/Css/Flexbox/Computed/FlexBasis.hpp"
+#include "Krystal.Web/Css/Flexbox/Computed/FlexGrow.hpp"
+#include "Krystal.Web/Css/Flexbox/Computed/FlexShrink.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web

@@ -23,8 +23,8 @@
  */
 
 #include "Krystal.Web/Css/Internals/Difference.hpp"
+#include "Krystal.Web/Css/CSSOM/Extractor/Extractor.hpp"
 #include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/Extractor/Extractor.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/InlineTextBoxStyle.hpp"

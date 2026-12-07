@@ -26,7 +26,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Modules/FilterEffects/Computed/Filter.hpp"
+#include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImageClient.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceHandle.hpp"
 #include "Krystal.Web/Rendering/Style/StyleGeneratedImage.hpp"

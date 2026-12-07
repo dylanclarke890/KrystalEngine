@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Rendering/ReferencedSVGResources.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
-#include "Krystal.Web/Css/Modules/FilterEffects/Computed/Filter.hpp"
+#include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Dom/Mixins/DocumentOrShadowRoot.hpp"
 #include "Krystal.Web/Dom/Mixins/NonElementParentNode.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"

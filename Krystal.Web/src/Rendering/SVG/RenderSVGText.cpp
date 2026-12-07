@@ -27,7 +27,7 @@
 #include "Krystal.Web/Rendering/SVG/RenderSVGText.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
-#include "Krystal.Web/Css/Modules/Borders/Shadow.hpp"
+#include "Krystal.Web/Css/Borders/Shadow.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"

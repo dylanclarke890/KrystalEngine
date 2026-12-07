@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
-#include "Krystal.Web/Css/Modules/MediaQueries/MediaQuery.hpp"
+#include "Krystal.Web/Css/MediaQueries/MediaQuery.hpp"
 #include "Krystal.Web/Loader/Cache/CachedCSSStyleSheet.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceHandle.hpp"
 #include "Krystal.Web/Loader/Cache/CachedStyleSheetClient.hpp"

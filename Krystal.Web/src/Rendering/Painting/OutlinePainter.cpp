@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Rendering/Painting/OutlinePainter.hpp"
 #include "Krystal.Maths/Geometry/PointGraph.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"

@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Rendering/Style/GridSpan.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Web/Css/Modules/Grid/Computed/GridPosition.hpp"
+#include "Krystal.Web/Css/Grid/Computed/GridPosition.hpp"
 #include "Krystal.Web/Rendering/Style/GridArea.hpp"
 
 namespace krys::web::tests

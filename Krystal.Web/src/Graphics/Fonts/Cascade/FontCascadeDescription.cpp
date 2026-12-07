@@ -2,7 +2,7 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
-#include "Krystal.Web/Css/Modules/Fonts/GenericFontFamilyNames.hpp"
+#include "Krystal.Web/Css/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 
 namespace krys::web

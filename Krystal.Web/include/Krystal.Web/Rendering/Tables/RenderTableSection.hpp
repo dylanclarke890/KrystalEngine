@@ -32,7 +32,7 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp"
+#include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/Style/CollapsedBorderValue.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"

@@ -28,8 +28,8 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/Url.hpp"
+#include "Krystal.Web/Css/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Values/Computed/Url.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 
 namespace krys::web::css::specified

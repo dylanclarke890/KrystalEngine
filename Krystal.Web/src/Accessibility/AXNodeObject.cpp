@@ -35,7 +35,7 @@
 #include "Krystal.Web/Accessibility/AXTableColumn.hpp"
 #include "Krystal.Web/Accessibility/AXTableHeaderContainer.hpp"
 #include "Krystal.Web/Accessibility/AXTableHelpers.hpp"
-#include "Krystal.Web/Css/Modules/Selectors/SelectorCheckerTestFunctions.hpp"
+#include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Dom/Collections/NodeList.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"

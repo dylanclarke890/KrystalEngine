@@ -15,7 +15,7 @@
 #include "Krystal.Gfx.Tests/Golden.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/ClipboardApi/SystemClipboard.hpp"
-#include "Krystal.Web/Css/Modules/CSSOMView/MediaQueryList.hpp"
+#include "Krystal.Web/Css/CSSOMView/MediaQueryList.hpp"
 #include "Krystal.Web/Dom/Collections/NodeList.hpp"
 #include "Krystal.Web/Dom/Events/EventListener.hpp"
 #include "Krystal.Web/Dom/Events/EventListenerHandle.hpp"

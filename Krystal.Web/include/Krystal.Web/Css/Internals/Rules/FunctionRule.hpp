@@ -26,8 +26,8 @@
 #pragma once
 
 #include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
-#include "Krystal.Web/Css/Modules/PropertiesValuesApi/CustomPropertySyntax.hpp"
-#include "Krystal.Web/Css/Modules/Variables/VariableData.hpp"
+#include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertySyntax.hpp"
+#include "Krystal.Web/Css/Variables/VariableData.hpp"
 
 namespace krys::web::css
 {

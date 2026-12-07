@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Dom/MutationObserver/MutationObserverAlgorithms.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/CSSStyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSStyleProperties.hpp"
 #include "Krystal.Web/Dom/Collections/NodeList.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Events/EventListener.hpp"

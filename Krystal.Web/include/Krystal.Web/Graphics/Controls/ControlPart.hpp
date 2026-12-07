@@ -32,7 +32,7 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Maths/Geometry/GeometryForward.hpp"
-#include "Krystal.Web/Css/Modules/UI/Computed/Appearance.hpp"
+#include "Krystal.Web/Css/UI/Computed/Appearance.hpp"
 #include "Krystal.Web/Graphics/Controls/ControlFactory.hpp"
 #include "Krystal.Web/Graphics/Controls/PlatformControl.hpp"
 
@@ -91,6 +91,6 @@ namespace krys::web
   KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::PartName##Part)                                          \
     KRYS_NODISCARD static bool IsType(const krys::web::ControlPart &part) noexcept                           \
     {                                                                                                        \
-      return part.GetType() == krys::web::css::computed::Appearance::PartName;                                          \
+      return part.GetType() == krys::web::css::computed::Appearance::PartName;                               \
     }                                                                                                        \
   KRYS_SPECIALIZE_TYPE_CAST_TRAITS_END()

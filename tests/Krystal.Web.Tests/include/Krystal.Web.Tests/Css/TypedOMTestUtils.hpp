@@ -2,7 +2,7 @@
 
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
-#include "Krystal.Web/Css/Modules/TypedOM/CSSStyleValue.hpp"
+#include "Krystal.Web/Css/TypedOM/CSSStyleValue.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 #include <string>
 

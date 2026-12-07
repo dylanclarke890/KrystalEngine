@@ -31,7 +31,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Modules/Grid/GridTrackSizingDirection.hpp"
+#include "Krystal.Web/Css/Grid/GridTrackSizingDirection.hpp"
 #include "Krystal.Web/Rendering/Style/GridSpan.hpp"
 
 namespace krys::web

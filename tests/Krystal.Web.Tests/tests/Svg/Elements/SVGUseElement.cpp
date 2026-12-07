@@ -5,7 +5,7 @@
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
 #include "Krystal.Web.Tests/Loader/TestLoader.hpp"
 #include "Krystal.Web.Tests/Svg/SVGTestUtils.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/CSSStyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSStyleProperties.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Rendering/RenderTreeAsText.hpp"

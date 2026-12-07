@@ -27,8 +27,8 @@
 
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Modules/Animations/Computed/Animations.hpp"
-#include "Krystal.Web/Css/Modules/Pseudo/PseudoElementIdentifier.hpp"
+#include "Krystal.Web/Css/Animations/Computed/Animations.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 
 namespace krys::web

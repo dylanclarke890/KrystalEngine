@@ -30,7 +30,7 @@
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Css/Internals/Styleable.hpp"
-#include "Krystal.Web/Css/Modules/UI/Computed/Cursor.hpp"
+#include "Krystal.Web/Css/UI/Computed/Cursor.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"

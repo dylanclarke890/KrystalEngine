@@ -32,7 +32,7 @@
 
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/Modules/Grid/Computed/GridPosition.hpp"
+#include "Krystal.Web/Css/Grid/Computed/GridPosition.hpp"
 
 namespace krys::web
 {

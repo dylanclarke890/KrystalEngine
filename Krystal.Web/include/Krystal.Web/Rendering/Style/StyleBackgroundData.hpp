@@ -28,8 +28,8 @@
 #include "Krystal.Core/Memory/DataRef.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/Modules/Backgrounds/Computed/BackgroundLayers.hpp"
-#include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
+#include "Krystal.Web/Css/Backgrounds/Computed/BackgroundLayers.hpp"
+#include "Krystal.Web/Css/Color/Computed/Color.hpp"
 #include "Krystal.Web/Rendering/Style/OutlineValue.hpp"
 
 namespace krys::web

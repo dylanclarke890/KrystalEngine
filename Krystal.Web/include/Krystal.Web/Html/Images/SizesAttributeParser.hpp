@@ -33,8 +33,8 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Modules/MediaQueries/MediaQuery.hpp"
-#include "Krystal.Web/Css/Modules/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/MediaQueries/MediaQuery.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 
 namespace krys::web
 {

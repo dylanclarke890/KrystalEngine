@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Modules/Borders/Shadow.hpp"
+#include "Krystal.Web/Css/Borders/Shadow.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"

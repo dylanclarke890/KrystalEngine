@@ -26,7 +26,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Modules/Images/Computed/Gradient.hpp"
+#include "Krystal.Web/Css/Images/Computed/Gradient.hpp"
 #include "Krystal.Web/Rendering/Style/StyleGeneratedImage.hpp"
 
 namespace krys::web

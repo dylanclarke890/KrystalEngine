@@ -27,10 +27,10 @@
 
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/Modules/Grid/Computed/GridAutoFlow.hpp"
-#include "Krystal.Web/Css/Modules/Grid/Computed/GridTemplateAreas.hpp"
-#include "Krystal.Web/Css/Modules/Grid/Computed/GridTemplateList.hpp"
-#include "Krystal.Web/Css/Modules/Grid/Computed/GridTrackSizes.hpp"
+#include "Krystal.Web/Css/Grid/Computed/GridAutoFlow.hpp"
+#include "Krystal.Web/Css/Grid/Computed/GridTemplateAreas.hpp"
+#include "Krystal.Web/Css/Grid/Computed/GridTemplateList.hpp"
+#include "Krystal.Web/Css/Grid/Computed/GridTrackSizes.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web

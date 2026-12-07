@@ -27,7 +27,7 @@
 
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/Modules/Borders/Computed/BorderImage.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BorderImage.hpp"
 
 namespace krys::web
 {

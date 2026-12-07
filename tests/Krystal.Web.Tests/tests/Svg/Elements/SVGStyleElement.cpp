@@ -4,12 +4,12 @@
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
 #include "Krystal.Web.Tests/Loader/TestLoader.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSRule.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSRuleList.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
+#include "Krystal.Web/Css/CSSOM/MediaList.hpp"
+#include "Krystal.Web/Css/CSSOM/StyleSheetList.hpp"
 #include "Krystal.Web/Css/Internals/Scope.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/CSSRule.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/CSSRuleList.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/CSSStyleSheet.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/MediaList.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/StyleSheetList.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 
 namespace krys::web::svg::tests

@@ -26,8 +26,8 @@
 
 #include "Krystal.Maths/CompositeOperation.hpp"
 #include "Krystal.Paint/WindRule.hpp"
-#include "Krystal.Web/Css/Modules/UI/Computed/Appearance.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/Concepts.hpp"
+#include "Krystal.Web/Css/UI/Computed/Appearance.hpp"
+#include "Krystal.Web/Css/Values/Internals/Concepts.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSizeAdjust.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"

@@ -1,8 +1,8 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Web/Css/Modules/Values/Specified/Calc/Tree.hpp"
-#include "Krystal.Web/Css/Modules/Values/UnitType.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
+#include "Krystal.Web/Css/Values/UnitType.hpp"
 #include <utility>
 
 namespace krys::web::css::specified::calc::tests

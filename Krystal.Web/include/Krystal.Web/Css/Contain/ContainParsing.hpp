@@ -1,0 +1,77 @@
+﻿// Copyright 2015 The Chromium Authors. All rights reserved.
+// Copyright (C) 2016-2022 Apple Inc. All rights reserved.
+// Copyright (C) 2024-2025 Samuel Weinig <sam@webkit.org>
+//
+// Redistribution and use in source and binary forms, with or without
+// modification, are permitted provided that the following conditions are
+// met:
+//
+//    * Redistributions of source code must retain the above copyright
+// notice, this list of conditions and the following disclaimer.
+//    * Redistributions in binary form must reproduce the above
+// copyright notice, this list of conditions and the following disclaimer
+// in the documentation and/or other materials provided with the
+// distribution.
+//    * Neither the name of Google Inc. nor the names of its
+// contributors may be used to endorse or promote products derived from
+// this software without specific prior written permission.
+//
+// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+// "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+// LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+// A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+// OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+// SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+// LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+// DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+// THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+// (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+// OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+#pragma once
+
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Values/Internals/Types.hpp"
+
+namespace krys::web::css::specified
+{
+  struct Contain;
+  struct ContainerNames;
+}
+
+namespace krys::web::css
+{
+  struct PropertyParserResult;
+  struct PropertyParserState;
+  class PropertyShorthand;
+  class TokenRange;
+
+  namespace parse_property
+  {
+    /// @brief Parses the `container` shorthand into its longhands.
+    // <'container'> = <'container-name'> [ / <'container-type'> ]?
+    // https://drafts.csswg.org/css-contain-3/#propdef-container
+    KRYS_NODISCARD bool ConsumeContainerShorthand(TokenRange &tokens, PropertyParserState &state,
+                                                  const PropertyShorthand &shorthand,
+                                                  PropertyParserResult &result) noexcept;
+
+    // <'contain'> = none | strict | content | [ [ size | inline-size ] || layout || style || paint ]
+    // https://drafts.csswg.org/css-contain-3/#contain-property
+    KRYS_NODISCARD Maybe<css::specified::Contain> ConsumeContain(TokenRange &tokens,
+                                                                 PropertyParserState &state) noexcept;
+  }
+}
+
+namespace krys::web::css::parse_property
+{
+  // <single-container-name> = <custom-ident excluding=none,and,or,not>
+  // https://drafts.csswg.org/css-conditional-5/#container-name
+  KRYS_NODISCARD Maybe<CustomIdentifier> ConsumeSingleContainerName(TokenRange &tokens) noexcept;
+
+  // <'container-name'> = none | <single-container-name>+
+  // https://drafts.csswg.org/css-conditional-5/#propdef-container-name
+  KRYS_NODISCARD Maybe<css::specified::ContainerNames>
+    ConsumeContainerName(TokenRange &tokens, PropertyParserState &state) noexcept;
+}

@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Rendering/Grid/GridMasonryLayout.hpp"
-#include "Krystal.Web/Css/Modules/Grid/GridPositionsResolver.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Grid/GridPositionsResolver.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Rendering/Grid/GridLayoutFunctions.hpp"
 #include "Krystal.Web/Rendering/Grid/GridTrackSizingAlgorithm.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"

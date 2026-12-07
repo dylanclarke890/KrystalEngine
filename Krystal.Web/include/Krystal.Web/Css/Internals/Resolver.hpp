@@ -33,15 +33,15 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Cascade/PropertyCascade.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Internals/Rules/KeyframesRule.hpp"
 #include "Krystal.Web/Css/Internals/Rules/MatchedDeclarationsCache.hpp"
 #include "Krystal.Web/Css/Internals/Rules/ScopeRuleSets.hpp"
 #include "Krystal.Web/Css/Internals/TreeResolutionState.hpp"
-#include "Krystal.Web/Css/Modules/Cascade/PropertyCascade.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Modules/MediaQueries/MediaQueryEvaluator.hpp"
-#include "Krystal.Web/Css/Modules/Pseudo/PseudoElementRequest.hpp"
-#include "Krystal.Web/Css/Modules/Selectors/SelectorEnums.hpp"
+#include "Krystal.Web/Css/MediaQueries/MediaQueryEvaluator.hpp"
+#include "Krystal.Web/Css/Pseudo/PseudoElementRequest.hpp"
+#include "Krystal.Web/Css/Selectors/SelectorEnums.hpp"
 
 namespace krys
 {

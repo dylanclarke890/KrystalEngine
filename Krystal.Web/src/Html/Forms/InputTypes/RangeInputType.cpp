@@ -31,7 +31,7 @@
 
 #include "Krystal.Web/Html/Forms/InputTypes/RangeInputType.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
-#include "Krystal.Web/Css/Modules/Selectors/UserAgentParts.hpp"
+#include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Dom/Collections/HTMLCollection.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"

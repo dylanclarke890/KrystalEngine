@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Rendering/Style/StyleCrossfadeImage.hpp"
 #include "Krystal.Core/Memory/PointerComparison.hpp"
-#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
+#include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Images/CrossfadeGeneratedImage.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"

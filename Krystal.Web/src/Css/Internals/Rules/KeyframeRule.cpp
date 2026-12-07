@@ -26,10 +26,10 @@
 #include "Krystal.Web/Css/Internals/Rules/KeyframeRule.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Modules/Animations/AnimationsParsing.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
-#include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Animations/AnimationsParsing.hpp"
+#include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/StyleProperties.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include <charconv>
 
 namespace krys::web::css

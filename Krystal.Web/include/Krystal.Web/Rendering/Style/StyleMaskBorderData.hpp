@@ -27,7 +27,7 @@
 
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/Modules/Masking/Computed/MaskBorder.hpp"
+#include "Krystal.Web/Css/Masking/Computed/MaskBorder.hpp"
 
 namespace krys::web
 {

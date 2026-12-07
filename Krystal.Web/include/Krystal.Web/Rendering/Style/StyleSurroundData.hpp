@@ -26,9 +26,9 @@
 
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/Modules/Box/Computed/Margin.hpp"
-#include "Krystal.Web/Css/Modules/Box/Computed/Padding.hpp"
-#include "Krystal.Web/Css/Modules/Position/Computed/Inset.hpp"
+#include "Krystal.Web/Css/Box/Computed/Margin.hpp"
+#include "Krystal.Web/Css/Box/Computed/Padding.hpp"
+#include "Krystal.Web/Css/Position/Computed/Inset.hpp"
 #include "Krystal.Web/Rendering/Style/BorderData.hpp"
 
 namespace krys::web

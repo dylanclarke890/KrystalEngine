@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Rendering/Style/StyleInvalidImage.hpp"
-#include "Krystal.Web/Css/Modules/Images/Specified/Image.hpp"
+#include "Krystal.Web/Css/Images/Specified/Image.hpp"
 
 namespace krys::web
 {

@@ -29,7 +29,7 @@
 
 #include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
-#include "Krystal.Web/Css/Modules/Borders/Computed/BorderRadius.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BorderRadius.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"

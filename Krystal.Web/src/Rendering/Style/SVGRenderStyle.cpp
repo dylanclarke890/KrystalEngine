@@ -28,7 +28,7 @@
 
 #include "Krystal.Web/Rendering/Style/SVGRenderStyle.hpp"
 
-#include "Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"

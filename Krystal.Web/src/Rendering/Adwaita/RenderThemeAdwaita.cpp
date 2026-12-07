@@ -25,7 +25,7 @@
  */
 
 #include "Krystal.Web/Rendering/Adwaita/RenderThemeAdwaita.hpp"
-#include "Krystal.Web/Css/Modules/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/UserAgentStyleSheets.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Controls/Adwaita/Adwaita.hpp"

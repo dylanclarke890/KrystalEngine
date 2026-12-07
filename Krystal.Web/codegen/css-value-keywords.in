@@ -419,7 +419,7 @@ ethiopic-numeric
 //none
 //
 // CSS_PROP_DISPLAY:
-// The order here must match the order of css::computed::Display in Css/Modules/Display/Computed/Display.hpp.
+// The order here must match the order of css::computed::Display in Css/Display/Computed/Display.hpp.
 //
 inline
 block
@@ -796,7 +796,7 @@ strict
 anywhere
 
 // -webkit-appearance
-// The order here must match the order in css::computed::Appearance in Css/Modules/UI/Computed/Appearance.hpp.
+// The order here must match the order in css::computed::Appearance in Css/UI/Computed/Appearance.hpp.
 // All appearance values that should be accepted by the parser should be listed between 'base' and 'textarea':
 base
 base-select

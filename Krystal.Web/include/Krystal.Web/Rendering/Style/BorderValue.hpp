@@ -25,8 +25,8 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Modules/Borders/Computed/LineWidth.hpp"
-#include "Krystal.Web/Css/Modules/Color/Computed/Color.hpp"
+#include "Krystal.Web/Css/Borders/Computed/LineWidth.hpp"
+#include "Krystal.Web/Css/Color/Computed/Color.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web

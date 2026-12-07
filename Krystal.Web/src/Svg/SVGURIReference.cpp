@@ -21,8 +21,8 @@
 
 #include "Krystal.Web/Svg/SVGURIReference.hpp"
 #include "Krystal.Net/Url.hpp"
-#include "Krystal.Web/Css/Modules/SVG/Computed/SVGMarkerResource.hpp"
-#include "Krystal.Web/Css/Modules/Values/Computed/Url.hpp"
+#include "Krystal.Web/Css/SVG/Computed/SVGMarkerResource.hpp"
+#include "Krystal.Web/Css/Values/Computed/Url.hpp"
 #include "Krystal.Web/Dom/Mixins/DocumentOrShadowRoot.hpp"
 #include "Krystal.Web/Dom/Mixins/NonElementParentNode.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"

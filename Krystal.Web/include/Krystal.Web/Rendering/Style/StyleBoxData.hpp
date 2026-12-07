@@ -27,11 +27,11 @@
 
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/Modules/CSS2/Computed/ZIndex.hpp"
-#include "Krystal.Web/Css/Modules/Inline/Computed/VerticalAlign.hpp"
-#include "Krystal.Web/Css/Modules/Sizing/Computed/MaximumSize.hpp"
-#include "Krystal.Web/Css/Modules/Sizing/Computed/MinimumSize.hpp"
-#include "Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp"
+#include "Krystal.Web/Css/CSS2/Computed/ZIndex.hpp"
+#include "Krystal.Web/Css/Inline/Computed/VerticalAlign.hpp"
+#include "Krystal.Web/Css/Sizing/Computed/MaximumSize.hpp"
+#include "Krystal.Web/Css/Sizing/Computed/MinimumSize.hpp"
+#include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web

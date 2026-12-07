@@ -27,7 +27,7 @@
 
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Web/Animation/StyleOriginatedAnimation.hpp"
-#include "Krystal.Web/Css/Modules/Transitions/Computed/Transition.hpp"
+#include "Krystal.Web/Css/Transitions/Computed/Transition.hpp"
 
 namespace krys::web
 {

@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Html/CustomElements/CustomElementRegistry.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Html/CustomElementTestUtils.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/CSSStyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSStyleProperties.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Events/EventListener.hpp"
 #include "Krystal.Web/Dom/Nodes/Algorithms/ElementAlgorithms.hpp"

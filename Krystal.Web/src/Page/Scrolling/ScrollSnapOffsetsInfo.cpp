@@ -26,8 +26,8 @@
 
 #include "Krystal.Web/Page/Scrolling/ScrollSnapOffsetsInfo.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
-#include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollMargin.hpp"
-#include "Krystal.Web/Css/Modules/ScrollSnap/Computed/ScrollPadding.hpp"
+#include "Krystal.Web/Css/ScrollSnap/Computed/ScrollMargin.hpp"
+#include "Krystal.Web/Css/ScrollSnap/Computed/ScrollPadding.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollableArea.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollAnimator.hpp"

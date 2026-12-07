@@ -25,8 +25,8 @@
 
 #include "Krystal.Web/Css/Internals/Rules/KeyframesRule.hpp"
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Web/Css/Modules/Animations/AnimationsParsing.hpp"
-#include "Krystal.Web/Css/Modules/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Animations/AnimationsParsing.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 
 namespace krys::web::css
 {

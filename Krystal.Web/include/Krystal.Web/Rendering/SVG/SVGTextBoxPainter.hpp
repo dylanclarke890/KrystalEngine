@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Containers/EnumSet.hpp"
-#include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextDecorationLine.hpp"
+#include "Krystal.Web/Css/TextDecoration/Computed/TextDecorationLine.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorSVGTextBox.hpp"
 #include "Krystal.Web/Rendering/Selection/TextBoxSelectableRange.hpp"

@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/Modules/Selectors/MutableSelector.hpp"
-#include "Krystal.Web/Css/Modules/Selectors/SelectorList.hpp"
+#include "Krystal.Web/Css/Selectors/MutableSelector.hpp"
+#include "Krystal.Web/Css/Selectors/SelectorList.hpp"
 
 namespace krys::web::css::tests
 {

@@ -29,7 +29,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Modules/Inline/Computed/TextBoxEdge.hpp"
+#include "Krystal.Web/Css/Inline/Computed/TextBoxEdge.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Layout/Floats/PlacedFloats.hpp"
 

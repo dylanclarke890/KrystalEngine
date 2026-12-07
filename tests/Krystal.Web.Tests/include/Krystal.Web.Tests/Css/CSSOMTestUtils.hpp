@@ -2,12 +2,12 @@
 
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/StylePropertiesTestUtils.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/CSSRule.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/CSSRuleList.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/CSSStyleDeclaration.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/CSSStyleSheet.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/StyleSheetContents.hpp"
-#include "Krystal.Web/Css/Modules/Syntax/Parser.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSRule.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSRuleList.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSStyleDeclaration.hpp"
+#include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
+#include "Krystal.Web/Css/CSSOM/StyleSheetContents.hpp"
+#include "Krystal.Web/Css/Syntax/Parser.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 
 namespace krys::web::css::tests

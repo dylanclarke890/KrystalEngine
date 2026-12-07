@@ -27,8 +27,8 @@
 
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Web/Css/Modules/SVG/Computed/SVGPaintOrder.hpp"
-#include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextShadow.hpp"
+#include "Krystal.Web/Css/SVG/Computed/SVGPaintOrder.hpp"
+#include "Krystal.Web/Css/TextDecoration/Computed/TextShadow.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 

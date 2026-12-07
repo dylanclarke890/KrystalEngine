@@ -26,11 +26,11 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Web/Css/Modules/Box/Computed/Margin.hpp"
-#include "Krystal.Web/Css/Modules/Sizing/Computed/MaximumSize.hpp"
-#include "Krystal.Web/Css/Modules/Sizing/Computed/MinimumSize.hpp"
-#include "Krystal.Web/Css/Modules/Sizing/Computed/PreferredSize.hpp"
-#include "Krystal.Web/Css/Modules/Viewport/ZoomPrimitives.hpp"
+#include "Krystal.Web/Css/Box/Computed/Margin.hpp"
+#include "Krystal.Web/Css/Sizing/Computed/MaximumSize.hpp"
+#include "Krystal.Web/Css/Sizing/Computed/MinimumSize.hpp"
+#include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
+#include "Krystal.Web/Css/Viewport/ZoomPrimitives.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/GridTypes.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp"

@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Css/Internals/Rules/PositionTryRule.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Modules/CSSOM/StyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/StyleProperties.hpp"
 
 namespace krys::web::css
 {

@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Web/Css/Modules/TextDecoration/Computed/TextShadow.hpp"
+#include "Krystal.Web/Css/TextDecoration/Computed/TextShadow.hpp"
 #include "Krystal.Web/Rendering/Painting/MarkedText.hpp"
 #include "Krystal.Web/Rendering/Painting/TextDecorationPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/TextPaintStyle.hpp"

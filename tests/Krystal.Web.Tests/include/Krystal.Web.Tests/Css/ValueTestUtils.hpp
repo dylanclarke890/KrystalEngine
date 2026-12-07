@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/Modules/CSSOM/Property.hpp"
-#include "Krystal.Web/Css/Modules/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include <string>
 
 namespace krys::web::css::tests

@@ -26,8 +26,8 @@
 
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Web/Css/Modules/Transforms/Computed/Transform.hpp"
-#include "Krystal.Web/Css/Modules/Transforms/Computed/TransformOrigin.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/Transform.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/TransformOrigin.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web

@@ -29,8 +29,8 @@
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Modules/Align/Computed/GapGutter.hpp"
-#include "Krystal.Web/Css/Modules/Grid/Computed/GridTrackSize.hpp"
+#include "Krystal.Web/Css/Align/Computed/GapGutter.hpp"
+#include "Krystal.Web/Css/Grid/Computed/GridTrackSize.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/GridTypes.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/UnplacedGridItem.hpp"
 

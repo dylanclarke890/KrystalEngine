@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorBox.hpp"
-#include "Krystal.Web/Css/Modules/Text/Computed/TabSize.hpp"
+#include "Krystal.Web/Css/Text/Computed/TabSize.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLineBox.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationLineLayout.hpp"

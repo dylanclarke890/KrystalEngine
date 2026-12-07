@@ -28,9 +28,9 @@
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Web/Css/Conditional/ContainerQueryEvaluator.hpp"
 #include "Krystal.Web/Css/Internals/Invalidation/HasSelectorFilter.hpp"
 #include "Krystal.Web/Css/Internals/SelectorFilter.hpp"
-#include "Krystal.Web/Css/Modules/Conditional/ContainerQueryEvaluator.hpp"
 
 namespace krys::web::style
 {

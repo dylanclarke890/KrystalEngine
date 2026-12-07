@@ -32,7 +32,7 @@
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
-#include "Krystal.Web/Css/Modules/Animations/Computed/Animations.hpp"
+#include "Krystal.Web/Css/Animations/Computed/Animations.hpp"
 
 namespace krys::web::style
 {

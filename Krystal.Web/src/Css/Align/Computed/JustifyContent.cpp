@@ -1,0 +1,78 @@
+﻿/*
+ * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY APPLE INC. ``AS IS'' AND ANY
+ * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+ * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+ * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+ * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+ * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
+ * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#include "Krystal.Web/Css/Align/Computed/JustifyContent.hpp"
+
+#include "Krystal.Web/Css/Align/Computed/AlignmentConversion.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+
+namespace krys::web::css::computed
+{
+  StyleContentAlignmentData
+    JustifyContent::Resolve(Maybe<StyleContentAlignmentData> valueForNormal) const noexcept
+  {
+    auto resolveOverflowPosition = [&](auto contentPosition) -> StyleContentAlignmentData
+    {
+      switch (GetOverflowPosition())
+      {
+        case OverflowPositionKind::None: return {contentPosition, ContentDistribution::Default};
+        case OverflowPositionKind::Unsafe:
+          return {contentPosition, ContentDistribution::Default, OverflowAlignment::Unsafe};
+        case OverflowPositionKind::Safe:
+          return {contentPosition, ContentDistribution::Default, OverflowAlignment::Safe};
+      }
+      krys_unreachable();
+    };
+
+    switch (Primary())
+    {
+      case PrimaryKind::Normal:       return valueForNormal.value_or(ContentPosition::Normal);
+      case PrimaryKind::SpaceBetween: return {ContentPosition::Normal, ContentDistribution::SpaceBetween};
+      case PrimaryKind::SpaceAround:  return {ContentPosition::Normal, ContentDistribution::SpaceAround};
+      case PrimaryKind::SpaceEvenly:  return {ContentPosition::Normal, ContentDistribution::SpaceEvenly};
+      case PrimaryKind::Stretch:      return {ContentPosition::Normal, ContentDistribution::Stretch};
+      case PrimaryKind::Center:       return resolveOverflowPosition(ContentPosition::Center);
+      case PrimaryKind::Start:        return resolveOverflowPosition(ContentPosition::Start);
+      case PrimaryKind::End:          return resolveOverflowPosition(ContentPosition::End);
+      case PrimaryKind::FlexStart:    return resolveOverflowPosition(ContentPosition::FlexStart);
+      case PrimaryKind::FlexEnd:      return resolveOverflowPosition(ContentPosition::FlexEnd);
+      case PrimaryKind::Left:         return resolveOverflowPosition(ContentPosition::Left);
+      case PrimaryKind::Right:        return resolveOverflowPosition(ContentPosition::Right);
+    }
+    krys_unreachable();
+  }
+}
+
+namespace krys::web::style
+{
+  // MARK: - Conversion
+
+  css::computed::JustifyContent SpecifiedConversion<css::computed::JustifyContent>::operator()(
+    BuilderState &, const css::specified::JustifyContent &value) noexcept
+  {
+    return ComputedAlignment<css::computed::JustifyContent>(value);
+  }
+}
