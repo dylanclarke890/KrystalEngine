@@ -107,30 +107,21 @@ namespace krys::web::css
   bool Blending<computed::ClipRect>::CanBlend(const computed::ClipRect &a,
                                               const computed::ClipRect &b) noexcept
   {
-    return css::CanBlend(a.Value->Top(), b.Value->Top()) && css::CanBlend(a.Value->Right(), b.Value->Right())
-           && css::CanBlend(a.Value->Bottom(), b.Value->Bottom())
-           && css::CanBlend(a.Value->Left(), b.Value->Left());
+    return css::CanBlend(*a.Value, *b.Value);
   }
 
   bool Blending<computed::ClipRect>::RequiresInterpolationForAccumulativeIteration(
     const computed::ClipRect &a, const computed::ClipRect &b) noexcept
   {
-    return css::RequiresInterpolationForAccumulativeIteration(a.Value->Top(), b.Value->Top())
-           && css::RequiresInterpolationForAccumulativeIteration(a.Value->Right(), b.Value->Right())
-           && css::RequiresInterpolationForAccumulativeIteration(a.Value->Bottom(), b.Value->Bottom())
-           && css::RequiresInterpolationForAccumulativeIteration(a.Value->Left(), b.Value->Left());
+    return css::RequiresInterpolationForAccumulativeIteration(*a.Value, *b.Value);
   }
 
   computed::ClipRect Blending<computed::ClipRect>::Blend(const computed::ClipRect &a,
                                                          const computed::ClipRect &b,
                                                          const BlendingContext &context) noexcept
   {
-    return computed::ClipRect {
-      css::Blend(a.Value->Top(), b.Value->Top(), context),
-      css::Blend(a.Value->Right(), b.Value->Right(), context),
-      css::Blend(a.Value->Bottom(), b.Value->Bottom(), context),
-      css::Blend(a.Value->Left(), b.Value->Left(), context),
-    };
+    auto edges = css::Blend(*a.Value, *b.Value, context);
+    return computed::ClipRect {edges.Top(), edges.Right(), edges.Bottom(), edges.Left()};
   }
 
   bool Blending<computed::Clip>::CanBlend(const computed::Clip &a, const computed::Clip &b) noexcept

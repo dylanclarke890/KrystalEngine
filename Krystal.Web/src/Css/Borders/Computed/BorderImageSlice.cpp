@@ -76,23 +76,13 @@ namespace krys::web::css
   bool Blending<computed::BorderImageSlice>::CanBlend(const computed::BorderImageSlice &a,
                                                       const computed::BorderImageSlice &b) noexcept
   {
-    if (a.Fill != b.Fill)
-    {
-      return false;
-    }
-
-    return css::CanBlend(a.Values.Top(), b.Values.Top()) && css::CanBlend(a.Values.Right(), b.Values.Right())
-           && css::CanBlend(a.Values.Bottom(), b.Values.Bottom())
-           && css::CanBlend(a.Values.Left(), b.Values.Left());
+    return a.Fill == b.Fill && css::CanBlend(a.Values, b.Values);
   }
 
   bool Blending<computed::BorderImageSlice>::RequiresInterpolationForAccumulativeIteration(
     const computed::BorderImageSlice &a, const computed::BorderImageSlice &b) noexcept
   {
-    return css::RequiresInterpolationForAccumulativeIteration(a.Values.Top(), b.Values.Top())
-           && css::RequiresInterpolationForAccumulativeIteration(a.Values.Right(), b.Values.Right())
-           && css::RequiresInterpolationForAccumulativeIteration(a.Values.Bottom(), b.Values.Bottom())
-           && css::RequiresInterpolationForAccumulativeIteration(a.Values.Left(), b.Values.Left());
+    return css::RequiresInterpolationForAccumulativeIteration(a.Values, b.Values);
   }
 
   computed::BorderImageSlice
@@ -100,12 +90,6 @@ namespace krys::web::css
                                                 const computed::BorderImageSlice &b,
                                                 const BlendingContext &context) noexcept
   {
-    return computed::BorderImageSlice {
-      css::Blend(a.Values.Top(), b.Values.Top(), context),
-      css::Blend(a.Values.Right(), b.Values.Right(), context),
-      css::Blend(a.Values.Bottom(), b.Values.Bottom(), context),
-      css::Blend(a.Values.Left(), b.Values.Left(), context),
-      a.Fill,
-    };
+    return computed::BorderImageSlice {css::Blend(a.Values, b.Values, context), a.Fill};
   }
 }

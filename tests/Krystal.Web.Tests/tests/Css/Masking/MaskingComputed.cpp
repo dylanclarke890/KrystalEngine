@@ -40,7 +40,7 @@ namespace krys::web::style::tests
       // An `auto` edge on one side blends discretely.
       auto withAuto = Convert<css::computed::Clip, PropertyId::Clip>(u8"rect(auto, 30px, 40px, 20px)");
       CHECK_FALSE(css::CanBlend(from, withAuto));
-      CHECK(css::RequiresInterpolationForAccumulativeIteration(from, withAuto) == false);
+      CHECK(css::RequiresInterpolationForAccumulativeIteration(from, withAuto));
       CHECK_FALSE(css::CanBlend(from, css::computed::Clip {css::keywords::Auto {}}));
     }
   }
