@@ -25,8 +25,8 @@
 #include "Krystal.Web/Css/Shapes/Computed/RectFunction.hpp"
 
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 
 namespace krys::web::css
 {

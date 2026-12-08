@@ -43,7 +43,7 @@
 #include "Krystal.Web/Css/Internals/Resolver.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextDecorationLine.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"

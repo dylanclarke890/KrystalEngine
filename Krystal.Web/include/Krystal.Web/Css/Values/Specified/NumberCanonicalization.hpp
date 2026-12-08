@@ -22,21 +22,17 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSymbolReplacement.hpp"
-#include "Krystal.Core/Assert.hpp"
-#include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
+#pragma once
+
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 
 namespace krys::web::css
 {
-  // MARK: - Symbol replacement
-
-  css::specified::Number<> ReplaceSymbol(css::specified::Symbol symbol,
-                                         const SymbolTable &symbolTable) noexcept
+  /// @brief @p raw's value in its canonical unit. Lengths need more than the unit for that.
+  template <typename U, Range R>
+  requires OneOf<U, AngleUnit, TimeUnit, FrequencyUnit, ResolutionUnit>
+  KRYS_NODISCARD double Canonicalize(PrimitiveNumericRaw<U, R> raw) noexcept
   {
-    auto result = symbolTable.Get(symbol.Value);
-
-    // We should only get here if the symbol was previously looked up in the symbol table.
-    krys_assert(result);
-    return NumberRaw<> {result->Value};
+    return ConvertUnit<UnitTraits<U>::Canonical>(raw.Value, raw.Unit);
   }
 }

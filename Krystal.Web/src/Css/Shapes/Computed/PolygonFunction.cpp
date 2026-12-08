@@ -28,8 +28,8 @@
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 
 namespace krys::web::style

@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Computed/Position.hpp"
 
 namespace krys::web::css::computed

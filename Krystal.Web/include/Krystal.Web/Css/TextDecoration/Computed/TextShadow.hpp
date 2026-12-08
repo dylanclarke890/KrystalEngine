@@ -30,7 +30,7 @@
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextShadow.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextShadowProperty.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 
 namespace krys::web::css::computed
 {

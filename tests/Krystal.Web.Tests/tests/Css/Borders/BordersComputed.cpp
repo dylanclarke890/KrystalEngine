@@ -6,7 +6,7 @@
 #include "Krystal.Web/Css/Borders/Computed/BoxShadow.hpp"
 #include "Krystal.Web/Css/Borders/Computed/CornerShapeValue.hpp"
 #include "Krystal.Web/Css/Borders/Computed/LineWidth.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordConversion.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueOrKeywordConversion.hpp"

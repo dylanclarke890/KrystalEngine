@@ -27,8 +27,8 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/ColorHDR/Computed/DynamicRangeLimit.hpp"
 #include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimitMix.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 
 namespace krys::web::css::computed
 {

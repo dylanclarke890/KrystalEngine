@@ -6,7 +6,7 @@
 #include "Krystal.Web/Css/Cascade/Builder/Builder.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderGenerated.hpp"
 #include "Krystal.Web/Css/Cascade/MatchResult.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 
 namespace krys::web::style::tests

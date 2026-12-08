@@ -29,7 +29,7 @@
 #include "Krystal.Web/Css/ColorHDR/Computed/DynamicRangeLimitMix.hpp"
 #include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimit.hpp"
 #include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimitMix.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/PlatformDynamicRangeLimit.hpp"
 

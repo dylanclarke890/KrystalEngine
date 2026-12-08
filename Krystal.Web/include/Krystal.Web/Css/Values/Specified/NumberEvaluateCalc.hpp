@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Internals/NoConversionDataRequiredTag.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/UnevaluatedCalc.hpp"
 
 namespace krys::web::css

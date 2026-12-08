@@ -27,7 +27,7 @@
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Css/Borders/BorderRadiusSerialisation.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
 

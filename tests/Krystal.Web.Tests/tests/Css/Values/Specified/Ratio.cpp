@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Css/Values/Specified/Ratio.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 
 namespace krys::web::css::tests
 {

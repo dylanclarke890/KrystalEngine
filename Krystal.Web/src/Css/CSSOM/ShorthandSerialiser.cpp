@@ -49,7 +49,7 @@
 #include "Krystal.Web/Css/Values/Internals/SideValues.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Variables/PendingSubstitution.hpp"
 #include "Krystal.Web/Css/Variables/VariableReference.hpp"
 #include <algorithm>

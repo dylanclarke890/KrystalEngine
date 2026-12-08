@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web::css::specified

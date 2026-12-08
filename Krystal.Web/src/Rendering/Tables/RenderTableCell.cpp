@@ -28,7 +28,7 @@
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableCellElement.hpp"

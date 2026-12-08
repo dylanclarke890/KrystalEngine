@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Fonts/Specified/FontWidth.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelectionAlgorithm.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 

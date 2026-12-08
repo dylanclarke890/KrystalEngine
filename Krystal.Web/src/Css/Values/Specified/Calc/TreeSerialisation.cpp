@@ -30,7 +30,7 @@
 #include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeTraversal.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/UnitType.hpp"
 #include <algorithm>
 #include <cmath>

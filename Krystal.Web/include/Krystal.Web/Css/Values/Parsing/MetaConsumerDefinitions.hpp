@@ -35,7 +35,7 @@
 #include "Krystal.Web/Css/Values/Range.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include <algorithm>
 #include <cmath>
 

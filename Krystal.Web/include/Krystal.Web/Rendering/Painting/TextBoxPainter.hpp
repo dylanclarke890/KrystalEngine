@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutPoint.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"

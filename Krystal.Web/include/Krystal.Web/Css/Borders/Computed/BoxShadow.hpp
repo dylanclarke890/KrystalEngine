@@ -30,8 +30,8 @@
 #include "Krystal.Web/Css/Borders/Specified/BoxShadow.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BoxShadowProperty.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 
 namespace krys::web::css::computed
 {

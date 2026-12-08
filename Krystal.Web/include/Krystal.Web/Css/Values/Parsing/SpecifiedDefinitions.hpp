@@ -10,10 +10,10 @@
 #include "Krystal.Web/Css/Values/Parsing/StringDefinitions.hpp"
 #include "Krystal.Web/Css/Values/PropertyParserOptions.hpp"
 #include "Krystal.Web/Css/Values/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp"
 
 namespace krys::web::css::parse_property
 {

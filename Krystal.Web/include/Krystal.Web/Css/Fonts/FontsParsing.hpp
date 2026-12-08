@@ -44,7 +44,7 @@
 #include "Krystal.Web/Css/Fonts/Specified/FontVariationSettings.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/UnicodeRanges.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Graphics/Fonts/SystemFonts.hpp"
 
 namespace krys::web::css::specified

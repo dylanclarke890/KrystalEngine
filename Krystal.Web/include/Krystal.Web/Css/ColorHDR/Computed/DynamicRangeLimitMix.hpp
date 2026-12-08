@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Memory/UniquePtr.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
 
 namespace krys::web::css::specified

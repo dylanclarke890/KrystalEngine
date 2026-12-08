@@ -2,8 +2,8 @@
 
 #include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp"
 
 // The numbers that are the whole value of several properties.
 namespace krys::web::css::specified

@@ -40,7 +40,7 @@
 #include "Krystal.Web/Css/Images/Computed/Gradient.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKey.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"

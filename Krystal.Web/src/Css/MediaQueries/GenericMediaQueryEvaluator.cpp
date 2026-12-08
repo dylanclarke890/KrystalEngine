@@ -23,7 +23,7 @@
  */
 
 #include "Krystal.Web/Css/MediaQueries/GenericMediaQueryEvaluator.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/Ratio.hpp"
 #include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/Specified/Ratio.hpp"

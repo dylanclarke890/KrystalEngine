@@ -25,8 +25,8 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp"
 
 namespace krys::web::css::specified
 {

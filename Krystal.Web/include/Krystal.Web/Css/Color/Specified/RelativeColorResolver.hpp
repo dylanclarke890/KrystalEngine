@@ -29,9 +29,9 @@
 #include "Krystal.Web/Css/Color/ColorDescriptors.hpp"
 #include "Krystal.Web/Css/Color/Convert/ToColor.hpp"
 #include "Krystal.Web/Css/Color/Convert/ToTypedColor.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSymbolReplacement.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSymbolReplacement.hpp"
 #include "Krystal.Web/Css/Values/UnitType.hpp"
 
 namespace krys::web::css::specified

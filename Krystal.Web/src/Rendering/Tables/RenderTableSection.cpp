@@ -25,7 +25,7 @@
  */
 
 #include "Krystal.Web/Rendering/Tables/RenderTableSection.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Html/Elements/HTMLFieldSetElement.hpp"

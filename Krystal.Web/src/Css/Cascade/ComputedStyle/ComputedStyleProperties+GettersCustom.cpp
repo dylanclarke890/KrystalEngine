@@ -25,7 +25,7 @@
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+GettersCustomInlines.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 
 namespace krys::web::style
 {

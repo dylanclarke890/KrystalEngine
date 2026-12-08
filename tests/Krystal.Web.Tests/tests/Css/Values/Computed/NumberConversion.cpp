@@ -1,10 +1,10 @@
-﻿#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
+﻿#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/TreeEvaluation.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesCalc.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberCalc.hpp"
 #include "Krystal.Web/Css/Values/Internals/NoConversionDataRequiredTag.hpp"
 #include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/PropertyParserOptions.hpp"
@@ -44,7 +44,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE("Style conversions: raw canonicalization", "[Style][NumericTypesConversions]")
+  TEST_CASE("Style conversions: raw canonicalization", "[Style][NumberConversion]")
   {
     CHECK(css::ConvertToComputed<css::computed::Integer<>>(css::IntegerRaw<> {2.996}, Token)
           == css::computed::Integer<> {3});
@@ -91,7 +91,7 @@ namespace krys::web::style::tests
     CHECK(angle.HoldsAlternative<css::computed::Angle<css::All, float>>());
   }
 
-  TEST_CASE("Style conversions: specified to computed", "[Style][NumericTypesConversions]")
+  TEST_CASE("Style conversions: specified to computed", "[Style][NumberConversion]")
   {
     CHECK(css::ConvertToComputed(css::specified::Number<> {2.5}, Token) == css::computed::Number<> {2.5});
     CHECK(css::ConvertToComputed(css::specified::Length<> {1_css_in}, Token)
@@ -108,7 +108,7 @@ namespace krys::web::style::tests
     CHECK(resolved == 0.5);
   }
 
-  TEST_CASE("Style conversions: calc to computed", "[Style][NumericTypesConversions]")
+  TEST_CASE("Style conversions: calc to computed", "[Style][NumberConversion]")
   {
     using CSSCalc = css::specified::LengthPercentage<>::Calc;
 
@@ -138,7 +138,7 @@ namespace krys::web::style::tests
     CHECK(number == css::computed::Number<> {3});
   }
 
-  TEST_CASE("Style CopyCalculation", "[Style][NumericTypesCalc]")
+  TEST_CASE("Style CopyCalculation", "[Style][NumberCalc]")
   {
     CHECK(EvaluateChild(CopyCalculation(css::computed::Number<> {2.5})) == 2.5);
     CHECK(EvaluateChild(CopyCalculation(css::computed::Percentage<> {50}), 200) == 100.0);

@@ -4,7 +4,7 @@
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
 #include "Krystal.Web/Css/CSSOM/Extractor/Extractor.hpp"
 #include "Krystal.Web/Css/Transitions/ChangedAnimatableProperties.hpp"
-#include "Krystal.Web/Css/Values/Computed/PrimitiveNumeric.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationClient.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 

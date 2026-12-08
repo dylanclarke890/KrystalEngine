@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/Transforms/Computed/Perspective.hpp"
 
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 
 namespace krys::web::css
 {

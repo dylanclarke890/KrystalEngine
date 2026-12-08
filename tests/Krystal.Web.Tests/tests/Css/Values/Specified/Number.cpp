@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp"
+﻿#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
@@ -6,11 +6,11 @@
 #include "Krystal.Web/Css/Values/Internals/NoConversionDataRequiredTag.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesCanonicalization.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesEvaluateCalc.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSymbolReplacement.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberCanonicalization.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberEvaluateCalc.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSymbolReplacement.hpp"
 #include "Krystal.Web/Css/Values/UnitType.hpp"
 #include <algorithm>
 

@@ -5,7 +5,7 @@
 #include "Krystal.Web/Css/Flexbox/Computed/FlexShrink.hpp"
 #include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordConversion.hpp"
 
 namespace krys::web::style::tests

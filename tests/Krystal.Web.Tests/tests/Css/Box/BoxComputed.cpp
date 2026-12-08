@@ -6,7 +6,7 @@
 #include "Krystal.Web/Css/Box/Computed/Padding.hpp"
 #include "Krystal.Web/Css/Position/Computed/Inset.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"

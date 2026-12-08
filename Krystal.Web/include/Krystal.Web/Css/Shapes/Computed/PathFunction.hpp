@@ -29,7 +29,7 @@
 #include "Krystal.Web/Css/Shapes/PathComputation.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/PathFunction.hpp"
 #include "Krystal.Web/Css/Shapes/WindRuleComputation.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 
 namespace krys::web::css::computed
 {

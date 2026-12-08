@@ -33,7 +33,7 @@
 #include "Krystal.Web/Css/Syntax/DescriptorParsing.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Transitions/CSSStartingStyleRule.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include <algorithm>
 #include <functional>
 #include <memory>

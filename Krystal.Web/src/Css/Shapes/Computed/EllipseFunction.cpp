@@ -30,8 +30,8 @@
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Css/Images/Computed/Gradient.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Css/Values/Computed/Position.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 

@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Rendering/Style/OutlineValue.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 
 namespace krys::web
 {

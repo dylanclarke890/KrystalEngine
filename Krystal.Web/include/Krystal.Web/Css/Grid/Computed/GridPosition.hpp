@@ -36,7 +36,7 @@
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Grid/GridPositionSide.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridLine.hpp"
-#include "Krystal.Web/Css/Values/Computed/PrimitiveNumeric.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 

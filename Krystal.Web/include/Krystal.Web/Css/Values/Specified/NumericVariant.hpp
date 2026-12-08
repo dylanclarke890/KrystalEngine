@@ -10,9 +10,8 @@
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/Specified/Concepts.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericStorage.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveKeyword.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp"
 #include <utility>
 
 namespace krys::web::css::specified

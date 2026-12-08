@@ -75,7 +75,7 @@
 #include "Krystal.Web/Css/Transforms/Computed/Rotate.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/Scale.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/Translate.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Viewport/Computed/Zoom.hpp"
 #include "Krystal.Web/Css/WillChange/Computed/WillChange.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"

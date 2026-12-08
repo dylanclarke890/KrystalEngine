@@ -27,7 +27,7 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontFeatureSettings.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontTaggedSettings.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 

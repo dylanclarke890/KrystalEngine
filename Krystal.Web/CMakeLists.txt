@@ -1151,23 +1151,22 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Computed/Calc/TreeTraversal.hpp
   include/Krystal.Web/Css/Values/Computed/Calc/Value.hpp
   include/Krystal.Web/Css/Values/Computed/Concepts.hpp
-  include/Krystal.Web/Css/Values/Computed/DimensionPercentageVariant.hpp
   include/Krystal.Web/Css/Values/Computed/CoordinatedValueList.hpp
   include/Krystal.Web/Css/Values/Computed/CoordinatedValueListValue.hpp
-  include/Krystal.Web/Css/Values/Computed/LengthResolution.hpp
+  include/Krystal.Web/Css/Values/Computed/DimensionPercentageVariant.hpp
   include/Krystal.Web/Css/Values/Computed/LengthPercentage.hpp
   include/Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp
   include/Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp
   include/Krystal.Web/Css/Values/Computed/LengthPercentageConversionWithoutElement.hpp
-  include/Krystal.Web/Css/Values/Computed/NumericTypes.hpp
-  include/Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp
-  include/Krystal.Web/Css/Values/Computed/NumericTypesCalc.hpp
-  include/Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp
-  include/Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp
-  include/Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp
+  include/Krystal.Web/Css/Values/Computed/LengthResolution.hpp
+  include/Krystal.Web/Css/Values/Computed/Number.hpp
+  include/Krystal.Web/Css/Values/Computed/NumberBlending.hpp
+  include/Krystal.Web/Css/Values/Computed/NumberCalc.hpp
+  include/Krystal.Web/Css/Values/Computed/NumberConversion.hpp
+  include/Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp
+  include/Krystal.Web/Css/Values/Computed/NumberForward.hpp
+  include/Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp
   include/Krystal.Web/Css/Values/Computed/Position.hpp
-  include/Krystal.Web/Css/Values/Computed/PrimitiveNumeric.hpp
-  include/Krystal.Web/Css/Values/Computed/PrimitiveNumericForward.hpp
   include/Krystal.Web/Css/Values/Computed/Ratio.hpp
   include/Krystal.Web/Css/Values/Computed/UnevaluatedCalc.hpp
   include/Krystal.Web/Css/Values/Computed/Url.hpp
@@ -1199,8 +1198,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Interpolation/InterpolationFunctions.hpp
   include/Krystal.Web/Css/Values/Interpolation/InterpolationWrapperBase.hpp
   include/Krystal.Web/Css/Values/Interpolation/InterpolationWrappers.hpp
+  include/Krystal.Web/Css/Values/NumberRaw.hpp
   include/Krystal.Web/Css/Values/NumericCategory.hpp
-  include/Krystal.Web/Css/Values/NumericRaw.hpp
   include/Krystal.Web/Css/Values/Parsing/AnyOrder.hpp
   include/Krystal.Web/Css/Values/Parsing/Attr.hpp
   include/Krystal.Web/Css/Values/Parsing/Ident.hpp
@@ -1247,16 +1246,15 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Specified/Calc/TreeTraversal.hpp
   include/Krystal.Web/Css/Values/Specified/Calc/Value.hpp
   include/Krystal.Web/Css/Values/Specified/Concepts.hpp
+  include/Krystal.Web/Css/Values/Specified/Number.hpp
+  include/Krystal.Web/Css/Values/Specified/NumberCanonicalization.hpp
+  include/Krystal.Web/Css/Values/Specified/NumberComputedStyleDependencies.hpp
+  include/Krystal.Web/Css/Values/Specified/NumberEvaluateCalc.hpp
+  include/Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp
+  include/Krystal.Web/Css/Values/Specified/NumberSymbolReplacement.hpp
   include/Krystal.Web/Css/Values/Specified/NumericStorage.hpp
-  include/Krystal.Web/Css/Values/Specified/NumericTypesCanonicalization.hpp
-  include/Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp
-  include/Krystal.Web/Css/Values/Specified/NumericTypesEvaluateCalc.hpp
-  include/Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp
-  include/Krystal.Web/Css/Values/Specified/NumericTypesSymbolReplacement.hpp
-  include/Krystal.Web/Css/Values/Specified/Position.hpp
   include/Krystal.Web/Css/Values/Specified/NumericVariant.hpp
-  include/Krystal.Web/Css/Values/Specified/PrimitiveKeyword.hpp
-  include/Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp
+  include/Krystal.Web/Css/Values/Specified/Position.hpp
   include/Krystal.Web/Css/Values/Specified/Ratio.hpp
   include/Krystal.Web/Css/Values/Specified/SharedNumbers.hpp
   include/Krystal.Web/Css/Values/Specified/StringOrAuto.hpp
@@ -1869,7 +1867,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/Computed/Calc/TreeEvaluation.cpp
   src/Css/Values/Computed/Calc/Value.cpp
   src/Css/Values/Computed/LengthResolution.cpp
-  src/Css/Values/Computed/NumericTypesConversions.cpp
+  src/Css/Values/Computed/NumberConversion.cpp
   src/Css/Values/Computed/Position.cpp
   src/Css/Values/Computed/UnevaluatedCalc.cpp
   src/Css/Values/Computed/Url.cpp
@@ -1901,9 +1899,9 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/Specified/Calc/Value.cpp
   src/Css/Values/Specified/Calc/ValueEvaluation.cpp
   src/Css/Values/Specified/Calc/ValueParsing.cpp
-  src/Css/Values/Specified/NumericTypesComputedStyleDependencies.cpp
-  src/Css/Values/Specified/NumericTypesSerialisation.cpp
-  src/Css/Values/Specified/NumericTypesSymbolReplacement.cpp
+  src/Css/Values/Specified/NumberComputedStyleDependencies.cpp
+  src/Css/Values/Specified/NumberSerialisation.cpp
+  src/Css/Values/Specified/NumberSymbolReplacement.cpp
   src/Css/Values/Specified/Position.cpp
   src/Css/Values/Specified/SharedNumbers.cpp
   src/Css/Values/Specified/StringOrAuto.cpp
@@ -4267,7 +4265,7 @@ target_precompile_headers(Krystal.Web
     include/Krystal.Web/Css/Syntax/ParserContext.hpp
     include/Krystal.Web/Css/Syntax/TokenRange.hpp
     include/Krystal.Web/Css/Color/Specified/Color.hpp
-    include/Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp
+    include/Krystal.Web/Css/Values/Specified/Number.hpp
     include/Krystal.Web/Css/CSSOM/Property.hpp
 
     include/Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp

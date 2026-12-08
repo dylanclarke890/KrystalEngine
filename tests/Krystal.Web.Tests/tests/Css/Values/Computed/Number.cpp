@@ -1,9 +1,8 @@
-﻿#include "Krystal.Web/Css/Values/Computed/PrimitiveNumeric.hpp"
+﻿#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/Value.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
 
 namespace krys::web::style::tests

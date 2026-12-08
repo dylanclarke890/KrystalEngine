@@ -6751,8 +6751,8 @@ class GeneratePropertyParsing:
                 for_header="Krystal.Web/Css/Properties/KeywordValues.hpp",
                 headers=[
                     "Krystal.Web/Css/Properties/PropertyParsing.hpp",
-                    "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp",
-                    "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp",
+                    "Krystal.Web/Css/Values/Specified/NumberComputedStyleDependencies.hpp",
+                    "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp",
                 ],
             )
 

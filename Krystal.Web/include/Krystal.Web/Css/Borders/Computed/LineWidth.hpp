@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Borders/Specified/LineWidth.hpp"
-#include "Krystal.Web/Css/Values/Computed/PrimitiveNumeric.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include <cmath>
 

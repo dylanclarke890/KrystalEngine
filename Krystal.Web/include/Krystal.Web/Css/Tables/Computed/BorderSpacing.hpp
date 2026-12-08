@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Tables/Specified/BorderSpacing.hpp"
-#include "Krystal.Web/Css/Values/Computed/PrimitiveNumeric.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
 
 namespace krys::web::css::computed

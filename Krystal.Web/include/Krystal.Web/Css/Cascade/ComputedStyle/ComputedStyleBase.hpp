@@ -114,7 +114,7 @@
 #include "Krystal.Web/Css/UI/Computed/UserDrag.hpp"
 #include "Krystal.Web/Css/UI/Computed/UserModify.hpp"
 #include "Krystal.Web/Css/UI/Computed/UserSelect.hpp"
-#include "Krystal.Web/Css/Values/Computed/PrimitiveNumericForward.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberForward.hpp"
 #include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
 #include "Krystal.Web/Css/WritingModes/Computed/TextCombine.hpp"
 #include "Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp"

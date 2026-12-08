@@ -30,9 +30,10 @@
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Values/Computed/Concepts.hpp"
 #include "Krystal.Web/Css/Values/Computed/DimensionPercentageVariant.hpp"
-#include "Krystal.Web/Css/Values/Computed/PrimitiveNumericForward.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberForward.hpp"
 #include "Krystal.Web/Css/Values/Computed/UnevaluatedCalc.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
 #include "Krystal.Web/Css/Viewport/ZoomPrimitives.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 #include <algorithm>
@@ -331,14 +332,14 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  // Defined in NumericTypesConversions.hpp.
+  // Defined in NumberConversion.hpp.
   template <computed::Numeric T>
   struct ToComputed<T>;
 
   template <specified::Numeric T>
   struct ToSpecified<T>;
 
-  // Defined in NumericTypesBlending.hpp.
+  // Defined in NumberBlending.hpp.
   template <computed::NonCompositeNumeric T>
   struct Blending<T>;
 
@@ -396,4 +397,64 @@ namespace krys::web::css
 {
   template <CompositeUnitEnum U, Range R, typename V>
   constexpr inline auto TreatAsVariantLike<computed::PrimitiveNumeric<U, R, V>> = true;
+}
+
+namespace krys::web::css::computed
+{
+  /// @brief A `<number>` or a `<percentage>`, which computes to the number it's the same as.
+  template <css::Range nR = css::All, css::Range pR = nR, typename V = double>
+  struct NumberOrPercentageResolvedToNumber
+  {
+    using Number = Number<nR, V>;
+    using Percentage = Percentage<pR, V>;
+
+    Number Value {0};
+
+    constexpr NumberOrPercentageResolvedToNumber(Number number) noexcept : Value {number}
+    {
+    }
+
+    constexpr NumberOrPercentageResolvedToNumber(Percentage percentage) noexcept
+        : Value {percentage.Value / static_cast<V>(100)}
+    {
+    }
+
+    constexpr NumberOrPercentageResolvedToNumber(typename Number::ResolvedValueType value) noexcept
+        : NumberOrPercentageResolvedToNumber {Number {value}}
+    {
+    }
+
+    constexpr NumberOrPercentageResolvedToNumber(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept
+        : NumberOrPercentageResolvedToNumber {Number {literal}}
+    {
+    }
+
+    constexpr NumberOrPercentageResolvedToNumber(
+      css::ValueLiteral<css::PercentageUnit::Percentage> literal) noexcept
+        : NumberOrPercentageResolvedToNumber {Percentage {literal}}
+    {
+    }
+
+    KRYS_NODISCARD constexpr bool IsZero() const noexcept
+    {
+      return Value.IsZero();
+    }
+
+    KRYS_NODISCARD constexpr bool
+      operator==(const NumberOrPercentageResolvedToNumber &) const noexcept = default;
+
+    KRYS_NODISCARD constexpr bool operator==(typename Number::ResolvedValueType other) const noexcept
+    {
+      return Value.Value == other;
+    }
+  };
+}
+
+namespace krys::web::css
+{
+  template <auto nR, auto pR>
+  struct ComputedNumericMapping<specified::NumberOrPercentage<nR, pR>>
+  {
+    using type = computed::NumberOrPercentageResolvedToNumber<nR, pR>;
+  };
 }

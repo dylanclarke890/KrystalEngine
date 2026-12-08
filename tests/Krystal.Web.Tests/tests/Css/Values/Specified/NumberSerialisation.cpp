@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+﻿#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
@@ -15,7 +15,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("FormatCSSNumberValue", "[CSS][NumericTypesSerialisation]")
+  TEST_CASE("FormatCSSNumberValue", "[CSS][NumberSerialisation]")
   {
     CHECK(Format(0.0) == "0");
     CHECK(Format(1.0) == "1");
@@ -26,7 +26,7 @@ namespace krys::web::css::tests
     CHECK(Format(1e21) == "1000000000000000000000");
   }
 
-  TEST_CASE("FormatCSSNumberValue(rounds to 6 decimal places)", "[CSS][NumericTypesSerialisation]")
+  TEST_CASE("FormatCSSNumberValue(rounds to 6 decimal places)", "[CSS][NumberSerialisation]")
   {
     CHECK(Format(0.1234564) == "0.123456");
     CHECK(Format(0.1234566) == "0.123457");
@@ -35,21 +35,21 @@ namespace krys::web::css::tests
     CHECK(Format(0.0000004) == "0");
   }
 
-  TEST_CASE("FormatCSSNumberValue(negative zero)", "[CSS][NumericTypesSerialisation]")
+  TEST_CASE("FormatCSSNumberValue(negative zero)", "[CSS][NumberSerialisation]")
   {
     CHECK(Format(-0.0) == "0");
     // Rounds to -0 at 6 decimal places.
     CHECK(Format(-0.0000001) == "0");
   }
 
-  TEST_CASE("FormatCSSNumberValue(suffix)", "[CSS][NumericTypesSerialisation]")
+  TEST_CASE("FormatCSSNumberValue(suffix)", "[CSS][NumberSerialisation]")
   {
     CHECK(Format(10.0, u8"px") == "10px");
     CHECK(Format(1.5, u8"em") == "1.5em");
     CHECK(Format(50.0, u8"%") == "50%");
   }
 
-  TEST_CASE("FormatCSSNumberValue(non-finite)", "[CSS][NumericTypesSerialisation]")
+  TEST_CASE("FormatCSSNumberValue(non-finite)", "[CSS][NumberSerialisation]")
   {
     constexpr double infinity = std::numeric_limits<double>::infinity();
 
@@ -63,7 +63,7 @@ namespace krys::web::css::tests
     CHECK(Format(std::numeric_limits<double>::quiet_NaN(), u8"%") == "NaN * 1%");
   }
 
-  TEST_CASE("FormatCSSNumberValue(appends)", "[CSS][NumericTypesSerialisation]")
+  TEST_CASE("FormatCSSNumberValue(appends)", "[CSS][NumberSerialisation]")
   {
     StringBuilder builder;
     builder.Append(u8"width: ");

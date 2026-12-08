@@ -5,7 +5,7 @@
 #include "Krystal.Web/Css/Masking/Computed/MaskBorder.hpp"
 #include "Krystal.Web/Css/Masking/Computed/MaskLayers.hpp"
 #include "Krystal.Web/Css/Masking/Specified/ClipPath.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordConversion.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"

@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/ScrollSnap/Computed/ScrollPadding.hpp"
 
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 
 namespace krys::web::style

@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/MathML/Specified/MathDepth.hpp"
-#include "Krystal.Web/Css/Values/Computed/PrimitiveNumeric.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 
 namespace krys::web::css::computed
 {

@@ -3,7 +3,7 @@
 #include "Krystal.Web/Css/SVG/Computed/SVGPaint.hpp"
 #include "Krystal.Web/Css/SVG/Computed/SVGPaintOrder.hpp"
 #include "Krystal.Web/Css/SVG/Computed/SVGPathData.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordConversion.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueOrKeywordConversion.hpp"

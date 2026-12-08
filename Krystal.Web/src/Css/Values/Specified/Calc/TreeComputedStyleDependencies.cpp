@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Values/Internals/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeTraversal.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/UnitType.hpp"
 
 namespace krys::web::css::specified::calc

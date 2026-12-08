@@ -27,7 +27,7 @@
 
 #include "Krystal.Web/Css/Borders/Specified/BorderImageRepeat.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordConversion.hpp"
 
 namespace krys::web::css

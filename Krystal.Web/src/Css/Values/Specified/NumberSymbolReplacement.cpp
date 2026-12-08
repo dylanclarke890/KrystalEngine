@@ -1,5 +1,5 @@
 ﻿/*
- * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
+ * Copyright (C) 2024 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -22,14 +22,21 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#pragma once
+#include "Krystal.Web/Css/Values/Specified/NumberSymbolReplacement.hpp"
+#include "Krystal.Core/Assert.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 
-#include "Krystal.Core/Concepts.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
-
-namespace krys::web::css::specified
+namespace krys::web::css
 {
-  /// @brief Concept for use in generic contexts to filter on Constant keyword CSS types.
-  template <typename Keyword>
-  concept PrimitiveKeyword = SameType<Keyword, KeywordValueConstant<Keyword::Value>>;
+  // MARK: - Symbol replacement
+
+  css::specified::Number<> ReplaceSymbol(css::specified::Symbol symbol,
+                                         const SymbolTable &symbolTable) noexcept
+  {
+    auto result = symbolTable.Get(symbol.Value);
+
+    // We should only get here if the symbol was previously looked up in the symbol table.
+    krys_assert(result);
+    return NumberRaw<> {result->Value};
+  }
 }

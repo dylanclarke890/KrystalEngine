@@ -32,7 +32,7 @@
 #include "Krystal.Web/Css/SVG/Computed/SVGRadius.hpp"
 #include "Krystal.Web/Css/SVG/Computed/SVGRadiusComponent.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Viewport/ZoomPrimitives.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"

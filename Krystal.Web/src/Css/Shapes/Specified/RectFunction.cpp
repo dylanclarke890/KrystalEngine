@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/Shapes/Specified/RectFunction.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 
 namespace krys::web::css
 {
