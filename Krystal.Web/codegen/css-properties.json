@@ -2756,7 +2756,6 @@
           "name": "border-radius",
           "resolver": "bottom-left"
         },
-        "style-builder-custom": "All",
         "disables-native-appearance": true,
         "render-style-has-explicitly-set-storage-path": [
           "_nonInheritedData",
@@ -2788,7 +2787,6 @@
           "name": "border-radius",
           "resolver": "bottom-right"
         },
-        "style-builder-custom": "All",
         "disables-native-appearance": true,
         "render-style-has-explicitly-set-storage-path": [
           "_nonInheritedData",
@@ -2858,7 +2856,7 @@
           "resolver": "bottom"
         },
         "accepts-quirky-length": true,
-        "style-builder-custom": "Initial",
+        "style-builder-initial-zoomed": true,
         "disables-native-appearance": true,
         "render-style-initial-constexpr": true,
         "render-style-initial-custom": true,
@@ -3437,7 +3435,7 @@
           "resolver": "left"
         },
         "accepts-quirky-length": true,
-        "style-builder-custom": "Initial",
+        "style-builder-initial-zoomed": true,
         "disables-native-appearance": true,
         "render-style-initial-constexpr": true,
         "render-style-initial-custom": true,
@@ -3571,7 +3569,7 @@
           "resolver": "right"
         },
         "accepts-quirky-length": true,
-        "style-builder-custom": "Initial",
+        "style-builder-initial-zoomed": true,
         "disables-native-appearance": true,
         "render-style-initial-constexpr": true,
         "render-style-initial-custom": true,
@@ -3727,7 +3725,6 @@
           "name": "border-radius",
           "resolver": "top-left"
         },
-        "style-builder-custom": "All",
         "disables-native-appearance": true,
         "render-style-has-explicitly-set-storage-path": [
           "_nonInheritedData",
@@ -3759,7 +3756,6 @@
           "name": "border-radius",
           "resolver": "top-right"
         },
-        "style-builder-custom": "All",
         "disables-native-appearance": true,
         "render-style-has-explicitly-set-storage-path": [
           "_nonInheritedData",
@@ -3829,7 +3825,7 @@
           "resolver": "top"
         },
         "accepts-quirky-length": true,
-        "style-builder-custom": "Initial",
+        "style-builder-initial-zoomed": true,
         "disables-native-appearance": true,
         "render-style-initial-constexpr": true,
         "render-style-initial-custom": true,
@@ -4707,7 +4703,6 @@
           "&RenderStyle::Fill",
           "&RenderStyle::SetFill"
         ],
-        "style-builder-custom": "All",
         "render-style-storage-path": ["_svgStyle", "FillData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGPaint",
@@ -6804,7 +6799,7 @@
       "initial": "medium",
       "values": ["thin", "medium", "thick"],
       "codegen-properties": {
-        "style-builder-custom": "Initial",
+        "style-builder-initial-zoomed": true,
         "render-style-initial-constexpr": true,
         "render-style-initial-custom": true,
         "render-style-getter-custom": true,
@@ -7643,7 +7638,6 @@
           "&RenderStyle::Stroke",
           "&RenderStyle::SetStroke"
         ],
-        "style-builder-custom": "All",
         "render-style-storage-path": ["_svgStyle", "StrokeData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGPaint",
@@ -7791,7 +7785,6 @@
           "&RenderStyle::StrokeColor",
           "&RenderStyle::SetStrokeColor"
         ],
-        "style-builder-custom": "Value",
         "render-style-has-explicitly-set-storage-path": ["_rareInheritedData"],
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
@@ -7813,7 +7806,6 @@
       "inherited": true,
       "initial": "1px",
       "codegen-properties": {
-        "style-builder-custom": "Value",
         "render-style-has-explicitly-set-storage-path": ["_rareInheritedData"],
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
@@ -9117,7 +9109,7 @@
       "initial": "medium",
       "values": ["thin", "medium", "thick"],
       "codegen-properties": {
-        "style-builder-custom": "Initial",
+        "style-builder-initial-zoomed": true,
         "render-style-initial-constexpr": true,
         "render-style-initial-custom": true,
         "render-style-getter-custom": true,
@@ -10104,7 +10096,6 @@
       "values": ["normal", "light", "dark", "only"],
       "codegen-properties": {
         "enable-if": "ENABLE_DARK_MODE_CSS",
-        "style-builder-custom": "Value",
         "render-style-has-explicitly-set-storage-path": [
           "_nonInheritedData",
           "MiscData"

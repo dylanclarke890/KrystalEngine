@@ -69,40 +69,27 @@ namespace krys::web::style
     return value;
   }
 
+  /// @brief The initial @p width, such as `medium`, in an element's zoomed pixels.
+  KRYS_NODISCARD inline css::computed::LineWidth ZoomedLineWidth(const css::computed::LineWidth &width,
+                                                                 BuilderState &builderState) noexcept
+  {
+    return css::computed::LineWidth {width.Value.UnresolvedValue() * builderState.Style().UsedZoom()};
+  }
+
   // Note that we assume the CSS parser only allows valid values.
   class BuilderCustom
   {
   public:
     // Custom handling of inherit, initial and value setting.
-    // FIXME: <https://webkit.org/b/212506> Teach makeprop.pl to generate setters for hasExplicitlySet* flags
-    KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(BorderBottomLeftRadius);
-    KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(BorderBottomRightRadius);
-    KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(BorderTopLeftRadius);
-    KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(BorderTopRightRadius);
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(Color);
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(CounterIncrement);
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(CounterReset);
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(CounterSet);
-    KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(Fill);
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(FontFamily);
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(FontSize);
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(LetterSpacing);
-    KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(Stroke);
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(WordSpacing);
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(Zoom);
-
-    // Custom handling of initial setting only.
-    static void ApplyInitialBorderTopWidth(BuilderState &) noexcept;
-
-    static void ApplyInitialBorderRightWidth(BuilderState &) noexcept;
-
-    static void ApplyInitialBorderBottomWidth(BuilderState &) noexcept;
-
-    static void ApplyInitialBorderLeftWidth(BuilderState &) noexcept;
-
-    static void ApplyInitialOutlineWidth(BuilderState &) noexcept;
-
-    static void ApplyInitialColumnRuleWidth(BuilderState &) noexcept;
 
     // Custom handling of value setting only.
     static void ApplyValueDirection(BuilderState &, const css::specified::DirectionKeyword &) noexcept;
@@ -111,12 +98,6 @@ namespace krys::web::style
                                           const css::specified::TextOrientationKeyword &) noexcept;
 
     static void ApplyValueWritingMode(BuilderState &, const css::specified::WritingModeKeyword &) noexcept;
-
-    static void ApplyValueColorScheme(BuilderState &, const css::specified::ColorScheme &) noexcept;
-
-    static void ApplyValueStrokeWidth(BuilderState &, const css::specified::StrokeWidth &) noexcept;
-
-    static void ApplyValueStrokeColor(BuilderState &, const css::specified::Color &) noexcept;
 
     /// @brief Applies what the system font @p keyword, set by a `font` shorthand such as `font: caption`,
     /// sets the longhand @p id to; returns false for the longhands it leaves at their initial value.
@@ -350,14 +331,6 @@ namespace krys::web::style
     builderState.SetTextOrientation(FromValueId<TextOrientation>(css::SpecifiedKeyword(value)));
   }
 
-  inline void BuilderCustom::ApplyValueColorScheme(BuilderState &builderState,
-                                                   const css::specified::ColorScheme &value) noexcept
-  {
-    builderState.Style().SetColorScheme(
-      css::ConvertToComputed<css::computed::ColorScheme>(value, builderState));
-    builderState.Style().SetHasExplicitlySetColorScheme(true);
-  }
-
   inline void BuilderCustom::ApplyInitialFontFamily(BuilderState &builderState) noexcept
   {
     auto &fontDescription = builderState.GetFontDescription();
@@ -446,137 +419,6 @@ namespace krys::web::style
       case css::PropertyId::FontWeight: builderState.SetFontDescriptionWeight(font.Weight); return true;
       default:                          return false;
     }
-  }
-
-  inline void BuilderCustom::ApplyInitialBorderTopWidth(BuilderState &builderState) noexcept
-  {
-    builderState.Style().SetBorderTopWidth(
-      css::computed::LineWidth {style::ComputedStyle::InitialBorderTopWidth().Value.UnresolvedValue()
-                                * builderState.Style().UsedZoom()});
-  }
-
-  inline void BuilderCustom::ApplyInitialBorderRightWidth(BuilderState &builderState) noexcept
-  {
-    builderState.Style().SetBorderRightWidth(
-      css::computed::LineWidth {style::ComputedStyle::InitialBorderRightWidth().Value.UnresolvedValue()
-                                * builderState.Style().UsedZoom()});
-  }
-
-  inline void BuilderCustom::ApplyInitialBorderBottomWidth(BuilderState &builderState) noexcept
-  {
-    builderState.Style().SetBorderBottomWidth(
-      css::computed::LineWidth {style::ComputedStyle::InitialBorderBottomWidth().Value.UnresolvedValue()
-                                * builderState.Style().UsedZoom()});
-  }
-
-  inline void BuilderCustom::ApplyInitialBorderLeftWidth(BuilderState &builderState) noexcept
-  {
-    builderState.Style().SetBorderLeftWidth(
-      css::computed::LineWidth {style::ComputedStyle::InitialBorderLeftWidth().Value.UnresolvedValue()
-                                * builderState.Style().UsedZoom()});
-  }
-
-  inline void BuilderCustom::ApplyInitialOutlineWidth(BuilderState &builderState) noexcept
-  {
-    builderState.Style().SetOutlineWidth(css::computed::LineWidth {
-      style::ComputedStyle::InitialOutlineWidth().Value.UnresolvedValue() * builderState.Style().UsedZoom()});
-  }
-
-  inline void BuilderCustom::ApplyInitialColumnRuleWidth(BuilderState &builderState) noexcept
-  {
-    builderState.Style().SetColumnRuleWidth(
-      css::computed::LineWidth {style::ComputedStyle::InitialColumnRuleWidth().Value.UnresolvedValue()
-                                * builderState.Style().UsedZoom()});
-  }
-
-  inline void BuilderCustom::ApplyInitialBorderBottomLeftRadius(BuilderState &builderState) noexcept
-  {
-    builderState.Style().SetBorderBottomLeftRadius(style::ComputedStyle::InitialBorderBottomLeftRadius());
-    builderState.Style().SetHasExplicitlySetBorderBottomLeftRadius(false);
-  }
-
-  inline void BuilderCustom::ApplyInheritBorderBottomLeftRadius(BuilderState &builderState) noexcept
-  {
-    builderState.Style().SetBorderBottomLeftRadius(
-      ForwardInheritedValue(builderState.ParentStyle().BorderBottomLeftRadius()));
-    builderState.Style().SetHasExplicitlySetBorderBottomLeftRadius(
-      builderState.ParentStyle().HasExplicitlySetBorderBottomLeftRadius());
-  }
-
-  inline void BuilderCustom::ApplyValueBorderBottomLeftRadius(
-    BuilderState &builderState, const css::specified::BorderRadius::Corner &value) noexcept
-  {
-    builderState.Style().SetBorderBottomLeftRadius(
-      css::ConvertToComputed<css::computed::BorderRadiusValue>(value, builderState));
-    builderState.Style().SetHasExplicitlySetBorderBottomLeftRadius(true);
-  }
-
-  inline void BuilderCustom::ApplyInitialBorderBottomRightRadius(BuilderState &builderState) noexcept
-  {
-    builderState.Style().SetBorderBottomRightRadius(style::ComputedStyle::InitialBorderBottomRightRadius());
-    builderState.Style().SetHasExplicitlySetBorderBottomRightRadius(false);
-  }
-
-  inline void BuilderCustom::ApplyInheritBorderBottomRightRadius(BuilderState &builderState) noexcept
-  {
-    builderState.Style().SetBorderBottomRightRadius(
-      ForwardInheritedValue(builderState.ParentStyle().BorderBottomRightRadius()));
-    builderState.Style().SetHasExplicitlySetBorderBottomRightRadius(
-      builderState.ParentStyle().HasExplicitlySetBorderBottomRightRadius());
-  }
-
-  inline void BuilderCustom::ApplyValueBorderBottomRightRadius(
-    BuilderState &builderState, const css::specified::BorderRadius::Corner &value) noexcept
-  {
-    builderState.Style().SetBorderBottomRightRadius(
-      css::ConvertToComputed<css::computed::BorderRadiusValue>(value, builderState));
-    builderState.Style().SetHasExplicitlySetBorderBottomRightRadius(true);
-  }
-
-  inline void BuilderCustom::ApplyInitialBorderTopLeftRadius(BuilderState &builderState) noexcept
-  {
-    builderState.Style().SetBorderTopLeftRadius(style::ComputedStyle::InitialBorderTopLeftRadius());
-    builderState.Style().SetHasExplicitlySetBorderTopLeftRadius(false);
-  }
-
-  inline void BuilderCustom::ApplyInheritBorderTopLeftRadius(BuilderState &builderState) noexcept
-  {
-    builderState.Style().SetBorderTopLeftRadius(
-      ForwardInheritedValue(builderState.ParentStyle().BorderTopLeftRadius()));
-    builderState.Style().SetHasExplicitlySetBorderTopLeftRadius(
-      builderState.ParentStyle().HasExplicitlySetBorderTopLeftRadius());
-  }
-
-  inline void
-    BuilderCustom::ApplyValueBorderTopLeftRadius(BuilderState &builderState,
-                                                 const css::specified::BorderRadius::Corner &value) noexcept
-  {
-    builderState.Style().SetBorderTopLeftRadius(
-      css::ConvertToComputed<css::computed::BorderRadiusValue>(value, builderState));
-    builderState.Style().SetHasExplicitlySetBorderTopLeftRadius(true);
-  }
-
-  inline void BuilderCustom::ApplyInitialBorderTopRightRadius(BuilderState &builderState) noexcept
-  {
-    builderState.Style().SetBorderTopRightRadius(style::ComputedStyle::InitialBorderTopRightRadius());
-    builderState.Style().SetHasExplicitlySetBorderTopRightRadius(false);
-  }
-
-  inline void BuilderCustom::ApplyInheritBorderTopRightRadius(BuilderState &builderState) noexcept
-  {
-    builderState.Style().SetBorderTopRightRadius(
-      ForwardInheritedValue(builderState.ParentStyle().BorderTopRightRadius()));
-    builderState.Style().SetHasExplicitlySetBorderTopRightRadius(
-      builderState.ParentStyle().HasExplicitlySetBorderTopRightRadius());
-  }
-
-  inline void
-    BuilderCustom::ApplyValueBorderTopRightRadius(BuilderState &builderState,
-                                                  const css::specified::BorderRadius::Corner &value) noexcept
-  {
-    builderState.Style().SetBorderTopRightRadius(
-      css::ConvertToComputed<css::computed::BorderRadiusValue>(value, builderState));
-    builderState.Style().SetHasExplicitlySetBorderTopRightRadius(true);
   }
 
   inline void BuilderCustom::ApplyInitialCounter(BuilderState &builderState, CounterList list) noexcept
@@ -675,48 +517,6 @@ namespace krys::web::style
                                                   const css::specified::CounterDirectives &value) noexcept
   {
     ApplyValueCounter(builderState, &CounterDirectiveLists::Set, value);
-  }
-
-  inline void BuilderCustom::ApplyInitialFill(BuilderState &builderState) noexcept
-  {
-    auto &style = builderState.Style();
-    style.SetFill(style::ComputedStyle::InitialFill());
-  }
-
-  inline void BuilderCustom::ApplyInheritFill(BuilderState &builderState) noexcept
-  {
-    auto &style = builderState.Style();
-    auto &parentStyle = builderState.ParentStyle();
-
-    style.SetFill(ForwardInheritedValue(parentStyle.Fill()));
-  }
-
-  inline void BuilderCustom::ApplyValueFill(BuilderState &builderState,
-                                            const css::specified::SVGPaint &value) noexcept
-  {
-    auto &style = builderState.Style();
-    style.SetFill(css::ConvertToComputed<css::computed::SVGPaint>(value, builderState));
-  }
-
-  inline void BuilderCustom::ApplyInitialStroke(BuilderState &builderState) noexcept
-  {
-    auto &style = builderState.Style();
-    style.SetStroke(style::ComputedStyle::InitialStroke());
-  }
-
-  inline void BuilderCustom::ApplyInheritStroke(BuilderState &builderState) noexcept
-  {
-    auto &style = builderState.Style();
-    auto &parentStyle = builderState.ParentStyle();
-
-    style.SetStroke(ForwardInheritedValue(parentStyle.Stroke()));
-  }
-
-  inline void BuilderCustom::ApplyValueStroke(BuilderState &builderState,
-                                              const css::specified::SVGPaint &value) noexcept
-  {
-    auto &style = builderState.Style();
-    style.SetStroke(css::ConvertToComputed<css::computed::SVGPaint>(value, builderState));
   }
 
   inline void BuilderCustom::ApplyInitialFontSize(BuilderState &builderState) noexcept
@@ -903,21 +703,6 @@ namespace krys::web::style
     }
 
     builderState.SetFontDescriptionFontSize(std::min(MaximumAllowedFontSize, size));
-  }
-
-  inline void BuilderCustom::ApplyValueStrokeWidth(BuilderState &builderState,
-                                                   const css::specified::StrokeWidth &value) noexcept
-  {
-    builderState.Style().SetStrokeWidth(
-      css::ConvertToComputed<css::computed::StrokeWidth>(value, builderState));
-    builderState.Style().SetHasExplicitlySetStrokeWidth(true);
-  }
-
-  inline void BuilderCustom::ApplyValueStrokeColor(BuilderState &builderState,
-                                                   const css::specified::Color &value) noexcept
-  {
-    builderState.Style().SetStrokeColor(css::ConvertToComputed<css::computed::Color>(value, builderState));
-    builderState.Style().SetHasExplicitlySetStrokeColor(true);
   }
 
   // For the color property, "currentcolor" is actually the inherited computed color.

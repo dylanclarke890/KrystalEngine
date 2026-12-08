@@ -153,7 +153,6 @@ namespace krys::web::style
     KRYS_DECLARE_EXTRACTOR_CUSTOM(TransitionShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(ViewTimelineShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(WhiteSpaceShorthand);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM(WebkitMaskPositionShorthand);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(MarkerShorthand);
 
 #undef KRYS_DECLARE_EXTRACTOR_CUSTOM
@@ -346,34 +345,13 @@ namespace krys::web::style
     {
       auto rendererCanHaveTrimmedMargin = [](const RenderBox &renderer)
       {
-        auto marginTrimSide = []() -> css::computed::MarginTrimSide
-        {
-          if constexpr (propertyID == css::PropertyId::MarginTop)
-          {
-            return css::computed::MarginTrimSide::BlockStart;
-          }
-          else if constexpr (propertyID == css::PropertyId::MarginRight)
-          {
-            return css::computed::MarginTrimSide::InlineEnd;
-          }
-          else if constexpr (propertyID == css::PropertyId::MarginBottom)
-          {
-            return css::computed::MarginTrimSide::BlockEnd;
-          }
-          else if constexpr (propertyID == css::PropertyId::MarginLeft)
-          {
-            return css::computed::MarginTrimSide::InlineStart;
-          }
-        };
-
         // A renderer will have a specific margin marked as trimmed by setting its rare data bit if:
         // 1.) The layout system the box is in has this logic (setting the rare data bit for this
         // specific margin) implemented
         // 2.) The block container/flexbox/grid has this margin specified in its margin-trim style
-        // If marginTrimSide is empty we will check if any of the supported margins are in the style
         if (renderer.IsFlexItem() || renderer.IsGridItem())
         {
-          return renderer.Parent()->Style().MarginTrim().contains(marginTrimSide());
+          return renderer.Parent()->Style().MarginTrim().contains(css::computed::MarginTrimSide::InlineEnd);
         }
 
         // Even though margin-trim is not inherited, it is possible for nested block level boxes
@@ -405,27 +383,8 @@ namespace krys::web::style
           return renderer.Style();
         };
 
-        auto boxSide = []() -> BoxSide
-        {
-          if constexpr (propertyID == css::PropertyId::MarginTop)
-          {
-            return BoxSide::Top;
-          }
-          else if constexpr (propertyID == css::PropertyId::MarginRight)
-          {
-            return BoxSide::Right;
-          }
-          else if constexpr (propertyID == css::PropertyId::MarginBottom)
-          {
-            return BoxSide::Bottom;
-          }
-          else if constexpr (propertyID == css::PropertyId::MarginLeft)
-          {
-            return BoxSide::Left;
-          }
-        };
-
-        switch (MapSidePhysicalToLogical(formattingContextRootStyle(renderer).GetWritingMode(), boxSide()))
+        switch (
+          MapSidePhysicalToLogical(formattingContextRootStyle(renderer).GetWritingMode(), BoxSide::Right))
         {
           case LogicalBoxSide::BlockStart:  return css::computed::MarginTrimSide::BlockStart;
           case LogicalBoxSide::BlockEnd:    return css::computed::MarginTrimSide::BlockEnd;
@@ -1547,13 +1506,6 @@ namespace krys::web::style
     return krys::move(builder).ToString();
   }
 
-  inline void ExtractSingleShorthandSerialisation(ExtractorState &state, StringBuilder &builder,
-                                                  const css::PropertyShorthand &shorthand) noexcept
-  {
-    krys_debug_assert(shorthand.Size() == 1);
-    ExtractorGenerated::ExtractValueSerialisation(state, builder, *shorthand.begin());
-  }
-
   inline void
     ExtractStandardSpaceSeparatedShorthandSerialisation(ExtractorState &state, StringBuilder &builder,
                                                         const css::PropertyShorthand &shorthand) noexcept
@@ -2531,13 +2483,6 @@ namespace krys::web::style
         }
       },
       u8", ");
-  }
-
-  inline void
-    ExtractorCustom::ExtractWebkitMaskPositionShorthandSerialisation(ExtractorState &state,
-                                                                     StringBuilder &builder) noexcept
-  {
-    ExtractMaskPositionShorthandSerialisation(state, builder);
   }
 
   inline void ExtractorCustom::ExtractMarkerShorthandSerialisation(ExtractorState &state,

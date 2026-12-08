@@ -582,6 +582,7 @@ class StylePropertyCodeGenProperties:
         Schema.Entry("render-style-storage-path", allowed_types=[list]),
         Schema.Entry("render-style-type", allowed_types=[str]),
         Schema.Entry("style-builder-custom", allowed_types=[str]),
+        Schema.Entry("style-builder-initial-zoomed", allowed_types=[bool], default_value=False),
         Schema.Entry("style-extractor-custom", allowed_types=[bool], default_value=False),
     )
 
@@ -683,6 +684,7 @@ class StylePropertyCodeGenProperties:
     render_style_type: str | None
 
     style_builder_custom: str | None
+    style_builder_initial_zoomed: bool
     style_extractor_custom: bool
 
     def __init__(self, property_name: PropertyName, **dictionary):
@@ -7517,7 +7519,19 @@ class GenerateStyleBuilderGenerated:
         return f"ForwardInheritedValue(builderState.ParentStyle().{property.codegen_properties.render_style_getter}())"
 
     def _initial_value(self, property):
-        return f"style::ComputedStyle::{property.codegen_properties.render_style_initial}()"
+        value = f"style::ComputedStyle::{property.codegen_properties.render_style_initial}()"
+        if property.codegen_properties.style_builder_initial_zoomed:
+            return f"ZoomedLineWidth({value}, builderState)"
+        return value
+
+    # An inherited property's flag isn't reset or copied: only a value sets it.
+    def _generate_explicitly_set_flag_setter(self, to: Writer, property, value, *, only_if_not_inherited=False):
+        if not property.codegen_properties.render_style_has_explicitly_set_storage_path:
+            return
+        if only_if_not_inherited and property.inherited:
+            return
+        name = property.codegen_properties.render_style_name_for_methods
+        to.write(f"builderState.Style().SetHasExplicitlySet{name}({value.format(name=name)});")
 
     def _font_description_setter(self, property):
         return property.codegen_properties.font_description_setter.replace("set", "SetFontDescription", 1)
@@ -7555,6 +7569,8 @@ class GenerateStyleBuilderGenerated:
                     f"builderState.Style().{property.codegen_properties.render_style_setter}({self._initial_value(property)});"
                 )
 
+            self._generate_explicitly_set_flag_setter(to, property, "false", only_if_not_inherited=True)
+
             if property.codegen_properties.fast_path_inherited:
                 to.write("builderState.Style().SetDisallowsFastPathInheritance();")
 
@@ -7577,6 +7593,10 @@ class GenerateStyleBuilderGenerated:
                     f"builderState.Style().{property.codegen_properties.render_style_setter}({self._inherited_value(property)});"
                 )
 
+            self._generate_explicitly_set_flag_setter(
+                to, property, "builderState.ParentStyle().HasExplicitlySet{name}()", only_if_not_inherited=True
+            )
+
             if property.codegen_properties.fast_path_inherited:
                 to.write("builderState.Style().SetDisallowsFastPathInheritance();")
 
@@ -7597,6 +7617,8 @@ class GenerateStyleBuilderGenerated:
                 to.write(
                     f"builderState.Style().{property.codegen_properties.render_style_setter}({self._converted_value(property)});"
                 )
+
+            self._generate_explicitly_set_flag_setter(to, property, "true")
 
             if property.codegen_properties.fast_path_inherited:
                 to.write("builderState.Style().SetDisallowsFastPathInheritance();")
