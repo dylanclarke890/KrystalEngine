@@ -5,8 +5,6 @@
 #include "Krystal.Web/Css/Contain/Computed/ContainerType.hpp"
 #include "Krystal.Web/Css/Contain/Computed/ContentVisibility.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordConversion.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordSerialisation.hpp"
 #include <algorithm>
 
 namespace krys::web::style::tests
@@ -27,7 +25,7 @@ namespace krys::web::style::tests
     auto list = Convert<Contain, PropertyId::Contain>(u8"inline-size layout");
     CHECK(list == Contain {ContainValue::InlineSize, ContainValue::Layout});
     CHECK(Serialised(list) == "inline-size layout");
-    CHECK(FromValueId<ContainValue>(ToValueId(ContainValue::Paint)) == ContainValue::Paint);
+    CHECK(css::FromValueId<ContainValue>(css::ToValueId(ContainValue::Paint)) == ContainValue::Paint);
   }
 
   TEST_CASE_METHOD(BuilderFixture, "Style container queries' keywords", "[Style][Values][Contain]")
@@ -36,7 +34,8 @@ namespace krys::web::style::tests
 
     auto containRoundTrips = []<typename T>(std::initializer_list<T> values)
     {
-      return std::ranges::all_of(values, [](T value) { return FromValueId<T>(ToValueId(value)) == value; });
+      return std::ranges::all_of(values,
+                                 [](T value) { return css::FromValueId<T>(css::ToValueId(value)) == value; });
     };
 
     SECTION("container-name")

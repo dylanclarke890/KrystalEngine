@@ -57,7 +57,7 @@
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRangeGuard.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueIdMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"
@@ -574,11 +574,11 @@ namespace krys::web::css::parse_property
         return {};
       }
       auto technology = FromValueId<FontTechnology>(arg.ValueId());
-      if (technology == FontTechnology::Invalid)
+      if (!technology)
       {
         return {};
       }
-      technologies.push_back(technology);
+      technologies.push_back(*technology);
     } while (ConsumeComma(args) && !singleValue);
     if (!args.IsAtEnd())
     {

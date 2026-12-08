@@ -27,18 +27,13 @@
 
 #include "Krystal.Web/Css/Backgrounds/Specified/RepeatStyle.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordConversion.hpp"
 
 namespace krys::web::css
 {
   computed::RepeatStyle
     ToComputed<computed::RepeatStyle>::operator()(const specified::RepeatStyle &repeatStyle) noexcept
   {
-    auto toFillRepeat = [](const specified::Repetition &repetition)
-    {
-      return krys::SwitchOn(repetition,
-                            []<ValueId Id>(KeywordValueConstant<Id>) { return FromValueId<FillRepeat>(Id); });
-    };
-    return computed::RepeatStyle {.Values {toFillRepeat(repeatStyle.X()), toFillRepeat(repeatStyle.Y())}};
+    return computed::RepeatStyle {.Values {ConvertToComputed<FillRepeat>(repeatStyle.X()),
+                                           ConvertToComputed<FillRepeat>(repeatStyle.Y())}};
   }
 }

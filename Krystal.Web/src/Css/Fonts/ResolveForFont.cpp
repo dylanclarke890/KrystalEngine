@@ -38,7 +38,7 @@
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueIdMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
@@ -317,7 +317,7 @@ namespace krys::web::style
     fontDescription.Selection.Slope = resolvedFontStyle.Slope;
     fontDescription.StyleAxis = resolvedFontStyle.Axis;
 
-    fontDescription.Variants.Caps = FromValueId<FontVariantCaps>(unresolvedFont.VariantCaps);
+    fontDescription.Variants.Caps = *css::FromValueId<FontVariantCaps>(unresolvedFont.VariantCaps);
 
     fontDescription.Selection.Weight =
       FontWeightFromUnresolvedFontWeight(unresolvedFont.Weight, fontDescription);

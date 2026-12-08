@@ -28,8 +28,6 @@
 
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Properties/KeywordValues.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordConversion.hpp"
-#include "Krystal.Web/Css/Values/Keywords/SpecifiedKeyword.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 
@@ -38,23 +36,22 @@ namespace krys::web::css
   computed::TextAlign ToComputed<computed::TextAlign>::operator()(const specified::TextAlignKeyword &value,
                                                                   const style::BuilderState &state) noexcept
   {
-    auto keyword = SpecifiedKeyword(value);
     auto &parentStyle = state.ParentStyle();
 
     // User agents are expected to have a rule in their user agent stylesheet that matches 'th' elements that
     // have a parent node whose computed value for the 'text-align' property is its initial value, whose
     // declaration block consists of just a single declaration that sets the 'text-align' property to the
     // value 'center'. https://html.spec.whatwg.org/multipage/rendering.html#rendering
-    if (keyword == ValueId::InternalThCenter)
+    auto thCenter = [&]
     {
       if (parentStyle.TextAlign() == computed::TextAlign::Start)
       {
         return computed::TextAlign::Center;
       }
       return parentStyle.TextAlign();
-    }
+    };
 
-    if (keyword == ValueId::MatchParent)
+    auto matchParent = [&]
     {
       const auto *element = state.GetElement();
 
@@ -74,8 +71,10 @@ namespace krys::web::css
       }
 
       return parentStyle.TextAlign();
-    }
+    };
 
-    return FromValueId<computed::TextAlign>(keyword);
+    return krys::SwitchOn(
+      value.Value, [&](keywords::InternalThCenter) { return thCenter(); }, [&](keywords::MatchParent)
+      { return matchParent(); }, [](auto keyword) { return FromKeyword<computed::TextAlign>(keyword); });
   }
 }

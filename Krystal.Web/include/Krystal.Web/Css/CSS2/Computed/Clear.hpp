@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -22,14 +22,16 @@ namespace krys::web::css::computed
   {
     return Clear::Both;
   }
-}
 
-namespace krys::web
-{
-#define KRYS_MAPPING_TYPE css::computed::Clear
-#define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
-  CASE(None) CASE(Left) CASE(Right) CASE(InlineStart) CASE(InlineEnd) CASE(Both)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
+  consteval auto EnumKeywords(Clear) noexcept
+  {
+    return KeywordTable<Clear>({
+      {Clear::None, ValueId::None},
+      {Clear::Left, ValueId::Left},
+      {Clear::Right, ValueId::Right},
+      {Clear::InlineStart, ValueId::InlineStart},
+      {Clear::InlineEnd, ValueId::InlineEnd},
+      {Clear::Both, ValueId::Both},
+    });
+  }
 }

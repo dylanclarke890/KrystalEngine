@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -51,6 +51,18 @@ namespace krys::web::css::computed
   {
     return Resize::Inline;
   }
+
+  consteval auto EnumKeywords(Resize) noexcept
+  {
+    return KeywordTable<Resize>({
+      {Resize::None, ValueId::None},
+      {Resize::Both, ValueId::Both},
+      {Resize::Horizontal, ValueId::Horizontal},
+      {Resize::Vertical, ValueId::Vertical},
+      {Resize::Block, ValueId::Block},
+      {Resize::Inline, ValueId::Inline},
+    });
+  }
 }
 
 namespace krys::web::css
@@ -62,15 +74,4 @@ namespace krys::web::css
     KRYS_NODISCARD computed::Resize operator()(const specified::ResizeKeyword &,
                                                const style::BuilderState &) noexcept;
   };
-}
-
-namespace krys::web
-{
-#define KRYS_MAPPING_TYPE css::computed::Resize
-#define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
-  CASE(Both)                                                                                                 \
-  CASE(Horizontal) CASE(Vertical) CASE(Block) CASE(Inline) CASE(None)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
 }

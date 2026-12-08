@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -44,13 +44,14 @@ namespace krys::web::css::computed
   {
     return TextWrapStyle::Stable;
   }
-}
 
-namespace krys::web
-{
-#define KRYS_MAPPING_TYPE css::computed::TextWrapStyle
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Auto) CASE(Balance) CASE(Pretty) CASE(Stable)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
+  consteval auto EnumKeywords(TextWrapStyle) noexcept
+  {
+    return KeywordTable<TextWrapStyle>({
+      {TextWrapStyle::Auto, ValueId::Auto},
+      {TextWrapStyle::Balance, ValueId::Balance},
+      {TextWrapStyle::Pretty, ValueId::Pretty},
+      {TextWrapStyle::Stable, ValueId::Stable},
+    });
+  }
 }

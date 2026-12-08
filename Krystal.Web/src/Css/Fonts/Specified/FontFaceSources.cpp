@@ -127,7 +127,7 @@ namespace krys::web::css
         {
           builder.Append(u8", ");
         }
-        builder.Append(CssTextFromFontTech(technologies[i]));
+        css::Serialise(builder, technologies[i]);
       }
       builder.Append(u8')');
     }

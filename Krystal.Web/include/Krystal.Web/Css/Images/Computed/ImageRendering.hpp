@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -45,37 +45,15 @@ namespace krys::web::css::computed
   {
     return ImageRendering::Pixelated;
   }
-}
 
-namespace krys::web
-{
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(css::computed::ImageRendering imageRendering) noexcept
+  consteval auto EnumKeywords(ImageRendering) noexcept
   {
-    switch (imageRendering)
-    {
-      case css::computed::ImageRendering::Auto:            return css::ValueId::Auto;
-      case css::computed::ImageRendering::CrispEdges:      return css::ValueId::CrispEdges;
-      case css::computed::ImageRendering::Pixelated:       return css::ValueId::Pixelated;
-      case css::computed::ImageRendering::OptimizeSpeed:   return css::ValueId::OptimizeSpeed;
-      case css::computed::ImageRendering::OptimizeQuality: return css::ValueId::OptimizeQuality;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr css::computed::ImageRendering FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::Auto:            return css::computed::ImageRendering::Auto;
-      case css::ValueId::CrispEdges:      return css::computed::ImageRendering::CrispEdges;
-      case css::ValueId::Pixelated:       return css::computed::ImageRendering::Pixelated;
-      case css::ValueId::OptimizeSpeed:   return css::computed::ImageRendering::OptimizeSpeed;
-      case css::ValueId::OptimizeQuality: return css::computed::ImageRendering::OptimizeQuality;
-      default:                            break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::computed::ImageRendering::Auto;
+    return KeywordTable<ImageRendering>({
+      {ImageRendering::Auto, ValueId::Auto},
+      {ImageRendering::OptimizeSpeed, ValueId::OptimizeSpeed},
+      {ImageRendering::OptimizeQuality, ValueId::OptimizeQuality},
+      {ImageRendering::CrispEdges, ValueId::CrispEdges},
+      {ImageRendering::Pixelated, ValueId::Pixelated},
+    });
   }
 }

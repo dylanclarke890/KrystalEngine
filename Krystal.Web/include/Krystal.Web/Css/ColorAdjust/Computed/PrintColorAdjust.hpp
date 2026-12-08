@@ -26,7 +26,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -43,13 +43,12 @@ namespace krys::web::css::computed
   {
     return PrintColorAdjust::Exact;
   }
-}
 
-namespace krys::web
-{
-#define KRYS_MAPPING_TYPE css::computed::PrintColorAdjust
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Exact) CASE(Economy)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
+  consteval auto EnumKeywords(PrintColorAdjust) noexcept
+  {
+    return KeywordTable<PrintColorAdjust>({
+      {PrintColorAdjust::Economy, ValueId::Economy},
+      {PrintColorAdjust::Exact, ValueId::Exact},
+    });
+  }
 }

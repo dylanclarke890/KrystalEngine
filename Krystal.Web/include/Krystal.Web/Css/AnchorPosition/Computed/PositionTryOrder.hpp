@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
@@ -39,6 +40,17 @@ namespace krys::web::css::computed
     MostBlockSize,
     MostInlineSize,
   };
+
+  consteval auto EnumKeywords(PositionTryOrder) noexcept
+  {
+    return KeywordTable<PositionTryOrder>({
+      {PositionTryOrder::Normal, ValueId::Normal},
+      {PositionTryOrder::MostWidth, ValueId::MostWidth},
+      {PositionTryOrder::MostHeight, ValueId::MostHeight},
+      {PositionTryOrder::MostBlockSize, ValueId::MostBlockSize},
+      {PositionTryOrder::MostInlineSize, ValueId::MostInlineSize},
+    });
+  }
 }
 
 namespace krys::web::style

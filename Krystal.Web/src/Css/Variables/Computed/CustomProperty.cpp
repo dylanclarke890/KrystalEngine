@@ -32,7 +32,6 @@
 #include "Krystal.Web/Css/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"

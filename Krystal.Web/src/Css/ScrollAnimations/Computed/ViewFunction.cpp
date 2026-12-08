@@ -25,14 +25,10 @@
 #include "Krystal.Web/Css/ScrollAnimations/Computed/ViewFunction.hpp"
 
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueIdMappings.hpp"
-
-#include "Krystal.Web/Css/Values/Keywords/KeywordSerialisation.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp"
 
 namespace krys::web::style
 {
@@ -42,7 +38,7 @@ namespace krys::web::style
     const auto &axis = get<0>(value.Parameters);
     const auto &insets = get<1>(value.Parameters);
     return css::computed::ViewFunction {css::computed::ViewFunctionParameters {
-      .Axis = axis ? FromValueId<ScrollAxis>(css::SpecifiedKeyword(*axis)) : ScrollAxis::Block,
+      .Axis = axis ? css::ConvertToComputed<ScrollAxis>(*axis) : ScrollAxis::Block,
       .Insets = insets ? ToComputedInsetItem(*insets, state)
                        : css::computed::ViewTimelineInsetItem {css::keywords::Auto {}},
     }};

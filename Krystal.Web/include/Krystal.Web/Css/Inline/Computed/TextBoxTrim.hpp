@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -44,13 +44,14 @@ namespace krys::web::css::computed
   {
     return TextBoxTrim::TrimBoth;
   }
-}
 
-namespace krys::web
-{
-#define KRYS_MAPPING_TYPE css::computed::TextBoxTrim
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(None) CASE(TrimStart) CASE(TrimEnd) CASE(TrimBoth)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
+  consteval auto EnumKeywords(TextBoxTrim) noexcept
+  {
+    return KeywordTable<TextBoxTrim>({
+      {TextBoxTrim::None, ValueId::None},
+      {TextBoxTrim::TrimStart, ValueId::TrimStart},
+      {TextBoxTrim::TrimEnd, ValueId::TrimEnd},
+      {TextBoxTrim::TrimBoth, ValueId::TrimBoth},
+    });
+  }
 }

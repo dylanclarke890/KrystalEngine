@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -43,33 +43,13 @@ namespace krys::web::css::computed
   {
     return FlexWrap::Reverse;
   }
-}
 
-namespace krys::web
-{
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(css::computed::FlexWrap e) noexcept
+  consteval auto EnumKeywords(FlexWrap) noexcept
   {
-    switch (e)
-    {
-      case css::computed::FlexWrap::NoWrap:  return css::ValueId::Nowrap;
-      case css::computed::FlexWrap::Wrap:    return css::ValueId::Wrap;
-      case css::computed::FlexWrap::Reverse: return css::ValueId::WrapReverse;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr css::computed::FlexWrap FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::Nowrap:      return css::computed::FlexWrap::NoWrap;
-      case css::ValueId::Wrap:        return css::computed::FlexWrap::Wrap;
-      case css::ValueId::WrapReverse: return css::computed::FlexWrap::Reverse;
-      default:                        break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::computed::FlexWrap::NoWrap;
+    return KeywordTable<FlexWrap>({
+      {FlexWrap::NoWrap, ValueId::Nowrap},
+      {FlexWrap::Wrap, ValueId::Wrap},
+      {FlexWrap::Reverse, ValueId::WrapReverse},
+    });
   }
 }

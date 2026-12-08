@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -44,13 +44,14 @@ namespace krys::web::css::computed
   {
     return BlockStepAlign::End;
   }
-}
 
-namespace krys::web
-{
-#define KRYS_MAPPING_TYPE css::computed::BlockStepAlign
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Auto) CASE(Center) CASE(Start) CASE(End)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
+  consteval auto EnumKeywords(BlockStepAlign) noexcept
+  {
+    return KeywordTable<BlockStepAlign>({
+      {BlockStepAlign::Auto, ValueId::Auto},
+      {BlockStepAlign::Center, ValueId::Center},
+      {BlockStepAlign::Start, ValueId::Start},
+      {BlockStepAlign::End, ValueId::End},
+    });
+  }
 }

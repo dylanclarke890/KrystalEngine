@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -44,6 +45,16 @@ namespace krys::web::css::computed
     Left,
     Right,
   };
+
+  consteval auto EnumKeywords(TextUnderlinePositionValue) noexcept
+  {
+    return KeywordTable<TextUnderlinePositionValue>({
+      {TextUnderlinePositionValue::FromFont, ValueId::FromFont},
+      {TextUnderlinePositionValue::Under, ValueId::Under},
+      {TextUnderlinePositionValue::Left, ValueId::Left},
+      {TextUnderlinePositionValue::Right, ValueId::Right},
+    });
+  }
 
   struct TextUnderlinePosition
       : EnumSetOrKeyword<TextUnderlinePosition, TextUnderlinePositionValue, keywords::Auto>

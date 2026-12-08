@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -42,31 +42,12 @@ namespace krys::web::css::computed
   {
     return TransformStyle3D::Preserve3D;
   }
-}
 
-namespace krys::web
-{
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(css::computed::TransformStyle3D e) noexcept
+  consteval auto EnumKeywords(TransformStyle3D) noexcept
   {
-    switch (e)
-    {
-      case css::computed::TransformStyle3D::Flat:       return css::ValueId::Flat;
-      case css::computed::TransformStyle3D::Preserve3D: return css::ValueId::Preserve3d;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr css::computed::TransformStyle3D FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::Flat:       return css::computed::TransformStyle3D::Flat;
-      case css::ValueId::Preserve3d: return css::computed::TransformStyle3D::Preserve3D;
-      default:                       break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::computed::TransformStyle3D::Flat;
+    return KeywordTable<TransformStyle3D>({
+      {TransformStyle3D::Flat, ValueId::Flat},
+      {TransformStyle3D::Preserve3D, ValueId::Preserve3d},
+    });
   }
 }

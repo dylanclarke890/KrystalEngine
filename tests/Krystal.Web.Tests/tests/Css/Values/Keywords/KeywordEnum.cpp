@@ -1,8 +1,8 @@
-﻿#include "Krystal.Web/Css/Values/Keywords/ValueIdMappings.hpp"
-#include "catch2/catch_test_macros.hpp"
+﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParser.hpp"
 
 namespace krys::web::css::tests
@@ -14,7 +14,7 @@ namespace krys::web::css::tests
     {
       for (auto value : values)
       {
-        if (FromValueId<T>(web::ToValueId(value)) != value)
+        if (FromValueId<T>(ToValueId(value)) != value)
         {
           return false;
         }
@@ -23,12 +23,12 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("ValueIdMappings", "[CSS][ValueIdMappings]")
+  TEST_CASE("KeywordEnum", "[CSS][KeywordEnum]")
   {
-    SECTION("Generated mappings")
+    SECTION("Enumerators named as their keywords")
     {
-      CHECK(web::ToValueId(css::computed::ColumnFill::Balance) == ValueId::Balance);
-      CHECK(web::ToValueId(css::computed::OverflowWrap::Anywhere) == ValueId::Anywhere);
+      CHECK(ToValueId(css::computed::ColumnFill::Balance) == ValueId::Balance);
+      CHECK(ToValueId(css::computed::OverflowWrap::Anywhere) == ValueId::Anywhere);
       CHECK(FromValueId<css::computed::ColumnFill>(ValueId::Auto) == css::computed::ColumnFill::Auto);
       CHECK(RoundTrips({css::computed::ColumnSpan::All, css::computed::ColumnSpan::None}));
       CHECK(RoundTrips({css::computed::Visibility::Visible, css::computed::Visibility::Hidden,
@@ -46,7 +46,7 @@ namespace krys::web::css::tests
       CHECK(RoundTrips({BlendMode::Normal, BlendMode::Multiply, BlendMode::PlusLighter}));
     }
 
-    SECTION("Hand-written mappings")
+    SECTION("Other names, and aliases")
     {
       CHECK(RoundTrips({css::computed::BorderStyle::None, css::computed::BorderStyle::Hidden,
                         css::computed::BorderStyle::Inset, css::computed::BorderStyle::Groove,
@@ -86,7 +86,7 @@ namespace krys::web::css::tests
       CHECK(FromValueId<css::computed::BreakBetween>(ValueId::Left) == css::computed::BreakBetween::LeftPage);
 
       CHECK(FromValueId<css::FontTechnology>(ValueId::Palettes) == css::FontTechnology::Palettes);
-      CHECK(FromValueId<css::FontTechnology>(ValueId::Auto) == css::FontTechnology::Invalid);
+      CHECK_FALSE(FromValueId<css::FontTechnology>(ValueId::Auto));
     }
   }
 }

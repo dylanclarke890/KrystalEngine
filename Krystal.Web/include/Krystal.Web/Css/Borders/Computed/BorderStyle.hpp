@@ -25,15 +25,14 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
   /// @brief A `<line-style>`, as `border-style` and the other line-style properties take it.
   // <line-style> = none | hidden | dotted | dashed | solid | double | groove | ridge | inset | outset
   // https://drafts.csswg.org/css-borders-4/#typedef-line-style
-  // The enumerators are in order of their precedence for border-collapsing, and css-value-keywords.in lists
-  // the keywords in the same order: don't reorder them.
+  // The enumerators are in order of their precedence for border-collapsing: don't reorder them.
   enum class BorderStyle : uint8
   {
     None,
@@ -52,33 +51,20 @@ namespace krys::web::css::computed
   {
     return BorderStyle::Double;
   }
-}
 
-namespace krys::web
-{
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(css::computed::BorderStyle e) noexcept
+  consteval auto EnumKeywords(BorderStyle) noexcept
   {
-    switch (e)
-    {
-      case css::computed::BorderStyle::None:   return css::ValueId::None;
-      case css::computed::BorderStyle::Hidden: return css::ValueId::Hidden;
-      case css::computed::BorderStyle::Inset:  return css::ValueId::Inset;
-      case css::computed::BorderStyle::Groove: return css::ValueId::Groove;
-      case css::computed::BorderStyle::Ridge:  return css::ValueId::Ridge;
-      case css::computed::BorderStyle::Outset: return css::ValueId::Outset;
-      case css::computed::BorderStyle::Dotted: return css::ValueId::Dotted;
-      case css::computed::BorderStyle::Dashed: return css::ValueId::Dashed;
-      case css::computed::BorderStyle::Solid:  return css::ValueId::Solid;
-      case css::computed::BorderStyle::Double: return css::ValueId::Double;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr css::computed::BorderStyle FromValueId(css::ValueId valueID) noexcept
-  {
-    return static_cast<css::computed::BorderStyle>(static_cast<uint16>(valueID)
-                                                   - static_cast<uint16>(css::ValueId::None));
+    return KeywordTable<BorderStyle>({
+      {BorderStyle::None, ValueId::None},
+      {BorderStyle::Hidden, ValueId::Hidden},
+      {BorderStyle::Inset, ValueId::Inset},
+      {BorderStyle::Groove, ValueId::Groove},
+      {BorderStyle::Outset, ValueId::Outset},
+      {BorderStyle::Ridge, ValueId::Ridge},
+      {BorderStyle::Dotted, ValueId::Dotted},
+      {BorderStyle::Dashed, ValueId::Dashed},
+      {BorderStyle::Solid, ValueId::Solid},
+      {BorderStyle::Double, ValueId::Double},
+    });
   }
 }

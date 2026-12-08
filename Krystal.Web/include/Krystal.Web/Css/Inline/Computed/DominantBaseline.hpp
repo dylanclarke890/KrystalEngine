@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -50,17 +50,19 @@ namespace krys::web::css::computed
   {
     return DominantBaseline::TextTop;
   }
-}
 
-namespace krys::web
-{
-#define KRYS_MAPPING_TYPE css::computed::DominantBaseline
-#define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
-  CASE(Auto)                                                                                                 \
-  CASE(Central)                                                                                              \
-  CASE(Middle)                                                                                               \
-  CASE(TextTop) CASE(TextBottom) CASE(Ideographic) CASE(Alphabetic) CASE(Hanging) CASE(Mathematical)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
+  consteval auto EnumKeywords(DominantBaseline) noexcept
+  {
+    return KeywordTable<DominantBaseline>({
+      {DominantBaseline::Auto, ValueId::Auto},
+      {DominantBaseline::Ideographic, ValueId::Ideographic},
+      {DominantBaseline::Alphabetic, ValueId::Alphabetic},
+      {DominantBaseline::Hanging, ValueId::Hanging},
+      {DominantBaseline::Mathematical, ValueId::Mathematical},
+      {DominantBaseline::Central, ValueId::Central},
+      {DominantBaseline::Middle, ValueId::Middle},
+      {DominantBaseline::TextBottom, ValueId::TextBottom},
+      {DominantBaseline::TextTop, ValueId::TextTop},
+    });
+  }
 }

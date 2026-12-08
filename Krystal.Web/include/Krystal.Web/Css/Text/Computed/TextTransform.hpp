@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -47,6 +48,18 @@ namespace krys::web::css::computed
     FullSizeKana,
     MathAuto,
   };
+
+  consteval auto EnumKeywords(TextTransformValue) noexcept
+  {
+    return KeywordTable<TextTransformValue>({
+      {TextTransformValue::Capitalize, ValueId::Capitalize},
+      {TextTransformValue::Uppercase, ValueId::Uppercase},
+      {TextTransformValue::Lowercase, ValueId::Lowercase},
+      {TextTransformValue::FullWidth, ValueId::FullWidth},
+      {TextTransformValue::FullSizeKana, ValueId::FullSizeKana},
+      {TextTransformValue::MathAuto, ValueId::MathAuto},
+    });
+  }
 
   constexpr auto maxTextTransformValue = TextTransformValue::MathAuto;
 

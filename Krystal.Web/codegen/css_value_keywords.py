@@ -197,15 +197,6 @@ class GenerationContext:
                 self._generate_hpp_property_constants(to=writer)
                 self._generate_hpp_forward_declarations(to=writer)
                 self._generate_hpp_constant_aliases(to=writer)
-            writer.newline()
-
-            with writer.namespace(namespace="std"):
-                writer.write_block("""\
-                    template<>
-                    struct iterator_traits<::krys::web::css::AllValueKeywordsRange::Iterator>
-                    {
-                      using value_type = ::krys::web::css::ValueId;
-                    };""")
 
     def _generate_hpp_property_constants(self, *, to: Writer):
         with to.enum_class_block(name="ValueId", underlying_type="uint16"):
@@ -217,11 +208,8 @@ class GenerationContext:
                 count += 1
                 max_length = max(len(value.name), max_length)
 
-        last = count - 1
-
         to.newline()
         to.write(f"constexpr uint16 TotalValueKeywords = {count};")
-        to.write(f"constexpr uint16 LastValueKeyword = {last};")
         to.write(f"constexpr size_t MaxValueKeywordLength = {max_length};")
         to.newline()
 
@@ -234,49 +222,6 @@ class GenerationContext:
             /// @brief When serializing a CSS keyword, it should be converted to ASCII lowercase.
             /// @see https://drafts.csswg.org/cssom/#serialize-a-css-component-value
             KRYS_NODISCARD CSSOMStringView ToLower(ValueId id) noexcept;
-
-            struct AllValueKeywordsRange
-            {
-                struct Iterator
-                {
-                    uint16 Index {0u};
-                    constexpr ValueId operator*() const noexcept
-                    {
-                      return static_cast<ValueId>(Index);
-                    }
-
-                    constexpr Iterator &operator++() noexcept
-                    {
-                      ++Index;
-                      return *this;
-                    }
-
-                    KRYS_NODISCARD constexpr bool operator==(std::nullptr_t) const noexcept
-                    {
-                      return Index >= TotalValueKeywords;
-                    }
-                };
-
-                KRYS_NODISCARD constexpr static Iterator begin() noexcept
-                {
-                  return {};
-                }
-                
-                KRYS_NODISCARD constexpr static std::nullptr_t end() noexcept
-                {
-                  return nullptr;
-                }
-
-                KRYS_NODISCARD constexpr static uint16 size() noexcept
-                {
-                  return TotalValueKeywords;
-                }
-            };
-
-            KRYS_NODISCARD constexpr AllValueKeywordsRange AllValueKeywords() noexcept
-            {
-              return {};
-            }
             """)
 
     def _generate_hpp_constant_aliases(self, *, to: Writer):

@@ -24,7 +24,6 @@
 
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionVisibility.hpp"
 #include "Krystal.Core/Utils/Apply.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueIdMappings.hpp"
 
 namespace krys::web::css
 {
@@ -36,11 +35,11 @@ namespace krys::web::css
       [](const specified::PositionVisibilityKeywords &keywords) -> computed::PositionVisibility
       {
         computed::PositionVisibility::Set result;
-        auto add = [&]<ValueId C>(const Maybe<KeywordValueConstant<C>> &keyword)
+        auto add = [&](const auto &keyword)
         {
           if (keyword)
           {
-            result.Value.Add(FromValueId<computed::PositionVisibilityValue>(C));
+            result.Value.Add(ConvertToComputed<computed::PositionVisibilityValue>(*keyword));
           }
         };
         krys::apply([&](const auto &...keyword) { (add(keyword), ...); }, keywords);

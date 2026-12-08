@@ -12,7 +12,6 @@ revert-layer
 // CSS_PROP_BORDER_TOP_STYLE
 // CSS_PROP_BORDER_BOTTOM_STYLE
 // CSS_PROP_BORDER_LEFT_STYLE
-// NOTE: The order here must match the order of the BorderStyle enum in RenderStyleConstants.h.
 none
 hidden
 inset
@@ -284,7 +283,6 @@ bottom
 // HTML alignment MIDDLE has no corresponding CSS alignment
 //
 // CSS_PROP_TEXT_ALIGN:
-// The order here must match the order of the Style::TextAlign enum in StyleTextAlign.h.
 //
 left
 right
@@ -419,7 +417,6 @@ ethiopic-numeric
 //none
 //
 // CSS_PROP_DISPLAY:
-// The order here must match the order of css::computed::Display in Css/Display/Computed/Display.hpp.
 //
 inline
 block
@@ -451,7 +448,6 @@ ruby-text
 // none
 //
 // CSS_PROP_CURSOR:
-// The order here must match the order of the CursorType enum in RenderStyleConstants.h.
 //
 auto
 default
@@ -796,8 +792,6 @@ strict
 anywhere
 
 // -webkit-appearance
-// The order here must match the order in css::computed::Appearance in Css/UI/Computed/Appearance.hpp.
-// All appearance values that should be accepted by the parser should be listed between 'base' and 'textarea':
 base
 base-select
 checkbox

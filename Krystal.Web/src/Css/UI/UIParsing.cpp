@@ -26,6 +26,7 @@
 #include "Krystal.Web/Css/UI/UIParsing.hpp"
 #include "Krystal.Web/Css/Images/ImagesParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/UI/Computed/CursorType.hpp"
 #include "Krystal.Web/Css/UI/Specified/Cursor.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
@@ -69,8 +70,7 @@ namespace krys::web::css::parse_property
     }
 
     ValueId id = tokens.Peek().ValueId();
-    if (tokens.Peek().Type() != TokenType::Ident
-        || !((id >= ValueId::Auto && id <= ValueId::ZoomOut) || id == ValueId::Copy || id == ValueId::None))
+    if (tokens.Peek().Type() != TokenType::Ident || !FromValueId<computed::CursorType>(id))
     {
       return null;
     }

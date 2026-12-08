@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -44,13 +44,13 @@ namespace krys::web::css::computed
   {
     return TextDecorationSkipInk::All;
   }
-}
 
-namespace krys::web
-{
-#define KRYS_MAPPING_TYPE css::computed::TextDecorationSkipInk
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(None) CASE(Auto) CASE(All)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
+  consteval auto EnumKeywords(TextDecorationSkipInk) noexcept
+  {
+    return KeywordTable<TextDecorationSkipInk>({
+      {TextDecorationSkipInk::None, ValueId::None},
+      {TextDecorationSkipInk::Auto, ValueId::Auto},
+      {TextDecorationSkipInk::All, ValueId::All},
+    });
+  }
 }

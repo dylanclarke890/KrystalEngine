@@ -17,9 +17,7 @@
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordConversion.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueIdMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TabSize.hpp"
 
 namespace krys::web::style::tests

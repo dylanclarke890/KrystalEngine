@@ -140,7 +140,7 @@ namespace krys::web::css
       return {};
     }
 
-    auto keyword = ParseGlobalKeyword(valueId);
+    auto keyword = FromValueId<GlobalKeyword>(valueId);
     if (!keyword)
     {
       return {};

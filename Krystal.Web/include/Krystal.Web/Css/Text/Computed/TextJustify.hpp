@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -44,36 +44,16 @@ namespace krys::web::css::computed
   {
     return TextJustify::InterCharacter;
   }
-}
 
-namespace krys::web
-{
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(css::computed::TextJustify e) noexcept
+  consteval auto EnumKeywords(TextJustify) noexcept
   {
-    switch (e)
-    {
-      case css::computed::TextJustify::Auto:           return css::ValueId::Auto;
-      case css::computed::TextJustify::None:           return css::ValueId::None;
-      case css::computed::TextJustify::InterWord:      return css::ValueId::InterWord;
-      case css::computed::TextJustify::InterCharacter: return css::ValueId::InterCharacter;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr css::computed::TextJustify FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::Auto:           return css::computed::TextJustify::Auto;
-      case css::ValueId::None:           return css::computed::TextJustify::None;
-      case css::ValueId::InterWord:      return css::computed::TextJustify::InterWord;
-      case css::ValueId::InterCharacter:
-      case css::ValueId::Distribute:     return css::computed::TextJustify::InterCharacter;
-      default:                           break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::computed::TextJustify::Auto;
+    return KeywordTable<TextJustify>({
+      {TextJustify::Auto, ValueId::Auto},
+      {TextJustify::None, ValueId::None},
+      {TextJustify::InterWord, ValueId::InterWord},
+      {TextJustify::InterCharacter, ValueId::InterCharacter},
+      // Also accepted, but not how it's written out.
+      {TextJustify::InterCharacter, ValueId::Distribute},
+    });
   }
 }

@@ -5,8 +5,6 @@
 #include "Krystal.Web/Css/Display/Computed/Visibility.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordConversion.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordSerialisation.hpp"
 
 namespace krys::web::style::tests
 {
@@ -20,7 +18,7 @@ namespace krys::web::style::tests
     {
       CHECK(Convert<computed::Display, PropertyId::Display>(u8"inline-flex")
             == computed::Display::InlineFlex);
-      CHECK(FromValueId<computed::Display>(ToValueId(computed::Display::FlowRoot))
+      CHECK(css::FromValueId<computed::Display>(css::ToValueId(computed::Display::FlowRoot))
             == computed::Display::FlowRoot);
       CHECK(Serialised(computed::Display::TableRowGroup) == "table-row-group");
     }

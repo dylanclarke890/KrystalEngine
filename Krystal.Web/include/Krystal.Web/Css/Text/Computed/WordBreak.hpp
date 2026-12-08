@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -45,13 +45,15 @@ namespace krys::web::css::computed
   {
     return WordBreak::AutoPhrase;
   }
-}
 
-namespace krys::web
-{
-#define KRYS_MAPPING_TYPE css::computed::WordBreak
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Normal) CASE(BreakAll) CASE(KeepAll) CASE(BreakWord) CASE(AutoPhrase)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
+  consteval auto EnumKeywords(WordBreak) noexcept
+  {
+    return KeywordTable<WordBreak>({
+      {WordBreak::Normal, ValueId::Normal},
+      {WordBreak::BreakAll, ValueId::BreakAll},
+      {WordBreak::KeepAll, ValueId::KeepAll},
+      {WordBreak::BreakWord, ValueId::BreakWord},
+      {WordBreak::AutoPhrase, ValueId::AutoPhrase},
+    });
+  }
 }

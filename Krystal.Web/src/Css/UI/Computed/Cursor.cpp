@@ -30,7 +30,6 @@
 #include "Krystal.Web/Css/UI/Specified/Cursor.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueIdMappings.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleInvalidImage.hpp"
@@ -55,7 +54,7 @@ namespace krys::web::css
   computed::Cursor ToComputed<computed::Cursor>::operator()(const specified::Cursor &cursor,
                                                             style::BuilderState &state) noexcept
   {
-    auto predefined = web::FromValueId<computed::CursorType>(cursor.Predefined.Value);
+    auto predefined = *FromValueId<computed::CursorType>(cursor.Predefined.Value);
     if (cursor.Images.Value.empty())
     {
       return computed::Cursor {predefined};

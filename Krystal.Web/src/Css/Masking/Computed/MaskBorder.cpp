@@ -31,7 +31,6 @@
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordSerialisation.hpp"
 
 namespace krys::web::css::computed
 {

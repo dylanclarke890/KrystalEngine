@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -46,37 +46,15 @@ namespace krys::web::css::computed
   {
     return PositionType::Fixed;
   }
-}
 
-namespace krys::web
-{
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(css::computed::PositionType e) noexcept
+  consteval auto EnumKeywords(PositionType) noexcept
   {
-    switch (e)
-    {
-      case css::computed::PositionType::Static:   return css::ValueId::Static;
-      case css::computed::PositionType::Relative: return css::ValueId::Relative;
-      case css::computed::PositionType::Absolute: return css::ValueId::Absolute;
-      case css::computed::PositionType::Fixed:    return css::ValueId::Fixed;
-      case css::computed::PositionType::Sticky:   return css::ValueId::Sticky;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr css::computed::PositionType FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::Static:   return css::computed::PositionType::Static;
-      case css::ValueId::Relative: return css::computed::PositionType::Relative;
-      case css::ValueId::Absolute: return css::computed::PositionType::Absolute;
-      case css::ValueId::Fixed:    return css::computed::PositionType::Fixed;
-      case css::ValueId::Sticky:   return css::computed::PositionType::Sticky;
-      default:                     break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::computed::PositionType::Static;
+    return KeywordTable<PositionType>({
+      {PositionType::Static, ValueId::Static},
+      {PositionType::Relative, ValueId::Relative},
+      {PositionType::Absolute, ValueId::Absolute},
+      {PositionType::Sticky, ValueId::Sticky},
+      {PositionType::Fixed, ValueId::Fixed},
+    });
   }
 }

@@ -27,7 +27,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -44,13 +44,12 @@ namespace krys::web::css::computed
   {
     return OverflowContinue::Discard;
   }
-}
 
-namespace krys::web
-{
-#define KRYS_MAPPING_TYPE css::computed::OverflowContinue
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Auto) CASE(Discard)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
+  consteval auto EnumKeywords(OverflowContinue) noexcept
+  {
+    return KeywordTable<OverflowContinue>({
+      {OverflowContinue::Auto, ValueId::Auto},
+      {OverflowContinue::Discard, ValueId::Discard},
+    });
+  }
 }

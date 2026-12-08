@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -44,6 +45,16 @@ namespace krys::web::css::computed
     AllowEnd,
     Last,
   };
+
+  consteval auto EnumKeywords(HangingPunctuationValue) noexcept
+  {
+    return KeywordTable<HangingPunctuationValue>({
+      {HangingPunctuationValue::First, ValueId::First},
+      {HangingPunctuationValue::ForceEnd, ValueId::ForceEnd},
+      {HangingPunctuationValue::AllowEnd, ValueId::AllowEnd},
+      {HangingPunctuationValue::Last, ValueId::Last},
+    });
+  }
 
   struct HangingPunctuation : EnumSetOrKeyword<HangingPunctuation, HangingPunctuationValue, keywords::None>
   {

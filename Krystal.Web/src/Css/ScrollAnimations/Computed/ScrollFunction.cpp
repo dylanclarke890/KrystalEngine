@@ -26,9 +26,6 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueIdMappings.hpp"
 
 namespace krys::web::style
 {
@@ -37,8 +34,8 @@ namespace krys::web::style
     const auto &scroller = get<0>(value.Parameters);
     const auto &axis = get<1>(value.Parameters);
     return css::computed::ScrollFunction {css::computed::ScrollFunctionParameters {
-      scroller ? FromValueId<Scroller>(css::SpecifiedKeyword(*scroller)) : Scroller::Nearest,
-      axis ? FromValueId<ScrollAxis>(css::SpecifiedKeyword(*axis)) : ScrollAxis::Block}};
+      scroller ? css::ConvertToComputed<Scroller>(*scroller) : Scroller::Nearest,
+      axis ? css::ConvertToComputed<ScrollAxis>(*axis) : ScrollAxis::Block}};
   }
 }
 

@@ -1698,7 +1698,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "CompositeOperation",
-        "coordinated-value-list-property-item-type": "web::CompositeOperation",
+        "coordinated-value-list-property-item-type": "krys::CompositeOperation",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": [
           "_nonInheritedData",

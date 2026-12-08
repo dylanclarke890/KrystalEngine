@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::img
@@ -42,6 +42,14 @@ namespace krys::web::css::computed
     FromImage,
     None,
   };
+
+  consteval auto EnumKeywords(ImageOrientation) noexcept
+  {
+    return KeywordTable<ImageOrientation>({
+      {ImageOrientation::FromImage, ValueId::FromImage},
+      {ImageOrientation::None, ValueId::None},
+    });
+  }
 }
 
 namespace krys::web::style
@@ -51,13 +59,4 @@ namespace krys::web::style
   {
     KRYS_NODISCARD img::ImageOrientation operator()(css::computed::ImageOrientation) noexcept;
   };
-}
-
-namespace krys::web
-{
-#define KRYS_MAPPING_TYPE css::computed::ImageOrientation
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(FromImage) CASE(None)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
 }

@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -46,6 +47,19 @@ namespace krys::web::css::computed
     Center,
     Justify,
   };
+
+  consteval auto EnumKeywords(TextAlignLast) noexcept
+  {
+    return KeywordTable<TextAlignLast>({
+      {TextAlignLast::Auto, ValueId::Auto},
+      {TextAlignLast::Start, ValueId::Start},
+      {TextAlignLast::End, ValueId::End},
+      {TextAlignLast::Left, ValueId::Left},
+      {TextAlignLast::Right, ValueId::Right},
+      {TextAlignLast::Center, ValueId::Center},
+      {TextAlignLast::Justify, ValueId::Justify},
+    });
+  }
 }
 
 namespace krys::web::css

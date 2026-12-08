@@ -299,7 +299,7 @@ namespace krys::web::css
       {
         auto rangeCopy = range;
         auto id = range.ConsumeIncludingWhitespace().ValueId();
-        if (auto keyword = ParseGlobalKeyword(id); range.IsAtEnd() && keyword)
+        if (auto keyword = FromValueId<GlobalKeyword>(id); range.IsAtEnd() && keyword)
         {
           return VariableType {.Keyword = *keyword};
         }

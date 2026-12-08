@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -17,13 +17,12 @@ namespace krys::web::css::computed
   {
     return EmptyCells::Hide;
   }
-}
 
-namespace krys::web
-{
-#define KRYS_MAPPING_TYPE css::computed::EmptyCells
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Show) CASE(Hide)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
+  consteval auto EnumKeywords(EmptyCells) noexcept
+  {
+    return KeywordTable<EmptyCells>({
+      {EmptyCells::Show, ValueId::Show},
+      {EmptyCells::Hide, ValueId::Hide},
+    });
+  }
 }

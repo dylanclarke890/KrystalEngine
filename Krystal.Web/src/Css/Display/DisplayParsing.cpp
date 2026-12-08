@@ -26,17 +26,26 @@
 #include "Krystal.Web/Css/Display/DisplayParsing.hpp"
 #include "Krystal.Web/Css/Display/Specified/Display.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 
 namespace krys::web::css::parse_property
 {
+  /// @brief The alternative of @p T, a variant of keywords, that @p keyword is.
+  template <typename T>
+  KRYS_NODISCARD static Maybe<T> KeywordAlternative(ValueId keyword) noexcept
+  {
+    return [&]<ValueId... Cs>(std::type_identity<Variant<KeywordValueConstant<Cs>...>>)
+    {
+      Maybe<T> result;
+      (void)((keyword == Cs && (result.emplace(KeywordValueConstant<Cs> {}), true)) || ...);
+      return result;
+    }(std::type_identity<T> {});
+  }
+
   Maybe<css::specified::Display> CreateDisplayValue(ValueId keyword) noexcept
   {
-    using css::specified::Display;
-    auto display = KeywordVariantFromId<Display>(keyword);
-    return display ? Maybe<Display> {*display} : null;
+    return KeywordAlternative<css::specified::Display>(keyword);
   }
 
   // Keep in sync with the single keyword value fast path of CSSParserFastPaths's parseDisplay.

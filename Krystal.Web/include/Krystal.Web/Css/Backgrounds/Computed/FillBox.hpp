@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -48,6 +48,18 @@ namespace krys::web::css::computed
     return FillBox::NoClip;
   }
 
+  consteval auto EnumKeywords(FillBox) noexcept
+  {
+    return KeywordTable<FillBox>({
+      {FillBox::BorderBox, ValueId::BorderBox},
+      {FillBox::PaddingBox, ValueId::PaddingBox},
+      {FillBox::ContentBox, ValueId::ContentBox},
+      {FillBox::BorderArea, ValueId::BorderArea},
+      {FillBox::Text, ValueId::Text},
+      {FillBox::NoClip, ValueId::NoClip},
+    });
+  }
+
   KRYS_NODISCARD constexpr FillBox ClipMax(FillBox clipA, FillBox clipB) noexcept
   {
     if (clipA == FillBox::BorderBox || clipB == FillBox::BorderBox)
@@ -63,40 +75,5 @@ namespace krys::web::css::computed
       return FillBox::ContentBox;
     }
     return FillBox::NoClip;
-  }
-}
-
-namespace krys::web
-{
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(css::computed::FillBox e) noexcept
-  {
-    switch (e)
-    {
-      case css::computed::FillBox::BorderBox:  return css::ValueId::BorderBox;
-      case css::computed::FillBox::PaddingBox: return css::ValueId::PaddingBox;
-      case css::computed::FillBox::ContentBox: return css::ValueId::ContentBox;
-      case css::computed::FillBox::BorderArea: return css::ValueId::BorderArea;
-      case css::computed::FillBox::Text:       return css::ValueId::Text;
-      case css::computed::FillBox::NoClip:     return css::ValueId::NoClip;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr css::computed::FillBox FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::BorderBox:  return css::computed::FillBox::BorderBox;
-      case css::ValueId::PaddingBox: return css::computed::FillBox::PaddingBox;
-      case css::ValueId::ContentBox: return css::computed::FillBox::ContentBox;
-      case css::ValueId::BorderArea: return css::computed::FillBox::BorderArea;
-      case css::ValueId::Text:       return css::computed::FillBox::Text;
-      case css::ValueId::NoClip:     return css::computed::FillBox::NoClip;
-      default:                       break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::computed::FillBox::BorderBox;
   }
 }

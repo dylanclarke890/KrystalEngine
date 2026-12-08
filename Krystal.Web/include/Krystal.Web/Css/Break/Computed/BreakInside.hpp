@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -45,13 +45,14 @@ namespace krys::web::css::computed
   {
     return BreakInside::AvoidPage;
   }
-}
 
-namespace krys::web
-{
-#define KRYS_MAPPING_TYPE css::computed::BreakInside
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Auto) CASE(Avoid) CASE(AvoidColumn) CASE(AvoidPage)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
+  consteval auto EnumKeywords(BreakInside) noexcept
+  {
+    return KeywordTable<BreakInside>({
+      {BreakInside::Auto, ValueId::Auto},
+      {BreakInside::Avoid, ValueId::Avoid},
+      {BreakInside::AvoidColumn, ValueId::AvoidColumn},
+      {BreakInside::AvoidPage, ValueId::AvoidPage},
+    });
+  }
 }

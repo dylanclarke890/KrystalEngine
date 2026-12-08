@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Css/Values/Generic/SpaceSeparatedEnumSet.hpp"
 #include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -45,6 +46,16 @@ namespace krys::web::css::computed
     Left,
     Right,
   };
+
+  consteval auto EnumKeywords(TextEmphasisPositionValue) noexcept
+  {
+    return KeywordTable<TextEmphasisPositionValue>({
+      {TextEmphasisPositionValue::Over, ValueId::Over},
+      {TextEmphasisPositionValue::Under, ValueId::Under},
+      {TextEmphasisPositionValue::Left, ValueId::Left},
+      {TextEmphasisPositionValue::Right, ValueId::Right},
+    });
+  }
 
   using TextEmphasisPositionValueEnumSet = css::SpaceSeparatedEnumSet<TextEmphasisPositionValue>;
 

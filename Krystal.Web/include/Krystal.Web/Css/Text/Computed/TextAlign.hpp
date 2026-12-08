@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -39,7 +40,6 @@ namespace krys::web::css::computed
   // FIXME: Support `justify-all`
   // https://drafts.csswg.org/css-text/#propdef-text-align
 
-  // The order of this enum must match the order of the text align values in css::ValueId::Keywords.in.
   enum class TextAlign : uint8
   {
     Left,
@@ -52,6 +52,21 @@ namespace krys::web::css::computed
     Start,
     End,
   };
+
+  consteval auto EnumKeywords(TextAlign) noexcept
+  {
+    return KeywordTable<TextAlign>({
+      {TextAlign::Left, ValueId::Left},
+      {TextAlign::Right, ValueId::Right},
+      {TextAlign::Center, ValueId::Center},
+      {TextAlign::Justify, ValueId::Justify},
+      {TextAlign::WebKitLeft, ValueId::InternalLeft},
+      {TextAlign::WebKitRight, ValueId::InternalRight},
+      {TextAlign::WebKitCenter, ValueId::InternalCenter},
+      {TextAlign::Start, ValueId::Start},
+      {TextAlign::End, ValueId::End},
+    });
+  }
 }
 
 namespace krys::web::css

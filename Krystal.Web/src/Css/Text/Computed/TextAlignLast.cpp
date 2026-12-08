@@ -28,8 +28,6 @@
 
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Properties/KeywordValues.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordConversion.hpp"
-#include "Krystal.Web/Css/Values/Keywords/SpecifiedKeyword.hpp"
 
 namespace krys::web::css
 {
@@ -37,8 +35,7 @@ namespace krys::web::css
     ToComputed<computed::TextAlignLast>::operator()(const specified::TextAlignLastKeyword &value,
                                                     const style::BuilderState &state) noexcept
   {
-    auto keyword = SpecifiedKeyword(value);
-    if (keyword == ValueId::MatchParent)
+    auto matchParent = [&]
     {
       auto &parentStyle = state.ParentStyle();
 
@@ -53,8 +50,10 @@ namespace krys::web::css
                                                         : computed::TextAlignLast::Left;
       }
       return parentStyle.TextAlignLast();
-    }
+    };
 
-    return FromValueId<computed::TextAlignLast>(keyword);
+    return krys::SwitchOn(
+      value.Value, [&](keywords::MatchParent) { return matchParent(); },
+      [](auto keyword) { return FromKeyword<computed::TextAlignLast>(keyword); });
   }
 }

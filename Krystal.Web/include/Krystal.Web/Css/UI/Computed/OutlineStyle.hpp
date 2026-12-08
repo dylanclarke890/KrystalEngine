@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -51,16 +51,20 @@ namespace krys::web::css::computed
   {
     return OutlineStyle::Double;
   }
-}
 
-namespace krys::web
-{
-#define KRYS_MAPPING_TYPE css::computed::OutlineStyle
-#define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
-  CASE(Auto)                                                                                                 \
-  CASE(None)                                                                                                 \
-  CASE(Inset) CASE(Groove) CASE(Ridge) CASE(Outset) CASE(Dotted) CASE(Dashed) CASE(Solid) CASE(Double)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
+  consteval auto EnumKeywords(OutlineStyle) noexcept
+  {
+    return KeywordTable<OutlineStyle>({
+      {OutlineStyle::Auto, ValueId::Auto},
+      {OutlineStyle::None, ValueId::None},
+      {OutlineStyle::Inset, ValueId::Inset},
+      {OutlineStyle::Groove, ValueId::Groove},
+      {OutlineStyle::Outset, ValueId::Outset},
+      {OutlineStyle::Ridge, ValueId::Ridge},
+      {OutlineStyle::Dotted, ValueId::Dotted},
+      {OutlineStyle::Dashed, ValueId::Dashed},
+      {OutlineStyle::Solid, ValueId::Solid},
+      {OutlineStyle::Double, ValueId::Double},
+    });
+  }
 }

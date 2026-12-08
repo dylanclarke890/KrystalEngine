@@ -1216,12 +1216,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Interpolation/InterpolationWrapperBase.hpp
   include/Krystal.Web/Css/Values/Interpolation/InterpolationWrappers.hpp
   include/Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp
-  include/Krystal.Web/Css/Values/Keywords/KeywordConversion.hpp
-  include/Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp
-  include/Krystal.Web/Css/Values/Keywords/KeywordSerialisation.hpp
-  include/Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp
-  include/Krystal.Web/Css/Values/Keywords/SpecifiedKeyword.hpp
-  include/Krystal.Web/Css/Values/Keywords/ValueIdMappings.hpp
+  include/Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp
+  include/Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp
   include/Krystal.Web/Css/Values/Parsing/AnyOrder.hpp
   include/Krystal.Web/Css/Values/Parsing/Attr.hpp
   include/Krystal.Web/Css/Values/Parsing/Ident.hpp
@@ -1266,6 +1262,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Specified/Calc/TreeTraversal.hpp
   include/Krystal.Web/Css/Values/Specified/Calc/Value.hpp
   include/Krystal.Web/Css/Values/Specified/Concepts.hpp
+  include/Krystal.Web/Css/Values/Specified/ListItem.hpp
   include/Krystal.Web/Css/Values/Specified/Number.hpp
   include/Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp
   include/Krystal.Web/Css/Values/Specified/NumericLiteral.hpp
@@ -1667,7 +1664,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Masking/Computed/MaskBorderSource.cpp
   src/Css/Masking/Computed/MaskBorderWidth.cpp
   src/Css/Masking/Computed/MaskLayer.cpp
-  src/Css/Masking/Computed/MaskMode.cpp
   src/Css/Masking/Computed/PathOperationWrappers.cpp
   src/Css/Masking/MaskingParsing.cpp
   src/Css/Masking/Specified/Clip.cpp
@@ -1728,7 +1724,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/ScrollAnimations/Specified/SingleScrollTimelineName.cpp
   src/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.cpp
   src/Css/Scrollbars/Computed/ScrollbarColor.cpp
-  src/Css/Scrollbars/Computed/ScrollbarWidth.cpp
   src/Css/Scrollbars/ScrollbarsParsing.cpp
   src/Css/Scrollbars/Specified/ScrollbarColor.cpp
   src/Css/ScrollSnap/Computed/ScrollMargin.cpp

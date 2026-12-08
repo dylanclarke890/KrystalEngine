@@ -27,6 +27,7 @@
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionVisibility.hpp"
 #include "Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Internals/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
@@ -40,6 +41,15 @@ namespace krys::web::css::computed
     AnchorsVisible,
     NoOverflow,
   };
+
+  consteval auto EnumKeywords(PositionVisibilityValue) noexcept
+  {
+    return KeywordTable<PositionVisibilityValue>({
+      {PositionVisibilityValue::AnchorsValid, ValueId::AnchorsValid},
+      {PositionVisibilityValue::AnchorsVisible, ValueId::AnchorsVisible},
+      {PositionVisibilityValue::NoOverflow, ValueId::NoOverflow},
+    });
+  }
 
   struct PositionVisibility : EnumSetOrKeyword<PositionVisibility, PositionVisibilityValue, keywords::Always>
   {

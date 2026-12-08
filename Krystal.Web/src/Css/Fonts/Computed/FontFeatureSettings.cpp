@@ -31,7 +31,6 @@
 #include "Krystal.Web/Css/Fonts/Specified/FontFeatureSettings.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordSerialisation.hpp"
 
 namespace krys::web::css
 {

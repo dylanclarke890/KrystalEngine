@@ -24,8 +24,8 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Masking/Specified/MaskLayerKeywords.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -38,14 +38,13 @@ namespace krys::web::css::computed
     Luminance,
     MatchSource,
   };
-}
 
-namespace krys::web::css
-{
-  // NOTE: Custom conversion is required to resolve `auto` value when aliased to `-webkit-mask-source-type`.
-  template <>
-  struct ToComputed<computed::MaskMode>
+  consteval auto EnumKeywords(MaskMode) noexcept
   {
-    KRYS_NODISCARD computed::MaskMode operator()(const specified::MaskMode &, style::BuilderState &) noexcept;
-  };
+    return KeywordTable<MaskMode>({
+      {MaskMode::Alpha, ValueId::Alpha},
+      {MaskMode::Luminance, ValueId::Luminance},
+      {MaskMode::MatchSource, ValueId::MatchSource},
+    });
+  }
 }

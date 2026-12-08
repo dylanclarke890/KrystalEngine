@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -44,37 +44,14 @@ namespace krys::web::css::computed
   {
     return ShapeRendering::GeometricPrecision;
   }
-}
 
-namespace krys::web
-{
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(css::computed::ShapeRendering e) noexcept
+  consteval auto EnumKeywords(ShapeRendering) noexcept
   {
-    switch (e)
-    {
-      case css::computed::ShapeRendering::Auto:          return css::ValueId::Auto;
-      case css::computed::ShapeRendering::OptimizeSpeed: return css::ValueId::OptimizeSpeed;
-      case css::computed::ShapeRendering::CrispEdges:
-        return css::ValueId::Crispedges; // "crispedges", not "crisp-edges"
-      case css::computed::ShapeRendering::GeometricPrecision: return css::ValueId::GeometricPrecision;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr css::computed::ShapeRendering FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::Auto:          return css::computed::ShapeRendering::Auto;
-      case css::ValueId::OptimizeSpeed: return css::computed::ShapeRendering::OptimizeSpeed;
-      case css::ValueId::Crispedges: // "crispedges", not "crisp-edges"
-        return css::computed::ShapeRendering::CrispEdges;
-      case css::ValueId::GeometricPrecision: return css::computed::ShapeRendering::GeometricPrecision;
-      default:                               break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::computed::ShapeRendering::Auto;
+    return KeywordTable<ShapeRendering>({
+      {ShapeRendering::Auto, ValueId::Auto},
+      {ShapeRendering::OptimizeSpeed, ValueId::OptimizeSpeed},
+      {ShapeRendering::CrispEdges, ValueId::Crispedges}, // "crispedges", not "crisp-edges"
+      {ShapeRendering::GeometricPrecision, ValueId::GeometricPrecision},
+    });
   }
 }

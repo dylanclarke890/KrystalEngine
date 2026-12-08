@@ -1219,11 +1219,17 @@ namespace krys::web::css
       return SerialiseLonghandsOmittingInitialValues();
     }
 
+    KRYS_NODISCARD bool IsAuto(const css::specified::GridTrackSize &size) noexcept
+    {
+      const auto *breadth = std::get_if<css::specified::GridTrackBreadth>(&size);
+      return breadth && krys::HoldsAlternative<css::keywords::Auto>(*breadth);
+    }
+
     /// @brief Whether @p value, a `grid-auto-columns` or `grid-auto-rows`, is `auto`.
     KRYS_NODISCARD bool IsGridAutoTracksAuto(const Property &value) noexcept
     {
       const auto *sizes = value.TryGet<css::specified::GridTrackSizes>();
-      return sizes && sizes->size() == 1uz && css::SpecifiedKeyword(*sizes->begin()) == ValueId::Auto;
+      return sizes && sizes->size() == 1uz && IsAuto(*sizes->begin());
     }
 
     /// @brief @p autoFlow's direction and density, or null for `normal`.
@@ -1425,7 +1431,7 @@ namespace krys::web::css
         result.Append(u8'"');
         result.Append(areas->StringForRow(row));
         result.Append(u8'"');
-        if (css::SpecifiedKeyword(item) != ValueId::Auto)
+        if (!IsAuto(std::get<css::specified::GridTrackSize>(item)))
         {
           result.Append(u8' ');
           css::Serialise(result, item);

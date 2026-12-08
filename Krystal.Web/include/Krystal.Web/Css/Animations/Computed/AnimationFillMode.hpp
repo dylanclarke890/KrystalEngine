@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -44,13 +44,14 @@ namespace krys::web::css::computed
   {
     return AnimationFillMode::Both;
   }
-}
 
-namespace krys::web
-{
-#define KRYS_MAPPING_TYPE css::computed::AnimationFillMode
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(None) CASE(Forwards) CASE(Backwards) CASE(Both)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
+  consteval auto EnumKeywords(AnimationFillMode) noexcept
+  {
+    return KeywordTable<AnimationFillMode>({
+      {AnimationFillMode::None, ValueId::None},
+      {AnimationFillMode::Forwards, ValueId::Forwards},
+      {AnimationFillMode::Backwards, ValueId::Backwards},
+      {AnimationFillMode::Both, ValueId::Both},
+    });
+  }
 }

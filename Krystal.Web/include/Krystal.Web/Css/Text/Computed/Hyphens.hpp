@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -43,13 +43,13 @@ namespace krys::web::css::computed
   {
     return Hyphens::Auto;
   }
-}
 
-namespace krys::web
-{
-#define KRYS_MAPPING_TYPE css::computed::Hyphens
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(None) CASE(Manual) CASE(Auto)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
+  consteval auto EnumKeywords(Hyphens) noexcept
+  {
+    return KeywordTable<Hyphens>({
+      {Hyphens::None, ValueId::None},
+      {Hyphens::Manual, ValueId::Manual},
+      {Hyphens::Auto, ValueId::Auto},
+    });
+  }
 }

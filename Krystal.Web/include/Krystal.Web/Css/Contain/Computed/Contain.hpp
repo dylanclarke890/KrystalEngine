@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -52,6 +52,17 @@ namespace krys::web::css::computed
   consteval ContainValue MaxEnumValue(ContainValue) noexcept
   {
     return ContainValue::Paint;
+  }
+
+  consteval auto EnumKeywords(ContainValue) noexcept
+  {
+    return KeywordTable<ContainValue>({
+      {ContainValue::Size, ValueId::Size},
+      {ContainValue::InlineSize, ValueId::InlineSize},
+      {ContainValue::Layout, ValueId::Layout},
+      {ContainValue::Style, ValueId::Style},
+      {ContainValue::Paint, ValueId::Paint},
+    });
   }
 
   struct Contain : EnumSetOrKeyword<Contain, ContainValue, keywords::None>
@@ -103,15 +114,6 @@ namespace krys::web::css::computed
       return visitor(_value);
     }
   };
-}
-
-namespace krys::web
-{
-#define KRYS_MAPPING_TYPE css::computed::ContainValue
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Size) CASE(InlineSize) CASE(Layout) CASE(Style) CASE(Paint)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
 }
 
 namespace krys::web::css

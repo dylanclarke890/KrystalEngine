@@ -30,6 +30,5 @@ namespace krys::web::tests
 
     CHECK_FALSE(WebFontData::SupportsTechnology(FeaturesGraphite));
     CHECK_FALSE(WebFontData::SupportsTechnology(Incremental));
-    CHECK_FALSE(WebFontData::SupportsTechnology(Invalid));
   }
 }

@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -43,13 +43,13 @@ namespace krys::web::css::computed
   {
     return BlockStepRound::Nearest;
   }
-}
 
-namespace krys::web
-{
-#define KRYS_MAPPING_TYPE css::computed::BlockStepRound
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Up) CASE(Down) CASE(Nearest)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
+  consteval auto EnumKeywords(BlockStepRound) noexcept
+  {
+    return KeywordTable<BlockStepRound>({
+      {BlockStepRound::Up, ValueId::Up},
+      {BlockStepRound::Down, ValueId::Down},
+      {BlockStepRound::Nearest, ValueId::Nearest},
+    });
+  }
 }

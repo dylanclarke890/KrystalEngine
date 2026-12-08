@@ -27,7 +27,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -47,38 +47,17 @@ namespace krys::web::css::computed
   {
     return Overflow::Auto;
   }
-}
 
-namespace krys::web
-{
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(css::computed::Overflow e) noexcept
+  consteval auto EnumKeywords(Overflow) noexcept
   {
-    switch (e)
-    {
-      case css::computed::Overflow::Visible: return css::ValueId::Visible;
-      case css::computed::Overflow::Hidden:  return css::ValueId::Hidden;
-      case css::computed::Overflow::Scroll:  return css::ValueId::Scroll;
-      case css::computed::Overflow::Auto:    return css::ValueId::Auto;
-      case css::computed::Overflow::Clip:    return css::ValueId::Clip;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr css::computed::Overflow FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::Visible: return css::computed::Overflow::Visible;
-      case css::ValueId::Hidden:  return css::computed::Overflow::Hidden;
-      case css::ValueId::Scroll:  return css::computed::Overflow::Scroll;
-      case css::ValueId::Overlay:
-      case css::ValueId::Auto:    return css::computed::Overflow::Auto;
-      case css::ValueId::Clip:    return css::computed::Overflow::Clip;
-      default:                    break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::computed::Overflow::Visible;
+    return KeywordTable<Overflow>({
+      {Overflow::Visible, ValueId::Visible},
+      {Overflow::Hidden, ValueId::Hidden},
+      {Overflow::Clip, ValueId::Clip},
+      {Overflow::Scroll, ValueId::Scroll},
+      {Overflow::Auto, ValueId::Auto},
+      // Also accepted, but not how it's written out.
+      {Overflow::Auto, ValueId::Overlay},
+    });
   }
 }

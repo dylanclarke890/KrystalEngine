@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -42,13 +42,12 @@ namespace krys::web::css::computed
   {
     return ColumnFill::Auto;
   }
-}
 
-namespace krys::web
-{
-#define KRYS_MAPPING_TYPE css::computed::ColumnFill
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Auto) CASE(Balance)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
+  consteval auto EnumKeywords(ColumnFill) noexcept
+  {
+    return KeywordTable<ColumnFill>({
+      {ColumnFill::Balance, ValueId::Balance},
+      {ColumnFill::Auto, ValueId::Auto},
+    });
+  }
 }

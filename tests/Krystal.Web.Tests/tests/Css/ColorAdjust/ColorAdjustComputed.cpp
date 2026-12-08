@@ -3,8 +3,6 @@
 #include "Krystal.Web/Css/ColorAdjust/Computed/ColorScheme.hpp"
 #include "Krystal.Web/Css/ColorAdjust/Computed/PrintColorAdjust.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordConversion.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordSerialisation.hpp"
 
 namespace krys::web::style::tests
 {
@@ -29,7 +27,8 @@ namespace krys::web::style::tests
     using css::computed::PrintColorAdjust;
 
     CHECK(Convert<PrintColorAdjust, PropertyId::PrintColorAdjust>(u8"exact") == PrintColorAdjust::Exact);
-    CHECK(FromValueId<PrintColorAdjust>(ToValueId(PrintColorAdjust::Economy)) == PrintColorAdjust::Economy);
+    CHECK(css::FromValueId<PrintColorAdjust>(css::ToValueId(PrintColorAdjust::Economy))
+          == PrintColorAdjust::Economy);
     CHECK(Serialised(PrintColorAdjust::Exact) == "exact");
   }
 }

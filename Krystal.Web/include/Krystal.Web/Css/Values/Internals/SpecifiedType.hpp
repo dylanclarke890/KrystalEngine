@@ -1,17 +1,67 @@
 ﻿#pragma once
 
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedStorage.hpp"
 #include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueNumber.hpp"
-#include "Krystal.Web/Css/Values/Keywords/SpecifiedKeyword.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Concepts.hpp"
+#include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
 #include <memory>
+#include <tuple>
 
 namespace krys::web::css
 {
   namespace detail
   {
+    template <ValueId C>
+    KRYS_NODISCARD constexpr ValueId TypedKeyword(const KeywordValueConstant<C> &) noexcept
+    {
+      return C;
+    }
+
+    /// @brief A function isn't a keyword, even when its only argument is.
+    template <ValueId C, typename T>
+    KRYS_NODISCARD constexpr ValueId TypedKeyword(const FunctionNotation<C, T> &) noexcept
+    {
+      return ValueId::Invalid;
+    }
+
+    /// @brief The keyword @p value is, if it's only a keyword (through variants and single-value wrappers);
+    /// otherwise `ValueId::Invalid`.
+    template <typename T>
+    KRYS_NODISCARD ValueId TypedKeyword(const T &value) noexcept
+    {
+      if constexpr (requires { value.Keyword(); })
+      {
+        auto keyword = value.Keyword();
+        return keyword ? keyword->Value : ValueId::Invalid;
+      }
+      else if constexpr (IsItemList<T>)
+      {
+        return value.size() == 1uz ? TypedKeyword(value[0]) : ValueId::Invalid;
+      }
+      else if constexpr (VariantLike<T>)
+      {
+        return krys::SwitchOn(value, [](const auto &alternative) { return TypedKeyword(alternative); });
+      }
+      else if constexpr (TupleLike<T>)
+      {
+        if constexpr (std::tuple_size_v<T> == 1uz)
+        {
+          return TypedKeyword(get<0>(value));
+        }
+        else
+        {
+          return ValueId::Invalid;
+        }
+      }
+      else
+      {
+        return ValueId::Invalid;
+      }
+    }
+
     KRYS_NODISCARD ValueNumber CalcNumber(const specified::calc::Value &calc) noexcept;
 
     /// @brief The number or calc() @p value is (through variants); otherwise null.
@@ -118,7 +168,7 @@ namespace krys::web::css
   template <typename T>
   ValueId SpecifiedType<T>::Keyword(const std::byte *payload) noexcept
   {
-    return SpecifiedKeyword(Of(payload));
+    return detail::TypedKeyword(Of(payload));
   }
 
   template <typename T>

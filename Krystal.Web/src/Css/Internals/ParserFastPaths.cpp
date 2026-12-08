@@ -1070,7 +1070,7 @@ namespace krys::web::css
         return null;
       }
 
-      if (auto keyword = ParseGlobalKeyword(valueId))
+      if (auto keyword = FromValueId<GlobalKeyword>(valueId))
       {
         return Property(property, *keyword);
       }
@@ -1360,7 +1360,7 @@ namespace krys::web::css
         }
         default:
         {
-          if (auto keyword = ParseGlobalKeyword(valueId))
+          if (auto keyword = FromValueId<GlobalKeyword>(valueId))
           {
             return Property(PropertyId::Display, *keyword);
           }

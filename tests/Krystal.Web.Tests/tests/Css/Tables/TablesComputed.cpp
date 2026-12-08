@@ -7,8 +7,6 @@
 #include "Krystal.Web/Css/Tables/Computed/TableLayout.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordConversion.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include <algorithm>
 
@@ -37,7 +35,8 @@ namespace krys::web::style::tests
 
     auto roundTrips = []<typename T>(std::initializer_list<T> values)
     {
-      return std::ranges::all_of(values, [](T value) { return FromValueId<T>(ToValueId(value)) == value; });
+      return std::ranges::all_of(values,
+                                 [](T value) { return css::FromValueId<T>(css::ToValueId(value)) == value; });
     };
 
     SECTION("border-collapse")

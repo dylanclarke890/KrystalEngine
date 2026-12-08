@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -45,13 +45,14 @@ namespace krys::web::css::computed
   {
     return WhiteSpaceCollapse::BreakSpaces;
   }
-}
 
-namespace krys::web
-{
-#define KRYS_MAPPING_TYPE css::computed::WhiteSpaceCollapse
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Collapse) CASE(Preserve) CASE(PreserveBreaks) CASE(BreakSpaces)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
+  consteval auto EnumKeywords(WhiteSpaceCollapse) noexcept
+  {
+    return KeywordTable<WhiteSpaceCollapse>({
+      {WhiteSpaceCollapse::Collapse, ValueId::Collapse},
+      {WhiteSpaceCollapse::Preserve, ValueId::Preserve},
+      {WhiteSpaceCollapse::PreserveBreaks, ValueId::PreserveBreaks},
+      {WhiteSpaceCollapse::BreakSpaces, ValueId::BreakSpaces},
+    });
+  }
 }

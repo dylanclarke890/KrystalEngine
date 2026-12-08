@@ -25,14 +25,9 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
-
-namespace krys::web::css::specified
-{
-  struct ScrollbarWidthKeyword;
-}
 
 namespace krys::web::css::computed
 {
@@ -50,16 +45,15 @@ namespace krys::web::css::computed
   {
     return ScrollbarWidth::None;
   }
-}
 
-namespace krys::web::css
-{
-  template <>
-  struct ToComputed<computed::ScrollbarWidth>
+  consteval auto EnumKeywords(ScrollbarWidth) noexcept
   {
-    KRYS_NODISCARD computed::ScrollbarWidth operator()(const specified::ScrollbarWidthKeyword &,
-                                                       style::BuilderState &) noexcept;
-  };
+    return KeywordTable<ScrollbarWidth>({
+      {ScrollbarWidth::Auto, ValueId::Auto},
+      {ScrollbarWidth::Thin, ValueId::Thin},
+      {ScrollbarWidth::None, ValueId::None},
+    });
+  }
 }
 
 namespace krys::web::style
@@ -78,13 +72,4 @@ namespace krys::web::style
       krys_unreachable();
     }
   };
-}
-
-namespace krys::web
-{
-#define KRYS_MAPPING_TYPE css::computed::ScrollbarWidth
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Auto) CASE(Thin) CASE(None)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
 }

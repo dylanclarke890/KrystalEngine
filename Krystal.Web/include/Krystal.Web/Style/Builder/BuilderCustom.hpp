@@ -41,9 +41,7 @@
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Css/Values/Internals/ComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordConversion.hpp"
-#include "Krystal.Web/Css/Values/Keywords/SpecifiedKeyword.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueIdMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
 #include "Krystal.Web/Css/Viewport/Specified/Zoom.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
@@ -204,7 +202,7 @@ namespace krys::web::style
   inline void BuilderCustom::ApplyValueDirection(BuilderState &builderState,
                                                  const css::specified::DirectionKeyword &value) noexcept
   {
-    builderState.Style().SetDirection(FromValueId<text::TextDirection>(css::SpecifiedKeyword(value)));
+    builderState.Style().SetDirection(css::ConvertToComputed<text::TextDirection>(value));
     builderState.Style().SetHasExplicitlySetDirection(true);
   }
 
@@ -321,7 +319,7 @@ namespace krys::web::style
   inline void BuilderCustom::ApplyValueWritingMode(BuilderState &builderState,
                                                    const css::specified::WritingModeKeyword &value) noexcept
   {
-    builderState.SetWritingMode(FromValueId<StyleWritingMode>(css::SpecifiedKeyword(value)));
+    builderState.SetWritingMode(css::ConvertToComputed<StyleWritingMode>(value));
     builderState.Style().SetHasExplicitlySetWritingMode(true);
   }
 
@@ -329,7 +327,7 @@ namespace krys::web::style
     BuilderCustom::ApplyValueTextOrientation(BuilderState &builderState,
                                              const css::specified::TextOrientationKeyword &value) noexcept
   {
-    builderState.SetTextOrientation(FromValueId<TextOrientation>(css::SpecifiedKeyword(value)));
+    builderState.SetTextOrientation(css::ConvertToComputed<TextOrientation>(value));
   }
 
   inline void BuilderCustom::ApplyInitialFontFamily(BuilderState &builderState) noexcept
@@ -657,46 +655,33 @@ namespace krys::web::style
     float parentSize = builderState.ParentStyle().GetFontDescription().SpecifiedSize;
     bool parentIsAbsoluteSize = builderState.ParentStyle().GetFontDescription().IsAbsoluteSize;
 
-    float size = 0;
-    if (css::ValueId ident = css::SpecifiedKeyword(value); ident != css::ValueId::Invalid)
+    auto relativeToParent = [&](float size)
     {
-      builderState.SetFontDescriptionIsAbsoluteSize(
-        parentIsAbsoluteSize
-        && (ident == css::ValueId::Larger || ident == css::ValueId::Smaller
-            || ident == css::ValueId::InternalRubyText || ident == css::ValueId::Math));
-
-      switch (ident)
+      builderState.SetFontDescriptionIsAbsoluteSize(parentIsAbsoluteSize);
+      return size;
+    };
+    auto size = krys::SwitchOn(
+      value, [&](css::keywords::Larger) { return relativeToParent(LargerFontSize(parentSize)); },
+      [&](css::keywords::Smaller) { return relativeToParent(SmallerFontSize(parentSize)); },
+      [&](css::keywords::Math)
+      { return relativeToParent(DetermineMathDepthScale(builderState) * parentSize); },
+      [&](css::keywords::InternalRubyText)
+      { return relativeToParent(DetermineRubyTextSizeMultiplier(builderState) * parentSize); },
+      [&]<css::ValueId C>(css::KeywordValueConstant<C>)
       {
-        case css::ValueId::XxSmall:
-        case css::ValueId::XSmall:
-        case css::ValueId::Small:
-        case css::ValueId::Medium:
-        case css::ValueId::Large:
-        case css::ValueId::XLarge:
-        case css::ValueId::XxLarge:
-        case css::ValueId::XxxLarge:
-          size = style::FontSizeForKeyword(static_cast<uint32>(ident), fontDescription.UseFixedDefaultSize(),
-                                           builderState.GetDocument());
-          builderState.SetFontDescriptionKeywordSizeFromIdentifier(ident);
-          break;
-        case css::ValueId::Larger:  size = LargerFontSize(parentSize); break;
-        case css::ValueId::Smaller: size = SmallerFontSize(parentSize); break;
-        case css::ValueId::Math:    size = DetermineMathDepthScale(builderState) * parentSize; break;
-        case css::ValueId::InternalRubyText:
-          size = DetermineRubyTextSizeMultiplier(builderState) * parentSize;
-          break;
-        default: break;
-      }
-    }
-    else
-    {
-      auto length = *value.TryGet<css::specified::LengthPercentage<css::NonNegative>>();
-      builderState.SetFontDescriptionIsAbsoluteSize(parentIsAbsoluteSize
-                                                    || !IsRelativeToParentFontSize(length));
-      size = Evaluate<float>(
-        css::ConvertToComputed(length, builderState.CssToLengthConversionData().CopyForFontSize()),
-        parentSize, style::ZoomNeeded {});
-    }
+        builderState.SetFontDescriptionIsAbsoluteSize(false);
+        builderState.SetFontDescriptionKeywordSizeFromIdentifier(C);
+        return style::FontSizeForKeyword(static_cast<uint32>(C), fontDescription.UseFixedDefaultSize(),
+                                         builderState.GetDocument());
+      },
+      [&](const css::specified::LengthPercentage<css::NonNegative> &length)
+      {
+        builderState.SetFontDescriptionIsAbsoluteSize(parentIsAbsoluteSize
+                                                      || !IsRelativeToParentFontSize(length));
+        return Evaluate<float>(
+          css::ConvertToComputed(length, builderState.CssToLengthConversionData().CopyForFontSize()),
+          parentSize, style::ZoomNeeded {});
+      });
 
     if (size < 0)
     {

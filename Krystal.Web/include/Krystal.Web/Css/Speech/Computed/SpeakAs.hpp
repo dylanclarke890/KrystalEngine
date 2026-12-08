@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -46,6 +46,16 @@ namespace krys::web::css::computed
     LiteralPunctuation,
     NoPunctuation,
   };
+
+  consteval auto EnumKeywords(SpeakAsValue) noexcept
+  {
+    return KeywordTable<SpeakAsValue>({
+      {SpeakAsValue::SpellOut, ValueId::SpellOut},
+      {SpeakAsValue::Digits, ValueId::Digits},
+      {SpeakAsValue::LiteralPunctuation, ValueId::LiteralPunctuation},
+      {SpeakAsValue::NoPunctuation, ValueId::NoPunctuation},
+    });
+  }
 
   struct SpeakAs : EnumSetOrKeyword<SpeakAs, SpeakAsValue, keywords::Normal>
   {
@@ -68,12 +78,3 @@ namespace krys::web::css
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SpeakAs)
-
-namespace krys::web
-{
-#define KRYS_MAPPING_TYPE css::computed::SpeakAsValue
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(SpellOut) CASE(Digits) CASE(LiteralPunctuation) CASE(NoPunctuation)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-}

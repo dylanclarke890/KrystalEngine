@@ -1,0 +1,175 @@
+﻿/*
+ * Copyright (C) 2007 Alexey Proskuryakov <ap@nypop.com>.
+ * Copyright (C) 2008-2023 Apple Inc. All rights reserved.
+ * Copyright (C) 2009 Torch Mobile Inc. All rights reserved. (http://www.torchmobile.com/)
+ * Copyright (C) 2009 Jeff Schiller <codedread@gmail.com>
+ * Copyright (C) Research In Motion Limited 2010. All rights reserved.
+ * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR
+ * IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+ * IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,
+ * INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+ * NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+ * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+ * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+ * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#pragma once
+
+#include "Krystal.Core/Assert.hpp"
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Concepts.hpp"
+#include "Krystal.Core/Containers/Array.hpp"
+#include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Values/Internals/Concepts.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include <tuple>
+
+/// @file
+/// @brief Enums whose enumerators are CSS keywords.
+///
+/// An enum declares its keywords with an ADL hook after it, in its namespace:
+///
+/// consteval auto EnumKeywords(Visibility) noexcept
+/// {
+///   return KeywordTable<Visibility>({
+///     {Visibility::Visible, ValueId::Visible},
+///     {Visibility::Hidden, ValueId::Hidden},
+///     {Visibility::Collapse, ValueId::Collapse},
+///   });
+/// }
+///
+/// Its conversion from a specified value and its serialisation follow from that. An enumerator with several
+/// keywords is written out as the first. One that only the engine sets has none.
+
+namespace krys::web::css
+{
+  template <typename T>
+  struct Serialiser;
+
+  template <typename T>
+  struct ToComputed;
+
+  template <IsEnum T>
+  struct EnumKeyword
+  {
+    T Value;
+    ValueId Keyword;
+  };
+
+  namespace detail
+  {
+    /// @brief Not constexpr, so that a table with the same keyword twice doesn't compile.
+    void KeywordIsInTableTwice() noexcept;
+
+    template <IsEnum T>
+    constexpr inline auto KeywordsOf = EnumKeywords(T {});
+  }
+
+  /// @brief Makes what an enum's `EnumKeywords` returns.
+  template <IsEnum T, size_t N>
+  KRYS_NODISCARD consteval Array<EnumKeyword<T>, N> KeywordTable(const EnumKeyword<T> (&entries)[N]) noexcept
+  {
+    Array<EnumKeyword<T>, N> table {};
+    for (auto i = 0uz; i < N; ++i)
+    {
+      for (auto j = 0uz; j < i; ++j)
+      {
+        if (entries[j].Keyword == entries[i].Keyword)
+        {
+          detail::KeywordIsInTableTwice();
+        }
+      }
+      table[i] = entries[i];
+    }
+    return table;
+  }
+
+  /// @brief The keyword @p value is written out as.
+  template <IsEnum T>
+  KRYS_NODISCARD constexpr ValueId ToValueId(T value) noexcept
+  {
+    for (const auto &entry : detail::KeywordsOf<T>)
+    {
+      if (entry.Value == value)
+      {
+        return entry.Keyword;
+      }
+    }
+    krys_debug_assert_msg(false, "The enumerator has no keyword");
+    return ValueId::Invalid;
+  }
+
+  /// @brief The @p T that @p keyword stands for, or null if it isn't one of its keywords.
+  template <IsEnum T>
+  KRYS_NODISCARD constexpr Maybe<T> FromValueId(ValueId keyword) noexcept
+  {
+    for (const auto &entry : detail::KeywordsOf<T>)
+    {
+      if (entry.Keyword == keyword)
+      {
+        return entry.Value;
+      }
+    }
+    return null;
+  }
+
+  /// @brief The @p T that a keyword known from its type stands for, which must be in the enum's table.
+  template <IsEnum T, ValueId C>
+  KRYS_NODISCARD constexpr T FromKeyword(KeywordValueConstant<C>) noexcept
+  {
+    constexpr auto Value = FromValueId<T>(C);
+    static_assert(Value.has_value(), "The enum's EnumKeywords doesn't have this keyword");
+    return *Value;
+  }
+
+  template <IsEnum T>
+  struct Serialiser<T>
+  {
+    void operator()(StringBuilder &builder, T value) noexcept
+    {
+      builder.Append(ToLower(ToValueId(value)));
+    }
+  };
+
+  /// @brief Converts a specified keyword, or a variant or wrapper of them. They must all be in the enum's
+  /// table.
+  template <IsEnum T>
+  struct ToComputed<T>
+  {
+    template <ValueId C>
+    KRYS_NODISCARD T operator()(const KeywordValueConstant<C> &keyword) noexcept
+    {
+      return FromKeyword<T>(keyword);
+    }
+
+    template <VariantLike TValue>
+    KRYS_NODISCARD T operator()(const TValue &value) noexcept
+    {
+      return krys::SwitchOn(value, [](const auto &keyword) { return ToComputed {}(keyword); });
+    }
+
+    template <TupleLike TValue>
+    requires(std::tuple_size_v<TValue> == 1uz)
+    KRYS_NODISCARD T operator()(const TValue &value) noexcept
+    {
+      return (*this)(get<0>(value));
+    }
+  };
+}

@@ -27,6 +27,7 @@
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -46,6 +47,16 @@ namespace krys::web::css::computed
     BlockEnd,
     InlineEnd,
   };
+
+  consteval auto EnumKeywords(MarginTrimSide) noexcept
+  {
+    return KeywordTable<MarginTrimSide>({
+      {MarginTrimSide::BlockStart, ValueId::BlockStart},
+      {MarginTrimSide::InlineStart, ValueId::InlineStart},
+      {MarginTrimSide::BlockEnd, ValueId::BlockEnd},
+      {MarginTrimSide::InlineEnd, ValueId::InlineEnd},
+    });
+  }
 
   struct MarginTrim : EnumSetOrKeyword<MarginTrim, MarginTrimSide, keywords::None>
   {

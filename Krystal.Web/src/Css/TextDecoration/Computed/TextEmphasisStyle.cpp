@@ -28,8 +28,6 @@
 
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextEmphasisStyle.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueIdMappings.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 namespace krys::web::style
@@ -130,23 +128,21 @@ namespace krys::web::css
   {
     using Computed = computed::TextEmphasisStyle;
 
-    auto computedFill = [](const specified::TextEmphasisFill &fill)
-    {
-      return FromValueId<TextEmphasisFill>(SpecifiedKeyword(fill));
-    };
-    auto computedMark = [](const specified::TextEmphasisMark &mark)
-    {
-      return FromValueId<TextEmphasisMark>(SpecifiedKeyword(mark));
-    };
     return krys::SwitchOn(
       value, [](keywords::None) -> Computed { return keywords::None {}; },
       [&](const specified::TextEmphasisFill &fill) -> Computed
-      { return DefaultTextEmphasisShape(state.Style().GetWritingMode(), computedFill(fill)); },
+      {
+        return DefaultTextEmphasisShape(state.Style().GetWritingMode(),
+                                        ConvertToComputed<TextEmphasisFill>(fill));
+      },
       [&](const specified::TextEmphasisMark &mark) -> Computed
-      { return Computed::Shape {.Mark = computedMark(mark)}; },
+      { return Computed::Shape {.Mark = ConvertToComputed<TextEmphasisMark>(mark)}; },
       [&](const SpaceSeparatedTuple<specified::TextEmphasisFill, specified::TextEmphasisMark> &shape)
         -> Computed
-      { return Computed::Shape {.Fill = computedFill(get<0>(shape)), .Mark = computedMark(get<1>(shape))}; },
+      {
+        return Computed::Shape {.Fill = ConvertToComputed<TextEmphasisFill>(get<0>(shape)),
+                                .Mark = ConvertToComputed<TextEmphasisMark>(get<1>(shape))};
+      },
       [](const CSSOMStringAtom &string) -> Computed { return CSSOMStringAtom {string}; });
   }
 }

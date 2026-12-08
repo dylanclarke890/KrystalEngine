@@ -27,6 +27,7 @@
 
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -337,6 +338,16 @@ namespace krys::web::css::computed
 
     uint8 _packed {0};
   };
+
+  consteval auto EnumKeywords(TextDecorationLine::Flag) noexcept
+  {
+    return KeywordTable<TextDecorationLine::Flag>({
+      {TextDecorationLine::Flag::Underline, ValueId::Underline},
+      {TextDecorationLine::Flag::Overline, ValueId::Overline},
+      {TextDecorationLine::Flag::LineThrough, ValueId::LineThrough},
+      {TextDecorationLine::Flag::Blink, ValueId::Blink},
+    });
+  }
 }
 
 namespace krys::web::css

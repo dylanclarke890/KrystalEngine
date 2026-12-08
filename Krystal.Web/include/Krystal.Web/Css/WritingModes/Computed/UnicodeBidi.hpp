@@ -27,7 +27,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -49,6 +49,18 @@ namespace krys::web::css::computed
     return UnicodeBidi::IsolateOverride;
   }
 
+  consteval auto EnumKeywords(UnicodeBidi) noexcept
+  {
+    return KeywordTable<UnicodeBidi>({
+      {UnicodeBidi::Normal, ValueId::Normal},
+      {UnicodeBidi::Embed, ValueId::Embed},
+      {UnicodeBidi::Override, ValueId::BidiOverride},
+      {UnicodeBidi::Isolate, ValueId::Isolate},
+      {UnicodeBidi::Plaintext, ValueId::Plaintext},
+      {UnicodeBidi::IsolateOverride, ValueId::IsolateOverride},
+    });
+  }
+
   KRYS_NODISCARD constexpr bool IsIsolated(UnicodeBidi unicodeBidi) noexcept
   {
     return unicodeBidi == UnicodeBidi::Isolate || unicodeBidi == UnicodeBidi::IsolateOverride
@@ -58,40 +70,5 @@ namespace krys::web::css::computed
   KRYS_NODISCARD constexpr bool IsOverride(UnicodeBidi unicodeBidi) noexcept
   {
     return unicodeBidi == UnicodeBidi::Override || unicodeBidi == UnicodeBidi::IsolateOverride;
-  }
-}
-
-namespace krys::web
-{
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(css::computed::UnicodeBidi e) noexcept
-  {
-    switch (e)
-    {
-      case css::computed::UnicodeBidi::Normal:          return css::ValueId::Normal;
-      case css::computed::UnicodeBidi::Embed:           return css::ValueId::Embed;
-      case css::computed::UnicodeBidi::Override:        return css::ValueId::BidiOverride;
-      case css::computed::UnicodeBidi::Isolate:         return css::ValueId::Isolate;
-      case css::computed::UnicodeBidi::IsolateOverride: return css::ValueId::IsolateOverride;
-      case css::computed::UnicodeBidi::Plaintext:       return css::ValueId::Plaintext;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr css::computed::UnicodeBidi FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::Normal:          return css::computed::UnicodeBidi::Normal;
-      case css::ValueId::Embed:           return css::computed::UnicodeBidi::Embed;
-      case css::ValueId::BidiOverride:    return css::computed::UnicodeBidi::Override;
-      case css::ValueId::Isolate:         return css::computed::UnicodeBidi::Isolate;
-      case css::ValueId::IsolateOverride: return css::computed::UnicodeBidi::IsolateOverride;
-      case css::ValueId::Plaintext:       return css::computed::UnicodeBidi::Plaintext;
-      default:                            break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::computed::UnicodeBidi::Normal;
   }
 }

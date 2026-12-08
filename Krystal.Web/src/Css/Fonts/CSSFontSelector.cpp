@@ -46,7 +46,6 @@
 #include "Krystal.Web/Css/Properties/Descriptors.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueIdMappings.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDescription.hpp"
@@ -290,7 +289,7 @@ namespace krys::web::css
     }
     if (descriptors.FontDisplay)
     {
-      fontFace->SetDisplay(FromValueId<FontLoadingBehavior>(css::SpecifiedKeyword(*descriptors.FontDisplay)));
+      fontFace->SetDisplay(css::ConvertToComputed<FontLoadingBehavior>(*descriptors.FontDisplay));
     }
     if (descriptors.SizeAdjust)
     {

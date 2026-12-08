@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -29,19 +29,21 @@ namespace krys::web::css::computed
   {
     return PointerEvents::All;
   }
-}
 
-namespace krys::web
-{
-#define KRYS_MAPPING_TYPE css::computed::PointerEvents
-#define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
-  CASE(None)                                                                                                 \
-  CASE(Stroke)                                                                                               \
-  CASE(Fill)                                                                                                 \
-  CASE(Painted)                                                                                              \
-  CASE(Visible)                                                                                              \
-  CASE(VisibleStroke) CASE(VisibleFill) CASE(VisiblePainted) CASE(BoundingBox) CASE(Auto) CASE(All)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
+  consteval auto EnumKeywords(PointerEvents) noexcept
+  {
+    return KeywordTable<PointerEvents>({
+      {PointerEvents::None, ValueId::None},
+      {PointerEvents::Auto, ValueId::Auto},
+      {PointerEvents::Stroke, ValueId::Stroke},
+      {PointerEvents::Fill, ValueId::Fill},
+      {PointerEvents::Painted, ValueId::Painted},
+      {PointerEvents::Visible, ValueId::Visible},
+      {PointerEvents::VisibleStroke, ValueId::VisibleStroke},
+      {PointerEvents::VisibleFill, ValueId::VisibleFill},
+      {PointerEvents::VisiblePainted, ValueId::VisiblePainted},
+      {PointerEvents::BoundingBox, ValueId::BoundingBox},
+      {PointerEvents::All, ValueId::All},
+    });
+  }
 }

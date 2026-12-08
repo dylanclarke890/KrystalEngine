@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -52,48 +52,25 @@ namespace krys::web::css::computed
   {
     return BreakBetween::VersoPage;
   }
+
+  consteval auto EnumKeywords(BreakBetween) noexcept
+  {
+    return KeywordTable<BreakBetween>({
+      {BreakBetween::Auto, ValueId::Auto},
+      {BreakBetween::Avoid, ValueId::Avoid},
+      {BreakBetween::AvoidColumn, ValueId::AvoidColumn},
+      {BreakBetween::AvoidPage, ValueId::AvoidPage},
+      {BreakBetween::Column, ValueId::Column},
+      {BreakBetween::Page, ValueId::Page},
+      {BreakBetween::LeftPage, ValueId::Left},
+      {BreakBetween::RightPage, ValueId::Right},
+      {BreakBetween::RectoPage, ValueId::Recto},
+      {BreakBetween::VersoPage, ValueId::Verso},
+    });
+  }
 }
 
 namespace krys::web
 {
   // `left` and `right` name the page-side values, which the enumerators qualify.
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(css::computed::BreakBetween e) noexcept
-  {
-    switch (e)
-    {
-      case css::computed::BreakBetween::Auto:        return css::ValueId::Auto;
-      case css::computed::BreakBetween::Avoid:       return css::ValueId::Avoid;
-      case css::computed::BreakBetween::AvoidColumn: return css::ValueId::AvoidColumn;
-      case css::computed::BreakBetween::AvoidPage:   return css::ValueId::AvoidPage;
-      case css::computed::BreakBetween::Column:      return css::ValueId::Column;
-      case css::computed::BreakBetween::Page:        return css::ValueId::Page;
-      case css::computed::BreakBetween::LeftPage:    return css::ValueId::Left;
-      case css::computed::BreakBetween::RightPage:   return css::ValueId::Right;
-      case css::computed::BreakBetween::RectoPage:   return css::ValueId::Recto;
-      case css::computed::BreakBetween::VersoPage:   return css::ValueId::Verso;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr css::computed::BreakBetween FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::Auto:        return css::computed::BreakBetween::Auto;
-      case css::ValueId::Avoid:       return css::computed::BreakBetween::Avoid;
-      case css::ValueId::AvoidColumn: return css::computed::BreakBetween::AvoidColumn;
-      case css::ValueId::AvoidPage:   return css::computed::BreakBetween::AvoidPage;
-      case css::ValueId::Column:      return css::computed::BreakBetween::Column;
-      case css::ValueId::Page:        return css::computed::BreakBetween::Page;
-      case css::ValueId::Left:        return css::computed::BreakBetween::LeftPage;
-      case css::ValueId::Right:       return css::computed::BreakBetween::RightPage;
-      case css::ValueId::Recto:       return css::computed::BreakBetween::RectoPage;
-      case css::ValueId::Verso:       return css::computed::BreakBetween::VersoPage;
-      default:                        break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::computed::BreakBetween::Auto;
-  }
 }

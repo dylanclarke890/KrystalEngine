@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -50,17 +50,19 @@ namespace krys::web::css::computed
   {
     return AlignmentBaseline::Mathematical;
   }
-}
 
-namespace krys::web
-{
-#define KRYS_MAPPING_TYPE css::computed::AlignmentBaseline
-#define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
-  CASE(Alphabetic)                                                                                           \
-  CASE(Baseline)                                                                                             \
-  CASE(Central)                                                                                              \
-  CASE(Hanging) CASE(Ideographic) CASE(Mathematical) CASE(Middle) CASE(TextBottom) CASE(TextTop)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
+  consteval auto EnumKeywords(AlignmentBaseline) noexcept
+  {
+    return KeywordTable<AlignmentBaseline>({
+      {AlignmentBaseline::Baseline, ValueId::Baseline},
+      {AlignmentBaseline::TextTop, ValueId::TextTop},
+      {AlignmentBaseline::Middle, ValueId::Middle},
+      {AlignmentBaseline::Central, ValueId::Central},
+      {AlignmentBaseline::TextBottom, ValueId::TextBottom},
+      {AlignmentBaseline::Ideographic, ValueId::Ideographic},
+      {AlignmentBaseline::Alphabetic, ValueId::Alphabetic},
+      {AlignmentBaseline::Hanging, ValueId::Hanging},
+      {AlignmentBaseline::Mathematical, ValueId::Mathematical},
+    });
+  }
 }

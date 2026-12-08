@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -42,31 +42,12 @@ namespace krys::web::css::computed
   {
     return TextWrapMode::NoWrap;
   }
-}
 
-namespace krys::web
-{
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(css::computed::TextWrapMode wrap) noexcept
+  consteval auto EnumKeywords(TextWrapMode) noexcept
   {
-    switch (wrap)
-    {
-      case css::computed::TextWrapMode::Wrap:   return css::ValueId::Wrap;
-      case css::computed::TextWrapMode::NoWrap: return css::ValueId::Nowrap;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr css::computed::TextWrapMode FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::Wrap:   return css::computed::TextWrapMode::Wrap;
-      case css::ValueId::Nowrap: return css::computed::TextWrapMode::NoWrap;
-      default:                   break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::computed::TextWrapMode::Wrap;
+    return KeywordTable<TextWrapMode>({
+      {TextWrapMode::Wrap, ValueId::Wrap},
+      {TextWrapMode::NoWrap, ValueId::Nowrap},
+    });
   }
 }

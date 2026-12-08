@@ -28,7 +28,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 
 namespace krys::web::css
@@ -42,49 +42,19 @@ namespace krys::web::css
     RevertLayer,
   };
 
-  KRYS_NODISCARD constexpr bool IsGlobalKeyword(ValueId valueId) noexcept
+  consteval auto EnumKeywords(GlobalKeyword) noexcept
   {
-    switch (valueId)
-    {
-      case ValueId::Initial:
-      case ValueId::Inherit:
-      case ValueId::Unset:
-      case ValueId::Revert:
-      case ValueId::RevertLayer:
-      {
-        return true;
-      }
-      default:
-      {
-        return false;
-      }
-    }
+    return KeywordTable<GlobalKeyword>({
+      {GlobalKeyword::Initial, ValueId::Initial},
+      {GlobalKeyword::Inherit, ValueId::Inherit},
+      {GlobalKeyword::Unset, ValueId::Unset},
+      {GlobalKeyword::Revert, ValueId::Revert},
+      {GlobalKeyword::RevertLayer, ValueId::RevertLayer},
+    });
   }
 
-  KRYS_NODISCARD constexpr Maybe<GlobalKeyword> ParseGlobalKeyword(ValueId valueId)
+  KRYS_NODISCARD constexpr bool IsGlobalKeyword(ValueId keyword) noexcept
   {
-    switch (valueId)
-    {
-      case ValueId::Initial:     return GlobalKeyword::Initial;
-      case ValueId::Inherit:     return GlobalKeyword::Inherit;
-      case ValueId::Unset:       return GlobalKeyword::Unset;
-      case ValueId::Revert:      return GlobalKeyword::Revert;
-      case ValueId::RevertLayer: return GlobalKeyword::RevertLayer;
-      default:                   return {};
-    }
-  }
-
-  KRYS_NODISCARD constexpr ValueId ToValueId(GlobalKeyword keyword) noexcept
-  {
-    switch (keyword)
-    {
-      case GlobalKeyword::Initial:     return ValueId::Initial;
-      case GlobalKeyword::Inherit:     return ValueId::Inherit;
-      case GlobalKeyword::Unset:       return ValueId::Unset;
-      case GlobalKeyword::Revert:      return ValueId::Revert;
-      case GlobalKeyword::RevertLayer: return ValueId::RevertLayer;
-    }
-
-    krys_unreachable();
+    return FromValueId<GlobalKeyword>(keyword).has_value();
   }
 }

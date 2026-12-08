@@ -28,7 +28,7 @@
 #include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Internals/Conversions.hpp"
-#include "Krystal.Web/Css/Values/Keywords/SpecifiedKeyword.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 
 /// @file
 /// @brief The conversions of types derived from `ValueOrKeyword` and the like.
@@ -62,7 +62,7 @@ namespace krys::web::css
     template <typename TValue>
     KRYS_NODISCARD T operator()(const CommaSeparatedList<TValue> &value, style::BuilderState &state) noexcept
     {
-      if (SpecifiedKeyword(value) == ValueId::None)
+      if (value.size() == 1uz && krys::HoldsAlternative<keywords::None>(value[0].Value))
       {
         return keywords::None {};
       }
