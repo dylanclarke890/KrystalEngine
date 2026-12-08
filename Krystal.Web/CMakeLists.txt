@@ -1010,7 +1010,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Tables/Computed/EmptyCells.hpp
   include/Krystal.Web/Css/Tables/Computed/TableLayout.hpp
   include/Krystal.Web/Css/Tables/Specified/BorderSpacing.hpp
-  include/Krystal.Web/Css/Tables/TablesParsing.hpp
   include/Krystal.Web/Css/Text/Computed/ContentLanguage.hpp
   include/Krystal.Web/Css/Text/Computed/HangingPunctuation.hpp
   include/Krystal.Web/Css/Text/Computed/HyphenateCharacter.hpp
@@ -1689,8 +1688,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Syntax/Token.cpp
   src/Css/Syntax/TokenBuilder.cpp
   src/Css/Syntax/Tokenizer.cpp
-  src/Css/Tables/Computed/BorderSpacing.cpp
-  src/Css/Tables/TablesParsing.cpp
   src/Css/Text/Computed/ContentLanguage.cpp
   src/Css/Text/Computed/HangingPunctuation.cpp
   src/Css/Text/Computed/HyphenateLimitChars.cpp

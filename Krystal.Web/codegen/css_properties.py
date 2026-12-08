@@ -6742,7 +6742,6 @@ PROPERTY_PARSER_HEADERS = [
     "Krystal.Web/Css/SVG/SVGParsing.hpp",
     "Krystal.Web/Css/Syntax/TokenRange.hpp",
     "Krystal.Web/Css/Tables/Specified/BorderSpacing.hpp",
-    "Krystal.Web/Css/Tables/TablesParsing.hpp",
     "Krystal.Web/Css/Text/Specified/HangingPunctuation.hpp",
     "Krystal.Web/Css/Text/Specified/HyphenateLimits.hpp",
     "Krystal.Web/Css/Text/Specified/TabSize.hpp",

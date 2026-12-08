@@ -25,7 +25,6 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Tables/Specified/BorderSpacing.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
@@ -33,21 +32,8 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief One of `border-spacing`'s lengths.
-  using BorderSpacingLength = css::computed::Length<NonNegativeUnzoomed>;
-
   /// @brief The horizontal (`Width()`) and vertical (`Height()`) spacing between a table's cells.
   // <'border-spacing'> = <length [0,∞]>{1,2}
   // https://drafts.csswg.org/css-tables-3/#propdef-border-spacing
-  using BorderSpacing = SpaceSeparated<Coalescing<WidthAndHeight<BorderSpacingLength>>>;
-}
-
-namespace krys::web::css::traits
-{
-  template <>
-  struct ToComputed<computed::BorderSpacing>
-  {
-    KRYS_NODISCARD computed::BorderSpacing operator()(const specified::BorderSpacing &,
-                                                      const style::BuilderState &) noexcept;
-  };
+  using BorderSpacing = SpaceSeparated<Coalescing<WidthAndHeight<Length<NonNegativeUnzoomed>>>>;
 }

@@ -3602,7 +3602,7 @@
         "render-style-storage-path": ["_inheritedData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::BorderSpacing",
-        "parser-function": "ConsumeBorderSpacing",
+        "parser-function": "Parse<css::specified::BorderSpacing>",
         "parser-grammar": "<length [0,inf]>{1,2}",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
